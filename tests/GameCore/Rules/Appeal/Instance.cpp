@@ -1,4 +1,6 @@
 #include "GameCore/Rules/Manager.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Rules/Appeal/Functions.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -266,8 +268,18 @@ void loaded_player() {
           edits == 2 * 37 * 7 && !f.gameplay.calls, "post-load skips dead, unplaced and cached units");
     f.game.player_lifecycle.post_load = {};
     f.grants.unit_sight = nullptr;
+    GameCore::AI::Control::Manager control;
+    player.ai_control = &control;
+    control.Initialize(&player);
+    struct Request : GameCore::AI::Control::Contract {
+        unsigned calls{};
+        void InitializePostLoad() override { ++calls; }
+    };
+    auto* request = new Request;
+    control.DirectlyAddContract(request);
     player.InitializePostLoad();
-    check(edits == 2 * 37 * 7 && !f.gameplay.calls, "restored caches need no further updates");
+    check(request->calls == 1 && edits == 2 * 37 * 7 && !f.gameplay.calls,
+          "the live control restores its requests even when no other callbacks are supplied");
 }
 
 void growth() {

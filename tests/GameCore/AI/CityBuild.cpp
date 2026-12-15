@@ -17,6 +17,7 @@
 #include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
 #include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
 #include "CombatParticipants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "BehaviorTreeGame.hpp"
@@ -6466,6 +6467,206 @@ void contractStream() {
     catch (const std::runtime_error&) { rejected = true; }
     check(rejected && partial.GetOwner() == 0xabcd4321 && !partial.GetAutoArchive().GetID() &&
           !f.gameplay.calls && !f.map_random.calls, "short base payload preserves prefix and leaves ID unpublished");
+}
+
+void controlStream() {
+    namespace control = GameCore::AI::Control;
+    UnitDefinitions defs;
+    defs.append(GameCore::Definitions::GetBuildingDefinitions(),
+                [](auto& row) { row.SetBuildingType("BUILDING_MONUMENT"); });
+    defs.append(GameCore::Definitions::GetDistrictDefinitions(),
+                [](auto& row) { row.SetDistrictType("DISTRICT_ENCAMPMENT"); });
+    auto& game = defs.catalog.game;
+    auto& slot = game.config.slots[0];
+    slot.level = Simulation::Religion::minor_level;
+    slot.SetAsAI();
+    game.turn_state(0).valid = true;
+    game.player_to_index[0] = 0;
+    auto& player = game.players[0];
+    player.id = 0;
+    player.game = &game;
+    player.ever_alive = true;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    auto& signals = player.GetSignals();
+    control::Manager manager;
+    manager.InitializePostLoad();
+    player.ai_control = &manager;
+    manager.Initialize(&player);
+    manager.priority = 3;
+    manager.has_out_of_turn_processing = manager.running_as_human = true;
+    control::Callbacks callbacks;
+    auto* a = manager.CreateController(&callbacks);
+    auto* b = manager.CreateController(&callbacks);
+    auto* c = manager.CreateController(&callbacks);
+    manager.DestroyController(a);
+    manager.DestroyController(c);
+    b->run_priority = control::ControlPriority{4};
+    b->recruit_priority = control::ControlPriority{0};
+    b->MarkForDestroy();
+    auto& factory = defs.catalog.global_ai.GetControlFactory();
+    auto raw = factory.CreateContract(control::ContractType::CreateUnit);
+    auto request = raw.As<control::UnitRequestContract>()->Initialize(
+        GameCore::BuildingTypes{0}, center, player, b->GetID(), control::ControlPriority{2}, 8, first);
+    request->SetStatus(Progress::CP_IN_PROGRESS);
+    manager.DirectlyAddContract(request.get());
+    manager.contracts.push_back(std::make_shared<Simulation::AICities::ContractOwner>());
+    auto rawDistrict = factory.CreateContract(control::ContractType::CreateUnit);
+    auto district = rawDistrict.As<control::UnitRequestContract>()->Initialize(
+        GameCore::DistrictTypes{1}, center, player, b->GetID(), control::ControlPriority{1}, 4, first);
+    district->MarkContractAccepted();
+    manager.DirectlyAddContract(district.get());
+
+    GameCore::AI::ValueManager values{};
+    std::ostringstream buffer;
+    Serialization::OStream out{buffer, values, {}};
+    manager.Write(out);
+    const auto bytes = buffer.str();
+    std::ostringstream prefix;
+    for (unsigned value : {2u, 0u, 3u, 0x10001u, 16u, 8u, 1u, 1u, 2u, 0x20001u, 4u, 0u,
+                           0x30000u, 7u, 2u, 7u, 2u, 0u, 3u, 4u, 5u, 6u, 7u})
+        Simulation::MessageStream::Write(prefix, value);
+    Simulation::MessageStream::Write(prefix, true);
+    Simulation::MessageStream::Write(prefix, true);
+    Simulation::MessageStream::Write(prefix, 3u);
+    const auto typeOffset = prefix.str().size();
+    Simulation::MessageStream::Write(prefix, control::ContractType::CreateUnit);
+    check(bytes.starts_with(prefix.str()), "control version, generation, sparse free order and contract count");
+    auto load = [&](const std::string& payload) {
+        std::istringstream input(payload);
+        Serialization::IStream in{input, values, {}};
+        manager.Read(in);
+        check(input.peek() == EOF, "control consumed both requests and a null entry");
+    };
+    load(bytes);
+    auto* saved = manager.Find(0x20001);
+    check(saved && !saved->ShouldDestroy() && !saved->IsValid() && !manager.Find(1) &&
+          saved->run_priority == control::ControlPriority{4} && saved->GetRecruitPriority() == control::ControlPriority{0} &&
+          manager.priority == 3 && manager.HasOutOfTurnProcessing() && manager.running_as_human &&
+          manager.IsInitialized() && player.ai_control == &manager && manager.owner == &player &&
+          manager.contracts.size() == 2 && !request && !district && manager.FindContract(1)->instance == &player &&
+          !signals.unit_created.Empty() && signals.building_created_in_city.Empty(),
+          "reuse retires old handles, preserves full IDs and leaves transient pointers unbound");
+    manager.InitializePostLoad();
+    manager.InitializePostLoad();
+    check(!signals.building_created_in_city.Empty() && signals.district_created_in_city.Empty(),
+          "only working requests subscribe and repeated postload is idempotent");
+    signals.building_created_in_city.Emit(0, first + 1);
+    check(manager.FindContract(1)->GetProgress() == Progress::CP_IN_PROGRESS, "wrong city ignored");
+    signals.building_created_in_city.Emit(0, first);
+    check(manager.FindContract(1)->GetProgress() == Progress::CP_COMPLETED, "postload building completion");
+    manager.FindContract(2)->SetStatus(Progress::CP_IN_PROGRESS);
+    manager.InitializePostLoad();
+    signals.district_created_in_city.Emit(1, first);
+    check(manager.FindContract(2)->GetProgress() == Progress::CP_COMPLETED, "postload district completion");
+    manager.OnPlayerConnectionChange(PlayerTypes{0});
+    slot.SetAsHuman();
+    manager.OnPlayerConnectionChange(PlayerTypes{1});
+    check(manager.FindContract(1)->GetProgress() == Progress::CP_COMPLETED, "AI and other player changes ignored");
+    manager.OnPlayerConnectionChange(PlayerTypes{0});
+    check(manager.FindContract(1)->GetProgress() == Progress::CP_CANCELLED &&
+          manager.FindContract(2)->GetProgress() == Progress::CP_CANCELLED, "human owner cancels every contract");
+    slot.SetAsAI();
+    load(bytes);
+    check(signals.district_created_in_city.Empty() && signals.building_created_in_city.Empty() &&
+          !signals.unit_created.Empty(), "reuse disconnects the previous requests");
+    manager.InitializePostLoad();
+    check(manager.CreateController(&callbacks)->GetID() == 0x40002, "next allocation uses restored head and generation");
+    std::vector<int> priorities;
+    auto subscription = signals.turn_activate.SubscribeHandle([&](int priority, bool firstActivation) {
+        check(firstActivation, "first activation after load");
+        priorities.push_back(priority);
+    });
+    manager.DoTurnActivate(true, defs.catalog.gameplay);
+    check(priorities == std::vector<int>{4, 3, 2, 1, 0} && manager.priority == 4 &&
+          !manager.running_as_human && !manager.HasOutOfTurnProcessing() && !defs.catalog.gameplay.calls,
+          "loaded control activates each priority once without gameplay draws");
+    manager.BeginTurn();
+    check(!manager.Find(0x20001) && manager.Find(0x40002), "begin turn removes only controllers without callbacks");
+
+    auto reject = [&](std::string payload) {
+        try { load(payload); }
+        catch (const std::invalid_argument&) { return; }
+        throw std::runtime_error("accepted invalid control record");
+    };
+    for (auto offset : {std::size_t{0}, std::size_t{4}, std::size_t{28}, std::size_t{32},
+                        std::size_t{36}, std::size_t{48}, std::size_t{64}, typeOffset}) {
+        auto bad = bytes;
+        bad[offset] = char(0xfe);
+        reject(bad);
+    }
+    bool shortRead = false;
+    try { load(bytes.substr(0, bytes.size() - 1)); }
+    catch (const std::runtime_error&) { shortRead = true; }
+    check(shortRead && manager.contracts.size() == 1, "only complete requests enter the manager on short input");
+    load(bytes);
+    check(manager.contracts.size() == 2 && !signals.unit_created.Empty(),
+          "manager remains reusable after an interrupted read");
+
+    // Supply a second saved record independent of the writer. Load each factory
+    // type with non-default data and compare every byte before activation.
+    using namespace GameCore::Definitions;
+    auto& unit = defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_WARRIOR"); });
+    auto& pottery = defs.append(GetTechnologyDefinitions(), [](auto& row) { row.SetTechnologyType("TECH_POTTERY"); });
+    auto& writing = defs.append(GetTechnologyDefinitions(), [](auto& row) { row.SetTechnologyType("TECH_WRITING"); });
+    auto& code = defs.append(GetCivicDefinitions(), [](auto& row) { row.SetCivicType("CIVIC_CODE_OF_LAWS"); });
+    auto& craft = defs.append(GetCivicDefinitions(), [](auto& row) { row.SetCivicType("CIVIC_CRAFTSMANSHIP"); });
+    auto& action = defs.append(GetDiplomaticActionDefinitions(),
+                               [](auto& row) { row.SetDiplomaticActionType("DIPLOACTION_MAKE_PEACE"); });
+    std::ostringstream mixed;
+    mixed << bytes.substr(0, typeOffset - sizeof(unsigned));
+    auto words = [&](std::initializer_list<unsigned> values) {
+        for (auto word : values) Simulation::MessageStream::Write(mixed, word);
+    };
+    words({5});
+    auto base = [&](control::ContractType type, unsigned id) {
+        words({unsigned(type), 3, unsigned(Progress::CP_IN_PROGRESS), 0, 3, 12, 7, id, 0x20001, 512});
+        return std::size_t(mixed.tellp());
+    };
+    using enum control::ContractType;
+    base(CreateUnit, 11);
+    words({1, unit.GetTypeHash(), UINT32_MAX, UINT32_MAX, 12, 8, first});
+    Simulation::MessageStream::Write(mixed, true);
+    const auto techOffset = base(ResearchTech, 12);
+    words({2, writing.GetTypeHash(), pottery.GetTypeHash(), 0x43215678});
+    const auto civicOffset = base(ResearchCivic, 13);
+    words({1, craft.GetTypeHash(), code.GetTypeHash()});
+    const auto plotOffset = base(PurchasePlot, 14);
+    words({1, unsigned(-1), 29});
+    const auto actionOffset = base(DiplomaticAction, 15);
+    words({2, 17, action.GetTypeHash()});
+    for (auto offset : {techOffset, civicOffset, plotOffset, actionOffset}) {
+        auto bad = mixed.str();
+        bad[offset] = 0;
+        reject(bad);
+    }
+    auto duplicate = mixed.str();
+    duplicate[techOffset - 3 * sizeof(unsigned)] = 11;
+    reject(duplicate);
+    auto foreign = mixed.str();
+    foreign[techOffset - 7 * sizeof(unsigned)] = 1;
+    reject(foreign);
+    auto negative = mixed.str();
+    negative.replace(typeOffset - sizeof(unsigned), sizeof(unsigned), sizeof(unsigned), char(0xff));
+    reject(negative);
+    load(mixed.str());
+    manager.InitializePostLoad();
+    manager.InitializePostLoad();
+    check(manager.contracts.size() == 5 && !signals.unit_created_in_city.Empty() &&
+          signals.building_created_in_city.Empty() && signals.district_created_in_city.Empty() &&
+          static_cast<control::TechResearchContract*>(manager.FindContract(12))->GetTech() == GameCore::TechTypes{1} &&
+          static_cast<control::CivicResearchContract*>(manager.FindContract(13))->GetCivic() == GameCore::CivicTypes{1},
+          "mixed contract tags select the live factory and resolve both research goals");
+    std::ostringstream rewritten;
+    Serialization::OStream output{rewritten, values, {}};
+    manager.Write(output);
+    check(rewritten.str() == mixed.str(), "all five derived payloads rewrite exactly after postload");
+    GameCore::Unit::Instance warrior{0, 0, 103};
+    signals.unit_created_in_city.Emit(&warrior, first);
+    check(manager.FindContract(11)->GetProgress() == Progress::CP_COMPLETED && warrior.GetAiController() == 0x20001,
+          "saved production subscriptions transfer control to the restored controller");
+    manager.Uninitialize();
+    check(signals.unit_created.Empty() && signals.unit_created_in_city.Empty(),
+          "reuse leaves no stale unit-created subscriptions");
 }
 
 void contractDispatch() {
@@ -13437,6 +13638,7 @@ int main(int argc, char** argv) {
     orders();
     contracts();
     contractStream();
+    controlStream();
     contractDispatch();
     contractLifetime();
     cityBuildPlacement();

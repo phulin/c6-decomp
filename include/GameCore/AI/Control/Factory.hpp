@@ -18,6 +18,7 @@ public:
     void Initialize();
     GameCore::AI::Control::Handle CreateContract(GameCore::AI::Control::ContractType contractType);
 private:
+    friend struct Manager;
     GameCore::AI::Control::Contract * CreateRawContract(GameCore::AI::Control::ContractType contractType);
 public:
     // XP2 declaration 0x201cc00

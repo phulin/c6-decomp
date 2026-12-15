@@ -16,9 +16,7 @@ public:
     // XP2 declaration 0x200c7a0
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::Research & controller) const override;
 protected:
-    // XP2 declaration 0x200c860
     void Read(Serialization::IStream & stream) override;
-    // XP2 declaration 0x200c950
     void Write(Serialization::OStream & stream) const override;
 public:
     ~TechResearchContract() override;

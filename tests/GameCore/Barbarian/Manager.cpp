@@ -3177,13 +3177,7 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x201ce00 Instance::Write
-// XP2 test 0x201ce70 Instance::Read
 
-// XP2 test 0x201cf80 Manager::Write
-// XP2 test 0x201d0c0 Manager::Read
-// XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
-// XP2 test 0x201dde0 Manager::InitializePostLoad
 
 // XP2 test 0x2833270 CampLocation::toString
 

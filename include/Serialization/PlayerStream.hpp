@@ -3,6 +3,7 @@
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Instance.hpp"
 
+namespace GameCore::AI { struct ValueManager; }
 namespace Simulation { struct PlayerCitiesStream; }
 namespace Simulation::Research::Stream { struct CultureCatalog; }
 
@@ -69,6 +70,8 @@ struct PlayerRecords {
     const PlayerQuestsStream* quests_stream = nullptr;
     const PlayerImprovementsStream* improvements_stream = nullptr;
     const PlayerPropertyStream* property_stream = nullptr;
+    // Supply the stream context to serialize the player's live AI control.
+    const GameCore::AI::ValueManager* control_definitions = nullptr;
 };
 
 struct PlayerStream {

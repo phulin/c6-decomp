@@ -1,4 +1,6 @@
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Control/Callbacks.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
 #include "MapComponentFixture.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -1923,6 +1925,18 @@ void test_player_body() {
     GameCore::Player::Bonuses bonuses{p};
     bonuses.Reset(rows);
     PlayerRecords records{groups, goodies, bonuses};
+    struct RestoreContext {
+        GameCore::Context::Instance* context = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~RestoreContext() { GameCore::Context::Globals::ms_pkCurrentContext = context; }
+    } restore;
+    Test::DefinitionContext live{f.game};
+    GameCore::AI::ValueManager values{};
+    GameCore::AI::Control::Callbacks callbacks;
+    GameCore::AI::Control::Manager manager;
+    p.ai_control = &manager;
+    manager.Initialize(&p);
+    manager.CreateController(&callbacks)->SetRunPriority(GameCore::AI::Control::ControlPriority{3});
+    records.control_definitions = &values;
     for (bool historical : {true, false}) {
         f.game.turn_state(5).alive = false;
         p.ever_alive = historical;
@@ -1959,7 +1973,7 @@ void test_player_body() {
         p.opposing_damage = {55, -3};
         p.properties[123].Set(512);
         auto expected = common;
-        if (historical) expected.insert(expected.end(), participant.begin(), participant.end());
+        if (historical) expected.insert(expected.end(), participant.begin() + 1, participant.end());
         expected.push_back(Part::properties);
         std::vector<Part> calls;
         std::size_t agenda_offset = 0;
@@ -2024,7 +2038,10 @@ void test_player_body() {
                    "influence map setup is the first call even for nonparticipants");
             influence = true;
         };
+        if (historical) manager.controllers.Clear();
         codec.ReadPlayer(archive, p, records, consume);
+        expect(manager.Find(0x10000) && manager.Find(0x10000)->GetRecruitPriority() ==
+               GameCore::AI::Control::ControlPriority{3}, "participant control restores the live recycled controller");
         expect(influence, "missing influence map setup");
         codec.initialize_influence_map = {};
         expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&

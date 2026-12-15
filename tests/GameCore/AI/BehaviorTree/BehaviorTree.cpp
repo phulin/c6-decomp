@@ -1834,6 +1834,12 @@ void AvailableUnits(World& w) {
 
 void Turns(World& w) {
     auto& m = w.trees;
+    w.control.listeners.clear();
+    w.control.update.clear();
+    w.control.finish.clear();
+    w.control.InitializePostLoad();
+    w.control.InitializePostLoad();
+    check(w.control.listeners.size() == 1 && w.control.update.size() == 1 && w.control.finish.size() == 1);
     check(m.GetOwner() == &w.player && &m.GetBlackboard() == &m.EditBlackboard());
     auto& last = m.install(7, "Notify", 1, normal);
     auto& first = m.install(65538, "Timed", 2, normal);

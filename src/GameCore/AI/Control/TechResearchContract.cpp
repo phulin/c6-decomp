@@ -1,3 +1,9 @@
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/Hash.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/AI/Control/TechResearchContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -133,106 +139,26 @@ void TechResearchContract::LogContract(GameCore::Interfaces::ILogFile1 * log, co
     xp2::unimplemented(0x200c7a0);
 }
 
-// XP2 pending 0x200c860
+// Linux XP2 RVA 0x200c860
 void TechResearchContract::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x200c860: push   r15
-    0x200c862: push   r14
-    0x200c864: push   r12
-    0x200c866: push   rbx
-    0x200c867: sub    rsp,0x18
-    0x200c86b: mov    rbx,rsi
-    0x200c86e: mov    r14,rdi
-    0x200c871: call   1f214d0 <GameCore::AI::Control::Contract::Read(Serialization::IStream&)@plt>
-    0x200c876: lea    rsi,[rsp+0x14]
-    0x200c87b: mov    rdi,rbx
-    0x200c87e: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x200c883: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x200c888: mov    edx,DWORD PTR [rsp+0x14]
-    0x200c88c: mov    DWORD PTR [rsp+0xc],0x2
-    0x200c894: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x200c89c: lea    rcx,[rsp+0xc]
-    0x200c8a1: lea    r8,[rsp+0x8]
-    0x200c8a6: mov    rdi,rbx
-    0x200c8a9: mov    rsi,rax
-    0x200c8ac: call   1ebbba0 <int Serialization::ReadHashToIndexVersioned<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> const&, int, int&&, int&&)@plt>
-    0x200c8b1: mov    DWORD PTR [rsp+0x10],eax
-    0x200c8b5: lea    r15,[r14+0x170]
-    0x200c8bc: lea    rsi,[rsp+0x10]
-    0x200c8c1: mov    rdi,r15
-    0x200c8c4: call   1f23dd0 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::operator=(GameCore::TechTypes&&)@plt>
-    0x200c8c9: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x200c8ce: mov    edx,DWORD PTR [rsp+0x14]
-    0x200c8d2: mov    DWORD PTR [rsp+0xc],0x2
-    0x200c8da: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x200c8e2: lea    rcx,[rsp+0xc]
-    0x200c8e7: lea    r8,[rsp+0x8]
-    0x200c8ec: mov    rdi,rbx
-    0x200c8ef: mov    rsi,rax
-    0x200c8f2: call   1ebbba0 <int Serialization::ReadHashToIndexVersioned<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> const&, int, int&&, int&&)@plt>
-    0x200c8f7: mov    DWORD PTR [rsp+0x10],eax
-    0x200c8fb: lea    r12,[r14+0x188]
-    0x200c902: lea    rsi,[rsp+0x10]
-    0x200c907: mov    rdi,r12
-    0x200c90a: call   1f23dd0 <FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>::operator=(GameCore::TechTypes&&)@plt>
-    0x200c90f: cmp    DWORD PTR [rsp+0x14],0x1
-    0x200c914: jne    200c92c
-    0x200c916: mov    rdi,rbx
-    0x200c919: mov    rsi,r15
-    0x200c91c: call   1e92d50 <Serialization::IStream& operator>><GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>(Serialization::IStream&, FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>&)@plt>
-    0x200c921: mov    rdi,rbx
-    0x200c924: mov    rsi,r12
-    0x200c927: call   1e92d50 <Serialization::IStream& operator>><GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>(Serialization::IStream&, FAutoVariable<GameCore::TechTypes, GameCore::AI::Control::TechResearchContract>&)@plt>
-    0x200c92c: add    r14,0x1a0
-    0x200c933: mov    rdi,rbx
-    0x200c936: mov    rsi,r14
-    0x200c939: call   1ef1cf0 <Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::TechResearchContract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract>&)@plt>
-    0x200c93e: add    rsp,0x18
-    0x200c942: pop    rbx
-    0x200c943: pop    r12
-    0x200c945: pop    r14
-    0x200c947: pop    r15
-    0x200c949: ret
-    */
-    xp2::unimplemented(0x200c860);
+    Contract::Read(stream);
+    auto& in = stream.bytes;
+    unsigned version;
+    Simulation::MessageStream::Read(in, version);
+    if (version != 2) throw std::invalid_argument("unsupported XP2 TechResearchContract version");
+    m_goalTech.edit() = TechTypes(Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions()));
+    m_nextTech.edit() = TechTypes(Serialization::ReadHashToIndex(in, Definitions::GetTechnologyDefinitions()));
+    Simulation::MessageStream::Read(in, m_bestController.m_value);
 }
 
-// XP2 pending 0x200c950
+// Linux XP2 RVA 0x200c950
 void TechResearchContract::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x200c950: push   rbp
-    0x200c951: push   r14
-    0x200c953: push   rbx
-    0x200c954: sub    rsp,0x10
-    0x200c958: mov    rbx,rsi
-    0x200c95b: mov    r14,rdi
-    0x200c95e: call   1e2a660 <GameCore::AI::Control::Contract::Write(Serialization::OStream&) const@plt>
-    0x200c963: mov    DWORD PTR [rsp+0xc],0x2
-    0x200c96b: lea    rsi,[rsp+0xc]
-    0x200c970: mov    rdi,rbx
-    0x200c973: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x200c978: mov    ebp,DWORD PTR [r14+0x180]
-    0x200c97f: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x200c984: mov    rdi,rbx
-    0x200c987: mov    esi,ebp
-    0x200c989: mov    rdx,rax
-    0x200c98c: call   1e4f5c0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> const&)@plt>
-    0x200c991: mov    ebp,DWORD PTR [r14+0x198]
-    0x200c998: call   1f7b1f0 <GameCore::Definitions::GetTechnologyDefinitions()@plt>
-    0x200c99d: mov    rdi,rbx
-    0x200c9a0: mov    esi,ebp
-    0x200c9a2: mov    rdx,rax
-    0x200c9a5: call   1e4f5c0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology> const&)@plt>
-    0x200c9aa: lea    rsi,[r14+0x1a0]
-    0x200c9b1: mov    rdi,rbx
-    0x200c9b4: call   1f23c10 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::TechResearchContract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::TechResearchContract> const&)@plt>
-    0x200c9b9: add    rsp,0x10
-    0x200c9bd: pop    rbx
-    0x200c9be: pop    r14
-    0x200c9c0: pop    rbp
-    0x200c9c1: ret
-    */
-    xp2::unimplemented(0x200c950);
+    Contract::Write(stream);
+    auto& out = stream.bytes;
+    Simulation::MessageStream::Write(out, 2u);
+    Serialization::WriteIndexToHash(out, unsigned(m_goalTech.m_value), Definitions::GetTechnologyDefinitions());
+    Serialization::WriteIndexToHash(out, unsigned(m_nextTech.m_value), Definitions::GetTechnologyDefinitions());
+    Simulation::MessageStream::Write(out, m_bestController.m_value);
 }
 
 // Linux XP2 RVA 0x200e660

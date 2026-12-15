@@ -33,7 +33,9 @@ public:
     ~Manager();
     void Initialize(GameCore::Player::Instance * player);
 private:
+    friend struct Control::Manager;
     void InitializeLists();
+    void bindTurns(bool postLoad);
     void InitializeArchive();
 public:
     void InitializePostLoad();

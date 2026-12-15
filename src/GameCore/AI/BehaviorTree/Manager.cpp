@@ -1,3 +1,4 @@
+#include <algorithm>
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -188,16 +189,8 @@ void Manager::InitializeLists() {
             }
         }
     }
-    auto& control = m_player->GetAiControlManager();
     connection = std::make_shared<int>();
-    const std::weak_ptr<int> live = connection;
-    control.listeners.emplace_back(GameCore::AI::Control::Manager::Listener{
-        [this, live](int priority, bool first, GameCore::Random&) {
-            if (!live.expired()) DoTurnActivate(static_cast<Control::ControlPriority>(priority), first);
-        }});
-    control.update.emplace_back([this, live](int priority) {
-        return live.expired() || DoTurn(static_cast<Control::ControlPriority>(priority));
-    });
+    bindTurns(false);
 
     m_aiEventSignal.Unsubscribe();
     m_connectionSignal.Unsubscribe();
@@ -210,6 +203,37 @@ void Manager::InitializeLists() {
     const auto changed = [this](int id) { OnPlayerConnectionChange(PlayerTypes{id}); };
     m_connectionSignal = signals.player_connected.SubscribeHandle(changed);
     m_disconnectionSignal = signals.player_disconnected.SubscribeHandle(changed);
+}
+
+// Activation and polling are also available to standalone tree hosts. XP2
+// adds the tree end callback after Homeland and Tactical during postload.
+void Manager::bindTurns(bool postLoad) {
+    if (!connection) return;
+    auto& control = m_player->GetAiControlManager();
+    const std::weak_ptr<int> live = connection;
+    auto activate = [this, live](int priority, bool first, GameCore::Random&) {
+        if (!live.expired()) DoTurnActivate(Control::ControlPriority{priority}, first);
+    };
+    auto poll = [this, live](int priority) {
+        return live.expired() || DoTurn(Control::ControlPriority{priority});
+    };
+    auto finish = [this, live](int priority) {
+        if (!live.expired() && priority >= 0) DoTurnEnd(Control::ControlPriority{priority});
+    };
+    using Listener = Control::Manager::Listener;
+    auto entry = std::find_if(control.listeners.begin(), control.listeners.end(), [](const auto& slot) {
+        const auto* fn = std::get_if<Listener>(&slot);
+        return fn && fn->template target<decltype(activate)>();
+    });
+    if (entry == control.listeners.end()) control.listeners.emplace_back(Listener{activate});
+    else *entry = Listener{activate};
+    auto update = std::find_if(control.update.begin(), control.update.end(), [](const auto& fn) {
+        return fn.template target<decltype(poll)>();
+    });
+    if (update == control.update.end()) control.update.emplace_back(poll);
+    else *update = poll;
+    std::erase_if(control.finish, [](const auto& fn) { return fn.template target<decltype(finish)>(); });
+    if (postLoad) control.finish.emplace_back(finish);
 }
 
 // Linux XP2 RVA 0x26e4860

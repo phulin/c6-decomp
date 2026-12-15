@@ -343,11 +343,15 @@ void Instance::InitializePostLoad() {
     auto& world = roster->player.world;
     auto& grants = world.cities.grants;
     const auto& post_load = grants.game.player_lifecycle.post_load;
-    if (post_load) {
+    {
         using enum Simulation::Initialization::PlayerPostLoad;
         for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
-                          religious, research, control})
-            post_load(step, GetID());
+                          religious, research, control}) {
+            if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
+                ai_control->InitializePostLoad();
+            else if (post_load)
+                post_load(step, GetID());
+        }
     }
     auto& units = *EditUnits();
     for (auto& unit : units.units.Native()) {

@@ -14,9 +14,7 @@ public:
     bool Update(const GameCore::AI::Economic & controller) override;
     bool Validate(const GameCore::AI::Economic & controller) const override;
 protected:
-    // XP2 declaration 0x200cec0
     void Read(Serialization::IStream & stream) override;
-    // XP2 declaration 0x200cf00
     void Write(Serialization::OStream & stream) const override;
 public:
     ~PurchasePlotContract() override;

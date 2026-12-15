@@ -4,5 +4,3 @@
 // XP2 test 0x200d0a0 DiplomaticActionContract::Execute
 // XP2 test 0x200d0f0 DiplomaticActionContract::Update
 // XP2 test 0x200d250 DiplomaticActionContract::Validate
-// XP2 test 0x200d2a0 DiplomaticActionContract::Read
-// XP2 test 0x200d330 DiplomaticActionContract::Write

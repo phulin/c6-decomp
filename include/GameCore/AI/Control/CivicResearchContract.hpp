@@ -14,9 +14,7 @@ public:
     bool Update(const GameCore::AI::CultureAi & controller) override;
     bool Validate(const GameCore::AI::CultureAi & controller) const override;
 protected:
-    // XP2 declaration 0x200cc90
     void Read(Serialization::IStream & stream) override;
-    // XP2 declaration 0x200cd10
     void Write(Serialization::OStream & stream) const override;
 public:
     ~CivicResearchContract() override;

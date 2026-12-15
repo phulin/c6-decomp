@@ -33,6 +33,9 @@
 #include "Serialization/UnitStream.hpp"
 
 #include "Serialization/RecycledStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/Context/Globals.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -663,7 +666,12 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             records.governor_stream->WriteGovernors(out);
         else if (part == PlayerPart::cultural_identity && records.governor_stream)
             records.governor_stream->WriteIdentity(out);
-        else if (part == PlayerPart::properties && records.property_stream)
+        else if (part == PlayerPart::control && records.control_definitions) {
+            if (!player.ai_control || player.ai_control->owner != &player)
+                throw std::invalid_argument("AI control binding differs from player");
+            Serialization::OStream stream{out, *records.control_definitions, {}};
+            player.GetAiControlManager().Write(stream);
+        } else if (part == PlayerPart::properties && records.property_stream)
             records.property_stream->WriteProperties(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
         if (!out) throw std::runtime_error("failed player component write");
@@ -754,7 +762,12 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             records.governor_stream->ReadGovernors(in);
         else if (part == PlayerPart::cultural_identity && records.governor_stream)
             records.governor_stream->ReadIdentity(in);
-        else if (part == PlayerPart::properties && records.property_stream)
+        else if (part == PlayerPart::control && records.control_definitions) {
+            if (!player.ai_control || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)
+                throw std::invalid_argument("AI control binding differs from player");
+            Serialization::IStream stream{in, *records.control_definitions, {}};
+            player.GetAiControlManager().Read(stream);
+        } else if (part == PlayerPart::properties && records.property_stream)
             records.property_stream->ReadProperties(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");

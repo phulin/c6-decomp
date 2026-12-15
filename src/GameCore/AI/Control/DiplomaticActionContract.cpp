@@ -1,3 +1,9 @@
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/Hash.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/AI/Control/DiplomaticActionContract.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 
@@ -211,78 +217,24 @@ bool DiplomaticActionContract::Validate(const GameCore::AI::Diplomatic & control
     xp2::unimplemented(0x200d250);
 }
 
-// XP2 pending 0x200d2a0
+// Linux XP2 RVA 0x200d2a0
 void DiplomaticActionContract::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x200d2a0: push   r14
-    0x200d2a2: push   rbx
-    0x200d2a3: sub    rsp,0x18
-    0x200d2a7: mov    r14,rsi
-    0x200d2aa: mov    rbx,rdi
-    0x200d2ad: call   1f214d0 <GameCore::AI::Control::Contract::Read(Serialization::IStream&)@plt>
-    0x200d2b2: lea    rsi,[rsp+0x8]
-    0x200d2b7: mov    rdi,r14
-    0x200d2ba: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x200d2bf: lea    rsi,[rbx+0x170]
-    0x200d2c6: mov    rdi,r14
-    0x200d2c9: call   1fb1750 <Serialization::IStream& operator>><GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>(Serialization::IStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>&)@plt>
-    0x200d2ce: call   1f4fa60 <GameCore::Definitions::GetDiplomaticActionDefinitions()@plt>
-    0x200d2d3: mov    edx,DWORD PTR [rsp+0x8]
-    0x200d2d7: mov    DWORD PTR [rsp+0x10],0x2
-    0x200d2df: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x200d2e7: lea    rcx,[rsp+0x10]
-    0x200d2ec: lea    r8,[rsp+0xc]
-    0x200d2f1: mov    rdi,r14
-    0x200d2f4: mov    rsi,rax
-    0x200d2f7: call   1e9f410 <int Serialization::ReadHashToIndexVersioned<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction> const&, int, int&&, int&&)@plt>
-    0x200d2fc: mov    DWORD PTR [rsp+0x14],eax
-    0x200d300: add    rbx,0x188
-    0x200d307: lea    rsi,[rsp+0x14]
-    0x200d30c: mov    rdi,rbx
-    0x200d30f: call   1e4d4e0 <FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>::operator=(GameCore::AI::DiplomaticActions&&)@plt>
-    0x200d314: cmp    DWORD PTR [rsp+0x8],0x1
-    0x200d319: ja     200d326
-    0x200d31b: mov    rdi,r14
-    0x200d31e: mov    rsi,rbx
-    0x200d321: call   1e7bdb0 <Serialization::IStream& operator>><GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>(Serialization::IStream&, FAutoVariable<GameCore::AI::DiplomaticActions, GameCore::AI::Control::DiplomaticActionContract>&)@plt>
-    0x200d326: add    rsp,0x18
-    0x200d32a: pop    rbx
-    0x200d32b: pop    r14
-    0x200d32d: ret
-    */
-    xp2::unimplemented(0x200d2a0);
+    Contract::Read(stream);
+    auto& in = stream.bytes;
+    unsigned version;
+    Simulation::MessageStream::Read(in, version);
+    if (version != 2) throw std::invalid_argument("unsupported XP2 DiplomaticActionContract version");
+    Simulation::MessageStream::Read(in, m_enemy.m_value);
+    m_action.edit() = DiplomaticActions(Serialization::ReadHashToIndex(in, Definitions::GetDiplomaticActionDefinitions()));
 }
 
-// XP2 pending 0x200d330
+// Linux XP2 RVA 0x200d330
 void DiplomaticActionContract::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x200d330: push   rbp
-    0x200d331: push   r14
-    0x200d333: push   rbx
-    0x200d334: sub    rsp,0x10
-    0x200d338: mov    rbx,rsi
-    0x200d33b: mov    r14,rdi
-    0x200d33e: call   1e2a660 <GameCore::AI::Control::Contract::Write(Serialization::OStream&) const@plt>
-    0x200d343: mov    DWORD PTR [rsp+0xc],0x2
-    0x200d34b: lea    rsi,[rsp+0xc]
-    0x200d350: mov    rdi,rbx
-    0x200d353: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x200d358: lea    rsi,[r14+0x170]
-    0x200d35f: mov    rdi,rbx
-    0x200d362: call   1f35540 <Serialization::OStream& operator<< <GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>(Serialization::OStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract> const&)@plt>
-    0x200d367: mov    ebp,DWORD PTR [r14+0x198]
-    0x200d36e: call   1f4fa60 <GameCore::Definitions::GetDiplomaticActionDefinitions()@plt>
-    0x200d373: mov    rdi,rbx
-    0x200d376: mov    esi,ebp
-    0x200d378: mov    rdx,rax
-    0x200d37b: call   1e25d30 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::DiplomaticAction> const&)@plt>
-    0x200d380: add    rsp,0x10
-    0x200d384: pop    rbx
-    0x200d385: pop    r14
-    0x200d387: pop    rbp
-    0x200d388: ret
-    */
-    xp2::unimplemented(0x200d330);
+    Contract::Write(stream);
+    auto& out = stream.bytes;
+    Simulation::MessageStream::Write(out, 2u);
+    Simulation::MessageStream::Write(out, m_enemy.m_value);
+    Serialization::WriteIndexToHash(out, unsigned(m_action.m_value), Definitions::GetDiplomaticActionDefinitions());
 }
 
 // Linux XP2 RVA 0x200e810

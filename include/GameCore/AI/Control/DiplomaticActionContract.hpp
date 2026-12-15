@@ -18,9 +18,7 @@ public:
     // XP2 declaration 0x200d250
     bool Validate(const GameCore::AI::Diplomatic & controller) const override;
 protected:
-    // XP2 declaration 0x200d2a0
     void Read(Serialization::IStream & stream) override;
-    // XP2 declaration 0x200d330
     void Write(Serialization::OStream & stream) const override;
 public:
     ~DiplomaticActionContract() override;

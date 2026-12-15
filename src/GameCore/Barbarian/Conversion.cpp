@@ -192,7 +192,11 @@ void TribeConversion::ConvertTribeToMinorCiv(GameCore::Barbarian::Instance* trib
         if (!replacement) throw std::logic_error("clan conversion requires a transferred unit");
         grants.players.at(replacement->owner).movement.units.at(replacement->id).SetOriginalOwner(owner);
     }
-    game.effects.Run(Step::ai_post_load, owner);
+    auto& actor = game.players.at(owner);
+    if (actor.ai_control && actor.ai_control->owner == &actor && actor.ai_control->IsInitialized())
+        actor.GetAiControlManager().InitializePostLoad();
+    else
+        game.effects.Run(Step::ai_post_load, owner);
     game.GetSignals().barbarian_tribe_converted_to_civ.Emit(tribe, owner);
     if (!game.visibility) throw std::logic_error("clan conversion requires player visibility");
     for (Simulation::Initialization::Id id : game.lists.alive) {

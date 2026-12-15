@@ -1340,7 +1340,13 @@ void Initializer::InitializeAISystems() {
         active && active->HasGlobalAi() && active->GetGlobalAi().IsInitialized() &&
         GameCore::Context::Globals::GetContext() && &GameCore::Context::Globals::GetContext()->stream.game == this)
         active->GetGlobalAi().InitializeAiSystems();
-    for (Id id : lists.alive) effects.Run(Step::ai_post_load, id);
+    for (Id id : lists.alive) {
+        auto& actor = players.at(id);
+        if (actor.ai_control && actor.ai_control->owner == &actor && actor.ai_control->IsInitialized())
+            actor.GetAiControlManager().InitializePostLoad();
+        else
+            effects.Run(Step::ai_post_load, id);
+    }
     for (Id id : lists.barbarians) {
         for (Id other : lists.ever_alive) {
             const auto level = config.slots[other].level;

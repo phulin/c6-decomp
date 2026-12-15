@@ -57,161 +57,23 @@ UnitRequestContract::~UnitRequestContract() {
     m_unitCreatedHandle.Unsubscribe();
 }
 
-// XP2 pending 0x2009d10
+// Linux XP2 RVA 0x2009d10
 void UnitRequestContract::InitializePostLoad() {
-    /* XP2 assembly
-    0x2009d10: push   r15
-    0x2009d12: push   r14
-    0x2009d14: push   r13
-    0x2009d16: push   r12
-    0x2009d18: push   rbx
-    0x2009d19: sub    rsp,0xa0
-    0x2009d20: mov    rbx,rdi
-    0x2009d23: lea    rdi,[rbx+0x1d0]
-    0x2009d2a: lea    rsi,[rip+0xdf438f]        # 2dfe0c0 <GameCore::INVALID_ID>
-    0x2009d31: call   1f21ab0 <FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>::operator!=(unsigned int const&) const@plt>
-    0x2009d36: test   al,al
-    0x2009d38: je     2009ee4
-    0x2009d3e: mov    rdi,rbx
-    0x2009d41: call   1fae220 <GameCore::AI::Control::Contract::GetProgress() const@plt>
-    0x2009d46: cmp    eax,0x5
-    0x2009d49: jne    2009ee4
-    0x2009d4f: mov    rdi,rbx
-    0x2009d52: call   1f6e810 <GameCore::AI::Control::Contract::GetPlayer() const@plt>
-    0x2009d57: mov    edi,eax
-    0x2009d59: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2009d5e: mov    r14,rax
-    0x2009d61: lea    rdi,[rbx+0x188]
-    0x2009d68: mov    DWORD PTR [rsp],0xffffffff
-    0x2009d6f: mov    rsi,rsp
-    0x2009d72: call   1fae500 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::BuildingTypes const&) const@plt>
-    0x2009d77: test   al,al
-    0x2009d79: je     2009de2
-    0x2009d7b: lea    r15,[rbx+0x210]
-    0x2009d82: mov    rdi,r15
-    0x2009d85: call   1eac260 <GameCore::Message::Handle::get() const@plt>
-    0x2009d8a: test   rax,rax
-    0x2009d8d: jne    2009de2
-    0x2009d8f: mov    rdi,r14
-    0x2009d92: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2009d97: lea    r12,[rax+0x90]
-    0x2009d9e: mov    rdx,QWORD PTR [rip+0x1b0683b]        # 3b105e0 <GameCore::AI::Control::UnitRequestContract::BuildingCreated(GameCore::BuildingTypes, unsigned int)+0x1b06670>
-    0x2009da5: lea    r13,[rsp+0x70]
-    0x2009daa: xor    ecx,ecx
-    0x2009dac: mov    rdi,r13
-    0x2009daf: mov    rsi,rbx
-    0x2009db2: call   1ec36c0 <std::__1::function<void (GameCore::BuildingTypes, unsigned int)> GameCore::Message::Slot<GameCore::AI::Control::UnitRequestContract, void, GameCore::BuildingTypes, unsigned int>(GameCore::AI::Control::UnitRequestContract*, void (GameCore::AI::Control::UnitRequestContract::*)(GameCore::BuildingTypes, unsigned int))@plt>
-    0x2009db7: mov    rdi,rsp
-    0x2009dba: mov    rsi,r12
-    0x2009dbd: mov    rdx,r13
-    0x2009dc0: call   1eaba30 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::BuildingTypes, unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::BuildingTypes, unsigned int)>)@plt>
-    0x2009dc5: mov    rsi,rsp
-    0x2009dc8: mov    rdi,r15
-    0x2009dcb: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2009dd0: mov    rdi,rsp
-    0x2009dd3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2009dd8: lea    rdi,[rsp+0x70]
-    0x2009ddd: call   1f47120 <std::__1::function<void (GameCore::BuildingTypes, unsigned int)>::~function()@plt>
-    0x2009de2: lea    rdi,[rbx+0x170]
-    0x2009de9: mov    DWORD PTR [rsp],0xffffffff
-    0x2009df0: mov    rsi,rsp
-    0x2009df3: call   1ef2530 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::UnitTypes const&) const@plt>
-    0x2009df8: test   al,al
-    0x2009dfa: je     2009e63
-    0x2009dfc: lea    r15,[rbx+0x200]
-    0x2009e03: mov    rdi,r15
-    0x2009e06: call   1eac260 <GameCore::Message::Handle::get() const@plt>
-    0x2009e0b: test   rax,rax
-    0x2009e0e: jne    2009e63
-    0x2009e10: mov    rdi,r14
-    0x2009e13: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2009e18: lea    r12,[rax+0xc0]
-    0x2009e1f: mov    rdx,QWORD PTR [rip+0x1b00efa]        # 3b0ad20 <GameCore::AI::Control::UnitRequestContract::UnitCreated(GameCore::Unit::Instance*, unsigned int)+0x1b00d70>
-    0x2009e26: lea    r13,[rsp+0x40]
-    0x2009e2b: xor    ecx,ecx
-    0x2009e2d: mov    rdi,r13
-    0x2009e30: mov    rsi,rbx
-    0x2009e33: call   1f22230 <std::__1::function<void (GameCore::Unit::Instance*, unsigned int)> GameCore::Message::Slot<GameCore::AI::Control::UnitRequestContract, void, GameCore::Unit::Instance*, unsigned int>(GameCore::AI::Control::UnitRequestContract*, void (GameCore::AI::Control::UnitRequestContract::*)(GameCore::Unit::Instance*, unsigned int))@plt>
-    0x2009e38: mov    rdi,rsp
-    0x2009e3b: mov    rsi,r12
-    0x2009e3e: mov    rdx,r13
-    0x2009e41: call   1e761f0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*, unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*, unsigned int)>)@plt>
-    0x2009e46: mov    rsi,rsp
-    0x2009e49: mov    rdi,r15
-    0x2009e4c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2009e51: mov    rdi,rsp
-    0x2009e54: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2009e59: lea    rdi,[rsp+0x40]
-    0x2009e5e: call   1fa8710 <std::__1::function<void (GameCore::Unit::Instance*, unsigned int)>::~function()@plt>
-    0x2009e63: lea    rdi,[rbx+0x1a0]
-    0x2009e6a: mov    DWORD PTR [rsp],0xffffffff
-    0x2009e71: mov    rsi,rsp
-    0x2009e74: call   1f32830 <FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>::operator!=(GameCore::DistrictTypes const&) const@plt>
-    0x2009e79: test   al,al
-    0x2009e7b: je     2009ee4
-    0x2009e7d: lea    r15,[rbx+0x220]
-    0x2009e84: mov    rdi,r15
-    0x2009e87: call   1eac260 <GameCore::Message::Handle::get() const@plt>
-    0x2009e8c: test   rax,rax
-    0x2009e8f: jne    2009ee4
-    0x2009e91: mov    rdi,r14
-    0x2009e94: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2009e99: lea    r14,[rax+0xa8]
-    0x2009ea0: mov    rdx,QWORD PTR [rip+0x1b03251]        # 3b0d0f8 <GameCore::AI::Control::UnitRequestContract::DistrictCreated(GameCore::DistrictTypes, unsigned int)+0x1b03058>
-    0x2009ea7: lea    r12,[rsp+0x10]
-    0x2009eac: xor    ecx,ecx
-    0x2009eae: mov    rdi,r12
-    0x2009eb1: mov    rsi,rbx
-    0x2009eb4: call   1f1bd20 <std::__1::function<void (GameCore::DistrictTypes, unsigned int)> GameCore::Message::Slot<GameCore::AI::Control::UnitRequestContract, void, GameCore::DistrictTypes, unsigned int>(GameCore::AI::Control::UnitRequestContract*, void (GameCore::AI::Control::UnitRequestContract::*)(GameCore::DistrictTypes, unsigned int))@plt>
-    0x2009eb9: mov    rdi,rsp
-    0x2009ebc: mov    rsi,r14
-    0x2009ebf: mov    rdx,r12
-    0x2009ec2: call   1e2dbf0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::DistrictTypes, unsigned int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::DistrictTypes, unsigned int)>)@plt>
-    0x2009ec7: mov    rsi,rsp
-    0x2009eca: mov    rdi,r15
-    0x2009ecd: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2009ed2: mov    rdi,rsp
-    0x2009ed5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2009eda: lea    rdi,[rsp+0x10]
-    0x2009edf: call   1fa3210 <std::__1::function<void (GameCore::DistrictTypes, unsigned int)>::~function()@plt>
-    0x2009ee4: mov    rdi,rbx
-    0x2009ee7: call   1f26400 <GameCore::AI::Control::Contract::InitializePostLoad()@plt>
-    0x2009eec: add    rsp,0xa0
-    0x2009ef3: pop    rbx
-    0x2009ef4: pop    r12
-    0x2009ef6: pop    r13
-    0x2009ef8: pop    r14
-    0x2009efa: pop    r15
-    0x2009efc: ret
-    0x2009efd: mov    rbx,rax
-    0x2009f00: mov    rdi,rsp
-    0x2009f03: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2009f08: jmp    2009f0d
-    0x2009f0a: mov    rbx,rax
-    0x2009f0d: lea    rdi,[rsp+0x10]
-    0x2009f12: call   1fa3210 <std::__1::function<void (GameCore::DistrictTypes, unsigned int)>::~function()@plt>
-    0x2009f17: mov    rdi,rbx
-    0x2009f1a: call   1f76d40 <_Unwind_Resume@plt>
-    0x2009f1f: mov    rbx,rax
-    0x2009f22: mov    rdi,rsp
-    0x2009f25: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2009f2a: jmp    2009f2f
-    0x2009f2c: mov    rbx,rax
-    0x2009f2f: lea    rdi,[rsp+0x40]
-    0x2009f34: call   1fa8710 <std::__1::function<void (GameCore::Unit::Instance*, unsigned int)>::~function()@plt>
-    0x2009f39: mov    rdi,rbx
-    0x2009f3c: call   1f76d40 <_Unwind_Resume@plt>
-    0x2009f41: mov    rbx,rax
-    0x2009f44: mov    rdi,rsp
-    0x2009f47: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2009f4c: jmp    2009f51
-    0x2009f4e: mov    rbx,rax
-    0x2009f51: lea    rdi,[rsp+0x70]
-    0x2009f56: call   1f47120 <std::__1::function<void (GameCore::BuildingTypes, unsigned int)>::~function()@plt>
-    0x2009f5b: mov    rdi,rbx
-    0x2009f5e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2009d10);
+    if (m_requiredCity.m_value != UINT32_MAX && GetProgress() == ContractProgress::CP_IN_PROGRESS) {
+        auto& player = Context::Globals::GetPlayer(GetPlayer());
+        instance = &player;
+        auto& signals = player.GetSignals();
+        if (GetBuilding() != BuildingTypes{-1} && !m_buildingCreatedHandle.get())
+            m_buildingCreatedHandle = signals.building_created_in_city.SubscribeHandle(
+                [this](int type, unsigned city) { BuildingCreated(BuildingTypes(type), city); });
+        if (GetUnit() != UnitTypes{-1} && !m_unitCreatedHandle.get())
+            m_unitCreatedHandle = signals.unit_created_in_city.SubscribeHandle(
+                [this](Unit::Instance* unit, unsigned city) { UnitCreated(unit, city); });
+        if (GetDistrict() != DistrictTypes{-1} && !m_districtCreatedHandle.get())
+            m_districtCreatedHandle = signals.district_created_in_city.SubscribeHandle(
+                [this](int type, unsigned city) { DistrictCreated(DistrictTypes(type), city); });
+    }
+    Contract::InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x2009f70

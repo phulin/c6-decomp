@@ -17,7 +17,6 @@ private:
     UnitRequestContract();
 public:
     ~UnitRequestContract() override;
-    // XP2 declaration 0x2009d10
     void InitializePostLoad() override;
 private:
     void BuildingCreated(GameCore::BuildingTypes building, unsigned cityId);
