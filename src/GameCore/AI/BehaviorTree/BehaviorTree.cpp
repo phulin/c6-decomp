@@ -10,6 +10,8 @@
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/FindAvailableUnitNode.hpp"
+#include "GameCore/AI/BehaviorTree/IsAtWarNode.hpp"
+#include "GameCore/AI/BehaviorTree/LockUnitsNode.hpp"
 #include "GameCore/AI/BehaviorTree/MakeFormationNode.hpp"
 #include "GameCore/AI/BehaviorTree/MoveUnitNode.hpp"
 #include "GameCore/AI/BehaviorTree/NavalChooseTargetDecorator.hpp"
@@ -2164,6 +2166,8 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_BARBARIAN_SPAWN).leaf = BarbarianSpawnRateNode::Update;
     slot(NT_FIND_TARGETS).decision = FindTargetsNode::Update;
     slot(NT_FINDUNIT).decision = FindAvailableUnitNode::Update;
+    slot(NT_IS_AT_WAR).decision = IsAtWarNode::Update;
+    slot(NT_LOCK_UNITS).decision = LockUnitsNode::Update;
     slot(NT_RECRUIT_UNITS).decision = RecruitUnitsNode::Update;
     slot(NT_RECRUIT_UNITS).execute = RecruitUnitsNode::Execute;
     slot(NT_BARBARIAN_RECRUIT).decision = BarbarianRecruitNode::Update;

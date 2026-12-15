@@ -20,9 +20,19 @@ enum class NODE_TYPE : int {
     NT_OPERATION_IS_READY, NT_OPERATION_CHANGE_TARGET, NT_FIND_TARGETS, NT_MAKE_FORMATION, NT_MOVEUNIT,
     NT_DECODE_TRIGGER, NT_PROTECT_UNIT, NT_OPERATION_MOVE, NT_OPERATION_CITY_ATTACK, NT_OPERATION_MOVE_ATTACK,
     NT_OPERATION_PROTECT, NT_OPERATION_PILLAGE, NT_OPERATION_SIEGE_CITY, NT_RECRUIT_UNITS, NT_CITY_THREATENED,
-    NT_CONTRACT_DECORATOR, NT_OPERATION_ATTACK, NT_NAVAL_CHOOSE_TARGET, NT_NAVAL_PATROL, NT_NAVAL_PILLAGE, Count
+    NT_CONTRACT_DECORATOR, NT_OPERATION_ATTACK, NT_NAVAL_CHOOSE_TARGET, NT_NAVAL_PATROL, NT_NAVAL_PILLAGE,
+    NT_LOCK_UNITS, NT_IS_AT_WAR, Count
 };
 
+struct LockUnitsData {
+    SharedData<const bool> Lock, SendReadySignal;
+};
+struct IsAtWarData {
+    SharedData<int> MinimumNeeded;
+    SharedData<bool> IncludeBarbarians;
+    SharedData<const bool> WithOperationTarget, SkipMinors;
+    int CurrentWars{};
+};
 struct DecisionState {
     unsigned Parent{}, Jump{}, FirstChild{}, LastChild{}, StartAt{};
 };
@@ -193,7 +203,7 @@ public:
                  FindUnitsData, OperationChangeTargetData, FindTargetsData, MakeFormationData, MoveUnitData,
                  DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData,
                  OperationProtectUnitsData, OperationPillageData, RecruitUnitsData, ContractData,
-                 NavalChooseTargetData, SharedData<const std::string>> value;
+                 NavalChooseTargetData, SharedData<const std::string>, LockUnitsData, IsAtWarData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

@@ -279,6 +279,22 @@ struct CampAttackRules {
                 (0, 2, 'Upgrade Units', NULL, '1', NULL),
                 (3, 4, 'Upgrade Units', NULL, '0', NULL);
         )");
+        // Isolate Early City Assault decisions 14 and 18 with their stock
+        // fields. The sequence here omits intervening diplomacy and waiting.
+        if (events) execute(R"(
+            INSERT INTO BehaviorTrees VALUES ('Assault Decisions');
+            INSERT INTO NodeDefinitions(NodeType, NodeId, ShapeId) VALUES ('Lock Units',46,2), ('Is At War',40,2);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Lock Units',0,'bool'), ('Lock Units',1,'bool'), ('Is At War',0,'int'),
+                ('Is At War',1,'bool'), ('Is At War',2,'bool'), ('Is At War',3,'bool');
+            INSERT INTO BehaviorTreeNodes VALUES
+                ('Assault Decisions',0,3,'Sequence'), ('Assault Decisions',1,0,'Lock Units'),
+                ('Assault Decisions',2,0,'Is At War');
+            INSERT INTO TreeData VALUES
+                (0,1,'Assault Decisions',NULL,'1',NULL), (1,1,'Assault Decisions',NULL,'1',NULL),
+                (0,2,'Assault Decisions',NULL,'1',NULL), (1,2,'Assault Decisions',NULL,'0',NULL),
+                (2,2,'Assault Decisions',NULL,'1',NULL);
+        )");
         context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         DefinitionCollectionBuilder builder(context.GetGameplayDatabase());
         auto& repo = *context.m_pkDefinitions;

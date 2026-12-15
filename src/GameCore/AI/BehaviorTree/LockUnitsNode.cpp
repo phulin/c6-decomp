@@ -1,72 +1,25 @@
 #include "GameCore/AI/BehaviorTree/LockUnitsNode.hpp"
+#include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
+#include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Player/EventManager.hpp"
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26dd900
-GameCore::AI::BehaviorTree::ACTION_STATE LockUnitsNode::Update(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE currentState, bool runFromDeferred, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
-    /* XP2 assembly
-    0x26dd900: push   rbp
-    0x26dd901: push   r15
-    0x26dd903: push   r14
-    0x26dd905: push   r12
-    0x26dd907: push   rbx
-    0x26dd908: mov    rbx,r8
-    0x26dd90b: mov    r14,rcx
-    0x26dd90e: mov    rbp,rdi
-    0x26dd911: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26dd916: test   rax,rax
-    0x26dd919: je     26dd928
-    0x26dd91b: mov    rdi,rbp
-    0x26dd91e: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26dd923: cmp    BYTE PTR [rax],0x0
-    0x26dd926: je     26dd92c
-    0x26dd928: xor    esi,esi
-    0x26dd92a: jmp    26dd931
-    0x26dd92c: mov    esi,0x1
-    0x26dd931: mov    rdi,rbx
-    0x26dd934: call   1f8ee90 <GameCore::AI::BehaviorTree::BehaviorTree::SetAllowRecruiting(bool)@plt>
-    0x26dd939: add    rbp,0x10
-    0x26dd93d: mov    rdi,rbp
-    0x26dd940: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26dd945: mov    r15d,0x1
-    0x26dd94b: test   rax,rax
-    0x26dd94e: je     26dd9b3
-    0x26dd950: mov    rdi,rbp
-    0x26dd953: call   1e1ed50 <GameCore::AI::BehaviorTree::SharedData<bool const>::Get()@plt>
-    0x26dd958: cmp    BYTE PTR [rax],0x0
-    0x26dd95b: je     26dd9b3
-    0x26dd95d: mov    rdi,rbx
-    0x26dd960: call   1e0f690 <GameCore::AI::BehaviorTree::BehaviorTree::GetOperation() const@plt>
-    0x26dd965: mov    rbx,rax
-    0x26dd968: test   rbx,rbx
-    0x26dd96b: je     26dd9ad
-    0x26dd96d: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x26dd972: mov    rdi,rax
-    0x26dd975: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x26dd97a: lea    r12,[rax+0x1080]
-    0x26dd981: mov    rdi,rbx
-    0x26dd984: call   1ec51a0 <GameCore::AI::Operation::Operation::GetEnemyPlayer() const@plt>
-    0x26dd989: mov    ebp,eax
-    0x26dd98b: mov    rdi,rbx
-    0x26dd98e: call   1e56030 <GameCore::AI::Operation::Operation::GetOpDef() const@plt>
-    0x26dd993: mov    rdi,rax
-    0x26dd996: call   1f94de0 <String::Base<(String::Encoding)0>::c_str() const@plt>
-    0x26dd99b: mov    rdi,r12
-    0x26dd99e: mov    rsi,r14
-    0x26dd9a1: mov    edx,ebp
-    0x26dd9a3: mov    rcx,rax
-    0x26dd9a6: call   1f72450 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Player::Instance const&, GameCore::PlayerTypes, char const*), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::Player::Instance const&, GameCore::PlayerTypes, char const*)@plt>
-    0x26dd9ab: jmp    26dd9b3
-    0x26dd9ad: mov    r15d,0x4
-    0x26dd9b3: mov    eax,r15d
-    0x26dd9b6: pop    rbx
-    0x26dd9b7: pop    r12
-    0x26dd9b9: pop    r14
-    0x26dd9bb: pop    r15
-    0x26dd9bd: pop    rbp
-    0x26dd9be: ret
-    */
-    xp2::unimplemented(0x26dd900);
+// Linux XP2 RVA 0x26dd900
+ACTION_STATE LockUnitsNode::Update(NodeData& data, ACTION_STATE, bool, const Player::Instance& owner, BehaviorTree& currentTree) {
+    using enum ACTION_STATE;
+    auto& state = data.get<LockUnitsData>();
+    const auto* lock = state.Lock.Get();
+    currentTree.SetAllowRecruiting(lock && !*lock);
+    const auto* signal = state.SendReadySignal.Get();
+    if (signal && *signal) {
+        const auto* operation = currentTree.GetOperation();
+        if (!operation) return BT_ERROR;
+        owner.game->GetSignals().ai_begin_military_operation.Emit(
+            owner, int(operation->GetEnemyPlayer()), operation->GetOpDef().OpName.c_str());
+    }
+    return BT_SUCCESS;
 }
 
 // XP2 pending 0x26dd9c0

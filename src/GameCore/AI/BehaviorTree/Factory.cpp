@@ -735,6 +735,8 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_MOVEUNIT: def.Data.value.emplace<MoveUnitData>(); break;
         case NT_FIND_TARGETS: def.Data.value.emplace<FindTargetsData>(); break;
         case NT_UPGRADE_UNITS: def.Data.value.emplace<UpgradeUnitsData>(); break;
+        case NT_LOCK_UNITS: def.Data.value.emplace<LockUnitsData>(); break;
+        case NT_IS_AT_WAR: def.Data.value.emplace<IsAtWarData>(); break;
         case NT_MAKE_FORMATION: def.Data.value.emplace<MakeFormationData>(); break;
         case NT_TURNLIMIT_DECORATOR: def.Data.value.emplace<TurnLimitData>(); break;
         case NT_RECRUIT_UNITS: def.Data.value.emplace<RecruitUnitsData>(); break;
@@ -865,6 +867,14 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.Release);
             visit(d.AllowDanger);
             visit(d.Range);
+        } else if constexpr (std::is_same_v<T, LockUnitsData>) {
+            visit(d.Lock);
+            visit(d.SendReadySignal);
+        } else if constexpr (std::is_same_v<T, IsAtWarData>) {
+            visit(d.MinimumNeeded);
+            visit(d.IncludeBarbarians);
+            visit(d.WithOperationTarget);
+            visit(d.SkipMinors);
         } else if constexpr (std::is_same_v<T, MakeFormationData>) {
             visit(d.DestroyFormation);
             visit(d.CombatUnitTag);

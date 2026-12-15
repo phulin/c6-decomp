@@ -1424,6 +1424,72 @@ void clans() {
           f.rng.calls == 2 && f.rng.seed == 2524885223u, "duplicate theft still rolls cooldown jitter");
 }
 
+void assault_decisions(Test::ConstructionFixture& world, GameCore::Game::DiplomaticRelations& relations) {
+    namespace bt = GameCore::AI::BehaviorTree;
+    using enum bt::ACTION_STATE;
+    auto& game = world.game;
+    auto& owner = game.players[2];
+    auto& military = owner.GetMilitaryAI();
+    auto& trees = owner.GetBehaviorTreeManager();
+    auto def = military.allowedOperations()[3];
+    check(def.OpName == "Wartime Attack Enemy City" && def.BehaviorTreeName == "Early City Assault",
+          "stock wartime assault row");
+    def.BehaviorTreeName = "Assault Decisions";
+    auto* operation = military.StartMilitaryOperation(def, GameCore::PlayerTypes{1}, {6, 6}, {5, 6});
+    check(operation && operation->IsActive(), "start the two assault decisions under a live controller");
+    auto* tree = trees.FindById(operation->GetTreeManagerId());
+    check(tree && tree->CanRecruit() && tree->m_numNodes == 3, "assault can recruit before the lock");
+    for (int i : {1, 2}) {
+        auto& node = tree->m_definitions[i];
+        node.Data.SyncNodeData(node.NodeType, trees.EditBlackboard());
+    }
+    auto& lock = tree->m_definitions[1].Data.get<bt::LockUnitsData>();
+    auto& war = tree->m_definitions[2].Data.get<bt::IsAtWarData>();
+    auto decide = [&](unsigned slot) {
+        return tree->UpdateNode(slot, owner, tree->m_definitions[slot], tree->m_decisionStates[slot]);
+    };
+    int ready = 0;
+    auto signal = game.GetSignals().ai_begin_military_operation.SubscribeHandle(
+        [&](const auto& actor, int enemy, const char* name) {
+            check(&actor == &owner && enemy == 1 && def.OpName == name && !tree->CanRecruit(),
+                  "lock precedes the readiness notification with operation name and opponent");
+            ++ready;
+        });
+    check(tree->Update(def.Priority) && tree->GetActionState() == BT_SUCCESS && ready == 1 &&
+          !tree->CanRecruit() && war.CurrentWars == 1, "stock readiness fields permit the current war");
+    const auto target = relations.index(2, 1);
+    const auto barbarian = relations.index(2, 0);
+    const int prior = std::exchange(relations.war_types[barbarian], 0);
+    const int previous = std::exchange(relations.war_types[target], -1);
+    check(decide(2) == BT_FAILURE && !war.CurrentWars, "war against barbarians does not satisfy the target gate");
+    *war.IncludeBarbarians.Get() = true;
+    check(decide(2) == BT_FAILURE && !war.CurrentWars, "no wars count until the selected opponent is at war");
+    relations.war_types[target] = previous;
+    *war.MinimumNeeded.Get() = 2;
+    check(decide(2) == BT_SUCCESS && war.CurrentWars == 2, "later opponents count once the target matched");
+    std::swap(game.lists.alive[0], game.lists.alive[1]);
+    check(decide(2) == BT_FAILURE && war.CurrentWars == 1, "earlier opponents do not count retroactively");
+    std::swap(game.lists.alive[0], game.lists.alive[1]);
+    relations.war_types[barbarian] = prior;
+
+    auto* flags = trees.EditBlackboard().GetList<bool>(bt::DataTypes::BOOL_DATA);
+    const int boolean = int(bt::DataTypes::BOOL_DATA);
+    war.SkipMinors.Initialize(flags, boolean, flags->emplace(false));
+    check(decide(2) == BT_SUCCESS && !war.CurrentWars,
+          "XP2 checks the fourth binding then rereads the third value for nonmajor opponents");
+    flags->at(lock.Lock.Index()) = false;
+    flags->at(lock.SendReadySignal.Index()) = false;
+    check(decide(1) == BT_SUCCESS && tree->CanRecruit() && ready == 1, "explicit unlock without a readiness signal");
+    const auto id = std::exchange(tree->m_operationId, UINT32_MAX);
+    flags->at(lock.Lock.Index()) = true;
+    flags->at(lock.SendReadySignal.Index()) = true;
+    check(decide(1) == BT_ERROR && !tree->CanRecruit() && ready == 1 && decide(2) == BT_ERROR,
+          "missing operation still locks recruitment but cannot signal or test the selected opponent");
+    tree->m_operationId = id;
+    trees.DoTurnEnd(def.Priority);
+    check(!military.GetAllOperations().size(), "completed temporary decisions retire their operation");
+}
+
 void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& contacts,
                            const GameCore::AI::Operation::OperationDef& camp) {
     using GameCore::PlayerTypes;
@@ -2086,6 +2152,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         refresh();
         check(defense.NeedsMoreMilitary() && subjects.size() == 2 && !world.gameplay.GetCallCount() &&
               world.gameplay.GetSeed() == seed, "canceling production reopens demand without duplicating defenses or drawing");
+        assault_decisions(world, relations);
         diplomatic_operations(world, contacts, *campDef);
 
         const auto event = [](const char* name) {

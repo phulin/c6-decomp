@@ -3200,6 +3200,20 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     0x26ed427: je     26ec954
     0x26ed42d: jmp    26ec971
     */
+    if (node == NODE_TYPE::NT_LOCK_UNITS) {
+        auto& data = get<LockUnitsData>();
+        data.Lock.Reinit(blackboard);
+        data.SendReadySignal.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_IS_AT_WAR) {
+        auto& data = get<IsAtWarData>();
+        data.MinimumNeeded.Reinit(blackboard);
+        data.IncludeBarbarians.Reinit(blackboard);
+        data.WithOperationTarget.Reinit(blackboard);
+        data.SkipMinors.Reinit(blackboard);
+        return;
+    }
     if (node == NODE_TYPE::NT_NAVAL_CHOOSE_TARGET) {
         auto& data = get<NavalChooseTargetData>();
         data.DomainString.Reinit(blackboard);
@@ -3930,6 +3944,20 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.Release.Release();
         data.AllowDanger.Release();
         data.Range.Release();
+        break;
+    }
+    case NT_LOCK_UNITS: {
+        auto& data = get<LockUnitsData>();
+        data.Lock.Release();
+        data.SendReadySignal.Release();
+        break;
+    }
+    case NT_IS_AT_WAR: {
+        auto& data = get<IsAtWarData>();
+        data.MinimumNeeded.Release();
+        data.IncludeBarbarians.Release();
+        data.WithOperationTarget.Release();
+        data.SkipMinors.Release();
         break;
     }
     case NT_MAKE_FORMATION: {
