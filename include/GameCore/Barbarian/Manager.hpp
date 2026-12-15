@@ -39,6 +39,7 @@ namespace GameCore::Barbarian { struct Manager; }
 namespace GameCore::AI { class AiTarget; }
 
 namespace Simulation {
+struct FreeCitySignals;
 struct ClanReports;
 struct TribeLifecycle;
 struct TribeConversion;
@@ -769,10 +770,8 @@ public:
     // XP2 declaration 0x294bc20
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x294cbd0
     bool StartRetaliationBehaviorTree(GameCore::PlayerTypes target);
-    // XP2 declaration 0x29507b0
-    void Destruct();
+    ~Instance();
     const Simulation::PlotCoord& GetLocation() const;
     int GetIndex() const;
     int GetX() const;
@@ -792,8 +791,8 @@ struct Manager final : Simulation::Components::Component {
     std::function<Simulation::FreeCitySite*(Simulation::PlotCoord)> city_at{};
     Simulation::NpcGame* game = nullptr;
     std::uint64_t archive_id = 0xffffffff;
-    std::array<Simulation::NpcGame::Handle, 6> handles{};
-    std::function<void(Instance&, std::int32_t)> start_retaliation{};
+    std::unique_ptr<Simulation::FreeCitySignals> subscriptions;
+    std::array<GameCore::Message::Handle, 6> handles{};
     void Initialize(Simulation::NpcGame&);
     void InitializeSignals();
     void UninitializeSignals();
@@ -813,13 +812,9 @@ struct Manager final : Simulation::Components::Component {
     void DoTurnActivate(std::int32_t priority, bool first, GameCore::Random& gameplay);
 
 public:
-    // XP2 declaration 0x294dd90
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x294de10
-    static GameCore::FreeCities::Manager * CreateComponent();
-    // XP2 declaration 0x294ede0
-    // XP2 declaration 0x294ee70
-    void Destruct();
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
+    ~Manager() override;
     [[nodiscard]] const Simulation::NpcPlayer& GetPlayer() const;
 };
 

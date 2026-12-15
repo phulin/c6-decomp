@@ -247,11 +247,14 @@ void component_constructors() {
     Components::Context context;
     Components::Game owner(context, {});
     check(!GameCore::FreeCities::Manager::Get(owner) && !GameCore::FreeCities::Manager::Edit(owner), "missing free cities");
-    auto fresh = std::make_unique<GameCore::FreeCities::Manager>();
+    using FreeCities = GameCore::FreeCities::Manager;
+    FreeCities::RegisterComponent(owner, "FreeCitiesManager", &FreeCities::CreateComponent);
+    check(owner.free_cities_index == 0 && owner.free_cities_hash == GameCore::Utilities::MakeHash("FreeCitiesManager") &&
+          !FreeCities::Get(owner), "registration records index and hash before creation");
+    auto fresh = FreeCities::CreateComponent();
     check(!fresh->player && !fresh->game && fresh->control_priority == 4 && fresh->cities.empty() &&
-          std::ranges::none_of(fresh->handles, [](auto& h) { return bool(h); }), "manager defaults");
-    owner.AddComponent(std::move(fresh), "FreeCitiesManager");
-    owner.free_cities_index = 0;
+          std::ranges::none_of(fresh->handles, [](auto& h) { return h.get(); }), "manager defaults");
+    owner.AddComponent(owner.factories.front().create(), owner.factories.front().name.c_str());
     auto* manager = GameCore::FreeCities::Manager::Edit(owner);
     check(manager && GameCore::FreeCities::Manager::Get(owner) == manager, "shared game component");
     manager->player = &f.player;
@@ -303,71 +306,135 @@ void component_constructors() {
     check(tribe.incite_targets[0].second == 100, "weighted targets have independent storage");
 }
 
-void free_events() {
-    Fixture f;
-    f.player.id = 62;
-    GameCore::FreeCities::Manager m{&f.player};
-    GameCore::Map::UnitContainer occupants;
+void free_events(Test::ConstructionFixture& world) {
+    using GameCore::PlayerTypes;
+    auto& owner = world.game.players[1];
+    auto& military = owner.GetMilitaryAI();
+    auto& trees = owner.GetBehaviorTreeManager();
+    const auto& ops = military.GetAllOperations();
+    const std::vector<NpcUnitDefinition> definitions;
+    NpcPlayer npc{1, world.yields, definitions};
+    npc.live = &owner;
+    GameCore::FreeCities::Manager m;
     NpcGame game;
-    game.occupants = &occupants;
+    game.occupants = &world.grants.occupants;
     m.Initialize(game);
+    m.InitializePlayer(npc, world.config.slots[1], [](int) {});
+    m.city_at = [](auto) -> FreeCitySite* { return nullptr; };
     m.cities.resize(4);
     for (int i = 0; i < 4; ++i) {
         auto& city = m.cities[i];
+        city.parent = &npc;
         city.index = i;
         if (i != 3) city.location = center;
         city.alive = i != 0;
     }
-    check(m.GetFreeCityLocation(62, 0) == center && !m.GetFreeCityLocation(0, 1).IsValid() &&
-          !m.GetFreeCityLocation(62, -1).IsValid() && !m.GetFreeCityLocation(62, 4).IsValid(),
+    check(m.GetFreeCityLocation(1, 0) == center && !m.GetFreeCityLocation(0, 1).IsValid() &&
+          !m.GetFreeCityLocation(1, -1).IsValid() && !m.GetFreeCityLocation(1, 4).IsValid(),
           "index lookup includes inactive slots");
-    check(m.GetFreeCityAt(center) == &m.cities[1] && !m.GetFreeCityAt({1,1}) &&
+    auto& first = m.cities[1];
+    check(m.GetFreeCityAt(center) == &first && !m.GetFreeCityAt({1,1}) &&
           !m.GetFreeCityAt({-9999,-9999}), "coordinate lookup requires valid location and live slot");
-    std::vector<int> targets;
-    m.start_retaliation = [&](GameCore::FreeCities::Instance& city, int owner) {
-        check(city.index == 1, "first live match");
-        targets.push_back(owner);
-    };
-    m.RetaliateForCityAt({1, 1}, 21);
-    m.RetaliateForCityAt(center, 22);
-    const auto* tile = f.map.GetPlot(4);
-    auto& plot = f.world.plots.at(4);
-    plot.owner = 62;
+
+    auto& attackers = world.cities.players.at(2).cities;
+    const auto target = attackers.begin()->second.GetLocation();
+    auto saved = std::exchange(attackers, {});
+    check(!first.StartRetaliationBehaviorTree(PlayerTypes{2}) && !ops.size(),
+          "no cities leave an invalid target without a matching wartime evaluator");
+    attackers.swap(saved);
+    auto& destination = world.yields.plots.at(world.map.GetPlotIndex(target));
+    destination.owner = 2;
+    const auto* tile = world.map.GetPlot(4);
+    auto& plot = world.yields.plots.at(4);
+    plot.owner = 1;
     plot.city_id = 9;
-    f.world.cities.push_back({{62,9}, f.map.GetPlotIndex(center)});
-    auto* city = &f.world.cities[0];
-    occupants.AddUnit({7, 1, 110}, tile->location, 1, f.map);
+    world.yields.cities.push_back({{1,9}, world.map.GetPlotIndex(center)});
+    auto* city = &world.yields.cities.back();
+    auto& occupants = world.grants.occupants;
+    occupants.AddUnit({2, 1, 110}, tile->location, 1, world.map);
+    m.RetaliateForCityAt({1, 1}, 2);
     m.OnImprovementPillaged(*tile);
     m.OnDistrictPillaged(tile);
     m.OnBuildingPillaged(city, true);
-    check(targets == std::vector{22}, "absent layer zero");
-    occupants.AddUnit({5, 1, 111}, tile->location, 0, f.map);
-    occupants.AddUnit({4, 1, 112}, tile->location, 0, f.map);
-    occupants.AddUnit({6, 1, 113}, center, 0, f.map);
-    occupants.AddUnit({8, 1, 114}, center, 0, f.map);
-    m.OnImprovementPillaged(*tile);
-    m.OnDistrictPillaged(tile);
-    m.OnBuildingPillaged(city, true);
-    m.OnCombatOccurred(11, 62, tile);
-    check(targets == std::vector{22,4,4,8,11}, "last layer-zero owner at pillage site or attacker");
-    m.OnCombatOccurred(9, 61, tile);
-    m.OnCombatOccurred(9, 62, nullptr);
+    check(!ops.size(), "absent layer zero or unmatched city");
+    occupants.AddUnit({0, 1, 111}, tile->location, 0, world.map);
+    occupants.AddUnit({2, 1, 112}, tile->location, 0, world.map);
+    occupants.AddUnit({2, 1, 113}, center, 0, world.map);
+    occupants.AddUnit({0, 1, 114}, center, 0, world.map);
+    const PlotCoord other{3, 3};
+    world.city.identity.location = other;
+    world.yields.plots.at(world.map.GetPlotIndex(other)).owner = 0;
+    first.retaliation_tree = 41;
+    check(!first.StartRetaliationBehaviorTree(PlayerTypes{2}) && !ops.size(), "tree alone blocks a raid");
+    first.retaliation_tree = none;
+    auto& limits = military.GetAllowedOperationTypes();
+    const auto limit = std::exchange(limits[1], 0);
+    check(!first.StartRetaliationBehaviorTree(PlayerTypes{2}) && !ops.size() &&
+          first.retaliation_tree == none && first.retaliation_target == -1, "raid quota rejection");
+    limits[1] = limit;
+    auto& def = GameCore::AI::MilitaryTest::Definition(military, 0);
+    auto name = std::exchange(def.BehaviorTreeName, {});
+    check(first.StartRetaliationBehaviorTree(PlayerTypes{2}) && ops.size() == 1 &&
+          first.retaliation_tree == none && first.retaliation_target == -1,
+          "operation creation succeeds without a tree and leaves both guards clear");
+    military.EndOperation(ops.begin()->second.GetControlId());
+    def.BehaviorTreeName = std::move(name);
+    const auto verify = [&](int attacker, PlotCoord point) {
+        auto* tree = trees.FindById(first.retaliation_tree);
+        check(tree && tree->m_ownerName == "Free City 1" && tree->GetTreeName() == "Free Cities Assault" &&
+              first.retaliation_target == attacker && m.cities[0].retaliation_tree == none &&
+              m.cities[2].retaliation_tree == none && ops.size() == 1, "first living slot starts one assault");
+        const auto* op = tree->GetOperation();
+        check(op && op->IsActive() && op->GetEnemyPlayer() == PlayerTypes{-1} && op->GetTargetPoint() == point &&
+              op->m_rallyPoint == center && op->m_teams.at(0).m_opPositions[1] == point &&
+              op->m_teams.at(0).m_opPositions[0] == center, "raid sets team points and leaves enemy unspecified");
+        m.OnCombatOccurred(0, 1, tile);
+        check(ops.size() == 1 && first.retaliation_target == attacker, "no duplicate retaliation");
+        trees.DestroyTree(first.retaliation_tree, op->GetControlId());
+        first.OnTurnActivate(m, world.gameplay);
+        check(first.retaliation_tree == none && first.retaliation_target == attacker &&
+              !first.StartRetaliationBehaviorTree(PlayerTypes{2}), "expired tree retains the target guard");
+        first.Reset(npc);
+        first.alive = true;
+    };
+    auto& signals = world.game.GetSignals();
+    signals.improvement_pillaged.Emit(tile, 0);
+    verify(2, target);
+    PlotYield::DistrictState state{0};
+    DistrictWork district{state, tile->index};
+    signals.district_pillaged.Emit(&district);
+    verify(2, target);
+    auto& building = world.cities.players.at(1).cities.try_emplace(9, WorkerCityID{1, 9},
+        world.grants.State(1).religion).first->second;
+    building.identity.location = center;
+    signals.building_pillage_changed.Emit(&building, 0, false);
+    check(!ops.size(), "building repair is ignored");
+    signals.building_pillage_changed.Emit(&building, 0, true);
+    verify(0, other);
+    m.OnCombatOccurred(2, 1, tile);
+    verify(2, target);
+    m.OnCombatOccurred(2, 0, tile);
+    m.OnCombatOccurred(2, 1, nullptr);
     m.OnBuildingPillaged(nullptr, true);
     m.OnBuildingPillaged(city, false);
     m.OnDistrictPillaged(nullptr);
     plot.city_id = 10;
-    m.OnCombatOccurred(9, 62, tile);
+    m.OnCombatOccurred(2, 1, tile);
     m.OnImprovementPillaged(*tile);
-    city->key.owner = plot.owner = 61;
+    city->key.owner = plot.owner = 0;
     plot.city_id = 9;
     m.OnBuildingPillaged(city, true);
     m.OnDistrictPillaged(tile);
     m.OnImprovementPillaged(*tile);
-    plot.owner = city->key.owner = 62;
-    occupants.AddUnit({-1, 1, 115}, tile->location, 0, f.map);
+    plot.owner = city->key.owner = 1;
+    occupants.AddUnit({-1, 1, 115}, tile->location, 0, world.map);
     m.OnImprovementPillaged(*tile);
     m.OnDistrictPillaged(tile);
-    check(targets.size() == 5 && !f.rng.calls, "foreign, repaired, missing and invalid owner cases");
+    check(!ops.size() && !world.gameplay.GetCallCount(), "foreign, repaired, missing and invalid owner cases");
+    m.UninitializeSignals();
+    m.UninitializeSignals();
+    signals.building_pillage_changed.Emit(&building, 0, true);
+    check(!ops.size(), "unsubscribed city ignores pillage");
 }
 
 void free_reset() {
@@ -2333,6 +2400,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     check(!raidsAI.GetAllOperations().size() && !MilitaryTest::Current(raidsAI, 1) &&
           tree->m_markForDestroy && !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
           "regular refresh removes inactive raid and retires its tree without gameplay RNG");
+    trees[1].DoTurnEnd(raid.Priority);
+    free_events(world);
     for (int id : game.lists.alive) {
         if (id != 2) trees[id].Uninitialize();
         game.players[id].behavior_trees = nullptr;
@@ -2938,7 +3007,6 @@ int main() try {
     external_spawns();
     external_city_orders();
     free_signals();
-    free_events();
     free_reset();
     tribe_reset();
     barbarian_signals();
@@ -3008,10 +3076,3 @@ int main() try {
 // XP2 test 0x28333e0 Manager::~Manager
 
 // XP2 test 0x294bc20 Instance::toString
-// XP2 test 0x294cbd0 Instance::StartRetaliationBehaviorTree
-// XP2 test 0x29507b0 Instance::~Instance
-
-// XP2 test 0x294dd90 Manager::RegisterComponent
-// XP2 test 0x294de10 Manager::CreateComponent
-// XP2 test 0x294ede0 Manager::~Manager
-// XP2 test 0x294ee70 Manager::~Manager

@@ -4,6 +4,8 @@
 #include "Simulation/CampLocation.hpp"
 #include "Simulation/CityWorkers.hpp"
 #include "CampAttackRules.hpp"
+#include "AssaultRules.hpp"
+#include "CombatParticipants.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/Unit/Promotions.hpp"
@@ -1524,6 +1526,180 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
     manager.Uninitialize();
     unit.SetAiPlanner(nullptr);
     definitions.game.map_instance = previousMap;
+}
+
+void retaliationOrders(Test::DefinitionContext& definitions) {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    f.game.grants = &f.grants;
+    f.game.commands = &f.commands;
+    f.game.allocation = {0, 1};
+    f.config.slots[0].status = 1;
+    f.config.slots[0].level = Initialization::free_cities;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player owner{transfers, 0}, attacker{transfers, 1};
+    CityTransfer::Roster roster{owner}, enemy{attacker};
+    for (int id : f.game.allocation) {
+        f.game.player_to_index[id] = id;
+        f.processor.players[id].valid = f.processor.players[id].alive = true;
+        f.game.players[id].id = id;
+        f.game.players[id].game = &f.game;
+    }
+    auto& player = f.game.players[0];
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    AI::Military military;
+    AI::GrandStrategic strategy;
+    AI::Tactical tactical;
+    AI::Control::Manager control;
+    control.initialized = true;
+    player.ai_control = &control;
+    player.military_ai = &military;
+    player.grand_strategic_ai = &strategy;
+    player.m_pkTacticalAI = &tactical;
+    BT::Manager manager;
+    manager.grants = &f.grants;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+
+    auto actor = f.add(0);
+    auto partner = f.add(0, 4);
+    partner.operations.unit.remaining_q8 = partner.operations.formation->formation.remaining_q8 = 0;
+    auto& unit = actor.unit;
+    const auto origin = unit.GetLocation();
+    const PlotCoord rally{origin.x + 2, origin.y}, target{origin.x + 6, origin.y};
+    f.city.identity.location = rally;
+    f.yields.cities.front().center = f.map.GetPlotIndex(rally);
+    auto& cities = f.cities.players.at(1).cities;
+    cities.try_emplace(8, WorkerCityID{1, 8}, enemy.grants.religion).first->second.identity.location = origin;
+    cities.try_emplace(0x10002, WorkerCityID{1, 0x10002}, enemy.grants.religion).first->second.identity.location = target;
+    f.yields.plots.at(f.map.GetPlotIndex(target)).owner = 1;
+    f.yields.plots.at(f.map.GetPlotIndex(target)).city_id = 0x10002;
+    f.cities.BindPlotYields(f.yields);
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, terrain};
+    definitions.game.map_instance = f.game.map_instance = &map;
+    f.game.visibility = &sight;
+    sight.Initialize(16, 12, true, false);
+    sight.InitializePlayer(0);
+    GameCore::Rules::Players::Shared::Instance rules{f.map, actor.operations.formation->formation, f.roster.units, 0, 0};
+    rules.players[0].player = &f.roster;
+    rules.players[0].valid = rules.players[0].alive = true;
+    rules.definitions[0].formation_class_hash = f.grants.types[0].formation_class;
+    rules.visible = [](auto, auto) { return true; };
+    AI::InfluenceMap influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    player.influence_map = &influence;
+    MovementOrders orders{f, actor, rules, influence};
+    f.game.operations = &orders.registry;
+    Initialization::UnitManager unitManager{f.player, f.training, f.pool};
+    f.player.unit_manager = &unitManager;
+    f.stats.player = &f.player;
+    f.player.statistics = &f.stats;
+    f.player.max_melee = unit.health.GetCombat(false);
+    strategy.GetUnitProduction().Initialize(&player);
+    tactical.bindTurn(player, {unit.GetID(), partner.unit.GetID()});
+    NpcUnit first{.record = &unit}, second{.record = &partner.unit};
+    control.units = {&first, &second};
+    AI::Targets targets;
+    GameCore::Definition::TargetTypeCollection types;
+    auto district = std::make_unique<GameCore::Definition::TargetType>();
+    district->SetTargetType("TARGET_ENEMY_COMBAT_DISTRICT");
+    district->SetCollectionIndex(0);
+    types.push_back(std::move(district));
+    targets.targetTypes = &types;
+    player.external_targets = &targets;
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, rules, plots);
+    planner.Initialize(&unit, targets, 2);
+    planner.AddReachablePosition(rally, origin, 1, {}, false);
+    unit.SetAiPlanner(&planner);
+    DistrictConstruction::World sites{f.world, {}};
+    CityRangeAttack::DistrictStrength strength{f.grants, rules};
+    targets.UpdateKnowledgeBase(AI::Control::ControlPriority{4}, player, sites, strength);
+    auto& known = targets.EditKnowledgeBase().m_knownCities.emplace_back();
+    known.m_id = GameCore::Player::CityID{GameCore::PlayerTypes{1}, 0x10002};
+    known.m_location = target;
+
+    AI::Operation::OperationDef raid{"Free Cities Raid", int(MakeHash("Free Cities Raid")),
+        AI::AiTargetType{0}, "Free Cities Assault"};
+    raid.EnemyType = "WAR";
+    raid.OpType = 1;
+    raid.MaxDistInArea = raid.MaxDistInRegion = raid.MaxTargetStrength = raid.MaxTargetDefense = -1;
+    auto& force = raid.Teams.emplace_back();
+    force.MinUnits = 1;
+    force.StrengthAdvantage = -40;
+    auto& combat = force.Requirements.emplace_back();
+    combat.UnitTagHash = int(MakeHash("UNITAI_COMBAT"));
+    combat.MinUnits = 2;
+    combat.MaxUnits = 6;
+    military.bind(player);
+    military.addEvaluator(raid, GameCore::PlayerTypes{1});
+    military.GetAllowedOperationTypes()[1] = 10;
+    const std::vector<NpcUnitDefinition> units;
+    NpcPlayer npc{0, f.yields, units};
+    npc.live = &player;
+    NpcGame services;
+    services.occupants = &f.grants.occupants;
+    auto& signals = f.game.GetSignals();
+    check(signals.combat_occurred.Empty(), "no initial combat observers");
+    unsigned treeId;
+    {
+        GameCore::FreeCities::Manager free;
+        free.Initialize(services);
+        free.InitializePlayer(npc, f.config.slots[0], [](int) {});
+        free.OnCityTransferred({.owner = 1, .location = rally}, 0);
+        Test::DistrictEffects effects;
+        RangedOperations::Site site{0};
+        int hp = 0, walls = 0;
+        TurnDistrict damage{9, hp, walls};
+        RangedOperations::District district{site, damage, effects};
+        district.location = origin;
+        GameCore::Combat::Results result;
+        result.attack.SetID({1, 1, 100});
+        result.SetDistrict(RangedOperations::Slot::defender, &district);
+        signals.combat_occurred.Emit(result);
+        treeId = free.cities.front().retaliation_tree;
+    }
+    check(signals.combat_occurred.Empty() && signals.improvement_pillaged.Empty() &&
+          signals.building_pillage_changed.Empty() && signals.district_pillaged.Empty(),
+          "manager destruction releases the live retaliation subscriptions");
+    auto* tree = manager.FindById(treeId);
+    check(tree && tree->GetOperation() && tree->GetOperation()->GetTargetPoint() == target &&
+          tree->GetOperation()->m_rallyPoint == rally && tree->m_ownerName == "Free City 0" &&
+          tree->m_numNodes == 16, "retaliation targets the first recycled city slot and rallies at home");
+    manager.DoTurnActivate(raid.Priority, true);
+    check(manager.DoTurn(raid.Priority), "Free Cities complete the decision pass");
+    tree = manager.FindById(treeId);
+    check(tree && tree->m_actionStates[1] == BT_SUCCESS && tree->m_actionStates[4] == BT_FAILURE &&
+          tree->m_actionStates[7] == BT_SUCCESS && tree->m_actionStates[8] == BT_RUNNING &&
+          tree->m_actionStates[9] == BT_READY && tree->GetActionState() == BT_RUNNING,
+          "the SQL assault recruits, skips the threat response and approaches the target");
+    check(tree->GetOperation()->IsReady() && tree->GetOperation()->m_teams.front().size() == 2 &&
+          unit.GetAiController() == tree->GetControlId() && first.controller == tree->GetControlId(),
+          "both warriors fill the stock combat requirement");
+    check(std::ranges::count_if(f.events, [&](const auto& event) {
+        return event.first == unit.GetID() && event.second.type == ops::EventType::inserted &&
+               event.second.first == actor.operations.context.move_to_id;
+    }) == 1, "the assault issues one MoveTo order");
+    check(unit.GetLocation() == rally && unit.HasProcessedTurn() && !actor.operations.unit.CanMove() &&
+          actor.operations.formation->formation.location == rally && unit.operations.queue.empty() &&
+          !f.grants.occupants.GetUnitCount(origin, 0) && f.grants.occupants.GetUnitCount(rally, 0) == 1 &&
+          !f.gameplay.calls && f.gameplay.seed == 123, "the live raid advances to the rally without gameplay RNG");
+    unit.SetAiPlanner(nullptr);
+    manager.DestroyTree(treeId, tree->m_operationId);
+    military.Uninitialize();
+    manager.Uninitialize();
+    definitions.game.map_instance = nullptr;
 }
 
 void protectUnitNode() {
@@ -7023,6 +7199,14 @@ int main() {
         campOrders(definitions, true, false);
         campOrders(definitions, true);
         campOrders(definitions, false, true, &attack);
+        GameCore::AI::BehaviorTree::Factory::Edit().Uninitialize();
+        rows.reset();
+        auto& repo = *definitions.context.m_pkDefinitions;
+        const_cast<GameCore::Definition::BehaviorTreeCollection&>(repo.GetBehaviorTreeDefinitions()).clear();
+        const_cast<GameCore::Definition::NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions()).clear();
+        Test::AssaultRules assault;
+        GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
+        retaliationOrders(definitions);
     }
 }
 

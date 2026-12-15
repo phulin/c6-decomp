@@ -1,6 +1,7 @@
 #include "GameCore/AI/BehaviorTree/OperationAttackCityNode.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "Simulation/OperationActors.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -17,7 +18,7 @@ namespace GameCore::AI::BehaviorTree {
 GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackCityNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     using enum ACTION_STATE;
     const auto& config = owner.game->GetConfiguration(owner.id);
-    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return BT_FAILURE;
+    if (!Simulation::operationNpc(config)) return BT_FAILURE;
     const auto* operation = currentTree.GetOperation();
     if (!operation) return BT_FAILURE;
     if (operation->IsFinished()) return BT_SUCCESS;
@@ -51,8 +52,7 @@ const char * OperationAttackCityNode::Log(const GameCore::AI::BehaviorTree::Node
 void OperationAttackCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager & manager, GameCore::Player::Instance & player) {
     const auto* operation = currentTree.GetOperation();
     const auto& config = player.game->GetConfiguration(player.id);
-    if (!operation || config.IsHuman() ||
-        (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
+    if (!operation || config.IsHuman() || !Simulation::operationNpc(config)) return;
     const auto& map = *player.game->map;
     for (const auto& team : *operation) {
         Tactical::UnitList units;

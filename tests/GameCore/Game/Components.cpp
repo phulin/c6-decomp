@@ -612,6 +612,8 @@ void expansion() {
     game.RegisterComponents();
     check(game.factories.size() == 34 && game.factories[0].name == "UnitManager" &&
           game.factories[9].name == "Culture" && game.factories[25].name == "Techs" &&
+          game.free_cities_index == 19 && game.factories[19].name == "FreeCitiesManager" &&
+          game.free_cities_hash == game.factories[19].hash &&
           game.factories.back().name == "BoostManager" && game.rules->entries.size() == 20 &&
           game.rules->entries[7].name == "DISTRICTS" && game.rules->entries.back().name == "YIELDS" &&
           f.log.empty(), "XP2 registrations retain indices without construction");

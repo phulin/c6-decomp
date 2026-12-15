@@ -2,6 +2,7 @@
 
 #include "RecycledIDContainer.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "Simulation/OperationActors.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -20,7 +21,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationAttackUnits::Update(GameCore::
     const auto* operation = currentTree.GetOperation();
     if (!operation) return BT_FAILURE;
     const auto& config = owner.game->GetConfiguration(owner.id);
-    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return BT_FAILURE;
+    if (!Simulation::operationNpc(config)) return BT_FAILURE;
     if (operation->IsFinished()) return BT_SUCCESS;
 
     auto& state = data.get<OperationAttackUnitsData>();
@@ -52,7 +53,7 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
     if (!operation) return;
     const int enemy = int(operation->GetEnemyPlayer());
     const auto& config = player.game->GetConfiguration(player.id);
-    if (config.IsHuman() || (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
+    if (config.IsHuman() || !Simulation::operationNpc(config)) return;
 
     const auto& map = *player.game->map;
     const auto& targets = player.GetTargets();

@@ -607,7 +607,7 @@ void Instance::RegisterComponents() {
         else if (std::string_view{name} == "DiplomaticRelations")
             GameCore::Game::DiplomaticRelations::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "FreeCitiesManager")
-            free_cities_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
+            GameCore::FreeCities::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameStats") {
             stats_index = RegisterComponent(name, [this, create = resolve(Simulation::Components::Group::game, name)] {
                 auto component = create();

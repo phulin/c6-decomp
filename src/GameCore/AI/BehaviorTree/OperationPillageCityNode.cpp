@@ -1,6 +1,7 @@
 #include "GameCore/AI/BehaviorTree/OperationPillageCityNode.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "Simulation/OperationActors.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -24,7 +25,7 @@ bool pillageEnabled(const SharedData<const bool>& field) {
 GameCore::AI::BehaviorTree::ACTION_STATE OperationPillageCityNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     using enum ACTION_STATE;
     const auto& config = owner.game->GetConfiguration(owner.id);
-    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return BT_FAILURE;
+    if (!Simulation::operationNpc(config)) return BT_FAILURE;
     const auto& fields = data.get<OperationPillageData>();
     const bool districts = pillageEnabled(fields.PillageDistricts);
     const bool improvements = pillageEnabled(fields.PillageImprovements);
@@ -52,8 +53,7 @@ void OperationPillageCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & da
     using namespace Unit::Operations;
     const auto* operation = currentTree.GetOperation();
     const auto& config = player.game->GetConfiguration(player.id);
-    if (!operation || config.IsHuman() ||
-        (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
+    if (!operation || config.IsHuman() || !Simulation::operationNpc(config)) return;
 
     const auto* registry = player.game->operations;
     if (!registry && player.game->components)

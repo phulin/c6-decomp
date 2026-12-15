@@ -1,6 +1,7 @@
 #include "GameCore/AI/BehaviorTree/OperationMoveNode.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "Simulation/OperationActors.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
@@ -23,11 +24,6 @@
 
 namespace GameCore::AI::BehaviorTree {
 namespace {
-bool operationNpc(const Player::Instance& player) {
-    const auto& config = player.game->GetConfiguration(player.id);
-    return config.IsMinor() || config.level == Simulation::Initialization::barbarian;
-}
-
 bool pastRally(const PlotCoord& unit, const PlotCoord& rally, const PlotCoord& target) {
     const auto hex = [](const PlotCoord& p) { return HEXVec_i(Simulation::Hexspace::PlotXToX(p), p.y); };
     const auto a = hex(unit), b = hex(rally), c = hex(target);
@@ -124,7 +120,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationMoveNode::Update(GameCore::AI:
     using enum ACTION_STATE;
     auto& state = data.get<OperationMoveData>();
     state.GoodPosition = false;
-    if (!operationNpc(owner)) return BT_FAILURE;
+    if (!Simulation::operationNpc(owner.game->GetConfiguration(owner.id))) return BT_FAILURE;
     auto* operation = currentTree.EditOperation();
     if (!operation) return BT_ERROR;
     const auto& map = *owner.game->map;
@@ -426,7 +422,7 @@ const char * OperationMoveNode::Log(const GameCore::AI::BehaviorTree::NodeData &
 
 // Linux XP2 RVA 0x26fbae0
 void OperationMoveNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::BehaviorTree & currentTree, GameCore::AI::BehaviorTree::Manager &, GameCore::Player::Instance & player) {
-    if (!operationNpc(player)) return;
+    if (!Simulation::operationNpc(player.game->GetConfiguration(player.id))) return;
     auto& state = data.get<OperationMoveData>();
     const int position = state.MovePosition.Get() ? *state.MovePosition.Get() : 0;
     const auto* operation = currentTree.GetOperation();

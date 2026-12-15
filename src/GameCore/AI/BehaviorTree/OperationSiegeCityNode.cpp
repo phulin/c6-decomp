@@ -1,6 +1,7 @@
 #include "GameCore/AI/BehaviorTree/OperationSiegeCityNode.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "Simulation/OperationActors.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -159,7 +160,7 @@ void positionSiegeUnits(Player::Instance& player, const PlotCoord& center, const
 GameCore::AI::BehaviorTree::ACTION_STATE OperationSiegeCityNode::Update(GameCore::AI::BehaviorTree::NodeData & data, const GameCore::Player::Instance & owner, GameCore::AI::BehaviorTree::BehaviorTree & currentTree) {
     using enum ACTION_STATE;
     const auto& config = owner.game->GetConfiguration(owner.id);
-    if (!config.IsMinor() && config.level != Simulation::Initialization::barbarian) return BT_FAILURE;
+    if (!Simulation::operationNpc(config)) return BT_FAILURE;
     const auto* operation = currentTree.GetOperation();
     if (!operation) return BT_FAILURE;
     if (operation->IsFinished()) return BT_SUCCESS;
@@ -183,7 +184,7 @@ void OperationSiegeCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data
     using Unit::Operations::RangeAttack;
     const auto& game = *player.game;
     const auto& config = game.GetConfiguration(player.id);
-    if (config.IsHuman() || (!config.IsMinor() && config.level != Simulation::Initialization::barbarian)) return;
+    if (config.IsHuman() || !Simulation::operationNpc(config)) return;
     const auto* operation = currentTree.GetOperation();
     if (!operation) return;
     const auto& target = operation->GetTargetPoint();
