@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Appeal.hpp"
+#include "GameEffects/Effects/Governors.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"

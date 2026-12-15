@@ -1,7 +1,6 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 
-#include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
@@ -14,6 +13,7 @@
 #include "GameEffects/Effects/EnvoyOrders.hpp"
 #include "GameEffects/Effects/Eras.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
+#include "GameEffects/Effects/Governors.hpp"
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameEffects/Effects/Movement.hpp"

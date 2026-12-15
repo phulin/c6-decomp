@@ -1,6 +1,6 @@
 # Plot appeal
 
-The [appeal rules](../src/GameCore/Rules/Appeal/Instance.cpp) and [effects](../src/GameEffects/Effects/Appeal.cpp) cover the calculation, the plot cache,
+The [appeal rules](../src/GameCore/Rules/Appeal/Instance.cpp), [city effects](../src/GameEffects/Effects/Appeal.cpp) and [governor effect](../src/GameEffects/Effects/Governors.cpp) cover the calculation, the plot cache,
 map and worker updates, city and governor changes and the corresponding plot
 requirement. The [function records](functions/appeal.tsv) identify 44 distinct
 Linux XP2 addresses with [direct tests](../tests/GameCore/Rules/Appeal/Instance.cpp).

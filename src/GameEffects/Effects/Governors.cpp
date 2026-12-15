@@ -817,4 +817,22 @@ bool AdjustCanFaithPurchaseDistricts::Remove(GameCore::Player::Governors&, GameC
     return true;
 }
 
+// Linux XP2 RVA 0x23d03e0
+bool AdjustFeatureNoImprovementAppealGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
+    amount = amount_q8.value_or(0) >> 8;
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0460
+bool AdjustFeatureNoImprovementAppealGovernor::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
+    governor.ChangeFeatureNoImprovementAppealModifier(amount);
+    return true;
+}
+
+// Linux XP2 RVA 0x23d0480
+bool AdjustFeatureNoImprovementAppealGovernor::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
+    governor.ChangeFeatureNoImprovementAppealModifier(Simulation::negative(amount));
+    return true;
+}
+
 } // namespace GameEffects::Effects
