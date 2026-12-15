@@ -293,7 +293,7 @@ void evaluateBuildings(CityPlotInfo& info, const City::Instance& city, const Cit
     const auto* game = Context::Globals::GetGame();
     const auto& owner = world.grants.game.players.at(city.GetOwner());
     if (!work || !work->player || !owner.grand_strategic_ai || !game || !game->global_ai ||
-        !game->global_ai->m_buildingModifiers || game->global_ai->m_valueHorizons.size() < 2) return;
+        game->global_ai->GetBuildingModifierAnalyzers().empty() || game->global_ai->m_valueHorizons.size() < 2) return;
     const auto discount = owner.GetGrandStrategicAI().GetPlayerDiscount();
     const int horizon = game->global_ai->GetHorizon(ValueHorizon::STANDARD);
     const auto available = [&](const Definition::Building& row) {

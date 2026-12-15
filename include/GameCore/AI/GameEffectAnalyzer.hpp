@@ -11,6 +11,7 @@ public:
     GameEffectAnalyzer();
     ~GameEffectAnalyzer();
     bool InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer);
+    bool HasPendingRegistration(const GameEffects::SimpleModifierDefinition& mod) const;
     static bool SupportsDistrictModifier(const ModifierAnalyzer& analyzer);
     static bool SupportsBuildingModifier(const ModifierAnalyzer& analyzer);
     static bool SupportsImprovementModifier(const ModifierAnalyzer& analyzer);

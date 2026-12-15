@@ -93,6 +93,11 @@ void native_city_yields() {
     }
     GameEffects::Factories::EffectFactory<AdjustCityYieldChange> change_factory;
     GameEffects::Factories::EffectFactory<AdjustCityYieldModifier> modifier_factory;
+    Modifiers::ModifierRegistry registry;
+    registry.rows = {{0, modifier_factory.GetTypeId(), 1}, {0, change_factory.GetTypeId(), 2}};
+    RegisterEffects(registry, game);
+    check(registry.effects.size() == 2 && registry.effects[0]->type == change_factory.GetTypeId() &&
+          registry.effects[1]->type == modifier_factory.GetTypeId(), "city yields register in XP2 order");
     auto change = change_factory.Create(params);
     auto modifier = modifier_factory.Create(params);
     check(change && modifier && owner.use_count() == 2 && ref.use_count() == 2,

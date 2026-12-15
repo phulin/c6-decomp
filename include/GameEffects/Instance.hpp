@@ -187,6 +187,7 @@ public:
     void Initialize();
     Simulation::Modifiers::UnitServices* units() const { return units_.get(); }
     ObjectPool& pool() { return pool_; }
+    const auto& dynamicModifierTypes() const { return bindings_.modifiers.rows; }
     Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const { return bindings_.diplomacy; }
 
     // Linux XP2 RVA 0x23291c0

@@ -65,16 +65,12 @@ public:
     FixedPointT<8> m_defaultAiDiscount{};
     std::vector<int> m_valueHorizons{};
     using ModList = ::Types::Vector<ModifierAnalyzer, ::Types::LinearAlloc::Default<1, 0>>;
-    TreeModifierLists m_allianceModifiers[4]; // 0x2c60
     using ProjectModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using ImprovementModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using BuildingModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     using UnitAbilityModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     const UnitAbilityModifiers* m_unitAbilityModifiers{};
-    const BuildingModifiers* m_buildingModifiers{};
     using DistrictModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
-    const DistrictModifiers* m_districtModifiers{};
-    const ImprovementModifiers* m_improvementModifiers{};
     const ProjectModifiers* m_projectModifiers{}; // Borrowed from the analyzer owner.
 
 private:
@@ -113,6 +109,13 @@ private:
     Lists::Handler<String::Basic> m_cityTriggersQuery;
 
 public:
+    // The game owns the analysis data until GlobalAi destruction, including
+    // through Uninitialize. Destroy it before the analyzer registry.
+    TreeModifierLists m_allianceModifiers[4]; // 0x2c60
+    BuildingModifiers m_buildingModifiers; // 0x2cc0
+    DistrictModifiers m_districtModifiers; // 0x2d20
+    ImprovementModifiers m_improvementModifiers; // 0x2d68
+
     // Join outstanding workers before tearing down their shared AI state.
     Platform::JobSet m_aiJobs;
     [[nodiscard]] bool IsProcessingAi() const noexcept;

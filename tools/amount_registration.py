@@ -67,6 +67,10 @@ def subject_interfaces(native):
 def check():
     native = Native()
     subject_interfaces(native)
+    check_registrations(native)
+
+
+def check_registrations(native):
     order = list(registrations(native))
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
@@ -82,6 +86,8 @@ def check():
         "AttachModifierIfPromotionClassMatches", "AdjustUnitCombatCapture", "AdjustUnitEraStrengthModifier",
         "AdjustUnitCombatStrengthForEra", "AdjustHealCharges", "AdjustUnitDisasterCharges",
         "AdjustDistrictProperty", "AssignDistrictProperty",
+        "AdjustCityYieldChange", "AdjustCityYieldModifier",
+        "AdjustBuildingProduction", "AdjustUnitProduction", "AdjustGovernmentSlots",
         "AdjustCityYieldFromPoweredBuilding", "AdjustCityYieldModifierFromFaith", "AdjustCityYieldPerDistrict",
         "AdjustCityYieldPerFlood", "AdjustCityYieldPerTerrainClassCities", "AdjustFollowerYieldModifier",
         "AdjustDistrictBaseYieldChange", "AdjustDistrictExtraRegionalYield",

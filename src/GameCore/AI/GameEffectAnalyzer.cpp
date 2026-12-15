@@ -3486,6 +3486,35 @@ GameEffectAnalyzer::~GameEffectAnalyzer() {
     m_collectionAnalyzers.clear();
 }
 
+// Missing XP2 handlers and registered handlers awaiting reconstruction
+// both have null pointers. Only the latter make an analysis incomplete.
+bool GameEffectAnalyzer::HasPendingRegistration(const GameEffects::SimpleModifierDefinition& mod) const {
+    const auto* game = Context::Globals::GetGame();
+    if (!game || !game->effects) return false;
+    unsigned collection{}, effect{};
+    if (!game->effects->GetModifierSystem().GetDynamicModifierDetails(mod.GetTypeId(), collection, effect)) {
+        // A missing simulator product can hide a real AI pair. The loaded
+        // DynamicModifiers row distinguishes that gap from an unknown type.
+        for (const auto& row : game->effects->dynamicModifierTypes())
+            if (row.type == mod.GetTypeId())
+                return m_effectAnalyzers.contains(row.effect) && m_collectionAnalyzers.contains(row.collection);
+        return false;
+    }
+    const auto pending = [](const auto& handlers, unsigned key) {
+        const auto found = handlers.find(key);
+        return found != handlers.end() && !found->second;
+    };
+    if (pending(m_effectAnalyzers, effect) || pending(m_collectionAnalyzers, collection)) return true;
+    const auto& requirements = game->effects->GetRequirementSystem();
+    const auto set = requirements.GetRequirementSetDefinition(mod.GetSubjectRequirementSetId());
+    if (!set || m_requirementSetAnalyzers.contains(Utilities::MakeHash(set->GetId().c_str()))) return false;
+    for (const auto& id : set->GetRequirements()) {
+        const auto leaf = requirements.GetRequirementDefinition(id);
+        if (leaf && pending(m_requirementAnalyzers, leaf->GetTypeId())) return true;
+    }
+    return false;
+}
+
 // Linux XP2 RVA 0x20e7d60
 bool GameEffectAnalyzer::InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer) {
     /* XP2 assembly

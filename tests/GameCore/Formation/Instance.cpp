@@ -6651,12 +6651,10 @@ void cityStateOpening(int monumentCulture) {
     construction.major = false;
     construction.player = &buildings;
     construction.game = &f.cities;
-    AI::GlobalAi::BuildingModifiers buildingModifiers;
-    buildingModifiers.emplace_back();
+    definitions.global_ai.InitializeAnalyzers();
     AI::GlobalAi::UnitAbilityModifiers unitModifiers;
     unitModifiers.resize(2);
     definitions.global_ai.m_unitAbilityModifiers = &unitModifiers;
-    definitions.global_ai.m_buildingModifiers = &buildingModifiers;
     definitions.global_ai.m_valueHorizons = {10, 100};
     player.era = 0;
     f.stats.player = &f.player;

@@ -143,6 +143,7 @@
 #include "GameEffects/ArgumentDefinition.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Collections/Roster.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
@@ -176,6 +177,7 @@
 
 extern "C" {
 int sqlite3_open(const char*, sqlite3**);
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
 int sqlite3_exec(sqlite3*, const char*, int (*)(void*, int, char**, char**), void*, char**);
 int sqlite3_close(sqlite3*);
 }
@@ -1010,10 +1012,9 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     active.global_ai = &global;
     global.m_defaultAiDiscount = 0;
     global.m_valueHorizons = {5, 21, 50};
-    GlobalAi::ImprovementModifiers modifiers;
+    auto& modifiers = global.m_improvementModifiers;
     modifiers.emplace_back();
     modifiers.emplace_back();
-    global.m_improvementModifiers = &modifiers;
     GrandStrategic strategy;
     auto& owner = f.game.players[0];
     owner.grand_strategic_ai = &strategy;
@@ -1290,7 +1291,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     check(ai.GetBestImprovementToMake() == -1 && ai.ImprovementValue(0, &site) == -3 * 256 &&
           evaluator.BestNetPresentValue(0, best, clear).raw == invalid_value && !clear,
           "short STANDARD horizon retains a negative bid but excludes it from selection");
-    global.m_improvementModifiers = nullptr;
+    global.m_improvementModifiers.clear();
     evaluator.Execute(0);
     check(ai.ImprovementValue(0, &site) == invalid_value && !f.gameplay.calls,
           "missing analyzers invalidate a formerly computed bid without RNG");
@@ -2357,9 +2358,8 @@ void harvestValues() {
     check(ValueManager::GetBuilderType() == GameCore::UnitTypes{0} && !featureValue() && !resourceValue(),
           "nonremovable feature and empty harvest list do not incur a builder cost");
 
-    GlobalAi::ImprovementModifiers improvements;
+    auto& improvements = definitions.catalog.global_ai.m_improvementModifiers;
     improvements.emplace_back();
-    definitions.catalog.global_ai.m_improvementModifiers = &improvements;
     auto& pseudo = definitions.append(GetPseudoYieldDefinitions());
     pseudo.SetPseudoYieldType("PSEUDOYIELD_IMPROVEMENT");
     pseudo.SetDefaultValue(0.5f);
@@ -2411,9 +2411,8 @@ void harvestValues() {
     f.plot_player.unlocked[0] = true;
     improvement.SetValidFeatures({});
 
-    GlobalAi::BuildingModifiers buildings;
+    auto& buildings = definitions.catalog.global_ai.m_buildingModifiers;
     buildings.emplace_back();
-    definitions.catalog.global_ai.m_buildingModifiers = &buildings;
     auto& placed = definitions.append(GetBuildingDefinitions());
     placed.SetOuterDefenseStrength(1);
     (void)f.ai(); // Bind the city yield rates used by building valuation.
@@ -2716,8 +2715,7 @@ void traderValues() {
         GameEffects::Instance effects(objects, std::move(bindings));
         definitions.active.effects = &effects;
         auto& global = definitions.catalog.global_ai;
-        GlobalAi::ImprovementModifiers improvements;
-        global.m_improvementModifiers = &improvements;
+        auto& improvements = global.m_improvementModifiers;
         auto& mod = improvements.emplace_back().emplace_back();
         auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
         row->id = "MOUNTAIN_PORTAL";
@@ -2763,7 +2761,6 @@ void traderValues() {
         pillage.routes.at(f.map.GetPlotIndex(17, 8)).type = 1;
         check(bid() == 12 * 256 && changes.size() == 1 && !f.gameplay.calls,
               "a road takes precedence over a portal on the same mountain");
-        global.m_improvementModifiers = nullptr;
         definitions.active.effects = nullptr;
         definitions.catalog.game.map_instance = f.game.map_instance = nullptr;
         registry.map.reset();
@@ -3518,11 +3515,9 @@ void plotYieldModifiers() {
         row->arguments.emplace_back("YieldType", yield);
         return global.GetEffectAnalyzer().InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(row), analyzer);
     };
-    GlobalAi::BuildingModifiers buildings;
-    global.m_buildingModifiers = &buildings;
+    auto& buildings = global.m_buildingModifiers;
     auto& cityMod = buildings.emplace_back().emplace_back();
-    GlobalAi::ImprovementModifiers improvements;
-    global.m_improvementModifiers = &improvements;
+    auto& improvements = global.m_improvementModifiers;
     auto& mods = improvements.emplace_back();
     mods.reserve(2);
     ModifierAnalyzer filtered, zero, unknown;
@@ -3584,8 +3579,6 @@ void plotYieldModifiers() {
           !f.gameplay.calls && f.queue.IsEmpty(), "uncached plot requirements invalidate the bid without orders or RNG");
     defs.active.effects = nullptr;
     defs.catalog.game.map_instance = nullptr;
-    global.m_improvementModifiers = nullptr;
-    global.m_buildingModifiers = nullptr;
 }
 
 void productionModifiers() {
@@ -3635,8 +3628,7 @@ void productionModifiers() {
     require(rows[2].subject, "REQUIREMENT_DISTRICT_TYPE_MATCHES", "DistrictType", "DISTRICT_ENCAMPMENT");
 
     // Synthetic building list exercises the actual candidate valuation and selection path.
-    GlobalAi::BuildingModifiers modifiers;
-    global.m_buildingModifiers = &modifiers;
+    auto& modifiers = global.m_buildingModifiers;
     modifiers.resize(2);
     auto& list = modifiers[0];
     list.reserve(3);
@@ -3747,7 +3739,6 @@ void productionModifiers() {
     check(!districts.GetNext(analysis) && analysis.CollectionIndex.IteratorIndex == 7,
           "without player or district type reset leaves the cursor alone");
     defs.active.effects = nullptr;
-    global.m_buildingModifiers = nullptr;
 }
 
 void districtRequirements() {
@@ -3905,12 +3896,10 @@ void growthModifiers() {
     }
     GameEffects::Instance effects(objects, std::move(bindings));
     defs.active.effects = &effects;
-    GlobalAi::BuildingModifiers buildings;
-    global.m_buildingModifiers = &buildings;
+    auto& buildings = global.m_buildingModifiers;
     auto& list = buildings.emplace_back();
     list.reserve(5);
-    GlobalAi::ImprovementModifiers improvements;
-    global.m_improvementModifiers = &improvements;
+    auto& improvements = global.m_improvementModifiers;
     auto& improvement = improvements.emplace_back().emplace_back();
     AiMapChanges changes;
     GameModifierAnalysis analysis;
@@ -3997,8 +3986,6 @@ void growthModifiers() {
           changes.size() == 1 && !f.gameplay.calls && f.queue.IsEmpty(),
           "owner improvement adds the same housing forecast to its five pseudo-yields");
     defs.active.effects = nullptr;
-    global.m_buildingModifiers = nullptr;
-    global.m_improvementModifiers = nullptr;
 }
 
 void buildingValues() {
@@ -4019,9 +4006,8 @@ void buildingValues() {
     auto& global = catalog.global_ai;
     active.global_ai = &global;
     global.m_valueHorizons = {5, 12, 50};
-    GlobalAi::BuildingModifiers modifiers;
+    auto& modifiers = global.m_buildingModifiers;
     modifiers.emplace_back();
-    global.m_buildingModifiers = &modifiers;
     auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
         auto row = std::make_unique<T>();
         auto& ref = *row;
@@ -4321,10 +4307,9 @@ void districtValues() {
     active.global_ai = &global;
     global.m_defaultAiDiscount = 0;
     global.m_valueHorizons = {5, 21, 50};
-    GlobalAi::DistrictModifiers modifiers;
+    auto& modifiers = global.m_districtModifiers;
     modifiers.emplace_back();
     modifiers.emplace_back();
-    global.m_districtModifiers = &modifiers;
     auto append = []<class T>(const GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows) -> T& {
         auto row = std::make_unique<T>();
         auto& ref = *row;
@@ -4592,9 +4577,8 @@ void districtValues() {
     improvementWeight->SetPseudoYieldType("PSEUDOYIELD_IMPROVEMENT");
     improvementWeight->SetDefaultValue(1.0f);
     const_cast<GameCore::Definition::PseudoYieldCollection&>(GetPseudoYieldDefinitions()).push_back(std::move(improvementWeight));
-    GlobalAi::ImprovementModifiers improvementModifiers;
+    auto& improvementModifiers = global.m_improvementModifiers;
     improvementModifiers.emplace_back();
-    global.m_improvementModifiers = &improvementModifiers;
     // Seventeen periods of district income less the displaced improvement, plus six units at 1.5.
     check(ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).raw == (34 - 17 + 9) * 256,
           "intact improvement replacement includes a single normalized creation yield");
@@ -4687,7 +4671,7 @@ void districtValues() {
     check(bid() == (47 - 17) * 256, "hidden deposit skips both harvest and displaced access");
     f.roster.manager.upkeep = nullptr;
     grants.unit_manager = nullptr;
-    global.m_improvementModifiers = nullptr;
+    global.m_improvementModifiers.clear();
 
     tile.improvement = tile.resource = tile.feature = -1;
     const auto* bombTarget = f.map.GetPlot(14, 8);
@@ -5900,8 +5884,7 @@ void strategicUnitPolicies() {
     AiMapChanges changes;
     ValueManager::ModList policyMods;
     policyMods.reserve(3);
-    GlobalAi::BuildingModifiers buildings;
-    global.m_buildingModifiers = &buildings;
+    auto& buildings = global.m_buildingModifiers;
     buildings.emplace_back();
     buildings[0].reserve(2);
     auto& building = defs.append(GetBuildingDefinitions());
@@ -6028,7 +6011,6 @@ void strategicUnitPolicies() {
     check(ValueManager::Value(GameCore::BuildingTypes{0}, {}, 0, 5, player, f.record, PlotCoord::Default(), changes) ==
               FixedPoint{53} && !changes.size() && !f.gameplay.calls && f.queue.IsEmpty(),
           "building valuation composes capacity and formation scores without changes, orders or RNG");
-    global.m_buildingModifiers = nullptr;
 }
 
 void scoring() {
@@ -7886,9 +7868,8 @@ void cityYieldModifiers() {
     PlayerBuildingProduction buildings;
     buildings.build_buildings = {0};
     f.buildings.player = &buildings;
-    GlobalAi::BuildingModifiers modifiers;
+    auto& modifiers = rules.defs.catalog.global_ai.m_buildingModifiers;
     auto& list = modifiers.emplace_back();
-    rules.defs.catalog.global_ai.m_buildingModifiers = &modifiers;
     check(rules.initialize(list.emplace_back(), "RUHRVALLEY_ADDPRODUCTIONYIELD", ownerType, "20", "YIELD_PRODUCTION"),
           "city yield percentage initializes through the registry");
     GameModifierAnalysis analysis;
@@ -7948,7 +7929,6 @@ void cityYieldModifiers() {
     analysis.TimeHorizon = 2;
     check(apply(population) && analysis.ExpectedBonusValue == 49 && !changes.size() && !f.gameplay.calls,
           "equal stream endpoints cancel without map changes or gameplay rolls");
-    rules.defs.catalog.global_ai.m_buildingModifiers = nullptr;
 }
 
 void districtYieldModifiers() {
@@ -8126,12 +8106,9 @@ void powerPlotValuation() {
     f.rules.plots.at(f.local.center).terrain = 1;
 
     auto& global = defs.catalog.global_ai;
-    GlobalAi::ImprovementModifiers improvements;
-    global.m_improvementModifiers = &improvements;
-    GlobalAi::BuildingModifiers buildings;
-    global.m_buildingModifiers = &buildings;
-    GlobalAi::DistrictModifiers districts;
-    global.m_districtModifiers = &districts;
+    auto& improvements = global.m_improvementModifiers;
+    auto& buildings = global.m_buildingModifiers;
+    auto& districts = global.m_districtModifiers;
     AiMapChanges changes;
     changes.emplace_back().PlotIndex = f.local.center;
     const auto building = [&](int i) {
@@ -8284,9 +8261,6 @@ void powerPlotValuation() {
     check(!meets(byRiver), "district precedes city");
     terrain.edges[site->plot.index].river_count = 1;
     check(meets(byRiver), "live district river");
-    global.m_districtModifiers = nullptr;
-    global.m_buildingModifiers = nullptr;
-    global.m_improvementModifiers = nullptr;
     defs.catalog.game.map_instance = f.game.map_instance = nullptr;
     f.cities.terrain_builder = nullptr;
 }
@@ -8385,6 +8359,101 @@ void plotYieldRequirements() {
     check(logging.calls == 1 && changes.size() == 1 && !f.gameplay.calls, "plot checks preserve proposals and gameplay RNG");
 }
 
+// Optional check against native-npc-full-game-10/native/rules/gameplay.sqlite.
+void stockModifierCatalog(const char* path) {
+    using namespace GameCore::Definitions;
+    using namespace GameCore::AI;
+    sqlite3* raw{};
+    const auto result = sqlite3_open_v2(path, &raw, 1, nullptr);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(!result, "open stock gameplay catalog read-only");
+    UnitDefinitions::Restore restore;
+    auto fixture = std::make_unique<Test::DefinitionContext>();
+    auto& context = fixture->context;
+    context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+    context.StartupGame();
+    GameCore::Game::Instance active;
+    auto& global = fixture->global_ai;
+    active.global_ai = &global;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    {
+        Modifiers::Collections::Roster roster;
+        Modifiers::EffectBindings bindings;
+        std::unique_ptr<Database::IDatabaseQuery1> collections(
+            context.m_pGameplayDatabase->Query("SELECT DISTINCT CollectionType FROM DynamicModifiers", -1));
+        check(bool(collections), "stock dynamic modifier collections");
+        while (collections->Step()) {
+            const auto* name = collections->GetText(0);
+            if (auto factory = roster.Factory(GameCore::Utilities::MakeHash(name), name))
+                bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(*factory));
+        }
+        GameEffects::ObjectPool objects;
+        GameEffects::Instance effects(objects, std::move(bindings));
+        active.effects = &effects;
+        global.InitializeAnalyzers();
+        const auto& system = effects.GetModifierSystem();
+        for (const char* id : {"MINOR_CIV_PRODUCTION_WALLS", "COTHON_SETTLER_PRODUCTION", "GOVT_ADD_WILDCARD_SLOT"}) {
+            const auto row = system.GetModifierDefinition(id);
+            unsigned collection{}, effect{};
+            check(row && system.GetDynamicModifierDetails(row->GetTypeId(), collection, effect), id);
+        }
+        const auto count = [&](const TreeModifierLists& lists, unsigned size, unsigned expected) {
+            unsigned links = 0, paired = 0, missing = 0, pending = 0;
+            for (const auto& list : lists) {
+                for (const auto& row : list) {
+                    ++links;
+                    if (row.ModifierId.empty()) {
+                        ++missing;
+                        continue;
+                    }
+                    const auto definition = effects.GetModifierSystem().GetModifierDefinition(row.ModifierId);
+                    check(bool(definition), "registered stock link");
+                    unsigned collection{}, effect{};
+                    if (!effects.GetModifierSystem().GetDynamicModifierDetails(definition->GetTypeId(), collection, effect))
+                        ++missing;
+                    if (row.CollectionAnalyzer && row.EffectAnalyzer) ++paired;
+                    else if (global.GetEffectAnalyzer().HasPendingRegistration(*definition)) ++pending;
+                }
+            }
+            check(lists.size() == size && links == expected, "stock definitions and modifier links");
+            std::cout << size << " definitions, " << links << " links, " << paired << " AI pairs, "
+                      << missing << " missing dynamic factories, " << pending << " pending registrations\n";
+        };
+        const auto& buildings = global.GetBuildingModifierAnalyzers();
+        const auto& districts = global.GetDistrictModifierAnalyzers();
+        const auto& improvements = global.GetImprovementModifierAnalyzers();
+        count(buildings, 109, 163);
+        count(districts, 28, 15);
+        count(improvements, 42, 38);
+        const auto index = [](const auto& definitions, const char* type) {
+            const auto* row = definitions.Find(type);
+            check(row != nullptr, type);
+            return row->GetCollectionIndex();
+        };
+        const auto& monument = buildings.at(index(GetBuildingDefinitions(), "BUILDING_MONUMENT"));
+        const auto& ruhr = buildings.at(index(GetBuildingDefinitions(), "BUILDING_RUHR_VALLEY"));
+        const auto& mbanza = districts.at(index(GetDistrictDefinitions(), "DISTRICT_MBANZA"));
+        const auto& rink = improvements.at(index(GetImprovementDefinitions(), "IMPROVEMENT_ICE_HOCKEY_RINK"));
+        check(monument.size() == 2 && monument[0].ModifierId == "MONUMENT_CULTURE_AT_FULL_LOYALTY" &&
+              monument[0].EffectAnalyzerData && ruhr.at(0).EffectAnalyzerData &&
+              mbanza.at(0).EffectAnalyzerData && mbanza.at(1).EffectAnalyzerData &&
+              rink.at(0).EffectAnalyzer && rink.at(0).CollectionAnalyzer && !rink.at(0).EffectAnalyzerData,
+              "stock city yield, percentage, district yields and stateless amenity");
+        GameCore::Player::Religion owner{0};
+        GameCore::City::Instance city{{0, 9}, owner};
+        GameModifierAnalysis analysis;
+        analysis.City = &city;
+        analysis.StartTurn = 2;
+        analysis.TimeHorizon = 12;
+        AiMapChanges changes;
+        check(ValueManager::ModifierValue(analysis, monument, changes).raw == 10 * 256 && changes.empty(),
+              "stock Monument adds one culture for ten periods");
+        active.effects = nullptr;
+    }
+    context.ShutdownGame();
+    context.Uninitialize();
+}
+
 void districtScoreModifiers() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -8398,6 +8467,11 @@ void districtScoreModifiers() {
         {"COLLECTION_CITY_DISTRICTS", "EFFECT_ADJUST_DISTRICT_HOUSING", housingType},
         {"COLLECTION_CITY_DISTRICTS", "EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS", pointsType},
         {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_DISTRICT_PRODUCTION", productionType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_IDENTITY_PER_TURN", "MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_BASE_YIELD_CHANGE", "MODIFIER_PLAYER_DISTRICT_ADJUST_BASE_YIELD_CHANGE"},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_TERRAIN_ADJACENCY", "MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_IMPROVEMENT_AMENITY", "MODIFIER_SINGLE_CITY_ADJUST_IMPROVEMENT_AMENITY"},
+        {"COLLECTION_OWNER_CITY", "EFFECT_ADJUST_IMPROVEMENT_AMENITY", "MODIFIER_CITY_OWNER_ADJUST_IMPROVEMENT_AMENITY"},
     });
     auto& defs = rules.defs;
     defs.append(GetEraDefinitions()).SetChronologyIndex(0);
@@ -8437,14 +8511,64 @@ void districtScoreModifiers() {
     tile.owner = 0;
     tile.city_id = first;
 
-    GlobalAi::DistrictModifiers modifiers;
-    modifiers.emplace_back();
-    auto& list = modifiers.emplace_back();
-    defs.catalog.global_ai.m_districtModifiers = &modifiers;
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open city modifier links");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(raw, sqlite3_close);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE DistrictModifiers(DistrictType, ModifierId);
+        CREATE TABLE ImprovementModifiers(ImprovementType, ModifierId);
+        CREATE TABLE BuildingModifiers(BuildingType, ModifierId);
+        INSERT INTO BuildingModifiers VALUES ('BUILDING_MACHU_PICCHU','MACHUPICCHU_THEATER_PLAINSMOUNTAIN_CULTURE');
+        INSERT INTO DistrictModifiers VALUES ('DISTRICT_HARBOR','HARBOR_AMENITY'),
+            ('DISTRICT_HARBOR','MISSING_DEFINITION'),
+            ('DISTRICT_GOVERNMENT','GOVERNMENT_IDENTITY_PER_TURN_MODIFIER'),
+            ('DISTRICT_ROYAL_NAVY_DOCKYARD','ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT');
+        INSERT INTO ImprovementModifiers VALUES ('IMPROVEMENT_ICE_HOCKEY_RINK','ICEHOCKEYRINK_AMENITY'),
+            ('IMPROVEMENT_SKI_RESORT','SKI_RESORT_AMENITY');
+    )", nullptr, nullptr, nullptr), "load district and improvement links");
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    defs.append(GetDistrictDefinitions()).SetDistrictType("DISTRICT_ROYAL_NAVY_DOCKYARD");
+    defs.append(GetDistrictDefinitions()).SetDistrictType("DISTRICT_GOVERNMENT");
+    defs.append(GetImprovementDefinitions()).SetImprovementType("IMPROVEMENT_ICE_HOCKEY_RINK");
+    defs.append(GetImprovementDefinitions()).SetImprovementType("IMPROVEMENT_SKI_RESORT");
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
+    const auto add = [&](const char* id, const char* type, const char* subject = "") {
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = id;
+        row->type = MakeHash(type);
+        row->subject_set = subject;
+        row->arguments.emplace_back("Amount", "1");
+        rules.effects->GetModifierSystem().AddModifierDefinition(row);
+    };
+    add("HARBOR_AMENITY", amenityType, "DISTRICT_IS_HARBOR");
+    add("GOVERNMENT_IDENTITY_PER_TURN_MODIFIER", "MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN");
+    defs.append(GetBuildingDefinitions()).SetBuildingType("BUILDING_MACHU_PICCHU");
+    add("MACHUPICCHU_THEATER_PLAINSMOUNTAIN_CULTURE", "MODIFIER_PLAYER_CITIES_TERRAIN_ADJACENCY");
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_CITY_IS_NOT_OWNER_CAPITAL_CONTINENT", MakeHash("REQUIREMENT_CITY_IS_OWNER_CAPITAL_CONTINENT")));
+    system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"REQUIRES_CITY_IS_NOT_OWNER_CAPITAL_CONTINENT"},
+        "DOCKYARD_FOREIGN_CONTINENT_REQUIREMENTS", MakeHash("REQUIREMENTSET_TEST_ALL")));
+    add("ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT", "MODIFIER_PLAYER_DISTRICT_ADJUST_BASE_YIELD_CHANGE",
+        "DOCKYARD_FOREIGN_CONTINENT_REQUIREMENTS");
+    add("ICEHOCKEYRINK_AMENITY", "MODIFIER_SINGLE_CITY_ADJUST_IMPROVEMENT_AMENITY");
+    add("SKI_RESORT_AMENITY", "MODIFIER_CITY_OWNER_ADJUST_IMPROVEMENT_AMENITY");
+    auto& global = defs.catalog.global_ai;
+    global.InitializeAnalyzers();
+    const auto& districts = global.GetDistrictModifierAnalyzers();
+    const auto& improvements = global.GetImprovementModifierAnalyzers();
+    check(districts.size() == 4 && districts[0].empty() && districts[1].size() == 1 &&
+          districts[1][0].SubjectRequirementHash == MakeHash("DISTRICT_IS_HARBOR") &&
+          districts[2].size() == 1 && districts[2][0].ModifierId == "ROYAL_NAVY_DOCKYARD_GOLD_FROM_FOREIGN_CONTINENT" &&
+          districts[3].size() == 1 && districts[3][0].CollectionAnalyzer && !districts[3][0].EffectAnalyzer,
+          "definition order survives empty links, unresolved IDs, pending registrations and absent AI effects");
+    check(improvements.size() == 2 && improvements[0].size() == 1 && improvements[1].size() == 1 &&
+          improvements[0][0].EffectAnalyzer && improvements[0][0].CollectionAnalyzer &&
+          !improvements[0][0].EffectAnalyzerData && improvements[1][0].EffectAnalyzer &&
+          !improvements[1][0].CollectionAnalyzer, "stateless effects and missing collections retain their slots");
+    const auto& list = districts[1];
     ValueManager::ModList housing, points, production;
-    check(rules.initialize(list.emplace_back(), "HARBOR_AMENITY", amenityType,
-                           "1", "", "DISTRICT_IS_HARBOR", nullptr) &&
-          rules.initialize(housing.emplace_back(), "HARBOR_HOUSING", housingType,
+    check(rules.initialize(housing.emplace_back(), "HARBOR_HOUSING", housingType,
                            "2", "", "DISTRICT_IS_HARBOR", nullptr) &&
           rules.initialize(points.emplace_back(), "ORACLE_GREATADMIRALPOINTS", pointsType,
                            "2", "GREAT_PERSON_CLASS_ADMIRAL", "DISTRICT_IS_HARBOR", "GreatPersonClassType") &&
@@ -8459,6 +8583,22 @@ void districtScoreModifiers() {
           GameEffectAnalyzer::SupportsDistrictModifier(production[0]) &&
           GameEffectAnalyzer::SupportsBuildingModifier(points[0]), "only bound district analyzers reach bid evaluation");
     AiMapChanges changes;
+    GameModifierAnalysis pending;
+    const auto& wonder = global.GetBuildingModifierAnalyzers().at(0);
+    check(wonder.size() == 1 && wonder[0].ModifierId == "MACHUPICCHU_THEATER_PLAINSMOUNTAIN_CULTURE" &&
+          ValueManager::ModifierValue(pending, wonder, changes).raw == invalid_value,
+          "pending Machu Picchu terrain effect cannot score as a missing native handler");
+    const int noAlternatives[]{0, -1};
+    f.zone_player.build_districts = noAlternatives;
+    check(ValueManager::Value(GameCore::DistrictTypes{2}, {}, 2, 12, &plot, f.record, changes).raw == invalid_value &&
+          changes.empty(), "pending Dockyard requirement rejects just this bid before placement");
+    check(ValueManager::Value(GameCore::DistrictTypes{3}, {}, 2, 12, &plot, f.record, changes).raw == 20 * 256 &&
+          changes.size() == 1, "absent Government Plaza identity analyzer contributes nothing");
+    check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 12, &plot, f.record, changes).raw == 25 * 256 &&
+          ValueManager::Value(GameCore::ImprovementTypes{1}, {}, 2, 12, &plot, f.record, changes).raw == 10 * 256 &&
+          changes.size() == 1, "Rink scores a stateless amenity while the Ski Resort lacks an AI collection");
+    changes.clear();
+    f.zone_player.build_districts = {};
     const GameCore::DistrictTypes harborType{1};
     check(ValueManager::Value(harborType, {}, 2, 12, &plot, f.record, changes).raw == 35 * 256 &&
           changes.size() == 1 && changes[0].AddedDistrict == harborType && !tile.district,
@@ -8492,7 +8632,11 @@ void districtScoreModifiers() {
     harbor.state.pillaged = true;
     check(!ValueManager::ModifierValue(analysis, production, changes).raw &&
           changes.size() == 1 && !f.gameplay.calls, "district production follows live yield without map or RNG edits");
-    defs.catalog.global_ai.m_districtModifiers = nullptr;
+    defs.active.effects = nullptr;
+    global.InitializeAnalyzers();
+    check(districts.size() == 4 && districts[1].empty() && improvements.size() == 2 && improvements[0].empty(),
+          "rebuilding without an effects catalog releases owned analysis and preserves definition indices");
+    defs.catalog.context.m_pGameplayDatabase.reset();
     f.cities.terrain_builder = nullptr;
 }
 
@@ -8543,6 +8687,9 @@ void archivedOpeningProduction() {
         CREATE TABLE AiLists(ListType, LeaderType, System, MinDifficulty, MaxDifficulty, AgendaType);
         CREATE TABLE AiFavoredItems(ListType, Item, Favored BOOLEAN, Value, StringVal, TooltipString);
         CREATE TABLE UnitPromotionClasses(PromotionClassType);
+        CREATE TABLE BuildingModifiers(BuildingType, ModifierId);
+        INSERT INTO BuildingModifiers VALUES ('BUILDING_MONUMENT','MONUMENT_LOYALTY'),
+                                             ('BUILDING_MONUMENT','MONUMENT_CULTURE_AT_FULL_LOYALTY');
         INSERT INTO Leaders VALUES ('LEADER_MINOR_CIV_DEFAULT',NULL);
         INSERT INTO LeaderTraits VALUES ('LEADER_MINOR_CIV_DEFAULT','MINOR_CIV_DEFAULT_TRAIT');
         INSERT INTO AiLists VALUES ('MinorCivUnitBuilds','MINOR_CIV_DEFAULT_TRAIT','UnitPromotionClasses',NULL,NULL,NULL);
@@ -8622,11 +8769,7 @@ void archivedOpeningProduction() {
     system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
         std::vector<std::string>{"REQUIRES_FULL_LOYALTY"}, "MONUMENT_FULL_LOYALTY_REQUIREMENTS",
         MakeHash("REQUIREMENTSET_TEST_ALL")));
-    GlobalAi::BuildingModifiers modifiers;
-    auto& list = modifiers.emplace_back();
-    list.reserve(2);
-    global.m_buildingModifiers = &modifiers;
-    const auto initialize = [&](const char* id, const char* type, bool hasYield) {
+    const auto add = [&](const char* id, const char* type, bool hasYield) {
         auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
         definition->id = id;
         definition->type = MakeHash(type);
@@ -8635,12 +8778,15 @@ void archivedOpeningProduction() {
             definition->subject_set = "MONUMENT_FULL_LOYALTY_REQUIREMENTS";
             definition->arguments.emplace_back("YieldType", "YIELD_CULTURE", "ARGTYPE_IDENTITY", "", "");
         }
-        return global.GetEffectAnalyzer().InitializeModifierAnalysis(
-            std::make_shared<Modifiers::DefinitionRef>(definition), list.emplace_back());
+        effects.GetModifierSystem().AddModifierDefinition(definition);
     };
-    check(initialize("MONUMENT_CULTURE_AT_FULL_LOYALTY", "MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE", true) &&
-          !initialize("MONUMENT_LOYALTY", "MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN", false),
-          "stock Monument analyzers");
+    add("MONUMENT_CULTURE_AT_FULL_LOYALTY", "MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE", true);
+    add("MONUMENT_LOYALTY", "MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN", false);
+    global.InitializeAnalyzers();
+    const auto& list = global.GetBuildingModifierAnalyzers().at(0);
+    check(list.size() == 2 && list[0].ModifierId == "MONUMENT_CULTURE_AT_FULL_LOYALTY" &&
+          list[1].ModifierId == "MONUMENT_LOYALTY" && list[1].CollectionAnalyzer,
+          "stock Monument links resolve in modifier ID order, including the unscored identity effect");
     const auto* data = dynamic_cast<const AdjustCityYieldEffect::YieldChangeData*>(list[0].EffectAnalyzerData);
     check(data && data->m_multiplier == 1 && data->m_yield == GameCore::YieldTypes{4} &&
           list[0].SubjectRequirementHash == MakeHash("MONUMENT_FULL_LOYALTY_REQUIREMENTS") &&
@@ -8912,7 +9058,6 @@ void archivedOpeningProduction() {
         owner.external_targets = nullptr;
     }
     global.m_projectModifiers = nullptr;
-    global.m_buildingModifiers = nullptr;
     defs.active.effects = nullptr;
 }
 
@@ -11747,7 +11892,11 @@ struct StrategicLifetimeTest {
 
 } // namespace GameCore::AI
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 2) {
+        stockModifierCatalog(argv[1]);
+        return 0;
+    }
     GameCore::AI::StrategicLifetimeTest::cityLists();
     GameCore::AI::StrategicLifetimeTest::strategicArchive();
     GameCore::AI::StrategicLifetimeTest::settlementRegions();

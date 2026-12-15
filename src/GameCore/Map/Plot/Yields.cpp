@@ -1,5 +1,6 @@
 #include "GameCore/AI/WarEvaluation.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -1705,6 +1706,16 @@ GameCore::FixedPoint ValueManager::ModifierValue(GameCore::AI::GameModifierAnaly
     */
     FixedPoint result;
     for (const auto& analyzer : mods) {
+        if (!analyzer.EffectAnalyzer && !analyzer.CollectionAnalyzer && !analyzer.ModifierId.empty()) {
+            // A pending catalog registration retains only the ID. A genuine
+            // XP2 lookup miss can also leave both pointers null.
+            const auto* game = Context::Globals::GetGame();
+            if (!game || !game->effects || !game->global_ai)
+                return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+            const auto row = game->effects->GetModifierSystem().GetModifierDefinition(analyzer.ModifierId);
+            if (!row || game->global_ai->GetEffectAnalyzer().HasPendingRegistration(*row))
+                return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
+        }
         GameModifierAnalysis analysis(modInfo);
         if (!GameEffectAnalyzer::AnalyzeModifier(analysis, analyzer, changes)) {
             // Skip unavailable analyzers and the XP2 recursion limit. A bound
@@ -3161,13 +3172,13 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     const auto* ai = city.m_pCityBuildAI;
     const auto* rates = ai ? ai->yields : nullptr;
     if (!rates && city.yields) rates = &*city.yields;
-    if (!row || !active || !active->global_ai || !active->global_ai->m_buildingModifiers ||
+    if (!row || !active || !active->global_ai ||
         !rates || index >= rates->buildings.size() || !player.grand_strategic_ai ||
         !player.GetCulture() || !Simulation::AICities::HasBuildingInputs(city, *row)) return invalid;
     const auto& lists = active->global_ai->GetBuildingModifierAnalyzers();
     if (index >= lists.size()) return invalid;
     for (const auto& mod : lists[index])
-        if (!GameEffectAnalyzer::SupportsBuildingModifier(mod)) return invalid;
+        if (mod.EffectAnalyzer && mod.CollectionAnalyzer && !GameEffectAnalyzer::SupportsBuildingModifier(mod)) return invalid;
     const auto* extra = Definitions::GetBuilding_XP2Definitions().Find(row->GetBuildingTypeHash());
     if (row->IsIsWonder() || row->IsRequiresPlacement() || row->GetOuterDefenseHitPoints() ||
         row->GetGreatWorkCollection().GetCount() ||
@@ -6554,11 +6565,11 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     const auto index = static_cast<unsigned>(improvement);
     const auto* row = Definitions::GetImprovementDefinitions().At(index);
     const auto* game = Context::Globals::GetGame();
-    if (!row || !game || !game->global_ai || !game->global_ai->m_improvementModifiers) return invalid;
+    if (!row || !game || !game->global_ai) return invalid;
     const auto& lists = game->global_ai->GetImprovementModifierAnalyzers();
     if (index >= lists.size()) return invalid;
     for (const auto& mod : lists[index])
-        if (!GameEffectAnalyzer::SupportsImprovementModifier(mod)) return invalid;
+        if (mod.EffectAnalyzer && mod.CollectionAnalyzer && !GameEffectAnalyzer::SupportsImprovementModifier(mod)) return invalid;
     if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1 || plot->tile().floodplain_river ||
         plot->terrain.volcano_by_plot.contains(plot->plot.index)) return invalid;
     const auto& player = builder.game.grants.game.players.at(city.GetOwner());
@@ -10045,11 +10056,11 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     const auto* row = definitions.At(type);
     const auto* active = Context::Globals::GetGame();
     const auto* work = city.queue.effects.districts;
-    if (!row || !work || !active || !active->global_ai || !active->global_ai->m_districtModifiers) return invalid;
+    if (!row || !work || !active || !active->global_ai) return invalid;
     const auto& lists = active->global_ai->GetDistrictModifierAnalyzers();
     if (type >= lists.size()) return invalid;
     for (const auto& mod : lists[type])
-        if (!GameEffectAnalyzer::SupportsDistrictModifier(mod)) return invalid;
+        if (mod.EffectAnalyzer && mod.CollectionAnalyzer && !GameEffectAnalyzer::SupportsDistrictModifier(mod)) return invalid;
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
     const auto& defs = rules.defs;
@@ -10198,7 +10209,9 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     analysis.District = district;
     analysis.Player = &player;
     analysis.DiscountRate = discountRate.AsFloat();
-    value += ModifierValue(analysis, lists[type], changes);
+    const auto modifiers = ModifierValue(analysis, lists[type], changes);
+    if (modifiers == invalid) return invalid;
+    value += modifiers;
     if (!changes.size()) {
         auto& change = changes.emplace_back();
         change.Location = plot->plot.GetLocation();

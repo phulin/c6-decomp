@@ -18,6 +18,7 @@
 #include "GameCore/Definition/CityEvent.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
@@ -33,6 +34,7 @@
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 
 #include <bit>
@@ -3481,21 +3483,56 @@ void GlobalAi::InitializeModifierAnalyzers() {
     0x20fa80d: mov    rdi,rbx
     0x20fa810: call   1f76d40 <_Unwind_Resume@plt>
     */
-    if (!Context::Globals::GetGame()) return;
+    const auto* game = Context::Globals::GetGame();
+    if (!game) return;
+    using Database = GameEffects::DatabaseUtility;
+    const auto* database = game->effects ? &game->effects->GetDatabaseUtility() : nullptr;
+    const auto append = [&](TreeModifierLists& lists, const char* query, const char* type, const char* level = nullptr) {
+        if (!database) {
+            lists.emplace_back();
+            return;
+        }
+        const auto rows = level ? database->GetModifierDefinitions(query, type, level)
+                                : database->GetModifierDefinitions(query, type);
+        auto& list = lists.emplace_back();
+        list.reserve(rows.size());
+        for (const auto& row : rows) {
+            auto& entry = list.emplace_back();
+            if (m_effectAnalyzer.HasPendingRegistration(*row)) {
+                // Keep the ordinal and ID so valuation can reject this candidate.
+                entry.ModifierId = row->GetId();
+                continue;
+            }
+            m_effectAnalyzer.InitializeModifierAnalysis(std::make_shared<Simulation::Modifiers::DefinitionRef>(row), entry);
+        }
+    };
     const auto& alliances = Definitions::GetAllianceDefinitions();
     for (auto& level : m_allianceModifiers) {
         level.clear();
         level.reserve(alliances.GetCount());
     }
-    const auto* query = GameEffects::DatabaseUtility::GetAllianceModifiersSql();
+    const auto* query = Database::GetAllianceModifiersSql();
     for (const auto& alliance : alliances) {
         for (int level = 0; level < 4; ++level) {
             const auto requirement = std::to_string(level + 1);
-            Simulation::AICities::AppendTreeModifiers(
-                m_allianceModifiers[level], query, alliance->GetAllianceType(), requirement.c_str());
+            append(m_allianceModifiers[level], query, alliance->GetAllianceType(), requirement.c_str());
         }
     }
-    // Other modifier families still use their existing host bindings.
+    const auto initialize = [&](TreeModifierLists& lists, const auto& definitions, auto sql, auto type) {
+        lists.clear();
+        lists.reserve(definitions.GetCount());
+        const auto* statement = sql();
+        for (const auto& row : definitions) append(lists, statement, ((*row).*type)());
+    };
+    initialize(m_buildingModifiers, Definitions::GetBuildingDefinitions(),
+               Database::GetBuildingModifiersSql, &Definition::Building::GetBuildingType);
+    // Commemorations and congress resolutions are pending.
+    initialize(m_districtModifiers, Definitions::GetDistrictDefinitions(),
+               Database::GetDistrictModifiersSql, &Definition::District::GetDistrictType);
+    // Governors and promotions are pending.
+    initialize(m_improvementModifiers, Definitions::GetImprovementDefinitions(),
+               Database::GetImprovementModifiersSql, &Definition::Improvement::GetImprovementType);
+    // Leader, project, policy and unit ability catalogs are pending.
 }
 
 // Linux XP2 RVA 0x20fa820
@@ -4036,17 +4073,17 @@ bool GlobalAi::IsInitialized() const {
 
 // Linux XP2 RVA 0x21d5230
 const GlobalAi::BuildingModifiers& GlobalAi::GetBuildingModifierAnalyzers() const {
-    return *m_buildingModifiers;
+    return m_buildingModifiers;
 }
 
 // Linux XP2 RVA 0x21d5700
 const GlobalAi::DistrictModifiers& GlobalAi::GetDistrictModifierAnalyzers() const {
-    return *m_districtModifiers;
+    return m_districtModifiers;
 }
 
 // Linux XP2 RVA 0x21d5d60
 const GlobalAi::ImprovementModifiers& GlobalAi::GetImprovementModifierAnalyzers() const {
-    return *m_improvementModifiers;
+    return m_improvementModifiers;
 }
 
 // XP2 pending 0x21d6210

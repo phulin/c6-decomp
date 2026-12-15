@@ -26,6 +26,7 @@
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameEffects/Effects/Movement.hpp"
 #include "GameEffects/Effects/Player.hpp"
+#include "GameEffects/Effects/Policies.hpp"
 #include "GameEffects/Effects/Production.hpp"
 #include "GameEffects/Effects/Plot.hpp"
 #include "GameEffects/Effects/Yields.hpp"
@@ -67,6 +68,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustAllDistrictProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBorderExpansion>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingHousing>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingSpreadCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitiesFreshWaterBonus>(registry, game);
@@ -87,6 +89,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityRangedStrike>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionExtraPromotions>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitySpyBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityYieldChange>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldModifierFromFaith>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerDistrict>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictAirSlots>(registry, game);
@@ -174,6 +178,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitNumAttacks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitPostCombatHeal>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitProperty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitSeaMovement>(registry, game);
@@ -316,6 +321,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustDistrictAddNavalUnit>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustExtraHealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGovernmentSlots>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernorAlliancePoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceDecay>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceGeneration>(registry, game);
