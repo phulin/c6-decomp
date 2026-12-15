@@ -66,16 +66,20 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AddPlayerProjectAvailability>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllDistrictProductionModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllDistrictsProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllProjectsProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBorderExpansion>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingSpreadCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitiesFreshWaterBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromReligion>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAppeal>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityCorpsArmyProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraDistricts>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityGrowth>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityHousingFromGreatPeople>(registry, game);
@@ -99,6 +103,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalRange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalYield>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictProperty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictTourismAdjacencyYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictTourismChange>(registry, game);
@@ -143,7 +148,9 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPolicyAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustReligionBuildingDiscount>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustRiverDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRiverWonderProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustSpaceRaceProjectsProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitAttackAndMove>(registry, game);
@@ -153,6 +160,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitCombatCapture>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitCombatStrengthForEra>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitDamage>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitDomainProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitEnterForeignLands>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitEraStrengthModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitEscortMobility>(registry, game);
@@ -187,9 +195,11 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitSeeThroughTerrain>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitSight>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitTagEraProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitUpgradeGoodyHut>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustWonderEraProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdoptAllyFoundedReligions>(registry, game);
     RegisterEffect<GameEffects::Effects::AssignDistrictProperty>(registry, game);
@@ -225,6 +235,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::RestoreUnitMovement>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatCapitalAsHolyCity>(registry, game);
     RegisterEffect<GameEffects::Effects::UnitTeleport>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllBuildingProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllBuildingsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAlliancePlayerStrengthModifier>(registry, game);
@@ -279,6 +290,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerGovernorPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFromNationalParks>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustProjectProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTraitAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitCombatUnitCapture>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitDirectLoyaltyDamage>(registry, game);
@@ -319,6 +331,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerFlood>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerTerrainClassCities>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictAddNavalUnit>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustExtraHealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernmentSlots>(registry, game);
@@ -357,6 +371,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitPostCombatYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitPostTourismBombLoyalty>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AttachModifierIfPromotionClassMatches>(registry, game);
     if (game.diplomacy()) {
         RegisterEffect<GameEffects::Effects::DiplomacyNewWarmonger>(registry, game);

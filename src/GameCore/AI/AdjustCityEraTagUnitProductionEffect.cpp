@@ -6,7 +6,8 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
-#include "GameEffects/Effects/Production.hpp"
+#include "GameCore/Unit/Manager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 
 namespace GameCore::AI {
@@ -42,9 +43,11 @@ bool AdjustCityEraTagUnitProductionEffect::Analyze(GameModifierAnalysis& analysi
         {grants.techs, grants.civics, [training](int type) { return training->CanEverTrain(type); }});
     const auto* unit = Definitions::GetUnitDefinitions().Find(unsigned(best));
     if (!unit) return false;
-    const auto era = Simulation::ProductionModifiers::GetEra(&training->definitions[best], grants.game.config);
+    const auto* manager = grants.game.components ? Unit::Manager::Get(*grants.game.components) : nullptr;
+    if (!manager) return false;
+    const auto era = manager->GetEra(unit);
     const auto& eras = Definitions::GetEraDefinitions();
-    if (eras.At(era)->GetChronologyIndex() < eras.At(unsigned(data->m_EraType))->GetChronologyIndex()) return false;
+    if (eras.At(unsigned(era))->GetChronologyIndex() < eras.At(unsigned(data->m_EraType))->GetChronologyIndex()) return false;
 
     const auto strength = FixedPoint{unit->GetCombat()} /
         FixedPoint{std::max(1, owner->GetStats()->GetMaxMeleeStrengthTrained())};

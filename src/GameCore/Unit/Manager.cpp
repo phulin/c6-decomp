@@ -1,4 +1,12 @@
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameEffects/Validation.hpp"
@@ -10,8 +18,40 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 #include <algorithm>
+#include <limits>
 
 namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x26afa70
+EraTypes Manager::GetEra(Definition::UnitReference unit) const {
+    if (!unit) return EraTypes(-1);
+    auto result = EraTypes(-1);
+    auto* context = Context::Globals::GetContext();
+    if (context) {
+        const auto& eras = Definitions::GetEraDefinitions();
+        const auto* start = eras.Find(context->GetConfiguration().GetStartEra());
+        if (!start) throw std::logic_error("Missing start era definition");
+        result = EraTypes(start->GetChronologyIndex());
+    }
+
+    int latest = std::numeric_limits<int>::min();
+    const auto consider = [&](const auto* prerequisite) {
+        if (!prerequisite) return;
+        const auto index = prerequisite->GetEraReference();
+        if (index == -1) return;
+        // The simulator stores prerequisite era references as collection indices.
+        const auto* era = context ? Definitions::GetEraDefinitions().At(index) : nullptr;
+        if (context && !era) return;
+        const int chronology = era ? era->GetChronologyIndex() : world.grants.game.config.eras.at(index).chronology;
+        if (chronology > latest) {
+            latest = chronology;
+            result = era ? EraTypes(era->GetCollectionIndex()) : EraTypes(index);
+        }
+    };
+    consider(unit->GetPrereqTechReference());
+    consider(unit->GetPrereqCivicReference());
+    return result;
+}
 
 // Linux XP2 RVA 0x26aece0
 const Manager* Manager::Get(const Simulation::Components::Game& game) {

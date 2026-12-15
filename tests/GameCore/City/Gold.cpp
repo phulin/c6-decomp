@@ -265,7 +265,7 @@ void CheckUnitPrices() {
     Check(p.CalculatePurchaseCostFromProductionCost(17, Yield::gold) == 68 &&
           p.CalculatePurchaseCostFromProductionCost(17, Yield::faith) == 34 &&
           p.CalculatePurchaseCostFromProductionCost(1 << 30, Yield::gold) == 0, "stock multipliers wrap");
-    q.ChangeCorpsArmiesProductionDiscount(0, 25);
+    q.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(0), 25);
     Check(u.GetCost(0) == 41 && q.GetUnitCorpsProductionCost(0) == 62 &&
           q.GetUnitArmyProductionCost(0) == 93 && q.GetUnitArmyProductionCost(-1) == -1 &&
           q.GetUnitCorpsProductionCost(-1) == -1, "formation discount on scaled cost");

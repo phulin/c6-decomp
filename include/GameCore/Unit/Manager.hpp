@@ -72,6 +72,7 @@ struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Compo
     std::function<void(Simulation::WorkerCityID, bool)> report_siege{};
 
     explicit Manager(GameCore::City::Placement&);
+    [[nodiscard]] virtual EraTypes GetEra(Definition::UnitReference) const;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);

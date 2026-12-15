@@ -74,7 +74,7 @@ def check_registrations(native):
     order = list(registrations(native))
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
-    tables = ("amount_effects", "eras", "index_effects", "movement_effects",
+    tables = ("production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
               "unit_modifiers", "village_effects", "city_components")
     products = {m[1] for table in tables for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}

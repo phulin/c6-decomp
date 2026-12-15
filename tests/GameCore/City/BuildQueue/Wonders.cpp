@@ -71,9 +71,9 @@ void multipliers() {
     q.SetConstructionPlot(0, f.p->index);
     f.plot.river = true;
     check(q.IsConstructionPlotRiver(0) && !q.IsConstructionPlotRiver(1), "live river");
-    q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, 1);
-    q.ChangeWonderAdjacentNaturalWonderProductionModifier(10, 0);
-    q.ChangeWonderAdjacentNaturalWonderProductionModifier(-10, 2);
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, GameCore::FeatureTypes(1));
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(10, GameCore::FeatureTypes(0));
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(-10, GameCore::FeatureTypes(2));
     check(q.wonder_feature_multipliers_q8 == std::vector{281,384,230}, "signed Q8 feature changes");
     f.other(0).feature = 1;
     f.other(1).feature = 1;
@@ -1328,7 +1328,7 @@ void construction() {
     f.plot.improvement = 1;
     f.world.removable_improvements.insert(1);
     f.other(1).feature = 1;
-    q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, 1);
+    q.ChangeWonderAdjacentNaturalWonderProductionModifier(50, GameCore::FeatureTypes(1));
     q.ChangeRiverWonderProductionModifier(100);
 
     std::vector<int> order;

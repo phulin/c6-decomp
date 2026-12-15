@@ -38,14 +38,14 @@ bool AdjustActiveBuildingProduction::Initialize(const Simulation::Modifiers::Def
 bool AdjustActiveBuildingProduction::Apply(GameCore::City::Instance& city) {
     auto& queue = city.EditBuildQueue();
     if (queue.GetCurrentProductionBuilding() == int(m_Building))
-        queue.ChangeBuildingProductionModifier(int(m_Building), m_ProductionModifier);
+        queue.ChangeProductionModifier(m_Building, m_ProductionModifier);
     return true;
 }
 
 // Linux XP2 RVA 0x2344810
 bool AdjustActiveBuildingProduction::Remove(GameCore::City::Instance& city) {
     const auto delta = static_cast<int>(0u - std::uint32_t(m_ProductionModifier));
-    city.EditBuildQueue().ChangeBuildingProductionModifier(int(m_Building), delta);
+    city.EditBuildQueue().ChangeProductionModifier(m_Building, delta);
     return true;
 }
 

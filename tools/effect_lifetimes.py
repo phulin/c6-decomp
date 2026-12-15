@@ -107,6 +107,47 @@ def complete_body(native, address, layout, got):
     return [kind for offset, kind in calls if offset]
 
 
+def verify_production(native, layouts, tables, got, imports):
+    constructors = {row["implementation"].split("::")[-1]: row["rva"]
+                    for row in read_tsv(ROOT / "docs/functions/production_effects.tsv")}
+    factories = {m[1]: address for address, labels in native.symbols.items() for label in labels
+                 if (m := re.match(r"std::__1::shared_ptr<GameEffects::Effects::(\w+)> .*::allocate_shared<", label))}
+    require(len(constructors) == 15, "production constructor coverage")
+    for name, address in constructors.items():
+        owner = NS + name
+        layout = layouts[name]
+        methods = {m["name"]: hex(m["rva"]) for m in layout["members"] if m.get("rva")}
+        table = tables[name]
+        require(layout["bases"][0]["name"] == NS + "CityEffect" and methods[name] == address and
+                [table[slot] for slot in ("0x0", "0x68", "0x70")] ==
+                [methods[m] for m in ("Initialize", "Apply", "Remove")] and
+                (table["0x28"], table["0x30"]) == ("0x235eb40", "0x235eb80"), name)
+        code = native.body(address)
+        entry = symbol(owner, "C2")
+        load = re.fullmatch(r"mov rax,QWORD PTR \[rip\+0x\w+\] # (\w+) <vtable for (.*)\+0x\w+>", code[3])
+        tail = ["add rax,0x10", "mov QWORD PTR [rbx],rax"]
+        for offset, kind in fields(layout):
+            require(kind == "basic_string", name)
+            tail.extend(("xorps xmm0,xmm0", f"movups XMMWORD PTR [rbx+{offset:#x}],xmm0",
+                         f"mov QWORD PTR [rbx+{offset + 16:#x}],0x0"))
+        require(load and load[2] == owner and got[int(load[1], 16)] == "_ZTV" + entry[2:-4] + "E" and
+                code[2].endswith("<GameEffects::Effects::CityEffect::CityEffect()@plt>") and
+                code == SAVE + code[2:4] + tuple(tail) + ("pop rbx", "ret"), name)
+        imports[int(code[2].split()[1], 16)] = symbol(NS + "CityEffect", "C2")
+        factory = native.body(factories[name])
+        # Value initialization covers the complete product following libc++'s shared control block.
+        chunks, remainder = divmod(layout["size"], 16)
+        stores = [f"movups XMMWORD PTR [r13+{24 + 16 * i:#x}],xmm0" for i in reversed(range(chunks))]
+        if remainder:
+            require(remainder == 8, name)
+            stores.append(f"mov QWORD PTR [r13+{24 + 16 * chunks:#x}],0x0")
+        call = factory[32 + len(stores)]
+        require(factory[25:27] == ("mov rbx,r13", "add rbx,0x18") and
+                factory[30:32 + len(stores)] == ("xorps xmm0,xmm0", *stores, "mov rdi,rbx") and
+                call.endswith(f"<{owner}::{name}()@plt>"), name)
+        imports[int(call.split()[1], 16)] = entry
+
+
 def verify_native(native, records):
     types = native.folder / "types.jsonl"
     slots = native.folder.parent / "graph/slots.tsv"
@@ -146,6 +187,7 @@ def verify_native(native, records):
     got = {int(addr, 16): name for addr, name in re.findall(
         r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
     imports = {DELETE: "_ZdlPv"}
+    verify_production(native, layouts, tables, got, imports)
     cleanup = {}
     abstract = set()
     for name, entries in owners.items():
@@ -353,6 +395,10 @@ def verify_host(records, cleanup, abstract):
                                   f"lea rdi,[rbx+{first_offset:#x}]", "call " + calls[1])
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue
+        elif name in ("AdjustCityAllMilitaryUnitsProduction", "AdjustCityCorpsArmyProduction",
+                      "AdjustUnitDomainProduction", "AdjustUnitTagEraProduction"):
+            require(release == virtual and members == ["basic_string"], name)
+            kinds.append(BASE)
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierIfPromotionClassMatches",
                       "AdjustAllUnitsPurchaseCost", "EnableUnitFaithPurchase",
                       "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",

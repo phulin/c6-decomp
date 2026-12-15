@@ -1,5 +1,4 @@
 rva	implementation	test	status	limits
-0x1fe5290	Simulation::DeployOperations::GetPromotionClass	tests/GameCore/Unit/Operations/Deploy.cpp admission	implemented	An empty stored promotion class represents an absent definition field.
 0x28cd470	Simulation::DeployOperations::Patrol::GetBestInterceptor	tests/GameCore/Unit/Operations/Deploy.cpp patrol, queue_and_return	implemented	Live placement, ordered layer occupants, delayed death and visibility inputs.
 0x294ad50	Simulation::DeployOperations::Feature::GetUnitMovements	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	Feature movement rows in reference order.
 0x294ad60	Simulation::DeployOperations::UnitMovements::GetCount	tests/GameCore/Unit/Operations/Deploy.cpp deployment_terrain	implemented	-

@@ -11,6 +11,10 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Unit/Manager.hpp"
 
 #include <iostream>
 #include <limits>
@@ -49,11 +53,8 @@ struct Fixture {
     std::array<TrainingDefinition, 5> units{};
     PlayerUnitProduction unit_player{};
     UnitTraining training{units, unit_player, &city};
-    GameCore::Configuration::Game::Instance config{};
 
     explicit Fixture(GameCore::City::BuildQueue* live = nullptr) : queue(live ? *live : standalone) {
-        config.eras = {{101, 4}, {102, 7}, {103, 5}, {104, 7}};
-        config.start_era = 0;
         defs.yields = {{PlotYield::food}, {PlotYield::production}};
         world.players.slots[0] = {0, &player};
         queue.effects.districts = &districts;
@@ -79,6 +80,26 @@ struct Fixture {
     }
 };
 
+template<class Product>
+auto Create(Test::CityProductionFixture& live, GameEffects::ArgumentList args) {
+    static_assert(std::is_base_of_v<GameEffects::Effects::CityEffect, Product>);
+    live.definition->arguments = std::move(args);
+    GameEffects::Factories::EffectFactory<Product> factory;
+    auto effect = factory.Create(live.params);
+    Check(effect && effect->SupportsRemove() && !effect->Apply(live.owner, 1) && !effect->Remove(live.owner, 1),
+          Product::GetTypeName());
+    return effect;
+}
+
+void AddFeature(int index) {
+    using namespace GameCore::Definition;
+    auto& rows = const_cast<FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions());
+    auto feature = std::make_unique<Feature>();
+    feature->name = "FEATURE_IKKIL";
+    feature->collection_index = index;
+    rows.push_back(std::move(feature));
+}
+
 void CheckQueue() {
     GameCore::City::BuildQueue q;
     const auto& view = q;
@@ -95,11 +116,11 @@ void CheckQueue() {
 void CheckFactors() {
     Fixture f;
     auto& q = f.queue;
-    q.ChangeBuildingProductionModifier(1, 10);
-    q.ChangeBuildingProductionModifier(1, -10);
-    q.ChangeDistrictProductionModifier(1, 25);
-    q.ChangeProjectProductionModifier(-1, 50);
-    q.ChangeProjectProductionModifier(2, -10);
+    q.ChangeProductionModifier(GameCore::BuildingTypes(1), 10);
+    q.ChangeProductionModifier(GameCore::BuildingTypes(1), -10);
+    q.ChangeProductionModifier(GameCore::DistrictTypes(1), 25);
+    q.ChangeProductionModifier(GameCore::ProjectTypes(-1), 50);
+    q.ChangeProductionModifier(GameCore::ProjectTypes(2), -10);
     Check(q.GetBuildingProductionMultiplier(1) == 255 && q.GetBuildingProductionMultiplier(0) == 256 &&
         q.GetDistrictProductionMultiplier(1) == 320 && q.project_multipliers_q8 == std::vector{256, 256, 230},
         "each signed percent converted separately, project sentinel skipped");
@@ -115,12 +136,12 @@ void CheckFactors() {
     q.ChangeWonderProductionModifier(10);
     q.ChangeAdjacentCityRiverBuildingProductionModifier(25);
     q.ChangeAdjacentCityRiverDistrictProductionModifier(50);
-    q.ChangeDistrictAdjacentNaturalWonderProductionModifier(10, 1);
+    q.ChangeDistrictAdjacentNaturalWonderProductionModifier(10, GameCore::FeatureTypes(1));
     Check(q.river_district_q8 == 230 && q.river_wonder_q8 == 384 && q.wonder_q8 == 281 &&
         q.GetAdjacentCityRiverBuildingProductionMultiplier() == 320 &&
         q.GetAdjacentCityRiverDistrictProductionMultiplier() == 384 &&
         q.district_feature_multipliers_q8 == std::vector{256, 281}, "plot factors have independent storage");
-    f.unit_player.ChangeProductionModifier(2, -10);
+    f.unit_player.ChangeProductionModifier(GameCore::UnitTypes(2), -10);
     Check(q.GetUnitProductionMultiplier(2) == 230, "city reads player change");
     q.building_q8 = std::numeric_limits<int>::max();
     q.ChangeBuildingProductionModifier(1);
@@ -150,10 +171,10 @@ void CheckCityYields() {
         city.GetBuildingProductionBonus() == 3 && city.GetDistrictProductionBonus() == 5 &&
         city.GetUnitProductionBonus() == 4, "null city succeeds, fractional flat bonus discarded");
     auto& y = city.yields.emplace(city.city, f.citizens, q, f.world, f.state);
-    GameEffects::Effects::AdjustAllBuildingProductionModifier buildings;
+    auto buildings = Create<GameEffects::Effects::AdjustAllBuildingProductionModifier>(live, {{"Amount", "50"}});
     auto units = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllUnitProductionModifier>(live, "25");
     auto districts = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllDistrictProductionModifier>(live, "-24.00390625");
-    Check(buildings.Initialize({.amount_q8 = 50 * 256}) && buildings.is_wonder && buildings.Apply(q) &&
+    Check(buildings->Apply(live.subject, 0) &&
         units->Apply(live.subject, 0) &&
         districts->Apply(live.subject, 0), "category bonuses");
     const auto b = y.CalculateProductionSpecificYield(1, 0xd8a30267u);
@@ -163,10 +184,11 @@ void CheckCityYields() {
         u.base.Value() == 1024 && u.modifier.Value() == 25 * 256 &&
         d.base.Value() == 1280 && d.modifier.Value() == -25 * 256 &&
         y.CalculateProductionSpecificYield(1, 0).Value() == 0, "queue-driven production excludes generic carry");
-    Check(buildings.Remove(q) && units->Remove(live.subject, 0) && districts->Remove(live.subject, 0) && q.building_q8 == 256 &&
+    Check(buildings->Remove(live.subject, 0) && units->Remove(live.subject, 0) && districts->Remove(live.subject, 0) && q.building_q8 == 256 &&
         q.city_unit_q8 == 256 && q.district_q8 == 256, "remove city factors");
-    Check(buildings.Initialize({.amount_q8 = 25 * 256, .is_wonder = false}) && buildings.Apply(q) &&
-        q.non_wonder_q8 == 320 && q.building_q8 == 256 && buildings.Remove(q) && q.non_wonder_q8 == 256,
+    live.definition->arguments = {{"Amount", "25"}, {"IsWonder", "false"}};
+    Check(buildings->Initialize(live.params) && buildings->Apply(live.subject, 0) &&
+        q.non_wonder_q8 == 320 && q.building_q8 == 256 && buildings->Remove(live.subject, 0) && q.non_wonder_q8 == 256,
         "IsWonder false only changes the non-wonder multiplier");
     Check(Test::RemoveAmount(live, building, "m_iProductionBuildingChanges") &&
         Test::RemoveAmount(live, district, "m_iProductionDistrictChanges") &&
@@ -181,14 +203,13 @@ void CheckPlotEffects() {
     Test::CityProductionFixture live;
     Fixture f{&live.queue};
     auto& q = f.queue;
-    GameEffects::Effects::AdjustRiverDistrictProduction river;
+    auto river = Test::CreateAmount<GameEffects::Effects::AdjustRiverDistrictProduction>(live, "25.00390625");
     auto river_wonder = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustRiverWonderProduction>(live, "25.00390625");
     auto wonder = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustWonderProduction>(live, "25.00390625");
     auto crossing = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(live, "25.00390625");
     auto district_crossing = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(live, "25.00390625");
     auto resources = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>(live, "25.00390625");
-    const Arguments quarter{.amount_q8 = 25 * 256 + 1};
-    Check(river.Initialize(quarter) && river.Apply(q) && q.river_district_q8 == 320 &&
+    Check(river->Apply(live.subject, 0) && q.river_district_q8 == 320 &&
         river_wonder->Apply(live.subject, 0) && q.river_wonder_q8 == 320 &&
         wonder->Apply(live.subject, 0) && q.wonder_q8 == 320 &&
         resources->Apply(live.subject, 0) && q.strategic_resource_modifier_q8 == 64,
@@ -210,7 +231,7 @@ void CheckPlotEffects() {
         q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(2) == 256 &&
         q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 320 && calls == 2,
         "building location must be adjacent and across the correct city edge");
-    q.ChangeBuildingProductionModifier(3, 50);
+    q.ChangeProductionModifier(GameCore::BuildingTypes(3), 50);
     q.ChangeBuildingNonWonderProductionModifier(25);
     const ProductionItem item{ProductionKind::building, 3};
     Check(q.GetTurnsLeft(item, {.cost = 7}, 256) == 3, "estimate includes building, non-wonder and edge factors");
@@ -225,7 +246,7 @@ void CheckPlotEffects() {
     Check(crossing->Remove(live.subject, 0) && district_crossing->Remove(live.subject, 0) &&
         q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 256 && calls == 4 &&
         q.GetAdjacentCityRiverDistrictProductionMultiplier() == 256, "neutral factor bypasses crossing queries");
-    Check(river.Remove(q) && river_wonder->Remove(live.subject, 0) && wonder->Remove(live.subject, 0) && resources->Remove(live.subject, 0) &&
+    Check(river->Remove(live.subject, 0) && river_wonder->Remove(live.subject, 0) && wonder->Remove(live.subject, 0) && resources->Remove(live.subject, 0) &&
         q.river_district_q8 == 256 && q.river_wonder_q8 == 256 && q.wonder_q8 == 256 &&
         q.strategic_resource_modifier_q8 == 0, "remove river, wonder and resource targets");
 }
@@ -233,12 +254,14 @@ void CheckPlotEffects() {
 void CheckRecordedGranaryFactors() {
     // Linux Granary round one. The archived catalog has 31 features and
     // the two Ikkil arguments both supply 50 percent for feature 27.
-    GameCore::City::BuildQueue q;
+    Test::CityProductionFixture live;
+    auto& q = live.queue;
     q.Reset({109, 116, 28, 34, 31});
-    const Arguments ikkil{.amount_q8 = 50 * 256, .feature = 27};
-    GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction district;
-    GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction wonder;
-    Check(district.Initialize(ikkil) && district.Apply(q) && wonder.Initialize(ikkil) && wonder.Apply(q),
+    AddFeature(27);
+    const GameEffects::ArgumentList ikkil{{"Amount", "50"}, {"FeatureType", "FEATURE_IKKIL"}};
+    auto district = Create<GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction>(live, ikkil);
+    auto wonder = Create<GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction>(live, ikkil);
+    Check(district->Apply(live.subject, 0) && wonder->Apply(live.subject, 0),
         "apply both recorded feature effects");
     const std::array factors{q.wonder_q8, q.river_district_q8, q.river_wonder_q8,
         q.GetBuildingProductionModifier(), q.GetBuildingNonWonderProductionModifier(),
@@ -288,10 +311,12 @@ void CheckActivation() {
     auto flat = Test::CreateAmount<GameEffects::Effects::AdjustCityProductionBuilding>(live, "2");
     live.definition->arguments = {{"Amount", "25"}, {"BuildingType", "B1"}};
     GameEffects::Effects::AdjustBuildingProduction indexed;
-    GameEffects::Effects::AdjustAllBuildingProductionModifier category;
-    Check(indexed.Initialize(live.params) && indexed.Apply(&live.city) &&
+
+    Check(indexed.Initialize(live.params), "indexed building arguments");
+    auto category = Create<GameEffects::Effects::AdjustAllBuildingProductionModifier>(live, {{"Amount", "50"}});
+    Check(indexed.Apply(&live.city) &&
         flat->Apply(live.subject, 0) &&
-        category.Initialize({.amount_q8 = 50 * 256}) && category.Apply(q), "install three production effects");
+        category->Apply(live.subject, 0), "install three production effects");
     q.effects.buildings = nullptr; // Prevalidated order with a resolved cost.
     q.entries = {{{ProductionKind::building, 1}}};
     y.effects[1].change = 2;
@@ -299,72 +324,94 @@ void CheckActivation() {
     Check(y.GetProductionYield(0) == 512 && y.GetProductionYield() == 1536 &&
         !q.DoTurnActivate({30}, rates) && q.GetCurrentBuildProgress() == 1920 && q.overflow_q8 == 0,
         "category modifies selected yield once, building factor scales queue progress");
-    Check(indexed.Remove(&live.city) && flat->Remove(live.subject, 0) && category.Remove(q),
+    Check(indexed.Remove(&live.city) && flat->Remove(live.subject, 0) && category->Remove(live.subject, 0),
         "remove the three effects");
     Check(!q.DoTurnActivate({30}, rates) && q.GetCurrentBuildProgress() == 2432,
         "unmodified second activation preserves prior progress");
 }
 
 void CheckFeatures() {
-    Fixture f;
+    Test::CityProductionFixture live;
+    Fixture f{&live.queue};
     auto& q = f.queue;
-    GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction districts;
-    GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction wonders;
-    Check(districts.Initialize({.amount_q8 = 256}) && districts.Apply(q) && districts.Remove(q) &&
-        wonders.Initialize({.amount_q8 = 256}) && wonders.Apply(q) && wonders.Remove(q),
-        "absent features succeed without indexing");
-    const Arguments args{.amount_q8 = 50 * 256, .feature = 1};
+    auto districts = Create<GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction>(live, {{"Amount", "1"}});
+    auto wonders = Create<GameEffects::Effects::AdjustWonderAdjacentNaturalWonderProduction>(live, {{"FeatureType", "unknown"}});
+    Check(districts->Apply(live.subject, 0) && districts->Remove(live.subject, 0) &&
+        wonders->Apply(live.subject, 0) && wonders->Remove(live.subject, 0), "absent features succeed without indexing");
+    AddFeature(1);
+    live.definition->arguments = {{"Amount", "50"}, {"FeatureType", "FEATURE_IKKIL"}};
     q.SetZoningPlot(0, 503);
     f.world.plots[502].feature = f.world.plots[504].feature = 1;
-    Check(districts.Initialize(args) && districts.Apply(q) && q.IsZoningPlotValidAdjacentNaturalWonder(0) == 576 &&
-        wonders.Initialize(args) && wonders.Apply(q) && q.wonder_feature_multipliers_q8 == std::vector{256, 384},
+    Check(districts->Initialize(live.params) && districts->Apply(live.subject, 0) &&
+        q.IsZoningPlotValidAdjacentNaturalWonder(0) == 576 && wonders->Initialize(live.params) &&
+        wonders->Apply(live.subject, 0) && q.wonder_feature_multipliers_q8 == std::vector{256, 384},
         "each qualifying feature contributes on its own plot");
-    Check(districts.Remove(q) && wonders.Remove(q) && q.IsZoningPlotValidAdjacentNaturalWonder(0) == 256 &&
-        q.wonder_feature_multipliers_q8[1] == 256, "remove both feature effects");
+    Check(districts->Remove(live.subject, 0) && wonders->Remove(live.subject, 0) &&
+        q.IsZoningPlotValidAdjacentNaturalWonder(0) == 256 && q.wonder_feature_multipliers_q8[1] == 256,
+        "remove both feature effects");
 }
 
 void CheckDistricts() {
-    Fixture f;
+    using namespace GameCore::Definition;
+    Test::CityProductionFixture live;
+    Fixture f{&live.queue};
     auto& q = f.queue;
-    f.zones[1].requires_population = true;
-    f.zones[2].present = false;
-    GameEffects::Effects::AdjustAllDistrictsProduction all;
-    Check(all.Initialize({.amount_q8 = 25 * 256}) && all.Apply(q) &&
-        q.district_multipliers_q8 == std::vector{320, 320, 256} && all.Remove(q) &&
-        q.district_multipliers_q8 == std::vector{256, 256, 256}, "ordinary district scan skips absent rows");
-    Check(all.Initialize({.amount_q8 = 25 * 256, .not_specialty = true}) && all.Apply(q) &&
-        q.district_multipliers_q8 == std::vector{320, 256, 256} && all.Remove(q) &&
+    live.game.players[0].districts = &f.district_player;
+    auto& rows = const_cast<DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
+    for (int i : {1, 0}) {
+        auto row = std::make_unique<District>();
+        row->SetDistrictType(i ? "SPECIALTY" : "ZONE");
+        row->SetCollectionIndex(i);
+        row->SetIsRequiresPopulation(i == 1);
+        rows.push_back(std::move(row));
+    }
+    auto all = Create<GameEffects::Effects::AdjustAllDistrictsProduction>(live, {{"Amount", "25.5"}});
+    Check(all->Apply(live.subject, 0) && q.district_multipliers_q8 == std::vector{320, 320, 256} &&
+        all->Remove(live.subject, 0) && q.district_multipliers_q8 == std::vector{256, 256, 256},
+        "ordinary district scan follows the definition collection");
+    live.definition->arguments = {{"Amount", "25"}, {"NotSpecialty", "true"}};
+    Check(all->Initialize(live.params) && all->Apply(live.subject, 0) &&
+        q.district_multipliers_q8 == std::vector{320, 256, 256} && all->Remove(live.subject, 0) &&
         q.district_multipliers_q8 == std::vector{320, 192, 256}, "NotSpecialty reverses population test on removal");
-    GameEffects::Effects::AdjustDistrictProduction single;
     std::array replacements{1, 0, -1};
     f.district_player.build_districts = replacements;
-    Check(single.Initialize({.amount_q8 = 25 * 256, .district = 0}) && single.Apply(q) && single.district == 1 &&
-        q.district_multipliers_q8 == std::vector{320, 256, 256} && single.Remove(q) && single.district == 0 &&
-        q.district_multipliers_q8 == std::vector{256, 256, 256}, "replacement mutates target on each invocation");
+    auto single = Create<GameEffects::Effects::AdjustDistrictProduction>(live, {{"Amount", "25"}, {"DistrictType", "ZONE"}});
+    Check(single->Apply(live.subject, 0) && q.district_multipliers_q8 == std::vector{320, 256, 256} &&
+        single->Remove(live.subject, 0) && q.district_multipliers_q8 == std::vector{256, 256, 256},
+        "replacement mutates target on each invocation");
     replacements[0] = -1;
-    Check(single.Apply(q) && single.district == -1 && single.Remove(q) && q.district_multipliers_q8[0] == 256,
+    Check(single->Apply(live.subject, 0), "unbuildable district");
+    replacements[0] = 1;
+    Check(single->Remove(live.subject, 0) && q.district_multipliers_q8 == std::vector{256, 256, 256},
         "unbuildable district becomes a persistent sentinel");
 }
 
 void CheckProjects() {
-    Fixture f;
+    Test::CityProductionFixture live;
+    Fixture f{&live.queue};
     auto& q = f.queue;
     f.projects[1].space_race = true;
-    f.projects[2].space_race = true;
-    f.projects[2].present = false;
     f.projects[1].create_building = 2;
-    q.ChangeBuildingProductionModifier(2, 25);
-    GameEffects::Effects::AdjustAllProjectsProduction all;
-    GameEffects::Effects::AdjustSpaceRaceProjectsProduction space;
-    GameEffects::Effects::AdjustProjectProduction single;
-    Check(single.Initialize({}) && single.Apply(q) && single.Remove(q), "no specific project is a no-op");
-    Check(all.Initialize({.amount_q8 = 25 * 256}) && all.Apply(q) &&
-        q.project_multipliers_q8 == std::vector{320, 320, 256} &&
-        space.Initialize({.amount_q8 = 50 * 256}) && space.Apply(q) &&
-        q.project_multipliers_q8 == std::vector{320, 448, 256} &&
-        single.Initialize({.amount_q8 = -25 * 256, .project = 1}) && single.Apply(q) &&
-        q.GetProjectProductionMultiplier(1) == 480, "only present space projects stack with granted building");
-    Check(single.Remove(q) && space.Remove(q) && all.Remove(q) &&
+    using namespace GameCore::Definition;
+    auto& rows = const_cast<ProjectCollection&>(GameCore::Definitions::GetProjectDefinitions());
+    for (int i : {1, 0}) {
+        auto row = std::make_unique<Project>();
+        row->type = i ? "SPACE" : "OTHER";
+        row->collection_index = i;
+        row->space_race = i == 1;
+        rows.push_back(std::move(row));
+    }
+    q.ChangeProductionModifier(GameCore::BuildingTypes(2), 25);
+    auto all = Create<GameEffects::Effects::AdjustAllProjectsProduction>(live, {{"Amount", "25"}});
+    auto space = Create<GameEffects::Effects::AdjustSpaceRaceProjectsProduction>(live, {{"Amount", "50"}});
+    auto single = Create<GameEffects::Effects::AdjustProjectProduction>(live, {{"ProjectType", "unknown"}});
+    Check(single->Apply(live.subject, 0) && single->Remove(live.subject, 0), "unknown project is a no-op");
+    live.definition->arguments = {{"Amount", "-24.75"}, {"ProjectType", "SPACE"}};
+    Check(all->Apply(live.subject, 0) && q.project_multipliers_q8 == std::vector{320, 320, 256} &&
+        space->Apply(live.subject, 0) && q.project_multipliers_q8 == std::vector{320, 448, 256} &&
+        single->Initialize(live.params) && single->Apply(live.subject, 0) &&
+        q.GetProjectProductionMultiplier(1) == 480, "space projects stack with granted building");
+    Check(single->Remove(live.subject, 0) && space->Remove(live.subject, 0) && all->Remove(live.subject, 0) &&
         q.project_multipliers_q8 == std::vector{256, 256, 256}, "remove three project effects");
 }
 
@@ -398,85 +445,147 @@ void CheckBuildings() {
     effect.reset();
     Check(weak.expired() && copy.Apply(&f.city) && q.building_multipliers_q8 == std::vector{384, 320, 448, 256}
         && copy.Remove(&f.city), "independent building lists outlive factory product");
-    GameEffects::Effects::AdjustDistrictBuildingProduction modifier;
-    Check(modifier.Initialize({}) && modifier.Apply(q) && modifier.Remove(q) &&
-        modifier.Initialize({.amount_q8 = 10 * 256, .district = 1}) && modifier.Apply(q) && modifier.Apply(q) &&
-        q.GetTotalDistrictBuildingModifier(1) == 306 && modifier.Remove(q) && q.GetTotalDistrictBuildingModifier(1) == 281,
+    auto modifier = Create<GameEffects::Effects::AdjustDistrictBuildingProduction>(f, {});
+    f.definition->arguments = {{"Amount", "10"}, {"DistrictType", "ZONE"}};
+    Check(modifier->Apply(f.subject, 0) && modifier->Remove(f.subject, 0) && modifier->Initialize(f.params) &&
+        modifier->Apply(f.subject, 0) && modifier->Apply(f.subject, 0) &&
+        q.GetTotalDistrictBuildingModifier(1) == 306 && modifier->Remove(f.subject, 0) && q.GetTotalDistrictBuildingModifier(1) == 281,
         "district building effect removes one matching record without negating amount");
 }
 
+struct EraFixture : Test::CityProductionFixture {
+    GameCore::Definition::Technology technology{};
+    GameCore::Definition::Civic civic{};
+
+    EraFixture() {
+        using namespace GameCore::Definition;
+        auto& rows = const_cast<EraCollection&>(GameCore::Definitions::GetEraDefinitions());
+        for (int chronology : {4, 7, 5, 7}) {
+            auto era = std::make_unique<GameCore::Definition::Era>();
+            era->SetEraType(("ERA_" + std::to_string(rows.size())).c_str());
+            era->SetCollectionIndex(rows.size());
+            era->SetChronologyIndex(chronology);
+            rows.push_back(std::move(era));
+        }
+        config.start_era = GameCore::Utilities::MakeHash("ERA_0");
+        technology.SetEraReference(1);
+        civic.SetEraReference(0);
+    }
+};
+
 void CheckEras() {
-    Fixture f;
-    auto& q = f.queue;
-    auto& config = f.config;
-    f.buildings[0].rules.wonder = f.buildings[1].rules.wonder = f.buildings[2].rules.wonder = true;
-    f.buildings[0].civic_era = 0;
-    f.buildings[0].tech_era = 1;
-    f.buildings[1].civic_era = 2;
-    f.buildings[1].tech_era = 3;
-    f.buildings[3].tech_era = 2;
-    GameEffects::Effects::AdjustWonderEraProduction wonders;
-    Check(wonders.Initialize({.amount_q8 = 25 * 256, .is_wonder = true, .start_era = 2, .end_era = 1}) &&
-        wonders.Apply(q, config) && q.building_multipliers_q8 == std::vector{256, 320, 320, 256} &&
-        wonders.Remove(q, config) && q.building_multipliers_q8 == std::vector{256, 256, 256, 256},
+    using namespace GameCore::Definition;
+    EraFixture live;
+    auto& q = live.queue;
+    q.building_multipliers_q8.assign(4, 256);
+    auto& buildings = const_cast<BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions());
+    GameCore::Definition::Civic late{};
+    late.SetEraReference(2);
+    for (int i : {2, 3, 0, 1}) {
+        auto row = std::make_unique<Building>();
+        row->SetCollectionIndex(i);
+        row->SetIsIsWonder(i != 3);
+        if (i < 2) {
+            row->SetPrereqCivicReference(i ? &late : &live.civic);
+            row->SetPrereqTechReference(&live.technology);
+        }
+        buildings.push_back(std::move(row));
+    }
+    auto wonders = Create<GameEffects::Effects::AdjustWonderEraProduction>(live, {
+        {"Amount", "25"}, {"IsWonder", "true"}, {"StartEra", "ERA_2"}, {"EndEra", "ERA_1"}});
+    Check(wonders->Apply(live.subject, 0) && q.building_multipliers_q8 == std::vector{256, 320, 320, 256} &&
+        wonders->Remove(live.subject, 0) && q.building_multipliers_q8 == std::vector{256, 256, 256, 256},
         "inclusive chronology range checks both prerequisites, no prerequisite qualifies");
-    Check(wonders.Initialize({.amount_q8 = 25 * 256}) && !wonders.is_wonder && wonders.Apply(q, config) &&
+    live.definition->arguments = {{"Amount", "25"}};
+    Check(wonders->Initialize(live.params) && wonders->Apply(live.subject, 0) &&
         q.building_multipliers_q8 == std::vector{320, 320, 320, 320}, "default range includes ordinary buildings");
-    auto& row = f.units[0];
-    Check(GetEra(nullptr, config) == -1 && GetEra(&row, config, false) == -1 &&
-        GetEra(&row, config) == 4, "without prerequisites the start chronology is returned");
-    row.tech_era = 1;
-    row.civic_era = 3;
-    Check(GetEra(&row, config) == 1, "tech takes a chronology tie");
-    row.tech_era = 2;
-    Check(GetEra(&row, config, false) == 3, "later civic returns its collection index without a context");
-    row.civic_era = -1;
-    config.eras[2].chronology = std::numeric_limits<int>::min();
-    Check(GetEra(&row, config) == 4, "minimum tech chronology leaves the start fallback");
+
+    GameCore::Unit::Manager manager(live.cities);
+    GameCore::Definition::Unit unit;
+    Check(int(manager.GetEra(nullptr)) == -1 && int(manager.GetEra(&unit)) == 4,
+        "without prerequisites the start chronology is returned");
+    live.civic.SetEraReference(3);
+    unit.SetPrereqTechReference(&live.technology);
+    unit.SetPrereqCivicReference(&live.civic);
+    Check(int(manager.GetEra(&unit)) == 1, "tech takes a chronology tie");
+    live.technology.SetEraReference(2);
+    Check(int(manager.GetEra(&unit)) == 3, "later civic returns its collection index");
+    live.config.eras = {{101, 4}, {102, 7}, {103, 5}, {104, 7}};
+    GameCore::Definition::Unit empty;
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+    Check(int(manager.GetEra(&unit)) == 3 && int(manager.GetEra(&empty)) == -1,
+        "prerequisite era still resolves when the start era context is absent");
+    GameCore::Context::Globals::ms_pkCurrentContext = &live.catalog.context;
+    unit.SetPrereqCivicReference(nullptr);
+    auto& eras = GameCore::Definitions::GetEraDefinitions();
+    eras.m_Definitions[2]->SetChronologyIndex(std::numeric_limits<int>::min());
+    Check(int(manager.GetEra(&unit)) == 4, "minimum tech chronology leaves the start fallback");
 }
 
 void CheckUnitFilters() {
-    Fixture f;
-    auto& q = f.queue;
-    auto& rows = f.units;
-    rows[0].domain_name = rows[1].domain_name = "DOMAIN_LAND";
-    rows[2].domain_name = "domain_land";
-    rows[3].domain_name = "DOMAIN_SEA";
-    GameEffects::Effects::AdjustUnitDomainProduction domain;
-    GameEffects::Effects::AdjustCityCorpsArmyProduction discount;
-    const Arguments args{.amount_q8 = 25 * 256, .domain = "DOMAIN_LAND", .unit_domain = "DOMAIN_SEA"};
-    Check(domain.Initialize(args) && domain.Apply(q) && discount.Initialize(args) && discount.Apply(q) &&
+    EraFixture live;
+    auto& q = live.queue;
+    q.unit_modifiers.resize(5);
+    Components::Context context;
+    Components::Game game{context, {}};
+    GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
+        return GameCore::Unit::Manager::CreateComponent(live.cities);
+    });
+    game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories.front().create()});
+    live.game.components = &game;
+    using namespace GameCore::Definition;
+    auto& rows = const_cast<UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    GameCore::Definition::Technology early{};
+    early.SetEraReference(2);
+    const char* tag = "PROMOTION_CLASS_HEAVY_CAVALRY";
+    for (int i : {3, 1, 0, 2}) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetCollectionIndex(i);
+        row->SetDomain(i == 3 ? "DOMAIN_SEA" : i == 2 ? "domain_land" : "DOMAIN_LAND");
+        row->SetFormationClass(i == 3 ? "FORMATION_CLASS_CIVILIAN" : "FORMATION_CLASS_LAND_COMBAT");
+        if (i != 2) row->SetPromotionClass(i == 1 ? "B" : tag);
+        if (i == 0) {
+            row->SetPrereqTechReference(&live.technology);
+            row->SetPrereqCivicReference(&live.civic);
+        }
+        if (i == 3) row->SetPrereqTechReference(&early);
+        rows.push_back(std::move(row));
+    }
+    const GameEffects::ArgumentList args{{"Amount", "25"}, {"Domain", "DOMAIN_LAND"}, {"UnitDomain", "DOMAIN_SEA"}};
+    auto domain = Create<GameEffects::Effects::AdjustUnitDomainProduction>(live, args);
+    auto discount = Create<GameEffects::Effects::AdjustCityCorpsArmyProduction>(live, args);
+    Check(domain->Apply(live.subject, 0) && discount->Apply(live.subject, 0) &&
         q.GetUnitProductionMultiplier(0) == 320 && q.GetUnitProductionMultiplier(1) == 320 &&
         q.GetUnitProductionMultiplier(2) == 256 && q.GetUnitProductionMultiplier(3) == 256 &&
         q.unit_modifiers[3].formation_discount_q8 == 64 && q.unit_modifiers[0].formation_discount_q8 == 0,
         "Domain and UnitDomain use distinct case-sensitive strings");
-    Check(domain.Remove(q) && discount.Remove(q) && q.unit_modifiers[3].formation_discount_q8 == 0 &&
-        q.GetUnitProductionMultiplier(0) == 256, "domain removals use the same filters");
-    rows[0].formation_class = rows[1].formation_class = rows[2].formation_class = 0;
-    rows[3].formation_class = 2;
-    rows[0].promotion_class = rows[3].promotion_class = "A";
-    rows[1].promotion_class = "B";
-    rows[0].tech_era = rows[3].tech_era = 1;
-    rows[0].civic_era = 0;
-    GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction military;
-    Check(military.Initialize({.amount_q8 = 50 * 256, .start_era = 2, .promotion_class = "A"}) &&
-        military.Apply(q, f.config) && q.GetUnitProductionMultiplier(0) == 256 &&
+    Check(domain->Remove(live.subject, 0) && discount->Remove(live.subject, 0) &&
+        q.unit_modifiers[3].formation_discount_q8 == 0 && q.GetUnitProductionMultiplier(0) == 256,
+        "domain removals use the same filters");
+    auto military = Create<GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction>(live, {
+        {"Amount", "50"}, {"StartEra", "ERA_2"}, {"PromotionClass", tag}});
+    Check(military->Apply(live.subject, 0) && q.GetUnitProductionMultiplier(0) == 256 &&
         q.GetUnitProductionMultiplier(1) == 256 && q.GetUnitProductionMultiplier(2) == 384 &&
         q.GetUnitProductionMultiplier(3) == 256 && q.GetUnitProductionMultiplier(4) == 256 &&
-        military.Remove(q, f.config) && q.GetUnitProductionMultiplier(2) == 256,
+        military->Remove(live.subject, 0) && q.GetUnitProductionMultiplier(2) == 256,
         "military requires a noncivilian class, null promotion bypasses string filter");
-    Check(military.Initialize({.amount_q8 = 25 * 256}) && military.Apply(q, f.config) &&
+    live.definition->arguments = {{"Amount", "25"}};
+    Check(military->Initialize(live.params) && military->Apply(live.subject, 0) &&
         q.GetUnitProductionMultiplier(0) == 320 && q.GetUnitProductionMultiplier(1) == 320 &&
-        military.Remove(q, f.config), "default promotion sentinel allows different classes");
-    GameEffects::Effects::AdjustUnitTagEraProduction tagged;
-    rows[3].tech_era = 2;
-    Check(tagged.Initialize({.amount_q8 = 25 * 256, .era = 1, .unit_promotion_class = "A"}) &&
-        tagged.Apply(q, f.config) && q.GetUnitProductionMultiplier(0) == 320 &&
-        q.GetUnitProductionMultiplier(3) == 256 && tagged.Remove(q, f.config) &&
+        q.GetUnitProductionMultiplier(3) == 256 && military->Remove(live.subject, 0),
+        "default promotion sentinel allows different classes");
+    auto tagged = Create<GameEffects::Effects::AdjustUnitTagEraProduction>(live, {
+        {"Amount", "25"}, {"EraType", "ERA_1"}, {"UnitPromotionClass", tag}});
+    live.definition->arguments = {{"Amount", "25"}, {"UnitPromotionClass", tag}};
+    Check(tagged->Apply(live.subject, 0) && q.GetUnitProductionMultiplier(0) == 320 &&
+        q.GetUnitProductionMultiplier(3) == 256 && tagged->Remove(live.subject, 0) &&
         q.GetUnitProductionMultiplier(0) == 256, "tagged units require matching computed era");
-    Check(tagged.Initialize({.amount_q8 = 25 * 256, .unit_promotion_class = "A"}) &&
-        tagged.Apply(q, f.config) && q.GetUnitProductionMultiplier(3) == 320 &&
-        q.GetUnitProductionMultiplier(2) == 256, "omitted era still requires a non-null matching class");
+    Check(tagged->Initialize(live.params) && tagged->Apply(live.subject, 0) &&
+        q.GetUnitProductionMultiplier(3) == 320 && q.GetUnitProductionMultiplier(2) == 256,
+        "omitted era still requires a non-null matching class");
+    std::weak_ptr<GameEffects::IModifierEffect> observer = tagged;
+    tagged.reset();
+    Check(observer.expired(), "factory releases the owned class string with its product");
 }
 
 void CheckUnitTargets() {
@@ -875,7 +984,7 @@ void CheckQueueLifecycle() {
     q.district_feature_multipliers_q8[0] = q.wonder_feature_multipliers_q8[0] = 512;
     q.valid_wonder_features[0] = true;
     q.SetModifierValidFeatureDistricts(1, 0);
-    q.AddDistrictBuildingModifier(0, 12);
+    q.AddDistrictBuildingModifier(GameCore::DistrictTypes(0), 12);
     q.previous_type_hash = 8;
     q.pending_front = q.ignore_strategic_resources = true;
     q.overflow_q8 = q.salvage_q8 = q.strategic_resource_modifier_q8 = 22;
@@ -1229,23 +1338,7 @@ int main() {
     }
 }
 
-// XP2 test 0x2573c10 AdjustAllBuildingProductionModifier::AdjustAllBuildingProductionModifier
-
-// XP2 test 0x246d070 AdjustAllDistrictsProduction::AdjustAllDistrictsProduction
-
-// XP2 test 0x246d5d0 AdjustAllProjectsProduction::AdjustAllProjectsProduction
-
-// XP2 test 0x2470710 AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction
-
-// XP2 test 0x2472220 AdjustCityCorpsArmyProduction::AdjustCityCorpsArmyProduction
-
-// XP2 test 0x25f0560 AdjustDistrictAdjacentNaturalWonderProduction::AdjustDistrictAdjacentNaturalWonderProduction
-
-// XP2 test 0x25f1020 AdjustDistrictBuildingProduction::AdjustDistrictBuildingProduction
-
 // XP2 test 0x25f1580 AdjustDistrictPrereq::AdjustDistrictPrereq
-
-// XP2 test 0x2483950 AdjustDistrictProduction::AdjustDistrictProduction
 
 // XP2 test 0x234baf0 AdjustExtraUnitCopy::PushTextArguments
 // XP2 test 0x2488490 AdjustExtraUnitCopy::AdjustExtraUnitCopy
@@ -1261,25 +1354,9 @@ int main() {
 
 // XP2 test 0x24a2ce0 AdjustPlayerUnitWonderPercent::AdjustPlayerUnitWonderPercent
 
-// XP2 test 0x2591750 AdjustProjectProduction::AdjustProjectProduction
-
-// XP2 test 0x24aaf20 AdjustRiverDistrictProduction::AdjustRiverDistrictProduction
-
-// XP2 test 0x24ab9e0 AdjustSpaceRaceProjectsProduction::AdjustSpaceRaceProjectsProduction
-
-// XP2 test 0x24b51f0 AdjustUnitDomainProduction::AdjustUnitDomainProduction
-
-
-// XP2 test 0x24ca5f0 AdjustUnitTagEraProduction::AdjustUnitTagEraProduction
-
 // XP2 test 0x24cc0e0 AdjustValidFeaturesDistricts::AdjustValidFeaturesDistricts
 
-// XP2 test 0x2615e60 AdjustWonderAdjacentNaturalWonderProduction::AdjustWonderAdjacentNaturalWonderProduction
-
-// XP2 test 0x24cd660 AdjustWonderEraProduction::AdjustWonderEraProduction
-
 // XP2 test 0x24e39a0 GrantCityYieldBuildingCreated::GrantCityYieldBuildingCreated
-
 
 // XP2 test 0x24e49c0 GrantFreeBuilding::GrantFreeBuilding
 

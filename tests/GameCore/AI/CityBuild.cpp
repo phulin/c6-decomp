@@ -5788,11 +5788,9 @@ void strategicUnitPolicies() {
     GameCore::Game::GlobalParameters parameters;
     GameCore::Context::Globals::ms_pkParameters = &parameters;
     defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 64);
-    auto& ancient = defs.append(GetEraDefinitions());
-    ancient.SetEraType("ERA_ANCIENT");
+    auto& ancient = defs.append(GetEraDefinitions(), [](auto& row) { row.SetEraType("ERA_ANCIENT"); });
     ancient.SetChronologyIndex(0);
-    auto& classical = defs.append(GetEraDefinitions());
-    classical.SetEraType("ERA_CLASSICAL");
+    auto& classical = defs.append(GetEraDefinitions(), [](auto& row) { row.SetEraType("ERA_CLASSICAL"); });
     classical.SetChronologyIndex(2);
     defs.append(GetUnitPromotionClassDefinitions()).SetPromotionClassType("PROMOTION_CLASS_MELEE");
     auto& soldier = defs.append(GetUnitDefinitions());
@@ -5860,7 +5858,14 @@ void strategicUnitPolicies() {
     f.game.turn_state(0).valid = true;
     f.cities.players[0].Reserve(1);
     f.config.eras = {{ancient.GetTypeHash(), 0}, {classical.GetTypeHash(), 2}};
-    f.config.start_era = ancient.GetTypeHash();
+    defs.catalog.config.start_era = f.config.start_era = ancient.GetTypeHash();
+    Components::Context componentContext;
+    Components::Game components{componentContext, {}};
+    GameCore::Unit::Manager::RegisterComponent(components, "UnitManager", [&] {
+        return GameCore::Unit::Manager::CreateComponent(f.cities);
+    });
+    components.live.push_back({components.unit_manager_hash, "UnitManager", {}, components.factories.front().create()});
+    f.game.components = &components;
     f.unit_defs[0].domain = 2;
     f.unit_defs[1].domain = 0;
     f.training.sea_domain_valid = true;
@@ -5969,7 +5974,9 @@ void strategicUnitPolicies() {
     std::unique_ptr<GameEffectAnalysis::AnalysisData> advanced(agoge.EffectAnalyzer->InitializeData(later));
     check(advanced && !agoge.EffectAnalyzer->Analyze(analysis, advanced.get(), changes),
           "obsolete best class unit fails chronology");
-    f.unit_defs[0].tech_era = 1;
+    auto& technology = defs.append(GetTechnologyDefinitions());
+    technology.SetEraReference(1);
+    soldier.SetPrereqTechReference(&technology);
     check(direct(agoge, later) == 8, "current class unit clears chronology");
     analysis.City = nullptr;
     auto& live = units.units.try_emplace(1, 0, 0, 1u).first->second;
@@ -6084,7 +6091,7 @@ void orders() {
     auto& q = f.queue;
     check(GetBestFormationFor(q, 0) == 0, "aircraft cannot form an army");
     f.unit_defs[0].domain = 2;
-    q.ChangeCorpsArmiesProductionDiscount(0, 10);
+    q.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(0), 10);
     check(GetBestFormationFor(q, 0) == 2, "army first");
     f.training.requirements = [](Int, Int formation, bool) { return formation < 2; };
     check(GetBestFormationFor(q, 0) == 1 && a.BuildUnit(0, 777) &&
@@ -8786,7 +8793,15 @@ void stockModifierCatalog(const char* path) {
         active.effects = &effects;
         global.InitializeAnalyzers();
         const auto& system = effects.GetModifierSystem();
-        for (const char* id : {"MINOR_CIV_PRODUCTION_WALLS", "COTHON_SETTLER_PRODUCTION", "GOVT_ADD_WILDCARD_SLOT"}) {
+        for (const char* id : {
+            "MINOR_CIV_PRODUCTION_WALLS", "COTHON_SETTLER_PRODUCTION", "GOVT_ADD_WILDCARD_SLOT",
+            "AGOGE_ANCIENT_MELEE_PRODUCTION", "PASHA_BONUS_UNIT_PRODUCTION", "COTHON_NAVAL_UNIT_PRODUCTION",
+            "MILITARY_ACADEMY_TRAINED_CORPS_ARMY_DISCOUNT", "COMMEMORATION_INDUSTRIAL_GA_INDUSTRIALINFORMATION",
+            "DECREASE_PROJECT_PRODUCTION", "MINOR_CIV_CULTURAL_THEATER_PRODUCTION",
+            "AUTOMATED_WORKFORCE_PROJECT_PRODUCTION", "ZONING_COMMISSIONER_FASTER_DISTRICT_CONSTRUCTION",
+            "TRAIT_LESS_BUILDING_PRODUCTION", "EDUCATOR_FASTER_SPACE_RACE_PRODUCTION",
+            "TRAIT_RIVER_FASTER_BUILDTIME_DISTRICT", "INCREASE_DISTRICT_BUILDING_PRODUCTION",
+            "IKKIL_PRODUCTION_DISTRICT", "IKKIL_PRODUCTION_WONDER"}) {
             const auto row = system.GetModifierDefinition(id);
             unsigned collection{}, effect{};
             check(row && system.GetDynamicModifierDetails(row->GetTypeId(), collection, effect), id);

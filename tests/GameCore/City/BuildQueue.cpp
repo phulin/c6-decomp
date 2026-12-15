@@ -172,14 +172,14 @@ void CheckPercentSetters() {
 void CheckDistrictModifiers() {
     auto queue = Queue();
     Check(queue.GetTotalDistrictBuildingModifier(2) == 256, "identity modifier");
-    queue.AddDistrictBuildingModifier(2, 10);
-    queue.AddDistrictBuildingModifier(1, 50);
-    queue.AddDistrictBuildingModifier(2, -10);
-    queue.AddDistrictBuildingModifier(2, 10);
+    queue.AddDistrictBuildingModifier(GameCore::DistrictTypes(2), 10);
+    queue.AddDistrictBuildingModifier(GameCore::DistrictTypes(1), 50);
+    queue.AddDistrictBuildingModifier(GameCore::DistrictTypes(2), -10);
+    queue.AddDistrictBuildingModifier(GameCore::DistrictTypes(2), 10);
     Check(queue.GetTotalDistrictBuildingModifier(2) == 280, "convert each signed percent separately");
-    queue.RemoveDistrictBuildingModifier(2, 50);
+    queue.RemoveDistrictBuildingModifier(GameCore::DistrictTypes(2), 50);
     Check(queue.district_building_modifiers.size() == 4, "removal matches both fields");
-    queue.RemoveDistrictBuildingModifier(2, 10);
+    queue.RemoveDistrictBuildingModifier(GameCore::DistrictTypes(2), 10);
     Check(queue.district_building_modifiers.size() == 3
             && queue.district_building_modifiers[0].district == 1
             && queue.district_building_modifiers[2].percent == 10,
@@ -189,7 +189,7 @@ void CheckDistrictModifiers() {
 
 void CheckModifierOrder() {
     auto queue = Queue();
-    queue.AddDistrictBuildingModifier(2, 9);
+    queue.AddDistrictBuildingModifier(GameCore::DistrictTypes(2), 9);
     ProductionRules rules{.cost = 10, .multiplier_q8 = 301, .government_percent = 10,
         .unit_percent = 11, .district_percent = 11, .wonder_percent = 10,
         .prerequisite_district = 2, .wonder_q8 = 299, .non_wonder_q8 = 281,
@@ -674,8 +674,8 @@ void CheckUnitModifiers() {
     queue.ChangeExtraUnitCopy(4, 2);
     Check(player.GetExtraUnitCopy(0) == 2 && queue.GetExtraUnitCopy(0) == 1 &&
           !queue.GetExtraUnitCopy(4) && !queue.GetExtraUnitCopy(-1), "bounded extra copies");
-    queue.ChangeProductionModifier(0, 10);
-    queue.ChangeProductionModifier(0, 10);
+    queue.ChangeProductionModifier(GameCore::UnitTypes(0), 10);
+    queue.ChangeProductionModifier(GameCore::UnitTypes(0), 10);
     Check(player.GetUnitProductionMultiplier(0) == 266 && queue.GetUnitProductionMultiplier(0) == 316,
           "city modifiers truncate separately before adding player multiplier");
     Check(queue.GetTurnsLeft(unit, {6}, 256) == 5, "unit estimate uses city and owner modifiers");
@@ -693,7 +693,7 @@ void CheckUnitModifiers() {
     Check(player.RecomputeResourceCost(0, def, speed) == 7 && player.GetResourceCost(0, 1) == 14 &&
           player.GetResourceCost(0, 2) == 21 && player.GetResourceCost(0, 2, false) == 7 &&
           player.GetResourceCost(0, -1) == 7, "whole speed adjustment then formation");
-    queue.ChangeCorpsArmiesProductionDiscount(0, 25);
+    queue.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(0), 25);
     queue.ChangeStrategicResourceRequirementModifier(50);
     Check(queue.GetUnitResourceCost(0, 0) == 3 && queue.GetUnitResourceCost(0, 1) == 5 &&
           queue.GetUnitResourceCost(0, 2) == 8, "formation truncation then rounded city reduction");
@@ -844,7 +844,7 @@ void CheckFormationRules() {
     Check(q.CanTrain(0, -1, false) && !q.CanTrain(0, 1, false), "noncombat orders permit -1 and zero only");
     defs[0].combat = 1;
     Check(!q.CanTrain(0, 1, false), "forming in city requires positive discount");
-    q.ChangeCorpsArmiesProductionDiscount(0, 1);
+    q.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(0), 1);
     Check(q.GetCorpsArmiesProductionDiscount(0) == 2 && q.CanTrain(0, 2, true), "positive Q8 unlock");
     training.army_command = false;
     Check(q.CanTrain(0, 1, false) && !q.CanTrain(0, 2, false), "independent command availability");
@@ -963,7 +963,7 @@ void CheckUnitProgress() {
     Simulation::ProgressUpdateParameters update;
     update.amount_q8 = 257;
     update.multiplier_q8 = 128;
-    q.ChangeProductionModifier(0, 25);
+    q.ChangeProductionModifier(GameCore::UnitTypes(0), 25);
     q.UpdateUnitProgress({building}, {}, update);
     Check(update.amount_q8 == 257 && order.empty(), "wrong kind leaves update intact");
     q.UpdateUnitProgress(*q.Front(), {.government_percent = 30, .unit_percent = 20}, update);
@@ -1552,11 +1552,11 @@ void CheckProductionLists() {
     check(&GameCore::City::BuildQueue::GetProjectsProgress, {-1, 0, 0, 2, 99});
     f.owner.SetFavoredProductionYield(Simulation::PurchaseYield::production);
     f.owner.ChangeFavoredProductionYieldModifier(50);
-    q.ChangeCorpsArmiesProductionDiscount(0, 25);
+    q.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(0), 25);
     check(&GameCore::City::BuildQueue::GetUnitsCost, {6, 0, 99, 99, 99});
     check(&GameCore::City::BuildQueue::GetUnitsCorpsCost, {18, -1, 99, 99, 99});
     check(&GameCore::City::BuildQueue::GetUnitsArmyCost, {27, -1, 99, 99, 99});
-    q.ChangeCorpsArmiesProductionDiscount(0, -25);
+    q.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(0), -25);
     f.owner.entries[0].cost = INT32_MAX;
     check(&GameCore::City::BuildQueue::GetUnitsCorpsCost, {-2, -1, 99, 99, 99});
     check(&GameCore::City::BuildQueue::GetUnitsArmyCost, {INT32_MAX - 2, -1, 99, 99, 99});
@@ -1734,7 +1734,7 @@ void CheckResourceLists() {
     Simulation::UnitTraining training{definitions, player, &live.city.city};
     queue.effects.units = &training;
     player.RecomputeResourceCost(1, definitions[1], Simulation::Economic{50});
-    queue.ChangeCorpsArmiesProductionDiscount(1, 25);
+    queue.ChangeCorpsArmiesProductionDiscount(GameCore::UnitTypes(1), 25);
     queue.ChangeStrategicResourceRequirementModifier(50);
 
     std::array<int, 3> costs{7, 7, 7};

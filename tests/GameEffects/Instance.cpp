@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -80,6 +81,21 @@ void stockOwnerEffects(sqlite3* db) {
                      ('SKIP_FREE_CITY','MODIFIER_PLAYER_ADJUST_SKIP_FREE_CITY_STEP',0,0,0,0,NULL,NULL,NULL,NULL);
         INSERT INTO ModifierArguments VALUES ('TRAIT_MAORI_PREVENT_HARVEST','Enable','1','ARGTYPE_IDENTITY',NULL,NULL),
                                              ('SKIP_FREE_CITY','Skip','1','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO Types VALUES ('MODIFIER_CITY_ADJUST_UNIT_DOMAIN_PRODUCTION', -84914937),
+                                 ('EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION', 1705310343),
+                                 ('MODIFIER_SINGLE_CITY_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION', 1392263446),
+                                 ('EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION', -1185741730);
+        INSERT INTO DynamicModifiers VALUES ('MODIFIER_CITY_ADJUST_UNIT_DOMAIN_PRODUCTION',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION'),
+                                            ('MODIFIER_SINGLE_CITY_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION');
+        INSERT INTO Modifiers VALUES ('COTHON_NAVAL_UNIT_PRODUCTION',
+                      'MODIFIER_CITY_ADJUST_UNIT_DOMAIN_PRODUCTION',0,0,0,0,NULL,NULL,NULL,NULL),
+                     ('EDUCATOR_FASTER_SPACE_RACE_PRODUCTION',
+                      'MODIFIER_SINGLE_CITY_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES ('COTHON_NAVAL_UNIT_PRODUCTION','Domain','DOMAIN_SEA','ARGTYPE_IDENTITY',NULL,NULL),
+                                             ('COTHON_NAVAL_UNIT_PRODUCTION','Amount','50','ARGTYPE_IDENTITY',NULL,NULL),
+                                             ('EDUCATOR_FASTER_SPACE_RACE_PRODUCTION','Amount','30','ARGTYPE_IDENTITY',NULL,NULL);
     )", nullptr, nullptr, nullptr), "stock owner effect rows");
     auto fixture = std::make_unique<Simulation::Test::PlayerAmountFixture>();
     fixture->catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db);
@@ -113,6 +129,31 @@ void stockOwnerEffects(sqlite3* db) {
     check(housing == 5, "retained modifier still owns its product");
     result.modifier.reset();
     check(housing == 3 && city->GetOwnedModifiers().empty(), "last release reverses shrine housing");
+
+    auto naval = std::make_unique<GameCore::Definition::Unit>();
+    naval->SetDomain("DOMAIN_SEA");
+    naval->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions()).push_back(std::move(naval));
+    auto project = std::make_unique<GameCore::Definition::Project>();
+    project->space_race = true;
+    project->collection_index = 1;
+    const_cast<GameCore::Definition::ProjectCollection&>(GameCore::Definitions::GetProjectDefinitions()).push_back(std::move(project));
+    auto& queue = fixture->queue;
+    queue.unit_modifiers.resize(2);
+    queue.project_multipliers_q8.assign(2, 256);
+    auto cothon = system.AttachModifier(city, "COTHON_NAVAL_UNIT_PRODUCTION", true);
+    auto educator = system.AttachModifier(city, "EDUCATOR_FASTER_SPACE_RACE_PRODUCTION", true);
+    check(!cothon.code && cothon.modifier && !educator.code && educator.modifier &&
+          queue.GetUnitProductionMultiplier(0) == 256 && queue.GetUnitProductionMultiplier(1) == 384 &&
+          queue.project_multipliers_q8 == std::vector{256, 332}, "registered production effects use collection indices");
+    system.ClearModifier(cothon.modifier);
+    system.ClearModifier(educator.modifier);
+    cothon.modifier.reset();
+    check(queue.GetUnitProductionMultiplier(1) == 256 && queue.project_multipliers_q8[1] == 332,
+          "retained educator still owns the space project bonus");
+    educator.modifier.reset();
+    check(queue.project_multipliers_q8 == std::vector{256, 255} && city->GetOwnedModifiers().empty(),
+          "removing thirty percent rounds the negative Q8 change independently");
 
     const auto& gold = fixture->city.GetGold();
     auto& dirty = Simulation::Test::ComponentDirty(*fixture, "m_kGold");

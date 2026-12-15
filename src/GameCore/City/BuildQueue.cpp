@@ -2663,14 +2663,14 @@ void BuildQueue::SetDistrictPercentComplete(
 }
 
 // Linux XP2 RVA 0x2855980
-void BuildQueue::AddDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
-    district_building_modifiers.push_back({district, percent});
+void BuildQueue::AddDistrictBuildingModifier(DistrictTypes district, int percent) {
+    district_building_modifiers.push_back({int(district), percent});
 }
 
 // Linux XP2 RVA 0x28559a0
-void BuildQueue::RemoveDistrictBuildingModifier(std::int32_t district, std::int32_t percent) {
+void BuildQueue::RemoveDistrictBuildingModifier(DistrictTypes district, int percent) {
     auto& list = district_building_modifiers;
-    const auto match = std::ranges::find(list, Simulation::DistrictBuildingModifier{district, percent});
+    const auto match = std::ranges::find(list, Simulation::DistrictBuildingModifier{int(district), percent});
     if (match != list.end()) {
         list.erase(match);
     }
@@ -3243,8 +3243,8 @@ bool BuildQueue::CreateDistrict(std::int32_t index, std::int32_t plot, std::int3
 namespace Simulation {
 
 // Linux XP2 RVA 0x2422f70
-void PlayerUnitProduction::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
-    auto& factor = entries.at(index).multiplier_q8;
+void PlayerUnitProduction::ChangeProductionModifier(GameCore::UnitTypes index, int percent) {
+    auto& factor = entries.at(int(index)).multiplier_q8;
     factor = Add(factor, FromPercent(percent, 0.0f));
 }
 
@@ -3523,21 +3523,21 @@ std::int32_t PlayerUnitProduction::RecomputeResourceCost(std::int32_t index,
 namespace GameCore::City {
 
 // Linux XP2 RVA 0x241f940
-void BuildQueue::ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent) {
-    auto& factor = building_multipliers_q8.at(index);
+void BuildQueue::ChangeProductionModifier(BuildingTypes index, int percent) {
+    auto& factor = building_multipliers_q8.at(int(index));
     factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x241fa20
-void BuildQueue::ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent) {
-    auto& factor = district_multipliers_q8.at(index);
+void BuildQueue::ChangeProductionModifier(DistrictTypes index, int percent) {
+    auto& factor = district_multipliers_q8.at(int(index));
     factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x241fa80
-void BuildQueue::ChangeProjectProductionModifier(std::int32_t index, std::int32_t percent) {
-    if (index == -1) return;
-    auto& factor = project_multipliers_q8.at(index);
+void BuildQueue::ChangeProductionModifier(ProjectTypes index, int percent) {
+    if (index == ProjectTypes(-1)) return;
+    auto& factor = project_multipliers_q8.at(int(index));
     factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
@@ -3587,8 +3587,8 @@ void BuildQueue::ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t 
 }
 
 // Linux XP2 RVA 0x242b630
-void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature) {
-    auto& factor = district_feature_multipliers_q8.at(feature);
+void BuildQueue::ChangeDistrictAdjacentNaturalWonderProductionModifier(int percent, FeatureTypes feature) {
+    auto& factor = district_feature_multipliers_q8.at(int(feature));
     factor = Simulation::Add(factor, Simulation::FromPercent(percent, 0.0f));
 }
 
@@ -3635,14 +3635,14 @@ std::int32_t BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplierCalcula
 }
 
 // Linux XP2 RVA 0x241ff60
-void BuildQueue::ChangeProductionModifier(std::int32_t index, std::int32_t percent) {
-    auto& modifier = unit_modifiers.at(index).production_q8;
+void BuildQueue::ChangeProductionModifier(UnitTypes index, int percent) {
+    auto& modifier = unit_modifiers.at(int(index)).production_q8;
     modifier = Simulation::Add(modifier, Simulation::FromPercent(percent, 0.0f));
 }
 
 // Linux XP2 RVA 0x2420040
-void BuildQueue::ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent) {
-    auto& discount = unit_modifiers.at(index).formation_discount_q8;
+void BuildQueue::ChangeCorpsArmiesProductionDiscount(UnitTypes index, int percent) {
+    auto& discount = unit_modifiers.at(int(index)).formation_discount_q8;
     discount = Simulation::Add(discount, Simulation::FromPercent(percent, 0.0f));
 }
 
@@ -5237,8 +5237,8 @@ void BuildQueue::UpdateBuildingProgress(const BuildQueueNode& node, const Simula
 
 // Linux XP2 RVA 0x242d020
 void BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier(
-    std::int32_t percent, std::int32_t feature) {
-    auto& value = wonder_feature_multipliers_q8.at(feature);
+    int percent, FeatureTypes feature) {
+    auto& value = wonder_feature_multipliers_q8.at(int(feature));
     value = Simulation::Add(value, Simulation::FromPercent(percent, 0.0f));
 }
 

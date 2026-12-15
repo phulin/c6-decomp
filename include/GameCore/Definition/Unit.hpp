@@ -275,6 +275,8 @@ public:
     [[nodiscard]] const DefinitionReferenceCollection<UnitCapture>& GetCaptureCollection() const { return m_CaptureCollection; }
     // Linux XP2 RVA 0x1fcd140
     [[nodiscard]] const char* GetDomain() const { return m_Domain.c_str(); }
+    // Linux XP2 RVA 0x1fe5290
+    [[nodiscard]] const char* GetPromotionClass() const { return m_PromotionClass ? m_PromotionClass->c_str() : nullptr; }
     // Linux XP2 RVA 0x241ff50
     [[nodiscard]] const char* GetFormationClass() const { return m_FormationClass.c_str(); }
     // Linux XP2 RVA 0x2bf54b0

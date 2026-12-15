@@ -595,7 +595,7 @@ struct PlayerUnitProduction {
     std::int32_t spy_capacity = 0;
     const GameCore::Player::Espionage* espionage = nullptr;
     const GameCore::Player::Trade* trade = nullptr;
-    void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
+    void ChangeProductionModifier(GameCore::UnitTypes index, int percent);
     [[nodiscard]] bool FindFreePass(std::int32_t index) const;
     void SetBuildDisabled(std::int32_t index, bool value);
     void SetFavoredProductionYield(PurchaseYield yield);
@@ -1500,9 +1500,9 @@ struct BuildQueue {
         Simulation::ProgressUpdateParameters& update);
     bool CheckIfProjectFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status);
 
-    void ChangeBuildingProductionModifier(std::int32_t index, std::int32_t percent);
-    void ChangeDistrictProductionModifier(std::int32_t index, std::int32_t percent);
-    void ChangeProjectProductionModifier(std::int32_t index, std::int32_t percent);
+    void ChangeProductionModifier(BuildingTypes index, int percent);
+    void ChangeProductionModifier(DistrictTypes index, int percent);
+    void ChangeProductionModifier(ProjectTypes index, int percent);
     void ChangeDistrictProductionModifier(std::int32_t percent) noexcept;
     void ChangeRiverDistrictProductionModifier(std::int32_t percent) noexcept;
     void ChangeRiverWonderProductionModifier(std::int32_t percent) noexcept;
@@ -1512,7 +1512,7 @@ struct BuildQueue {
     void ChangeCityUnitProductionModifier(std::int32_t percent) noexcept;
     void ChangeAdjacentCityRiverBuildingProductionModifier(std::int32_t percent) noexcept;
     void ChangeAdjacentCityRiverDistrictProductionModifier(std::int32_t percent) noexcept;
-    void ChangeDistrictAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature);
+    void ChangeDistrictAdjacentNaturalWonderProductionModifier(int percent, FeatureTypes feature);
     [[nodiscard]] std::int32_t GetBuildingProductionMultiplier(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBuildingNonWonderProductionModifier() const noexcept;
     [[nodiscard]] std::int32_t GetAdjacentCityRiverBuildingProductionMultiplier() const noexcept;
@@ -1521,8 +1521,8 @@ struct BuildQueue {
     [[nodiscard]] std::int32_t GetBuildingProductionModifier() const noexcept;
     [[nodiscard]] std::int32_t GetAdjacentCityRiverBuildingProductionMultiplierCalculated(std::int32_t index) const;
 
-    void ChangeProductionModifier(std::int32_t index, std::int32_t percent);
-    void ChangeCorpsArmiesProductionDiscount(std::int32_t index, std::int32_t percent);
+    void ChangeProductionModifier(UnitTypes index, int percent);
+    void ChangeCorpsArmiesProductionDiscount(UnitTypes index, int percent);
     void ChangeStrategicResourceRequirementModifier(std::int32_t percent) noexcept;
     void ChangeExtraUnitCopy(std::int32_t index, std::int32_t delta) noexcept;
     void ChangeExtraUnitCopyTag(std::string tag, std::int32_t delta);
@@ -1605,8 +1605,8 @@ struct BuildQueue {
     void SetBuildingPercentComplete(std::int32_t index, std::int32_t cost, std::int32_t percent);
     void SetDistrictPercentComplete(std::int32_t index, std::int32_t cost, std::int32_t percent);
 
-    void AddDistrictBuildingModifier(std::int32_t district, std::int32_t percent);
-    void RemoveDistrictBuildingModifier(std::int32_t district, std::int32_t percent);
+    void AddDistrictBuildingModifier(DistrictTypes district, int percent);
+    void RemoveDistrictBuildingModifier(DistrictTypes district, int percent);
     [[nodiscard]] std::int32_t GetTotalDistrictBuildingModifier(std::int32_t district) const noexcept;
 
     [[nodiscard]] std::int32_t GetTurnsLeft(Simulation::ProductionItem item, const Simulation::ProductionRules& rules,
@@ -1624,7 +1624,7 @@ struct BuildQueue {
     std::vector<std::int32_t> wonder_feature_multipliers_q8{};
     void SetModifierValidFeatureWonders(std::int32_t feature, bool valid);
     [[nodiscard]] bool GetValidFeatureForWonder(std::int32_t feature) const noexcept;
-    void ChangeWonderAdjacentNaturalWonderProductionModifier(std::int32_t percent, std::int32_t feature);
+    void ChangeWonderAdjacentNaturalWonderProductionModifier(int percent, FeatureTypes feature);
     [[nodiscard]] bool IsConstructionPlotRiver(std::int32_t index) const;
     [[nodiscard]] std::int32_t IsConstructionPlotValidAdjacentNaturalWonder(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetConstructionPlot(std::int32_t index) const noexcept;

@@ -35,7 +35,6 @@ bool IsAllowDestination(const Movement& rule) {
     return rule.destination;
 }
 
-// Linux XP2 RVA 0x1fe5290
 const char* GetPromotionClass(const Initialization::UnitType& def) {
     return def.promotion_class.empty() ? nullptr : def.promotion_class.c_str();
 }
