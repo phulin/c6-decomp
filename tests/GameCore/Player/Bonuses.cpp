@@ -1,4 +1,5 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include <iostream>
@@ -138,8 +139,11 @@ void handlers() {
     Bonuses b{p};
     FoundCity::Player cities;
     cities.home_continent = 2;
-    Score::Player trade;
-    trade.id = p.id;
+    GameCore::Map::IInstance map{8, 1, false, false};
+    GameCore::Trade::Manager routes{map};
+    auto& trade = routes.players[p.id];
+    trade.Initialize(p.id, true, {});
+    trade.manager = &routes;
     GameCore::Player::Treasury treasury{p.id};
     GameCore::Player::Congress congress;
     congress.id = p.id;
@@ -179,11 +183,11 @@ void handlers() {
     check(golden.Initialize({.amount_q8 = 512}) && golden.SupportsRemove() && golden.Apply(b) &&
           abroad.Initialize({.amount_q8 = 768}) && abroad.SupportsRemove() && abroad.Apply(b),
           "trade capacity grants");
-    trade.report_capacity = [&](Id id) { trace.push_back(id); };
+    routes.effects.report_capacity = [&](Id id) { trace.push_back(id); };
     events.OnPlayerGoldenAgeChanged(8, false);
     events.OnPlayerGoldenAgeChanged(7, true);
     events.OnPlayerGoldenAgeChanged(8, true);
-    check(trade.outgoing_route_capacity == 2 && trace == List{8}, "owner starts golden age");
+    check(trade.GetOutgoingRouteCapacity() == 2 && trace == List{8}, "owner starts golden age");
     check(events.GetHomeContinent() == 2 && events.GetCapitalContinent() == 2, "capital continent");
     b.SetFoundForeignContinentCityAddUnitClasses(4);
     b.SetFoundForeignContinentCityAddUnitClasses(3);
@@ -198,7 +202,7 @@ void handlers() {
     events.OnCityFoundedNewContinent(&city, 6);
     city.owner = 8;
     events.OnCityFoundedNewContinent(&city, 6);
-    check(trace == List{8,8,1,-1} && trade.outgoing_route_capacity == 5,
+    check(trace == List{8,8,1,-1} && trade.GetOutgoingRouteCapacity() == 5,
           "trade then snapshot of unit classes including missing best type");
     trace.clear();
     check(golden.Remove(b) && abroad.Remove(b), "remove future route grants");
@@ -206,7 +210,7 @@ void handlers() {
     b.ChangeFoundForeignContinentCityTradeRoute(-1);
     events.OnPlayerGoldenAgeChanged(8, true);
     events.OnCityFoundedNewContinent(&city, 6);
-    check(trace.empty() && trade.outgoing_route_capacity == 5, "nonpositive amounts suppressed");
+    check(trace.empty() && trade.GetOutgoingRouteCapacity() == 5, "nonpositive amounts suppressed");
     DistrictSite district{8,17,4,city.location};
     events.OnDistrictConstructed(nullptr, true);
     events.OnDistrictConstructed(&district, true);

@@ -2,9 +2,9 @@ rva	implementation	test	status	limits
 0x234c2b0	GameEffects::Effects::AdjustFlatBonus::Initialize	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Decoded arguments with signed Q8 numeric values.
 0x234c3a0	GameEffects::Effects::AdjustFlatBonus::Apply	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
 0x234c3c0	GameEffects::Effects::AdjustFlatBonus::Remove	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Uses signed whole amounts and a hashed bonus name.
-0x23547f0	GameEffects::Effects::AdjustTradeRouteCapacity::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
-0x2354870	GameEffects::Effects::AdjustTradeRouteCapacity::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses the shared capacity update and supplied report subscriber.
-0x2354890	GameEffects::Effects::AdjustTradeRouteCapacity::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses the shared capacity update and supplied report subscriber.
+0x23547f0	GameEffects::Effects::AdjustTradeRouteCapacity::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2354870	GameEffects::Effects::AdjustTradeRouteCapacity::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	EditTrade()->ChangeOutgoingRouteCapacity receives Amount.
+0x2354890	GameEffects::Effects::AdjustTradeRouteCapacity::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	EditTrade()->ChangeOutgoingRouteCapacity receives the 32-bit negation of Amount.
 0x2369cd0	GameEffects::Effects::GrantCityRoadToCapital::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Uses live city order and capital flags. Test supplies the path.
 0x2369d40	GameEffects::Effects::GrantCityRoadToCapital::Remove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
 0x2369d50	GameEffects::Effects::GrantCityRoadToCapital::SupportsRemove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.

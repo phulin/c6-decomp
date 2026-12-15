@@ -1,4 +1,6 @@
 #include "GameCore/Player/Treasury.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -711,74 +713,78 @@ bool AdjustGoldDispersal::Remove(GameCore::Player::Treasury& treasury) const {
 }
 
 // Linux XP2 RVA 0x2359540
-bool AdjustUnitMaintenanceDiscount::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustUnitMaintenanceDiscount::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23595c0
-bool AdjustUnitMaintenanceDiscount::Apply(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeMaintDiscountPerUnit(amount);
+bool AdjustUnitMaintenanceDiscount::Apply(PlayerReference player) {
+    player->EditTreasury()->ChangeMaintDiscountPerUnit(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23595e0
-bool AdjustUnitMaintenanceDiscount::Remove(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeMaintDiscountPerUnit(Simulation::Subtract(0, amount));
+bool AdjustUnitMaintenanceDiscount::Remove(PlayerReference player) {
+    player->EditTreasury()->ChangeMaintDiscountPerUnit(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9e90
-bool AdjustWMDMaintenanceModifier::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustWMDMaintenanceModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9f10
-bool AdjustWMDMaintenanceModifier::Apply(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeMaintDiscountPerWMDModifier(amount);
+bool AdjustWMDMaintenanceModifier::Apply(PlayerReference player) {
+    player->EditTreasury()->ChangeMaintDiscountPerWMDModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a9f30
-bool AdjustWMDMaintenanceModifier::Remove(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeMaintDiscountPerWMDModifier(Simulation::Subtract(0, amount));
+bool AdjustWMDMaintenanceModifier::Remove(PlayerReference player) {
+    player->EditTreasury()->ChangeMaintDiscountPerWMDModifier(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2351ea0
-bool AdjustPlayerUnitUpgradeDiscountPercent::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustPlayerUnitUpgradeDiscountPercent::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2351f20
-bool AdjustPlayerUnitUpgradeDiscountPercent::Apply(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeUnitUpgradeDiscountPercent(amount);
+bool AdjustPlayerUnitUpgradeDiscountPercent::Apply(PlayerReference player) {
+    player->EditTreasury()->ChangeUnitUpgradeDiscountPercent(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2351f40
-bool AdjustPlayerUnitUpgradeDiscountPercent::Remove(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeUnitUpgradeDiscountPercent(Simulation::Subtract(0, amount));
+bool AdjustPlayerUnitUpgradeDiscountPercent::Remove(PlayerReference player) {
+    player->EditTreasury()->ChangeUnitUpgradeDiscountPercent(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3d60
-bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3de0
-bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeLeviedUnitUpgradeDiscountPercent(amount);
+bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply(PlayerReference player) {
+    player->EditTreasury()->ChangeLeviedUnitUpgradeDiscountPercent(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3e00
-bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove(GameCore::Player::Treasury& treasury) const {
-    treasury.ChangeLeviedUnitUpgradeDiscountPercent(Simulation::Subtract(0, amount));
+bool AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove(PlayerReference player) {
+    player->EditTreasury()->ChangeLeviedUnitUpgradeDiscountPercent(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -936,41 +942,11 @@ const char* AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeName() { return
 // Linux XP2 RVA 0x23d3d50
 void AdjustPlayerLeviedUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2600af0
-void AdjustPlayerLeviedUnitUpgradeDiscountPercent::Construct() {
-    /* XP2 assembly
-    0x2600af0: push   rbx
-    0x2600af1: mov    rbx,rdi
-    0x2600af4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2600af9: mov    rax,QWORD PTR [rip+0x150ced8]        # 3b0d9d8 <vtable for GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent+0xb2610>
-    0x2600b00: add    rax,0x10
-    0x2600b04: mov    QWORD PTR [rbx],rax
-    0x2600b07: pop    rbx
-    0x2600b08: ret
-    */
-    ::xp2::unimplemented(0x2600af0);
-}
-
 // Linux XP2 RVA 0x2351e80
 const char* AdjustPlayerUnitUpgradeDiscountPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_DISCOUNT_PERCENT"; }
 
 // Linux XP2 RVA 0x2351e90
 void AdjustPlayerUnitUpgradeDiscountPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a2780
-void AdjustPlayerUnitUpgradeDiscountPercent::Construct() {
-    /* XP2 assembly
-    0x24a2780: push   rbx
-    0x24a2781: mov    rbx,rdi
-    0x24a2784: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a2789: mov    rax,QWORD PTR [rip+0x1675bb8]        # 3b18348 <vtable for GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent+0xd7fe0>
-    0x24a2790: add    rax,0x10
-    0x24a2794: mov    QWORD PTR [rbx],rax
-    0x24a2797: pop    rbx
-    0x24a2798: ret
-    */
-    ::xp2::unimplemented(0x24a2780);
-}
 
 // Linux XP2 RVA 0x2359520
 const char* AdjustUnitMaintenanceDiscount::GetTypeName() { return "EFFECT_ADJUST_UNIT_MAINTENANCE_DISCOUNT"; }
@@ -978,40 +954,10 @@ const char* AdjustUnitMaintenanceDiscount::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x2359530
 void AdjustUnitMaintenanceDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c08c0
-void AdjustUnitMaintenanceDiscount::Construct() {
-    /* XP2 assembly
-    0x24c08c0: push   rbx
-    0x24c08c1: mov    rbx,rdi
-    0x24c08c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24c08c9: mov    rax,QWORD PTR [rip+0x164b560]        # 3b0be30 <vtable for GameEffects::Effects::AdjustUnitMaintenanceDiscount+0xc83f8>
-    0x24c08d0: add    rax,0x10
-    0x24c08d4: mov    QWORD PTR [rbx],rax
-    0x24c08d7: pop    rbx
-    0x24c08d8: ret
-    */
-    ::xp2::unimplemented(0x24c08c0);
-}
-
 // Linux XP2 RVA 0x23a9e70
 const char* AdjustWMDMaintenanceModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_WMD_MAINTENANCE_MODIFIER"; }
 
 // Linux XP2 RVA 0x23a9e80
 void AdjustWMDMaintenanceModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25973b0
-void AdjustWMDMaintenanceModifier::Construct() {
-    /* XP2 assembly
-    0x25973b0: push   rbx
-    0x25973b1: mov    rbx,rdi
-    0x25973b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25973b9: mov    rax,QWORD PTR [rip+0x1574000]        # 3b0b3c0 <vtable for GameEffects::Effects::AdjustWMDMaintenanceModifier+0xb73c8>
-    0x25973c0: add    rax,0x10
-    0x25973c4: mov    QWORD PTR [rbx],rax
-    0x25973c7: pop    rbx
-    0x25973c8: ret
-    */
-    ::xp2::unimplemented(0x25973b0);
-}
 
 } // namespace GameEffects::Effects

@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -13,18 +14,19 @@ void ChangeCountAlwaysLoyalFlags(GameCore::City::CulturalIdentity&, const Contex
 namespace GameEffects::Effects {
 
 // The host resolves numeric effect arguments into signed Q8 before Initialize.
-// Linux XP2 RVA 0x2435fb0
-struct AdjustPlayerCulturalIdentityPressureRadiusFromCapital {
-    Simulation::Identity::Int amount = 0;
-    bool Initialize(Simulation::Identity::Int value_q8 = 0);
-    bool Apply(GameCore::Player::CulturalIdentity& player) const;
-    bool Remove(GameCore::Player::CulturalIdentity& player) const;
+// Linux XP2 RVA 0x2435fb0 0x2586570
+struct AdjustPlayerCulturalIdentityPressureRadiusFromCapital : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2586570
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24362b0
@@ -41,18 +43,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24362f0
-struct AdjustPlayerLoyaltyMartialLawModifier {
-    Simulation::Identity::Int amount = 0;
-    bool Initialize(Simulation::Identity::Int value_q8 = 0);
-    bool Apply(GameCore::Player::CulturalIdentity& player) const;
-    bool Remove(GameCore::Player::CulturalIdentity& player) const;
+// Linux XP2 RVA 0x24362f0 0x258f170
+struct AdjustPlayerLoyaltyMartialLawModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258f170
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iDelta;
 };
 
 // Linux XP2 RVA 0x2436310

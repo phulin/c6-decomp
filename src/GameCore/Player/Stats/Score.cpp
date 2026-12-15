@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 
 #include <algorithm>
@@ -149,7 +150,7 @@ Simulation::Score::Int Scoring::GetRawScore(const Simulation::Score::LineItem& i
     if (item.IsReligion()) return player.faith ? player.faith->GetNumBeliefsInReligion() : 0;
     if (item.IsTechs()) return Simulation::Score::Required(player.techs).GetNumTechsResearched(true);
     if (item.IsWonders()) return player.GetNumWonders();
-    if (item.IsTrade()) return player.GetOutgoingRouteCapacity();
+    if (item.IsTrade()) return player.routes ? player.routes->GetOutgoingRouteCapacity() : 0;
     if (item.IsPillage()) return player.GetNumtTilesPillaged();
     if (item.IsGoldPerTurn()) {
         const auto& treasury = Simulation::Score::Required(player.treasury);
@@ -304,18 +305,6 @@ Int Player::GetNumGreatPeopleEarned() const {
 // Linux XP2 RVA 0x24274d0
 Int Player::GetNumtTilesPillaged() const {
     return tiles_pillaged;
-}
-
-// Linux XP2 RVA 0x2b95dc0
-Int Player::GetOutgoingRouteCapacity() const {
-    return outgoing_route_capacity;
-}
-
-// Linux XP2 RVA 0x2b95e20
-void Player::ChangeOutgoingRouteCapacity(Int delta) {
-    if (!delta) return;
-    outgoing_route_capacity = Add(outgoing_route_capacity, delta);
-    if (report_capacity) report_capacity(id);
 }
 
 // Linux XP2 RVA 0x2b7c690

@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x23d5f10	GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount::Initialize	tests/GameCore/Unit/Upgrade/Manager.cpp lifecycle_and_discounts	implemented	Resolved signed Q8 amount and live player unit store.
-0x23d5f90	GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount::Apply	tests/GameCore/Unit/Upgrade/Manager.cpp lifecycle_and_discounts	implemented	Resolved signed Q8 amount and live player unit store.
-0x23d5fb0	GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount::Remove	tests/GameCore/Unit/Upgrade/Manager.cpp lifecycle_and_discounts	implemented	Resolved signed Q8 amount and live player unit store.
+0x23d5f10	GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount::Initialize	tests/GameCore/Unit/Upgrade/Manager.cpp lifecycle_and_discounts	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23d5f90	GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount::Apply	tests/GameCore/Unit/Upgrade/Manager.cpp lifecycle_and_discounts	implemented	EditUnits()->ChangeUpgradeCostModifier receives Amount.
+0x23d5fb0	GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount::Remove	tests/GameCore/Unit/Upgrade/Manager.cpp lifecycle_and_discounts	implemented	EditUnits()->ChangeUpgradeCostModifier receives the 32-bit negation of Amount.
 0x263d9c0	Simulation::Movement::Unit::SetOriginalOwner	tests/GameCore/Player/Operations/ClanActions.cpp prisoners	implemented	-
 0x26b0c40	Simulation::UnitUpgrade::ResetCanPromote	tests/GameCore/Unit/Upgrade/Manager.cpp experience	implemented	Preserves notification state.
 0x2bed4f0	Simulation::UnitUpgrade::Territory::GetDiplomaticTerritory	tests/GameCore/Unit/Upgrade/Manager.cpp legality	implemented	Supplied suzerain and alliance queries.

@@ -14,9 +14,9 @@ rva	implementation	test	status	limits
 0x2350070	GameEffects::Effects::AdjustPlayerSpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
 0x2350120	GameEffects::Effects::AdjustPlayerSpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x2350160	GameEffects::Effects::AdjustPlayerSpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x23501c0	GameEffects::Effects::AdjustPlayerStealTechBoosts::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x2350240	GameEffects::Effects::AdjustPlayerStealTechBoosts::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2350260	GameEffects::Effects::AdjustPlayerStealTechBoosts::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x23501c0	GameEffects::Effects::AdjustPlayerStealTechBoosts::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2350240	GameEffects::Effects::AdjustPlayerStealTechBoosts::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	EditEspionage()->ChangeExtraStealTechBoosts receives Amount.
+0x2350260	GameEffects::Effects::AdjustPlayerStealTechBoosts::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	EditEspionage()->ChangeExtraStealTechBoosts receives the 32-bit negation of Amount.
 0x23509b0	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
 0x2350a70	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x2350a90	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-

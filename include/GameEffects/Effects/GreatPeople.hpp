@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -81,18 +82,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432080
-struct AdjustPlayerFreeGreatPersonPoints {
-    Simulation::GreatPeople::Int amount = 0;
-    bool Initialize(Simulation::GreatPeople::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::GreatPeoplePoints&) const;
-    bool Remove(GameCore::Player::GreatPeoplePoints&) const;
+// Linux XP2 RVA 0x2432080 0x24951a0
+struct AdjustPlayerFreeGreatPersonPoints : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24951a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437bc0

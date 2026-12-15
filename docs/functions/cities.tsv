@@ -30,18 +30,18 @@ rva	implementation	test	status	limits
 0x234eaa0	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
 0x234eb30	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x234eb70	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x2351ea0	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x2351f20	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x2351f40	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x2359540	GameEffects::Effects::AdjustUnitMaintenanceDiscount::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x23595c0	GameEffects::Effects::AdjustUnitMaintenanceDiscount::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23595e0	GameEffects::Effects::AdjustUnitMaintenanceDiscount::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23a9e90	GameEffects::Effects::AdjustWMDMaintenanceModifier::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x23a9f10	GameEffects::Effects::AdjustWMDMaintenanceModifier::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23a9f30	GameEffects::Effects::AdjustWMDMaintenanceModifier::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23d3d60	GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
-0x23d3de0	GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x23d3e00	GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
+0x2351ea0	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2351f20	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeUnitUpgradeDiscountPercent receives Amount.
+0x2351f40	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeUnitUpgradeDiscountPercent receives the 32-bit negation of Amount.
+0x2359540	GameEffects::Effects::AdjustUnitMaintenanceDiscount::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23595c0	GameEffects::Effects::AdjustUnitMaintenanceDiscount::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeMaintDiscountPerUnit receives Amount.
+0x23595e0	GameEffects::Effects::AdjustUnitMaintenanceDiscount::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeMaintDiscountPerUnit receives the 32-bit negation of Amount.
+0x23a9e90	GameEffects::Effects::AdjustWMDMaintenanceModifier::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a9f10	GameEffects::Effects::AdjustWMDMaintenanceModifier::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeMaintDiscountPerWMDModifier receives Amount.
+0x23a9f30	GameEffects::Effects::AdjustWMDMaintenanceModifier::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeMaintDiscountPerWMDModifier receives the 32-bit negation of Amount.
+0x23d3d60	GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Initialize	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23d3de0	GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Apply	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeLeviedUnitUpgradeDiscountPercent receives Amount.
+0x23d3e00	GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent::Remove	tests/GameCore/Player/Treasury.cpp CheckEffects	implemented	EditTreasury()->ChangeLeviedUnitUpgradeDiscountPercent receives the 32-bit negation of Amount.
 0x241ff60	GameCore::City::BuildQueue::ChangeProductionModifier	tests/GameCore/City/BuildQueue.cpp CheckUnitModifiers	implemented	-
 0x2420040	GameCore::City::BuildQueue::ChangeCorpsArmiesProductionDiscount	tests/GameCore/City/BuildQueue.cpp CheckUnitModifiers	implemented	-
 0x24212f0	GameCore::Player::Treasury::ChangeGoldDispersalForImprovement	tests/GameCore/Player/Treasury.cpp CheckLifecycle	implemented	-

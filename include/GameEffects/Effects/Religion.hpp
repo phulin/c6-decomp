@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -223,18 +224,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431bf0
-struct AdjustFaithPeacefulReligionFounders {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2431bf0 0x2488f80
+struct AdjustFaithPeacefulReligionFounders : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2488f80
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_amount;
 };
 
 // Linux XP2 RVA 0x2431d40
@@ -512,18 +514,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24346f0
-struct GrantPlayerReligiousPressureGreatPersonActivated {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x24346f0 0x24eac90
+struct GrantPlayerReligiousPressureGreatPersonActivated : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24eac90
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434b60

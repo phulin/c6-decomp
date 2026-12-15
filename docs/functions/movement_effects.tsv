@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
 0x1fe6aa0	GameCore::Definition::Feature::GetFeatureType	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
-0x234b500	GameEffects::Effects::AdjustEmbarkedUnitMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
-0x234b580	GameEffects::Effects::AdjustEmbarkedUnitMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x234b5a0	GameEffects::Effects::AdjustEmbarkedUnitMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
+0x234b500	GameEffects::Effects::AdjustEmbarkedUnitMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234b580	GameEffects::Effects::AdjustEmbarkedUnitMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	EditUnits()->ChangeEmbarkedMovementModifier receives Amount.
+0x234b5a0	GameEffects::Effects::AdjustEmbarkedUnitMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	EditUnits()->ChangeEmbarkedMovementModifier receives the 32-bit negation of Amount.
 0x2355350	GameEffects::Effects::AdjustUnitAttackAndMove::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
 0x23553b0	GameEffects::Effects::AdjustUnitAttackAndMove::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
 0x23553d0	GameEffects::Effects::AdjustUnitAttackAndMove::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-

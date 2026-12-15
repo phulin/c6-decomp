@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
@@ -390,18 +391,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435e70
-struct AdjustExtraStartingPopulationOffHomeContinent {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(Simulation::FoundCity::Player& player) const;
-    bool Remove(Simulation::FoundCity::Player& player) const;
+// Linux XP2 RVA 0x2435e70 0x2582f70
+struct AdjustExtraStartingPopulationOffHomeContinent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2582f70
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435eb0 0x2583a70

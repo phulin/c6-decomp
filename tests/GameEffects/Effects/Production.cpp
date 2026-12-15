@@ -1299,8 +1299,6 @@ int main() {
 
 // XP2 test 0x24ec770 GrantProductionInCity::GrantProductionInCity
 
-// XP2 test 0x24f5670 PlayerAdjustEnvoysNonSpecialty::PlayerAdjustEnvoysNonSpecialty
-
 // XP2 test 0x24f6120 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed
 
 // XP2 test 0x24f6680 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept

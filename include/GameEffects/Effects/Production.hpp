@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
@@ -662,18 +663,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2434b80
-struct PlayerAdjustEnvoysNonSpecialty {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
-    bool Apply(GameCore::Player::Districts&) const;
-    bool Remove(GameCore::Player::Districts&) const;
+// Linux XP2 RVA 0x2434b80 0x24f5670
+struct PlayerAdjustEnvoysNonSpecialty : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f5670
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2434bc0

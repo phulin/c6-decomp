@@ -1,4 +1,5 @@
 #include "GameCore/Game/NationalParks/Candidates.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Effects/RockBand.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -925,12 +926,13 @@ void modified_performance() {
           "live venue effects change admission and preview");
     check(venue.Remove(band) && level.Remove(band) && !legal() && preview.tourism == 101
           && preview.death_percent == 37 && !f.gameplay.calls, "removal restores preview before draw");
-    GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales sales;
+    Simulation::Test::GrantAmountFixture live{f};
+    auto sales = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(live, "5");
     GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace peace;
     GameEffects::Effects::AdjustTourismBombRange range;
     GameEffects::Effects::AdjustYieldPerTourismBomb gold;
     check(venue.Apply(band) && level.Apply(band)
-          && sales.Initialize({.amount_q8 = 5 * 256}) && sales.Apply(owner)
+          && sales->Apply(live.recipient, 0)
           && peace.Initialize({.amount_q8 = 25 * 256}) && peace.Apply(band)
           && range.Initialize({.modifier_q8 = -50 * 256, .range_q8 = 2 * 256}) && range.Apply(band)
           && gold.Initialize({.amount_q8 = -25 * 256, .yield = 2}) && gold.Apply(band),
@@ -943,7 +945,7 @@ void modified_performance() {
           && band.sales == 10 && band.GetAlbumSales(0, f.grants) == 15
           && owner.culture.GetTourismOn(1) == 180 * 256 && owner.culture.GetTourismOn(2) == 90 * 256
           && owner.treasury.GetGoldBalance() == 135 * 256, "live concert applies bonuses before earned sales");
-    check(sales.Remove(owner) && band.GetAlbumSales(0, f.grants) == 10
+    check(sales->Remove(live.recipient, 0) && band.GetAlbumSales(0, f.grants) == 10
           && owner.culture.GetTourismOn(1) == 180 * 256 && !manager.unit.CanMove(),
           "removing player modifier leaves earned sales and awarded tourism intact");
 }

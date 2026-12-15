@@ -1,4 +1,6 @@
 #include "ASL/StdLib/Sort.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -125,15 +127,15 @@ Simulation::i32 Resources::GetExtraAmenitiesPerOwnedBonusResource() const noexce
 }
 
 // Linux XP2 RVA 0x2b70470
-void Resources::ChangeExtraAmenitiesPerOwnedLuxuryResource(Simulation::i32 delta, const Simulation::ResourceEffects& effects) {
+void Resources::ChangeExtraAmenitiesPerOwnedLuxuryResource(Simulation::i32 delta) {
     extra_per_owned_luxury = static_cast<Simulation::i32>(Simulation::i64{extra_per_owned_luxury} + delta);
-    RefreshLuxuries(effects);
+    RefreshLuxuries(GetPlayer().active_upkeep()->resource_effects);
 }
 
 // Linux XP2 RVA 0x2b704b0
-void Resources::ChangeExtraAmenitiesPerOwnedBonusResource(Simulation::i32 delta, const Simulation::ResourceEffects& effects) {
+void Resources::ChangeExtraAmenitiesPerOwnedBonusResource(Simulation::i32 delta) {
     extra_per_owned_bonus = static_cast<Simulation::i32>(Simulation::i64{extra_per_owned_bonus} + delta);
-    RefreshLuxuries(effects);
+    RefreshLuxuries(GetPlayer().active_upkeep()->resource_effects);
 }
 
 // Linux XP2 RVA 0x2bcc800

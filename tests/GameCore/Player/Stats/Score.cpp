@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "ConstructionFixture.hpp"
 
@@ -293,12 +294,18 @@ void TestScenario() {
           "scenario dispatch");
     p.tiles_pillaged = 8;
     int reports = 0;
-    p.report_capacity = [&](Int id) {
-        Check(id == 6 && p.GetOutgoingRouteCapacity() == -2, "capacity before report");
+    GameCore::Map::IInstance map{8, 1, false, false};
+    GameCore::Trade::Manager routes{map};
+    auto& trader = routes.players[p.id];
+    trader.Initialize(p.id, true, {});
+    trader.manager = &routes;
+    p.routes = &trader;
+    routes.effects.report_capacity = [&](Int id) {
+        Check(id == 6 && trader.GetOutgoingRouteCapacity() == -2, "capacity before report");
         ++reports;
     };
-    p.ChangeOutgoingRouteCapacity(0);
-    p.ChangeOutgoingRouteCapacity(-2);
+    trader.ChangeOutgoingRouteCapacity(0);
+    trader.ChangeOutgoingRouteCapacity(-2);
     Check(reports == 1 && p.GetNumtTilesPillaged() == 8 && score.GetRawScore({pillage}) == 8 &&
           score.GetRawScore({trade | pillage}) == -2, "capacity and pillage priority");
 

@@ -114,7 +114,7 @@ namespace Simulation::PlayerEffects {
 struct PlayerEvents {
     Bonuses& bonuses;
     const FoundCity::Player& cities;
-    Score::Player& trade;
+    GameCore::Player::Trade& trade;
     GameCore::Player::Stats& stats;
     const Stats::Training& training;
     Economic speed{100};

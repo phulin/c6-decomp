@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x236fdd0	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
-0x236fe50	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
-0x236fe70	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
+0x236fdd0	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x236fe50	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	EditDistricts()->ChangeEnvoysNonSpecialty receives Amount.
+0x236fe70	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	EditDistricts()->ChangeEnvoysNonSpecialty receives the 32-bit negation of Amount.
 0x236ffb0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
 0x236ffd0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
 0x236fff0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-

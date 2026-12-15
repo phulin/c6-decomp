@@ -1,4 +1,6 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Definition/References.hpp"
 #include "GameCore/Player/Influence.hpp"
@@ -162,39 +164,42 @@ void Influence::ChangeTokensOnTradeRouteStarted(const Simulation::Influence::Pla
 Simulation::Influence::Int Influence::GetDuplicateTokensWhenRivalGovernment() const { return duplicate_tokens_when_rival_government; }
 
 // Linux XP2 RVA 0x2b218f0
-void Influence::SetDuplicateTokensWhenRivalGovernment(const Simulation::Influence::Player& player, Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(player)) duplicate_tokens_when_rival_government = std::max<Simulation::Influence::Int>(0, value);
+void Influence::SetDuplicateTokensWhenRivalGovernment(Simulation::Influence::Int value) {
+    if (Simulation::Influence::CanGiveInfluence(EditPlayer().active_upkeep()->influence_context.owner))
+        duplicate_tokens_when_rival_government = std::max<Simulation::Influence::Int>(0, value);
 }
 
 // Linux XP2 RVA 0x2420f80
-void Influence::ChangeDuplicateTokensWhenRivalGovernment(const Simulation::Influence::Player& player, Simulation::Influence::Int delta) {
-    SetDuplicateTokensWhenRivalGovernment(player, Simulation::Influence::Add(GetDuplicateTokensWhenRivalGovernment(), delta));
+void Influence::ChangeDuplicateTokensWhenRivalGovernment(Simulation::Influence::Int delta) {
+    SetDuplicateTokensWhenRivalGovernment(Simulation::Influence::Add(GetDuplicateTokensWhenRivalGovernment(), delta));
 }
 
 // Linux XP2 RVA 0x243adc0
 Simulation::Influence::Int Influence::GetDuplicateTokensWhenTradeRouteTo() const { return duplicate_tokens_when_trade_route_to; }
 
 // Linux XP2 RVA 0x2b21930
-void Influence::SetDuplicateTokensWhenTradeRouteTo(const Simulation::Influence::Player& player, Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(player)) duplicate_tokens_when_trade_route_to = std::max<Simulation::Influence::Int>(0, value);
+void Influence::SetDuplicateTokensWhenTradeRouteTo(Simulation::Influence::Int value) {
+    if (Simulation::Influence::CanGiveInfluence(EditPlayer().active_upkeep()->influence_context.owner))
+        duplicate_tokens_when_trade_route_to = std::max<Simulation::Influence::Int>(0, value);
 }
 
 // Linux XP2 RVA 0x2420fc0
-void Influence::ChangeDuplicateTokensWhenTradeRouteTo(const Simulation::Influence::Player& player, Simulation::Influence::Int delta) {
-    SetDuplicateTokensWhenTradeRouteTo(player, Simulation::Influence::Add(GetDuplicateTokensWhenTradeRouteTo(), delta));
+void Influence::ChangeDuplicateTokensWhenTradeRouteTo(Simulation::Influence::Int delta) {
+    SetDuplicateTokensWhenTradeRouteTo(Simulation::Influence::Add(GetDuplicateTokensWhenTradeRouteTo(), delta));
 }
 
 // Linux XP2 RVA 0x208ec70
 Simulation::Influence::Int Influence::GetDuplicateTokensWhenSameReligion() const { return duplicate_tokens_when_same_religion; }
 
 // Linux XP2 RVA 0x2b21970
-void Influence::SetDuplicateTokensWhenSameReligion(const Simulation::Influence::Player& player, Simulation::Influence::Int value) {
-    if (Simulation::Influence::CanGiveInfluence(player)) duplicate_tokens_when_same_religion = std::max<Simulation::Influence::Int>(0, value);
+void Influence::SetDuplicateTokensWhenSameReligion(Simulation::Influence::Int value) {
+    if (Simulation::Influence::CanGiveInfluence(EditPlayer().active_upkeep()->influence_context.owner))
+        duplicate_tokens_when_same_religion = std::max<Simulation::Influence::Int>(0, value);
 }
 
 // Linux XP2 RVA 0x2428900
-void Influence::ChangeDuplicateTokensWhenSameReligion(const Simulation::Influence::Player& player, Simulation::Influence::Int delta) {
-    SetDuplicateTokensWhenSameReligion(player, Simulation::Influence::Add(GetDuplicateTokensWhenSameReligion(), delta));
+void Influence::ChangeDuplicateTokensWhenSameReligion(Simulation::Influence::Int delta) {
+    SetDuplicateTokensWhenSameReligion(Simulation::Influence::Add(GetDuplicateTokensWhenSameReligion(), delta));
 }
 
 // Linux XP2 RVA 0x2b21180

@@ -15,15 +15,15 @@ rva	implementation	test	status	limits
 0x23a3390	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
 0x23a3410	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
 0x23a3450	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
-0x23a5bc0	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a5c40	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
-0x23a5c60	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a5bc0	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a5c40	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeExtraCapitalPressureRadius receives Amount.
+0x23a5c60	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeExtraCapitalPressureRadius receives the 32-bit negation of Amount.
 0x23a77c0	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
 0x23a7850	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
 0x23a7890	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
-0x23a79d0	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23a7a50	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
-0x23a7a70	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
+0x23a79d0	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a7a50	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeMartialLawModifier receives Amount.
+0x23a7a70	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeMartialLawModifier receives the 32-bit negation of Amount.
 0x23a7b80	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
 0x23a7c80	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
 0x23a7cd0	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-

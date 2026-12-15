@@ -19,18 +19,18 @@ rva	implementation	test	status	limits
 0x206f260	GameCore::Player::Instance::GetEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x206f340	GameCore::Player::Instance::GetTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
 0x208ec20	GameCore::Player::Instance::GetInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x208ec80	GameCore::Player::Instance::EditInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x208ec80	GameCore::Player::Instance::EditInfluence	tests/GameCore/City/Transfer.cpp player_views	implemented	XP2 returns the influence pointer at +0x750. The simulator binds the owner for live influence eligibility.
 0x20a1090	GameCore::Player::Instance::GetGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x20a8cb0	GameCore::Player::Instance::EditCities	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing founding-world player container.
 0x20e0980	GameCore::Player::Instance::GetImprovements	tests/GameCore/City/Transfer.cpp player_views	implemented	Improvement capture component of the turn manager.
 0x2189e70	GameCore::Player::Instance::EditTechs	tests/GameCore/City/Transfer.cpp player_views, district_modifiers, tests/Serialization/ResearchStream.cpp player_body	implemented	Upkeep, attached roster or existing starting grants by player ID.
 0x21de240	GameCore::Player::Instance::GetAgendas	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	-
 0x241f780	GameCore::Player::Instance::EditReligion	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
-0x24204c0	GameCore::Player::Instance::EditTrade	tests/GameCore/City/Transfer.cpp player_views	implemented	Existing trade player selected by the upkeep binding.
+0x24204c0	GameCore::Player::Instance::EditTrade	tests/GameCore/City/Transfer.cpp player_views	implemented	XP2 returns the trade pointer at +0x6c8. The simulator selects the live trade player and binds its manager for reporting.
 0x24212e0	GameCore::Player::Instance::EditTreasury	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or starting-grant component.
 0x2421350	GameCore::Player::Instance::EditGreatPeoplePoints	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x24215d0	GameCore::Player::Instance::EditEspionage	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
-0x2421650	GameCore::Player::Instance::EditResources	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
+0x2421650	GameCore::Player::Instance::EditResources	tests/GameCore/City/Transfer.cpp player_views	implemented	XP2 returns the resource pointer at +0x708. The simulator binds the owner for live luxury allocation.
 0x2421870	GameCore::Player::Instance::EditDynamicProperties	tests/GameCore/Game/Initialization.cpp test_player_ownership, tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Uses the live map and an optional archive change set.
 0x2421a10	GameCore::Player::Instance::GetDynamicProperties	tests/GameCore/Game/Initialization.cpp test_player_ownership, tests/Serialization/PlayerPropertyStream.cpp archive	implemented	Read-only access bypasses the archive change set.
 0x2423e20	GameCore::Player::Instance::EditStats	tests/GameCore/City/Transfer.cpp player_views	implemented	Upkeep or training statistics.

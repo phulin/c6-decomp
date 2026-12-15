@@ -18,9 +18,9 @@ rva	implementation	test	status	limits
 0x234d480	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
 0x234d500	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
 0x234d520	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234e7c0	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x234e840	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234e860	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234e7c0	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234e840	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints receives Amount.
+0x234e860	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints receives the 32-bit negation of Amount.
 0x2352b10	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
 0x2352bd0	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
 0x2352c20	GameEffects::Effects::AdjustPlayerYieldModifierPerEarnedGreatPerson::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-

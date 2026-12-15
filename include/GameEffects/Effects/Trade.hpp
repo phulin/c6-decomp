@@ -44,19 +44,20 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432a90
-struct AdjustTradeRouteCapacityOnMeeting {
-    Simulation::TradeEffects::Int amount = 0;
-    bool Initialize(const GameEffects::ArgumentProcessor&);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2432a90 0x24ada20
+struct AdjustTradeRouteCapacityOnMeeting : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ada20
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432ab0
@@ -74,48 +75,51 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431cc0
-struct AdjustFreeCivicBoostFirstTradingPostEachCiv {
-    Simulation::TradeEffects::Int amount = 0;
-    bool Initialize(const GameEffects::ArgumentProcessor&);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431cc0 0x248afc0
+struct AdjustFreeCivicBoostFirstTradingPostEachCiv : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248afc0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431d00
-struct AdjustFreeTechBoostFirstTradingPostEachCiv {
-    Simulation::TradeEffects::Int amount = 0;
-    bool Initialize(const GameEffects::ArgumentProcessor&);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431d00 0x248ba80
+struct AdjustFreeTechBoostFirstTradingPostEachCiv : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248ba80
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432a70
-struct AdjustTradeRouteCapacity {
-    Simulation::TradeEffects::Int amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments&);
-    bool Apply(GameCore::Player::Trade&, const GameCore::Trade::Manager&) const;
-    bool Remove(GameCore::Player::Trade&, const GameCore::Trade::Manager&) const;
+// Linux XP2 RVA 0x2432a70 0x24ad4c0
+struct AdjustTradeRouteCapacity : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ad4c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2438c60

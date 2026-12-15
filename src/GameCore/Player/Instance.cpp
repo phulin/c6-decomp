@@ -367,7 +367,12 @@ Simulation::Initialization::Id Instance::GetEra() const {
 const Trade* Instance::GetTrade() const { return Simulation::Initialization::trade_manager(active_upkeep()); }
 
 // Linux XP2 RVA 0x24204c0
-Trade* Instance::EditTrade() { return Simulation::Initialization::trade_manager(active_upkeep()); }
+Trade* Instance::EditTrade() {
+    auto* active = active_upkeep();
+    auto* trade = Simulation::Initialization::trade_manager(active);
+    if (trade) trade->manager = &active->trade->manager;
+    return trade;
+}
 
 // Linux XP2 RVA 0x1fcd110
 const Techs* Instance::GetTechs() const {
@@ -392,7 +397,9 @@ const Resources* Instance::GetResources() const {
 // Linux XP2 RVA 0x2421650
 Resources* Instance::EditResources() {
     auto* active = active_upkeep();
-    return active ? &active->resources : nullptr;
+    if (!active) return nullptr;
+    active->resources.player_ = this;
+    return &active->resources;
 }
 
 // Linux XP2 RVA 0x1fe27b0

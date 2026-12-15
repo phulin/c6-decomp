@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Growth.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -201,7 +202,7 @@ void happiness() {
 }
 
 void population() {
-    Test::ConstructionFixture f;
+    Test::PlayerAmountFixture f;
     auto& city = f.city;
     city.city.population = city.citizens.unassigned = 3;
     PopulationEffects effects{city.citizens};
@@ -242,9 +243,9 @@ void population() {
           "no undo and replacement drops retained modifier reference");
 
     auto& player = f.cities.players.at(0);
-    GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent start;
-    check(start.Initialize(769) && start.Apply(player) && player.GetExtraStartingPopulationOffHomeContinent() == 3 &&
-          start.Remove(player) && !player.GetExtraStartingPopulationOffHomeContinent(), "new city adjustment");
+    auto start = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent>(f, "3.00390625");
+    check(start->Apply(f.recipient, 0) && player.GetExtraStartingPopulationOffHomeContinent() == 3 &&
+          start->Remove(f.recipient, 0) && !player.GetExtraStartingPopulationOffHomeContinent(), "new city adjustment");
     CityTransfer::CityRules rules;
     GameEffects::Effects::AdjustPopulationAfterConquest capture;
     check(capture.Initialize(60 * 256 + 1) && capture.Apply(rules) &&
@@ -382,8 +383,6 @@ int main() {
 // XP2 test 0x2482930 AdjustDistrictExtraRegionalRange::AdjustDistrictExtraRegionalRange
 
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
-
-// XP2 test 0x2582f70 AdjustExtraStartingPopulationOffHomeContinent::AdjustExtraStartingPopulationOffHomeContinent
 
 // XP2 test 0x25f83f0 AdjustModifiedFreePowerInCity::AdjustModifiedFreePowerInCity
 

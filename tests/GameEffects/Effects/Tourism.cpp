@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Tourism.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -207,7 +208,7 @@ void green_energy_dispatch() {
 }
 
 void player_rules() {
-    Test::ConstructionFixture f;
+    Test::PlayerAmountFixture f;
     auto& player = f.grants.State(0).culture;
     const t::Arguments args{.amount_q8 = 50 * 256 + 9, .modifier_q8 = 7 * 256 + 1, .enable = true};
     GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism full;
@@ -219,20 +220,20 @@ void player_rules() {
     GameEffects::Effects::AdjustPlayerOverallTourismReduction overall;
     check(overall.Initialize(args) && overall.Apply(player) && player.GetOverallTourismReduction() == 7
           && overall.Remove(player) && !player.GetOverallTourismReduction(), "overall reduction");
-    GameEffects::Effects::AdjustPlayerTourism rate;
-    check(rate.Initialize(args) && rate.Apply(player) && player.GetTourismModifier() == 50
-          && rate.Remove(player) && !player.GetTourismModifier(), "player modifier");
-    GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier route;
-    check(route.Initialize(args) && route.Apply(player) && player.GetExtraTradeRouteTourismModifier() == 50
-          && route.Remove(player) && !player.GetExtraTradeRouteTourismModifier(), "trade route");
+    auto rate = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerTourism>(f, "50.03515625");
+    check(rate->Apply(f.recipient, 0) && player.GetTourismModifier() == 50
+          && rate->Remove(f.recipient, 0) && !player.GetTourismModifier(), "player modifier");
+    auto route = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier>(f, "50.03515625");
+    check(route->Apply(f.recipient, 0) && player.GetExtraTradeRouteTourismModifier() == 50
+          && route->Remove(f.recipient, 0) && !player.GetExtraTradeRouteTourismModifier(), "trade route");
     GameCore::Game::NationalParks parks{f.builder};
-    GameEffects::Effects::AdjustPlayerTourismFromNationalParks bonus;
-    check(bonus.Initialize(args) && bonus.Apply(parks, 0) && parks.GetTourismNationalParksModifier(0) == 384
-          && bonus.Remove(parks, 0) && parks.GetTourismNationalParksModifier(0) == 256, "founder park modifier");
+    auto bonus = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerTourismFromNationalParks>(f, "50.03515625");
+    check(bonus->Apply(f.recipient, 0) && parks.GetTourismNationalParksModifier(0) == 384
+          && bonus->Remove(f.recipient, 0) && parks.GetTourismNationalParksModifier(0) == 256, "founder park modifier");
 }
 
 void work_rules() {
-    Test::ConstructionFixture f;
+    Test::PlayerAmountFixture f;
     auto& player = f.grants.State(0).culture;
     auto& culture = f.city.turn.culture;
     const t::Arguments args{.amount_q8 = 2 * 256 + 1, .change_q8 = 257, .scaling_q8 = 175 * 256,
@@ -253,13 +254,13 @@ void work_rules() {
     GameEffects::Effects::AdjustGreatWorkObjectNoTourism disable;
     check(disable.Initialize(args) && disable.Apply(player) && t::GetGreatWorkObjectNoTourism(player, 3)
           && disable.Remove(player) && !t::GetGreatWorkObjectNoTourism(player, 3), "object exclusion");
-    GameEffects::Effects::AdjustAllGreatWorksTourismModifier tourism;
-    check(tourism.Initialize(args) && tourism.Apply(player) && t::GetAllGreatWorksTourismReplacement(player) == 2
-          && tourism.Remove(player) && t::GetAllGreatWorksTourismReplacement(player) == -2,
+    auto tourism = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllGreatWorksTourismModifier>(f, "2.00390625");
+    check(tourism->Apply(f.recipient, 0) && t::GetAllGreatWorksTourismReplacement(player) == 2
+          && tourism->Remove(f.recipient, 0) && t::GetAllGreatWorksTourismReplacement(player) == -2,
           "tourism removal assigns negative replacement");
-    GameEffects::Effects::AdjustAllGreatWorksYieldsModifier yields;
-    check(yields.Initialize(args) && yields.Apply(player) && player.GetAllGreatWorksYieldReplacement() == 2
-          && yields.Remove(player) && player.GetAllGreatWorksYieldReplacement() == -2,
+    auto yields = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllGreatWorksYieldsModifier>(f, "2.00390625");
+    check(yields->Apply(f.recipient, 0) && player.GetAllGreatWorksYieldReplacement() == 2
+          && yields->Remove(f.recipient, 0) && player.GetAllGreatWorksYieldReplacement() == -2,
           "yield removal assigns negative replacement");
     GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots threshold;
     check(threshold.Initialize(args) && threshold.Apply(player) && player.GetAutoThemedBuildingsWithXSlots() == 2
@@ -313,10 +314,6 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x25e43e0 AdjustAllGreatWorksTourismModifier::AdjustAllGreatWorksTourismModifier
-
-// XP2 test 0x25e4940 AdjustAllGreatWorksYieldsModifier::AdjustAllGreatWorksYieldsModifier
-
 // XP2 test 0x25e6450 AdjustAutoThemedBuildingsWithXSlots::AdjustAutoThemedBuildingsWithXSlots
 
 // XP2 test 0x2473250 AdjustCityGreatWorkYield::AdjustCityGreatWorkYield
@@ -350,11 +347,5 @@ int main() try {
 // XP2 test 0x26015b0 AdjustPlayerOverallTourismReduction::AdjustPlayerOverallTourismReduction
 
 // XP2 test 0x249bf70 AdjustPlayerReligiousTourismReduction::AdjustPlayerReligiousTourismReduction
-
-// XP2 test 0x249e580 AdjustPlayerTourism::AdjustPlayerTourism
-
-// XP2 test 0x2590190 AdjustPlayerTourismFromNationalParks::AdjustPlayerTourismFromNationalParks
-
-// XP2 test 0x24a0160 AdjustPlayerTradeRouteTourismModifier::AdjustPlayerTradeRouteTourismModifier
 
 // XP2 test 0x24f3b20 GrantYieldPerGreatWorkInCity::GrantYieldPerGreatWorkInCity

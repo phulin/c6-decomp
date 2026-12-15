@@ -29,7 +29,7 @@ int32_t IPlayerTrade::lCountOutgoingRoutes(lua_State* L) {
 
 // Linux XP2 RVA 0x2cdda10
 int32_t IPlayerTrade::lGetOutgoingRouteCapacity(lua_State* L) {
-    Args::pushValue(L, GetInstance(L, 1)->capacity);
+    Args::pushValue(L, GetInstance(L, 1)->GetOutgoingRouteCapacity());
     return 1;
 }
 

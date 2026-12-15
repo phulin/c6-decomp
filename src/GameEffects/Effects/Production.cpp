@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Production.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/CityOwner.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -1191,20 +1192,21 @@ bool AdjustDistrictPrereq::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x236fdd0
-bool PlayerAdjustEnvoysNonSpecialty::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool PlayerAdjustEnvoysNonSpecialty::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236fe50
-bool PlayerAdjustEnvoysNonSpecialty::Apply(GameCore::Player::Districts& player) const {
-    player.ChangeEnvoysNonSpecialty(amount);
+bool PlayerAdjustEnvoysNonSpecialty::Apply(PlayerReference player) {
+    player->EditDistricts()->ChangeEnvoysNonSpecialty(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x236fe70
-bool PlayerAdjustEnvoysNonSpecialty::Remove(GameCore::Player::Districts& player) const {
-    player.ChangeEnvoysNonSpecialty(-amount);
+bool PlayerAdjustEnvoysNonSpecialty::Remove(PlayerReference player) {
+    player->EditDistricts()->ChangeEnvoysNonSpecialty(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -2261,21 +2263,6 @@ const char* PlayerAdjustEnvoysNonSpecialty::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x236fdc0
 void PlayerAdjustEnvoysNonSpecialty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f5670
-void PlayerAdjustEnvoysNonSpecialty::Construct() {
-    /* XP2 assembly
-    0x24f5670: push   rbx
-    0x24f5671: mov    rbx,rdi
-    0x24f5674: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f5679: mov    rax,QWORD PTR [rip+0x161d928]        # 3b12fa8 <vtable for GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty+0xc90f0>
-    0x24f5680: add    rax,0x10
-    0x24f5684: mov    QWORD PTR [rbx],rax
-    0x24f5687: pop    rbx
-    0x24f5688: ret
-    */
-    ::xp2::unimplemented(0x24f5670);
-}
 
 // Linux XP2 RVA 0x236ff90
 const char* PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_BUILDING_WHEN_SPECIALTY_DISTRICT_CONSTRUCTED"; }

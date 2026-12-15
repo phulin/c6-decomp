@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -222,18 +223,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2436350
-struct AdjustPlayerTourismFromNationalParks {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Game::NationalParks&, Simulation::Tourism::Int player) const;
-    bool Remove(GameCore::Game::NationalParks&, Simulation::Tourism::Int player) const;
+// Linux XP2 RVA 0x2436350 0x2590190
+struct AdjustPlayerTourismFromNationalParks : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2590190
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24319c0
@@ -292,32 +294,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24373a0
-struct AdjustAllGreatWorksTourismModifier {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x24373a0 0x25e43e0
+struct AdjustAllGreatWorksTourismModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e43e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24373c0
-struct AdjustAllGreatWorksYieldsModifier {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x24373c0 0x25e4940
+struct AdjustAllGreatWorksYieldsModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e4940
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432330
@@ -334,32 +338,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432450
-struct AdjustPlayerTourism {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2432450 0x249e580
+struct AdjustPlayerTourism : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249e580
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24324f0
-struct AdjustPlayerTradeRouteTourismModifier {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x24324f0 0x24a0160
+struct AdjustPlayerTradeRouteTourismModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a0160
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437ee0

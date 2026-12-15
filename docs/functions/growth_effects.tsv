@@ -76,9 +76,9 @@ rva	implementation	test	status	limits
 0x23a3aa0	GameEffects::Effects::AdjustCitySettlerConsumePop::Initialize	tests/GameEffects/Effects/Growth.cpp training	implemented	Resolved Enabled.
 0x23a3b00	GameEffects::Effects::AdjustCitySettlerConsumePop::Apply	tests/GameEffects/Effects/Growth.cpp training	implemented	-
 0x23a3b20	GameEffects::Effects::AdjustCitySettlerConsumePop::Remove	tests/GameEffects/Effects/Growth.cpp training	implemented	-
-0x23a5060	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount in Q8.
-0x23a50e0	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	-
-0x23a5100	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
+0x23a5060	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a50e0	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	EditCities()->ChangeExtraStartingPopulationOffHomeContinent receives Amount.
+0x23a5100	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	EditCities()->ChangeExtraStartingPopulationOffHomeContinent receives the 32-bit negation of Amount.
 0x23a5440	GameEffects::Effects::AdjustImprovementAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a54c0	GameEffects::Effects::AdjustImprovementAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23a54e0	GameEffects::Effects::AdjustImprovementAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-

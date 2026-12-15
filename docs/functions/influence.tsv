@@ -36,9 +36,9 @@ rva	implementation	test	status	limits
 0x2b21830	GameCore::Player::Influence::SetDuplicateFirstTokens	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
 0x2b21870	GameCore::Player::Influence::SetTokensOnFirstToMeet	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
 0x2b218b0	GameCore::Player::Influence::SetTokensOnTradeRouteStarted	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b218f0	GameCore::Player::Influence::SetDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b21930	GameCore::Player::Influence::SetDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
-0x2b21970	GameCore::Player::Influence::SetDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	-
+0x2b218f0	GameCore::Player::Influence::SetDuplicateTokensWhenRivalGovernment	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	Uses the active upkeep giver for eligibility, then clamps negative values to zero. Host storage omits FAutoVariable tracking.
+0x2b21930	GameCore::Player::Influence::SetDuplicateTokensWhenTradeRouteTo	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	Uses the active upkeep giver for eligibility, then clamps negative values to zero. Host storage omits FAutoVariable tracking.
+0x2b21970	GameCore::Player::Influence::SetDuplicateTokensWhenSameReligion	tests/GameCore/Player/Influence.cpp:TokenModifiers	implemented	Uses the active upkeep giver for eligibility, then clamps negative values to zero. Host storage omits FAutoVariable tracking.
 0x2b21ec0	Simulation::Influence::CanReceiveInfluence	tests/GameCore/Player/Influence.cpp:Eligibility	implemented	-
 0x2b22680	GameCore::Player::Influence::IsGivingTokensConsidered	tests/GameCore/Player/Influence.cpp:ConstructionAndNotification	implemented	-
 0x2b234a0	GameCore::Player::Influence::OnGovernmentEnacted	tests/GameCore/Player/Influence.cpp:GovernmentChanges	implemented	Government definitions and speed supplied

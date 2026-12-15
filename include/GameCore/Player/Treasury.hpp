@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -375,60 +376,64 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24332b0
-struct AdjustUnitMaintenanceDiscount {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(GameCore::Player::Treasury&) const;
-    bool Remove(GameCore::Player::Treasury&) const;
+// Linux XP2 RVA 0x24332b0 0x24c08c0
+struct AdjustUnitMaintenanceDiscount : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c08c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436680
-struct AdjustWMDMaintenanceModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(GameCore::Player::Treasury&) const;
-    bool Remove(GameCore::Player::Treasury&) const;
+// Linux XP2 RVA 0x2436680 0x25973b0
+struct AdjustWMDMaintenanceModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25973b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24325d0
-struct AdjustPlayerUnitUpgradeDiscountPercent {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(GameCore::Player::Treasury&) const;
-    bool Remove(GameCore::Player::Treasury&) const;
+// Linux XP2 RVA 0x24325d0 0x24a2780
+struct AdjustPlayerUnitUpgradeDiscountPercent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a2780
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437ea0
-struct AdjustPlayerLeviedUnitUpgradeDiscountPercent {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(GameCore::Player::Treasury&) const;
-    bool Remove(GameCore::Player::Treasury&) const;
+// Linux XP2 RVA 0x2437ea0 0x2600af0
+struct AdjustPlayerLeviedUnitUpgradeDiscountPercent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2600af0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
 } // namespace GameEffects::Effects

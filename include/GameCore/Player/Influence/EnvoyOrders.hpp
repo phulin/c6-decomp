@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -307,46 +308,49 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431a80
-struct AdjustDuplicateInfluenceTokenWhenRivalGovernment {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
-    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+// Linux XP2 RVA 0x2431a80 0x24869b0
+struct AdjustDuplicateInfluenceTokenWhenRivalGovernment : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24869b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431aa0
-struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
-    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+// Linux XP2 RVA 0x2431aa0 0x2486f10
+struct AdjustDuplicateInfluenceTokenWhenTradeRouteTo : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2486f10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435e50
-struct AdjustDuplicateInfluenceTokenWhenSameReligion {
-    Simulation::Influence::Id amount = 0;
-    bool Initialize(std::optional<Simulation::Influence::Id> amount_q8);
-    bool Apply(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
-    bool Remove(GameCore::Player::Influence&, const Simulation::Influence::Player&) const;
+// Linux XP2 RVA 0x2435e50 0x2582a10
+struct AdjustDuplicateInfluenceTokenWhenSameReligion : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2582a10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432700

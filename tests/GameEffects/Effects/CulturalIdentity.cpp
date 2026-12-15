@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -27,21 +28,24 @@ struct Fixture {
 
 void TestOrigin() {
     Fixture f;
-    auto& p = f.players[0];
-    GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital radius;
-    check(radius.Initialize(-257) && radius.Apply(p) && p.GetCapitalPressureRadius(f.w.rules) == 8 &&
-          radius.Remove(p) && p.extra_capital_radius == 0, "signed whole capital radius");
+    Simulation::Test::PlayerAmountFixture live;
+    live.transfers.loyalty.assign(std::begin(f.players), std::end(f.players));
+    f.w.alive = live.transfers.loyalty;
+    auto& p = live.transfers.loyalty.front();
+    auto radius = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital>(live, "-1.00390625");
+    check(radius->Apply(live.recipient, 0) && p.GetCapitalPressureRadius(f.w.rules) == 8 &&
+          radius->Remove(live.recipient, 0) && p.extra_capital_radius == 0, "signed whole capital radius");
     GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin trade;
     f.a.outgoing_destinations = {0, 1, 0};
     check(trade.Initialize(-129) && trade.Apply(p) && trade.Apply(p) &&
           f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == -516 && trade.Remove(p) &&
           f.a.GetIdentityPerTurnFromTradeRoutes(f.w) == -258, "fractional trade stacks per route");
     check(trade.Initialize() && trade.amount_q8 == 0, "missing Amount overwrites previous value");
-    GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier law;
+    auto law = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier>(live, "1.99609375");
     f.a.occupied = true;
     f.a.districts = {{true, true}};
-    check(law.Initialize(511) && law.Apply(p) && f.a.GetIdentityPerTurnFromMartialLaw(f.w) == 9 * 256 &&
-          law.Remove(p) && !p.GetMartialLawModifier(), "garrison reads integer martial law modifier");
+    check(law->Apply(live.recipient, 0) && f.a.GetIdentityPerTurnFromMartialLaw(f.w) == 9 * 256 &&
+          law->Remove(live.recipient, 0) && !p.GetMartialLawModifier(), "garrison reads integer martial law modifier");
 }
 
 void TestRewards() {
@@ -190,11 +194,7 @@ int main() {
 
 // XP2 test 0x25fa970 AdjustPlayerAlwaysLoyalCoastalHomeContinent::AdjustPlayerAlwaysLoyalCoastalHomeContinent
 
-// XP2 test 0x2586570 AdjustPlayerCulturalIdentityPressureRadiusFromCapital::AdjustPlayerCulturalIdentityPressureRadiusFromCapital
-
 // XP2 test 0x258e6a0 AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin
-
-// XP2 test 0x258f170 AdjustPlayerLoyaltyMartialLawModifier::AdjustPlayerLoyaltyMartialLawModifier
 
 // XP2 test 0x258f6d0 AdjustPlayerPostCombatLoyalty::AdjustPlayerPostCombatLoyalty
 

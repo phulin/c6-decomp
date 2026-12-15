@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/RockBand.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -13,17 +14,16 @@ void check(bool value, const char* why) {
 }
 
 void player_sales() {
-    GameCore::Game::Techs techs;
-    GameCore::Game::Culture culture;
-    Policies::Rules policies;
-    GrantPlayer owner{GameCore::Player::Treasury{1}, GameCore::Player::Religion{1}, GameCore::Player::Techs{techs},
-                      GameCore::Player::Culture{culture}, Policies::PlayerPolicies{policies}};
-    GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales sales;
+    Test::PlayerAmountFixture live;
+    auto& owner = live.roster.grants;
+    auto sales = Test::CreateAmount<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(live, "-1.00390625");
     owner.ChangeRockBandAlbumSalesModifier(8);
-    check(sales.Initialize({.amount_q8 = -257}) && sales.amount == -2 && sales.Apply(owner)
-          && owner.GetRockBandAlbumSalesModifier() == 6, "negative sales round down");
-    check(sales.Remove(owner) && owner.GetRockBandAlbumSalesModifier() == 8
-          && sales.Initialize({}) && !sales.amount, "restore existing player modifier and default amount");
+    check(sales->Apply(live.recipient, 0) && owner.GetRockBandAlbumSalesModifier() == 6,
+          "negative sales round down");
+    live.definition->arguments.clear();
+    check(sales->Remove(live.recipient, 0) && owner.GetRockBandAlbumSalesModifier() == 8 &&
+          sales->Initialize(live.params) && sales->Apply(live.recipient, 0) &&
+          owner.GetRockBandAlbumSalesModifier() == 8, "restore existing player modifier and default amount");
 }
 
 void levels() {
@@ -127,8 +127,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2603620 AdjustPlayerRockBandUnitAlbumSales::AdjustPlayerRockBandUnitAlbumSales
 
 // XP2 test 0x260ace0 AdjustRockBandLevelDistrict::AdjustRockBandLevelDistrict
 

@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Religion.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -343,20 +345,21 @@ bool AdjustCityReligionIgnorePressure::Remove(GameCore::City::Religion& subject)
 }
 
 // Linux XP2 RVA 0x234bf90
-bool AdjustFaithPeacefulReligionFounders::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustFaithPeacefulReligionFounders::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234c010
-bool AdjustFaithPeacefulReligionFounders::Apply(GameCore::Player::Religion& subject) const {
-    subject.ChangeFaithPerPeacefulReligionFounder(amount);
+bool AdjustFaithPeacefulReligionFounders::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeFaithPerPeacefulReligionFounder(m_amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c030
-bool AdjustFaithPeacefulReligionFounders::Remove(GameCore::Player::Religion& subject) const {
-    subject.ChangeFaithPerPeacefulReligionFounder(Simulation::ReligionEffects::negate(amount));
+bool AdjustFaithPeacefulReligionFounders::Remove(PlayerReference player) {
+    player->EditReligion()->ChangeFaithPerPeacefulReligionFounder(static_cast<int>(0u - m_amount));
     return true;
 }
 
@@ -692,20 +695,21 @@ bool GrantPlayerFaithFromRemoveFeature::Remove(GameCore::Player::Religion&) cons
 bool GrantPlayerFaithFromRemoveFeature::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236bed0
-bool GrantPlayerReligiousPressureGreatPersonActivated::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool GrantPlayerReligiousPressureGreatPersonActivated::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236bf50
-bool GrantPlayerReligiousPressureGreatPersonActivated::Apply(GameCore::Player::Religion& subject) const {
-    subject.ChangeReligiousPressurePerGreatPersonActivated(amount);
+bool GrantPlayerReligiousPressureGreatPersonActivated::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeReligiousPressurePerGreatPersonActivated(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x236bf70
-bool GrantPlayerReligiousPressureGreatPersonActivated::Remove(GameCore::Player::Religion& subject) const {
-    subject.ChangeReligiousPressurePerGreatPersonActivated(Simulation::ReligionEffects::negate(amount));
+bool GrantPlayerReligiousPressureGreatPersonActivated::Remove(PlayerReference player) {
+    player->EditReligion()->ChangeReligiousPressurePerGreatPersonActivated(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -1034,21 +1038,6 @@ const char* AdjustFaithPeacefulReligionFounders::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x234bf80
 void AdjustFaithPeacefulReligionFounders::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2488f80
-void AdjustFaithPeacefulReligionFounders::Construct() {
-    /* XP2 assembly
-    0x2488f80: push   rbx
-    0x2488f81: mov    rbx,rdi
-    0x2488f84: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2488f89: mov    rax,QWORD PTR [rip+0x16879d0]        # 3b10960 <vtable for GameEffects::Effects::AdjustFaithPeacefulReligionFounders+0xd34d8>
-    0x2488f90: add    rax,0x10
-    0x2488f94: mov    QWORD PTR [rbx],rax
-    0x2488f97: pop    rbx
-    0x2488f98: ret
-    */
-    ::xp2::unimplemented(0x2488f80);
-}
 
 // Linux XP2 RVA 0x234c9b0
 const char* AdjustGainsAllFollowerBeliefs::GetTypeName() { return "EFFECT_ADJUST_GAINS_ALL_FOLLOWER_BELIEFS"; }
@@ -1569,21 +1558,6 @@ const char* GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() { re
 
 // Linux XP2 RVA 0x236bec0
 void GrantPlayerReligiousPressureGreatPersonActivated::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24eac90
-void GrantPlayerReligiousPressureGreatPersonActivated::Construct() {
-    /* XP2 assembly
-    0x24eac90: push   rbx
-    0x24eac91: mov    rbx,rdi
-    0x24eac94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24eac99: mov    rax,QWORD PTR [rip+0x1626f88]        # 3b11c28 <vtable for GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated+0xc9080>
-    0x24eaca0: add    rax,0x10
-    0x24eaca4: mov    QWORD PTR [rbx],rax
-    0x24eaca7: pop    rbx
-    0x24eaca8: ret
-    */
-    ::xp2::unimplemented(0x24eac90);
-}
 
 // Linux XP2 RVA 0x23ae5d0
 const char* GrantReligiousPressureVersusEmergencyMembers::GetTypeName() { return "EFFECT_GRANT_RELIGIOUS_PRESSURE_BURST"; }

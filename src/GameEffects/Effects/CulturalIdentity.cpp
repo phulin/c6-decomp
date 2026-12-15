@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 namespace Simulation::Identity {
@@ -26,20 +28,21 @@ void ChangeCountAlwaysLoyalFlags(GameCore::City::CulturalIdentity& city, const C
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a5bc0
-bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize(Simulation::Identity::Int value_q8) {
-    amount = value_q8 >> 8;
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5c40
-bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply(GameCore::Player::CulturalIdentity& player) const {
-    player.ChangeExtraCapitalPressureRadius(amount);
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply(PlayerReference player) {
+    player->EditCulturalIdentity()->ChangeExtraCapitalPressureRadius(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5c60
-bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove(GameCore::Player::CulturalIdentity& player) const {
-    player.ChangeExtraCapitalPressureRadius(Simulation::Identity::negate(amount));
+bool AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove(PlayerReference player) {
+    player->EditCulturalIdentity()->ChangeExtraCapitalPressureRadius(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -62,20 +65,21 @@ bool AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove(GameCore::Pl
 }
 
 // Linux XP2 RVA 0x23a79d0
-bool AdjustPlayerLoyaltyMartialLawModifier::Initialize(Simulation::Identity::Int value_q8) {
-    amount = value_q8 >> 8;
+bool AdjustPlayerLoyaltyMartialLawModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDelta = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7a50
-bool AdjustPlayerLoyaltyMartialLawModifier::Apply(GameCore::Player::CulturalIdentity& player) const {
-    player.ChangeMartialLawModifier(amount);
+bool AdjustPlayerLoyaltyMartialLawModifier::Apply(PlayerReference player) {
+    player->EditCulturalIdentity()->ChangeMartialLawModifier(m_iDelta);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7a70
-bool AdjustPlayerLoyaltyMartialLawModifier::Remove(GameCore::Player::CulturalIdentity& player) const {
-    player.ChangeMartialLawModifier(Simulation::Identity::negate(amount));
+bool AdjustPlayerLoyaltyMartialLawModifier::Remove(PlayerReference player) {
+    player->EditCulturalIdentity()->ChangeMartialLawModifier(static_cast<int>(0u - m_iDelta));
     return true;
 }
 
@@ -541,21 +545,6 @@ const char* AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeName()
 // Linux XP2 RVA 0x23a5bb0
 void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2586570
-void AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Construct() {
-    /* XP2 assembly
-    0x2586570: push   rbx
-    0x2586571: mov    rbx,rdi
-    0x2586574: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2586579: mov    rax,QWORD PTR [rip+0x1586588]        # 3b0cb08 <vtable for GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital+0xbaa50>
-    0x2586580: add    rax,0x10
-    0x2586584: mov    QWORD PTR [rbx],rax
-    0x2586587: pop    rbx
-    0x2586588: ret
-    */
-    ::xp2::unimplemented(0x2586570);
-}
-
 // Linux XP2 RVA 0x23a77a0
 const char* AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::GetTypeName() { return "EFFECT_ADJUST_PLAYER_IDENTITY_PER_TURN_FOR_DOMESTIC_TRADE_ROUTE_ORIGIN"; }
 
@@ -584,21 +573,6 @@ const char* AdjustPlayerLoyaltyMartialLawModifier::GetTypeName() { return "EFFEC
 
 // Linux XP2 RVA 0x23a79c0
 void AdjustPlayerLoyaltyMartialLawModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258f170
-void AdjustPlayerLoyaltyMartialLawModifier::Construct() {
-    /* XP2 assembly
-    0x258f170: push   rbx
-    0x258f171: mov    rbx,rdi
-    0x258f174: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258f179: mov    rax,QWORD PTR [rip+0x158b090]        # 3b1a210 <vtable for GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier+0xc7118>
-    0x258f180: add    rax,0x10
-    0x258f184: mov    QWORD PTR [rbx],rax
-    0x258f187: pop    rbx
-    0x258f188: ret
-    */
-    ::xp2::unimplemented(0x258f170);
-}
 
 // Linux XP2 RVA 0x23a7a90
 const char* AdjustPlayerPostCombatLoyalty::GetTypeName() { return "EFFECT_ADJUST_PLAYER_POST_COMBAT_LOYALTY"; }

@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/GreatPeople.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/City/Founding.hpp"
@@ -114,20 +116,21 @@ bool AdjustGreatPersonPointsRefundPercent::Remove(GameCore::Player::GreatPeopleP
 }
 
 // Linux XP2 RVA 0x234e7c0
-bool AdjustPlayerFreeGreatPersonPoints::Initialize(Simulation::GreatPeople::Q8 amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustPlayerFreeGreatPersonPoints::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234e840
-bool AdjustPlayerFreeGreatPersonPoints::Apply(GameCore::Player::GreatPeoplePoints& points) const {
-    points.ChangeFreeGreatPersonPoints(amount);
+bool AdjustPlayerFreeGreatPersonPoints::Apply(PlayerReference player) {
+    player->EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234e860
-bool AdjustPlayerFreeGreatPersonPoints::Remove(GameCore::Player::GreatPeoplePoints& points) const {
-    points.ChangeFreeGreatPersonPoints(Simulation::GreatPeople::negate(amount));
+bool AdjustPlayerFreeGreatPersonPoints::Remove(PlayerReference player) {
+    player->EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -507,21 +510,6 @@ void AdjustPlayerFreeGreatPersonPoints::GetTypeInfo(GameEffects::TypeInfo& info)
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x24951a0
-void AdjustPlayerFreeGreatPersonPoints::Construct() {
-    /* XP2 assembly
-    0x24951a0: push   rbx
-    0x24951a1: mov    rbx,rdi
-    0x24951a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24951a9: mov    rax,QWORD PTR [rip+0x167aa38]        # 3b0fbe8 <vtable for GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints+0xd10d0>
-    0x24951b0: add    rax,0x10
-    0x24951b4: mov    QWORD PTR [rbx],rax
-    0x24951b7: pop    rbx
-    0x24951b8: ret
-    */
-    ::xp2::unimplemented(0x24951a0);
 }
 
 // Linux XP2 RVA 0x2352af0

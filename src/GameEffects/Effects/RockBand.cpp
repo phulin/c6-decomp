@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/RockBand.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 namespace Simulation::RockBandEffects {
@@ -11,20 +13,21 @@ Id negate(Id value) { return Id(0u - std::uint32_t(value)); }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d4a70
-bool AdjustPlayerRockBandUnitAlbumSales::Initialize(const Simulation::RockBandEffects::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustPlayerRockBandUnitAlbumSales::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d4af0
-bool AdjustPlayerRockBandUnitAlbumSales::Apply(Simulation::Initialization::GrantPlayer& subject) const {
-    subject.ChangeRockBandAlbumSalesModifier(amount);
+bool AdjustPlayerRockBandUnitAlbumSales::Apply(PlayerReference player) {
+    player->EditUnits()->ChangeRockBandAlbumSalesModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d4b10
-bool AdjustPlayerRockBandUnitAlbumSales::Remove(Simulation::Initialization::GrantPlayer& subject) const {
-    subject.ChangeRockBandAlbumSalesModifier(Simulation::RockBandEffects::negate(amount));
+bool AdjustPlayerRockBandUnitAlbumSales::Remove(PlayerReference player) {
+    player->EditUnits()->ChangeRockBandAlbumSalesModifier(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -281,21 +284,6 @@ void AdjustPlayerRockBandUnitAlbumSales::GetTypeInfo(GameEffects::TypeInfo& info
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2603620
-void AdjustPlayerRockBandUnitAlbumSales::Construct() {
-    /* XP2 assembly
-    0x2603620: push   rbx
-    0x2603621: mov    rbx,rdi
-    0x2603624: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2603629: mov    rax,QWORD PTR [rip+0x15099a8]        # 3b0cfd8 <vtable for GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales+0xb1710>
-    0x2603630: add    rax,0x10
-    0x2603634: mov    QWORD PTR [rbx],rax
-    0x2603637: pop    rbx
-    0x2603638: ret
-    */
-    ::xp2::unimplemented(0x2603620);
 }
 
 // Linux XP2 RVA 0x23d6660

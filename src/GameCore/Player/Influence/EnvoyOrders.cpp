@@ -1,4 +1,6 @@
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/Utility.hpp"
@@ -920,56 +922,59 @@ bool AdjustPlayerTokenOnTradeRouteStarted::Remove(GameCore::Player::Influence& p
 }
 
 // Linux XP2 RVA 0x234b340
-bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234b3c0
-bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
-    p.ChangeDuplicateTokensWhenRivalGovernment(player, amount);
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply(PlayerReference player) {
+    player->EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b3e0
-bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
-    p.ChangeDuplicateTokensWhenRivalGovernment(player, Simulation::Influence::subtract(0, amount));
+bool AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove(PlayerReference player) {
+    player->EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234b420
-bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234b4a0
-bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
-    p.ChangeDuplicateTokensWhenTradeRouteTo(player, amount);
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply(PlayerReference player) {
+    player->EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b4c0
-bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
-    p.ChangeDuplicateTokensWhenTradeRouteTo(player, Simulation::Influence::subtract(0, amount));
+bool AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove(PlayerReference player) {
+    player->EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a4f80
-bool AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize(std::optional<Simulation::Influence::Id> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5000
-bool AdjustDuplicateInfluenceTokenWhenSameReligion::Apply(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
-    p.ChangeDuplicateTokensWhenSameReligion(player, amount);
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Apply(PlayerReference player) {
+    player->EditInfluence()->ChangeDuplicateTokensWhenSameReligion(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5020
-bool AdjustDuplicateInfluenceTokenWhenSameReligion::Remove(GameCore::Player::Influence& p, const Simulation::Influence::Player& player) const {
-    p.ChangeDuplicateTokensWhenSameReligion(player, Simulation::Influence::subtract(0, amount));
+bool AdjustDuplicateInfluenceTokenWhenSameReligion::Remove(PlayerReference player) {
+    player->EditInfluence()->ChangeDuplicateTokensWhenSameReligion(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -1081,62 +1086,17 @@ const char* AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeName() { re
 // Linux XP2 RVA 0x234b330
 void AdjustDuplicateInfluenceTokenWhenRivalGovernment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24869b0
-void AdjustDuplicateInfluenceTokenWhenRivalGovernment::Construct() {
-    /* XP2 assembly
-    0x24869b0: push   rbx
-    0x24869b1: mov    rbx,rdi
-    0x24869b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24869b9: mov    rax,QWORD PTR [rip+0x169a158]        # 3b20b18 <vtable for GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment+0xe3ad0>
-    0x24869c0: add    rax,0x10
-    0x24869c4: mov    QWORD PTR [rbx],rax
-    0x24869c7: pop    rbx
-    0x24869c8: ret
-    */
-    ::xp2::unimplemented(0x24869b0);
-}
-
 // Linux XP2 RVA 0x23a4f60
 const char* AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_SAME_RELIGION"; }
 
 // Linux XP2 RVA 0x23a4f70
 void AdjustDuplicateInfluenceTokenWhenSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2582a10
-void AdjustDuplicateInfluenceTokenWhenSameReligion::Construct() {
-    /* XP2 assembly
-    0x2582a10: push   rbx
-    0x2582a11: mov    rbx,rdi
-    0x2582a14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2582a19: mov    rax,QWORD PTR [rip+0x158fcb8]        # 3b126d8 <vtable for GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion+0xc0d20>
-    0x2582a20: add    rax,0x10
-    0x2582a24: mov    QWORD PTR [rbx],rax
-    0x2582a27: pop    rbx
-    0x2582a28: ret
-    */
-    ::xp2::unimplemented(0x2582a10);
-}
-
 // Linux XP2 RVA 0x234b400
 const char* AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeName() { return "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_TRADE_ROUTE_TO"; }
 
 // Linux XP2 RVA 0x234b410
 void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2486f10
-void AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Construct() {
-    /* XP2 assembly
-    0x2486f10: push   rbx
-    0x2486f11: mov    rbx,rdi
-    0x2486f14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2486f19: mov    rax,QWORD PTR [rip+0x169af88]        # 3b21ea8 <vtable for GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo+0xe4dc0>
-    0x2486f20: add    rax,0x10
-    0x2486f24: mov    QWORD PTR [rbx],rax
-    0x2486f27: pop    rbx
-    0x2486f28: ret
-    */
-    ::xp2::unimplemented(0x2486f10);
-}
 
 // Linux XP2 RVA 0x234db00
 const char* AdjustInfluencePointsPerTurn::GetTypeName() { return "EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"; }

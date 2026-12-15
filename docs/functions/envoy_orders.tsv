@@ -4,12 +4,12 @@ rva	implementation	test	status	limits
 0x234b220	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x234b2a0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
 0x234b2e0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234b340	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b3c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234b3e0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234b420	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b4a0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234b4c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
+0x234b340	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234b3c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives Amount.
+0x234b3e0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives the 32-bit negation of Amount.
+0x234b420	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234b4a0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives Amount.
+0x234b4c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives the 32-bit negation of Amount.
 0x234db20	GameEffects::Effects::AdjustInfluencePointsPerTurn::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x234dba0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
 0x234dbe0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
@@ -41,9 +41,9 @@ rva	implementation	test	status	limits
 0x23a47b0	GameEffects::Effects::AdjustDisableInfluence::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
 0x23a47d0	GameEffects::Effects::AdjustDisableInfluence::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
 0x23a4800	GameEffects::Effects::AdjustDisableInfluence::SupportsRemove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x23a4f80	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23a5000	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x23a5020	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
+0x23a4f80	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a5000	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives Amount.
+0x23a5020	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives the 32-bit negation of Amount.
 0x23aac10	GameEffects::Effects::AlliancePlayersShareSuzerain::Initialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Retain the modifier owner.
 0x23aac70	GameEffects::Effects::AlliancePlayersShareSuzerain::Apply	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
 0x23aacc0	GameEffects::Effects::AlliancePlayersShareSuzerain::Remove	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Same interface and turn source as Apply.

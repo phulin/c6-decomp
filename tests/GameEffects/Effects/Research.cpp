@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Research.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 
@@ -73,15 +74,18 @@ void hooks(const T& effect) {
 }
 
 void steal_boosts() {
-    GameCore::Player::Espionage player{3};
-    GameEffects::Effects::AdjustPlayerStealTechBoosts effect;
-    check(effect.Initialize() && !effect.amount && effect.Apply(player) &&
-          !player.GetExtraStealTechBoosts(), "default steal count change");
+    GameCore::Player::Espionage player{0};
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.espionage = &player;
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerStealTechBoosts>(live, nullptr);
+    check(effect->Apply(live.recipient, 0) && !player.GetExtraStealTechBoosts(), "default steal count change");
     player.ChangeExtraStealTechBoosts(INT32_MAX);
-    check(effect.Initialize(511) && effect.amount == 1 && effect.Apply(player) &&
-          player.GetExtraStealTechBoosts() == INT32_MIN && effect.Remove(player) &&
+    live.definition->arguments = {{"Amount", "1.99609375"}};
+    check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) &&
+          player.GetExtraStealTechBoosts() == INT32_MIN && effect->Remove(live.recipient, 0) &&
           player.GetExtraStealTechBoosts() == INT32_MAX, "signed wrapping apply and remove");
-    check(effect.Initialize(-1) && effect.Apply(player) &&
+    live.definition->arguments.front().value = "-0.00390625";
+    check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) &&
           player.GetExtraStealTechBoosts() == INT32_MAX - 1, "negative Q8 steal adjustment");
 }
 
@@ -150,20 +154,21 @@ void adjustments() {
 }
 
 void wonders() {
-    Fixture f;
-    GameEffects::Effects::AdjustFreeCivicBoostWonderEra civic;
-    check(civic.Initialize({.amount_q8 = 511}) && civic.SupportsRemove()
-        && civic.Apply(f.player) && f.culture.GetFreeCivicBoostWonderEra() == 1,
+    Simulation::Test::PlayerAmountFixture live;
+    live.gameplay.Initialize(3);
+    auto civic = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustFreeCivicBoostWonderEra>(live, "1.99609375");
+    check(civic->SupportsRemove()
+        && civic->Apply(live.recipient, 0) && live.upkeep.culture.GetFreeCivicBoostWonderEra() == 1,
         "wonder inspiration counter");
-    check(civic.Remove(f.player) && !f.culture.GetFreeCivicBoostWonderEra(), "remove inspiration");
-    GameEffects::Effects::AdjustFreeTechBoostWonderEra tech;
-    f.techs.ChangeFreeTechBoostWonderEra(std::numeric_limits<Id>::max());
-    check(tech.Initialize({.amount_q8 = 256}) && tech.SupportsRemove() && tech.Apply(f.player)
-        && f.techs.free_boost_wonder_era == std::numeric_limits<Id>::min(),
+    check(civic->Remove(live.recipient, 0) && !live.upkeep.culture.GetFreeCivicBoostWonderEra(), "remove inspiration");
+    auto tech = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustFreeTechBoostWonderEra>(live, "1");
+    live.upkeep.techs.ChangeFreeTechBoostWonderEra(std::numeric_limits<Id>::max());
+    check(tech->SupportsRemove() && tech->Apply(live.recipient, 0)
+        && live.upkeep.techs.free_boost_wonder_era == std::numeric_limits<Id>::min(),
         "wonder technology counter wraps");
-    check(tech.Remove(f.player) && f.techs.free_boost_wonder_era == std::numeric_limits<Id>::max(),
+    check(tech->Remove(live.recipient, 0) && live.upkeep.techs.free_boost_wonder_era == std::numeric_limits<Id>::max(),
         "remove eureka");
-    f.rng(0, 3);
+    check(!live.gameplay.calls && live.gameplay.seed == 3, "wonder effects preserve RNG");
 }
 
 void random_grants() {
@@ -354,10 +359,6 @@ int main() try {
 
 // XP2 test 0x2349b80 AdjustCivicBoost::PushTextArguments
 // XP2 test 0x247f840 AdjustCivicBoost::AdjustCivicBoost
-
-// XP2 test 0x248b520 AdjustFreeCivicBoostWonderEra::AdjustFreeCivicBoostWonderEra
-
-// XP2 test 0x248bfe0 AdjustFreeTechBoostWonderEra::AdjustFreeTechBoostWonderEra
 
 // XP2 test 0x23547a0 AdjustTechnologyBoost::PushTextArguments
 // XP2 test 0x24acf60 AdjustTechnologyBoost::AdjustTechnologyBoost

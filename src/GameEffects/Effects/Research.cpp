@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Research.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -105,20 +107,21 @@ bool AdjustTechnologyBoost::Remove(const Simulation::ResearchEffects::Resolve& r
 }
 
 // Linux XP2 RVA 0x234c700
-bool AdjustFreeCivicBoostWonderEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustFreeCivicBoostWonderEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234c780
-bool AdjustFreeCivicBoostWonderEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.culture.ChangeFreeCivicBoostWonderEra(amount);
+bool AdjustFreeCivicBoostWonderEra::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeFreeCivicBoostWonderEra(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c7a0
-bool AdjustFreeCivicBoostWonderEra::Remove(Simulation::ResearchEffects::Player& player) const {
-    player.culture.ChangeFreeCivicBoostWonderEra(Simulation::ResearchEffects::negate(amount));
+bool AdjustFreeCivicBoostWonderEra::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeFreeCivicBoostWonderEra(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -126,20 +129,21 @@ bool AdjustFreeCivicBoostWonderEra::Remove(Simulation::ResearchEffects::Player& 
 bool AdjustFreeCivicBoostWonderEra::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x234c8e0
-bool AdjustFreeTechBoostWonderEra::Initialize(const Simulation::ResearchEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustFreeTechBoostWonderEra::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234c960
-bool AdjustFreeTechBoostWonderEra::Apply(Simulation::ResearchEffects::Player& player) const {
-    player.techs.ChangeFreeTechBoostWonderEra(amount);
+bool AdjustFreeTechBoostWonderEra::Apply(PlayerReference player) {
+    player->EditTechs()->ChangeFreeTechBoostWonderEra(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c980
-bool AdjustFreeTechBoostWonderEra::Remove(Simulation::ResearchEffects::Player& player) const {
-    player.techs.ChangeFreeTechBoostWonderEra(Simulation::ResearchEffects::negate(amount));
+bool AdjustFreeTechBoostWonderEra::Remove(PlayerReference player) {
+    player->EditTechs()->ChangeFreeTechBoostWonderEra(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -386,41 +390,11 @@ const char* AdjustFreeCivicBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234c6f0
 void AdjustFreeCivicBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x248b520
-void AdjustFreeCivicBoostWonderEra::Construct() {
-    /* XP2 assembly
-    0x248b520: push   rbx
-    0x248b521: mov    rbx,rdi
-    0x248b524: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248b529: mov    rax,QWORD PTR [rip+0x1684bb8]        # 3b100e8 <vtable for GameEffects::Effects::AdjustFreeCivicBoostWonderEra+0xd2800>
-    0x248b530: add    rax,0x10
-    0x248b534: mov    QWORD PTR [rbx],rax
-    0x248b537: pop    rbx
-    0x248b538: ret
-    */
-    ::xp2::unimplemented(0x248b520);
-}
-
 // Linux XP2 RVA 0x234c8c0
 const char* AdjustFreeTechBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_FREE_TECH_BOOST_WONDER_ERA"; }
 
 // Linux XP2 RVA 0x234c8d0
 void AdjustFreeTechBoostWonderEra::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x248bfe0
-void AdjustFreeTechBoostWonderEra::Construct() {
-    /* XP2 assembly
-    0x248bfe0: push   rbx
-    0x248bfe1: mov    rbx,rdi
-    0x248bfe4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248bfe9: mov    rax,QWORD PTR [rip+0x1688780]        # 3b14770 <vtable for GameEffects::Effects::AdjustFreeTechBoostWonderEra+0xd6d48>
-    0x248bff0: add    rax,0x10
-    0x248bff4: mov    QWORD PTR [rbx],rax
-    0x248bff7: pop    rbx
-    0x248bff8: ret
-    */
-    ::xp2::unimplemented(0x248bfe0);
-}
 
 // Linux XP2 RVA 0x23545e0
 const char* AdjustTechnologyBoost::GetTypeName() { return "EFFECT_ADJUST_TECHNOLOGY_BOOST"; }

@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -21,18 +22,19 @@ struct Arguments {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2437fa0
-struct AdjustPlayerRockBandUnitAlbumSales {
-    Simulation::RockBandEffects::Id amount = 0;
-    bool Initialize(const Simulation::RockBandEffects::Arguments&);
-    bool Apply(Simulation::Initialization::GrantPlayer&) const;
-    bool Remove(Simulation::Initialization::GrantPlayer&) const;
+// Linux XP2 RVA 0x2437fa0 0x2603620
+struct AdjustPlayerRockBandUnitAlbumSales : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2603620
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2438260

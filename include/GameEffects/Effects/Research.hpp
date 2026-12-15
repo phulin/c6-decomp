@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -103,34 +104,36 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431ce0
-struct AdjustFreeCivicBoostWonderEra {
-    Simulation::ResearchEffects::Id amount = 0;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431ce0 0x248b520
+struct AdjustFreeCivicBoostWonderEra : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248b520
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431d20
-struct AdjustFreeTechBoostWonderEra {
-    Simulation::ResearchEffects::Id amount = 0;
-    bool Initialize(const Simulation::ResearchEffects::Arguments&);
-    bool Apply(Simulation::ResearchEffects::Player&) const;
-    bool Remove(Simulation::ResearchEffects::Player&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431d20 0x248bfe0
+struct AdjustFreeTechBoostWonderEra : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248bfe0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24346b0

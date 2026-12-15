@@ -52,8 +52,8 @@ rva	implementation	test	status	limits
 0x2b82250	Simulation::Score::Player::GetNumDistrictsCompleted	tests/GameCore/Player/Stats/Score.cpp TestEmpire, TestDistrictAvailability	implemented	Bound player district manager or supplied district views.
 0x2b82e60	Simulation::Religion::ReligionStats::GetNumBeliefsInReligion	tests/GameCore/Player/Stats/Score.cpp TestReligion	implemented	Reads the founded row directly, zero without a founder match.
 0x2b83210	Simulation::Score::Player::GetNumGreatPeopleEarned	tests/GameCore/Player/Stats/Score.cpp TestKnowledge	implemented	Borrowed game timeline
-0x2b95dc0	Simulation::Score::Player::GetOutgoingRouteCapacity	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player route capacity
-0x2b95e20	Simulation::Score::Player::ChangeOutgoingRouteCapacity	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Caller supplies report subscriber
+0x2b95dc0	GameCore::Player::Trade::GetOutgoingRouteCapacity	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player route capacity
+0x2b95e20	GameCore::Player::Trade::ChangeOutgoingRouteCapacity	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Zero skips both operations. A nonzero change writes the wrapped capacity before report 0xa5423bfe through the bound manager. Host storage omits FAutoVariable tracking.
 0x2be36c0	Simulation::Score::Player::IsSpecialtyDistrict	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Resolved requires-population flags
 0x2cd60b0	Simulation::Score::Player::ChangeScoringScenario1	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Scenario action supplied
 0x2cd60d0	Simulation::Score::Player::ChangeScoringScenario2	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Scenario action supplied

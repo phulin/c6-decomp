@@ -1,4 +1,5 @@
 #include "GameCore/Player/Influence.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -233,7 +234,10 @@ void PaidToken() {
 }
 
 void TokenModifiers() {
-    GameCore::Player::Influence p;
+    Simulation::Test::PlayerAmountFixture live;
+    auto& p = *live.game.players[0].EditInfluence();
+    auto& giver = live.upkeep.influence_context.owner;
+    giver = owner;
     p.points_earned_q8 = 257;
     p.points_threshold = 200;
     p.tokens_per_threshold = 4;
@@ -263,26 +267,32 @@ void TokenModifiers() {
           "tokens_on_trade_route_started requires an eligible giver");
     p.ChangeTokensOnTradeRouteStarted(owner, std::numeric_limits<int>::max());
     Check(!p.GetTokensOnTradeRouteStarted(), "overflow clamps to zero");
-    p.SetDuplicateTokensWhenRivalGovernment(owner, 3);
-    p.ChangeDuplicateTokensWhenRivalGovernment(owner, -1);
-    p.ChangeDuplicateTokensWhenRivalGovernment(dead, 4);
+    p.SetDuplicateTokensWhenRivalGovernment(3);
+    p.ChangeDuplicateTokensWhenRivalGovernment(-1);
+    giver = dead;
+    p.ChangeDuplicateTokensWhenRivalGovernment(4);
+    giver = owner;
     Check(p.GetDuplicateTokensWhenRivalGovernment() == 2 && p.duplicate_tokens_when_rival_government == 2,
           "duplicate_tokens_when_rival_government requires an eligible giver");
-    p.ChangeDuplicateTokensWhenRivalGovernment(owner, std::numeric_limits<int>::max());
+    p.ChangeDuplicateTokensWhenRivalGovernment(std::numeric_limits<int>::max());
     Check(!p.GetDuplicateTokensWhenRivalGovernment(), "overflow clamps to zero");
-    p.SetDuplicateTokensWhenTradeRouteTo(owner, 3);
-    p.ChangeDuplicateTokensWhenTradeRouteTo(owner, -1);
-    p.ChangeDuplicateTokensWhenTradeRouteTo(dead, 4);
+    p.SetDuplicateTokensWhenTradeRouteTo(3);
+    p.ChangeDuplicateTokensWhenTradeRouteTo(-1);
+    giver = dead;
+    p.ChangeDuplicateTokensWhenTradeRouteTo(4);
+    giver = owner;
     Check(p.GetDuplicateTokensWhenTradeRouteTo() == 2 && p.duplicate_tokens_when_trade_route_to == 2,
           "duplicate_tokens_when_trade_route_to requires an eligible giver");
-    p.ChangeDuplicateTokensWhenTradeRouteTo(owner, std::numeric_limits<int>::max());
+    p.ChangeDuplicateTokensWhenTradeRouteTo(std::numeric_limits<int>::max());
     Check(!p.GetDuplicateTokensWhenTradeRouteTo(), "overflow clamps to zero");
-    p.SetDuplicateTokensWhenSameReligion(owner, 3);
-    p.ChangeDuplicateTokensWhenSameReligion(owner, -1);
-    p.ChangeDuplicateTokensWhenSameReligion(dead, 4);
+    p.SetDuplicateTokensWhenSameReligion(3);
+    p.ChangeDuplicateTokensWhenSameReligion(-1);
+    giver = dead;
+    p.ChangeDuplicateTokensWhenSameReligion(4);
+    giver = owner;
     Check(p.GetDuplicateTokensWhenSameReligion() == 2 && p.duplicate_tokens_when_same_religion == 2,
           "duplicate_tokens_when_same_religion requires an eligible giver");
-    p.ChangeDuplicateTokensWhenSameReligion(owner, std::numeric_limits<int>::max());
+    p.ChangeDuplicateTokensWhenSameReligion(std::numeric_limits<int>::max());
     Check(!p.GetDuplicateTokensWhenSameReligion(), "overflow clamps to zero");
 }
 

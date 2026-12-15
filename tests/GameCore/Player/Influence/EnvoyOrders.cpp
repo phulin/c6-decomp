@@ -1,4 +1,5 @@
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -491,24 +492,24 @@ void effects() {
           route.Apply(p.influence, owner) && p.influence.GetTokensOnTradeRouteStarted() == 2 &&
           route.Remove(p.influence, owner) && !p.influence.GetTokensOnTradeRouteStarted(),
           "route modifier eligibility and removal");
-    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment rival_bonus;
-    check(rival_bonus.Initialize(513) && rival_bonus.Apply(city_state, minor) &&
-          !city_state.GetDuplicateTokensWhenRivalGovernment() && rival_bonus.Remove(city_state, minor) &&
-          rival_bonus.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenRivalGovernment() == 2 &&
-          rival_bonus.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenRivalGovernment(),
-          "rival_bonus modifier eligibility and removal");
-    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo trade;
-    check(trade.Initialize(513) && trade.Apply(city_state, minor) &&
-          !city_state.GetDuplicateTokensWhenTradeRouteTo() && trade.Remove(city_state, minor) &&
-          trade.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenTradeRouteTo() == 2 &&
-          trade.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenTradeRouteTo(),
-          "trade modifier eligibility and removal");
-    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion religion;
-    check(religion.Initialize(513) && religion.Apply(city_state, minor) &&
-          !city_state.GetDuplicateTokensWhenSameReligion() && religion.Remove(city_state, minor) &&
-          religion.Apply(p.influence, owner) && p.influence.GetDuplicateTokensWhenSameReligion() == 2 &&
-          religion.Remove(p.influence, owner) && !p.influence.GetDuplicateTokensWhenSameReligion(),
-          "religion modifier eligibility and removal");
+    Simulation::Test::PlayerAmountFixture live{&p.influence};
+    auto& giver = live.upkeep.influence_context.owner;
+    const auto duplicate = [&]<class Effect>(auto getter) {
+        auto effect = Simulation::Test::CreateAmount<Effect>(live, "2.00390625");
+        giver = minor;
+        check(effect->Apply(live.recipient, 0) && !(p.influence.*getter)() && effect->Remove(live.recipient, 0),
+              "ineligible subject succeeds without changing token count");
+        giver = owner;
+        check(effect->Apply(live.recipient, 0) && (p.influence.*getter)() == 2 &&
+              effect->Remove(live.recipient, 0) && !(p.influence.*getter)(), "eligible sender gains and loses tokens");
+    };
+    using I = GameCore::Player::Influence;
+    duplicate.operator()<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment>(
+        &I::GetDuplicateTokensWhenRivalGovernment);
+    duplicate.operator()<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo>(
+        &I::GetDuplicateTokensWhenTradeRouteTo);
+    duplicate.operator()<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion>(
+        &I::GetDuplicateTokensWhenSameReligion);
     GameEffects::Effects::AdjustPlayerYieldChangePerTributary tributary;
     check(tributary.Initialize(2, -1) && tributary.Apply(p) && p.GetYieldPerTributary(2) == -256 &&
           tributary.Remove(p) && !p.GetYieldPerTributary(2), "tributary effect signed floor");
@@ -1071,12 +1072,6 @@ int main() {
 // XP2 test 0x2580e70 AdjustDisableInfluence::AdjustDisableInfluence
 
 // XP2 test 0x2486450 AdjustDuplicateFirstInfluenceToken::AdjustDuplicateFirstInfluenceToken
-
-// XP2 test 0x24869b0 AdjustDuplicateInfluenceTokenWhenRivalGovernment::AdjustDuplicateInfluenceTokenWhenRivalGovernment
-
-// XP2 test 0x2582a10 AdjustDuplicateInfluenceTokenWhenSameReligion::AdjustDuplicateInfluenceTokenWhenSameReligion
-
-// XP2 test 0x2486f10 AdjustDuplicateInfluenceTokenWhenTradeRouteTo::AdjustDuplicateInfluenceTokenWhenTradeRouteTo
 
 // XP2 test 0x24910e0 AdjustInfluencePointsPerTurn::AdjustInfluencePointsPerTurn
 

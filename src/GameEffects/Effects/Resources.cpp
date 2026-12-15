@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Resources.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
@@ -514,38 +515,40 @@ bool AdjustPlayerFullAccessOneStrategic::Remove(GameCore::Player::Resources& pla
 }
 
 // Linux XP2 RVA 0x234f800
-bool AdjustPlayerOwnedBonusResourceAmenities::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustPlayerOwnedBonusResourceAmenities::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234f880
-bool AdjustPlayerOwnedBonusResourceAmenities::Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
-    player.ChangeExtraAmenitiesPerOwnedBonusResource(amount, effects);
+bool AdjustPlayerOwnedBonusResourceAmenities::Apply(PlayerReference player) {
+    player->EditResources()->ChangeExtraAmenitiesPerOwnedBonusResource(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234f8a0
-bool AdjustPlayerOwnedBonusResourceAmenities::Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
-    player.ChangeExtraAmenitiesPerOwnedBonusResource(Simulation::ResourceModifiers::negate(amount), effects);
+bool AdjustPlayerOwnedBonusResourceAmenities::Remove(PlayerReference player) {
+    player->EditResources()->ChangeExtraAmenitiesPerOwnedBonusResource(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x234f8e0
-bool AdjustPlayerOwnedLuxuryAmenities::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustPlayerOwnedLuxuryAmenities::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234f960
-bool AdjustPlayerOwnedLuxuryAmenities::Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
-    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(amount, effects);
+bool AdjustPlayerOwnedLuxuryAmenities::Apply(PlayerReference player) {
+    player->EditResources()->ChangeExtraAmenitiesPerOwnedLuxuryResource(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234f980
-bool AdjustPlayerOwnedLuxuryAmenities::Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects) const {
-    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(Simulation::ResourceModifiers::negate(amount), effects);
+bool AdjustPlayerOwnedLuxuryAmenities::Remove(PlayerReference player) {
+    player->EditResources()->ChangeExtraAmenitiesPerOwnedLuxuryResource(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -789,41 +792,11 @@ const char* AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() { return "EFF
 // Linux XP2 RVA 0x234f7f0
 void AdjustPlayerOwnedBonusResourceAmenities::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2499dc0
-void AdjustPlayerOwnedBonusResourceAmenities::Construct() {
-    /* XP2 assembly
-    0x2499dc0: push   rbx
-    0x2499dc1: mov    rbx,rdi
-    0x2499dc4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2499dc9: mov    rax,QWORD PTR [rip+0x16788c8]        # 3b12698 <vtable for GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities+0xd32c0>
-    0x2499dd0: add    rax,0x10
-    0x2499dd4: mov    QWORD PTR [rbx],rax
-    0x2499dd7: pop    rbx
-    0x2499dd8: ret
-    */
-    ::xp2::unimplemented(0x2499dc0);
-}
-
 // Linux XP2 RVA 0x234f8c0
 const char* AdjustPlayerOwnedLuxuryAmenities::GetTypeName() { return "EFFECT_ADJUST_OWNED_LUXURY_EXTRA_AMENITIES"; }
 
 // Linux XP2 RVA 0x234f8d0
 void AdjustPlayerOwnedLuxuryAmenities::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x249a320
-void AdjustPlayerOwnedLuxuryAmenities::Construct() {
-    /* XP2 assembly
-    0x249a320: push   rbx
-    0x249a321: mov    rbx,rdi
-    0x249a324: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249a329: mov    rax,QWORD PTR [rip+0x16724d0]        # 3b0c800 <vtable for GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities+0xcd388>
-    0x249a330: add    rax,0x10
-    0x249a334: mov    QWORD PTR [rbx],rax
-    0x249a337: pop    rbx
-    0x249a338: ret
-    */
-    ::xp2::unimplemented(0x249a320);
-}
 
 // Linux XP2 RVA 0x23d4140
 const char* AdjustPlayerPreventHarvestResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE"; }

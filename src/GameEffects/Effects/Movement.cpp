@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Movement.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
@@ -42,20 +44,21 @@ int32_t negate(int32_t value) {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234b500
-bool AdjustEmbarkedUnitMovement::Initialize(int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustEmbarkedUnitMovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234b580
-bool AdjustEmbarkedUnitMovement::Apply(Simulation::Initialization::GrantPlayer& player) const {
-    player.ChangeEmbarkedMovementModifier(amount);
+bool AdjustEmbarkedUnitMovement::Apply(PlayerReference player) {
+    player->EditUnits()->ChangeEmbarkedMovementModifier(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b5a0
-bool AdjustEmbarkedUnitMovement::Remove(Simulation::Initialization::GrantPlayer& player) const {
-    player.ChangeEmbarkedMovementModifier(Simulation::Movement::negate(amount));
+bool AdjustEmbarkedUnitMovement::Remove(PlayerReference player) {
+    player->EditUnits()->ChangeEmbarkedMovementModifier(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -526,21 +529,6 @@ const char* AdjustEmbarkedUnitMovement::GetTypeName() { return "EFFECT_ADJUST_PL
 
 // Linux XP2 RVA 0x234b4f0
 void AdjustEmbarkedUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2487470
-void AdjustEmbarkedUnitMovement::Construct() {
-    /* XP2 assembly
-    0x2487470: push   rbx
-    0x2487471: mov    rbx,rdi
-    0x2487474: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2487479: mov    rax,QWORD PTR [rip+0x1697578]        # 3b1e9f8 <vtable for GameEffects::Effects::AdjustEmbarkedUnitMovement+0xe1870>
-    0x2487480: add    rax,0x10
-    0x2487484: mov    QWORD PTR [rbx],rax
-    0x2487487: pop    rbx
-    0x2487488: ret
-    */
-    ::xp2::unimplemented(0x2487470);
-}
 
 // Linux XP2 RVA 0x2355330
 const char* AdjustUnitAttackAndMove::GetTypeName() { return "EFFECT_ADJUST_UNIT_ATTACK_AND_MOVE"; }

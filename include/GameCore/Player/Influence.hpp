@@ -210,16 +210,16 @@ struct Influence {
     void ChangeTokensOnTradeRouteStarted(const Simulation::Influence::Player&, std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenRivalGovernment() const;
-    void SetDuplicateTokensWhenRivalGovernment(const Simulation::Influence::Player&, std::int32_t value);
-    void ChangeDuplicateTokensWhenRivalGovernment(const Simulation::Influence::Player&, std::int32_t delta);
+    void SetDuplicateTokensWhenRivalGovernment(std::int32_t value);
+    void ChangeDuplicateTokensWhenRivalGovernment(std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenTradeRouteTo() const;
-    void SetDuplicateTokensWhenTradeRouteTo(const Simulation::Influence::Player&, std::int32_t value);
-    void ChangeDuplicateTokensWhenTradeRouteTo(const Simulation::Influence::Player&, std::int32_t delta);
+    void SetDuplicateTokensWhenTradeRouteTo(std::int32_t value);
+    void ChangeDuplicateTokensWhenTradeRouteTo(std::int32_t delta);
 
     [[nodiscard]] std::int32_t GetDuplicateTokensWhenSameReligion() const;
-    void SetDuplicateTokensWhenSameReligion(const Simulation::Influence::Player&, std::int32_t value);
-    void ChangeDuplicateTokensWhenSameReligion(const Simulation::Influence::Player&, std::int32_t delta);
+    void SetDuplicateTokensWhenSameReligion(std::int32_t value);
+    void ChangeDuplicateTokensWhenSameReligion(std::int32_t delta);
 
     [[nodiscard]] bool GiveFreeTokenToPlayer(const Simulation::Influence::Player& sender, const Simulation::Influence::Recipient&, Simulation::Influence::EnvoyEffects&);
     [[nodiscard]] bool GiveTokenToPlayer(const Simulation::Influence::Player& sender, const Simulation::Influence::Recipient&, Simulation::Influence::EnvoyEffects&,

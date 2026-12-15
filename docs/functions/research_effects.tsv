@@ -6,13 +6,13 @@ rva	implementation	test	status	limits
 0x2349af0	GameEffects::Effects::AdjustCivicBoost::AfterUpdate	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x2349b00	GameEffects::Effects::AdjustCivicBoost::Apply	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Player interface resolved on the retained owner.
 0x2349b40	GameEffects::Effects::AdjustCivicBoost::Remove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Player interface resolved on the retained owner.
-0x234c700	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::Initialize	tests/GameEffects/Effects/Research.cpp wonders	implemented	Resolved argument values supplied.
-0x234c780	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::Apply	tests/GameEffects/Effects/Research.cpp wonders	implemented	Counter only. Wonder completion dispatch remains external.
-0x234c7a0	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::Remove	tests/GameEffects/Effects/Research.cpp wonders	implemented	-
+0x234c700	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::Initialize	tests/GameEffects/Effects/Research.cpp wonders	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234c780	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::Apply	tests/GameEffects/Effects/Research.cpp wonders	implemented	EditCulture()->ChangeFreeCivicBoostWonderEra receives Amount. Wonder completion dispatch remains external.
+0x234c7a0	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::Remove	tests/GameEffects/Effects/Research.cpp wonders	implemented	EditCulture()->ChangeFreeCivicBoostWonderEra receives the 32-bit negation of Amount.
 0x234c7c0	GameEffects::Effects::AdjustFreeCivicBoostWonderEra::SupportsRemove	tests/GameEffects/Effects/Research.cpp wonders	implemented	-
-0x234c8e0	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Initialize	tests/GameEffects/Effects/Research.cpp wonders	implemented	Resolved argument values supplied.
-0x234c960	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Apply	tests/GameEffects/Effects/Research.cpp wonders	implemented	Counter only. Wonder completion dispatch remains external.
-0x234c980	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Remove	tests/GameEffects/Effects/Research.cpp wonders	implemented	-
+0x234c8e0	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Initialize	tests/GameEffects/Effects/Research.cpp wonders	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234c960	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Apply	tests/GameEffects/Effects/Research.cpp wonders	implemented	EditTechs()->ChangeFreeTechBoostWonderEra receives Amount. Wonder completion dispatch remains external.
+0x234c980	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Remove	tests/GameEffects/Effects/Research.cpp wonders	implemented	EditTechs()->ChangeFreeTechBoostWonderEra receives the 32-bit negation of Amount.
 0x234c9a0	GameEffects::Effects::AdjustFreeTechBoostWonderEra::SupportsRemove	tests/GameEffects/Effects/Research.cpp wonders	implemented	-
 0x2354600	GameEffects::Effects::AdjustTechnologyBoost::Initialize	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Resolved argument values supplied.
 0x23546e0	GameEffects::Effects::AdjustTechnologyBoost::AttachModifier	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-

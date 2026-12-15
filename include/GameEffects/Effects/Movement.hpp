@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -32,18 +33,19 @@ struct Unit;
 namespace GameEffects::Effects {
 
 // Supply the argument processor's resolved values, including signed raw Q8 amounts.
-// Linux XP2 RVA 0x2431ac0
-struct AdjustEmbarkedUnitMovement {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Initialization::GrantPlayer&) const;
-    bool Remove(Simulation::Initialization::GrantPlayer&) const;
+// Linux XP2 RVA 0x2431ac0 0x2487470
+struct AdjustEmbarkedUnitMovement : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2487470
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2433640

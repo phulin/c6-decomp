@@ -1,4 +1,6 @@
 #include "Database/Sqlite.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/AllPlayersAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -129,7 +131,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;
     Policies::Rules policies;
-    World::Religion faith;
+    Simulation::World::Religion faith;
     init::StartingGrants grants{game, techs, culture, policies, faith, *this, *this};
     GameCore::Game::Religion religions{map, *this};
     GameCore::City::Placement cities{grants, religions};
@@ -225,7 +227,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     }
 };
 
-void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys) {
+void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys, GameEffects::Instance& effects) {
     using GameCore::AI::GrantInfluenceEvaluator;
     using GameCore::FixedPoint;
     auto& owner = f.game.players[0];
@@ -257,8 +259,20 @@ void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys) {
           "two current tokens plus balance and next threshold tie the rival and reach the amphitheater");
 
     // The frozen catalog defines this Amount=1 effect without a TraitModifiers link.
-    GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion duplicate;
-    check(duplicate.Initialize(FixedPoint{1}.raw) && duplicate.Apply(influence, envoys.Owner(0)) &&
+    auto& grants = owner.roster->grants;
+    GameCore::Player::Resources resources{Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, grants.techs, grants.treasury, f.culture, grants.culture, influence, resources};
+    upkeep.influence_context.owner = envoys.Owner(0);
+    owner.roster->manager.upkeep = &upkeep;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    Modifiers::Events::Objects objects{f.cities, f.plots, {}};
+    auto subject = std::make_shared<GameEffects::Objects::Player>(objects, &owner, 0, 0);
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->arguments = {{"Amount", "1"}};
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(definition), subject};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion> factory;
+    auto duplicate = factory.Create(params);
+    check(duplicate && duplicate->Apply(subject, 0) &&
           influence.GetDuplicateTokensWhenSameReligion() == 1 && grant() == FixedPoint{58},
           "a shared majority without a founder does not double the projection");
     f.religions.religions.Edit().push_back(GameCore::Game::ReligionData::Founded(1, 0, false, 1));
@@ -289,11 +303,12 @@ void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys) {
           target.GetSuzerainChangedCount() == changes + 2 && envoys.GetMaxTokensReceived(5, 0) == 5,
           "religious token breaks control before the ordinary token wins it for one paid order");
     envoys.signals.game = {};
-    check(!pay() && duplicate.Remove(influence, envoys.Owner(0)) && !influence.GetDuplicateTokensWhenSameReligion() &&
+    check(!pay() && duplicate->Remove(subject, 0) && !influence.GetDuplicateTokensWhenSameReligion() &&
           grant() == FixedPoint{58} && envoys.GetTokensReceived(5, 0) == 5 && envoys.GetSuzerain(5) == 0,
           "an empty balance still projects the next threshold with no takeover bonus");
     check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
           "influence scoring and supplied orders preserve gameplay RNG");
+    owner.roster->manager.upkeep = nullptr;
 }
 
 void diplomaticValues() {
@@ -1297,7 +1312,7 @@ void influenceModifiers() {
     check(grant() == FixedPoint{133} && received[0] == 1, "strict lead adds 75 without executing the grant");
     check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws, "influence analysis preserves gameplay RNG");
     envoys.SetTokensReceived(5, 0, 0);
-    influenceReligion(f, envoys);
+    influenceReligion(f, envoys, effects);
     other.GetDiplomaticAI().Uninitialize();
     owner.GetDiplomaticAI().Uninitialize();
     f.game.GetSignals().envoys = nullptr;

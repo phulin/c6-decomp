@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameCore/Unit/Espionage.hpp"
@@ -1522,9 +1523,11 @@ void player_modifiers() {
     check(player.GetGlobalOffenseBonus() == INT32_MIN && player.GetGlobalDefenseBonus() == -1 &&
           player.GetExtraStealTechBoosts() == 1, "independent player bonus counters");
     player.ChangeGlobalOffenseBonus(INT32_MIN);
-    GameEffects::Effects::AdjustPlayerStealTechBoosts extra;
-    check(extra.Initialize(511) && extra.Apply(player) && player.GetExtraStealTechBoosts() == 2 &&
-          extra.Remove(player) && player.GetExtraStealTechBoosts() == 1, "bonus technology count");
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.espionage = &player;
+    auto extra = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerStealTechBoosts>(live, "1.99609375");
+    check(extra->Apply(live.recipient, 0) && player.GetExtraStealTechBoosts() == 2 &&
+          extra->Remove(live.recipient, 0) && player.GetExtraStealTechBoosts() == 1, "bonus technology count");
     GameEffects::Effects::AdjustPlayerSpyBonus offense, defense;
     GameEffects::Effects::AdjustCitySpyBonus city;
     GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus district;
@@ -2132,8 +2135,10 @@ void stealing() {
           !f.spies.GetExtraStealTechBoosts() && active.FindBestBoostToSteal(f.registry, 1, 0) == 1 &&
           base.FindBestBoostToSteal(absent, 1, 0) == -1 && active.BestBoostToSteal(-1, 0) == -1 &&
           base.BestBoostToSteal(1, -1) == -1, "last critical in definition versus graph order");
-    GameEffects::Effects::AdjustPlayerStealTechBoosts effect;
-    check(effect.Initialize(256) && effect.Apply(f.spies), "steal technology modifier");
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.espionage = &f.spies;
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerStealTechBoosts>(live, "1");
+    check(effect->Apply(live.recipient, 0), "steal technology modifier");
     f.deploy(steal, 3);
     f.due();
     check(f.boosted == std::vector<Id>{1, 2} && f.player.techs.progress_q8[1] == 50 * 256 &&
@@ -3327,8 +3332,6 @@ int main() {
 // XP2 test 0x2493c20 AdjustPlayerCounterSpyYieldAwardPerLevel::AdjustPlayerCounterSpyYieldAwardPerLevel
 
 // XP2 test 0x249c4d0 AdjustPlayerSpyBonus::AdjustPlayerSpyBonus
-
-// XP2 test 0x249ca30 AdjustPlayerStealTechBoosts::AdjustPlayerStealTechBoosts
 
 // XP2 test 0x249d560 AdjustPlayerTargetCitySpyYieldPercent::AdjustPlayerTargetCitySpyYieldPercent
 

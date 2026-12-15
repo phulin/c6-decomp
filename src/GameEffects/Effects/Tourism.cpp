@@ -1,4 +1,6 @@
 #include "GameEffects/Effects/Tourism.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
@@ -303,20 +305,21 @@ bool AdjustPlayerAlwaysFullReligiousTourism::Remove(GameCore::Player::Culture& p
 }
 
 // Linux XP2 RVA 0x23a7f40
-bool AdjustPlayerTourismFromNationalParks::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustPlayerTourismFromNationalParks::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7fc0
-bool AdjustPlayerTourismFromNationalParks::Apply(GameCore::Game::NationalParks& parks, Simulation::Tourism::Int player) const {
-    parks.ChangeTourismNationalParksModifier(player, amount);
+bool AdjustPlayerTourismFromNationalParks::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeTourismNationalParksModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7fe0
-bool AdjustPlayerTourismFromNationalParks::Remove(GameCore::Game::NationalParks& parks, Simulation::Tourism::Int player) const {
-    parks.ChangeTourismNationalParksModifier(player, Simulation::Tourism::negate(amount));
+bool AdjustPlayerTourismFromNationalParks::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeTourismNationalParksModifier(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -393,38 +396,40 @@ bool AdjustCityTourismPerFeature::Remove(Simulation::Tourism::City& subject) con
 }
 
 // Linux XP2 RVA 0x23cd2f0
-bool AdjustAllGreatWorksTourismModifier::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustAllGreatWorksTourismModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd370
-bool AdjustAllGreatWorksTourismModifier::Apply(GameCore::Player::Culture& subject) const {
-    subject.ChangeAllGreatWorksTourismReplacement(amount);
+bool AdjustAllGreatWorksTourismModifier::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeAllGreatWorksTourismReplacement(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd390
-bool AdjustAllGreatWorksTourismModifier::Remove(GameCore::Player::Culture& subject) const {
-    subject.ChangeAllGreatWorksTourismReplacement(Simulation::Tourism::negate(amount));
+bool AdjustAllGreatWorksTourismModifier::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeAllGreatWorksTourismReplacement(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd3d0
-bool AdjustAllGreatWorksYieldsModifier::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustAllGreatWorksYieldsModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd450
-bool AdjustAllGreatWorksYieldsModifier::Apply(GameCore::Player::Culture& subject) const {
-    subject.ChangeAllGreatWorksYieldReplacement(amount);
+bool AdjustAllGreatWorksYieldsModifier::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeAllGreatWorksYieldReplacement(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd470
-bool AdjustAllGreatWorksYieldsModifier::Remove(GameCore::Player::Culture& subject) const {
-    subject.ChangeAllGreatWorksYieldReplacement(Simulation::Tourism::negate(amount));
+bool AdjustAllGreatWorksYieldsModifier::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeAllGreatWorksYieldReplacement(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -447,38 +452,40 @@ bool AdjustPlayerReligiousTourismReduction::Remove(GameCore::Player::Culture& su
 }
 
 // Linux XP2 RVA 0x2350d30
-bool AdjustPlayerTourism::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustPlayerTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2350db0
-bool AdjustPlayerTourism::Apply(GameCore::Player::Culture& subject) const {
-    subject.ChangeTourismModifier(amount);
+bool AdjustPlayerTourism::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeTourismModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350dd0
-bool AdjustPlayerTourism::Remove(GameCore::Player::Culture& subject) const {
-    subject.ChangeTourismModifier(Simulation::Tourism::negate(amount));
+bool AdjustPlayerTourism::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeTourismModifier(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2351410
-bool AdjustPlayerTradeRouteTourismModifier::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustPlayerTradeRouteTourismModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2351490
-bool AdjustPlayerTradeRouteTourismModifier::Apply(GameCore::Player::Culture& subject) const {
-    subject.ChangeExtraTradeRouteTourismModifier(amount);
+bool AdjustPlayerTradeRouteTourismModifier::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeExtraTradeRouteTourismModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23514b0
-bool AdjustPlayerTradeRouteTourismModifier::Remove(GameCore::Player::Culture& subject) const {
-    subject.ChangeExtraTradeRouteTourismModifier(Simulation::Tourism::negate(amount));
+bool AdjustPlayerTradeRouteTourismModifier::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeExtraTradeRouteTourismModifier(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -506,41 +513,11 @@ const char* AdjustAllGreatWorksTourismModifier::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23cd2e0
 void AdjustAllGreatWorksTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e43e0
-void AdjustAllGreatWorksTourismModifier::Construct() {
-    /* XP2 assembly
-    0x25e43e0: push   rbx
-    0x25e43e1: mov    rbx,rdi
-    0x25e43e4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e43e9: mov    rax,QWORD PTR [rip+0x15262a0]        # 3b0a690 <vtable for GameEffects::Effects::AdjustAllGreatWorksTourismModifier+0xb2738>
-    0x25e43f0: add    rax,0x10
-    0x25e43f4: mov    QWORD PTR [rbx],rax
-    0x25e43f7: pop    rbx
-    0x25e43f8: ret
-    */
-    ::xp2::unimplemented(0x25e43e0);
-}
-
 // Linux XP2 RVA 0x23cd3b0
 const char* AdjustAllGreatWorksYieldsModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_GREAT_WORKS_YIELDS_MODIFIER"; }
 
 // Linux XP2 RVA 0x23cd3c0
 void AdjustAllGreatWorksYieldsModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e4940
-void AdjustAllGreatWorksYieldsModifier::Construct() {
-    /* XP2 assembly
-    0x25e4940: push   rbx
-    0x25e4941: mov    rbx,rdi
-    0x25e4944: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e4949: mov    rax,QWORD PTR [rip+0x1522b80]        # 3b074d0 <vtable for GameEffects::Effects::AdjustAllGreatWorksYieldsModifier+0xaf4d8>
-    0x25e4950: add    rax,0x10
-    0x25e4954: mov    QWORD PTR [rbx],rax
-    0x25e4957: pop    rbx
-    0x25e4958: ret
-    */
-    ::xp2::unimplemented(0x25e4940);
-}
 
 // Linux XP2 RVA 0x23cdce0
 const char* AdjustAutoThemedBuildingsWithXSlots::GetTypeName() { return "EFFECT_ADJUST_AUTO_THEMED_BUILDINGS_WITH_X_SLOTS"; }
@@ -906,21 +883,6 @@ void AdjustPlayerTourism::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x249e580
-void AdjustPlayerTourism::Construct() {
-    /* XP2 assembly
-    0x249e580: push   rbx
-    0x249e581: mov    rbx,rdi
-    0x249e584: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249e589: mov    rax,QWORD PTR [rip+0x1674248]        # 3b127d8 <vtable for GameEffects::Effects::AdjustPlayerTourism+0xd2bf0>
-    0x249e590: add    rax,0x10
-    0x249e594: mov    QWORD PTR [rbx],rax
-    0x249e597: pop    rbx
-    0x249e598: ret
-    */
-    ::xp2::unimplemented(0x249e580);
-}
-
 // Linux XP2 RVA 0x23a7f00
 const char* AdjustPlayerTourismFromNationalParks::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM_FROM_NATIONAL_PARKS"; }
 
@@ -931,41 +893,11 @@ void AdjustPlayerTourismFromNationalParks::GetTypeInfo(GameEffects::TypeInfo& in
         .IsRequired();
 }
 
-// XP2 pending 0x2590190
-void AdjustPlayerTourismFromNationalParks::Construct() {
-    /* XP2 assembly
-    0x2590190: push   rbx
-    0x2590191: mov    rbx,rdi
-    0x2590194: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2590199: mov    rax,QWORD PTR [rip+0x158e7c0]        # 3b1e960 <vtable for GameEffects::Effects::AdjustPlayerTourismFromNationalParks+0xcb688>
-    0x25901a0: add    rax,0x10
-    0x25901a4: mov    QWORD PTR [rbx],rax
-    0x25901a7: pop    rbx
-    0x25901a8: ret
-    */
-    ::xp2::unimplemented(0x2590190);
-}
-
 // Linux XP2 RVA 0x23513f0
 const char* AdjustPlayerTradeRouteTourismModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_TOURISM_MODIFIER"; }
 
 // Linux XP2 RVA 0x2351400
 void AdjustPlayerTradeRouteTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a0160
-void AdjustPlayerTradeRouteTourismModifier::Construct() {
-    /* XP2 assembly
-    0x24a0160: push   rbx
-    0x24a0161: mov    rbx,rdi
-    0x24a0164: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a0169: mov    rax,QWORD PTR [rip+0x167cc28]        # 3b1cd98 <vtable for GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier+0xdce90>
-    0x24a0170: add    rax,0x10
-    0x24a0174: mov    QWORD PTR [rbx],rax
-    0x24a0177: pop    rbx
-    0x24a0178: ret
-    */
-    ::xp2::unimplemented(0x24a0160);
-}
 
 // Linux XP2 RVA 0x236f2e0
 const char* GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_YIELD_PER_GREAT_WORK_IN_CITY"; }

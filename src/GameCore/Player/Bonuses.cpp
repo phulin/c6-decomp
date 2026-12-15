@@ -1,4 +1,5 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/District/Pillage.hpp"

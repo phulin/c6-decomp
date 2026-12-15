@@ -6,9 +6,9 @@ rva	implementation	test	status	limits
 0x234c240	GameEffects::Effects::AdjustFeaturePrereq::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Only a missing civic suppresses the write.
 0x234c270	GameEffects::Effects::AdjustFeaturePrereq::Remove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	-
 0x234c280	GameEffects::Effects::AdjustFeaturePrereq::SupportsRemove	tests/GameEffects/Effects/Player.cpp district_traits	implemented	-
-0x23548d0	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::Initialize	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	TRAIT_JOAO_TRADE_ROUTE_ON_MEET in portugal_leaders.xml supplies Amount 1.
-0x2354950	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::Apply	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	-
-0x2354970	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::Remove	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	-
+0x23548d0	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::Initialize	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py. TRAIT_JOAO_TRADE_ROUTE_ON_MEET in portugal_leaders.xml supplies Amount 1.
+0x2354950	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::Apply	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	EditTrade()->ChangeTradeRouteCapacityIncreaseOnMeeting receives Amount.
+0x2354970	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::Remove	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	EditTrade()->ChangeTradeRouteCapacityIncreaseOnMeeting receives the 32-bit negation of Amount.
 0x2354990	GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting::SupportsRemove	tests/GameEffects/Effects/Trade.cpp meeting_capacity	implemented	-
 0x236fee0	GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Initialize	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Forest, marsh and jungle in kublaikhan_vietnam_civilizations.xml. Caller supplies feature names in collection order.
 0x236ff50	GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts::Apply	tests/GameEffects/Effects/Player.cpp district_traits	implemented	Requires initialized district counters and a valid feature index.

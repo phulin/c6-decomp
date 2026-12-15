@@ -372,7 +372,9 @@ struct Trade {
     void ChangeTradeRouteCapacityIncreaseOnMeeting(Simulation::Trade::Int delta);
     void OnTradePostToBeCreated(const GameCore::Trade::Manager&, const GameCore::City::Trade* city, Simulation::Trade::Int builder);
     void OnPlayersMet(const GameCore::Trade::Manager&, const Trade* first, const Trade* second);
-    void ChangeCapacity(const GameCore::Trade::Manager& game, Simulation::Trade::Int delta);
+    const GameCore::Trade::Manager* manager = nullptr;
+    [[nodiscard]] int GetOutgoingRouteCapacity() const;
+    void ChangeOutgoingRouteCapacity(int delta);
     void OnPlayerEraChanged(const GameCore::Trade::Manager&, const Trade* player, Simulation::Trade::Int era) const;
 
     Simulation::Trade::Int GetYieldPerFollowerReligion() const;

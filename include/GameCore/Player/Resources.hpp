@@ -276,8 +276,8 @@ public:
     void ChangeNoCapResource(std::int32_t type, std::int32_t delta) noexcept;
     [[nodiscard]] std::int32_t GetExtraAmenitiesPerOwnedLuxuryResource() const noexcept;
     [[nodiscard]] std::int32_t GetExtraAmenitiesPerOwnedBonusResource() const noexcept;
-    void ChangeExtraAmenitiesPerOwnedLuxuryResource(std::int32_t delta, const Simulation::ResourceEffects& effects = {});
-    void ChangeExtraAmenitiesPerOwnedBonusResource(std::int32_t delta, const Simulation::ResourceEffects& effects = {});
+    void ChangeExtraAmenitiesPerOwnedLuxuryResource(std::int32_t delta);
+    void ChangeExtraAmenitiesPerOwnedBonusResource(std::int32_t delta);
     [[nodiscard]] bool CanAccessResourceForAmenities(std::int32_t type) const noexcept;
     [[nodiscard]] std::int32_t GetNumOwnedLuxuries() const noexcept;
     [[nodiscard]] std::int32_t GetLuxuries(std::uint32_t city) const noexcept;
@@ -298,6 +298,7 @@ private:
         std::int32_t unit_demand_q8 = 0;
         std::int32_t power_demand_q8 = 0;
     };
+    friend struct Instance;
     Instance* player_ = nullptr;
     Simulation::PlotYield::Player* viewer_ = nullptr;
     bool full_access_one_strategic_ = false;

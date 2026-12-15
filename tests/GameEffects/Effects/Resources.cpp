@@ -1,4 +1,5 @@
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -263,15 +264,16 @@ void amenities() {
           no_cap.Initialize({.resource_type = 1}) && no_cap.Apply(player) && player.IsNoCapResource(1) &&
           ban.Remove(player) && player.CanAccessResourceForAmenities(0) && no_cap.Remove(player) &&
           !player.IsNoCapResource(1), "independent ban and allocation cap counters");
-    GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities a;
-    GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities b;
-    ResourceEffects events{};
+    Simulation::Test::PlayerAmountFixture live{nullptr, &player};
+    auto a = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities>(live, "2.00390625");
+    auto b = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities>(live, "-0.00390625");
+    auto& events = live.upkeep.resource_effects;
     std::vector<std::array<Id, 2>> changes;
     events.allocate_luxuries = [&] {
         changes.push_back({player.GetExtraAmenitiesPerOwnedLuxuryResource(), player.GetExtraAmenitiesPerOwnedBonusResource()});
     };
-    check(a.Initialize({.amount_q8 = 513}) && b.Initialize({.amount_q8 = -1}) && a.Apply(player, events) &&
-          b.Apply(player, events) && a.Remove(player, events) && b.Remove(player, events) &&
+    check(a->Apply(live.recipient, 0) &&
+          b->Apply(live.recipient, 0) && a->Remove(live.recipient, 0) && b->Remove(live.recipient, 0) &&
           changes == std::vector<std::array<Id, 2>>{{2, 0}, {2, -1}, {0, -1}, {0, 0}},
           "each change is visible to immediate luxury allocation");
 }
@@ -384,10 +386,6 @@ int main() {
 // XP2 test 0x2495c60 AdjustPlayerFullAccessOneStrategic::AdjustPlayerFullAccessOneStrategic
 
 // XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
-
-// XP2 test 0x2499dc0 AdjustPlayerOwnedBonusResourceAmenities::AdjustPlayerOwnedBonusResourceAmenities
-
-// XP2 test 0x249a320 AdjustPlayerOwnedLuxuryAmenities::AdjustPlayerOwnedLuxuryAmenities
 
 // XP2 test 0x2602070 AdjustPlayerPreventHarvestResource::AdjustPlayerPreventHarvestResource
 

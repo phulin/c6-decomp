@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Religion.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -99,11 +100,12 @@ void beliefs() {
     auto& p = f.grants.State(0).religion;
     auto& game = f.religions;
     game.religions.Edit() = {{1, 0, center}, {2, 1, {0, 2}}};
-    GameEffects::Effects::AdjustFaithPeacefulReligionFounders income;
+    Simulation::Test::GrantAmountFixture live{f};
+    auto income = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustFaithPeacefulReligionFounders>(live, "2.99609375");
     const rel::MajorDiplomacy majors[]{{0, false, false}, {1, true, false}};
-    check(income.Initialize(767) && income.Apply(p) &&
+    check(income->Apply(live.recipient, 0) &&
           p.GetFaithFromPeacefulReligionFounders(game, majors) == 4 &&
-          income.Remove(p) && p.faith_per_peaceful_founder == 0, "faith per peaceful founder");
+          income->Remove(live.recipient, 0) && p.faith_per_peaceful_founder == 0, "faith per peaceful founder");
     GameEffects::Effects::AdjustGainsAllFollowerBeliefs all;
     p.SetGainsAllFollowerBeliefs(false);
     check(all.Initialize(true) && all.Apply(p) && p.GainsAllFollowerBeliefs() &&
@@ -358,8 +360,10 @@ void great_person_pressure() {
     GameCore::City::Religion* cities[]{&local, &distant};
     f.religions.ever_alive_cities = cities;
     p.ChangeReligiousPressurePerGreatPersonActivated(-1);
-    GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated effect;
-    check(effect.Initialize(11 * 256 + 255) && effect.Apply(p) &&
+    Simulation::Test::GrantAmountFixture live{f};
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated>(
+        live, "11.99609375");
+    check(effect->Apply(live.recipient, 0) &&
           p.GetReligiousPressurePerGreatPersonActivated() == 10, "whole pressure per activation");
     p.OnGreatPersonActivated(unit, 5);
     check(local.entries.empty(), "no founded or majority religion");
@@ -382,7 +386,7 @@ void great_person_pressure() {
     check(local.entries.size() == 2 && local.entries[1].type == 1 &&
           local.entries[1].pressure == 10 * 256 && local.entries[0].pressure == 100 * 256,
           "founder takes priority and applies no pressure loss");
-    check(effect.Remove(p) && p.GetReligiousPressurePerGreatPersonActivated() == -1,
+    check(effect->Remove(live.recipient, 0) && p.GetReligiousPressurePerGreatPersonActivated() == -1,
           "reverse great person bonus");
     activated.Emit(unit, 8);
     p.ChangeReligiousPressurePerGreatPersonActivated(1);
@@ -634,8 +638,6 @@ int main() {
 
 // XP2 test 0x257cd90 AdjustCityReligionPressure::AdjustCityReligionPressure
 
-// XP2 test 0x2488f80 AdjustFaithPeacefulReligionFounders::AdjustFaithPeacefulReligionFounders
-
 // XP2 test 0x248c540 AdjustGainsAllFollowerBeliefs::AdjustGainsAllFollowerBeliefs
 
 // XP2 test 0x248caa0 AdjustGainsFounderBeliefMajorityReligion::AdjustGainsFounderBeliefMajorityReligion
@@ -683,8 +685,6 @@ int main() {
 // XP2 test 0x24e9710 GrantPlayerFaithFromHarvest::GrantPlayerFaithFromHarvest
 
 // XP2 test 0x24e9c70 GrantPlayerFaithFromRemoveFeature::GrantPlayerFaithFromRemoveFeature
-
-// XP2 test 0x24eac90 GrantPlayerReligiousPressureGreatPersonActivated::GrantPlayerReligiousPressureGreatPersonActivated
 
 // XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers
 

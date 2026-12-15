@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
@@ -53,20 +54,21 @@ bool AdjustForbidLandRoute::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23548d0
-bool AdjustTradeRouteCapacityOnMeeting::Initialize(const GameEffects::ArgumentProcessor& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.GetNumericValue("Amount", 0));
+bool AdjustTradeRouteCapacityOnMeeting::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2354950
-bool AdjustTradeRouteCapacityOnMeeting::Apply(GameCore::Player::Trade& player) const {
-    player.ChangeTradeRouteCapacityIncreaseOnMeeting(amount);
+bool AdjustTradeRouteCapacityOnMeeting::Apply(PlayerReference player) {
+    player->EditTrade()->ChangeTradeRouteCapacityIncreaseOnMeeting(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354970
-bool AdjustTradeRouteCapacityOnMeeting::Remove(GameCore::Player::Trade& player) const {
-    player.ChangeTradeRouteCapacityIncreaseOnMeeting(Simulation::TradeEffects::negative(amount));
+bool AdjustTradeRouteCapacityOnMeeting::Remove(PlayerReference player) {
+    player->EditTrade()->ChangeTradeRouteCapacityIncreaseOnMeeting(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -96,20 +98,21 @@ bool AdjustTradeRouteWaterRange::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x234c610
-bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Initialize(const GameEffects::ArgumentProcessor& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.GetNumericValue("Amount", 0));
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234c690
-bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Apply(GameCore::Player::Trade& player) const {
-    player.ChangeFreeCivicBoostFirstTradingPostEachCiv(amount);
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Apply(PlayerReference player) {
+    player->EditTrade()->ChangeFreeCivicBoostFirstTradingPostEachCiv(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c6b0
-bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Remove(GameCore::Player::Trade& player) const {
-    player.ChangeFreeCivicBoostFirstTradingPostEachCiv(Simulation::TradeEffects::negative(amount));
+bool AdjustFreeCivicBoostFirstTradingPostEachCiv::Remove(PlayerReference player) {
+    player->EditTrade()->ChangeFreeCivicBoostFirstTradingPostEachCiv(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -119,20 +122,21 @@ bool AdjustFreeCivicBoostFirstTradingPostEachCiv::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x234c7f0
-bool AdjustFreeTechBoostFirstTradingPostEachCiv::Initialize(const GameEffects::ArgumentProcessor& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.GetNumericValue("Amount", 0));
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234c870
-bool AdjustFreeTechBoostFirstTradingPostEachCiv::Apply(GameCore::Player::Trade& player) const {
-    player.ChangeFreeTechBoostFirstTradingPostEachCiv(amount);
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::Apply(PlayerReference player) {
+    player->EditTrade()->ChangeFreeTechBoostFirstTradingPostEachCiv(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c890
-bool AdjustFreeTechBoostFirstTradingPostEachCiv::Remove(GameCore::Player::Trade& player) const {
-    player.ChangeFreeTechBoostFirstTradingPostEachCiv(Simulation::TradeEffects::negative(amount));
+bool AdjustFreeTechBoostFirstTradingPostEachCiv::Remove(PlayerReference player) {
+    player->EditTrade()->ChangeFreeTechBoostFirstTradingPostEachCiv(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -142,20 +146,21 @@ bool AdjustFreeTechBoostFirstTradingPostEachCiv::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23547f0
-bool AdjustTradeRouteCapacity::Initialize(const Simulation::TradeEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustTradeRouteCapacity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2354870
-bool AdjustTradeRouteCapacity::Apply(GameCore::Player::Trade& player, const GameCore::Trade::Manager& game) const {
-    player.ChangeCapacity(game, amount);
+bool AdjustTradeRouteCapacity::Apply(PlayerReference player) {
+    player->EditTrade()->ChangeOutgoingRouteCapacity(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354890
-bool AdjustTradeRouteCapacity::Remove(GameCore::Player::Trade& player, const GameCore::Trade::Manager& game) const {
-    player.ChangeCapacity(game, Simulation::TradeEffects::negative(amount));
+bool AdjustTradeRouteCapacity::Remove(PlayerReference player) {
+    player->EditTrade()->ChangeOutgoingRouteCapacity(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -1300,41 +1305,11 @@ const char* AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeName() { return 
 // Linux XP2 RVA 0x234c600
 void AdjustFreeCivicBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x248afc0
-void AdjustFreeCivicBoostFirstTradingPostEachCiv::Construct() {
-    /* XP2 assembly
-    0x248afc0: push   rbx
-    0x248afc1: mov    rbx,rdi
-    0x248afc4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248afc9: mov    rax,QWORD PTR [rip+0x167d6f8]        # 3b086c8 <vtable for GameEffects::Effects::AdjustFreeCivicBoostFirstTradingPostEachCiv+0xcae80>
-    0x248afd0: add    rax,0x10
-    0x248afd4: mov    QWORD PTR [rbx],rax
-    0x248afd7: pop    rbx
-    0x248afd8: ret
-    */
-    ::xp2::unimplemented(0x248afc0);
-}
-
 // Linux XP2 RVA 0x234c7d0
 const char* AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeName() { return "EFFECT_ADJUST_FREE_TECH_BOOST_FIRST_TRADING_POST_EACH_CIV"; }
 
 // Linux XP2 RVA 0x234c7e0
 void AdjustFreeTechBoostFirstTradingPostEachCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x248ba80
-void AdjustFreeTechBoostFirstTradingPostEachCiv::Construct() {
-    /* XP2 assembly
-    0x248ba80: push   rbx
-    0x248ba81: mov    rbx,rdi
-    0x248ba84: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248ba89: mov    rax,QWORD PTR [rip+0x1686a60]        # 3b124f0 <vtable for GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv+0xd4b68>
-    0x248ba90: add    rax,0x10
-    0x248ba94: mov    QWORD PTR [rbx],rax
-    0x248ba97: pop    rbx
-    0x248ba98: ret
-    */
-    ::xp2::unimplemented(0x248ba80);
-}
 
 // Linux XP2 RVA 0x234ecb0
 const char* AdjustPlayerInternationalTradeRouteYieldModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_INTERNATIONAL_TRADE_ROUTE_YIELD_MODIFIER"; }
@@ -1654,41 +1629,11 @@ const char* AdjustTradeRouteCapacity::GetTypeName() { return "EFFECT_ADJUST_TRAD
 // Linux XP2 RVA 0x23547e0
 void AdjustTradeRouteCapacity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ad4c0
-void AdjustTradeRouteCapacity::Construct() {
-    /* XP2 assembly
-    0x24ad4c0: push   rbx
-    0x24ad4c1: mov    rbx,rdi
-    0x24ad4c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24ad4c9: mov    rax,QWORD PTR [rip+0x1668900]        # 3b15dd0 <vtable for GameEffects::Effects::AdjustTradeRouteCapacity+0xd4738>
-    0x24ad4d0: add    rax,0x10
-    0x24ad4d4: mov    QWORD PTR [rbx],rax
-    0x24ad4d7: pop    rbx
-    0x24ad4d8: ret
-    */
-    ::xp2::unimplemented(0x24ad4c0);
-}
-
 // Linux XP2 RVA 0x23548b0
 const char* AdjustTradeRouteCapacityOnMeeting::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_CAPACITY_ON_MEETING"; }
 
 // Linux XP2 RVA 0x23548c0
 void AdjustTradeRouteCapacityOnMeeting::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24ada20
-void AdjustTradeRouteCapacityOnMeeting::Construct() {
-    /* XP2 assembly
-    0x24ada20: push   rbx
-    0x24ada21: mov    rbx,rdi
-    0x24ada24: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24ada29: mov    rax,QWORD PTR [rip+0x165d878]        # 3b0b2a8 <vtable for GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting+0xc9b70>
-    0x24ada30: add    rax,0x10
-    0x24ada34: mov    QWORD PTR [rbx],rax
-    0x24ada37: pop    rbx
-    0x24ada38: ret
-    */
-    ::xp2::unimplemented(0x24ada20);
-}
 
 // Linux XP2 RVA 0x23549a0
 const char* AdjustTradeRouteWaterRange::GetTypeName() { return "EFFECT_ADJUST_TRADE_ROUTE_WATER_RANGE"; }

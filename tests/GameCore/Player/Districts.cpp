@@ -1,4 +1,5 @@
 #include "ConstructionFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -135,13 +136,14 @@ void grant_modifiers() {
     using namespace ProductionModifiers;
     Fixture f;
     auto& p = f.player;
-    GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty general;
+    Simulation::Test::GrantAmountFixture live{f};
+    auto general = Simulation::Test::CreateAmount<GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty>(live, "-0.00390625");
     GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys specific;
     GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed free;
     GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept except;
     GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass units;
-    check(general.Initialize({.amount_q8 = -1}) && general.Apply(p) && p.GetEnvoysNonSpecialty() == -1 &&
-          general.Remove(p) && !p.GetEnvoysNonSpecialty(), "signed Q8 envoy effect");
+    check(general->Apply(live.recipient, 0) && p.GetEnvoysNonSpecialty() == -1 &&
+          general->Remove(live.recipient, 0) && !p.GetEnvoysNonSpecialty(), "signed Q8 envoy effect");
     check(specific.Initialize({}) && specific.district == -1 && specific.amount == 0 &&
           specific.Initialize({.amount_q8 = 767, .district = 1}) && specific.Apply(p) &&
           p.GetSpecificDistrictGrantEnvoys(1) == 2 && specific.Remove(p) && !p.GetSpecificDistrictGrantEnvoys(1),

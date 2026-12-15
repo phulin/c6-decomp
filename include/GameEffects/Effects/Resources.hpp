@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
@@ -229,32 +230,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432270
-struct AdjustPlayerOwnedBonusResourceAmenities {
-    Simulation::ResourceModifiers::Id amount = 0;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
-    bool Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
+// Linux XP2 RVA 0x2432270 0x2499dc0
+struct AdjustPlayerOwnedBonusResourceAmenities : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2499dc0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432290
-struct AdjustPlayerOwnedLuxuryAmenities {
-    Simulation::ResourceModifiers::Id amount = 0;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
-    bool Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
+// Linux XP2 RVA 0x2432290 0x249a320
+struct AdjustPlayerOwnedLuxuryAmenities : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249a320
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24344f0

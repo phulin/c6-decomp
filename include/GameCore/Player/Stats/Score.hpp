@@ -12,7 +12,7 @@
 #include <span>
 #include <vector>
 
-namespace GameCore::Player { struct Districts; }
+namespace GameCore::Player { struct Districts; struct Trade; }
 
 namespace Simulation::Score {
 
@@ -129,8 +129,7 @@ struct Player {
     const TreasuryInputs* gold = nullptr;
     const Simulation::Religion::ReligionStats* faith = nullptr;
     Int tiles_pillaged = 0;
-    Int outgoing_route_capacity = 0;
-    std::function<void(Int player)> report_capacity{}; // 0xa5423bfe
+    const GameCore::Player::Trade* routes = nullptr;
     Int scenario1 = 0, scenario2 = 0, scenario3 = 0;
 
     // When bound, use this player's definitions, replacements and occupied slots.
@@ -150,8 +149,6 @@ struct Player {
     [[nodiscard]] Int GetNumDistrictsCompleted(bool specialty, bool replacements) const;
     [[nodiscard]] Int GetNumGreatPeopleEarned() const;
     [[nodiscard]] Int GetNumtTilesPillaged() const;
-    [[nodiscard]] Int GetOutgoingRouteCapacity() const;
-    void ChangeOutgoingRouteCapacity(Int delta);
     [[nodiscard]] Int GetScoringScenario1() const;
     [[nodiscard]] Int GetScoringScenario2() const;
     [[nodiscard]] Int GetScoringScenario3() const;

@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Trade.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "CityProductionFixture.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
@@ -46,21 +47,21 @@ void meeting_capacity() {
     player.Initialize(0, true, {});
     other.Initialize(1, true, {});
     player.major = other.major = true;
-    Simulation::Modifiers::ModifierArguments values{{"Amount", "1"}};
-    GameEffects::ArgumentProcessor args(values, {});
-    GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting effect;
-    check(effect.Initialize(args) && effect.SupportsRemove() && effect.Apply(player) && effect.Apply(player) &&
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.trade.emplace(game, 0);
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>(live, "1");
+    check(effect->SupportsRemove() && effect->Apply(live.recipient, 0) && effect->Apply(live.recipient, 0) &&
           player.GetTradeRouteCapacityIncreaseOnMeeting() == 2 && player.capacity == 0, "stack future meeting bonuses");
     player.OnPlayersMet(game, &other, &player);
-    check(player.capacity == 2 && effect.Remove(player) && player.capacity == 2, "keep capacity already earned");
+    check(player.capacity == 2 && effect->Remove(live.recipient, 0) && player.capacity == 2, "keep capacity already earned");
     player.OnPlayersMet(game, &player, &other);
-    check(player.capacity == 3 && effect.Remove(player) && player.GetTradeRouteCapacityIncreaseOnMeeting() == 0,
+    check(player.capacity == 3 && effect->Remove(live.recipient, 0) && player.GetTradeRouteCapacityIncreaseOnMeeting() == 0,
           "one remaining Joao bonus");
-    values.front().value = "-1.25";
-    check(effect.Initialize(args) && effect.Apply(player) && player.meeting_capacity == -2 &&
-          effect.Remove(player) && player.meeting_capacity == 0, "negative fractions floor before negation");
-    values.clear();
-    check(effect.Initialize(args) && effect.amount == 0 && effect.Apply(player) && player.meeting_capacity == 0,
+    live.definition->arguments.front().value = "-1.25";
+    check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) && player.meeting_capacity == -2 &&
+          effect->Remove(live.recipient, 0) && player.meeting_capacity == 0, "negative fractions floor before negation");
+    live.definition->arguments.clear();
+    check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) && player.meeting_capacity == 0,
           "missing Amount resets the effect");
 }
 
@@ -108,10 +109,13 @@ void restrictions() {
         check(id == 0, "capacity report owner");
         capacities.push_back(player.capacity);
     };
-    GameEffects::Effects::AdjustTradeRouteCapacity capacity;
-    check(capacity.Initialize({}) && capacity.Apply(player, game) && capacities.empty() &&
-          capacity.Initialize({.amount_q8 = -257}) && capacity.Apply(player, game) &&
-          capacity.Remove(player, game) && capacities == std::vector<Int>{-2, 0},
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.trade.emplace(game, 0);
+    auto capacity = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustTradeRouteCapacity>(live, nullptr);
+    check(capacity->Apply(live.recipient, 0) && capacities.empty(), "missing Amount sends no report");
+    live.definition->arguments = {{"Amount", "-1.00390625"}};
+    check(capacity->Initialize(live.params) && capacity->Apply(live.recipient, 0) &&
+          capacity->Remove(live.recipient, 0) && capacities == std::vector<Int>{-2, 0},
           "whole trade capacity changes visible before reports");
 
     const CityID minor{2, 5};
@@ -430,10 +434,6 @@ int main() {
 
 // XP2 test 0x248aa60 AdjustForbidLandRoute::AdjustForbidLandRoute
 
-// XP2 test 0x248afc0 AdjustFreeCivicBoostFirstTradingPostEachCiv::AdjustFreeCivicBoostFirstTradingPostEachCiv
-
-// XP2 test 0x248ba80 AdjustFreeTechBoostFirstTradingPostEachCiv::AdjustFreeTechBoostFirstTradingPostEachCiv
-
 // XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
 
 // XP2 test 0x249a880 AdjustPlayerProgressDiffTradeBonus::AdjustPlayerProgressDiffTradeBonus
@@ -461,10 +461,6 @@ int main() {
 // XP2 test 0x2607c80 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic
 
 // XP2 test 0x26081e0 AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational
-
-// XP2 test 0x24ad4c0 AdjustTradeRouteCapacity::AdjustTradeRouteCapacity
-
-// XP2 test 0x24ada20 AdjustTradeRouteCapacityOnMeeting::AdjustTradeRouteCapacityOnMeeting
 
 // XP2 test 0x24adf80 AdjustTradeRouteWaterRange::AdjustTradeRouteWaterRange
 

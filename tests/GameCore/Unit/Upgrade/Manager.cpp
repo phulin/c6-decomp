@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Military.hpp"
@@ -676,18 +677,24 @@ void lifecycle_and_discounts() {
     check(manager.game == &game && unit.veteran.discount == 2, "reset preserves live owner");
     unit.veteran.discount = 0;
 
-    GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount resource;
-    check(resource.Initialize() && !resource.amount && resource.Initialize(-1) && resource.amount == -1,
-          "numeric default and signed fractional amount");
-    check(resource.Initialize(25 * 256 + 255) && resource.Apply(f.player) &&
+    Simulation::Test::GrantAmountFixture live{f};
+    auto resource = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(live, nullptr);
+    check(resource->Apply(live.recipient, 0) && !f.player.GetUpgradeCostModifier(), "numeric default");
+    live.definition->arguments = {{"Amount", "25.99609375"}};
+    check(resource->Initialize(live.params) && resource->Apply(live.recipient, 0) &&
           f.player.GetUpgradeCostModifier() == 64 && manager.GetUpgradeResourceCost(unit) == 15,
           "player effect changes the live resource quote");
-    check(resource.Remove(f.player) && manager.GetUpgradeResourceCost(unit) == 20, "resource discount removed");
-    check(resource.Initialize(256) && resource.Apply(f.player) && resource.Remove(f.player) &&
+    check(resource->Remove(live.recipient, 0) && manager.GetUpgradeResourceCost(unit) == 20, "resource discount removed");
+    live.definition->arguments.front().value = "1";
+    check(resource->Initialize(live.params) && resource->Apply(live.recipient, 0) && resource->Remove(live.recipient, 0) &&
           f.player.GetUpgradeCostModifier() == -1, "fractional percent loss on opposite signed deltas");
-    GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent gold;
-    check(gold.Initialize(50 * 256) && gold.Apply(f.player.treasury) && manager.GetUpgradeCost(&unit) == 55 &&
-          gold.Remove(f.player.treasury) && manager.GetUpgradeCost(&unit) == 110, "treasury feeds live gold quote");
+    live.definition->arguments.front().value = "-0.00390625";
+    check(resource->Initialize(live.params) && resource->Apply(live.recipient, 0) &&
+          f.player.GetUpgradeCostModifier() == -4 && resource->Remove(live.recipient, 0) &&
+          f.player.GetUpgradeCostModifier() == -2, "negative fractional Amount floors before percent conversion");
+    auto gold = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(live, "50");
+    check(gold->Apply(live.recipient, 0) && manager.GetUpgradeCost(&unit) == 55 &&
+          gold->Remove(live.recipient, 0) && manager.GetUpgradeCost(&unit) == 110, "treasury feeds live gold quote");
 }
 
 void quotes() {
@@ -1240,5 +1247,3 @@ int main() {
 // XP2 test 0x2c48b70 Manager::EditParent
 // XP2 test 0x2c49660 Manager::Manager
 // XP2 test 0x2c496c0 Manager::~Manager
-
-// XP2 test 0x2608740 AdjustPlayerUnitUpgradeResourceCostDiscount::AdjustPlayerUnitUpgradeResourceCostDiscount

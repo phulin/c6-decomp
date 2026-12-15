@@ -1,4 +1,6 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
@@ -75,20 +77,21 @@ void Manager::Reset() {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d5f10
-bool AdjustPlayerUnitUpgradeResourceCostDiscount::Initialize(Simulation::UnitUpgrade::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerUnitUpgradeResourceCostDiscount::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iCostDiscount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d5f90
-bool AdjustPlayerUnitUpgradeResourceCostDiscount::Apply(Simulation::Initialization::GrantPlayer& player) const {
-    player.ChangeUpgradeCostModifier(amount);
+bool AdjustPlayerUnitUpgradeResourceCostDiscount::Apply(PlayerReference player) {
+    player->EditUnits()->ChangeUpgradeCostModifier(m_iCostDiscount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d5fb0
-bool AdjustPlayerUnitUpgradeResourceCostDiscount::Remove(Simulation::Initialization::GrantPlayer& player) const {
-    player.ChangeUpgradeCostModifier(-amount);
+bool AdjustPlayerUnitUpgradeResourceCostDiscount::Remove(PlayerReference player) {
+    player->EditUnits()->ChangeUpgradeCostModifier(static_cast<int>(0u - m_iCostDiscount));
     return true;
 }
 
@@ -697,21 +700,6 @@ void AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeInfo(GameEffects::TypeI
         .Description("The integer percent value of discount on strategic resources required for unit upgrades")
         .ArgumentType("int")
         .DefaultValue(nullptr);
-}
-
-// XP2 pending 0x2608740
-void AdjustPlayerUnitUpgradeResourceCostDiscount::Construct() {
-    /* XP2 assembly
-    0x2608740: push   rbx
-    0x2608741: mov    rbx,rdi
-    0x2608744: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2608749: mov    rax,QWORD PTR [rip+0x14ff0c8]        # 3b07818 <vtable for GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount+0xab5f0>
-    0x2608750: add    rax,0x10
-    0x2608754: mov    QWORD PTR [rbx],rax
-    0x2608757: pop    rbx
-    0x2608758: ret
-    */
-    ::xp2::unimplemented(0x2608740);
 }
 
 } // namespace GameEffects::Effects

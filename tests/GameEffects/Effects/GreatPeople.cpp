@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/GreatPeople.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "ConstructionFixture.hpp"
@@ -55,9 +56,11 @@ void player_effects() {
           !refund.Remove(p) && !p.GetPointsRefundPercent(), "refund percent");
     Int reports = 0;
     game.report_points = [&](Int player) { check(player == 1, "free points owner"); ++reports; };
-    GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints free;
-    check(free.Initialize(-1) && free.Apply(p) && p.GetPointsTotal(0) == -256 && p.GetPointsTotal(1) == -256 &&
-          free.Remove(p) && !p.GetFreeGreatPersonPoints() && reports == 2, "free points apply to all classes");
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.great_people.emplace(p, Simulation::PlotYield::YieldTypes{});
+    auto free = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints>(live, "-0.00390625");
+    check(free->Apply(live.recipient, 0) && p.GetPointsTotal(0) == -256 && p.GetPointsTotal(1) == -256 &&
+          free->Remove(live.recipient, 0) && !p.GetFreeGreatPersonPoints() && reports == 2, "free points apply to all classes");
     GameEffects::Effects::AdjustGreatPersonGuarantee guarantee;
     check(guarantee.Initialize() && guarantee.Apply(game, owner) && game.guarantees.empty() &&
           guarantee.Initialize(1, 4) && guarantee.Apply(game, owner) && !guarantee.SupportsRemove() &&
@@ -141,8 +144,6 @@ int main() {
 // XP2 test 0x248f600 AdjustGreatPersonPointsRefundPercent::AdjustGreatPersonPointsRefundPercent
 
 // XP2 test 0x25f9410 AdjustNoGreatPersonPoints::AdjustNoGreatPersonPoints
-
-// XP2 test 0x24951a0 AdjustPlayerFreeGreatPersonPoints::AdjustPlayerFreeGreatPersonPoints
 
 // XP2 test 0x24a60d0 AdjustPlayerYieldModifierPerEarnedGreatPerson::AdjustPlayerYieldModifierPerEarnedGreatPerson
 

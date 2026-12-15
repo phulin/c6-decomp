@@ -21,12 +21,12 @@ rva	implementation	test	status	limits
 0x234ff90	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x2350010	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
 0x2350030	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x2350d30	GameEffects::Effects::AdjustPlayerTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x2350db0	GameEffects::Effects::AdjustPlayerTourism::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x2350dd0	GameEffects::Effects::AdjustPlayerTourism::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x2351410	GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x2351490	GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x23514b0	GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
+0x2350d30	GameEffects::Effects::AdjustPlayerTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2350db0	GameEffects::Effects::AdjustPlayerTourism::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeTourismModifier receives Amount.
+0x2350dd0	GameEffects::Effects::AdjustPlayerTourism::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeTourismModifier receives the 32-bit negation of Amount.
+0x2351410	GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2351490	GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeExtraTradeRouteTourismModifier receives Amount.
+0x23514b0	GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeExtraTradeRouteTourismModifier receives the 32-bit negation of Amount.
 0x236f300	GameEffects::Effects::GrantYieldPerGreatWorkInCity::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x236f430	GameEffects::Effects::GrantYieldPerGreatWorkInCity::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Uses live work slots and GrantYield. Returns false even after the grant.
 0x236f4a0	GameEffects::Effects::GrantYieldPerGreatWorkInCity::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
@@ -36,15 +36,15 @@ rva	implementation	test	status	limits
 0x23a3e00	GameEffects::Effects::AdjustCityTourism::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	City overload with supplied modifier ID.
 0x23a3e40	GameEffects::Effects::AdjustCityTourism::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Modifier object overload with a live CityObject.
 0x23a3e80	GameEffects::Effects::AdjustCityTourism::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Modifier object overload with a live CityObject.
-0x23a7f40	GameEffects::Effects::AdjustPlayerTourismFromNationalParks::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x23a7fc0	GameEffects::Effects::AdjustPlayerTourismFromNationalParks::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Player modifier stored in NationalParks.
-0x23a7fe0	GameEffects::Effects::AdjustPlayerTourismFromNationalParks::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Player modifier stored in NationalParks.
-0x23cd2f0	GameEffects::Effects::AdjustAllGreatWorksTourismModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x23cd370	GameEffects::Effects::AdjustAllGreatWorksTourismModifier::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
-0x23cd390	GameEffects::Effects::AdjustAllGreatWorksTourismModifier::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Overwrites with the negative amount.
-0x23cd3d0	GameEffects::Effects::AdjustAllGreatWorksYieldsModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x23cd450	GameEffects::Effects::AdjustAllGreatWorksYieldsModifier::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
-0x23cd470	GameEffects::Effects::AdjustAllGreatWorksYieldsModifier::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Overwrites with the negative amount.
+0x23a7f40	GameEffects::Effects::AdjustPlayerTourismFromNationalParks::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a7fc0	GameEffects::Effects::AdjustPlayerTourismFromNationalParks::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeTourismNationalParksModifier receives Amount.
+0x23a7fe0	GameEffects::Effects::AdjustPlayerTourismFromNationalParks::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeTourismNationalParksModifier receives the 32-bit negation of Amount.
+0x23cd2f0	GameEffects::Effects::AdjustAllGreatWorksTourismModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23cd370	GameEffects::Effects::AdjustAllGreatWorksTourismModifier::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	EditCulture()->ChangeAllGreatWorksTourismReplacement receives Amount.
+0x23cd390	GameEffects::Effects::AdjustAllGreatWorksTourismModifier::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	EditCulture()->ChangeAllGreatWorksTourismReplacement receives the 32-bit negation of Amount. This replaces the previous value.
+0x23cd3d0	GameEffects::Effects::AdjustAllGreatWorksYieldsModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23cd450	GameEffects::Effects::AdjustAllGreatWorksYieldsModifier::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	EditCulture()->ChangeAllGreatWorksYieldReplacement receives Amount.
+0x23cd470	GameEffects::Effects::AdjustAllGreatWorksYieldsModifier::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	EditCulture()->ChangeAllGreatWorksYieldReplacement receives the 32-bit negation of Amount. This replaces the previous value.
 0x23cdd00	GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x23cddb0	GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
 0x23cddf0	GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Overwrites with the negative amount.

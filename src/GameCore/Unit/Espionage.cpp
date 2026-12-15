@@ -1,4 +1,6 @@
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -3139,20 +3141,21 @@ bool AdjustPlayerSpyBonus::Remove(GameCore::Player::Espionage& player) const {
 }
 
 // Linux XP2 RVA 0x23501c0
-bool AdjustPlayerStealTechBoosts::Initialize(Simulation::SpyOperations::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerStealTechBoosts::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2350240
-bool AdjustPlayerStealTechBoosts::Apply(GameCore::Player::Espionage& player) const {
-    player.ChangeExtraStealTechBoosts(amount);
+bool AdjustPlayerStealTechBoosts::Apply(PlayerReference player) {
+    player->EditEspionage()->ChangeExtraStealTechBoosts(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350260
-bool AdjustPlayerStealTechBoosts::Remove(GameCore::Player::Espionage& player) const {
-    player.ChangeExtraStealTechBoosts(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustPlayerStealTechBoosts::Remove(PlayerReference player) {
+    player->EditEspionage()->ChangeExtraStealTechBoosts(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -5614,21 +5617,6 @@ const char* AdjustPlayerStealTechBoosts::GetTypeName() { return "EFFECT_ADJUST_P
 
 // Linux XP2 RVA 0x23501b0
 void AdjustPlayerStealTechBoosts::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x249ca30
-void AdjustPlayerStealTechBoosts::Construct() {
-    /* XP2 assembly
-    0x249ca30: push   rbx
-    0x249ca31: mov    rbx,rdi
-    0x249ca34: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249ca39: mov    rax,QWORD PTR [rip+0x1671398]        # 3b0ddd8 <vtable for GameEffects::Effects::AdjustPlayerStealTechBoosts+0xce500>
-    0x249ca40: add    rax,0x10
-    0x249ca44: mov    QWORD PTR [rbx],rax
-    0x249ca47: pop    rbx
-    0x249ca48: ret
-    */
-    ::xp2::unimplemented(0x249ca30);
-}
 
 // Linux XP2 RVA 0x2350990
 const char* AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TARGET_CITY_SPY_YIELD_PERCENT"; }

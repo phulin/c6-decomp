@@ -1,4 +1,5 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -133,7 +134,8 @@ void CheckRateEvents() {
 }
 
 void CheckEffects() {
-    GameCore::Player::Treasury t{0};
+    Simulation::Test::PlayerAmountFixture live;
+    auto& t = live.upkeep.treasury;
     t.SetGoldBalance(100 * gold);
     GameEffects::Effects::AdjustMultiplyTreasury multiply;
     Check(multiply.Initialize(-1) && !multiply.Apply(t) && !multiply.SupportsRemove() &&
@@ -151,16 +153,16 @@ void CheckEffects() {
     Check(dispersal.Initialize(3, gold + 255) && dispersal.Apply(t) &&
           t.GetGoldDispersalForImprovmenet(3) == gold && dispersal.Remove(t) &&
           !t.GetGoldDispersalForImprovmenet(3), "dispersal adds whole gold to one improvement");
-    GameEffects::Effects::AdjustUnitMaintenanceDiscount units;
-    GameEffects::Effects::AdjustWMDMaintenanceModifier wmd;
-    GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent upgrade;
-    GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent levy;
-    Check(units.Initialize(257) && units.Apply(t) && t.GetMaintDiscountPerUnit() == 1 &&
-          wmd.Initialize(33 * gold + 7) && wmd.Apply(t) && t.GetMaintDiscountPerWMDModifier() == 33 &&
-          upgrade.Initialize(-257) && upgrade.Apply(t) && t.GetUnitUpgradeDiscountPercent() == -2 &&
-          levy.Initialize(99 * gold + 1) && levy.Apply(t) && t.GetLeviedUnitUpgradeDiscountPercent() == 99,
+    auto units = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustUnitMaintenanceDiscount>(live, "1.00390625");
+    auto wmd = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustWMDMaintenanceModifier>(live, "33.02734375");
+    auto upgrade = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(live, "-1.00390625");
+    auto levy = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(live, "99.00390625");
+    Check(units->Apply(live.recipient, 0) && t.GetMaintDiscountPerUnit() == 1 &&
+          wmd->Apply(live.recipient, 0) && t.GetMaintDiscountPerWMDModifier() == 33 &&
+          upgrade->Apply(live.recipient, 0) && t.GetUnitUpgradeDiscountPercent() == -2 &&
+          levy->Apply(live.recipient, 0) && t.GetLeviedUnitUpgradeDiscountPercent() == 99,
           "whole upkeep and upgrade effects use separate counters");
-    Check(units.Remove(t) && wmd.Remove(t) && upgrade.Remove(t) && levy.Remove(t) &&
+    Check(units->Remove(live.recipient, 0) && wmd->Remove(live.recipient, 0) && upgrade->Remove(live.recipient, 0) && levy->Remove(live.recipient, 0) &&
           !t.GetMaintDiscountPerUnit() && !t.GetMaintDiscountPerWMDModifier() &&
           !t.GetUnitUpgradeDiscountPercent() && !t.GetLeviedUnitUpgradeDiscountPercent(),
           "removal negates the original whole amount");
@@ -560,11 +562,3 @@ int main() {
 // XP2 test 0x2491670 AdjustMultiplyTreasury::AdjustMultiplyTreasury
 
 // XP2 test 0x24961f0 AdjustPlayerGoldInterestPercent::AdjustPlayerGoldInterestPercent
-
-// XP2 test 0x2600af0 AdjustPlayerLeviedUnitUpgradeDiscountPercent::AdjustPlayerLeviedUnitUpgradeDiscountPercent
-
-// XP2 test 0x24a2780 AdjustPlayerUnitUpgradeDiscountPercent::AdjustPlayerUnitUpgradeDiscountPercent
-
-// XP2 test 0x24c08c0 AdjustUnitMaintenanceDiscount::AdjustUnitMaintenanceDiscount
-
-// XP2 test 0x25973b0 AdjustWMDMaintenanceModifier::AdjustWMDMaintenanceModifier

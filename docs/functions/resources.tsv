@@ -24,8 +24,8 @@ rva	implementation	test	status	limits
 0x2b70350	GameCore::Player::Resources::GetLuxuries	tests/GameCore/Player/Resources/Luxury.cpp:CheckModifiers	implemented	-
 0x2b703c0	GameCore::Player::Resources::GetNumOwnedLuxuries	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
 0x2b70450	GameCore::Player::Resources::GetExtraAccumulationModifier	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
-0x2b70470	GameCore::Player::Resources::ChangeExtraAmenitiesPerOwnedLuxuryResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
-0x2b704b0	GameCore::Player::Resources::ChangeExtraAmenitiesPerOwnedBonusResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
+0x2b70470	GameCore::Player::Resources::ChangeExtraAmenitiesPerOwnedLuxuryResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	Allocates luxuries even for zero change using the active upkeep resources and callbacks. Host storage omits FAutoVariable tracking.
+0x2b704b0	GameCore::Player::Resources::ChangeExtraAmenitiesPerOwnedBonusResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	Allocates luxuries even for zero change using the active upkeep resources and callbacks. Host storage omits FAutoVariable tracking.
 0x2b710b0	GameCore::Player::Resources::ChangeReservedResourceAmount	tests/GameCore/Player/Resources.cpp:Accounts	implemented	-
 0x2b71100	GameCore::Player::Resources::IsBannedResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
 0x2b71140	GameCore::Player::Resources::ChangeBannedResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-

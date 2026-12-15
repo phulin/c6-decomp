@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -32,18 +33,19 @@ void ResetCanPromote(GameCore::Unit::Experience&, bool ready);
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2438180
-struct AdjustPlayerUnitUpgradeResourceCostDiscount {
-    Simulation::UnitUpgrade::Id amount = 0;
-    bool Initialize(Simulation::UnitUpgrade::Id amount_q8 = 0);
-    bool Apply(Simulation::Initialization::GrantPlayer&) const;
-    bool Remove(Simulation::Initialization::GrantPlayer&) const;
+// Linux XP2 RVA 0x2438180 0x2608740
+struct AdjustPlayerUnitUpgradeResourceCostDiscount : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2608740
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iCostDiscount;
 };
 
 } // namespace GameEffects::Effects

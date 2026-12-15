@@ -7,7 +7,6 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Boost/Manager.hpp"
-#include "GameCore/Player/Stats/Score.hpp"
 
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Serialization/MapResources.hpp"
@@ -403,19 +402,18 @@ void Trade::OnPlayersMet(const GameCore::Trade::Manager& game, const Trade* firs
     if (!first || !second || !first->major || !second->major) return;
     if (first->GetPlayer() != GetPlayer() && second->GetPlayer() != GetPlayer()) return;
     if (GetTradeRouteCapacityIncreaseOnMeeting() <= 0) return;
-    ChangeCapacity(game, GetTradeRouteCapacityIncreaseOnMeeting());
+    manager = &game;
+    ChangeOutgoingRouteCapacity(GetTradeRouteCapacityIncreaseOnMeeting());
 }
 
-void Trade::ChangeCapacity(const GameCore::Trade::Manager& game, Simulation::Trade::Int delta) {
-    // Share the existing capacity implementation. Publish the write before its report.
-    Simulation::Score::Player trade;
-    trade.id = GetPlayer();
-    trade.outgoing_route_capacity = capacity;
-    trade.report_capacity = [&](Simulation::Trade::Int id) {
-        capacity = trade.GetOutgoingRouteCapacity();
-        if (game.effects.report_capacity) game.effects.report_capacity(id);
-    };
-    trade.ChangeOutgoingRouteCapacity(delta);
+// Linux XP2 RVA 0x2b95dc0
+int Trade::GetOutgoingRouteCapacity() const { return capacity; }
+
+// Linux XP2 RVA 0x2b95e20
+void Trade::ChangeOutgoingRouteCapacity(int delta) {
+    if (!delta) return;
+    capacity = static_cast<int>(static_cast<unsigned>(capacity) + delta);
+    if (manager && manager->effects.report_capacity) manager->effects.report_capacity(GetPlayer());
 }
 
 // Linux XP2 RVA 0x2b97680

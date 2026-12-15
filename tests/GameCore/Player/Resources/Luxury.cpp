@@ -1,4 +1,5 @@
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Player/Resources/Luxury.hpp"
 #include "GameCore/Player/Resources.hpp"
 
@@ -173,14 +174,16 @@ void CheckModifiers() {
 
 void CheckEvents() {
     const GameCore::Definition::Resource defs[]{resource(luxury_class, 4, 1), resource(bonus_class, 0), {.happiness = 99, .present = false}};
-    GameCore::Player::Resources player{defs};
+    GameCore::Player::Resources stock{defs};
+    Simulation::Test::PlayerAmountFixture live{nullptr, &stock};
+    auto& player = *live.game.players[0].EditResources();
     LuxuryCity cities[]{{5, 1}, {9, 1}, {3, 1}};
     for (auto& city : cities) {
         city.sources.amenities.resources = &player;
         city.sources.amenities.city_id = city.id;
     }
     std::string trace;
-    ResourceEffects effects{};
+    auto& effects = live.upkeep.resource_effects;
     effects.luxury_cities = cities;
     effects.chronology = 2;
     effects.report_luxuries = [&] { trace += "L" + std::to_string(player.Assignments().size()); };
@@ -195,8 +198,8 @@ void CheckEvents() {
     player.ChangeFreeResources(1, 1, effects);
     CheckOrder(player, {{5, 0}, {9, 0}});
     Check(trace == "L0L2SRL2SR", "era and allocation report precede signal and stock report");
-    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(1, effects);
-    player.ChangeExtraAmenitiesPerOwnedBonusResource(1, effects);
+    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(1);
+    player.ChangeExtraAmenitiesPerOwnedBonusResource(1);
     Check(player.GetExtraAmenitiesPerOwnedLuxuryResource() == 1 &&
           player.GetExtraAmenitiesPerOwnedBonusResource() == 1 && trace == "L0L2SRL2SRL3L4",
           "both modifier changes immediately reallocate");
@@ -221,11 +224,11 @@ void CheckEvents() {
     effects.uninitializing = true;
     player.ChangeResourceAmount(0, Owned, -2, effects);
     Check(trace == "SR" && player.Assignments().size() == 5, "teardown preserves old assignments");
-    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(0, effects);
+    player.ChangeExtraAmenitiesPerOwnedLuxuryResource(0);
     Check(trace == "SRL1", "modifier allocation is unconditional");
     CheckOrder(player, {{5, 1}});
     effects.luxury_cities = std::span<const LuxuryCity>{};
-    player.ChangeExtraAmenitiesPerOwnedBonusResource(-2, effects);
+    player.ChangeExtraAmenitiesPerOwnedBonusResource(-2);
     Check(trace == "SRL1L0" && player.Assignments().empty(), "empty roster still emits final event");
 }
 

@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x23d4a70	GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales::Initialize	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	Resolved arguments.
-0x23d4af0	GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales::Apply	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	-
-0x23d4b10	GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales::Remove	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	-
+0x23d4a70	GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales::Initialize	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23d4af0	GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales::Apply	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	EditUnits()->ChangeRockBandAlbumSalesModifier receives Amount.
+0x23d4b10	GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales::Remove	tests/GameEffects/Effects/RockBand.cpp player_sales	implemented	EditUnits()->ChangeRockBandAlbumSalesModifier receives the 32-bit negation of Amount.
 0x23d6680	GameEffects::Effects::AdjustRockBandLevelDistrict::Initialize	tests/GameEffects/Effects/RockBand.cpp levels	implemented	Resolved arguments.
 0x23d6740	GameEffects::Effects::AdjustRockBandLevelDistrict::Apply	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-
 0x23d6760	GameEffects::Effects::AdjustRockBandLevelDistrict::Remove	tests/GameEffects/Effects/RockBand.cpp levels	implemented	-

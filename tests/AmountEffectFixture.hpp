@@ -14,8 +14,9 @@ inline bool& ComponentDirty(CityProductionFixture& f, std::string_view name) {
 }
 
 template<class Effect>
-GameEffects::ModifierEffectReference CreateAmount(CityProductionFixture& f, const char* amount) {
-    f.definition->arguments = {{"Amount", amount}};
+GameEffects::ModifierEffectReference CreateAmount(auto& f, const char* amount) {
+    f.definition->arguments.clear();
+    if (amount) f.definition->arguments = {{"Amount", amount}};
     GameEffects::Factories::EffectFactory<Effect> factory;
     auto product = factory.Create(f.params);
     if (!product || product->Apply(f.owner, 0) || product->Remove(f.owner, 0))

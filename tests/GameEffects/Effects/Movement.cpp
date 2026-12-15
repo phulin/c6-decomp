@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Movement.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
@@ -28,8 +29,9 @@ void mobility() {
     const auto initial = move.remaining_q8;
     move.embarked = move.can_embark = true;
     move.modifiers.embarked_base = 4;
-    GameEffects::Effects::AdjustEmbarkedUnitMovement embarked;
-    check(embarked.Initialize(767) && embarked.amount == 2 && embarked.Apply(player)
+    Simulation::Test::GrantAmountFixture live{f};
+    auto embarked = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustEmbarkedUnitMovement>(live, "2.99609375");
+    check(embarked->Apply(live.recipient, 0)
           && move.GetBaseMoves() == 6 && group.GetMaxMoves(player.movement.units) == 6,
           "roster unit reads live owner embark bonus");
     auto& next = f.moving(*f.grants.Create(0, 0x10002));
@@ -37,7 +39,7 @@ void mobility() {
     next.modifiers.embarked_base = 3;
     check(next.GetBaseMoves(0) == 5 && next.GetBaseMoves() == 2, "future units borrow the same bonus");
     move.fight_while_embarked = true;
-    check(move.GetMaxMoves() == 2 && embarked.Remove(player) && next.GetBaseMoves(0) == 3,
+    check(move.GetMaxMoves() == 2 && embarked->Remove(live.recipient, 0) && next.GetBaseMoves(0) == 3,
           "fighting while embarked keeps base moves");
     move.fight_while_embarked = false;
     GameEffects::Effects::AdjustUnitSeaMovement naval;
@@ -336,8 +338,6 @@ int main() {
 }
 
 // XP2 test 0x25e1e40 AddMountainPortal::AddMountainPortal
-
-// XP2 test 0x2487470 AdjustEmbarkedUnitMovement::AdjustEmbarkedUnitMovement
 
 // XP2 test 0x24b0680 AdjustUnitAttackAndMove::AdjustUnitAttackAndMove
 

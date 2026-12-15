@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Growth.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -521,20 +522,21 @@ bool AdjustCitySettlerConsumePop::Remove(GameCore::City::Instance& city) const {
 }
 
 // Linux XP2 RVA 0x23a5060
-bool AdjustExtraStartingPopulationOffHomeContinent::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustExtraStartingPopulationOffHomeContinent::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a50e0
-bool AdjustExtraStartingPopulationOffHomeContinent::Apply(Simulation::FoundCity::Player& player) const {
-    player.ChangeExtraStartingPopulationOffHomeContinent(amount);
+bool AdjustExtraStartingPopulationOffHomeContinent::Apply(PlayerReference player) {
+    player->EditCities()->ChangeExtraStartingPopulationOffHomeContinent(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5100
-bool AdjustExtraStartingPopulationOffHomeContinent::Remove(Simulation::FoundCity::Player& player) const {
-    player.ChangeExtraStartingPopulationOffHomeContinent(-amount);
+bool AdjustExtraStartingPopulationOffHomeContinent::Remove(PlayerReference player) {
+    player->EditCities()->ChangeExtraStartingPopulationOffHomeContinent(static_cast<int>(0u - m_Amount));
     return true;
 }
 
@@ -1100,21 +1102,6 @@ const char* AdjustExtraStartingPopulationOffHomeContinent::GetTypeName() { retur
 
 // Linux XP2 RVA 0x23a5050
 void AdjustExtraStartingPopulationOffHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2582f70
-void AdjustExtraStartingPopulationOffHomeContinent::Construct() {
-    /* XP2 assembly
-    0x2582f70: push   rbx
-    0x2582f71: mov    rbx,rdi
-    0x2582f74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2582f79: mov    rax,QWORD PTR [rip+0x15998e8]        # 3b1c868 <vtable for GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent+0xcae10>
-    0x2582f80: add    rax,0x10
-    0x2582f84: mov    QWORD PTR [rbx],rax
-    0x2582f87: pop    rbx
-    0x2582f88: ret
-    */
-    ::xp2::unimplemented(0x2582f70);
-}
 
 // Linux XP2 RVA 0x23a5420
 const char* AdjustImprovementAmenity::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_AMENITY"; }
