@@ -150,7 +150,7 @@ void lifecycle() {
     GameCore::Player::Signals local;
     check(local.civic_completed.Empty() && local.tech_added.Empty() && local.era_changed.Empty() &&
           local.unit_created.Empty() && local.district_destroyed.Empty() && local.project_advanced.Empty() &&
-          local.yield_bonus_q8.empty() && !local.request_camp_location.GetSubscriptionCount() && local.do_turn.empty() &&
+          !local.YieldBonus.GetSubscriptionCount() && !local.request_camp_location.GetSubscriptionCount() && local.do_turn.empty() &&
           local.changed_diplomatic_state.Empty() && local.unit_event.Empty(), "empty player channels");
     auto release = local.project_advanced.Subscribe([](Id, Hash) {});
     check(!local.project_advanced.Empty() && local.building_created_in_city.Empty() &&

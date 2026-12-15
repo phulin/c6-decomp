@@ -50,6 +50,16 @@ struct Signals {
         CollectorResult m_result;
     };
 
+    template<class T> struct CollectorSum {
+        using CollectorResult = T;
+        const CollectorResult& Result() { return m_result; }
+        bool operator()(T value) {
+            m_result += value;
+            return true;
+        }
+        T m_result{};
+    };
+
     template<class T> class CollectorVector {
     public:
         using CollectorResult = T;
@@ -96,7 +106,7 @@ struct Signals {
     Signal<Simulation::DistrictWork*> district_destroyed;
     Signal<Int, Int> influence_given_to, influence_received_from, era_changed;
     GameCore::Message::Signal<bool(GameCore::UnitTypes), Any> needs_unit_efficiency;
-    Callbacks<Int(Int)> yield_bonus_q8;
+    GameCore::Message::Signal<FixedPoint(YieldTypes), CollectorSum<FixedPoint>> YieldBonus;
     Signal<Int> government_policy_slots_changed;
     GameCore::Message::Signal<Simulation::PlotCoord(GameCore::PlayerTypes, Int), CollectorFirstValid<Simulation::PlotCoord>> request_camp_location;
     GameCore::Message::Signal<Units(Priority, Int, bool, Index), CollectorVector<Units>> request_units;

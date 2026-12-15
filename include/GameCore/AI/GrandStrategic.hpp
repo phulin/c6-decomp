@@ -98,16 +98,11 @@ public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     int GetBestSettleLocation(GameCore::PlotCoord & location, GameCore::PlotCoord excludeLocation) const;
 private:
-    // XP2 declaration 0x2122c30
     void CommemorateEraChange();
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x2123050
     void OnCityConverted(GameCore::City::Instance * city, GameCore::ReligionTypes from, GameCore::ReligionTypes to);
-    // XP2 declaration 0x2123170
     void OnEraChanged(GameCore::EraTypes from, GameCore::EraTypes to);
-    // XP2 declaration 0x2123270
     void OnPopulationChanged(const GameCore::City::Instance * city, int change);
-    // XP2 declaration 0x21232e0
     GameCore::FixedPoint DesiredYieldBonus(GameCore::YieldTypes yield);
 public:
     void OnFoundCity(const GameCore::City::Instance * city);

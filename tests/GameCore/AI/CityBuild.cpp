@@ -126,6 +126,8 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTree.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
@@ -13173,7 +13175,9 @@ struct StrategicLifetimeTest {
             const auto& units = ai.GetUnitProduction();
             check(ai.boundTo(player) && ai.GetPrimaryRegions().empty() && ai.GetSecondaryRegions().empty() &&
                   !units.IsReady() && !fixture->gameplay.calls && !fixture->map.calls &&
-                  player.GetSignals().start_new_turn.count == 1 && player.GetSignals().off_turn_processing.count == 1,
+                  player.GetSignals().start_new_turn.count == 1 && player.GetSignals().off_turn_processing.count == 1 &&
+                  player.GetSignals().YieldBonus.GetSubscriptionCount() == 1 &&
+                  ai.m_cityConverted.get() && ai.m_eraChanged.get() && ai.m_populationChangedHandle.get(),
                   "one listener per signal after reload without RNG");
             if (i % 2 == 0) {
                 check(ai.GetTertiaryRegions().empty() && jobs.empty() && units.m_offenseUnits.empty(),
@@ -13191,7 +13195,128 @@ struct StrategicLifetimeTest {
         check(std::cin.peek() == std::char_traits<char>::eof(), "strategic component stops before Homeland");
         ai.Uninitialize();
         check(!player.GetSignals().start_new_turn.count && !player.GetSignals().off_turn_processing.count &&
-              player.GetSignals().turn_activate.Empty(), "strategic teardown disconnects loaded listeners");
+              player.GetSignals().turn_activate.Empty() && !player.GetSignals().YieldBonus.GetSubscriptionCount() &&
+              !ai.m_cityConverted.get() && !ai.m_eraChanged.get() && !ai.m_populationChangedHandle.get(),
+              "strategic teardown disconnects loaded listeners");
+    }
+
+    static void strategicSignals(Fixture& f, GrandStrategic& ai, GlobalAi& global) {
+        auto& player = f.game.players[0];
+        auto& signals = player.GetSignals();
+        const auto gameplaySeed = f.gameplay.seed, mapSeed = f.map_random.seed;
+        auto& fields = ai.m_syncArchive.variables;
+        const auto& pendingEra = *static_cast<const bool*>(fields[8].value);
+        auto& planner = ai.GetCityPlanner();
+        check(signals.YieldBonus.GetSubscriptionCount() == 1 && !signals.YieldBonus.Dispatch(YieldTypes{1}).raw &&
+              !ai.DesiredYieldBonus(YieldTypes{-1}).raw, "one zero yield contribution after repeated loads");
+        {
+            auto bonus = signals.YieldBonus.Subscribe([](YieldTypes yield) {
+                return FixedPoint::FromRaw(int(yield) * -73);
+            });
+            check(signals.YieldBonus.Dispatch(YieldTypes{2}).raw == -146, "preserve fractional yield contributions");
+        }
+        check(global.indices.SETTLEMENT_DECAY_AMOUNT == CitySettlementPreferences{1},
+              "the decay index follows the catalog");
+        ai.EditSettlementValues()[1] = 7;
+        planner.m_expansionScore = INT32_MIN + 10;
+        planner.ChangeExpansionScore(-11);
+        check(planner.GetExpansionScore() == INT32_MAX, "planner addition wraps at 32 bits");
+        const auto turns = planner.GetTurnsSinceLastCityFounding();
+        f.record.districts.Initialize(f.record, f.cities);
+        f.record.city.population = 1;
+        Player::Religion owner{1};
+        City::Instance other{{1, 0x30007}, owner};
+        other.districts.Initialize(other, f.cities);
+        other.city.population = 1;
+        fields[2].dirty = false;
+        other.city.ChangePopulation(1);
+        f.record.city.ChangePopulation(-1);
+        check(!fields[2].dirty && planner.GetExpansionScore() == INT32_MAX,
+              "foreign growth and rejected population loss skip planner edits");
+        f.record.city.ChangePopulation(3);
+        check(fields[2].dirty && planner.GetExpansionScore() == INT32_MAX - 14,
+              "a multi-citizen gain takes a single double decay");
+        f.record.city.ChangePopulation(-3);
+        check(planner.GetExpansionScore() == INT32_MAX - 28 && planner.GetTurnsSinceLastCityFounding() == turns,
+              "loss also decays without resetting the settlement clock");
+
+        ai.victoryStrategy().Initialize(&player);
+        Game::GreatPeople people;
+        Simulation::Score::Eras scores;
+        Simulation::Components::Context context;
+        Simulation::Components::Game registry{context, {}};
+        registry.AddComponent(std::make_unique<Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
+        registry.eras_index = 0;
+        auto* previous = std::exchange(f.game.components, &registry);
+        auto& eras = *Game::Eras::Edit(registry);
+        fields[8].dirty = false;
+        f.config.slots[0].status = 3;
+        eras.SetCurrentEra(1, 50);
+        check(!fields[8].dirty && !pendingEra, "human era changes leave the flag untouched");
+        f.config.slots[0].status = 2;
+        eras.SetCurrentEra(2, 60);
+        ai.DoTurnActivate(Control::ControlPriority{3}, true);
+        ai.DoTurnActivate(Control::ControlPriority{4}, false);
+        check(fields[8].dirty && pendingEra, "commemoration waits for first strategic activation");
+        ai.DoTurnActivate(Control::ControlPriority{4}, true);
+        check(!pendingEra && !eras.GetPlayerNumAllowedCommemorations(0),
+              "minor activation consumes the flag without a commemoration order");
+        f.game.components = previous;
+
+        namespace bt = BehaviorTree;
+        Definition::BehaviorTreeCollection rows;
+        auto row = std::make_unique<Definition::BehaviorTree>();
+        row->SetTreeName("conversion");
+        row->SetCollectionIndex(0);
+        rows.push_back(std::move(row));
+        Simulation::Test::BehaviorTreeGame active(&global);
+        auto& factory = bt::Factory::Edit();
+        auto& prototype = factory.configure(rows)[0];
+        prototype.Initialize(1, factory.prototypeManager(), true);
+        prototype.editDefinitions()[0] = {bt::NODE_SHAPE::NS_LEAF, bt::NODE_TYPE::NT_NOTIFY_OWNER, {bt::NotifyOwnerData{}}};
+        bt::BehaviorTree::InitializeUpdateFunctions();
+        bt::Manager trees;
+        player.behavior_trees = &trees;
+        trees.grants = &f.grants;
+        trees.Initialize(&player);
+        global.GetReligiousManager().OnPlayerIntroduced(PlayerTypes{0});
+        auto& religion = player.GetReligiousAI();
+        f.turns.players[1].valid = true;
+        f.config.slots[1].level = init::major;
+        auto& changes = f.game.GetSignals().city_changes_religion;
+        changes.Emit(&other, -1, 2);
+        religion.SetFavoredReligion(ReligionTypes{1});
+        changes.Emit(&other, 1, 1);
+        changes.Emit(&other, 2, 1);
+        changes.Emit(&f.record, 1, 2);
+        f.config.world_builder = true;
+        changes.Emit(&other, 1, 2);
+        f.config.world_builder = false;
+        check(!trees.FindById(0x10000), "no event for missing preference, retained or gained faith, minor or editor");
+        bool beforeInitiation = false;
+        auto observe = signals.unit_event.SubscribeHandle([&](AiEvent event, GameModifierAnalysis* trigger) {
+            beforeInitiation = event == AiEvent{0} && trigger && trigger->CityId == other.GetComponentID() &&
+                !other.faith.HasBeenInitiated(2);
+        });
+        other.faith.SetMajorityReligion(1);
+        other.faith.entries.push_back(City::ReligionInCity{ReligionTypes{2}, 0, FixedPoint{100}, false});
+        other.faith.RecomputeFollowers(1, -1, f.religions);
+        const auto* tree = trees.FindById(0x10000);
+        check(beforeInitiation && other.faith.HasBeenInitiated(2) && tree && !trees.FindById(0x20001) &&
+              tree->temporary() && tree->ownerName() == "AI_EVENT_RELIGIOUS_CITY_CONVERTED" &&
+              tree->GetRequestPriority() == Control::ControlPriority{3} &&
+              tree->GetTrigger().CityId == other.GetComponentID() && !tree->GetTrigger().City &&
+              tree->GetTrigger().UnitList.empty(), "one live conversion delivers a city ID before initiation");
+        ai.Uninitialize();
+        changes.Emit(&other, 1, 2);
+        f.record.city.ChangePopulation(1);
+        eras.SetCurrentEra(3, 70);
+        check(!signals.YieldBonus.GetSubscriptionCount() && !trees.FindById(0x20001) &&
+              planner.GetExpansionScore() == INT32_MAX - 28 && !pendingEra &&
+              f.gameplay.seed == gameplaySeed && f.map_random.seed == mapSeed &&
+              !f.gameplay.calls && !f.map_random.calls, "teardown stops all four channels without RNG");
+        trees.Uninitialize();
+        player.behavior_trees = nullptr;
     }
 
     static void settlementRegions() {
@@ -13254,7 +13379,11 @@ struct StrategicLifetimeTest {
             CREATE TABLE Strategies(StrategyType);
             CREATE TABLE PseudoYields(PseudoYieldType);
             CREATE TABLE Technologies(TechnologyType);
-            INSERT INTO SettlementPreferences VALUES ('SETTLEMENT_CITY_MINIMUM_VALUE');
+            INSERT INTO SettlementPreferences VALUES ('SETTLEMENT_CITY_MINIMUM_VALUE'), ('SETTLEMENT_DECAY_AMOUNT');
+            CREATE TABLE TriggeredBehaviorTrees(TriggerType);
+            INSERT INTO TriggeredBehaviorTrees VALUES ('TEST_CONVERSION');
+            INSERT INTO AiLists VALUES ('Conversion','MINOR_CIV_DEFAULT_TRAIT','TriggeredTrees',NULL,NULL,NULL);
+            INSERT INTO AiFavoredItems VALUES ('Conversion','TEST_CONVERSION',1,0,NULL,NULL);
             INSERT INTO PseudoYields VALUES ('PSEUDOYIELD_UNIT_NAVAL_COMBAT');
             INSERT INTO Technologies VALUES ('TECH_SAILING');
             INSERT INTO AiLists VALUES ('StandardSettlePlot','TRAIT_LEADER_MAJOR_CIV','PlotEvaluations',NULL,NULL,NULL),
@@ -13304,6 +13433,15 @@ struct StrategicLifetimeTest {
         named(GetProjectDefinitions(), &Definition::Project::SetProjectType, "PROJECT_TEST");
         named(GetSettlementPreferenceDefinitions(), &Definition::SettlementPreference::SetPreferenceType,
               "SETTLEMENT_CITY_MINIMUM_VALUE");
+        named(GetSettlementPreferenceDefinitions(), &Definition::SettlementPreference::SetPreferenceType,
+              "SETTLEMENT_DECAY_AMOUNT");
+        auto& event = named(GetAiEventDefinitions(), &Definition::AiEvent::SetEventType,
+                            "AI_EVENT_RELIGIOUS_CITY_CONVERTED");
+        auto& trigger = named(GetTriggeredBehaviorTreeDefinitions(), &Definition::TriggeredBehaviorTree::SetTriggerType,
+                              "TEST_CONVERSION");
+        trigger.SetEventReference(&event);
+        trigger.SetTreeName("conversion");
+        trigger.SetPriority(3);
         defs.addWeight("PSEUDOYIELD_UNIT_NAVAL_COMBAT", 1).SetDatabaseRowId(1);
         defs.addWeight("PSEUDOYIELD_TEST_A", 1).SetDatabaseRowId(2);
         defs.addWeight("PSEUDOYIELD_TEST_B", 1).SetDatabaseRowId(3);
@@ -13670,7 +13808,9 @@ struct StrategicLifetimeTest {
         }
         load(saved);
         rejected(saved.substr(0, saved.size() - 1));
-        check(!ai.boundTo(player) && jobs.empty() && ai.m_syncArchive.GetID() == UINT32_MAX,
+        check(!ai.boundTo(player) && jobs.empty() && ai.m_syncArchive.GetID() == UINT32_MAX &&
+              !player.GetSignals().YieldBonus.GetSubscriptionCount() && !ai.m_cityConverted.get() &&
+              !ai.m_eraChanged.get() && !ai.m_populationChangedHandle.get(),
               "interrupted strategic reload releases jobs and the active archive");
         for (int pass = 0; pass < 2; ++pass) {
             load(saved);
@@ -13760,6 +13900,7 @@ struct StrategicLifetimeTest {
               victory.m_nextTurnChangeAllowed.empty() && victory.m_pseudoYieldPriorities.empty() &&
               victory.m_yieldPriorities.empty() && !victory.m_mustChangeState.empty(),
               "teardown releases persistent strategy state and retains evaluation scratch");
+        strategicSignals(f, ai, global);
         player.research_ai = nullptr;
         player.external_targets = nullptr;
         f.roster.grants.unit_manager = nullptr;

@@ -1160,6 +1160,10 @@ void Religion::RecomputeFollowers(Simulation::Religion::Id previous, Simulation:
         const auto* data = game.GetReligion(current);
         if (data && data->IsAwardsEnvoy()) game.effects.GiveFreeTokenToPlayer(data->founder, owner.id);
     }
+    // XP2 game signal +0x438 precedes initiation and the religion report.
+    // Standalone views and hypothetical pressure lists have no live city.
+    if (auto* city = parent->city.growth.parent; city && &city->faith == this && city->districts.world)
+        city->districts.world->grants.game.GetSignals().city_changes_religion.Emit(city, previous, current);
     game.city_changed_religion.Emit(this, previous, current);
     game.effects.CityChangedReligion(*this, previous, current);
     if (!initiated) SetInitiated(current, true);

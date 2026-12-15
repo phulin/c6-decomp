@@ -728,13 +728,9 @@ void CityPlanner::SetBaseExpansionScore(int baseScore) {
 // Linux XP2 RVA 0x2127bd0
 int CityPlanner::GetExpansionScore() const { return m_expansionScore; }
 
-// XP2 pending 0x2127d70
+// Linux XP2 RVA 0x2127d70
 void CityPlanner::ChangeExpansionScore(int delta) {
-    /* XP2 assembly
-    0x2127d70: add    DWORD PTR [rdi+0x8],esi
-    0x2127d73: ret
-    */
-    xp2::unimplemented(0x2127d70);
+    m_expansionScore = static_cast<int>(unsigned(m_expansionScore) + unsigned(delta));
 }
 
 // XP2 pending 0x212e920

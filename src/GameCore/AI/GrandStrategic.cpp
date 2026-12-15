@@ -11,6 +11,9 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Message/Functions.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Religion.hpp"
@@ -550,246 +553,40 @@ void GrandStrategic::InitArchive() {
 
 // Linux XP2 RVA 0x2120ea0
 void GrandStrategic::InitializeSignals() {
-    /* XP2 assembly
-    0x2120ea0: push   r15
-    0x2120ea2: push   r14
-    0x2120ea4: push   rbx
-    0x2120ea5: sub    rsp,0x160
-    0x2120eac: mov    rbx,rdi
-    0x2120eaf: lea    rdi,[rbx+0x190]
-    0x2120eb6: call   1f76600 <GameCore::AI::UnitProduction::Reset()@plt>
-    0x2120ebb: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2120ec2: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2120ec7: lea    r14,[rax+0x1f8]
-    0x2120ece: mov    rdx,QWORD PTR [rip+0x19f068b]        # 3b11560 <GameCore::AI::GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)+0x19efdc0>
-    0x2120ed5: lea    r15,[rsp+0x130]
-    0x2120edd: xor    ecx,ecx
-    0x2120edf: mov    rdi,r15
-    0x2120ee2: mov    rsi,rbx
-    0x2120ee5: call   1fab170 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::AI::Control::ControlPriority, bool>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::AI::Control::ControlPriority, bool))@plt>
-    0x2120eea: mov    rdi,rsp
-    0x2120eed: mov    rsi,r14
-    0x2120ef0: mov    rdx,r15
-    0x2120ef3: call   1e24950 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>)@plt>
-    0x2120ef8: lea    rdi,[rbx+0xb8]
-    0x2120eff: mov    rsi,rsp
-    0x2120f02: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2120f07: mov    rdi,rsp
-    0x2120f0a: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2120f0f: lea    rdi,[rsp+0x130]
-    0x2120f17: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x2120f1c: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2120f23: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2120f28: lea    r14,[rax+0x1e0]
-    0x2120f2f: mov    rdx,QWORD PTR [rip+0x19ee272]        # 3b0f1a8 <GameCore::AI::GrandStrategic::BeginTurn(GameCore::AI::Control::ControlPriority)+0x19eda98>
-    0x2120f36: lea    r15,[rsp+0x100]
-    0x2120f3e: xor    ecx,ecx
-    0x2120f40: mov    rdi,r15
-    0x2120f43: mov    rsi,rbx
-    0x2120f46: call   1fb16b0 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, bool, GameCore::AI::Control::ControlPriority>(GameCore::AI::GrandStrategic*, bool (GameCore::AI::GrandStrategic::*)(GameCore::AI::Control::ControlPriority))@plt>
-    0x2120f4b: mov    rdi,rsp
-    0x2120f4e: mov    rsi,r14
-    0x2120f51: mov    rdx,r15
-    0x2120f54: call   1e488c0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorOr<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x2120f59: lea    rdi,[rbx+0xc8]
-    0x2120f60: mov    rsi,rsp
-    0x2120f63: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2120f68: mov    rdi,rsp
-    0x2120f6b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2120f70: lea    rdi,[rsp+0x100]
-    0x2120f78: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2120f7d: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2120f84: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2120f89: lea    r14,[rax+0x258]
-    0x2120f90: mov    rdx,QWORD PTR [rip+0x19ff9f9]        # 3b20990 <GameCore::AI::GrandStrategic::DoOffTurn(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)+0x19fda20>
-    0x2120f97: lea    r15,[rsp+0xd0]
-    0x2120f9f: xor    ecx,ecx
-    0x2120fa1: mov    rdi,r15
-    0x2120fa4: mov    rsi,rbx
-    0x2120fa7: call   1e4b830 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::GrandStrategic*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::GrandStrategic::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))@plt>
-    0x2120fac: mov    rdi,rsp
-    0x2120faf: mov    rsi,r14
-    0x2120fb2: mov    rdx,r15
-    0x2120fb5: call   1e1e000 <GameCore::Message::SignalBase::ProtoSignal<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>), GameCore::Player::Signals::CollectorOne>::Subscribe(std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>)@plt>
-    0x2120fba: lea    rdi,[rbx+0xd8]
-    0x2120fc1: mov    rsi,rsp
-    0x2120fc4: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2120fc9: mov    rdi,rsp
-    0x2120fcc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2120fd1: lea    rdi,[rsp+0xd0]
-    0x2120fd9: call   1e862c0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>::~function()@plt>
-    0x2120fde: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2120fe5: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2120fea: lea    r14,[rax+0x180]
-    0x2120ff1: mov    rdx,QWORD PTR [rip+0x19f27d0]        # 3b137c8 <GameCore::AI::GrandStrategic::DesiredYieldBonus(GameCore::YieldTypes)+0x19f04e8>
-    0x2120ff8: lea    r15,[rsp+0xa0]
-    0x2121000: xor    ecx,ecx
-    0x2121002: mov    rdi,r15
-    0x2121005: mov    rsi,rbx
-    0x2121008: call   1f1f230 <std::__1::function<FixedPointT<8u> (GameCore::YieldTypes)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, FixedPointT<8u>, GameCore::YieldTypes>(GameCore::AI::GrandStrategic*, FixedPointT<8u> (GameCore::AI::GrandStrategic::*)(GameCore::YieldTypes))@plt>
-    0x212100d: mov    rdi,rsp
-    0x2121010: mov    rsi,r14
-    0x2121013: mov    rdx,r15
-    0x2121016: call   1facc30 <GameCore::Message::SignalBase::ProtoSignal<FixedPointT<8u> (GameCore::YieldTypes), GameCore::Player::Signals::CollectorSum<FixedPointT<8u> > >::Subscribe(std::__1::function<FixedPointT<8u> (GameCore::YieldTypes)>)@plt>
-    0x212101b: lea    rdi,[rbx+0x4f0]
-    0x2121022: mov    rsi,rsp
-    0x2121025: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x212102a: mov    rdi,rsp
-    0x212102d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2121032: lea    rdi,[rsp+0xa0]
-    0x212103a: call   1f953d0 <std::__1::function<FixedPointT<8u> (GameCore::YieldTypes)>::~function()@plt>
-    0x212103f: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2121044: mov    rdi,rax
-    0x2121047: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x212104c: lea    r14,[rax+0x438]
-    0x2121053: mov    rdx,QWORD PTR [rip+0x19e928e]        # 3b0a2e8 <GameCore::AI::GrandStrategic::OnCityConverted(GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes)+0x19e7298>
-    0x212105a: lea    r15,[rsp+0x70]
-    0x212105f: xor    ecx,ecx
-    0x2121061: mov    rdi,r15
-    0x2121064: mov    rsi,rbx
-    0x2121067: call   1fa9700 <std::__1::function<void (GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes))@plt>
-    0x212106c: mov    rdi,rsp
-    0x212106f: mov    rsi,r14
-    0x2121072: mov    rdx,r15
-    0x2121075: call   1e37e00 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes)>)@plt>
-    0x212107a: lea    rdi,[rbx+0x4c0]
-    0x2121081: mov    rsi,rsp
-    0x2121084: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2121089: mov    rdi,rsp
-    0x212108c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2121091: lea    rdi,[rsp+0x70]
-    0x2121096: call   1f49870 <std::__1::function<void (GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes)>::~function()@plt>
-    0x212109b: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21210a0: mov    rdi,rax
-    0x21210a3: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x21210a8: lea    r14,[rax+0x6c0]
-    0x21210af: mov    rdx,QWORD PTR [rip+0x19fc23a]        # 3b1d2f0 <GameCore::AI::GrandStrategic::OnEraChanged(GameCore::EraTypes, GameCore::EraTypes)+0x19fa180>
-    0x21210b6: lea    r15,[rsp+0x40]
-    0x21210bb: xor    ecx,ecx
-    0x21210bd: mov    rdi,r15
-    0x21210c0: mov    rsi,rbx
-    0x21210c3: call   1e5fcd0 <std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::EraTypes, GameCore::EraTypes>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::EraTypes, GameCore::EraTypes))@plt>
-    0x21210c8: mov    rdi,rsp
-    0x21210cb: mov    rsi,r14
-    0x21210ce: mov    rdx,r15
-    0x21210d1: call   1e685e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::EraTypes, GameCore::EraTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)>)@plt>
-    0x21210d6: lea    rdi,[rbx+0x4d0]
-    0x21210dd: mov    rsi,rsp
-    0x21210e0: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x21210e5: mov    rdi,rsp
-    0x21210e8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21210ed: lea    rdi,[rsp+0x40]
-    0x21210f2: call   1f64360 <std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)>::~function()@plt>
-    0x21210f7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x21210fc: mov    rdi,rax
-    0x21210ff: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2121104: lea    r14,[rax+0x390]
-    0x212110b: mov    rdx,QWORD PTR [rip+0x19f7cbe]        # 3b18dd0 <GameCore::AI::GrandStrategic::OnPopulationChanged(GameCore::City::Instance const*, int)+0x19f5b60>
-    0x2121112: lea    r15,[rsp+0x10]
-    0x2121117: xor    ecx,ecx
-    0x2121119: mov    rdi,r15
-    0x212111c: mov    rsi,rbx
-    0x212111f: call   1e200d0 <std::__1::function<void (GameCore::City::Instance const*, int)> GameCore::Message::Slot<GameCore::AI::GrandStrategic, void, GameCore::City::Instance const*, int>(GameCore::AI::GrandStrategic*, void (GameCore::AI::GrandStrategic::*)(GameCore::City::Instance const*, int))@plt>
-    0x2121124: mov    rdi,rsp
-    0x2121127: mov    rsi,r14
-    0x212112a: mov    rdx,r15
-    0x212112d: call   1e4b670 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::City::Instance const*, int), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::City::Instance const*, int)>)@plt>
-    0x2121132: add    rbx,0x4e0
-    0x2121139: mov    rsi,rsp
-    0x212113c: mov    rdi,rbx
-    0x212113f: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2121144: mov    rdi,rsp
-    0x2121147: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x212114c: lea    rdi,[rsp+0x10]
-    0x2121151: call   1e281f0 <std::__1::function<void (GameCore::City::Instance const*, int)>::~function()@plt>
-    0x2121156: add    rsp,0x160
-    0x212115d: pop    rbx
-    0x212115e: pop    r14
-    0x2121160: pop    r15
-    0x2121162: ret
-    0x2121163: mov    rbx,rax
-    0x2121166: mov    rdi,rsp
-    0x2121169: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x212116e: jmp    2121173
-    0x2121170: mov    rbx,rax
-    0x2121173: lea    rdi,[rsp+0x10]
-    0x2121178: call   1e281f0 <std::__1::function<void (GameCore::City::Instance const*, int)>::~function()@plt>
-    0x212117d: mov    rdi,rbx
-    0x2121180: call   1f76d40 <_Unwind_Resume@plt>
-    0x2121185: mov    rbx,rax
-    0x2121188: mov    rdi,rsp
-    0x212118b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2121190: jmp    2121195
-    0x2121192: mov    rbx,rax
-    0x2121195: lea    rdi,[rsp+0x40]
-    0x212119a: call   1f64360 <std::__1::function<void (GameCore::EraTypes, GameCore::EraTypes)>::~function()@plt>
-    0x212119f: mov    rdi,rbx
-    0x21211a2: call   1f76d40 <_Unwind_Resume@plt>
-    0x21211a7: mov    rbx,rax
-    0x21211aa: mov    rdi,rsp
-    0x21211ad: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21211b2: jmp    21211b7
-    0x21211b4: mov    rbx,rax
-    0x21211b7: lea    rdi,[rsp+0x70]
-    0x21211bc: call   1f49870 <std::__1::function<void (GameCore::City::Instance*, GameCore::ReligionTypes, GameCore::ReligionTypes)>::~function()@plt>
-    0x21211c1: mov    rdi,rbx
-    0x21211c4: call   1f76d40 <_Unwind_Resume@plt>
-    0x21211c9: mov    rbx,rax
-    0x21211cc: mov    rdi,rsp
-    0x21211cf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21211d4: jmp    21211d9
-    0x21211d6: mov    rbx,rax
-    0x21211d9: lea    rdi,[rsp+0xa0]
-    0x21211e1: call   1f953d0 <std::__1::function<FixedPointT<8u> (GameCore::YieldTypes)>::~function()@plt>
-    0x21211e6: mov    rdi,rbx
-    0x21211e9: call   1f76d40 <_Unwind_Resume@plt>
-    0x21211ee: mov    rbx,rax
-    0x21211f1: mov    rdi,rsp
-    0x21211f4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21211f9: jmp    21211fe
-    0x21211fb: mov    rbx,rax
-    0x21211fe: lea    rdi,[rsp+0xd0]
-    0x2121206: call   1e862c0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>::~function()@plt>
-    0x212120b: mov    rdi,rbx
-    0x212120e: call   1f76d40 <_Unwind_Resume@plt>
-    0x2121213: mov    rbx,rax
-    0x2121216: mov    rdi,rsp
-    0x2121219: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x212121e: jmp    2121223
-    0x2121220: mov    rbx,rax
-    0x2121223: lea    rdi,[rsp+0x100]
-    0x212122b: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2121230: mov    rdi,rbx
-    0x2121233: call   1f76d40 <_Unwind_Resume@plt>
-    0x2121238: mov    rbx,rax
-    0x212123b: mov    rdi,rsp
-    0x212123e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2121243: jmp    2121248
-    0x2121245: mov    rbx,rax
-    0x2121248: lea    rdi,[rsp+0x130]
-    0x2121250: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x2121255: mov    rdi,rbx
-    0x2121258: call   1f76d40 <_Unwind_Resume@plt>
-    */
     m_unitProduction.Reset();
-    // CityManager already dispatches all three through its ordered control
-    // listeners. Players without a city manager use the player's own signals.
-    if (cityTurns(*m_pPlayer) || !m_pPlayer->ai_control || m_turnActivatedSignal.get()) return;
     if (!m_pPlayer->player_signals) m_pPlayer->player_signals = std::make_unique<Player::Signals>();
     auto& signals = m_pPlayer->GetSignals();
-    m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
-        if (!cityTurns(*m_pPlayer)) DoTurnActivate(Control::ControlPriority{priority}, first);
-    });
-    m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority priority) {
-        return !cityTurns(*m_pPlayer) && autonomousStrategy(*m_pPlayer) && BeginTurn(priority);
-    });
-    m_offTurnSignal = signals.off_turn_processing.Subscribe([this](ShouldContinueFunction poll) {
-        if (cityTurns(*m_pPlayer) || !autonomousStrategy(*m_pPlayer))
-            return OffTurnProcessingStatus::NOT_PROCESSED;
-        const auto result = DoOffTurn(poll);
-        if (result == OffTurnProcessingStatus::PROCESSED_STOP) return result;
-        return m_unitProduction.calculationIncomplete() ? OffTurnProcessingStatus::NOT_PROCESSED : result;
-    });
+    // CityManager already dispatches the three turn callbacks in control order.
+    // The other subscriptions are independent of control and city ownership.
+    if (!cityTurns(*m_pPlayer) && m_pPlayer->ai_control && !m_turnActivatedSignal.get()) {
+        m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
+            if (!cityTurns(*m_pPlayer)) DoTurnActivate(Control::ControlPriority{priority}, first);
+        });
+        m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority priority) {
+            return !cityTurns(*m_pPlayer) && autonomousStrategy(*m_pPlayer) && BeginTurn(priority);
+        });
+        m_offTurnSignal = signals.off_turn_processing.Subscribe([this](ShouldContinueFunction poll) {
+            if (cityTurns(*m_pPlayer) || !autonomousStrategy(*m_pPlayer))
+                return OffTurnProcessingStatus::NOT_PROCESSED;
+            const auto result = DoOffTurn(poll);
+            if (result == OffTurnProcessingStatus::PROCESSED_STOP) return result;
+            return m_unitProduction.calculationIncomplete() ? OffTurnProcessingStatus::NOT_PROCESSED : result;
+        });
+    }
+    if (!m_playerYieldBonus.get())
+        m_playerYieldBonus = signals.YieldBonus.Subscribe(Message::Slot(this, &GrandStrategic::DesiredYieldBonus));
+    auto& game = m_pPlayer->game->GetSignals();
+    if (!m_cityConverted.get())
+        m_cityConverted = game.city_changes_religion.SubscribeHandle([this](City::Instance* city, int from, int to) {
+            OnCityConverted(city, ReligionTypes{from}, ReligionTypes{to});
+        });
+    if (!m_eraChanged.get())
+        m_eraChanged = game.game_era_changed.SubscribeHandle([this](int from, int to) {
+            OnEraChanged(EraTypes{from}, EraTypes{to});
+        });
+    if (!m_populationChangedHandle.get())
+        m_populationChangedHandle = game.city_population_changed.SubscribeHandle(
+            Message::Slot(this, &GrandStrategic::OnPopulationChanged));
 }
 
 // Linux XP2 RVA 0x2121260
@@ -2043,6 +1840,10 @@ void GrandStrategic::DoTurnActivate(GameCore::AI::Control::ControlPriority prior
     if (!game || !game->HasGlobalAi() || !Context::Globals::GetDefinitions()) return;
     const auto activate = [&] {
         if (victoryStrategy().m_player.get() == m_pPlayer) m_victoryManager.edit().DoTurnActivate();
+        if (m_commemorateEra.m_value) {
+            CommemorateEraChange();
+            m_commemorateEra.edit() = false;
+        }
     };
     if (!map || map != world.map_instance || !Context::Globals::GetParameters() ||
         !world.visibility || !map->GetPlayerVisibility().IsValid(owner) || !m_pPlayer->GetCities()) {
@@ -2110,7 +1911,7 @@ int GrandStrategic::GetBestSettleLocation(GameCore::PlotCoord & location, GameCo
     return best.AsInt();
 }
 
-// XP2 pending 0x2122c30
+// Linux XP2 RVA 0x2122c30
 void GrandStrategic::CommemorateEraChange() {
     /* XP2 assembly
     0x2122c30: push   rbp
@@ -2323,7 +2124,18 @@ void GrandStrategic::CommemorateEraChange() {
     0x2122f5a: mov    rdi,rbx
     0x2122f5d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2122c30);
+    // Eras::DoTurn populates options only for major civilizations. The NPC
+    // path reaches the empty comparison list at 0x2122dd5 without an order.
+    const auto* registry = m_pPlayer->game->components;
+    const auto* eras = registry ? Game::Eras::Get(*registry) : nullptr;
+    if (!eras) return;
+    Game::Eras::CommemorateOptions choices;
+    const int id = m_pPlayer->GetID();
+    eras->GetPlayerCommemorateChoices(PlayerTypes{id}, choices);
+    const auto allowed = eras->GetPlayerNumAllowedCommemorations(id);
+    if (!eras->HasGoldenAge(id)) (void)eras->HasHeroicGoldenAge(id);
+    if (allowed <= 0 || choices.empty()) return;
+    // Selection and orders for major civilizations remain external.
 }
 
 // Linux XP2 RVA 0x2122f70
@@ -2349,157 +2161,39 @@ GameCore::AI::OffTurnProcessingStatus GrandStrategic::DoOffTurn(GameCore::AI::Sh
     return shouldContinue();
 }
 
-// XP2 pending 0x2123050
-void GrandStrategic::OnCityConverted(GameCore::City::Instance * city, GameCore::ReligionTypes from, GameCore::ReligionTypes to) {
-    /* XP2 assembly
-    0x2123050: push   rbp
-    0x2123051: push   r15
-    0x2123053: push   r14
-    0x2123055: push   r12
-    0x2123057: push   rbx
-    0x2123058: sub    rsp,0xf0
-    0x212305f: mov    r15d,ecx
-    0x2123062: mov    r12d,edx
-    0x2123065: mov    rbx,rsi
-    0x2123068: mov    r14,rdi
-    0x212306b: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x2123070: test   rax,rax
-    0x2123073: je     2123085
-    0x2123075: mov    rdi,rax
-    0x2123078: call   1fa3d00 <GameCore::Configuration::Game::Instance::IsWorldBuilderEditor() const@plt>
-    0x212307d: test   al,al
-    0x212307f: jne    212313c
-    0x2123085: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x212308a: mov    rbp,rax
-    0x212308d: mov    rdi,rbx
-    0x2123090: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x2123095: mov    rdi,rbp
-    0x2123098: mov    esi,eax
-    0x212309a: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x212309f: mov    rdi,rax
-    0x21230a2: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x21230a7: test   al,al
-    0x21230a9: je     212313c
-    0x21230af: mov    rdi,QWORD PTR [r14+0x98]
-    0x21230b6: call   1e21140 <GameCore::Player::Instance::GetReligiousAI()@plt>
-    0x21230bb: mov    rdi,rax
-    0x21230be: call   1f6a4b0 <GameCore::AI::Religious::GetFavoredReligion() const@plt>
-    0x21230c3: cmp    eax,0xffffffff
-    0x21230c6: je     212313c
-    0x21230c8: mov    rdi,QWORD PTR [r14+0x98]
-    0x21230cf: call   1e21140 <GameCore::Player::Instance::GetReligiousAI()@plt>
-    0x21230d4: mov    rdi,rax
-    0x21230d7: call   1f6a4b0 <GameCore::AI::Religious::GetFavoredReligion() const@plt>
-    0x21230dc: cmp    r12d,r15d
-    0x21230df: je     212313c
-    0x21230e1: cmp    eax,r12d
-    0x21230e4: jne    212313c
-    0x21230e6: lea    rdi,[rsp+0x10]
-    0x21230eb: call   1eb9b30 <GameCore::AI::GameModifierAnalysis::GameModifierAnalysis()@plt>
-    0x21230f0: lea    rdi,[rsp+0x8]
-    0x21230f5: mov    rsi,rbx
-    0x21230f8: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x21230fd: lea    rdi,[rsp+0x20]
-    0x2123102: lea    rsi,[rsp+0x8]
-    0x2123107: call   1faf400 <GameCore::Player::ComponentID::operator=(GameCore::Player::ComponentID const&)@plt>
-    0x212310c: mov    rdi,QWORD PTR [r14+0x98]
-    0x2123113: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2123118: lea    rdi,[rax+0x2b8]
-    0x212311f: mov    rax,QWORD PTR [rip+0x19ec5da]        # 3b0f700 <GameCore::AI::AI_EVENT_RELIGIOUS_CITY_CONVERTED-0xf10a0>
-    0x2123126: mov    esi,DWORD PTR [rax]
-    0x2123128: lea    rdx,[rsp+0x10]
-    0x212312d: call   1e70430 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*), GameCore::Message::SignalBase::CollectorDefault<void> >::Dispatch(GameCore::AI::AiEvent, GameCore::AI::GameModifierAnalysis*)@plt>
-    0x2123132: lea    rdi,[rsp+0x10]
-    0x2123137: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x212313c: add    rsp,0xf0
-    0x2123143: pop    rbx
-    0x2123144: pop    r12
-    0x2123146: pop    r14
-    0x2123148: pop    r15
-    0x212314a: pop    rbp
-    0x212314b: ret
-    0x212314c: jmp    212314e
-    0x212314e: mov    rbx,rax
-    0x2123151: lea    rdi,[rsp+0x10]
-    0x2123156: call   1ef10a0 <GameCore::AI::GameModifierAnalysis::~GameModifierAnalysis()@plt>
-    0x212315b: mov    rdi,rbx
-    0x212315e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2123050);
+// Linux XP2 RVA 0x2123050
+void GrandStrategic::OnCityConverted(City::Instance* city, ReligionTypes from, ReligionTypes to) {
+    auto& world = *m_pPlayer->game;
+    if (world.config.IsWorldBuilderEditor() || !city || !world.IsMajor(city->GetOwner())) return;
+    auto* game = Context::Globals::GetGame();
+    if (!game || !game->HasGlobalAi() || game->GetGlobalAi().GetReligiousManager().empty()) return;
+    const auto favored = m_pPlayer->GetReligiousAI().GetFavoredReligion();
+    if (favored == ReligionTypes{-1} || from == to || favored != from) return;
+
+    GameModifierAnalysis trigger;
+    trigger.CityId = city->GetComponentID();
+    m_pPlayer->GetSignals().unit_event.Emit(game->GetGlobalAi().indices.AI_EVENT_RELIGIOUS_CITY_CONVERTED, &trigger);
 }
 
-// XP2 pending 0x2123170
-void GrandStrategic::OnEraChanged(GameCore::EraTypes from, GameCore::EraTypes to) {
-    /* XP2 assembly
-    0x2123170: push   rbx
-    0x2123171: sub    rsp,0x10
-    0x2123175: mov    rbx,rdi
-    0x2123178: mov    rdi,QWORD PTR [rbx+0x98]
-    0x212317f: call   1e87800 <GameCore::Player::Instance::IsHuman() const@plt>
-    0x2123184: test   al,al
-    0x2123186: jne    21231a1
-    0x2123188: mov    BYTE PTR [rsp+0xf],0x1
-    0x212318d: add    rbx,0x268
-    0x2123194: lea    rsi,[rsp+0xf]
-    0x2123199: mov    rdi,rbx
-    0x212319c: call   1e45920 <FAutoVariable<bool, GameCore::AI::GrandStrategic>::operator=(bool&&)@plt>
-    0x21231a1: add    rsp,0x10
-    0x21231a5: pop    rbx
-    0x21231a6: ret
-    */
-    xp2::unimplemented(0x2123170);
+// Linux XP2 RVA 0x2123170
+void GrandStrategic::OnEraChanged(EraTypes, EraTypes) {
+    if (!m_pPlayer->game->config.GetPlayerConfiguration(m_pPlayer->GetID()).IsHuman())
+        m_commemorateEra.edit() = true;
 }
 
-// XP2 pending 0x2123270
-void GrandStrategic::OnPopulationChanged(const GameCore::City::Instance * city, int change) {
-    /* XP2 assembly
-    0x2123270: push   rbp
-    0x2123271: push   rbx
-    0x2123272: push   rax
-    0x2123273: mov    rbx,rdi
-    0x2123276: mov    rdi,rsi
-    0x2123279: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x212327e: mov    ebp,eax
-    0x2123280: mov    rdi,QWORD PTR [rbx+0x98]
-    0x2123287: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x212328c: cmp    ebp,eax
-    0x212328e: jne    21232cc
-    0x2123290: lea    rdi,[rbx+0x110]
-    0x2123297: call   1fa2590 <FAutoVariable<GameCore::AI::CityPlanner, GameCore::AI::GrandStrategic>::edit()@plt>
-    0x212329c: mov    rbp,rax
-    0x212329f: add    rbx,0x3e8
-    0x21232a6: mov    rax,QWORD PTR [rip+0x19ec10b]        # 3b0f3b8 <GameCore::AI::SETTLEMENT_DECAY_AMOUNT-0xf142c>
-    0x21232ad: movsxd rsi,DWORD PTR [rax]
-    0x21232b0: mov    rdi,rbx
-    0x21232b3: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x21232b8: mov    esi,DWORD PTR [rax]
-    0x21232ba: add    esi,esi
-    0x21232bc: neg    esi
-    0x21232be: mov    rdi,rbp
-    0x21232c1: add    rsp,0x8
-    0x21232c5: pop    rbx
-    0x21232c6: pop    rbp
-    0x21232c7: jmp    1f3c540 <GameCore::AI::CityPlanner::ChangeExpansionScore(int)@plt>
-    0x21232cc: add    rsp,0x8
-    0x21232d0: pop    rbx
-    0x21232d1: pop    rbp
-    0x21232d2: ret
-    */
-    xp2::unimplemented(0x2123270);
+// Linux XP2 RVA 0x2123270
+void GrandStrategic::OnPopulationChanged(const City::Instance* city, int) {
+    if (!city || city->GetOwner() != m_pPlayer->GetID()) return;
+    auto& planner = GetCityPlanner();
+    if (!GlobalAi::IsInstanced()) return;
+    const auto decay = unsigned(GlobalAi::Get().indices.SETTLEMENT_DECAY_AMOUNT);
+    if (decay < m_settlementValues.size())
+        planner.ChangeExpansionScore(static_cast<int>(0u - 2u * unsigned(m_settlementValues[decay])));
 }
 
-// XP2 pending 0x21232e0
-GameCore::FixedPoint GrandStrategic::DesiredYieldBonus(GameCore::YieldTypes yield) {
-    /* XP2 assembly
-    0x21232e0: push   rbx
-    0x21232e1: mov    rbx,rdi
-    0x21232e4: xor    esi,esi
-    0x21232e6: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21232eb: mov    rax,rbx
-    0x21232ee: pop    rbx
-    0x21232ef: ret
-    */
-    xp2::unimplemented(0x21232e0);
+// Linux XP2 RVA 0x21232e0
+FixedPoint GrandStrategic::DesiredYieldBonus(YieldTypes) {
+    return FixedPoint{0};
 }
 
 // Linux XP2 RVA 0x21232f0

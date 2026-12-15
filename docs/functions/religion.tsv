@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x28c2cc0	GameCore::City::Religion::GetPlayer	tests/GameCore/Player/Religion.cpp lookup_and_state	implemented	Live owner religion view represents the player lookup
 0x28c2d00	GameCore::City::Religion::EditPlayer	tests/GameCore/Player/Religion.cpp construction	implemented	Requires a live city view and occupied player manager slot
 0x28c2d50	GameCore::City::Religion::DoConquest	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Caller supplies new parent and previous majority
-0x28c2da0	GameCore::City::Religion::RecomputeFollowers	tests/GameCore/Player/Religion.cpp allocation, change_effects	implemented	Synchronous envoy, signal, reporting and diplomacy consumers supplied
+0x28c2da0	GameCore::City::Religion::RecomputeFollowers	tests/GameCore/Player/Religion.cpp allocation, change_effects	implemented	Live city emits game city_changes_religion at 0x28c30eb or 0x28c317f before initiation. See tests/GameCore/AI/CityBuild.cpp StrategicLifetimeTest::strategicSignals. Standalone component subscribers and supplied effects retain their order.
 0x28c32f0	GameCore::City::Religion::ComputeReligiousMajority	tests/GameCore/Player/Religion.cpp majority_and_conquest	implemented	Supplied suzerain and adoption effect
 0x28c3420	GameCore::City::Religion::GetActivePantheon	tests/GameCore/Player/Religion.cpp pantheon_eligibility	implemented	Reads current owner's world state
 0x28c3440	GameCore::City::Religion::HasHolySite	tests/GameCore/Player/Religion.cpp outgoing_pressure	implemented	Supplied district and building definition order and presence
