@@ -28,8 +28,14 @@ tools that require optimization separate from routine verification. These
 testing rules leave production build options unchanged.
 
 Before a build, coordinate shared header edits and let them settle so all
-workers compile against a stable interface. If a tracked source or header
-changes during a build, inspect `tools/rebuild_cost.py` for potential stale
+workers compile against a stable interface. When adding an independent
+library source, check whether it will shift later 60-file unity batches.
+List new standalone modules in `cmake/StandaloneSources.cmake` before the
+first build to keep existing batches stable. Moving an existing source out
+of a batch can itself cause a large rebuild.
+
+If a tracked source or header changes during a build, inspect
+`tools/rebuild_cost.py` for potential stale
 objects after the build. Rebuild affected targets and rerun focused checks
 before relying on results when it reports a match.
 
@@ -40,7 +46,8 @@ they had known, and one practical change that would have saved time. Be
 specific. Write "none" for any point that does not apply.
 
 Build workers run `python3 -B tools/rebuild_cost.py` before handoff and
-report compile counts and any bottleneck. The coordinator should address
+report the checkout SHA, distinct objects, inherited and local rebuilds,
+repeats, stale matches and any bottleneck. The coordinator should address
 recurring causes. The default window starts at the last Git checkout in
 this worktree. Use `--since <Unix-seconds>` for a different start.
 Ninja records successful steps by output mtime. Failed steps and log
