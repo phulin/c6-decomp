@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy/Actions.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/City/Transfer.hpp"

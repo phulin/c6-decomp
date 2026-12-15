@@ -6,6 +6,7 @@
 
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Random.hpp"
 
 #include <cstdint>

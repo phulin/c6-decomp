@@ -4,7 +4,7 @@
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Message/Handle.hpp"
 
-namespace Simulation { struct City; }
+namespace Simulation { struct City; struct ZoningDefinition; }
 namespace Simulation::PlotYield { struct CityState; }
 namespace GameCore::Unit { struct Manager; }
 namespace GameCore::Game { struct Eras; }

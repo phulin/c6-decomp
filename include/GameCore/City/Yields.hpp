@@ -4,6 +4,7 @@
 #include "GameCore/City/YieldPerTerrainType.hpp"
 #include "GameCore/District/AdjacencyBonusMirror.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Player/Religion.hpp"
 
 #include <cstdint>

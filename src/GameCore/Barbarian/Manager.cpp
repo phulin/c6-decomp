@@ -22,6 +22,7 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"

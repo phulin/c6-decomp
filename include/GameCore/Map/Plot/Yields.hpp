@@ -6,7 +6,6 @@
 #include "Simulation/PlotYield/PropertyMap.hpp"
 #include "GameCore/Map/Improvement/Instance.hpp"
 
-#include "GameCore/Player/Culture.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/City/DynamicAdjacencyBonus.hpp"
 #include "GameCore/City/WorkerCityID.hpp"

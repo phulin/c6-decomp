@@ -6,6 +6,7 @@
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/PlayerManager.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/City/Founding.hpp"

@@ -103,6 +103,7 @@
 #include "GameCore/Definition/Building_YieldChange.hpp"
 #include "GameCore/Definition/Building_GreatPersonPoint.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Training.hpp"

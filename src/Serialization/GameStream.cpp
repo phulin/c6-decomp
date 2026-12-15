@@ -4,6 +4,7 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "Simulation/TurnEffects.hpp"

@@ -19,8 +19,7 @@ void check(bool condition, const char* message) {
 }
 
 template<class Graph>
-Graph graph() {
-    Graph game;
+Graph& setup_graph(Graph& game) {
     game.definitions = {{100, 0}, {60, 1}, {40, 0}, {20, 2}};
     Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3, true, -256, {0}}});
     using Type = typename decltype(game.iteration)::value_type;
@@ -31,10 +30,10 @@ Graph graph() {
 }
 
 struct Fixture {
-    GameCore::Game::Techs technologies = graph<GameCore::Game::Techs>();
-    GameCore::Game::Culture civic_graph = graph<GameCore::Game::Culture>();
-    GameCore::Player::Techs techs{technologies};
-    GameCore::Player::Culture culture{civic_graph};
+    GameCore::Game::Techs technologies;
+    GameCore::Game::Culture civic_graph;
+    GameCore::Player::Techs techs{setup_graph(technologies)};
+    GameCore::Player::Culture culture{setup_graph(civic_graph)};
     research::ResearchEffects effects{};
     civics::CivicEffects civic_effects{};
     GameCore::Random gameplay;

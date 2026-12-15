@@ -1,4 +1,5 @@
 #include "GameCore/Player/Operations/Manager.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Congress/Manager.hpp"

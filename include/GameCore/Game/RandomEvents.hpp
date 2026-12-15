@@ -5,6 +5,7 @@
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "Simulation/Component.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "Simulation/Economic.hpp"
 #include "GameCore/Player/Processor.hpp"
 
 #include <array>

@@ -12,7 +12,7 @@
 #include "GameCore/City/WorkerCityID.hpp"
 #include "Simulation/Economic.hpp"
 #include "GameCore/Unit/Movement.hpp"
-#include "GameCore/Player/Techs.hpp"
+#include "Simulation/ResearchEffects.hpp"
 
 #include <optional>
 #include <set>

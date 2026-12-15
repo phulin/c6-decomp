@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/City/Transfer.hpp"

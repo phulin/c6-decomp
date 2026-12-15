@@ -10,6 +10,8 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Message/Handle.hpp"
+#include "Simulation/Economic.hpp"
+#include "Simulation/ResearchEffects.hpp"
 
 #include <EASTL/vector.h>
 #include <array>

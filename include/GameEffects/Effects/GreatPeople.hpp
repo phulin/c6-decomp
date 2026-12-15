@@ -8,6 +8,7 @@
 #include "GameCore/Game/GreatPeople.hpp"
 
 namespace GameCore::Unit { struct Instance; }
+namespace Simulation { struct CityYields; }
 namespace Simulation::RangedOperations { struct Actor; }
 
 namespace GameEffects::Effects {

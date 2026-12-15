@@ -8,7 +8,6 @@
 
 #include <EASTL/vector.h>
 
-#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
