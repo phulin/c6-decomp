@@ -46,4 +46,60 @@ template<class Collection>
     return HashToIndex(hash, definitions);
 }
 
+// Typed definition fields resolve the current GameCore repository.
+OStream& operator<<(OStream&, const GameCore::CommemorationTypes&);
+IStream& operator>>(IStream&, GameCore::CommemorationTypes&);
+OStream& operator<<(OStream&, const GameCore::LoyaltyLevels&);
+IStream& operator>>(IStream&, GameCore::LoyaltyLevels&);
+OStream& operator<<(OStream&, const GameCore::SecretSocietyTypes&);
+IStream& operator>>(IStream&, GameCore::SecretSocietyTypes&);
+OStream& operator<<(OStream&, const GameCore::CoastalLowlandTypes&);
+IStream& operator>>(IStream&, GameCore::CoastalLowlandTypes&);
+OStream& operator<<(OStream&, const GameCore::NamedDesertTypes&);
+IStream& operator>>(IStream&, GameCore::NamedDesertTypes&);
+OStream& operator<<(OStream&, const GameCore::NamedMountainTypes&);
+IStream& operator>>(IStream&, GameCore::NamedMountainTypes&);
+OStream& operator<<(OStream&, const GameCore::NamedRiverTypes&);
+IStream& operator>>(IStream&, GameCore::NamedRiverTypes&);
+OStream& operator<<(OStream&, const GameCore::NamedVolcanoTypes&);
+IStream& operator>>(IStream&, GameCore::NamedVolcanoTypes&);
+OStream& operator<<(OStream&, const GameCore::RandomEventTypes&);
+IStream& operator>>(IStream&, GameCore::RandomEventTypes&);
+OStream& operator<<(OStream&, const GameCore::DiscussionTypes&);
+IStream& operator>>(IStream&, GameCore::DiscussionTypes&);
+OStream& operator<<(OStream&, const GameCore::RockBandResultTypes&);
+IStream& operator>>(IStream&, GameCore::RockBandResultTypes&);
+OStream& operator<<(OStream&, const GameCore::DeforestationTypes&);
+IStream& operator>>(IStream&, GameCore::DeforestationTypes&);
+OStream& operator<<(OStream&, const GameCore::DeforestationEffectTypes&);
+IStream& operator>>(IStream&, GameCore::DeforestationEffectTypes&);
+OStream& operator<<(OStream&, const GameCore::MinorCivBonusTypes&);
+IStream& operator>>(IStream&, GameCore::MinorCivBonusTypes&);
+OStream& operator<<(OStream&, const GameCore::AgendaTypes&);
+IStream& operator>>(IStream&, GameCore::AgendaTypes&);
+OStream& operator<<(OStream&, const GameCore::GovernmentTypes&);
+IStream& operator>>(IStream&, GameCore::GovernmentTypes&);
+OStream& operator<<(OStream&, const GameCore::PolicyTypes&);
+IStream& operator>>(IStream&, GameCore::PolicyTypes&);
+OStream& operator<<(OStream&, const GameCore::UnitAbilityTypes&);
+IStream& operator>>(IStream&, GameCore::UnitAbilityTypes&);
+OStream& operator<<(OStream&, const GameCore::GreatWorkTypes&);
+IStream& operator>>(IStream&, GameCore::GreatWorkTypes&);
+OStream& operator<<(OStream&, const GameCore::QuestTypes&);
+IStream& operator>>(IStream&, GameCore::QuestTypes&);
+OStream& operator<<(OStream&, const GameCore::WMDTypes&);
+IStream& operator>>(IStream&, GameCore::WMDTypes&);
+OStream& operator<<(OStream&, const GameCore::AI::DiplomaticActions&);
+IStream& operator>>(IStream&, GameCore::AI::DiplomaticActions&);
+OStream& operator<<(OStream&, const GameCore::HappinessTypes&);
+IStream& operator>>(IStream&, GameCore::HappinessTypes&);
+OStream& operator<<(OStream&, const GameCore::UnitOperationTypes&);
+IStream& operator>>(IStream&, GameCore::UnitOperationTypes&);
+OStream& operator<<(OStream&, const GameCore::DiplomaticVisibilitySources&);
+IStream& operator>>(IStream&, GameCore::DiplomaticVisibilitySources&);
+OStream& operator<<(OStream&, const GameCore::CivilizationTypes&);
+IStream& operator>>(IStream&, GameCore::CivilizationTypes&);
+OStream& operator<<(OStream&, const GameCore::UnitPromotionClassTypes&);
+IStream& operator>>(IStream&, GameCore::UnitPromotionClassTypes&);
+
 } // namespace Serialization

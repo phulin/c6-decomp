@@ -1,4 +1,9 @@
 #include "Serialization/Hash.hpp"
+#include "Serialization/CultureStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
 
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
@@ -130,7 +135,151 @@ void wire_format() {
 }
 } // namespace
 
+namespace GameCore::Definition {
+
+struct RepositoryTest {
+    GameCore::AI::ValueManager trade{};
+    static constexpr std::uint32_t key = 0x86f5f49eu;
+
+    template<class Enum, class Row>
+    void typed(DefinitionCollectionWithTypeIndex<Row>& rows, void (Row::*setType)(const char*)) {
+        static_assert(sizeof(Enum) == 4);
+        auto add = [&](const char* value) {
+            auto row = std::make_unique<Row>();
+            ((*row).*setType)(value);
+            row->SetCollectionIndex(rows.GetCount());
+            rows.push_back(std::move(row));
+        };
+        add("POLICY_B");
+        add("POLICY_A");
+        const auto one = static_cast<Enum>(1);
+        const auto known = static_cast<Enum>(key);
+        const auto missing = static_cast<Enum>(-1);
+        std::stringstream bytes;
+        Serialization::OStream out{bytes, trade, {}};
+        Serialization::IStream in{bytes, trade, {}};
+        check(&(out << one << known << static_cast<Enum>(2) << missing) == &out &&
+              bytes.str() == std::string("\x9e\xf4\xf5\x86\x9e\xf4\xf5\x86"
+                                         "\xff\xff\xff\xff\xff\xff\xff\xff", 16),
+              "typed index, existing high hash, count boundary and sentinel");
+        Enum value{};
+        check(&(in >> value) == &in && value == one && bytes.tellg() == 4, "typed round trip");
+        rows.clear();
+        add("POLICY_A");
+        add("POLICY_B");
+        in >> value;
+        check(value == static_cast<Enum>(0), "typed read follows reordered definitions");
+        Enum other{};
+        in >> value >> other;
+        check(value == missing && other == missing && bytes.tellg() == 16, "typed missing rows");
+        bytes.write("\x01\0\0\0\x78\x56\x34", 7);
+        in >> value;
+        check(value == one, "typed small input key");
+        try {
+            in >> value;
+            throw std::logic_error("accepted truncated typed field");
+        } catch (const std::runtime_error&) {
+            check(bytes.fail() && value == one, "short read preserves destination");
+        }
+        std::ostream failed(nullptr);
+        Serialization::OStream blocked{failed, trade, {}};
+        try {
+            blocked << one;
+            throw std::logic_error("accepted failed typed write");
+        } catch (const std::runtime_error&) {
+            check(failed.fail(), "typed output failure");
+        }
+    }
+
+    void policy_slot() {
+        Simulation::Policies::Rules rules;
+        rules.policies.resize(2);
+        rules.policies[0].hash = 0x1ffca524u;
+        rules.policies[1].hash = key;
+        // The repository now has the reverse order of the culture catalog.
+        std::stringstream bytes;
+        Serialization::OStream out{bytes, trade, {}};
+        Serialization::IStream in{bytes, trade, {}};
+        Simulation::Research::Stream::WriteSlot(bytes, rules, {3, 1});
+        PolicyTypes policy{};
+        int slot{};
+        in >> policy;
+        Simulation::MessageStream::Read(bytes, slot);
+        check(policy == static_cast<PolicyTypes>(0) && slot == 3, "read policy from culture slot");
+        out << static_cast<PolicyTypes>(1);
+        Simulation::MessageStream::Write(bytes, 4);
+        Simulation::Policies::Slot restored;
+        Simulation::Research::Stream::ReadSlot(bytes, rules, restored);
+        check(restored == Simulation::Policies::Slot{4, 0} && bytes.tellg() == 16,
+              "culture slot resolves typed policy hash");
+    }
+
+    void streams() {
+        Simulation::Test::DefinitionContext fixture;
+        fixture.context.m_pkDefinitions = std::make_unique<Repository>();
+        auto& repo = *fixture.context.m_pkDefinitions;
+        typed<GameCore::CommemorationTypes>(repo.m_CommemorationTypeDefinitions,
+            &CommemorationType::SetCommemorationType);
+        typed<GameCore::LoyaltyLevels>(repo.m_LoyaltyLevelDefinitions,
+            &LoyaltyLevel::SetLoyaltyLevelType);
+        typed<GameCore::SecretSocietyTypes>(repo.m_SecretSocietyDefinitions,
+            &SecretSociety::SetSecretSocietyType);
+        typed<GameCore::CoastalLowlandTypes>(repo.m_CoastalLowlandDefinitions,
+            &CoastalLowland::SetCoastalLowlandType);
+        typed<GameCore::NamedDesertTypes>(repo.m_NamedDesertDefinitions,
+            &NamedDesert::SetNamedDesertType);
+        typed<GameCore::NamedMountainTypes>(repo.m_NamedMountainDefinitions,
+            &NamedMountain::SetNamedMountainType);
+        typed<GameCore::NamedRiverTypes>(repo.m_NamedRiverDefinitions,
+            &NamedRiver::SetNamedRiverType);
+        typed<GameCore::NamedVolcanoTypes>(repo.m_NamedVolcanoDefinitions,
+            &NamedVolcano::SetNamedVolcanoType);
+        typed<GameCore::RandomEventTypes>(repo.m_RandomEventDefinitions,
+            &RandomEvent::SetRandomEventType);
+        typed<GameCore::DiscussionTypes>(repo.m_DiscussionDefinitions,
+            &Discussion::SetDiscussionType);
+        typed<GameCore::RockBandResultTypes>(repo.m_Unit_RockbandResult_XP2Definitions,
+            &Unit_RockbandResult_XP2::SetResultType);
+        typed<GameCore::DeforestationTypes>(repo.m_DeforestationLevelDefinitions,
+            &DeforestationLevel::SetDeforestationType);
+        typed<GameCore::DeforestationEffectTypes>(repo.m_DeforestationEffectDefinitions,
+            &DeforestationEffect::SetDeforestationEffectType);
+        typed<GameCore::MinorCivBonusTypes>(repo.m_MinorCivBonusDefinitions,
+            &MinorCivBonus::SetMinorCivBonusType);
+        typed<GameCore::AgendaTypes>(repo.m_AgendaDefinitions,
+            &Agenda::SetAgendaType);
+        typed<GameCore::GovernmentTypes>(repo.m_GovernmentDefinitions,
+            &Government::SetGovernmentType);
+        typed<GameCore::PolicyTypes>(repo.m_PolicyDefinitions,
+            &Policy::SetPolicyType);
+        typed<GameCore::UnitAbilityTypes>(repo.m_UnitAbilityDefinitions,
+            &UnitAbility::SetUnitAbilityType);
+        typed<GameCore::GreatWorkTypes>(repo.m_GreatWorkDefinitions,
+            &GreatWork::SetGreatWorkType);
+        typed<GameCore::QuestTypes>(repo.m_QuestDefinitions,
+            &Quest::SetQuestType);
+        typed<GameCore::WMDTypes>(repo.m_WMDDefinitions,
+            &WMD::SetWeaponType);
+        typed<GameCore::AI::DiplomaticActions>(repo.m_DiplomaticActionDefinitions,
+            &DiplomaticAction::SetDiplomaticActionType);
+        typed<GameCore::HappinessTypes>(repo.m_HappinessDefinitions,
+            &Happiness::SetHappinessType);
+        typed<GameCore::UnitOperationTypes>(repo.m_UnitOperationDefinitions,
+            &UnitOperation::SetOperationType);
+        typed<GameCore::DiplomaticVisibilitySources>(repo.m_DiplomaticVisibilitySourceDefinitions,
+            &DiplomaticVisibilitySource::SetVisibilitySourceType);
+        typed<GameCore::CivilizationTypes>(repo.m_CivilizationDefinitions,
+            &Civilization::SetCivilizationType);
+        typed<GameCore::UnitPromotionClassTypes>(repo.m_UnitPromotionClassDefinitions,
+            &UnitPromotionClass::SetPromotionClassType);
+        policy_slot();
+    }
+};
+
+} // namespace GameCore::Definition
+
 int main() {
+    GameCore::Definition::RepositoryTest{}.streams();
     wire_format();
     catalog<Agenda>();
     catalog<AiOperationType>();
