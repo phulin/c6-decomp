@@ -7,15 +7,17 @@ namespace GameEffects::Effects {
 
 class ActivateVolcanoes : public GameEffects::Effects::GameEffect {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(Game&) override;
-    bool Remove(Game&) override;
-    virtual ~ActivateVolcanoes();
-    explicit ActivateVolcanoes(Simulation::Modifiers::WorldBindings&);
-    using GameEffects::Effects::GameEffect::Apply;
-    using GameEffects::Effects::GameEffect::Remove;
+    ActivateVolcanoes();
+    ~ActivateVolcanoes() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using GameEffect::Apply;
+    using GameEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GameReference) override;
+    bool Remove(GameReference) override;
+
 private:
     int m_Percentage;  // 0x8
 };

@@ -1,3 +1,5 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameEffects/Effects/AllianceEffect.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -47,12 +49,16 @@ void properties(Effect& effect, Target& target, Bindings& bindings, const Simula
     GameEffects::ObjectPool pool;
     GameEffects::Instance game(pool);
     auto initialize = [&](const Definition& definition) {
-        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance>)
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance> ||
+                      std::is_same_v<Effect, GameEffects::Effects::AssignGameProperty>)
             return effect.Initialize({game, std::make_shared<DefinitionRef>(definition), subject});
         else return effect.Initialize(definition);
     };
     auto&& reference = [&]() -> decltype(auto) {
-        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance>) return &target;
+        if constexpr (std::is_same_v<Effect, GameEffects::Effects::AssignGameProperty>)
+            return GameCore::Context::Globals::EditGame();
+        else if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> ||
+                           std::is_same_v<Target, GameCore::District::Instance>) return &target;
         else return (target);
     }();
     check(initialize(arguments({})) && !effect.Apply(reference) && effect.Remove(reference) && map.empty(),
@@ -82,7 +88,8 @@ void properties(Effect& effect, Target& target, Bindings& bindings, const Simula
           !effect.Apply(reference) && !effect.Remove(reference) &&
           std::string_view(map.at(key).AsString()) == "123", "null prefix leaves the value alone");
     auto factory = [&]() -> std::optional<Simulation::Modifiers::EffectFactory> {
-        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance>) {
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance> ||
+                      std::is_same_v<Effect, GameEffects::Effects::AssignGameProperty>) {
             ModifierRegistry registry;
             BindFactory(registry, game, std::make_shared<GameEffects::Factories::EffectFactory<Effect>>());
             return *registry.effects.at(0);
@@ -120,7 +127,7 @@ void property_effects() {
     GameEffects::Effects::AssignDistrictProperty district;
     GameEffects::Effects::AssignUnitProperty unit;
     GameEffects::Effects::AssignPlayerProperty owner(world);
-    GameEffects::Effects::AssignGameProperty game(world);
+    GameEffects::Effects::AssignGameProperty game;
     check(city.Initialize(arguments({})) && !city.Apply(f.city) &&
           std::ranges::any_of(f.city.archive.variables, [&](const auto& variable) {
               return variable.value == &f.city.GetDynamicProperties() && variable.dirty;
@@ -131,7 +138,13 @@ void property_effects() {
     properties(district, *f.district.native, bindings, f.objects.MakeObject(f.district.native));
     properties(unit, f.unit, bindings, f.objects.MakeObject(&f.unit));
     properties(owner, player, world, f.objects.MakeObject(&player));
+    auto* context = GameCore::Context::Globals::ms_pkCurrentContext;
+    Simulation::Test::DefinitionContext live{f.game};
+    GameCore::Game::Instance active;
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
     properties(game, f.game, world, ev::MakeGameObject(f.objects, 0, 0));
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
+    GameCore::Context::Globals::ms_pkCurrentContext = context;
     player.dirty_properties = nullptr;
     int out = 5;
     check(GameEffects::LexicalConversion::Convert(" -021.5", out) && out == -21, "decimal stoi");

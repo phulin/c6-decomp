@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameEffects/Effects/Treasury.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -18,22 +19,32 @@ void CheckEffects() {
     Simulation::Test::PlayerAmountFixture live;
     auto& t = live.upkeep.treasury;
     t.SetGoldBalance(100 * gold);
-    GameEffects::Effects::AdjustMultiplyTreasury multiply;
-    Check(multiply.Initialize(-1) && !multiply.Apply(t) && !multiply.SupportsRemove() &&
-          !multiply.Remove(t) && t.GetGoldBalance() == 99 * gold,
+    using namespace GameEffects::Effects;
+    using Simulation::Test::CreateAmount;
+    auto multiply = CreateAmount<AdjustMultiplyTreasury>(live, "-0.00390625");
+    Check(!multiply->Apply(live.recipient, 1) && !multiply->SupportsRemove() &&
+          !multiply->Remove(live.recipient, 1) && t.GetGoldBalance() == 99 * gold,
           "multiply floors the percent, mutates once and returns false");
-    Check(multiply.Initialize(std::nullopt) && !multiply.Apply(t) && t.GetGoldBalance() == 99 * gold,
-          "missing amount resets multiplier");
-    GameEffects::Effects::AdjustPlayerGoldInterestPercent interest;
-    Check(interest.Initialize(640) && interest.Apply(t) && t.GetGoldInterestPercent() == 640 &&
-          t.GetGoldYield({}) == 633 && interest.Remove(t) && !t.GetGoldInterestPercent(),
+    live.definition->arguments.clear();
+    Check(multiply->Initialize(live.params) && !multiply->Apply(live.recipient, 1) &&
+          t.GetGoldBalance() == 99 * gold, "missing amount resets multiplier");
+    auto interest = CreateAmount<AdjustPlayerGoldInterestPercent>(live, "2.5", "Percent");
+    live.definition->arguments.clear();
+    Check(interest->Apply(live.recipient, 2) && t.GetGoldInterestPercent() == 640 &&
+          t.GetGoldYield({}) == 633 && interest->Remove(live.recipient, 2) && !t.GetGoldInterestPercent(),
           "interest keeps fractions and removes the same percentage");
-    GameEffects::Effects::AdjustGoldDispersal dispersal;
-    Check(dispersal.Initialize(-1, gold) && dispersal.Apply(t) && dispersal.Remove(t) &&
+    auto dispersal = CreateAmount<AdjustGoldDispersal>(live, "1");
+    Check(dispersal->Apply(live.recipient, 3) && dispersal->Remove(live.recipient, 3) &&
           t.dispersal_gold_q8.empty(), "missing improvement skips both changes");
-    Check(dispersal.Initialize(3, gold + 255) && dispersal.Apply(t) &&
-          t.GetGoldDispersalForImprovmenet(3) == gold && dispersal.Remove(t) &&
-          !t.GetGoldDispersalForImprovmenet(3), "dispersal adds whole gold to one improvement");
+    auto row = std::make_unique<GameCore::Definition::Improvement>();
+    row->SetImprovementType("IMPROVEMENT_BARBARIAN_CAMP");
+    row->SetCollectionIndex(3);
+    const_cast<GameCore::Definition::ImprovementCollection&>(GameCore::Definitions::GetImprovementDefinitions()).push_back(std::move(row));
+    live.definition->arguments.emplace_back("Improvement", "IMPROVEMENT_BARBARIAN_CAMP");
+    live.definition->arguments.front().value = "1.99609375";
+    Check(dispersal->Initialize(live.params) && dispersal->Apply(live.recipient, 3) &&
+          t.GetGoldDispersalForImprovmenet(3) == gold && dispersal->Remove(live.recipient, 3) &&
+          !t.GetGoldDispersalForImprovmenet(3) && !live.gameplay.calls, "whole gold for one improvement");
     auto units = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustUnitMaintenanceDiscount>(live, "1.00390625");
     auto wmd = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustWMDMaintenanceModifier>(live, "33.02734375");
     auto upgrade = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(live, "-1.00390625");
@@ -54,7 +65,3 @@ void CheckEffects() {
 int main() {
     CheckEffects();
 }
-
-// XP2 test 0x2491670 AdjustMultiplyTreasury::AdjustMultiplyTreasury
-// XP2 test 0x24961f0 AdjustPlayerGoldInterestPercent::AdjustPlayerGoldInterestPercent
-// XP2 test 0x248d580 AdjustGoldDispersal::AdjustGoldDispersal

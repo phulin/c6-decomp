@@ -157,6 +157,7 @@ struct Instance {
     Simulation::Initialization::Hash controller = Simulation::Initialization::none;
     Simulation::PlotCoord goal{-9999, -9999};
     Simulation::Initialization::Id air_slot_modifier = 0;
+    void ChangeAirSlotModifier(int delta);
     bool religious_heal_after_action = false;
     bool ignore_resource_maintenance = false, hidden_visibility_forfeited = false;
     bool hidden_before_forfeit = false;

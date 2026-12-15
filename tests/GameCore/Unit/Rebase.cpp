@@ -175,11 +175,13 @@ void slots() {
     check(CaptureDefinition{false, true, -2}.GetAirSlots() == -2, "signed improvement slots");
     Fixture f;
     auto& member = f.air();
-    member.extra_air_slots = 3;
+    GameCore::Unit::Instance carrier{};
+    member.carrier = &carrier;
+    carrier.air_slot_modifier = 3;
     check(member.GetComponentID() == f.aircraft && !member.GetAirSlots(), "missing definition");
     member.definition_air_slots = 2;
     check(member.GetAirSlots() == 5, "unit definition and extra slots");
-    member.extra_air_slots = INT32_MAX;
+    carrier.air_slot_modifier = INT32_MAX;
     check(member.GetAirSlots() == INT32_MIN + 1, "unit slot overflow");
 }
 

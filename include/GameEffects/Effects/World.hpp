@@ -1,6 +1,6 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "String/Basic.hpp"
 
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
@@ -9,13 +9,13 @@
 namespace GameCore::Definition { struct Building_XP2; }
 namespace Simulation::Religion { struct FoundingEffects; }
 namespace Simulation::SpyOperations { struct CityMissionRules; }
-namespace Simulation::World { struct Effects; }
-namespace GameCore::Game { struct Archaeology; }
 namespace GameCore::Game::Climate { struct Manager; }
 namespace Simulation::MeleeOperations { struct Conquest; }
 namespace GameCore::Map::Terrain { struct Builder; }
 
 namespace Simulation::Modifiers {
+
+Initialization::Initializer* GameSession(GameEffects::GameReference);
 
 struct WorldBindings {
     GameCore::Map::Terrain::Builder& terrain;
@@ -24,8 +24,6 @@ struct WorldBindings {
     std::span<const std::string> yield_types{};
     MeleeOperations::Conquest* conquest = nullptr;
     std::span<const GameCore::Definition::Building_XP2> buildings{};
-    World::Effects* world_effects = nullptr;
-    std::span<const GameCore::Definition::RealismSetting* const> realism{};
 
     std::span<const GameCore::Definition::HeroClass* const> hero_classes{};
 
@@ -58,39 +56,29 @@ protected:
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434320
-struct GameEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    using Game = GameCore::Game::Archaeology;
-    explicit GameEffect(Simulation::Modifiers::WorldBindings& data);
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(Game&) = 0;
-    virtual bool Remove(Game&);
-protected:
-    Simulation::Modifiers::WorldBindings& data_;
-
-public:
-    // XP2 declaration 0x248d020
-    static void Construct();
+struct GameEffect : public BaseEffect {
+    GameEffect();
+    bool Apply(const ModifierObjectReference&, int) override;
+    virtual bool Apply(GameReference) = 0;
+    bool Remove(const ModifierObjectReference&, int) override;
+    virtual bool Remove(GameReference);
 };
 
-// Linux XP2 RVA 0x2434de0 0x2434e10
-class TriggerGameMechanic final : public GameEffect {
+// Linux XP2 RVA 0x2434de0 0x2434e10 0x24fb2f0
+class TriggerGameMechanic : public GameEffect {
 public:
-    using GameEffect::GameEffect;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
     using GameEffect::Apply;
     using GameEffect::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(Game&) override;
-    bool Remove(Game&) override;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GameReference) override;
+    bool Remove(GameReference) override;
     bool SupportsRemove() const override;
-private:
-    std::string name_;
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24fb2f0
-    static void Construct();
+private:
+    GameCore::LocalizationString m_MechanicName;
 };
 
 // Linux XP2 RVA 0x24325b0 0x24a2220
@@ -140,39 +128,32 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434300
-struct ExploreEntireMap final : Simulation::Modifiers::PlayerEffectAdapter {
-    using PlayerEffectAdapter::PlayerEffectAdapter;
-    using PlayerEffectAdapter::Apply;
-    using PlayerEffectAdapter::Remove;
-    static std::string_view GetTypeName();
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
-    bool SupportsRemove() const override;
+// Linux XP2 RVA 0x2434300 0x24e1440
+struct ExploreEntireMap : public PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e1440
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
 };
 
-// Linux XP2 RVA 0x24372e0
-class AddSequesteredCarbon final : public Simulation::Modifiers::PlayerEffectAdapter {
+// Linux XP2 RVA 0x24372e0 0x25e23a0
+class AddSequesteredCarbon : public PlayerEffect {
 public:
-    using PlayerEffectAdapter::PlayerEffectAdapter;
-    using PlayerEffectAdapter::Apply;
-    using PlayerEffectAdapter::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
-private:
-    Simulation::Modifiers::Id amount_ = 0;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e23a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
 } // namespace GameEffects::Effects
@@ -186,23 +167,19 @@ PlotCoord GetAdjacentPlotAtDistance(PlotCoord origin, Id direction, Id distance,
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2434b40
-class MapRemoveCliffsInDirection final : public Simulation::Modifiers::ObjectEffectAdapter {
+// Linux XP2 RVA 0x2434b40 0x24f4bb0
+class MapRemoveCliffsInDirection : public BaseEffect {
 public:
-    explicit MapRemoveCliffsInDirection(Simulation::Modifiers::WorldBindings& data);
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-private:
-    Simulation::Modifiers::WorldBindings& data_;
-    Simulation::Modifiers::Id radius_ = 0;
-    std::uint32_t directions_ = 0;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f4bb0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+private:
+    int m_iRadius;
+    unsigned int m_uiDirectionMask;
 };
 
 } // namespace GameEffects::Effects

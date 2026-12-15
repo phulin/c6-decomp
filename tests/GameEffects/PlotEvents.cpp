@@ -1,3 +1,6 @@
+#include "GameEffects/Effects/AdjustGameProperty.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -368,17 +371,22 @@ void deaths() {
           {{"Chance", "20"}, {"Index", "1"}, {"Scaling", "SCALING_HALF"}});
     check(f.leaf(event, "chance")->IsMet() == (death->GetRandomValue(1) <= 40), "saved scaled roll");
 
-    ResourceClimate fuel;
-    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
-    WorldBindings world{f.b, climate};
+    auto* context = GameCore::Context::Globals::ms_pkCurrentContext;
+    Test::DefinitionContext live{f.game};
+    GameCore::Game::Instance active;
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+    GameEffects::Instance effects(f.objects.pool);
     auto def = f.definition({{"Amount", "1"}, {"Key", "GAME_NUMBER_OF_ZOMBIE_DEATHS"}});
-    auto effect = world.Factory(1, "EFFECT_ADJUST_GAME_PROPERTY")->create(def, f.player);
+    auto effect = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustGameProperty>{}.Create(
+        {effects, std::make_shared<DefinitionRef>(def), f.player});
     auto& properties = f.game.EditDynamicProperties();
     auto key = GameCore::Utilities::MakeHash("GAME_NUMBER_OF_ZOMBIE_DEATHS");
-    check(effect && effect->apply(event, 1) && properties.GetVariant(key).AsInt() == 1, "game property");
+    check(effect && effect->Apply(event, 1) && properties.GetVariant(key).AsInt() == 1, "game property");
     properties.SetVariant(key, INT32_MAX);
-    check(effect->apply(event, 1) && properties.GetVariant(key).AsInt() == INT32_MIN &&
-          effect->remove(event, 1) && properties.GetVariant(key).AsInt() == INT32_MAX, "wrapping change");
+    check(effect->Apply(event, 1) && properties.GetVariant(key).AsInt() == INT32_MIN &&
+          effect->Remove(event, 1) && properties.GetVariant(key).AsInt() == INT32_MAX, "wrapping change");
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
+    GameCore::Context::Globals::ms_pkCurrentContext = context;
     collection.reset();
     combat();
     check(signals.combat_occurred.Empty() && f.gameplay == expected, "listener teardown and no rerolls");

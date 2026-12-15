@@ -1,3 +1,11 @@
+#include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Building_XP2.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/Player/CultureRows.hpp"
 #include "Simulation/TurnUnit.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
@@ -25,81 +33,108 @@ void check(bool condition, const char* why) {
     if (!condition) throw std::runtime_error(why);
 }
 
+using namespace GameEffects::Effects;
+using Live = Simulation::Test::PlayerAmountFixture;
+
+template<class T>
+GameEffects::ModifierEffectReference product(Live& live, Simulation::Modifiers::ModifierArguments args) {
+    live.definition->arguments = std::move(args);
+    auto effect = GameEffects::Factories::EffectFactory<T>{}.Create(live.params);
+    check(effect && !effect->Apply(live.owner, 1) && !effect->Remove(live.owner, 1), "invalid subject");
+    live.definition->arguments.clear();
+    return effect;
+}
+
 void district_traits() {
-    const std::string features[]{"FEATURE_MARSH", "FEATURE_FOREST", "FEATURE_JUNGLE"};
-    const std::string civics[]{"CIVIC_MEDIEVAL_FAIRES"};
-    Simulation::Modifiers::ModifierArguments values{{"FeatureType", "FEATURE_FOREST"}};
-    GameEffects::ArgumentProcessor args(values, {});
-    GameCore::Player::Culture culture{nullptr};
-    GameEffects::Effects::AdjustFeaturePrereq unlock;
-    check(unlock.Initialize(args, features, civics) && unlock.civic == -1 && unlock.Apply(culture) &&
-          culture.feature_unlocks.empty(), "missing civic succeeds without changing unlocks");
-    values.emplace_back("CivicType", "CIVIC_MEDIEVAL_FAIRES");
-    check(unlock.Initialize(args, features, civics) && unlock.Apply(culture) && !unlock.SupportsRemove() &&
-          !unlock.Remove() && culture.feature_unlocks == decltype(culture.feature_unlocks){Unlock(1, 0)},
-          "Vietnam woods unlock is permanent");
-    values.front().value = "UNKNOWN";
-    check(unlock.Initialize(args, features, civics) && unlock.Apply(culture) &&
+    Live live;
+    const auto& player = live.recipient;
+    auto& culture = live.upkeep.culture;
+    const char* features[]{"FEATURE_MARSH", "FEATURE_FOREST", "FEATURE_JUNGLE"};
+    for (int i = 0; i < 3; ++i) {
+        auto row = std::make_unique<GameCore::Definition::Feature>();
+        row->SetFeatureType(features[i]);
+        row->SetCollectionIndex(i);
+        const_cast<GameCore::Definition::FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions()).push_back(std::move(row));
+    }
+    auto civic = std::make_unique<GameCore::Definition::Civic>();
+    civic->SetCivicType("CIVIC_MEDIEVAL_FAIRES");
+    civic->SetCollectionIndex(0);
+    const_cast<GameCore::Definition::CivicCollection&>(GameCore::Definitions::GetCivicDefinitions()).push_back(std::move(civic));
+    auto unlock = product<AdjustFeaturePrereq>(live, {{"FeatureType", features[1]}});
+    check(unlock->Apply(player, 1) && culture.feature_unlocks.empty(), "missing civic does nothing");
+    unlock = product<AdjustFeaturePrereq>(live, {{"FeatureType", features[1]}, {"CivicType", "CIVIC_MEDIEVAL_FAIRES"}});
+    check(unlock->Apply(player, 1) && !unlock->SupportsRemove() && !unlock->Remove(player, 1) &&
+          culture.feature_unlocks == decltype(culture.feature_unlocks){Unlock(1, 0)}, "permanent woods unlock");
+    unlock = product<AdjustFeaturePrereq>(live, {{"FeatureType", "UNKNOWN"}, {"CivicType", "CIVIC_MEDIEVAL_FAIRES"}});
+    check(unlock->Apply(player, 1) &&
           culture.feature_unlocks == decltype(culture.feature_unlocks){Unlock(1, 0), Unlock(-1, 0)},
           "only the civic sentinel suppresses the append");
 
     GameCore::Player::Districts districts{};
+    live.game.players[0].districts = &districts;
     Simulation::ZoningDefinition definitions[4]{};
     for (Id id : {0, 2, 3}) definitions[id].requires_population = true;
     definitions[2].present = false;
     districts.definitions = definitions;
     districts.required_features.resize(3);
-    GameEffects::Effects::PlayerAdjustFeatureRequiredForSpecialtyDistricts restriction;
-    check(restriction.Initialize(args, features) && restriction.feature == -1, "unresolved feature sentinel");
-    for (const auto& feature : features) {
-        values.front().value = feature;
-        check(restriction.Initialize(args, features) && restriction.Apply(districts), "Vietnam feature allowance");
+    GameEffects::ModifierEffectReference restriction;
+    for (const auto* feature : features) {
+        restriction = product<PlayerAdjustFeatureRequiredForSpecialtyDistricts>(live, {{"FeatureType", feature}});
+        check(restriction->Apply(player, 1), "Vietnam feature allowance");
     }
-    check(districts.required_features == std::vector<Id>{1, 1, 1} && restriction.Apply(districts) &&
-          restriction.Remove(districts) && districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 0) &&
-          !districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 1) && restriction.Remove(districts) &&
-          districts.required_features == std::vector<Id>{1, 1, 0}, "independent feature counts and specialty gate");
+    check(districts.required_features == std::vector<Id>{1, 1, 1} && restriction->Apply(player, 1) &&
+          restriction->Remove(player, 1) && districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 0) &&
+          !districts.HasThisRequiredFeatureForSpecialtyDistrict(2, 1) && restriction->Remove(player, 1) &&
+          districts.required_features == std::vector<Id>{1, 1, 0}, "feature counts and specialty gate");
 
-    GameEffects::Effects::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity gaul;
-    values.clear();
+    auto& rows = const_cast<GameCore::Definition::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
+    for (int i : {3, 1, 2, 0}) {
+        auto row = std::make_unique<GameCore::Definition::District>();
+        row->SetCollectionIndex(i);
+        rows.push_back(std::move(row));
+    }
+    auto gaul = product<PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity>(live, {});
     districts.no_adjacent_city.resize(4);
-    check(gaul.Initialize(args) && gaul.Apply(districts) && gaul.Apply(districts) &&
+    check(gaul->Apply(player, 1) && gaul->Apply(player, 1) &&
           districts.no_adjacent_city == std::vector<Id>{2, 0, 0, 2}, "Gaul skips absent and ordinary districts");
     definitions[2].present = true;
-    check(gaul.Remove(districts) && districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1},
+    check(gaul->Remove(player, 1) && districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1},
           "removal visits the live definitions again");
-    districts.definitions = {};
-    check(gaul.Apply(districts) && gaul.Remove(districts) &&
-          districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1}, "empty definition collection succeeds");
+    rows.clear();
+    check(gaul->Apply(player, 1) && gaul->Remove(player, 1) &&
+          districts.no_adjacent_city == std::vector<Id>{1, 0, -1, 1} && !live.gameplay.calls, "empty definitions");
+    live.game.players[0].districts = nullptr;
 }
 
 void embark_pass() {
-    GameCore::Map::IInstance map{8, 1, false, false};
-    Simulation::Movement::Player owner, other;
-    GameCore::Rules::Players::Shared::Instance rules{map, owner.formations[1], owner.units, 0, 3};
+    Live live;
+    auto& owner = live.roster.grants.movement;
+    Simulation::Movement::Player other;
+    GameCore::Rules::Players::Shared::Instance rules{live.map, owner.formations[1], owner.units, 0, 3};
     rules.definitions[32] = {"UNIT_TRADER"};
-    auto& units = rules.players[0];
-    units.player = &owner;
+    rules.players[0].player = &owner;
     rules.players[1].player = &other;
-    GameCore::Trade::Manager game{map};
+    GameCore::Trade::Manager game{live.map};
     game.trader_type = 32;
     game.players[0].embark_rules = &rules;
     game.players[1].embark_rules = &rules;
-    Simulation::Modifiers::ModifierArguments values{{"UnitType", "UNKNOWN"}};
-    GameEffects::ArgumentProcessor args(values, {});
-    GameEffects::Effects::AdjustPlayerEmbarkUnitPass effect;
-    check(effect.Initialize(args, rules) && effect.unit == -1 && effect.Apply(units) && effect.Remove(units) &&
-          units.embark_passes.empty() && !game.IsWaterRouteAllowed(0), "unknown unit is a successful no-op");
-    values.front().value = "UNIT_TRADER";
-    check(effect.Initialize(args, rules) && effect.unit == 32 && effect.Apply(units) && effect.Apply(units) &&
+    auto row = std::make_unique<GameCore::Definition::Unit>();
+    row->SetUnitType("UNIT_TRADER");
+    row->SetCollectionIndex(32);
+    const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions()).push_back(std::move(row));
+    auto effect = product<AdjustPlayerEmbarkUnitPass>(live, {{"UnitType", "UNKNOWN"}});
+    check(effect->Apply(live.recipient, 1) && effect->Remove(live.recipient, 1) && owner.embark_passes.empty() &&
+          !game.IsWaterRouteAllowed(0), "unknown unit is a successful no-op");
+    effect = product<AdjustPlayerEmbarkUnitPass>(live, {{"UnitType", "UNIT_TRADER"}});
+    check(effect->Apply(live.recipient, 1) && effect->Apply(live.recipient, 2) &&
           game.IsWaterRouteAllowed(0) && !game.IsWaterRouteAllowed(1), "trader pass is owner-specific");
     owner.civilization_level = 0xd959ec24;
     check(!game.IsWaterRouteAllowed(0), "live embarkation veto precedes the trader pass");
     owner.civilization_level = 0;
-    check(effect.Remove(units) && game.IsWaterRouteAllowed(0) && effect.Remove(units) &&
+    check(effect->Remove(live.recipient, 1) && game.IsWaterRouteAllowed(0) && effect->Remove(live.recipient, 2) &&
           !game.IsWaterRouteAllowed(0), "water route loses eligibility after the last pass");
-    values.clear();
-    check(effect.Initialize(args, rules) && effect.unit == -1, "absent UnitType resets previous index");
+    check(effect->Initialize(live.params) && effect->Apply(live.recipient, 1) && !game.IsWaterRouteAllowed(0),
+          "absent UnitType resets previous index");
 }
 
 void validity() {
@@ -184,45 +219,65 @@ void air_slots() {
     check(adjust->Initialize(live.params) && adjust->Remove(live.subject, 3) && dirty && view.GetAirSlots() == 5,
           "missing Amount resets to zero but still assigns the archived field");
 
+    auto& carrier = f.grants.State(0).units.try_emplace(42, 0, 3, 42).first->second;
+    auto subject = live.objects.MakeObject(&carrier);
     Simulation::Movement::Unit movement;
-    Simulation::Combat::MeleeUnit health;
-    Simulation::SkipTurn::Operations operations;
-    Simulation::TurnUnit unit{movement, health, operations};
-    Simulation::RebaseMember member{unit, nullptr, 2};
-    GameEffects::Effects::GrantAirSlots grant;
-    check(grant.Initialize({.amount_q8 = 767}) && grant.amount == 2 && grant.Apply(member) &&
-          member.GetAirSlots() == 4 && grant.Remove(member) && member.GetAirSlots() == 2,
-          "unit slot count uses whole signed amount");
-    check(grant.Initialize({.amount_q8 = -1}) && grant.Apply(member) && member.extra_air_slots == -1 &&
-          grant.Initialize({}) && grant.Remove(member) && member.extra_air_slots == -1,
-          "negative unit amounts round down and defaults clear the previous amount");
+    Simulation::TurnUnit unit{movement, carrier.health, carrier.operations};
+    Simulation::RebaseMember member{unit, nullptr, 2, &carrier};
+    auto grant = Simulation::Test::CreateAmount<GrantAirSlots>(live, "2.99609375");
+    check(grant->Apply(subject, 1) && member.GetAirSlots() == 4 && carrier.air_slot_modifier == 2 &&
+          grant->Remove(subject, 1) && member.GetAirSlots() == 2, "rebasing reads the serialized unit adjustment");
+    live.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(grant->Initialize(live.params) && grant->Apply(subject, 1) && carrier.air_slot_modifier == -1,
+          "negative unit amounts round down");
+    live.definition->arguments.clear();
+    check(grant->Initialize(live.params) && grant->Remove(subject, 1) && carrier.air_slot_modifier == -1,
+          "default clears the previous amount");
 }
 
 void recommission() {
-    GameCore::Map::IInstance map{6, 5, false, false};
-    GameCore::Game::Fallout::Manager manager{map};
-    manager.buildings = {{false, 0}, {true, {}}, {true, 1}, {true, 2}, {true, 3}};
-    GameCore::Player::Religion religion{0};
-    GameCore::City::Instance city{{0, 12}, religion};
+    Live live;
+    auto& city = live.city;
+    Simulation::Components::Context context;
+    Simulation::Components::Game registry(context, {});
+    registry.fallout_index = 0;
+    registry.AddComponent(GameCore::Game::Fallout::Manager::CreateComponent(live.map, live.game), "Fallout");
+    auto& manager = *GameCore::Game::Fallout::Manager::GetInstance(registry);
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentGame;
+    GameCore::Context::Globals::ms_pkCurrentGame = &registry;
+    for (int i = 0; i < 5; ++i) {
+        const auto name = "BUILDING_" + std::to_string(i);
+        auto xp = std::make_unique<GameCore::Definition::Building_XP2>();
+        xp->SetBuildingType(name.c_str());
+        xp->SetIsNuclearReactor(i != 0);
+        const_cast<GameCore::Definition::Building_XP2Collection&>(
+            GameCore::Definitions::GetBuilding_XP2Definitions()).push_back(std::move(xp));
+        if (i == 1) continue;
+        auto row = std::make_unique<GameCore::Definition::Building>();
+        row->SetBuildingType(name.c_str());
+        row->SetCollectionIndex(i == 0 ? 0 : i - 1);
+        const_cast<GameCore::Definition::BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions()).push_back(std::move(row));
+    }
     city.buildings.entries = {{0}, {}, {3, -1, true}, {4}};
     manager.AddNuclearReactor(3, 0);
     manager.AddNuclearReactor(4, 0);
     manager.UpdateNuclearReactorStatus();
     std::vector<Id> reports;
     manager.report_reset = [&](Id plot) { reports.push_back(plot); };
-    GameEffects::Effects::CityRecommissionReactor effect;
+    auto effect = product<CityRecommissionReactor>(live, {});
     city.identity.location = Simulation::PlotCoord::Default();
-    check(effect.Initialize() && !effect.Apply(city, manager) && manager.GetReactorAge(3) == 1,
+    check(!effect->Apply(live.subject, 1) && manager.GetReactorAge(3) == 1,
           "invalid city location bypasses building lookup");
     city.identity.location = {1, 1};
-    check(effect.Apply(city, manager) && !manager.GetReactorAge(3) && manager.GetReactorAge(4) == 1 &&
+    check(effect->Apply(live.subject, 1) && !manager.GetReactorAge(3) && manager.GetReactorAge(4) == 1 &&
           reports == std::vector<Id>{3}, "first located reactor only, including a pillaged one");
-    check(!effect.Remove(city) && !manager.GetReactorAge(3), "removal cannot undo age reset");
+    check(!effect->Remove(live.subject, 1) && !manager.GetReactorAge(3), "removal cannot undo age reset");
     manager.RemoveNuclearReactor(3);
-    check(effect.Apply(city, manager) && reports.size() == 1 && manager.GetReactorAge(4) == 1,
+    check(effect->Apply(live.subject, 1) && reports.size() == 1 && manager.GetReactorAge(4) == 1,
           "success depends on the building location even if the age record is absent");
     city.buildings.entries.resize(2);
-    check(!effect.Apply(city, manager), "no located reactor");
+    check(!effect->Apply(live.subject, 1), "no located reactor");
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
 }
 
 void avoidance() {
@@ -244,24 +299,29 @@ void avoidance() {
 }
 
 void terrain() {
-    GameCore::Player::Instance p;
+    Live live;
+    auto& p = live.game.players[0];
     p.terrain_work_impassable.resize(2);
     Simulation::PlotYield::Player view;
     view.terrain_work_source = &p.terrain_work_impassable;
-    GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier plus, minus;
-    check(plus.Initialize({.terrain_type = 1, .ignore = true}) &&
-          minus.Initialize({.terrain_type = 1}) && minus.Apply(p) && p.terrain_work_impassable[1] == -1,
-          "false reduces work permission");
-    check(plus.Apply(p) && !view.GetTerrainWorkImpassable(1) &&
-          minus.Remove(p) && view.GetTerrainWorkImpassable(1) &&
-          plus.Remove(p) && !view.GetTerrainWorkImpassable(1), "live terrain counter");
+    auto row = std::make_unique<GameCore::Definition::Terrain>();
+    row->SetTerrainType("TERRAIN_MOUNTAIN");
+    row->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions()).push_back(std::move(row));
+    auto plus = product<AdjustPlayerTerrainWorkImpassableModifier>(live, {{"TerrainType", "TERRAIN_MOUNTAIN"}, {"Ignore", "true"}});
+    auto minus = product<AdjustPlayerTerrainWorkImpassableModifier>(live, {{"TerrainType", "TERRAIN_MOUNTAIN"}});
+    check(minus->Apply(live.recipient, 1) && p.terrain_work_impassable[1] == -1, "false reduces work permission");
+    check(plus->Apply(live.recipient, 2) && !view.GetTerrainWorkImpassable(1) &&
+          minus->Remove(live.recipient, 1) && view.GetTerrainWorkImpassable(1) &&
+          plus->Remove(live.recipient, 2) && !view.GetTerrainWorkImpassable(1), "live terrain counter");
     p.ChangeTerrainWorkImpassable(INT32_MAX, 0);
     p.ChangeTerrainWorkImpassable(1, 0);
     check(p.terrain_work_impassable[0] == INT32_MIN, "signed counter wraps");
 }
 
 void hazards() {
-    GameCore::Player::Instance p;
+    Live live;
+    auto& p = live.game.players[0];
     p.random_event_no_unit_damage.resize(3);
     p.opposing_damage.resize(3);
     Id calls = 0;
@@ -279,38 +339,44 @@ void hazards() {
         check(!p.GetRandomEventNoUnitDamage(key, lookup) &&
               !p.GetRandomEventModifiedDamageOpposingPlayer(key, lookup), "index out of bounds");
     }
-    GameEffects::Effects::AdjustRandomEventNoUnitDamage protect, expose;
-    check(protect.Initialize({.random_event_type = -42, .no_damage = true}) &&
-          expose.Initialize({.random_event_type = 1}) && expose.Apply(p) &&
-          protect.Apply(p, lookup) && !p.GetRandomEventNoUnitDamage(1) &&
-          expose.Remove(p) && p.GetRandomEventNoUnitDamage(-42, lookup) &&
-          protect.Remove(p, lookup) && !p.GetRandomEventNoUnitDamage(1), "signed immunity count");
-    GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer change;
-    check(AsInt(-1) == -1 && AsInt(511) == 1 && change.Initialize({.random_event_type = -42,
-          .amount_q8 = -257}) && change.Apply(p, lookup) &&
-          p.GetRandomEventModifiedDamageOpposingPlayer(1) == -2 && change.Remove(p, lookup) &&
+    auto row = std::make_unique<GameCore::Definition::RandomEvent>();
+    row->SetRandomEventType("FLOOD");
+    row->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::RandomEventCollection&>(GameCore::Definitions::GetRandomEventDefinitions()).push_back(std::move(row));
+    auto protect = product<AdjustRandomEventNoUnitDamage>(live, {{"RandomEventType", "FLOOD"}, {"NoDamage", "true"}});
+    auto expose = product<AdjustRandomEventNoUnitDamage>(live, {{"RandomEventType", "FLOOD"}});
+    check(expose->Apply(live.recipient, 1) && protect->Apply(live.recipient, 2) && !p.GetRandomEventNoUnitDamage(1) &&
+          expose->Remove(live.recipient, 1) && p.GetRandomEventNoUnitDamage(-42, lookup) &&
+          protect->Remove(live.recipient, 2) && !p.GetRandomEventNoUnitDamage(1), "signed immunity count");
+    auto change = product<AdjustRandomEventModifiedDamageOpposingPlayer>(
+        live, {{"RandomEventType", "FLOOD"}, {"Amount", "-1.00390625"}});
+    check(AsInt(-1) == -1 && AsInt(511) == 1 && change->Apply(live.recipient, 1) &&
+          p.GetRandomEventModifiedDamageOpposingPlayer(1) == -2 && change->Remove(live.recipient, 1) &&
           p.GetRandomEventModifiedDamageOpposingPlayer(-42, lookup) == 0, "signed Q8 opposing bonus");
+    auto missing = product<AdjustRandomEventModifiedDamageOpposingPlayer>(
+        live, {{"RandomEventType", "MISSING"}, {"Amount", "80"}});
+    check(missing->Apply(live.recipient, 1) && !p.GetRandomEventModifiedDamageOpposingPlayer(1), "unknown event ignored");
     p.ChangeRandomEventModifiedDamageOpposingPlayer(INT32_MIN, 2);
     p.ChangeRandomEventModifiedDamageOpposingPlayer(-1, 2);
     check(p.GetRandomEventModifiedDamageOpposingPlayer(2) == INT32_MAX, "opposing counter wrap");
 }
 
 void carbon() {
-    GameCore::Player::Instance p;
+    Live live;
+    auto& p = live.game.players[0];
     Id type = 0;
     for (const char* name : {"RESOURCE_USAGE_BUILDING", "RESOURCE_USAGE_PROJECT",
                              "RESOURCE_USAGE_ROUTE", "RESOURCE_USAGE_UNIT"}) {
-        GameEffects::Effects::AdjustCO2GenerationReduction effect;
+        auto effect = product<AdjustCO2GenerationReduction>(live, {{"Amount", "3.03515625"}, {"ResourceUsageType", name}});
         check(NameToResourceUsageType(GameCore::Utilities::MakeHash(name)) == type &&
-              effect.Initialize({.amount_q8 = 777, .resource_usage_type = name}) &&
-              effect.Apply(p) && p.co2_reductions[type] == 3 &&
-              effect.Remove(p) && !p.co2_reductions[type], "usage lookup and round trip");
+              effect->Apply(live.recipient, 1) && p.co2_reductions[type] == 3 &&
+              effect->Remove(live.recipient, 1) && !p.co2_reductions[type], "usage lookup and round trip");
         ++type;
     }
     p.ChangeCO2GenerationReduction(4, 10);
-    GameEffects::Effects::AdjustCO2GenerationReduction missing;
-    check(NameToResourceUsageType(0) == -1 && missing.Initialize({.amount_q8 = 512}) &&
-          missing.Apply(p) && p.co2_reductions == std::array<Id,4>{}, "invalid resource usage");
+    auto missing = product<AdjustCO2GenerationReduction>(live, {{"Amount", "2"}});
+    check(NameToResourceUsageType(0) == -1 && missing->Apply(live.recipient, 1) &&
+          p.co2_reductions == std::array<Id,4>{}, "invalid resource usage");
 }
 } // namespace
 
@@ -330,23 +396,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x25e7f40 AdjustCO2GenerationReduction::AdjustCO2GenerationReduction
-
-// XP2 test 0x2489a40 AdjustFeaturePrereq::AdjustFeaturePrereq
-
-// XP2 test 0x2494180 AdjustPlayerEmbarkUnitPass::AdjustPlayerEmbarkUnitPass
-
-// XP2 test 0x2606700 AdjustPlayerTerrainWorkImpassableModifier::AdjustPlayerTerrainWorkImpassableModifier
-
-// XP2 test 0x2609cc0 AdjustRandomEventModifiedDamageOpposingPlayer::AdjustRandomEventModifiedDamageOpposingPlayer
-
-// XP2 test 0x260a220 AdjustRandomEventNoUnitDamage::AdjustRandomEventNoUnitDamage
-
-// XP2 test 0x2618430 CityRecommissionReactor::CityRecommissionReactor
-
-// XP2 test 0x24e1f00 GrantAirSlots::GrantAirSlots
-
-// XP2 test 0x24f5bd0 PlayerAdjustFeatureRequiredForSpecialtyDistricts::PlayerAdjustFeatureRequiredForSpecialtyDistricts
-
-// XP2 test 0x24f6bd0 PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity::PlayerAdjustSpecialtyDistrictCannotBeBuiltAdjacentToCity

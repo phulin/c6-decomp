@@ -20,14 +20,14 @@ rva	implementation	test	status	limits
 0x21c1290	Simulation::PlayerUnitProduction::GetUnitProductionMultiplier	tests/GameCore/City/BuildQueue.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x21c12c0	Simulation::PlayerUnitProduction::GetExtraUnitCopy	tests/GameCore/City/BuildQueue.cpp CheckUnitModifiers	implemented	Player cache by unit definition.
 0x21d6390	Simulation::PlayerUnitProduction::GetSpyCapacity	tests/GameCore/City/Training.cpp CheckTrainingRestrictions	implemented	Bound PlayerEspionage supplies capacity and off-map spies. Standalone production accepts a resolved capacity.
-0x234cd40	GameEffects::Effects::AdjustGoldDispersal::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234cd40	GameEffects::Effects::AdjustGoldDispersal::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Resolves Improvement in the current repository and reads Amount with signed Q8 floor.
 0x234ce00	GameEffects::Effects::AdjustGoldDispersal::Apply	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x234ce50	GameEffects::Effects::AdjustGoldDispersal::Remove	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234dc40	GameEffects::Effects::AdjustMultiplyTreasury::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234dc40	GameEffects::Effects::AdjustMultiplyTreasury::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Reads Amount with signed Q8 floor.
 0x234dcd0	GameEffects::Effects::AdjustMultiplyTreasury::Apply	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x234dd10	GameEffects::Effects::AdjustMultiplyTreasury::Remove	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x234dd20	GameEffects::Effects::AdjustMultiplyTreasury::SupportsRemove	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
-0x234eaa0	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Resolved effect arguments.
+0x234eaa0	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Reads Percent without dropping fractional bits.
 0x234eb30	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Apply	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x234eb70	GameEffects::Effects::AdjustPlayerGoldInterestPercent::Remove	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	Bound recipient treasury.
 0x2351ea0	GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent::Initialize	tests/GameEffects/Effects/Treasury.cpp CheckEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.

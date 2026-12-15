@@ -19,10 +19,9 @@ struct RebaseMember {
     TurnUnit& unit;
     GameCore::Unit::Operations::Manager* manager = nullptr;
     std::optional<std::int32_t> definition_air_slots{};
-    std::int32_t extra_air_slots = 0;
+    const GameCore::Unit::Instance* carrier = nullptr;
 
     [[nodiscard]] GameCore::Player::ComponentID GetComponentID() const noexcept;
-    void ChangeAirSlotModifier(std::int32_t delta);
     [[nodiscard]] std::int32_t GetAirSlots() const noexcept;
 };
 

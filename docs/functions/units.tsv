@@ -226,7 +226,7 @@ rva	implementation	test	status	limits
 0x2b5cb10	Simulation::Movement::Unit::NeedsAttention	tests/GameCore/Unit/Operations/SkipTurn.cpp Automation	implemented	-
 0x2ba17b0	GameCore::Player::TurnManager::DoSetTurnComplete	tests/GameCore/Player/Processor.cpp test_completion_delivery	implemented	Bound player's city collection.
 0x2ba5c70	GameCore::Rules::Players::Shared::Instance::CanEmbark(player,type)	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered grants and supplied HasTech and HasCivic.
-0x2ba5e40	Simulation::Movement::PlacementPlayer::HasEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	-
+0x2ba5e40	Simulation::Movement::Player::HasEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	-
 0x2bc8330	Simulation::Movement::Plot::IsDomainMaskValid	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Mask overload. Initialized city domain bits.
 0x2bc8350	Simulation::Movement::Plot::IsDomainValid	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Domain enum overload.
 0x2bc8370	Simulation::Movement::Plot::GetDomainMask	tests/GameCore/Unit/Movement.cpp CheckUnitPlacement	implemented	Domain lookup table at 0x2f6b180.
@@ -365,5 +365,5 @@ rva	implementation	test	status	limits
 0x2be16c0	GameCore::Rules::Players::Shared::Instance::HasEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
 0x2be1410	GameCore::Rules::Players::Shared::Instance::HasRivalUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
 0x2c43690	GameCore::Rules::Players::Shared::Instance::HasVisibleEnemyUnit	tests/GameCore/Unit/Movement.cpp CheckVisibility	implemented	Resolved members and visibility. No obstruction output.
-0x2ba5e90	Simulation::Movement::PlacementPlayer::AddEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
-0x2ba5ec0	Simulation::Movement::PlacementPlayer::RemoveEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
+0x2ba5e90	Simulation::Movement::Player::AddEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.
+0x2ba5ec0	Simulation::Movement::Player::RemoveEmbarkUnitPass	tests/GameCore/Unit/Movement.cpp CheckEmbarkGrants	implemented	Ordered values only. No archive dirty tracking.

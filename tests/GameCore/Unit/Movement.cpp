@@ -454,19 +454,19 @@ void CheckEmbarkGrants() {
     Check(!r.CanEmbark(u), "barbarian veto before global unlock");
     b.player.civilization_level = 0;
     r.unlock_embarkation = false;
-    a.AddEmbarkUnitPass(-1);
-    a.AddEmbarkUnitPass(99);
-    a.AddEmbarkUnitPass(7);
-    a.AddEmbarkUnitPass(99);
-    Check(a.embark_passes == std::vector{99, 7, 99}, "skip only the invalid type and retain duplicates");
-    a.RemoveEmbarkUnitPass(99);
-    a.RemoveEmbarkUnitPass(6);
-    Check(a.embark_passes == std::vector{7, 99} && r.CanEmbark(0, 99), "stable removal of first occurrence");
-    a.RemoveEmbarkUnitPass(99);
+    b.player.AddEmbarkUnitPass(-1);
+    b.player.AddEmbarkUnitPass(99);
+    b.player.AddEmbarkUnitPass(7);
+    b.player.AddEmbarkUnitPass(99);
+    Check(b.player.embark_passes == std::vector{99, 7, 99}, "skip only the invalid type and retain duplicates");
+    b.player.RemoveEmbarkUnitPass(99);
+    b.player.RemoveEmbarkUnitPass(6);
+    Check(b.player.embark_passes == std::vector{7, 99} && r.CanEmbark(0, 99), "stable removal of first occurrence");
+    b.player.RemoveEmbarkUnitPass(99);
     Check(!r.CanEmbark(0, 99), "last pass removed");
-    a.embark_passes = {-1, 99};
-    a.RemoveEmbarkUnitPass(-1);
-    Check(a.HasEmbarkUnitPass(-1) && !a.HasEmbarkUnitPass(0) && r.CanEmbark(0, 99)
+    b.player.embark_passes = {-1, 99};
+    b.player.RemoveEmbarkUnitPass(-1);
+    Check(b.player.HasEmbarkUnitPass(-1) && !b.player.HasEmbarkUnitPass(0) && r.CanEmbark(0, 99)
         && !r.CanEmbark(0, 100), "pass precedes definition");
     r.technologies = {{3, true, {}}, {5, false, "foot"}, {8, false, {}}};
     r.civics = {{4, false, "FOOT"}, {6, true, {}}};
@@ -481,7 +481,7 @@ void CheckEmbarkGrants() {
     r.technologies.clear();
     r.civics.clear();
     u.original_owner = 1;
-    r.players.at(1).embark_passes = {0};
+    b.foreign.embark_passes = {0};
     r.players.at(1).valid = false;
     Check(!r.CanEmbark(u), "invalid original owner");
     r.players.at(1).valid = true;

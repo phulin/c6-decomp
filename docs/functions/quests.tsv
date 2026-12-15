@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x22f5950	GameCore::Quests::Manager::size	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Dense hash vector represents quest definition pointers
-0x23a5a90	GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount::Initialize	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Amount supplied in Q8
+0x23a5a90	GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount::Initialize	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Caches whole Amount after Q8 floor.
 0x23a5b10	GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount::Apply	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	-
 0x23a5b50	GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount::Remove	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	-
 0x23b7190	GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest::OnInitialize	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Player and game interfaces and commemoration signal supplied

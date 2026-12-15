@@ -1,3 +1,10 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Rebase.hpp"
+#include "GameEffects/Effects/Player.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -961,7 +968,27 @@ void player_units() {
     m.wall_attack_by_class = {-1, 6};
     m.extra_build_by_type = {4, 8};
     m.fuel_demands = {2, -13};
-    m.embark_passes = {1, 0};
+    CityTransfer::World source_world{source.cities};
+    CityTransfer::Player source_player{source_world, 1};
+    CityTransfer::Roster source_roster{source_player};
+    Test::DefinitionContext catalog(source.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto row = std::make_unique<GameCore::Definition::Unit>();
+    row->SetUnitType("UNIT_WARRIOR");
+    row->SetCollectionIndex(warrior);
+    const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions()).push_back(std::move(row));
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects(pool);
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    def->arguments = {{"UnitType", "UNIT_WARRIOR"}, {"Amount", "2.75"}};
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(def), {}};
+    using Pass = GameEffects::Effects::AdjustPlayerEmbarkUnitPass;
+    using Slots = GameEffects::Effects::GrantAirSlots;
+    auto pass = std::static_pointer_cast<Pass>(GameEffects::Factories::EffectFactory<Pass>{}.Create(params));
+    auto slots = std::static_pointer_cast<Slots>(GameEffects::Factories::EffectFactory<Slots>{}.Create(params));
+    check(pass && slots && pass->Apply(&source.parent) && slots->Apply(&a), "apply before unit stream write");
+    m.owner.movement.AddEmbarkUnitPass(apostle);
+    check(m.embark_passes == std::vector<Id>{warrior, apostle}, "stream sees ordered live passes");
     m.extra_build = 3;
     m.extra_spread = -9;
     m.embarked_modifier = 5;
@@ -1017,6 +1044,12 @@ void player_units() {
     std::ostringstream saved;
     target.player_stream.WritePlayer(saved, target.parent, target.records, write);
     check(saved.str() == data.str(), "nested player byte round trip");
+    TurnUnit turn{target.moving(*b), b->health, b->operations};
+    RebaseMember carrier{turn, nullptr, 3, b};
+    check(carrier.GetAirSlots() == 5 && t.movement.HasEmbarkUnitPass(warrior) &&
+          slots->Remove(b) && carrier.GetAirSlots() == 3 && pass->Remove(&target.parent) &&
+          !t.movement.HasEmbarkUnitPass(warrior) && n.embark_passes == std::vector<Id>{apostle},
+          "rebasing and movement use the restored modifiers, including removal");
     auto* formation = t.movement.formations.Find(group.id);
     b->health.damage = 45;
     std::istringstream replay(saved.str());

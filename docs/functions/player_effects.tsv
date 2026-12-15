@@ -1,21 +1,21 @@
 rva	implementation	test	status	limits
 0x1fccdb0	Simulation::PlayerEffects::AsInt	tests/GameEffects/Effects/Player.cpp hazards	implemented	-
 0x21f1680	Simulation::PlayerEffects::NameToResourceUsageType	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
-0x23ce310	GameEffects::Effects::AdjustCO2GenerationReduction::Initialize	tests/GameEffects/Effects/Player.cpp carbon	implemented	Caller supplies decoded argument values and definition lookups.
+0x23ce310	GameEffects::Effects::AdjustCO2GenerationReduction::Initialize	tests/GameEffects/Effects/Player.cpp carbon	implemented	Hashes ResourceUsageType and reads Amount with signed Q8 floor.
 0x23ce400	GameEffects::Effects::AdjustCO2GenerationReduction::Apply	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
 0x23ce420	GameEffects::Effects::AdjustCO2GenerationReduction::Remove	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
 0x23d4240	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	RandomEventType in GetRandomEventDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
 0x23d42b0	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x23d42d0	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
-0x23d5410	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Initialize	tests/GameEffects/Effects/Player.cpp terrain	implemented	Caller supplies decoded argument values and definition lookups.
+0x23d5410	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Initialize	tests/GameEffects/Effects/Player.cpp terrain	implemented	EffectParameters supply the arguments. Definition indices come from the current repository.
 0x23d54b0	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Apply	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
 0x23d54e0	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Remove	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
-0x23d62d0	GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer::Initialize	tests/GameEffects/Effects/Player.cpp hazards	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d6390	GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer::Apply	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x23d63b0	GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer::Remove	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x23d63f0	GameEffects::Effects::AdjustRandomEventNoUnitDamage::Initialize	tests/GameEffects/Effects/Player.cpp hazards	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d6490	GameEffects::Effects::AdjustRandomEventNoUnitDamage::Apply	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
-0x23d64c0	GameEffects::Effects::AdjustRandomEventNoUnitDamage::Remove	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
+0x23d62d0	GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer::Initialize	tests/GameEffects/Effects/Player.cpp hazards	implemented	EffectParameters supply the arguments. Definition indices come from the current repository.
+0x23d6390	GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer::Apply	tests/GameEffects/Effects/Player.cpp hazards	implemented	Uses the cached collection index. Damage queries can still supply raw event hashes.
+0x23d63b0	GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer::Remove	tests/GameEffects/Effects/Player.cpp hazards	implemented	Uses the cached collection index. Damage queries can still supply raw event hashes.
+0x23d63f0	GameEffects::Effects::AdjustRandomEventNoUnitDamage::Initialize	tests/GameEffects/Effects/Player.cpp hazards	implemented	EffectParameters supply the arguments. Definition indices come from the current repository.
+0x23d6490	GameEffects::Effects::AdjustRandomEventNoUnitDamage::Apply	tests/GameEffects/Effects/Player.cpp hazards	implemented	Uses the cached collection index. Damage queries can still supply raw event hashes.
+0x23d64c0	GameEffects::Effects::AdjustRandomEventNoUnitDamage::Remove	tests/GameEffects/Effects/Player.cpp hazards	implemented	Uses the cached collection index. Damage queries can still supply raw event hashes.
 0x242c960	GameCore::Player::Instance::ChangeTerrainWorkImpassable	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
 0x2b30490	GameCore::Player::Instance::IsValid	tests/GameEffects/Effects/Player.cpp validity	implemented	Live slot contains decoded civilization type.
 0x2b304c0	GameCore::Player::Instance::GetCivilizationType	tests/GameEffects/Effects/Player.cpp validity	implemented	Live slot contains decoded civilization type.
@@ -27,6 +27,6 @@ rva	implementation	test	status	limits
 0x2b325b0	GameCore::Player::Instance::ChangeRandomEventModifiedDamageOpposingPlayer	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
 0x2b32600	GameCore::Player::Instance::GetRandomEventModifiedDamageOpposingPlayer	tests/GameEffects/Effects/Player.cpp hazards	implemented	Raw hashes require event index lookup. Resolved indices also accepted.
 0x2b32e50	GameCore::Player::Instance::ChangeCO2GenerationReduction	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
-0x234e500	GameEffects::Effects::AdjustPlayerEmbarkUnitPass::Initialize	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	Caller supplies the argument processor.
+0x234e500	GameEffects::Effects::AdjustPlayerEmbarkUnitPass::Initialize	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	EffectParameters supply the arguments. Definition indices come from the current repository.
 0x234e570	GameEffects::Effects::AdjustPlayerEmbarkUnitPass::Apply	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	-
 0x234e590	GameEffects::Effects::AdjustPlayerEmbarkUnitPass::Remove	tests/GameEffects/Effects/Player.cpp embark_pass	implemented	-

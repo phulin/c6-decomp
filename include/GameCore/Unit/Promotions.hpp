@@ -33,7 +33,8 @@ struct UnitManager {
     Id& embarked_modifier = owner.embarked_modifier;
     Id& wall_attack = owner.wall_attack;
     Id& upgrade_cost_q8 = owner.upgrade_cost_q8;
-    std::vector<Id> fuel_demands{}, embark_passes{};
+    std::vector<Id> fuel_demands{};
+    std::vector<Id>& embark_passes = owner.movement.embark_passes;
     std::vector<Id>& extra_build_by_type = owner.extra_build_by_type;
     std::vector<Id>& wall_attack_by_class = owner.wall_attack_by_class;
 

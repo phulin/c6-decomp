@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x235d3b0	GameEffects::Effects::AssignDistrictProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Existing modifier definition and context supply arguments.
 0x235d5c0	GameEffects::Effects::AssignDistrictProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	DistrictReference edits the archived variant map shared with the stream.
 0x235d690	GameEffects::Effects::AssignDistrictProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	DistrictReference edits the archived variant map shared with the stream.
-0x235d7a0	GameEffects::Effects::AssignGameProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Existing modifier definition and context supply arguments.
+0x235d7a0	GameEffects::Effects::AssignGameProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Copies Value and RemoveValue, then hashes Key.
 0x235d9b0	GameEffects::Effects::AssignGameProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Resolves the game owner directly. No game archive tracking.
 0x235da80	GameEffects::Effects::AssignGameProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Resolves the game owner directly. No game archive tracking.
 0x235db90	GameEffects::Effects::AssignPlayerProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Existing modifier definition and context supply arguments.

@@ -1,3 +1,6 @@
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -32,22 +35,23 @@ bool AdjustCityAppeal::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x234c070
-bool AdjustFeatureAppealModifier::Initialize(std::optional<Simulation::Appeal::Index> amount_q8,
-                                            std::optional<Simulation::Appeal::Index> resolved_feature) {
-    amount = amount_q8.value_or(0) >> 8;
-    feature = resolved_feature.value_or(-1);
+bool AdjustFeatureAppealModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Feature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x234c130
-bool AdjustFeatureAppealModifier::Apply(Simulation::City& city) const {
-    city.growth.ChangeFeatureAppealModifier(feature, amount);
+bool AdjustFeatureAppealModifier::Apply(CityReference city) {
+    city->EditGrowth().ChangeFeatureAppealModifier(int(m_Feature), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234c150
-bool AdjustFeatureAppealModifier::Remove(Simulation::City& city) const {
-    city.growth.ChangeFeatureAppealModifier(feature, Simulation::negative(amount));
+bool AdjustFeatureAppealModifier::Remove(CityReference city) {
+    city->EditGrowth().ChangeFeatureAppealModifier(int(m_Feature), -m_Amount);
     return true;
 }
 
@@ -62,20 +66,5 @@ const char* AdjustFeatureAppealModifier::GetTypeName() { return "EFFECT_ADJUST_F
 
 // Linux XP2 RVA 0x234c060
 void AdjustFeatureAppealModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24894e0
-void AdjustFeatureAppealModifier::Construct() {
-    /* XP2 assembly
-    0x24894e0: push   rbx
-    0x24894e1: mov    rbx,rdi
-    0x24894e4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24894e9: mov    rax,QWORD PTR [rip+0x167ca80]        # 3b05f70 <vtable for GameEffects::Effects::AdjustFeatureAppealModifier+0xc8a48>
-    0x24894f0: add    rax,0x10
-    0x24894f4: mov    QWORD PTR [rbx],rax
-    0x24894f7: pop    rbx
-    0x24894f8: ret
-    */
-    ::xp2::unimplemented(0x24894e0);
-}
 
 } // namespace GameEffects::Effects

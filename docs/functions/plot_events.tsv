@@ -50,7 +50,7 @@ rva	implementation	test	status	limits
 0x2457270	GameEffects::Collections::AllArtifactExtractions::AllArtifactExtractions	tests/GameEffects/PlotEvents.cpp artifact	implemented	Host services borrowed for the callback lifetime.
 0x245afe0	GameEffects::Collections::AllUnitDeaths::AllUnitDeaths	tests/GameEffects/PlotEvents.cpp deaths	implemented	Host services borrowed for the callback lifetime.
 0x245cd00	GameEffects::Collections::CombatResults::CombatResults	tests/GameEffects/PlotEvents.cpp district	implemented	Host services borrowed for the callback lifetime.
-0x248d000	GameEffects::Effects::AdjustGameProperty::AdjustGameProperty	tests/GameEffects/PlotEvents.cpp deaths	implemented	Host services borrowed for the callback lifetime.
+0x248d000	GameEffects::Effects::AdjustGameProperty::AdjustGameProperty	tests/GameEffects/PlotEvents.cpp deaths	implemented	Base construction and scalar fields. No retained services.
 0x24e8710	GameEffects::Effects::GrantFreeUnitOnPlot::GrantFreeUnitOnPlot	tests/GameEffects/PlotEvents.cpp artifact	implemented	Host services borrowed for the callback lifetime.
 0x24fa6f0	GameEffects::Effects::StealPopOnPlotToCreateUnit::StealPopOnPlotToCreateUnit	tests/GameEffects/PlotEvents.cpp district	implemented	Host services borrowed for the callback lifetime.
 0x2506920	GameEffects::Requirements::CombatOtherPlayerIsHuman::CombatOtherPlayerIsHuman	tests/GameEffects/PlotEvents.cpp opponent	implemented	Host services borrowed for the callback lifetime.

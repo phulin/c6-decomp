@@ -3,12 +3,12 @@ rva	implementation	test	status	limits
 0x2369830	GameEffects::Effects::ExploreEntireMap::Apply	tests/GameEffects/Effects/World.cpp players	implemented	-
 0x2369860	GameEffects::Effects::ExploreEntireMap::Remove	tests/GameEffects/Effects/World.cpp players	implemented	-
 0x2369870	GameEffects::Effects::ExploreEntireMap::SupportsRemove	tests/GameEffects/Effects/World.cpp players	implemented	-
-0x2369880	GameEffects::Effects::GameEffect::Apply	tests/GameEffects/Effects/World.cpp mechanics	implemented	Host resolves subject interface.
-0x23698c0	GameEffects::Effects::GameEffect::Remove (object)	tests/GameEffects/Effects/World.cpp mechanics	implemented	Host resolves subject interface.
+0x2369880	GameEffects::Effects::GameEffect::Apply	tests/GameEffects/Effects/World.cpp mechanics	implemented	Queries IGameInterface and calls EditGame.
+0x23698c0	GameEffects::Effects::GameEffect::Remove (object)	tests/GameEffects/Effects/World.cpp mechanics	implemented	Queries IGameInterface and calls EditGame.
 0x2369900	GameEffects::Effects::GameEffect::Remove (typed)	tests/GameEffects/Effects/World.cpp mechanics	implemented	-
 0x236f940	GameEffects::Effects::MapRemoveCliffsInDirection::GetTypeName	tests/GameEffects/Effects/World.cpp cliffs	implemented	-
 0x236f960	GameEffects::Effects::MapRemoveCliffsInDirection::Initialize	tests/GameEffects/Effects/World.cpp cliffs	implemented	-
-0x236f9f0	GameEffects::Effects::MapRemoveCliffsInDirection::Apply	tests/GameEffects/Effects/World.cpp cliffs	implemented	Host resolves subject interface.
+0x236f9f0	GameEffects::Effects::MapRemoveCliffsInDirection::Apply	tests/GameEffects/Effects/World.cpp cliffs	implemented	Queries IPlotInterface and edits the active map.
 0x236fc00	Simulation::Modifiers::GetAdjacentPlotAtDistance	tests/GameEffects/Effects/World.cpp cliffs	implemented	-
 0x236fc90	GameEffects::Effects::MapRemoveCliffsInDirection::Remove	tests/GameEffects/Effects/World.cpp cliffs	implemented	-
 0x2370dc0	GameEffects::Effects::PlayerEffect::Apply	tests/GameEffects/Effects/World.cpp players	implemented	Required IPlayerInterface query followed by EditPlayer and typed dispatch. Host rejects null references.

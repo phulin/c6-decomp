@@ -1566,7 +1566,7 @@ void LegalRoutes() {
     MoveExecution boat(shore.manager);
     Check(!boat.TestMoveTo(shore.goal, 0) && shore.searches.empty(),
           "unavailable embark blocks visible target");
-    shore.rules.players.at(shore.ctx.owner).embark_passes = {0};
+    shore.player.embark_passes = {0};
     shore.unit.can_embark = shore.rules.CanEmbark(shore.unit);
     shore.player.UpdateAttributes(7, shore);
     Check(boat.TestMoveTo(shore.goal, 0) == 2 && shore.cache.path.size() == 3 &&

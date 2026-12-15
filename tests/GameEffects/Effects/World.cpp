@@ -1,3 +1,7 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "CombatParticipants.hpp"
 #include "HealingFixture.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
@@ -239,20 +243,42 @@ void hero_effects() {
     check(!typed.GetEraAmount(&unit) && typed.Apply(&unit), "missing era contributes nothing");
 }
 
+struct ActiveWorld : WorldFixture {
+    GameCore::Context::Instance* previous_context = GameCore::Context::Globals::ms_pkCurrentContext;
+    GameCore::Game::Instance* previous_game = GameCore::Context::Globals::ms_pkCurrentGame;
+    Test::DefinitionContext context{game};
+    GameEffects::Instance effects{objects.pool};
+
+    ActiveWorld() {
+        context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        GameCore::Context::Globals::ms_pkCurrentGame = &component_registry;
+        game.map_instance = &mapInstance;
+    }
+
+    ~ActiveWorld() {
+        GameCore::Context::Globals::ms_pkCurrentGame = previous_game;
+        GameCore::Context::Globals::ms_pkCurrentContext = previous_context;
+    }
+
+    GameEffects::EffectParameters params(const Definition& def) {
+        return {effects, std::make_shared<DefinitionRef>(def), world};
+    }
+
+    template<class T>
+    GameEffects::ModifierEffectReference create(ModifierArguments args = {}) {
+        return GameEffects::Factories::EffectFactory<T>{}.Create(params(definition(std::move(args))));
+    }
+};
+
 void apocalypse_settings() {
-    WorldFixture f;
-    init::WorldEffects reports{f.game};
-    f.bindings.world_effects = &reports;
-    GameCore::Definition::RealismSetting setting;
-    setting.m_RealismSettingType = "REALISM_SETTING_APOCALYPSE";
-    setting.m_RealismSettingTypeHash = GameCore::Utilities::MakeHash(setting.GetTypeName());
-    setting.SetCollectionIndex(5);
-    const GameCore::Definition::RealismSetting* rows[]{&setting};
-    f.bindings.realism = rows;
-    GameEffects::Effects::AdjustGameRealismSetting realism(f.bindings);
-    GameEffects::Effects::ActivateVolcanoes activate(f.bindings);
-    check(f.bindings.Factory(1, realism.GetTypeName()) && f.bindings.Factory(2, activate.GetTypeName()) &&
-          realism.Initialize(definition()) && !realism.Apply(f.world), "missing event component");
+    ActiveWorld f;
+    auto row = std::make_unique<GameCore::Definition::RealismSetting>();
+    row->SetRealismSettingType("REALISM_SETTING_APOCALYPSE");
+    row->SetCollectionIndex(5);
+    const_cast<GameCore::Definition::RealismSettingCollection&>(GameCore::Definitions::GetRealismSettingDefinitions()).push_back(std::move(row));
+    auto realism = f.create<GameEffects::Effects::AdjustGameRealismSetting>();
+    auto activate = f.create<GameEffects::Effects::ActivateVolcanoes>();
+    check(realism && activate && !realism->Apply(f.world, 1), "missing event component");
     f.component_registry.events_index = 1;
     f.component_registry.AddComponent(GameCore::Game::RandomEvents::CreateComponent(
         f.climate, f.build, f.lifetime, f.health, f.defenses), "RandomEvents");
@@ -260,75 +286,86 @@ void apocalypse_settings() {
     auto& world = component.world;
     auto& events = component.events;
     events.triggerable.push_back({99});
-    check(realism.Apply(f.world) && events.triggerable.size() == 1, "unknown setting keeps candidates");
-    check(realism.Initialize(definition({{"RealismSettingType", "REALISM_SETTING_APOCALYPSE"}})) &&
-          realism.Apply(f.world) && world.GetRealism() == 5 && events.triggerable.empty() &&
-          !realism.Remove(f.world), "resolved realism recompiles the live event list");
+    check(realism->Apply(f.world, 1) && events.triggerable.size() == 1, "unknown setting keeps candidates");
+    check(realism->Initialize(f.params(definition({{"RealismSettingType", "REALISM_SETTING_APOCALYPSE"}}))) &&
+          realism->Apply(f.world, 1) && world.GetRealism() == 5 && events.triggerable.empty() &&
+          !realism->Remove(f.world, 1), "resolved realism recompiles the live event list");
     f.processor.turn = 15;
     auto& sites = world.volcanoes;
     sites.normal = {{3, 5, 1}, {-1, 6}, {4, 7}};
     sites.wonders = {{2, {9}}};
     const auto before = f.gameplay.GetCallCount();
-    check(activate.Initialize(definition()) && activate.Apply(f.world) &&
+    check(activate->Initialize(f.params(definition())) && activate->Apply(f.world, 1) &&
           sites.GetNumActiveVolcanoes() == 3 && sites.normal[1].active_since == 15 &&
-          f.gameplay.GetCallCount() == before + 2 && !activate.Remove(f.world), "activate unnamed sites too");
-    check(activate.Apply(f.world) && f.gameplay.GetCallCount() == before + 2 &&
-          activate.Initialize(definition({{"PercentageActive", "66"}})) && activate.Apply(f.world) &&
+          f.gameplay.GetCallCount() == before + 2 && !activate->Remove(f.world, 1), "activate unnamed sites too");
+    check(activate->Apply(f.world, 1) && f.gameplay.GetCallCount() == before + 2 &&
+          activate->Initialize(f.params(definition({{"PercentageActive", "66"}}))) && activate->Apply(f.world, 1) &&
           sites.GetNumActiveVolcanoes() == 1 && f.gameplay.GetCallCount() == before + 4,
           "equal target takes no draws, integer percentage rounds down before deactivation");
 }
 
 void mechanics() {
-    WorldFixture f;
-    GameEffects::Effects::TriggerGameMechanic effect(f.bindings);
-    check(effect.GetTypeName() == "EFFECT_TRIGGER_GAME_MECHANIC" && !effect.SupportsRemove(), "mechanic type");
-    check(effect.Initialize(definition()) && !effect.Apply(f.invalid), "missing game interface");
-    check(effect.Initialize(definition({{"MechanicName", "generatelandantiquities"}})) &&
-          !effect.Apply(f.world) && !f.sites.land_generated, "case sensitive");
-    check(effect.Initialize(definition({{"MechanicName", "GenerateLandAntiquities"}})) &&
-          !effect.Apply(f.invalid) && !f.sites.land_generated, "invalid game interface");
-    check(effect.Apply(f.world) && f.sites.land_generated && !f.sites.sea_generated, "land only");
-    check(!effect.Remove(f.player) && !effect.Remove(f.world) && !effect.GameEffect::Remove(f.sites) &&
-          f.sites.land_generated, "one way");
+    ActiveWorld f;
+    using Product = GameEffects::Effects::TriggerGameMechanic;
+    static_assert(sizeof(GameEffects::Effects::GameEffect) == sizeof(void*));
+    auto effect = f.create<Product>();
+    check(std::string_view(Product::GetTypeName()) == "EFFECT_TRIGGER_GAME_MECHANIC" &&
+          effect && !effect->SupportsRemove(), "mechanic type");
+    check(!effect->Apply(f.invalid, 1) && !effect->Remove(f.invalid, 1), "missing game interface");
+    effect = f.create<Product>({{"MechanicName", "generatelandantiquities"}});
+    check(!effect->Apply(f.world, 1) && !f.sites.land_generated, "case sensitive");
+    effect = f.create<Product>({{"MechanicName", "GenerateLandAntiquities"}});
+    GameCore::Context::Globals::ms_pkCurrentGame = nullptr;
+    check(!effect->Apply(f.world, 1) && !effect->Remove(f.world, 1) && !f.sites.land_generated, "missing game");
+    GameCore::Context::Globals::ms_pkCurrentGame = &f.component_registry;
+    check(effect->Apply(f.world, 1) && f.sites.land_generated && !f.sites.sea_generated, "land only");
+    check(!effect->Remove(f.player, 1) && !effect->Remove(f.world, 1) &&
+          !static_cast<Product&>(*effect).GameEffect::Remove(&f.component_registry) && f.sites.land_generated, "one way");
     auto def = definition({{"MechanicName", "GenerateSeaAntiquities"}});
-    auto factory = f.bindings.Factory(12, effect.GetTypeName());
-    check(factory && factory->type == 12 && factory->validate(def) == 0, "registered mechanic");
-    auto bound = factory->create(def, f.player);
+    ModifierRegistry registry;
+    registry.rows.push_back({0, GameCore::Utilities::MakeHash(Product::GetTypeName()), 1});
+    RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == 1 && registry.effects.front()->validate(def) == 0, "registered mechanic");
+    auto bound = registry.effects.front()->create(def, f.player);
     check(bound && bound->apply(f.world, 9) && f.sites.sea_generated && !bound->remove(f.world, 9) &&
           !f.gameplay.calls, "sea generation through factory without site resources");
     check(!f.bindings.Factory(13, "UNKNOWN"), "unregistered");
 }
 
 void players() {
-    WorldFixture f;
+    ActiveWorld f;
     using Base = GameEffects::Effects::PlayerEffect;
     static_assert(sizeof(Base) == sizeof(void*) && std::is_abstract_v<Base> &&
                   std::is_base_of_v<GameEffects::Effects::BaseEffect, Base>);
-    GameEffects::Effects::ExploreEntireMap explore(f.bindings);
+    auto product = f.create<GameEffects::Effects::ExploreEntireMap>();
+    auto& explore = static_cast<GameEffects::Effects::ExploreEntireMap&>(*product);
     GameEffects::IModifierEffect& dispatch = explore;
     f.game.player_to_index[0] = -1;
     check(!dispatch.Apply(f.player, 91) && !dispatch.Remove(f.player, 91) &&
           !f.sight.EditVisibility(0).GetNumRevealedHexes(), "unresolved player interface skips typed dispatch");
     f.game.player_to_index[0] = 0;
     auto& v = f.sight.EditVisibility(0);
-    check(explore.GetTypeName() == "EFFECT_EXPLORE_ENTIRE_MAP" && !explore.SupportsRemove() &&
-          !explore.Apply(f.invalid) && !v.GetNumRevealedHexes(), "no player");
-    check(!explore.Apply(f.player) && v.GetNumRevealedHexes() == f.map.GetPlotCount() &&
+    check(std::string_view(explore.GetTypeName()) == "EFFECT_EXPLORE_ENTIRE_MAP" && !explore.SupportsRemove() &&
+          !explore.Apply(f.invalid, 1) && !v.GetNumRevealedHexes(), "no player");
+    check(!explore.Apply(f.player, 1) && v.GetNumRevealedHexes() == f.map.GetPlotCount() &&
           !v.IsVisible(0u), "exploration returns false despite revealing every plot");
-    check(!explore.Remove(f.world) && !explore.Remove(f.player) &&
+    check(!explore.Remove(f.world, 1) && !explore.Remove(f.player, 1) &&
           !explore.PlayerEffect::Remove(&f.game.players[0]) && v.GetNumRevealedHexes() == f.map.GetPlotCount(),
           "revelation persists");
-    GameEffects::Effects::AddSequesteredCarbon carbon(f.bindings);
-    check(carbon.GetTypeName() == "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON" &&
-          carbon.Initialize(definition({{"Amount", "-1.25"}})) && !carbon.Apply(f.invalid) &&
-          f.climate.EditValues().sequestered.empty(), "no carbon without player");
-    check(carbon.Apply(f.player) && !carbon.Remove(f.player) && f.climate.GetValues().GetPlayerCarbonSequestered(0) == -2,
+    f.component_registry.climate_index = f.component_registry.GetComponentCount();
+    f.component_registry.AddComponent(GameCore::Game::Climate::Manager::CreateComponent(f.fuel), "Climate");
+    auto& climate = *GameCore::Game::Climate::Manager::Edit(f.component_registry);
+    auto carbon = f.create<GameEffects::Effects::AddSequesteredCarbon>();
+    check(std::string_view(GameEffects::Effects::AddSequesteredCarbon::GetTypeName()) == "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON" &&
+          carbon->Initialize(f.params(definition({{"Amount", "-1.25"}}))) && !carbon->Apply(f.invalid, 1) &&
+          climate.EditValues().sequestered.empty(), "no carbon without player");
+    check(carbon->Apply(f.player, 1) && !carbon->Remove(f.player, 1) && climate.GetValues().GetPlayerCarbonSequestered(0) == -2,
           "signed arithmetic shift and permanent change");
     f.game.players[0].id = 2;
-    check(carbon.Apply(f.player) && f.climate.EditValues().sequestered.size() == 1, "ignored by climate for non-major");
+    check(carbon->Apply(f.player, 1) && climate.EditValues().sequestered.size() == 1, "ignored by climate for non-major");
     f.game.players[0].id = 0;
-    check(carbon.Initialize(definition()) && carbon.Apply(f.player) &&
-          f.climate.GetValues().GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
+    check(carbon->Initialize(f.params(definition())) && carbon->Apply(f.player, 1) &&
+          climate.GetValues().GetPlayerCarbonSequestered(0) == -2, "missing amount zero");
 }
 
 void unit_production() {
@@ -801,14 +838,14 @@ void all_plot_yields() {
 }
 
 void cliffs() {
-    WorldFixture f;
+    ActiveWorld f;
     check(GetAdjacentPlotAtDistance({0, 6}, 4, 2, 32, 16, true, false) == PlotCoord{30, 6}, "wrap west");
     for (Id d = 0; d < 6; ++d)
         check(GetAdjacentPlotAtDistance(f.p.location, d, 1, 32, 16, true, false) ==
               f.map.GetAdjacentPlotLocation(f.p.location, d), "axial offset");
-    GameEffects::Effects::MapRemoveCliffsInDirection effect(f.bindings);
-    check(effect.GetTypeName() == "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION" &&
-          effect.Initialize(definition()) && effect.Apply(f.world), "missing interface still succeeds");
+    auto effect = f.create<GameEffects::Effects::MapRemoveCliffsInDirection>();
+    check(std::string_view(GameEffects::Effects::MapRemoveCliffsInDirection::GetTypeName()) == "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION" &&
+          effect->Initialize(f.params(definition())) && effect->Apply(f.world, 1), "missing interface still succeeds");
     f.terrain_at(f.p.index, 15);
     f.terrain_at(f.neighbor(4), 15);
     const auto* west = f.map.GetPlot(30, 6);
@@ -820,15 +857,15 @@ void cliffs() {
     const auto cliffs_present = [&] {
         return (f.b.edges.at(west->index).cliff_crossings & 2) && (f.b.edges.at(f.p.index).cliff_crossings & 2);
     };
-    check(effect.Apply(f.origin) && cliffs_present(), "zero radius");
-    check(effect.Initialize(definition({{"Radius", "1.9"}})) && effect.Apply(f.origin) && cliffs_present(),
+    check(effect->Apply(f.origin, 1) && cliffs_present(), "zero radius");
+    check(effect->Initialize(f.params(definition({{"Radius", "1.9"}}))) && effect->Apply(f.origin, 1) && cliffs_present(),
           "no second bank within truncated radius");
     std::vector<Id> changes;
     f.b.edge_report = [&](Hash, PlotCoord from, Id, PlotCoord) { changes.push_back(f.map.GetPlotIndex(from)); };
-    check(effect.Initialize(definition({{"Radius", "2"}})) && effect.Apply(f.origin) &&
+    check(effect->Initialize(f.params(definition({{"Radius", "2"}}))) && effect->Apply(f.origin, 1) &&
           changes == std::vector<Id>{east->index, west->index}, "opposite neighbor then local edge");
     check((f.b.edges.at(f.p.index).cliff_crossings & 2) && !f.b.edges.at(west->index).cliff_crossings &&
-          !effect.Remove(f.origin) && effect.Apply(f.origin) && changes.size() == 2, "persistent and idempotent");
+          !effect->Remove(f.origin, 1) && effect->Apply(f.origin, 1) && changes.size() == 2, "persistent and idempotent");
 }
 } // namespace
 
@@ -851,16 +888,3 @@ int main() {
     all_plot_yields();
     cliffs();
 }
-
-// XP2 test 0x25e23a0 AddSequesteredCarbon::AddSequesteredCarbon
-
-
-// XP2 test 0x24e1440 ExploreEntireMap::ExploreEntireMap
-
-// XP2 test 0x248d020 GameEffect::GameEffect
-
-// XP2 test 0x24f4bb0 MapRemoveCliffsInDirection::MapRemoveCliffsInDirection
-
-
-
-// XP2 test 0x24fb2f0 TriggerGameMechanic::TriggerGameMechanic

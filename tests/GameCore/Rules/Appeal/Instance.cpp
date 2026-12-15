@@ -302,10 +302,15 @@ void growth() {
     auto bonus = Test::CreateAmount<GameEffects::Effects::AdjustCityAppeal>(live, "-1.00390625");
     check(Test::ApplyAmount(live, bonus, "m_kGrowth") && g.GetExtraAppeal() == -2 &&
           Test::RemoveAmount(live, bonus, "m_kGrowth") && !g.GetExtraAppeal(), "negative appeal and removal");
-    GameEffects::Effects::AdjustFeatureAppealModifier feature;
-    check(feature.Initialize({}, {}) && feature.feature == -1 && feature.amount == 0 &&
-          feature.Initialize(767, 4) && feature.Apply(city) && g.GetFeatureAppealModifier(4) == 7 &&
-          feature.Remove(city) && g.GetFeatureAppealModifier(4) == 5, "resolved feature effect");
+    auto feature = Test::CreateAmount<GameEffects::Effects::AdjustFeatureAppealModifier>(live, "2.99609375");
+    auto row = std::make_unique<GameCore::Definition::Feature>();
+    row->SetFeatureType("FEATURE_FOREST");
+    row->SetCollectionIndex(4);
+    const_cast<GameCore::Definition::FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions()).push_back(std::move(row));
+    live.definition->arguments.emplace_back("FeatureType", "FEATURE_FOREST");
+    check(feature->Initialize(live.params) && Test::ApplyAmount(live, feature, "m_kGrowth") &&
+          g.GetFeatureAppealModifier(4) == 7 && Test::RemoveAmount(live, feature, "m_kGrowth") &&
+          g.GetFeatureAppealModifier(4) == 5, "resolved feature changes the archived growth component");
 }
 
 void adjacent() {

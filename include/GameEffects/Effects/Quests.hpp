@@ -1,21 +1,22 @@
 #pragma once
 
-#include "GameCore/Quests/Manager.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2435f90
-struct AdjustPlayerAlwaysAllowCommemorationQuestCount {
-    Simulation::Quests::Id amount = 0;
-    bool Initialize(Simulation::Quests::Id amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Quests::Id player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Quests::Id player) const;
+// Linux XP2 RVA 0x2435f90 0x2586010
+struct AdjustPlayerAlwaysAllowCommemorationQuestCount : public PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2586010
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

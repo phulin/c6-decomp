@@ -1,3 +1,8 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -207,20 +212,31 @@ void player_effects_in_game() {
     auto& visitor = *f.game.ManagerInitializePlayer(4, 0);
     auto& unit = f.unit(4, 2, 11, 2);
     f.lifetime.at_war = [](Id a, Id b) { return a == 4 && b == 2; };
-    GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer increase;
-    GameEffects::Effects::AdjustRandomEventNoUnitDamage immunity;
-    check(increase.Initialize({.random_event_type = 10001, .amount_q8 = 50 * 256}) &&
-          immunity.Initialize({.random_event_type = 10001, .no_damage = true}) &&
-          increase.Apply(owner, f.events.event_index) && immunity.Apply(visitor, f.events.event_index),
-          "live player modifiers");
+    Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto row = std::make_unique<GameCore::Definition::RandomEvent>();
+    row->SetRandomEventType("FLOOD");
+    row->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::RandomEventCollection&>(GameCore::Definitions::GetRandomEventDefinitions()).push_back(std::move(row));
+    Modifiers::Events::Objects objects{f.cities, f.yields};
+    GameEffects::Instance effects{objects.pool};
+    auto source = objects.MakeObject(&owner);
+    auto target = objects.MakeObject(&visitor);
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    def->arguments = {{"RandomEventType", "FLOOD"}, {"Amount", "50"}, {"NoDamage", "true"}};
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(def), source};
+    using namespace GameEffects::Effects;
+    auto increase = GameEffects::Factories::EffectFactory<AdjustRandomEventModifiedDamageOpposingPlayer>{}.Create(params);
+    auto immunity = GameEffects::Factories::EffectFactory<AdjustRandomEventNoUnitDamage>{}.Create(params);
+    check(increase && immunity && increase->Apply(source, 1) && immunity->Apply(target, 1), "live player modifiers");
     Id affected = -1;
     f.damage.DamageUnit(10, 2, 10, 10, 1, affected, f.rng);
     check(affected == 4 && !unit.health.damage && f.rng.calls == 1, "immunity keeps damage draw");
-    immunity.Remove(visitor, f.events.event_index);
+    immunity->Remove(target, 1);
     f.damage.targets[1].units = {11};
     f.damage.DamageSpecifiedUnit(10, 10001, affected, 10, 10, f.rng);
     check(unit.health.damage == 15 && f.rng.calls == 2, "raw event and tile owner bonus");
-    increase.Remove(owner, f.events.event_index);
+    increase->Remove(source, 1);
     f.damage.DamageUnit(10, 2, 10, 10, 1, affected, f.rng);
     check(unit.health.damage == 25 && f.rng.calls == 3, "bonus removed immediately");
     owner.SetAvoidedRandomEvents(GameCore::RandomEventTypes(1));
@@ -258,9 +274,9 @@ void player_effects_in_game() {
     f.game.InitializeLists();
     f.resources.roster = &f.game;
     f.resources.definitions[3] = {2, 10};
-    GameEffects::Effects::AdjustCO2GenerationReduction reduction;
-    reduction.Initialize({.amount_q8 = 25 * 256, .resource_usage_type = "RESOURCE_USAGE_BUILDING"});
-    reduction.Apply(owner);
+    def->arguments = {{"Amount", "25"}, {"ResourceUsageType", "RESOURCE_USAGE_BUILDING"}};
+    auto reduction = GameEffects::Factories::EffectFactory<AdjustCO2GenerationReduction>{}.Create(params);
+    check(reduction && reduction->Apply(source, 2), "emissions effect");
     f.resources.ConsumeResource(2, 3, 4, 0, true);
     check(f.resources.consumed.at(0).amount_q8 == 3 * 256 && f.resources.co2_by_usage[0] == 60,
           "live emissions reduction");

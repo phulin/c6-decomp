@@ -265,16 +265,12 @@ void AttackRangeModifiers::ChangeAttackRange(std::int32_t delta) {
     unit.range = static_cast<std::int32_t>(static_cast<std::uint32_t>(unit.range) + delta);
 }
 
-} // namespace GameCore::Unit
-
-namespace Simulation {
-
 // Linux XP2 RVA 0x2423ac0
-void RebaseMember::ChangeAirSlotModifier(std::int32_t delta) {
-    extra_air_slots = static_cast<std::int32_t>(static_cast<std::uint32_t>(extra_air_slots) + delta);
+void Instance::ChangeAirSlotModifier(int delta) {
+    air_slot_modifier = static_cast<int>(static_cast<unsigned>(air_slot_modifier) + delta);
 }
 
-} // namespace Simulation
+} // namespace GameCore::Unit
 
 namespace GameCore::Unit {
 

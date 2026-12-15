@@ -1,3 +1,9 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Serialization/GameStream.hpp"
+#include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -17,18 +23,14 @@
 #include "GameEffects/Effects/AdjustPlayerNoOccupationPenalties.hpp"
 #include "GameEffects/Effects/AdjustPlayerScienceVP.hpp"
 #include "GameEffects/Effects/AddBelief.hpp"
-#include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
-#include "GameEffects/Effects/ActivateVolcanoes.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
 #include "GameEffects/Effects/World.hpp"
 #include "GameEffects/Effects/AssignPlayerProperty.hpp"
-#include "GameEffects/Effects/AssignGameProperty.hpp"
 #include "GameEffects/Effects/AdjustCityProperty.hpp"
 #include "GameEffects/Effects/AdjustPlayerProperty.hpp"
 #include "GameEffects/Effects/CityGrantHero.hpp"
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
-#include "GameEffects/Effects/AdjustGameProperty.hpp"
 #include "GameEffects/Effects/GrantYieldPerResourceTypeInCity.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
@@ -62,26 +64,24 @@ bool PlayerEffectAdapter::Apply(GameEffects::PlayerReference player) { return pl
 
 bool PlayerEffectAdapter::Remove(GameEffects::PlayerReference player) { return player && Remove(*player); }
 
+Initialization::Initializer* GameSession(GameEffects::GameReference game) {
+    if (!game) return nullptr;
+    if (game->components && game->components->state) return &game->components->state->game;
+    auto* context = GameCore::Context::Globals::GetContext();
+    if (!context || context->stream.game.components != game->components) return nullptr;
+    return &context->stream.game;
+}
+
 namespace {
 
-GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
+GameEffects::GameReference GameFromObject(const GameEffects::ModifierObjectReference& object) {
     auto* interface = object ? object->QueryInterface<GameEffects::IGameInterface>() : nullptr;
-    if (!interface) return nullptr;
-    if (auto* game = interface->EditGame())
-        return game->components ? GameCore::Game::Archaeology::Edit(*game->components) : nullptr;
-    const auto* context = dynamic_cast<const Events::GameContext*>(interface);
-    auto* standalone = context ? context->GetInitializer() : nullptr;
-    return standalone && standalone->components ? GameCore::Game::Archaeology::Edit(*standalone->components) : nullptr;
+    return interface ? interface->EditGame() : nullptr;
 }
 
 GameEffects::PlayerReference PlayerFromObject(const GameEffects::ModifierObjectReference& object) {
     auto* interface = object ? object->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
     return interface ? interface->EditPlayer() : nullptr;
-}
-
-const GameCore::Map::IInstance::Plot* PlotFromObject(const Object& object, const GameCore::Map::IInstance& map) {
-    const auto* interface = object ? object->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
-    return interface ? map.GetPlot(interface->GetPlotIndex()) : nullptr;
 }
 
 } // namespace
@@ -118,32 +118,18 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerScienceVP>(*this); });
     if (name == GameEffects::Effects::AddBelief::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddBelief>(*this); });
-    if (name == GameEffects::Effects::ActivateVolcanoes::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::ActivateVolcanoes>(*this); });
-    if (name == GameEffects::Effects::AdjustGameRealismSetting::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameRealismSetting>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerBanUnitProductionYield::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerBanUnitProductionYield>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerValidUnitBuild::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerValidUnitBuild>(*this); });
     if (name == GameEffects::Effects::AssignPlayerProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignPlayerProperty>(*this); });
-    if (name == GameEffects::Effects::AdjustGameProperty::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameProperty>(*this); });
-    if (name == GameEffects::Effects::AssignGameProperty::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignGameProperty>(*this); });
     if (name == GameEffects::Effects::GrantYieldPerResourceTypeInCity::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::GrantYieldPerResourceTypeInCity>(*this); });
-    if (name == GameEffects::Effects::TriggerGameMechanic::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::TriggerGameMechanic>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerEraScore::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerEraScore>(*this); });
     if (name == GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest>(*this); });
-    if (name == GameEffects::Effects::ExploreEntireMap::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::ExploreEntireMap>(*this); });
-    if (name == GameEffects::Effects::AddSequesteredCarbon::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AddSequesteredCarbon>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerImprovedRouteLevel::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerImprovedRouteLevel>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerImmediateTradingPost::GetTypeName())
@@ -162,8 +148,6 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::CityGrantHero>(*this); });
     if (name == GameEffects::Effects::PlayerDiscoverHero::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerDiscoverHero>(*this); });
-    if (name == GameEffects::Effects::MapRemoveCliffsInDirection::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::MapRemoveCliffsInDirection>(*this); });
     return {};
 }
 
@@ -171,44 +155,49 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
 
 namespace GameEffects::Effects {
 
-GameEffect::GameEffect(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
-
-MapRemoveCliffsInDirection::MapRemoveCliffsInDirection(Simulation::Modifiers::WorldBindings& data) : data_(data) {}
+// Linux XP2 RVA 0x248d020
+GameEffect::GameEffect() = default;
 
 // Linux XP2 RVA 0x2369880
-bool GameEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* game = Simulation::Modifiers::ArchaeologyFromObject(object);
-    return game && Apply(*game);
+bool GameEffect::Apply(const ModifierObjectReference& object, int) {
+    auto* game = Simulation::Modifiers::GameFromObject(object);
+    return game && Apply(game);
 }
 
 // Linux XP2 RVA 0x23698c0
-bool GameEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* game = Simulation::Modifiers::ArchaeologyFromObject(object);
-    return game && Remove(*game);
+bool GameEffect::Remove(const ModifierObjectReference& object, int) {
+    auto* game = Simulation::Modifiers::GameFromObject(object);
+    return game && Remove(game);
 }
 
 // Linux XP2 RVA 0x2369900
-bool GameEffect::Remove(Game&) { return false; }
+bool GameEffect::Remove(GameReference) { return false; }
 
 // Linux XP2 RVA 0x2371a60
-std::string_view TriggerGameMechanic::GetTypeName() { return "EFFECT_TRIGGER_GAME_MECHANIC"; }
+const char* TriggerGameMechanic::GetTypeName() { return "EFFECT_TRIGGER_GAME_MECHANIC"; }
 
 // Linux XP2 RVA 0x2371aa0
-bool TriggerGameMechanic::Initialize(const Simulation::Modifiers::Definition& def) {
-    name_ = GameEffects::ArgumentProcessor(def, context).GetStringValue("MechanicName", "").c_str();
+bool TriggerGameMechanic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_MechanicName = args.GetStringValue("MechanicName", "").c_str();
     return true;
 }
 
 // Linux XP2 RVA 0x2371b50
-bool TriggerGameMechanic::Apply(Game& game) {
-    if (name_ == "GenerateLandAntiquities") game.GenerateLandSites();
-    else if (name_ == "GenerateSeaAntiquities") game.GenerateNavalSites();
+bool TriggerGameMechanic::Apply(GameReference game) {
+    const std::string_view name = m_MechanicName.c_str();
+    auto* sites = game->components ? GameCore::Game::Archaeology::Edit(*game->components) : nullptr;
+    if (!sites) return false;
+    if (name == "GenerateLandAntiquities") sites->GenerateLandSites();
+    else if (name == "GenerateSeaAntiquities") sites->GenerateNavalSites();
     else return false;
     return true;
 }
 
 // Linux XP2 RVA 0x2371bc0
-bool TriggerGameMechanic::Remove(Game&) { return false; }
+bool TriggerGameMechanic::Remove(GameReference) {
+    return false;
+}
 
 // Linux XP2 RVA 0x2371bd0
 bool TriggerGameMechanic::SupportsRemove() const { return false; }
@@ -302,40 +291,47 @@ bool PlayerAdjustYieldFromEmbassies::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x2369810
-std::string_view ExploreEntireMap::GetTypeName() { return "EFFECT_EXPLORE_ENTIRE_MAP"; }
+const char* ExploreEntireMap::GetTypeName() { return "EFFECT_EXPLORE_ENTIRE_MAP"; }
 
 // Linux XP2 RVA 0x2369830
-bool ExploreEntireMap::Apply(const Player& player) {
-    data_.terrain.world.visibility.RevealAllPlots(player.GetID());
+bool ExploreEntireMap::Apply(PlayerReference player) {
+    GameCore::Context::Globals::EditPlayerVisibility().RevealAllPlots(player->GetID());
     return false;
 }
 
 // Linux XP2 RVA 0x2369860
-bool ExploreEntireMap::Remove(const Player&) { return false; }
+bool ExploreEntireMap::Remove(PlayerReference) {
+    return false;
+}
 
 // Linux XP2 RVA 0x2369870
 bool ExploreEntireMap::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23ccbd0
-std::string_view AddSequesteredCarbon::GetTypeName() { return "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON"; }
+const char* AddSequesteredCarbon::GetTypeName() { return "EFFECT_ADD_PLAYER_SEQUESTERED_CARBON"; }
 
 // Linux XP2 RVA 0x23ccbf0
-bool AddSequesteredCarbon::Initialize(const Simulation::Modifiers::Definition& def) {
-    GameEffects::ArgumentProcessor args(def, context);
-    args.functions = data_.functions;
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+bool AddSequesteredCarbon::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ccc70
-bool AddSequesteredCarbon::Apply(const Player& player) {
-    const Simulation::Modifiers::Id id = player.GetID();
-    data_.climate.SequesterCarbon(id, amount_, data_.terrain.world.build.game.grants.game.IsMajor(id));
+bool AddSequesteredCarbon::Apply(PlayerReference player) {
+    auto* game = GameCore::Context::Globals::EditGame();
+    auto* climate = game && game->components ? GameCore::Game::Climate::Manager::Edit(*game->components) : nullptr;
+    auto* session = Simulation::Modifiers::GameSession(game);
+    if (!climate || !session) return false;
+    const auto id = player->GetID();
+    climate->SequesterCarbon(id, m_iAmount, session->IsMajor(id));
     return true;
 }
 
 // Linux XP2 RVA 0x23cccb0
-bool AddSequesteredCarbon::Remove(const Player&) { return false; }
+bool AddSequesteredCarbon::Remove(PlayerReference) {
+    return false;
+}
 
 } // namespace GameEffects::Effects
 
@@ -354,27 +350,30 @@ PlotCoord GetAdjacentPlotAtDistance(PlotCoord origin, Id direction, Id distance,
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236f940
-std::string_view MapRemoveCliffsInDirection::GetTypeName() { return "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION"; }
+const char* MapRemoveCliffsInDirection::GetTypeName() { return "EFFECT_MAP_REMOVE_CLIFFS_IN_DIRECTION"; }
 
 // Linux XP2 RVA 0x236f960
-bool MapRemoveCliffsInDirection::Initialize(const Simulation::Modifiers::Definition& def) {
-    GameEffects::ArgumentProcessor args(def, context);
-    args.functions = data_.functions;
-    radius_ = args.GetNumericValue("Radius", 0) >> 8;
-    directions_ = 0x3f;
+bool MapRemoveCliffsInDirection::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iRadius = GameCore::FixedPoint::AsInt(args.GetNumericValue("Radius", 0));
+    m_uiDirectionMask = 0x3f;
     return true;
 }
 
 // Linux XP2 RVA 0x236f9f0
-bool MapRemoveCliffsInDirection::Apply(const Simulation::Modifiers::Object& object) {
-    const auto* origin = Simulation::Modifiers::PlotFromObject(object, data_.terrain.world.build.yields.map);
+bool MapRemoveCliffsInDirection::Apply(const ModifierObjectReference& object, int) {
+    auto* interface = object ? object->QueryInterface<IPlotInterface>() : nullptr;
+    if (!interface) return true;
+    const auto* origin = interface->GetPlot();
     if (!origin) return true;
-    auto& builder = data_.terrain;
+    auto* current = GameCore::Context::Globals::EditMap();
+    if (!current) return true;
+    auto& builder = current->GetTerrainBuilder();
     const auto& rules = builder.world.build.yields;
     const auto& map = rules.map;
     const auto first_land = [&](Simulation::Modifiers::Id direction) -> const GameCore::Map::IInstance::Plot* {
-        for (Simulation::Modifiers::Id distance = 1; distance <= radius_; ++distance) {
-            const auto coord = Simulation::Modifiers::GetAdjacentPlotAtDistance(origin->GetLocation(), direction, distance,
+        for (Simulation::Modifiers::Id distance = 1; distance <= m_iRadius; ++distance) {
+            const auto coord = Simulation::Modifiers::GetAdjacentPlotAtDistance(origin->plot.GetLocation(), direction, distance,
                 map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
             const auto* plot = map.GetPlot(coord);
             if (!plot || !rules.plots.at(plot->index).IsWater(rules.defs)) return plot;
@@ -382,7 +381,7 @@ bool MapRemoveCliffsInDirection::Apply(const Simulation::Modifiers::Object& obje
         return nullptr;
     };
     for (Simulation::Modifiers::Id direction = 0; direction < 6; ++direction) {
-        if (!(directions_ & (1u << direction))) continue;
+        if (!(m_uiDirectionMask & (1u << direction))) continue;
         const Simulation::Modifiers::Id back = Simulation::Hexspace::Direction::TurnAround(direction);
         const auto* bank = first_land(direction);
         if (!bank) continue;
@@ -394,25 +393,10 @@ bool MapRemoveCliffsInDirection::Apply(const Simulation::Modifiers::Object& obje
 }
 
 // Linux XP2 RVA 0x236fc90
-bool MapRemoveCliffsInDirection::Remove(const Simulation::Modifiers::Object&) { return false; }
+bool MapRemoveCliffsInDirection::Remove(const ModifierObjectReference&, int) { return false; }
 
 // Linux XP2 RVA 0x23ccbe0
 void AddSequesteredCarbon::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e23a0
-void AddSequesteredCarbon::Construct() {
-    /* XP2 assembly
-    0x25e23a0: push   rbx
-    0x25e23a1: mov    rbx,rdi
-    0x25e23a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e23a9: mov    rax,QWORD PTR [rip+0x152b620]        # 3b0d9d0 <vtable for GameEffects::Effects::AddSequesteredCarbon+0xb5e38>
-    0x25e23b0: add    rax,0x10
-    0x25e23b4: mov    QWORD PTR [rbx],rax
-    0x25e23b7: pop    rbx
-    0x25e23b8: ret
-    */
-    ::xp2::unimplemented(0x25e23a0);
-}
 
 // Linux XP2 RVA 0x2351db0
 void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -420,53 +404,8 @@ void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x2369820
 void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24e1440
-void ExploreEntireMap::Construct() {
-    /* XP2 assembly
-    0x24e1440: push   rbx
-    0x24e1441: mov    rbx,rdi
-    0x24e1444: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24e1449: mov    rax,QWORD PTR [rip+0x162d6c0]        # 3b0eb10 <vtable for GameEffects::Effects::ExploreEntireMap+0xc7148>
-    0x24e1450: add    rax,0x10
-    0x24e1454: mov    QWORD PTR [rbx],rax
-    0x24e1457: pop    rbx
-    0x24e1458: ret
-    */
-    ::xp2::unimplemented(0x24e1440);
-}
-
-// XP2 pending 0x248d020
-void GameEffect::Construct() {
-    /* XP2 assembly
-    0x248d020: push   rbx
-    0x248d021: mov    rbx,rdi
-    0x248d024: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x248d029: mov    rax,QWORD PTR [rip+0x168b758]        # 3b18788 <vtable for GameEffects::Effects::GameEffect+0xd0d20>
-    0x248d030: add    rax,0x10
-    0x248d034: mov    QWORD PTR [rbx],rax
-    0x248d037: pop    rbx
-    0x248d038: ret
-    */
-    ::xp2::unimplemented(0x248d020);
-}
-
 // Linux XP2 RVA 0x236f950
 void MapRemoveCliffsInDirection::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f4bb0
-void MapRemoveCliffsInDirection::Construct() {
-    /* XP2 assembly
-    0x24f4bb0: push   rbx
-    0x24f4bb1: mov    rbx,rdi
-    0x24f4bb4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x24f4bb9: mov    rax,QWORD PTR [rip+0x1613860]        # 3b08420 <vtable for GameEffects::Effects::MapRemoveCliffsInDirection+0xbe698>
-    0x24f4bc0: add    rax,0x10
-    0x24f4bc4: mov    QWORD PTR [rbx],rax
-    0x24f4bc7: pop    rbx
-    0x24f4bc8: ret
-    */
-    ::xp2::unimplemented(0x24f4bb0);
-}
 
 // Linux XP2 RVA 0x2370350
 void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -479,32 +418,6 @@ void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("MechanicName")
         .ArgumentType("text")
         .IsRequired();
-}
-
-// XP2 pending 0x24fb2f0
-void TriggerGameMechanic::Construct() {
-    /* XP2 assembly
-    0x24fb2f0: push   r14
-    0x24fb2f2: push   rbx
-    0x24fb2f3: push   rax
-    0x24fb2f4: mov    rbx,rdi
-    0x24fb2f7: call   1e18760 <GameEffects::Effects::GameEffect::GameEffect()@plt>
-    0x24fb2fc: mov    rax,QWORD PTR [rip+0x16110bd]        # 3b0c3c0 <vtable for GameEffects::Effects::TriggerGameMechanic+0xc19e8>
-    0x24fb303: add    rax,0x10
-    0x24fb307: mov    QWORD PTR [rbx],rax
-    0x24fb30a: lea    rdi,[rbx+0x8]
-    0x24fb30e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x24fb313: add    rsp,0x8
-    0x24fb317: pop    rbx
-    0x24fb318: pop    r14
-    0x24fb31a: ret
-    0x24fb31b: mov    r14,rax
-    0x24fb31e: mov    rdi,rbx
-    0x24fb321: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24fb326: mov    rdi,r14
-    0x24fb329: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x24fb2f0);
 }
 
 } // namespace GameEffects::Effects

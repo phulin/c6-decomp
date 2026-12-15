@@ -411,17 +411,17 @@ const Simulation::Movement::UnitDefinition* Instance::Definition(int32_t type) c
 namespace Simulation::Movement {
 
 // Linux XP2 RVA 0x2ba5e40
-bool PlacementPlayer::HasEmbarkUnitPass(int32_t type) const {
+bool Player::HasEmbarkUnitPass(int32_t type) const {
     return std::find(embark_passes.begin(), embark_passes.end(), type) != embark_passes.end();
 }
 
 // Linux XP2 RVA 0x2ba5e90
-void PlacementPlayer::AddEmbarkUnitPass(int32_t type) {
+void Player::AddEmbarkUnitPass(int32_t type) {
     if (type != -1) embark_passes.push_back(type);
 }
 
 // Linux XP2 RVA 0x2ba5ec0
-void PlacementPlayer::RemoveEmbarkUnitPass(int32_t type) {
+void Player::RemoveEmbarkUnitPass(int32_t type) {
     if (type == -1) return;
     auto match = std::find(embark_passes.begin(), embark_passes.end(), type);
     if (match != embark_passes.end()) embark_passes.erase(match);
@@ -440,7 +440,7 @@ bool Instance::CanEmbark(int32_t player, int32_t type) const {
     if (state.player->civilization_level == 0xd959ec24) {
         return false;
     }
-    if (unlock_embarkation || state.HasEmbarkUnitPass(type)) {
+    if (unlock_embarkation || state.player->HasEmbarkUnitPass(type)) {
         return true;
     }
     const auto* def = Definition(type);

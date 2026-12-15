@@ -23,7 +23,7 @@ rva	implementation	test	status	limits
 0x2422b80	Simulation::Movement::Unit::SetIgnoreZOC	tests/GameCore/Unit/Instance.cpp formation	implemented	Formation refresh is a separate call.
 0x2422c90	GameCore::Unit::Instance::SetCanAttackAfterMoving	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	-
 0x2423000	GameCore::Unit::Instance::EditDynamicProperties	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	Gameplay property map without archive tracking.
-0x2423ac0	Simulation::RebaseMember::ChangeAirSlotModifier	tests/GameCore/Unit/Instance.cpp flags_and_charges	implemented	-
+0x2423ac0	GameCore::Unit::Instance::ChangeAirSlotModifier	tests/GameCore/Unit/Instance.cpp flags_and_charges	implemented	-
 0x242ce30	GameCore::Unit::Instance::GetDisasterCharges	tests/GameCore/Unit/Instance.cpp flags_and_charges	implemented	-
 0x265b1c0	GameCore::Unit::Instance::SetActionCharges	tests/GameCore/Unit/Instance.cpp flags_and_charges	implemented	-
 0x2702c60	Simulation::Movement::Unit::GetMovementModifiers	tests/GameCore/Unit/Instance.cpp formation	implemented	-

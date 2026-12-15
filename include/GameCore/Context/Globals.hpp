@@ -32,7 +32,6 @@ public:
     static const GameCore::Map::Player::Visibility::Instance & GetPlayerVisibility(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x290b9d0
     static const GameCore::Map::Player::Visibility::Manager & GetPlayerVisibility();
-    // XP2 declaration 0x290b9e0
     static GameCore::Map::Player::Visibility::Manager & EditPlayerVisibility();
     // XP2 declaration 0x290ba20
     static GameCore::PlayerTypes GetLocalPlayer();

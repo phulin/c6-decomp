@@ -110,11 +110,11 @@ void flags_and_charges() {
 
     auto& mover = f.moving(u);
     TurnUnit turn{mover, u.health, u.operations};
-    RebaseMember member{turn, nullptr, 3};
-    member.ChangeAirSlotModifier(-5);
+    RebaseMember member{turn, nullptr, 3, &u};
+    u.ChangeAirSlotModifier(-5);
     check(member.GetAirSlots() == -2, "air capacity has no floor");
-    member.ChangeAirSlotModifier(INT32_MIN);
-    check(member.extra_air_slots == INT32_MAX - 4, "air slot counter wraps");
+    u.ChangeAirSlotModifier(INT32_MIN);
+    check(u.air_slot_modifier == INT32_MAX - 4, "air slot counter wraps");
     f.unchanged_rng();
 }
 

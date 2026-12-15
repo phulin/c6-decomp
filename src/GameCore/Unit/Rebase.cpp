@@ -37,7 +37,7 @@ GameCore::Player::ComponentID RebaseMember::GetComponentID() const noexcept {
 std::int32_t RebaseMember::GetAirSlots() const noexcept {
     if (!definition_air_slots) return 0;
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(*definition_air_slots) +
-                                     extra_air_slots);
+                                     (carrier ? carrier->air_slot_modifier : 0));
 }
 
 RebaseMember* Rebase::Find(GameCore::Player::ComponentID key) {
@@ -87,6 +87,11 @@ void Rebase::BindAirPlacement(SkipTurn::MoveServices& world) {
             (world.ordinary.grants && world.ordinary.grants != &grants))
             throw std::invalid_argument("air placement requires the captured player's map and roster");
         roster = &player;
+        for (auto& member : units) {
+            auto it = player.units.find(member.unit.health.id);
+            if (it != player.units.end() && &it->second.health == &member.unit.health)
+                member.carrier = &it->second;
+        }
         world.ordinary.grants = &grants;
         // The rebase path requests unfiltered unit validation. An explicitly
         // bound movement validator can also handle custom movement filters.

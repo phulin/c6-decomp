@@ -986,6 +986,10 @@ struct Player {
     std::uint32_t civilization_level = 0;
     Units units;
     GameCore::Player::Formations formations;
+    std::vector<std::int32_t> embark_passes{};
+    [[nodiscard]] bool HasEmbarkUnitPass(std::int32_t type) const;
+    void AddEmbarkUnitPass(std::int32_t type);
+    void RemoveEmbarkUnitPass(std::int32_t type);
 
     [[nodiscard]] const GameCore::Formation::Instance* GetFormation(Id unit) const;
     [[nodiscard]] std::int32_t GetFormationMovesRemaining(Id unit) const;
@@ -1029,15 +1033,11 @@ struct PlacementPlayer {
     bool enforces_borders = false;
     std::vector<bool> blocked_entry{};
     std::array<std::int32_t, 64> open_borders_from{};
-    std::vector<std::int32_t> embark_passes{};
     std::function<bool(std::int32_t)> has_tech{}, has_civic{};
 
     const GameCore::Player::Diplomacy* diplomacy = nullptr;
     [[nodiscard]] bool enforces() const;
     [[nodiscard]] bool IsBlockedEntry(std::int32_t type) const;
-    [[nodiscard]] bool HasEmbarkUnitPass(std::int32_t type) const;
-    void AddEmbarkUnitPass(std::int32_t type);
-    void RemoveEmbarkUnitPass(std::int32_t type);
 };
 
 using UnitIDs = std::span<const GameCore::Player::ComponentID>;

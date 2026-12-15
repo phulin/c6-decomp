@@ -410,3 +410,25 @@ and alliance income with synthetic definitions. The combat registration
 test uses the arguments of TRAIT_TERRITORIAL_WAR_COMBAT. The pinned
 catalog has no dynamic rows for the delegation and embassy yield effects.
 The fixtures do not include a live XP2 comparison.
+
+## World and player dispatch
+
+The [constructor records](functions/world_dispatch.tsv) cover GameEffect
+and 19 concrete products. The GameEffect object slots at 0x2369880 and
+0x23698c0 query IGameInterface and dispatch the result of EditGame through
+slots 0x68 and 0x70. All five subclasses use the same game interface.
+Game properties can change without an archaeology component. The mechanic
+trigger owns a LocalizationString at offset eight. Neither this product
+nor the two treasury products with a FixedPoint at offset eight retain
+their owner.
+
+The unit stream stores the air slot modifier that rebasing reads. The
+unit manager stream and movement rules share the player's embark pass
+list. The effect tests cover trader eligibility, district restrictions,
+reactor selection, growth archive changes and the signed percentages used
+by the treasury. The random event tests count damage rolls even for immune
+units. The world tests exercise volcano activation and deactivation draws,
+archaeology, map visibility, cliffs and sequestered carbon. The quest test
+attaches two commemoration modifiers and removes both when the owner is
+destroyed. These checks use synthetic rosters and definitions without
+a live XP2 comparison.

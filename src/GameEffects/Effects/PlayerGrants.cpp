@@ -1,3 +1,4 @@
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"

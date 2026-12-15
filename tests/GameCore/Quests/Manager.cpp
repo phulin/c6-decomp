@@ -1,3 +1,6 @@
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
@@ -549,19 +552,36 @@ void TestQuestListeners() {
 struct EraGame : Simulation::Test::ConstructionFixture {
     GameCore::Game::GreatPeople people;
     Simulation::Score::Eras scores;
-    GameCore::Game::Eras eras{game, people, techs, culture, scores};
+    Simulation::Components::Context context;
+    Simulation::Components::Game registry{context, {}};
+    Simulation::Modifiers::Events::Objects objects{cities, yields};
+    GameEffects::Instance effects{objects.pool};
+    GameCore::Game::Eras& eras = InstallEras();
+
+    GameCore::Game::Eras& InstallEras() {
+        registry.eras_index = 0;
+        registry.AddComponent(std::make_unique<GameCore::Game::Eras>(game, people, techs, culture, scores), "Eras");
+        game.components = &registry;
+        return *GameCore::Game::Eras::Edit(registry);
+    }
+
+    ~EraGame() {
+        game.components = nullptr;
+    }
 
     EraGame() {
         eras.Reset();
         eras.commemorations.resize(2);
         eras.choices[2].iNumAllowedCommemorations = 1;
-        game.players[2].id = 2;
+        game.players[2].id = game.player_to_id[2] = game.player_to_index[2] = 2;
+        processor.players[2].valid = true;
     }
 };
 
 void TestCommemorationRequirement() {
     using namespace Simulation::Requirements;
     EraGame f;
+    ActiveGame active_game{f.registry};
     auto& world = f.eras;
     auto& turns = f.processor;
     GameCore::Reporting::Notification::CommemorationAvailable notice{2};
@@ -605,12 +625,23 @@ void TestCommemorationRequirement() {
             ++tests;
             return game_interface && o == params.context ? &world : nullptr;
         }};
-    GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount effect;
-    Check(effect.Initialize(-257) && effect.amount == -2 && effect.Initialize() && !effect.amount &&
-          effect.Initialize(511) && effect.amount == 1, "signed Q8 count and zero default");
+    auto subject = f.objects.MakeObject(&f.game.players[2]);
+    auto values = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    values->arguments = {{"Amount", "-1.00390625"}};
+    GameEffects::EffectParameters arguments{f.effects, std::make_shared<Simulation::Modifiers::DefinitionRef>(values), subject};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount> factory;
+    auto effect = factory.Create(arguments);
+    Check(effect && !effect->Apply({}, 1) && effect->Apply(subject, 1) && world.always_allowed[2] == -2 &&
+          effect->Remove(subject, 1) && !world.always_allowed[2], "signed Q8 count");
+    values->arguments.clear();
+    Check(effect->Initialize(arguments) && effect->Apply(subject, 1) && !world.always_allowed[2], "zero default");
+    values->arguments = {{"Amount", "1.99609375"}};
+    Check(effect->Initialize(arguments), "positive amount");
     f.game.game_attached = false;
-    Check(!effect.Apply(world, 2) && !effect.Remove(world, 2) && !world.always_allowed[2] &&
+    GameCore::Context::Globals::ms_pkCurrentGame = nullptr;
+    Check(!effect->Apply(subject, 1) && !effect->Remove(subject, 1) && !world.always_allowed[2] &&
           notice.IsExpired(world), "missing game guard");
+    GameCore::Context::Globals::ms_pkCurrentGame = &f.registry;
     f.game.game_attached = true;
     {
         GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest requirement(queries, begun);
@@ -618,7 +649,7 @@ void TestCommemorationRequirement() {
               "requirement constructor leaves the signal detached");
         Check(requirement.Initialize(params) && requirement.OnInitialize(params) &&
               requirement.Test() == GameEffects::RequirementState::NotMet, "zero count and replacement subscription");
-        Check(effect.Apply(world, 2) && requirement.Test() == GameEffects::RequirementState::Met && !requirement.IsMet(),
+        Check(effect->Apply(subject, 1) && requirement.Test() == GameEffects::RequirementState::Met && !requirement.IsMet(),
               "permission change awaits signal");
         game_interface = false;
         Check(requirement.Test() == GameEffects::RequirementState::NotMet, "missing game interface");
@@ -638,7 +669,7 @@ void TestCommemorationRequirement() {
         Check(tests == 1 && requirement.IsMet() && notice.IsExpired(world) &&
               record.GetEndTurnBlocking(owner) == 0,
               "matching event forwards player once after remaining choices change");
-        Check(effect.Remove(world, 2) && world.always_allowed[2] == 0, "count removed");
+        Check(effect->Remove(subject, 1) && world.always_allowed[2] == 0, "count removed");
         requirement.OnCommemorationBegun(none, 2);
         Check(!requirement.IsMet() && tests == 2, "matching player invalidates for any type");
     }
@@ -649,10 +680,11 @@ void TestCommemorationRequirement() {
 void TestCommemorationEffects() {
     namespace mods = Simulation::Modifiers;
     EraGame f;
+    ActiveGame active_game{f.registry};
     GameEffects::ModifierSystem system;
-    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(100);
     Id requests = 0;
     constexpr Hash hash = 0x98123456u;
+    auto owner = f.objects.MakeObject(&f.game.players[2], 5, hash);
     const CommemorationDefinition rows[] = {{hash, {"second", "missing", "", "first"}},
                                             {0x8123, {"missing"}}};
     CommemorationEffects effects{system, rows, [&](Id player, Id subtype, Id value) {
@@ -674,19 +706,20 @@ void TestCommemorationEffects() {
     effects.OnCommemorationEnded_DetachGameEffects(none, 2);
     Check(requests == 1, "rejected or empty joins skip object creation");
 
-    auto factory = std::make_shared<mods::EffectFactory>();
-    GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount adjustment;
-    adjustment.Initialize(256);
+    using Product = GameEffects::Effects::AdjustPlayerAlwaysAllowCommemorationQuestCount;
+    auto factory = std::make_shared<mods::EffectFactory>(mods::BindEffectFactory(
+        f.effects, std::make_shared<GameEffects::Factories::EffectFactory<Product>>()));
     std::vector<std::string> attached;
-    factory->create = [&](const mods::Definition& definition, const mods::Object& object) {
-        Check(object == owner, "same owner for each definition");
+    auto primary = owner->GetPrimaryObject();
+    factory->create = [&, create = factory->create](const mods::Definition& definition, const mods::Object& object) {
+        Check(object == primary, "same primary player for each definition");
         attached.push_back(definition->id);
-        mods::Effect effect;
-        effect.apply = [&](const mods::Object&, Id) {
+        auto effect = create(definition, object);
+        Check(effect.has_value(), "commemoration effect factory");
+        effect->apply = [&, apply = effect->apply](const mods::Object& subject, Id id) {
             system.ClearAllModifierDefinitions();
-            return adjustment.Apply(f.eras, 2);
+            return apply(subject, id);
         };
-        effect.remove = [&](const mods::Object&, Id) { return adjustment.Remove(f.eras, 2); };
         return effect;
     };
     system.GetLibrary().factories.emplace(0,
@@ -694,6 +727,7 @@ void TestCommemorationEffects() {
     for (const auto* name : {"second", "first"}) {
         auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
         definition->id = name;
+        definition->arguments = {{"Amount", "1"}};
         system.AddModifierDefinition(definition);
     }
     f.eras.effects.commemorated = [&](Id type, Id player) {

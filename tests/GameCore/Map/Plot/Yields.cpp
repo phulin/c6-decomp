@@ -1,3 +1,4 @@
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Citizens.hpp"
@@ -735,15 +736,20 @@ void CheckBase() {
     p.impassable = true;
     f.defs.terrain_changes = {{111, {food, 2}}, {111, {food, 9}}, {111, {faith, limit}}};
     Check(r.GetYield(f.center, 0, -1) == 0, "owner cannot work impassable");
-    GameCore::Player::Instance live;
+    Simulation::Test::PlayerAmountFixture subject;
+    auto& live = subject.game.players[0];
     live.terrain_work_impassable.resize(2);
     f.owner.terrain_work_source = &live.terrain_work_impassable;
-    GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier grant;
-    grant.Initialize({.terrain_type = 0, .ignore = true});
-    grant.Apply(live);
-    Check(r.GetYield(f.center, 0, -1) == 2, "live modifier grants access");
-    grant.Remove(live);
-    Check(r.GetYield(f.center, 0, -1) == 0, "removing modifier restores impassability");
+    auto mountain = std::make_unique<GameCore::Definition::Terrain>();
+    mountain->SetTerrainType("TERRAIN_MOUNTAIN");
+    mountain->SetCollectionIndex(0);
+    const_cast<GameCore::Definition::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions()).push_back(std::move(mountain));
+    subject.definition->arguments = {{"TerrainType", "TERRAIN_MOUNTAIN"}, {"Ignore", "true"}};
+    auto grant = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier>{}.Create(subject.params);
+    Check(grant && grant->Apply(subject.recipient, 1) && r.GetYield(f.center, 0, -1) == 2,
+          "live modifier grants access");
+    Check(grant->Remove(subject.recipient, 1) && r.GetYield(f.center, 0, -1) == 0,
+          "removing modifier restores impassability");
     f.owner.terrain_work_source = nullptr;
     f.owner.terrain_work[0] = 1;
     Check(r.GetYield(f.center, 0, -1) == 2, "impassable allowed");

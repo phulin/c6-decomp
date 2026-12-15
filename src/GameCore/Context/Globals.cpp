@@ -172,17 +172,9 @@ const GameCore::Map::Player::Visibility::Manager & Globals::GetPlayerVisibility(
     xp2::unimplemented(0x290b9d0);
 }
 
-// XP2 pending 0x290b9e0
+// Linux XP2 RVA 0x290b9e0
 GameCore::Map::Player::Visibility::Manager & Globals::EditPlayerVisibility() {
-    /* XP2 assembly
-    0x290b9e0: push   rax
-    0x290b9e1: call   1ec1860 <GameCore::Context::Globals::EditMap()@plt>
-    0x290b9e6: mov    rdi,rax
-    0x290b9e9: call   1f71d70 <GameCore::Map::Instance::GetPlayerVisibility()@plt>
-    0x290b9ee: pop    rcx
-    0x290b9ef: ret
-    */
-    xp2::unimplemented(0x290b9e0);
+    return EditMap()->GetPlayerVisibility();
 }
 
 // XP2 pending 0x290ba20
