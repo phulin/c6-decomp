@@ -2745,6 +2745,9 @@ void explorerMoves(Test::DefinitionContext& definitions) {
         };
         check(choose({}) == f.neighbor(3)->location, "current region wins and map order breaks distance ties");
         {
+            // Patrol installs its own update listener. Keep the later scout activation independent.
+            AI::Control::Manager patrolControl;
+            player.ai_control = &patrolControl;
             namespace BT = AI::BehaviorTree;
             BT::Manager manager;
             manager.Initialize(&player);
@@ -2757,7 +2760,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
             const auto update = [&] { return tree.UpdateNode(0, player, node, tree.m_decisionStates[0]); };
             const auto execute = [&] { BT::NavalPatrolNode::Execute(node.Data, tree, manager, player); };
             check(update() == BT::ACTION_STATE::BT_FAILURE, "patrol requires controlled units");
-            auto& controlled = control.trackUpgrade(unit);
+            auto& controlled = patrolControl.trackUpgrade(unit);
             controlled.controller = tree.GetControlId();
             unit.SetAiController(controlled.controller);
             unit.operations.delayed_death = true;
@@ -2803,6 +2806,8 @@ void explorerMoves(Test::DefinitionContext& definitions) {
             controlled.controller = UINT32_MAX;
             unit.SetAiController(UINT32_MAX);
             tree.Uninitialize();
+            manager.Uninitialize();
+            player.ai_control = &control;
         }
         check(choose({3}) == f.neighbor(4)->location, "blocked nearest skips the rest of its tier for primary");
         check(choose({3, 4}) == f.neighbor(1)->location, "blocked primary falls through to the chokepoint neighbor");
