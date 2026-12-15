@@ -1,5 +1,9 @@
 #include "GameEffects/Effects/Movement.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
@@ -32,14 +36,42 @@ bool Feature::IsForest() const { return forest; }
 namespace Simulation::Movement {
 namespace {
 using std::int32_t;
-using Initialization::GrantPlayer;
 
 int32_t negate(int32_t value) {
     return static_cast<int32_t>(0u - static_cast<std::uint32_t>(value));
 }
 } // namespace
 
+Unit& EditMovement(GameEffects::UnitReference unit) {
+    return unit->roster->players.at(unit->owner).movement.units.at(unit->id);
 }
+
+namespace {
+bool set_hidden(GameEffects::UnitReference unit, bool hidden) {
+    if (!unit->roster) return false;
+    auto& game = unit->roster->game;
+    auto* owner = game.players.at(unit->owner).roster;
+    auto* upkeep = owner ? owner->manager.upkeep : nullptr;
+    auto* activation = upkeep ? upkeep->unit_activation : nullptr;
+    if (activation) {
+        auto it = activation->units.find(unit->id);
+        if (it != activation->units.end()) {
+            SetHiddenVisibility(game, &it->second, hidden);
+            return true;
+        }
+    }
+    // Newly created units can receive abilities before joining the turn manager.
+    TurnUnit turn{EditMovement(unit), unit->health, unit->operations};
+    turn.location = unit->GetLocation();
+    UnitMaintenance record{turn, unit->ignore_resource_maintenance,
+                           unit->hidden_visibility_forfeited, unit->hidden_before_forfeit};
+    SetHiddenVisibility(game, &record, hidden);
+    unit->hidden_before_forfeit = record.hidden_visibility;
+    return true;
+}
+} // namespace
+
+} // namespace Simulation::Movement
 
 namespace GameEffects::Effects {
 
@@ -63,131 +95,154 @@ bool AdjustEmbarkedUnitMovement::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x235b120
-bool AdjustUnitSeaMovement::Initialize(int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitSeaMovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235b1a0
-bool AdjustUnitSeaMovement::Apply(Simulation::Movement::Unit& unit) const {
-    if (unit.GetDomain() == 0) unit.modifiers.ChangeExtraMoves(amount);
+bool AdjustUnitSeaMovement::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    if (Simulation::Movement::EditMovement(unit).GetDomain() == 0)
+        unit->EditMovementModifiers().ChangeExtraMoves(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235b1e0
-bool AdjustUnitSeaMovement::Remove(Simulation::Movement::Unit& unit) const {
-    if (unit.GetDomain() == 0) unit.modifiers.ChangeExtraMoves(Simulation::Movement::negate(amount));
+bool AdjustUnitSeaMovement::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    if (Simulation::Movement::EditMovement(unit).GetDomain() == 0)
+        unit->EditMovementModifiers().ChangeExtraMoves(Simulation::Movement::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23573f0
-bool AdjustUnitExertZoc::Initialize(bool exert) {
-    enabled = exert;
+bool AdjustUnitExertZoc::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Exert = args.GetBooleanValue("Exert", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2357450
-bool AdjustUnitExertZoc::Apply(GameCore::Unit::Instance& unit) const {
-    unit.SetExertsZOC(enabled);
+bool AdjustUnitExertZoc::Apply(UnitReference unit) {
+    unit->SetExertsZOC(m_Exert);
     return true;
 }
 
 // Linux XP2 RVA 0x2357470
-bool AdjustUnitExertZoc::Remove(GameCore::Unit::Instance& unit) const {
-    unit.SetExertsZOC(!enabled);
+bool AdjustUnitExertZoc::Remove(UnitReference unit) {
+    unit->SetExertsZOC(!m_Exert);
     return true;
 }
 
 // Linux XP2 RVA 0x2359260
-bool AdjustUnitIgnoreZoc::Initialize(bool ignore) {
-    enabled = ignore;
+bool AdjustUnitIgnoreZoc::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23592d0
-bool AdjustUnitIgnoreZoc::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreZOC(enabled != 0);
+bool AdjustUnitIgnoreZoc::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreZOC(m_Ignore != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x23592f0
-bool AdjustUnitIgnoreZoc::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreZOC(enabled == 0);
+bool AdjustUnitIgnoreZoc::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreZOC(m_Ignore == 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2355350
-bool AdjustUnitAttackAndMove::Initialize(bool can_move) {
-    enabled = can_move;
+bool AdjustUnitAttackAndMove::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_CanMove = args.GetBooleanValue("CanMove", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23553b0
-bool AdjustUnitAttackAndMove::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetCanMoveAfterAttacking(enabled ? 1 : -1);
+bool AdjustUnitAttackAndMove::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetCanMoveAfterAttacking(m_CanMove ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23553d0
-bool AdjustUnitAttackAndMove::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetCanMoveAfterAttacking(enabled ? -1 : 1);
+bool AdjustUnitAttackAndMove::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetCanMoveAfterAttacking(m_CanMove ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23598f0
-bool AdjustUnitMoveAndAttack::Initialize(bool can_attack) {
-    enabled = can_attack;
+bool AdjustUnitMoveAndAttack::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_CanAttack = args.GetBooleanValue("CanAttack", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2359950
-bool AdjustUnitMoveAndAttack::Apply(GameCore::Unit::Instance& unit) const {
-    unit.SetCanAttackAfterMoving(enabled);
+bool AdjustUnitMoveAndAttack::Apply(UnitReference unit) {
+    unit->SetCanAttackAfterMoving(m_CanAttack);
     return true;
 }
 
 // Linux XP2 RVA 0x2359970
-bool AdjustUnitMoveAndAttack::Remove(GameCore::Unit::Instance& unit) const {
-    unit.SetCanAttackAfterMoving(!enabled);
+bool AdjustUnitMoveAndAttack::Remove(UnitReference unit) {
+    unit->SetCanAttackAfterMoving(!m_CanAttack);
     return true;
 }
 
 // Linux XP2 RVA 0x235bd30
-bool AdjustUnitTradeRoutePlunderImmunity::Initialize(const std::string& domain_type) {
-    domain = Simulation::NameToDomainType(GameCore::Utilities::MakeHash(domain_type.c_str()));
+bool AdjustUnitTradeRoutePlunderImmunity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto type = args.GetStringValue("DomainType", "");
+    m_DomainType = GameCore::DomainTypes(Simulation::NameToDomainType(GameCore::Utilities::MakeHash(type.c_str())));
     return true;
 }
 
 // Linux XP2 RVA 0x235bde0
-bool AdjustUnitTradeRoutePlunderImmunity::Apply(GameCore::Unit::Trade& unit) const {
-    unit.IncrementPlunderImmunity(domain);
+bool AdjustUnitTradeRoutePlunderImmunity::Apply(UnitReference unit) {
+    unit->EditTrade().IncrementPlunderImmunity(static_cast<int>(m_DomainType));
     return true;
 }
 
 // Linux XP2 RVA 0x235be00
-bool AdjustUnitTradeRoutePlunderImmunity::Remove(GameCore::Unit::Trade& unit) const {
-    unit.DecrementPlunderImmunity(domain);
+bool AdjustUnitTradeRoutePlunderImmunity::Remove(UnitReference unit) {
+    unit->EditTrade().DecrementPlunderImmunity(static_cast<int>(m_DomainType));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9d70
-bool AdjustUnitValidTerrain::Initialize(int32_t terrain_type, bool is_valid) {
-    terrain = terrain_type;
-    valid = is_valid;
-    return terrain != -1;
+bool AdjustUnitValidTerrain::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_Valid = args.GetBooleanValue("Valid", false);
+    return m_Terrain != GameCore::TerrainTypes(-1);
 }
 
 // Linux XP2 RVA 0x23a9e10
-bool AdjustUnitValidTerrain::Apply(Simulation::Movement::Unit& unit) const {
-    if (valid) unit.RemoveInvalidTerrain(terrain);
-    else Simulation::Initialization::StartingGrants::SetInvalidTerrain(unit, terrain);
+bool AdjustUnitValidTerrain::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    auto& move = Simulation::Movement::EditMovement(unit);
+    const int terrain = static_cast<int>(m_Terrain);
+    if (m_Valid) move.RemoveInvalidTerrain(terrain);
+    else Simulation::Initialization::StartingGrants::SetInvalidTerrain(move, terrain);
     return true;
 }
 
 // Linux XP2 RVA 0x23a9e30
-bool AdjustUnitValidTerrain::Remove(Simulation::Movement::Unit& unit) const {
-    if (unit.GetInvalidTerrain(terrain)) unit.RemoveInvalidTerrain(terrain);
-    else Simulation::Initialization::StartingGrants::SetInvalidTerrain(unit, terrain);
+bool AdjustUnitValidTerrain::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    auto& move = Simulation::Movement::EditMovement(unit);
+    const int terrain = static_cast<int>(m_Terrain);
+    if (move.GetInvalidTerrain(terrain)) move.RemoveInvalidTerrain(terrain);
+    else Simulation::Initialization::StartingGrants::SetInvalidTerrain(move, terrain);
     return true;
 }
 
@@ -202,23 +257,25 @@ bool AdjustUnitIgnoreTerrainCost::MatchesFeature(std::string_view type, const Ga
 }
 
 // Linux XP2 RVA 0x2358c20
-bool AdjustUnitIgnoreTerrainCost::Initialize(bool enabled, std::string_view type) {
-    ignore = enabled;
-    terrain = feature = false;
-    if (type == "ALL") index = -1;
-    else if (type == "FOREST") index = -2;
-    else if (type == "HILLS") index = -3;
+bool AdjustUnitIgnoreTerrainCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
+    const auto type = args.GetStringValue("Type", "");
+    m_IsTerrain = m_IsFeature = false;
+    if (type == "ALL") m_Type = -1;
+    else if (type == "FOREST") m_Type = -2;
+    else if (type == "HILLS") m_Type = -3;
     else {
-        for (const auto& row : definitions.terrains) {
-            if (!MatchesTerrain(type, row)) continue;
-            index = static_cast<int32_t>(&row - definitions.terrains.data());
-            terrain = true;
+        for (const auto& row : GameCore::Definitions::GetTerrainDefinitions()) {
+            if (!MatchesTerrain(type, *row)) continue;
+            m_Type = row->GetCollectionIndex();
+            m_IsTerrain = true;
             return true;
         }
-        for (const auto& row : definitions.features) {
-            if (!MatchesFeature(type, row)) continue;
-            index = static_cast<int32_t>(&row - definitions.features.data());
-            feature = true;
+        for (const auto& row : GameCore::Definitions::GetFeatureDefinitions()) {
+            if (!MatchesFeature(type, *row)) continue;
+            m_Type = row->GetCollectionIndex();
+            m_IsFeature = true;
             break;
         }
         // Unmatched names leave the previous index in place, including sentinels.
@@ -226,37 +283,39 @@ bool AdjustUnitIgnoreTerrainCost::Initialize(bool enabled, std::string_view type
     return true;
 }
 
-bool AdjustUnitIgnoreTerrainCost::change(Simulation::Movement::Unit& unit, bool removing) const {
-    const bool value = removing ? !ignore : ignore;
-    if (index >= 0) {
-        if (terrain) unit.SetIgnoreTerrain(index, value);
-        else if (feature) unit.SetIgnoreFeature(index, value);
+bool AdjustUnitIgnoreTerrainCost::change(UnitReference unit, bool removing) const {
+    if (!unit->roster) return false;
+    auto& move = Simulation::Movement::EditMovement(unit);
+    const bool value = removing ? !m_Ignore : m_Ignore;
+    if (m_Type >= 0) {
+        if (m_IsTerrain) move.SetIgnoreTerrain(m_Type, value);
+        else if (m_IsFeature) move.SetIgnoreFeature(m_Type, value);
         else return false;
         return true;
     }
-    if (index == -1 || index == -3) {
-        for (std::size_t i = 0; i < definitions.terrains.size(); ++i) {
-            if (index == -1 || definitions.terrains[i].IsHills())
-                unit.SetIgnoreTerrain(static_cast<int32_t>(i), value);
+    if (m_Type == -1 || m_Type == -3) {
+        for (const auto& row : GameCore::Definitions::GetTerrainDefinitions()) {
+            if (m_Type == -1 || row->IsHills())
+                move.SetIgnoreTerrain(row->GetCollectionIndex(), value);
         }
     }
     // The ALL removal path exits immediately after the terrain loop.
-    if ((index == -1 && !removing) || index == -2) {
-        for (std::size_t i = 0; i < definitions.features.size(); ++i) {
-            if (index == -1 || definitions.features[i].IsForest())
-                unit.SetIgnoreFeature(static_cast<int32_t>(i), value);
+    if ((m_Type == -1 && !removing) || m_Type == -2) {
+        for (const auto& row : GameCore::Definitions::GetFeatureDefinitions()) {
+            if (m_Type == -1 || row->IsForest())
+                move.SetIgnoreFeature(row->GetCollectionIndex(), value);
         }
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2358f10
-bool AdjustUnitIgnoreTerrainCost::Apply(Simulation::Movement::Unit& unit) const {
+bool AdjustUnitIgnoreTerrainCost::Apply(UnitReference unit) {
     return change(unit, false);
 }
 
 // Linux XP2 RVA 0x23590d0
-bool AdjustUnitIgnoreTerrainCost::Remove(Simulation::Movement::Unit& unit) const {
+bool AdjustUnitIgnoreTerrainCost::Remove(UnitReference unit) {
     return change(unit, true);
 }
 
@@ -298,93 +357,104 @@ void SetHiddenVisibility(Initialization::Initializer& game, UnitMaintenance* rec
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23586a0
-bool AdjustUnitHiddenVisibility::Initialize(bool value) {
-    hidden = value;
+bool AdjustUnitHiddenVisibility::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bHidden = args.GetBooleanValue("Hidden", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2358700
-bool AdjustUnitHiddenVisibility::Apply(Simulation::Initialization::Initializer& game, Simulation::UnitMaintenance* unit) const {
-    Simulation::Movement::SetHiddenVisibility(game, unit, hidden);
-    return true;
+bool AdjustUnitHiddenVisibility::Apply(UnitReference unit) {
+    return Simulation::Movement::set_hidden(unit, m_bHidden);
 }
 
 // Linux XP2 RVA 0x2358730
-bool AdjustUnitHiddenVisibility::Remove(Simulation::Initialization::Initializer& game, Simulation::UnitMaintenance* unit) const {
-    Simulation::Movement::SetHiddenVisibility(game, unit, !hidden);
-    return true;
+bool AdjustUnitHiddenVisibility::Remove(UnitReference unit) {
+    return Simulation::Movement::set_hidden(unit, !m_bHidden);
 }
 
 // Linux XP2 RVA 0x235b240
-bool AdjustUnitSeeHidden::Initialize(bool value) {
-    see_hidden = value;
+bool AdjustUnitSeeHidden::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bSeeHidden = args.GetBooleanValue("SeeHidden", false);
     return true;
 }
 
 // Linux XP2 RVA 0x235b2a0
-bool AdjustUnitSeeHidden::Apply(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
+bool AdjustUnitSeeHidden::Apply(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
     // XP2 stores SeeHidden but always selects the first hidden layer here.
-    sight.SetSeeHiddenType(unit, 0);
+    unit->roster->unit_sight->SetSeeHiddenType(*unit, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x235b2c0
-bool AdjustUnitSeeHidden::Remove(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.SetSeeHiddenType(unit, -1);
+bool AdjustUnitSeeHidden::Remove(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->SetSeeHiddenType(*unit, -1);
     return true;
 }
 
 // Linux XP2 RVA 0x235b300
-bool AdjustUnitSeeThroughFeatures::Initialize(bool can_see) {
-    enabled = can_see;
+bool AdjustUnitSeeThroughFeatures::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bCanSee = args.GetBooleanValue("CanSee", false);
     return true;
 }
 
 // Linux XP2 RVA 0x235b370
-bool AdjustUnitSeeThroughFeatures::Apply(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.SetCanSeeThroughFeatures(unit, enabled != 0);
+bool AdjustUnitSeeThroughFeatures::Apply(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->SetCanSeeThroughFeatures(*unit, m_bCanSee != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x235b390
-bool AdjustUnitSeeThroughFeatures::Remove(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.SetCanSeeThroughFeatures(unit, enabled == 0);
+bool AdjustUnitSeeThroughFeatures::Remove(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->SetCanSeeThroughFeatures(*unit, m_bCanSee == 0);
     return true;
 }
 
 // Linux XP2 RVA 0x235b3d0
-bool AdjustUnitSeeThroughTerrain::Initialize(bool can_see) {
-    enabled = can_see;
+bool AdjustUnitSeeThroughTerrain::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bCanSee = args.GetBooleanValue("CanSee", false);
     return true;
 }
 
 // Linux XP2 RVA 0x235b440
-bool AdjustUnitSeeThroughTerrain::Apply(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.SetCanSeeThroughTerrain(unit, enabled != 0);
+bool AdjustUnitSeeThroughTerrain::Apply(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->SetCanSeeThroughTerrain(*unit, m_bCanSee != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x235b460
-bool AdjustUnitSeeThroughTerrain::Remove(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.SetCanSeeThroughTerrain(unit, enabled == 0);
+bool AdjustUnitSeeThroughTerrain::Remove(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->SetCanSeeThroughTerrain(*unit, m_bCanSee == 0);
     return true;
 }
 
 // Linux XP2 RVA 0x235b4a0
-bool AdjustUnitSight::Initialize(int32_t amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitSight::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235b520
-bool AdjustUnitSight::Apply(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.ChangeSightRange(unit, amount);
+bool AdjustUnitSight::Apply(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->ChangeSightRange(*unit, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235b540
-bool AdjustUnitSight::Remove(GameCore::Unit::Sight::Manager& sight, GameCore::Unit::Instance& unit) const {
-    sight.ChangeSightRange(unit, Simulation::Movement::negate(amount));
+bool AdjustUnitSight::Remove(UnitReference unit) {
+    if (!unit->roster || !unit->roster->unit_sight) return false;
+    unit->roster->unit_sight->ChangeSightRange(*unit, Simulation::Movement::negate(m_Amount));
     return true;
 }
 
@@ -536,41 +606,11 @@ const char* AdjustUnitAttackAndMove::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 // Linux XP2 RVA 0x2355340
 void AdjustUnitAttackAndMove::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b0680
-void AdjustUnitAttackAndMove::Construct() {
-    /* XP2 assembly
-    0x24b0680: push   rbx
-    0x24b0681: mov    rbx,rdi
-    0x24b0684: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b0689: mov    rax,QWORD PTR [rip+0x1664fb8]        # 3b15648 <vtable for GameEffects::Effects::AdjustUnitAttackAndMove+0xd3a10>
-    0x24b0690: add    rax,0x10
-    0x24b0694: mov    QWORD PTR [rbx],rax
-    0x24b0697: pop    rbx
-    0x24b0698: ret
-    */
-    ::xp2::unimplemented(0x24b0680);
-}
-
 // Linux XP2 RVA 0x23573d0
 const char* AdjustUnitExertZoc::GetTypeName() { return "EFFECT_ADJUST_UNIT_EXERT_ZOC"; }
 
 // Linux XP2 RVA 0x23573e0
 void AdjustUnitExertZoc::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b7cf0
-void AdjustUnitExertZoc::Construct() {
-    /* XP2 assembly
-    0x24b7cf0: push   rbx
-    0x24b7cf1: mov    rbx,rdi
-    0x24b7cf4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b7cf9: mov    rax,QWORD PTR [rip+0x165ad18]        # 3b12a18 <vtable for GameEffects::Effects::AdjustUnitExertZoc+0xd0020>
-    0x24b7d00: add    rax,0x10
-    0x24b7d04: mov    QWORD PTR [rbx],rax
-    0x24b7d07: pop    rbx
-    0x24b7d08: ret
-    */
-    ::xp2::unimplemented(0x24b7cf0);
-}
 
 // Linux XP2 RVA 0x2358680
 const char* AdjustUnitHiddenVisibility::GetTypeName() { return "EFFECT_ADJUST_UNIT_HIDDEN_VISIBILITY"; }
@@ -578,41 +618,11 @@ const char* AdjustUnitHiddenVisibility::GetTypeName() { return "EFFECT_ADJUST_UN
 // Linux XP2 RVA 0x2358690
 void AdjustUnitHiddenVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24bd2f0
-void AdjustUnitHiddenVisibility::Construct() {
-    /* XP2 assembly
-    0x24bd2f0: push   rbx
-    0x24bd2f1: mov    rbx,rdi
-    0x24bd2f4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bd2f9: mov    rax,QWORD PTR [rip+0x165a4e0]        # 3b177e0 <vtable for GameEffects::Effects::AdjustUnitHiddenVisibility+0xd43e8>
-    0x24bd300: add    rax,0x10
-    0x24bd304: mov    QWORD PTR [rbx],rax
-    0x24bd307: pop    rbx
-    0x24bd308: ret
-    */
-    ::xp2::unimplemented(0x24bd2f0);
-}
-
 // Linux XP2 RVA 0x2358c00
 const char* AdjustUnitIgnoreTerrainCost::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"; }
 
 // Linux XP2 RVA 0x2358c10
 void AdjustUnitIgnoreTerrainCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bf330
-void AdjustUnitIgnoreTerrainCost::Construct() {
-    /* XP2 assembly
-    0x24bf330: push   rbx
-    0x24bf331: mov    rbx,rdi
-    0x24bf334: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bf339: mov    rax,QWORD PTR [rip+0x1651d00]        # 3b11040 <vtable for GameEffects::Effects::AdjustUnitIgnoreTerrainCost+0xcd888>
-    0x24bf340: add    rax,0x10
-    0x24bf344: mov    QWORD PTR [rbx],rax
-    0x24bf347: pop    rbx
-    0x24bf348: ret
-    */
-    ::xp2::unimplemented(0x24bf330);
-}
 
 // Linux XP2 RVA 0x2359240
 const char* AdjustUnitIgnoreZoc::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_ZOC"; }
@@ -620,41 +630,11 @@ const char* AdjustUnitIgnoreZoc::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNO
 // Linux XP2 RVA 0x2359250
 void AdjustUnitIgnoreZoc::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24bf8a0
-void AdjustUnitIgnoreZoc::Construct() {
-    /* XP2 assembly
-    0x24bf8a0: push   rbx
-    0x24bf8a1: mov    rbx,rdi
-    0x24bf8a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bf8a9: mov    rax,QWORD PTR [rip+0x16554e0]        # 3b14d90 <vtable for GameEffects::Effects::AdjustUnitIgnoreZoc+0xd1538>
-    0x24bf8b0: add    rax,0x10
-    0x24bf8b4: mov    QWORD PTR [rbx],rax
-    0x24bf8b7: pop    rbx
-    0x24bf8b8: ret
-    */
-    ::xp2::unimplemented(0x24bf8a0);
-}
-
 // Linux XP2 RVA 0x23598d0
 const char* AdjustUnitMoveAndAttack::GetTypeName() { return "EFFECT_ADJUST_UNIT_MOVE_AND_ATTACK"; }
 
 // Linux XP2 RVA 0x23598e0
 void AdjustUnitMoveAndAttack::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c1e40
-void AdjustUnitMoveAndAttack::Construct() {
-    /* XP2 assembly
-    0x24c1e40: push   rbx
-    0x24c1e41: mov    rbx,rdi
-    0x24c1e44: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c1e49: mov    rax,QWORD PTR [rip+0x1651fb0]        # 3b13e00 <vtable for GameEffects::Effects::AdjustUnitMoveAndAttack+0xd0148>
-    0x24c1e50: add    rax,0x10
-    0x24c1e54: mov    QWORD PTR [rbx],rax
-    0x24c1e57: pop    rbx
-    0x24c1e58: ret
-    */
-    ::xp2::unimplemented(0x24c1e40);
-}
 
 // Linux XP2 RVA 0x235b100
 const char* AdjustUnitSeaMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_SEA_MOVEMENT"; }
@@ -662,41 +642,11 @@ const char* AdjustUnitSeaMovement::GetTypeName() { return "EFFECT_ADJUST_UNIT_SE
 // Linux XP2 RVA 0x235b110
 void AdjustUnitSeaMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c7ad0
-void AdjustUnitSeaMovement::Construct() {
-    /* XP2 assembly
-    0x24c7ad0: push   rbx
-    0x24c7ad1: mov    rbx,rdi
-    0x24c7ad4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c7ad9: mov    rax,QWORD PTR [rip+0x1650c18]        # 3b186f8 <vtable for GameEffects::Effects::AdjustUnitSeaMovement+0xd3fb0>
-    0x24c7ae0: add    rax,0x10
-    0x24c7ae4: mov    QWORD PTR [rbx],rax
-    0x24c7ae7: pop    rbx
-    0x24c7ae8: ret
-    */
-    ::xp2::unimplemented(0x24c7ad0);
-}
-
 // Linux XP2 RVA 0x235b220
 const char* AdjustUnitSeeHidden::GetTypeName() { return "EFFECT_ADJUST_UNIT_SEE_HIDDEN"; }
 
 // Linux XP2 RVA 0x235b230
 void AdjustUnitSeeHidden::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c8030
-void AdjustUnitSeeHidden::Construct() {
-    /* XP2 assembly
-    0x24c8030: push   rbx
-    0x24c8031: mov    rbx,rdi
-    0x24c8034: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c8039: mov    rax,QWORD PTR [rip+0x1655058]        # 3b1d098 <vtable for GameEffects::Effects::AdjustUnitSeeHidden+0xd88b0>
-    0x24c8040: add    rax,0x10
-    0x24c8044: mov    QWORD PTR [rbx],rax
-    0x24c8047: pop    rbx
-    0x24c8048: ret
-    */
-    ::xp2::unimplemented(0x24c8030);
-}
 
 // Linux XP2 RVA 0x235b2e0
 const char* AdjustUnitSeeThroughFeatures::GetTypeName() { return "EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES"; }
@@ -704,41 +654,11 @@ const char* AdjustUnitSeeThroughFeatures::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x235b2f0
 void AdjustUnitSeeThroughFeatures::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c8590
-void AdjustUnitSeeThroughFeatures::Construct() {
-    /* XP2 assembly
-    0x24c8590: push   rbx
-    0x24c8591: mov    rbx,rdi
-    0x24c8594: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c8599: mov    rax,QWORD PTR [rip+0x1644be8]        # 3b0d188 <vtable for GameEffects::Effects::AdjustUnitSeeThroughFeatures+0xc8900>
-    0x24c85a0: add    rax,0x10
-    0x24c85a4: mov    QWORD PTR [rbx],rax
-    0x24c85a7: pop    rbx
-    0x24c85a8: ret
-    */
-    ::xp2::unimplemented(0x24c8590);
-}
-
 // Linux XP2 RVA 0x235b3b0
 const char* AdjustUnitSeeThroughTerrain::GetTypeName() { return "EFFECT_ADJUST_UNIT_SEE_THROUGH_TERRAIN"; }
 
 // Linux XP2 RVA 0x235b3c0
 void AdjustUnitSeeThroughTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c8af0
-void AdjustUnitSeeThroughTerrain::Construct() {
-    /* XP2 assembly
-    0x24c8af0: push   rbx
-    0x24c8af1: mov    rbx,rdi
-    0x24c8af4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c8af9: mov    rax,QWORD PTR [rip+0x1640858]        # 3b09358 <vtable for GameEffects::Effects::AdjustUnitSeeThroughTerrain+0xc4a30>
-    0x24c8b00: add    rax,0x10
-    0x24c8b04: mov    QWORD PTR [rbx],rax
-    0x24c8b07: pop    rbx
-    0x24c8b08: ret
-    */
-    ::xp2::unimplemented(0x24c8af0);
-}
 
 // Linux XP2 RVA 0x235b480
 const char* AdjustUnitSight::GetTypeName() { return "EFFECT_ADJUST_UNIT_SIGHT"; }
@@ -746,41 +666,11 @@ const char* AdjustUnitSight::GetTypeName() { return "EFFECT_ADJUST_UNIT_SIGHT"; 
 // Linux XP2 RVA 0x235b490
 void AdjustUnitSight::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c9050
-void AdjustUnitSight::Construct() {
-    /* XP2 assembly
-    0x24c9050: push   rbx
-    0x24c9051: mov    rbx,rdi
-    0x24c9054: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c9059: mov    rax,QWORD PTR [rip+0x163f4d8]        # 3b08538 <vtable for GameEffects::Effects::AdjustUnitSight+0xc3b70>
-    0x24c9060: add    rax,0x10
-    0x24c9064: mov    QWORD PTR [rbx],rax
-    0x24c9067: pop    rbx
-    0x24c9068: ret
-    */
-    ::xp2::unimplemented(0x24c9050);
-}
-
 // Linux XP2 RVA 0x235bd10
 const char* AdjustUnitTradeRoutePlunderImmunity::GetTypeName() { return "EFFECT_ADJUST_UNIT_TRADE_ROUTE_PLUNDER_IMMUNITY"; }
 
 // Linux XP2 RVA 0x235bd20
 void AdjustUnitTradeRoutePlunderImmunity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24cab60
-void AdjustUnitTradeRoutePlunderImmunity::Construct() {
-    /* XP2 assembly
-    0x24cab60: push   rbx
-    0x24cab61: mov    rbx,rdi
-    0x24cab64: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24cab69: mov    rax,QWORD PTR [rip+0x163f9c8]        # 3b0a538 <vtable for GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity+0xc5850>
-    0x24cab70: add    rax,0x10
-    0x24cab74: mov    QWORD PTR [rbx],rax
-    0x24cab77: pop    rbx
-    0x24cab78: ret
-    */
-    ::xp2::unimplemented(0x24cab60);
-}
 
 // Linux XP2 RVA 0x23a9cd0
 const char* AdjustUnitValidTerrain::GetTypeName() { return "EFFECT_ADJUST_UNIT_VALID_TERRAIN"; }
@@ -797,21 +687,6 @@ void AdjustUnitValidTerrain::GetTypeInfo(GameEffects::TypeInfo& info) {
         .Description("Whether or not the terrain type is valid to move into.")
         .ArgumentType("bool")
         .DefaultValue("False");
-}
-
-// XP2 pending 0x2596e50
-void AdjustUnitValidTerrain::Construct() {
-    /* XP2 assembly
-    0x2596e50: push   rbx
-    0x2596e51: mov    rbx,rdi
-    0x2596e54: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2596e59: mov    rax,QWORD PTR [rip+0x157e778]        # 3b155d8 <vtable for GameEffects::Effects::AdjustUnitValidTerrain+0xc1680>
-    0x2596e60: add    rax,0x10
-    0x2596e64: mov    QWORD PTR [rbx],rax
-    0x2596e67: pop    rbx
-    0x2596e68: ret
-    */
-    ::xp2::unimplemented(0x2596e50);
 }
 
 // Linux XP2 RVA 0x236dd80

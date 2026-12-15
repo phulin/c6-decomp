@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/UnitCombat.hpp"
+#include "GameEffects/Effects/Movement.hpp"
 
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
@@ -103,92 +104,107 @@ bool AdjustUnitEnemyTerritoryStartMovement::Remove(UnitReference unit) {
 }
 
 // Linux XP2 RVA 0x2357060
-bool AdjustUnitEnterForeignLands::Initialize(bool enter) {
-    enabled = enter;
+bool AdjustUnitEnterForeignLands::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enter = args.GetBooleanValue("Enter", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23570c0
-bool AdjustUnitEnterForeignLands::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetEnterForeignLands(enabled);
+bool AdjustUnitEnterForeignLands::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetEnterForeignLands(m_Enter);
     return true;
 }
 
 // Linux XP2 RVA 0x23570e0
-bool AdjustUnitEnterForeignLands::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetEnterForeignLands(!enabled);
+bool AdjustUnitEnterForeignLands::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetEnterForeignLands(!m_Enter);
     return true;
 }
 
 // Linux XP2 RVA 0x2357240
-bool AdjustUnitEscortMobility::Initialize(bool escort_mobility) {
-    enabled = escort_mobility;
+bool AdjustUnitEscortMobility::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEscortMobility = args.GetBooleanValue("EscortMobility", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23572a0
-bool AdjustUnitEscortMobility::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetEscortMobility(enabled);
+bool AdjustUnitEscortMobility::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetEscortMobility(m_bEscortMobility);
     return true;
 }
 
 // Linux XP2 RVA 0x23572c0
-bool AdjustUnitEscortMobility::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetEscortMobility(!enabled);
+bool AdjustUnitEscortMobility::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetEscortMobility(!m_bEscortMobility);
     return true;
 }
 
 // Linux XP2 RVA 0x2358870
-bool AdjustUnitIgnoreCliffWalls::Initialize(bool ignore) {
-    enabled = ignore;
+bool AdjustUnitIgnoreCliffWalls::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23588d0
-bool AdjustUnitIgnoreCliffWalls::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreCliffs(enabled);
+bool AdjustUnitIgnoreCliffWalls::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreCliffs(m_Ignore);
     return true;
 }
 
 // Linux XP2 RVA 0x23588f0
-bool AdjustUnitIgnoreCliffWalls::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreCliffs(!enabled);
+bool AdjustUnitIgnoreCliffWalls::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreCliffs(!m_Ignore);
     return true;
 }
 
 // Linux XP2 RVA 0x2358a60
-bool AdjustUnitIgnoreRivers::Initialize(bool ignore) {
-    enabled = ignore;
+bool AdjustUnitIgnoreRivers::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2358ad0
-bool AdjustUnitIgnoreRivers::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreRivers(enabled != 0);
+bool AdjustUnitIgnoreRivers::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreRivers(m_Ignore != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2358b00
-bool AdjustUnitIgnoreRivers::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreRivers(!enabled);
+bool AdjustUnitIgnoreRivers::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreRivers(m_Ignore == 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2358b50
-bool AdjustUnitIgnoreShores::Initialize(bool ignore) {
-    enabled = ignore;
+bool AdjustUnitIgnoreShores::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2358bb0
-bool AdjustUnitIgnoreShores::Apply(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreShores(enabled);
+bool AdjustUnitIgnoreShores::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreShores(m_Ignore);
     return true;
 }
 
 // Linux XP2 RVA 0x2358bd0
-bool AdjustUnitIgnoreShores::Remove(Simulation::Movement::Unit& unit) const {
-    unit.SetIgnoreShores(!enabled);
+bool AdjustUnitIgnoreShores::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    Simulation::Movement::EditMovement(unit).SetIgnoreShores(!m_Ignore);
     return true;
 }
 
@@ -850,41 +866,11 @@ const char* AdjustUnitEnterForeignLands::GetTypeName() { return "EFFECT_ADJUST_U
 // Linux XP2 RVA 0x2357050
 void AdjustUnitEnterForeignLands::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b6770
-void AdjustUnitEnterForeignLands::Construct() {
-    /* XP2 assembly
-    0x24b6770: push   rbx
-    0x24b6771: mov    rbx,rdi
-    0x24b6774: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b6779: mov    rax,QWORD PTR [rip+0x1668a70]        # 3b1f1f0 <vtable for GameEffects::Effects::AdjustUnitEnterForeignLands+0xdca78>
-    0x24b6780: add    rax,0x10
-    0x24b6784: mov    QWORD PTR [rbx],rax
-    0x24b6787: pop    rbx
-    0x24b6788: ret
-    */
-    ::xp2::unimplemented(0x24b6770);
-}
-
 // Linux XP2 RVA 0x2357220
 const char* AdjustUnitEscortMobility::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCORT_MOBILITY"; }
 
 // Linux XP2 RVA 0x2357230
 void AdjustUnitEscortMobility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b7230
-void AdjustUnitEscortMobility::Construct() {
-    /* XP2 assembly
-    0x24b7230: push   rbx
-    0x24b7231: mov    rbx,rdi
-    0x24b7234: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b7239: mov    rax,QWORD PTR [rip+0x166a298]        # 3b214d8 <vtable for GameEffects::Effects::AdjustUnitEscortMobility+0xdec20>
-    0x24b7240: add    rax,0x10
-    0x24b7244: mov    QWORD PTR [rbx],rax
-    0x24b7247: pop    rbx
-    0x24b7248: ret
-    */
-    ::xp2::unimplemented(0x24b7230);
-}
 
 // Linux XP2 RVA 0x2357840
 const char* AdjustUnitForceRetreat::GetTypeName() { return "EFFECT_ADJUST_UNIT_FORCE_RETREAT"; }
@@ -931,21 +917,6 @@ const char* AdjustUnitIgnoreCliffWalls::GetTypeName() { return "EFFECT_ADJUST_UN
 // Linux XP2 RVA 0x2358860
 void AdjustUnitIgnoreCliffWalls::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24bddb0
-void AdjustUnitIgnoreCliffWalls::Construct() {
-    /* XP2 assembly
-    0x24bddb0: push   rbx
-    0x24bddb1: mov    rbx,rdi
-    0x24bddb4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bddb9: mov    rax,QWORD PTR [rip+0x165b038]        # 3b18df8 <vtable for GameEffects::Effects::AdjustUnitIgnoreCliffWalls+0xd58c0>
-    0x24bddc0: add    rax,0x10
-    0x24bddc4: mov    QWORD PTR [rbx],rax
-    0x24bddc7: pop    rbx
-    0x24bddc8: ret
-    */
-    ::xp2::unimplemented(0x24bddb0);
-}
-
 // Linux XP2 RVA 0x23d7f40
 const char* AdjustUnitIgnoreRangedVsDistrictPenalty::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_RANGED_VS_DISTRICT_PENALTY"; }
 
@@ -973,41 +944,11 @@ const char* AdjustUnitIgnoreRivers::GetTypeName() { return "EFFECT_ADJUST_UNIT_I
 // Linux XP2 RVA 0x2358a50
 void AdjustUnitIgnoreRivers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24be870
-void AdjustUnitIgnoreRivers::Construct() {
-    /* XP2 assembly
-    0x24be870: push   rbx
-    0x24be871: mov    rbx,rdi
-    0x24be874: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24be879: mov    rax,QWORD PTR [rip+0x164e350]        # 3b0cbd0 <vtable for GameEffects::Effects::AdjustUnitIgnoreRivers+0xc9558>
-    0x24be880: add    rax,0x10
-    0x24be884: mov    QWORD PTR [rbx],rax
-    0x24be887: pop    rbx
-    0x24be888: ret
-    */
-    ::xp2::unimplemented(0x24be870);
-}
-
 // Linux XP2 RVA 0x2358b30
 const char* AdjustUnitIgnoreShores::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_SHORES"; }
 
 // Linux XP2 RVA 0x2358b40
 void AdjustUnitIgnoreShores::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bedd0
-void AdjustUnitIgnoreShores::Construct() {
-    /* XP2 assembly
-    0x24bedd0: push   rbx
-    0x24bedd1: mov    rbx,rdi
-    0x24bedd4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bedd9: mov    rax,QWORD PTR [rip+0x164add8]        # 3b09bb8 <vtable for GameEffects::Effects::AdjustUnitIgnoreShores+0xc64a0>
-    0x24bede0: add    rax,0x10
-    0x24bede4: mov    QWORD PTR [rbx],rax
-    0x24bede7: pop    rbx
-    0x24bede8: ret
-    */
-    ::xp2::unimplemented(0x24bedd0);
-}
 
 // Linux XP2 RVA 0x23597f0
 const char* AdjustUnitMilitaryPoliciesCombatModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_MILITARY_POLICIES_COMBAT_MODIFIER"; }

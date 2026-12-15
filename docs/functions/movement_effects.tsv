@@ -3,40 +3,40 @@ rva	implementation	test	status	limits
 0x234b500	GameEffects::Effects::AdjustEmbarkedUnitMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234b580	GameEffects::Effects::AdjustEmbarkedUnitMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	EditUnits()->ChangeEmbarkedMovementModifier receives Amount.
 0x234b5a0	GameEffects::Effects::AdjustEmbarkedUnitMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	EditUnits()->ChangeEmbarkedMovementModifier receives the 32-bit negation of Amount.
-0x2355350	GameEffects::Effects::AdjustUnitAttackAndMove::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
-0x23553b0	GameEffects::Effects::AdjustUnitAttackAndMove::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x23553d0	GameEffects::Effects::AdjustUnitAttackAndMove::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x23573f0	GameEffects::Effects::AdjustUnitExertZoc::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x2355350	GameEffects::Effects::AdjustUnitAttackAndMove::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads CanMove with false fallback.
+0x23553b0	GameEffects::Effects::AdjustUnitAttackAndMove::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Uses the live grant roster.
+0x23553d0	GameEffects::Effects::AdjustUnitAttackAndMove::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Uses the live grant roster.
+0x23573f0	GameEffects::Effects::AdjustUnitExertZoc::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads Exert with false fallback.
 0x2357450	GameEffects::Effects::AdjustUnitExertZoc::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
 0x2357470	GameEffects::Effects::AdjustUnitExertZoc::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x23586a0	GameEffects::Effects::AdjustUnitHiddenVisibility::Initialize	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Decoded effect arguments.
-0x2358700	GameEffects::Effects::AdjustUnitHiddenVisibility::Apply	tests/GameEffects/Effects/Movement.cpp concealment	implemented	-
-0x2358730	GameEffects::Effects::AdjustUnitHiddenVisibility::Remove	tests/GameEffects/Effects/Movement.cpp concealment	implemented	-
-0x2358c20	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded names. Unmatched input retains the index, zeroed on allocation at 0x24bf18c.
+0x23586a0	GameEffects::Effects::AdjustUnitHiddenVisibility::Initialize	tests/GameEffects/Effects/Movement.cpp concealment	implemented	ArgumentProcessor reads Hidden with false fallback.
+0x2358700	GameEffects::Effects::AdjustUnitHiddenVisibility::Apply	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Uses active upkeep when present, otherwise the grant roster and unit location.
+0x2358730	GameEffects::Effects::AdjustUnitHiddenVisibility::Remove	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Uses active upkeep when present, otherwise the grant roster and unit location.
+0x2358c20	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	ArgumentProcessor reads Ignore and Type against the active definition repository. Unmatched input retains the index, zeroed on allocation at 0x24bf18c.
 0x2358f10	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::Apply	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Unit vectors sized to the definition collections.
 0x23590d0	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::Remove	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Unit vectors sized to the definition collections.
-0x2359260	GameEffects::Effects::AdjustUnitIgnoreZoc::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
-0x23592d0	GameEffects::Effects::AdjustUnitIgnoreZoc::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x23592f0	GameEffects::Effects::AdjustUnitIgnoreZoc::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x23598f0	GameEffects::Effects::AdjustUnitMoveAndAttack::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
+0x2359260	GameEffects::Effects::AdjustUnitIgnoreZoc::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads Ignore with false fallback.
+0x23592d0	GameEffects::Effects::AdjustUnitIgnoreZoc::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Uses the live grant roster.
+0x23592f0	GameEffects::Effects::AdjustUnitIgnoreZoc::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Uses the live grant roster.
+0x23598f0	GameEffects::Effects::AdjustUnitMoveAndAttack::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads CanAttack with false fallback.
 0x2359950	GameEffects::Effects::AdjustUnitMoveAndAttack::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
 0x2359970	GameEffects::Effects::AdjustUnitMoveAndAttack::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x235b120	GameEffects::Effects::AdjustUnitSeaMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Decoded effect arguments.
-0x235b1a0	GameEffects::Effects::AdjustUnitSeaMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x235b1e0	GameEffects::Effects::AdjustUnitSeaMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	-
-0x235b240	GameEffects::Effects::AdjustUnitSeeHidden::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
-0x235b2a0	GameEffects::Effects::AdjustUnitSeeHidden::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b2c0	GameEffects::Effects::AdjustUnitSeeHidden::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b300	GameEffects::Effects::AdjustUnitSeeThroughFeatures::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
-0x235b370	GameEffects::Effects::AdjustUnitSeeThroughFeatures::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b390	GameEffects::Effects::AdjustUnitSeeThroughFeatures::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b3d0	GameEffects::Effects::AdjustUnitSeeThroughTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
-0x235b440	GameEffects::Effects::AdjustUnitSeeThroughTerrain::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b460	GameEffects::Effects::AdjustUnitSeeThroughTerrain::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b4a0	GameEffects::Effects::AdjustUnitSight::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	Decoded effect arguments.
-0x235b520	GameEffects::Effects::AdjustUnitSight::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235b540	GameEffects::Effects::AdjustUnitSight::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	-
-0x235bd30	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Initialize	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Decoded effect arguments.
+0x235b120	GameEffects::Effects::AdjustUnitSeaMovement::Initialize	tests/GameEffects/Effects/Movement.cpp mobility	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt.
+0x235b1a0	GameEffects::Effects::AdjustUnitSeaMovement::Apply	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Uses the live grant roster.
+0x235b1e0	GameEffects::Effects::AdjustUnitSeaMovement::Remove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Uses the live grant roster.
+0x235b240	GameEffects::Effects::AdjustUnitSeeHidden::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	ArgumentProcessor reads SeeHidden with false fallback.
+0x235b2a0	GameEffects::Effects::AdjustUnitSeeHidden::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required. Apply always selects layer zero regardless of SeeHidden.
+0x235b2c0	GameEffects::Effects::AdjustUnitSeeHidden::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235b300	GameEffects::Effects::AdjustUnitSeeThroughFeatures::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	ArgumentProcessor reads CanSee with false fallback.
+0x235b370	GameEffects::Effects::AdjustUnitSeeThroughFeatures::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235b390	GameEffects::Effects::AdjustUnitSeeThroughFeatures::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235b3d0	GameEffects::Effects::AdjustUnitSeeThroughTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	ArgumentProcessor reads CanSee with false fallback.
+0x235b440	GameEffects::Effects::AdjustUnitSeeThroughTerrain::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235b460	GameEffects::Effects::AdjustUnitSeeThroughTerrain::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235b4a0	GameEffects::Effects::AdjustUnitSight::Initialize	tests/GameEffects/Effects/Movement.cpp sight	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt.
+0x235b520	GameEffects::Effects::AdjustUnitSight::Apply	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235b540	GameEffects::Effects::AdjustUnitSight::Remove	tests/GameEffects/Effects/Movement.cpp sight	implemented	Live unit sight manager required.
+0x235bd30	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Initialize	tests/GameEffects/Effects/Movement.cpp immunity	implemented	ArgumentProcessor reads DomainType with empty fallback before the domain hash lookup.
 0x235bde0	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Apply	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Valid trade domain slot required.
 0x235be00	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Remove	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Valid trade domain slot required.
 0x236dda0	GameEffects::Effects::GrantUnitFeatureYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
@@ -49,7 +49,7 @@ rva	implementation	test	status	limits
 0x236e5b0	GameEffects::Effects::GrantUnitTerrainYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
 0x236e6a0	GameEffects::Effects::GrantUnitTerrainYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
 0x236e7a0	GameEffects::Effects::GrantUnitTerrainYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
-0x23a9d70	GameEffects::Effects::AdjustUnitValidTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Decoded effect arguments.
+0x23a9d70	GameEffects::Effects::AdjustUnitValidTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	ArgumentProcessor reads TerrainType and Valid. Unknown terrain rejects creation.
 0x23a9e10	GameEffects::Effects::AdjustUnitValidTerrain::Apply	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Initialized terrain index required.
 0x23a9e30	GameEffects::Effects::AdjustUnitValidTerrain::Remove	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Initialized terrain index required.
 0x23cc9b0	GameEffects::Effects::AddMountainPortal::Apply	tests/GameEffects/Effects/Movement.cpp portals	implemented	Resolved plot interface and initialized routes.
@@ -59,5 +59,18 @@ rva	implementation	test	status	limits
 0x2419a70	GameEffects::Effects::AddMountainPortal::AddAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
 0x2419bc0	GameEffects::Effects::AddMountainPortal::RemoveAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
 0x2422b60	GameCore::Definition::Feature::IsForest	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
+0x24b0680	GameEffects::Effects::AdjustUnitAttackAndMove::AdjustUnitAttackAndMove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24b7cf0	GameEffects::Effects::AdjustUnitExertZoc::AdjustUnitExertZoc	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24bd2f0	GameEffects::Effects::AdjustUnitHiddenVisibility::AdjustUnitHiddenVisibility	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24bf330	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::AdjustUnitIgnoreTerrainCost	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 24 bytes before construction.
 0x24bf390	GameCore::Definition::Terrain::GetTerrainType	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
+0x24bf8a0	GameEffects::Effects::AdjustUnitIgnoreZoc::AdjustUnitIgnoreZoc	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24c1e40	GameEffects::Effects::AdjustUnitMoveAndAttack::AdjustUnitMoveAndAttack	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24c7ad0	GameEffects::Effects::AdjustUnitSeaMovement::AdjustUnitSeaMovement	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction. Create 0x24c77c0 calls allocate_shared 0x24c78c0. Pass gameplay.sqlite to check_movement_effects for the stock player collection and effect checks.
+0x24c8030	GameEffects::Effects::AdjustUnitSeeHidden::AdjustUnitSeeHidden	tests/GameEffects/Effects/Movement.cpp sight	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24c8590	GameEffects::Effects::AdjustUnitSeeThroughFeatures::AdjustUnitSeeThroughFeatures	tests/GameEffects/Effects/Movement.cpp sight	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24c8af0	GameEffects::Effects::AdjustUnitSeeThroughTerrain::AdjustUnitSeeThroughTerrain	tests/GameEffects/Effects/Movement.cpp sight	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24c9050	GameEffects::Effects::AdjustUnitSight::AdjustUnitSight	tests/GameEffects/Effects/Movement.cpp sight	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction. Create 0x24c8d40 calls allocate_shared 0x24c8e50. The stock Spyglass check follows owner attachment through final release.
+0x24cab60	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::AdjustUnitTradeRoutePlunderImmunity	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x2596e50	GameEffects::Effects::AdjustUnitValidTerrain::AdjustUnitValidTerrain	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x26afb70	Simulation::Movement::SetHiddenVisibility	tests/GameEffects/Effects/Movement.cpp concealment	implemented	Initialized player visibility for placed units. Report hook omits the constant false first-placement field.

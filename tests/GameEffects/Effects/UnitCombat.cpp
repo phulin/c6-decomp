@@ -61,12 +61,17 @@ void movement_effects() {
         && u.GetMaxMoves() == 3 && u.remaining_q8 == 500, "negative movement and floor");
     check(extra->Remove(live.subject, 5) && clear->Remove(live.subject, 6) && u.GetMaxMoves() == 5,
           "removal adds one even when application hit the floor");
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitEnterForeignLands>(live, live.subject, "Enter", false,
+        [&] { return u.IsEnterForeignLands(); });
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitEscortMobility>(live, live.subject, "EscortMobility", false,
+        [&] { return u.HasEscortMobility(); });
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitIgnoreRivers>(live, live.subject, "Ignore", false,
+        [&] { return u.CanIgnoreRivers(); });
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitIgnoreShores>(live, live.subject, "Ignore", false,
+        [&] { return u.CanIgnoreShores(); });
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitIgnoreCliffWalls>(live, live.subject, "Ignore", false,
+        [&] { return u.CanIgnoreCliffs(); });
     f.unchanged_rng();
-    flag_effect<GameEffects::Effects::AdjustUnitEnterForeignLands>(u, [&] { return u.IsEnterForeignLands(); }, "foreign lands");
-    flag_effect<GameEffects::Effects::AdjustUnitEscortMobility>(u, [&] { return u.HasEscortMobility(); }, "escort mobility");
-    flag_effect<GameEffects::Effects::AdjustUnitIgnoreRivers>(u, [&] { return u.CanIgnoreRivers(); }, "rivers");
-    flag_effect<GameEffects::Effects::AdjustUnitIgnoreShores>(u, [&] { return u.CanIgnoreShores(); }, "shores");
-    flag_effect<GameEffects::Effects::AdjustUnitIgnoreCliffWalls>(u, [&] { return u.CanIgnoreCliffs(); }, "cliffs");
 }
 
 struct UnitAmounts : owner_tests::Fixture {
@@ -210,19 +215,9 @@ int main() {
 
 // XP2 test 0x24b5760 AdjustUnitEnableWallAttack::AdjustUnitEnableWallAttack
 
-// XP2 test 0x24b6770 AdjustUnitEnterForeignLands::AdjustUnitEnterForeignLands
-
-// XP2 test 0x24b7230 AdjustUnitEscortMobility::AdjustUnitEscortMobility
-
 // XP2 test 0x24b97d0 AdjustUnitForceRetreat::AdjustUnitForceRetreat
 
-// XP2 test 0x24bddb0 AdjustUnitIgnoreCliffWalls::AdjustUnitIgnoreCliffWalls
-
 // XP2 test 0x2613340 AdjustUnitIgnoreRangedVsDistrictPenalty::AdjustUnitIgnoreRangedVsDistrictPenalty
-
-// XP2 test 0x24be870 AdjustUnitIgnoreRivers::AdjustUnitIgnoreRivers
-
-// XP2 test 0x24bedd0 AdjustUnitIgnoreShores::AdjustUnitIgnoreShores
 
 // XP2 test 0x24c3920 AdjustUnitNoReductionForDamage::AdjustUnitNoReductionForDamage
 

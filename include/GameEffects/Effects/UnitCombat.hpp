@@ -8,7 +8,6 @@
 
 namespace GameEffects::Effects {
 
-// Effect arguments are resolved by the caller. Numeric values are signed Q8.
 // Linux XP2 RVA 0x2433350 0x24c23a0
 struct AdjustUnitMovement : UnitEffect {
     static const char* GetTypeName();
@@ -69,74 +68,79 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2432e60
-struct AdjustUnitEnterForeignLands {
-    bool enabled = false;
-    bool Initialize(bool enter = false);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2432e60 0x24b6770
+struct AdjustUnitEnterForeignLands : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b6770
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_Enter;
 };
 
-// Linux XP2 RVA 0x2432ea0
-struct AdjustUnitEscortMobility {
-    bool enabled = false;
-    bool Initialize(bool escort_mobility = false);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2432ea0 0x24b7230
+struct AdjustUnitEscortMobility : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b7230
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_bEscortMobility;
 };
 
-// Linux XP2 RVA 0x2433180
-struct AdjustUnitIgnoreCliffWalls {
-    bool enabled = false;
-    bool Initialize(bool ignore = false);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x2433180 0x24bddb0
+struct AdjustUnitIgnoreCliffWalls : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bddb0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_Ignore;
 };
 
-// Linux XP2 RVA 0x24331c0
-struct AdjustUnitIgnoreRivers {
-    std::int32_t enabled = false;
-    bool Initialize(bool ignore = false);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x24331c0 0x24be870
+struct AdjustUnitIgnoreRivers : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24be870
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Ignore;
 };
 
-// Linux XP2 RVA 0x24331e0
-struct AdjustUnitIgnoreShores {
-    bool enabled = false;
-    bool Initialize(bool ignore = false);
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
+// Linux XP2 RVA 0x24331e0 0x24bedd0
+struct AdjustUnitIgnoreShores : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bedd0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_Ignore;
 };
 
 // Linux XP2 RVA 0x2433450 0x24c3e80

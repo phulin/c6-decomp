@@ -21,12 +21,12 @@ rva	implementation	test	status	limits
 0x2356e20	GameEffects::Effects::AdjustUnitEnableWallAttack::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
 0x2356e90	GameEffects::Effects::AdjustUnitEnableWallAttack::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2356ec0	GameEffects::Effects::AdjustUnitEnableWallAttack::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
-0x2357060	GameEffects::Effects::AdjustUnitEnterForeignLands::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Resolved arguments.
-0x23570c0	GameEffects::Effects::AdjustUnitEnterForeignLands::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x23570e0	GameEffects::Effects::AdjustUnitEnterForeignLands::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x2357240	GameEffects::Effects::AdjustUnitEscortMobility::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Resolved arguments.
-0x23572a0	GameEffects::Effects::AdjustUnitEscortMobility::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x23572c0	GameEffects::Effects::AdjustUnitEscortMobility::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
+0x2357060	GameEffects::Effects::AdjustUnitEnterForeignLands::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads Enter with false fallback.
+0x23570c0	GameEffects::Effects::AdjustUnitEnterForeignLands::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x23570e0	GameEffects::Effects::AdjustUnitEnterForeignLands::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x2357240	GameEffects::Effects::AdjustUnitEscortMobility::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads EscortMobility with false fallback.
+0x23572a0	GameEffects::Effects::AdjustUnitEscortMobility::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x23572c0	GameEffects::Effects::AdjustUnitEscortMobility::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
 0x2357860	GameEffects::Effects::AdjustUnitForceRetreat::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
 0x23578c0	GameEffects::Effects::AdjustUnitForceRetreat::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23578e0	GameEffects::Effects::AdjustUnitForceRetreat::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
@@ -39,15 +39,15 @@ rva	implementation	test	status	limits
 0x2358790	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x2358810	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x2358830	GameEffects::Effects::AdjustUnitHolyCitiesCombatModifier::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
-0x2358870	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Resolved arguments.
-0x23588d0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x23588f0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x2358a60	GameEffects::Effects::AdjustUnitIgnoreRivers::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Resolved arguments.
-0x2358ad0	GameEffects::Effects::AdjustUnitIgnoreRivers::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x2358b00	GameEffects::Effects::AdjustUnitIgnoreRivers::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x2358b50	GameEffects::Effects::AdjustUnitIgnoreShores::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Resolved arguments.
-0x2358bb0	GameEffects::Effects::AdjustUnitIgnoreShores::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
-0x2358bd0	GameEffects::Effects::AdjustUnitIgnoreShores::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	-
+0x2358870	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads Ignore with false fallback.
+0x23588d0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x23588f0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x2358a60	GameEffects::Effects::AdjustUnitIgnoreRivers::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads Ignore with false fallback.
+0x2358ad0	GameEffects::Effects::AdjustUnitIgnoreRivers::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x2358b00	GameEffects::Effects::AdjustUnitIgnoreRivers::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x2358b50	GameEffects::Effects::AdjustUnitIgnoreShores::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads Ignore with false fallback.
+0x2358bb0	GameEffects::Effects::AdjustUnitIgnoreShores::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
+0x2358bd0	GameEffects::Effects::AdjustUnitIgnoreShores::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
 0x2359810	GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x2359890	GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x23598b0	GameEffects::Effects::AdjustUnitMilitaryPoliciesCombatModifier::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
@@ -140,6 +140,11 @@ rva	implementation	test	status	limits
 0x242ced0	GameCore::Unit::MovementModifiers::ChangeEnemyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
 0x242cf10	Simulation::Combat::SetIgnoreRangedVsDistrictPenalty	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x242cf90	Simulation::Combat::MeleeUnit::ChangePerUnusedMovementCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24b6770	GameEffects::Effects::AdjustUnitEnterForeignLands::AdjustUnitEnterForeignLands	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24b7230	GameEffects::Effects::AdjustUnitEscortMobility::AdjustUnitEscortMobility	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24bddb0	GameEffects::Effects::AdjustUnitIgnoreCliffWalls::AdjustUnitIgnoreCliffWalls	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24be870	GameEffects::Effects::AdjustUnitIgnoreRivers::AdjustUnitIgnoreRivers	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
+0x24bedd0	GameEffects::Effects::AdjustUnitIgnoreShores::AdjustUnitIgnoreShores	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x26ac710	Simulation::Combat::GetNumberHolyCitiesCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses, tests/GameCore/Player/Religion.cpp holy_city_strength	implemented	Live game and ever-alive players or resolved religion and count
 0x26ac8d0	Simulation::Combat::GetNeighborCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses	implemented	Uses the combat map or resolved neighbor occurrences.
 0x26acb90	Simulation::Combat::GetNumberMilitaryPoliciesCombatBonus	tests/GameCore/Unit/CombatModifiers.cpp shared_bonuses	implemented	Resolved military slot definition and live policy state.

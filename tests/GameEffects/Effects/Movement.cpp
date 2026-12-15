@@ -1,5 +1,9 @@
 #include "GameEffects/Effects/Movement.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Database/Sqlite.hpp"
+#include "GameEffects/Collections/Roster.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
@@ -12,6 +16,11 @@
 #include <algorithm>
 #include <iostream>
 
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
+
 namespace {
 using namespace Simulation;
 using owner_tests::Fixture;
@@ -19,6 +28,9 @@ using owner_tests::warrior;
 using owner_tests::check;
 using owner_tests::center;
 namespace mv = Simulation::Movement;
+using Test::CreateAmount;
+using Test::UnitAmountFixture;
+using namespace GameEffects::Effects;
 
 void mobility() {
     Fixture f;
@@ -42,109 +54,147 @@ void mobility() {
     check(move.GetMaxMoves() == 2 && embarked->Remove(live.recipient, 0) && next.GetBaseMoves(0) == 3,
           "fighting while embarked keeps base moves");
     move.fight_while_embarked = false;
-    GameEffects::Effects::AdjustUnitSeaMovement naval;
-    check(naval.Initialize(-1) && naval.amount == -1 && naval.Apply(move) && move.GetMaxMoves() == 4,
+    UnitAmountFixture target{f.cities, unit};
+    auto naval = CreateAmount<AdjustUnitSeaMovement>(target, "-0.00390625");
+    check(naval->Apply(target.subject, 0) && move.GetMaxMoves() == 4,
           "embarkation does not change the domain test");
     move.embarked = false;
     move.domain = 0;
-    check(naval.Apply(move) && move.GetMaxMoves() == 1, "sea movement rounds down");
+    check(naval->Apply(target.subject, 0) && move.GetMaxMoves() == 1, "sea movement rounds down");
     move.domain = 2;
-    check(naval.Remove(move) && move.modifiers.extra_moves == -1, "removal checks current domain");
+    check(naval->Remove(target.subject, 0) && move.modifiers.extra_moves == -1, "removal checks current domain");
     move.domain = 0;
-    check(naval.Remove(move) && move.GetMaxMoves() == 2 && move.remaining_q8 == initial,
+    check(naval->Remove(target.subject, 0) && move.GetMaxMoves() == 2 && move.remaining_q8 == initial,
           "sea removal leaves movement balance alone");
 
     GameCore::Rules::Players::Shared::Instance rules{f.map, group, player.movement.units, 0, 0};
     rules.zoc = [&](const auto&) { return unit.zoc; };
-    GameEffects::Effects::AdjustUnitExertZoc exert;
-    check(exert.Initialize(true) && exert.Apply(unit) && rules.ExertsZOC(move), "start exerting control");
+    auto exert = CreateAmount<AdjustUnitExertZoc>(target, "1", "Exert");
+    check(exert->Apply(target.subject, 0) && rules.ExertsZOC(move), "start exerting control");
     move.embarked = true;
-    check(!rules.ExertsZOC(move) && exert.Remove(unit) && !unit.zoc, "exertion stored while embarked");
+    check(!rules.ExertsZOC(move) && exert->Remove(target.subject, 0) && !unit.zoc, "exertion stored while embarked");
     move.embarked = false;
-    check(exert.Initialize() && exert.Apply(unit) && !unit.zoc && exert.Remove(unit) && unit.zoc,
+    exert = CreateAmount<AdjustUnitExertZoc>(target, nullptr, "Exert");
+    check(exert->Apply(target.subject, 0) && !unit.zoc && exert->Remove(target.subject, 0) && unit.zoc,
           "exert removal inverts the argument");
-    GameEffects::Effects::AdjustUnitIgnoreZoc ignore;
-    check(ignore.Initialize(true) && ignore.Apply(move) && move.IgnoresZOC() && !group.IgnoresZOC(),
+    auto ignore = CreateAmount<AdjustUnitIgnoreZoc>(target, "1", "Ignore");
+    check(ignore->Apply(target.subject, 0) && move.IgnoresZOC() && !group.IgnoresZOC(),
           "unit change precedes formation refresh");
     player.movement.UpdateAttributes(*move.formation, f);
-    check(group.IgnoresZOC() && ignore.Remove(move) && !move.IgnoresZOC(), "formation reads immunity");
-    check(ignore.Initialize() && ignore.Apply(move) && ignore.Remove(move) && move.IgnoresZOC(),
+    check(group.IgnoresZOC() && ignore->Remove(target.subject, 0) && !move.IgnoresZOC(), "formation reads immunity");
+    ignore = CreateAmount<AdjustUnitIgnoreZoc>(target, nullptr, "Ignore");
+    check(ignore->Apply(target.subject, 0) && ignore->Remove(target.subject, 0) && move.IgnoresZOC(),
           "false immunity removal enables");
-    GameEffects::Effects::AdjustUnitMoveAndAttack attack;
-    GameEffects::Effects::AdjustUnitAttackAndMove after;
-    check(attack.Initialize() && attack.Apply(unit) && !unit.attack_after_moving &&
-          attack.Remove(unit) && unit.attack_after_moving, "attack permission is a flag");
-    check(after.Initialize(true) && after.Apply(move) && after.Apply(move) && after.Remove(move)
+    auto attack = CreateAmount<AdjustUnitMoveAndAttack>(target, nullptr, "CanAttack");
+    auto after = CreateAmount<AdjustUnitAttackAndMove>(target, "true", "CanMove");
+    check(attack->Apply(target.subject, 0) && !unit.attack_after_moving &&
+          attack->Remove(target.subject, 0) && unit.attack_after_moving, "attack permission is a flag");
+    check(after->Apply(target.subject, 0) && after->Apply(target.subject, 0) && after->Remove(target.subject, 0)
           && move.move_after_attacking == 1, "movement permission stacks");
-    check(after.Initialize() && after.Apply(move) && after.Apply(move) && move.move_after_attacking == 0
-          && after.Remove(move) && move.move_after_attacking == 1, "negative permission floors");
+    after = CreateAmount<AdjustUnitAttackAndMove>(target, nullptr, "CanMove");
+    check(after->Apply(target.subject, 0) && after->Apply(target.subject, 0) && move.move_after_attacking == 0
+          && after->Remove(target.subject, 0) && move.move_after_attacking == 1, "negative permission floors");
     f.unchanged_rng();
 }
 
 void immunity() {
-    GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity immunity;
-    GameCore::Unit::Trade unit{{2, 0}};
-    check(immunity.Initialize("DOMAIN_LAND") && immunity.domain == 2 &&
-          immunity.Apply(unit) && immunity.Apply(unit) && immunity.Remove(unit) &&
-          unit.IsImmuneToPlunder(2) && !unit.IsImmuneToPlunder(0), "plunder immunity by domain");
-    check(immunity.Remove(unit) && immunity.Remove(unit) && !unit.IsImmuneToPlunder(2),
+    Fixture f;
+    auto& unit = *f.grants.Create(0, 0x10002);
+    UnitAmountFixture live{f.cities, unit};
+    auto immunity = CreateAmount<AdjustUnitTradeRoutePlunderImmunity>(live, "DOMAIN_LAND", "DomainType");
+    check(immunity->Apply(live.subject, 0) && immunity->Apply(live.subject, 0) && immunity->Remove(live.subject, 0) &&
+          unit.GetTrade().IsImmuneToPlunder(2) && !unit.GetTrade().IsImmuneToPlunder(0), "plunder immunity by domain");
+    check(immunity->Remove(live.subject, 0) && immunity->Remove(live.subject, 0) && !unit.GetTrade().IsImmuneToPlunder(2),
           "removing past zero");
-    check(immunity.Initialize() && immunity.domain == -1, "unknown domain still initializes");
+    check(CreateAmount<AdjustUnitTradeRoutePlunderImmunity>(live, nullptr) != nullptr, "unknown domain still initializes");
 }
 
 void terrain_costs() {
-    GameCore::AI::ValueManager defs{};
-    defs.terrains = {{.hash = 1, .name = "SHARED"}, {.hash = 2, .hills = true, .name = "RIDGE"},
-                     {.hash = 1, .name = "SHARED"}};
-    defs.features = {{.hash = 3, .name = "SHARED"}, {.hash = 4, .name = "GROVE", .forest = true},
-                     {.hash = 5, .name = "MARSH"}};
-    mv::Units units;
-    auto& unit = units[1];
+    Fixture f;
+    auto& actor = *f.grants.Create(0, 0x10002);
+    auto& units = f.grants.State(0).movement.units;
+    auto& unit = f.moving(actor);
+    UnitAmountFixture live{f.cities, actor};
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    namespace def = GameCore::Definition;
+    auto& terrains = const_cast<def::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions());
+    auto& features = const_cast<def::FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions());
+    for (const char* name : {"SHARED", "RIDGE", "SHARED"}) {
+        auto row = std::make_unique<def::Terrain>();
+        row->name = name;
+        row->hash = GameCore::Utilities::MakeHash(name);
+        row->collection_index = terrains.size();
+        row->hills = row->name == "RIDGE";
+        terrains.push_back(std::move(row));
+    }
+    for (const char* name : {"SHARED", "GROVE", "MARSH"}) {
+        auto row = std::make_unique<def::Feature>();
+        row->name = name;
+        row->hash = GameCore::Utilities::MakeHash(name);
+        row->collection_index = features.size();
+        row->forest = row->name == "GROVE";
+        features.push_back(std::move(row));
+    }
     unit.ignore_feature.resize(3);
     unit.ignore_terrain.resize(3);
     unit.invalid_terrain.resize(3);
-    const GameCore::Formation::Instance group{{1}};
+    const GameCore::Formation::Instance group{{actor.id}};
     const GameCore::Map::IInstance map{3, 3, false, false};
     GameCore::Rules::Players::Shared::Instance rules{map, group, units, 0, 0};
+    rules.players.try_emplace(actor.owner);
     mv::Plot dest{};
     dest.terrain = 1;
     dest.location = {1, 1};
     rules.plot = [&](PlotCoord) -> const auto& { return dest; };
     rules.occupants = [](PlotCoord, int) { return mv::Occupants{}; };
-    GameEffects::Effects::AdjustUnitValidTerrain valid;
-    check(!valid.Initialize(-1, true) && valid.valid && valid.Initialize(1)
-          && valid.Apply(unit) && !rules.IsValidLocation(unit, dest.location, 1), "validity veto");
-    check(valid.Remove(unit) && rules.IsValidLocation(unit, dest.location, 1)
-          && valid.Remove(unit) && unit.GetInvalidTerrain(1), "remove toggles actual invalid bit");
-    check(valid.Initialize(1, true) && valid.Apply(unit) && !unit.GetInvalidTerrain(1)
-          && valid.Remove(unit) && unit.GetInvalidTerrain(1), "valid grants clear invalid bits");
+    GameEffects::Factories::EffectFactory<AdjustUnitValidTerrain> factory;
+    live.definition->arguments = {{"TerrainType", "UNKNOWN"}, {"Valid", "1"}};
+    check(!factory.Create(live.params), "invalid terrain rejects creation");
+    auto valid = CreateAmount<AdjustUnitValidTerrain>(live, "RIDGE", "TerrainType");
+    check(valid->Apply(live.subject, 0) && !rules.IsValidLocation(unit, dest.location, 1), "validity veto");
+    check(valid->Remove(live.subject, 0) && rules.IsValidLocation(unit, dest.location, 1)
+          && valid->Remove(live.subject, 0) && unit.GetInvalidTerrain(1), "remove toggles actual invalid bit");
+    live.definition->arguments.emplace_back("Valid", "true");
+    valid = factory.Create(live.params);
+    check(valid && valid->Apply(live.subject, 0) && !unit.GetInvalidTerrain(1)
+          && valid->Remove(live.subject, 0) && unit.GetInvalidTerrain(1), "valid grants clear invalid bits");
 
-    GameEffects::Effects::AdjustUnitIgnoreTerrainCost cost{defs};
-    check(std::string_view(defs.terrains[1].GetTerrainType()) == "RIDGE"
-          && std::string_view(defs.features[1].GetFeatureType()) == "GROVE"
-          && defs.features[1].IsForest() && !defs.features[2].IsForest(), "loaded flags and names");
-    check(cost.MatchesTerrain("RIDGE", defs.terrains[1]) && !cost.MatchesTerrain("ridge", defs.terrains[1])
-          && cost.MatchesFeature("GROVE", defs.features[1]) && !cost.MatchesFeature("GRO", defs.features[1]),
+    GameEffects::Factories::EffectFactory<AdjustUnitIgnoreTerrainCost> costFactory;
+    live.definition->arguments = {{"Ignore", "1"}, {"Type", "absent"}};
+    auto cost = costFactory.Create(live.params);
+    auto initialize = [&](bool ignore, const char* type) {
+        live.definition->arguments = {{"Ignore", ignore ? "1" : "0"}, {"Type", type}};
+        return cost->Initialize(live.params);
+    };
+    check(std::string_view(terrains.At(1)->GetTerrainType()) == "RIDGE"
+          && std::string_view(features.At(1)->GetFeatureType()) == "GROVE"
+          && features.At(1)->IsForest() && !features.At(2)->IsForest(), "loaded flags and names");
+    check(AdjustUnitIgnoreTerrainCost::MatchesTerrain("RIDGE", *terrains.At(1))
+          && !AdjustUnitIgnoreTerrainCost::MatchesTerrain("ridge", *terrains.At(1))
+          && AdjustUnitIgnoreTerrainCost::MatchesFeature("GROVE", *features.At(1))
+          && !AdjustUnitIgnoreTerrainCost::MatchesFeature("GRO", *features.At(1)),
           "exact case and length");
-    check(cost.Initialize(true, "absent") && !cost.Apply(unit) && !cost.Remove(unit),
+    check(cost && !cost->Apply(live.subject, 0) && !cost->Remove(live.subject, 0),
           "unknown name with ordinary index has no target");
-    check(cost.Initialize(true, "SHARED") && cost.Apply(unit) && unit.GetIgnoreTerrain(0)
-          && !unit.GetIgnoreTerrain(2) && !unit.GetIgnoreFeature(0) && cost.Remove(unit)
+    check(initialize(true, "SHARED") && cost->Apply(live.subject, 0) && unit.GetIgnoreTerrain(0)
+          && !unit.GetIgnoreTerrain(2) && !unit.GetIgnoreFeature(0) && cost->Remove(live.subject, 0)
           && !unit.GetIgnoreTerrain(0), "first terrain wins over features");
-    check(cost.Initialize(false, "MARSH") && cost.Apply(unit) && !unit.GetIgnoreFeature(2)
-          && cost.Remove(unit) && unit.GetIgnoreFeature(2), "false feature removal sets bit");
-    check(cost.Initialize(true, "HILLS") && cost.Apply(unit) && unit.GetIgnoreTerrain(1)
-          && !unit.GetIgnoreTerrain(0) && cost.Remove(unit) && !unit.GetIgnoreTerrain(1), "only hills");
-    check(cost.Initialize(true, "FOREST") && cost.Apply(unit) && !unit.GetIgnoreFeature(0)
-          && unit.GetIgnoreFeature(1) && cost.Remove(unit) && !unit.GetIgnoreFeature(1), "only forests");
-    check(cost.Initialize(true, "ALL") && cost.Apply(unit)
+    check(initialize(false, "MARSH") && cost->Apply(live.subject, 0) && !unit.GetIgnoreFeature(2)
+          && cost->Remove(live.subject, 0) && unit.GetIgnoreFeature(2), "false feature removal sets bit");
+    check(initialize(true, "HILLS") && cost->Apply(live.subject, 0) && unit.GetIgnoreTerrain(1)
+          && !unit.GetIgnoreTerrain(0) && cost->Remove(live.subject, 0) && !unit.GetIgnoreTerrain(1), "only hills");
+    check(initialize(true, "FOREST") && cost->Apply(live.subject, 0) && !unit.GetIgnoreFeature(0)
+          && unit.GetIgnoreFeature(1) && cost->Remove(live.subject, 0) && !unit.GetIgnoreFeature(1), "only forests");
+    check(initialize(true, "ALL") && cost->Apply(live.subject, 0)
           && group.GetIgnores(units, 2, 0) == mv::Ignores{true, true, false, false}, "all costs");
-    check(cost.Remove(unit) && group.GetIgnores(units, 0, 0) == mv::Ignores{false, true, false, false}
+    check(cost->Remove(live.subject, 0) && group.GetIgnores(units, 0, 0) == mv::Ignores{false, true, false, false}
           && unit.GetIgnoreFeature(1) && !unit.GetIgnoreTerrainCost(), "ALL removal keeps features");
-    check(cost.Initialize(false, "missing") && cost.index == -1 && cost.Apply(unit)
+    check(initialize(false, "missing") && cost->Apply(live.subject, 0)
           && !unit.GetIgnoreFeature(1), "unmatched reinitialization retains special index");
-    cost.index = -4;
-    check(cost.Apply(unit) && cost.Remove(unit) && !unit.GetIgnoreTerrain(0), "other negative index");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
+    f.unchanged_rng();
 }
 
 struct Sight : Fixture {
@@ -155,6 +205,7 @@ struct Sight : Fixture {
 
     Sight() {
         game.visibility = &vis;
+        grants.unit_sight = &sight;
         game.SetLocalPlayer(0);
         game.allocation = game.lists.alive = game.lists.ever_alive = {0, 1};
         grants.State(1);
@@ -167,11 +218,25 @@ void concealment() {
     Sight f;
     auto& unit = *f.grants.Create(1, 0x10002);
     TurnUnit turn{f.moving(unit), unit.health, unit.operations};
-    UnitMaintenance record{turn};
-    GameEffects::Effects::AdjustUnitHiddenVisibility hide;
-    check(hide.Initialize(true) && hide.Apply(f.game, nullptr), "null unit succeeds");
+    UnitAmountFixture live{f.cities, unit};
+    auto hide = CreateAmount<AdjustUnitHiddenVisibility>(live, "true", "Hidden");
+    mv::SetHiddenVisibility(f.game, nullptr, true);
+    check(hide->Apply(live.subject, 0) && unit.hidden_before_forfeit && turn.movement.hidden_visibility &&
+          hide->Remove(live.subject, 0) && !turn.movement.hidden_visibility, "concealment before activation");
+    CityTransfer::World world{f.cities};
+    CityTransfer::Player player{world, 1};
+    CityTransfer::Roster roster{player};
+    ResourceClimate climate;
+    UnitActivation activation{1, climate};
+    auto& record = activation.units.try_emplace(unit.id, turn).first->second;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    auto& state = roster.grants;
+    PlayerUpkeep upkeep{f.techs, state.techs, state.treasury, f.culture, state.culture, influence, stock};
+    upkeep.unit_activation = &activation;
+    roster.manager.upkeep = &upkeep;
     mv::SetHiddenVisibility(f.game, &record, true);
-    check(record.HasHiddenVisibility() && hide.Remove(f.game, &record)
+    check(record.HasHiddenVisibility() && hide->Remove(live.subject, 0)
           && !turn.movement.hidden_visibility, "unplaced unit changes immediately");
     turn.location = center;
     const auto index = f.map.GetPlotIndex(center);
@@ -182,10 +247,10 @@ void concealment() {
               && event.location == center, "unit sight report identity");
         states.push_back(event.state);
     };
-    check(hide.Apply(f.game, &record) && hide.Apply(f.game, &record)
+    check(hide->Apply(live.subject, 0) && hide->Apply(live.subject, 0)
           && !f.vis.GetVisibility(0).IsVisible(&turn)
           && states == std::vector{Visibility::State::unknown}, "only report visibility loss once");
-    check(hide.Remove(f.game, &record) && states.size() == 2 && states.back() == Visibility::State::visible,
+    check(hide->Remove(live.subject, 0) && states.size() == 2 && states.back() == Visibility::State::visible,
           "visibility restored");
     f.game.visibility_disabled = true;
     mv::SetHiddenVisibility(f.game, &record, true);
@@ -196,7 +261,8 @@ void concealment() {
     check(states.size() == 3 && states.back() == Visibility::State::visible,
           "owner shares visibility with local player");
     record.SetForfeitHiddenVisibility();
-    check(hide.Initialize() && hide.Apply(f.game, &record) && hide.Remove(f.game, &record)
+    hide = CreateAmount<AdjustUnitHiddenVisibility>(live, nullptr);
+    check(hide->Apply(live.subject, 0) && hide->Remove(live.subject, 0)
           && record.hidden_visibility && !turn.movement.hidden_visibility, "forfeit persists");
     f.unchanged_rng();
 }
@@ -210,26 +276,110 @@ void sight() {
     f.tiles.plots.at(f.map.GetPlotIndex(4, 4)).terrain = 0;
     f.tiles.plots.at(f.map.GetPlotIndex(6, 4)).feature = 0;
     const auto& view = f.vis.GetVisibility(0);
-    GameEffects::Effects::AdjustUnitSeeHidden hidden;
-    check(hidden.Initialize() && !hidden.see_hidden && hidden.Apply(f.sight, unit)
+    UnitAmountFixture live{f.cities, unit};
+    auto hidden = CreateAmount<AdjustUnitSeeHidden>(live, "0", "SeeHidden");
+    check(hidden->Apply(live.subject, 0)
           && unit.vision.see_hidden == 0, "false argument still grants detection");
-    GameEffects::Effects::AdjustUnitSight range;
-    check(range.Initialize(767) && range.Apply(f.sight, unit) && unit.sight == 2
+    auto range = CreateAmount<AdjustUnitSight>(live, "2.99609375");
+    check(range->Apply(live.subject, 0) && unit.sight == 2
           && !view.IsVisible(3, 4) && !view.IsVisible(7, 4)
           && view.IsLayerVisible({5, 6}, f.vis.GetHiddenVisibilityLayerID(0)), "blocked range and detection");
-    GameEffects::Effects::AdjustUnitSeeThroughFeatures features;
-    GameEffects::Effects::AdjustUnitSeeThroughTerrain terrain;
-    check(features.Initialize(true) && features.Apply(f.sight, unit) && view.IsVisible(7, 4)
+    auto features = CreateAmount<AdjustUnitSeeThroughFeatures>(live, "1", "CanSee");
+    auto terrain = CreateAmount<AdjustUnitSeeThroughTerrain>(live, "1", "CanSee");
+    check(features->Apply(live.subject, 0) && view.IsVisible(7, 4)
           && !view.IsVisible(3, 4), "see through feature");
-    check(terrain.Initialize(true) && terrain.Apply(f.sight, unit) && view.IsVisible(3, 4),
+    check(terrain->Apply(live.subject, 0) && view.IsVisible(3, 4),
           "see through terrain");
-    check(terrain.Remove(f.sight, unit) && !view.IsVisible(3, 4) && features.Remove(f.sight, unit)
+    check(terrain->Remove(live.subject, 0) && !view.IsVisible(3, 4) && features->Remove(live.subject, 0)
           && !view.IsVisible(7, 4), "remove both sight overrides");
-    check(hidden.Remove(f.sight, unit) && unit.vision.see_hidden == -1 && range.Remove(f.sight, unit)
+    check(hidden->Remove(live.subject, 0) && unit.vision.see_hidden == -1 && range->Remove(live.subject, 0)
           && unit.GetSightPlots().empty() && !view.IsVisible(5, 4), "withdraw sight");
-    check(range.Initialize(-1) && range.Apply(f.sight, unit) && !unit.GetSightRange(),
+    range = CreateAmount<AdjustUnitSight>(live, "-0.00390625");
+    check(range->Apply(live.subject, 0) && !unit.GetSightRange(),
           "negative result rejected by sight manager");
+    f.grants.unit_sight = nullptr;
+    check(!range->Apply(live.subject, 0) && !hidden->Remove(live.subject, 0), "detached sight manager");
     f.unchanged_rng();
+}
+
+void stock(const char* path) {
+    namespace collections = Modifiers::Collections;
+    sqlite3* raw = nullptr;
+    const auto rc = sqlite3_open_v2(path, &raw, 1, nullptr);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(rc == 0, "open gameplay rules read-only");
+
+    Sight f;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
+    auto& context = catalog->context;
+    context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+    context.StartupGame();
+    {
+        f.grants.terrain_count = GameCore::Definitions::GetTerrainDefinitions().size();
+        f.grants.feature_count = GameCore::Definitions::GetFeatureDefinitions().size();
+        auto& unit = *f.grants.Create(0, 0x10002);
+        auto& move = f.moving(unit);
+        move.domain = 0;
+        f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+        Modifiers::Events::Objects objects{f.cities, f.tiles, {}};
+        collections::Roster roster;
+        const auto type = GameCore::Utilities::MakeHash("COLLECTION_PLAYER_UNITS");
+        auto factory = roster.Factory(type, "COLLECTION_PLAYER_UNITS");
+        check(factory.has_value(), "player unit collection");
+        Modifiers::EffectBindings bindings;
+        bindings.unit_grants = &f.grants;
+        bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(*factory));
+        GameEffects::Instance effects{objects.pool, std::move(bindings)};
+        auto& system = effects.GetModifierSystem();
+        collections::Unit subject{objects.MakeObject(&unit), 0};
+        collections::Player player{objects.MakeObject(&f.game.players[0]), 0};
+        player.units = {&subject};
+        roster.player = [&](int id) { return id == 0 ? &player : nullptr; };
+
+        // The stock rows include conditional and permanent modifiers. Check their
+        // bound product on a chosen subject independently of requirement evaluation.
+        auto rows = effects.GetDatabaseUtility().GetModifierDefinitions(R"(
+            SELECT ModifierId FROM Modifiers JOIN DynamicModifiers USING (ModifierType)
+            WHERE EffectType IN (
+                'EFFECT_ADJUST_UNIT_ATTACK_AND_MOVE', 'EFFECT_ADJUST_UNIT_ENTER_FOREIGN_LANDS',
+                'EFFECT_ADJUST_UNIT_ESCORT_MOBILITY', 'EFFECT_ADJUST_UNIT_EXERT_ZOC',
+                'EFFECT_ADJUST_UNIT_HIDDEN_VISIBILITY', 'EFFECT_ADJUST_UNIT_IGNORE_CLIFF_WALLS',
+                'EFFECT_ADJUST_UNIT_IGNORE_RIVERS', 'EFFECT_ADJUST_UNIT_IGNORE_SHORES',
+                'EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST', 'EFFECT_ADJUST_UNIT_IGNORE_ZOC',
+                'EFFECT_ADJUST_UNIT_MOVE_AND_ATTACK', 'EFFECT_ADJUST_UNIT_SEA_MOVEMENT',
+                'EFFECT_ADJUST_UNIT_SEE_HIDDEN', 'EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES',
+                'EFFECT_ADJUST_UNIT_SEE_THROUGH_TERRAIN', 'EFFECT_ADJUST_UNIT_SIGHT',
+                'EFFECT_ADJUST_UNIT_TRADE_ROUTE_PLUNDER_IMMUNITY', 'EFFECT_ADJUST_UNIT_VALID_TERRAIN')
+            ORDER BY Modifiers.rowid)");
+        check(rows.size() == 51, "stock movement modifier count");
+        for (const auto& row : rows) {
+            auto dynamic = system.GetLibrary().GetModifierFactoryByType(row->GetTypeId());
+            check(dynamic && dynamic->effect, row->GetId().c_str());
+            auto product = dynamic->effect->create(row, dynamic->collection ? player.object : subject.object);
+            check(product && product->apply(subject.object, 0) && product->remove(subject.object, 0),
+                  row->GetId().c_str());
+        }
+        auto round_trip = [&](const auto& owner, const char* id, auto active) {
+            check(!active(), id);
+            auto result = system.AttachModifier(owner, id, true);
+            check(!result.code && result.modifier && result.modifier->GetSubjects() == Modifiers::Objects{subject.object}
+                  && active(), id);
+            system.ClearModifier(result.modifier);
+            check(active(), "retained modifier keeps the effect");
+            result.modifier.reset();
+            check(!active() && owner->GetOwnedModifiers().empty(), id);
+        };
+        round_trip(player.object, "MATHEMATICS_ADJUST_SEA_MOVEMENT", [&] { return move.modifiers.extra_moves == 1; });
+        round_trip(subject.object, "SPYGLASS_BONUS_SIGHT", [&] { return unit.GetSightRange() == 1; });
+        round_trip(subject.object, "COSSACK_MOVE_AND_ATTACK", [&] { return move.move_after_attacking == 1; });
+        round_trip(subject.object, "AMPHIBIOUS_BONUS_IGNORE_RIVERS", [&] { return move.CanIgnoreRivers(); });
+        round_trip(subject.object, "CAMOUFLAGE_STEALTH", [&] { return move.hidden_visibility; });
+        f.unchanged_rng();
+    }
+    context.ShutdownGame();
+    context.Uninitialize();
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void portals() {
@@ -322,7 +472,7 @@ void yields() {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
         mobility();
         immunity();
@@ -331,6 +481,7 @@ int main() {
         sight();
         portals();
         yields();
+        if (argc == 2) stock(argv[1]);
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
@@ -338,32 +489,6 @@ int main() {
 }
 
 // XP2 test 0x25e1e40 AddMountainPortal::AddMountainPortal
-
-// XP2 test 0x24b0680 AdjustUnitAttackAndMove::AdjustUnitAttackAndMove
-
-// XP2 test 0x24b7cf0 AdjustUnitExertZoc::AdjustUnitExertZoc
-
-// XP2 test 0x24bd2f0 AdjustUnitHiddenVisibility::AdjustUnitHiddenVisibility
-
-// XP2 test 0x24bf330 AdjustUnitIgnoreTerrainCost::AdjustUnitIgnoreTerrainCost
-
-// XP2 test 0x24bf8a0 AdjustUnitIgnoreZoc::AdjustUnitIgnoreZoc
-
-// XP2 test 0x24c1e40 AdjustUnitMoveAndAttack::AdjustUnitMoveAndAttack
-
-// XP2 test 0x24c7ad0 AdjustUnitSeaMovement::AdjustUnitSeaMovement
-
-// XP2 test 0x24c8030 AdjustUnitSeeHidden::AdjustUnitSeeHidden
-
-// XP2 test 0x24c8590 AdjustUnitSeeThroughFeatures::AdjustUnitSeeThroughFeatures
-
-// XP2 test 0x24c8af0 AdjustUnitSeeThroughTerrain::AdjustUnitSeeThroughTerrain
-
-// XP2 test 0x24c9050 AdjustUnitSight::AdjustUnitSight
-
-// XP2 test 0x24cab60 AdjustUnitTradeRoutePlunderImmunity::AdjustUnitTradeRoutePlunderImmunity
-
-// XP2 test 0x2596e50 AdjustUnitValidTerrain::AdjustUnitValidTerrain
 
 // XP2 test 0x24f0510 GrantUnitFeatureYield::GrantUnitFeatureYield
 
