@@ -1051,60 +1051,6 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x1fcd6d0 ComponentID::operator=
-// XP2 test 0x1fd0e20 ComponentID::ComponentID
-// XP2 test 0x1fe21f0 ComponentID::ComponentID
-// XP2 test 0x1fe4710 ComponentID::ComponentID
-// XP2 test 0x1ff8e80 ComponentID::ComponentID
-// XP2 test 0x2697520 ComponentID::ComponentID
-// XP2 test 0x2d56260 ComponentID::toString
-
-// XP2 test 0x2d2a4b0 CityRangeAttack::CityRangeAttack
-// XP2 test 0x2d2a580 CityRangeAttack::Create
-// XP2 test 0x2d2a5a0 CityRangeAttack::Register
-// XP2 test 0x2d2a660 CityRangeAttack::~CityRangeAttack
-
-// XP2 test 0x2d2b520 ConsiderGovernmentChange::ConsiderGovernmentChange
-// XP2 test 0x2d2b610 ConsiderGovernmentChange::Create
-// XP2 test 0x2d2b630 ConsiderGovernmentChange::Register
-// XP2 test 0x2d2b6f0 ConsiderGovernmentChange::~ConsiderGovernmentChange
-
-// XP2 test 0x2d2bb10 DiplomacySession::DiplomacySession
-// XP2 test 0x2d2c0f0 DiplomacySession::GetActionType
-// XP2 test 0x2d2c160 DiplomacySession::GetSessionID
-// XP2 test 0x2d2c430 DiplomacySession::Create
-// XP2 test 0x2d2c450 DiplomacySession::Register
-// XP2 test 0x2d2c5a0 DiplomacySession::~DiplomacySession
-
-// XP2 test 0x2d2c8f0 FillCivicSlot::FillCivicSlot
-// XP2 test 0x2d2ca00 FillCivicSlot::Create
-// XP2 test 0x2d2ca20 FillCivicSlot::Register
-// XP2 test 0x2d2cb00 FillCivicSlot::~FillCivicSlot
-
-// XP2 test 0x2d2cb20 ForeignCityBecameFreeCity::ForeignCityBecameFreeCity
-// XP2 test 0x2d2cbd0 ForeignCityBecameFreeCity::Register
-// XP2 test 0x2d2cc00 ForeignCityBecameFreeCity::Create
-// XP2 test 0x2d2ccb0 ForeignCityBecameFreeCity::~ForeignCityBecameFreeCity
-
-// XP2 test 0x2722dc0 Instance::GetType
-// XP2 test 0x2cd0310 Instance::GetMessageA
-// XP2 test 0x2cd0320 Instance::GetSummary
-// XP2 test 0x2cd0490 Instance::GetExpireTurn
-// XP2 test 0x2cd04f0 Instance::GetGroup
-// XP2 test 0x2cd0640 Instance::IsAutoNotify
-// XP2 test 0x2cd0650 Instance::IsLocationValid
-// XP2 test 0x2d2d780 Instance::~Instance
-// XP2 test 0x2d2d7c0 Instance::~Instance
-// XP2 test 0x2d2df60 Instance::Read
-// XP2 test 0x2d2e0b0 Instance::Write
-// XP2 test 0x2d2e430 Instance::SetAddedTurn
-// XP2 test 0x2d2e440 Instance::SetExpireTurnDelta
-// XP2 test 0x2d2e4a0 Instance::SetPool
-// XP2 test 0x2d2e500 Instance::IsVisibleInUI
-// XP2 test 0x2d2e550 Instance::IsIconDisplayable
-// XP2 test 0x2d2e630 Instance::Create
-// XP2 test 0x2d2e650 Instance::RegisterDefault
-
 // XP2 test 0x2d2ed70 Manager::Manager
 // XP2 test 0x2d2edb0 Manager::~Manager
 // XP2 test 0x2d2ede0 Manager::~Manager
@@ -1115,13 +1061,3 @@ int main(int argc, char** argv) {
 // XP2 test 0x2d2f820 Manager::Read
 // XP2 test 0x2d2f890 Manager::Write
 // XP2 test 0x2d2f900 Manager::RegisterParameters
-
-// XP2 test 0x2d2fa80 PlayerNotifications::PlayerNotifications
-// XP2 test 0x2d2fe90 PlayerNotifications::~PlayerNotifications
-// XP2 test 0x2d312b0 PlayerNotifications::RestoreVisualState
-
-// XP2 test 0x2d28f90 PoolType::PoolType
-
-// XP2 test 0x2d317b0 PromoteUnit::PromoteUnit
-// XP2 test 0x2d31df0 PromoteUnit::~PromoteUnit
-// XP2 test 0x2d31e20 PromoteUnit::~PromoteUnit

@@ -1,4 +1,5 @@
 #include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Reporting/Notification/DiplomacySession.hpp"
 #include "GameCore/Reporting/Notification/Decisions.hpp"
 #include "Simulation/NotificationPools.hpp"
@@ -121,3 +122,15 @@ void CongressInSession::Unregister(GameCore::Reporting::Notification::PoolType& 
 void CongressResults::Unregister(GameCore::Reporting::Notification::PoolType& pool) { pool.Clear(); }
 
 } // namespace Simulation::NotificationPools
+
+namespace GameCore::Reporting::Notification {
+
+// XP2 pending 0x2d28f90
+void PoolType::Construct() {
+    /* XP2 assembly
+    0x2d28f90: jmp    1e708a0 <eastl::vector<GameCore::Reporting::Notification::Instance*, eastl::allocator>::vector()@plt>
+    */
+    ::xp2::unimplemented(0x2d28f90);
+}
+
+} // namespace GameCore::Reporting::Notification

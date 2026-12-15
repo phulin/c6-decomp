@@ -4950,14 +4950,6 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x2272e60 TurnPhase::TurnPhase
-// XP2 test 0x2281020 TurnPhase::~TurnPhase
-// XP2 test 0x2281060 TurnPhase::~TurnPhase
-
-// XP2 test 0x2273130 TurnSegment::TurnSegment
-// XP2 test 0x2281080 TurnSegment::~TurnSegment
-// XP2 test 0x22810c0 TurnSegment::~TurnSegment
-
 // XP2 test 0x28248f0 Manager::SetDisableAssertsForAutoplay
 // XP2 test 0x2a26a20 Manager::IsActive
 // XP2 test 0x2ca07b0 Manager::GetTurns

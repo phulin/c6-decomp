@@ -1749,24 +1749,6 @@ const GameCore::AI::Planning::Instance* Instance::GetAiPlanner() const {
     return ai_planner;
 }
 
-// XP2 pending 0x265ae30
-const GameCore::Unit::Hero & Instance::GetHero() const {
-    /* XP2 assembly
-    0x265ae30: lea    rax,[rdi+0xce8]
-    0x265ae37: ret
-    */
-    ::xp2::unimplemented(0x265ae30);
-}
-
-// XP2 pending 0x265ae50
-GameCore::Unit::Hero & Instance::EditHero() {
-    /* XP2 assembly
-    0x265ae50: add    rdi,0xcd8
-    0x265ae57: jmp    1f94a20 <FAutoVariable<GameCore::Unit::Hero, GameCore::Unit::Instance>::edit()@plt>
-    */
-    ::xp2::unimplemented(0x265ae50);
-}
-
 // Linux XP2 RVA 0x265af30
 bool Instance::IsHero() const {
     return Hero(const_cast<Instance*>(this)).IsHero();
@@ -1785,39 +1767,6 @@ GameCore::PlotCoord Instance::GetAiGoal() const {
 // Linux XP2 RVA 0x2805b90
 GameCore::PlayerTypes Instance::GetBarbarianTargetPlayer() const {
     return GameCore::PlayerTypes{barbarian_target};
-}
-
-// XP2 pending 0x2c26a70
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2c26a70: push   rbx
-    0x2c26a71: mov    rbx,rdi
-    0x2c26a74: call   1e0da80 <GameCore::Unit::Instance::~Instance()@plt>
-    0x2c26a79: mov    rdi,rbx
-    0x2c26a7c: pop    rbx
-    0x2c26a7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c26a70);
-}
-
-// XP2 pending 0x2c26a90
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2c26a90: test   esi,esi
-    0x2c26a92: sete   al
-    0x2c26a95: ret
-    */
-    ::xp2::unimplemented(0x2c26a90);
-}
-
-// XP2 pending 0x2c26aa0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2c26aa0: test   esi,esi
-    0x2c26aa2: sete   al
-    0x2c26aa5: ret
-    */
-    ::xp2::unimplemented(0x2c26aa0);
 }
 
 // Linux XP2 RVA 0x2c27370
@@ -1883,88 +1832,6 @@ namespace GameCore::Unit {
 Simulation::Initialization::Id Instance::GetAbilityCount(const Simulation::Initialization::StartingGrants& grants, Simulation::Initialization::Id ability) const {
     const Simulation::Initialization::Id index = grants.AbilityIndex(ability);
     return Simulation::Initialization::Hash(index) < veteran.abilities.size() ? veteran.abilities[index] : 0;
-}
-
-// XP2 pending 0x2c29880
-bool Instance::RestoreVisualState() {
-    /* XP2 assembly
-    0x2c29880: push   r14
-    0x2c29882: push   rbx
-    0x2c29883: sub    rsp,0x78
-    0x2c29887: mov    rbx,rdi
-    0x2c2988a: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x2c2988f: test   al,al
-    0x2c29891: jne    2c29972
-    0x2c29897: mov    rdi,rbx
-    0x2c2989a: call   1ecadb0 <GameCore::Unit::CInstance::IsDelayedDeath() const@plt>
-    0x2c2989f: test   al,al
-    0x2c298a1: jne    2c29972
-    0x2c298a7: mov    rdi,rbx
-    0x2c298aa: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2c298af: mov    rdi,rax
-    0x2c298b2: call   1f8db50 <GameCore::PlotCoord::IsValid() const@plt>
-    0x2c298b7: test   al,al
-    0x2c298b9: je     2c29972
-    0x2c298bf: call   1ef3910 <GameCore::Context::Globals::GetLocalPlayerVisibility()@plt>
-    0x2c298c4: mov    rdi,rax
-    0x2c298c7: mov    rsi,rbx
-    0x2c298ca: call   1e2d1b0 <GameCore::Map::Player::Visibility::Instance::GetRevealedState(GameCore::Unit::Instance const*) const@plt>
-    0x2c298cf: lea    rdi,[rsp+0x8]
-    0x2c298d4: mov    esi,0xb8515a41
-    0x2c298d9: call   1e51cb0 <GameCore::Reporting::Event::Type::Type(unsigned int)@plt>
-    0x2c298de: lea    r14,[rsp+0x50]
-    0x2c298e3: mov    rdi,r14
-    0x2c298e6: mov    rsi,rbx
-    0x2c298e9: call   1f16bf0 <GameCore::Unit::IInstance::GetComponentID() const@plt>
-    0x2c298ee: lea    rdi,[rsp+0x58]
-    0x2c298f3: mov    esi,0xf0548bb7
-    0x2c298f8: mov    rdx,r14
-    0x2c298fb: call   1e83070 <GameCore::Reporting::Value::Value(unsigned int, GameCore::Player::ComponentID const&)@plt>
-    0x2c29900: mov    rdi,rbx
-    0x2c29903: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x2c29908: lea    rdi,[rsp+0x30]
-    0x2c2990d: mov    esi,0x8c468e3c
-    0x2c29912: mov    rdx,rax
-    0x2c29915: call   1f4c9a0 <GameCore::Reporting::Value::Value(unsigned int, GameCore::PlotCoord const&)@plt>
-    0x2c2991a: mov    rdi,rbx
-    0x2c2991d: call   1ebee30 <GameCore::Unit::IInstance::GetLocationLayer() const@plt>
-    0x2c29922: lea    rdi,[rsp+0x10]
-    0x2c29927: mov    esi,0xd6fcf3e4
-    0x2c2992c: mov    edx,eax
-    0x2c2992e: call   1f0fc70 <GameCore::Reporting::Value::Value(unsigned int, unsigned int)@plt>
-    0x2c29933: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2c29938: lea    rsi,[rsp+0x58]
-    0x2c2993d: lea    rdx,[rsp+0x30]
-    0x2c29942: lea    rcx,[rsp+0x10]
-    0x2c29947: call   1e8ec80 <GameCore::Reporting::Event::Send(GameCore::Reporting::Event::Type, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&, GameCore::Reporting::Value const&)@plt>
-    0x2c2994c: lea    rdi,[rsp+0x10]
-    0x2c29951: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2c29956: lea    rdi,[rsp+0x30]
-    0x2c2995b: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2c29960: lea    rdi,[rsp+0x58]
-    0x2c29965: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2c2996a: mov    rdi,rbx
-    0x2c2996d: call   1f1ab10 <GameCore::Unit::Instance::RestoreVisibility()@plt>
-    0x2c29972: mov    al,0x1
-    0x2c29974: add    rsp,0x78
-    0x2c29978: pop    rbx
-    0x2c29979: pop    r14
-    0x2c2997b: ret
-    0x2c2997c: mov    rbx,rax
-    0x2c2997f: lea    rdi,[rsp+0x10]
-    0x2c29984: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2c29989: jmp    2c2998e
-    0x2c2998b: mov    rbx,rax
-    0x2c2998e: lea    rdi,[rsp+0x30]
-    0x2c29993: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2c29998: jmp    2c2999d
-    0x2c2999a: mov    rbx,rax
-    0x2c2999d: lea    rdi,[rsp+0x58]
-    0x2c299a2: call   1f3b8d0 <GameCore::Reporting::Value::~Value()@plt>
-    0x2c299a7: mov    rdi,rbx
-    0x2c299aa: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2c29880);
 }
 
 } // namespace GameCore::Unit

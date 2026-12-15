@@ -1776,17 +1776,5 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x286fd20 Citizens::toString
-
 // XP2 test 0x288c220 Growth::RestoreVisualState
 // XP2 test 0x288c230 Growth::toString
-
-// XP2 test 0x20a12b0 Building_XP2::GetBuildingReference
-// XP2 test 0x2227980 Building_XP2::Building_XP2
-// XP2 test 0x22796d0 Building_XP2::~Building_XP2
-// XP2 test 0x2279700 Building_XP2::~Building_XP2
-
-// XP2 test 0x2241fc0 Project::Project
-// XP2 test 0x227eac0 Project::~Project
-// XP2 test 0x227eba0 Project::~Project
-// XP2 test 0x285f7a0 Project::GetVisualBuildingReference

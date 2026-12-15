@@ -3790,26 +3790,3 @@ int main() {
 // XP2 test 0x285ce10 BuildQueue::RestoreVisualState
 // XP2 test 0x285ce30 BuildQueue::toString
 // XP2 test 0x285f5d0 ProgressUpdateParameters::~ProgressUpdateParameters
-
-// XP2 test 0x28608a0 BuildQueueNode::~BuildQueueNode
-
-// XP2 test 0x2863730 Buildings::~Buildings
-// XP2 test 0x2863c30 Buildings::operator=
-// XP2 test 0x2864f30 Buildings::RestoreVisualState
-// XP2 test 0x2865260 Buildings::RestoreVisibility
-// XP2 test 0x28682c0 Buildings::toString
-
-// XP2 test 0x2884c70 Districts::Districts
-// XP2 test 0x2884cb0 Districts::~Districts
-// XP2 test 0x2885490 Districts::toString
-// XP2 test 0x28b0180 Districts::operator=
-
-// XP2 test 0x28215f0 BaseHandler::Start
-// XP2 test 0x28216a0 BaseHandler::~BaseHandler
-
-// XP2 test 0x2824260 Operation::toString
-
-// XP2 test 0x2ae08f0 Districts::~Districts
-// XP2 test 0x2ae21f0 Districts::toString
-
-// XP2 test 0x290dfa0 Repository::~Repository

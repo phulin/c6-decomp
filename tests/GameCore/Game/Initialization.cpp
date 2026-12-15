@@ -3245,38 +3245,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-// XP2 test 0x28e45f0 Instance::Instance
-// XP2 test 0x28e4730 Instance::DisconnectValues
-// XP2 test 0x28e4f50 Instance::GetAvailablePlayerCount
-// XP2 test 0x28e5080 Instance::GetInUsePlayerCount
-// XP2 test 0x28e50d0 Instance::GetHumanPlayerCount
-// XP2 test 0x28e5120 Instance::GetAIPlayerCount
-// XP2 test 0x28e51c0 Instance::GetObserverCount
-// XP2 test 0x28e5210 Instance::IsValidTeam
-// XP2 test 0x28e5270 Instance::GetTeamPlayerCount
-// XP2 test 0x28e52f0 Instance::GetTeamName
-// XP2 test 0x28e5650 Instance::GetRequiredMods
-// XP2 test 0x28e57e0 Instance::GetEnabledMods
-
-// XP2 test 0x28eae80 Instance::UnInitialize
-// XP2 test 0x28ebf40 Instance::GetAgendaTypeName
-// XP2 test 0x28ec240 Instance::IsAI
-// XP2 test 0x28ec250 Instance::IsClosed
-// XP2 test 0x28ec260 Instance::IsLocked
-// XP2 test 0x28ec280 Instance::SetLocked
-// XP2 test 0x28ec310 Instance::IsAlive
-// XP2 test 0x28ec340 Instance::IsBarbarian
-
-// XP2 test 0x226edf0 StartEra::StartEra
-// XP2 test 0x2280590 StartEra::~StartEra
-// XP2 test 0x22805c0 StartEra::~StartEra
-
-// XP2 test 0x208ea90 Instance::GetEconomicAI
-// XP2 test 0x27a30a0 Instance::GetNameManager
-// XP2 test 0x2974bb0 Instance::EditNameManager
-// XP2 test 0x2b2f4a0 Instance::~Instance
-// XP2 test 0x2b312f0 Instance::RestoreVisualState
-// XP2 test 0x2b31410 Instance::RestoreVisibility
-// XP2 test 0x2b31a90 Instance::GetName
-// XP2 test 0x2b31ab0 Instance::GetCivilizationDescription
