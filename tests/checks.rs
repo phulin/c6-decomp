@@ -73,10 +73,12 @@ fn lua_templates() {
 }
 
 cpp_checks!(utilities);
-cpp_checks!(unit_combat_effects);
-cpp_checks!(unit_progression_effects);
-cpp_checks!(unit_actions_effects);
+cpp_checks!(espionage_effects);
 cpp_checks!(religious_actions_effects);
+cpp_checks!(unit_actions_effects);
+cpp_checks!(unit_combat_effects);
+cpp_checks!(unit_healing_effects);
+cpp_checks!(unit_progression_effects);
 cpp_checks!(unit_modifiers);
 cpp_checks!(combat_effects);
 cpp_checks!(proposed_combat_effects);

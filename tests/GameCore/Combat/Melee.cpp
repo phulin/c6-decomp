@@ -13,6 +13,7 @@
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
+#include "GameEffects/Effects/UnitHealing.hpp"
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"

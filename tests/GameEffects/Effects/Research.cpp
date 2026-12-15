@@ -1,6 +1,6 @@
 #include "GameEffects/Effects/Research.hpp"
 #include "PlayerAmountEffectFixture.hpp"
-#include "GameCore/Unit/Espionage.hpp"
+#include "GameEffects/Effects/Espionage.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 
 #include <iostream>

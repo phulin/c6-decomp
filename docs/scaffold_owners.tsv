@@ -395,7 +395,7 @@ GameEffects::Effects::AdjustPlayerTourismFavor	GameEffects/Effects/Congress	Game
 GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	GameEffects/Effects/Congress	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	GameEffects_Effects_AdjustPlayerTradeRouteByBonusTypeModifier.h:17	GameCore/Congress/Manager
 GameEffects::Effects::AdjustPlotYield	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustPlotYield	GameEffects_Effects_AdjustPlotYield.h:18	GameCore/City/Founding
 GameEffects::Effects::AdjustUnitFlankingBonusModifier	GameEffects/ProposedCombat	GameEffects::Effects::AdjustUnitFlankingBonusModifier	GameEffects_Effects_AdjustUnitFlankingBonusModifier.h:18	GameCore/Combat/Manager
-GameEffects::Effects::AdjustUnitHeal	GameCore/Unit/HealthModifiers	GameEffects::Effects::AdjustUnitHeal	GameEffects_Effects_AdjustUnitHeal.h:18	GameCore/Unit/HealthModifiers GameCore/Player/Goody_Hut
+GameEffects::Effects::AdjustUnitHeal	GameEffects/Effects/UnitHealing	GameEffects::Effects::AdjustUnitHeal	GameEffects_Effects_AdjustUnitHeal.h:18	GameEffects/Effects/UnitHealing GameCore/Player/Goody_Hut
 GameEffects::Effects::AdjustUnitSupportBonusModifier	GameEffects/ProposedCombat	GameEffects::Effects::AdjustUnitSupportBonusModifier	GameEffects_Effects_AdjustUnitSupportBonusModifier.h:18	GameCore/Combat/Manager
 GameEffects::Effects::AllianceGrantSharedVis	GameCore/Map/Player/Visibility/Instance	GameEffects::Effects::AllianceGrantSharedVis	GameEffects_Effects_AllianceGrantSharedVis.h:16	GameCore/Map/Player/Visibility/Sharing
 GameEffects::Effects::GrantPlot	GameEffects/Effects/CityFounding	GameEffects::Effects::GrantPlot	GameEffects_Effects_GrantPlot.h:18	GameCore/City/Founding

@@ -9,19 +9,19 @@ rva	implementation	test	status	limits
 0x20b3e20	GameCore::Unit::Operations::SpyDisruptRocketry::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
 0x20b3e30	GameCore::Unit::Operations::XP1::SpyFomentUnrest::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
 0x20b3e90	GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
-0x2354270	GameEffects::Effects::AdjustSpyEstablishTime::Initialize	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
-0x2354310	GameEffects::Effects::AdjustSpyEstablishTime::Apply	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x2354330	GameEffects::Effects::AdjustSpyEstablishTime::Remove	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x23d6c40	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
-0x23d6ce0	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Apply	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x23d6d00	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Remove	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x23d6d40	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Initialize	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
-0x23d6dc0	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Apply	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x23d6de0	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Remove	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x24223c0	GameCore::Unit::Espionage::ChangeEstablishInCityTimeReduction	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2354270	GameEffects::Effects::AdjustSpyEstablishTime::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x2354310	GameEffects::Effects::AdjustSpyEstablishTime::Apply	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x2354330	GameEffects::Effects::AdjustSpyEstablishTime::Remove	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6c40	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6ce0	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Apply	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6d00	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Remove	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6d40	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6dc0	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Apply	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x23d6de0	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Remove	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x24223c0	GameCore::Unit::Espionage::ChangeEstablishInCityTimeReduction	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x242bd20	Simulation::SpyOperations::CityMissionRules::NeutralizeGovernorBaseTurns	tests/GameCore/Unit/Espionage.cpp city_mission_rules	implemented	Supplied global parameter.
-0x242cc80	GameCore::Unit::Espionage::ChangeCounterSpyAdjacentLevelBoost	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x242cca0	GameCore::Unit::Espionage::SetCounterSpyEntireCity	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x242cc80	GameCore::Unit::Espionage::ChangeCounterSpyAdjacentLevelBoost	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x242cca0	GameCore::Unit::Espionage::SetCounterSpyEntireCity	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x26ae240	GameCore::Rules::Espionage::Shared::Instance::AwardCounterYield	tests/GameCore/Unit/Espionage.cpp casualties	implemented	Loaded yield definitions and gameplay speed. Observer text events excluded.
 0x27048d0	GameCore::Unit::Espionage::GetOperationEndDestination	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
 0x27048f0	GameCore::Unit::Espionage::GetOperationEndTurn	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
@@ -72,7 +72,7 @@ rva	implementation	test	status	limits
 0x2be9f80	GameCore::Rules::Espionage::Shared::Instance::DisplaceSpiesOnCityCapture	tests/GameCore/Unit/Espionage.cpp city_displacement, transfer_displacement	implemented	Initializer living major IDs in order.
 0x2be9fe0	GameCore::Rules::Espionage::Shared::Instance::DisplaceSpiesOnCityDestroy	tests/GameCore/Unit/Espionage.cpp city_displacement	implemented	Same living major pass as capture.
 0x2be9ff0	GameCore::Rules::Espionage::Shared::Instance::DoesPlayerHaveMissionUnderwayAt	tests/GameCore/Unit/Espionage.cpp eligibility	implemented	Deployed unit records in slot order.
-0x2bea160	GameCore::Unit::Espionage::IsCounterspyEntireCity	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2bea160	GameCore::Unit::Espionage::IsCounterspyEntireCity	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x2bea220	Simulation::SpyOperations::PopFront	tests/GameCore/Unit/Espionage.cpp registration	implemented	-
 0x2bea2a0	GameCore::Unit::Espionage::SetIsEscaping	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
 0x2bea2b0	GameCore::Unit::Espionage::GetEscapeRoute	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
@@ -84,8 +84,8 @@ rva	implementation	test	status	limits
 0x2bea310	GameCore::Unit::Espionage::SetStolenGreatWork	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
 0x2bea320	GameCore::Unit::Espionage::SetOperationEndTurn	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
 0x2bea330	GameCore::Unit::Espionage::SetOperationEndDestination	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-
-0x2bea390	GameCore::Unit::Espionage::GetCounterSpyAdjacentLevelBoost	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
-0x2bea440	GameCore::Unit::Espionage::GetEstablishInCityTimeReduction	tests/GameCore/Unit/Espionage.cpp assignment_modifiers	implemented	-
+0x2bea390	GameCore::Unit::Espionage::GetCounterSpyAdjacentLevelBoost	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
+0x2bea440	GameCore::Unit::Espionage::GetEstablishInCityTimeReduction	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x2bea510	Simulation::SpyOperations::EspionageRules::GetID	tests/GameCore/Unit/Espionage.cpp rule_component	implemented	-
 0x2c15f80	GameCore::Unit::Espionage::Espionage	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Binds the unit and definitions without resetting the active operation.
 0x2c160b0	GameCore::Unit::Espionage::SetOperation	tests/GameCore/Unit/Espionage.cpp unit_state	implemented	-

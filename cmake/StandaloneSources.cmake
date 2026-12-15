@@ -117,12 +117,6 @@ set_source_files_properties(
     src/GameCore/ObjectPairing/Manager.cpp
     src/GameCore/Pathfinder/PathCache.cpp
     src/GameCore/Player/Bonuses.cpp
-    src/GameEffects/Effects/Bonuses.cpp
-    src/GameEffects/Effects/Culture.cpp
-    src/GameEffects/Effects/EnvoyOrders.cpp
-    src/GameEffects/Effects/Policies.cpp
-    src/GameEffects/Effects/Stats.cpp
-    src/GameEffects/Effects/Treasury.cpp
     src/GameCore/Player/CleanupOrders.cpp
     src/GameCore/Player/Culture.cpp
     src/GameCore/Player/Culture/Policies.cpp
@@ -228,13 +222,17 @@ set_source_files_properties(
     src/GameEffects/DatabaseWriter.cpp
     src/GameEffects/Effects/Appeal.cpp
     src/GameEffects/Effects/Attachment.cpp
+    src/GameEffects/Effects/Bonuses.cpp
     src/GameEffects/Effects/BuildingOverrides.cpp
     src/GameEffects/Effects/CityCombat.cpp
     src/GameEffects/Effects/CityFounding.cpp
     src/GameEffects/Effects/Combat.cpp
     src/GameEffects/Effects/Congress.cpp
     src/GameEffects/Effects/CulturalIdentity.cpp
+    src/GameEffects/Effects/Culture.cpp
     src/GameEffects/Effects/Diplomacy.cpp
+    src/GameEffects/Effects/EnvoyOrders.cpp
+    src/GameEffects/Effects/Espionage.cpp
     src/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp
     src/GameEffects/Effects/GrantYieldPerExcessLuxuries.cpp
     src/GameEffects/Effects/GrantYieldPerFeatureTypeInCity.cpp
@@ -245,6 +243,7 @@ set_source_files_properties(
     src/GameEffects/Effects/Player.cpp
     src/GameEffects/Effects/PlayerGrants.cpp
     src/GameEffects/Effects/Plot.cpp
+    src/GameEffects/Effects/Policies.cpp
     src/GameEffects/Effects/Production.cpp
     src/GameEffects/Effects/Purchase.cpp
     src/GameEffects/Effects/PurchaseProductionInCity.cpp
@@ -255,10 +254,13 @@ set_source_files_properties(
     src/GameEffects/Effects/Research.cpp
     src/GameEffects/Effects/Resources.cpp
     src/GameEffects/Effects/RockBand.cpp
+    src/GameEffects/Effects/Stats.cpp
     src/GameEffects/Effects/Tourism.cpp
     src/GameEffects/Effects/Trade.cpp
+    src/GameEffects/Effects/Treasury.cpp
     src/GameEffects/Effects/UnitActions.cpp
     src/GameEffects/Effects/UnitCombat.cpp
+    src/GameEffects/Effects/UnitHealing.cpp
     src/GameEffects/Effects/UnitProgression.cpp
     src/GameEffects/Effects/UnitTeleport.cpp
     src/GameEffects/Effects/Visibility.cpp
