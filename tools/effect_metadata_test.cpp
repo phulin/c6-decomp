@@ -1,5 +1,5 @@
 // The offline XP2 check supplies the list of products from the function records.
-#include "GameEffects/type_info.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
 #include <iostream>
 
