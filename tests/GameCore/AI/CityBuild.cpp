@@ -2669,7 +2669,8 @@ void unitValues() {
     global.m_unitEfficiencies.Initialize();
     const auto& matrix = global.GetUnitEfficiencyManager();
     const GameCore::UnitTypes builder{1};
-    check(matrix.GetEfficiency(type, builder).raw == 25600 && matrix.GetEfficiency(builder, type).raw == 2 &&
+    check(matrix.GetEfficiency(type, builder).raw == 25600 && matrix.GetEfficiency(builder, type).raw == 256 &&
+          matrix.GetEfficiency(builder, GameCore::UnitTypes{2}).raw == 2 &&
           matrix.GetEfficiency(type, type).raw == 256, "directional noncombat and diagonal matrix entries");
     auto& enemy = knowledge.m_playerArmies[1];
     enemy.Initialize();
@@ -2733,8 +2734,23 @@ void unitValues() {
     tie.SetDomain("DOMAIN_AIR");
     global.m_unitEfficiencies.Execute(0);
     production.CalculateBestUnits();
-    check(!matrix.GetEfficiency(type, archer).raw && !matrix.GetEfficiency(archer, type).raw &&
-          rows.empty() && production.calculationIncomplete(), "unsupported air clears both directions on refresh");
+    check(matrix.GetEfficiency(type, archer).raw == 150 && matrix.GetEfficiency(archer, type).raw == 434 &&
+          production.IsReady() && rows.size() == 3, "air strike uses ranged strength against land");
+    warrior.SetDomain("DOMAIN_AIR");
+    tie.SetDomain("DOMAIN_LAND");
+    tie.SetAntiAirCombat(40);
+    global.m_unitEfficiencies.Execute(0);
+    production.CalculateBestUnits();
+    check(matrix.hasEfficiency(type, archer) && !matrix.GetEfficiency(type, archer).raw &&
+          matrix.GetEfficiency(archer, type).raw > 0 && production.IsReady() && rows.size() == 3,
+          "a computed zero after anti-air adjustment is a valid observation");
+    warrior.SetDomain("DOMAIN_LAND");
+    tie.SetDomain("DOMAIN_UNKNOWN");
+    global.m_unitEfficiencies.Execute(0);
+    production.CalculateBestUnits();
+    check(!matrix.hasEfficiency(type, archer) && !matrix.hasEfficiency(archer, type) &&
+          !matrix.GetEfficiency(type, archer).raw && !matrix.GetEfficiency(archer, type).raw &&
+          rows.empty() && production.calculationIncomplete(), "unresolved domain invalidates both previews");
     f.game.lists.alive = {0};
     production.CalculateBestUnits();
     check(production.IsReady() && !production.calculationIncomplete() && rows.size() == 3 &&

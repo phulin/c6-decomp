@@ -6,6 +6,7 @@
 #include "Platform/Job.hpp"
 #include "Types/DynamicBitField.hpp"
 #include <memory>
+#include <vector>
 
 namespace GameCore::AI {
 
@@ -20,6 +21,7 @@ public:
 private:
     void CalculateEfficiencies();
 public:
+    bool hasEfficiency(GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const;
     GameCore::FixedPoint GetEfficiency(GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const;
     bool HasAiType(GameCore::UnitTypes unit, GameCore::UnitAITypes aiType) const;
 private:
@@ -29,6 +31,8 @@ private:
     std::unique_ptr<GameCore::FixedPoint[]> m_efficiencies;  // 0x30
     std::unique_ptr<UnitAiTypeTracker[]> m_aiTypes;  // 0x38
     std::unique_ptr<int32_t[]> m_aiTypesMem;  // 0x40
+    // Simulator guard for failed previews. A computed anti-air matchup can be zero.
+    std::vector<bool> available;
 };
 
 } // namespace GameCore::AI

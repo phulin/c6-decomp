@@ -1137,8 +1137,8 @@ void UnitProduction::CalculateBestUnits() {
         for (auto& row : rows) {
             // The observed type is the aggressor. An uncomputed pair cannot
             // stand in for a combat result or trigger the no-observations path.
+            if (!matrix.hasEfficiency(UnitTypes(i), row.UnitType)) return unavailable();
             const auto efficiency = matrix.GetEfficiency(UnitTypes(i), row.UnitType);
-            if (!efficiency.raw) return unavailable();
             const auto accumulate = [&](FixedPoint& sum, int count) {
                 sum.raw = add(sum.raw, int((std::int64_t(efficiency.raw) * FixedPoint(count).raw) >> 8));
             };

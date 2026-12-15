@@ -13,7 +13,9 @@
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Training.hpp"
-#include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Combat/Melee.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -110,6 +112,10 @@ struct ScratchCombat {
     init::StartingGrants grants{game, techs, culture, policies, faith, effects, effects};
     GameCore::Game::Religion religions{map, effects};
     GameCore::City::Placement cities{grants, religions};
+    GameCore::Unit::Manager lifetime{cities};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    ReligiousActions::Rules actions{lifetime, effects, commands};
+    MeleeOperations::ReligiousCombat theology{actions};
     GameCore::AI::ValueManager definitions{};
     GameCore::Map::Improvement::Yields tiles{map, definitions};
     GameCore::Map::Player::Visibility::Manager vision{game};
@@ -125,7 +131,8 @@ struct ScratchCombat {
 
     bool acquire(const GameCore::Definition::UnitCollection& units) {
         game.grants = &grants;
-        game.InitializePlayerManager();
+        combat.religious = &theology;
+        if (!game.InitializePlayerManager()) return false;
         auto* player = game.GetScratchPlayer(true);
         if (!player) return false;
         grants.types.resize(units.GetCount());
@@ -135,6 +142,7 @@ struct ScratchCombat {
             auto& type = grants.types[i];
             type.hash = row->GetUnitTypeHash();
             type.formation_class = row->GetFormationClassHash();
+            if (row->m_PromotionClass) type.promotion_class = *row->m_PromotionClass;
             type.domain = NameToDomainType(row->GetDomainHash());
             type.base_moves = row->m_BaseMoves;
             type.combat = row->GetCombat();
@@ -150,10 +158,18 @@ struct ScratchCombat {
         return true;
     }
 
-    void create(const GameCore::Definition::Unit& row) {
+    void create(const GameCore::Definition::UnitCollection& units, const GameCore::Definition::Unit& row) {
         auto* unit = grants.Create(init::Initializer::scratch_id, GameCore::Utilities::MakeHash(row.GetUnitType()));
-        if (unit && roster->movement.units.at(unit->id).formation)
-            actors.try_emplace(unit->GetType(), *unit, roster->movement, promotions, effects, map);
+        if (!unit) return;
+        const auto* resolved = units.At(unit->GetType());
+        if (!resolved) return;
+        auto& mover = roster->movement.units.at(unit->id);
+        if (!mover.formation) return;
+        mover.formation_class = Harvest::GetFormationClass(grants, *unit);
+        unit->health.formation_class = Combat::FormationClass(mover.formation_class);
+        unit->health.domain = mover.domain;
+        unit->health.anti_air_combat = resolved->GetAntiAirCombat();
+        actors.try_emplace(unit->GetType(), *unit, roster->movement, promotions, effects, map);
     }
 
     Actor* find(Id type) {
@@ -174,25 +190,20 @@ struct ScratchCombat {
     }
 };
 
-void matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore::Combat::Results& counter,
+bool matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore::Combat::Results& counter,
              unsigned other, GameCore::FixedPoint& forward, GameCore::FixedPoint& reverse) {
     // Do not retain a previous result if a replacement row is unsupported.
     forward = reverse = 0;
     auto* first = attack.GetUnit(Slot::attacker);
     auto* second = scratch.find(other);
-    if (!first || !second) return;
-    const auto eligible = [](const Actor& actor) {
-        const auto& unit = actor.orders.unit;
-        return (unit.domain == 0 || unit.domain == 2) && unit.base_moves > 0 && unit.combat > 0 &&
-               unit.religious_strength == 0;
-    };
-    if (!eligible(*first) || !eligible(*second)) return;
+    if (!first || !second || first->orders.unit.domain < 0 || second->orders.unit.domain < 0)
+        return false;
     attack.SetUnit(Slot::defender, second);
     counter.SetUnit(Slot::attacker, second);
     GameCore::Combat::Manager::SetCombatTypeFromMembers(&attack);
     const bool generated = scratch.combat.GenerateCombatResults(attack, nullptr, true);
     GameCore::Combat::Manager::SetCombatTypeFromMembers(&counter);
-    if (!scratch.combat.GenerateCombatResults(counter, nullptr, true) || !generated) return;
+    if (!scratch.combat.GenerateCombatResults(counter, nullptr, true) || !generated) return false;
 
     const int takenOnDefense = counter.GetDamageTo(Slot::defender);
     const int takenOnAttack = attack.GetDamageTo(Slot::attacker);
@@ -200,13 +211,24 @@ void matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore
     const int dealtOnDefense = counter.GetDamageTo(Slot::attacker);
     const int firstRange = first->xp.state.unit.range, secondRange = second->xp.state.unit.range;
     const int firstMoves = *first->orders.unit.base_moves, secondMoves = *second->orders.unit.base_moves;
-    // 0x21bd6c7..0x21bd746 tests strict range superiority only in the first
-    // direction. Equal ranges can therefore give the second unit a head start.
+    const bool firstAir = first->orders.unit.domain == 1, secondAir = second->orders.unit.domain == 1;
+    const int firstAA = first->maintenance.unit.health.anti_air_combat;
+    const int secondAA = second->maintenance.unit.health.anti_air_combat;
+    // The two XORs at 0x21bd6b4 test air and anti-air independently.
+    const bool skipDelay = (firstAir != secondAir) && ((firstAA > 0) != (secondAA > 0));
+    const auto delay = [](int range, int moves) {
+        // cvttss2si produces INT_MIN on NaN or infinity. It blocks lag
+        // as a nonzero lead before the Q8 shift drops all its bits.
+        if (!moves) return INT32_MIN;
+        const float turns = std::ceil((float(range) - 1.0f) / float(moves));
+        return turns >= 2147483648.0f || turns < -2147483648.0f ? INT32_MIN : int(turns);
+    };
+    // Strict range superiority only in the first direction (0x21bd6c7..746).
     int lead = 0, lag = 0;
-    if (firstRange >= secondMoves && firstRange > secondRange)
-        lead = int(std::ceil((float(firstRange) - 1.0f) / float(secondMoves)));
-    if (secondRange >= firstMoves && !lead)
-        lag = int(std::ceil((float(secondRange) - 1.0f) / float(firstMoves)));
+    if (!skipDelay && firstRange >= secondMoves && firstRange > secondRange)
+        lead = delay(firstRange, secondMoves);
+    if (!skipDelay && secondRange >= firstMoves && !lead)
+        lag = delay(secondRange, firstMoves);
 
     using GameCore::FixedPoint;
     const auto divide = [](FixedPoint a, FixedPoint b) {
@@ -219,9 +241,18 @@ void matchup(ScratchCombat& scratch, GameCore::Combat::Results& attack, GameCore
     };
     const auto toDefeatSecond = turns(lag, dealtOnAttack + dealtOnDefense);
     const auto toDefeatFirst = turns(lead, takenOnDefense + takenOnAttack);
-    const auto inverse = divide(toDefeatSecond, toDefeatFirst);
+    reverse = divide(toDefeatSecond, toDefeatFirst);
     forward = divide(toDefeatFirst, toDefeatSecond);
-    reverse = inverse;
+    // 0x21bd8f8..a89. Cap each change against its own unadjusted value.
+    const auto adjust = [](int strength, FixedPoint& air, FixedPoint& antiAir) {
+        FixedPoint adjustment(0.05f);
+        adjustment *= FixedPoint(strength);
+        air -= std::min(air, adjustment);
+        antiAir += std::min(antiAir, adjustment);
+    };
+    if (secondAir && firstAA > 0) adjust(firstAA, reverse, forward);
+    else if (firstAir && secondAA > 0) adjust(secondAA, forward, reverse);
+    return true;
 }
 
 } // namespace
@@ -240,6 +271,7 @@ UnitEfficiencyManager::~UnitEfficiencyManager() {
 
 // Linux XP2 RVA 0x21bcdf0
 void UnitEfficiencyManager::Uninitialize() {
+    available.clear();
     m_efficiencies.reset();
     m_aiTypes.reset();
     m_aiTypesMem.reset();
@@ -1156,6 +1188,8 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
     0x21bde48: mov    rdi,rbx
     0x21bde4b: call   1f76d40 <_Unwind_Resume@plt>
     */
+    if (!m_efficiencies) return;
+    available.assign(std::size_t(m_numUnitTypes) * m_numUnitTypes, false);
     if (!m_aiTypes || !m_aiTypesMem || !Context::Globals::GetContext() ||
         !Context::Globals::GetDefinitions()) return;
     const auto& units = Definitions::GetUnitDefinitions();
@@ -1175,7 +1209,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
         const auto index = unit->GetCollectionIndex();
         if (index < m_numUnitTypes)
             m_aiTypes[index].Init(m_aiTypesMem.get() + std::size_t(index) * stride, aiInfoCount);
-        scratch->create(*unit);
+        scratch->create(units, *unit);
     }
     for (unsigned index = 0; index < m_numUnitTypes; ++index) {
         const auto* unit = units.At(index);
@@ -1185,6 +1219,7 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
             if (type) m_aiTypes[index].SetBit(type->GetCollectionIndex());
         }
         m_efficiencies[index * m_numUnitTypes + index] = 1;
+        available[index * m_numUnitTypes + index] = true;
         const bool first = noncombatant(*unit);
         using Simulation::RangedOperations::Slot;
         Combat::Results attack;
@@ -1201,18 +1236,24 @@ void UnitEfficiencyManager::CalculateEfficiencies() {
                 forward = reverse = 1;
             } else if (first || second) {
                 forward = first ? 0.01f : 100.0f;
-                reverse = first ? 100.0f : 0.01f;
-            } else {
-                Simulation::matchup(*scratch, attack, counter, other, forward, reverse);
+                // 0x21bd527 loads 1.0, unlike the 0.01 at 0x21bd540.
+                reverse = first ? 100.0f : 1.0f;
+            } else if (!Simulation::matchup(*scratch, attack, counter, other, forward, reverse)) {
+                continue;
             }
+            available[index * m_numUnitTypes + other] = available[other * m_numUnitTypes + index] = true;
         }
     }
 }
 
+bool UnitEfficiencyManager::hasEfficiency(UnitTypes aggressor, UnitTypes defender) const {
+    return !available.empty() && unsigned(aggressor) < m_numUnitTypes && unsigned(defender) < m_numUnitTypes &&
+           available[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
+}
+
 // Linux XP2 RVA 0x21bde50
 GameCore::FixedPoint UnitEfficiencyManager::GetEfficiency(GameCore::UnitTypes aggressor, GameCore::UnitTypes defender) const {
-    if (!m_efficiencies || unsigned(aggressor) >= m_numUnitTypes || unsigned(defender) >= m_numUnitTypes)
-        return {};
+    if (!hasEfficiency(aggressor, defender)) return {};
     return m_efficiencies[unsigned(aggressor) * m_numUnitTypes + unsigned(defender)];
 }
 

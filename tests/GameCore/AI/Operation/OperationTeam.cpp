@@ -93,6 +93,113 @@ struct Definitions {
     }
 };
 
+void ScratchMatchups(GameCore::Definition::UnitCollection& units, GameCore::Game::Instance& game) {
+    using GameCore::Definition::Unit;
+    const auto seed = game.gameplay.GetSeed();
+    const auto calls = game.gameplay.GetCallCount();
+    auto original = std::move(units);
+    units = {};
+    auto add = [&](const char* name, const char* domain, int strength) -> Unit& {
+        auto row = std::make_unique<Unit>();
+        row->SetCollectionIndex(units.size());
+        row->SetUnitType(name);
+        row->SetDomain(domain);
+        row->SetBaseMoves(2);
+        row->SetCombat(strength);
+        auto& result = *row;
+        units.push_back(std::move(row));
+        return result;
+    };
+    auto& plane = add("UNIT_PLANE", "DOMAIN_AIR", 20);
+    plane.SetRange(6);
+    plane.SetRangedCombat(20);
+    auto& ship = add("UNIT_SHIP", "DOMAIN_SEA", 20);
+    ship.SetAntiAirCombat(20);
+    auto& fighter = add("UNIT_FIGHTER", "DOMAIN_AIR", 20);
+    fighter.SetPromotionClass("PROMOTION_CLASS_AIR_FIGHTER");
+    fighter.SetRange(1);
+    auto& gun = add("UNIT_GUN", "DOMAIN_IMMOBILE", 0);
+    gun.SetBaseMoves(0);
+    gun.SetAntiAirCombat(20);
+    gun.SetFormationClass("FORMATION_CLASS_SUPPORT");
+    auto& bow = add("UNIT_BOW", "DOMAIN_HOVER", 0);
+    bow.SetRangedCombat(20);
+    auto& siege = add("UNIT_SIEGE", "DOMAIN_LAND", 0);
+    siege.SetBombard(20);
+    auto& priest = add("UNIT_PRIEST", "DOMAIN_LAND", 20);
+    priest.SetReligiousStrength(20);
+    auto& monk = add("UNIT_MONK", "DOMAIN_LAND", 20);
+    monk.SetReligiousStrength(15);
+    UnitEfficiencyManager matrix;
+    matrix.Initialize();
+    auto score = [&](const Unit& a, const Unit& b) {
+        const auto i = UnitTypes(a.GetCollectionIndex()), j = UnitTypes(b.GetCollectionIndex());
+        check(matrix.hasEfficiency(i, j));
+        return matrix.GetEfficiency(i, j).raw;
+    };
+    // Each exchange deals 30 both ways. Both row orders skip range delay
+    // and shift 20 * trunc(0.05 * 256) raw points independently.
+    check(score(plane, ship) == 16 && score(ship, plane) == 496);
+    check(score(ship, fighter) == 496 && score(fighter, ship) == 16);
+    check(score(bow, siege) == 256 && score(siege, bow) == 256);
+    check(score(priest, monk) == 369 && score(monk, priest) == 177);
+    // Zero strength against the plane deals one, while the return hit
+    // inflicts 65. The air strike trades 30 for 30 against the gun.
+    check(score(plane, gun) == 545 && score(gun, plane) == 166);
+    plane.SetRange(1);
+    matrix.Execute(2);
+    check(score(plane, fighter) == 127 && score(fighter, plane) == 512);
+    // If both air units have anti-air, only the first branch executes.
+    plane.SetAntiAirCombat(20);
+    fighter.SetAntiAirCombat(20);
+    matrix.Execute(0);
+    check(score(plane, fighter) == 496 && score(fighter, plane) == 16);
+    plane.SetAntiAirCombat(0);
+    fighter.SetAntiAirCombat(0);
+    fighter.SetPromotionClass(nullptr);
+    ship.SetCombat(22);
+    ship.SetAntiAirCombat(22);
+    plane.SetCombat(22);
+    plane.SetRangedCombat(22);
+    matrix.Execute(0);
+    check(score(plane, ship) == 0 && score(ship, plane) == 512);
+    // Hash lookup resolves the last duplicate, leaving no slot for the first.
+    ship.SetUnitType("UNIT_PLANE");
+    matrix.Execute(0);
+    check(!matrix.hasEfficiency(UnitTypes{0}, UnitTypes{1}) &&
+          !matrix.hasEfficiency(UnitTypes{1}, UnitTypes{0}) && matrix.hasEfficiency(UnitTypes{1}, UnitTypes{2}) &&
+          score(bow, siege) == 256);
+    ship.SetUnitType("UNIT_SHIP");
+    matrix.Execute(0);
+    check(score(plane, ship) == 0 && score(ship, plane) == 512);
+    matrix.Uninitialize();
+    check(!matrix.hasEfficiency(UnitTypes{0}, UnitTypes{1}) &&
+          game.gameplay.GetSeed() == seed && game.gameplay.GetCallCount() == calls);
+    units = std::move(original);
+}
+
+void ScratchSlots() {
+    using Simulation::Initialization::Initializer;
+    auto fixture = std::make_unique<Simulation::Test::ConstructionFixture>();
+    auto& grants = fixture->grants;
+    auto& game = fixture->game;
+    game.grants = &grants;
+    constexpr auto scratch = Initializer::scratch_id;
+    check(!game.GetScratchPlayer(true));
+    check(game.InitializePlayerManager() && game.GetScratchPlayer(true));
+    grants.types = {{.hash = 101, .combat = 20}, {.hash = 102, .domain = 1, .combat = 22}};
+    auto& roster = grants.State(scratch);
+    check(!grants.Create(scratch, 103) && roster.units.empty());
+    auto* first = grants.Create(scratch, 101);
+    auto* second = grants.Create(scratch, 102);
+    check(first && second && !first->operations.location.IsValid() && !second->operations.location.IsValid() &&
+          roster.Find(0) == first && roster.Find(1) == second && roster.movement.formations.size() == 2);
+    for (auto it = roster.Begin(); it != roster.End();) fixture->cities.Destroy(&(it++)->second);
+    check(roster.units.empty() && roster.movement.units.empty() && !roster.movement.formations.size());
+    game.ReleaseScratchPlayer();
+    check(!game.GetPlayer(scratch) && !fixture->gameplay.GetCallCount());
+}
+
 void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
     using GameCore::UnitAITypes;
     using GameCore::Context::Globals;
@@ -143,6 +250,8 @@ void RoleCache(Definitions& defs, GameCore::Game::Instance& game) {
     probe->Initialize();
     check(!probe->HasAiType(warrior, UnitAITypes{0}));
     Globals::ms_pkCurrentContext = &defs.context.context;
+    ScratchSlots();
+    ScratchMatchups(units, game);
     probe->Initialize();
     check(probe->HasAiType(warrior, UnitAITypes{32}));
     game.global_ai = &global;
