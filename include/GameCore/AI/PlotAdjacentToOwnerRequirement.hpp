@@ -5,14 +5,11 @@
 
 namespace GameCore::AI {
 
-class PlotAdjacentToOwnerRequirement : public GameCore::AI::GameRequirementAnalysis {
+class PlotAdjacentToOwnerRequirement : public GameRequirementAnalysis {
 public:
-    // XP2 declaration 0x20ee0b0
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20ee0c0
-    // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
+    DataPtr InitializeData(
+        const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
 };
 
 } // namespace GameCore::AI

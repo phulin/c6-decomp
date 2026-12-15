@@ -97,6 +97,7 @@ private:
     // XP2 Combat stores only ParentPtr<Instance>. The simulator also stores defense state.
     GameCore::District::Combat m_kCombat;  // 0x468
 
+    friend class GameCore::AI::DistrictMatchesRequirement;
     friend struct Simulation::DistrictConstruction::Placed;
     friend struct Simulation::Initialization::DistrictStream;
     static int& StreamValue(FAutoVariable<int, Instance>& field) { return field.m_value; }

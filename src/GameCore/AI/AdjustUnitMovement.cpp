@@ -1,69 +1,31 @@
 #include "GameCore/AI/AdjustUnitMovement.hpp"
 
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Unit/Operations/Fortify.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "Simulation/UnitModifierValue.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20ce3b0
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustUnitMovement::InitializeData(const GameEffects::ArgumentList & arguments) const {
-    /* XP2 assembly
-    0x20ce3b0: push   rbx
-    0x20ce3b1: sub    rsp,0x50
-    0x20ce3b5: xorps  xmm0,xmm0
-    0x20ce3b8: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x20ce3bd: lea    rdi,[rsp+0x30]
-    0x20ce3c2: lea    rdx,[rsp+0x10]
-    0x20ce3c7: call   1f46870 <GameEffects::ArgumentProcessor::ArgumentProcessor(std::__1::vector<GameEffects::ArgumentDefinition, GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition> > const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&)@plt>
-    0x20ce3cc: lea    rdi,[rsp+0x10]
-    0x20ce3d1: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x20ce3d6: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x20ce3db: lea    rdx,[rip+0xd3ca06]        # 2e0ade8 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x48>
-    0x20ce3e2: mov    edi,0x10
-    0x20ce3e7: mov    ecx,0x139e
-    0x20ce3ec: mov    r8d,0x33
-    0x20ce3f2: xor    r9d,r9d
-    0x20ce3f5: mov    esi,eax
-    0x20ce3f7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x20ce3fc: mov    rbx,rax
-    0x20ce3ff: mov    rdi,rbx
-    0x20ce402: call   1eb3d80 <GameCore::AI::AdjustUnitMovement::MoveData::MoveData()@plt>
-    0x20ce407: lea    rsi,[rip+0xdca7a8]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x20ce40e: lea    rdi,[rsp+0x20]
-    0x20ce413: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x20ce418: lea    rdi,[rsp+0x8]
-    0x20ce41d: xor    esi,esi
-    0x20ce41f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20ce424: mov    rdx,QWORD PTR [rsp+0x20]
-    0x20ce429: mov    rcx,QWORD PTR [rsp+0x28]
-    0x20ce42e: lea    rdi,[rsp+0x10]
-    0x20ce433: lea    rsi,[rsp+0x30]
-    0x20ce438: lea    r8,[rsp+0x8]
-    0x20ce43d: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x20ce442: lea    rdi,[rsp+0x10]
-    0x20ce447: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x20ce44c: mov    DWORD PTR [rbx+0x8],eax
-    0x20ce44f: lea    rdi,[rsp+0x30]
-    0x20ce454: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20ce459: mov    rax,rbx
-    0x20ce45c: add    rsp,0x50
-    0x20ce460: pop    rbx
-    0x20ce461: ret
-    0x20ce462: jmp    20ce47b
-    0x20ce464: mov    rbx,rax
-    0x20ce467: lea    rdi,[rsp+0x10]
-    0x20ce46c: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x20ce471: mov    rdi,rbx
-    0x20ce474: call   1f76d40 <_Unwind_Resume@plt>
-    0x20ce479: jmp    20ce47b
-    0x20ce47b: mov    rbx,rax
-    0x20ce47e: lea    rdi,[rsp+0x30]
-    0x20ce483: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20ce488: mov    rdi,rbx
-    0x20ce48b: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20ce3b0);
+// Linux XP2 RVA 0x20ce3b0
+GameEffectAnalysis::AnalysisData* AdjustUnitMovement::InitializeData(const GameEffects::ArgumentList& arguments) const {
+    const GameEffects::ArgumentProcessor processor(arguments, {});
+    auto data = std::make_unique<MoveData>();
+    data->m_amount = FixedPoint::FromRaw(processor.GetNumericValue("Amount", 0)).AsInt();
+    return data.release();
 }
 
-// XP2 pending 0x20ce490
-bool AdjustUnitMovement::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
+// Linux XP2 RVA 0x20ce490
+bool AdjustUnitMovement::Analyze(GameModifierAnalysis& analysis, const GameEffectAnalysis::AnalysisData* baseData, AiMapChanges&) const {
     /* XP2 assembly
     0x20ce490: push   r15
     0x20ce492: push   r14
@@ -169,35 +131,35 @@ bool AdjustUnitMovement::Analyze(GameCore::AI::GameModifierAnalysis & analysis, 
     0x20ce63b: pop    r15
     0x20ce63d: ret
     */
-    xp2::unimplemented(0x20ce490);
+    const auto* unit = analysis.Unit;
+    const auto* data = static_cast<const MoveData*>(baseData);
+    const auto normalize = [](FixedPoint amount) {
+        const auto type = Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_UNIT_COMBAT");
+        return ValueManager::NormalizePseudoYields(amount, PseudoYieldTypes(type), nullptr, PlayerTypes{-1});
+    };
+    if (unit && !unit->operations.IsDelayedDeath() &&
+        Simulation::Fortify::IsCombat(analysis.Player->GetUnits()->movement.units.at(unit->GetID())) &&
+        unit->GetPlot(Context::Globals::GetMap()->grid)) {
+        const auto cost = Simulation::UnitModifierValue::Cost(analysis);
+        const auto value = normalize(FixedPoint{float(cost) * (float(data->m_amount) * 0.33f)});
+        analysis.ExpectedBonusValue = std::max(analysis.ExpectedBonusValue, value.AsInt());
+    } else if (const auto* city = analysis.City) {
+        const auto* rates = city->yields ? &*city->yields : city->m_pCityBuildAI ? city->m_pCityBuildAI->yields : nullptr;
+        if (!rates) throw std::logic_error("city movement analysis needs current yields");
+        const auto production = Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION");
+        auto amount = FixedPoint::FromRaw(rates->GetYield(production));
+        amount *= FixedPoint{data->m_amount};
+        const auto bonus = ValueManager::DiscountTimedIncomeStream(normalize(amount), FixedPoint{analysis.DiscountRate},
+                                                                   analysis.StartTurn, analysis.TimeHorizon);
+        analysis.ExpectedBonusValue = int(unsigned(analysis.ExpectedBonusValue) + unsigned(bonus.AsInt()));
+    }
+    return true;
 }
 
-// XP2 pending 0x20df120
-AdjustUnitMovement::MoveData::MoveData() {
-    /* XP2 assembly
-    0x20df120: push   rbx
-    0x20df121: mov    rbx,rdi
-    0x20df124: call   1e100b0 <GameCore::AI::GameEffectAnalysis::AnalysisData::AnalysisData()@plt>
-    0x20df129: mov    rax,QWORD PTR [rip+0x1a33fa0]        # 3b130d0 <vtable for GameCore::AI::AdjustUnitMovement::MoveData+0x100708>
-    0x20df130: add    rax,0x10
-    0x20df134: mov    QWORD PTR [rbx],rax
-    0x20df137: pop    rbx
-    0x20df138: ret
-    */
-    xp2::unimplemented(0x20df120);
-}
+// Linux XP2 RVA 0x20df120
+AdjustUnitMovement::MoveData::MoveData() = default;
 
-// XP2 pending 0x20e1a60
-AdjustUnitMovement::MoveData::~MoveData() {
-    /* XP2 assembly
-    0x20e1a60: push   rbx
-    0x20e1a61: mov    rbx,rdi
-    0x20e1a64: call   1e40870 <GameCore::AI::GameEffectAnalysis::AnalysisData::~AnalysisData()@plt>
-    0x20e1a69: mov    rdi,rbx
-    0x20e1a6c: pop    rbx
-    0x20e1a6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x20e1a60);
-}
+// Linux XP2 RVA 0x20e1a60
+AdjustUnitMovement::MoveData::~MoveData() = default;
 
 } // namespace GameCore::AI

@@ -5,14 +5,11 @@
 
 namespace GameCore::AI {
 
-class OpponentIsDistrictRequirement : public GameCore::AI::GameRequirementAnalysis {
+class OpponentIsDistrictRequirement : public GameRequirementAnalysis {
 public:
-    // XP2 declaration 0x20efa70
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20efa80
-    // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
+    DataPtr InitializeData(
+        const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
 };
 
 } // namespace GameCore::AI

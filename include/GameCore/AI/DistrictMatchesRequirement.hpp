@@ -5,27 +5,21 @@
 
 namespace GameCore::AI {
 
-class DistrictMatchesRequirement : public GameCore::AI::GameRequirementAnalysis {
+class DistrictMatchesRequirement : public GameRequirementAnalysis {
 public:
     class DistrictTypeData;
-    // XP2 declaration 0x20ef380
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20ef4d0
-    // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20ef500
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr InitializeData(
+        const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
+    DataPtr clone(DataPtr data) const override;
 };
 
-class DistrictMatchesRequirement::DistrictTypeData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
+class DistrictMatchesRequirement::DistrictTypeData : public GameRequirementAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20f3350
     DistrictTypeData();
-    // XP2 declaration 0x20f3a60
-    virtual ~DistrictTypeData();
+    ~DistrictTypeData() override;
 private:
+    friend class DistrictMatchesRequirement;
     GameCore::DistrictTypes m_district;  // 0x8
 };
 

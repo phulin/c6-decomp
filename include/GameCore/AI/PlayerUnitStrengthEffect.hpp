@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class PlayerUnitStrengthEffect : public GameCore::AI::GameEffectAnalysis {
+class PlayerUnitStrengthEffect : public GameEffectAnalysis {
 public:
     class UnitCombatStrengthData;
-    // XP2 declaration 0x20ca9d0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20caac0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class PlayerUnitStrengthEffect::UnitCombatStrengthData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class PlayerUnitStrengthEffect::UnitCombatStrengthData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20debe0
     UnitCombatStrengthData();
-    // XP2 declaration 0x20e17b0
-    virtual ~UnitCombatStrengthData();
+    ~UnitCombatStrengthData() override;
 private:
+    friend class PlayerUnitStrengthEffect;
     int m_amount;  // 0x8
 };
 

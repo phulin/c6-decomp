@@ -25,6 +25,8 @@ struct DefinitionRef : GameEffects::IModifierDefinition {
     std::uint16_t GetOwnerStackLimit() const override { return definition->GetOwnerStackLimit(); }
     std::uint16_t GetSubjectStackLimit() const override { return definition->GetSubjectStackLimit(); }
     const GameEffects::ArgumentList& GetArguments() const override { return definition->GetArguments(); }
+    const GameEffects::RequirementSetId& GetOwnerRequirementSetId() const override { return definition->GetOwnerRequirementSetId(); }
+    const GameEffects::RequirementSetId& GetSubjectRequirementSetId() const override { return definition->GetSubjectRequirementSetId(); }
     Definition definition;
 };
 

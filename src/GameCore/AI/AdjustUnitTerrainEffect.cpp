@@ -5,7 +5,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
-#include "GameCore/Formation/Instance.hpp"
+#include "Simulation/UnitModifierValue.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -27,11 +27,8 @@ bool AdjustUnitTerrainEffect::Analyze(GameCore::AI::GameModifierAnalysis & analy
     if (!plot) return true;
 
     const auto* player = analysis.Player;
-    if (!player || player->game != &map->game || !player->game->commands ||
-        !player->game->commands->worlds.formation)
-        throw std::logic_error("unit terrain analysis needs the active player's unit costs");
-    const auto& military = player->game->commands->worlds.formation->military(player->GetID());
-    const int cost = military.training.player.GetCost(unit->GetType());
+    if (!player || player->game != &map->game) throw std::logic_error("unit terrain analysis needs the active player");
+    const int cost = Simulation::UnitModifierValue::Cost(analysis);
     const auto production = YieldTypes(Definitions::GetYieldDefinitions().FindIndex("YIELD_PRODUCTION"));
     const auto value = ValueManager::NormalizeYields(FixedPoint{float(cost) * 0.33f}, production, nullptr);
     auto& bonus = analysis.ExpectedBonusValue;

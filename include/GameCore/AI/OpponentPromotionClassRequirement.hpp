@@ -5,28 +5,21 @@
 
 namespace GameCore::AI {
 
-class OpponentPromotionClassRequirement : public GameCore::AI::GameRequirementAnalysis {
+class OpponentPromotionClassRequirement : public GameRequirementAnalysis {
 public:
     class PromotionClassData;
-    // XP2 declaration 0x20efac0
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20efbd0
-    // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20efc30
-    // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr InitializeData(
+        const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
+    DataPtr clone(DataPtr data) const override;
 };
 
-class OpponentPromotionClassRequirement::PromotionClassData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
+class OpponentPromotionClassRequirement::PromotionClassData : public GameRequirementAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20f33c0
     PromotionClassData();
-    // XP2 declaration 0x20f3aa0
-    // XP2 declaration 0x20f3ad0
-    virtual ~PromotionClassData();
+    ~PromotionClassData() override;
 private:
+    friend class OpponentPromotionClassRequirement;
     String::Basic m_promotionClass;  // 0x8
 };
 

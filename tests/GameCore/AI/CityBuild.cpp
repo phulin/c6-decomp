@@ -907,6 +907,8 @@ void populationRequirements(GameEffects::RequirementSystem& system, GameCore::AI
     add("INVERT", count, true);
     add("ZERO", 0, false);
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>("UNKNOWN", 17));
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "GARRISON", MakeHash("REQUIREMENT_CITY_HAS_GARRISON_UNIT")));
     auto make = [&](const char* mode, std::vector<std::string> ids) {
         GameEffects::RequirementSetDefinitionReference definition =
             std::make_shared<GameEffects::SimpleRequirementSetDefinition>(std::move(ids), "SET", MakeHash(mode));
@@ -1078,7 +1080,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         initialize("ABOVE_SET", "ABOVE", modifiers[0].emplace_back());
         ModifierAnalyzer unsupported;
         bool guarded = false;
-        try { initialize("UNSUPPORTED_SET", "UNKNOWN", unsupported); }
+        try { initialize("UNSUPPORTED_SET", "GARRISON", unsupported); }
         catch (const std::logic_error&) { guarded = true; }
         check(guarded && !GameEffectAnalyzer::SupportsOwnerAmenity(unsupported),
               "unrecovered analyzers cannot silently pass subject preflight");

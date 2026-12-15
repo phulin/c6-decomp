@@ -80,6 +80,17 @@
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/AI/UnitCombatAnalyzer.hpp"
+#include "GameCore/AI/PlayerUnitStrengthEffect.hpp"
+#include "GameCore/AI/CombatTypeMatchesRequirement.hpp"
+#include "GameCore/AI/OpponentUnitDomainRequirement.hpp"
+#include "GameCore/AI/OpponentPromotionClassRequirement.hpp"
+#include "GameCore/AI/UnitPromotionClassMatchesRequirement.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/AI/PlotHasDistrict.hpp"
+#include "GameCore/AI/DistrictMatchesRequirement.hpp"
+#include "GameCore/AI/OpponentIsDistrictRequirement.hpp"
+#include "GameCore/AI/OpponentIsFortifiedRequirement.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
@@ -4320,36 +4331,135 @@ void promotionMoves(Test::DefinitionContext& definitions) {
                                OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit);
         CREATE TABLE ModifierArguments(ModifierId, Name, Value, Type, Extra, SecondExtra);
         CREATE TABLE UnitPromotionModifiers(UnitPromotionType, ModifierId);
-        INSERT INTO DynamicModifiers VALUES ('MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS','COLLECTION_OWNER','EFFECT_GRANT_AIR_SLOTS');
-        INSERT INTO Modifiers VALUES ('FLIGHT_DECK_BONUS_AIRCRAFT_SLOT','MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS',0,0,0,0,NULL,NULL,0,0);
-        INSERT INTO UnitPromotionModifiers VALUES ('PROMOTION_FLIGHT_DECK','FLIGHT_DECK_BONUS_AIRCRAFT_SLOT');
         INSERT INTO DynamicModifiers VALUES
-            ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST');
+            ('MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH','COLLECTION_UNIT_COMBAT','EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_SEE_THROUGH_FEATURES','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES'),
+            ('MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS','COLLECTION_OWNER','EFFECT_GRANT_AIR_SLOTS'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_MOVE_AND_ATTACK','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_MOVE_AND_ATTACK'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_MOVEMENT','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_MOVEMENT'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_SIGHT','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_SIGHT'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_CLIFF_WALLS','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_CLIFF_WALLS'),
+            ('MODIFIER_PLAYER_UNITS_ATTACH_MODIFIER','COLLECTION_PLAYER_UNITS','EFFECT_ATTACH_MODIFIER');
         INSERT INTO Modifiers VALUES
-            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,0,0),
-            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,0,0);
+            ('HOLD_THE_LINE_COMBAT_BONUS','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'ANTI_CAVALRY_OPPONENT_REQUIREMENTS',NULL,NULL),
+            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('SENTRY_SEE_THROUGH_FEATURES','MODIFIER_PLAYER_UNIT_ADJUST_SEE_THROUGH_FEATURES',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('SPYGLASS_BONUS_SIGHT','MODIFIER_PLAYER_UNIT_ADJUST_SIGHT',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('BATTLECRY_BONUS_VS_MELEE_RANGED','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'BATTLECRY_REQUIREMENTS',NULL,NULL),
+            ('TORTOISE_DEFENSE_BONUS_VS_RANGED_COMBAT','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'TORTOISE_REQUIREMENTS',NULL,NULL),
+            ('COMMANDO_BONUS_IGNORE_CLIFF_WALLS','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_CLIFF_WALLS',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('COMMANDO_BONUS_MOVEMENT','MODIFIER_PLAYER_UNIT_ADJUST_MOVEMENT',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('ZWEIHANDER_BONUS_VS_ANTI_CAVALRY','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'ZWEIHANDER_REQUIREMENTS',NULL,NULL),
+            ('VOLLEY_BONUS_VS_LAND_UNITS','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'VOLLEY_REQUIREMENTS',NULL,NULL),
+            ('HOLD_THE_LINE_BONUS','MODIFIER_PLAYER_UNITS_ATTACH_MODIFIER',0,0,0,0,NULL,'HOLD_THE_LINE_REQUIREMENTS',NULL,NULL),
+            ('EXPERT_CREW_BONUS_ATTACK_AFTER_MOVING','MODIFIER_PLAYER_UNIT_ADJUST_MOVE_AND_ATTACK',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('FLIGHT_DECK_BONUS_AIRCRAFT_SLOT','MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES
+            ('HOLD_THE_LINE_COMBAT_BONUS','Amount','10','ARGTYPE_IDENTITY',NULL,NULL),
+            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Ignore','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Type','FOREST','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','Ignore','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','Type','HILLS','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SENTRY_SEE_THROUGH_FEATURES','CanSee','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPYGLASS_BONUS_SIGHT','Amount','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('BATTLECRY_BONUS_VS_MELEE_RANGED','Amount','7','ARGTYPE_IDENTITY',NULL,NULL),
+            ('TORTOISE_DEFENSE_BONUS_VS_RANGED_COMBAT','Amount','10','ARGTYPE_IDENTITY',NULL,NULL),
+            ('COMMANDO_BONUS_IGNORE_CLIFF_WALLS','Ignore','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('COMMANDO_BONUS_MOVEMENT','Amount','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ZWEIHANDER_BONUS_VS_ANTI_CAVALRY','Amount','7','ARGTYPE_IDENTITY',NULL,NULL),
+            ('VOLLEY_BONUS_VS_LAND_UNITS','Amount','5','ARGTYPE_IDENTITY',NULL,NULL),
+            ('HOLD_THE_LINE_BONUS','ModifierId','HOLD_THE_LINE_COMBAT_BONUS','ARGTYPE_IDENTITY',NULL,NULL),
+            ('EXPERT_CREW_BONUS_ATTACK_AFTER_MOVING','CanAttack','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('FLIGHT_DECK_BONUS_AIRCRAFT_SLOT','Amount','1','ARGTYPE_IDENTITY',NULL,NULL);
         INSERT INTO UnitPromotionModifiers VALUES
             ('PROMOTION_RANGER','RANGER_IGNORE_FOREST_MOVEMENT_PENALTY'),
-            ('PROMOTION_ALPINE','ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY');
-        INSERT INTO ModifierArguments VALUES
-            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Ignore','true',NULL,NULL,NULL),
-            ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Type','FOREST',NULL,NULL,NULL),
-            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','Ignore','true',NULL,NULL,NULL),
-            ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','Type','HILLS',NULL,NULL,NULL);
-    )", nullptr, nullptr, nullptr), "promotion catalog tables");
-    for (auto name : {"MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS", "COLLECTION_OWNER", "EFFECT_GRANT_AIR_SLOTS",
-                      "MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST", "EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"}) {
+            ('PROMOTION_ALPINE','ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY'),
+            ('PROMOTION_SENTRY','SENTRY_SEE_THROUGH_FEATURES'),
+            ('PROMOTION_SPYGLASS','SPYGLASS_BONUS_SIGHT'),
+            ('PROMOTION_BATTLECRY','BATTLECRY_BONUS_VS_MELEE_RANGED'),
+            ('PROMOTION_TORTOISE','TORTOISE_DEFENSE_BONUS_VS_RANGED_COMBAT'),
+            ('PROMOTION_COMMANDO','COMMANDO_BONUS_IGNORE_CLIFF_WALLS'),
+            ('PROMOTION_COMMANDO','COMMANDO_BONUS_MOVEMENT'),
+            ('PROMOTION_ZWEIHANDER','ZWEIHANDER_BONUS_VS_ANTI_CAVALRY'),
+            ('PROMOTION_VOLLEY','VOLLEY_BONUS_VS_LAND_UNITS'),
+            ('PROMOTION_HOLD_THE_LINE','HOLD_THE_LINE_BONUS'),
+            ('PROMOTION_EXPERT_CREW','EXPERT_CREW_BONUS_ATTACK_AFTER_MOVING'),
+            ('PROMOTION_FLIGHT_DECK','FLIGHT_DECK_BONUS_AIRCRAFT_SLOT');
+        CREATE TABLE RequirementSets(RequirementSetId,RequirementSetType);
+        INSERT INTO RequirementSets VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','REQUIREMENTSET_TEST_ANY'),
+            ('BATTLECRY_REQUIREMENTS','REQUIREMENTSET_TEST_ALL'),
+            ('TORTOISE_REQUIREMENTS','REQUIREMENTSET_TEST_ALL'),
+            ('ZWEIHANDER_REQUIREMENTS','REQUIREMENTSET_TEST_ALL'),
+            ('VOLLEY_REQUIREMENTS','REQUIREMENTSET_TEST_ALL'),
+            ('HOLD_THE_LINE_REQUIREMENTS','REQUIREMENTSET_TEST_ALL');
+        CREATE TABLE RequirementSetRequirements(RequirementSetId,RequirementId);
+        INSERT INTO RequirementSetRequirements VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','ANTI_CAVALRY_OPPONENT_REQUIREMENT_LC'),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','ANTI_CAVALRY_OPPONENT_REQUIREMENT_HC'),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENTS','ANTI_CAVALRY_OPPONENT_REQUIREMENT_RC'),
+            ('BATTLECRY_REQUIREMENTS','PLAYER_IS_ATTACKER_REQUIREMENTS'),
+            ('BATTLECRY_REQUIREMENTS','BATTLECRY_OPPONENT_REQUIREMENTS_MET'),
+            ('TORTOISE_REQUIREMENTS','RANGED_COMBAT_REQUIREMENTS'),
+            ('TORTOISE_REQUIREMENTS','PLAYER_IS_DEFENDER_REQUIREMENTS'),
+            ('ZWEIHANDER_REQUIREMENTS','OPPONENT_ANTI_CAVALRY_REQUIREMENT'),
+            ('VOLLEY_REQUIREMENTS','OPPONENT_IS_LAND_UNIT_REQUIREMENTS'),
+            ('VOLLEY_REQUIREMENTS','PLAYER_IS_ATTACKER_REQUIREMENTS'),
+            ('HOLD_THE_LINE_REQUIREMENTS','HOLD_THE_LINE_ADJACENT_UNIT_REQUIREMENT'),
+            ('HOLD_THE_LINE_REQUIREMENTS','UNIT_IS_NOT_ANTICAV_REQUIREMENT');
+        CREATE TABLE Requirements(RequirementId,RequirementType,Inverse,Persistent,Reverse,Triggered,Impact,Likeliness,ProgressWeight);
+        INSERT INTO Requirements VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_LC','REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES',0,0,0,0,0,0,1),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_HC','REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES',0,0,0,0,0,0,1),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_RC','REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES',0,0,0,0,0,0,1),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS_MET','REQUIREMENT_REQUIREMENTSET_IS_MET',0,0,0,0,0,0,1),
+            ('OPPONENT_ANTI_CAVALRY_REQUIREMENT','REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES',0,0,0,0,0,0,1),
+            ('RANGED_COMBAT_REQUIREMENTS','REQUIREMENT_COMBAT_TYPE_MATCHES',0,0,0,0,0,0,1),
+            ('PLAYER_IS_DEFENDER_REQUIREMENTS','REQUIREMENT_PLAYER_IS_ATTACKING',1,0,0,0,0,0,1),
+            ('PLAYER_IS_ATTACKER_REQUIREMENTS','REQUIREMENT_PLAYER_IS_ATTACKING',0,0,0,0,0,0,1),
+            ('OPPONENT_IS_LAND_UNIT_REQUIREMENTS','REQUIREMENT_OPPONENT_UNIT_DOMAIN_MATCHES',0,0,0,0,0,0,1),
+            ('HOLD_THE_LINE_ADJACENT_UNIT_REQUIREMENT','REQUIREMENT_PLOT_ADJACENT_TO_OWNER',0,0,0,0,0,0,1),
+            ('UNIT_IS_NOT_ANTICAV_REQUIREMENT','REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES',1,0,0,0,0,0,1);
+        CREATE TABLE RequirementArguments(RequirementId,Name,Value,Type,Extra,SecondExtra);
+        INSERT INTO RequirementArguments VALUES
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_LC','Tag','CLASS_LIGHT_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_HC','Tag','CLASS_HEAVY_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('ANTI_CAVALRY_OPPONENT_REQUIREMENT_RC','Tag','CLASS_RANGED_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('BATTLECRY_OPPONENT_REQUIREMENTS_MET','RequirementSetId','BATTLECRY_OPPONENT_REQUIREMENTS','ARGTYPE_IDENTITY',NULL,NULL),
+            ('OPPONENT_ANTI_CAVALRY_REQUIREMENT','UnitPromotionClass','PROMOTION_CLASS_ANTI_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('RANGED_COMBAT_REQUIREMENTS','CombatType','COMBAT_RANGED','ARGTYPE_IDENTITY',NULL,NULL),
+            ('OPPONENT_IS_LAND_UNIT_REQUIREMENTS','UnitDomain','DOMAIN_LAND','ARGTYPE_IDENTITY',NULL,NULL),
+            ('UNIT_IS_NOT_ANTICAV_REQUIREMENT','UnitPromotionClass','PROMOTION_CLASS_ANTI_CAVALRY','ARGTYPE_IDENTITY',NULL,NULL),
+            ('HOLD_THE_LINE_ADJACENT_UNIT_REQUIREMENT','MinDistance','1','ARGTYPE_IDENTITY',NULL,NULL);
+    )", nullptr, nullptr, nullptr), "stock promotion and requirement rows");
+    auto types = std::unique_ptr<Database::IDatabaseQuery1>(connection->Query(R"(
+        SELECT ModifierType FROM DynamicModifiers UNION SELECT CollectionType FROM DynamicModifiers
+        UNION SELECT EffectType FROM DynamicModifiers UNION SELECT RequirementType FROM Requirements
+        UNION SELECT RequirementSetType FROM RequirementSets)", -1));
+    while (types->Step()) {
+        const auto* name = types->GetText(0);
         auto insert = std::unique_ptr<Database::IDatabaseQuery1>(connection->Query("INSERT INTO Types VALUES (?, ?)", -1));
         check(insert && insert->Bind(1, name, false) && insert->Bind(2, int(MakeHash(name))), "bind promotion type");
         insert->Step();
     }
+    types.reset();
     GameEffects::ObjectPool objects;
     Modifiers::EffectBindings bindings;
-    for (auto name : {"EFFECT_GRANT_AIR_SLOTS", "EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"}) {
+    for (auto name : {"COLLECTION_UNIT_COMBAT", "COLLECTION_PLAYER_UNITS"}) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(name);
+        bindings.modifiers.collections.push_back(collection);
+    }
+    auto effectTypes = std::unique_ptr<Database::IDatabaseQuery1>(
+        connection->Query("SELECT DISTINCT EffectType FROM DynamicModifiers", -1));
+    while (effectTypes->Step()) {
         auto effect = std::make_shared<Modifiers::EffectFactory>();
-        effect->type = MakeHash(name);
+        effect->type = MakeHash(effectTypes->GetText(0));
         bindings.modifiers.effects.push_back(effect);
     }
+    effectTypes.reset();
     GameEffects::Instance effects(objects, std::move(bindings));
     f.game.game_effects = &effects.GetModifierSystem();
     GameCore::Game::Instance game;
@@ -4468,6 +4578,179 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     scoutXp.can_promote = true;
     check(run() && scoutXp.HasPromotion(3) && !scoutXp.HasPromotion(4) && scout.unit.HasProcessedTurn() &&
           !f.gameplay.calls, "Ranger precedes Alpine on tied live terrain scores");
+
+    auto& catalog = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+    auto& weights = const_cast<GameCore::Definition::PseudoYieldCollection&>(
+        GameCore::Definitions::GetPseudoYieldDefinitions());
+    check(!catalog.size() && !weights.size(), "temporary promotion definitions");
+    auto weight = std::make_unique<GameCore::Definition::PseudoYield>();
+    weight->SetCollectionIndex(0);
+    weight->SetPseudoYieldType("PSEUDOYIELD_UNIT_COMBAT");
+    weight->SetDefaultValue(1.0f);
+    weights.push_back(std::move(weight));
+    auto addEnemy = [&](const char* name, const char* promotionClass, const char* domain, int strength, int ranged) {
+        auto row = std::make_unique<GameCore::Definition::Unit>();
+        row->SetCollectionIndex(catalog.size());
+        row->SetUnitType(name);
+        row->SetPromotionClass(promotionClass);
+        row->SetDomain(domain);
+        row->SetCombat(strength);
+        row->SetRangedCombat(ranged);
+        catalog.push_back(std::move(row));
+    };
+    addEnemy("UNIT_WARRIOR", "PROMOTION_CLASS_MELEE", "DOMAIN_LAND", 20, 0);
+    addEnemy("UNIT_SCOUT", "PROMOTION_CLASS_RECON", "DOMAIN_LAND", 10, 0);
+    addEnemy("UNIT_ARCHER", "PROMOTION_CLASS_RANGED", "DOMAIN_LAND", 15, 25);
+    addEnemy("UNIT_SPEARMAN", "PROMOTION_CLASS_ANTI_CAVALRY", "DOMAIN_LAND", 25, 0);
+    auto& hostile = const_cast<AI::CivKnowledge&>(targets.GetKnowledgeBase()).m_totalHostileArmiesOfType;
+    hostile.Reset(0);
+    auto load = [&](const char* promotion, AI::ValueManager::ModList& list) {
+        const auto definitions = database.GetModifierDefinitions(database.GetUnitPromotionModifiersSql(), promotion);
+        check(!definitions.empty(), "promotion modifiers from gameplay query");
+        list.reserve(definitions.size());
+        for (const auto& definition : definitions)
+            global->GetEffectAnalyzer().InitializeModifierAnalysis(
+                std::make_shared<Modifiers::DefinitionRef>(definition), list.emplace_back());
+    };
+    AI::ValueManager::ModList battlecry, tortoise, volley, zweihander, hold, commando, expert, sentry, spyglass;
+    load("PROMOTION_BATTLECRY", battlecry);
+    load("PROMOTION_TORTOISE", tortoise);
+    load("PROMOTION_VOLLEY", volley);
+    load("PROMOTION_ZWEIHANDER", zweihander);
+    load("PROMOTION_HOLD_THE_LINE", hold);
+    load("PROMOTION_COMMANDO", commando);
+    load("PROMOTION_EXPERT_CREW", expert);
+    load("PROMOTION_SENTRY", sentry);
+    load("PROMOTION_SPYGLASS", spyglass);
+    check(dynamic_cast<AI::UnitCombatAnalyzer*>(battlecry[0].CollectionAnalyzer) &&
+          dynamic_cast<AI::PlayerUnitStrengthEffect*>(battlecry[0].EffectAnalyzer) &&
+          battlecry[0].EffectAnalyzerData && battlecry[0].SubjectRequirementHash == MakeHash("BATTLECRY_REQUIREMENTS"),
+          "combat effect and subject cached from stock gameplay data");
+    info.Unit = &unit;
+    const auto score = [&](const AI::ValueManager::ModList& list) {
+        return AI::ValueManager::ModifierValue(info, list, changes);
+    };
+    check(score(battlecry) == Q8{} && score(tortoise) == Q8{}, "no known hostile armies");
+    const auto originalCombat = unit.health.combat;
+    unit.health.combat = 20;
+    hostile[0] = 4;
+    hostile[2] = 1;
+    auto& combat = *battlecry[0].CollectionAnalyzer;
+    combat.Reset(info);
+    check(combat.GetNext(info) && int(info.Unit1) == 0 && info.Count == 4 &&
+          combat.GetNext(info) && int(info.Unit1) == 2 && info.Count == 1 && !combat.GetNext(info),
+          "combat collection skips empty entries in definition order");
+    combat.ClearCollection(info);
+    check(int(info.Unit1) == -1 && !info.Count && info.Unit == &unit &&
+          score(battlecry) == Q8{5} && score(tortoise) == Q8{} && score(volley) == Q8{5},
+          "maximum across hostile types, ignored nested requirement, inverse attacking and domain filters");
+    {
+        using Data = AI::GameRequirementAnalysis::AnalysisData;
+        const auto clone = [](const AI::GameRequirementAnalysis& leaf, const char* key, const char* value) {
+            const std::unique_ptr<const Data> source(leaf.InitializeData({{key, value}}, {}));
+            check(bool(source), "typed requirement data");
+            return std::unique_ptr<const Data>(leaf.clone(source.get()));
+        };
+        AI::CombatTypeMatchesRequirement ranged;
+        auto shot = clone(ranged, "CombatType", "COMBAT_RANGED");
+        AI::OpponentUnitDomainRequirement domain;
+        auto sea = clone(domain, "UnitDomain", "DOMAIN_SEA");
+        AI::OpponentPromotionClassRequirement opponent;
+        auto archer = clone(opponent, "UnitPromotionClass", "PROMOTION_CLASS_RANGED");
+        AI::UnitPromotionClassMatchesRequirement subject;
+        auto melee = clone(subject, "UnitPromotionClass", "PROMOTION_CLASS_MELEE");
+        info.Unit1 = GameCore::UnitTypes{2};
+        check(ranged.MeetsRequirement(info, shot.get(), changes) && !domain.MeetsRequirement(info, sea.get(), changes) &&
+              opponent.MeetsRequirement(info, archer.get(), changes) && subject.MeetsRequirement(info, melee.get(), changes),
+              "clones retain independent hostile and current unit filters after source destruction");
+        info.Unit1 = GameCore::UnitTypes{-1};
+        AI::OpponentIsFortifiedRequirement fortified;
+        const int previous = unit.operations.fortify_turns;
+        unit.operations.fortify_turns = 1;
+        check(!fortified.InitializeData({}, {}) && fortified.MeetsRequirement(info, nullptr, changes),
+              "fortification checks the current unit");
+        unit.operations.fortify_turns = previous;
+        AI::OpponentIsDistrictRequirement district;
+        AI::DistrictMatchesRequirement match;
+        auto& districts = const_cast<GameCore::Definition::DistrictCollection&>(
+            GameCore::Definitions::GetDistrictDefinitions());
+        check(!districts.size(), "temporary district definition");
+        auto center = std::make_unique<GameCore::Definition::District>();
+        center->SetCollectionIndex(0);
+        center->SetDistrictType("DISTRICT_CITY_CENTER");
+        districts.push_back(std::move(center));
+        auto cityCenter = clone(match, "DistrictType", "DISTRICT_CITY_CENTER");
+        info.District = GameCore::DistrictTypes{0};
+        check(!district.InitializeData({}, {}) && !district.MeetsRequirement(info, nullptr, changes) &&
+              match.MeetsRequirement(info, cityCenter.get(), changes), "district instance and type are separate");
+        info.District = GameCore::DistrictTypes{-1};
+        districts.clear();
+        AI::PlotHasDistrict plot;
+        check(!plot.InitializeData({}, {}) && !plot.MeetsRequirement(info, nullptr, changes), "absent plot");
+        const auto view = map.View(unit.GetPlot(f.map)->index);
+        info.Plot = &view;
+        AI::AiMapChanges planned;
+        auto& change = planned.emplace_back();
+        change.PlotIndex = view.plot.index;
+        change.AddedDistrict = GameCore::DistrictTypes{0};
+        check(plot.MeetsRequirement(info, nullptr, planned), "planned district matches plot index");
+        info.Plot = nullptr;
+    }
+    auto& rosterCollection = *hold[0].CollectionAnalyzer;
+    scout.unit.operations.delayed_death = true;
+    rosterCollection.Reset(info);
+    check(rosterCollection.GetNext(info) && info.Unit == &unit && !rosterCollection.GetNext(info),
+          "player unit collection skips delayed death");
+    rosterCollection.ClearCollection(info);
+    check(!info.Unit, "player unit collection clears its subject");
+    scout.unit.operations.delayed_death = false;
+    info.Unit = &unit;
+    hostile[2] = 2;
+    check(score(battlecry) == Q8{10} && score(zweihander) == Q8{} && score(hold) == Q8{},
+          "combat bonus capped at ten, class mismatch and attached empty ANY set");
+    unit.health.combat = 30;
+    hostile[3] = 1;
+    check(score(zweihander) == Q8{5}, "opponent promotion class match");
+    check(commando.size() == 2 && !commando[0].EffectAnalyzer && commando[1].EffectAnalyzerData &&
+          commando[0].ModifierId == "COMMANDO_BONUS_IGNORE_CLIFF_WALLS" &&
+          commando[1].ModifierId == "COMMANDO_BONUS_MOVEMENT", "missing handler preserves modifier ordering");
+    info.Unit = &scout.unit;
+    const auto originalSight = scout.unit.sight;
+    scout.unit.sight = 2;
+    check(score(commando) == Q8{9} && score(sentry) == Q8{7} && score(spyglass) == Q8{3},
+          "movement pseudo-yield and scouting production values truncate independently");
+    scout.unit.sight = originalSight;
+    const auto originalAttack = scout.unit.attack_after_moving;
+    scout.unit.attack_after_moving = false;
+    check(score(expert) == Q8{3}, "Expert Crew values a new move and attack capability");
+    scout.unit.attack_after_moving = true;
+    check(score(expert) == Q8{}, "existing move and attack capability");
+    scout.unit.attack_after_moving = originalAttack;
+
+    // Put the defensive choice first to separate the level floor from a positive combat score.
+    auto previousRows = std::move(rows);
+    for (auto name : {"PROMOTION_TORTOISE", "PROMOTION_BATTLECRY"}) {
+        auto row = std::make_unique<GameCore::Definition::UnitPromotion>();
+        row->SetCollectionIndex(rows.size());
+        row->SetUnitPromotionType(name);
+        row->SetLevel(1);
+        rows.push_back(std::move(row));
+    }
+    unit.health.combat = 20;
+    xp.Reset();
+    xp.can_promote = true;
+    unit.health.damage = 33;
+    a.operations.unit.remaining_q8 = 256;
+    roster.manager.SetProcessedTurn(id, false);
+    check(run() && xp.HasPromotion(1) && !xp.HasPromotion(0) && unit.HasProcessedTurn() &&
+          !xp.can_promote && unit.health.damage == 0 && !a.operations.unit.CanMove() &&
+          !f.gameplay.calls && f.gameplay.seed == 123,
+          "known hostile archers lift Battlecry above earlier Tortoise without a random tie break");
+    rows = std::move(previousRows);
+    unit.health.combat = originalCombat;
+    hostile.Reset(0);
+    catalog.clear();
+    weights.clear();
 
     namespace BT = AI::BehaviorTree;
     AI::Military military;

@@ -1,23 +1,18 @@
 #include "GameCore/AI/PlayerAttackingRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20effe0
-GameCore::AI::GameRequirementAnalysis::DataPtr PlayerAttackingRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20effe0: xor    eax,eax
-    0x20effe2: ret
-    */
-    xp2::unimplemented(0x20effe0);
+// Linux XP2 RVA 0x20effe0
+GameRequirementAnalysis::DataPtr PlayerAttackingRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20efff0
-bool PlayerAttackingRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20efff0: mov    al,0x1
-    0x20efff2: ret
-    */
-    xp2::unimplemented(0x20efff0);
+// Linux XP2 RVA 0x20efff0
+bool PlayerAttackingRequirement::MeetsRequirement(GameModifierAnalysis&, DataPtr, AiMapChanges&) const {
+    return true;
 }
 
 } // namespace GameCore::AI
