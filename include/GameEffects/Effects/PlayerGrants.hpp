@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "GameEffects/Effects/Player.hpp"
 
@@ -39,9 +40,9 @@ struct Grants {
     [[nodiscard]] std::vector<Id> GetAdditionalPillagingPlunderTypesImprovement(Id) const;
 };
 
-// Decoded arguments, in definition index space unless a project lookup is supplied.
+// Decoded arguments in definition index space.
 struct GrantArguments {
-    Id project = -1, improvement = -1, hut = -1, feature = -1;
+    Id improvement = -1, hut = -1, feature = -1;
     Id yield = -1, amount_q8 = 0, district = -1;
     std::string plunder_type{};
     std::vector<Id> improvements{};
@@ -51,19 +52,20 @@ struct GrantArguments {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2430ed0
-struct AddPlayerProjectAvailability {
-    Simulation::PlayerEffects::Id project = -1;
-    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
-    bool Apply(Simulation::PlayerEffects::Grants&) const;
-    bool Remove(Simulation::PlayerEffects::Grants&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430ed0 0x246a560
+struct AddPlayerProjectAvailability : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246a560
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::ProjectTypes m_ProjectType;
 };
 
 // Linux XP2 RVA 0x2432630 0x2432660

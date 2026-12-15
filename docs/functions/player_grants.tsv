@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
-0x23440a0	GameEffects::Effects::AddPlayerProjectAvailability::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Caller supplies decoded modifier arguments.
-0x2344110	GameEffects::Effects::AddPlayerProjectAvailability::Apply	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2344130	GameEffects::Effects::AddPlayerProjectAvailability::Remove	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2344150	GameEffects::Effects::AddPlayerProjectAvailability::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x23440a0	GameEffects::Effects::AddPlayerProjectAvailability::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	ProjectType in GetProjectDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
+0x2344110	GameEffects::Effects::AddPlayerProjectAvailability::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x2344130	GameEffects::Effects::AddPlayerProjectAvailability::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x2344150	GameEffects::Effects::AddPlayerProjectAvailability::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	-
 0x234d640	GameEffects::Effects::AdjustImprovementGoodyHut::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
 0x234d6f0	GameEffects::Effects::AdjustImprovementGoodyHut::Apply	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x234d710	GameEffects::Effects::AdjustImprovementGoodyHut::Remove	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
@@ -27,9 +27,9 @@ rva	implementation	test	status	limits
 0x2b31f80	Simulation::PlayerEffects::Grants::AddSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x2b31fa0	Simulation::PlayerEffects::Grants::RemoveSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x2b32080	Simulation::PlayerEffects::Grants::GetSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
-0x2b320e0	Simulation::PlayerEffects::Grants::AddSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2b32110	Simulation::PlayerEffects::Grants::RemoveSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
-0x2b321f0	Simulation::PlayerEffects::Grants::GetSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp projects	implemented	Supply a project type lookup for raw keys and a queue lookup for city IDs.
+0x2b320e0	GameCore::Player::Instance::AddSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Uses the player IndexList fallback for invalid keys.
+0x2b32110	GameCore::Player::Instance::RemoveSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Uses the player IndexList fallback for invalid keys. Queue cleanup requires a bound city roster.
+0x2b321f0	GameCore::Player::Instance::GetSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Uses the player IndexList fallback for invalid keys.
 0x2b32220	Simulation::PlayerEffects::Grants::AddChopFeatureBehavior	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x2b32260	Simulation::PlayerEffects::Grants::RemoveChopFeatureBehavior	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Same feature with matching ban flag or matching yield drops all matching entries.
 0x2b32720	Simulation::PlayerEffects::Grants::AddAdditionalPillaging	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-

@@ -1,5 +1,9 @@
 #include "GameEffects/Effects/Bonuses.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -231,20 +235,22 @@ bool GrantCombatAdjacency::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23cfc00
-bool AdjustDistrictAddNavalUnit::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
-    district = args.district;
+bool AdjustDistrictAddNavalUnit::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eDistrict = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23cfc70
-bool AdjustDistrictAddNavalUnit::Apply(Simulation::PlayerEffects::Bonuses& target) const {
-    target.SetDistrictAddNavalUnits(district);
+bool AdjustDistrictAddNavalUnit::Apply(PlayerReference player) {
+    player->SetDistrictAddNavalUnits(m_eDistrict);
     return true;
 }
 
 // Linux XP2 RVA 0x23cfc90
-bool AdjustDistrictAddNavalUnit::Remove(Simulation::PlayerEffects::Bonuses& target) const {
-    target.RemoveDistrictAddNavalUnits(district);
+bool AdjustDistrictAddNavalUnit::Remove(PlayerReference player) {
+    player->RemoveDistrictAddNavalUnits(m_eDistrict);
     return true;
 }
 
@@ -254,20 +260,22 @@ bool AdjustDistrictAddNavalUnit::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d6b60
-bool AdjustSettledForeignContinentUnitClass::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
-    promotion = args.promotion_class;
+bool AdjustSettledForeignContinentUnitClass::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("UnitPromotionClassType", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6bd0
-bool AdjustSettledForeignContinentUnitClass::Apply(Simulation::PlayerEffects::Bonuses& target) const {
-    target.SetFoundForeignContinentCityAddUnitClasses(promotion);
+bool AdjustSettledForeignContinentUnitClass::Apply(PlayerReference player) {
+    player->SetFoundForeignContinentCityAddUnitClasses(m_eClass);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6bf0
-bool AdjustSettledForeignContinentUnitClass::Remove(Simulation::PlayerEffects::Bonuses& target) const {
-    target.RemoveFoundForeignContinentCityAddUnitClasses(promotion);
+bool AdjustSettledForeignContinentUnitClass::Remove(PlayerReference player) {
+    player->RemoveFoundForeignContinentCityAddUnitClasses(m_eClass);
     return true;
 }
 
@@ -325,21 +333,6 @@ const char* AdjustDistrictAddNavalUnit::GetTypeName() { return "EFFECT_DISTRICT_
 
 // Linux XP2 RVA 0x23cfbf0
 void AdjustDistrictAddNavalUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f0000
-void AdjustDistrictAddNavalUnit::Construct() {
-    /* XP2 assembly
-    0x25f0000: push   rbx
-    0x25f0001: mov    rbx,rdi
-    0x25f0004: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f0009: mov    rax,QWORD PTR [rip+0x1528908]        # 3b18918 <vtable for GameEffects::Effects::AdjustDistrictAddNavalUnit+0xbf410>
-    0x25f0010: add    rax,0x10
-    0x25f0014: mov    QWORD PTR [rbx],rax
-    0x25f0017: pop    rbx
-    0x25f0018: ret
-    */
-    ::xp2::unimplemented(0x25f0000);
-}
 
 // Linux XP2 RVA 0x234c290
 const char* AdjustFlatBonus::GetTypeName() { return "EFFECT_ADJUST_FLAT_BONUS"; }
@@ -451,21 +444,6 @@ const char* AdjustSettledForeignContinentUnitClass::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x23d6b50
 void AdjustSettledForeignContinentUnitClass::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x260c7c0
-void AdjustSettledForeignContinentUnitClass::Construct() {
-    /* XP2 assembly
-    0x260c7c0: push   rbx
-    0x260c7c1: mov    rbx,rdi
-    0x260c7c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x260c7c9: mov    rax,QWORD PTR [rip+0x1510e30]        # 3b1d600 <vtable for GameEffects::Effects::AdjustSettledForeignContinentUnitClass+0xc0c58>
-    0x260c7d0: add    rax,0x10
-    0x260c7d4: mov    QWORD PTR [rbx],rax
-    0x260c7d7: pop    rbx
-    0x260c7d8: ret
-    */
-    ::xp2::unimplemented(0x260c7c0);
-}
 
 // Linux XP2 RVA 0x23d8010
 const char* AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() { return "EFFECT_ADJUST_UNIT_IGNORE_STRATEGIC_RESOURCE_LEVIED"; }

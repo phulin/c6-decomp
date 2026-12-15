@@ -123,7 +123,7 @@ bool RandomEvents::AvoidsRandomEvent(Simulation::DisasterDamage::Id plot, Simula
     const auto& game = builder.game.grants.game;
     for (Simulation::DisasterDamage::Id id : game.GetAliveMajors()) {
         if (id == builder.yields.plots.at(plot).owner)
-            return game.players.at(id).GetAvoidedRandomEvents(event);
+            return game.players.at(id).GetAvoidedRandomEvents(GameCore::RandomEventTypes(event));
     }
     return false;
 }
@@ -137,7 +137,7 @@ void RandomEvents::AvoidsRandomEventNotification(Simulation::DisasterDamage::Id 
     if (!tile) return;
     for (Simulation::DisasterDamage::Id owner : game.GetAliveMajors()) {
         if (owner != builder.yields.plots.at(plot).owner ||
-            !game.players.at(owner).GetAvoidedRandomEvents(event)) continue;
+            !game.players.at(owner).GetAvoidedRandomEvents(GameCore::RandomEventTypes(event))) continue;
         for (Simulation::DisasterDamage::Id recipient : game.GetAliveMajors()) {
             if (game.visibility && game.visibility->GetVisibility(recipient).IsRevealed(tile->location)
                 && report_avoidance)

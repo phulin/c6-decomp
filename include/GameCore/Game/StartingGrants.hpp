@@ -219,6 +219,13 @@ struct Instance {
     [[nodiscard]] const Simulation::UnitSight::State& GetSightModifiers() const;
     Simulation::UnitUpgrade::Veteran veteran{};
     std::vector<Simulation::Initialization::Id> points_per_kill{}, points_per_strength{};
+    void AddBypassWallsPromotionClass(UnitPromotionClassTypes);
+    void AddEnableWallAttackPromotionClass(UnitPromotionClassTypes);
+    void RemoveBypassWallsPromotionClass(UnitPromotionClassTypes);
+    void RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes);
+    bool AddAbilityCount(UnitAbilityTypes);
+    bool RemoveAbilityCount(UnitAbilityTypes);
+    bool ChangeAbilityCount(UnitAbilityTypes, int delta);
     std::map<Simulation::Initialization::Hash, std::uint8_t> bypass_classes{}, wall_attack_classes{};
     std::optional<Simulation::UnitOperations::Disabled> disabled_operations{};
 

@@ -1,4 +1,7 @@
 #include "GameCore/District/Instance.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
 #include "FixedPointT.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/Player.hpp"
@@ -49,17 +52,20 @@ void Instance::ChangeCO2GenerationReduction(Simulation::Initialization::Id usage
 }
 
 // Linux XP2 RVA 0x2b32410
-bool Instance::GetAvoidedRandomEvents(Simulation::Initialization::Id type) const {
+bool Instance::GetAvoidedRandomEvents(RandomEventTypes event) const {
+    const int type = int(event);
     return std::ranges::find(avoided_events, type) != avoided_events.end();
 }
 
 // Linux XP2 RVA 0x2b324e0
-void Instance::SetAvoidedRandomEvents(Simulation::Initialization::Id type) {
+void Instance::SetAvoidedRandomEvents(RandomEventTypes event) {
+    const int type = int(event);
     if (type != -1) avoided_events.push_back(type);
 }
 
 // Linux XP2 RVA 0x2b32470
-void Instance::RemoveAvoidedRandomEvents(Simulation::Initialization::Id type) {
+void Instance::RemoveAvoidedRandomEvents(RandomEventTypes event) {
+    const int type = int(event);
     // The successful branch at 0x2b324d5 pops the tail even for a non-tail match.
     for (Simulation::Initialization::Id entry : avoided_events) {
         if (entry != type) continue;
@@ -270,20 +276,22 @@ bool CityRecommissionReactor::Apply(const GameCore::City::Instance& city, GameCo
 bool CityRecommissionReactor::Remove(const GameCore::City::Instance&) const { return false; }
 
 // Linux XP2 RVA 0x23d4240
-bool AdjustPlayerRandomEventsAvoided::Initialize(const Simulation::PlayerEffects::Arguments& args) {
-    event = args.random_event_type;
+bool AdjustPlayerRandomEventsAvoided::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Event = GameCore::RandomEventTypes(
+        args.GetDefinitionIndex("RandomEventType", GameCore::Definitions::GetRandomEventDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d42b0
-bool AdjustPlayerRandomEventsAvoided::Apply(GameCore::Player::Instance& player) const {
-    player.SetAvoidedRandomEvents(event);
+bool AdjustPlayerRandomEventsAvoided::Apply(PlayerReference player) {
+    player->SetAvoidedRandomEvents(m_Event);
     return true;
 }
 
 // Linux XP2 RVA 0x23d42d0
-bool AdjustPlayerRandomEventsAvoided::Remove(GameCore::Player::Instance& player) const {
-    player.RemoveAvoidedRandomEvents(event);
+bool AdjustPlayerRandomEventsAvoided::Remove(PlayerReference player) {
+    player->RemoveAvoidedRandomEvents(m_Event);
     return true;
 }
 
@@ -437,21 +445,6 @@ const char* AdjustPlayerRandomEventsAvoided::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23d4230
 void AdjustPlayerRandomEventsAvoided::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x26025d0
-void AdjustPlayerRandomEventsAvoided::Construct() {
-    /* XP2 assembly
-    0x26025d0: push   rbx
-    0x26025d1: mov    rbx,rdi
-    0x26025d4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x26025d9: mov    rax,QWORD PTR [rip+0x1515248]        # 3b17828 <vtable for GameEffects::Effects::AdjustPlayerRandomEventsAvoided+0xbc140>
-    0x26025e0: add    rax,0x10
-    0x26025e4: mov    QWORD PTR [rbx],rax
-    0x26025e7: pop    rbx
-    0x26025e8: ret
-    */
-    ::xp2::unimplemented(0x26025d0);
-}
 
 // Linux XP2 RVA 0x23d53f0
 const char* AdjustPlayerTerrainWorkImpassableModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TERRAIN_WORK_IMPASSABLE_MODIFIER"; }

@@ -76,20 +76,20 @@ void assignments() {
     check(capital.Initialize({.district = 3, .project = 6}) && capital.Apply(b) &&
           b.GetMoveCapitalDistict() == 3 && b.GetMoveCapitalProject() == 6 && capital.Remove(b) &&
           b.GetMoveCapitalDistict() == -1 && b.GetMoveCapitalProject() == -1, "clear both");
-    GameEffects::Effects::AdjustDistrictAddNavalUnit naval;
-    check(naval.Initialize({.district = 4}) && naval.SupportsRemove() && naval.Apply(b),
-          "district list grant");
-    b.SetDistrictAddNavalUnits(5);
-    b.RemoveDistrictAddNavalUnits(6);
-    check(b.GetDistrictAddNavalUnitsArray() == List{4,5} && naval.Remove(b) &&
-          b.GetDistrictAddNavalUnits(4) && !b.GetDistrictAddNavalUnits(5), "naval removal pops tail");
-    GameEffects::Effects::AdjustSettledForeignContinentUnitClass foreign;
-    check(foreign.Initialize({.promotion_class = 3}) && foreign.SupportsRemove() && foreign.Apply(b),
-          "unit class grant");
-    b.SetFoundForeignContinentCityAddUnitClasses(7);
-    b.RemoveFoundForeignContinentCityAddUnitClasses(9);
-    check(b.GetFoundForeignContinentCityAddUnitClasses() == List{3,7} && foreign.Remove(b) &&
-          b.GetFoundForeignContinentCityAddUnitClasses() == List{3}, "foreign unit removal pops tail");
+    using GameCore::DistrictTypes;
+    using GameCore::UnitPromotionClassTypes;
+    p.SetDistrictAddNavalUnits(DistrictTypes(4));
+    p.SetDistrictAddNavalUnits(DistrictTypes(5));
+    p.RemoveDistrictAddNavalUnits(DistrictTypes(6));
+    check(b.GetDistrictAddNavalUnitsArray() == List{4,5}, "unknown district");
+    p.RemoveDistrictAddNavalUnits(DistrictTypes(4));
+    check(b.GetDistrictAddNavalUnits(4) && !b.GetDistrictAddNavalUnits(5), "naval removal pops tail");
+    p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(3));
+    p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(7));
+    p.RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(9));
+    check(b.GetFoundForeignContinentCityAddUnitClasses() == List{3,7}, "unknown class");
+    p.RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(3));
+    check(b.GetFoundForeignContinentCityAddUnitClasses() == List{3}, "foreign unit removal pops tail");
 }
 
 } // namespace
@@ -109,6 +109,4 @@ int main() {
 // XP2 test 0x261efc0 GrantInfluenceTokenLevyMilitary::GrantInfluenceTokenLevyMilitary
 // XP2 test 0x2600030 AdjustPlayerGreatPersonFavorModifier::AdjustPlayerGreatPersonFavorModifier
 // XP2 test 0x24e4460 GrantCombatAdjacency::GrantCombatAdjacency
-// XP2 test 0x25f0000 AdjustDistrictAddNavalUnit::AdjustDistrictAddNavalUnit
-// XP2 test 0x260c7c0 AdjustSettledForeignContinentUnitClass::AdjustSettledForeignContinentUnitClass
 // XP2 test 0x25fd9d0 AdjustPlayerCapital::AdjustPlayerCapital

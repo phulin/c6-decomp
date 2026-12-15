@@ -74,11 +74,7 @@ struct Actor {
     std::map<Hash, std::uint8_t>& bypass_classes = xp.state.unit.bypass_classes;
     std::map<Hash, std::uint8_t>& wall_attack_classes = xp.state.unit.wall_attack_classes;
 
-    void AddBypassWallsPromotionClass(Hash type, const PromotionClasses&);
-    void RemoveBypassWallsPromotionClass(Hash type, const PromotionClasses&);
     [[nodiscard]] bool HasAnyBypassWallsPromotionClass() const;
-    void AddEnableWallAttackPromotionClass(Hash type, const PromotionClasses&);
-    void RemoveEnableWallAttackPromotionClass(Hash type, const PromotionClasses&);
     [[nodiscard]] bool HasAnyEnableWallAttackPromotionClass() const;
     [[nodiscard]] bool IsBypassWalls() const;
     [[nodiscard]] bool IsEnableWallAttack() const;

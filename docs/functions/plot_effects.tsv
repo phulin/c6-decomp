@@ -8,9 +8,9 @@ rva	implementation	test	status	limits
 0x236f6b0	GameEffects::Effects::ImprovementAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x236f8a0	GameEffects::Effects::ImprovementAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
 0x236f920	GameEffects::Effects::ImprovementAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
-0x23a2760	GameEffects::Effects::AdjustCityAllowedImprovement::Initialize	tests/GameEffects/Effects/Plot.cpp permissions	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23a27d0	GameEffects::Effects::AdjustCityAllowedImprovement::Apply	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
-0x23a27f0	GameEffects::Effects::AdjustCityAllowedImprovement::Remove	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x23a2760	GameEffects::Effects::AdjustCityAllowedImprovement::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	ImprovementType in GetImprovementDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
+0x23a27d0	GameEffects::Effects::AdjustCityAllowedImprovement::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23a27f0	GameEffects::Effects::AdjustCityAllowedImprovement::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x23ad470	GameEffects::Effects::DistrictAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x23ad620	GameEffects::Effects::DistrictAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
 0x23ad6b0	GameEffects::Effects::DistrictAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
@@ -46,8 +46,8 @@ rva	implementation	test	status	limits
 0x28982f0	Simulation::PlotYield::CityState::HasCityValidTerrainImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
 0x2898350	Simulation::PlotYield::CityState::AddYieldPerTerrainClassCitiesImprovement	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x2898390	Simulation::PlotYield::CityState::RemoveYieldPerTerrainClassCitiesImprovement	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Truncates on the first matching yield, improvement or amount.
-0x2898eb0	Simulation::PlotYield::CityState::AddCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
-0x2898ed0	Simulation::PlotYield::CityState::RemoveCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
-0x2898fb0	Simulation::PlotYield::CityState::GetCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898eb0	GameCore::City::Instance::AddCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898ed0	GameCore::City::Instance::RemoveCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
+0x2898fb0	GameCore::City::Instance::GetCityAllowedImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-
 0x2b12ef0	Simulation::PlotYield::Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource	tests/GameEffects/Effects/Plot.cpp person_resource	implemented	Negative amounts truncate on the first exact match.
 0x25eea80	GameEffects::Effects::AdjustCityYieldPerFlood::AdjustCityYieldPerFlood	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityEffect construction. Initialize before dispatch.

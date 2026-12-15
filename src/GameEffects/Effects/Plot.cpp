@@ -1,4 +1,9 @@
 #include "GameEffects/Effects/Plot.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -77,22 +82,6 @@ bool CityState::HasCityValidTerrainImprovement(Index improvement, Index terrain)
     });
 }
 
-// Linux XP2 RVA 0x2898eb0
-void CityState::AddCityAllowedImprovement(Index improvement) {
-    allowed_improvements.push_back(improvement);
-}
-
-// Linux XP2 RVA 0x2898ed0
-void CityState::RemoveCityAllowedImprovement(Index improvement) {
-    auto found = std::ranges::find(allowed_improvements, improvement);
-    if (found != allowed_improvements.end()) allowed_improvements.erase(found);
-}
-
-// Linux XP2 RVA 0x2898fb0
-bool CityState::GetCityAllowedImprovement(Index improvement) const {
-    return std::ranges::find(allowed_improvements, improvement) != allowed_improvements.end();
-}
-
 // Linux XP2 RVA 0x2b12ef0
 void Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
     Index yield, Index person_class, Index resource, Index amount) {
@@ -135,6 +124,30 @@ bool adjust(const PlotTarget& target, Hash key, Index amount) {
 
 } // namespace PlotEffects
 } // namespace Simulation
+
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2898eb0
+void Instance::AddCityAllowedImprovement(ImprovementTypes improvement) {
+    MarkEdited(&plot_state.allowed_improvements);
+    plot_state.allowed_improvements.push_back(int(improvement));
+}
+
+// Linux XP2 RVA 0x2898ed0
+void Instance::RemoveCityAllowedImprovement(ImprovementTypes improvement) {
+    auto& allowed = plot_state.allowed_improvements;
+    const auto found = std::ranges::find(allowed, int(improvement));
+    MarkEdited(&allowed);
+    if (found != allowed.end()) allowed.erase(found);
+}
+
+// Linux XP2 RVA 0x2898fb0
+bool Instance::GetCityAllowedImprovement(ImprovementTypes improvement) const {
+    const auto& allowed = plot_state.allowed_improvements;
+    return std::ranges::find(allowed, int(improvement)) != allowed.end();
+}
+
+} // namespace GameCore::City
 
 namespace GameEffects::Effects {
 
@@ -305,20 +318,22 @@ bool AdjustImprovementValidTerrain::Remove(Simulation::PlotYield::CityState& cit
 }
 
 // Linux XP2 RVA 0x23a2760
-bool AdjustCityAllowedImprovement::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    improvement = args.improvement;
+bool AdjustCityAllowedImprovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eImprovement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23a27d0
-bool AdjustCityAllowedImprovement::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddCityAllowedImprovement(improvement);
+bool AdjustCityAllowedImprovement::Apply(CityReference city) {
+    city->AddCityAllowedImprovement(m_eImprovement);
     return true;
 }
 
 // Linux XP2 RVA 0x23a27f0
-bool AdjustCityAllowedImprovement::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveCityAllowedImprovement(improvement);
+bool AdjustCityAllowedImprovement::Remove(CityReference city) {
+    city->RemoveCityAllowedImprovement(m_eImprovement);
     return true;
 }
 
@@ -439,21 +454,6 @@ const char* AdjustCityAllowedImprovement::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23a2750
 void AdjustCityAllowedImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25771f0
-void AdjustCityAllowedImprovement::Construct() {
-    /* XP2 assembly
-    0x25771f0: push   rbx
-    0x25771f1: mov    rbx,rdi
-    0x25771f4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25771f9: mov    rax,QWORD PTR [rip+0x15a3e58]        # 3b1b058 <vtable for GameEffects::Effects::AdjustCityAllowedImprovement+0xcabc0>
-    0x2577200: add    rax,0x10
-    0x2577204: mov    QWORD PTR [rbx],rax
-    0x2577207: pop    rbx
-    0x2577208: ret
-    */
-    ::xp2::unimplemented(0x25771f0);
-}
 
 // Linux XP2 RVA 0x23cf6f0
 const char* AdjustCityYieldPerFlood::GetTypeName() { return "EFFECT_ADJUST_CITY_YIELD_PER_FLOOD"; }

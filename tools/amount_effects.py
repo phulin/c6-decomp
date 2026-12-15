@@ -69,7 +69,7 @@ def normalized(native, address):
                  for op in native.body(address))
 
 
-def verify_amounts(native, layouts, headers):
+def verify_amounts(native, layouts, headers, *, indices=None):
     layouts = list(layouts)
     factories = {}
     for address, labels in native.symbols.items():
@@ -91,13 +91,16 @@ def verify_amounts(native, layouts, headers):
         base, = layout["bases"]
         parent = base["name"]
         kind = "bool" if name in BOOLEAN_KEYS else "int"
+        if indices:
+            kind, _, expected_init = indices[name]
+        else:
+            expected_init = template
         require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "DistrictEffect", NS + "GovernorEffect", NS + "PlayerEffect", NS + "UnitEffect") and
                 base["offset"] == 0 and base["access"] == "public" and layout["size"] == 16 and
                 [(m["type"], m["offset"]) for m in layout["members"] if "offset" in m] == [(kind, 8)], owner)
         methods = {m["name"]: m for m in layout["members"] if "rva" in m}
         ctor = methods[name]
         init = methods["Initialize"]
-        expected_init = template
         if kind == "bool":
             expected_init = normalized(native, "0x234e5d0" if BOOLEAN_KEYS[name][1] else "0x2345830")
         require(ctor["artificial"] and ctor["decl"] == name + "();" and init["virtual"] and
@@ -131,6 +134,8 @@ extern "C" void value_{name}(void* p) {{ new (p) {owner}(); }}""")
         for name, address in literals.items():
             image.seek(address)
             key = BOOLEAN_KEYS[name][0] if name in BOOLEAN_KEYS else KEYS.get(name, "Amount")
+            if indices:
+                key = indices[name][1]
             key = key.encode("ascii") + b"\0"
             require(image.read(len(key)) == key, f"{name}: wrong argument key")
         check_plt(native, image, imports)

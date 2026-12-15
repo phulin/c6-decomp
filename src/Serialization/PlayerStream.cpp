@@ -774,6 +774,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
         read_types(in, promotion_classes, player.foreign_continent_units);
         read_types(in, districts.rows, player.naval_districts);
         read_types(in, improvements, player.allowed_improvements);
+        player.allowed_project_fallback = 0;
         player.allowed_projects.assign(projects.rows.size(), 0);
         read_array(in, projects.rows, player.allowed_projects);
         read_vector(in, player.chop_behaviors, [&](std::istream& input) {

@@ -14,7 +14,7 @@ namespace Simulation::FoundCity { struct Player; }
 namespace Simulation::PlayerEffects {
 
 struct BonusArguments {
-    Id amount_q8 = 0, district = -1, project = -1, promotion_class = -1;
+    Id amount_q8 = 0, district = -1, project = -1;
     bool enable = false;
     std::shared_ptr<const void> context{};
 };
@@ -62,11 +62,7 @@ struct Bonuses {
     Id GetMoveCapitalDistict() const;
     void ChangGreatPersonFavorModifier(Id amount);
     Id GetGreatPersonFavorModifier() const;
-    void SetFoundForeignContinentCityAddUnitClasses(Id type);
-    void RemoveFoundForeignContinentCityAddUnitClasses(Id type);
     std::vector<Id> GetFoundForeignContinentCityAddUnitClasses() const;
-    void SetDistrictAddNavalUnits(Id type);
-    void RemoveDistrictAddNavalUnits(Id type);
     std::vector<Id> GetDistrictAddNavalUnitsArray() const;
     bool GetDistrictAddNavalUnits(Id district) const;
 };

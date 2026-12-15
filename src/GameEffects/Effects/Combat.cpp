@@ -1,4 +1,8 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
 
@@ -68,42 +72,42 @@ bool AdjustUnitAttackRange::Remove(GameCore::Unit::Instance& unit) const {
 }
 
 // Linux XP2 RVA 0x23d78b0
-bool AdjustUnitBypassWallsPromotionClass::Initialize(Simulation::Modifiers::Id promotion_class) {
-    index = promotion_class;
+bool AdjustUnitBypassWallsPromotionClass::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7920
-bool AdjustUnitBypassWallsPromotionClass::Apply(
-    Simulation::RangedOperations::Actor& unit, const Simulation::RangedOperations::PromotionClasses& classes) const {
-    unit.AddBypassWallsPromotionClass(index, classes);
+bool AdjustUnitBypassWallsPromotionClass::Apply(UnitReference unit) {
+    unit->AddBypassWallsPromotionClass(m_PromotionClass);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7940
-bool AdjustUnitBypassWallsPromotionClass::Remove(
-    Simulation::RangedOperations::Actor& unit, const Simulation::RangedOperations::PromotionClasses& classes) const {
-    unit.RemoveBypassWallsPromotionClass(index, classes);
+bool AdjustUnitBypassWallsPromotionClass::Remove(UnitReference unit) {
+    unit->RemoveBypassWallsPromotionClass(m_PromotionClass);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7b10
-bool AdjustUnitEnableWallAttackPromotionClass::Initialize(Simulation::Modifiers::Id promotion_class) {
-    index = promotion_class;
+bool AdjustUnitEnableWallAttackPromotionClass::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7b80
-bool AdjustUnitEnableWallAttackPromotionClass::Apply(
-    Simulation::RangedOperations::Actor& unit, const Simulation::RangedOperations::PromotionClasses& classes) const {
-    unit.AddEnableWallAttackPromotionClass(index, classes);
+bool AdjustUnitEnableWallAttackPromotionClass::Apply(UnitReference unit) {
+    unit->AddEnableWallAttackPromotionClass(m_PromotionClass);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7ba0
-bool AdjustUnitEnableWallAttackPromotionClass::Remove(
-    Simulation::RangedOperations::Actor& unit, const Simulation::RangedOperations::PromotionClasses& classes) const {
-    unit.RemoveEnableWallAttackPromotionClass(index, classes);
+bool AdjustUnitEnableWallAttackPromotionClass::Remove(UnitReference unit) {
+    unit->RemoveEnableWallAttackPromotionClass(m_PromotionClass);
     return true;
 }
 
@@ -618,21 +622,6 @@ const char* AdjustUnitBypassWallsPromotionClass::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d78a0
 void AdjustUnitBypassWallsPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2610da0
-void AdjustUnitBypassWallsPromotionClass::Construct() {
-    /* XP2 assembly
-    0x2610da0: push   rbx
-    0x2610da1: mov    rbx,rdi
-    0x2610da4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2610da9: mov    rax,QWORD PTR [rip+0x15017d8]        # 3b12588 <vtable for GameEffects::Effects::AdjustUnitBypassWallsPromotionClass+0xb53c0>
-    0x2610db0: add    rax,0x10
-    0x2610db4: mov    QWORD PTR [rbx],rax
-    0x2610db7: pop    rbx
-    0x2610db8: ret
-    */
-    ::xp2::unimplemented(0x2610da0);
-}
-
 // Linux XP2 RVA 0x23a9020
 void AdjustUnitCombatUnitCapture::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -660,21 +649,6 @@ const char* AdjustUnitEnableWallAttackPromotionClass::GetTypeName() { return "EF
 
 // Linux XP2 RVA 0x23d7b00
 void AdjustUnitEnableWallAttackPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2611860
-void AdjustUnitEnableWallAttackPromotionClass::Construct() {
-    /* XP2 assembly
-    0x2611860: push   rbx
-    0x2611861: mov    rbx,rdi
-    0x2611864: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2611869: mov    rax,QWORD PTR [rip+0x1504a70]        # 3b162e0 <vtable for GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass+0xb8fd8>
-    0x2611870: add    rax,0x10
-    0x2611874: mov    QWORD PTR [rbx],rax
-    0x2611877: pop    rbx
-    0x2611878: ret
-    */
-    ::xp2::unimplemented(0x2611860);
-}
 
 // Linux XP2 RVA 0x23d7ca0
 const char* AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_PROMOTION_CLASS"; }

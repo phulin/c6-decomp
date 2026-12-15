@@ -4,9 +4,9 @@ rva	implementation	test	status	limits
 0x23ce310	GameEffects::Effects::AdjustCO2GenerationReduction::Initialize	tests/GameEffects/Effects/Player.cpp carbon	implemented	Caller supplies decoded argument values and definition lookups.
 0x23ce400	GameEffects::Effects::AdjustCO2GenerationReduction::Apply	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
 0x23ce420	GameEffects::Effects::AdjustCO2GenerationReduction::Remove	tests/GameEffects/Effects/Player.cpp carbon	implemented	-
-0x23d4240	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Initialize	tests/GameEffects/Effects/Player.cpp avoidance	implemented	Caller supplies decoded argument values and definition lookups.
-0x23d42b0	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Apply	tests/GameEffects/Effects/Player.cpp avoidance	implemented	-
-0x23d42d0	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Remove	tests/GameEffects/Effects/Player.cpp avoidance	implemented	-
+0x23d4240	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	RandomEventType in GetRandomEventDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
+0x23d42b0	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23d42d0	GameEffects::Effects::AdjustPlayerRandomEventsAvoided::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x23d5410	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Initialize	tests/GameEffects/Effects/Player.cpp terrain	implemented	Caller supplies decoded argument values and definition lookups.
 0x23d54b0	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Apply	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.
 0x23d54e0	GameEffects::Effects::AdjustPlayerTerrainWorkImpassableModifier::Remove	tests/GameEffects/Effects/Player.cpp terrain	implemented	Definition index must be valid for the bound terrain vector.

@@ -202,7 +202,6 @@ void player_effects_in_game() {
     f.lifetime.at_war = [](Id a, Id b) { return a == 4 && b == 2; };
     GameEffects::Effects::AdjustRandomEventModifiedDamageOpposingPlayer increase;
     GameEffects::Effects::AdjustRandomEventNoUnitDamage immunity;
-    GameEffects::Effects::AdjustPlayerRandomEventsAvoided avoid;
     check(increase.Initialize({.random_event_type = 10001, .amount_q8 = 50 * 256}) &&
           immunity.Initialize({.random_event_type = 10001, .no_damage = true}) &&
           increase.Apply(owner, f.events.event_index) && immunity.Apply(visitor, f.events.event_index),
@@ -217,8 +216,8 @@ void player_effects_in_game() {
     increase.Remove(owner, f.events.event_index);
     f.damage.DamageUnit(10, 2, 10, 10, 1, affected, f.rng);
     check(unit.health.damage == 25 && f.rng.calls == 3, "bonus removed immediately");
-    check(avoid.Initialize({.random_event_type = 1}) && avoid.Apply(owner) &&
-          f.damage.AvoidsRandomEvent(10, 1) && !f.damage.AvoidsRandomEvent(9, 1) &&
+    owner.SetAvoidedRandomEvents(GameCore::RandomEventTypes(1));
+    check(f.damage.AvoidsRandomEvent(10, 1) && !f.damage.AvoidsRandomEvent(9, 1) &&
           !f.damage.AvoidsRandomEvent(10, 2), "territory reads event list");
     GameCore::Map::Player::Visibility::Manager sight(f.game);
     f.game.visibility = &sight;
@@ -231,7 +230,7 @@ void player_effects_in_game() {
               "avoided flood notification payload");
         recipients.push_back(recipient);
     };
-    owner.SetAvoidedRandomEvents(42);
+    owner.SetAvoidedRandomEvents(GameCore::RandomEventTypes(42));
     check(!f.damage.AvoidsRandomEvent(10, 42) && !f.damage.AvoidsRandomEvent(-1, 1) &&
           !f.damage.AvoidsRandomEvent(10, 10001) && f.damage.AvoidsRandomEvent(10, 1),
           "definition and plot validity, unconverted event key for list membership");

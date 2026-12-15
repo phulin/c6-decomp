@@ -1,4 +1,7 @@
 #include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -101,41 +104,50 @@ bool Unit::CanIgnoreShores() const { return ignore_shores; }
 
 } // namespace Movement
 
-namespace RangedOperations {
+} // namespace Simulation
+
+namespace GameCore::Unit {
 namespace {
 
-void remove_class(std::map<Hash, std::uint8_t>& counts, Hash type, const PromotionClasses& classes) {
-    const auto* key = classes.Find(type);
-    if (!key || counts.empty()) return;
-    const auto it = counts.find(*key);
+void remove_class(std::map<std::uint32_t, std::uint8_t>& counts, UnitPromotionClassTypes type) {
+    const auto* row = Definitions::GetUnitPromotionClassDefinitions().Find(std::uint32_t(type));
+    if (!row || counts.empty()) return;
+    const auto it = counts.find(row->GetTypeHash());
     if (it != counts.end() && --it->second == 0) counts.erase(it);
 }
 
 } // namespace
 
 // Linux XP2 RVA 0x2c240f0
-void Actor::AddBypassWallsPromotionClass(Hash type, const PromotionClasses& classes) {
-    if (const auto* key = classes.Find(type)) ++bypass_classes[*key];
+void Instance::AddBypassWallsPromotionClass(UnitPromotionClassTypes type) {
+    if (const auto* row = Definitions::GetUnitPromotionClassDefinitions().Find(std::uint32_t(type)))
+        ++bypass_classes[row->GetTypeHash()];
 }
 
 // Linux XP2 RVA 0x2c24160
-void Actor::AddEnableWallAttackPromotionClass(Hash type, const PromotionClasses& classes) {
-    if (const auto* key = classes.Find(type)) ++wall_attack_classes[*key];
+void Instance::AddEnableWallAttackPromotionClass(UnitPromotionClassTypes type) {
+    if (const auto* row = Definitions::GetUnitPromotionClassDefinitions().Find(std::uint32_t(type)))
+        ++wall_attack_classes[row->GetTypeHash()];
 }
 
 // Linux XP2 RVA 0x2c29600
-void Actor::RemoveBypassWallsPromotionClass(Hash type, const PromotionClasses& classes) {
-    remove_class(bypass_classes, type, classes);
+void Instance::RemoveBypassWallsPromotionClass(UnitPromotionClassTypes type) {
+    remove_class(bypass_classes, type);
 }
+
+// Linux XP2 RVA 0x2c296f0
+void Instance::RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes type) {
+    remove_class(wall_attack_classes, type);
+}
+
+} // namespace GameCore::Unit
+
+namespace Simulation {
+namespace RangedOperations {
 
 // Linux XP2 RVA 0x2c296d0
 bool Actor::HasAnyBypassWallsPromotionClass() const {
     return !bypass_classes.empty();
-}
-
-// Linux XP2 RVA 0x2c296f0
-void Actor::RemoveEnableWallAttackPromotionClass(Hash type, const PromotionClasses& classes) {
-    remove_class(wall_attack_classes, type, classes);
 }
 
 // Linux XP2 RVA 0x2c297c0

@@ -119,8 +119,8 @@ void handlers() {
     events.OnPlayerGoldenAgeChanged(8, true);
     check(trade.GetOutgoingRouteCapacity() == 2 && trace == List{8}, "owner starts golden age");
     check(events.GetHomeContinent() == 2 && events.GetCapitalContinent() == 2, "capital continent");
-    b.SetFoundForeignContinentCityAddUnitClasses(4);
-    b.SetFoundForeignContinentCityAddUnitClasses(3);
+    p.SetFoundForeignContinentCityAddUnitClasses(GameCore::UnitPromotionClassTypes(4));
+    p.SetFoundForeignContinentCityAddUnitClasses(GameCore::UnitPromotionClassTypes(3));
     events.create_unit = [&](Id id, Id type, PlotCoord location, Id formation, bool flag) {
         check(id == city.city && location == city.location && !formation && !flag, "creation arguments");
         trace.push_back(type);
@@ -144,8 +144,8 @@ void handlers() {
     DistrictSite district{8,17,4,city.location};
     events.OnDistrictConstructed(nullptr, true);
     events.OnDistrictConstructed(&district, true);
-    b.SetDistrictAddNavalUnits(4);
-    b.SetDistrictAddNavalUnits(4);
+    p.SetDistrictAddNavalUnits(GameCore::DistrictTypes(4));
+    p.SetDistrictAddNavalUnits(GameCore::DistrictTypes(4));
     events.OnDistrictConstructed(&district, false);
     district.owner = 1;
     events.OnDistrictConstructed(&district, true);

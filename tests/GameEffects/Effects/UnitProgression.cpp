@@ -151,8 +151,6 @@ int main() {
 
 // XP2 test 0x2617ef0 ChangeUnitOperationAvailable::ChangeUnitOperationAvailable
 
-// XP2 test 0x24e19a0 GrantAbility::GrantAbility
-
 // XP2 test 0x24ecd10 GrantPromotion::GrantPromotion
 
 // XP2 test 0x24f1ff0 GrantUnitWithExperience::GrantUnitWithExperience

@@ -438,11 +438,7 @@ int main() try {
 
 // XP2 test 0x24b1140 AdjustUnitAttackRange::AdjustUnitAttackRange
 
-// XP2 test 0x2610da0 AdjustUnitBypassWallsPromotionClass::AdjustUnitBypassWallsPromotionClass
-
 // XP2 test 0x2593db0 AdjustUnitCombatUnitCapture::AdjustUnitCombatUnitCapture
-
-// XP2 test 0x2611860 AdjustUnitEnableWallAttackPromotionClass::AdjustUnitEnableWallAttackPromotionClass
 
 // XP2 test 0x2612320 AdjustUnitEnableWallAttackWholeGamePromotionClass::AdjustUnitEnableWallAttackWholeGamePromotionClass
 

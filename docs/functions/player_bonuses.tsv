@@ -13,10 +13,10 @@ rva	implementation	test	status	limits
 0x23a9820	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
 0x23a98b0	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x23a98d0	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
-0x23cfc00	GameEffects::Effects::AdjustDistrictAddNavalUnit::Initialize	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
-0x23cfc70	GameEffects::Effects::AdjustDistrictAddNavalUnit::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x23cfc90	GameEffects::Effects::AdjustDistrictAddNavalUnit::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x23cfcb0	GameEffects::Effects::AdjustDistrictAddNavalUnit::SupportsRemove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23cfc00	GameEffects::Effects::AdjustDistrictAddNavalUnit::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	DistrictType in GetDistrictDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
+0x23cfc70	GameEffects::Effects::AdjustDistrictAddNavalUnit::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23cfc90	GameEffects::Effects::AdjustDistrictAddNavalUnit::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23cfcb0	GameEffects::Effects::AdjustDistrictAddNavalUnit::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	-
 0x23d31a0	GameEffects::Effects::AdjustPlayerCapital::Initialize	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
 0x23d3250	GameEffects::Effects::AdjustPlayerCapital::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x23d3290	GameEffects::Effects::AdjustPlayerCapital::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
@@ -27,10 +27,10 @@ rva	implementation	test	status	limits
 0x23d3c80	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
 0x23d3d00	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Returns false after updating the counter.
 0x23d3d20	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
-0x23d6b60	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Initialize	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
-0x23d6bd0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x23d6bf0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x23d6c10	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::SupportsRemove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23d6b60	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	UnitPromotionClassType in GetUnitPromotionClassDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
+0x23d6bd0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23d6bf0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23d6c10	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	-
 0x23d8030	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts, tests/GameCore/Unit/Upgrade/Manager.cpp	implemented	EffectParameters via ArgumentProcessor. XP2 Ignore defaults false. Key bytes and default checked by tools/amount_effects.py.
 0x23d8090	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts, tests/GameCore/Unit/Upgrade/Manager.cpp	implemented	True passes +1 and false passes -1. Changes the serialized player count used in unit upgrade checks and resource spending. Host player sync flags omitted.
 0x23d80c0	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts, tests/GameCore/Unit/Upgrade/Manager.cpp	implemented	True passes -1 and false passes +1. Changes the serialized player count used in unit upgrade checks and resource spending. Host player sync flags omitted.
@@ -50,12 +50,12 @@ rva	implementation	test	status	limits
 0x2423c00	Simulation::PlayerEffects::Bonuses::SetCombatAdjacency	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x2429020	Simulation::PlayerEffects::Bonuses::ChangePillageDistrictModifiers	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x2429050	Simulation::PlayerEffects::Bonuses::ChangePillageImprovementModifiers	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
-0x242b600	Simulation::PlayerEffects::Bonuses::SetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x242b600	GameCore::Player::Instance::SetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x242c280	Simulation::PlayerEffects::Bonuses::SetMoveCapitalDistrict	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x242c2a0	Simulation::PlayerEffects::Bonuses::SetMoveCapitalProject	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x242c4c0	Simulation::PlayerEffects::Bonuses::ChangGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242c4f0	Simulation::PlayerEffects::Bonuses::ChangeHealingFromDispersal	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
-0x242cc50	Simulation::PlayerEffects::Bonuses::SetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x242cc50	GameCore::Player::Instance::SetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x242cf30	GameCore::Player::Instance::ChangeIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x242d410	Simulation::PlayerEffects::Bonuses::ChangeFoundForeignContinentCityTradeRoute	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242d440	Simulation::PlayerEffects::Bonuses::ChangeGoldenAgeAddTradeRoute	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
@@ -73,8 +73,8 @@ rva	implementation	test	status	limits
 0x2b30400	Simulation::PlayerEffects::PlayerEvents::OnGreatPersonCreated	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Supplied unit owner. Live Congress and supported game speeds.
 0x2b31280	Simulation::PlayerEffects::PlayerEvents::GetCapitalContinent	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x2b31290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x2b32640	Simulation::PlayerEffects::Bonuses::RemoveFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
-0x2b326b0	Simulation::PlayerEffects::Bonuses::RemoveDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
+0x2b32640	GameCore::Player::Instance::RemoveFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
+0x2b326b0	GameCore::Player::Instance::RemoveDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
 0x2b35270	Simulation::PlayerEffects::Bonuses::GetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x2b35290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnitsArray	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x2b352b0	Simulation::PlayerEffects::Bonuses::GetGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-

@@ -346,6 +346,9 @@ public:
     [[nodiscard]] bool IsStateLocked(const Simulation::Initialization::Initializer&) const;
     [[nodiscard]] const BuildQueue& GetBuildQueue() const;
     [[nodiscard]] BuildQueue& EditBuildQueue();
+    void AddCityAllowedImprovement(ImprovementTypes);
+    void RemoveCityAllowedImprovement(ImprovementTypes);
+    [[nodiscard]] bool GetCityAllowedImprovement(ImprovementTypes) const;
     [[nodiscard]] Simulation::FoundCity::CityDistricts& EditDistricts();
     [[nodiscard]] Simulation::DistrictWork* EditDistrict();
     [[nodiscard]] Religion& EditReligion();

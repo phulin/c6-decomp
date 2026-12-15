@@ -237,31 +237,39 @@ Id Bonuses::GetGreatPersonFavorModifier() const {
     return great_person_favor;
 }
 
+} // namespace Simulation::PlayerEffects
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x242cc50
-void Bonuses::SetFoundForeignContinentCityAddUnitClasses(Id type) {
-    player.foreign_continent_units.push_back(type);
+void Instance::SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes type) {
+    foreign_continent_units.push_back(int(type));
 }
 
 // Linux XP2 RVA 0x2b32640
-void Bonuses::RemoveFoundForeignContinentCityAddUnitClasses(Id type) {
-    auto& list = player.foreign_continent_units;
-    if (std::ranges::find(list, type) != list.end()) list.pop_back();
+void Instance::RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes type) {
+    if (std::ranges::find(foreign_continent_units, int(type)) != foreign_continent_units.end())
+        foreign_continent_units.pop_back();
 }
+
+// Linux XP2 RVA 0x242b600
+void Instance::SetDistrictAddNavalUnits(DistrictTypes type) {
+    naval_districts.push_back(int(type));
+}
+
+// Linux XP2 RVA 0x2b326b0
+void Instance::RemoveDistrictAddNavalUnits(DistrictTypes type) {
+    if (std::ranges::find(naval_districts, int(type)) != naval_districts.end())
+        naval_districts.pop_back();
+}
+
+} // namespace GameCore::Player
+
+namespace Simulation::PlayerEffects {
 
 // Linux XP2 RVA 0x2b35270
 std::vector<Id> Bonuses::GetFoundForeignContinentCityAddUnitClasses() const {
     return player.foreign_continent_units;
-}
-
-// Linux XP2 RVA 0x242b600
-void Bonuses::SetDistrictAddNavalUnits(Id type) {
-    player.naval_districts.push_back(type);
-}
-
-// Linux XP2 RVA 0x2b326b0
-void Bonuses::RemoveDistrictAddNavalUnits(Id type) {
-    auto& list = player.naval_districts;
-    if (std::ranges::find(list, type) != list.end()) list.pop_back();
 }
 
 // Linux XP2 RVA 0x2b35290

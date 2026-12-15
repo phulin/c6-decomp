@@ -1,4 +1,5 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
@@ -258,7 +259,6 @@ bool Veteran::HasAbility(Id index) const {
     return static_cast<Hash>(index) < abilities.size() && abilities[index] > 0;
 }
 
-// Linux XP2 RVA 0x2c29410
 static bool ChangeCount(Initialization::StartingGrants& grants, Unit& unit, Id index, Id delta,
                         const std::function<void(Unit&, Id, bool)>& report) {
     if (static_cast<Hash>(index) >= grants.abilities.size() || !delta) return false;
@@ -276,11 +276,31 @@ static bool ChangeCount(Initialization::StartingGrants& grants, Unit& unit, Id i
     return true;
 }
 
+} // namespace Simulation::UnitUpgrade
+
+namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2c29410
+bool Instance::ChangeAbilityCount(UnitAbilityTypes ability, int delta) {
+    const int index = int(Types::GetIndex(ability));
+    if (!roster || std::uint32_t(index) >= veteran.abilities.size()) return false;
+    return Simulation::UnitUpgrade::ChangeCount(*roster, *this, index, delta, {});
 }
+
+// Linux XP2 RVA 0x2c29400
+bool Instance::RemoveAbilityCount(UnitAbilityTypes ability) {
+    return ChangeAbilityCount(ability, -1);
+}
+
+// Linux XP2 RVA 0x2c295a0
+bool Instance::AddAbilityCount(UnitAbilityTypes ability) {
+    return ChangeAbilityCount(ability, 1);
+}
+
+} // namespace GameCore::Unit
 
 namespace GameCore::Unit::Upgrade {
 
-// Linux XP2 RVA 0x2c29410
 bool Manager::ChangeAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index, Simulation::UnitUpgrade::Id delta) {
     return Simulation::UnitUpgrade::ChangeCount(live.grants, unit, index, delta, ability_report);
 }
@@ -298,7 +318,6 @@ Id Veteran::GetUpgradeDiscount() const {
 
 namespace GameCore::Unit::Upgrade {
 
-// Linux XP2 RVA 0x2c29400
 bool Manager::RemoveAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) {
     return ChangeAbilityCount(unit, index, -1);
 }
@@ -307,7 +326,6 @@ bool Manager::RemoveAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation
 
 namespace Simulation::UnitUpgrade {
 
-// Linux XP2 RVA 0x2c295a0
 bool AddAbilityCount(Initialization::StartingGrants& grants, Unit& unit, Id index,
                      const std::function<void(Unit&, Id, bool)>& report) {
     return ChangeCount(grants, unit, index, 1, report);
@@ -317,7 +335,6 @@ bool AddAbilityCount(Initialization::StartingGrants& grants, Unit& unit, Id inde
 
 namespace GameCore::Unit::Upgrade {
 
-// Linux XP2 RVA 0x2c295a0
 bool Manager::AddAbilityCount(Simulation::UnitUpgrade::Unit& unit, Simulation::UnitUpgrade::Id index) {
     return Simulation::UnitUpgrade::AddAbilityCount(live.grants, unit, index, ability_report);
 }

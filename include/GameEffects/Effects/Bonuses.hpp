@@ -153,34 +153,36 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437830
-struct AdjustDistrictAddNavalUnit {
-    Simulation::PlayerEffects::Id district = -1;
-    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
-    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
-    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437830 0x25f0000
+struct AdjustDistrictAddNavalUnit : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f0000
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::DistrictTypes m_eDistrict;
 };
 
-// Linux XP2 RVA 0x2438300
-struct AdjustSettledForeignContinentUnitClass {
-    Simulation::PlayerEffects::Id promotion = -1;
-    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
-    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
-    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2438300 0x260c7c0
+struct AdjustSettledForeignContinentUnitClass : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260c7c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::UnitPromotionClassTypes m_eClass;
 };
 
 // Linux XP2 RVA 0x2437d60

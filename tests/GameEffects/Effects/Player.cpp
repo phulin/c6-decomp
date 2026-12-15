@@ -222,18 +222,20 @@ void recommission() {
 
 void avoidance() {
     GameCore::Player::Instance p;
-    GameEffects::Effects::AdjustPlayerRandomEventsAvoided avoid;
-    check(avoid.Initialize({}) && avoid.Apply(p) && p.avoided_events.empty(), "sentinel rejected");
-    check(avoid.Initialize({.random_event_type = 32}) && avoid.Apply(p) && avoid.Apply(p),
-          "duplicate entries");
-    p.SetAvoidedRandomEvents(-7);
-    p.RemoveAvoidedRandomEvents(9);
-    check(p.GetAvoidedRandomEvents(-7) && p.avoided_events.size() == 3 &&
-          avoid.Remove(p) && p.avoided_events == std::vector<Id>{32,32},
-          "pop tail on non-tail match");
-    p.RemoveAvoidedRandomEvents(32);
-    check(p.GetAvoidedRandomEvents(32) && avoid.Remove(p) && !p.GetAvoidedRandomEvents(32),
-          "each removal pops one entry");
+    using GameCore::RandomEventTypes;
+    p.SetAvoidedRandomEvents(RandomEventTypes(-1));
+    check(p.avoided_events.empty(), "sentinel rejected");
+    p.SetAvoidedRandomEvents(RandomEventTypes(32));
+    p.SetAvoidedRandomEvents(RandomEventTypes(32));
+    p.SetAvoidedRandomEvents(RandomEventTypes(-7));
+    p.RemoveAvoidedRandomEvents(RandomEventTypes(9));
+    check(p.GetAvoidedRandomEvents(RandomEventTypes(-7)) && p.avoided_events.size() == 3, "non-sentinel negative");
+    p.RemoveAvoidedRandomEvents(RandomEventTypes(32));
+    check(p.avoided_events == std::vector<Id>{32,32}, "pop tail on non-tail match");
+    p.RemoveAvoidedRandomEvents(RandomEventTypes(32));
+    check(p.GetAvoidedRandomEvents(RandomEventTypes(32)), "one entry remains");
+    p.RemoveAvoidedRandomEvents(RandomEventTypes(32));
+    check(!p.GetAvoidedRandomEvents(RandomEventTypes(32)), "each removal pops one entry");
 }
 
 void terrain() {
@@ -329,8 +331,6 @@ int main() try {
 // XP2 test 0x2489a40 AdjustFeaturePrereq::AdjustFeaturePrereq
 
 // XP2 test 0x2494180 AdjustPlayerEmbarkUnitPass::AdjustPlayerEmbarkUnitPass
-
-// XP2 test 0x26025d0 AdjustPlayerRandomEventsAvoided::AdjustPlayerRandomEventsAvoided
 
 // XP2 test 0x2606700 AdjustPlayerTerrainWorkImpassableModifier::AdjustPlayerTerrainWorkImpassableModifier
 

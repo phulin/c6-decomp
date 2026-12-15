@@ -1,4 +1,8 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
+#include "GameEffects/Effects/Bonuses.hpp"
+#include "GameEffects/Effects/Combat.hpp"
+#include "GameEffects/Effects/PlayerGrants.hpp"
+#include "GameEffects/Effects/Plot.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 
 #include "GameEffects/Effects/Bonuses.hpp"
@@ -57,6 +61,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     if (registry.rows.empty()) return;
     // Preserve the relative startup order in _GLOBAL__sub_I__GameEffects_XP2_All.cpp.
     RegisterEffect<GameEffects::Effects::AdjustCityHitPoints>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddPlayerProjectAvailability>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllDistrictProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBorderExpansion>(registry, game);
@@ -165,6 +170,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacySimpleEffect>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyThirdPartyEffects>(registry, game);
     }
+    RegisterEffect<GameEffects::Effects::GrantAbility>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantCityYieldUnitCreated>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantFreeUnitByDomain>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantPlayerReligiousPressureGreatPersonActivated>(registry, game);
@@ -175,6 +181,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::UnitTeleport>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAirDefenseBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityAllowedImprovement>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAlwaysLoyal>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityCanPurchaseDistricts>(registry, game);
@@ -257,6 +264,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityYieldFromPoweredBuilding>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerFlood>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerTerrainClassCities>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictAddNavalUnit>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustExtraHealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGovernorAlliancePoints>(registry, game);
@@ -270,17 +278,21 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOverallTourismReduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerPreventHarvestResource>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerRandomEventsAvoided>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNationalPark>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNaturalWonder>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustSettledForeignContinentUnitClass>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTourismBombNationalPark>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTourismBombNaturalWonder>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitAgainstDistrictCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitAntiAirStrength>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitBypassWallsPromotionClass>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitDisasterCharges>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied>(registry, game);

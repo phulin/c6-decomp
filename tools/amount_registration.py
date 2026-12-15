@@ -70,7 +70,7 @@ def check():
     order = list(registrations(native))
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
-    products = {m[1] for table in ("amount_effects", "eras") for r in read_tsv(docs / (table + ".tsv"))
+    products = {m[1] for table in ("amount_effects", "eras", "index_effects") for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}
     products.update({
         "AdjustUnitDamage", "RestoreUnitMovement", "AdjustUnitIgnoreResourceMaintenance",

@@ -1,4 +1,12 @@
 #include "GameEffects/Effects/PlayerGrants.hpp"
+#include "CityProductionFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
@@ -69,15 +77,15 @@ void projects() {
     a.projects_q8 = {0, 25};
     b.projects_q8 = {0, 36};
     a.entries = {{{ProductionKind::project, 1}}};
-    GameEffects::Effects::AddPlayerProjectAvailability effect;
-    check(effect.Initialize({.project = 1}) && effect.SupportsRemove() &&
-          !a.CanAdvance(1, false, false, nullptr) && effect.Apply(grants) &&
-          a.CanAdvance(1, false, false, nullptr), "grant feeds project eligibility");
+    check(!a.CanAdvance(1, false, false, nullptr), "locked project");
+    grants.AddSpecialAllowedProject(1);
+    check(a.CanAdvance(1, false, false, nullptr), "grant feeds project eligibility");
     grants.AddSpecialAllowedProject(1);
     grants.RemoveSpecialAllowedProject(1);
     check(grants.GetSpecialAllowedProject(1) && calls.empty() && a.entries.size() == 1,
           "stacked grant remains");
-    check(effect.Remove(grants) && !grants.GetSpecialAllowedProject(1) && calls == List{8,3} &&
+    grants.RemoveSpecialAllowedProject(1);
+    check(!grants.GetSpecialAllowedProject(1) && calls == List{8,3} &&
           a.entries.empty() && !a.projects_q8[1] && !b.projects_q8[1], "last grant clears all cities");
     grants.RemoveSpecialAllowedProject(1);
     check(!grants.GetSpecialAllowedProject(1) && player.allowed_projects[1] == -1 && calls.size() == 2,
@@ -89,6 +97,115 @@ void projects() {
     grants.RemoveSpecialAllowedProject(45);
     check(lookups == 4 && calls == List{8,3,8,3}, "decrement and zero check resolve separately");
 }
+
+template<class Row, class Collection>
+void definitions(const Collection& collection, void (Row::*set)(const char*)) {
+    auto& rows = const_cast<Collection&>(collection);
+    for (const auto* name : {"OTHER", "TARGET"}) {
+        auto row = std::make_unique<Row>();
+        row->SetCollectionIndex(rows.size());
+        (row.get()->*set)(name);
+        rows.push_back(std::move(row));
+    }
+}
+
+void index_products() {
+    using namespace GameCore::Definitions;
+    namespace def = GameCore::Definition;
+    auto live = std::make_unique<Test::CityProductionFixture>();
+    definitions(GetProjectDefinitions(), &def::Project::SetProjectType);
+    definitions(GetDistrictDefinitions(), &def::District::SetDistrictType);
+    definitions(GetImprovementDefinitions(), &def::Improvement::SetImprovementType);
+    definitions(GetRandomEventDefinitions(), &def::RandomEvent::SetRandomEventType);
+    definitions(GetUnitAbilityDefinitions(), &def::UnitAbility::SetUnitAbilityType);
+    definitions(GetUnitPromotionClassDefinitions(), &def::UnitPromotionClass::SetPromotionClassType);
+    const auto hash = GameCore::Utilities::MakeHash("TARGET");
+    auto& player = live->game.players[0];
+    player.id = 0;
+    player.allowed_projects.resize(2);
+    auto& unit = live->grants.State(0).units.try_emplace(7, 0, 0, 7).first->second;
+    unit.roster = &live->grants;
+    unit.veteran.abilities.resize(2);
+    live->grants.types.resize(1);
+    live->grants.abilities = {{}, {.all_units = true}};
+    live->game.game_attached = true;
+    std::vector<bool> signals;
+    live->grants.ability_signal = [&](auto& subject, int index, bool gain) {
+        check(&subject == &unit && index == 1, "ability signal subject");
+        signals.push_back(gain);
+    };
+    auto p = std::make_shared<GameEffects::Objects::Player>(live->objects, &player, 0, 0);
+    auto u = live->objects.MakeObject(&unit);
+    struct Product {
+        const char* name;
+        const char* key;
+        Modifiers::Object subject;
+        std::function<int()> count;
+    };
+    auto count = [hash](const auto& map) { return map.contains(hash) ? int(map.at(hash)) : 0; };
+    const Product products[] = {
+        {"EFFECT_ADD_PLAYER_PROJECT_AVAILABILITY", "ProjectType", p, [&] { return player.allowed_projects[1]; }},
+        {"EFFECT_GRANT_ABILITY", "AbilityType", u, [&] { return unit.GetAbilityCount(live->grants, 1); }},
+        {"EFFECT_ADJUST_CITY_ALLOWED_IMPROVEMENT", "ImprovementType", live->objects.MakeObject(&live->city),
+            [&] { return std::ranges::count(live->city.plot_state.allowed_improvements, 1); }},
+        {"EFFECT_DISTRICT_ADD_NAVAL_UNIT", "DistrictType", p, [&] { return std::ranges::count(player.naval_districts, 1); }},
+        {"EFFECT_ADJUST_PLAYER_RANDOM_EVENT_AVOID", "RandomEventType", p, [&] { return std::ranges::count(player.avoided_events, 1); }},
+        {"EFFECT_SETTLED_FOREIGN_CONTINENT_UNIT_CLASS", "UnitPromotionClassType", p,
+            [&] { return std::ranges::count(player.foreign_continent_units, 1); }},
+        {"EFFECT_ADJUST_UNIT_BYPASS_WALLS_PROMOTION_CLASS", "PromotionClass", u, [&] { return count(unit.bypass_classes); }},
+        {"EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_PROMOTION_CLASS", "PromotionClass", u,
+            [&] { return count(unit.wall_attack_classes); }}
+    };
+    Modifiers::ModifierRegistry registry;
+    for (auto& product : products)
+        registry.rows.insert(registry.rows.begin(), {0, GameCore::Utilities::MakeHash(product.name), 1});
+    Modifiers::RegisterEffects(registry, live->effects);
+    Modifiers::RegisterEffects(registry, live->effects);
+    check(registry.effects.size() == std::size(products), "one registration per product");
+    for (std::size_t i = 0; i < std::size(products); ++i) {
+        const auto& [name, key, subject, read] = products[i];
+        const auto& factory = registry.effects[i];
+        check(factory->type == GameCore::Utilities::MakeHash(name), "native registration order");
+        for (const char* value : {"UNKNOWN", ""}) {
+            live->definition->arguments.clear();
+            if (*value) live->definition->arguments = {{key, value}};
+            auto effect = factory->create(live->definition, live->owner);
+            check(effect && !effect->apply(live->owner, 1) && !effect->remove(live->owner, 1) &&
+                  effect->apply(subject, 1) && read() == 0, name);
+            check(player.allowed_project_fallback == (i == 0) &&
+                  live->city.plot_state.allowed_improvements == (i == 2 ? List{-1} : List{}) &&
+                  player.naval_districts == (i == 3 ? List{-1} : List{}) && player.avoided_events.empty() &&
+                  player.foreign_continent_units == (i == 5 ? List{-1} : List{}), "invalid definition fallback");
+            check(effect->remove(subject, 1) && !read() && !player.allowed_project_fallback, name);
+        }
+        if (i == 0) {
+            live->queue.projects_q8 = {15, 20};
+            live->queue.entries = {{{ProductionKind::project, 1}}};
+        }
+        live->definition->arguments = {{key, "TARGET"}, {key, "OTHER"}};
+        auto first = factory->create(live->definition, live->owner);
+        auto second = factory->create(live->definition, live->owner);
+        live->definition->arguments.clear();
+        check(first && second && first->apply(subject, 1) && second->apply(subject, 2) && read() == 2 &&
+              first->remove(subject, 1) && read() == 1, name);
+        first.reset();
+        if (i == 0) check(player.GetSpecialAllowedProject(GameCore::ProjectTypes(1)) && !live->queue.IsEmpty(),
+                          "stacked project still allowed");
+        if (i == 2) check(live->city.GetCityAllowedImprovement(GameCore::ImprovementTypes(1)), "city allowance");
+        if (i == 4) check(player.GetAvoidedRandomEvents(GameCore::RandomEventTypes(1)), "avoided event");
+        check(second->remove(subject, 2) && read() == 0, name);
+        if (i == 0) check(live->queue.IsEmpty() && live->queue.projects_q8 == List{15, 0}, "last grant clears live queue");
+    }
+    live->definition->arguments = {{"AbilityType", "OTHER"}};
+    auto incompatible = registry.effects[1]->create(live->definition, live->owner);
+    check(incompatible && incompatible->apply(u, 3) && !unit.veteran.HasAbility(0) &&
+          incompatible->remove(u, 3), "ability effect succeeds despite incompatible unit");
+    live->grants.ability_signal = {};
+    check(signals == std::vector<bool>{true, false} && unit.bypass_classes.empty() && unit.wall_attack_classes.empty() &&
+          player.foreign_continent_units.empty() && player.naval_districts.empty() && player.avoided_events.empty() &&
+          live->city.plot_state.allowed_improvements.empty() && live->owner.use_count() == 2, "grant teardown");
+}
+
 
 void improvements() {
     GameCore::Player::Instance player;
@@ -160,6 +277,7 @@ void pillage_grants() {
 int main() try {
     queue_removal();
     projects();
+    index_products();
     improvements();
     chopping();
     pillage_grants();
@@ -168,8 +286,6 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x246a560 AddPlayerProjectAvailability::AddPlayerProjectAvailability
 
 // XP2 test 0x25e2900 AdjustAdditionalPillaging::AdjustAdditionalPillaging
 

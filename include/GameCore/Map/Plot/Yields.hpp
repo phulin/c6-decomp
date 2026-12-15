@@ -714,9 +714,6 @@ struct CityState {
     void AddCityValidTerrainImprovement(Index improvement, Index terrain);
     void RemoveCityValidTerrainImprovement(Index improvement, Index terrain);
     [[nodiscard]] bool HasCityValidTerrainImprovement(Index improvement, Index terrain) const;
-    void AddCityAllowedImprovement(Index improvement);
-    void RemoveCityAllowedImprovement(Index improvement);
-    [[nodiscard]] bool GetCityAllowedImprovement(Index improvement) const;
 
     void AddDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
         Index minimum_appeal, bool adjacent_district, Index yield, Index tiles_required, Index amount);

@@ -149,15 +149,12 @@ void ability_and_operation() {
     ResourceClimate climate;
     GameCore::Unit::Upgrade::Manager manager{f.lifetime, training, f.live, climate, f, f, f.transfer.experience};
     manager.abilities = {{}, {.all_combat_units = true}};
-    GameEffects::Effects::GrantAbility ability;
-    check(ability.Initialize() && ability.ability == -1 && ability.Apply(unit, manager) &&
-          ability.Remove(unit, manager) && unit.veteran.abilities.empty(), "missing ability still reports success");
-    check(ability.Initialize(0) && ability.Apply(unit, manager) && !unit.veteran.HasAbility(0),
-          "ability incompatibility ignored by effect");
+    check(!manager.AddAbilityCount(unit, -1) && !manager.AddAbilityCount(unit, 0),
+          "invalid and incompatible ability");
     auto& veteran = unit.veteran;
-    check(ability.Initialize(1) && ability.Apply(unit, manager) && ability.Apply(unit, manager) &&
-          veteran.abilities[1] == 2 && ability.Remove(unit, manager) && veteran.HasAbility(1) &&
-          ability.Remove(unit, manager) && !veteran.HasAbility(1), "stacked ability counts");
+    check(manager.AddAbilityCount(unit, 1) && manager.AddAbilityCount(unit, 1) &&
+          veteran.abilities[1] == 2 && manager.RemoveAbilityCount(unit, 1) && veteran.HasAbility(1) &&
+          manager.RemoveAbilityCount(unit, 1) && !veteran.HasAbility(1), "stacked ability counts");
 
     UnitOperations::Definitions rows({{ops::move_to_hash}, {ops::skip_hash}});
     UnitOperations::Disabled disabled{rows, {false, false}};

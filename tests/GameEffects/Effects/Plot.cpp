@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/Plot.hpp"
 #include "YieldEffectFixture.hpp"
+#include "CityProductionFixture.hpp"
 
 #include <iostream>
 #include <limits>
@@ -292,17 +293,17 @@ void permissions() {
     check(terrain.Remove(city) && city.valid_terrains.size() == 1, "terrain permission truncates");
     city.RemoveCityValidTerrainImprovement(9, 4);
     check(city.valid_terrains.empty(), "terrain alone matches");
-    GameEffects::Effects::AdjustCityAllowedImprovement allowed;
-    city.AddCityAllowedImprovement(-1);
-    city.AddCityAllowedImprovement(2);
-    city.AddCityAllowedImprovement(3);
-    check(allowed.Initialize({.improvement = 2}) && allowed.Apply(city)
-        && allowed.Remove(city) && city.allowed_improvements == std::vector<Index>{-1, 3, 2}
-        && city.GetCityAllowedImprovement(2), "only the first allowance is removed");
-    city.RemoveCityAllowedImprovement(2);
-    city.RemoveCityAllowedImprovement(2);
-    check(!city.GetCityAllowedImprovement(2) && city.GetCityAllowedImprovement(-1)
-        && city.GetCityAllowedImprovement(3), "unconditional insertion and absent removal");
+    auto live = std::make_unique<Simulation::Test::CityProductionFixture>();
+    auto& owner = live->city;
+    using GameCore::ImprovementTypes;
+    for (int id : {-1, 2, 3, 2}) owner.AddCityAllowedImprovement(ImprovementTypes(id));
+    owner.RemoveCityAllowedImprovement(ImprovementTypes(2));
+    check(owner.plot_state.allowed_improvements == std::vector<Index>{-1, 3, 2}
+        && owner.GetCityAllowedImprovement(ImprovementTypes(2)), "only the first allowance is removed");
+    owner.RemoveCityAllowedImprovement(ImprovementTypes(2));
+    owner.RemoveCityAllowedImprovement(ImprovementTypes(2));
+    check(!owner.GetCityAllowedImprovement(ImprovementTypes(2)) && owner.GetCityAllowedImprovement(ImprovementTypes(-1))
+        && owner.GetCityAllowedImprovement(ImprovementTypes(3)), "unconditional insertion and absent removal");
 }
 } // namespace
 
@@ -319,8 +320,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x25771f0 AdjustCityAllowedImprovement::AdjustCityAllowedImprovement
 
 
 // XP2 test 0x25ef540 AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement

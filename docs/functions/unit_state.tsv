@@ -36,18 +36,18 @@ rva	implementation	test	status	limits
 0x2c1c790	GameCore::Unit::Instance::GetLocationLayer	tests/GameCore/Unit/Instance.cpp coordinates	implemented	Live Instance always selects the game map. Cache objects are outside this model.
 0x2c1c820	GameCore::Unit::Instance::GetPlot	tests/GameCore/Unit/Instance.cpp coordinates	implemented	-
 0x2c1c850	GameCore::Unit::Instance::InitializePostLoad	tests/GameCore/Unit/Instance.cpp unit_identity	implemented	Base IInstance rebinding only.
-0x2c240f0	Simulation::RangedOperations::Actor::AddBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
-0x2c24160	Simulation::RangedOperations::Actor::AddEnableWallAttackPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
+0x2c240f0	GameCore::Unit::Instance::AddBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
+0x2c24160	GameCore::Unit::Instance::AddEnableWallAttackPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
 0x2c27c70	Simulation::Movement::Unit::RemoveInvalidTerrain	tests/GameCore/Unit/Instance.cpp formation	implemented	Negative values below the native sentinel are outside the input contract.
 0x2c27ff0	Simulation::UnitState::IsReadyToSelect	tests/GameCore/Unit/Instance.cpp readiness	implemented	Uses operation manager readiness and cycling queries.
 0x2c28320	Simulation::UnitState::IsReadyToAutomate	tests/GameCore/Unit/Instance.cpp readiness	implemented	-
 0x2c28a00	GameCore::Unit::Instance::ChangeAttackRange	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	-
 0x2c28a20	Simulation::Movement::Unit::SetCanMoveAfterAttacking	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	Adds and floors the wrapped count at zero.
 0x2c290d0	Simulation::RangedOperations::Actor::ChangeBonusPointsPerKill	tests/GameCore/Unit/CombatModifiers.cpp attack_state	implemented	Caller sizes class counters.
-0x2c29400	GameCore::Unit::Upgrade::Manager::RemoveAbilityCount	tests/GameCore/Unit/Upgrade/Manager.cpp abilities	implemented	-
-0x2c29600	Simulation::RangedOperations::Actor::RemoveBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
+0x2c29400	GameCore::Unit::Instance::RemoveAbilityCount	tests/GameEffects/Effects/PlayerGrants.cpp index_products, tests/GameCore/Unit/Upgrade/Manager.cpp abilities	implemented	Requires initialized roster abilities and unit counts. Signals use the roster subscriber. The optional upgrade-manager report is scoped to upgrades.
+0x2c29600	GameCore::Unit::Instance::RemoveBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
 0x2c296d0	Simulation::RangedOperations::Actor::HasAnyBypassWallsPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
-0x2c296f0	Simulation::RangedOperations::Actor::RemoveEnableWallAttackPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
+0x2c296f0	GameCore::Unit::Instance::RemoveEnableWallAttackPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
 0x2c297c0	Simulation::RangedOperations::Actor::HasAnyEnableWallAttackPromotionClass	tests/GameCore/Unit/CombatModifiers.cpp wall_classes	implemented	-
 0x2c2bfe0	GameCore::Unit::HealthModifiers::Reset	tests/GameCore/Game/StartingGrants.cpp test_unit_startup	implemented	Heal-after-action flag is shared with the movement unit.
 0x2c2bff0	GameCore::Unit::HealthReligionModifiers::Reset	tests/GameCore/Game/StartingGrants.cpp test_unit_startup	implemented	Three religious counters. The trailing reserved byte has no modeled consumer.

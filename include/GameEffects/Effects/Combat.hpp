@@ -42,32 +42,34 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24384a0
-struct AdjustUnitBypassWallsPromotionClass {
-    std::int32_t index = -1;
-    bool Initialize(std::int32_t promotion_class = -1);
-    bool Apply(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
-    bool Remove(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
+// Linux XP2 RVA 0x24384a0 0x2610da0
+struct AdjustUnitBypassWallsPromotionClass : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2610da0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::UnitPromotionClassTypes m_PromotionClass;
 };
 
-// Linux XP2 RVA 0x2438510
-struct AdjustUnitEnableWallAttackPromotionClass {
-    std::int32_t index = -1;
-    bool Initialize(std::int32_t promotion_class = -1);
-    bool Apply(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
-    bool Remove(Simulation::RangedOperations::Actor&, const Simulation::RangedOperations::PromotionClasses&) const;
+// Linux XP2 RVA 0x2438510 0x2611860
+struct AdjustUnitEnableWallAttackPromotionClass : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2611860
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::UnitPromotionClassTypes m_PromotionClass;
 };
 
 // Linux XP2 RVA 0x2438550

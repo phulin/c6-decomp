@@ -137,18 +137,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24359b0
-struct AdjustCityAllowedImprovement {
-    Simulation::PlotEffects::Index improvement = -1;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+// Linux XP2 RVA 0x24359b0 0x25771f0
+struct AdjustCityAllowedImprovement : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25771f0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::ImprovementTypes m_eImprovement;
 };
 
 // Linux XP2 RVA 0x2434af0 0x2434b20

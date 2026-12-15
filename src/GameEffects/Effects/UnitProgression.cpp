@@ -1,4 +1,7 @@
 #include "GameEffects/Effects/UnitProgression.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
@@ -219,20 +222,22 @@ bool AdjustUnitRelicUponDeath::Remove(Simulation::UnitProgression::Unit& unit) c
 }
 
 // Linux XP2 RVA 0x2369930
-bool GrantAbility::Initialize(Simulation::UnitProgression::Id ability_type) {
-    ability = ability_type;
+bool GrantAbility::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ability = GameCore::UnitAbilityTypes(
+        args.GetDefinitionIndex("AbilityType", GameCore::Definitions::GetUnitAbilityDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23699a0
-bool GrantAbility::Apply(Simulation::UnitProgression::Unit& unit, GameCore::Unit::Upgrade::Manager& manager) const {
-    manager.AddAbilityCount(unit, ability);
+bool GrantAbility::Apply(UnitReference unit) {
+    unit->AddAbilityCount(m_Ability);
     return true;
 }
 
 // Linux XP2 RVA 0x23699c0
-bool GrantAbility::Remove(Simulation::UnitProgression::Unit& unit, GameCore::Unit::Upgrade::Manager& manager) const {
-    manager.RemoveAbilityCount(unit, ability);
+bool GrantAbility::Remove(UnitReference unit) {
+    unit->RemoveAbilityCount(m_Ability);
     return true;
 }
 
@@ -545,21 +550,6 @@ const char* GrantAbility::GetTypeName() { return "EFFECT_GRANT_ABILITY"; }
 
 // Linux XP2 RVA 0x2369920
 void GrantAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e19a0
-void GrantAbility::Construct() {
-    /* XP2 assembly
-    0x24e19a0: push   rbx
-    0x24e19a1: mov    rbx,rdi
-    0x24e19a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24e19a9: mov    rax,QWORD PTR [rip+0x163c280]        # 3b1dc30 <vtable for GameEffects::Effects::GrantAbility+0xd6140>
-    0x24e19b0: add    rax,0x10
-    0x24e19b4: mov    QWORD PTR [rbx],rax
-    0x24e19b7: pop    rbx
-    0x24e19b8: ret
-    */
-    ::xp2::unimplemented(0x24e19a0);
-}
 
 // Linux XP2 RVA 0x236c770
 const char* GrantPromotion::GetTypeName() { return "EFFECT_GRANT_PROMOTION"; }

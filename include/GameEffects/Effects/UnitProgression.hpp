@@ -163,18 +163,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2434330
-struct GrantAbility {
-    Simulation::UnitProgression::Id ability = -1;
-    bool Initialize(Simulation::UnitProgression::Id ability_type = -1);
-    bool Apply(Simulation::UnitProgression::Unit&, GameCore::Unit::Upgrade::Manager&) const;
-    bool Remove(Simulation::UnitProgression::Unit&, GameCore::Unit::Upgrade::Manager&) const;
+// Linux XP2 RVA 0x2434330 0x24e19a0
+struct GrantAbility : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e19a0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::UnitAbilityTypes m_Ability;
 };
 
 // Linux XP2 RVA 0x2434790 0x24347c0

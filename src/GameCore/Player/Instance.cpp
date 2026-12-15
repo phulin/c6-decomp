@@ -913,6 +913,7 @@ void clear_permissions(GameCore::Player::Instance& player) {
     player.avoided_events.clear();
     player.foreign_continent_units.clear();
     player.naval_districts.clear();
+    player.allowed_project_fallback = 0;
     player.allowed_projects.assign(counts.projects, 0);
     player.chop_behaviors.clear();
 }
@@ -1187,6 +1188,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
     const auto agendas = counts.random_agendas + counts.historical_agendas;
     player.agendas.assign(agendas, -1);
     player.agenda_visibility.assign(agendas, -1);
+    player.allowed_project_fallback = 0;
     player.allowed_projects.assign(counts.projects, 0);
     player.chop_behaviors.clear();
     player.additional_pillage.clear();

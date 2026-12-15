@@ -631,6 +631,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     Simulation::Initialization::PlayerModifiers modifiers{};
     std::vector<Simulation::Initialization::Id> terrain_work_impassable, random_event_no_unit_damage, opposing_damage;
     std::vector<Simulation::Initialization::Id> agendas, agenda_visibility, allowed_projects, hut_replacements;
+    int allowed_project_fallback = 0;
     std::vector<Simulation::Initialization::Id> allowed_improvements, avoided_events, foreign_continent_units, naval_districts;
     std::array<Simulation::Initialization::Id, 4> co2_reductions{};
     struct Chop { Simulation::Initialization::Id feature; bool ban; Simulation::Initialization::Id yield, amount; };
@@ -757,9 +758,16 @@ struct Instance : Simulation::Initialization::StartingValues {
     [[nodiscard]] bool IsValid(const GameCore::Configuration::Game::Instance&) const;
     void ChangeTerrainWorkImpassable(Simulation::Initialization::Id amount, Simulation::Initialization::Id terrain);
     void ChangeCO2GenerationReduction(Simulation::Initialization::Id usage, Simulation::Initialization::Id amount);
-    [[nodiscard]] bool GetAvoidedRandomEvents(Simulation::Initialization::Id type) const;
-    void SetAvoidedRandomEvents(Simulation::Initialization::Id type);
-    void RemoveAvoidedRandomEvents(Simulation::Initialization::Id type);
+    [[nodiscard]] bool GetAvoidedRandomEvents(RandomEventTypes type) const;
+    void SetAvoidedRandomEvents(RandomEventTypes);
+    void RemoveAvoidedRandomEvents(RandomEventTypes);
+    void AddSpecialAllowedProject(ProjectTypes);
+    void RemoveSpecialAllowedProject(ProjectTypes);
+    [[nodiscard]] bool GetSpecialAllowedProject(ProjectTypes) const;
+    void SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes);
+    void RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes);
+    void SetDistrictAddNavalUnits(DistrictTypes);
+    void RemoveDistrictAddNavalUnits(DistrictTypes);
     // Accept both raw event hashes and already resolved indices.
     using EventIndex = std::function<Simulation::Initialization::Id(Simulation::Initialization::Id)>;
     [[nodiscard]] bool GetRandomEventNoUnitDamage(Simulation::Initialization::Id event, const EventIndex& = {}) const;

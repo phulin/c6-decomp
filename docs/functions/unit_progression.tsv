@@ -40,9 +40,9 @@ rva	implementation	test	status	limits
 0x235be40	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Initialize	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Resolved effect arguments.
 0x235bf10	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Remove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
 0x235bf20	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
-0x2369930	GameEffects::Effects::GrantAbility::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
-0x23699a0	GameEffects::Effects::GrantAbility::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
-0x23699c0	GameEffects::Effects::GrantAbility::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
+0x2369930	GameEffects::Effects::GrantAbility::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	AbilityType in GetUnitAbilityDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
+0x23699a0	GameEffects::Effects::GrantAbility::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
+0x23699c0	GameEffects::Effects::GrantAbility::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x236c7c0	GameEffects::Effects::GrantPromotion::Initialize	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	Resolved promotion indices in argument order, up to 32.
 0x236c890	GameEffects::Effects::GrantPromotion::Apply	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	Bound promotion definitions and experience.
 0x236c900	GameEffects::Effects::GrantPromotion::Remove	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	-

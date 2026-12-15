@@ -1,5 +1,6 @@
 #pragma once
 #include "GameEffects/Effects/Attachment.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -139,18 +140,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437f40
-struct AdjustPlayerRandomEventsAvoided {
-    Simulation::PlayerEffects::Id event = -1;
-    bool Initialize(const Simulation::PlayerEffects::Arguments&);
-    bool Apply(GameCore::Player::Instance&) const;
-    bool Remove(GameCore::Player::Instance&) const;
+// Linux XP2 RVA 0x2437f40 0x26025d0
+struct AdjustPlayerRandomEventsAvoided : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26025d0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::RandomEventTypes m_Event;
 };
 
 // Linux XP2 RVA 0x24380c0

@@ -1,8 +1,43 @@
 #include "GameEffects/Effects/PlayerGrants.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Types/Functions.hpp"
+#include "GameCore/IndexList.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Project.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
 #include <algorithm>
+
+namespace GameCore::Player {
+
+// Linux XP2 RVA 0x2b320e0
+void Instance::AddSpecialAllowedProject(ProjectTypes project) {
+    auto& count = GameCore::IndexList<int>::At(allowed_projects, int(Types::GetIndex(project)), allowed_project_fallback);
+    count = int(std::uint32_t(count) + 1);
+}
+
+// Linux XP2 RVA 0x2b32110
+void Instance::RemoveSpecialAllowedProject(ProjectTypes project) {
+    auto& count = GameCore::IndexList<int>::At(allowed_projects, int(Types::GetIndex(project)), allowed_project_fallback);
+    count = int(std::uint32_t(count) - 1);
+    if (GameCore::IndexList<int>::At(allowed_projects, int(Types::GetIndex(project)), allowed_project_fallback)) return;
+    auto* cities = EditCities();
+    if (!cities) return;
+    Simulation::PlayerEffects::Grants grants{*this};
+    grants.report_order = roster->player.world.city_rules.at(roster->player.owner).report_order;
+    for (auto it = cities->Begin(); it != cities->End(); ++it)
+        grants.RemoveProject(it->second.EditBuildQueue(), int(project));
+}
+
+// Linux XP2 RVA 0x2b321f0
+bool Instance::GetSpecialAllowedProject(ProjectTypes project) const {
+    return GameCore::IndexList<int>::At(allowed_projects, int(Types::GetIndex(project)), allowed_project_fallback) > 0;
+}
+
+} // namespace GameCore::Player
 
 namespace Simulation::PlayerEffects {
 
@@ -10,13 +45,11 @@ void Grants::Bind(ProjectProduction& work) {
     work.allowed = [this](Id index) { return GetSpecialAllowedProject(index); };
 }
 
-// Linux XP2 RVA 0x2b320e0
 void Grants::AddSpecialAllowedProject(Id project) {
     auto& count = player.allowed_projects.at(project_index ? project_index(project) : project);
     count = static_cast<Id>(static_cast<Hash>(count) + 1);
 }
 
-// Linux XP2 RVA 0x2b32110
 void Grants::RemoveSpecialAllowedProject(Id project) {
     auto& count = player.allowed_projects.at(project_index ? project_index(project) : project);
     count = static_cast<Id>(static_cast<Hash>(count) - 1);
@@ -24,7 +57,6 @@ void Grants::RemoveSpecialAllowedProject(Id project) {
     for (Id id : player.city_order) RemoveProject(city(id), project);
 }
 
-// Linux XP2 RVA 0x2b321f0
 bool Grants::GetSpecialAllowedProject(Id project) const {
     return player.allowed_projects.at(project_index ? project_index(project) : project) > 0;
 }
@@ -139,20 +171,22 @@ std::vector<Id> Grants::GetAdditionalPillagingPlunderTypesDistrict(Id district) 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23440a0
-bool AddPlayerProjectAvailability::Initialize(const Simulation::PlayerEffects::GrantArguments& args) {
-    project = args.project;
+bool AddPlayerProjectAvailability::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProjectType = GameCore::ProjectTypes(
+        args.GetDefinitionIndex("ProjectType", GameCore::Definitions::GetProjectDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2344110
-bool AddPlayerProjectAvailability::Apply(Simulation::PlayerEffects::Grants& target) const {
-    target.AddSpecialAllowedProject(project);
+bool AddPlayerProjectAvailability::Apply(PlayerReference player) {
+    player->AddSpecialAllowedProject(m_ProjectType);
     return true;
 }
 
 // Linux XP2 RVA 0x2344130
-bool AddPlayerProjectAvailability::Remove(Simulation::PlayerEffects::Grants& target) const {
-    target.RemoveSpecialAllowedProject(project);
+bool AddPlayerProjectAvailability::Remove(PlayerReference player) {
+    player->RemoveSpecialAllowedProject(m_ProjectType);
     return true;
 }
 
@@ -268,21 +302,6 @@ const char* AddPlayerProjectAvailability::GetTypeName() { return "EFFECT_ADD_PLA
 
 // Linux XP2 RVA 0x2344090
 void AddPlayerProjectAvailability::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246a560
-void AddPlayerProjectAvailability::Construct() {
-    /* XP2 assembly
-    0x246a560: push   rbx
-    0x246a561: mov    rbx,rdi
-    0x246a564: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x246a569: mov    rax,QWORD PTR [rip+0x169fe20]        # 3b0a390 <vtable for GameEffects::Effects::AddPlayerProjectAvailability+0xd0778>
-    0x246a570: add    rax,0x10
-    0x246a574: mov    QWORD PTR [rbx],rax
-    0x246a577: pop    rbx
-    0x246a578: ret
-    */
-    ::xp2::unimplemented(0x246a560);
-}
 
 // Linux XP2 RVA 0x23cccc0
 const char* AdjustAdditionalPillaging::GetTypeName() { return "EFFECT_ADJUST_ADDITIONAL_PILLAGING"; }

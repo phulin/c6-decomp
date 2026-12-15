@@ -1,4 +1,7 @@
 #include "GameEffects/Instance.hpp"
+#include "CityProductionFixture.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameCore/Unit/CombatModifiers.hpp"
 #include "GameEffects/Effects/UnitCombat.hpp"
@@ -146,58 +149,53 @@ void range_and_walls() {
     check(range.Initialize(-257) && range.Apply(f.unit) && a.GetRange() == high - 1 &&
           range.Remove(f.unit) && a.GetRange() == low && range.Initialize() && !range.amount,
           "attack range floors the Q8 amount and wraps both writes");
-
-    const RangedOperations::PromotionClasses classes{{0xf0001234, 0x10002}};
-    GameEffects::Effects::AdjustUnitBypassWallsPromotionClass bypass;
-    GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass attack;
-    check(bypass.Initialize() && attack.Initialize() && bypass.Apply(a, classes) && attack.Apply(a, classes) &&
-          !a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
-          "missing promotion classes have no effect");
-    check(bypass.Initialize(1) && attack.Initialize(0) && bypass.Apply(a, classes) &&
-          attack.Apply(a, classes) && bypass.Apply(a, classes) && attack.Apply(a, classes) &&
-          bypass.Remove(a, classes) && attack.Remove(a, classes) &&
-          a.HasBypassWallsPromotionClass(0x10002, classes) && a.HasEnableWallAttackPromotionClass(0, classes) &&
-          !a.IsBypassWalls() && !a.IsEnableWallAttack(), "class counters stack independently of flags");
-    check(bypass.Remove(a, classes) && attack.Remove(a, classes) &&
-          !a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
-          "last grant removed");
 }
 
 void wall_classes() {
+    using GameCore::UnitPromotionClassTypes;
+    auto live = std::make_unique<Test::CityProductionFixture>();
+    auto& defs = const_cast<GameCore::Definition::UnitPromotionClassCollection&>(
+        GameCore::Definitions::GetUnitPromotionClassDefinitions());
+    for (auto hash : {0xf0001234u, 0x10002u}) {
+        auto row = std::make_unique<GameCore::Definition::UnitPromotionClass>();
+        row->SetCollectionIndex(defs.size());
+        row->m_PromotionClassTypeHash = hash;
+        defs.push_back(std::move(row));
+    }
     Fixture f;
     auto& a = f.actor;
     const RangedOperations::PromotionClasses classes{{0xf0001234, 0x10002}};
-    a.AddBypassWallsPromotionClass(9, classes);
-    a.AddEnableWallAttackPromotionClass(9, classes);
+    f.unit.AddBypassWallsPromotionClass(UnitPromotionClassTypes(9));
+    f.unit.AddEnableWallAttackPromotionClass(UnitPromotionClassTypes(9));
     check(!a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
           "unknown classes ignored");
-    a.AddBypassWallsPromotionClass(0, classes);
-    a.AddBypassWallsPromotionClass(0xf0001234, classes);
-    a.AddEnableWallAttackPromotionClass(1, classes);
-    a.AddEnableWallAttackPromotionClass(0x10002, classes);
+    f.unit.AddBypassWallsPromotionClass(UnitPromotionClassTypes(0));
+    f.unit.AddBypassWallsPromotionClass(UnitPromotionClassTypes(0xf0001234));
+    f.unit.AddEnableWallAttackPromotionClass(UnitPromotionClassTypes(1));
+    f.unit.AddEnableWallAttackPromotionClass(UnitPromotionClassTypes(0x10002));
     check(a.bypass_classes.at(0xf0001234) == 2 && a.wall_attack_classes.at(0x10002) == 2 &&
           a.HasAnyBypassWallsPromotionClass() && a.HasAnyEnableWallAttackPromotionClass(),
           "index and hash share each count");
-    a.RemoveBypassWallsPromotionClass(0, classes);
-    a.RemoveEnableWallAttackPromotionClass(0x10002, classes);
-    a.RemoveBypassWallsPromotionClass(9, classes);
-    a.RemoveEnableWallAttackPromotionClass(0, classes);
+    f.unit.RemoveBypassWallsPromotionClass(UnitPromotionClassTypes(0));
+    f.unit.RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes(0x10002));
+    f.unit.RemoveBypassWallsPromotionClass(UnitPromotionClassTypes(9));
+    f.unit.RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes(0));
     check(a.HasBypassWallsPromotionClass(0, classes) && a.HasEnableWallAttackPromotionClass(1, classes),
           "partial removals retain both classes");
-    a.RemoveBypassWallsPromotionClass(0xf0001234, classes);
-    a.RemoveEnableWallAttackPromotionClass(1, classes);
+    f.unit.RemoveBypassWallsPromotionClass(UnitPromotionClassTypes(0xf0001234));
+    f.unit.RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes(1));
     check(!a.HasAnyBypassWallsPromotionClass() && !a.HasAnyEnableWallAttackPromotionClass(),
           "last removal erases the key");
 
     for (int i = 0; i < 256; ++i) {
-        a.AddBypassWallsPromotionClass(0, classes);
-        a.AddEnableWallAttackPromotionClass(1, classes);
+        f.unit.AddBypassWallsPromotionClass(UnitPromotionClassTypes(0));
+        f.unit.AddEnableWallAttackPromotionClass(UnitPromotionClassTypes(1));
     }
     check(a.bypass_classes.at(0xf0001234) == 0 && a.wall_attack_classes.at(0x10002) == 0 &&
           a.HasAnyBypassWallsPromotionClass() && a.HasAnyEnableWallAttackPromotionClass(),
           "wrapping byte increment retains zero keys");
-    a.RemoveBypassWallsPromotionClass(0, classes);
-    a.RemoveEnableWallAttackPromotionClass(1, classes);
+    f.unit.RemoveBypassWallsPromotionClass(UnitPromotionClassTypes(0));
+    f.unit.RemoveEnableWallAttackPromotionClass(UnitPromotionClassTypes(1));
     check(a.bypass_classes.at(0xf0001234) == 255 && a.wall_attack_classes.at(0x10002) == 255,
           "zero count decrements to 255");
 }
