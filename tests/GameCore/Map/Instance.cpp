@@ -722,6 +722,18 @@ void storage() {
     tile.SetPlotYieldEffect(id);
     check(cities.GetPlotYieldData(7) && cities.GetPlotYieldData(7) == f.cities.GetPlotYields(id),
           "live effect lookup");
+    const auto* data = cities.GetPlotYieldData(7);
+    check(data->GetCity() == &city && data->GetPlot() == w.BorrowPlot(7) &&
+          data->GetPlotIndex() == 7 && data->GetPlotLocation() == p.location,
+          "yield data borrows the original city and stable map plot");
+    auto geometry = p;
+    geometry.index = 999;
+    const GameCore::Map::Plot::Instance plot_view{f.terrain, geometry};
+    const GameEffects::PlotYieldData borrowed{&plot_view, &city, GameCore::ImprovementTypes(-1)};
+    check(borrowed.GetPlotIndex() == 7, "lookup uses coordinates in the plot's map");
+    geometry.location = f.map.GetPlot(8)->location;
+    check(borrowed.GetPlotIndex() == 8 && borrowed.GetPlotLocation() == geometry.location,
+          "borrowed location changes remain visible");
     f.cities.yield_rules = nullptr;
     check(!cities.GetPlotYieldData(7), "unbound effects");
     f.cities.yield_rules = &f.yields;

@@ -1,5 +1,6 @@
 #include "EffectOwnerFixture.hpp"
 #include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/Functions.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -235,7 +236,9 @@ void city_events() {
     check(f.system.GetAllModifiers().size() == 5 && f.count(f.objects.MakeObject(&f.city)) == 1, "project uses city");
     auto generic = f.objects.pool.Share(std::make_shared<CitySubject>(f.city.GetComponentID()));
     f.system.AttachModifier(generic, "A", true);
-    e.OnCityDestroyed_DetachGameEffects(&f.city);
+    auto* city = GameEffects::MakeCityReference(&f.city);
+    check(city == &f.city && !GameEffects::MakeCityReference(nullptr), "city event conversion preserves identity and null");
+    e.OnCityDestroyed_DetachGameEffects(city);
     check(f.system.GetAllModifiers().size() == 1 && f.count(f.objects.MakeAbility(&f.unit, 0)) == 1 &&
           !f.count(generic),
           "city cleanup includes districts, buildings, improvements and projects");

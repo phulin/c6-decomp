@@ -1036,7 +1036,7 @@ void test_placement() {
     territory.center_district = -1;
     // 0x2a59103 destroys the failed city after it has acquired the center.
     check(!territory.Create(0, {}, center, false) && !replaced.tile(center).purchased &&
-          !replaced.tile(center).yield_effect && territory.yield_effects.empty() &&
+          !replaced.tile(center).yield_effect && territory.PlotModifiers().GetCollection().empty() &&
           territory.players.at(0).cities.contains(previous->key.id),
           "failed center placement clears the failed city's acquisitions");
 
@@ -1150,7 +1150,8 @@ void test_live_buyable() {
     rules.plots[499].feature = -1;
     east.terrain = east.resource = west.feature = -1;
     rules.features.changes[500] = {2};
-    GameEffects::PlotYieldData effect{{{5, 2}}};
+    GameEffects::PlotYieldData effect{nullptr, nullptr, GameCore::ImprovementTypes(-1)};
+    effect.ChangePlotYield(GameCore::YieldTypes(5), 2);
     east.effects = &effect;
     check(choices() == std::vector<Id>{500, 504}, "all yield types and non-natural effects");
     rules.climate.droughts = {PlotYield::Drought{1, true, {500}}};
@@ -1338,7 +1339,7 @@ void test_city_plots() {
         check(handle == 1 && f.tile(center).attributes == handle &&
               plots.GetWorkingCityID(center) == WorkerCityID{0, worker.key.id + 0x10000} &&
               plots.EditWorkingCity(center) == &worker && plots.EditPurchasedByCity(center) == &buyer &&
-              f.tile(center).valid_domains == 22 && w.yield_effects.size() == 1,
+              f.tile(center).valid_domains == 22 && w.PlotModifiers().GetCollection().size() == 1,
               "purchase establishes owner, working ID resolves a different live slot");
         plots.SetWorkingCity(center, {0, UINT32_MAX});
         check(!plots.EditWorkingCity(center) && plots.EditPurchasedByCity(center) == &buyer,
@@ -1349,13 +1350,13 @@ void test_city_plots() {
         plots.SetPurchasedByCity(off_axis, worker.key);
         plots.Clear(2, 3);
         check(!plots.EditPurchasedByCity(diagonal) && plots.EditPurchasedByCity(off_axis) == &worker &&
-              w.yield_effects.size() == 2, "XP2 coordinate clear passes x twice");
+              w.PlotModifiers().GetCollection().size() == 2, "XP2 coordinate clear passes x twice");
         std::vector<Id> removed;
         w.owner_report = [&](PlotCoord location, Id) { removed.push_back(f.map.GetPlotIndex(location)); };
         const auto other = f.map.GetPlotIndex(off_axis);
         plots.Clear(GameCore::Map::CityPlotArray{-1, other, other, 999999, plot->index});
         check(removed == std::vector<Id>{other, plot->index} && !f.tile(center).HasCityAttributes() &&
-              w.yield_effects.empty() && !plots.EditPurchasedByCity(center) && !plots.EditWorkingCity(center),
+              w.PlotModifiers().GetCollection().empty() && !plots.EditPurchasedByCity(center) && !plots.EditWorkingCity(center),
               "indexed clear skips missing plots, releases effects and reports changes in input order");
         plots.SetWorkingCity(center, worker.key);
         check(f.tile(center).attributes == handle && !plots.EditWorkingCity(center),
@@ -1389,14 +1390,13 @@ void test_ownership() {
         events += 'S';
     };
     w.yield_added = [&](const auto& effect) {
-        check(w.yield_effects.back().id == effect.id && effect.plot == 502, "yield appended before add signal");
-        const auto& data = effect.object->data;
-        check(data.GetPlot() == plot && data.GetPlotIndex(f.map) == 502 &&
-              data.GetPlotLocation() == center, "yield subject bound before publication");
+        check(w.PlotModifiers().GetCollection().back().id == effect.id && effect.plot == 502, "yield appended before add signal");
+        check(effect.object->GetPlot() == plot && effect.object->GetPlotIndex() == 502 &&
+              effect.object->GetPlotLocation() == center && effect.object->data.GetCity()->key == effect.city, "yield subject bound before publication");
         events += '+';
     };
     w.yield_destroyed = [&](const auto& effect) {
-        check(std::ranges::count(w.yield_effects, effect.id, &PlotYieldEffect::id) == 0,
+        check(std::ranges::count(w.PlotModifiers().GetCollection(), effect.id, &PlotYieldEffect::id) == 0,
               "yield erased before destruction");
         events += '-';
     };
@@ -1413,7 +1413,7 @@ void test_ownership() {
     check(events == "RS+" && sight.empty(), "unchanged owner and city");
     w.SetPurchasedByCity(center, 0, next);
     check(events == "RS+RS+-" && sight.empty() && tile.purchased == second_city.key &&
-          tile.working == first_city.key && tile.yield_effect == 2 && w.yield_effects.size() == 1,
+          tile.working == first_city.key && tile.yield_effect == 2 && w.PlotModifiers().GetCollection().size() == 1,
           "same owner changes city and replaces yield before changing worker city");
     tile.SetWorkingCity(1, next);
     check(tile.working == second_city.key, "only the working ID changes");
@@ -1422,11 +1422,11 @@ void test_ownership() {
           sight == std::vector<Id>{-502, -547, -503, -459, -458, -501, -546,
                                      502, 547, 503, 459, 458, 501, 546}, "transfer removes then adds sight");
     const Hash id = w.AddPlotYields(*plot, foreign, 3);
-    check(id == 3 && w.yield_effects.back().city == foreign.key &&
-          w.yield_effects.back().improvement == 3, "ordered effect parameters");
+    check(id == 3 && w.PlotModifiers().GetCollection().back().city == foreign.key &&
+          w.PlotModifiers().GetCollection().back().improvement == 3, "ordered effect parameters");
     w.RemovePlotYields(4);
     w.RemovePlotYields(id);
-    check(events == "RS+RS+-RS+-" && w.yield_effects.size() == 1, "remove only matching object");
+    check(events == "RS+RS+-RS+-" && w.PlotModifiers().GetCollection().size() == 1, "remove only matching object");
     w.SetOwner(*plot, -1, init::none);
     check(!tile.purchased && !tile.working && !tile.valid_domains && !tile.yield_effect &&
           events == "RS+RS+-RS+--RS", "clear ownership and city attributes");
@@ -1660,7 +1660,7 @@ void test_attributes() {
           "release once and reuse sparse slots");
     auto& city = *w.Create(0, {});
     w.SetPurchasedByCity(a.location, 0, 0x12340000);
-    check(tile.purchased == WorkerCityID{0, 0x12340000} && w.yield_effects.back().city == city.key,
+    check(tile.purchased == WorkerCityID{0, 0x12340000} && w.PlotModifiers().GetCollection().back().city == city.key,
           "stored requested generation and resolved city slot are distinct");
     std::string events;
     w.yield_destroyed = [&](const auto&) {
@@ -1671,7 +1671,7 @@ void test_attributes() {
     w.owner_signal = [&](auto, auto, auto) { events += 'S'; };
     w.SetOwner(a, 65, next);
     w.SetOwner(a, 65, first);
-    check(events == "DRS" && !tile.HasCityAttributes() && w.yield_effects.empty(),
+    check(events == "DRS" && !tile.HasCityAttributes() && w.PlotModifiers().GetCollection().empty(),
           "invalid player normalizes to no owner and repeated clear is inert");
 }
 
@@ -1686,13 +1686,13 @@ void test_yield_interfaces() {
           "registry starts with an empty signal");
     auto& bindings = world.PlotModifiers();
     check(bindings.system == &system && bindings.GetCollectionItemAddedEvent().Empty() &&
-          bindings.GetCollection(world).empty() && !world.yield_serial, "initial plot yield registry");
+          bindings.GetCollection().empty() && !world.yield_serial, "initial plot yield registry");
     const auto& p = *f.map.GetPlot(center);
     auto& tile = f.tile(center);
     auto& first_city = *world.Create(0, {});
     auto& second_city = *world.Create(0, {});
     const auto handle = world.AddPlotYields(p, first_city, 2);
-    auto subject = world.yield_effects.front().object;
+    auto subject = world.PlotModifiers().GetCollection().front().object;
     auto& object = *subject;
     static_assert(sizeof(Modifiers::ObjectTypeId) == sizeof(GameEffects::ModifierObjectTypeId));
     const GameEffects::Objects::ModifierObject& modifier = object;
@@ -1735,7 +1735,8 @@ void test_yield_interfaces() {
     check(object.GetPlayer() == &f.game.players[0] && object.EditPlayer() == object.GetPlayer() &&
           object.GetTeam() == GameCore::TeamTypes(4) && object.GetTeamPlayers() == &members, "improvement owner and roster");
     tile.purchased = second_city.key;
-    check(object.GetCity() == &second_city && object.EditCity() == &second_city,
+    check(object.GetCity() == &second_city && object.EditCity() == &second_city &&
+          bindings.GetPlotYields(handle)->GetCity() == &first_city,
           "current purchasing city differs from preview");
     GameEffects::Collections::CityPlotYields local(world);
     GameEffects::Collections::PlayerPlotYields empire(world);
@@ -1747,7 +1748,7 @@ void test_yield_interfaces() {
     f.game.player_to_index[0] = -1;
     check(!object.GetCity() && !object.EditCity() && !object.EditPlayer() && !object.GetPlayer() &&
           !object.GetTeamPlayers() && !local.ObjectRelevant(subject), "stale city generation and player slot");
-    GameEffects::Objects::PlotYields empty{world, -1, first_city.key, -1};
+    GameEffects::Objects::PlotYields empty{world, -1, &first_city, -1};
     check(!empty.GetPlot() && empty.GetPlotIndex() == -1 && empty.GetPlotLocation() == PlotCoord::Default() &&
           !empty.GetCity() && !empty.EditCity() && empty.GetCityComponentId().IsInvalid(),
           "null plot fallback");
@@ -1760,21 +1761,21 @@ void test_yield_objects() {
     auto& tile = f.tile(center);
     const auto& city = *w.Create(0, {});
     tile.improvement_owner = 1;
-    auto object = std::make_shared<GameEffects::Objects::PlotYields>(w, p.index, city.key, 4);
+    auto object = std::make_shared<GameEffects::Objects::PlotYields>(w, p.index, &city, 4);
     check(object->IsTemporary() && object->IsFixedLocation(), "plot yields use temporary fixed-location objects");
-    check(object->temporary && object->plot == 502 && object->city == city.key &&
-          object->improvement == 4 && object->data.changes.empty() && int(object->GetPlayerId()) == 1 &&
+    check(object->temporary && object->plot == 502 && object->data.GetCity() == &city &&
+          int(object->data.GetImprovementOverride()) == 4 && object->data.GetPlotYields().empty() && int(object->GetPlayerId()) == 1 &&
           object->GetCityComponentId().IsInvalid(), "temporary subject reads improvement owner on unowned land");
     w.SetOwner(p, 0, first);
     check(int(object->GetPlayerId()) == 0 && object->GetCityComponentId() == city.GetComponentID(), "live ownership interfaces");
-    object->ChangePlotYield(3, INT32_MAX);
-    object->ChangePlotYield(3, 1);
-    object->ChangePlotYield(1, 0);
-    check(object->data.changes.size() == 2 && object->data.GetPlotYield(3) == INT32_MIN &&
-          object->data.changes[1].yield == 1, "wrap, first match and zero row retained");
+    object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(3), INT32_MAX);
+    object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(3), 1);
+    object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(1), 0);
+    check(object->data.GetPlotYields().size() == 2 && object->data.GetPlotYield(GameCore::YieldTypes(3)) == INT32_MIN &&
+          std::get<0>(object->data.GetPlotYields()[1]) == GameCore::YieldTypes(1), "wrap, first match and zero row retained");
     GameEffects::Effects::AdjustPlotYield rule, empty, mismatch;
     const auto plain = std::make_shared<GameEffects::Objects::ModifierObject>(12);
-    GameEffects::Objects::PlotYields same{w, 0, city.key, -1};
+    GameEffects::Objects::PlotYields same{w, 0, &city, -1};
     object->SetInstanceId(12);
     check(!object->Equal(*plain) && !object->Equal(same), "yield identity includes object type and instance ID");
     same.SetInstanceId(12);
@@ -1783,15 +1784,21 @@ void test_yield_objects() {
           !mismatch.Initialize(std::array{256, 512}, std::array{1, 2, 3}) &&
           rule.Initialize(std::array{511, -257, 512}, std::array{0, 1, 0}) &&
           !rule.Apply(plain, 1) && !rule.Remove(plain, 1), "reject invalid cardinalities and interfaces");
-    check(rule.Apply(object, 2) && object->data.GetPlotYield(0) == 3 &&
-          object->data.GetPlotYield(1) == -2 && rule.Remove(object, 2) &&
-          !object->data.GetPlotYield(0) && !object->data.GetPlotYield(1),
+    check(rule.Apply(object, 2) && object->data.GetPlotYield(GameCore::YieldTypes(0)) == 3 &&
+          object->data.GetPlotYield(GameCore::YieldTypes(1)) == -2 && rule.Remove(object, 2) &&
+          !object->data.GetPlotYield(GameCore::YieldTypes(0)) && !object->data.GetPlotYield(GameCore::YieldTypes(1)),
           "arithmetic Q8 shifts, duplicate references and inverse removal");
     const auto id = w.AddPlotYields(p, city, 4);
-    check(id == 1 && w.GetPlotYields(id) == &w.yield_effects.back().object->data &&
-          w.yield_effects.back().object->GetInstanceId() == 1 && !w.GetPlotYields(2), "live handle lookup");
+    check(id == 1 && w.GetPlotYields(id) == &w.PlotModifiers().GetCollection().back().object->data &&
+          w.PlotModifiers().GetCollection().back().object->GetInstanceId() == 1 && !w.GetPlotYields(2), "live handle lookup");
     w.RemovePlotYields(id);
     check(!w.GetPlotYields(id), "removed handle no longer resolves");
+    auto temporary = std::make_unique<GameEffects::Objects::PlotYields>(w, p.index, &city, 4);
+    temporary->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(1), 2);
+    std::unique_ptr<GameEffects::Objects::ModifierObject> disposable = std::move(temporary);
+    disposable.reset();
+    check(object->data.GetCity() == &city && object->GetPlot() == &p,
+          "virtual deletion leaves borrowed city and plot alive");
 }
 
 void test_remove_all_yields() {
@@ -1808,7 +1815,7 @@ void test_remove_all_yields() {
     });
     const auto first_id = w.AddPlotYields(p, city, 1);
     const auto second_id = w.AddPlotYields(p, city, 2);
-    const auto& collection = registry.GetCollection(w);
+    const auto& collection = registry.GetCollection();
     check(collection.size() == 2 && changes == std::vector<Id>{1, 2}, "published collection");
     collection.front().object->GetOnDestroyed().Subscribe([&](const auto&) {
         check(collection.empty() && !w.GetPlotYields(first_id) && !w.GetPlotYields(second_id),
@@ -1860,7 +1867,7 @@ void test_yield_collections() {
         int hits = 0;
         player->GetOnItemsAddedOrRemoved().Subscribe([&](const auto&, bool) { ++hits; });
         const auto old_owner = std::exchange(w.plots.at(0).owner, 0);
-        auto item = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, city.key, -1);
+        auto item = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, &city, -1);
         added.Emit(item);
         check(hits == 1, "one player event after rebinding");
         player.reset();
@@ -1874,12 +1881,25 @@ void test_yield_collections() {
         w.plots.at(0).owner = old_owner;
     }
     check(added.Empty(), "virtual deletion detaches plot yield event");
+    {
+        std::weak_ptr<GameEffects::PlotYields> registry;
+        std::unique_ptr<GameEffects::Collections::SinglePlotYields> observer;
+        {
+            auto other_world = std::make_unique<Fixture>();
+            observer = std::make_unique<GameEffects::Collections::SinglePlotYields>(other_world->w);
+            check(observer->Initialize(owner), "bind short-lived world's plot signal");
+            registry = other_world->w.plot_modifiers;
+        }
+        check(!registry.expired(), "bound message handle retains the registry");
+        observer.reset();
+        check(registry.expired(), "unsubscription releases the registry");
+    }
     auto local = std::make_shared<GameEffects::Collections::CityPlotYields>(w);
     auto empire = std::make_shared<GameEffects::Collections::PlayerPlotYields>(w);
     auto single = std::make_shared<GameEffects::Collections::SinglePlotYields>(w);
     check(!local->OnInitialize() && !empire->OnInitialize() && single->OnInitialize(),
           "missing interfaces reject city and player, plot retains index zero");
-    auto zero = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, city.key, -1);
+    auto zero = std::make_shared<GameEffects::Objects::PlotYields>(w, 0, &city, -1);
     check(single->ObjectRelevant(zero), "default plot zero");
     single->plot = [](const auto&) { return -1; };
     check(!single->Initialize(owner), "negative single plot rejected");
@@ -1896,7 +1916,7 @@ void test_yield_collections() {
     GameEffects::ModifierSystem system;
     w.PlotModifiers().system = &system;
     w.SetPurchasedByCity(center, 0, first);
-    const auto old = w.yield_effects.front().object;
+    const auto old = w.PlotModifiers().GetCollection().front().object;
     check(local->ObjectRelevant(old) && empire->ObjectRelevant(old) && single->ObjectRelevant(old) &&
           !local->ObjectRelevant(owner) && !empire->ObjectRelevant(owner) && !single->ObjectRelevant(owner),
           "match current ownership, player and plot interfaces");
@@ -1936,20 +1956,44 @@ void test_yield_collections() {
     const auto attached = system.AttachModifier(owner, "territory", true);
     check(!attached.code && attached.modifier && attached.modifier->IsActivated(), "attach plot effect");
     auto& modifier = *attached.modifier;
+    auto& registry = w.PlotModifiers();
+    const auto snapshot = registry.GetModifiers(1);
+    check(snapshot.size() == 1 && snapshot.front() == attached.modifier &&
+          registry.GetModifiers(0).empty() && registry.GetModifiers(UINT32_MAX).empty(),
+          "typed affecting modifier and missing unsigned handles");
+    {
+        auto extra = system.AttachModifier(owner, "territory", true);
+        auto both = registry.GetModifiers(1);
+        check(extra.modifier && both == GameEffects::ModifierReferenceList{extra.modifier, attached.modifier} &&
+              rules.GetYield(p, 1, 0) == 4, "affected order differs from attachment order");
+        system.ClearModifier(extra.modifier);
+        extra.modifier.reset();
+        check(registry.GetModifiers(1) == GameEffects::ModifierReferenceList{nullptr, attached.modifier} &&
+              both.front()->IsActivated(), "an outstanding list retains the removed instance and its affected slot");
+    }
+    check(registry.GetModifiers(1) == snapshot, "last reference release removes the extra yield");
+    bool preview = false;
+    w.yield_added = [&](const auto& effect) {
+        const auto active = registry.GetModifiers(effect.id);
+        preview = effect.id == 2 && active == snapshot && int(effect.object->data.GetImprovementOverride()) == 4;
+    };
     check(rules.GetYield(p, 0, 0) == 2 && rules.GetYield(p, 1, 0) == 2 && !rules.GetYield(p, 0, 0, true),
           "worked plot consumes the existing modifier subject");
-    check(rules.GetPlayerBonusYieldFromModifiers(4, p, 1) == 512 && !w.GetPlotYields(2) &&
-          modifier.GetSubjects() == Modifiers::Objects{old} && old->data.GetPlotYield(1) == 2,
+    check(rules.GetPlayerBonusYieldFromModifiers(4, p, 1) == 512 && preview && registry.GetModifiers(2).empty() && !w.GetPlotYields(2) &&
+          modifier.GetSubjects() == Modifiers::Objects{old} && old->data.GetPlotYield(GameCore::YieldTypes(1)) == 2,
           "preview streams a temporary subject, then destroys it without replacing the permanent handle");
+    w.yield_added = {};
     w.SetPurchasedByCity(center, 0, next);
+    check(registry.GetModifiers(1).empty() && registry.GetModifiers(3).empty() &&
+          snapshot.front() == attached.modifier, "removed and unmatched handles do not invalidate returned lists");
     check(!local->ObjectRelevant(old) && modifier.GetSubjects().empty() && modifier.GetTrackedObjects().empty() &&
-          !rules.GetYield(p, 0, 0) && old->data.GetPlotYield(0) == 2 &&
+          !rules.GetYield(p, 0, 0) && old->data.GetPlotYield(GameCore::YieldTypes(0)) == 2 &&
           rules.plots.at(p.index).effects == w.GetPlotYields(3), "transfer drops temporary subject without reversing it");
     w.SetPurchasedByCity(center, 0, city.key.id);
     check(rules.GetYield(p, 0, 0) == 2 && modifier.GetSubjects().size() == 1,
           "replacement streams to active modifier");
     modifier.Deactivate();
-    check(!rules.GetYield(p, 0, 0), "deactivation reverses the applied changes");
+    check(!rules.GetYield(p, 0, 0) && registry.GetModifiers(4).empty(), "deactivation reverses the applied changes");
     modifier.Activate();
     w.center_district = -1;
     CityTransfer::World transfers{w};
@@ -1967,13 +2011,13 @@ void test_yield_collections() {
     w.visibility = [&](Id, Id, Id delta) { sight += delta; };
     check(!w.Create(0, {}, center, false) && !f.tile(center).yield_effect &&
           !rules.plots.at(p.index).effects && modifier.GetSubjects().empty() &&
-          w.yield_effects.empty() && destroyed == 1 && sight == -7,
+          w.PlotModifiers().GetCollection().empty() && destroyed == 1 && sight == -7,
           "failed replacement clears ownership, modifier subjects and sight");
     w.SetPurchasedByCity(center, 0, city.key.id);
     check(rules.GetYield(p, 0, 0) == 2 && modifier.GetSubjects().size() == 1 && sight == 0,
           "subsequent purchase restores modifiers and sight");
     w.SetOwner(p, -1, init::none);
-    check(!rules.plots.at(p.index).effects && modifier.GetSubjects().empty() && w.yield_effects.empty() &&
+    check(!rules.plots.at(p.index).effects && modifier.GetSubjects().empty() && w.PlotModifiers().GetCollection().empty() &&
           f.gameplay.calls == 601 && other.key.id == next, "release destroys current subject without RNG consumption");
 }
 
@@ -2197,8 +2241,8 @@ void test_recorded_plot_purchase() {
     check(treasury.GetGoldBalance() == 243200 && tile.owner == 0 && p.GetPlotPurchaseCost(target) == -1 &&
           f.commands.CanStart(f.request, false, &list) && treasury.CanAffordPlot(first, target, p),
           "completed probe, invalid quote still affordable");
-    check(f.w.yield_serial == 8 && f.w.yield_effects.size() == 8 && tile.yield_effect == 8 &&
-          f.w.yield_effects.back().city == city.key && f.w.yield_effects.back().plot == 591 &&
+    check(f.w.yield_serial == 8 && f.w.PlotModifiers().GetCollection().size() == 8 && tile.yield_effect == 8 &&
+          f.w.PlotModifiers().GetCollection().back().city == city.key && f.w.PlotModifiers().GetCollection().back().plot == 591 &&
           tile.valid_domains == 22, "yield effect follows center and first ring on supplied land");
     // Comparison-only territory snapshot for case 63283, in yield-effect ID order.
     constexpr std::array<Id, 8> plots_by_effect{502, 547, 501, 459, 458, 503, 546, 591};

@@ -582,7 +582,6 @@ struct Placement {
     Simulation::PlotYield::PlotEffects preview_effects{};
     GameCore::Map::Terrain::Builder* terrain_builder = nullptr;
     GameCore::Rules::Appeal::Instance* appeal = nullptr;
-    std::vector<Simulation::FoundCity::PlotYieldEffect> yield_effects{};
     std::function<void(const Simulation::FoundCity::PlotYieldEffect&)> yield_added{}, yield_destroyed{};
     std::function<void(Simulation::FoundCity::Id player, Simulation::FoundCity::Id plot, Simulation::FoundCity::Id delta)> visibility{};
     std::function<void(Simulation::PlotCoord, Simulation::FoundCity::Id previous)> owner_report{}; // 0xf4fe1b62
@@ -718,7 +717,7 @@ private:
     [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
     [[nodiscard]] const GameCore::Map::IInstance::Plot* Near(const GameCore::Map::IInstance::Plot&, Simulation::FoundCity::Id dq, Simulation::FoundCity::Id dr) const;
     void Signal(Simulation::FoundCity::Step, Instance*, GameCore::Unit::Instance* = nullptr, Simulation::FoundCity::Id plot = -1);
-    Simulation::FoundCity::Hash AddPlotYields(const GameCore::Map::IInstance::Plot&, Simulation::WorkerCityID, Simulation::FoundCity::Id improvement);
+    Simulation::FoundCity::Hash AddPlotYields(const GameCore::Map::IInstance::Plot&, const Instance*, Simulation::FoundCity::Id improvement);
     friend struct GameEffects::PlotYields;
     void ClearFeature(const GameCore::Map::IInstance::Plot&, Instance*, GameCore::Unit::Instance*);
     void PublishYield(const Simulation::FoundCity::PlotYieldEffect&);

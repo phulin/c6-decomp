@@ -7,7 +7,6 @@
 // XP2 test 0x242e7d0 MakeBeliefReference
 // XP2 test 0x242e9d0 Slot
 // XP2 test 0x242eab0 Slot
-// XP2 test 0x242eb00 MakeCityReference
 // XP2 test 0x242ebc0 Slot
 // XP2 test 0x242f2e0 Slot
 // XP2 test 0x242f3c0 Slot

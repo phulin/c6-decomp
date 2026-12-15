@@ -13,7 +13,6 @@ const char * SubRequirementStateIcon(GameEffects::SubRequirementState curState);
 std::shared_ptr<Objects::ModifierObject> GetModifierObject(Instance& game, int instanceId);
 // XP2 declaration 0x242e7d0
 GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b);
-// XP2 declaration 0x242eb00
 GameEffects::CityReference MakeCityReference(GameCore::City::Instance * c);
 GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instance * d);
 

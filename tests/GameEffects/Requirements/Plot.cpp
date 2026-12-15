@@ -515,10 +515,11 @@ void improvements() {
     check(!adjacent.IsMet(), "matching player argument invalidates adjacency");
     f.builder.definitions[1].trait = 12;
     check(type.Test() == GameEffects::RequirementState::NeverMet, "trait unavailable");
-    GameEffects::Objects::PlotYields preview(f.cities, f.p->index, f.city.key, 1);
+    GameEffects::Objects::PlotYields preview(f.cities, f.p->index, &f.city, 1);
     f.data.plot_yields = [&](const Object&) { return &preview; };
-    check(preview.GetImprovementOverride() == 1 && type.Test() == GameEffects::RequirementState::Met, "yield preview overrides missing type");
-    preview.improvement = 0;
+    check(int(preview.GetPlotYields().GetImprovementOverride()) == 1 && type.Test() == GameEffects::RequirementState::Met, "yield preview overrides missing type");
+    GameEffects::Objects::PlotYields other_preview(f.cities, f.p->index, &f.city, 0);
+    f.data.plot_yields = [&](const Object&) { return &other_preview; };
     f.plot.improvement = 1;
     type.OnImprovementConstructedOrDestroyed(f.p);
     any.OnImprovementConstructedOrDestroyed(f.p);

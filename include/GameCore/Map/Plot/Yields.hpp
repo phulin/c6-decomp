@@ -21,6 +21,7 @@
 #include <span>
 #include <string>
 #include <string_view>
+#include <tuple>
 #include <variant>
 #include <vector>
 
@@ -625,22 +626,22 @@ public:
 namespace GameEffects {
 
 struct PlotYieldData {
-    std::vector<Simulation::PlotYield::Change> changes{};
-    [[nodiscard]] Simulation::PlotYield::Index GetPlotYield(Simulation::PlotYield::Index yield) const;
+    PlotYieldData(const GameCore::Map::Plot::Instance*, const GameCore::City::Instance*, GameCore::ImprovementTypes);
+    ~PlotYieldData();
+    [[nodiscard]] const GameCore::City::Instance* GetCity() const;
+    [[nodiscard]] const GameCore::Map::Plot::Instance* GetPlot() const;
+    [[nodiscard]] PlotIndex GetPlotIndex() const;
+    [[nodiscard]] GameCore::PlotCoord GetPlotLocation() const;
+    [[nodiscard]] GameCore::ImprovementTypes GetImprovementOverride() const;
+    void ChangePlotYield(GameCore::YieldTypes, int amount);
+    [[nodiscard]] int GetPlotYield(GameCore::YieldTypes) const;
+    [[nodiscard]] std::vector<std::tuple<GameCore::YieldTypes, int>> GetPlotYields() const;
 
-    const GameCore::Map::IInstance::Plot* plot = nullptr;
-    [[nodiscard]] const GameCore::Map::IInstance::Plot* GetPlot() const;
-    [[nodiscard]] Simulation::PlotYield::Index GetPlotIndex(const GameCore::Map::IInstance& map) const;
-    [[nodiscard]] Simulation::PlotCoord GetPlotLocation() const;
-    [[nodiscard]] std::vector<Simulation::PlotYield::Change> GetPlotYields() const;
-
-public:
-    // XP2 declaration 0x23f1c80
-    static void Construct(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride);
-    // XP2 declaration 0x23f1ca0
-    const GameCore::City::Instance * GetCity() const;
-    // XP2 declaration 0x243d770
-    void Destruct();
+    const GameCore::City::Instance* m_pCity;
+    const GameCore::Map::Plot::Instance* m_pPlot;
+    const GameCore::ImprovementTypes m_eImprovementOverride;
+    using YieldData = std::tuple<GameCore::YieldTypes, int>;
+    std::vector<YieldData> m_PlotYields;
 };
 
 } // namespace GameEffects

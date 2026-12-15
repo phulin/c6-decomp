@@ -795,9 +795,11 @@ void Placement::SetOwner(const GameCore::Map::IInstance::Plot& p, Simulation::Fo
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23edd30
-PlotYields::PlotYields(GameCore::City::Placement& world, Simulation::FoundCity::Id plot, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement)
-    : ModifierObject(0), world(world), plot(plot), city(city), improvement(improvement) {
-    if (const auto* map = world.grants.game.map) data.plot = map->GetPlot(plot);
+PlotYields::PlotYields(GameCore::City::Placement& world, Simulation::FoundCity::Id plot,
+                       const GameCore::City::Instance* city, Simulation::FoundCity::Id improvement)
+    : ModifierObject(0), world(world), plot(plot),
+      data(world.grants.game.map_instance ? world.grants.game.map_instance->BorrowPlot(plot) : nullptr,
+           city, GameCore::ImprovementTypes(improvement)) {
     temporary = IsTemporary();
 }
 
@@ -855,16 +857,25 @@ GameEffects::PlotYieldData& PlotYields::EditPlotYields() { return data; }
 const GameEffects::PlotYieldData& PlotYields::GetPlotYields() const { return data; }
 
 // Linux XP2 RVA 0x23ee2d0
-const GameCore::Map::IInstance::Plot* PlotYields::GetPlot() const { return data.GetPlot(); }
+const GameCore::Map::IInstance::Plot* PlotYields::GetPlot() const {
+    if (const auto* instance = data.GetPlot()) return &instance->plot;
+    // Geometry-only worlds do not have a terrain-backed plot instance.
+    return GetGame()->map ? GetGame()->map->GetPlot(plot) : nullptr;
+}
 
 // Linux XP2 RVA 0x23ee300
 Simulation::FoundCity::Id PlotYields::GetPlotIndex() const {
-    const auto* map = GetGame()->map;
-    return map ? data.GetPlotIndex(*map) : -1;
+    if (data.GetPlot()) return data.GetPlotIndex();
+    const auto* tile = GetPlot();
+    return tile ? tile->GetIndex(*GetGame()->map) : -1;
 }
 
 // Linux XP2 RVA 0x23ee400
-Simulation::PlotCoord PlotYields::GetPlotLocation() const { return data.GetPlotLocation(); }
+Simulation::PlotCoord PlotYields::GetPlotLocation() const {
+    if (data.GetPlot()) return data.GetPlotLocation();
+    const auto* tile = GetPlot();
+    return tile ? tile->GetLocation() : Simulation::PlotCoord::Default();
+}
 
 // Linux XP2 RVA 0x23ee320
 GameCore::Player::Instance* PlotYields::EditPlayer() {
@@ -919,13 +930,6 @@ const GameCore::Player::List* PlotYields::GetTeamPlayers() const {
     return team == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
 }
 
-// Linux XP2 RVA 0x23531c0
-void PlotYields::ChangePlotYield(Simulation::FoundCity::Id type, Simulation::FoundCity::Id amount) {
-    auto it = std::ranges::find(data.changes, type, &Simulation::PlotYield::Change::yield);
-    if (it == data.changes.end()) data.changes.push_back({type, amount});
-    else it->amount = Simulation::FoundCity::add(it->amount, amount);
-}
-
 } // namespace GameEffects::Objects
 
 namespace GameEffects::Collections {
@@ -933,7 +937,7 @@ namespace GameEffects::Collections {
 // Linux XP2 RVA 0x233f850
 bool CityPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
     if (!m_PlotYields) return true;
-    const auto& items = m_PlotYields->GetCollection(world_);
+    const auto& items = m_PlotYields->GetCollection();
     out.reserve(items.size());
     for (const auto& effect : items)
         if (ObjectRelevant(effect.object)) out.push_back(effect.object);
@@ -951,7 +955,8 @@ bool CityPlotYields::OnInitialize() {
         m_CityId = target->GetCityComponentId();
     }
     if (!m_CityId.IsValid()) return false;
-    m_PlotYields = &world_.PlotModifiers();
+    world_.PlotModifiers();
+    m_PlotYields = world_.plot_modifiers;
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
         [this](const auto& item) { ItemAdded(item); });
     return true;
@@ -971,7 +976,7 @@ void CityPlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
 // Linux XP2 RVA 0x2341df0
 bool PlayerPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
     if (!m_PlotYields) return true;
-    const auto& items = m_PlotYields->GetCollection(world_);
+    const auto& items = m_PlotYields->GetCollection();
     out.reserve(items.size());
     for (const auto& effect : items)
         if (ObjectRelevant(effect.object)) out.push_back(effect.object);
@@ -986,7 +991,8 @@ bool PlayerPlotYields::OnInitialize() {
     m_ePlayer = player ? GameCore::PlayerTypes(player(GetOwner())) :
                 target ? target->GetPlayerId() : GameCore::PlayerTypes(-1);
     if (int(m_ePlayer) == -1) return false;
-    m_PlotYields = &world_.PlotModifiers();
+    world_.PlotModifiers();
+    m_PlotYields = world_.plot_modifiers;
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
         [this](const auto& item) { ItemAdded(item); });
     return true;
@@ -1006,7 +1012,7 @@ void PlayerPlotYields::ItemAdded(const Simulation::Modifiers::Object& item) {
 // Linux XP2 RVA 0x23423b0
 bool SinglePlotYields::GetItems(Simulation::Modifiers::Objects& out) {
     if (!m_PlotYields) return true;
-    const auto& items = m_PlotYields->GetCollection(world_);
+    const auto& items = m_PlotYields->GetCollection();
     out.reserve(items.size());
     for (const auto& effect : items)
         if (ObjectRelevant(effect.object)) out.push_back(effect.object);
@@ -1021,7 +1027,8 @@ bool SinglePlotYields::OnInitialize() {
     const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlotInterface*>(GetOwner().get());
     m_PlotIndex = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
     if (m_PlotIndex < 0) return false;
-    m_PlotYields = &world_.PlotModifiers();
+    world_.PlotModifiers();
+    m_PlotYields = world_.plot_modifiers;
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
         [this](const auto& item) { ItemAdded(item); });
     return true;
@@ -1066,7 +1073,10 @@ void Placement::BindPlotYields(GameCore::Map::Improvement::Yields& rules) {
     yield_rules = &rules;
     if (!buyable) buyable = [this](const Instance& city) { return BuyablePlots(city); };
     preview_effects.add = [this](const GameCore::Map::IInstance::Plot& p, const Simulation::PlotYield::CityState* city, Simulation::FoundCity::Id improvement) {
-        return AddPlotYields(p, city ? city->key : Simulation::WorkerCityID{-1, Simulation::Initialization::none}, improvement);
+        GameCore::Player::ComponentID key{-1, 2, UINT32_MAX};
+        if (city) key.Set(city->key.owner, city->key.id);
+        const auto* source = Simulation::FoundCity::owning_city(*this, key);
+        return AddPlotYields(p, source, improvement);
     };
     preview_effects.get = [this](Simulation::FoundCity::Hash id) -> const GameEffects::PlotYieldData& {
         const auto* data = GetPlotYields(id);
@@ -1075,7 +1085,8 @@ void Placement::BindPlotYields(GameCore::Map::Improvement::Yields& rules) {
     };
     preview_effects.remove = [this](Simulation::FoundCity::Hash id) { RemovePlotYields(id); };
     rules.effects = &preview_effects;
-    for (const auto& effect : yield_effects) {
+    if (!plot_modifiers) return;
+    for (const auto& effect : plot_modifiers->GetCollection()) {
         if (plots.at(effect.plot).yield_effect == effect.id)
             rules.plots.at(effect.plot).effects = &effect.object->data;
     }
@@ -1086,8 +1097,8 @@ void Placement::BindPlotYields(GameCore::Map::Improvement::Yields& rules) {
 namespace GameEffects {
 
 // Linux XP2 RVA 0x233ec90
-const std::vector<Simulation::FoundCity::PlotYieldEffect>& PlotYields::GetCollection(const GameCore::City::Placement& world) const {
-    return world.yield_effects;
+const std::vector<Simulation::FoundCity::PlotYieldEffect>& PlotYields::GetCollection() const {
+    return effects_;
 }
 
 // Linux XP2 RVA 0x233ed30
@@ -1097,7 +1108,7 @@ Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& PlotYiel
 
 // Linux XP2 RVA 0x2328850
 void PlotYields::RemoveAllPlotYields(GameCore::City::Placement& world) {
-    const auto old = std::exchange(world.yield_effects, {});
+    const auto old = std::exchange(effects_, {});
     // Release borrowed data views before callbacks can replace them.
     if (auto* rules = world.YieldRules()) {
         for (const auto& item : old) {
@@ -1129,30 +1140,29 @@ void Placement::PublishYield(const Simulation::FoundCity::PlotYieldEffect& effec
     if (yield_added) yield_added(effect);
 }
 
-// Linux XP2 RVA 0x23f1840
 Simulation::FoundCity::Hash Placement::AddPlotYields(const GameCore::Map::IInstance::Plot& p, const Instance& city, Simulation::FoundCity::Id improvement) {
-    return AddPlotYields(p, city.key, improvement);
+    return AddPlotYields(p, &city, improvement);
 }
 
 // Linux XP2 RVA 0x23f1840
-Simulation::FoundCity::Hash Placement::AddPlotYields(const GameCore::Map::IInstance::Plot& p, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement) {
+Simulation::FoundCity::Hash Placement::AddPlotYields(const GameCore::Map::IInstance::Plot& p, const Instance* city, Simulation::FoundCity::Id improvement) {
     auto object = std::make_shared<GameEffects::Objects::PlotYields>(*this, p.index, city, improvement);
     object->SetInstanceId(static_cast<Simulation::FoundCity::Id>(++yield_serial));
-    const Simulation::FoundCity::PlotYieldEffect effect{yield_serial, p.index, city, improvement, std::move(object)};
-    yield_effects.push_back(effect);
+    const auto key = city ? city->key : Simulation::WorkerCityID{-1, Simulation::Initialization::none};
+    const Simulation::FoundCity::PlotYieldEffect effect{yield_serial, p.index, key, improvement, std::move(object)};
+    PlotModifiers().effects_.push_back(effect);
     PublishYield(effect);
     return effect.id;
 }
 
-// Linux XP2 RVA 0x23f1c20
 const GameEffects::PlotYieldData* Placement::GetPlotYields(Simulation::FoundCity::Hash id) const {
-    const auto it = std::ranges::lower_bound(yield_effects, id, {}, &Simulation::FoundCity::PlotYieldEffect::id);
-    if (it == yield_effects.end() || it->id != id || !it->object) return nullptr;
-    return &it->object->GetPlotYields();
+    return plot_modifiers ? plot_modifiers->GetPlotYields(id) : nullptr;
 }
 
 // Linux XP2 RVA 0x23f1970
 void Placement::RemovePlotYields(Simulation::FoundCity::Hash id) {
+    if (!plot_modifiers) return;
+    auto& yield_effects = plot_modifiers->effects_;
     const auto it = std::ranges::lower_bound(yield_effects, id, {}, &Simulation::FoundCity::PlotYieldEffect::id);
     if (it == yield_effects.end() || it->id != id) return;
     const auto effect = *it;
@@ -1161,7 +1171,7 @@ void Placement::RemovePlotYields(Simulation::FoundCity::Hash id) {
         auto& data = rules->plots.at(effect.plot).effects;
         if (data == &effect.object->data) data = nullptr;
     }
-    if (plot_modifiers && plot_modifiers->system) plot_modifiers->system->ObjectDestroyed(effect.object);
+    if (plot_modifiers->system) plot_modifiers->system->ObjectDestroyed(effect.object);
     else effect.object->GetOnDestroyed().Emit(effect.object);
     if (yield_destroyed) yield_destroyed(effect);
 }

@@ -650,7 +650,8 @@ void exercise() {
     f.yields.players.slots[2] = {0, &viewer};
     f.defs.resources[1].changes = {py::ResourceYield{1, 4}};
     f.defs.conditions = {py::Condition{f.defs.resources[1].hash, true}};
-    GameEffects::PlotYieldData effects{{{1, 5}}};
+    GameEffects::PlotYieldData effects{nullptr, nullptr, GameCore::ImprovementTypes(-1)};
+    effects.ChangePlotYield(GameCore::YieldTypes(1), 5);
     auto& data = f.yields.plots[11];
     data.effects = &effects;
     data.resource = 1;

@@ -51,7 +51,7 @@ rva	implementation	test	status	limits
 0x238ddc0	GameEffects::Requirements::PlotImprovementTypeMatches::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238dde0	GameEffects::Requirements::PlotImprovementTypeMatches::OnInitialize	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Caller supplies arguments and events.
 0x238e2d0	GameEffects::Requirements::PlotImprovementTypeMatches::Test	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Subject player and preview bindings supplied.
-0x238e3a0	GameEffects::Objects::PlotYields::GetImprovementOverride	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Plot yield object holds the preview override.
+0x238e3a0	GameEffects::PlotYieldData::GetImprovementOverride	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	Read the immutable preview override from the subject’s embedded data.
 0x238e3b0	GameEffects::Requirements::PlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed	tests/GameEffects/Requirements/Plot.cpp improvements	implemented	-
 0x238e6b0	GameEffects::Requirements::PlotIsCoast::GetTypeName	tests/GameEffects/Requirements/Plot.cpp registration	implemented	-
 0x238e6d0	GameEffects::Requirements::PlotIsCoast::TestPlot	tests/GameEffects/Requirements/Plot.cpp physical	implemented	-

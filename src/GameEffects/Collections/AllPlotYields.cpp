@@ -27,7 +27,7 @@ AllPlotYields::~AllPlotYields() {
 // Linux XP2 RVA 0x233ec60
 bool AllPlotYields::GetItems(Simulation::Modifiers::Objects& items) {
     if (m_PlotYields) {
-        const auto& collection = m_PlotYields->GetCollection(world_);
+        const auto& collection = m_PlotYields->GetCollection();
         items.clear();
         items.reserve(collection.size());
         for (const auto& effect : collection) items.push_back(effect.object);

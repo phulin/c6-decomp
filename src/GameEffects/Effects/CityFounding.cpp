@@ -5,7 +5,9 @@
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 
+#include <algorithm>
 #include <bit>
+#include <stdexcept>
 
 namespace GameEffects::Collections {
 
@@ -81,7 +83,7 @@ bool AdjustPlotYield::Apply(const Simulation::Modifiers::Object& subject, Simula
     auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(subject.get());
     if (!object || amounts.empty() || yields.empty()) return false;
     for (std::size_t i = 0; i < yields.size(); ++i)
-        object->ChangePlotYield(yields[i], amounts[i < amounts.size() ? i : 0]);
+        object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(yields[i]), amounts[i < amounts.size() ? i : 0]);
     return true;
 }
 
@@ -91,7 +93,7 @@ bool AdjustPlotYield::Remove(const Simulation::Modifiers::Object& subject, Simul
     if (!object || amounts.empty() || yields.empty()) return false;
     for (std::size_t i = 0; i < yields.size(); ++i) {
         const Simulation::FoundCity::Id amount = amounts[i < amounts.size() ? i : 0];
-        object->ChangePlotYield(yields[i], static_cast<Simulation::FoundCity::Id>(0u - static_cast<Simulation::FoundCity::Hash>(amount)));
+        object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(yields[i]), static_cast<Simulation::FoundCity::Id>(0u - static_cast<Simulation::FoundCity::Hash>(amount)));
     }
     return true;
 }
@@ -501,124 +503,31 @@ bool PlotYields::operator<(const GameEffects::IModifierObject & rhs) const {
     ::xp2::unimplemented(0x23ee150);
 }
 
-// XP2 pending 0x2438c80
-// XP2 pending 0x2438d00
-void PlotYields::Destruct() {
-    /* XP2 assembly
-    0x2438c80: push   rbx
-    0x2438c81: mov    rbx,rdi
-    0x2438c84: mov    rax,QWORD PTR [rip+0x16d7e75]        # 3b10b00 <vtable for GameEffects::Objects::PlotYields+0xd99b0>
-    0x2438c8b: lea    rcx,[rax+0x10]
-    0x2438c8f: mov    QWORD PTR [rbx],rcx
-    0x2438c92: lea    rcx,[rax+0x170]
-    0x2438c99: mov    QWORD PTR [rbx+0xf8],rcx
-    0x2438ca0: lea    rcx,[rax+0x198]
-    0x2438ca7: mov    QWORD PTR [rbx+0x100],rcx
-    0x2438cae: lea    rcx,[rax+0x1b8]
-    0x2438cb5: mov    QWORD PTR [rbx+0x108],rcx
-    0x2438cbc: lea    rcx,[rax+0x1e0]
-    0x2438cc3: mov    QWORD PTR [rbx+0x110],rcx
-    0x2438cca: lea    rcx,[rax+0x210]
-    0x2438cd1: mov    QWORD PTR [rbx+0x118],rcx
-    0x2438cd8: add    rax,0x230
-    0x2438cde: mov    QWORD PTR [rbx+0x120],rax
-    0x2438ce5: lea    rdi,[rbx+0x128]
-    0x2438cec: call   1e6e290 <GameEffects::PlotYieldData::~PlotYieldData()@plt>
-    0x2438cf1: mov    rdi,rbx
-    0x2438cf4: pop    rbx
-    0x2438cf5: jmp    1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    */
-    /* XP2 assembly
-    0x2438d00: push   rbx
-    0x2438d01: mov    rbx,rdi
-    0x2438d04: call   1e3f320 <GameEffects::Objects::PlotYields::~PlotYields()@plt>
-    0x2438d09: mov    rdi,rbx
-    0x2438d0c: pop    rbx
-    0x2438d0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2438c80);
-}
+// Linux XP2 RVA 0x2438c80
+// Linux XP2 RVA 0x2438d00
+PlotYields::~PlotYields() = default;
 
 } // namespace GameEffects::Objects
 
 namespace GameEffects {
 
-// XP2 pending 0x23f1810
-void PlotYields::Destruct() {
-    /* XP2 assembly
-    0x23f1810: push   rbx
-    0x23f1811: mov    rbx,rdi
-    0x23f1814: lea    rdi,[rbx+0x40]
-    0x23f1818: call   1f708c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifierObject>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifierObject> > >::~__vector_base()@plt>
-    0x23f181d: lea    rdi,[rbx+0x28]
-    0x23f1821: call   1f1ba40 <std::__1::__vector_base<unsigned int, GameEffects::Memory::Allocator<unsigned int> >::~__vector_base()@plt>
-    0x23f1826: add    rbx,0x10
-    0x23f182a: mov    rdi,rbx
-    0x23f182d: pop    rbx
-    0x23f182e: jmp    1e5f820 <GameCore::Message::SignalBase::ProtoSignal<void (std::__1::shared_ptr<GameEffects::IModifierObject>&), GameCore::Message::SignalBase::CollectorDefault<void> >::~ProtoSignal()@plt>
-    */
-    ::xp2::unimplemented(0x23f1810);
+// Linux XP2 RVA 0x23f1810
+PlotYields::~PlotYields() = default;
+
+// Linux XP2 RVA 0x23f1b40
+ModifierReferenceList PlotYields::GetModifiers(Handle handle) {
+    const auto range = std::ranges::equal_range(effects_, handle, {}, &Simulation::FoundCity::PlotYieldEffect::id);
+    if (range.empty() || range.front().id != handle) return {};
+    if (!system) throw std::logic_error("plot modifier lookup requires a bound modifier system");
+    const auto modifiers = system->GetModifiersAffecting(range.front().object);
+    return {modifiers.begin(), modifiers.end()};
 }
 
-// XP2 pending 0x23f1b40
-GameEffects::ModifierReferenceList PlotYields::GetModifiers(Handle handle) {
-    /* XP2 assembly
-    0x23f1b40: push   r14
-    0x23f1b42: push   rbx
-    0x23f1b43: sub    rsp,0x28
-    0x23f1b47: mov    rbx,rsi
-    0x23f1b4a: mov    r14,rdi
-    0x23f1b4d: mov    DWORD PTR [rsp+0xc],edx
-    0x23f1b51: mov    rdi,QWORD PTR [rbx+0x28]
-    0x23f1b55: mov    rsi,QWORD PTR [rbx+0x30]
-    0x23f1b59: lea    rdx,[rsp+0xc]
-    0x23f1b5e: lea    rcx,[rsp+0x10]
-    0x23f1b63: call   1e987c0 <std::__1::pair<std::__1::__wrap_iter<unsigned int*>, std::__1::__wrap_iter<unsigned int*> > std::__1::__equal_range<std::__1::__less<unsigned int, unsigned int>&, std::__1::__wrap_iter<unsigned int*>, unsigned int>(std::__1::__wrap_iter<unsigned int*>, std::__1::__wrap_iter<unsigned int*>, unsigned int const&, std::__1::__less<unsigned int, unsigned int>&)@plt>
-    0x23f1b68: cmp    rax,rdx
-    0x23f1b6b: je     23f1b99
-    0x23f1b6d: mov    ecx,DWORD PTR [rax]
-    0x23f1b6f: cmp    ecx,DWORD PTR [rsp+0xc]
-    0x23f1b73: jne    23f1b99
-    0x23f1b75: sub    rax,QWORD PTR [rbx+0x28]
-    0x23f1b79: mov    rdi,QWORD PTR [rbx]
-    0x23f1b7c: mov    rcx,QWORD PTR [rbx+0x40]
-    0x23f1b80: lea    rbx,[rcx+rax*4]
-    0x23f1b84: call   1f027c0 <GameEffects::Instance::GetModifierSystem()@plt>
-    0x23f1b89: mov    rdi,r14
-    0x23f1b8c: mov    rsi,rax
-    0x23f1b8f: mov    rdx,rbx
-    0x23f1b92: call   1f1c4a0 <GameEffects::ModifierSystem::GetModifiersAffecting(std::__1::shared_ptr<GameEffects::IModifierObject> const&) const@plt>
-    0x23f1b97: jmp    23f1c07
-    0x23f1b99: lea    rbx,[rsp+0x20]
-    0x23f1b9e: xorps  xmm0,xmm0
-    0x23f1ba1: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x23f1ba6: mov    QWORD PTR [rsp+0x20],0x0
-    0x23f1baf: mov    rdi,rbx
-    0x23f1bb2: call   1eb6290 <GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifier> >::Allocator()@plt>
-    0x23f1bb7: lea    rdi,[r14+0x10]
-    0x23f1bbb: xorps  xmm0,xmm0
-    0x23f1bbe: movups XMMWORD PTR [r14],xmm0
-    0x23f1bc2: mov    QWORD PTR [r14+0x10],0x0
-    0x23f1bca: mov    rsi,rbx
-    0x23f1bcd: call   1fadc70 <GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifier> >::Allocator(GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifier> > const&)@plt>
-    0x23f1bd2: mov    rax,QWORD PTR [rsp+0x10]
-    0x23f1bd7: mov    QWORD PTR [r14],rax
-    0x23f1bda: mov    rax,QWORD PTR [rsp+0x18]
-    0x23f1bdf: mov    QWORD PTR [r14+0x8],rax
-    0x23f1be3: mov    rax,QWORD PTR [rsp+0x20]
-    0x23f1be8: mov    QWORD PTR [r14+0x10],rax
-    0x23f1bec: xorps  xmm0,xmm0
-    0x23f1bef: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x23f1bf4: mov    QWORD PTR [rsp+0x20],0x0
-    0x23f1bfd: lea    rdi,[rsp+0x10]
-    0x23f1c02: call   1f540c0 <std::__1::__vector_base<std::__1::shared_ptr<GameEffects::IModifier>, GameEffects::Memory::Allocator<std::__1::shared_ptr<GameEffects::IModifier> > >::~__vector_base()@plt>
-    0x23f1c07: mov    rax,r14
-    0x23f1c0a: add    rsp,0x28
-    0x23f1c0e: pop    rbx
-    0x23f1c0f: pop    r14
-    0x23f1c11: ret
-    */
-    ::xp2::unimplemented(0x23f1b40);
+// Linux XP2 RVA 0x23f1c20
+const PlotYieldData* PlotYields::GetPlotYields(Handle handle) const {
+    const auto it = std::ranges::lower_bound(effects_, handle, {}, &Simulation::FoundCity::PlotYieldEffect::id);
+    if (it == effects_.end() || it->id != handle) return nullptr;
+    return &it->object->GetPlotYields();
 }
 
 } // namespace GameEffects

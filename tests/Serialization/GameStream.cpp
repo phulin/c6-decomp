@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/CityFounding.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Culture.hpp"
@@ -1217,7 +1218,7 @@ void post_load() {
     in >> f.stream;
     auto valid = [&](Id i, Id mask) { return f.cities.plots[i].AreAllDomainsValid(mask); };
     check(valid(20, 1) && valid(21, 1) && !valid(25, 1) && valid(30, 1) && valid(60, 4) &&
-          f.yields.plots[20].effects && f.cities.yield_effects.size() == 1,
+          f.yields.plots[20].effects && f.cities.PlotModifiers().GetCollection().size() == 1,
           "working plot effect, canals, adjacent city, incomplete district and completed bridge");
     check(observer.monitor.plot_yields.size() == f.map.GetPlotCount() &&
           observer.monitor.plot_yields[21][0] == f.defs.city_food && observer.monitor.bindings.size() == 4 &&

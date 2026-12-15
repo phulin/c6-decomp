@@ -399,25 +399,19 @@ void CheckResourceDefinition() {
 }
 
 void CheckPlotYieldData() {
-    Fixture f;
-    GameEffects::PlotYieldData data;
-    Check(!data.GetPlot() && data.GetPlotIndex(f.map) == -1
+    GameEffects::PlotYieldData data{nullptr, nullptr, GameCore::ImprovementTypes(-1)};
+    Check(!data.GetPlot() && !data.GetCity() && data.GetPlotIndex() == -1
         && data.GetPlotLocation() == Simulation::PlotCoord::Default() && data.GetPlotYields().empty(),
           "unbound plot sentinels");
-    auto plot = f.center;
-    plot.index = 999;
-    data.plot = &plot;
-    Check(data.GetPlot() == &plot && data.GetPlotIndex(f.map) == f.center.index
-        && data.GetPlotLocation() == f.center.location, "geometry lookup uses live coordinates");
-    plot.location = {1, 2};
-    Check(data.GetPlotIndex(f.map) == f.center.index + 1 && data.GetPlotLocation() == plot.location,
-          "location is borrowed");
-    data.changes = {{3, low}, {3, limit}};
+    const auto type = GameCore::YieldTypes(3);
+    data.m_PlotYields = {{type, low}, {type, limit}};
     auto copy = data.GetPlotYields();
-    Check(copy.size() == 2 && copy[0].amount == low && copy[1].amount == limit,
+    Check(copy.size() == 2 && std::get<1>(copy[0]) == low && std::get<1>(copy[1]) == limit,
           "yield copy retains duplicate order");
-    copy.front().amount = 1;
-    Check(data.changes.front().amount == low, "yield copy owns independent storage");
+    std::get<1>(copy.front()) = 1;
+    data.ChangePlotYield(type, 1);
+    Check(data.GetPlotYield(type) == low + 1 && std::get<1>(data.GetPlotYields().back()) == limit,
+          "first match changes independently of copied rows");
 }
 
 void CheckBoundDefinitions() {
@@ -766,8 +760,9 @@ void CheckBase() {
     Check(r.GetYield(f.center, 0, -1) == 10, "stored change without a current feature");
     DistrictState center{0};
     p.district = &center;
-    GameEffects::PlotYieldData effects{{{0, -3}, {0, 6}, {1, 5}}};
-    Check(effects.GetPlotYield(0) == -3 && effects.GetPlotYield(4) == 0, "first effect entry");
+    GameEffects::PlotYieldData effects{nullptr, nullptr, GameCore::ImprovementTypes(-1)};
+    effects.m_PlotYields = {{GameCore::YieldTypes(0), -3}, {GameCore::YieldTypes(0), 6}, {GameCore::YieldTypes(1), 5}};
+    Check(effects.GetPlotYield(GameCore::YieldTypes(0)) == -3 && effects.GetPlotYield(GameCore::YieldTypes(4)) == 0, "first effect entry");
     p.effects = &effects;
     r.features.changes[f.center.index] = {-8};
     Check(p.IsCity(f.defs) && r.GetYield(f.center, 0, -1) == 5
@@ -1081,7 +1076,8 @@ void CheckAdjacency() {
     f.plot.improvement = 1;
     Check(r.GetPlayerBonusYieldFromModifiers(1, f.center, 2) == 0, "no game effects");
     std::string order;
-    GameEffects::PlotYieldData data{{{2, -2}}};
+    GameEffects::PlotYieldData data{nullptr, nullptr, GameCore::ImprovementTypes(-1)};
+    data.ChangePlotYield(GameCore::YieldTypes(2), -2);
     PlotEffects effects{
         [&](const GameCore::Map::IInstance::Plot& plot, const CityState* city, Index type) {
             Check(plot.index == f.center.index && city == &r.cities[0] && type == 1, "effect arguments");
@@ -1290,7 +1286,3 @@ int main() {
 // XP2 test 0x2a412e0 YieldContributions::YieldContributions
 // XP2 test 0x2a412f0 YieldContributions::~YieldContributions
 // XP2 test 0x2a41530 YieldContributions::YieldContributions
-
-// XP2 test 0x23f1c80 PlotYieldData::PlotYieldData
-// XP2 test 0x23f1ca0 PlotYieldData::GetCity
-// XP2 test 0x243d770 PlotYieldData::~PlotYieldData

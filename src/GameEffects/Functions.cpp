@@ -182,14 +182,8 @@ template<> std::function<void(GameCore::City::Instance *)> Slot(GameEventHandler
     xp2::unimplemented(0x242eab0);
 }
 
-// XP2 pending 0x242eb00
-GameEffects::CityReference MakeCityReference(GameCore::City::Instance * c) {
-    /* XP2 assembly
-    0x242eb00: mov    rax,rdi
-    0x242eb03: ret
-    */
-    xp2::unimplemented(0x242eb00);
-}
+// Linux XP2 RVA 0x242eb00
+CityReference MakeCityReference(GameCore::City::Instance* city) { return city; }
 
 // XP2 pending 0x242ebc0
 template<> std::function<void(GameCore::District::Instance *)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(GameCore::District::Instance *const &), GameCore::District::Instance *(*convert)(GameCore::District::Instance *), const char* szLiteralName) {

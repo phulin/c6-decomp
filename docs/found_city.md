@@ -290,6 +290,17 @@ amount for all yields or one per yield. `Bind()` returns the apply and
 remove callbacks for a dynamic modifier. Duplicate yield entries accumulate
 on the first matching row and a zero result leaves that row in place.
 
+Use `PlotModifiers().GetModifiers(handle)` for an ordered copy of the affecting
+modifier references. A missing handle returns an empty list. A matching handle
+requires a bound modifier system. Holding a copy can postpone effect cleanup
+until the last reference is released.
+
+`GetPlotYields(handle)` borrows the subject’s data. Its `GetCity()` returns
+the city supplied when the subject was added. The subject’s city interface
+resolves the current purchasing city instead. The data borrows a plot from
+the live map. In geometry-only scenarios, the subject still resolves its plot
+by index and the data has no terrain-backed plot.
+
 The new subject is visible to listeners before the old subject is removed.
 The new handle becomes the plot's yield source after removal. Changing the
 working city is separate. Preview queries for an improvement use a temporary

@@ -325,19 +325,35 @@ const std::vector<std::optional<Simulation::PlotYield::ResourceYield>>& Resource
 
 namespace GameEffects {
 
+// Linux XP2 RVA 0x23f1c80
+PlotYieldData::PlotYieldData(const GameCore::Map::Plot::Instance* plot, const GameCore::City::Instance* city,
+                             GameCore::ImprovementTypes improvement)
+    : m_pCity(city), m_pPlot(plot), m_eImprovementOverride(improvement) {}
+
+// Linux XP2 RVA 0x243d770
+PlotYieldData::~PlotYieldData() = default;
+
+// Linux XP2 RVA 0x23f1ca0
+const GameCore::City::Instance* PlotYieldData::GetCity() const { return m_pCity; }
+
 // Linux XP2 RVA 0x23ee2e0
-const GameCore::Map::IInstance::Plot* PlotYieldData::GetPlot() const { return plot; }
+const GameCore::Map::Plot::Instance* PlotYieldData::GetPlot() const { return m_pPlot; }
 
 // Linux XP2 RVA 0x2342580
-Simulation::PlotYield::Index PlotYieldData::GetPlotIndex(const GameCore::Map::IInstance& map) const { return plot ? plot->GetIndex(map) : -1; }
-
-// Linux XP2 RVA 0x23ee420
-Simulation::PlotCoord PlotYieldData::GetPlotLocation() const {
-    return plot ? plot->GetLocation() : Simulation::PlotCoord::Default();
+PlotIndex PlotYieldData::GetPlotIndex() const {
+    return m_pPlot ? m_pPlot->plot.GetIndex(m_pPlot->GetMap()) : -1;
 }
 
+// Linux XP2 RVA 0x23ee420
+GameCore::PlotCoord PlotYieldData::GetPlotLocation() const {
+    return m_pPlot ? m_pPlot->plot.GetLocation() : GameCore::PlotCoord::Default();
+}
+
+// Linux XP2 RVA 0x238e3a0
+GameCore::ImprovementTypes PlotYieldData::GetImprovementOverride() const { return m_eImprovementOverride; }
+
 // Linux XP2 RVA 0x23f1ce0
-std::vector<Simulation::PlotYield::Change> PlotYieldData::GetPlotYields() const { return changes; }
+std::vector<std::tuple<GameCore::YieldTypes, int>> PlotYieldData::GetPlotYields() const { return m_PlotYields; }
 
 } // namespace GameEffects
 
@@ -784,13 +800,23 @@ Simulation::PlotYield::Index Yields::GetAppeal(const GameCore::Map::IInstance::P
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x23f1cb0
-Simulation::PlotYield::Index PlotYieldData::GetPlotYield(Simulation::PlotYield::Index yield) const {
-    for (const auto& row : changes) {
-        if (row.yield == yield) {
-            return row.amount;
-        }
+// Linux XP2 RVA 0x23531c0
+void PlotYieldData::ChangePlotYield(GameCore::YieldTypes type, int amount) {
+    const auto row = std::ranges::find_if(m_PlotYields,
+        // Linux XP2 RVA 0x241a0c0
+        [&type](const YieldData& entry) { return std::get<0>(entry) == type; });
+    if (row == m_PlotYields.end()) {
+        m_PlotYields.emplace_back(type, amount);
+    } else {
+        auto& value = std::get<1>(*row);
+        value = Simulation::PlotYield::add(value, amount);
     }
+}
+
+// Linux XP2 RVA 0x23f1cb0
+int PlotYieldData::GetPlotYield(GameCore::YieldTypes type) const {
+    for (const auto& [yield, value] : m_PlotYields)
+        if (yield == type) return value;
     return 0;
 }
 
@@ -1212,7 +1238,7 @@ Simulation::PlotYield::Index Yields::GetPlayerBonusYieldFromModifiers(Simulation
         return 0;
     }
     const auto handle = effects->add(plot, owning_city(plots.at(plot.index)), improvement);
-    const auto result = Simulation::PlotYield::q8(effects->get(handle).GetPlotYield(yield));
+    const auto result = Simulation::PlotYield::q8(effects->get(handle).GetPlotYield(GameCore::YieldTypes(yield)));
     effects->remove(handle);
     return result;
 }
@@ -1375,7 +1401,7 @@ Simulation::PlotYield::Index Yields::GetYield(Simulation::PlotYield::PlotInput i
             }
         }
         if (data.effects) {
-            total = Simulation::PlotYield::add(total, data.effects->GetPlotYield(yield));
+            total = Simulation::PlotYield::add(total, data.effects->GetPlotYield(GameCore::YieldTypes(yield)));
         }
     }
     for (Simulation::PlotYield::Index dir = 0; dir < 6; ++dir) {
@@ -18555,39 +18581,3 @@ Yields::YieldContributions::YieldContributions(Yields::YieldContributions &&) {
 }
 
 } // namespace GameCore::Map::Improvement
-
-namespace GameEffects {
-
-// XP2 pending 0x23f1c80
-void PlotYieldData::Construct(const GameCore::Map::Plot::Instance * pPlot, const GameCore::City::Instance * pCity, GameCore::ImprovementTypes eImprovementOverride) {
-    /* XP2 assembly
-    0x23f1c80: mov    QWORD PTR [rdi],rdx
-    0x23f1c83: mov    QWORD PTR [rdi+0x8],rsi
-    0x23f1c87: mov    DWORD PTR [rdi+0x10],ecx
-    0x23f1c8a: xorps  xmm0,xmm0
-    0x23f1c8d: movups XMMWORD PTR [rdi+0x18],xmm0
-    0x23f1c91: mov    QWORD PTR [rdi+0x28],0x0
-    0x23f1c99: ret
-    */
-    ::xp2::unimplemented(0x23f1c80);
-}
-
-// XP2 pending 0x23f1ca0
-const GameCore::City::Instance * PlotYieldData::GetCity() const {
-    /* XP2 assembly
-    0x23f1ca0: mov    rax,QWORD PTR [rdi]
-    0x23f1ca3: ret
-    */
-    ::xp2::unimplemented(0x23f1ca0);
-}
-
-// XP2 pending 0x243d770
-void PlotYieldData::Destruct() {
-    /* XP2 assembly
-    0x243d770: add    rdi,0x18
-    0x243d774: jmp    1fa5020 <std::__1::__vector_base<std::__1::tuple<GameCore::YieldTypes, int>, std::__1::allocator<std::__1::tuple<GameCore::YieldTypes, int> > >::~__vector_base()@plt>
-    */
-    ::xp2::unimplemented(0x243d770);
-}
-
-} // namespace GameEffects

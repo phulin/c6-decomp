@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
@@ -102,17 +103,19 @@ private:
 public:
     explicit PlotYields(ModifierSystem*);
     std::function<void(const GameEffects::Objects::ModifierObject&, Simulation::Modifiers::ObjectTypeId)> unsupported_interface{};
-    const std::vector<Simulation::FoundCity::PlotYieldEffect>& GetCollection(const GameCore::City::Placement&) const;
+    const std::vector<Simulation::FoundCity::PlotYieldEffect>& GetCollection() const;
     Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& GetCollectionItemAddedEvent();
     void RemoveAllPlotYields(GameCore::City::Placement&);
     ModifierSystem* system = nullptr;
     Simulation::Requirements::Signal<const Simulation::Modifiers::Object&> added{};
 
-public:
-    // XP2 declaration 0x23f1810
-    void Destruct();
-    // XP2 declaration 0x23f1b40
-    GameEffects::ModifierReferenceList GetModifiers(Handle handle);
+    ~PlotYields();
+    ModifierReferenceList GetModifiers(Handle handle);
+    [[nodiscard]] const PlotYieldData* GetPlotYields(Handle handle) const;
+
+private:
+    friend struct GameCore::City::Placement;
+    std::vector<Simulation::FoundCity::PlotYieldEffect> effects_;
 };
 
 } // namespace GameEffects
@@ -132,7 +135,7 @@ namespace GameEffects::Objects {
 struct PlotYields final : ModifierObject, GameEffects::ITeamInterface, Simulation::Modifiers::Events::GameInterface,
         Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface,
         Simulation::Modifiers::Events::CityInterface, Simulation::FoundCity::PlotYieldInterface {
-    PlotYields(GameCore::City::Placement&, Simulation::FoundCity::Id plot, Simulation::WorkerCityID city, Simulation::FoundCity::Id improvement);
+    PlotYields(GameCore::City::Placement&, Simulation::FoundCity::Id plot, const GameCore::City::Instance* city, Simulation::FoundCity::Id improvement);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     [[nodiscard]] bool IsTemporary() const;
     [[nodiscard]] bool IsFixedLocation() const;
@@ -152,15 +155,10 @@ struct PlotYields final : ModifierObject, GameEffects::ITeamInterface, Simulatio
     Simulation::PlotCoord GetPlotLocation() const override;
     GameCore::City::Instance* EditCity() override;
     const GameCore::City::Instance* GetCity() const override;
-    // Linux XP2 RVA 0x238e3a0
-    [[nodiscard]] Simulation::FoundCity::Id GetImprovementOverride() const { return improvement; }
     [[nodiscard]] GameCore::Player::ComponentID GetCityComponentId() const override;
-    void ChangePlotYield(Simulation::FoundCity::Id type, Simulation::FoundCity::Id amount);
     GameCore::City::Placement& world;
     Simulation::FoundCity::Id plot;
-    Simulation::WorkerCityID city;
-    Simulation::FoundCity::Id improvement;
-    GameEffects::PlotYieldData data{};
+    GameEffects::PlotYieldData data;
 
 public:
     // XP2 declaration 0x23ede40
@@ -174,9 +172,7 @@ public:
     std::string ToString() const;
     // XP2 declaration 0x23ee150
     bool operator<(const GameEffects::IModifierObject & rhs) const;
-    // XP2 declaration 0x2438c80
-    // XP2 declaration 0x2438d00
-    void Destruct();
+    ~PlotYields() override;
 };
 
 } // namespace GameEffects::Objects
@@ -217,7 +213,7 @@ struct CityPlotYields final : SimpleCollection {
 
 private:
     GameCore::City::Placement& world_;
-    GameEffects::PlotYields* m_PlotYields = nullptr;
+    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
     GameCore::Player::ComponentID m_CityId{-1, 0, UINT32_MAX};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
@@ -235,7 +231,7 @@ struct PlayerPlotYields final : SimpleCollection {
 
 private:
     GameCore::City::Placement& world_;
-    GameEffects::PlotYields* m_PlotYields = nullptr;
+    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
     GameCore::PlayerTypes m_ePlayer{};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
@@ -253,7 +249,7 @@ struct SinglePlotYields final : SimpleCollection {
 
 private:
     GameCore::City::Placement& world_;
-    GameEffects::PlotYields* m_PlotYields = nullptr;
+    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
     GameEffects::PlotIndex m_PlotIndex{};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };

@@ -754,7 +754,7 @@ void all_plot_yields() {
               all.GetItems(items) && items.empty(), "unbound list unchanged, bound list replaced");
         Objects added;
         auto stop = all.GetOnItemsAddedOrRemoved().Subscribe([&](const Object& item, bool add) {
-            check(add && item == world.yield_effects.back().object, "registry publishes before notification");
+            check(add && item == world.PlotModifiers().GetCollection().back().object, "registry publishes before notification");
             added.push_back(item);
         });
         world.AddPlotYields(f.p, *world.Create(0, {}), 2);

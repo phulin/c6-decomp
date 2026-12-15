@@ -1969,7 +1969,7 @@ void transfer() {
     auto& a = f.cities.plots[59];
     auto& b = f.cities.plots[60];
     check(a.yield_effect && a.valid_domains && b.yield_effect && b.valid_domains &&
-          f.cities.yield_effects.size() == 23, "live purchased plot effects and domain masks");
+          f.cities.PlotModifiers().GetCollection().size() == 23, "live purchased plot effects and domain masks");
     a.improvement = 7;
     b.improvement = 8;
     a.improvement_owner = b.improvement_owner = 0;
@@ -2808,7 +2808,7 @@ void removal() {
     check(removed.empty(), "clearing a different city has no effect");
     w.Clear(key);
     check(removed.size() == 7 && std::ranges::is_sorted(removed, std::greater<>{}) &&
-          f.cities.yield_effects.empty() && !tile.purchased, "clear effects and owners in reverse plot order");
+          f.cities.PlotModifiers().GetCollection().empty() && !tile.purchased, "clear effects and owners in reverse plot order");
     f.cities.SetPurchasedByCity(center, 0, first);
     tile.improvement = 5;
     tile.improvement_owner = 1;

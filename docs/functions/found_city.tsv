@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x2347b20	GameEffects::Effects::AdjustCityReligionOnCapture::SupportsRemove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
 0x2352f80	GameEffects::Effects::AdjustPlotYield::Initialize	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Supplied resolved argument ranges of up to 32 entries each.
 0x2353110	GameEffects::Effects::AdjustPlotYield::Apply	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	-
-0x23531c0	GameEffects::Objects::PlotYields::ChangePlotYield	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
+0x23531c0	GameEffects::PlotYieldData::ChangePlotYield	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
 0x2353270	GameEffects::Effects::AdjustPlotYield::Remove	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	-
 0x236c560	GameEffects::Effects::GrantPlot::Apply	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
 0x236c600	GameEffects::Effects::GrantPlot::Remove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
@@ -33,7 +33,7 @@ rva	implementation	test	status	limits
 0x23dd480	GameEffects::Effects::NoCultureBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
 0x23dd4a0	GameEffects::Effects::NoCultureBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
 0x23dd4c0	GameEffects::Effects::NoCultureBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	Single city flag
-0x23edd30	GameEffects::Objects::PlotYields::PlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Logical type and interfaces. Stores the original city key and reads the live plot by index.
+0x23edd30	GameEffects::Objects::PlotYields::PlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Borrows the supplied city and map-owned plot. Geometry-only scenarios without a Map::Instance resolve the plot interface by index.
 0x23ede20	GameEffects::Objects::PlotYields::GetTypeId	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	The modifier interface uses ObjectTypeId for the 16 bytes of GameEffects::ModifierObjectTypeId. The check compares both returned words in Linux byte order.
 0x23edec0	GameEffects::Objects::PlotYields::QueryInterface	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Five GUID comparisons. PlotYields inherits ITeamInterface but does not expose its GUID. Verify rejection and reporting through MajorOpposingPlayers.
 0x23ee1e0	GameEffects::Objects::PlotYields::Equal	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
@@ -54,13 +54,21 @@ rva	implementation	test	status	limits
 0x23ee550	GameEffects::Objects::PlotYields::GetCity	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live city roster keyed by current owner and generation.
 0x23ee5e0	GameEffects::Objects::PlotYields::GetTeam	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Initialized configuration.
 0x23ee610	GameEffects::Objects::PlotYields::GetTeamPlayers	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Borrowed team roster.
-0x23f1790	GameEffects::PlotYields::PlotYields	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	World owns the zero counter and empty handle/object collection. The modifier system can be unbound.
+0x23f1790	GameEffects::PlotYields::PlotYields	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Placement owns the serial. The registry owns ordered handle/object rows and the signal. The modifier system can be unbound.
+0x23f1810	GameEffects::PlotYields::~PlotYields	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	RAII releases ordered handle/object rows before the signal. Each message handle keeps the registry alive until unsubscription.
 0x23f1840	GameCore::City::Placement::AddPlotYields	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	Temporary modifier objects. Supply active definitions and subscriber bindings.
 0x23f1970	GameCore::City::Placement::RemovePlotYields	tests/GameCore/City/Founding.cpp test_ownership, test_yield_collections	implemented	Destruction through the bound modifier system or the object signal.
-0x23f1c20	GameCore::City::Placement::GetPlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Ordered unsigned IDs.
+0x23f1b40	GameEffects::PlotYields::GetModifiers	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	Unsigned equal range, first matching object, then GetModifiersAffecting (0x2331200). Preserves order, empty slots and shared ownership. A hit requires a bound modifier system. No direct XP2 caller identified. Lua lGetModifiers calls GetAllModifiers instead (0x2cbaaec). Synthetic city collection exercises the stock MODIFIER_CITY_PLOT_YIELDS_ADJUST_PLOT_YIELD pairing, without stock requirements.
+0x23f1c20	GameEffects::PlotYields::GetPlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Ordered unsigned IDs.
+0x23f1c80	GameEffects::PlotYieldData::PlotYieldData	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	DWARF and stores at +0/+8/+16 supply borrowed city, borrowed plot and immutable improvement. Empty vector at +24. See also tests/GameCore/Map/Instance.cpp storage.
+0x23f1ca0	GameEffects::PlotYieldData::GetCity	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Reads the original borrowed city at +0 even after purchasing city changes. Caller must respect city lifetime. No direct XP2 caller identified.
 0x23faaf0	GameEffects::Collections::CityPlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
 0x23fc080	GameEffects::Collections::PlayerPlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
 0x23fc420	GameEffects::Collections::SinglePlotYields::ItemAdded	tests/GameCore/City/Founding.cpp test_yield_collections	implemented	-
+0x242eb00	GameEffects::MakeCityReference	tests/GameEffects/GameEventHandler.cpp city_events	implemented	Identity conversion. GameEventHandler constructor loads the converter at 0x23de7e2 for OnCityDestroyed_DetachGameEffects. Check invokes the handler directly.
+0x2438c80	GameEffects::Objects::PlotYields::~PlotYields	tests/GameCore/City/Founding.cpp test_remove_all_yields	implemented	RAII destroys the embedded data before ModifierObject.
+0x2438d00	GameEffects::Objects::PlotYields::~PlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Compiler deleting destructor shares complete destructor body.
+0x243d770	GameEffects::PlotYieldData::~PlotYieldData	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	RAII releases the typed tuple vector, leaving both borrowed pointers alone.
 0x263d9b0	GameCore::City::Placement::Parameters::Parameters()	tests/GameCore/City/Founding.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
 0x287ff20	GameCore::City::Placement::DoFoundCity	tests/GameCore/City/Founding.cpp test_territory	implemented	Alive major list from the initializer.
 0x287fff0	GameCore::City::Placement::GetNumStartingPlots	tests/GameCore/City/Founding.cpp test_rules	implemented	Civilization level and modifier values supplied.

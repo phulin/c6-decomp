@@ -644,7 +644,7 @@ GameEffects::RequirementState PlotImprovementTypeMatches::Test() {
     if (!plot) return GameEffects::RequirementState::NotMet;
     if (data_.plot_yields) {
         const auto* yields = data_.plot_yields(GetSubject());
-        const auto type = yields ? yields->GetImprovementOverride() : -1;
+        const auto type = yields ? int(yields->GetPlotYields().GetImprovementOverride()) : -1;
         if (type != -1 && type == improvement_) return GameEffects::RequirementState::Met;
     }
     const auto& builder = data_.terrain.world.build;

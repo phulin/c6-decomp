@@ -34,10 +34,10 @@ rva	implementation	test	status	limits
 0x2271fe0	GameCore::Definition::Terrain::SetIsMountain	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Initialized definition
 0x231fc70	GameCore::Definition::Resource::SetPrereqCivicReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
 0x231fca0	GameCore::Definition::Resource::SetPrereqTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite
-0x2342580	GameEffects::PlotYieldData::GetPlotIndex	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Caller supplies owning geometry
-0x23ee2e0	GameEffects::PlotYieldData::GetPlot	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
-0x23ee420	GameEffects::PlotYieldData::GetPlotLocation	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Borrowed geometry plot
-0x23f1ce0	GameEffects::PlotYieldData::GetPlotYields	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Vector of signed yield and amount pairs
+0x2342580	GameEffects::PlotYieldData::GetPlotIndex	tests/GameCore/Map/Instance.cpp storage	implemented	Borrowed plot resolves its owning geometry.
+0x23ee2e0	GameEffects::PlotYieldData::GetPlot	tests/GameCore/Map/Instance.cpp storage	implemented	Map-owned Plot::Instance.
+0x23ee420	GameEffects::PlotYieldData::GetPlotLocation	tests/GameCore/Map/Instance.cpp storage	implemented	Map-owned Plot::Instance.
+0x23f1ce0	GameEffects::PlotYieldData::GetPlotYields	tests/GameCore/Map/Plot/Yields.cpp CheckPlotYieldData	implemented	Copy of ordered YieldTypes and int tuples.
 0x2427270	GameCore::Definition::Terrain::GetTerrainClasses	tests/GameCore/Map/Plot/Yields.cpp CheckTerrainDefinition	implemented	Definition references represented by ordered indices
 0x242bf60	GameCore::Definition::Resource::GetPrereqTech	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Initialized definition
 0x242bf90	GameCore::Definition::Resource::GetPrereqTechReference	tests/GameCore/Map/Plot/Yields.cpp CheckResourceDefinition	implemented	Borrowed resolved prerequisite

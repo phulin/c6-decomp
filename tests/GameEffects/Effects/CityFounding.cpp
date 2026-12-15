@@ -12,8 +12,3 @@
 // XP2 test 0x23ede80 PlotYields::GetName
 // XP2 test 0x23ee010 PlotYields::ToString
 // XP2 test 0x23ee150 PlotYields::operator
-// XP2 test 0x2438c80 PlotYields::~PlotYields
-// XP2 test 0x2438d00 PlotYields::~PlotYields
-
-// XP2 test 0x23f1810 PlotYields::~PlotYields
-// XP2 test 0x23f1b40 PlotYields::GetModifiers
