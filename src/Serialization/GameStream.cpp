@@ -5,6 +5,9 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GamePeopleReligionStream.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Player/Religion.hpp"
 #include "Serialization/NpcStream.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Rules/Manager.hpp"
@@ -165,6 +168,18 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     using enum GameRecord;
     const auto& game = stream.game;
     auto save = [&](GameRecord record) {
+        if (record == religion && game.components) {
+            if (auto* live = GameCore::Game::Religion::Get(*game.components)) {
+                out << *live;
+                return;
+            }
+        }
+        if (record == great_people && game.components) {
+            if (auto* live = GameCore::Game::GreatPeople::Get(*game.components)) {
+                out << *live;
+                return;
+            }
+        }
         if (record == barbarians && game.components) {
             if (const auto* manager = GameCore::Barbarian::Manager::Get(*game.components)) {
                 Serialization::OStream bytes{out, {}, {}};
@@ -344,6 +359,18 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     using enum GameRecord;
     auto& game = stream.game;
     auto load = [&](GameRecord record) {
+        if (record == religion && game.components) {
+            if (auto* live = GameCore::Game::Religion::Edit(*game.components)) {
+                in >> *live;
+                return;
+            }
+        }
+        if (record == great_people && game.components) {
+            if (auto* live = GameCore::Game::GreatPeople::Edit(*game.components)) {
+                in >> *live;
+                return;
+            }
+        }
         if (record == barbarians && game.components) {
             if (auto* manager = GameCore::Barbarian::Manager::Edit(*game.components)) {
                 manager->current_turn = game.GetCurrentGameTurn();

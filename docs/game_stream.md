@@ -4,6 +4,10 @@
 
 ## Bindings
 
+Game v22 saves registered Religion v7 between Map and the player manager. It restores the world pantheon selector, faith threshold and ordered religions. Each religion uses the current definition repository for its type, beliefs, buildings and units. Unresolved list entries drop out on load.
+
+Registered Great People v5 follows trade and precedes quests. The past timeline preserves recruitment order. The present timeline uses Great Person class hashes to populate the slots prepared by reset. Removed classes still consume their saved entries. Rejections and guarantees follow both timelines. Neither component draws from gameplay RNG during restoration.
+
 GameStream serializes each registered Stats, [History](history_stream.md) and Eras component in that order. Absent components delegate their records to the host. Stats v4 uses unit and building type hashes from the current definition repository. Eras v30 uses configured era hashes and repository commemoration hashes. Its 64 player slots hold choices, three score generations, two threshold generations and per-player counters. Reload restores the era views in Great People, Techs and Culture without broadcasting a transition. These records require the current nested versions. Invalid player counts and truncated input throw and can leave partial state. The host implements `read` and `write` for each delegated `GameRecord`, using the supplied stream. These callbacks have no added length or framing. They include Map, the campaign managers, global AI data, typed dynamic properties, effects and notifications. An owned game reads and writes its keyed parameters using the ordinary scalar and array variant maps. Standalone initializers delegate this record. The separate dynamic properties call uses option 1 for writing and 0 for reading.
 
 Supply `read_player` and `write_player` for the contents of individual players. Reading must bind the city and unit roster of each historical player before post-load. The manager handles allocation order and player IDs. Supply a shared `Step::deals` initialization hook and bind message receivers after message initialization. The game stream handles active deal records itself. The host owns script startup and the remaining lifecycle hooks in `RestoreStep`. Bind the external leader lookup for each living player and an elimination world if a leader can be missing.
@@ -33,6 +37,8 @@ target/cpp/check_game_stream \
 ```
 
 The Context 5, Game 22 archive beginning with SHA-256 `ff31f4c543e0` matched all 1,876 re-encoded prefix bytes. The Context 4, Game 19 archive beginning with `a66736f0423e` consumed 1,779 bytes. Its 1,767 bytes from Rules through local player matched the current writer. The first 12 bytes contain older version headers.
+
+The [Religion and Great People checks](functions/game_people_religion_stream.tsv) compare the 497 bytes at offset 4,695,864 and the 4,761 bytes at offset 71,497,442. They use observed hashes with synthetic scalar indices and the captured class order. The records contain seven religions, 159 past recruits and nine empty present slots. A separate synthetic reload exercises claims, rejections, guarantees, pantheon selection and a replacement draw.
 
 The current capture also checks the 1,840 Stats bytes at offset 71,573,526 and 46,358 Eras bytes at offset 72,439,167 on either side of History. The fixture takes unit and building definition order from the archived keys and supplies the observed era and commemoration hashes. It checks selected building counts, scores and thresholds independently of re-encoding. See the [function records](functions/game_stats_eras_stream.tsv).
 

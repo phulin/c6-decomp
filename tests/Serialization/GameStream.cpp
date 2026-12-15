@@ -50,6 +50,12 @@
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GamePeopleReligionStream.hpp"
+#include "GameCore/Definition/Belief.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/GreatPersonIndividual.hpp"
+#include "GameCore/Definition/Religion.hpp"
 #include "Serialization/GameStatsErasStream.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -77,10 +83,17 @@ struct RepositoryTest {
     UnitCollection& units;
     BuildingCollection& buildings;
     CommemorationTypeCollection& options;
+    GreatPersonClassCollection& classes;
+    GreatPersonIndividualCollection& individuals;
+    EraCollection& eras;
+    ReligionCollection& religions;
+    BeliefCollection& beliefs;
 
     explicit RepositoryTest(Repository& repo)
         : units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
-          options(repo.m_CommemorationTypeDefinitions) {}
+          options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
+          individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
+          religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions) {}
 };
 } // namespace GameCore::Definition
 
@@ -939,6 +952,165 @@ void archived_stats_eras(std::istream& in, Fixture& f) {
     std::cout << "Matched 1,840 Stats and 46,358 Eras bytes.\n";
 }
 
+void people_religion() {
+    Fixture f;
+    auto repo = stream_definitions(f);
+    namespace def = GameCore::Definition;
+    add_definition(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, 501);
+    add_definition(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, 502);
+    add_definition(repo.individuals, &def::GreatPersonIndividual::m_GreatPersonIndividualTypeHash, 601);
+    add_definition(repo.eras, &def::Era::m_EraTypeHash, 701);
+    add_definition(repo.religions, &def::Religion::m_ReligionTypeHash, 801);
+    add_definition(repo.beliefs, &def::Belief::m_BeliefTypeHash, 901);
+    add_definition(repo.buildings, &def::Building::m_BuildingTypeHash, 1001);
+    add_definition(repo.units, &def::Unit::m_UnitTypeHash, 1101);
+    GameCore::Game::GreatPeople people;
+    people.classes.resize(2);
+    people.Reset();
+    people.timeline_initialized = true;
+    people.present[0] = {0, 3, 0, 0, 45, 21};
+    people.present[1] = {1, 4, 0, 0, 70, 9};
+    people.rejections.emplace_back(0, 4);
+    people.guarantees.emplace_back(0, 5, 0);
+    std::stringstream bytes;
+    bytes << people;
+    check(bytes.str().size() == 113, "Great People v5 entry widths");
+    repo.classes.clear();
+    add_definition(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, 503);
+    add_definition(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, 501);
+    people.Reset();
+    bytes >> people;
+    check(bytes.peek() == EOF && people.timeline_initialized && !people.IsClassAvailable(0) &&
+          people.GetAvailablePersonByClass(1) == 0 && people.present.at(1).person_class == 1 &&
+          people.present.at(1).cost == 45 && people.present.at(1).turn == 21 &&
+          people.GetNumActiveClaims(3) == 1 && !people.GetNumActiveClaims(4) &&
+          people.rejections.at(0).individual == 0 && people.rejections.at(0).player == 4 &&
+          people.guarantees.at(0).person_class == 1 && people.guarantees.at(0).player == 5 &&
+          people.guarantees.at(0).era == 0, "remap present and guarantee classes, consume a removed class");
+
+    World::Religion world;
+    GameCore::Game::Religion religion(f.map, f, world);
+    religion.Reset();
+    auto& founded = religion.religions.Edit().emplace_back();
+    founded.type = 0;
+    founded.founder = 6;
+    founded.founded_turn = 18;
+    founded.holy_city = {4, 3};
+    founded.custom_name = "Daybreak";
+    founded.beliefs = {0, -1, 0};
+    founded.enabled_buildings = {-1, 0};
+    founded.enabled_units = {0, -1};
+    founded.anyone_condemns_favor = -3;
+    founded.condemn_prohibited = true;
+    founded.auto_spreads = true;
+    founded.envoy_pressure = 12;
+    std::stringstream faith;
+    faith << religion;
+    religion.Reset();
+    faith >> religion;
+    const auto* row = religion.GetReligionCreatedByPlayer(6);
+    check(faith.peek() == EOF && row && row->type == 0 && row->founded_turn == 18 &&
+          row->holy_city == PlotCoord{4, 3} && row->custom_name == "Daybreak" &&
+          row->beliefs == std::vector<Id>{0, 0} && row->enabled_buildings == std::vector<Id>{0} &&
+          row->enabled_units == std::vector<Id>{0} && row->anyone_condemns_favor == -3 &&
+          row->condemn_prohibited && row->auto_spreads && !row->awards_envoy && row->envoy_pressure == 12,
+          "ReligionData retains ordered duplicates but removes null types from each definition list");
+
+    auto reject = [](auto& target, std::string bad) {
+        std::istringstream in(bad);
+        try {
+            in >> target;
+        } catch (const std::runtime_error&) {
+            return;
+        }
+        throw std::runtime_error("accepted malformed world record");
+    };
+    reject(people, bytes.str().substr(0, 112));
+    reject(people, bytes.str().replace(5, 4, 4, char(0xff)));
+    reject(people, bytes.str().replace(17, 4, 4, char(0)));
+    reject(religion, faith.str().substr(0, faith.str().size() - 1));
+    reject(religion, faith.str().replace(16, 4, 4, char(0)));
+    reject(religion, faith.str().replace(40, 4, 4, char(0xff)));
+}
+
+// Captured owner ranges. Only the test catalog uses the observed keys, with
+// synthetic scalar indices and the original class order for the present array.
+void archived_people_religion(std::istream& in, Fixture& f) {
+    auto repo = stream_definitions(f);
+    namespace def = GameCore::Definition;
+    constexpr std::streamoff faith_start = 4695864, faith_end = 4696361;
+    constexpr std::streamoff people_start = 71497442, people_end = 71502203;
+    auto key = [&] {
+        Hash value;
+        MessageStream::Read(in, value);
+        return value;
+    };
+    auto install = [&](auto& rows, auto field) {
+        const auto hash = key();
+        if (!rows.Find(hash)) add_definition(rows, field, hash);
+    };
+    auto list = [&](auto& rows, auto field) {
+        const auto count = key();
+        check(count <= 4, "captured religious definition count");
+        for (Hash i = 0; i < count; ++i) install(rows, field);
+    };
+    auto compare = [&](std::streamoff start, std::streamoff end, auto& manager) {
+        in.seekg(start);
+        in >> manager;
+        check(in.tellg() == end, "captured Game component boundary");
+        std::ostringstream out;
+        out << manager;
+        std::string original(end - start, 0);
+        in.seekg(start);
+        in.read(original.data(), original.size());
+        check(out.str() == original, "captured Game component bytes");
+    };
+    in.seekg(faith_start + 12);
+    check(key() == 7, "captured religion count");
+    for (int i = 0; i < 7; ++i) {
+        in.ignore(4);
+        install(repo.religions, &def::Religion::m_ReligionTypeHash);
+        in.ignore(16);
+        check(!key(), "captured custom name");
+        list(repo.beliefs, &def::Belief::m_BeliefTypeHash);
+        list(repo.buildings, &def::Building::m_BuildingTypeHash);
+        list(repo.units, &def::Unit::m_UnitTypeHash);
+        in.ignore(11);
+    }
+    World::Religion world;
+    GameCore::Game::Religion religion(f.map, f, world);
+    compare(faith_start, faith_end, religion);
+    const auto* first = religion.GetReligionCreatedByPlayer(10);
+    check(world.pantheon_player == -1 && religion.GetMinimumFaithNextPantheon() == 25 &&
+          religion.GetReligions().size() == 7 && religion.GetReligions()[2].envoy_pressure == 200 &&
+          first && first->GetNumBeliefs() == 4 && first->holy_city == PlotCoord{55, 46} &&
+          religion.IsUnitEnabledByThisReligion(0, 0),
+          "captured holy city effects and founder");
+    in.seekg(people_start + 5);
+    check(key() == 159, "captured past timeline size");
+    for (int i = 0; i < 159; ++i) {
+        in.ignore(4);
+        install(repo.individuals, &def::GreatPersonIndividual::m_GreatPersonIndividualTypeHash);
+        in.ignore(4);
+        install(repo.eras, &def::Era::m_EraTypeHash);
+        in.ignore(12);
+    }
+    check(key() == 9, "captured class count");
+    for (int i = 0; i < 9; ++i) {
+        install(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash);
+        in.ignore(28);
+    }
+    GameCore::Game::GreatPeople people;
+    people.classes.resize(9);
+    people.Reset();
+    compare(people_start, people_end, people);
+    check(people.timeline_initialized && people.past.timeline.size() == 159 &&
+          people.GetPersonBeenRecruitedBy(0) == 10 && people.past.timeline.front().turn == 36 &&
+          people.past.timeline.back().turn == 440 && people.GetNumActiveClaims(-1) == 9 &&
+          people.rejections.empty() && people.guarantees.empty(), "captured timeline, claims and recruitment");
+    std::cout << "Matched 497 Religion and 4,761 Great People bytes.\n";
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -981,6 +1153,19 @@ void world_reload() {
     auto definitions = stream_definitions(f);
     add_definition(definitions.units, &GameCore::Definition::Unit::m_UnitTypeHash, 123);
 
+    add_definition(definitions.classes, &GameCore::Definition::GreatPersonClass::m_GreatPersonClassTypeHash, 201);
+    for (Hash key : {301, 302, 303, 304})
+        add_definition(definitions.individuals, &GameCore::Definition::GreatPersonIndividual::m_GreatPersonIndividualTypeHash, key);
+    add_definition(definitions.eras, &GameCore::Definition::Era::m_EraTypeHash, 401);
+    add_definition(definitions.religions, &GameCore::Definition::Religion::m_ReligionTypeHash, 501);
+    add_definition(definitions.beliefs, &GameCore::Definition::Belief::m_BeliefTypeHash, 601);
+    people.classes.resize(1);
+    people.eras = {{0, 60}};
+    people.start_era = 0;
+    f.config.start_era = 401;
+    f.config.eras = {{401, 0}};
+    f.config.start_eras = {{401, -4000}};
+    people.individuals = {{0, 0}, {0, 0}, {0, 0}, {0, 0}};
     game.InitializeGame();
     heroes.claimants[0] = 2;
     const auto host_random = rng(f.gameplay);
@@ -991,6 +1176,17 @@ void world_reload() {
     names.MarkCityNamedAsUsed(city_name);
     societies.CreateSociety(0, {3, 3});
     religion.minimum_faith_next_pantheon = 41;
+    religion.world->pantheon_player = 1;
+    auto& founded = religion.religions.Edit().emplace_back();
+    founded.type = founded.founder = 0;
+    founded.beliefs = {0};
+    founded.enabled_units = {0};
+    founded.awards_envoy = true;
+    people.timeline_initialized = true;
+    people.past.timeline.push_back({0, 1, 0, 0, 60, 8});
+    people.present.at(0) = {0, 0, 1, 0, 80};
+    people.rejections.emplace_back(1, 1);
+    people.guarantees.emplace_back(0, 1, 0);
     session.last_special = 7;
     emergencies.add(1, 3).members = {0};
     auto old = game.signals;
@@ -1016,7 +1212,7 @@ void world_reload() {
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [](S step) { check(step != S::heroes, "registered heroes handle post-load"); };
     stream.write = [&](R record, std::ostream& out) {
-        if (record == R::religion) Write(out, religion.GetMinimumFaithNextPantheon());
+        check(record != R::religion && record != R::great_people, "live faith and timeline writers");
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
         if (record == R::congress) Write(out, session.last_special);
         if (record == R::trade) Write(out, trade.next_id);
@@ -1024,10 +1220,7 @@ void world_reload() {
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream& in) {
-        if (record == R::religion) {
-            check(religion.GetMinimumFaithNextPantheon() == 25, "religion reset before load");
-            MessageStream::Read(in, religion.minimum_faith_next_pantheon);
-        }
+        check(record != R::religion && record != R::great_people, "live faith and timeline readers");
         if (record == R::emergencies) {
             check(session.emergencies.entries.empty(), "emergency initialization cleared the Congress records");
             Id type;
@@ -1091,6 +1284,21 @@ void world_reload() {
     check(restored.ContainsPlayerID(0), "retired game signals no longer deliver emergency events");
     game.GetSignals().player_destroyed.Emit(0);
     check(!restored.ContainsPlayerID(0), "new game signals update the reloaded Congress record");
+    check(religion.world == &state.world.religion && religion.world->CanFoundPantheonThisTurn(1) &&
+          religion.IsUnitEnabledByThisReligion(0, 0) && religion.IsInSomeReligion(0) &&
+          religion.GetReligion(0)->IsAwardsEnvoy() && people.timeline_initialized && people.current_era == 0 &&
+          people.GetPersonBeenRecruitedBy(0) == 1 && people.GetAvailablePersonByClass(0) == 1 &&
+          people.GetNumActiveClaims(0) == 1 && people.rejections.size() == 1 && people.guarantees.size() == 1,
+          "linked religion and Great People state restored in place");
+    const Id majors[] = {0, 1};
+    religion.world->DoTurn(majors);
+    check(religion.world->CanFoundPantheonThisTurn(0), "loaded pantheon selector skips the previous founder");
+    GameCore::Random expected;
+    expected = state.gameplay;
+    const auto next = 2 + expected.Get(2);
+    check(people.RemoveAndReplacePerson(people.present.at(0)) && people.GetPersonBeenRecruitedBy(1) == 0 &&
+          people.GetAvailablePersonByClass(0) == next && rng(state.gameplay) == rng(expected),
+          "post-load replacement skips both prior recruits and uses exactly one gameplay draw");
     stream.Uninitialize();
 }
 
@@ -2016,6 +2224,7 @@ void archive(const char* path, bool current) {
     in.read(prefix.data(), size);
     if (current) {
         check(out.str() == prefix, "current context and game prefix round trip");
+        archived_people_religion(in, f);
         archive_trailers(in);
         archived_stats_eras(in, f);
     }
@@ -2034,6 +2243,7 @@ int main(int argc, char** argv) try {
     npc_service_registry();
     world_registry();
     stats_eras();
+    people_religion();
     world_reload();
     instance_lifetime();
     owned_parameters();
