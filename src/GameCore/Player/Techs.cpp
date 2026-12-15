@@ -140,16 +140,16 @@ auto Techs::begin() const -> TechList::const_iterator { return iteration.begin()
 auto Techs::end() const -> TechList::const_iterator { return iteration.end(); }
 
 // Linux XP2 RVA 0x276a270
-Simulation::Research::TechId TechNode::GetType() const { return type; }
+TechTypes TechNode::GetType() const { return m_eType; }
 
 // Linux XP2 RVA 0x276a280
-Simulation::Research::Int TechNode::GetCost() const { return cost_q8; }
+FixedPoint TechNode::GetCost() const { return m_xCost; }
 
 // Linux XP2 RVA 0x276a2a0
-std::span<const Simulation::Research::TechId> TechNode::GetPrereqs() const { return prerequisites; }
+const TechList& TechNode::GetPrereqs() const { return m_vPrereqs; }
 
 // Linux XP2 RVA 0x2a2e460
-bool TechNode::IsActive() const { return active; }
+bool TechNode::IsActive() const { return m_bActive; }
 
 } // namespace GameCore::Game
 
@@ -317,7 +317,7 @@ const GameCore::Definition::Technology* Techs::FindTechnology(std::uint32_t key)
 namespace Simulation::Research {
 
 // Linux XP2 RVA 0x2a2d740
-bool Detail::MatchesTech(const GameCore::Game::TechNode& node, TechId id) { return node.GetType() == id; }
+bool Detail::MatchesTech(const GameCore::Game::TechNode& node, TechId id) { return node.GetType() == GameCore::TechTypes{id}; }
 
 }
 
@@ -328,7 +328,7 @@ const TechNode* Techs::GetTechNode(Simulation::Research::TechId id) const {
     if (id == Simulation::Research::no_tech) {
         return nullptr;
     }
-    if (Simulation::Research::InRange(nodes, id) && nodes[id].GetType() == id) {
+    if (static_cast<unsigned>(id) < nodes.size() && nodes[id].GetType() == TechTypes{id}) {
         return &nodes[id];
     }
     for (const auto& node : nodes) if (Simulation::Research::Detail::MatchesTech(node, id)) return &node;
@@ -336,10 +336,10 @@ const TechNode* Techs::GetTechNode(Simulation::Research::TechId id) const {
 }
 
 // Linux XP2 RVA 0x2a2d3e0
-std::span<const Simulation::Research::TechId> Techs::GetTechPrerequisites(Simulation::Research::TechId id) const {
-    const auto* node = GetTechNode(id);
-    if (!node) return {};
-    return node->GetPrereqs();
+const TechList& Techs::GetTechPrerequisites(TechTypes id) const {
+    static const TechList empty;
+    const auto* node = GetTechNode(static_cast<int>(id));
+    return node ? node->GetPrereqs() : empty;
 }
 
 // Linux XP2 RVA 0x2a2d160
@@ -353,7 +353,7 @@ Simulation::Research::Int Techs::GetTechCost(Simulation::Research::TechId id, bo
     const auto* node = GetTechNode(id);
     const auto* definition = FindTechnology(id);
     if (!node || !definition) return -1;
-    const auto whole = node->GetCost() >> 8;
+    const auto whole = node->GetCost().Floor();
     auto cost = Simulation::Research::Q8(whole == -1 ? definition->GetCost() : whole);
     if (!base_cost) {
         const auto era = definition->GetEraReference();
@@ -613,8 +613,8 @@ bool Techs::IsTechRevealed(const GameCore::Game::Techs& game, Simulation::Resear
         return true;
     }
     const auto* node = game.GetTechNode(id);
-    return node && node->active && (node->prerequisites.empty()
-        || std::ranges::any_of(node->prerequisites, [&](Simulation::Research::TechId prereq) { return HasTech(game, prereq); }));
+    return node && node->IsActive() && (node->GetPrereqs().empty()
+        || std::ranges::any_of(node->GetPrereqs(), [&](TechTypes prereq) { return HasTech(game, static_cast<int>(prereq)); }));
 }
 
 // Linux XP2 RVA 0x2b8bfb0
@@ -624,8 +624,8 @@ bool Techs::CanResearch(const GameCore::Game::Techs& game, Simulation::Research:
         || (HasTech(game, id) && !game.definitions[id].IsRepeatable())) {
         return false;
     }
-    return std::ranges::all_of(game.GetTechPrerequisites(id),
-        [&](Simulation::Research::TechId prereq) { return HasTech(game, prereq); });
+    return std::ranges::all_of(game.GetTechPrerequisites(TechTypes{id}),
+        [&](TechTypes prereq) { return HasTech(game, static_cast<int>(prereq)); });
 }
 
 // Linux XP2 RVA 0x2189570
@@ -1711,125 +1711,6 @@ AutoVariableString TechNode::toString() const {
     ::xp2::unimplemented(0x2a2c630);
 }
 
-// XP2 pending 0x2a2e620
-void TechNode::Destruct() {
-    /* XP2 assembly
-    0x2a2e620: add    rdi,0x10
-    0x2a2e624: jmp    1f88920 <eastl::vector<GameCore::TechTypes, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2a2e620);
-}
-
-// XP2 pending 0x2a2ed40
-void TechNode::Construct(GameCore::Game::TechNode &&) {
-    /* XP2 assembly
-    0x2a2ed40: push   r14
-    0x2a2ed42: push   rbx
-    0x2a2ed43: push   rax
-    0x2a2ed44: mov    r14,rsi
-    0x2a2ed47: mov    rbx,rdi
-    0x2a2ed4a: mov    al,BYTE PTR [r14+0x4]
-    0x2a2ed4e: mov    BYTE PTR [rbx+0x4],al
-    0x2a2ed51: mov    eax,DWORD PTR [r14]
-    0x2a2ed54: mov    DWORD PTR [rbx],eax
-    0x2a2ed56: lea    rdi,[rbx+0x8]
-    0x2a2ed5a: lea    rsi,[r14+0x8]
-    0x2a2ed5e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2a2ed63: add    rbx,0x10
-    0x2a2ed67: add    r14,0x10
-    0x2a2ed6b: mov    rdi,rbx
-    0x2a2ed6e: mov    rsi,r14
-    0x2a2ed71: add    rsp,0x8
-    0x2a2ed75: pop    rbx
-    0x2a2ed76: pop    r14
-    0x2a2ed78: jmp    1e73d50 <eastl::vector<GameCore::TechTypes, eastl::allocator>::vector(eastl::vector<GameCore::TechTypes, eastl::allocator>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2a2ed40);
-}
-
-// XP2 pending 0x2a2eec0
-GameCore::Game::TechNode & TechNode::Assign(GameCore::Game::TechNode &&) {
-    /* XP2 assembly
-    0x2a2eec0: push   r14
-    0x2a2eec2: push   rbx
-    0x2a2eec3: push   rax
-    0x2a2eec4: mov    rbx,rsi
-    0x2a2eec7: mov    r14,rdi
-    0x2a2eeca: mov    al,BYTE PTR [rbx+0x4]
-    0x2a2eecd: mov    BYTE PTR [r14+0x4],al
-    0x2a2eed1: mov    eax,DWORD PTR [rbx]
-    0x2a2eed3: mov    DWORD PTR [r14],eax
-    0x2a2eed6: lea    rdi,[r14+0x8]
-    0x2a2eeda: lea    rsi,[rbx+0x8]
-    0x2a2eede: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2a2eee3: lea    rdi,[r14+0x10]
-    0x2a2eee7: add    rbx,0x10
-    0x2a2eeeb: mov    rsi,rbx
-    0x2a2eeee: call   1f98730 <eastl::vector<GameCore::TechTypes, eastl::allocator>::operator=(eastl::vector<GameCore::TechTypes, eastl::allocator>&&)@plt>
-    0x2a2eef3: mov    rax,r14
-    0x2a2eef6: add    rsp,0x8
-    0x2a2eefa: pop    rbx
-    0x2a2eefb: pop    r14
-    0x2a2eefd: ret
-    */
-    ::xp2::unimplemented(0x2a2eec0);
-}
-
-// XP2 pending 0x2a30b40
-void TechNode::Construct(const GameCore::Game::TechNode &) {
-    /* XP2 assembly
-    0x2a30b40: push   r14
-    0x2a30b42: push   rbx
-    0x2a30b43: push   rax
-    0x2a30b44: mov    r14,rsi
-    0x2a30b47: mov    rbx,rdi
-    0x2a30b4a: mov    al,BYTE PTR [r14+0x4]
-    0x2a30b4e: mov    BYTE PTR [rbx+0x4],al
-    0x2a30b51: mov    eax,DWORD PTR [r14]
-    0x2a30b54: mov    DWORD PTR [rbx],eax
-    0x2a30b56: lea    rdi,[rbx+0x8]
-    0x2a30b5a: lea    rsi,[r14+0x8]
-    0x2a30b5e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2a30b63: add    rbx,0x10
-    0x2a30b67: add    r14,0x10
-    0x2a30b6b: mov    rdi,rbx
-    0x2a30b6e: mov    rsi,r14
-    0x2a30b71: add    rsp,0x8
-    0x2a30b75: pop    rbx
-    0x2a30b76: pop    r14
-    0x2a30b78: jmp    1e470d0 <eastl::vector<GameCore::TechTypes, eastl::allocator>::vector(eastl::vector<GameCore::TechTypes, eastl::allocator> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2a30b40);
-}
-
-// XP2 pending 0x2a30ca0
-GameCore::Game::TechNode & TechNode::Assign(const GameCore::Game::TechNode &) {
-    /* XP2 assembly
-    0x2a30ca0: push   r14
-    0x2a30ca2: push   rbx
-    0x2a30ca3: push   rax
-    0x2a30ca4: mov    rbx,rsi
-    0x2a30ca7: mov    r14,rdi
-    0x2a30caa: mov    al,BYTE PTR [rbx+0x4]
-    0x2a30cad: mov    BYTE PTR [r14+0x4],al
-    0x2a30cb1: mov    eax,DWORD PTR [rbx]
-    0x2a30cb3: mov    DWORD PTR [r14],eax
-    0x2a30cb6: lea    rdi,[r14+0x8]
-    0x2a30cba: lea    rsi,[rbx+0x8]
-    0x2a30cbe: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x2a30cc3: lea    rdi,[r14+0x10]
-    0x2a30cc7: add    rbx,0x10
-    0x2a30ccb: mov    rsi,rbx
-    0x2a30cce: call   1e872e0 <eastl::vector<GameCore::TechTypes, eastl::allocator>::operator=(eastl::vector<GameCore::TechTypes, eastl::allocator> const&)@plt>
-    0x2a30cd3: mov    rax,r14
-    0x2a30cd6: add    rsp,0x8
-    0x2a30cda: pop    rbx
-    0x2a30cdb: pop    r14
-    0x2a30cdd: ret
-    */
-    ::xp2::unimplemented(0x2a30ca0);
-}
-
 // Linux XP2 RVA 0x276a2e0
 const GameCore::Game::TechList & Techs::GetActiveTechs() const {
     return iteration;
@@ -1918,8 +1799,8 @@ int Techs::EstimateTurnsTo(GameCore::TechTypes eTech) const {
 
     // XP2 charges common ancestors once per prerequisite path.
     unsigned int total = 0;
-    for (const auto prerequisite : game.GetTechPrerequisites(id))
-        total += EstimateTurnsTo(TechTypes{prerequisite});
+    for (const auto prerequisite : game.GetTechPrerequisites(TechTypes{id}))
+        total += EstimateTurnsTo(prerequisite);
     const auto turns = GetTurnsLeft(game, id, upkeep->science);
     total += turns < 0 ? 10u * GetResearchCost(game, id) : turns;
     return static_cast<int>(total);

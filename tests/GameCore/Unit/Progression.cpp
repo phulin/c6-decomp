@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Unit/Progression.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"
 
@@ -65,8 +66,8 @@ void formations() {
     PlayerUnitProduction costs;
     UnitTraining training{{}, costs, nullptr};
     auto& grant_player = f.grants.State(0);
-    f.techs.nodes = {{6}, {7}};
-    f.culture.nodes = {{4}};
+    Simulation::Test::SetResearchNodes(f.techs, {{6}, {7}});
+    Simulation::Test::SetResearchNodes(f.culture, {{4}});
     grant_player.techs.acquired.resize(8);
     grant_player.culture.acquired.resize(5);
     grant_player.culture.acquired[4] = true;

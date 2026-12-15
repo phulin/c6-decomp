@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "TacticalRules.hpp"
 #include "BehaviorTreeGame.hpp"
@@ -7096,7 +7097,7 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
     first.resource = 1;
     f.defs.resources[1].tech = 0;
     f.techs.definitions = {{25}};
-    f.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
     f.viewer.techs = &f.player.techs;
     f.yields.techs = &f.techs;
     auto& second = f.other(1);

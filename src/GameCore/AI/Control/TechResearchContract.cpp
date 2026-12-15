@@ -54,8 +54,8 @@ bool TechResearchContract::Update(const GameCore::AI::Research & controller) {
             const auto current = stack.back();
             stack.erase(stack.end() - 1);
             const auto depth = stack.size();
-            for (const int prereq : rules.GetTechPrerequisites(static_cast<int>(current)))
-                if (!techs->HasTech(rules, prereq)) stack.push_back(TechTypes{prereq});
+            for (const auto prereq : rules.GetTechPrerequisites(current))
+                if (!techs->HasTech(rules, static_cast<int>(prereq))) stack.push_back(prereq);
             if (depth == stack.size()) {
                 m_nextTech.edit() = current;
                 break;

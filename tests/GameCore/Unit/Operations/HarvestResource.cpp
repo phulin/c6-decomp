@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -73,10 +74,10 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         sight.Initialize(44, 26, true, false);
         sight.SetGroupRevealed(Visibility::own, 0, p.index, true);
         techs.definitions.resize(77);
-        techs.nodes = {{mining}};
+        Simulation::Test::SetResearchNodes(techs, {{mining}});
         techs.iteration = {GameCore::TechTypes{mining}};
         culture.definitions.resize(61);
-        culture.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(culture, {{0}, {1}});
         culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
         grants.types.resize(1);
         auto& def = grants.types.front();

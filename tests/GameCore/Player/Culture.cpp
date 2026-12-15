@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "CivicsFixture.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -259,7 +260,7 @@ void CheckCatalogRequirements() {
     components.AddComponent(std::make_unique<GameCore::Game::Culture>(), "Culture");
     fixture.game.components = &components;
     auto& game = *GameCore::Game::Culture::Edit(components);
-    game.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}});
     GameCore::Player::Culture player(game);
     player.acquired = {true, false, true};
 
@@ -284,9 +285,9 @@ void CheckCatalogRequirements() {
         Check(!player.HasCivicsFor(type), "first duplicate hash controls ownership");
         player.acquired[1] = true;
         Check(player.HasCivicsFor(type), "owned prerequisite");
-        game.nodes[1].active = false;
+        game.nodes[1].m_bActive = false;
         Check(!player.HasCivicsFor(type), "inactive civic");
-        game.nodes[1].active = true;
+        game.nodes[1].m_bActive = true;
         player.acquired[1] = false;
     };
     check(BuildingTypes(0), Definitions::GetBuildingDefinitions());
@@ -321,7 +322,7 @@ void CheckCivicRequirements() {
         "first duplicate governs");
     player.acquired[1] = true;
     Check(player.HasCivicsForUnit(game, 1) && player.HasCivicsForImprovement(game, 0), "acquired");
-    game.nodes[1].active = false;
+    game.nodes[1].m_bActive = false;
     Check(!player.HasCivicsForUnit(game, 1) && !player.HasCivicsForImprovement(game, 0), "inactive civic");
 }
 
@@ -417,11 +418,11 @@ void CheckCultureModifiers() {
 void CheckGraph() {
     GameCore::Game::Culture game{67};
     game.definitions = {{20, 0}, {40, 1}, {50, 2}, {1, 0}, {70, 3}, {25}};
-    game.nodes = {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}};
-    game.nodes[1].prerequisites = {3, 4};
-    Check(game.GetCivicPrerequisites(1).data() == game.nodes[1].prerequisites.data()
-        && game.GetCivicPrerequisites(1).size() == 2, "inactive node retains prerequisites");
-    Check(game.GetCivicPrerequisites(5).empty() && game.GetCivicPrerequisites(no_civic).empty(),
+    Simulation::Test::SetResearchNodes(game, {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}});
+    game.nodes[1].m_vPrereqs = {GameCore::CivicTypes{3}, GameCore::CivicTypes{4}};
+    Check(game.GetCivicPrerequisites(GameCore::CivicTypes{1}).data() == game.nodes[1].m_vPrereqs.data()
+        && game.GetCivicPrerequisites(GameCore::CivicTypes{1}).size() == 2, "inactive node retains prerequisites");
+    Check(game.GetCivicPrerequisites(GameCore::CivicTypes{5}).empty() && game.GetCivicPrerequisites(GameCore::CivicTypes{no_civic}).empty(),
         "missing node returns empty prerequisites");
     game.eras = {{1}, {2}, {0}, {1}};
     game.current_era = 0;
@@ -433,7 +434,7 @@ void CheckGraph() {
         "whole inactive node cost, then era and speed");
     Check(game.GetCivicCost(2) == 26 && game.GetCivicCost(4) == 56, "chronology and tie");
     Check(game.GetCivicCost(3) == 0, "positive fractional result floors to zero");
-    game.nodes[3].cost_q8 = 0;
+    game.nodes[3].m_xCost = 0;
     Check(game.GetCivicCost(3) == 1, "nonpositive result clamped");
     CheckInvalid([] { GameCore::Game::Culture bad{80}; }, "unsupported speed");
 }
@@ -474,7 +475,7 @@ void CheckOwnership() {
     Check(player.CanProgress(game, 3) && player.MoreCivics(game), "repeatable remains");
     game.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     Check(!player.MoreCivics(game) && player.GetPercentCompleteAllCivics(game) == 40, "iteration");
-    game.nodes[4].active = true;
+    game.nodes[4].m_bActive = true;
     Check(player.HasCivic(game, 4), "reactivation exposes bit");
     player.SetCivic(game, 4, false);
     Check(!player.HasCivic(game, 4), "explicit revocation");
@@ -602,11 +603,11 @@ void CheckQueueAndForecast() {
     player.overflow_q8 = 2560;
     Check(player.GetTurnsLeft(game, 0, 2560) == 1, "positive overflow");
     player.overflow_q8 = 0;
-    game.nodes[1].prerequisites = {0};
+    game.nodes[1].m_vPrereqs = {GameCore::CivicTypes{0}};
     Check(player.EstimateTurnsTo(game, 2, 2560) == 13, "common ancestor counted twice");
     player.SetCivic(game, 0, true);
     Check(player.EstimateTurnsTo(game, 2, 0) == 900, "ten times cost fallback omits owned nodes");
-    game.nodes[1].prerequisites = {2};
+    game.nodes[1].m_vPrereqs = {GameCore::CivicTypes{2}};
     CheckInvalid([&] { (void)player.EstimateTurnsTo(game, 2, 1); }, "cyclic graph");
 }
 
@@ -1102,7 +1103,7 @@ void CheckBoosts() {
     GameCore::Player::Culture player{game};
     GameCore::Game::Techs techs;
     techs.definitions = {{25}, {50}};
-    techs.nodes = {{0}, {1, true, -256, {0}}};
+    Simulation::Test::SetResearchNodes(techs, {{0}, {1, true, -256, {0}}});
     GameCore::Player::Techs researcher{techs};
     const auto direct = [&](const Boost& boost) {
         return player.CanTriggerThisBoost(game, boost, techs, researcher, 2);
@@ -1281,7 +1282,7 @@ void CheckCapturedCases() {
     GameCore::Game::Culture game;
     game.definitions.resize(61);
     game.definitions[0] = {20, 0};
-    game.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(game, {{0}});
     std::array majors{GameCore::Player::Culture{game}, GameCore::Player::Culture{game}};
     auto& player = majors[0];
     player.culture_rate_change_q8 = 2560;
@@ -1317,7 +1318,7 @@ void CheckCapturedCases() {
     for (auto id : game.eras[0].civics) game.iteration.push_back(GameCore::CivicTypes{id});
     for (CivicId i = 1; i <= 6; ++i) {
         game.definitions[i] = {i < 3 ? 40 : (i == 3 || i == 6 ? 50 : 70), 0};
-        game.nodes.push_back({i});
+        game.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
         game.boosts.push_back({i, 40});
     }
     player = GameCore::Player::Culture{game};
@@ -1384,14 +1385,7 @@ int main() {
 // XP2 test 0x22799e0 Civic::~Civic
 // XP2 test 0x2279ac0 Civic::~Civic
 
-// XP2 test 0x29773f0 CivicNode::CivicNode
-// XP2 test 0x2977420 CivicNode::CivicNode
 // XP2 test 0x2977500 CivicNode::toString
-// XP2 test 0x297ae50 CivicNode::~CivicNode
-// XP2 test 0x297b730 CivicNode::operator=
-// XP2 test 0x297b860 CivicNode::CivicNode
-// XP2 test 0x297bb80 CivicNode::CivicNode
-// XP2 test 0x297bcf0 CivicNode::operator=
 
 // XP2 test 0x21dffe0 Culture::begin
 // XP2 test 0x21dfff0 Culture::end

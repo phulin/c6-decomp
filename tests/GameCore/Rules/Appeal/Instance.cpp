@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
 #include "GameEffects/Effects/Governors.hpp"
@@ -44,7 +45,7 @@ struct Fixture : Test::ConstructionFixture {
         defs.improvements = {{303}};
         terrain.features.resize(defs.features.size());
         culture.definitions.resize(2);
-        culture.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(culture, {{0}, {1}});
         grants.State(0).culture.acquired = {false, false};
         game.visibility_disabled = false;
     }

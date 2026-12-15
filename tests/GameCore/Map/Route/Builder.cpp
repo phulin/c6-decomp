@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -85,9 +86,9 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         sight.Initialize(12, 12, true, false);
         processor.players[0].valid = true;
         techs.definitions = {{25}};
-        techs.nodes = {{0}};
+        Simulation::Test::SetResearchNodes(techs, {{0}});
         culture.definitions.resize(2);
-        culture.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(culture, {{0}, {1}});
         grants.types.resize(2);
         auto& type = grants.types[0];
         type.hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");

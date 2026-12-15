@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Map/Fixture.hpp"
 #include "UnitOwnerFixture.hpp"
 #include "GameCore/Lua/ICity.hpp"
@@ -44,10 +45,10 @@ struct Progression : Fixture {
 void exercise() {
     Progression f;
     f.techs.definitions = {{20}, {40}};
-    f.techs.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}});
     f.techs.boosts = {{1, 40}};
     f.culture.definitions = {{20}, {40}};
-    f.culture.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}, {1}});
     f.policies.policies = {{.type=0, .explicit_unlock=true}};
     f.policies.governments = {{{{0, 1}}, 1}, {}};
     f.policies.allows_any = {false};

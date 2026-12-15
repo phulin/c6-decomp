@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Unit/Commands/HeroBaseHandler.hpp"
 #include "GameCore/Unit/Commands/HeroGrantRandomTechBoost.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -196,7 +197,7 @@ void random_tech() {
     camp.improvement = 1;
     camp.EditDynamicProperties()[used].Set(false);
     f.techs.definitions.assign(7, {100});
-    f.techs.nodes = {{0}, {1}, {2}, {3}, {4}, {5}, {6}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2}, {3}, {4}, {5}, {6}});
     f.techs.boosts = {{0, 50}, {1, 50}, {2, 50}, {3, 50}, {4, 50}, {5, 50}};
     f.techs.eras = {{5, {4, 1}}, {12, {2}}, {3, {0, 5, 6, 3}}};
     f.game.players.at(0).era = 2;

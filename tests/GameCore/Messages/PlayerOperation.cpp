@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 
 #include "GameCore/Messages/CityOperation.hpp"
@@ -187,7 +188,7 @@ void dispatch() {
     sent.clear();
     GameCore::Game::Techs techs;
     techs.definitions = {{10}, {25}};
-    techs.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(techs, {{0}, {1}});
     GameCore::Player::Techs science(techs);
     const Hash tech_hashes[]{0x80000000, 0x90000000};
     manager.technologies.emplace(techs, science, tech_hashes);

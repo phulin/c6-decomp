@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Effects/Research.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
@@ -21,7 +22,7 @@ template<class Graph>
 Graph graph() {
     Graph game;
     game.definitions = {{100, 0}, {60, 1}, {40, 0}, {20, 2}};
-    game.nodes = {{0}, {1}, {2}, {3, true, -256, {0}}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3, true, -256, {0}}});
     using Type = typename decltype(game.iteration)::value_type;
     game.iteration = {Type{2}, Type{0}, Type{3}, Type{1}};
     game.eras = {{9, {0, 2}}, {3, {1}}, {11, {3}}};

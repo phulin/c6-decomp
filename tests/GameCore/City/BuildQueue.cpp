@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Utilities.hpp"
 #include "CostGroupFixture.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
@@ -3598,8 +3599,8 @@ void CheckZoningAdmission() {
     owner.id = 0;
     owner.districts = &player;
     player.owner = &owner;
-    live.techs.nodes = {{4}, {6}};
-    live.culture.nodes = {{8}};
+    Simulation::Test::SetResearchNodes(live.techs, {{4}, {6}});
+    Simulation::Test::SetResearchNodes(live.culture, {{8}});
     auto& grants = live.grants.State(0);
     grants.techs.acquired.resize(7);
     grants.culture.acquired.resize(9);

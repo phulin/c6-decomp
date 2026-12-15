@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/History/Results.hpp"
@@ -1749,8 +1750,8 @@ void victory_yields() {
     f.techs.eras = {{7}, {3}, {7}, {9}};
     f.techs.definitions = {{200, 0}};
     f.culture.definitions = {{200, 2}, {200, 3}};
-    f.techs.nodes = {{0, true, 200 * 256}};
-    f.culture.nodes = {{0, true, 200 * 256}, {1, true, 200 * 256}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0, true, 200 * 256}});
+    Simulation::Test::SetResearchNodes(f.culture, {{0, true, 200 * 256}, {1, true, 200 * 256}});
     auto& player = grants.State(0);
     player.techs.Reset(f.techs);
     player.culture = GameCore::Player::Culture{f.culture};

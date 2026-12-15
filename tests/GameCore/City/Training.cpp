@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/City/Training.hpp"
 #include "YieldEffectFixture.hpp"
 #include "AmountEffectFixture.hpp"
@@ -742,10 +743,10 @@ void CheckAcquisitionCosts() {
     owner.game = &f.game;
     f.config.eras = {{1, 0}, {2, 2}};
     f.techs.definitions = {{20, 0}, {25}, {30}};
-    f.techs.nodes = {{0}, {1}, {2, false}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2, false}});
     f.techs.iteration = {GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     f.culture.definitions = {{15}, {20}};
-    f.culture.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}, {1}});
     f.culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     auto& state = f.player;
     state.techs.Reset(f.techs);
@@ -804,9 +805,9 @@ void CheckAcquisitionCosts() {
 void CheckLiveEligibility() {
     Fixture f;
     f.techs.definitions = {{20}, {25}};
-    f.techs.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}});
     f.culture.definitions = {{20}};
-    f.culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
     auto& player = f.player;
     player.techs.Reset(f.techs);
     player.culture = GameCore::Player::Culture{f.culture};

@@ -861,7 +861,7 @@ int main() {
         target.SetCollectionIndex(1);
         GameCore::Random random;
         game.InitializeNewGame(random);
-        check(game.nodes.at(0).prerequisites == std::vector<std::int32_t>{1} && !random.calls,
+        check(game.nodes.at(0).GetPrereqs() == GameCore::Game::CivicList{GameCore::CivicTypes{1}} && !random.calls,
               "graph reads late civic link without drawing random numbers");
     }
     {
@@ -880,7 +880,7 @@ int main() {
         target.SetCollectionIndex(1);
         GameCore::Random random;
         game.InitializeNewGame(random);
-        check(game.nodes.at(0).prerequisites == std::vector<std::int32_t>{1} && !random.calls,
+        check(game.nodes.at(0).GetPrereqs() == GameCore::Game::TechList{GameCore::TechTypes{1}} && !random.calls,
               "graph reads late tech link without drawing random numbers");
     }
     {

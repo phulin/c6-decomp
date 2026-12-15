@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Stats.hpp"
 
@@ -257,8 +258,8 @@ void recording() {
     f.plot.improvement = 0;
     f.defs.improvements = {{71}};
     f.rules.improvements[71] = {0xd73035a6, 0, 0};
-    f.culture.nodes = {{0}};
-    f.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
     f.player.techs.acquired = {true};
     c.RecordTourismFromImprovements();
     check(out.empty(), "missing civic skips recording");
@@ -462,8 +463,8 @@ void plots() {
     c.ChangeImprovementTourismModifier(50);
     c.ChangeTourism(0, -1, false, false, 150, 1);
     f.rules.improvements[71] = {0xd73035a6, 0, 0};
-    f.culture.nodes = {{0}};
-    f.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
     f.player.techs.acquired = {true};
     check(!c.GetTourismFromImprovements(), "civic required");
     f.player.culture.acquired = {true};
@@ -498,8 +499,8 @@ void plot_tourism() {
     f.defs.improvements = {{71}};
     check(at() == 0, "unlisted improvement suppresses feature");
     f.rules.improvements[71] = {0xd73035a6, 0, 0};
-    f.techs.nodes = {{0}};
-    f.culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
     f.player.techs.acquired = {false};
     player.acquired = {false};
     check(at() == 0, "civic prerequisite");

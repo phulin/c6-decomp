@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/Trade.hpp"
@@ -660,13 +661,13 @@ void post_boosts() {
     auto& p = f.p;
     GameCore::Game::Techs techs;
     techs.definitions = {{50, 0}};
-    techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(techs, {{0}});
     techs.iteration = {GameCore::TechTypes{0}};
     techs.eras = {{0, {0}}};
     techs.boosts = {{0, 50}};
     GameCore::Game::Culture culture;
     culture.definitions = {{30, 0}};
-    culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(culture, {{0}});
     culture.iteration = {GameCore::CivicTypes{0}};
     culture.eras = {{0, {0}}};
     culture.boosts = {{0, 50}};

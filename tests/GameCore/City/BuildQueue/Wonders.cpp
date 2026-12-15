@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
@@ -312,7 +313,7 @@ void permissions() {
     check(w.CanPlayerRemoveFeature(f.p, 0) && w.CanCityRemoveFeature(f.p, f.city, false) &&
           !w.CanPlayerHarvestResource(f.p, 0, false, false) &&
           w.CanCityAutoHarvestResource(f.p, f.city, false), "city permits existing improvement");
-    f.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
     w.feature_remove_tech[0] = w.first_harvest_tech[0] = 0;
     check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, false, true) &&
           w.CanPlayerHarvestResource(f.p, 0, true, true), "removal research");
@@ -377,7 +378,7 @@ void clearing_diagnostics() {
     Harvest::World harvest{f.builder, sight};
     w.harvest = &harvest;
     f.techs.definitions.resize(2);
-    f.techs.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}});
     f.culture.definitions.resize(1);
     auto& acquired = f.grants.players.at(0).techs.acquired;
     acquired = {false, false};
@@ -826,8 +827,8 @@ void city_requirements() {
     auto& owner = f.grants.players.at(0);
     auto& row = f.row;
     row.technology = row.civic = 0;
-    f.techs.nodes = {{0}};
-    f.culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
     owner.techs.acquired = {false};
     owner.culture.acquired = {false};
     ConstructionResults result;

@@ -168,12 +168,17 @@ void ReadId(std::istream& in, const Rows& rows, Int& id) {
     id = Find(rows, hash);
 }
 
-void WriteCivicList(std::ostream& out, const GameCore::Game::Culture& game, std::span<const CivicId> list) {
-    WriteList(out, list, [&](CivicId id) { WriteCivic(out, game, id); });
+void WriteCivicList(std::ostream& out, const GameCore::Game::Culture& game, const auto& list) {
+    WriteList(out, list, [&](auto id) { WriteCivic(out, game, static_cast<CivicId>(id)); });
 }
 
-void ReadCivicList(std::istream& in, const GameCore::Game::Culture& game, std::vector<CivicId>& list) {
-    ReadList(in, list, [&](CivicId& id) { ReadCivic(in, game, id); });
+template<class List>
+void ReadCivicList(std::istream& in, const GameCore::Game::Culture& game, List& list) {
+    ReadList(in, list, [&](auto& type) {
+        CivicId id;
+        ReadCivic(in, game, id);
+        type = static_cast<typename List::value_type>(id);
+    });
 }
 } // namespace
 
@@ -209,10 +214,10 @@ std::istream& ReadCivic(std::istream& in, const GameCore::Game::Culture& game, C
 // Linux XP2 RVA 0x2976e00
 std::ostream& WriteCivicNode(std::ostream& out, const GameCore::Game::Culture& game, const GameCore::Game::CivicNode& node) {
     Write(out, culture_version);
-    WriteCivic(out, game, node.type);
-    Write(out, node.active);
-    Write(out, node.cost_q8);
-    WriteCivicList(out, game, node.prerequisites);
+    WriteCivic(out, game, static_cast<CivicId>(node.GetType()));
+    Write(out, node.m_bActive);
+    Write(out, node.m_xCost.raw);
+    WriteCivicList(out, game, node.m_vPrereqs);
     return out;
 }
 
@@ -220,11 +225,13 @@ std::ostream& WriteCivicNode(std::ostream& out, const GameCore::Game::Culture& g
 std::istream& ReadCivicNode(std::istream& in, const GameCore::Game::Culture& game, GameCore::Game::CivicNode& node) {
     Int version;
     Read(in, version);
-    ReadCivic(in, game, node.type);
-    Read(in, node.active);
-    if (version >= 6) Read(in, node.cost_q8);
-    else node.cost_q8 = -256;
-    ReadCivicList(in, game, node.prerequisites);
+    CivicId id;
+    ReadCivic(in, game, id);
+    node.m_eType = GameCore::CivicTypes{id};
+    Read(in, node.m_bActive);
+    if (version >= 6) Read(in, node.m_xCost.raw);
+    else node.m_xCost = -1;
+    ReadCivicList(in, game, node.m_vPrereqs);
     return in;
 }
 
@@ -271,7 +278,7 @@ std::istream& ReadGreatWork(std::istream& in, Hashes hashes, GameCore::Game::Gre
 std::ostream& WriteCulture(std::ostream& out, const GameCore::Game::Culture& game, Hashes hashes) {
     Write(out, culture_version);
     WriteList(out, game.nodes, [&](const auto& node) { WriteCivicNode(out, game, node); });
-    WriteList(out, game.GetActiveCivics(), [&](auto type) { WriteCivic(out, game, static_cast<CivicId>(type)); });
+    WriteCivicList(out, game, game.GetActiveCivics());
     if (game.works)
         WriteList(out, game.works->works, [&](const auto& work) { WriteGreatWork(out, hashes, work); });
     else Write(out, 0u);
@@ -285,11 +292,7 @@ std::istream& ReadCulture(std::istream& in, GameCore::Game::Culture& game, Hashe
     game.ClearCivics();
     if (version >= 5) {
         ReadList(in, game.nodes, [&](auto& node) { ReadCivicNode(in, game, node); });
-        ReadList(in, game.iteration, [&](GameCore::CivicTypes& type) {
-            CivicId id;
-            ReadCivic(in, game, id);
-            type = GameCore::CivicTypes{id};
-        });
+        ReadCivicList(in, game, game.iteration);
     }
     if (game.works)
         ReadList(in, game.works->works, [&](auto& work) { ReadGreatWork(in, hashes, work); });

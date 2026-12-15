@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Effects/Quests.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
@@ -826,9 +827,9 @@ void TestBoosts() {
     for (Id i = 0; i < 7; ++i) {
         const Id era = i == 5 ? 0 : i == 6 ? none : 1;
         techs.definitions.push_back({50, era});
-        techs.nodes.push_back({i});
+        techs.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
         civics.definitions.push_back({50, era});
-        civics.nodes.push_back({i});
+        civics.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
         if (i != 2) {
             techs.boosts.push_back({i, 40});
             civics.boosts.push_back({i, 40});
@@ -909,9 +910,9 @@ void TestUnits() {
     GameCore::Game::Techs techs;
     GameCore::Game::Culture civics;
     techs.definitions = {{25}};
-    techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(techs, {{0}});
     civics.definitions = {{25}};
-    civics.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(civics, {{0}});
     GameCore::Player::Techs research{techs};
     GameCore::Player::Culture culture{civics};
     m.techs = &techs;

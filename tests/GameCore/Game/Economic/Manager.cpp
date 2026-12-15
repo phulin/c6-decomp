@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameEffects/Effects/Economic.hpp"
 
@@ -307,7 +308,7 @@ void TestOpportunities() {
     f.techs.definitions = {{20}, {30}};
     f.techs.definitions[0].hash = GameCore::Utilities::MakeHash("TECH_CURRENCY");
     f.techs.definitions[1].hash = GameCore::Utilities::MakeHash("TECH_ECONOMICS");
-    f.techs.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}});
     f.grants.State(0).techs.acquired = {true, true};
     const auto& currency = f.techs.definitions[0];
     auto& economics = f.techs.definitions[1];

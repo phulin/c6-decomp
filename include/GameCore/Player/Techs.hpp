@@ -143,33 +143,36 @@ public:
 namespace GameCore::Game {
 
 struct TechNode {
-    Simulation::Research::TechId type;
-    bool active = true;
-    std::int32_t cost_q8 = -256;
-    std::vector<Simulation::Research::TechId> prerequisites{};
-    TechNode();
-    TechNode(Simulation::Research::TechId type, bool active = true, std::int32_t cost_q8 = -256);
-    TechNode(Simulation::Research::TechId type, bool active, std::int32_t cost_q8, std::vector<Simulation::Research::TechId> prerequisites);
-    [[nodiscard]] Simulation::Research::TechId GetType() const;
-    [[nodiscard]] bool IsActive() const;
-    [[nodiscard]] std::int32_t GetCost() const;
-    [[nodiscard]] std::span<const Simulation::Research::TechId> GetPrereqs() const;
-    void AddPrereq(Simulation::Research::TechId id);
+    TechTypes m_eType{-1};
+    bool m_bActive = true;
+    FixedPoint m_xCost{-1};
+    TechList m_vPrereqs;
 
-public:
+    // Linux XP2 RVA 0x2a2c520
+    TechNode() = default;
+    // Linux XP2 RVA 0x2a2c550
+    TechNode(TechTypes type, bool active, FixedPoint cost)
+        : m_eType(type), m_bActive(active), m_xCost(cost) {}
+    // Linux XP2 RVA 0x2a2e620
+    ~TechNode() = default;
+    // Linux XP2 RVA 0x2a30b40
+    TechNode(const TechNode&) = default;
+    // Linux XP2 RVA 0x2a30ca0
+    TechNode& operator=(const TechNode&) = default;
+    // Linux XP2 RVA 0x2a2ed40
+    TechNode(TechNode&&) = default;
+    // Linux XP2 RVA 0x2a2eec0
+    TechNode& operator=(TechNode&&) = default;
+
+    [[nodiscard]] TechTypes GetType() const;
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] FixedPoint GetCost() const;
+    [[nodiscard]] const TechList& GetPrereqs() const;
+    void AddPrereq(TechTypes id);
+
     // XP2 declaration 0x2a2c630
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2a2e620
-    void Destruct();
-    // XP2 declaration 0x2a2ed40
-    static void Construct(GameCore::Game::TechNode &&);
-    // XP2 declaration 0x2a2eec0
-    GameCore::Game::TechNode & Assign(GameCore::Game::TechNode &&);
-    // XP2 declaration 0x2a30b40
-    static void Construct(const GameCore::Game::TechNode &);
-    // XP2 declaration 0x2a30ca0
-    GameCore::Game::TechNode & Assign(const GameCore::Game::TechNode &);
 };
 
 } // namespace GameCore::Game
@@ -312,7 +315,7 @@ struct Techs final : Simulation::Components::Component {
     std::vector<std::unique_ptr<GameCore::Definition::TechnologyPrereq>> prerequisite_rows;
     // One nullable PrereqTech name per object, in collection order.
     std::vector<std::optional<std::string>> unit_techs, building_techs, improvement_techs, district_techs;
-    std::vector<TechNode> nodes;
+    eastl::vector<TechNode> nodes;
     TechList iteration;
     std::vector<GameCore::Definition::Boost> boosts;
     const Culture* culture = nullptr; // For mixed boost rows.
@@ -343,7 +346,7 @@ struct Techs final : Simulation::Components::Component {
     [[nodiscard]] std::int32_t GetNumTechs() const;
     [[nodiscard]] TechNode* EditTechNode(Simulation::Research::TechId id);
     [[nodiscard]] const TechNode* GetTechNode(Simulation::Research::TechId id) const;
-    [[nodiscard]] std::span<const Simulation::Research::TechId> GetTechPrerequisites(Simulation::Research::TechId id) const;
+    [[nodiscard]] const TechList& GetTechPrerequisites(TechTypes id) const;
     [[nodiscard]] bool HasTech(Simulation::Research::TechId id) const;
     [[nodiscard]] std::int32_t GetTechCost(Simulation::Research::TechId id, bool base_cost = false) const;
     [[nodiscard]] bool HasBoost(Simulation::Research::TechId id) const;
@@ -366,7 +369,7 @@ public:
 namespace Simulation::Research {
 
 namespace Detail {
-bool MatchesPrereq(TechId existing, TechId id);
+bool MatchesPrereq(GameCore::TechTypes existing, GameCore::TechTypes id);
 bool MatchesTech(const GameCore::Game::TechNode&, TechId);
 bool MatchesEditableTech(const GameCore::Game::TechNode&, TechId);
 bool InvalidTechNode(const GameCore::Game::Techs&, const GameCore::Game::TechNode&);

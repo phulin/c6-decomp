@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Standing.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -285,8 +286,8 @@ void walls() {
     GameCore::Game::Culture civics;
     techs.definitions = {{1}};
     civics.definitions = {{1}};
-    techs.nodes = {{0}};
-    civics.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(techs, {{0}});
+    Simulation::Test::SetResearchNodes(civics, {{0}});
     GameCore::Player::Techs tech(techs);
     GameCore::Player::Culture culture(civics);
     tech.acquired = {true};

@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
@@ -307,9 +308,9 @@ struct Fixture {
         defs.buildings = {{0x3001}, {0x3002}, {0x3003}};
         defs.resources = {{0x4001, 0x5001, "bonus"}, {0x4002, artifact_class, "artifact"}};
         techs.definitions.resize(2);
-        techs.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(techs, {{0}, {1}});
         culture.definitions.resize(2);
-        culture.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(culture, {{0}, {1}});
         tech_state = GameCore::Player::Techs(techs);
         civic_state = GameCore::Player::Culture(culture);
         rules.techs = &techs;

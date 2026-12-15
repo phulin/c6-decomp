@@ -611,12 +611,12 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     if (catalog.empty()) {
         policies = starter_policies(0, 1);
         techs.definitions = {{5}, {8}};
-        techs.nodes = {{0}, {1}};
-        techs.nodes[1].prerequisites = {0};
+        techs.nodes = {{GameCore::TechTypes{0}, true, -1}, {GameCore::TechTypes{1}, true, -1}};
+        techs.nodes[1].AddPrereq(GameCore::TechTypes{0});
         techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
         civics.definitions = {{3}, {7}};
-        civics.nodes = {{0}, {1}};
-        civics.nodes[1].prerequisites = {0};
+        civics.nodes = {{GameCore::CivicTypes{0}, true, -1}, {GameCore::CivicTypes{1}, true, -1}};
+        civics.nodes[1].AddPrereq(GameCore::CivicTypes{0});
         civics.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     } else {
         Research::LoadResearchCatalog(catalog, techs, civics);

@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Cache/GameEras/EventStream/Entry.hpp"
 #include "GameEffects/Effects/ErasFixture.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -472,9 +473,9 @@ void TestPlayer() {
           "first era by chronology");
     check(!absent.HasGoldenAge() && !absent.HasDarkAge(), "unattached owner");
     f.tech.definitions = {{1, -1}, {1, 3}, {1, 0}, {1, 2}};
-    f.tech.nodes = {{3, false}, {1}, {0}, {2}};
+    Simulation::Test::SetResearchNodes(f.tech, {{3, false}, {1}, {0}, {2}});
     f.civics.definitions = {{1, 0}, {1, 2}, {1, -1}};
-    f.civics.nodes = {{2}, {1}, {0}};
+    Simulation::Test::SetResearchNodes(f.civics, {{2}, {1}, {0}});
     GameCore::Player::Techs tech(f.tech);
     GameCore::Player::Culture culture(f.civics);
     w.players[0].techs = &tech;
@@ -561,9 +562,9 @@ void TestShifts() {
           f.scores.GetPlayerCurrentScore(0) == 0 && f.scores.GetMinScoreForExtraEraScore(63) == 1 &&
           w.GetCurrentEra() == -1 && w.GetCurrentEraStartTurn() == -1, "fresh world reset");
     f.tech.definitions = {{5, 1}, {5, 0}, {5, 2}, {5, 0}, {5, -1}};
-    f.tech.nodes = {{0}, {1}, {2}, {3}, {4}};
+    Simulation::Test::SetResearchNodes(f.tech, {{0}, {1}, {2}, {3}, {4}});
     f.civics.definitions = {{5, 1}, {5, 0}, {5, 2}, {5, 3}, {5, -1}};
-    f.civics.nodes = {{0}, {1}, {2}, {3}, {4}};
+    Simulation::Test::SetResearchNodes(f.civics, {{0}, {1}, {2}, {3}, {4}});
     GameCore::Player::Techs tech(f.tech);
     GameCore::Player::Culture culture(f.civics);
     tech.acquired[3] = true;

@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameEffects/Requirements/PlayerDistrictThreshold.hpp"
 #include "GameEffects/Requirements/PlayerTypeMatches.hpp"
@@ -40,12 +41,13 @@ template<class Game>
 Game tree() {
     Game game;
     game.definitions = {{10}, {20}, {30}, {40}, {50}};
-    game.nodes = {{0}, {1}, {2}, {3}, {4}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3}, {4}});
     for (unsigned i = 0; i < game.definitions.size(); ++i) game.definitions[i].SetCollectionIndex(i);
     connect(game, 1, 0);
     connect(game, 2, 0);
     for (auto id : {1, 2, 1}) connect(game, 3, id);
-    game.nodes[3].prerequisites = {4}; // Randomized live tree differs from definitions.
+    using Type = typename decltype(game.iteration)::value_type;
+    game.nodes[3].m_vPrereqs = {Type{4}}; // Randomized live tree differs from definitions.
     return game;
 }
 
@@ -158,7 +160,7 @@ void progress() {
           tech.Test() == GameEffects::RequirementState::NotMet && civic.Test() == GameEffects::RequirementState::NotMet, "new research");
     f.science_b.progress_q8 = {255, 257, 511, 767, 12000};
     f.civics_b.progress_q8 = {256, 511, 512, 768, 12500};
-    f.culture.nodes[1].cost_q8 = 30 * 256;
+    f.culture.nodes[1].m_xCost = 30;
     Int current = 0, total = 0;
     check(tech.GetProgress(current, total) && current == 4 && total == 100,
           "tech diamond, per-node rounding, ignore shuffled edge");

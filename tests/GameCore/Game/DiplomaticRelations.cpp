@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"
@@ -527,7 +528,7 @@ void TestAllianceYields() {
           "research period scales after conversion and removes to zero");
 
     GameCore::Game::Techs graph;
-    graph.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(graph, {{0}, {1}});
     graph.definitions = {{100}, {100}};
     graph.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     GameCore::Player::Techs self{graph}, partner{graph};
@@ -880,7 +881,7 @@ void TestResearch() {
     auto& g = f.game;
     GameCore::Game::Techs graph;
     for (Int i = 0; i < 5; ++i) {
-        graph.nodes.push_back({i});
+        graph.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
         graph.definitions.push_back({100});
         graph.boosts.push_back({i, 40});
     }

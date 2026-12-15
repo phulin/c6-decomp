@@ -195,10 +195,10 @@ void load(const Fixture& file) {
 
     techs.current_era = culture.current_era = 0;
     culture.InitializeNewGame(random);
-    expect(random.calls == 3 && random.seed == 2818548041u && culture.nodes[1].prerequisites == IDs{0} &&
+    expect(random.calls == 3 && random.seed == 2818548041u && culture.nodes[1].GetPrereqs() == GameCore::Game::CivicList{GameCore::CivicTypes{0}} &&
            culture.GetCivicCost(1, true) == 70 && culture.GetCivicCost(1) == 77, "random civic and era cost");
     techs.InitializeNewGame();
-    expect(random.calls == 4 && random.seed == 2993822286u && techs.nodes[2].prerequisites == IDs{1,0} &&
+    expect(random.calls == 4 && random.seed == 2993822286u && techs.nodes[2].GetPrereqs() == GameCore::Game::TechList{GameCore::TechTypes{1}, GameCore::TechTypes{0}} &&
            techs.GetTechCost(2, true) == 60 && techs.GetTechCost(2) == 75, "random technology and era cost");
     GameCore::Player::Techs player(techs);
     GameCore::Player::Culture civ(culture);

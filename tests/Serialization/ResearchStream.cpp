@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "Serialization/CultureStream.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -33,7 +34,7 @@ void technology() {
     source.definitions[2].hash = 103;
     game.definitions = {source.definitions[2], source.definitions[0], {4}};
     game.definitions.back().hash = 104;
-    game.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}});
     GameCore::Player::Techs saved(source), loaded(game);
     saved.queue = {2, 0, 1, 2, 2};
     saved.acquired = {true, false, false};
@@ -102,7 +103,7 @@ void graph() {
     game.definitions = {{3}, {5}};
     game.definitions[0].hash = 300;
     game.definitions[1].hash = 400;
-    game.nodes = {{1, false, 513, {0, 0, 9}}, {0}, {9}};
+    Simulation::Test::SetResearchNodes(game, {{1, false, 513, {0, 0, 9}}, {0}, {9}});
     game.iteration = {GameCore::CivicTypes{9}, GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
     expect(HashToIndex(game, 400) == 1 && HashToIndex(game, 1) == 1 && HashToIndex(game, 7) == -1 &&
            IndexToHash(game, 0) == 300 && IndexToHash(game, 400) == 400 && IndexToHash(game, 91) == UINT32_MAX,
@@ -114,14 +115,14 @@ void graph() {
     GameCore::Game::CivicNode node;
     ReadCivic(fields, game, civic);
     ReadCivicNode(fields, game, node);
-    expect(civic == 1 && node.type == 1 && !node.active && node.cost_q8 == 513 &&
-           node.prerequisites == IDs{0, 0, -1}, "node keeps missing prerequisites until game validation");
+    expect(civic == 1 && node.m_eType == GameCore::CivicTypes{1} && !node.m_bActive && node.m_xCost.raw == 513 &&
+           node.m_vPrereqs == GameCore::Game::CivicList{GameCore::CivicTypes{0}, GameCore::CivicTypes{0}, GameCore::CivicTypes{-1}}, "node keeps missing prerequisites until game validation");
     Write(fields, 5);
     Write(fields, 300);
     Write(fields, true);
     Write(fields, 0);
     ReadCivicNode(fields, game, node);
-    expect(node.active && node.type == 0 && node.cost_q8 == -256 && node.prerequisites.empty(),
+    expect(node.m_bActive && node.m_eType == GameCore::CivicTypes{0} && node.m_xCost.raw == -256 && node.m_vPrereqs.empty(),
            "v5 uses definition cost");
 
     GameCore::Random random;
@@ -150,7 +151,7 @@ void graph() {
     works.works.clear();
     std::swap(game.definitions[0], game.definitions[1]);
     ReadCulture(data, game, hashes);
-    expect(game.nodes.size() == 2 && game.nodes[0].type == 0 && game.nodes[0].prerequisites == IDs{1, 1} &&
+    expect(game.nodes.size() == 2 && game.nodes[0].m_eType == GameCore::CivicTypes{0} && game.nodes[0].m_vPrereqs == GameCore::Game::CivicList{GameCore::CivicTypes{1}, GameCore::CivicTypes{1}} &&
            game.iteration == GameCore::Game::CivicList{GameCore::CivicTypes{1}, GameCore::CivicTypes{0}} && works.works.size() == 1 && works.works.front().name == "A name" &&
            random.calls == 0, "game load validates civic hashes and restores work storage without draws");
     Write(data, 4);
@@ -169,7 +170,7 @@ struct Fixture {
         game.definitions = {{10}, {2}};
         game.definitions[0].hash = 401;
         game.definitions[1].hash = 402;
-        game.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(game, {{0}, {1}});
         game.great_work_object_types = {0, 1};
         rules.policies.resize(2);
         rules.governments.resize(2);

@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Reporting/Notification/BoostCivic.hpp"
 #include "GameCore/Reporting/Notification/BoostTech.hpp"
 #include "GameCore/Reporting/Notification/CivicDiscovered.hpp"
@@ -175,7 +176,7 @@ void gameplay() {
     Recipient to{manager, player, update, events, definitions};
     GameCore::Game::Techs game;
     game.definitions = {{25}, {50}};
-    game.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}});
     game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     game.boosts = {{0, 40}, {1, 40}};
     GameCore::Player::Techs techs{game};

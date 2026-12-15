@@ -17,61 +17,71 @@
 #include "GameCore/Player/Trade.hpp"
 
 #include <algorithm>
-#include <map>
+#include <EASTL/sort.h>
 #include <stdexcept>
 
 namespace Simulation {
 namespace {
 
 using Int = std::int32_t;
-using Research::WeightedPrereq;
-
-Int Whole(Int cost) {
-    return static_cast<Int>(static_cast<std::uint32_t>(cost) << 8);
-}
+using GameCore::Utilities::WeightedVector;
 
 const Initialization::GrantPlayer& LiveUnits(const Research::BoostPlayer& player) {
     if (!player.unit_roster) throw std::logic_error("research boost requires the live unit roster");
     return *player.unit_roster;
 }
 
-// Shared body for the technology and civic specializations.
-Int WeightedDraw(std::span<const WeightedPrereq> pool, GameCore::Random& gameplay) {
-    using Choices = GameCore::Utilities::WeightedVector<Int, 1>;
-    const auto roll = gameplay.Get(static_cast<std::uint16_t>(Choices::Total(pool)));
-    return Choices::Select(pool, roll, &WeightedPrereq::type);
+Weighted::Roll GameplayRoll(GameCore::Random& gameplay) {
+    return [&gameplay](std::uint16_t bound, const char*) { return gameplay.Get(bound); };
 }
 
 // The two builders use the same two passes, with different cost group limits.
 // Resolve static links only in the second pass, after both ends have been assigned.
 template<class Game, class Edit, class Draw>
 void BuildGraph(Game& game, GameCore::Random& gameplay, std::size_t limit, Edit edit, Draw draw) {
-    std::map<Int, std::vector<Int>> groups;
+    using IdList = decltype(game.iteration);
+    using Id = typename IdList::value_type;
+    using Node = typename decltype(game.nodes)::value_type;
+    using Group = eastl::pair<GameCore::FixedPoint, IdList>;
+    eastl::vector<Group> groups;
     for (std::size_t index = 0; index < game.definitions.size(); ++index) {
         const auto& definition = game.definitions[index];
         if (!definition.present) continue;
-        std::vector<Int> options;
+        GameCore::FixedPoint cost{definition.GetCost()};
+        WeightedVector<GameCore::FixedPoint, 1> options;
         for (auto whole : definition.random_costs) {
-            const auto cost = Whole(whole);
-            const auto it = groups.find(cost);
-            if (it == groups.end() || it->second.size() < limit) options.push_back(cost);
+            const GameCore::FixedPoint candidate{whole};
+            // Linux XP2 RVA 0x2979910 0x2a2d780
+            const auto matches = [candidate](const Group& group) { return candidate == group.first; };
+            const auto it = eastl::find_if(groups.begin(), groups.end(), matches);
+            if (it == groups.end() || it->second.size() < limit) options.push_back(candidate, 1);
         }
-        const auto cost = options.empty() ? Whole(definition.cost)
-                                          : Research::ChooseRandomCost(options, gameplay);
-        const auto id = static_cast<Int>(index);
-        game.nodes.push_back({id, true, cost});
-        game.iteration.push_back(static_cast<typename decltype(game.iteration)::value_type>(id));
-        groups[cost].push_back(id);
+        if (options.size()) cost = Research::ChooseRandomCost(options, gameplay);
+        const auto id = static_cast<Id>(index);
+        const Node node{id, true, cost};
+        game.nodes.push_back(node);
+        game.iteration.push_back(id);
+
+        // Linux XP2 RVA 0x2979920 0x2a2d790
+        const auto matches = [cost](const Group& group) { return cost == group.first; };
+        const auto it = eastl::find_if(groups.begin(), groups.end(), matches);
+        if (it == groups.end()) groups.emplace_back(cost, IdList{id});
+        else it->second.push_back(id);
     }
 
-    const std::vector<Int>* previous = nullptr;
-    for (const auto& [cost, ids] : groups) {
-        std::vector<WeightedPrereq> pool;
+    // Linux XP2 RVA 0x2979df0 0x2a2dc60
+    const auto cheaper = [](const Group& lhs, const Group& rhs) { return lhs.first < rhs.first; };
+    eastl::sort(groups.begin(), groups.end(), cheaper);
+    const IdList* previous = nullptr;
+    for (const auto& group : groups) {
+        const auto& ids = group.second;
+        WeightedVector<Id, 1> pool;
         if (previous) {
-            for (auto id : *previous) pool.push_back({id, 100});
+            for (auto id : *previous) pool.push_back(id, 100);
         }
         previous = &ids;
-        for (auto id : ids) {
+        for (auto type : ids) {
+            const auto id = static_cast<Int>(type);
             auto* node = (game.*edit)(id);
             const auto& definition = game.definitions[id];
             if (!node || !definition.present) continue;
@@ -85,23 +95,25 @@ void BuildGraph(Game& game, GameCore::Random& gameplay, std::size_t limit, Edit 
                             return link->GetPrereqCivicReference();
                     }();
                     if (target && target->present)
-                        node->AddPrereq(static_cast<Int>(target->GetCollectionIndex()));
+                        node->AddPrereq(static_cast<Id>(target->GetCollectionIndex()));
                 }
                 continue;
             }
-            if (pool.empty()) continue;
+            if (!pool.size()) continue;
             // Float to Q8 truncates before Ceil, including for ratios below 1/256.
-            const float ratio = static_cast<float>(pool.size()) / static_cast<float>(ids.size());
-            const auto q8 = static_cast<Int>(static_cast<std::int64_t>(ratio * 256.0f));
-            if (q8 <= 0) continue;
-            const auto bound = static_cast<std::uint16_t>((q8 >> 8) + ((q8 & 255) != 0));
-            const auto count = std::min(pool.size(), std::size_t{gameplay.Get(bound)} + 1);
-            for (std::size_t i = 0; i < count; ++i) {
+            const GameCore::FixedPoint ratio{static_cast<float>(pool.size()) / static_cast<float>(ids.size())};
+            if (ratio <= GameCore::FixedPoint{0}) continue;
+            const auto bound = static_cast<std::uint16_t>(ratio.Ceil());
+            const auto count = std::min(pool.size(), gameplay.Get(bound) + 1);
+            for (int i = 0; i < count; ++i) {
                 const auto prerequisite = draw(pool, gameplay);
                 node->AddPrereq(prerequisite);
                 // Retain even an already selected entry for the entire group.
-                const auto selected = std::ranges::find(pool, prerequisite, &WeightedPrereq::type);
-                if (selected != pool.end()) selected->weight = 1;
+                for (int j = 0; j < pool.size(); ++j) {
+                    if (pool.GetElement(j) != prerequisite) continue;
+                    pool.SetWeight(j, 1);
+                    break;
+                }
             }
         }
     }
@@ -112,54 +124,33 @@ void BuildGraph(Game& game, GameCore::Random& gameplay, std::size_t limit, Edit 
 namespace Research {
 
 // Linux XP2 RVA 0x297ad70
-Int ChooseRandomCost(std::span<const Int> costs_q8, GameCore::Random& gameplay) {
-    if (costs_q8.empty()) throw std::invalid_argument("random cost pool is empty");
-    return GameCore::Utilities::WeightedVector<Int, 1>::ChooseAtRandom(costs_q8, gameplay);
+GameCore::FixedPoint ChooseRandomCost(const WeightedVector<GameCore::FixedPoint, 1>& costs, GameCore::Random& gameplay) {
+    if (!costs.size()) throw std::invalid_argument("random cost pool is empty");
+    return costs.ChooseAtRandom(GameplayRoll(gameplay), nullptr);
 }
 
 // Linux XP2 RVA 0x2a2e740
-TechId ChooseTechByWeight(std::span<const WeightedPrereq> pool, GameCore::Random& gameplay) {
-    return WeightedDraw(pool, gameplay);
+GameCore::TechTypes ChooseTechByWeight(const WeightedVector<GameCore::TechTypes, 1>& pool, GameCore::Random& gameplay) {
+    return pool.ChooseByWeight(GameplayRoll(gameplay), nullptr);
 }
 
 // Linux XP2 RVA 0x297af80
-Simulation::Civics::CivicId ChooseCivicByWeight(std::span<const WeightedPrereq> pool, GameCore::Random& gameplay) {
-    return WeightedDraw(pool, gameplay);
+GameCore::CivicTypes ChooseCivicByWeight(const WeightedVector<GameCore::CivicTypes, 1>& pool, GameCore::Random& gameplay) {
+    return pool.ChooseByWeight(GameplayRoll(gameplay), nullptr);
 }
+
+// Linux XP2 RVA 0x2a2d730
+bool Detail::MatchesPrereq(GameCore::TechTypes existing, GameCore::TechTypes id) { return existing == id; }
 
 } // namespace Research
 } // namespace Simulation
 
 namespace GameCore::Game {
 
-// Linux XP2 RVA 0x2a2c520
-TechNode::TechNode() : type(Simulation::Research::no_tech) {}
-
-// Linux XP2 RVA 0x2a2c550
-TechNode::TechNode(Simulation::Research::TechId id, bool enabled, Simulation::Int cost)
-    : type(id), active(enabled), cost_q8(cost) {}
-
-// Convenience for supplying an already populated graph.
-TechNode::TechNode(Simulation::Research::TechId id, bool enabled, Simulation::Int cost, std::vector<Simulation::Research::TechId> refs)
-    : TechNode(id, enabled, cost) {
-    prerequisites = std::move(refs);
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Research {
-
-// Linux XP2 RVA 0x2a2d730
-bool Detail::MatchesPrereq(TechId existing, TechId id) { return existing == id; }
-
-} // namespace Simulation::Research
-
-namespace GameCore::Game {
-
 // Linux XP2 RVA 0x2a2c580
-void TechNode::AddPrereq(Simulation::Research::TechId id) {
-    if (std::ranges::none_of(prerequisites, [id](Simulation::Research::TechId ref) { return Simulation::Research::Detail::MatchesPrereq(ref, id); }))
-        prerequisites.push_back(id);
+void TechNode::AddPrereq(TechTypes id) {
+    if (std::ranges::none_of(m_vPrereqs, [id](TechTypes ref) { return Simulation::Research::Detail::MatchesPrereq(ref, id); }))
+        m_vPrereqs.push_back(id);
 }
 
 } // namespace GameCore::Game
@@ -167,7 +158,7 @@ void TechNode::AddPrereq(Simulation::Research::TechId id) {
 namespace Simulation::Research {
 
 // Linux XP2 RVA 0x2a2d760
-bool Detail::MatchesEditableTech(const GameCore::Game::TechNode& node, TechId id) { return node.GetType() == id; }
+bool Detail::MatchesEditableTech(const GameCore::Game::TechNode& node, TechId id) { return node.GetType() == GameCore::TechTypes{id}; }
 
 } // namespace Simulation::Research
 
@@ -176,7 +167,7 @@ namespace GameCore::Game {
 // Linux XP2 RVA 0x2a2d460
 TechNode* Techs::EditTechNode(Simulation::Research::TechId id) {
     if (id == Simulation::Research::no_tech) return nullptr;
-    if (static_cast<std::uint32_t>(id) < nodes.size() && nodes[id].GetType() == id) return &nodes[id];
+    if (static_cast<std::uint32_t>(id) < nodes.size() && nodes[id].GetType() == TechTypes{id}) return &nodes[id];
     for (auto& node : nodes) if (Simulation::Research::Detail::MatchesEditableTech(node, id)) return &node;
     return nullptr;
 }
@@ -243,7 +234,7 @@ namespace Simulation::Research {
 
 // Linux XP2 RVA 0x2a2e040
 bool Detail::InvalidTechNode(const GameCore::Game::Techs& game, const GameCore::Game::TechNode& node) {
-    return !game.FindTechnology(node.GetType());
+    return !game.FindTechnology(static_cast<unsigned>(node.GetType()));
 }
 
 // Linux XP2 RVA 0x2a2e100
@@ -262,10 +253,10 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2a2c290
 void Techs::ValidateTechs() {
-    std::erase_if(nodes, [&](const TechNode& node) { return Simulation::Research::Detail::InvalidTechNode(*this, node); });
+    eastl::erase_if(nodes, [&](const TechNode& node) { return Simulation::Research::Detail::InvalidTechNode(*this, node); });
     eastl::erase_if(iteration, [&](TechTypes type) { return Simulation::Research::Detail::InvalidIterationTech(*this, static_cast<int>(type)); });
     for (auto& node : nodes)
-        std::erase_if(node.prerequisites, [&](Simulation::Research::TechId id) { return Simulation::Research::Detail::InvalidPrereq(*this, id); });
+        eastl::erase_if(node.m_vPrereqs, [&](TechTypes id) { return Simulation::Research::Detail::InvalidPrereq(*this, static_cast<int>(id)); });
 }
 
 } // namespace GameCore::Game
@@ -334,10 +325,10 @@ std::istream& ReadTechnology(std::istream& in, const GameCore::Game::Techs& game
 // Linux XP2 RVA 0x2a2c0c0
 std::ostream& WriteNode(std::ostream& out, const GameCore::Game::Techs& game, const GameCore::Game::TechNode& node) {
     Write(out, current_version);
-    WriteTechnology(out, game, node.type);
-    Write(out, node.active);
-    Write(out, node.cost_q8);
-    WriteList(out, game, node.prerequisites);
+    WriteTechnology(out, game, static_cast<TechId>(node.GetType()));
+    Write(out, node.m_bActive);
+    Write(out, node.m_xCost.raw);
+    WriteList(out, game, node.m_vPrereqs);
     return out;
 }
 
@@ -345,12 +336,14 @@ std::ostream& WriteNode(std::ostream& out, const GameCore::Game::Techs& game, co
 std::istream& ReadNode(std::istream& in, const GameCore::Game::Techs& game, GameCore::Game::TechNode& node) {
     Int version;
     Read(in, version);
-    ReadTechnology(in, game, node.type);
-    if (version >= 2) Read(in, node.active);
-    else node.active = true;
-    if (version >= 3) Read(in, node.cost_q8);
-    else node.cost_q8 = -256;
-    ReadList(in, game, node.prerequisites);
+    TechId id;
+    ReadTechnology(in, game, id);
+    node.m_eType = GameCore::TechTypes{id};
+    if (version >= 2) Read(in, node.m_bActive);
+    else node.m_bActive = true;
+    if (version >= 3) Read(in, node.m_xCost.raw);
+    else node.m_xCost = -1;
+    ReadList(in, game, node.m_vPrereqs);
     return in;
 }
 
@@ -462,8 +455,8 @@ void Techs::Reset(const GameCore::Game::Techs& game) {
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2977450
-void CivicNode::AddPrereq(Simulation::Civics::CivicId id) {
-    if (std::ranges::find(prerequisites, id) == prerequisites.end()) prerequisites.push_back(id);
+void CivicNode::AddPrereq(CivicTypes id) {
+    if (std::ranges::find(m_vPrereqs, id) == m_vPrereqs.end()) m_vPrereqs.push_back(id);
 }
 
 // Linux XP2 RVA 0x29795b0
@@ -488,7 +481,7 @@ namespace Simulation::Civics {
 
 // Linux XP2 RVA 0x297a1d0
 bool Detail::InvalidCivicNode(const GameCore::Game::Culture& game, const GameCore::Game::CivicNode& node) {
-    return !game.FindCivic(node.GetType());
+    return !game.FindCivic(static_cast<unsigned>(node.GetType()));
 }
 
 // Linux XP2 RVA 0x297a290
@@ -507,10 +500,10 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2977160
 void Culture::ValidateCivics() {
-    std::erase_if(nodes, [&](const CivicNode& node) { return Simulation::Civics::Detail::InvalidCivicNode(*this, node); });
+    eastl::erase_if(nodes, [&](const CivicNode& node) { return Simulation::Civics::Detail::InvalidCivicNode(*this, node); });
     eastl::erase_if(iteration, [&](CivicTypes type) { return Simulation::Civics::Detail::InvalidIterationCivic(*this, static_cast<int>(type)); });
     for (auto& node : nodes)
-        std::erase_if(node.prerequisites, [&](Simulation::Civics::CivicId id) { return Simulation::Civics::Detail::InvalidCivicPrereq(*this, id); });
+        eastl::erase_if(node.m_vPrereqs, [&](CivicTypes id) { return Simulation::Civics::Detail::InvalidCivicPrereq(*this, static_cast<int>(id)); });
 }
 
 // Component factories bind the shared game state and collection lookups before initialization.

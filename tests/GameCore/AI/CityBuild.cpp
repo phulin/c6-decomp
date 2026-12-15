@@ -3,6 +3,7 @@
 #include "BehaviorTreeGame.hpp"
 #include "CampAttackRules.hpp"
 #include "CityTreeRules.hpp"
+#include "ResearchFixture.hpp"
 #include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildImprovementNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildProductionNode.hpp"
@@ -373,7 +374,8 @@ struct ImprovementTimingTest {
               "equal horizon gives tech one payment and civic invalid, triggered boosts stay cached");
         check(science.IsFavoredTech(TechTypes{5}) && techs[5].Value() == FixedPoint{90},
               "favored embark-all tech earns five extra per turn");
-        techRules.nodes[4].prerequisites = civicRules.nodes[4].prerequisites = {5};
+        techRules.nodes[4].m_vPrereqs = {TechTypes{5}};
+        civicRules.nodes[4].m_vPrereqs = {CivicTypes{5}};
         upkeep.techs.acquired[5] = upkeep.culture.acquired[5] = false;
         techs[0].Increase(7);
         civics[0].Increase(7);
@@ -393,10 +395,10 @@ struct ImprovementTimingTest {
         civicRules.definitions.resize(7);
         // 4 is shared within a level, 1 reappears on a different level.
         // 5 is beyond the depth limit. Only the tech walk prunes the owned branch through 3.
-        techRules.nodes = {{0, true, -256, {1, 2, 3}}, {1, true, -256, {4}}, {2, true, -256, {4, 1}},
-                           {3, true, -256, {6}}, {4, true, -256, {5}}, {5}, {6}};
-        civicRules.nodes = {{0, true, -256, {1, 2, 3, -1, 7}}, {1, true, -256, {4}}, {2, true, -256, {4, 1}},
-                            {3, true, -256, {6}}, {4, true, -256, {5}}, {5}, {6}};
+        Simulation::Test::SetResearchNodes(techRules, {{0, true, -256, {1, 2, 3}}, {1, true, -256, {4}}, {2, true, -256, {4, 1}},
+                           {3, true, -256, {6}}, {4, true, -256, {5}}, {5}, {6}});
+        Simulation::Test::SetResearchNodes(civicRules, {{0, true, -256, {1, 2, 3, -1, 7}}, {1, true, -256, {4}}, {2, true, -256, {4, 1}},
+                            {3, true, -256, {6}}, {4, true, -256, {5}}, {5}, {6}});
         Player::Techs known{techRules};
         Player::Culture acquired{civicRules};
         known.acquired[3] = acquired.acquired[3] = true;
@@ -1222,7 +1224,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
               "unrelated empty civic queue contributes the native minus-one delay");
         GameCore::Game::Culture rules;
         rules.definitions = {{8}};
-        rules.nodes = {{0}};
+        Simulation::Test::SetResearchNodes(rules, {{0}});
         GameCore::Player::Culture activeCulture{rules};
         activeCulture.queue = {0};
         GameCore::Player::Influence influence;
@@ -1658,7 +1660,7 @@ void militaryPolicies() {
     auto& civic = defs.append(GetCivicDefinitions());
     civic.SetCivicType("CIVIC_MILITARY_TRAINING");
     f.culture.definitions.push_back(civic);
-    f.culture.nodes.push_back({0});
+    f.culture.nodes.emplace_back(GameCore::CivicTypes{0}, true, -1);
     auto& policy = defs.append(GetPolicyDefinitions());
     policy.SetPolicyType("POLICY_RAID");
     policy.SetSlotReference(&defs.append(GetGovernmentSlotDefinitions()));
@@ -1714,16 +1716,16 @@ void cultureTurns() {
         row.SetEraReference(1);
         f.techs.definitions.push_back(row);
         f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(row.GetCollectionIndex()));
-        f.techs.nodes.emplace_back(row.GetCollectionIndex());
+        f.techs.nodes.emplace_back(GameCore::TechTypes{static_cast<int>(row.GetCollectionIndex())}, true, -1);
     }
     for (int cost : {4, 6, 2, 5}) {
         auto& row = definitions.append(GetCivicDefinitions());
         row.SetCost(cost);
         row.SetEraReference(1);
         f.culture.definitions.push_back(row);
-        f.culture.nodes.push_back({int(row.GetCollectionIndex())});
+        f.culture.nodes.emplace_back(GameCore::CivicTypes{static_cast<int>(row.GetCollectionIndex())}, true, -1);
     }
-    f.culture.nodes[3].prerequisites = {1};
+    f.culture.nodes[3].m_vPrereqs = {GameCore::CivicTypes{1}};
     definitions.append(GetGovernmentSlotDefinitions());
     auto& wildcard = definitions.append(GetGovernmentSlotDefinitions());
     wildcard.SetIsAllowsAnyPolicy(true);
@@ -2061,11 +2063,15 @@ void treeJobs() {
         f.techs.definitions.push_back(tech);
         f.culture.definitions.push_back(civic);
         f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(i));
-        f.techs.nodes.emplace_back(i);
-        f.culture.nodes.push_back({i});
+        f.techs.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
+        f.culture.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
     }
-    f.techs.nodes[0].prerequisites = f.culture.nodes[0].prerequisites = {1, 2, 1, 3};
-    for (int i : {1, 2}) f.techs.nodes[i].prerequisites = f.culture.nodes[i].prerequisites = {4};
+    f.techs.nodes[0].m_vPrereqs = {GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{3}};
+    f.culture.nodes[0].m_vPrereqs = {GameCore::CivicTypes{1}, GameCore::CivicTypes{2}, GameCore::CivicTypes{1}, GameCore::CivicTypes{3}};
+    for (int i : {1, 2}) {
+        f.techs.nodes[i].m_vPrereqs = {GameCore::TechTypes{4}};
+        f.culture.nodes[i].m_vPrereqs = {GameCore::CivicTypes{4}};
+    }
     GameCore::Player::Techs techs{f.techs};
     GameCore::Player::Culture civics{f.culture};
     for (int i : {3, 5}) {
@@ -2098,7 +2104,7 @@ void treeJobs() {
     GameCore::Context::Globals::ms_pkParameters = &parameters;
     auto& global = definitions.catalog.global_ai;
     global.m_valueHorizons[1] = 21;
-    for (auto& node : f.techs.nodes) node.prerequisites.clear();
+    for (auto& node : f.techs.nodes) node.m_vPrereqs.clear();
     techs.Initialize(f.techs, owner);
     techs.acquired[3] = true;
     techs.boost_triggered[2] = true;
@@ -2189,11 +2195,11 @@ void treeJobs() {
             check(military.GetDesiredTech() == GameCore::TechTypes{naval ? -1 : 1},
                   "military analysis uses active research rules for land units only");
         }
-        f.techs.nodes[1].prerequisites = {2};
+        f.techs.nodes[1].m_vPrereqs = {GameCore::TechTypes{2}};
         MilitaryOffTurnTest::Analyze(military);
         check(military.GetDesiredTech() == GameCore::TechTypes{-1} && !f.gameplay.calls,
               "a missing prerequisite clears the prior choice without a gameplay draw");
-        f.techs.nodes[1].prerequisites.clear();
+        f.techs.nodes[1].m_vPrereqs.clear();
         f.game.grants = grants;
         f.unit_defs[0].technology = -1;
         production.Uninitialize();
@@ -10023,7 +10029,7 @@ struct StrategicLifetimeTest {
             tech.SetBoostCollectionReference(std::move(refs));
             f.techs.definitions.push_back(tech);
             f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(i));
-            f.techs.nodes.emplace_back(i);
+            f.techs.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
         }
         auto& civic = defs.append(GetCivicDefinitions());
         civic.SetCivicType("CIVIC_TEST");

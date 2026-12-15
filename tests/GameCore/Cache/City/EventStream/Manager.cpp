@@ -270,7 +270,7 @@ void city_events() {
     f.game.players[2].id = 2;
     f.game.visibility = nullptr;
     f.culture.definitions.push_back({20});
-    f.culture.nodes.push_back({0});
+    f.culture.nodes.emplace_back(GameCore::CivicTypes{0}, true, -1);
     Simulation::CityTransfer::Player foundingPlayer{transfers, 2};
     Simulation::CityTransfer::Roster roster{foundingPlayer};
     roster.grants.culture.lifetime_culture_q8 = 751;

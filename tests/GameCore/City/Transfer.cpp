@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
@@ -3627,8 +3628,8 @@ void district_modifiers() {
     districts.SetDistrictUnlockCivic(1, 1);
     districts.SetDistrictUnlockCivic(1, 1);
     districts.owner = &instance;
-    f.techs.nodes = {{0}, {1}, {2}};
-    f.culture.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2}});
+    Simulation::Test::SetResearchNodes(f.culture, {{0}, {1}, {2}});
     roster.grants.techs.acquired = {false, true, false};
     roster.grants.culture.acquired = {false, true, false};
     check(districts.HasDistrictUnlockModifiedTech(1) && districts.HasDistrictUnlockModifiedCivic(1) &&

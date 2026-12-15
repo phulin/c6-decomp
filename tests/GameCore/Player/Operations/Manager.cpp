@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -292,11 +293,11 @@ void choices() {
     auto& m = f.manager;
     GameCore::Game::Techs techs;
     techs.definitions = {{25}, {35}, {10}};
-    techs.nodes = {{0}, {1}, {2, false}};
+    Simulation::Test::SetResearchNodes(techs, {{0}, {1}, {2, false}});
     GameCore::Player::Techs science(techs);
     GameCore::Game::Culture civics;
     civics.definitions = {{20}, {30}, {40}};
-    civics.nodes = {{0}, {1}, {2, false}};
+    Simulation::Test::SetResearchNodes(civics, {{0}, {1}, {2, false}});
     GameCore::Player::Culture culture(civics);
     const Hash tech_hashes[]{0x91234567, 0xaabb, 0xcccc}, civic_hashes[]{0x789a, 0xfeed, 0xbeef};
     m.technologies.emplace(techs, science, tech_hashes);

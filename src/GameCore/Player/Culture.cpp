@@ -238,16 +238,16 @@ std::uint32_t CivicCollection::GetCount() const { return size(); }
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2746770
-Simulation::Civics::CivicId CivicNode::GetType() const { return type; }
+CivicTypes CivicNode::GetType() const { return m_eType; }
 
 // Linux XP2 RVA 0x2746780
-Simulation::Civics::Int CivicNode::GetCost() const { return cost_q8; }
+FixedPoint CivicNode::GetCost() const { return m_xCost; }
 
 // Linux XP2 RVA 0x27467a0
-const std::vector<Simulation::Civics::CivicId>& CivicNode::GetPrereqs() const { return prerequisites; }
+const CivicList& CivicNode::GetPrereqs() const { return m_vPrereqs; }
 
 // Linux XP2 RVA 0x297a950
-bool CivicNode::IsActive() const { return active; }
+bool CivicNode::IsActive() const { return m_bActive; }
 
 // Resolved rows have unique hashes. An in-range key never falls through to the hash index.
 // Linux XP2 RVA 0x2017180
@@ -263,7 +263,7 @@ const GameCore::Definition::Civic* Culture::FindCivic(std::uint32_t key) const {
 namespace Simulation::Civics {
 
 // Linux XP2 RVA 0x29798d0
-bool Detail::MatchesCivic(const GameCore::Game::CivicNode& node, CivicId id) { return node.GetType() == id; }
+bool Detail::MatchesCivic(const GameCore::Game::CivicNode& node, CivicId id) { return node.GetType() == GameCore::CivicTypes{id}; }
 
 }
 
@@ -274,7 +274,7 @@ const CivicNode* Culture::GetCivicNode(Simulation::Civics::CivicId id) const {
     if (id == Simulation::Civics::no_civic) {
         return nullptr;
     }
-    if (Simulation::Civics::Valid(nodes, id) && nodes[id].GetType() == id) {
+    if (static_cast<unsigned>(id) < nodes.size() && nodes[id].GetType() == CivicTypes{id}) {
         return &nodes[id];
     }
     const auto match = std::ranges::find_if(nodes, [id](const CivicNode& node) {
@@ -284,10 +284,10 @@ const CivicNode* Culture::GetCivicNode(Simulation::Civics::CivicId id) const {
 }
 
 // Linux XP2 RVA 0x29785a0
-std::span<const Simulation::Civics::CivicId> Culture::GetCivicPrerequisites(Simulation::Civics::CivicId id) const {
-    const auto* node = GetCivicNode(id);
-    if (!node) return {};
-    return node->GetPrereqs();
+const CivicList& Culture::GetCivicPrerequisites(CivicTypes id) const {
+    static const CivicList empty;
+    const auto* node = GetCivicNode(static_cast<int>(id));
+    return node ? node->GetPrereqs() : empty;
 }
 
 // Linux XP2 RVA 0x2978310
@@ -302,7 +302,7 @@ Simulation::Civics::Int Culture::GetCivicCost(Simulation::Civics::CivicId id, bo
     const auto* row = FindCivic(id);
     if (!node || !row) return -1;
     const auto& civic = *row;
-    const Simulation::Civics::Int whole = node->GetCost() >> 8;
+    const Simulation::Civics::Int whole = node->GetCost().Floor();
     Simulation::Civics::Int cost = Simulation::Civics::Q8(whole == -1 ? civic.GetCost() : whole);
     if (!base_cost) {
         const auto era = civic.GetEraReference();
@@ -827,8 +827,8 @@ Simulation::Civics::Int Culture::EstimateTurnsTo(const GameCore::Game::Culture& 
         }
         visiting[target] = true;
         Simulation::Civics::Int total = 0;
-        for (const auto prereq : game.GetCivicPrerequisites(target)) {
-            total = Simulation::Civics::Wrap(Simulation::Civics::Wide{total} + self(self, prereq));
+        for (const auto prereq : game.GetCivicPrerequisites(CivicTypes{target})) {
+            total = Simulation::Civics::Wrap(Simulation::Civics::Wide{total} + self(self, static_cast<int>(prereq)));
         }
         visiting[target] = false;
         const auto turns = GetTurnsLeft(game, target, yield_q8);
@@ -877,16 +877,16 @@ bool Culture::IsCivicRevealed(const GameCore::Game::Culture& game, Simulation::C
         return true;
     }
     const auto* node = game.GetCivicNode(id);
-    return node && node->active && (node->prerequisites.empty()
-        || std::ranges::any_of(node->prerequisites, [&](Simulation::Civics::CivicId p) { return HasCivic(game, p); }));
+    return node && node->IsActive() && (node->GetPrereqs().empty()
+        || std::ranges::any_of(node->GetPrereqs(), [&](CivicTypes p) { return HasCivic(game, static_cast<int>(p)); }));
 }
 
 // Linux XP2 RVA 0x2a77300
 bool Culture::CanProgress(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id) const {
     const auto* node = game.GetCivicNode(id);
-    return node && node->active && IsCivicRevealed(game, id)
+    return node && node->IsActive() && IsCivicRevealed(game, id)
         && (!HasCivic(game, id) || game.definitions[id].IsRepeatable())
-        && std::ranges::all_of(game.GetCivicPrerequisites(id), [&](Simulation::Civics::CivicId p) { return HasCivic(game, p); });
+        && std::ranges::all_of(game.GetCivicPrerequisites(CivicTypes{id}), [&](CivicTypes p) { return HasCivic(game, static_cast<int>(p)); });
 }
 
 // Linux XP2 RVA 0x2036530
@@ -1677,7 +1677,8 @@ bool Culture::CanTriggerThisBoost(const GameCore::Game::Culture& game, const Sim
     }
     if (boost.boosting_tech != Simulation::Research::no_tech) {
         return !known(boost.boosting_tech)
-            && std::ranges::all_of(techs.GetTechPrerequisites(boost.boosting_tech), known);
+            && std::ranges::all_of(techs.GetTechPrerequisites(TechTypes{boost.boosting_tech}),
+                [&](TechTypes tech) { return known(static_cast<int>(tech)); });
     }
     if (boost.boost_kind != 33) return true;
     if (const auto* districts = parent ? GetPlayer().GetDistricts() : nullptr) {
@@ -1976,42 +1977,6 @@ void Civic::ResolveProperties(Database::IDatabaseQuery1* query) {
 
 namespace GameCore::Game {
 
-// XP2 pending 0x29773f0
-void CivicNode::Construct() {
-    /* XP2 assembly
-    0x29773f0: push   rbx
-    0x29773f1: mov    rbx,rdi
-    0x29773f4: mov    DWORD PTR [rbx],0xffffffff
-    0x29773fa: mov    BYTE PTR [rbx+0x4],0x1
-    0x29773fe: lea    rdi,[rbx+0x8]
-    0x2977402: mov    esi,0xffffffff
-    0x2977407: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x297740c: add    rbx,0x10
-    0x2977410: mov    rdi,rbx
-    0x2977413: pop    rbx
-    0x2977414: jmp    1f3afd0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector()@plt>
-    */
-    ::xp2::unimplemented(0x29773f0);
-}
-
-// XP2 pending 0x2977420
-void CivicNode::Construct(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost) {
-    /* XP2 assembly
-    0x2977420: push   rbx
-    0x2977421: mov    rbx,rdi
-    0x2977424: mov    DWORD PTR [rbx],esi
-    0x2977426: mov    BYTE PTR [rbx+0x4],dl
-    0x2977429: lea    rdi,[rbx+0x8]
-    0x297742d: mov    rsi,rcx
-    0x2977430: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x2977435: add    rbx,0x10
-    0x2977439: mov    rdi,rbx
-    0x297743c: pop    rbx
-    0x297743d: jmp    1f3afd0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector()@plt>
-    */
-    ::xp2::unimplemented(0x2977420);
-}
-
 // XP2 pending 0x2977500
 AutoVariableString CivicNode::toString() const {
     /* XP2 assembly
@@ -2058,125 +2023,6 @@ AutoVariableString CivicNode::toString() const {
     0x2977583: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2977500);
-}
-
-// XP2 pending 0x297ae50
-void CivicNode::Destruct() {
-    /* XP2 assembly
-    0x297ae50: add    rdi,0x10
-    0x297ae54: jmp    1f954c0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x297ae50);
-}
-
-// XP2 pending 0x297b730
-GameCore::Game::CivicNode & CivicNode::Assign(const GameCore::Game::CivicNode &) {
-    /* XP2 assembly
-    0x297b730: push   r14
-    0x297b732: push   rbx
-    0x297b733: push   rax
-    0x297b734: mov    rbx,rsi
-    0x297b737: mov    r14,rdi
-    0x297b73a: mov    al,BYTE PTR [rbx+0x4]
-    0x297b73d: mov    BYTE PTR [r14+0x4],al
-    0x297b741: mov    eax,DWORD PTR [rbx]
-    0x297b743: mov    DWORD PTR [r14],eax
-    0x297b746: lea    rdi,[r14+0x8]
-    0x297b74a: lea    rsi,[rbx+0x8]
-    0x297b74e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x297b753: lea    rdi,[r14+0x10]
-    0x297b757: add    rbx,0x10
-    0x297b75b: mov    rsi,rbx
-    0x297b75e: call   1f31f80 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CivicTypes, eastl::allocator> const&)@plt>
-    0x297b763: mov    rax,r14
-    0x297b766: add    rsp,0x8
-    0x297b76a: pop    rbx
-    0x297b76b: pop    r14
-    0x297b76d: ret
-    */
-    ::xp2::unimplemented(0x297b730);
-}
-
-// XP2 pending 0x297b860
-void CivicNode::Construct(const GameCore::Game::CivicNode &) {
-    /* XP2 assembly
-    0x297b860: push   r14
-    0x297b862: push   rbx
-    0x297b863: push   rax
-    0x297b864: mov    r14,rsi
-    0x297b867: mov    rbx,rdi
-    0x297b86a: mov    al,BYTE PTR [r14+0x4]
-    0x297b86e: mov    BYTE PTR [rbx+0x4],al
-    0x297b871: mov    eax,DWORD PTR [r14]
-    0x297b874: mov    DWORD PTR [rbx],eax
-    0x297b876: lea    rdi,[rbx+0x8]
-    0x297b87a: lea    rsi,[r14+0x8]
-    0x297b87e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x297b883: add    rbx,0x10
-    0x297b887: add    r14,0x10
-    0x297b88b: mov    rdi,rbx
-    0x297b88e: mov    rsi,r14
-    0x297b891: add    rsp,0x8
-    0x297b895: pop    rbx
-    0x297b896: pop    r14
-    0x297b898: jmp    1e3a570 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector(eastl::vector<GameCore::CivicTypes, eastl::allocator> const&)@plt>
-    */
-    ::xp2::unimplemented(0x297b860);
-}
-
-// XP2 pending 0x297bb80
-void CivicNode::Construct(GameCore::Game::CivicNode &&) {
-    /* XP2 assembly
-    0x297bb80: push   r14
-    0x297bb82: push   rbx
-    0x297bb83: push   rax
-    0x297bb84: mov    r14,rsi
-    0x297bb87: mov    rbx,rdi
-    0x297bb8a: mov    al,BYTE PTR [r14+0x4]
-    0x297bb8e: mov    BYTE PTR [rbx+0x4],al
-    0x297bb91: mov    eax,DWORD PTR [r14]
-    0x297bb94: mov    DWORD PTR [rbx],eax
-    0x297bb96: lea    rdi,[rbx+0x8]
-    0x297bb9a: lea    rsi,[r14+0x8]
-    0x297bb9e: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x297bba3: add    rbx,0x10
-    0x297bba7: add    r14,0x10
-    0x297bbab: mov    rdi,rbx
-    0x297bbae: mov    rsi,r14
-    0x297bbb1: add    rsp,0x8
-    0x297bbb5: pop    rbx
-    0x297bbb6: pop    r14
-    0x297bbb8: jmp    1f490b0 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::vector(eastl::vector<GameCore::CivicTypes, eastl::allocator>&&)@plt>
-    */
-    ::xp2::unimplemented(0x297bb80);
-}
-
-// XP2 pending 0x297bcf0
-GameCore::Game::CivicNode & CivicNode::Assign(GameCore::Game::CivicNode &&) {
-    /* XP2 assembly
-    0x297bcf0: push   r14
-    0x297bcf2: push   rbx
-    0x297bcf3: push   rax
-    0x297bcf4: mov    rbx,rsi
-    0x297bcf7: mov    r14,rdi
-    0x297bcfa: mov    al,BYTE PTR [rbx+0x4]
-    0x297bcfd: mov    BYTE PTR [r14+0x4],al
-    0x297bd01: mov    eax,DWORD PTR [rbx]
-    0x297bd03: mov    DWORD PTR [r14],eax
-    0x297bd06: lea    rdi,[r14+0x8]
-    0x297bd0a: lea    rsi,[rbx+0x8]
-    0x297bd0e: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x297bd13: lea    rdi,[r14+0x10]
-    0x297bd17: add    rbx,0x10
-    0x297bd1b: mov    rsi,rbx
-    0x297bd1e: call   1f40740 <eastl::vector<GameCore::CivicTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CivicTypes, eastl::allocator>&&)@plt>
-    0x297bd23: mov    rax,r14
-    0x297bd26: add    rsp,0x8
-    0x297bd2a: pop    rbx
-    0x297bd2b: pop    r14
-    0x297bd2d: ret
-    */
-    ::xp2::unimplemented(0x297bcf0);
 }
 
 // XP2 pending 0x21dffe0

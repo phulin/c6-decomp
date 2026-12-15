@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/History/CivicCompletedMomentDispatcher.hpp"
 #include "GameCore/Game/History/DiplomaticVPChanged.hpp"
@@ -888,10 +889,10 @@ void advances() {
     ra.grants.statistics = &sa;
     rb.grants.statistics = &sb;
     f.techs.definitions = {{10, 2}, {10, 2}, {10, 1}};
-    f.techs.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2}});
     f.techs.eras = {{1, {}}, {0, {2}}, {2, {0, 1}}};
     f.culture.definitions = {{10, 2}, {10, 2}, {10, 1}};
-    f.culture.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}, {1}, {2}});
     f.culture.eras = {{1, {}}, {0, {2}}, {2, {0, 1}}};
     ra.grants.techs.acquired = {true, false, true};
     rb.grants.culture.acquired = {false, true, true};

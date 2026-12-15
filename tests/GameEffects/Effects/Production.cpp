@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Effects/Production.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -826,9 +827,9 @@ void CheckCheapestBuilding() {
 
     BuildingFixture live{10};
     live.culture.definitions = {{.cost = 10, .hash = MakeHash("C")}};
-    live.culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(live.culture, {{0}});
     live.techs.definitions = {{10}};
-    live.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(live.techs, {{0}});
     auto& owner = live.grants.State(0);
     owner.culture = GameCore::Player::Culture{live.culture};
     owner.techs.Reset(live.techs);
@@ -1038,8 +1039,8 @@ void CheckDistrictEffects() {
     owner.id = 0;
     owner.districts = &player;
     player.owner = &owner;
-    live.techs.nodes = {{1}, {7}, {9}};
-    live.culture.nodes = {{2}, {8}};
+    Simulation::Test::SetResearchNodes(live.techs, {{1}, {7}, {9}});
+    Simulation::Test::SetResearchNodes(live.culture, {{2}, {8}});
     auto& grants = live.grants.State(0);
     grants.techs.acquired.resize(10);
     grants.techs.acquired[7] = true;

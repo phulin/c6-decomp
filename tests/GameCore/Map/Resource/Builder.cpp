@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Map/Resource/Manager.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -57,9 +58,9 @@ struct Fixture : init::Effects, Simulation::Religion::Effects, Simulation::Relig
         defs.resources[0].name = "RESOURCE_A";
         defs.resources[0].valid_terrains = {0};
         techs.definitions.resize(10);
-        for (Id i = 0; i < 10; ++i) techs.nodes.push_back({i});
+        for (Id i = 0; i < 10; ++i) techs.nodes.emplace_back(GameCore::TechTypes{i}, true, -1);
         culture.definitions.resize(2);
-        culture.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(culture, {{0}, {1}});
         auto& state = grants.State(0);
         state.research_effects.player = state.culture.owner = 0;
         state.research_effects.resources = state.culture.resources = &resources;

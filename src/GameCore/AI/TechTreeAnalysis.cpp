@@ -107,8 +107,8 @@ void TechTreeAnalysis::Initialize(GameCore::TechTypes tech, const GameCore::Play
     m_isLeaf = true;
     const auto& rules = techRules(player);
     for (const auto id : rules) {
-        const auto prerequisites = rules.GetTechPrerequisites(static_cast<int>(id));
-        if (std::ranges::find(prerequisites, static_cast<int>(tech)) != prerequisites.end()) {
+        const auto& prerequisites = rules.GetTechPrerequisites(id);
+        if (std::ranges::find(prerequisites, tech) != prerequisites.end()) {
             m_isLeaf = false;
             break;
         }
@@ -151,10 +151,10 @@ void TechTreeAnalysis::Evaluate() {
             const int duration = techs->GetTurnsLeft(rules, index, upkeep->science);
             turns += duration > 0 ? duration : rules.GetTechCost(index, false);
             if (techs->CanResearch(rules, index)) continue;
-            for (const auto id : rules.GetTechPrerequisites(index)) {
-                if (techs->HasTech(rules, id) || std::ranges::find(next, TechTypes{id}) != next.end()) continue;
-                next.push_back(TechTypes{id});
-                if (id != current) m_nextTech = TechTypes{id};
+            for (const auto id : rules.GetTechPrerequisites(tech)) {
+                if (techs->HasTech(rules, static_cast<int>(id)) || std::ranges::find(next, id) != next.end()) continue;
+                next.push_back(id);
+                if (static_cast<int>(id) != current) m_nextTech = id;
             }
         }
         level = next;
@@ -183,9 +183,9 @@ void TechTreeAnalysis::CalculateFullValue(const Rows& techAnalysis, bool isFavor
             // The goal's contribution is already in the running value.
             if (tech != m_tech)
                 m_fullValue += std::max(techAnalysis[static_cast<int>(tech)].m_value, FixedPoint{0});
-            for (const auto id : rules->GetTechPrerequisites(static_cast<int>(tech))) {
-                if (!m_player->GetTechs()->HasTech(*rules, id) && std::ranges::find(next, TechTypes{id}) == next.end())
-                    next.push_back(TechTypes{id});
+            for (const auto id : rules->GetTechPrerequisites(tech)) {
+                if (!m_player->GetTechs()->HasTech(*rules, static_cast<int>(id)) && std::ranges::find(next, id) == next.end())
+                    next.push_back(id);
             }
         }
         level = next;

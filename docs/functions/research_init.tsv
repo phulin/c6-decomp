@@ -108,31 +108,49 @@ rva	implementation	test	status	limits
 0x29772c0	GameCore::Game::Culture::Get	tests/GameCore/Boost/Manager.cpp culture_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
 0x29772e0	GameCore::Game::Culture::Edit	tests/GameCore/Boost/Manager.cpp culture_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
 0x2977300	GameCore::Game::Culture::RegisterComponent	tests/GameCore/Boost/Manager.cpp culture_component	implemented	Per-game index and supplied factory. Typed access returns null for an unavailable component.
+0x29773f0	GameCore::Game::CivicNode::CivicNode()	tests/GameCore/Boost/Manager.cpp node_lifetime, tests/Serialization/ResearchStream.cpp	implemented	Default insertion via 0x297b9c0. Type -1, active, whole cost -1 and empty links.
+0x2977420	GameCore::Game::CivicNode::CivicNode(CivicTypes,bool,FixedPoint)	tests/GameCore/Boost/Manager.cpp node_lifetime, ordered_groups	implemented	Preserves signed Q8 including fractional bits. Starts with empty links.
 0x2977450	GameCore::Game::CivicNode::AddPrereq	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2977680	GameCore::Game::Culture::Culture	tests/GameCore/Boost/Manager.cpp culture_component	implemented	Game archive ID and empty graph. Great Work storage is bound separately. Sync tracking omitted.
 0x29778d0	GameCore::Game::Culture::Initialize	tests/GameCore/Boost/Manager.cpp culture_component, tests/GameCore/Game/Archaeology.cpp components_setup	implemented	The factory binds the shared game stream, work store and two type registries.
 0x2977a60	GameCore::Game::Culture::Uninitialize	tests/GameCore/Boost/Manager.cpp culture_component	implemented	-
 0x2977a90	GameCore::Game::Culture::Reset	tests/GameCore/Boost/Manager.cpp fixed_graphs	implemented	-
 0x2977aa0	GameCore::Game::Culture::InitializeNewGame	tests/GameCore/Boost/Manager.cpp fixed_graphs, tests/research_init.py	implemented	Resolved definitions and gameplay RNG.
-0x2977ab0	GameCore::Game::Culture::BuildCivics	tests/GameCore/Boost/Manager.cpp fixed_graphs, random_graphs	implemented	Resolved XP2 extension, random cost and prerequisite references.
+0x2977ab0	GameCore::Game::Culture::BuildCivics	tests/GameCore/Boost/Manager.cpp fixed_graphs, ordered_groups, random_graphs, tests/research_init.py	implemented	Definition slots model collection indices. XP2 extensions, random costs and links already resolved. Archived stream comparison assumes the starting RNG state.
 0x29782e0	GameCore::Game::Culture::InitializePostLoad	tests/GameCore/Boost/Manager.cpp culture_component, tests/research_init.py	implemented	Build only if either graph vector is empty.
 0x29783c0	GameCore::Game::Culture::GetNumCivics	tests/GameCore/Boost/Manager.cpp fixed_graphs	implemented	-
 0x29795b0	GameCore::Game::Culture::EditCivicNode	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x29798d0	Simulation::Civics::Detail::MatchesCivic	tests/GameCore/Boost/Manager.cpp validate_civics	implemented	-
+0x2979910	GameCore::Game::Culture::BuildCivics lambda candidate cost	tests/GameCore/Boost/Manager.cpp ordered_groups, random_graphs	implemented	FixedPoint equality before checking the group limit. Preserve duplicate options.
+0x2979920	GameCore::Game::Culture::BuildCivics lambda assigned cost	tests/GameCore/Boost/Manager.cpp ordered_groups, random_graphs	implemented	FixedPoint equality coalesces ties in definition order.
+0x2979df0	GameCore::Game::Culture::BuildCivics lambda group order	tests/GameCore/Boost/Manager.cpp ordered_groups, random_graphs	implemented	Strict signed FixedPoint comparison. Sort unique groups before resolving prerequisites.
 0x297a1d0	Simulation::Civics::Detail::InvalidCivicNode	tests/GameCore/Boost/Manager.cpp validate_civics	implemented	-
 0x297a290	Simulation::Civics::Detail::InvalidIterationCivic	tests/GameCore/Boost/Manager.cpp validate_civics	implemented	-
 0x297a350	Simulation::Civics::Detail::InvalidCivicPrereq	tests/GameCore/Boost/Manager.cpp validate_civics	implemented	-
 0x297a950	GameCore::Game::CivicNode::IsActive	tests/GameCore/Boost/Manager.cpp validate_civics, tests/research_init.py	implemented	-
 0x297ad70	Simulation::Research::ChooseRandomCost	tests/GameCore/Boost/Manager.cpp draws	implemented	Nonempty cost pool.
+0x297ae50	GameCore::Game::CivicNode::~CivicNode()	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_civics	implemented	Default destruction releases the EASTL prerequisite list.
 0x297af80	Simulation::Research::ChooseCivicByWeight	tests/GameCore/Boost/Manager.cpp draws	implemented	Gameplay stream supplied.
+0x297b730	GameCore::Game::CivicNode::operator=(const CivicNode&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_civics	implemented	Replaces the destination list without filtering.
+0x297b860	GameCore::Game::CivicNode::CivicNode(const CivicNode&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_civics	implemented	Memberwise copy with independent prerequisite storage.
+0x297bb80	GameCore::Game::CivicNode::CivicNode(CivicNode&&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_civics	implemented	Copies enum, active flag and Q8 cost and moves the EASTL list.
+0x297bcf0	GameCore::Game::CivicNode::operator=(CivicNode&&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_civics	implemented	Moves the EASTL list over the destination. No assumptions about moved-from capacity.
 0x2a2c260	GameCore::Game::Techs::ClearTechs	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2c580	GameCore::Game::TechNode::AddPrereq	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2c8d0	GameCore::Game::Techs::InitializeNewGame	tests/GameCore/Boost/Manager.cpp fixed_graphs, tests/research_init.py	implemented	Resolved definitions and gameplay RNG.
-0x2a2c8e0	GameCore::Game::Techs::BuildTechs	tests/GameCore/Boost/Manager.cpp fixed_graphs, random_graphs	implemented	Resolved XP2 extension, random cost and prerequisite references.
+0x2a2c8e0	GameCore::Game::Techs::BuildTechs	tests/GameCore/Boost/Manager.cpp fixed_graphs, ordered_groups, random_graphs, tests/research_init.py	implemented	Definition slots model collection indices. XP2 extensions, random costs and links already resolved. Archived stream comparison assumes the starting RNG state.
 0x2a2d110	GameCore::Game::Techs::Reset	tests/GameCore/Boost/Manager.cpp fixed_graphs	implemented	-
 0x2a2d150	GameCore::Game::Techs::GetNumTechs	tests/GameCore/Boost/Manager.cpp fixed_graphs	implemented	-
 0x2a2d460	GameCore::Game::Techs::EditTechNode	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2d780	GameCore::Game::Techs::BuildTechs lambda candidate cost	tests/GameCore/Boost/Manager.cpp ordered_groups, random_graphs	implemented	FixedPoint equality before checking the group limit. Preserve duplicate options.
+0x2a2d790	GameCore::Game::Techs::BuildTechs lambda assigned cost	tests/GameCore/Boost/Manager.cpp ordered_groups, random_graphs	implemented	FixedPoint equality coalesces ties in definition order.
+0x2a2dc60	GameCore::Game::Techs::BuildTechs lambda group order	tests/GameCore/Boost/Manager.cpp ordered_groups, random_graphs	implemented	Strict signed FixedPoint comparison. Sort unique groups before resolving prerequisites.
+0x2a2e620	GameCore::Game::TechNode::~TechNode()	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_techs	implemented	Default destruction releases the EASTL prerequisite list.
 0x2a2e740	Simulation::Research::ChooseTechByWeight	tests/GameCore/Boost/Manager.cpp draws	implemented	Gameplay stream supplied.
+0x2a2ed40	GameCore::Game::TechNode::TechNode(TechNode&&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_techs	implemented	Copies enum, active flag and Q8 cost and moves the EASTL list.
+0x2a2eec0	GameCore::Game::TechNode::operator=(TechNode&&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_techs	implemented	Moves the EASTL list over the destination. No assumptions about moved-from capacity.
+0x2a30b40	GameCore::Game::TechNode::TechNode(const TechNode&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_techs	implemented	Memberwise copy with independent prerequisite storage.
+0x2a30ca0	GameCore::Game::TechNode::operator=(const TechNode&)	tests/GameCore/Boost/Manager.cpp node_lifetime, validate_techs	implemented	Replaces the destination list without filtering.
 0x2a6fdd0	GameCore::Player::Culture::Culture	tests/GameCore/Player/Culture.cpp CheckCultureInitialization, tests/GameCore/Game/StartingGrants.cpp test_technology_lifecycle	implemented	Live player pointer and empty storage. Policy state is separate. Sync tracking omitted.
 0x2b823d0	Simulation::Research::BoostPlayer::GetNumUniqueDistrictsCompleted	tests/GameCore/Boost/Manager.cpp city_boosts	implemented	District definitions and instances from player score view.
 0x2b8a280	GameCore::Player::Techs::Reset	tests/GameCore/Boost/Manager.cpp player_reset	implemented	Live game definition count.

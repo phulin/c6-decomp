@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Resources.hpp"
 
 #include "GameCore/City/Founding.hpp"
@@ -465,7 +466,7 @@ void Obsolescence() {
     Initialization::ResearchComponents graphs{live_fixture.culture, live_fixture.techs, 0, 1};
     live_fixture.game.graphs = &graphs;
     live_fixture.techs.definitions = {{100}};
-    live_fixture.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(live_fixture.techs, {{0}});
     auto& state = live_fixture.grants.State(0);
     state.techs.acquired = {true};
     static const GameCore::Definition::Resource_Consumption known{true, 0, 2, 50, 0};

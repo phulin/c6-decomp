@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -51,7 +52,7 @@ struct Game {
 void Candidates() {
     using namespace Simulation::Research;
     GameCore::Game::Techs graph;
-    graph.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(graph, {{0}, {1}});
     graph.definitions = {{20}, {100}};
     graph.boosts = {{0, 50}, {1, 40}};
     GameCore::Player::Techs left{graph}, right{graph};
@@ -195,7 +196,7 @@ void Candidates() {
 void PlayerEvents() {
     using namespace Simulation::Research;
     GameCore::Game::Techs graph;
-    graph.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(graph, {{0}});
     graph.definitions = {{100}};
     graph.boosts = {{0, 50}};
     GameCore::Player::Techs left{graph}, right{graph}, third{graph};
@@ -423,7 +424,7 @@ void Research() {
     using namespace Simulation::Research;
     for (Int tick : {0, 1}) {
         GameCore::Game::Techs graph;
-        graph.nodes = {{0}, {1}};
+        Simulation::Test::SetResearchNodes(graph, {{0}, {1}});
         graph.definitions = {{20}, {100}};
         graph.boosts = {{0, 50}, {1, 40}, {1, 10}};
         GameCore::Player::Techs left{graph}, right{graph};

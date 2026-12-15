@@ -3,6 +3,7 @@
 #include "DefinitionContext.hpp"
 #include "ConstructionFixture.hpp"
 #include "AssaultRules.hpp"
+#include "ResearchFixture.hpp"
 #include "CampAttackRules.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -80,7 +81,7 @@ void check(bool value, const char* why) {
 GameCore::Game::Techs tech_graph() {
     GameCore::Game::Techs game;
     game.definitions = {{1}, {2}, {3, -1, true}, {4}};
-    game.nodes = {{0}, {1}, {2}, {3, false}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3, false}});
     game.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}};
     return game;
 }
@@ -88,7 +89,7 @@ GameCore::Game::Techs tech_graph() {
 GameCore::Game::Culture civic_graph() {
     GameCore::Game::Culture game;
     game.definitions = {{1}, {2}, {3, -1, true}, {4}};
-    game.nodes = {{0}, {1}, {2}, {3, false}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3, false}});
     return game;
 }
 

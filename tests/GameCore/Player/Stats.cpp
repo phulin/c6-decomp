@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/City/Culture.hpp"
@@ -300,8 +301,8 @@ void TestPlots() {
 void TestBestUnit() {
     Fixture f;
     auto& s = f.stats;
-    f.techs.nodes = {{0}};
-    f.culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
     UnitDefinition defs[]{{2, 3}, {2, 3}, {2, 3}, {2, 3}, {2, 3}, {2, 3}, {0}};
     defs[0].combat = defs[1].ranged = 14;
     defs[2].combat = 20;
@@ -379,11 +380,11 @@ void TestKnowledge() {
           "no owner");
     s.Initialize(f.owner, false);
     f.culture.definitions = {{10}, {10}, {10}};
-    f.culture.nodes = {{0}, {1, false}, {2}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}, {1, false}, {2}});
     f.culture.eras = {{3, {1, 2}}, {1, {0, 2}}, {2, {}}};
     f.owner.culture.acquired = {true, true, true};
     f.owner.culture.repeated = 5;
-    f.techs.nodes = {{0}, {1}, {2, false}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2, false}});
     f.techs.eras = {{2, {1, 2}}, {0, {0, 0}}, {1, {}}};
     f.owner.techs.acquired = {true, false, true};
     f.owner.techs.repeated = 3;

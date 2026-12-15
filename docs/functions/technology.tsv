@@ -30,7 +30,7 @@ rva	implementation	test	status	limits
 0x2a2c430	GameCore::Game::Techs::RegisterComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
 0x2a2c4b0	GameCore::Game::Techs::CreateComponent	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Per-game component index, supplied factory and gameplay stream.
 0x2a2c520	GameCore::Game::TechNode::TechNode()	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
-0x2a2c550	GameCore::Game::TechNode::TechNode(TechId,bool,int32_t)	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
+0x2a2c550	GameCore::Game::TechNode::TechNode(TechTypes,bool,FixedPoint)	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x2a2c6c0	GameCore::Game::Techs::Techs	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Archive identity and graph storage. No engine sync machinery.
 0x2a2c8b0	GameCore::Game::Techs::Initialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.
 0x2a2c8c0	GameCore::Game::Techs::Uninitialize	tests/GameCore/Boost/Manager.cpp tech_component	implemented	Game binding represented by its gameplay stream.

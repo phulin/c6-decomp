@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Operations/XP2/Repair.hpp"
@@ -72,7 +73,7 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         game.grants = &grants;
         processor.players[0].valid = true;
         techs.definitions.resize(2);
-        techs.nodes = {{0}};
+        Simulation::Test::SetResearchNodes(techs, {{0}});
         techs.iteration = {GameCore::TechTypes{0}};
         culture.definitions.resize(2);
         grants.types.resize(22);

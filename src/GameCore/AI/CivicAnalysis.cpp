@@ -143,12 +143,12 @@ void CivicAnalysis::Execute(uint32_t) {
             const int duration = culture->GetTurnsLeft(rules, index, upkeep->culture_turn.yield);
             turns += duration > 0 ? duration : rules.GetCivicCost(index, false);
             if (culture->CanProgress(rules, index)) continue;
-            const auto prerequisites = rules.GetCivicPrerequisites(index);
+            const auto& prerequisites = rules.GetCivicPrerequisites(civic);
             next.reserve(prerequisites.size());
             for (const auto id : prerequisites) {
-                if (culture->HasCivic(rules, id) || std::ranges::find(next, CivicTypes{id}) != next.end()) continue;
-                next.push_back(CivicTypes{id});
-                if (id != current) m_nextCivicNeeded = CivicTypes{id};
+                if (culture->HasCivic(rules, static_cast<int>(id)) || std::ranges::find(next, id) != next.end()) continue;
+                next.push_back(id);
+                if (static_cast<int>(id) != current) m_nextCivicNeeded = id;
             }
         }
         level = std::move(next);
@@ -181,11 +181,11 @@ void CivicAnalysis::CalculateFullValue(const Rows& civicAnalysis, bool isFavored
             const int index = static_cast<int>(civic);
             if (index == -1 || index >= static_cast<int>(civicAnalysis.size())) continue;
             m_fullValue += std::max(civicAnalysis[index].m_soloValue, FixedPoint{0});
-            const auto prerequisites = rules->GetCivicPrerequisites(index);
+            const auto& prerequisites = rules->GetCivicPrerequisites(civic);
             next.reserve(prerequisites.size());
             for (const auto id : prerequisites) {
-                if (std::ranges::find(next, CivicTypes{id}) == next.end())
-                    next.push_back(CivicTypes{id});
+                if (std::ranges::find(next, id) == next.end())
+                    next.push_back(id);
             }
         }
         level = next;

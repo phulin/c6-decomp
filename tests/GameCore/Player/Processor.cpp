@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -2437,13 +2438,13 @@ void test_managed_upkeep() {
 
     GameCore::Game::Techs science;
     science.definitions = {{5}};
-    science.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(science, {{0}});
     GameCore::Player::Techs techs{science};
     techs.queue = {0};
     techs.overflow_q8 = 44;
     GameCore::Game::Culture civics;
     civics.definitions = {{6}};
-    civics.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(civics, {{0}});
     GameCore::Player::Culture culture{civics};
     culture.queue = {0};
     GameCore::Player::Treasury treasury{0};

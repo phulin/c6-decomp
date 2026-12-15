@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
@@ -44,12 +45,12 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
     Fixture() {
         techs.definitions = {{25, 0}, {40, 1}};
         techs.eras = {{0, {0}}, {1, {1}}};
-        techs.nodes = {{0, true, 25*256}, {1, true, 40*256}};
+        Simulation::Test::SetResearchNodes(techs, {{0, true, 25*256}, {1, true, 40*256}});
         techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
         techs.boosts = {{0, 40}, {1, 40}};
         culture.definitions = {{20, 0}, {30, 1}};
         culture.eras = {{0, {0}}, {1, {1}}};
-        culture.nodes = {{0, true, 20*256}, {1, true, 30*256}};
+        Simulation::Test::SetResearchNodes(culture, {{0, true, 20*256}, {1, true, 30*256}});
         culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
         culture.boosts = {{0,40}, {1,40}};
         tech = GameCore::Player::Techs{techs};

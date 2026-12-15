@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -33,7 +34,7 @@ void CheckInvalid(Action action, const char* message) {
 GameCore::Game::Techs Example() {
     GameCore::Game::Techs game;
     game.definitions = {{25}, {50}, {50, -1, false, true}, {100, -1, true}, {30}};
-    game.nodes = {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}};
+    Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2, true, -256, {0, 1}}, {3}, {4, false}});
     game.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}, GameCore::TechTypes{2}, GameCore::TechTypes{3}};
     game.boosts = {{1, 40}, {2, 40}, {1, 100}, {3, 50}};
     return game;
@@ -180,11 +181,11 @@ void CheckBoostDefinition() {
 void CheckGraphAndCosts() {
     GameCore::Game::Techs game{67};
     game.definitions = {{25, 1}, {50, 0}, {40, 2}, {1, 1}, {80, 3}, {90}};
-    game.nodes = {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}};
-    game.nodes[1].prerequisites = {3, 4};
-    Check(game.GetTechPrerequisites(1).data() == game.nodes[1].prerequisites.data()
-        && game.GetTechPrerequisites(1).size() == 2, "inactive node retains prerequisites");
-    Check(game.GetTechPrerequisites(5).empty() && game.GetTechPrerequisites(no_tech).empty(),
+    Simulation::Test::SetResearchNodes(game, {{1}, {1, false, 51 * 256 + 255}, {0, true, -1}, {3}, {4}, {2}, {2}});
+    game.nodes[1].m_vPrereqs = {GameCore::TechTypes{3}, GameCore::TechTypes{4}};
+    Check(game.GetTechPrerequisites(GameCore::TechTypes{1}).data() == game.nodes[1].m_vPrereqs.data()
+        && game.GetTechPrerequisites(GameCore::TechTypes{1}).size() == 2, "inactive node retains prerequisites");
+    Check(game.GetTechPrerequisites(GameCore::TechTypes{5}).empty() && game.GetTechPrerequisites(GameCore::TechTypes{no_tech}).empty(),
         "missing node returns empty prerequisites");
     game.eras = {{2}, {1}, {0}, {1}};
     game.current_era = 1;
@@ -198,7 +199,7 @@ void CheckGraphAndCosts() {
     Check(game.GetTechCost(0) == 16, "negative fractional sentinel falls back to definition");
     Check(game.GetTechCost(4) == 64, "chronology tie favors technology for distinct eras");
     Check(game.GetTechCost(3) == 0, "positive sub-unit cost floors to zero");
-    game.nodes[3].cost_q8 = 0;
+    game.nodes[3].m_xCost = 0;
     Check(game.GetTechCost(3) == 1, "nonpositive cost clamped before final conversion");
     Check(game.GetTechCost(5) == -1 && game.GetTechCost(-1) == -1, "absent cost sentinel");
     game.current_era = -1;
@@ -253,7 +254,7 @@ void CheckCanTriggerBoost() {
     GameCore::Player::Techs player{game};
     GameCore::Game::Culture civics;
     civics.definitions = {{20}};
-    civics.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(civics, {{0}});
     GameCore::Player::Culture culture{civics};
     auto can = [&](TechId id, int available = 0) {
         return player.CanTriggerBoost(game, id, civics, culture, available);
@@ -324,7 +325,7 @@ void CheckEligibilityAndCounts() {
     player.SetTech(game, 1, false);
     Check(!player.HasTech(game, 1) && player.GetPercentCompleteAllTechs(game) == 40,
         "revocation updates ownership");
-    game.nodes[0].active = false;
+    game.nodes[0].m_bActive = false;
     Check(!player.HasTech(game, 0) && player.GetNumTechsResearched(false) == 3,
         "raw count includes acquired inactive nodes");
     const GameCore::Game::Techs empty;
@@ -645,7 +646,7 @@ void CheckBoosts() {
 void CheckEstimate() {
     using GameCore::TechTypes;
     auto game = Example();
-    game.nodes[1].AddPrereq(0);
+    game.nodes[1].AddPrereq(GameCore::TechTypes{0});
     const auto& active = game.GetActiveTechs();
     Check(&active == &game.iteration && active.data() == game.begin(), "live technology list");
     game.iteration.push_back(TechTypes{2});
@@ -681,7 +682,7 @@ void CheckEstimate() {
     player.DoResearch(game, 20 * 256 + 1);
     Check(!estimate(0) && estimate(2) == 10 && player.CanResearch(game, 1),
         "completed prerequisite leaves both paths");
-    game.nodes[1].cost_q8 = 21 * 256;
+    game.nodes[1].m_xCost = 21;
     Check(estimate(2) == 8, "estimate observes live node cost");
     player.SetTech(game, 1, true);
     Check(estimate(1) == 0 && estimate(2) == 5 && player.CanResearch(game, 2),
@@ -724,7 +725,7 @@ void CheckCapturedPottery() {
     GameCore::Game::Techs game;
     game.definitions.resize(77);
     game.definitions[0] = {25, 0};
-    game.nodes = {{0, true, 6400}};
+    Simulation::Test::SetResearchNodes(game, {{0, true, 6400}});
     game.current_era = 0;
     std::array majors{GameCore::Player::Techs{game}, GameCore::Player::Techs{game}};
     auto& player = majors[0];
@@ -757,7 +758,7 @@ void CheckGrantEffects() {
     game.definitions[2].era = game.definitions[3].era = 1;
     GameCore::Game::Culture culture;
     culture.definitions = {{75}};
-    culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(culture, {{0}});
     game.culture = &culture;
     Check(game.GetBoostValue({no_tech, 40}) == 0 && game.GetBoostValue({1, 40, 0}) == 30
         && game.GetBoostValue({no_tech, 40, 0}) == 30, "civic cost overrides technology reference");
@@ -834,7 +835,7 @@ void CheckCapturedBoosts() {
     for (const auto id : game.eras[0].technologies) {
         game.iteration.push_back(GameCore::TechTypes{id});
         game.definitions[id] = {id < 3 ? 25 : id < 8 ? 50 : 80, 0};
-        game.nodes.push_back({id});
+        game.nodes.emplace_back(GameCore::TechTypes{id}, true, -1);
         if (id >= 3) {
             game.boosts.push_back({id, 40});
         }
@@ -931,11 +932,6 @@ int main() {
 // XP2 test 0x2280b60 Technology::~Technology
 
 // XP2 test 0x2a2c630 TechNode::toString
-// XP2 test 0x2a2e620 TechNode::~TechNode
-// XP2 test 0x2a2ed40 TechNode::TechNode
-// XP2 test 0x2a2eec0 TechNode::operator=
-// XP2 test 0x2a30b40 TechNode::TechNode
-// XP2 test 0x2a30ca0 TechNode::operator=
 
 // XP2 test 0x2a2c840 Techs::~Techs
 // XP2 test 0x2a2c890 Techs::~Techs

@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Definition/ResearchCatalog.hpp"
@@ -41,7 +42,7 @@ void graph_stream() {
     graph.definitions[0].hash = 0x12345678;
     graph.definitions[1].hash = 0xbcdef012;
     graph.definitions[2].hash = 0x12349876;
-    graph.nodes = {{1, false, -9, {2, 0, 2}}, {0}, {2}};
+    Simulation::Test::SetResearchNodes(graph, {{1, false, -9, {2, 0, 2}}, {0}, {2}});
     graph.iteration = {Tech{0}, Tech{2}, Tech{1}, Tech{0}};
     const TechId high = static_cast<TechId>(0xbcdef012u);
     expect(IndexToHash(graph, 1) == 0xbcdef012u && IndexToHash(graph, high) == 0xbcdef012u &&
@@ -60,7 +61,7 @@ void graph_stream() {
     std::stringstream one;
     WriteNode(one, graph, graph.nodes[0]);
     ReadNode(one, graph, node);
-    expect(node.type == 1 && !node.active && node.cost_q8 == -9 && node.prerequisites == IDs{2, 0, 2},
+    expect(node.m_eType == Tech{1} && !node.m_bActive && node.m_xCost.raw == -9 && node.m_vPrereqs == GameCore::Game::TechList{Tech{2}, Tech{0}, Tech{2}},
            "node preserves signed raw cost and duplicate links");
     for (int version : {1, 2}) {
         std::stringstream old;
@@ -69,7 +70,7 @@ void graph_stream() {
         if (version == 2) MessageStream::Write(old, false);
         MessageStream::Write(old, 0);
         ReadNode(old, graph, node);
-        expect(node.active == (version == 1) && node.cost_q8 == -256 && node.prerequisites.empty(),
+        expect(node.m_bActive == (version == 1) && node.m_xCost.raw == -256 && node.m_vPrereqs.empty(),
                "historical node defaults");
     }
     std::stringstream nodes;
@@ -79,14 +80,14 @@ void graph_stream() {
     std::swap(loaded.definitions[0], loaded.definitions[1]);
     loaded.definitions.resize(2);
     ReadNodes(nodes, loaded);
-    expect(loaded.nodes.size() == 3 && loaded.nodes[2].type == no_tech &&
-           loaded.nodes.front().prerequisites == IDs{-1, 1, -1}, "node sequence before validation");
+    expect(loaded.nodes.size() == 3 && loaded.nodes[2].m_eType == Tech{no_tech} &&
+           loaded.nodes.front().m_vPrereqs == GameCore::Game::TechList{Tech{-1}, Tech{1}, Tech{-1}}, "node sequence before validation");
     std::stringstream all;
     WriteTechs(all, graph);
     all.put('!');
     ReadTechs(all, loaded);
-    expect(loaded.nodes.size() == 2 && loaded.nodes[0].type == 0 && loaded.nodes[1].type == 1 &&
-           loaded.nodes[0].prerequisites == IDs{1} && loaded.iteration == GameCore::Game::TechList{Tech{1}, Tech{0}, Tech{1}} &&
+    expect(loaded.nodes.size() == 2 && loaded.nodes[0].m_eType == Tech{0} && loaded.nodes[1].m_eType == Tech{1} &&
+           loaded.nodes[0].m_vPrereqs == GameCore::Game::TechList{Tech{1}} && loaded.iteration == GameCore::Game::TechList{Tech{1}, Tech{0}, Tech{1}} &&
            all.get() == '!', "full graph remaps definitions, validates deleted rows and preserves alignment");
 }
 
@@ -110,7 +111,7 @@ void tech_component() {
     t->definitions = {{12}};
     t->definitions[0].random_costs = {25, 35};
     t->iteration = {Tech{4}};
-    t->nodes = {{4}};
+    t->nodes.emplace_back(Tech{4}, true, -1);
     t->Initialize();
     expect(t->iteration.empty() && t->nodes.empty() && !stream.calls, "component init clears both vectors");
     t->InitializePostLoad();
@@ -171,7 +172,7 @@ void culture_component() {
            && live->archive_id == 0x5ffff && live->nodes.empty() && live->iteration.empty(),
            "culture factory binds the registered component and game archive");
     auto& c = *live;
-    c.nodes = {{8}};
+    Simulation::Test::SetResearchNodes(c, {{8}});
     c.iteration = {Civic{8}};
     c.Initialize();
     std::vector<std::uint32_t> expected;
@@ -213,11 +214,11 @@ void validate_civics() {
     game.definitions[0].hash = key;
     game.definitions[1].present = false;
     game.definitions[3].hash = 1;
-    game.nodes = {{1}, {2, false, -23, {3, -1, key, 1, 3, 99}}, {key}, {2}, {77}};
+    Simulation::Test::SetResearchNodes(game, {{1}, {2, false, -23, {3, -1, key, 1, 3, 99}}, {key}, {2}, {77}});
     game.iteration = {Civic{99}, Civic{0}, Civic{3}, Civic{1}, Civic{key}, Civic{0}, Civic{-1}};
     const auto& node = game.nodes[1];
-    expect(node.GetType() == 2 && !node.IsActive() && node.GetCost() == -23 &&
-           &node.GetPrereqs() == &node.prerequisites && Simulation::Civics::Detail::MatchesCivic(node, 2) &&
+    expect(node.GetType() == Civic{2} && !node.IsActive() && node.GetCost().GetRaw() == -23 &&
+           &node.GetPrereqs() == &node.m_vPrereqs && Simulation::Civics::Detail::MatchesCivic(node, 2) &&
            !Simulation::Civics::Detail::MatchesCivic(node, 7), "node fields and exact lookup predicate");
     expect(game.FindCivic(key) == &game.definitions[0] && game.FindCivic(3) == &game.definitions[3] &&
            !game.FindCivic(1) && !game.FindCivic(99) && game.GetCivicCost(1) == -1 &&
@@ -228,9 +229,9 @@ void validate_civics() {
            Simulation::Civics::Detail::InvalidCivicPrereq(game, -1) && !Simulation::Civics::Detail::InvalidCivicPrereq(game, 3),
            "independent filters use definition presence");
     game.ValidateCivics();
-    expect(game.nodes.size() == 3 && game.nodes[0].type == 2 && !game.nodes[0].active &&
-           game.nodes[0].cost_q8 == -23 && game.nodes[0].prerequisites == IDs{3, key, 3} &&
-           game.nodes[1].type == key && game.nodes[2].type == 2 && game.HasCivic(2) &&
+    expect(game.nodes.size() == 3 && game.nodes[0].m_eType == Civic{2} && !game.nodes[0].m_bActive &&
+           game.nodes[0].m_xCost.raw == -23 && game.nodes[0].m_vPrereqs == GameCore::Game::CivicList{Civic{3}, Civic{key}, Civic{3}} &&
+           game.nodes[1].m_eType == Civic{key} && game.nodes[2].m_eType == Civic{2} && game.HasCivic(2) &&
            game.iteration == GameCore::Game::CivicList{Civic{0}, Civic{3}, Civic{key}, Civic{0}}, "filter without deduplication or cross-list checks");
     game.definitions.clear();
     game.ValidateCivics();
@@ -244,7 +245,7 @@ void validate_techs() {
     t.definitions[0].hash = hash;
     t.definitions[1].present = false;
     t.definitions[2].hash = 1;
-    t.nodes = {{-1}, {1}, {2, false, 123, {1, 3, -1, 3, 42, hash}}, {hash}, {2}, {42}};
+    Simulation::Test::SetResearchNodes(t, {{-1}, {1}, {2, false, 123, {1, 3, -1, 3, 42, hash}}, {hash}, {2}, {42}});
     t.iteration = {Tech{1}, Tech{2}, Tech{42}, Tech{0}, Tech{3}, Tech{2}, Tech{hash}, Tech{-1}};
     expect(t.FindTechnology(hash) == &t.definitions[0] && t.FindTechnology(2) == &t.definitions[2] &&
            !t.FindTechnology(1) && !t.FindTechnology(42), "index first even for a null slot, then hash");
@@ -252,8 +253,8 @@ void validate_techs() {
            Research::Detail::InvalidIterationTech(t, 1) && !Research::Detail::InvalidIterationTech(t, hash) &&
            Research::Detail::InvalidPrereq(t, 42) && !Research::Detail::InvalidPrereq(t, 3), "independent validation predicates");
     t.ValidateTechs();
-    expect(t.nodes.size() == 3 && t.nodes[0].type == 2 && !t.nodes[0].active && t.nodes[0].cost_q8 == 123 &&
-           t.nodes[0].prerequisites == IDs{3, 3, hash} && t.nodes[1].type == hash && t.nodes[2].type == 2 &&
+    expect(t.nodes.size() == 3 && t.nodes[0].m_eType == Tech{2} && !t.nodes[0].m_bActive && t.nodes[0].m_xCost.raw == 123 &&
+           t.nodes[0].m_vPrereqs == GameCore::Game::TechList{Tech{3}, Tech{3}, Tech{hash}} && t.nodes[1].m_eType == Tech{hash} && t.nodes[2].m_eType == Tech{2} &&
            t.iteration == GameCore::Game::TechList{Tech{2}, Tech{0}, Tech{3}, Tech{2}, Tech{hash}}, "stable filters preserve duplicates and unpaired definitions");
     expect(t.begin() == t.iteration.begin() && t.end() == t.iteration.end() && t.GetTechCost(hash) == 40,
            "iteration range and definition fallback on a saved hash");
@@ -287,22 +288,51 @@ void tech_owner() {
            p.progress_q8 == IDs{0}, "nonparticipant rebind resets data and uses unsigned sentinel");
 }
 
+template<class Node, class Type>
+void node_lifetime() {
+    using GameCore::FixedPoint;
+    using List = eastl::vector<Type>;
+    Node empty;
+    expect(empty.GetType() == Type{-1} && empty.IsActive() && empty.GetCost() == FixedPoint{-1} &&
+           empty.GetPrereqs().empty(), "default node sentinels");
+
+    Node source{Type{7}, false, FixedPoint::FromRaw(-17)};
+    source.m_vPrereqs = {Type{2}, Type{1}, Type{2}};
+    const auto intact = [](const Node& node) {
+        return node.GetType() == Type{7} && !node.IsActive() && node.GetCost().GetRaw() == -17 &&
+               node.GetPrereqs() == List{Type{2}, Type{1}, Type{2}};
+    };
+    Node copy{source};
+    empty.AddPrereq(Type{5});
+    expect(&(empty = source) == &empty, "copy assignment returns destination");
+    source.m_vPrereqs.clear();
+    expect(intact(copy) && intact(empty), "independent copies retain duplicate links and signed cost");
+
+    const auto* links = copy.GetPrereqs().data();
+    Node moved{std::move(copy)};
+    expect(intact(moved) && moved.GetPrereqs().data() == links, "move construction transfers storage");
+    expect(&(empty = std::move(moved)) == &empty && intact(empty) && empty.GetPrereqs().data() == links,
+           "move assignment replaces populated storage");
+    copy.AddPrereq(Type{9});
+    expect(intact(empty), "moved-from node can be reused");
+}
+
 void nodes() {
     GameCore::Game::TechNode empty;
-    GameCore::Game::TechNode populated{3, false, -7};
-    expect(empty.GetType() == no_tech && empty.GetCost() == -256 && empty.IsActive() &&
-           empty.GetPrereqs().empty() && populated.GetType() == 3 && !populated.IsActive() &&
-           populated.GetCost() == -7, "default and typed node fields");
-    populated.AddPrereq(4);
-    expect(populated.GetPrereqs().data() == populated.prerequisites.data() &&
-           Research::Detail::MatchesPrereq(4, 4) && !Research::Detail::MatchesPrereq(4, 5) &&
+    GameCore::Game::TechNode populated{Tech{3}, false, GameCore::FixedPoint::FromRaw(-7)};
+    expect(empty.GetType() == Tech{no_tech} && empty.GetCost().GetRaw() == -256 && empty.IsActive() &&
+           empty.GetPrereqs().empty() && populated.GetType() == Tech{3} && !populated.IsActive() &&
+           populated.GetCost().GetRaw() == -7, "default and typed node fields");
+    populated.AddPrereq(Tech{4});
+    expect(populated.GetPrereqs().data() == populated.m_vPrereqs.data() &&
+           Research::Detail::MatchesPrereq(Tech{4}, Tech{4}) && !Research::Detail::MatchesPrereq(Tech{4}, Tech{5}) &&
            Research::Detail::MatchesTech(populated, 3) && !Research::Detail::MatchesTech(populated, 4) &&
            Research::Detail::MatchesEditableTech(populated, 3) && !Research::Detail::MatchesEditableTech(populated, 4),
            "prerequisite view and fallback predicates");
     GameCore::Game::Techs t;
     GameCore::Game::Culture c;
-    t.nodes = {{1}, {1}, {3}, {8}, {-1}};
-    c.nodes = {{1}, {1}, {3}, {8}, {-1}};
+    Simulation::Test::SetResearchNodes(t, {{1}, {1}, {3}, {8}, {-1}});
+    Simulation::Test::SetResearchNodes(c, {{1}, {1}, {3}, {8}, {-1}});
     auto* tech = t.EditTechNode(1);
     auto* civic = c.EditCivicNode(1);
     expect(tech == &t.nodes[1] && t.EditTechNode(3) == &t.nodes[2] &&
@@ -310,10 +340,10 @@ void nodes() {
     expect(civic == &c.nodes[1] && c.EditCivicNode(3) == &c.nodes[2] &&
            !c.EditCivicNode(7) && !c.EditCivicNode(-1), "mutable civic lookup");
     for (int id : {3, 2, 3, 1}) {
-        tech->AddPrereq(id);
-        civic->AddPrereq(id);
+        tech->AddPrereq(Tech{id});
+        civic->AddPrereq(Civic{id});
     }
-    expect(tech->prerequisites == IDs{3, 2, 1} && civic->prerequisites == IDs{3, 2, 1},
+    expect(tech->m_vPrereqs == GameCore::Game::TechList{Tech{3}, Tech{2}, Tech{1}} && civic->m_vPrereqs == GameCore::Game::CivicList{Civic{3}, Civic{2}, Civic{1}},
            "first occurrence including self");
     t.iteration = {Tech{1}, Tech{2}};
     c.iteration = {Civic{1}, Civic{2}};
@@ -345,15 +375,15 @@ void fixed_graphs() {
     t.definitions[3].random_prereqs = c.definitions[3].random_prereqs = true;
     t.definitions[3].prerequisites.push_back(&tech[0]);
     c.definitions[3].prerequisites.push_back(&civic[0]);
-    t.nodes = {{23}};
-    c.nodes = {{45}};
+    Simulation::Test::SetResearchNodes(t, {{23}});
+    Simulation::Test::SetResearchNodes(c, {{45}});
     t.InitializeNewGame(random);
     c.InitializeNewGame(random);
     expect(t.GetNumTechs() == 4 && c.GetNumCivics() == 4 && t.nodes.size() == 3 &&
            c.nodes.size() == 3 && t.iteration == GameCore::Game::TechList{Tech{0}, Tech{2}, Tech{3}} && c.iteration == GameCore::Game::CivicList{Civic{0}, Civic{2}, Civic{3}},
            "definition count includes null slots and iteration skips them");
-    expect(t.nodes[0].prerequisites == IDs{3, 2} && c.nodes[0].prerequisites == IDs{3, 2} &&
-           t.nodes[2].prerequisites.empty() && c.nodes[2].prerequisites.empty() &&
+    expect(t.nodes[0].m_vPrereqs == GameCore::Game::TechList{Tech{3}, Tech{2}} && c.nodes[0].m_vPrereqs == GameCore::Game::CivicList{Civic{3}, Civic{2}} &&
+           t.nodes[2].m_vPrereqs.empty() && c.nodes[2].m_vPrereqs.empty() &&
            random.calls == 0, "ordered static links and no pool for cheapest group");
     GameCore::Player::Techs techs(t);
     GameCore::Player::Culture culture(c);
@@ -367,7 +397,7 @@ void fixed_graphs() {
     c.Reset();
     expect(t.nodes.empty() && c.nodes.empty() && t.iteration.empty() && c.iteration.empty() &&
            t.GetNumTechs() == 4 && c.GetNumCivics() == 4, "reset preserves definitions");
-    t.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(t, {{0}});
     c.iteration = {Civic{0}};
     t.definitions.front().random_costs = c.definitions.front().random_costs = {700};
     t.BuildTechs(random, false);
@@ -396,11 +426,31 @@ void player_reset() {
            "fresh player and reset of populated player");
 }
 
-void draws() {
+template<class Type>
+void weighted_draws(auto draw) {
     GameCore::Random random;
     random.Initialize(2);
-    expect(ChooseRandomCost(IDs{256, 512}, random) == 512 &&
-           ChooseRandomCost(IDs{41}, random) == 41 && random.seed == 1495354192u &&
+    GameCore::Utilities::WeightedVector<Type, 1> options;
+    options.push_back(Type{2}, 1);
+    options.push_back(Type{5}, 1);
+    expect(draw(options, random) == Type{5} && draw(options, random) == Type{2}, "weight threshold is strict");
+    options.clear();
+    options.push_back(Type{4}, 1);
+    options.push_back(Type{8}, 65536);
+    expect(draw(options, random) == Type{4} && draw({}, random) == Type{0} &&
+           random.calls == 4 && random.seed == 2993822286u, "16 bit total and empty pool");
+}
+
+void draws() {
+    GameCore::Utilities::WeightedVector<GameCore::FixedPoint, 1> costs;
+    costs.push_back(1, 1);
+    costs.push_back(2, 1);
+    GameCore::Random random;
+    random.Initialize(2);
+    expect(ChooseRandomCost(costs, random).GetRaw() == 512, "random cost in whole units");
+    costs.clear();
+    costs.push_back(GameCore::FixedPoint::FromRaw(41), 1);
+    expect(ChooseRandomCost(costs, random).GetRaw() == 41 && random.seed == 1495354192u &&
            random.calls == 2, "cost draws include singleton");
     try {
         (void)ChooseRandomCost({}, random);
@@ -408,15 +458,28 @@ void draws() {
     } catch (const std::invalid_argument&) {
         expect(random.calls == 2, "empty cost pool rejected before draw");
     }
-    for (auto draw : {ChooseTechByWeight, ChooseCivicByWeight}) {
-        random.Initialize(2);
-        const WeightedPrereq options[]{{2, 1}, {5, 1}};
-        expect(draw(std::span{options}, random) == 5 && draw(std::span{options}, random) == 2,
-               "weight threshold is strict");
-        const WeightedPrereq wrapped[]{{4, 1}, {8, 65536}};
-        expect(draw(std::span{wrapped}, random) == 4 && draw({}, random) == 0 &&
-               random.calls == 4 && random.seed == 2993822286u, "16 bit total and empty pool");
-    }
+    weighted_draws<Tech>(ChooseTechByWeight);
+    weighted_draws<Civic>(ChooseCivicByWeight);
+}
+
+template<class Game>
+void ordered_groups() {
+    using List = decltype(Game::iteration);
+    using Type = typename List::value_type;
+    Game game;
+    game.definitions = {{40}, {20}, {-2}, {99}, {-2}, {40}};
+    game.definitions[3].random_costs = {20, 20, 10};
+    for (auto& row : game.definitions) row.random_prereqs = true;
+    GameCore::Random random;
+    random.Initialize(2);
+    game.InitializeNewGame(random);
+    expect(game.iteration == List{Type{0}, Type{1}, Type{2}, Type{3}, Type{4}, Type{5}} &&
+           game.nodes[3].GetCost() == GameCore::FixedPoint{20}, "cost assignment preserves catalog order");
+    expect(game.nodes[2].GetPrereqs().empty() && game.nodes[4].GetPrereqs().empty() &&
+           game.nodes[1].GetPrereqs() == List{Type{4}} && game.nodes[3].GetPrereqs() == List{Type{2}} &&
+           game.nodes[0].GetPrereqs() == List{Type{1}} && game.nodes[5].GetPrereqs() == List{Type{3}},
+           "signed cost order, first-seen ties and a fresh pool per group");
+    expect(random.calls == 9 && random.seed == 3478047627u, "one cost draw and four count/weight pairs");
 }
 
 void random_graphs() {
@@ -437,28 +500,28 @@ void random_graphs() {
     t.definitions[0].random_costs = {90, 100};
     random.Initialize(2);
     t.BuildTechs(random);
-    expect(t.nodes[0].cost_q8 == 25600 && t.GetTechCost(0) == 100 &&
+    expect(t.nodes[0].m_xCost.raw == 25600 && t.GetTechCost(0) == 100 &&
            random.calls == 1 && random.seed == 2207042835u, "row order and live random cost");
     t.definitions[0].random_costs.clear();
     c.definitions = {{80}, {20}, {20}};
     t.definitions[0].random_prereqs = c.definitions[0].random_prereqs = true;
     random.Initialize(182);
     t.BuildTechs(random);
-    expect(t.nodes[0].prerequisites == IDs{1} && random.seed == 6836365 && random.calls == 3,
+    expect(t.nodes[0].m_vPrereqs == GameCore::Game::TechList{Tech{1}} && random.seed == 6836365 && random.calls == 3,
            "repeated weighted tech draw uses RNG without adding duplicate");
     random.Initialize(182);
     c.BuildCivics(random);
-    expect(c.nodes[0].prerequisites == IDs{1} && random.seed == 6836365 && random.calls == 3,
+    expect(c.nodes[0].m_vPrereqs == GameCore::Game::CivicList{Civic{1}} && random.seed == 6836365 && random.calls == 3,
            "repeated weighted civic draw uses RNG without adding duplicate");
     t.definitions.push_back(t.definitions[0]);
     random.Initialize(1);
     t.InitializeNewGame(random);
-    expect(t.nodes[0].prerequisites == IDs{2} && t.nodes[3].prerequisites == IDs{1} &&
+    expect(t.nodes[0].m_vPrereqs == GameCore::Game::TechList{Tech{2}} && t.nodes[3].m_vPrereqs == GameCore::Game::TechList{Tech{1}} &&
            random.calls == 4 && random.seed == 3295386429u, "weights persist across sibling nodes");
     c.definitions.assign(258, {20, -1, false, false, {}, true});
     c.definitions[0].cost = 10;
     c.InitializeNewGame(random);
-    expect(c.nodes.back().prerequisites.empty() && random.calls == 4,
+    expect(c.nodes.back().m_vPrereqs.empty() && random.calls == 4,
            "tiny ratio truncates to zero before ceiling");
 }
 
@@ -1666,8 +1729,8 @@ void archived(Game& game, GameCore::Random& random) {
     }
     std::cout << random.calls << ' ' << random.seed << '\n';
     for (const auto& node : game.nodes) {
-        std::cout << node.GetType() << ' ' << node.IsActive() << ' ' << node.GetCost();
-        for (auto ref : node.GetPrereqs()) std::cout << ' ' << ref;
+        std::cout << static_cast<int>(node.GetType()) << ' ' << node.IsActive() << ' ' << node.GetCost().GetRaw();
+        for (auto ref : node.GetPrereqs()) std::cout << ' ' << static_cast<int>(ref);
         std::cout << '\n';
     }
     const auto& active = [&]() -> const auto& {
@@ -1716,6 +1779,10 @@ int main(int argc, char** argv) {
         culture_component();
         validate_civics();
         tech_owner();
+        node_lifetime<GameCore::Game::TechNode, Tech>();
+        node_lifetime<GameCore::Game::CivicNode, Civic>();
+        ordered_groups<GameCore::Game::Techs>();
+        ordered_groups<GameCore::Game::Culture>();
         nodes();
         fixed_graphs();
         player_reset();

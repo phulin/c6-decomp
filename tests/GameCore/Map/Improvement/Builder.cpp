@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/Unit/Operations/Functions.hpp"
@@ -78,10 +79,10 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
         techs.definitions = {{25}, {50}, {80}, {80, 0}, {120, 1}};
         techs.eras = {{0}, {1}};
         techs.current_era = 0;
-        techs.nodes = {{0}, {1}, {2}, {3}, {4}};
+        Simulation::Test::SetResearchNodes(techs, {{0}, {1}, {2}, {3}, {4}});
         techs.boosts = {{wheel, 40}, {iron_working, 40}};
         culture.definitions.resize(1);
-        culture.nodes = {{0}};
+        Simulation::Test::SetResearchNodes(culture, {{0}});
         grants.types.resize(2);
         grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
         grants.types[0].base_moves = 2;

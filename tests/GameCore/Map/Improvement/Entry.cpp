@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
 #include "GameEffects/Effects/Religion.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -348,7 +349,7 @@ void dispersal() {
     tribe.clan_techs.pop_back();
     check(saved == std::vector<Id>{1, 0, 2, 2}, "copy stolen technologies");
     f.techs.definitions = {{40}, {40}, {40}};
-    f.techs.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2}});
     f.techs.boosts = {{0, 40}, {1, 40}, {2, 40}};
     auto& techs = f.player.techs;
     techs = GameCore::Player::Techs(f.techs);

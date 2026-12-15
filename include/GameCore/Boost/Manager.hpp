@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Utilities/WeightedVector.hpp"
 
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Map/IInstance.hpp"
@@ -20,14 +21,12 @@ namespace Simulation::PlotYield { struct Plot; }
 
 namespace Simulation::Research {
 
-struct WeightedPrereq {
-    std::int32_t type;
-    std::int32_t weight;
-};
-
-[[nodiscard]] std::int32_t ChooseRandomCost(std::span<const std::int32_t> costs_q8, GameCore::Random&);
-[[nodiscard]] TechId ChooseTechByWeight(std::span<const WeightedPrereq>, GameCore::Random&);
-[[nodiscard]] Simulation::Civics::CivicId ChooseCivicByWeight(std::span<const WeightedPrereq>, GameCore::Random&);
+[[nodiscard]] GameCore::FixedPoint ChooseRandomCost(
+    const GameCore::Utilities::WeightedVector<GameCore::FixedPoint, 1>&, GameCore::Random&);
+[[nodiscard]] GameCore::TechTypes ChooseTechByWeight(
+    const GameCore::Utilities::WeightedVector<GameCore::TechTypes, 1>&, GameCore::Random&);
+[[nodiscard]] GameCore::CivicTypes ChooseCivicByWeight(
+    const GameCore::Utilities::WeightedVector<GameCore::CivicTypes, 1>&, GameCore::Random&);
 
 // Signal fields from a resolved Boosts row. Award amounts still come from
 // the first matching definition in the corresponding game manager.

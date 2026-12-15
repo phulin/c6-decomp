@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "ConstructionFixture.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -323,12 +324,12 @@ void wonder_boosts() {
     f.config.eras = {{0x123400, 0}};
     f.techs.definitions = {{25, 0}};
     f.techs.eras = {{0, {0}}};
-    f.techs.nodes = {{0, true, 25 * 256}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0, true, 25 * 256}});
     f.techs.iteration = {GameCore::TechTypes{0}};
     f.techs.boosts = {{0, 40}};
     f.culture.definitions = {{20, 0}};
     f.culture.eras = {{0, {0}}};
-    f.culture.nodes = {{0, true, 20 * 256}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0, true, 20 * 256}});
     f.culture.iteration = {GameCore::CivicTypes{0}};
     f.culture.boosts = {{0, 40}};
     f.roster.techs = GameCore::Player::Techs{f.techs};

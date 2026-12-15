@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Cache/Player/Techs.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
@@ -116,7 +117,7 @@ Policies::Rules rules() {
 GameCore::Game::Culture graph() {
     GameCore::Game::Culture g;
     g.definitions.resize(41, {20});
-    for (Id i = 0; i <= 40; ++i) g.nodes.push_back({i});
+    for (Id i = 0; i <= 40; ++i) g.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
     g.eras = {{0}};
     return g;
 }
@@ -352,7 +353,7 @@ void cost() {
     p.SlotPolicy(context, 3, 1);
     p.SetPolicyChangeMade(true, 3);
     f.techs.definitions.resize(2, {20});
-    f.techs.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}});
     f.techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
     f.research = GameCore::Player::Techs(f.techs);
     context.turn = 3;

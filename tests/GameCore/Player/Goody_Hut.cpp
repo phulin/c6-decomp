@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "GameEffects/Collections/Roster.hpp"
 #include "GameEffects/ExternalTypes.hpp"
@@ -440,7 +441,7 @@ void relic_grant() {
 void tech_boost() {
     Fixture f;
     f.techs.definitions = {{40, 0}};
-    f.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
     f.techs.iteration = {GameCore::TechTypes{0}};
     f.techs.eras = {{0, {0}}};
     f.techs.boosts = {{0, 50}};
@@ -462,7 +463,7 @@ void tech_boost() {
 void civic_boost() {
     Fixture f;
     f.culture.definitions = {{40, 0}};
-    f.culture.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.culture, {{0}});
     f.culture.iteration = {GameCore::CivicTypes{0}};
     f.culture.eras = {{0, {0}}};
     f.culture.boosts = {{0, 50}};
@@ -595,13 +596,13 @@ void archived_entries() {
         f.culture.eras = {{0}};
         for (Int id = 0; id <= 10; ++id) {
             f.techs.definitions[id] = {id < 3 ? 25 : id < 8 ? 50 : 80, 0};
-            f.techs.nodes.push_back({id});
+            f.techs.nodes.emplace_back(GameCore::TechTypes{id}, true, -1);
             f.techs.eras[0].technologies.push_back(id);
             f.techs.iteration.push_back(static_cast<GameCore::TechTypes>(id));
             if (id >= 3) f.techs.boosts.push_back({id, 40});
             if (id > 6) continue;
             f.culture.definitions[id] = {id < 3 ? 40 : id == 3 || id == 6 ? 50 : 70, 0};
-            f.culture.nodes.push_back({id});
+            f.culture.nodes.emplace_back(GameCore::CivicTypes{id}, true, -1);
             f.culture.eras[0].civics.push_back(id);
             f.culture.iteration.push_back(static_cast<GameCore::CivicTypes>(id));
             if (id > 0) f.culture.boosts.push_back({id, 40});
@@ -661,7 +662,7 @@ void favor() {
 void technology() {
     Fixture f;
     f.techs.definitions = {{10}, {20}, {30}};
-    f.techs.nodes = {{0}, {1}, {2, true, -256, {1}}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2, true, -256, {1}}});
     f.techs.iteration = {GameCore::TechTypes{-1}, GameCore::TechTypes{1}, GameCore::TechTypes{0}, GameCore::TechTypes{2}, GameCore::TechTypes{9}};
     f.hut.GrantRandomTechs(1, 5);
     const auto& techs = f.grants.State(1).techs;

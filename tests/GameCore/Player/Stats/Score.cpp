@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -195,9 +196,9 @@ void TestDistrictAvailability() {
     definitions[4].civic = 9;
     definitions[5].present = false;
     owner_fixture.techs.nodes.resize(9);
-    for (Int i = 0; i < 9; ++i) owner_fixture.techs.nodes[i].type = i;
+    for (Int i = 0; i < 9; ++i) owner_fixture.techs.nodes[i].m_eType = GameCore::TechTypes{i};
     owner_fixture.culture.nodes.resize(10);
-    for (Int i = 0; i < 10; ++i) owner_fixture.culture.nodes[i].type = i;
+    for (Int i = 0; i < 10; ++i) owner_fixture.culture.nodes[i].m_eType = GameCore::CivicTypes{i};
     grant.techs.acquired.resize(9);
     grant.culture.acquired.resize(10);
     grant.culture.acquired[9] = true;
@@ -224,7 +225,7 @@ void TestDistrictAvailability() {
 void TestKnowledge() {
     Fixture f;
     f.rules.definitions = {{10}, {20}};
-    f.rules.nodes = {{0}, {1, false}};
+    Simulation::Test::SetResearchNodes(f.rules, {{0}, {1, false}});
     f.culture.acquired = {true, true};
     f.culture.repeated = 2;
     f.research.acquired = {true, false, true};

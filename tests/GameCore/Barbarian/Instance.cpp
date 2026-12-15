@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/BarbarianTribe.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -445,7 +446,7 @@ void clear_camp() {
     f.entry.stats[0] = &stats;
     tribe.clan_techs = {0};
     f.techs.definitions = {{40}};
-    f.techs.nodes = {{0}};
+    Simulation::Test::SetResearchNodes(f.techs, {{0}});
     f.techs.boosts = {{0, 40}};
     player.techs = GameCore::Player::Techs(f.techs);
     f.builder.definitions[0].on_remove = 0x7001;

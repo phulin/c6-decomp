@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameEffects/Requirements/PlotWonderEra.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Plot.hpp"
@@ -52,7 +53,7 @@ struct Fixture : Simulation::Test::ConstructionFixture {
         game.players[0].id = 0;
         game.players[1].id = 1;
         techs.definitions.resize(3);
-        techs.nodes = {{0}, {1}, {2}};
+        Simulation::Test::SetResearchNodes(techs, {{0}, {1}, {2}});
         research.Reset(techs);
         yields.techs = &techs;
         viewer.techs = &research;

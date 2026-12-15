@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "CityProductionFixture.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
@@ -25,11 +26,11 @@ struct Fixture {
 
     Fixture() {
         culture.definitions.resize(41, {20});
-        for (int i = 0; i <= 40; ++i) culture.nodes.push_back({i});
+        for (int i = 0; i <= 40; ++i) culture.nodes.emplace_back(GameCore::CivicTypes{i}, true, -1);
         culture.eras = {{0}, {2}, {1}};
         culture.current_era = 0;
         technologies.definitions = {{40}};
-        technologies.nodes = {{0}};
+        Simulation::Test::SetResearchNodes(technologies, {{0}});
         rules.allows_any = {false, false, false, false, true};
         rules.policies = {{1, 0}, {1, 0}, {0, 0}, {0, 0}};
         rules.governments = {{{{1, 1}, {0, 1}}}, {{{1, 1}, {0, 1}, {2, 1}, {4, 1}}, 8, none, 0}};
@@ -278,7 +279,7 @@ void HistoryOrdering() {
     f.culture.definitions[0].cost = -4;
     f.culture.definitions[1].cost = f.culture.definitions[2].cost = 40;
     f.culture.definitions[3].present = false;
-    f.culture.nodes[0].cost_q8 = 99 * 256;
+    f.culture.nodes[0].m_xCost = 99;
     GameCore::Player::Culture player(f.culture);
     GameCore::Player::Techs techs(f.technologies);
     Context c{f.rules, f.culture, player, f.technologies, techs};

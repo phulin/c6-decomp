@@ -155,34 +155,36 @@ struct CivicCollection {
 namespace GameCore::Game {
 
 struct CivicNode {
-    Simulation::Civics::CivicId type = Simulation::Civics::no_civic;
-    bool active = true;
-    std::int32_t cost_q8 = -256;
-    std::vector<Simulation::Civics::CivicId> prerequisites{};
-    [[nodiscard]] Simulation::Civics::CivicId GetType() const;
-    [[nodiscard]] bool IsActive() const;
-    [[nodiscard]] std::int32_t GetCost() const;
-    [[nodiscard]] const std::vector<Simulation::Civics::CivicId>& GetPrereqs() const;
-    void AddPrereq(Simulation::Civics::CivicId id);
+    CivicTypes m_eType{-1};
+    bool m_bActive = true;
+    FixedPoint m_xCost{-1};
+    CivicList m_vPrereqs;
 
-public:
-    // XP2 declaration 0x29773f0
-    static void Construct();
-    // XP2 declaration 0x2977420
-    static void Construct(GameCore::CivicTypes eType, bool bActive, GameCore::FixedPoint xCost);
+    // Linux XP2 RVA 0x29773f0
+    CivicNode() = default;
+    // Linux XP2 RVA 0x2977420
+    CivicNode(CivicTypes type, bool active, FixedPoint cost)
+        : m_eType(type), m_bActive(active), m_xCost(cost) {}
+    // Linux XP2 RVA 0x297ae50
+    ~CivicNode() = default;
+    // Linux XP2 RVA 0x297b860
+    CivicNode(const CivicNode&) = default;
+    // Linux XP2 RVA 0x297b730
+    CivicNode& operator=(const CivicNode&) = default;
+    // Linux XP2 RVA 0x297bb80
+    CivicNode(CivicNode&&) = default;
+    // Linux XP2 RVA 0x297bcf0
+    CivicNode& operator=(CivicNode&&) = default;
+
+    [[nodiscard]] CivicTypes GetType() const;
+    [[nodiscard]] bool IsActive() const;
+    [[nodiscard]] FixedPoint GetCost() const;
+    [[nodiscard]] const CivicList& GetPrereqs() const;
+    void AddPrereq(CivicTypes id);
+
     // XP2 declaration 0x2977500
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x297ae50
-    void Destruct();
-    // XP2 declaration 0x297b730
-    GameCore::Game::CivicNode & Assign(const GameCore::Game::CivicNode &);
-    // XP2 declaration 0x297b860
-    static void Construct(const GameCore::Game::CivicNode &);
-    // XP2 declaration 0x297bb80
-    static void Construct(GameCore::Game::CivicNode &&);
-    // XP2 declaration 0x297bcf0
-    GameCore::Game::CivicNode & Assign(GameCore::Game::CivicNode &&);
 };
 
 } // namespace GameCore::Game
@@ -224,7 +226,7 @@ struct Culture final : Simulation::Components::Component {
     // One nullable PrereqCivic name per unit or improvement in collection order.
     std::vector<std::optional<std::string>> unit_civics, improvement_civics;
     std::vector<std::int32_t> great_work_object_types;
-    std::vector<CivicNode> nodes;
+    eastl::vector<CivicNode> nodes;
     CivicList iteration;
     std::vector<Simulation::Civics::Boost> boosts;
     std::vector<Simulation::Civics::Era> eras;
@@ -255,7 +257,7 @@ struct Culture final : Simulation::Components::Component {
     [[nodiscard]] std::int32_t GetNumCivics() const;
     [[nodiscard]] CivicNode* EditCivicNode(Simulation::Civics::CivicId id);
     [[nodiscard]] const CivicNode* GetCivicNode(Simulation::Civics::CivicId id) const;
-    [[nodiscard]] std::span<const Simulation::Civics::CivicId> GetCivicPrerequisites(Simulation::Civics::CivicId id) const;
+    [[nodiscard]] const CivicList& GetCivicPrerequisites(CivicTypes id) const;
     [[nodiscard]] bool HasCivic(Simulation::Civics::CivicId id) const;
     [[nodiscard]] std::int32_t GetCivicCost(Simulation::Civics::CivicId id, bool base_cost = false) const;
     [[nodiscard]] bool HasBoost(Simulation::Civics::CivicId id) const;

@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "GameCore/Player/Diplomacy/Actions.hpp"
 #include "GameEffects/Effects/Diplomacy.hpp"
 
@@ -302,14 +303,14 @@ void Prerequisites() {
     Fixture f;
     auto& rule = f.Allow(delegation, 6);
     GameCore::Game::Culture civics;
-    civics.nodes = {{0}, {1}, {2}};
+    Simulation::Test::SetResearchNodes(civics, {{0}, {1}, {2}});
     civics.definitions = {{10}, {10}, {10}};
     GameCore::Player::Culture a{civics}, b{civics};
     f.actions.civics = &civics;
     f.actions.culture[0] = &a;
     f.actions.culture[1] = &b;
     GameCore::Game::Techs graph;
-    graph.nodes = {{0}, {1}};
+    Simulation::Test::SetResearchNodes(graph, {{0}, {1}});
     graph.definitions = {{10}, {10}};
     GameCore::Player::Techs x{graph}, y{graph};
     f.relations.technologies = &graph;
