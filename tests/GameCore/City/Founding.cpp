@@ -11,6 +11,8 @@
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameCore/Game/NameManager.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -967,9 +969,13 @@ void test_founding_names() {
     Components::NameCatalog catalog;
     catalog.capitals = {{"A", "L", "Capital"}};
     catalog.cities = {{"A", {}, {}, "Capital"}, {"A", {}, {}, "Second"}};
-    GameCore::Game::NameManager names{f.w, catalog};
-    names.Initialize();
-    names.BindFounding();
+    Components::Context context;
+    Components::Game game{context, {}};
+    f.game.components = &game;
+    game.name_manager_index = game.GetComponentCount();
+    game.AddComponent(GameCore::Game::NameManager::CreateComponent(f.w, catalog), "NameManager");
+    f.game.InitializeBaseComponents();
+    auto& names = *GameCore::Game::NameManager::Edit(game);
     f.config.slots[0].SetCivilizationTypeName("A");
     f.config.slots[0].SetLeaderTypeName("L");
     auto manager = f.manager();

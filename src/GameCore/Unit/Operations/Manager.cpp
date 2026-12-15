@@ -18,7 +18,6 @@
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
-#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Unit/Operations/Deploy.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"

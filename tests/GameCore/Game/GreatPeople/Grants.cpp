@@ -37,19 +37,21 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     Policies::Rules policies;
     World::Religion religion;
     init::StartingGrants units{game, techs, culture, policies, religion, *this, *this};
-    GameCore::Game::GreatPeople people{.classes = {{.unit = 0, .district = 1}, {.unit = 1, .district = 0}},
-                       .individuals = {{0, 1, 3}, {0, 1, 1}, {1, 1, 2, true}},
-                       .eras = {{1, 50}, {0, 40}, {2, 60}}};
+    GameCore::Game::GreatPeople people;
     Score::Eras scores;
     GameCore::Game::Eras eras{game, people, techs, culture, scores};
     GameCore::AI::ValueManager defs{{0, 1, gold, 2, 5, faith}};
     ZoningDefinition zoning[3]{};
     GreatGrants grants{units, eras, defs, zoning};
     GreatPeople::Player owner{.id = 0, .alive = true, .can_earn_great_people = true};
-    GameCore::Player::GreatPeoplePoints points{people, &owner};
+    GameCore::Player::GreatPeoplePoints points{people};
     std::string trace;
 
     Fixture() {
+        people.classes = {{.unit = 0, .district = 1}, {.unit = 1, .district = 0}};
+        people.individuals = {{0, 1, 3}, {0, 1, 1}, {1, 1, 2, true}};
+        people.eras = {{1, 50}, {0, 40}, {2, 60}};
+        points.Initialize(owner);
         gameplay.Initialize(3);
         units.types = {{.hash = 0x3000, .base_moves = 3}, {.hash = 0x4000, .domain = 0, .base_moves = 4}};
         units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) {
@@ -131,8 +133,10 @@ void records() {
 void creation() {
     Test::ConstructionFixture f;
     auto& units = f.grants;
-    GameCore::Game::GreatPeople game{.classes = {{.unit = 0}}, .individuals = {{0, 0, 3}, {0, 0, 2}, {0, 0}},
-                     .eras = {{0, 10}}};
+    GameCore::Game::GreatPeople game;
+    game.classes = {{.unit = 0}};
+    game.individuals = {{0, 0, 3}, {0, 0, 2}, {0, 0}};
+    game.eras = {{0, 10}};
     Score::Eras scores;
     GameCore::Game::Eras eras{f.game, game, f.techs, f.culture, scores};
     GreatGrants grants{units, eras, f.defs};
@@ -740,7 +744,7 @@ void game_lifecycle() {
     people.AddGuarantee(0, 0, 2);
     people.gameplay = nullptr;
     people.initialize_logging = [&] {
-        check(people.parent == &f.game && people.gameplay == &f.gameplay && people.guarantees.empty()
+        check(people.session == &f.game && people.gameplay == &f.gameplay && people.guarantees.empty()
               && !events.great_person_points.Empty() && !events.game_era_changed.Empty() &&
               events.player_era_changed.Empty(), "subscribe after reset, before logging");
         f.trace += "L";
@@ -799,6 +803,16 @@ void game_lifecycle() {
     people.Initialize(nullptr, true);
     check(!people.has_game && !people.gameplay && people.present.empty() && !people.listeners.points,
           "detached game and empty catalog");
+    std::unique_ptr<Simulation::Components::Component> component;
+    {
+        auto live = GameCore::Game::GreatPeople::CreateComponent();
+        live->Initialize(&f.game, false);
+        component = std::move(live);
+    }
+    check(!events.great_person_points.Empty() && !events.player_era_changed.Empty(), "factory owns live subscriptions");
+    component.reset();
+    check(events.great_person_points.Empty() && events.player_era_changed.Empty(),
+          "virtual deletion releases both subscriptions without an explicit shutdown");
 }
 
 void guarantees() {

@@ -7,7 +7,7 @@ rva	implementation	test	status	limits
 0x29d9f20	GameCore::Game::History::Manager::Edit	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game registry.
 0x29d9f40	GameCore::Game::History::Manager::RegisterComponent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Per-game index and hash.
 0x29d9fc0	GameCore::Game::History::Manager::CreateComponent	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Supplied live views and shared variant keys.
-0x29da030	GameCore::Game::History::Manager::Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Parent bound during construction. Logical archive ID and fields only. No sync service.
+0x29da030	GameCore::Game::History::Manager::Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Constructed with live era, city and relation views. Parent attachment follows in Initialize. Logical archive ID only.
 0x29da670	GameCore::Game::History::Manager::FindPlayerTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
 0x29da6d0	GameCore::Game::History::Manager::FindTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Current moment definitions and live player bonuses. Stable descending weights.
 0x29da860	GameCore::Game::History::Manager::FindRivalTopMoments	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Missing observer rejected defensively.
@@ -18,6 +18,7 @@ rva	implementation	test	status	limits
 0x29db2c0	Simulation::History::RivalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Live diplomacy and roster. Missing observer rejected defensively.
 0x29db3e0	Simulation::History::GlobalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
 0x29dbb20	GameCore::Game::History::Manager::~Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Releases the per-manager dispatcher registry in reverse order and detaches the local era view. Native registry instead lives until DSO teardown (0x29dbaa0 and 0x29df690). No sync service.
+0x29dbb70	GameCore::Game::History::Manager::~Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Deleting destructor releases dispatchers and detaches the era view. Platform heap metadata omitted.
 0x29dc8a0	Simulation::History::Archive::ReadMoments	tests/GameCore/Game/History/Stream.cpp moment, restore	implemented	Grows incrementally instead of reserving the declared count.
 0x29dcc40	GameCore::Game::History::Moment::Moment move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
 0x29dce40	GameCore::Game::History::Moment::operator= move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.

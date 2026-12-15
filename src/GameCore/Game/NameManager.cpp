@@ -1,5 +1,5 @@
 #include "GameCore/Game/NameManager.hpp"
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -10,6 +10,14 @@
 #include <algorithm>
 
 namespace GameCore::Game {
+
+namespace {
+Simulation::Initialization::Initializer& naming_game(const NameManager& names) {
+    auto* registry = static_cast<Simulation::Components::Game*>(names.parent);
+    if (registry && registry->state) return registry->state->game;
+    return names.world.grants.game;
+}
+}
 
 // Linux XP2 RVA 0x29ff9a0
 NameManager::NameManager(GameCore::City::Placement& owner, const Simulation::Components::NameCatalog& rows)
@@ -111,7 +119,8 @@ void sort_parts(std::span<Part> rows, std::size_t budget) {
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29ffad0
-void NameManager::Initialize() {
+void NameManager::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
     skip_continent_searches = std::ranges::none_of(catalog.cities, [](const auto& row) {
         return row.continent.has_value();
     });
@@ -131,21 +140,12 @@ void NameManager::Uninitialize() {
 // Linux XP2 RVA 0x29ffd10
 void NameManager::Reset() {
     Uninitialize();
-    Initialize();
-}
-
-void NameManager::BindFounding() {
-    world.mark_name = [this](const std::string& name) { MarkCityNamedAsUsed(name); };
-    world.generate_name = [this](Simulation::Components::Id owner, bool capital, Simulation::PlotCoord location) {
-        std::string name;
-        GenerateCityName(owner, capital, location, name);
-        return name;
-    };
+    Initialize(parent);
 }
 
 // Linux XP2 RVA 0x29ffd40
 void NameManager::GenerateCityName(Simulation::Components::Id owner, bool capital, Simulation::PlotCoord location, std::string& name) {
-    auto& game = world.grants.game;
+    auto& game = naming_game(*this);
     const auto& slot = game.GetConfiguration(owner);
     Key continent;
     if (const auto* plot = game.map ? game.map->GetPlot(location) : nullptr) {
@@ -259,7 +259,7 @@ bool NameManager::GetFirstUnusedCivilizationCityName(const Key& continent, std::
     };
     if (!skip_continent_searches && continent &&
         first([&](const auto& row) { return row.continent == continent; })) return true;
-    const auto& game = world.grants.game;
+    const auto& game = naming_game(*this);
     std::vector<Simulation::Components::Hash> majors;
     for (Simulation::Components::Id owner : game.GetWasEverAliveMajors()) majors.push_back(game.GetConfiguration(owner).civilization);
     for (const auto& civ : catalog.civilizations) {
@@ -291,7 +291,7 @@ bool NameManager::PickWeightedRandomName(const Names& names, std::string& name) 
     for (std::uint32_t i = 0; i < count; ++i)
         choices.items.push_back({i, static_cast<std::int32_t>(count - i)});
     const auto index = choices.ChooseByWeight(
-        [this](std::uint16_t bound, const char*) { return world.grants.game.GetRandNum(bound); }, nullptr);
+        [this](std::uint16_t bound, const char*) { return naming_game(*this).GetRandNum(bound); }, nullptr);
     name = names[index];
     return true;
 }
@@ -400,7 +400,7 @@ bool NameManager::NameUnnamedVeteran(GameCore::Unit::Experience& xp) {
     if (xp.GetVeteranName() != -1 || !xp.unit.veteran_name.empty()) return false;
     std::string name;
     if (!GenerateUnitName(xp.unit, name, [this](std::uint16_t bound, const char*) {
-        return world.grants.game.GetRandNum(bound);
+        return naming_game(*this).GetRandNum(bound);
     })) return false;
     // Generated text has no citizen table index. Store it before the setter reports the change.
     xp.unit.veteran_name = std::move(name);

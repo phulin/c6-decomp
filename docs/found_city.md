@@ -47,10 +47,10 @@ roster and moves from the movement component.
 
 ## City names
 
-Construct a [game name manager](../include/GameCore/Game/NameManager.hpp) with
-the founding world and a `Simulation::Components::NameCatalog`. Call `Initialize()` and
-`BindFounding()` before the first settlement. The world borrows the manager
-through its naming callbacks. Keep both the manager and catalog alive.
+The [game name manager](../include/GameCore/Game/NameManager.hpp) occupies
+slot 17. Set `state.transfers` and `state.names` before creating components.
+The manager borrows the transfer world's city placement and the name catalog.
+City creation looks up the initialized manager in the game registry.
 `Simulation::Components::LoadNameCatalog` reads an immutable gameplay database through
 `Simulation::Rules::Catalog`. It uses rowid order for civilizations, continents and
 leader links. Supply the actual definition order separately if it differs.

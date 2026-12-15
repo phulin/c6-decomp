@@ -164,7 +164,8 @@ void registration() {
 
 void great_person() {
     Fixture f;
-    GameCore::Game::GreatPeople people{.classes = {{.unit = 2}, {.unit = 1}}};
+    GameCore::Game::GreatPeople people;
+    people.classes = {{.unit = 2}, {.unit = 1}};
     f.data.people = &people;
     auto& signal = f.game.GetSignals().great_person_created;
     GameEffects::Requirements::GreatPersonTypeMatches leaf(f.data);

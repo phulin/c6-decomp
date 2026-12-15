@@ -1,4 +1,4 @@
-#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -86,14 +86,19 @@ std::unique_ptr<SecretSocietyManager> SecretSocietyManager::CreateComponent() { 
 SecretSocietyManager::SecretSocietyManager() : archive_id(GameCore::Player::ComponentID{-1, 0x59, 0}.GetBits()) {}
 
 // Linux XP2 RVA 0x2dcc1b0
+// Linux XP2 RVA 0x2dcc240
 SecretSocietyManager::~SecretSocietyManager() {
     for (auto& release : handles_ | std::views::reverse)
         if (release) release();
 }
 
-// The component factory supplies parent. Logging stays outside the simulation.
 // Linux XP2 RVA 0x2dcc260
-void SecretSocietyManager::Initialize() {
+void SecretSocietyManager::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    if (auto* registry = static_cast<Simulation::Components::Game*>(owner); registry && registry->state) {
+        session = &registry->state->game;
+        relations = DiplomaticRelations::Get(*registry);
+    }
     Reset();
     SubscribeToSignals();
 }
@@ -134,26 +139,26 @@ void SecretSocietyManager::UnsubscribeFromSignals() {
 }
 
 // Linux XP2 RVA 0x2dcc7a0
-const Simulation::Initialization::Initializer* SecretSocietyManager::GetParent() const { return parent; }
+const Simulation::Initialization::Initializer* SecretSocietyManager::GetParent() const { return session; }
 
 // Linux XP2 RVA 0x2dcc7b0
-Simulation::Initialization::Initializer* SecretSocietyManager::EditParent() { return parent; }
+Simulation::Initialization::Initializer* SecretSocietyManager::EditParent() { return session; }
 
 // Linux XP2 RVA 0x2dcd950
 bool SecretSocietyManager::IsActive() const {
-    return parent && parent->capability_manager && parent->capability_manager->HasCapability(Simulation::SecretSocieties::capability);
+    return session && session->capability_manager && session->capability_manager->HasCapability(Simulation::SecretSocieties::capability);
 }
 
 // Linux XP2 RVA 0x2dcc830
 bool SecretSocietyManager::IsAllowedToUse(Simulation::SecretSocieties::Id player) const {
     if (!IsActive()) return false;
-    const auto& capabilities = *parent->capability_manager;
-    if (parent->config.IsAnyMultiplayer()) {
-        if (!parent->IsHuman(player)) return true;
+    const auto& capabilities = *session->capability_manager;
+    if (session->config.IsAnyMultiplayer()) {
+        if (!session->IsHuman(player)) return true;
         const auto allowance = capabilities.GetAllowance(player, Simulation::SecretSocieties::capability);
         return allowance == 1 || allowance == 2;
     }
-    return parent->GetLocalPlayer() == -1 || capabilities.GetAllowance(player, Simulation::SecretSocieties::capability) == 1;
+    return session->GetLocalPlayer() == -1 || capabilities.GetAllowance(player, Simulation::SecretSocieties::capability) == 1;
 }
 
 // Linux XP2 RVA 0x2dcc8c0
@@ -236,7 +241,7 @@ Simulation::SecretSocieties::Id SecretSocietyManager::GetNumPlayersInSociety(Sim
 
 // Linux XP2 RVA 0x2dccb90
 void SecretSocietyManager::AttemptDiscoverSociety(Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id type, Simulation::PlotCoord location, Simulation::SecretSocieties::Id base_chance) {
-    if (!parent || !parent->IsMajor(player) || type == -1 || !IsAllowedToUse(player)) return;
+    if (!session || !session->IsMajor(player) || type == -1 || !IsAllowedToUse(player)) return;
     Simulation::SecretSocieties::Id geography = 50, awareness = 50;
     const Simulation::SecretSocieties::Id here = Simulation::SecretSocieties::continent(plots, location);
     if (here != -1) {
@@ -246,7 +251,7 @@ void SecretSocietyManager::AttemptDiscoverSociety(Simulation::SecretSocieties::I
     }
     if (const auto* row = GetSociety(type)) {
         const Simulation::SecretSocieties::Id aware = static_cast<Simulation::SecretSocieties::Id>(row->aware.size());
-        const Simulation::SecretSocieties::Id majors = static_cast<Simulation::SecretSocieties::Id>(parent->GetWasEverAliveMajorsCount());
+        const Simulation::SecretSocieties::Id majors = static_cast<Simulation::SecretSocieties::Id>(session->GetWasEverAliveMajorsCount());
         if (majors > 0 && aware <= majors) {
             const Simulation::SecretSocieties::Id fraction_q8 = (aware * 256) / majors;
             awareness = std::clamp(((256 - fraction_q8) * 50) >> 8, 10, 50);
@@ -260,7 +265,7 @@ void SecretSocietyManager::AttemptDiscoverSociety(Simulation::SecretSocieties::I
 
 // Linux XP2 RVA 0x2dcd090
 void SecretSocietyManager::DiscoverSociety(Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id type, Simulation::PlotCoord location) {
-    if (!parent || !parent->IsMajor(player) || type == -1 || !IsAllowedToUse(player)) return;
+    if (!session || !session->IsMajor(player) || type == -1 || !IsAllowedToUse(player)) return;
     const bool first = !IsAwareOfAnySociety(player);
     if (!GetSociety(type)) CreateSociety(type, location);
     auto* row = EditSociety(type);
@@ -269,7 +274,7 @@ void SecretSocietyManager::DiscoverSociety(Simulation::SecretSocieties::Id playe
     if (first) {
         auto* titles = governors.at(player);
         if (!titles) {
-            if (auto* active = parent->GetPlayer(player)->active_upkeep()) titles = active->governors;
+            if (auto* active = session->GetPlayer(player)->active_upkeep()) titles = active->governors;
         }
         if (!titles) throw std::logic_error("society discovery requires player governors");
         titles->ChangeGovernorPoints(1);
@@ -281,7 +286,7 @@ void SecretSocietyManager::DiscoverSociety(Simulation::SecretSocieties::Id playe
 
 // Linux XP2 RVA 0x2dcd310
 void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id type) {
-    if (!parent || !parent->IsMajor(player) || !IsAllowedToUse(player)) return;
+    if (!session || !session->IsMajor(player) || !IsAllowedToUse(player)) return;
     auto* row = EditSociety(type);
     if (!row || !Simulation::SecretSocieties::find(*this, type) || !IsAware(player, type) ||
         IsMember(player, type) || IsMemberOfAnySociety(player)) return;
@@ -295,15 +300,15 @@ void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, S
     if (!joined) return;
     const auto members = joined->members;
     for (Simulation::SecretSocieties::Id other : members) {
-        if (other == player || !parent->turn_state(player).IsAlive() ||
-            !parent->turn_state(other).IsAlive()) continue;
+        if (other == player || !session->turn_state(player).IsAlive() ||
+            !session->turn_state(other).IsAlive()) continue;
         if (!relations) throw std::logic_error("society membership requires player diplomacy");
         if (relations->player(player).HasMet(other, *relations) &&
             relations->player(other).HasMet(player, *relations) && notify)
             notify({0x918e668a, other, type, player});
     }
-    for (Simulation::SecretSocieties::Id viewer : parent->GetWasEverAliveMajors()) {
-        if (viewer == -1 || viewer == player || !parent->GetPlayer(viewer)) continue;
+    for (Simulation::SecretSocieties::Id viewer : session->GetWasEverAliveMajors()) {
+        if (viewer == -1 || viewer == player || !session->GetPlayer(viewer)) continue;
         if (!relations) throw std::logic_error("society observation requires player diplomacy");
         if (Simulation::SecretSocieties::can_see(*relations, viewer, player) && !IsAware(viewer, type))
             DiscoverSociety(viewer, type, Simulation::PlotCoord::Default());
@@ -312,7 +317,7 @@ void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, S
 
 // Linux XP2 RVA 0x2dcd7f0
 void SecretSocietyManager::LeaveSociety(Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id type) {
-    if (!parent || !parent->IsMajor(player)) return;
+    if (!session || !session->IsMajor(player)) return;
     auto* row = EditSociety(type);
     if (!row || !IsAware(player, type) || !IsMember(player, type)) return;
     // XP2 discards the end returned by eastl::remove (0x2dce910). The
@@ -354,14 +359,14 @@ void SecretSocietyManager::OnGameEraChanged(Simulation::SecretSocieties::Id, Sim
 
 // Linux XP2 RVA 0x2dcdca0
 void SecretSocietyManager::OnFindWonder(Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id feature, Simulation::PlotCoord location) {
-    if (parent && parent->IsMajor(player) && feature != -1)
+    if (session && session->IsMajor(player) && feature != -1)
         Simulation::SecretSocieties::attempt(*this, &Simulation::SecretSocieties::Definition::natural_wonder, player, [=] { return location; });
 }
 
 // Linux XP2 RVA 0x2dcdda0
 void SecretSocietyManager::OnImprovementDestroyedByUnit(Simulation::SecretSocieties::Id improvement, const GameCore::Unit::Instance* unit) {
-    if (!unit || !parent || !parent->IsMajor(unit->GetOwner())) return;
-    auto& signals = parent->GetSignals();
+    if (!unit || !session || !session->IsMajor(unit->GetOwner())) return;
+    auto& signals = session->GetSignals();
     const auto camp = signals.build ? signals.build->GetBarbarianCampImprovement() : signals.camp;
     if (improvement == camp)
         Simulation::SecretSocieties::attempt(*this, &Simulation::SecretSocieties::Definition::camp, unit->owner, [=] { return unit->GetLocation(); });
@@ -369,17 +374,17 @@ void SecretSocietyManager::OnImprovementDestroyedByUnit(Simulation::SecretSociet
 
 // Linux XP2 RVA 0x2dcded0
 void SecretSocietyManager::OnPlayerGaveInfluenceToken(Simulation::SecretSocieties::Id sender, Simulation::SecretSocieties::Id recipient, Simulation::SecretSocieties::Id delta, Simulation::SecretSocieties::Id, bool) {
-    if (!parent || !parent->IsMajor(sender) || !parent->IsMinor(recipient) || delta <= 0) return;
-    const auto* envoys = parent->GetSignals().envoys;
+    if (!session || !session->IsMajor(sender) || !session->IsMinor(recipient) || delta <= 0) return;
+    const auto* envoys = session->GetSignals().envoys;
     if (!envoys) throw std::logic_error("society discovery requires recipient influence");
     if (envoys->GetTokensReceived(recipient, sender) != delta) return;
-    const auto& capital = parent->GetPlayer(recipient)->capital;
+    const auto& capital = session->GetPlayer(recipient)->capital;
     Simulation::SecretSocieties::attempt(*this, &Simulation::SecretSocieties::Definition::city_state, sender, [&] { return capital.value_or(Simulation::PlotCoord::Default()); });
 }
 
 // Linux XP2 RVA 0x2dce070
 void SecretSocietyManager::OnUnitTriggerGoodyHut(const GameCore::Unit::Instance* unit, Simulation::SecretSocieties::Id hut) {
-    if (unit && parent && parent->IsMajor(unit->GetOwner()) && hut != -1)
+    if (unit && session && session->IsMajor(unit->GetOwner()) && hut != -1)
         Simulation::SecretSocieties::attempt(*this, &Simulation::SecretSocieties::Definition::village, unit->owner, [=] { return unit->GetLocation(); });
 }
 
@@ -589,19 +594,6 @@ GameCore::Game::SecretSociety & SecretSociety::Assign(const GameCore::Game::Secr
     0x2dd097f: ret
     */
     ::xp2::unimplemented(0x2dd0940);
-}
-
-// XP2 pending 0x2dcc240
-void SecretSocietyManager::Destruct() {
-    /* XP2 assembly
-    0x2dcc240: push   rbx
-    0x2dcc241: mov    rbx,rdi
-    0x2dcc244: call   1f6cf90 <GameCore::Game::SecretSocietyManager::~SecretSocietyManager()@plt>
-    0x2dcc249: mov    rdi,rbx
-    0x2dcc24c: pop    rbx
-    0x2dcc24d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2dcc240);
 }
 
 // XP2 pending 0x2dcc690

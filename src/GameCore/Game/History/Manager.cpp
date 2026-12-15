@@ -100,12 +100,19 @@ Manager::Manager(GameCore::Game::Eras& world, const Simulation::TeleportOperatio
       same_or_replacement(Simulation::CityTransfer::BuildingOverrides::AreSameOrReplacement) {}
 
 // Linux XP2 RVA 0x29dbb20
+// Linux XP2 RVA 0x29dbb70
 Manager::~Manager() {
     while (!dispatchers.empty()) dispatchers.pop_back();
     if (eras.live_history == this) eras.live_history = nullptr;
 }
 
 // Linux XP2 RVA 0x29da1d0
+void Manager::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    if (!keys) throw std::logic_error("missing history variant keys");
+    Initialize(*keys);
+}
+
 void Manager::Initialize(Simulation::VariantKeys& keys) {
     eras.live_history = this;
     keys.emplace_back(0xa63970dd, std::nullopt);
@@ -196,6 +203,7 @@ void Manager::SubscribeToSignals() {
 void Manager::Uninitialize() {
     UnsubscribeFromSignals();
     Reset();
+    if (eras.live_history == this) eras.live_history = nullptr;
 }
 
 // Linux XP2 RVA 0x29da470
@@ -948,19 +956,6 @@ void IHistoricMomentDispatcher::Destruct() {
     0x29eda10: ud2
     */
     ::xp2::unimplemented(0x29eda10);
-}
-
-// XP2 pending 0x29dbb70
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x29dbb70: push   rbx
-    0x29dbb71: mov    rbx,rdi
-    0x29dbb74: call   1f9b3d0 <GameCore::Game::History::Manager::~Manager()@plt>
-    0x29dbb79: mov    rdi,rbx
-    0x29dbb7c: pop    rbx
-    0x29dbb7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29dbb70);
 }
 
 // XP2 pending 0x29dfba0

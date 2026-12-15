@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
@@ -259,23 +260,26 @@ struct Listeners {
 
 using Individuals = GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>;
 
-// Keep the native game component state separate from the supplied rules and bindings.
-struct Timeline {
-    Timeline();
-    bool timeline_initialized = false;
-    PlotYield::GreatPeople past{}; // Shared with score and plot yields.
-    std::vector<Entry> present{}; // One entry per class after Reset.
-    std::vector<Rejection> rejections{};
-    std::vector<GuaranteeEntry> guarantees{};
-    Listeners listeners{};
-    std::uint64_t archive_id;
-};
-
 }
 
 namespace GameCore::Game {
 
-struct GreatPeople : Simulation::GreatPeople::Timeline {
+struct GreatPeople final : Component::IInstance {
+    GreatPeople();
+    ~GreatPeople() override;
+    static const GreatPeople* Get(const Simulation::Components::Game&);
+    static GreatPeople* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<GreatPeople> CreateComponent();
+
+    std::uint64_t archive_id;
+    bool timeline_initialized = false;
+    Simulation::PlotYield::GreatPeople past{};
+    std::vector<Simulation::GreatPeople::Entry> present{};
+    std::vector<Simulation::GreatPeople::Rejection> rejections{};
+    std::vector<Simulation::GreatPeople::GuaranteeEntry> guarantees{};
+    Simulation::GreatPeople::Listeners listeners{};
+
     static GreatPeople& Edit();
     void LoadIndividuals(const Simulation::GreatPeople::Individuals&, std::function<bool(Simulation::GreatPeople::Int)> has_birth_modifiers = {});
     // Class, individual and era definitions in collection order.
@@ -305,11 +309,12 @@ struct GreatPeople : Simulation::GreatPeople::Timeline {
     bool has_game_effects = true;
     std::function<bool(Simulation::GreatPeople::Entry&, Simulation::GreatPeople::Int player)> grant_person{};
 
-    Simulation::Initialization::Initializer* parent = nullptr;
+    Simulation::Initialization::Initializer* session = nullptr;
     std::function<void()> initialize_logging{};
+    void Initialize(GameCore::Game::IInstance*) override;
     void Initialize(Simulation::Initialization::Initializer*, bool has_game_eras);
     void Reset();
-    void Uninitialize();
+    void Uninitialize() override;
     void SubscribeToSignals(bool has_game_eras);
     void UnsubscribeFromSignals();
     void OnGameEraChanged(Simulation::GreatPeople::Int previous, Simulation::GreatPeople::Int next);
@@ -369,9 +374,6 @@ struct GreatPeople : Simulation::GreatPeople::Timeline {
 
 public:
     class TimelineEntry;
-    // XP2 declaration 0x29ce810
-    // XP2 declaration 0x29ce8a0
-    void Destruct();
     // XP2 declaration 0x29ceaa0
     void InitializeLogging() const;
     // XP2 declaration 0x29d0d70

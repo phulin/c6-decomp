@@ -13,8 +13,10 @@ rva	implementation	test	status	limits
 0x291f320	GameCore::District::Instance::ChangeGreatPersonPointChange	tests/GameCore/District/State.cpp district_archive	implemented	-
 0x291f370	GameCore::District::Instance::GetGreatPersonPointChange	tests/GameCore/District/State.cpp district_archive	implemented	-
 0x29ce2b0	Simulation::PlotYield::TimelineEntry::IsValid	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
-0x29ce530	Simulation::GreatPeople::Timeline::Timeline	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Game timeline, handles and packed archive ID. Archive synchronization is external.
-0x29ce8c0	GameCore::Game::GreatPeople::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Logging supplied. Resolved class definitions and signals.
+0x29ce530	GameCore::Game::GreatPeople::GreatPeople	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Game timeline, handles and packed archive ID. Archive synchronization is external.
+0x29ce810	GameCore::Game::GreatPeople::~GreatPeople	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	The three listener slots and timeline containers release by member destruction. Native archive bookkeeping is external.
+0x29ce8a0	GameCore::Game::GreatPeople::~GreatPeople	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	Deleting destructor through the component owner. Platform allocation metadata omitted.
+0x29ce8c0	GameCore::Game::GreatPeople::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, tests/GameCore/Game/Archaeology.cpp components_setup, tests/Serialization/GameStream.cpp world_registry	implemented	Parent, gameplay RNG and signals come from the game. Isolated checks supply a session. Logging is optional.
 0x29ce8e0	GameCore::Game::GreatPeople::SubscribeToSignals	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	Registered GameEras presence selects the era callback.
 0x29ceb30	GameCore::Game::GreatPeople::Uninitialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-
 0x29ceb50	GameCore::Game::GreatPeople::UnsubscribeFromSignals	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle	implemented	-

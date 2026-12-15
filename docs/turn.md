@@ -47,11 +47,11 @@ false. The game supplies the gameplay stream, map component count, current
 turn and living major order. A different processor rejects the binding
 before starting a round. This guard is local.
 
-The [registry adapters](../include/GameCore/Game/WorldTurn.hpp) borrow initialized
-managers. Keep those managers, their player records and their rules alive
-while in use. Set up the same Congress instance with
-`session.Initialize(&owner.state->world.congress)`. Use the game's
-gameplay RNG for the quest manager and the registered climate manager for
+The [game registry](../include/Simulation/Components/Game.hpp) owns the
+Great People and Heroes managers. Keep borrowed rule data, player records
+and the city transfer world alive through teardown. Congress connects to
+`owner.state->world.congress` during initialization. Quests use the game
+RNG. Use the registered climate manager for
 random events. Register feature and river adapters in the map registry.
 The Route, Terrain, Territories and TerritoryBuilder slots can use
 `GameCore::Map::Component::IInstance` directly. The pinned Linux XP2 relocations at
@@ -465,9 +465,9 @@ is collected before a deal expires. Bind `faith` to run
 [religion](religion.md) at `0x2b5f430` after culture. Its inputs reference
 the world's pantheon and faith state. Unbound steps still call `Run`.
 
-Bind `WorldTurnManager::great_people` to use the shared gameplay random
-stream for timeline selection and the current candidates for lapsed
-claims. Guarantees still come from the host. `PlayerUpkeep::great_people`
+The registered Great People manager uses the gameplay random stream
+for timeline selection and the current candidates for lapsed claims.
+Standalone turns can bind `WorldTurnManager::great_people` directly. `PlayerUpkeep::great_people`
 provides the matching points manager and yield IDs. Earned-person
 modifiers are refreshed at each yield step. Religion reads the previous
 round's unused points before the [points manager](great_people.md)

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
@@ -177,7 +178,7 @@ struct HeroTotals {
 
 namespace GameCore::Game {
 
-struct HeroesManager {
+struct HeroesManager final : Component::IInstance {
     const Simulation::Identity::Context& context;
     bool enabled = false, multiplayer = false;
     Simulation::Heroes::Int local = -1, fortify_max = 2;
@@ -187,7 +188,6 @@ struct HeroesManager {
     std::map<Simulation::Heroes::Int, std::vector<GameCore::City::CulturalIdentity*>> cities{};
     std::function<void(const GameCore::City::CulturalIdentity&, Simulation::Heroes::Int)> report{}; // 0x45b517d6
     // The world owns the map, roster, city components, rules and gameplay RNG.
-    Instance* m_pkParent = nullptr;
     Simulation::CityTransfer::World* world = nullptr;
     std::map<Simulation::Heroes::Int, GameCore::Player::Heroes> players{};
     std::vector<Simulation::Heroes::Progression> progression{};
@@ -247,7 +247,7 @@ struct HeroesManager {
     void OnTechnologyResearched(GameCore::Player::Heroes*);
     void OnDistrictConstructed(Simulation::Heroes::Int owner);
     void OnGameStarted();
-    void InitializePostLoad();
+    void InitializePostLoad() override;
 
     [[nodiscard]] bool IsActive() const;
     [[nodiscard]] bool IsAllowedToUse(Simulation::Heroes::Int player) const;
@@ -260,15 +260,17 @@ public:
     static const GameCore::Game::HeroesManager & Get();
     static std::unique_ptr<HeroesManager> CreateComponent(const Simulation::Identity::Context&);
     explicit HeroesManager(const Simulation::Identity::Context&);
-    ~HeroesManager();
-    void Initialize(Instance* parent, Simulation::CityTransfer::World&);
+    ~HeroesManager() override;
+    static HeroesManager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    void Initialize(GameCore::Game::IInstance*) override;
     void SubscribeToSignals();
     // XP2 declaration 0x2655c50
     void InitializeLogging();
-    void Uninitialize();
+    void Uninitialize() override;
     void UnsubscribeFromSignals();
-    const GameCore::Game::Instance * GetParent() const;
-    GameCore::Game::Instance * EditParent();
+    const GameCore::Game::IInstance* GetParent() const;
+    GameCore::Game::IInstance* EditParent();
     void OnArtifactExtracted(const Simulation::Heroes::Unit*, const GameCore::Map::IInstance::Plot*, Simulation::Heroes::Int work);
     void OnUnitFindWonder(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int, Simulation::PlotCoord);
     void OnUnitFindNewContinent(const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int);

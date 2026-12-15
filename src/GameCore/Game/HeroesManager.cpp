@@ -6,7 +6,8 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "Simulation/Components/Game.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -52,16 +53,43 @@ void TurnUnit::ChangeRangedStrengthModifier(std::int32_t amount) {
 
 }
 
+namespace Simulation::Heroes {
+namespace {
+
+auto& game(const GameCore::Game::HeroesManager& manager) {
+    auto* registry = static_cast<Components::Game*>(manager.parent);
+    if (registry && registry->state) return registry->state->game;
+    return manager.world->cities.grants.game;
+}
+
+} // namespace
+} // namespace Simulation::Heroes
+
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2655200
 bool HeroesManager::IsActive() const {
-    return enabled; // Capability 0x82ef2304.
+    if (parent && world) {
+        const auto* capabilities = Simulation::Heroes::game(*this).capability_manager;
+        if (capabilities) return capabilities->HasCapability(0x82ef2304);
+    }
+    return enabled;
 }
 
 // Linux XP2 RVA 0x26560b0
 bool HeroesManager::IsAllowedToUse(Simulation::Heroes::Int player) const {
     if (!IsActive()) return false;
+    if (parent && world) {
+        const auto& game = Simulation::Heroes::game(*this);
+        if (const auto* capabilities = game.capability_manager) {
+            if (game.config.IsAnyMultiplayer()) {
+                if (!game.IsHuman(player)) return true;
+                const auto allowance = capabilities->GetAllowance(player, 0x82ef2304);
+                return allowance == 1 || allowance == 2;
+            }
+            return game.GetLocalPlayer() == -1 || capabilities->GetAllowance(player, 0x82ef2304) == 1;
+        }
+    }
     if (multiplayer ? !human.contains(player) : local == -1) return true;
     const auto it = allowances.find(player);
     if (it == allowances.end()) return false;
@@ -122,10 +150,10 @@ void Hero::DoEndTurn() {
 
 namespace {
 const GameCore::Game::HeroesManager& FromRegistry(const Components::Game* registry) {
-    const auto* slot = registry ? dynamic_cast<const Components::HeroesComponent*>(
+    const auto* slot = registry ? dynamic_cast<const GameCore::Game::HeroesManager*>(
         registry->GetComponentByIndex(registry->heroes_index)) : nullptr;
     if (!slot) throw std::logic_error("missing game heroes component");
-    return slot->manager;
+    return *slot;
 }
 
 constexpr std::uint32_t city_hero = 0x64a77ab9, lifespan = 0xb16c65f9;
@@ -141,10 +169,6 @@ Int whole(Int value) {
 
 bool contains(const auto& rows, Int index) {
     return static_cast<std::size_t>(index) < rows.size();
-}
-
-auto& game(const GameCore::Game::HeroesManager& manager) {
-    return manager.world->cities.grants.game;
 }
 
 bool can_build(const CityRecord& city, Int domain) {
@@ -1018,12 +1042,12 @@ bool HeroesManager::CreateHero(Simulation::Heroes::Int player, Simulation::Heroe
 }
 
 // Linux XP2 RVA 0x2655220
-void HeroesManager::Initialize(Instance* parent, Simulation::CityTransfer::World& transfer) {
-    auto& roster = transfer.cities.grants;
+void HeroesManager::Initialize(GameCore::Game::IInstance* owner) {
+    if (!world) throw std::logic_error("HeroesManager requires city transfers");
+    auto& roster = world->cities.grants;
     if (roster.hero_manager && roster.hero_manager != this)
         throw std::logic_error("another hero manager owns the roster");
-    m_pkParent = parent;
-    world = &transfer;
+    parent = owner;
     roster.hero_manager = this;
     archive_id = GameCore::Player::ComponentID{-1, 0x5a, 0}.GetBits();
     Reset(threshold);
@@ -1079,13 +1103,13 @@ void HeroesManager::SubscribeToSignals() {
     listen(s.artifact_extracted, [this](const Simulation::Heroes::Unit* unit, const GameCore::Map::IInstance::Plot* plot, Simulation::Heroes::Int work) {
         OnArtifactExtracted(unit, plot, work);
     });
-    listen(s.check_new_faith_purchases, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int current, Simulation::Heroes::Int previous) {
-        OnCheckNewFaithPurchases(id, current, previous);
-    });
     listen(s.find_wonder, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int feature, Simulation::PlotCoord) { OnFindWonder(id, feature); });
     listen(s.find_new_continent, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int continent) { OnFindNewContinent(id, continent); });
     listen(s.unit_find_wonder, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int feature, Simulation::PlotCoord p) { OnUnitFindWonder(unit, feature, p); });
     listen(s.unit_find_new_continent, [this](const Simulation::Heroes::Unit* unit, Simulation::Heroes::Int continent) { OnUnitFindNewContinent(unit, continent); });
+    listen(s.check_new_faith_purchases, [this](Simulation::Heroes::Int id, Simulation::Heroes::Int current, Simulation::Heroes::Int previous) {
+        OnCheckNewFaithPurchases(id, current, previous);
+    });
 }
 
 // Linux XP2 RVA 0x2655df0
@@ -1311,6 +1335,18 @@ const HeroesManager& HeroesManager::Get() {
     return Simulation::Heroes::FromRegistry(GetInstance().components);
 }
 
+// Linux XP2 RVA 0x2654b80
+HeroesManager* HeroesManager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<HeroesManager*>(game.EditComponentByIndex(game.heroes_index));
+}
+
+// Linux XP2 RVA 0x2654ba0
+void HeroesManager::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                      Simulation::Components::Factory factory) {
+    game.heroes_index = game.RegisterComponent(name, std::move(factory));
+    game.heroes_hash = GameCore::Utilities::MakeHash(name);
+}
+
 // Linux XP2 RVA 0x2654c20
 std::unique_ptr<HeroesManager> HeroesManager::CreateComponent(const Simulation::Identity::Context& context) {
     return std::make_unique<HeroesManager>(context);
@@ -1325,6 +1361,8 @@ HeroesManager::HeroesManager(const Simulation::Identity::Context& context)
 // Linux XP2 RVA 0x26551e0
 HeroesManager::~HeroesManager() {
     UnsubscribeFromSignals();
+    if (world && world->cities.grants.hero_manager == this)
+        world->cities.grants.hero_manager = nullptr;
 }
 
 // XP2 pending 0x2655c50
@@ -1422,13 +1460,13 @@ void HeroesManager::InitializeLogging() {
 }
 
 // Linux XP2 RVA 0x2656090
-const Instance* HeroesManager::GetParent() const {
-    return m_pkParent;
+const GameCore::Game::IInstance* HeroesManager::GetParent() const {
+    return parent;
 }
 
 // Linux XP2 RVA 0x26560a0
-Instance* HeroesManager::EditParent() {
-    return m_pkParent;
+GameCore::Game::IInstance* HeroesManager::EditParent() {
+    return parent;
 }
 
 // Linux XP2 RVA 0x2657370

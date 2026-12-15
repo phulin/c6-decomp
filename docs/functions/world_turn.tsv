@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
-0x2654b80	Simulation::Components::HeroesComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
-0x2654ba0	Simulation::Components::HeroesComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
+0x2654b80	GameCore::Game::HeroesManager::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Returns null for a missing or mistyped slot.
+0x2654ba0	GameCore::Game::HeroesManager::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and hash. The default factory borrows the transfer world.
 0x26a6e70	GameCore::Quests::Manager::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x26a6e90	GameCore::Quests::Manager::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash, typed XP2 default factory.
 0x27c4170	CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentCount	tests/Serialization/GameStream.cpp world_registry	implemented	Counts live entries including nulls, independently of registered factories.

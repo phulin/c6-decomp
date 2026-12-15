@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Message/Signal.hpp"
@@ -8,7 +9,6 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
-#include "Simulation/Component.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
 #include "Data/VariantKeys.hpp"
 
@@ -217,7 +217,7 @@ struct GovernmentEnactedMomentDispatcher : IHistoricMomentDispatcher {
 
 // All views refer to the same game. Keep the manager and these worlds stable
 // for the lifetime of the signal subscriptions.
-struct Manager final : Simulation::Components::Component {
+struct Manager final : GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
@@ -244,7 +244,7 @@ struct Manager final : Simulation::Components::Component {
     ~Manager() override;
     [[nodiscard]] const Simulation::Initialization::Initializer* GetParent() const;
     [[nodiscard]] Simulation::Initialization::Initializer* EditParent();
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance*) override;
     void Initialize(Simulation::VariantKeys&);
     void Uninitialize() override;
     void SubscribeToSignals();
@@ -297,10 +297,6 @@ private:
     std::shared_ptr<GameCore::Game::Signals> signal_owner;
     std::vector<GameCore::Message::Handle> m_vSignalHandlers;
     std::vector<std::unique_ptr<IHistoricMomentDispatcher>> dispatchers;
-
-public:
-    // XP2 declaration 0x29dbb70
-    void Destruct();
 };
 
 } // namespace GameCore::Game::History

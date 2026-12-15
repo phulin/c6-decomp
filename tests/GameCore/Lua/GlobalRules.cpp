@@ -24,7 +24,7 @@
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/XP2/IGameFalloutManager.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Unit/Operations/FoundReligion.hpp"
@@ -174,7 +174,6 @@ void game_state() {
     GameCore::Game::DiplomaticRelations relations{3};
     Influence::EnvoyOrders envoys{relations};
     Identity::Context identity;
-    GameCore::Game::HeroesManager heroes{identity};
     Components::Context parent;
     Components::Game registry{parent, {}};
     f.game.components = &registry;
@@ -183,7 +182,7 @@ void game_state() {
     registry.quests_index = registry.GetComponentCount();
     registry.AddComponent(GameCore::Quests::Manager::CreateComponent(f.gameplay, envoys), "GameQuests");
     registry.heroes_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Components::HeroesComponent>(heroes), "GameHeroesManager");
+    registry.AddComponent(GameCore::Game::HeroesManager::CreateComponent(identity), "HeroesManager");
     registry.barbarian_index = registry.GetComponentCount();
     registry.AddComponent(std::make_unique<GameCore::Barbarian::Manager>(), "BarbarianManager");
     run(L, R"(
@@ -410,13 +409,15 @@ void exercise() {
     add(repo.GetGreatPersonClassDefinitions(), &def::GreatPersonClass::m_GreatPersonClassTypeHash,
         GameCore::Utilities::MakeHash("CLASS"));
     add(repo.GetEraDefinitions(), &def::Era::m_EraTypeHash, 0x1234);
-    GameCore::Game::GreatPeople people{.classes={{.unit=0, .district=0}}, .individuals={{0,0,3},{0,0,2}},
-                                    .eras={{0,50}}};
+    registry.great_people_index = registry.GetComponentCount();
+    registry.AddComponent(GameCore::Game::GreatPeople::CreateComponent(), "GreatPeople");
+    auto& people = *GameCore::Game::GreatPeople::Edit(registry);
+    people.classes = {{.unit=0, .district=0}};
+    people.individuals = {{0,0,3},{0,0,2}};
+    people.eras = {{0,50}};
     Score::Eras scores;
     GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
-    registry.great_people_index = registry.GetComponentCount();
-    registry.AddComponent(Components::GreatPeopleComponent::CreateComponent(f.game, people), "GameGreatPeople");
     people.grants = &grants;
     people.turn = 17;
     people.start_era = people.current_era = 0;

@@ -5,20 +5,20 @@ rva	implementation	test	status	limits
 0x2654b60	GameCore::Game::HeroesManager::Get	tests/GameCore/Game/HeroesManager.cpp test_placement	implemented	Active game registry by component index. Missing or mistyped slots raise a host error.
 0x2654c20	GameCore::Game::HeroesManager::CreateComponent	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Host supplies identity context. C++ allocation replaces platform heap metadata.
 0x2654c90	GameCore::Game::HeroesManager::HeroesManager	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Threshold 10 and hut hash before Initialize. Empty archive vectors and disconnected handles. Sync internals and native base layout omitted.
-0x26550c0	GameCore::Game::HeroesManager::~HeroesManager	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Release subscriptions and owned containers. Call Uninitialize before destruction to unbind the borrowed roster.
+0x26550c0	GameCore::Game::HeroesManager::~HeroesManager	tests/GameCore/Game/HeroesManager.cpp test_construction, test_placement	implemented	Releases subscriptions and owned containers and detaches the borrowed roster if still bound.
 0x26551e0	GameCore::Game::HeroesManager::~HeroesManager	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Concrete unique_ptr deletion after destruction. Native vtable and allocator omitted.
-0x2655200	GameCore::Game::HeroesManager::IsActive	tests/GameCore/Game/HeroesManager.cpp test_allowance	implemented	Resolved capability
+0x2655200	GameCore::Game::HeroesManager::IsActive	tests/GameCore/Game/HeroesManager.cpp test_allowance, tests/Serialization/GameStream.cpp world_registry	implemented	Active game capability 0x82ef2304 or a standalone flag.
 0x2655220	GameCore::Game::HeroesManager::Initialize	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
 0x2655280	GameCore::Game::HeroesManager::Reset	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Dense class definitions and supplied duration speed
 0x2655360	GameCore::Game::HeroesManager::SubscribeToSignals	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
 0x2655da0	GameCore::Game::HeroesManager::Uninitialize	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
 0x2655df0	GameCore::Game::HeroesManager::UnsubscribeFromSignals	tests/GameCore/Game/HeroesManager.cpp test_lifecycle	implemented	Shared game signals and roster. Artifact log and faith notice use output sinks. Native log formatting omitted.
-0x2655ed0	GameCore::Game::HeroesManager::InitializePostLoad	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Host invokes after restoring the player components
+0x2655ed0	GameCore::Game::HeroesManager::InitializePostLoad	tests/GameCore/Game/HeroesManager.cpp test_order, tests/Serialization/GameStream.cpp world_reload	implemented	Game load invokes the registered manager between culture and analysis at 0x2d7b283 and 0x2d7b28b.
 0x2655ee0	GameCore::Game::HeroesManager::RebuildValidHeroClasses	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Resolved float property and live player totals
 0x2655fc0	GameCore::Game::HeroesManager::ValidatePlayerHeroDiscoveryOrders	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Valid players represented by registered hero components
 0x2656090	GameCore::Game::HeroesManager::GetParent	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Borrowed game pointer at +0x8.
 0x26560a0	GameCore::Game::HeroesManager::EditParent	tests/GameCore/Game/HeroesManager.cpp test_construction	implemented	Shares the game pointer at +0x8. Signals remain on the linked initializer.
-0x26560b0	GameCore::Game::HeroesManager::IsAllowedToUse	tests/GameCore/Game/HeroesManager.cpp test_allowance	implemented	Resolved allowance and player flags
+0x26560b0	GameCore::Game::HeroesManager::IsAllowedToUse	tests/GameCore/Game/HeroesManager.cpp test_allowance	implemented	Live session capabilities, local player and multiplayer configuration. Standalone checks supply allowances and human flags.
 0x2656140	GameCore::Game::HeroesManager::DoTurn	tests/GameCore/Game/HeroesManager.cpp test_claims, tests/GameCore/Player/Processor.cpp test_world_heroes	implemented	Tracking totals only, formatting and log delivery excluded
 0x2656770	GameCore::Game::HeroesManager::GetHeroClaimPlayer	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	-
 0x26567b0	GameCore::Game::HeroesManager::OnGameStarted	tests/GameCore/Game/HeroesManager.cpp test_order	implemented	Supplied startup signal

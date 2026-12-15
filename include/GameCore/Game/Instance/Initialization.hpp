@@ -9,6 +9,10 @@
 #include "Data/VariantKeys.hpp"
 
 namespace Simulation { struct NpcGame; }
+namespace Simulation::Components { struct NameCatalog; }
+namespace Simulation::CityTransfer { struct World; }
+namespace Simulation::TeleportOperations { struct World; }
+namespace Simulation::Requirements { struct RelationQueries; }
 namespace Simulation::Influence { struct EnvoyEffects; }
 namespace Simulation { struct ResourceClimate; }
 namespace Simulation::Relics { struct Culture; }
@@ -76,6 +80,10 @@ struct GameState {
     Combat::HealthEffects* health = nullptr;
     CityEndEffects* defenses = nullptr;
     std::optional<ResearchComponents> research;
+    CityTransfer::World* transfers = nullptr;
+    const Components::NameCatalog* names = nullptr;
+    const TeleportOperations::World* history_cities = nullptr;
+    const Requirements::RelationQueries* history_relations = nullptr;
     WorldEffects world_effects{game};
     WorldTurnManager world{.gameplay = gameplay, .effects = world_effects, .game = &game};
     void BindWorldTurn(TurnEffects&, World::Effects* host = nullptr);

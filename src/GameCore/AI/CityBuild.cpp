@@ -12,7 +12,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Message/Functions.hpp"
@@ -5463,7 +5463,7 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
         if (!components || !player->game->GetConfiguration(player->GetID()).IsMinor() ||
             !GlobalAi::IsInstanced() || !GlobalAi::Get().IsInitialized() || !GlobalAi::HasAiPersonality(player))
             return false;
-        const auto* timeline = Simulation::Components::GreatPeopleComponent::Get(*components);
+        const auto* timeline = GameCore::Game::GreatPeople::Get(*components);
         const auto leader = GlobalAi::GetLeaderType(player);
         if (!timeline || leader == LeaderTypes{-1}) return false;
         const auto& yields = Definitions::GetYieldDefinitions();

@@ -45,7 +45,7 @@
 #include "GameCore/Unit/Promotions.hpp"
 #include "TerrainFixture.hpp"
 #include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameCore/Unit/Commands/Production.hpp"
@@ -127,7 +127,8 @@ void scenario_belief() {
 void hero_effects() {
     WorldFixture f;
     CityTransfer::World transfer{f.cities};
-    GameCore::Game::Instance parent;
+    Simulation::Components::Context hero_context;
+    Simulation::Components::Game parent{hero_context, {}};
     GameCore::Game::HeroesManager manager{transfer.pressure};
     manager.enabled = true;
     manager.classes[0] = {.unit=0, .project=0};
@@ -143,7 +144,8 @@ void hero_effects() {
     f.game.grants = &f.grants;
     f.grants.types.resize(2);
     f.grants.types[0].base_lifespan = 10;
-    manager.Initialize(&parent, transfer);
+    manager.world = &transfer;
+    manager.Initialize(&parent);
     heroes.Initialize(owner);
     heroes.order = {{1, 50}, {0, 40}};
     GameCore::Definition::HeroClass anansi;

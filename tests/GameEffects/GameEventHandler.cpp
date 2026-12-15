@@ -129,8 +129,10 @@ void births() {
           ev::UnitComponentLess(&unit, &other) && first < Ref{&other, 2} &&
           !(first < Ref{&other, 0}) && !(first < Ref{&unit, 2}), "strict comparison on both fields");
 
-    GameCore::Game::GreatPeople people{.classes = {{.unit = 0}}, .individuals = {{0, 0}, {0, 0, 3, true}},
-                                   .eras = {{0, 10}}};
+    GameCore::Game::GreatPeople people;
+    people.classes = {{.unit = 0}};
+    people.individuals = {{0, 0}, {0, 0, 3, true}};
+    people.eras = {{0, 10}};
     Score::Eras scores;
     GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     GreatPeople::GreatGrants grants{f.grants, eras, f.defs};

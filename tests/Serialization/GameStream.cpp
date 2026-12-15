@@ -26,10 +26,12 @@
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Stats.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
@@ -210,6 +212,24 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
 
 struct InstanceHost : Fixture {
     GameState* state = nullptr;
+    Components::NameCatalog names;
+    TrainingDistricts districts{map, {}};
+    TeleportOperations::World lookup{world, districts};
+    std::optional<Requirements::RelationQueries> queries;
+
+    void BindCityServices(Components::Game& registry) {
+        names.unit_names = {{"PREFIX", "TEST_NAME"}};
+        state->names = &names;
+        state->transfers = &transfers;
+        state->history_cities = &lookup;
+        GameCore::Game::DiplomaticRelations::RegisterComponent(registry, "DiplomaticRelations", [this] {
+            auto relations = GameCore::Game::DiplomaticRelations::CreateComponent();
+            state->history_relations = &queries.emplace(*relations, state->processor.turn,
+                std::span<const Id>{}, std::function<bool(Id)>{});
+            return relations;
+        });
+    }
+
     void Run(Step step, Id id, Id arg) override {
         if (step == Step::register_xp2_commands)
             messages.BindTurns(state->processor, *this, [this] { return state->pause.IsPaused(); });
@@ -235,6 +255,8 @@ struct Envoys final : Influence::EnvoyEffects {
 Components::Factory world_factory(Components::Group group, std::string_view name) {
     if (group == Components::Group::game &&
         (name == "TradeManager" || name == "GameQuests" || name == "GameEras" || name == "GameStats" ||
+         name == "NameManager" || name == "GreatPeople" || name == "HistoryManager" ||
+         name == "SecretSocietyManager" || name == "HeroesManager" ||
          name == "GameReligion" || name == "EmergencyManager" || name == "WorldCongress")) return {};
     return [] { return std::make_unique<Components::Component>(); };
 }
@@ -339,7 +361,6 @@ void world_registry() {
     Diplomacy::MessageRegistry messages;
     Diplomacy::SessionSetup setup{sessions, messages, f};
     Emergency::Events emergency_events;
-    GameCore::Game::GreatPeople people;
     ResourceClimate fuel;
     healing_tests::Log health;
     Test::DistrictEffects defenses;
@@ -372,16 +393,12 @@ void world_registry() {
     state.fuel = &fuel;
     state.health = &health;
     state.defenses = &defenses;
-    Identity::Context identity;
-    GameCore::Game::HeroesManager heroes{identity};
-    auto bind = [&]<class Component>(const char* name, auto& manager, Hash& index, Hash& hash) {
-        check(!Component::Edit(owner), "no live manager before creation");
-        const auto expected = index;
-        Component::RegisterComponent(owner, name,
-            [&manager] { return std::make_unique<Component>(manager); });
-        check(index == expected && index < registered && hash == MakeHash(name) &&
-              owner.factories.at(index).name == name, "re-registration preserves the native index and hash");
-    };
+    f.BindCityServices(owner);
+    check(owner.name_manager_index == 17 && owner.great_people_index == 18 && owner.history_index == 22 &&
+          owner.society_index == 23 && owner.heroes_index == 26 &&
+          owner.name_manager_hash == MakeHash("NameManager") && owner.great_people_hash == MakeHash("GreatPeople") &&
+          owner.history_hash == MakeHash("HistoryManager") && owner.society_hash == MakeHash("SecretSocietyManager") &&
+          owner.heroes_hash == MakeHash("HeroesManager"), "people and history slots follow XP2 order");
     check(owner.trade_index == 16 && owner.eras_index == 21 && owner.stats_index == 24 &&
           owner.quests_index == 32 && owner.trade_hash == MakeHash("TradeManager") &&
           owner.eras_hash == MakeHash("GameEras") && owner.stats_hash == MakeHash("GameStats") &&
@@ -389,7 +406,8 @@ void world_registry() {
     check(!GameCore::Trade::Manager::Get(owner) && !GameCore::Quests::Manager::Get(owner) &&
           !GameCore::Game::Eras::Get(owner) && !GameCore::Game::Stats::Get(owner),
           "registered managers are absent before creation");
-    bind.operator()<cc::HeroesComponent>("HeroesManager", heroes, owner.heroes_index, owner.heroes_hash);
+    check(!GameCore::Game::HeroesManager::Edit(owner) && !GameCore::Game::GreatPeople::Get(owner),
+          "people and heroes are absent before creation");
     using Faith = GameCore::Game::Religion;
     check(!Faith::Edit(owner) && !GameCore::Emergency::Manager::Get(owner) &&
           !GameCore::Congress::Manager::Get(owner) && owner.religion_index == 10 &&
@@ -397,9 +415,7 @@ void world_registry() {
           owner.emergency_hash == MakeHash("EmergencyManager") && owner.congress_index == 29 &&
           owner.congress_hash == MakeHash("WorldCongress") && owner.factories.size() == registered,
           "religion, emergency and congress are registered before creation");
-    cc::GreatPeopleComponent::RegisterComponent(owner, "GreatPeople", [&] {
-        return cc::GreatPeopleComponent::CreateComponent(game, people);
-    });
+
     cc::Map empty{owner};
     empty.RegisterComponent("absent", [](auto*) { return std::unique_ptr<GameCore::Map::Component::IInstance>{}; });
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
@@ -450,6 +466,11 @@ void world_registry() {
           route == owner.map->live[0].instance.get(), "base map turn receiver");
     route->DoTurn();
     check(owner.map->GetComponentCount() == 6 && rng(state.gameplay) == untouched, "inert base map turn");
+    auto& names = *GameCore::Game::NameManager::Edit(owner);
+    auto& people = *GameCore::Game::GreatPeople::Edit(owner);
+    auto& history = *GameCore::Game::History::Manager::Edit(owner);
+    auto& societies = *GameCore::Game::SecretSocietyManager::Edit(owner);
+    auto& heroes = *GameCore::Game::HeroesManager::Edit(owner);
     auto& routes = *GameCore::Trade::Manager::Edit(owner);
     auto& quests = *GameCore::Quests::Manager::Edit(owner);
     auto& eras = *GameCore::Game::Eras::Edit(owner);
@@ -464,7 +485,7 @@ void world_registry() {
     check(GameCore::Emergency::Manager::Get(owner) == &emergencies && !emergencies.congress &&
           GameCore::Congress::Manager::Get(owner) == &session && !session.emergency_manager &&
           Faith::Get(owner) == &religion && religion.world == &world.religion && !religion.parent &&
-          cc::HeroesComponent::Edit(owner) == &heroes, "game slots before parent initialization");
+          !heroes.parent && !people.parent && !names.parent && !history.parent && !societies.parent, "game slots before parent initialization");
     auto reject = [&](auto edit, Hash& index) {
         auto old = std::exchange(index, 0);
         check(!edit(owner), "unrelated component type rejected");
@@ -477,7 +498,11 @@ void world_registry() {
     reject(GameCore::Game::Stats::Edit, owner.stats_index);
     reject(GameCore::Emergency::Manager::Edit, owner.emergency_index);
     reject(GameCore::Congress::Manager::Edit, owner.congress_index);
-    reject(cc::HeroesComponent::Edit, owner.heroes_index);
+    reject(GameCore::Game::NameManager::Edit, owner.name_manager_index);
+    reject(GameCore::Game::GreatPeople::Get, owner.great_people_index);
+    reject(GameCore::Game::History::Manager::Edit, owner.history_index);
+    reject(GameCore::Game::SecretSocietyManager::Edit, owner.society_index);
+    reject(GameCore::Game::HeroesManager::Edit, owner.heroes_index);
     reject(Faith::Edit, owner.religion_index);
     check(rng(state.gameplay) == untouched, "no registration or lookup draws");
 
@@ -486,7 +511,7 @@ void world_registry() {
     f.config.start_eras = {{0x10000, -4000}};
     f.config.sync_seed = 3;
     GameCore::Game::Capabilities::Manager capabilities;
-    capabilities.Initialize(Capabilities::Rules{{0x7237dec9u, 0x72ce2afbu}});
+    capabilities.Initialize(Capabilities::Rules{{0x7237dec9u, 0x72ce2afbu, 0x82ef2304u, SecretSocieties::capability}});
     game.capability_manager = &capabilities;
     people.eras = {{0, 50}};
     people.classes.resize(1);
@@ -500,6 +525,15 @@ void world_registry() {
           &boosts.world->techs == &graphs.techs && &boosts.world->culture == &graphs.culture &&
           boosts.world->game_signals == &game.GetSignals() && works.slots && works.objects,
           "research, climate events and Great Works initialize from registered managers");
+    check(names.parent == &owner && names.unit_parts.size() == 1 && &names.world == &f.cities &&
+          people.parent == &owner && people.session == &game && people.gameplay == &state.gameplay &&
+          people.listeners.game_era && !people.listeners.player_era && history.parent == &owner &&
+          eras.live_history == &history && &history.diplomacy == state.history_relations &&
+          societies.parent == &owner && societies.GetParent() == &game &&
+          societies.relations == GameCore::Game::DiplomaticRelations::Get(owner) &&
+          !game.GetSignals().diplomatic_visibility_changed.Empty() && heroes.GetParent() == &owner &&
+          f.grants.hero_manager == &heroes && heroes.handles.size() == 18,
+          "all five game services bind the live parent, rules, signals and roster");
     check(routes.parent == &owner && quests.EditParent() == &owner && eras.EditParent() == &owner &&
           stats.EditParent() == &owner && &routes.map == game.map && routes.gameplay == &state.gameplay &&
           &quests.gameplay == &state.gameplay && &quests.envoys == &envoys && quests.map == game.map &&
@@ -587,13 +621,16 @@ void world_registry() {
         log.emplace_back("era");
     };
     auto& economy = *GameCore::Game::Economic::Manager::Edit(owner);
-    GameCore::Game::HeroesManager next_heroes{identity};
+    auto replacement = owner.factories.at(owner.heroes_index).create();
+    auto& next_heroes = dynamic_cast<GameCore::Game::HeroesManager&>(*replacement);
     economy.capability = [&](Hash) {
         check(emergencies.signals.empty() && session.players[1].favor == 2 &&
               session.players[0].this_co2 == 2 && session.average_last_co2 == 1,
               "Congress consumes current emissions and awards favor before economy");
         log.emplace_back("economy");
-        owner.live.at(owner.heroes_index).instance = std::make_unique<cc::HeroesComponent>(next_heroes);
+        heroes.Uninitialize();
+        owner.live.at(owner.heroes_index).instance = std::move(replacement);
+        next_heroes.Initialize(&owner);
         return false;
     };
     next_heroes.track = [&](int turn, auto players, auto) {
@@ -686,6 +723,10 @@ void world_registry() {
     check(!sites.land_generated && fallout.plots.empty() && graphs.techs.iteration.empty() &&
           boosts.handles.empty() && boosts.requirements.empty() && signals->building_constructed.Empty(),
           "reverse shutdown clears gameplay managers");
+    check(!f.grants.hero_manager && !eras.live_history && names.unit_parts.empty() &&
+          next_heroes.handles.empty() && next_heroes.archive_id == UINT32_MAX &&
+          signals->great_person_points.Empty() && signals->diplomatic_visibility_changed.Empty(),
+          "shutdown removes manager subscriptions, live pointers and loaded name parts");
     check(!quests.meeting_signal && quests.completed.empty() && eras.listeners.handles.empty() &&
           signals->unit_destroyed.Empty() && !signals->trade && signals->game_era_changed.Empty() &&
           signals->turn_phase_started.Empty() && signals->turn_phase_ended.Empty() &&
@@ -701,7 +742,6 @@ void world_reload() {
     Diplomacy::MessageRegistry messages;
     Diplomacy::SessionSetup setup{sessions, messages, f};
     Emergency::Events emergency_events;
-    GameCore::Game::GreatPeople people;
     ResearchComponents graphs{f.culture, f.techs, 9, 25};
     GameCore::XP2::Context::Instance parent;
     GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
@@ -714,9 +754,7 @@ void world_reload() {
     game.diplomacy_setup = &setup;
     state.emergency_events = &emergency_events;
     owner.RegisterComponents();
-    Components::GreatPeopleComponent::RegisterComponent(owner, "GreatPeople", [&] {
-        return Components::GreatPeopleComponent::CreateComponent(game, people);
-    });
+    f.BindCityServices(owner);
     owner.resolve_map = Test::MapFactory;
     owner.CreateComponents();
     auto& trade = *GameCore::Trade::Manager::Edit(owner);
@@ -726,8 +764,25 @@ void world_reload() {
     auto& religion = *GameCore::Game::Religion::Edit(owner);
     auto& session = *GameCore::Congress::Manager::Edit(owner);
     auto& emergencies = *GameCore::Emergency::Manager::Edit(owner);
+    auto& heroes = *GameCore::Game::HeroesManager::Edit(owner);
+    auto& people = *GameCore::Game::GreatPeople::Edit(owner);
+    auto& names = *GameCore::Game::NameManager::Edit(owner);
+    auto& societies = *GameCore::Game::SecretSocietyManager::Edit(owner);
+    auto& history = *GameCore::Game::History::Manager::Edit(owner);
+    GameCore::Game::Capabilities::Manager capabilities;
+    capabilities.Initialize(Capabilities::Rules{{0x82ef2304u, SecretSocieties::capability}});
+    game.capability_manager = &capabilities;
+    heroes.classes[0] = {};
     stats.unit_count = 1;
     game.InitializeGame();
+    heroes.claimants[0] = 2;
+    const auto host_random = rng(f.gameplay);
+    const auto calls = game.gameplay.calls;
+    std::string city_name;
+    check(names.PickWeightedRandomName({"first", "second"}, city_name) && game.gameplay.calls == calls + 1 &&
+          rng(f.gameplay) == host_random, "city naming draws from the attached game");
+    names.MarkCityNamedAsUsed(city_name);
+    societies.CreateSociety(0, {3, 3});
     religion.minimum_faith_next_pantheon = 41;
     session.last_special = 7;
     emergencies.add(1, 3).members = {0};
@@ -752,7 +807,7 @@ void world_reload() {
     eras.ChangePlayerEraScorePerTechBoost(0, 5);
     // Supply scalar bodies at the component record boundaries.
     GameStream stream{game, f, state.pause, f.deals};
-    stream.run = [](S) {};
+    stream.run = [](S step) { check(step != S::heroes, "registered heroes handle post-load"); };
     stream.write = [&](R record, std::ostream& out) {
         if (record == R::religion) Write(out, religion.GetMinimumFaithNextPantheon());
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
@@ -774,6 +829,7 @@ void world_reload() {
             emergencies.add(1, type).members = {0};
         }
         if (record == R::congress) MessageStream::Read(in, session.last_special);
+        if (record == R::heroes) heroes.valid.at(0) = false;
         if (record == R::trade) {
             check(!trade.next_id && !quests.assigned && !stats.GetNumUnitsConstructed(0) &&
                   !eras.GetPlayerEraScorePerTechBoost(0), "reset precedes the first world record");
@@ -795,6 +851,15 @@ void world_reload() {
     bytes << stream;
     bytes.put('!');
     bytes >> stream;
+    check(GameCore::Game::HeroesManager::Edit(owner) == &heroes && heroes.claimants == std::vector<Id>{-1} &&
+          f.grants.hero_manager == &heroes && heroes.handles.size() == 18 && heroes.valid.at(0) &&
+          GameCore::Game::GreatPeople::Get(owner) == &people && people.gameplay == &game.gameplay &&
+          GameCore::Game::NameManager::Get(owner) == &names && names.used.empty() && names.unit_parts.size() == 1 &&
+          GameCore::Game::History::Manager::Get(owner) == &history && eras.live_history == &history &&
+          GameCore::Game::SecretSocietyManager::Get(owner) == &societies && societies.societies.empty() &&
+          old->great_person_points.Empty() && old->diplomatic_visibility_changed.Empty() && old->game_started.Empty() &&
+          !game.GetSignals().great_person_points.Empty() && !game.GetSignals().diplomatic_visibility_changed.Empty() &&
+          !game.GetSignals().game_started.Empty(), "reload keeps service identity and replaces signal subscriptions");
     check(bytes.get() == '!' && GameCore::Trade::Manager::Get(owner) == &trade && trade.next_id == 9 &&
           GameCore::Quests::Manager::Get(owner) == &quests && quests.assigned == 3 &&
           GameCore::Game::Stats::Get(owner) == &stats && stats.GetNumUnitsConstructed(0) == 1 &&

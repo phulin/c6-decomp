@@ -523,7 +523,8 @@ void previews() {
           std::get<Id>(out.housing) == 3 && !out.defense && out.fortification == -1 && !out.air_slots,
           "whole housing and nonpositive defense in fortification description");
     f.roster().culture.acquired[0] = true;
-    GameCore::Game::GreatPeople people{.individuals = {{0, 0, 2}}};
+    GameCore::Game::GreatPeople people;
+    people.individuals = {{0, 0, 2}};
     Score::Eras scores;
     GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
     GreatPeople::GreatGrants grants{f.grants, eras, f.defs};

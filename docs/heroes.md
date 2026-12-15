@@ -9,9 +9,11 @@ The offline comparison below covers saves with no hero class definitions.
 
 ## Bindings
 
-Bind the same stable `GameCore::Game::HeroesManager` to `StartingGrants::hero_manager`,
-`WorldTurnManager::hero_manager` and each `GameCore::Player::TurnManager::hero_manager`.
-Its `world` borrows the city transfer manager. Use the same gameplay RNG and
+Set `state.transfers` before creating components. The default factory creates
+the game-owned manager in slot 26 using the transfer world's identity context.
+Initialization attaches it to the roster. World turns resolve this slot after
+economy. Each `GameCore::Player::TurnManager::hero_manager` should refer to
+the same object. Use the same gameplay RNG and
 turn processor as the world scheduler. Supply dense class indices, resolved
 unit, project, district and Great Work references, era chronology, integer
 properties and allowances. Reset the manager and each player component after
@@ -69,7 +71,7 @@ registered hero player. Supply the same game's history archive for era
 lookups and class hashes in definition order. Leave the pointer empty to
 use the existing player callback. The [stream functions](functions/player_heroes_stream.tsv)
 read directly into live state. They leave the discovery project alone.
-The host still invokes the manager's post-load work separately.
+Game load calls the registered manager after culture and before analysis.
 
 The version 6 writer at `0x269b310` starts with keyed discovery flags and
 the village chance. The constructor at `0x269b610` identifies the next two

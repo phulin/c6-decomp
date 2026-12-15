@@ -7,7 +7,7 @@
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -399,8 +399,6 @@ void components_setup() {
     }};
     f.game.components = &game;
     game.RegisterComponents();
-    GameCore::Game::GreatPeople people;
-    people.classes.resize(2);
     f.culture.works.emplace_back(0, 1, "", 1);
     game.RegisterComponent("Culture", [&] {
         auto c = std::make_unique<GameCore::Game::Culture>();
@@ -420,13 +418,16 @@ void components_setup() {
         component->unit_name = f.w.unit_name;
         return component;
     });
-    using People = Components::GreatPeopleComponent;
+    using People = GameCore::Game::GreatPeople;
     const auto slot = game.great_people_index;
     check(slot < game.factories.size() && game.factories[slot].name == "GreatPeople" &&
           game.great_people_hash == GameCore::Utilities::MakeHash("GreatPeople") &&
           !People::Get(game) && !People::Edit(game), "registered slot before creation");
     People::RegisterComponent(game, "GreatPeople", [&] {
-        return People::CreateComponent(f.game, people);
+        auto people = People::CreateComponent();
+        people->session = &f.game;
+        people->classes.resize(2);
+        return people;
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
@@ -434,10 +435,11 @@ void components_setup() {
     check(archaeology && game.archaeology_index == sites && Sites::Get(game) == archaeology &&
           game.GetComponentByIndex(sites) == archaeology && !archaeology->parent && archaeology->records.size() == 2,
           "the registered game owns the site records");
+    auto& people = *People::Edit(game);
     check(game.great_people_index == slot && People::Get(game) == &people && People::Edit(game) == &people &&
-          !people.parent && people.present.empty(), "replaced factory binds the same manager before initialization");
+          !people.parent && people.present.empty(), "replaced factory owns the manager before initialization");
     f.game.InitializeBaseComponents();
-    check(archaeology->parent == &game && archaeology->records.empty() && f.culture.works.empty() && people.present.size() == 2 &&
+    check(people.parent == &game && archaeology->parent == &game && archaeology->records.empty() && f.culture.works.empty() && people.present.size() == 2 &&
           !f.game.GetSignals().game_era_changed.Empty() && !f.gameplay.calls,
           "ordered registered components initialize the shared worlds");
     archaeology->WriteRecord(5, site, 3, 0, 4, 1);
@@ -653,7 +655,7 @@ void registered_history() {
     game.CreateComponents();
     auto* manager = GameCore::Game::History::Manager::Edit(game);
     check(manager, "registered history owner");
-    manager->Initialize();
+    manager->Initialize(&game);
     GameCore::Game::History::Moment moment{0xcc33031a, 0, site, {{0x4de4292b, 2}}};
     manager->definitions[moment.GetType()] = {};
     manager->HandleMoment(moment);

@@ -1,3 +1,5 @@
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Game/History/Units.hpp"
 
@@ -269,13 +271,15 @@ void formations() {
 
 struct HeroFixture : Fixture {
     CityTransfer::World transfer{cities};
-    GameCore::Game::Instance parent;
+    Simulation::Components::Context hero_context;
+    Simulation::Components::Game parent{hero_context, {}};
     GameCore::Game::HeroesManager heroes{transfer.pressure};
     PlayerEffects::Grants projects{game.players[0]};
     HeroFixture() {
-        heroes.enabled = true;
+        caps.Initialize(Capabilities::Rules{{capability, subscription_capability, 0x82ef2304u}});
         heroes.classes[6].unit = 2;
-        heroes.Initialize(&parent, transfer);
+        heroes.world = &transfer;
+        heroes.Initialize(&parent);
         heroes.players.try_emplace(0, heroes, 0, projects, stats).first->second.Initialize(game.players[0]);
         city.gold.unit_faith.resize(definitions.size());
         define({0x29e380a0, 0xf2084e48, 0xa643863a, 0x8e842ff9, 0x53fde071, 0x25f6750a,

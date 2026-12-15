@@ -3,7 +3,7 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 
@@ -28,22 +28,43 @@ bool Simulation::PlotYield::TimelineEntry::IsValid() const {
     return individual != -1 && person_class != -1 && era != -1;
 }
 
-namespace Simulation::GreatPeople {
+namespace GameCore::Game {
 
-// Linux XP2 RVA 0x29ce530
-Timeline::Timeline() : archive_id(GameCore::Player::ComponentID{-1, 7, 0}.GetBits()) {}
-
+// Linux XP2 RVA 0x29ce140
+const GreatPeople* GreatPeople::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const GreatPeople*>(game.GetComponentByIndex(game.great_people_index));
 }
 
-namespace GameCore::Game {
+GreatPeople* GreatPeople::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<GreatPeople*>(game.EditComponentByIndex(game.great_people_index));
+}
 
 // Linux XP2 RVA 0x29ce160
 GreatPeople& GreatPeople::Edit() {
     auto* registry = GetInstance().components;
-    auto* people = registry ? Simulation::Components::GreatPeopleComponent::Edit(*registry) : nullptr;
+    auto* people = registry ? Edit(*registry) : nullptr;
     if (!people) throw std::logic_error("missing game great people component");
     return *people;
 }
+
+// Linux XP2 RVA 0x29ce180
+void GreatPeople::RegisterComponent(Simulation::Components::Game& game, const char* name,
+                                    Simulation::Components::Factory factory) {
+    game.great_people_index = game.RegisterComponent(name, std::move(factory));
+    game.great_people_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x29ce200
+std::unique_ptr<GreatPeople> GreatPeople::CreateComponent() {
+    return std::make_unique<GreatPeople>();
+}
+
+// Linux XP2 RVA 0x29ce530
+GreatPeople::GreatPeople() : archive_id(GameCore::Player::ComponentID{-1, 7, 0}.GetBits()) {}
+
+// Linux XP2 RVA 0x29ce810
+// Linux XP2 RVA 0x29ce8a0
+GreatPeople::~GreatPeople() = default;
 
 void GreatPeople::LoadIndividuals(const Simulation::GreatPeople::Individuals& definitions, std::function<bool(Simulation::GreatPeople::Int)> has_birth_modifiers) {
     individuals.clear();
@@ -395,7 +416,7 @@ void GreatPeoplePoints::SetPointsTotal(Simulation::GreatPeople::Int type, Simula
     totals[type] = amount;
     const auto delta = amount - old;
     if (game.points_changed) game.points_changed(player->id, type, amount, delta);
-    if (game.parent) game.parent->GetSignals().great_person_points.Emit(this, type, amount, delta);
+    if (game.session) game.session->GetSignals().great_person_points.Emit(this, type, amount, delta);
     else if (game.has_game) game.OnGreatPersonPointsChanged(this, type, amount, delta);
     if (game.report_points) game.report_points(player->id);
 }
@@ -680,7 +701,7 @@ Simulation::GreatPeople::Entry GreatPeople::RollNewPerson(Simulation::GreatPeopl
     }
     if (candidates.empty()) return Simulation::GreatPeople::NewTimelineEntry();
     if (!gameplay) throw std::logic_error("missing Great People gameplay RNG");
-    auto& stream = parent && &parent->gameplay == gameplay ? Simulation::Initialization::EditGameplay(*parent) : *gameplay;
+    auto& stream = session && &session->gameplay == gameplay ? Simulation::Initialization::EditGameplay(*session) : *gameplay;
     const auto person = Simulation::GreatPeople::ChooseAtRandom(candidates, stream);
     const auto actual = GetClassOfIndividual(person);
     if (actual == Simulation::GreatPeople::none) return Simulation::GreatPeople::NewTimelineEntry();
@@ -726,13 +747,13 @@ void GreatPeople::OnPlayerEraChanged(Simulation::GreatPeople::Int player, Simula
 // Linux XP2 RVA 0x29ce8e0
 void GreatPeople::SubscribeToSignals(bool has_game_eras) {
     listeners.Clear();
-    if (!parent) return;
-    auto& events = parent->GetSignals();
+    if (!session) return;
+    auto& events = session->GetSignals();
     listeners.points = events.great_person_points.Subscribe(
         [this](GameCore::Player::GreatPeoplePoints* owner, Simulation::GreatPeople::Int type, Simulation::GreatPeople::Q8 total, Simulation::GreatPeople::Q8 delta) {
             OnGreatPersonPointsChanged(owner, type, total, delta);
         });
-    if (has_game_eras) {
+    if (parent ? parent->GetComponentByName("GameEras") != nullptr : has_game_eras) {
         listeners.game_era = events.game_era_changed.Subscribe(
             [this](Simulation::GreatPeople::Int previous, Simulation::GreatPeople::Int next) { OnGameEraChanged(previous, next); });
     } else {
@@ -745,8 +766,14 @@ void GreatPeople::SubscribeToSignals(bool has_game_eras) {
 void GreatPeople::UnsubscribeFromSignals() { listeners.Clear(); }
 
 // Linux XP2 RVA 0x29ce8c0
+void GreatPeople::Initialize(GameCore::Game::IInstance* owner) {
+    parent = owner;
+    auto* registry = static_cast<Simulation::Components::Game*>(owner);
+    Initialize(registry && registry->state ? &registry->state->game : session, false);
+}
+
 void GreatPeople::Initialize(Simulation::Initialization::Initializer* game, bool has_game_eras) {
-    parent = game;
+    session = game;
     has_game = game != nullptr;
     gameplay = game ? &game->gameplay : nullptr;
     Reset();
@@ -1083,48 +1110,6 @@ void GreatPeople::CheckLapsedClaims() {
             }
         }
     }
-}
-
-// XP2 pending 0x29ce810
-// XP2 pending 0x29ce8a0
-void GreatPeople::Destruct() {
-    /* XP2 assembly
-    0x29ce810: push   rbx
-    0x29ce811: mov    rbx,rdi
-    0x29ce814: mov    rax,QWORD PTR [rip+0x114a45d]        # 3b18c78 <vtable for GameCore::Game::GreatPeople+0x49328>
-    0x29ce81b: add    rax,0x10
-    0x29ce81f: mov    QWORD PTR [rbx],rax
-    0x29ce822: lea    rdi,[rbx+0x1a8]
-    0x29ce829: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29ce82e: lea    rdi,[rbx+0x198]
-    0x29ce835: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29ce83a: lea    rdi,[rbx+0x188]
-    0x29ce841: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29ce846: lea    rdi,[rbx+0x158]
-    0x29ce84d: call   1f53c30 <FAutoVariable<eastl::vector<GameCore::Game::GreatPeople::GuaranteeEntry, eastl::allocator>, GameCore::Game::GreatPeople>::~FAutoVariable()@plt>
-    0x29ce852: lea    rdi,[rbx+0x128]
-    0x29ce859: call   1ee99c0 <FAutoVariable<eastl::vector<GameCore::Game::GreatPeople::RejectionEntry, eastl::allocator>, GameCore::Game::GreatPeople>::~FAutoVariable()@plt>
-    0x29ce85e: lea    rdi,[rbx+0xf8]
-    0x29ce865: call   1e9ab10 <FAutoVariable<eastl::vector<GameCore::Game::GreatPeople::TimelineEntry, eastl::allocator>, GameCore::Game::GreatPeople>::~FAutoVariable()@plt>
-    0x29ce86a: lea    rdi,[rbx+0xc8]
-    0x29ce871: call   1e9ab10 <FAutoVariable<eastl::vector<GameCore::Game::GreatPeople::TimelineEntry, eastl::allocator>, GameCore::Game::GreatPeople>::~FAutoVariable()@plt>
-    0x29ce876: lea    rdi,[rbx+0xb0]
-    0x29ce87d: call   1f88670 <FAutoVariable<bool, GameCore::Game::GreatPeople>::~FAutoVariable()@plt>
-    0x29ce882: lea    rdi,[rbx+0x18]
-    0x29ce886: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x29ce88b: mov    rdi,rbx
-    0x29ce88e: pop    rbx
-    0x29ce88f: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x29ce8a0: push   rbx
-    0x29ce8a1: mov    rbx,rdi
-    0x29ce8a4: call   1fb4e30 <GameCore::Game::GreatPeople::~GreatPeople()@plt>
-    0x29ce8a9: mov    rdi,rbx
-    0x29ce8ac: pop    rbx
-    0x29ce8ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ce810);
 }
 
 // XP2 pending 0x29ceaa0

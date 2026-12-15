@@ -36,7 +36,6 @@
 #include "GameEffects/Effects/GrantCityOwnerInfluenceTokenWonder.hpp"
 
 #include "GameCore/Game/Archaeology.hpp"
-#include "GameCore/Game/Culture.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"

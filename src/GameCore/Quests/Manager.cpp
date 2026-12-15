@@ -19,7 +19,7 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
@@ -212,7 +212,7 @@ void Manager::Initialize(GameCore::Game::IInstance* owner) {
             culture = &game.graphs->culture;
         }
         if (game.map) map = game.map;
-        if (auto* live = Simulation::Components::GreatPeopleComponent::Get(*registry)) {
+        if (auto* live = GameCore::Game::GreatPeople::Get(*registry)) {
             people = live;
             eras = live->eras;
         }
@@ -417,7 +417,7 @@ void Logic::TriggerCivicBoost::SubscribeToSignals_Impl(Manager& manager) {
 // Linux XP2 RVA 0x2c96c40
 void Logic::RecruitGreatPersonClass::SubscribeToSignals_Impl(Manager& manager) {
     auto* live = manager.game_signals();
-    if (!live && manager.people && manager.people->parent) live = manager.people->parent->signals.get();
+    if (!live && manager.people && manager.people->session) live = manager.people->session->signals.get();
     if (live) {
         m_OnGreatPersonCreated = live->great_person_created.SubscribeHandle(
             [&manager](const GameCore::Unit::Instance* unit, int, int, int) {

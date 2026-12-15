@@ -1300,7 +1300,9 @@ void GreatPersonTargets(World& w, BehaviorTree& tree, NodeDefinition& node,
     Simulation::CityTransfer::World world{w.cities};
     Simulation::CityTransfer::Player owner{world, 0};
     Simulation::CityTransfer::Roster roster{owner};
-    GameCore::Game::GreatPeople people{.classes = {{.unit = 0}}, .individuals = {{0, 0, 1}}};
+    GameCore::Game::GreatPeople people;
+    people.classes = {{.unit = 0}};
+    people.individuals = {{0, 0, 1}};
     Simulation::Relics::Rules rules;
     Simulation::Relics::Culture culture{w.gameplay, rules};
     Simulation::GreatPeople::GreatActivation activation{people, w.cities, culture};

@@ -2,6 +2,7 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
@@ -1795,10 +1796,10 @@ Instance* Placement::Create(Simulation::FoundCity::Id owner, const Simulation::F
     auto* city = Create(owner, params);
     if (!city) return nullptr;
     std::string name = params.name;
-    if (!name.empty()) {
-        if (mark_name) mark_name(name);
-    } else if (generate_name) {
-        name = generate_name(owner, params.capital, location);
+    auto* names = grants.game.components ? GameCore::Game::NameManager::Edit(*grants.game.components) : nullptr;
+    if (names && names->parent) {
+        if (name.empty()) names->GenerateCityName(owner, params.capital, location, name);
+        else names->MarkCityNamedAsUsed(name);
     }
     SetName(*city, name.c_str());
     auto& player = players.at(owner);

@@ -444,8 +444,6 @@ int main() {
     }
 }
 
-// XP2 test 0x29ce810 GreatPeople::~GreatPeople
-// XP2 test 0x29ce8a0 GreatPeople::~GreatPeople
 // XP2 test 0x29ceaa0 GreatPeople::InitializeLogging
 // XP2 test 0x29d0d70 GreatPeople::GetEarnConditionsText
 // XP2 test 0x29d0e10 GreatPeople::GetActionNameText

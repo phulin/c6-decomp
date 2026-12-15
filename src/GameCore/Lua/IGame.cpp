@@ -1,3 +1,4 @@
+#include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Lua/IBarbarianTribes.hpp"
@@ -15,7 +16,7 @@
 #include "GameCore/Lua/IGameGreatPeople.hpp"
 #include "GameCore/Lua/IGameFalloutManager.hpp"
 #include "GameCore/Lua/IGameReligion.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -117,7 +118,7 @@ int32_t IGame::lGetTradeManager(lua_State* L) {
 int32_t IGame::lGetGreatPeople(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    auto* component = game->components ? Simulation::Components::GreatPeopleComponent::Edit(*game->components) : nullptr;
+    auto* component = game->components ? GameCore::Game::GreatPeople::Edit(*game->components) : nullptr;
     IGameGreatPeople::Push(L, component);
     return 1;
 }
@@ -151,7 +152,7 @@ int32_t IGame::lGetFalloutManager(lua_State* L) {
 int32_t IGame::lGetHeroesManager(lua_State* L) {
     auto* game = GetInstance(L, 1);
     if (!game) return 0;
-    IGameHeroesManager::Push(L, game->components ? Simulation::Components::HeroesComponent::Edit(*game->components) : nullptr);
+    IGameHeroesManager::Push(L, game->components ? GameCore::Game::HeroesManager::Edit(*game->components) : nullptr);
     return 1;
 }
 

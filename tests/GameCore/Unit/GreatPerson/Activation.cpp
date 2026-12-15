@@ -44,7 +44,7 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     init::StartingGrants units{setup, techs, civics, policies, faith, *this, *this};
     GameCore::Game::Religion religion{map, *this};
     GameCore::City::Placement world{units, religion};
-    GameCore::Game::GreatPeople people{.classes = {{.unit = 0, .district = 0}}, .individuals = {{0, 0, 2}}};
+    GameCore::Game::GreatPeople people;
     Score::Eras scores;
     GameCore::Game::Eras eras{setup, people, techs, civics, scores};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
@@ -63,6 +63,8 @@ struct Fixture : init::Effects, rel::Effects, rel::FoundingEffects, Simulation::
     std::vector<ops::Event> events;
 
     explicit Fixture(int height = 10) : map(12, height, true, false) {
+        people.classes = {{.unit = 0, .district = 0}};
+        people.individuals = {{0, 0, 2}};
         gameplay.Initialize(123);
         config.slots[0].level = init::major;
         setup.players[0].location = here;

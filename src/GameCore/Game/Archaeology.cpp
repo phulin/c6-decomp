@@ -5,7 +5,6 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Game/Culture.hpp"
 #include "GameCore/Definition/Utility.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatWork.hpp"

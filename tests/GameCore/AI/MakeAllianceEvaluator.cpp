@@ -123,7 +123,7 @@ void TestDiplomaticAllianceEvaluators() {
     game.capability_manager = &capabilities;
     game.processor.local_player = -1;
     auto societies = GameCore::Game::SecretSocietyManager::CreateComponent();
-    societies->parent = &game;
+    societies->session = &game;
     societies->societies.emplace_back(0).members = {0, 1};
     active.components.society_index = active.components.GetComponentCount();
     active.components.AddComponent(std::move(societies), "SecretSocietyManager");

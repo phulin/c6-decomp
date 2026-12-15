@@ -13,6 +13,7 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/History/Stream.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/PropertyStream.hpp"
@@ -274,7 +275,9 @@ void post_load(GameStream& stream) {
         else stream.run(RestoreStep::techs);
         stream.run(RestoreStep::culture);
     }
-    stream.run(RestoreStep::heroes);
+    auto* heroes = game.components ? GameCore::Game::HeroesManager::Edit(*game.components) : nullptr;
+    if (heroes) heroes->InitializePostLoad();
+    else stream.run(RestoreStep::heroes);
     if (game.components && game.components->analysis) game.components->EditAnalysisManager().InitializePostLoad();
     else stream.run(RestoreStep::analysis);
     for (auto id : game.GetWasEverAlive()) game.GetPlayer(id)->InitializePostLoad();

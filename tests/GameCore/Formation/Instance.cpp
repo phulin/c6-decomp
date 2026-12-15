@@ -58,7 +58,7 @@
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/SavingType.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Definition/PlotEvalCondition.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
@@ -6688,10 +6688,10 @@ void cityStateOpening(int monumentCulture) {
     check(f.gameplay.calls == 128, "separate diplomacy setup from opening-turn draws");
     const auto beforeTurn = f.gameplay;
     Components::Context parent;
-    GameCore::Game::GreatPeople people;
     Components::Game components{parent, {}};
     components.great_people_index = components.GetComponentCount();
-    components.AddComponent(Components::GreatPeopleComponent::CreateComponent(f.game, people), "GameGreatPeople");
+    components.AddComponent(GameCore::Game::GreatPeople::CreateComponent(), "GreatPeople");
+    auto& people = *GameCore::Game::GreatPeople::Edit(components);
     components.unit_upgrade_index = components.GetComponentCount();
     components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(f.lifetime, f.training, f.live,
         f.climate, f, f, [&](auto& u) -> GameCore::Unit::Experience& { return f.xp(u); }), "UnitUpgrade");

@@ -96,7 +96,8 @@ void lifecycle() {
     check(empty.str() == words({2, 0, 0}), "initial counter and list");
     f.game.components = &registry;
     f.game.InitializeBaseComponents();
-    check(f.ages.live_history == manager && f.keys.size() == 2, "component initialization");
+    check(manager->parent == &registry && f.ages.live_history == manager && f.keys.size() == 2,
+          "component initialization attaches the native game parent");
     manager->definitions[0xca271f14].era_score = 1;
     f.relations.SetHasMet(0, 1, 1);
     f.relations.SetHasMet(0, 2, 1);

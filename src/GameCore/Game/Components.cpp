@@ -31,6 +31,8 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include <cstring>
@@ -54,7 +56,7 @@
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "GameCore/Player/Religion.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -626,29 +628,6 @@ Id Game::RegisterComponent(const char* name, Factory create) {
     return Install(factories, name, std::move(create));
 }
 
-// Linux XP2 RVA 0x29ce140
-const GameCore::Game::GreatPeople* GreatPeopleComponent::Get(const Game& game) {
-    const auto* component = dynamic_cast<const GreatPeopleComponent*>(game.GetComponentByIndex(game.great_people_index));
-    return component ? &component->people : nullptr;
-}
-
-GameCore::Game::GreatPeople* GreatPeopleComponent::Edit(Game& game) {
-    auto* component = dynamic_cast<GreatPeopleComponent*>(game.EditComponentByIndex(game.great_people_index));
-    return component ? &component->people : nullptr;
-}
-
-// Linux XP2 RVA 0x29ce180
-void GreatPeopleComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.great_people_index = game.RegisterComponent(name, std::move(factory));
-    game.great_people_hash = GameCore::Utilities::MakeHash(name);
-}
-
-// Linux XP2 RVA 0x29ce200
-std::unique_ptr<GreatPeopleComponent> GreatPeopleComponent::CreateComponent(
-        Initialization::Initializer& game, GameCore::Game::GreatPeople& people) {
-    return std::make_unique<GreatPeopleComponent>(game, people);
-}
-
 // Linux XP2 RVA 0x2660e50
 void Game::RegisterComponents() {
     EditParent().RegisterComponents(0xbd0269dd);
@@ -692,8 +671,15 @@ void Instance::RegisterComponents() {
             };
             GameCore::Game::Culture::RegisterComponent(*this, name, std::move(create));
         }
-        else if (std::string_view{name} == "NameManager")
-            GameCore::Game::NameManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "NameManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->transfers || !state->names)
+                    throw std::logic_error("NameManager requires city placement and name definitions");
+                return GameCore::Game::NameManager::CreateComponent(state->transfers->cities, *state->names);
+            };
+            GameCore::Game::NameManager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "BoostManager") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = &GameCore::Boost::Manager::CreateComponent;
@@ -770,8 +756,11 @@ void Instance::RegisterComponents() {
             };
             GameCore::Game::Archaeology::RegisterComponent(*this, name, std::move(create));
         }
-        else if (std::string_view{name} == "GreatPeople")
-            Simulation::Components::GreatPeopleComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "GreatPeople") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Game::GreatPeople::CreateComponent;
+            GameCore::Game::GreatPeople::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "CityOperations") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = &GameCore::City::Operations::Manager::CreateComponent;
@@ -817,10 +806,22 @@ void Instance::RegisterComponents() {
             };
             GameCore::Game::RandomEvents::RegisterComponent(*this, name, std::move(create));
         }
-        else if (std::string_view{name} == "HistoryManager")
-            GameCore::Game::History::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "SecretSocietyManager")
-            GameCore::Game::SecretSocietyManager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "HistoryManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                auto* eras = GameCore::Game::Eras::Edit(*this);
+                if (!state || !eras || !state->history_cities || !state->history_relations)
+                    throw std::logic_error("HistoryManager requires eras, city and diplomatic queries");
+                return GameCore::Game::History::Manager::CreateComponent(*eras, *state->history_cities,
+                    *state->history_relations, state->default_variants);
+            };
+            GameCore::Game::History::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "SecretSocietyManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Game::SecretSocietyManager::CreateComponent;
+            GameCore::Game::SecretSocietyManager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "BehaviorTreeFactory")
             behavior_tree_factory_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameEconomic") {
@@ -873,7 +874,7 @@ void Instance::RegisterComponents() {
         else if (std::string_view{name} == "GameEras") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = [this] {
-                auto* people = Simulation::Components::GreatPeopleComponent::Edit(*this);
+                auto* people = GameCore::Game::GreatPeople::Edit(*this);
                 if (!state || !people) throw std::logic_error("GameEras requires GreatPeople");
                 return GameCore::Game::Eras::CreateComponent(state->game, *people, state->game.graphs);
             };
@@ -893,8 +894,17 @@ void Instance::RegisterComponents() {
             if (!create) create = &GameCore::Congress::Manager::CreateComponent;
             GameCore::Congress::Manager::RegisterComponent(*this, name, std::move(create));
         }
-        else if (std::string_view{name} == "HeroesManager")
-            Simulation::Components::HeroesComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "HeroesManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->transfers)
+                    throw std::logic_error("HeroesManager requires city transfers");
+                auto manager = GameCore::Game::HeroesManager::CreateComponent(state->transfers->pressure);
+                manager->world = state->transfers;
+                return manager;
+            };
+            GameCore::Game::HeroesManager::RegisterComponent(*this, name, std::move(create));
+        }
         else RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
     }
     for (const char* name : {

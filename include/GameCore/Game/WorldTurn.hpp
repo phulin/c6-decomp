@@ -22,22 +22,3 @@ struct IInstance : Simulation::Components::CoreComponent<GameCore::Map::IInstanc
 };
 
 } // namespace GameCore::Map::Component
-
-namespace Simulation::Components {
-
-// The host supplies the hero manager, definitions and subscriptions.
-template<class T> struct ManagerBinding : Component {
-    T& manager;
-    explicit ManagerBinding(T& manager) : manager(manager) {}
-};
-
-struct HeroesComponent final : ManagerBinding<GameCore::Game::HeroesManager> {
-    using ManagerBinding::ManagerBinding;
-    void Initialize() override;
-    void InitializePostLoad() override;
-    void Uninitialize() override;
-    static GameCore::Game::HeroesManager* Edit(Game&);
-    static void RegisterComponent(Game&, const char*, Factory);
-};
-
-} // namespace Simulation::Components

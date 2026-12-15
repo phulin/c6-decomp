@@ -14,10 +14,10 @@ rva	implementation	test	status	limits
 0x242f9e0	GameCore::Game::GreatPeople::IndividualAt	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Dense definitions.
 0x2869e40	GameCore::Game::GreatPeople::FindIndividual	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Reverse scan for equal hashes in insertion order.
 0x29581b0	GameCore::Game::GreatPeople::GetIndividualTypeIndex	tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Individual hash supplied with each definition.
-0x29ce140	Simulation::Components::GreatPeopleComponent::Get	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local registration slot.
+0x29ce140	GameCore::Game::GreatPeople::Get	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local registration slot with checked dynamic type.
 0x29ce160	GameCore::Game::GreatPeople::Edit	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Active game registration slot. Missing component throws in the simulator.
-0x29ce180	Simulation::Components::GreatPeopleComponent::RegisterComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Host supplies the factory.
-0x29ce200	Simulation::Components::GreatPeopleComponent::CreateComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Allocates a component bound to the shared manager.
+0x29ce180	GameCore::Game::GreatPeople::RegisterComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Game-local index and hash with a typed default factory.
+0x29ce200	GameCore::Game::GreatPeople::CreateComponent	tests/GameCore/Game/Archaeology.cpp components_setup	implemented	The registry owns the timeline and listeners. Definitions and player views are supplied.
 0x29ce270	Simulation::GreatPeople::NewTimelineEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty timeline row.
 0x29ce290	Simulation::GreatPeople::NewTimelineEntry	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Supplied individual, class, era and cost.
 0x29ce430	Simulation::GreatPeople::Rejection::Rejection	tests/GameCore/Game/GreatPeople/Grants.cpp records	implemented	Empty row.

@@ -1,8 +1,8 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "XP2/Types.hpp"
 
-#include "Simulation/Component.hpp"
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"
 
@@ -40,7 +40,7 @@ NameCatalog LoadNameCatalog(const Rules::Catalog&);
 
 namespace GameCore::Game {
 
-struct NameManager final : Simulation::Components::Component {
+struct NameManager final : GameCore::Game::Component::IInstance {
     using Names = std::vector<std::string>;
     using Key = Simulation::Components::NameCatalog::Key;
 
@@ -52,11 +52,9 @@ struct NameManager final : Simulation::Components::Component {
     Names used;
     std::vector<std::pair<Simulation::Components::Hash, std::string>> unit_parts;
 
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* = nullptr) override;
     void Uninitialize() override;
     void Reset();
-    // Both this manager and its catalog must outlive the founding callbacks.
-    void BindFounding();
     void GenerateCityName(Simulation::Components::Id owner, bool capital, Simulation::PlotCoord location, std::string& name);
     bool GenerateCityName(const Key& civilization, const Key& leader, const Key& continent,
                           bool capital, Simulation::Components::Id depth, std::string& name);

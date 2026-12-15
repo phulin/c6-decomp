@@ -1,29 +1,12 @@
 #include "GameCore/Game/WorldTurn.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "Simulation/TurnEffects.hpp"
-#include "GameCore/Game/HeroesManager.hpp"
-#include "GameCore/Context/Globals.hpp"
 
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
 #include <stdexcept>
-
-namespace Simulation::Components {
-
-void HeroesComponent::Initialize() {
-    if (manager.world) manager.Initialize(GameCore::Context::Globals::EditGame(), *manager.world);
-}
-
-void HeroesComponent::InitializePostLoad() {
-    if (manager.world) manager.InitializePostLoad();
-}
-
-void HeroesComponent::Uninitialize() { manager.Uninitialize(); }
-
-}
 
 namespace GameCore::Map::Component {
 
@@ -34,22 +17,6 @@ void IInstance::DoTurn() {}
 void IInstance::Update() {}
 
 } // namespace GameCore::Map::Component
-
-namespace Simulation::Components {
-
-// Linux XP2 RVA 0x2654b80
-GameCore::Game::HeroesManager* HeroesComponent::Edit(Game& game) {
-    auto* slot = dynamic_cast<HeroesComponent*>(game.EditComponentByIndex(game.heroes_index));
-    return slot ? &slot->manager : nullptr;
-}
-
-// Linux XP2 RVA 0x2654ba0
-void HeroesComponent::RegisterComponent(Game& game, const char* name, Factory factory) {
-    game.heroes_index = game.RegisterComponent(name, std::move(factory));
-    game.heroes_hash = GameCore::Utilities::MakeHash(name);
-}
-
-} // namespace Simulation::Components
 
 namespace Simulation::Initialization {
 

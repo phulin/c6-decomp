@@ -95,7 +95,7 @@ struct Fixture : Test::ConstructionFixture {
         caps.Initialize(Capabilities::Rules{{capability}});
         orders.alive = game.lists.alive;
         orders.BindGame(game);
-        m.parent = &game;
+        m.session = &game;
         m.rules = &rules;
         m.plots = &yields;
         m.relations = &relations;
@@ -123,7 +123,7 @@ void component() {
             auto manager = GameCore::Game::SecretSocietyManager::CreateComponent();
             check(!manager->GetParent() && manager->societies.empty() && manager->archive_id == 0x59ffff,
                   "manager defaults");
-            manager->parent = &f.game;
+            manager->session = &f.game;
             return manager;
         });
         registry.resolve_map = Simulation::Test::MapFactory;
@@ -131,8 +131,8 @@ void component() {
         auto* manager = GameCore::Game::SecretSocietyManager::Edit(registry);
         check(manager && GameCore::Game::SecretSocietyManager::Get(registry) == manager && manager->EditParent() == &f.game &&
               manager->GetParent() == &f.game && registry.factories.size() == 34, "registry identity");
-        manager->Initialize();
-        check(!signals.governor_appointed.Empty() && !signals.game_era_changed.Empty() &&
+        manager->Initialize(&registry);
+        check(manager->parent == &registry && !signals.governor_appointed.Empty() && !signals.game_era_changed.Empty() &&
               !signals.find_wonder.Empty() && !signals.improvement_destroyed_by_unit.Empty() &&
               !signals.gave_influence_token.Empty() && !signals.unit_trigger_goody_hut.Empty() &&
               !signals.diplomatic_visibility_changed.Empty(), "seven subscriptions");
@@ -175,7 +175,7 @@ void lifecycle() {
     f.game.capability_manager = nullptr;
     m.Initialize();
     check(!m.IsActive() && s.find_wonder.Empty() && !m.IsAllowedToUse(0), "disabled capability");
-    m.parent = nullptr;
+    m.session = nullptr;
     m.CreateSociety(0, origin);
     m.SubscribeToSignals();
     check(m.societies.empty() && s.find_wonder.Empty(), "detached manager");
@@ -299,7 +299,7 @@ void requirements() {
     Manager::RegisterComponent(components, "SecretSocietyManager", Manager::CreateComponent);
     components.AddComponent(Manager::CreateComponent(), "SecretSocietyManager");
     auto& manager = *Manager::Edit(components);
-    manager.parent = &f.game;
+    manager.session = &f.game;
     manager.relations = &f.relations;
     manager.definitions = f.m.definitions;
     manager.governors = f.m.governors;
@@ -626,6 +626,5 @@ int main() {
 // XP2 test 0x2dd0610 SecretSociety::SecretSociety
 // XP2 test 0x2dd0940 SecretSociety::operator=
 
-// XP2 test 0x2dcc240 SecretSocietyManager::~SecretSocietyManager
 // XP2 test 0x2dcc690 SecretSocietyManager::InitializeLogging
 // XP2 test 0x2dccf70 SecretSocietyManager::LogEvent

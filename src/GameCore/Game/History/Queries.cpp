@@ -43,13 +43,6 @@ std::unique_ptr<Manager> Manager::CreateComponent(GameCore::Game::Eras& world,
     return manager;
 }
 
-// Local adapter for component initialization. A standalone manager can take
-// the shared variant manager directly through Initialize(VariantKeys&).
-void Manager::Initialize() {
-    if (!keys) throw std::logic_error("missing history variant keys");
-    Initialize(*keys);
-}
-
 // Linux XP2 RVA 0x29db0d0
 const Simulation::Initialization::Initializer* Manager::GetParent() const { return &eras.game; }
 

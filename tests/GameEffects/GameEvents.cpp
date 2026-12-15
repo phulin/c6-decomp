@@ -232,7 +232,8 @@ void annexation() {
 
 void activation() {
     HookFixture f;
-    GameCore::Game::GreatPeople people{.individuals = {{0, 0}}};
+    GameCore::Game::GreatPeople people;
+    people.individuals = {{0, 0}};
     Relics::Rules rules;
     Relics::Culture culture{f.gameplay, rules, 31};
     GreatPeople::GreatActivation state{people, f.cities, culture};
@@ -411,7 +412,8 @@ void registration() {
     auto& player = f.game.players[0];
     player.ever_alive = true;
     GameEventHandler::Movement moved;
-    GameCore::Game::GreatPeople people{.individuals = {{0, 0}}};
+    GameCore::Game::GreatPeople people;
+    people.individuals = {{0, 0}};
     Relics::Rules rules;
     Relics::Culture culture{f.gameplay, rules, 31};
     GreatPeople::GreatActivation activation{people, f.cities, culture};

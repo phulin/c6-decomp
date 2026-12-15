@@ -1,6 +1,6 @@
 # Secret societies
 
-The [39 function records](functions/secret_societies.tsv) cover the XP2
+The [function records](functions/secret_societies.tsv) cover the XP2
 component, discovery, membership and seven game signals. The Linux research
 in `c6-re/evidence/linux/tribal-village-boost-resolved.txt` covers the
 village listener. The other branches and constants come from the pinned
@@ -11,9 +11,10 @@ no recorded or live comparison for this mode.
 
 ## Bindings
 
-The XP2 component name is `SecretSocietyManager`. Set the manager's
-`parent` to the initializer and bind its capability manager before
-`Initialize`. Capability `0x3d643d2e` enables the seven listeners.
+The game owns `SecretSocietyManager` in slot 23. Bind the session's
+capability manager before initialization. The manager resolves the
+game session and the registered diplomatic relations when it attaches.
+Standalone tests can set `session` directly. Capability `0x3d643d2e` enables the seven listeners.
 Multiplayer accepts human allowances 1 and 2 and bypasses this check for
 other players. Single player requires allowance 1 unless the local player
 is absent. Changes in allowance affect membership queries immediately.
@@ -22,8 +23,8 @@ subscriptions. Uninitialize also disconnects the listeners.
 
 Supply society definitions in collection order, leaving absent rows empty.
 Bind `rules` to the [governor rules](governors.md), `plots` to the
-continent layer in the plot yield rules and `relations` to the contact
-manager's diplomatic relations. Bind the game signals' builder or set
+continent layer in the plot yield rules and, for standalone use,
+`relations` to the contact manager's diplomatic relations. Bind the game signals' builder or set
 `camp` directly. Call `EnvoyOrders::BindGame` to share the influence
 manager and dispatch token changes. The manager reads each major's
 `governors` binding or its active upkeep. Set each player's

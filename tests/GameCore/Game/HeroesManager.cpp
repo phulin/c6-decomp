@@ -117,8 +117,10 @@ void test_hero() {
 }
 struct Fixture : Test::ConstructionFixture {
     CityTransfer::World transfer{cities};
-    GameCore::Game::Instance parent;
-    GameCore::Game::HeroesManager m{transfer.pressure};
+    Components::Context context;
+    Components::Game parent{context, {}};
+    std::unique_ptr<GameCore::Game::HeroesManager> manager = GameCore::Game::HeroesManager::CreateComponent(transfer.pressure);
+    GameCore::Game::HeroesManager& m = *manager;
     PlayerEffects::Grants projects{game.players[0]}, other_projects{game.players[1]};
     GameCore::Player::Congress congress{};
     std::array<Stats::UnitDefinition, 4> definitions{};
@@ -192,7 +194,7 @@ struct Fixture : Test::ConstructionFixture {
         cities.plots[map.GetPlotIndex(city.GetLocation())].purchased = city.key;
         gameplay.Initialize(1);
         cities.yield_rules = &yields;
-        m.Initialize(&parent, transfer);
+        m.Initialize(&parent);
         owner.Initialize(game.players[0]);
         other_player.Initialize(game.players[1]);
     }
@@ -200,16 +202,16 @@ struct Fixture : Test::ConstructionFixture {
 
 void test_placement() {
     Fixture f;
-    Components::Context context;
-    Components::Game registry{context, {}};
-    f.parent.components = f.game.components = &registry;
+    auto& registry = f.parent;
+    GameCore::Game::Instance active;
+    active.components = f.game.components = &registry;
     struct Restore {
         GameCore::Game::Instance* saved = GameCore::Context::Globals::GetGame();
         ~Restore() { GameCore::Context::Globals::ms_pkCurrentGame = saved; }
     } restore;
-    GameCore::Context::Globals::ms_pkCurrentGame = &f.parent;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
     registry.heroes_index = registry.GetComponentCount();
-    registry.AddComponent(std::make_unique<Components::HeroesComponent>(f.m), "GameHeroesManager");
+    registry.AddComponent(std::move(f.manager), "HeroesManager");
     const auto& manager = GameCore::Game::HeroesManager::Get();
     check(&manager == &f.m && !manager.IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes(0)) &&
           !manager.IsHeroUnitSpawnAtHolySite(GameCore::UnitTypes(-1)), "registered manager and constant placement gate");
@@ -243,7 +245,10 @@ void test_placement() {
     catch (const std::logic_error&) { rejected = true; }
     check(rejected && f.grants.State(0).units.empty() && !f.gameplay.calls,
           "creation checks the hero manager even after finding a religion, before allocation");
-    f.parent.components = f.game.components = nullptr;
+    f.game.components = nullptr;
+    registry.live.clear();
+    check(!f.grants.hero_manager && f.game.GetSignals().game_started.Empty(),
+          "destroying a live manager unbinds the roster and game-start listener");
 }
 
 void test_construction() {
@@ -263,11 +268,12 @@ void test_construction() {
           p.claims.empty() && p.order.empty(), "player constructor leaves vectors empty");
     manager->classes[0].unit = 0;
     manager->enabled = true;
-    manager->Initialize(nullptr, f.transfer);
+    manager->world = &f.transfer;
+    manager->Initialize(nullptr);
     check(!manager->GetParent() && !manager->EditParent() && manager->handles.empty() &&
           !manager->CreateHero(0, 0, f.city.GetLocation(), 0) && !f.city.properties.contains(0x64a77ab9),
           "a missing game parent prevents subscriptions and claims");
-    manager->Initialize(&f.parent, f.transfer);
+    manager->Initialize(&f.parent);
     check(manager->GetParent() == &f.parent && manager->EditParent() == &f.parent,
           "game component accessors borrow the initialized parent");
     p.Initialize(f.game.players[0]);
@@ -426,12 +432,12 @@ void test_lifecycle() {
           s.unit_property_changed.Empty() && s.gave_influence_token.Empty() && s.combat_occurred.Empty(),
           "teardown clears arrays and releases subscriptions");
     m.enabled = false;
-    m.Initialize(&f.parent, f.transfer);
+    m.Initialize(&f.parent);
     p.Initialize(player);
     check(!p.hut_chance && p.discovered.size() == 4 && s.player_initialized.Empty() &&
           s.find_wonder.Empty(), "disabled initialization still resets");
     m.enabled = true;
-    m.Initialize(&f.parent, f.transfer);
+    m.Initialize(&f.parent);
     p.Initialize(player);
     check(!s.player_initialized.Empty() && !s.find_wonder.Empty(), "reconnect");
     m.players.erase(0);

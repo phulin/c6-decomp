@@ -606,8 +606,6 @@ struct Placement {
     bool unserializing = false;
     const Simulation::Identity::Context* identities = nullptr;
     Simulation::CityTransfer::World* transfers = nullptr; // Bound alongside identities by RefreshViews.
-    std::function<std::string(Simulation::FoundCity::Id, bool, Simulation::PlotCoord)> generate_name{};
-    std::function<void(const std::string&)> mark_name{};
     std::function<void(Simulation::FoundCity::Hash, GameCore::Player::ComponentID)> city_report{};
     std::function<Simulation::WorkerInputs(Instance&)> workers{};
     Simulation::PlotInfluenceParameters plot_influence{};

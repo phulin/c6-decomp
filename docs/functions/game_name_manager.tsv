@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x29ffad0	GameCore::Game::NameManager::Initialize	tests/GameCore/Game/NameManager.cpp lifecycle, archived_catalog	implemented	Catalog in ID order. ASL partition order reconstructed from assembly. Heap fallback ties and database errors unverified.
+0x29ffad0	GameCore::Game::NameManager::Initialize	tests/GameCore/Game/NameManager.cpp lifecycle, archived_catalog, tests/Serialization/GameStream.cpp world_registry	implemented	Parent and catalog in ID order. ASL partition order reconstructed from assembly. Heap fallback ties and database errors unverified.
 0x29ffca0	GameCore::Game::NameManager::Uninitialize	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	-
 0x29ffd10	GameCore::Game::NameManager::Reset	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	Retains the bound world and catalog.
 0x29ffd40	GameCore::Game::NameManager::GenerateCityName(Id, bool, PlotCoord, string&)	tests/GameCore/Game/NameManager.cpp generate, archived_catalog and tests/GameCore/City/Founding.cpp test_founding_names	implemented	Supply resolved configuration names, plot continent indices and matching definitions.

@@ -6,7 +6,7 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Database/Sqlite.hpp"
@@ -52,9 +52,9 @@ struct ActivePeople {
     GameCore::Game::Instance active;
     GameCore::Game::Instance* previous = GameCore::Context::Globals::ms_pkCurrentGame;
 
-    ActivePeople(Initialization::Initializer& game, GameCore::Game::GreatPeople& people) {
+    ActivePeople() {
         registry.great_people_index = registry.GetComponentCount();
-        registry.AddComponent(Components::GreatPeopleComponent::CreateComponent(game, people), "GameGreatPeople");
+        registry.AddComponent(GameCore::Game::GreatPeople::CreateComponent(), "GreatPeople");
         active.components = &registry;
         GameCore::Context::Globals::ms_pkCurrentGame = &active;
     }
@@ -63,7 +63,8 @@ struct ActivePeople {
 };
 
 void player_effects() {
-    GameCore::Game::GreatPeople game;
+    ActivePeople active;
+    auto& game = *GameCore::Game::GreatPeople::Edit(active.registry);
     game.classes.resize(2);
     Player owner{.id = 1, .alive = true, .can_earn_great_people = true};
     GameCore::Player::GreatPeoplePoints p{game, &owner};
@@ -120,7 +121,6 @@ void player_effects() {
     auto free = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints>(live, "-0.00390625");
     check(free->Apply(live.recipient, 0) && p.GetPointsTotal(0) == -256 && p.GetPointsTotal(1) == -256 &&
           free->Remove(live.recipient, 0) && !p.GetFreeGreatPersonPoints() && reports == 2, "free points apply to all classes");
-    ActivePeople active(live.game, game);
     auto era = std::make_unique<GameCore::Definition::Era>();
     era->SetEraType("ERA_MODERN");
     era->SetCollectionIndex(4);
@@ -196,9 +196,9 @@ void stock(const char* path) {
         const int artist = classes.FindIndex("GREAT_PERSON_CLASS_ARTIST");
         const int prophet = classes.FindIndex("GREAT_PERSON_CLASS_PROPHET");
         check(artist >= 0 && prophet >= 0, "stock person classes");
-        GameCore::Game::GreatPeople game;
+        ActivePeople active;
+        auto& game = *GameCore::Game::GreatPeople::Edit(active.registry);
         game.classes.resize(classes.size());
-        ActivePeople active(f.game, game);
         Player owner{.id = 0, .alive = true, .can_earn_great_people = true};
         GameCore::Player::GreatPeoplePoints points{game, &owner};
         f.upkeep.great_people.emplace(points, Simulation::PlotYield::YieldTypes{});

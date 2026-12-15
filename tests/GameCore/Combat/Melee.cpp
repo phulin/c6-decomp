@@ -892,11 +892,13 @@ void conquest_decisions() {
         auto& city = f.create();
         const auto key = city.key;
         auto& c = f.conquest;
-        GameCore::Game::Instance parent;
+        Simulation::Components::Context hero_context;
+        Simulation::Components::Game parent{hero_context, {}};
         GameCore::Game::HeroesManager heroes{f.transfers.pressure};
         heroes.enabled = kind != 2;
         heroes.classes[0] = {};
-        heroes.Initialize(&parent, f.transfers);
+        heroes.world = &f.transfers;
+        heroes.Initialize(&parent);
         heroes.valid = {false};
         f.config.slots[0].team = kind == 3 ? 7 : 0;
         f.game.player_to_index[0] = 0;

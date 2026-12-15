@@ -13,7 +13,7 @@
 #include "GameCore/Game/Calendar/TurnDates.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
-#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
@@ -1287,7 +1287,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
         if (game) trade->ever_alive = game->GetWasEverAlive();
         trade->DoTurn();
     }
-    if (registry) great_people = Components::GreatPeopleComponent::Edit(*registry);
+    if (registry) great_people = GameCore::Game::GreatPeople::Edit(*registry);
     if (great_people) {
         great_people->turn = turn;
         if (game) {
@@ -1382,7 +1382,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     else congress.DoTurn(effects);
     if (registry) economy = GameCore::Game::Economic::Manager::Edit(*registry);
     EconomicDoTurn();
-    if (registry) hero_manager = Components::HeroesComponent::Edit(*registry);
+    if (registry) hero_manager = GameCore::Game::HeroesManager::Edit(*registry);
     if (hero_manager) hero_manager->DoTurn(turn, effects.AliveMajors());
     else effects.Run(heroes);
 }

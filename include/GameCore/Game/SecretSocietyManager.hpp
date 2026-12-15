@@ -1,9 +1,9 @@
 #pragma once
 
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "Simulation/Component.hpp"
 #include "GameCore/Map/IInstance.hpp"
 
 #include <optional>
@@ -70,7 +70,7 @@ struct Notice {
 
 namespace GameCore::Game {
 
-struct SecretSocietyManager final : Simulation::Components::Component {
+struct SecretSocietyManager final : GameCore::Game::Component::IInstance {
     SecretSocietyManager();
     ~SecretSocietyManager() override;
     SecretSocietyManager(const SecretSocietyManager&) = delete;
@@ -82,7 +82,7 @@ struct SecretSocietyManager final : Simulation::Components::Component {
 
     std::uint64_t archive_id;
     // Borrow game and the live managers. Collection positions are type indices.
-    Simulation::Initialization::Initializer* parent = nullptr;
+    Simulation::Initialization::Initializer* session = nullptr;
     const DiplomaticRelations* relations = nullptr;
     const GameCore::Map::Improvement::Yields* plots = nullptr;
     const Simulation::Governors::Rules* rules = nullptr;
@@ -92,7 +92,7 @@ struct SecretSocietyManager final : Simulation::Components::Component {
     std::function<void(Simulation::SecretSocieties::Hash event, Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id society)> report{};
     std::function<void(Simulation::SecretSocieties::Notice)> notify{};
 
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* = nullptr) override;
     void Reset();
     void SubscribeToSignals();
     void Uninitialize() override;
@@ -129,8 +129,6 @@ private:
     std::array<std::function<void()>, 7> handles_{};
 
 public:
-    // XP2 declaration 0x2dcc240
-    void Destruct();
     // XP2 declaration 0x2dcc690
     void InitializeLogging();
     // XP2 declaration 0x2dccf70
