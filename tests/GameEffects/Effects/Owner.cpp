@@ -140,6 +140,7 @@ void property_effects() {
 }
 
 struct Belief final : GameEffects::Effects::BeliefEffect {
+    using Reference = GameEffects::BeliefReference;
     bool Apply(Reference value) override { return value == Reference{GameCore::BeliefTypes(2), {GameCore::PlayerTypes(0), GameCore::ReligionTypes(3)}}; }
 };
 
@@ -191,7 +192,10 @@ int main() {
     property_effects();
     OwnerFixture f;
     Belief belief;
-    dispatch(belief, f.objects.MakeObject(2, 0, 3), false);
+    GameEffects::IModifierEffect& effect = belief;
+    auto belief_subject = f.objects.MakeObject(2, 0, 3);
+    check(effect.Apply(belief_subject, 1) && !effect.Remove(belief_subject, 1), "dispatch to typed belief and default removal");
+    check(!effect.Apply({}, 1) && !effect.Remove({}, 1), "missing belief subject");
     f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     District district;
     static_assert(sizeof(GameEffects::Effects::DistrictEffect) == 8);

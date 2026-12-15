@@ -209,3 +209,30 @@ replacement. XP2 flanking and support removal use a zero comparison at
 healing returns false even after changing damage. The unit grant test
 checks signal order, construction statistics and gameplay RNG draws.
 These tests use synthetic fixtures without live XP2 comparisons.
+
+## Religion dispatch
+
+The [religion](functions/religion_effects.tsv), [religious action](functions/religious_actions.tsv)
+and [apostle](functions/apostle_operations.tsv) records cover 24 additional
+factory products. Twelve use PlayerEffect, eight use BeliefEffect, two use
+UnitEffect and two use BaseEffect directly. The implicit constructors call
+the corresponding base constructor and install the derived table. All
+stored arguments are scalars. No product needs to retain a definition or
+owner after initialization.
+
+BeliefEffect at 0x246b030 derives from BaseEffect. Its table at 0x3a45968
+routes the two object calls through 0x235e8b0 and 0x235e8f0. They query
+IBeliefInterface, read the belief, founder and religion tuple through
+slot zero and dispatch by value at 0x68 or 0x70. The default removal at
+0x235e930 returns false. Spread distance, strength and combat loss look up
+the founder on the active player roster. The other five products edit the
+religion on the active game's registered component. The two condemnation
+effects instead take the religion from the definition and ignore the
+subject.
+
+The [gameplay checks](religion_modifiers.md) use synthetic subjects and
+catalog rows. They exercise the shared factory, invalid subjects, live faith
+income, city pressure, worship yields, envoy awards, camp dispersal and
+inquisition orders. The wall counters use the player religion stream and
+combat roster. The player religion synchronization archive remains unbound.
+These computed checks do not establish live XP2 parity.

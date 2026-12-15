@@ -7,7 +7,8 @@ independently in `Simulation::Initialization::PlayerRecords`. Omitted components
 use the player callback.
 
 * `religion_stream` borrows the live player religion, world faith and
-  pantheon slot, wall counters, technology graph and definition catalogs.
+  pantheon slot, technology graph and definition catalogs. The player
+  religion component owns both same-religion wall attack counters.
   Version 20 saves ally adoption as a signed word. The reader leaves
   existing worship modifiers in place before version 9 and preserves
   strength by religion before version 16. It resizes the promotion class

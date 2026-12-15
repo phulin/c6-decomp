@@ -45,9 +45,8 @@ void reject(F operation) {
 struct Fixture {
     World::Religion faith;
     GameCore::Player::Religion player{0};
-    RangedOperations::PlayerWalls walls;
     GameCore::Game::Techs techs;
-    init::PlayerReligionStream religion{player, faith, walls, techs, {districts}, beliefs, individuals, promotions};
+    init::PlayerReligionStream religion{player, faith, techs, {districts}, beliefs, individuals, promotions};
     GameCore::Random gameplay;
     GameCore::AI::ValueManager definitions{{0, 1, 0, 0, 0, 1}};
     PlotYield::Player plots;
@@ -59,7 +58,7 @@ struct Fixture {
     Fixture() {
         techs.definitions = {{1}};
         techs.definitions.front().hash = tech;
-        walls.same_religion_by_class.resize(2);
+        player.WallAttackCountsByClass().resize(2);
         gameplay.Initialize(771);
         people.gameplay = &gameplay;
         people.classes.resize(2);
@@ -168,7 +167,7 @@ void religion_versions() {
         p.strength_by_religion = {45};
         p.archive_id = 193;
         p.has_spread_tech = true;
-        f.walls.same_religion_by_class = {70, 80, 90};
+        p.WallAttackCountsByClass().assign(3, 70);
         const auto bytes = religion_wire(v);
         std::istringstream in(bytes + "!");
         f.religion.ReadReligion(in);
@@ -187,8 +186,8 @@ void religion_versions() {
               p.spread_tech == (v >= 4 ? 0 : -1) && p.tech_modifier == (v >= 4 ? 25 : 0) &&
               p.natural_wonder_relic == (v >= 8 ? 26 : 0) && p.dispersal_faith == (v >= 12 ? 27 : 0) &&
               p.great_person_pressure == (v >= 18 ? 28 : 0), "spread and faith modifiers");
-        check(f.walls.same_religion == (v >= 19 ? 29 : 0) &&
-              f.walls.same_religion_by_class == (v >= 20 ? Ids{30, -31} : Ids{0, 0}) &&
+        check(f.player.WallAttackCount() == (v >= 19 ? 29 : 0) &&
+              std::ranges::equal(p.WallAttackCountsByClass(), v >= 20 ? Ids{30, -31} : Ids{0, 0}) &&
               p.start_inquisition_charges == (v >= 15 ? 32 : -1) && p.trade_destination == (v >= 17 ? 33 : 0) &&
               p.trade_origin == (v >= 17 ? -34 : 0) && p.great_person_founder == (v >= 14 ? 0 : -1) &&
               p.strength_by_religion == (v >= 16 ? Ids{35, 36, -37} : Ids{45}) &&
@@ -202,13 +201,13 @@ void religion_versions() {
     Fixture f;
     constexpr Hash changed[]{promotions[1], 0xd1bb0032};
     f.religion.promotion_classes = changed;
-    f.walls.same_religion_by_class = {5, 6};
+    f.player.WallAttackCountsByClass().assign(2, 6);
     auto bytes = religion_wire(20);
     std::istringstream in(bytes);
     f.religion.ReadReligion(in);
-    check(f.walls.same_religion_by_class == Ids{-31, 6}, "resize preserves missing class values");
+    check(std::ranges::equal(f.player.WallAttackCountsByClass(), Ids{-31, 6}), "resize preserves missing class values");
     std::ostringstream out;
-    f.walls.same_religion_by_class.clear();
+    f.player.WallAttackCountsByClass().clear();
     reject([&] { f.religion.WriteReligion(out); });
     for (std::size_t i = 0; i < bytes.size(); ++i) {
         std::istringstream short_input(bytes.substr(0, i));

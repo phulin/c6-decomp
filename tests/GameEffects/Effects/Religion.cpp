@@ -1,4 +1,10 @@
 #include "GameCore/City/BuildingProduction.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Utility.hpp"
 #include "GameEffects/Effects/Religion.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -21,8 +27,48 @@ namespace {
 using namespace owner_tests;
 using namespace Simulation::ReligionEffects;
 
+namespace def = GameCore::Definition;
+
+template<class Row, class Collection>
+void definition(const Collection& rows, void (Row::*set)(const char*), const char* name, unsigned index) {
+    auto row = std::make_unique<Row>();
+    row->SetCollectionIndex(index);
+    (row.get()->*set)(name);
+    const_cast<Collection&>(rows).push_back(std::move(row));
+}
+
+template<class Effect>
+GameEffects::ModifierEffectReference create(auto& live, GameEffects::ArgumentList args) {
+    live.definition->arguments = std::move(args);
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto effect = factory.Create(live.params);
+    check(effect && !effect->Apply(live.owner, 1) && !effect->Remove(live.owner, 1), "reject untyped subject");
+    return effect;
+}
+
+struct ActiveReligion {
+    Components::Context parent;
+    Components::Game registry{parent, {}};
+    GameCore::Game::Instance active;
+    GameCore::Game::Instance* previous = GameCore::Context::Globals::ms_pkCurrentGame;
+
+    explicit ActiveReligion(Fixture& f) {
+        registry.religion_index = registry.GetComponentCount();
+        registry.AddComponent(GameCore::Game::Religion::CreateComponent(f.map, f, f.faith), "GameReligion");
+        active.components = &registry;
+        GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    }
+    ~ActiveReligion() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
+};
+
 void unit_modifiers() {
-    GameCore::Unit::Religion unit;
+    Fixture f;
+    auto& actor = *f.grants.InitUnit(0, apostle, center);
+    auto& unit = actor.religion;
+    Test::UnitAmountFixture live{f.cities, actor};
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    definition(GameCore::Definitions::GetYieldDefinitions(), &def::Yield::SetYieldType, "YIELD_GOLD", 2);
     unit.SetEvictPercent(22);
     auto token = std::make_shared<int>(1);
     std::weak_ptr<int> retained = token;
@@ -45,22 +91,27 @@ void unit_modifiers() {
     GameEffects::Effects::AdjustUnitNoForeignSpread domestic;
     check(domestic.Initialize() && domestic.Apply(unit) && !unit.IsNoForeignSpread() &&
           domestic.Remove(unit) && unit.IsNoForeignSpread(), "inverse of configured flag on removal");
-    GameEffects::Effects::AdjustUnitLandVictorySpread victory;
-    check(victory.Initialize(false) && !victory.enable && victory.Apply(unit) &&
-          victory.Apply(unit) && victory.Remove(unit) && unit.IsLandVictorySpread() &&
-          victory.Remove(unit) && !unit.IsLandVictorySpread(), "counter independent of argument");
+    auto victory = Test::CreateAmount<GameEffects::Effects::AdjustUnitLandVictorySpread>(
+        live, "false", "LandVictorySpread");
+    check(victory->Apply(live.subject, 1) && victory->Apply(live.subject, 1) &&
+          victory->Remove(live.subject, 1) && unit.IsLandVictorySpread() &&
+          victory->Remove(live.subject, 1) && !unit.IsLandVictorySpread(), "counter independent of argument");
 
     GameEffects::Effects::AdjustUnitInitiationYield flat;
     unit.SetInitiationAmount(3);
     check(flat.Initialize(-257, 5) && flat.Apply(unit) && unit.GetInitiationYield() == 5 &&
           unit.GetInitiationAmount() == -2 && flat.Remove(unit) && unit.GetInitiationYield() == -1 &&
           unit.GetInitiationAmount() == 0, "flat removal clears both fields");
-    GameEffects::Effects::AdjustUnitInitiationYieldPopulation scaled;
-    check(scaled.Initialize(513, 2) && scaled.Apply(unit) && scaled.Apply(unit) &&
-          unit.GetInitiationYieldPopulation(2) == 4 && scaled.Remove(unit) &&
+    using Scaled = GameEffects::Effects::AdjustUnitInitiationYieldPopulation;
+    auto scaled = create<Scaled>(live, {{"Amount", "2.00390625"}, {"YieldType", "YIELD_GOLD"}});
+    check(scaled->Apply(live.subject, 1) && scaled->Apply(live.subject, 1) &&
+          unit.GetInitiationYieldPopulation(2) == 4 && scaled->Remove(live.subject, 1) &&
           unit.GetInitiationYieldPopulation(2) == 0, "population removal erases every match");
-    check(scaled.Initialize() && scaled.yield == -1 && scaled.amount == 0 &&
+    auto missing = create<Scaled>(live, {{"Amount", "1"}, {"YieldType", "UNKNOWN"}});
+    check(missing->Apply(live.subject, 1) && unit.GetInitiationYieldPopulation(-1) == 1 &&
+          missing->Remove(live.subject, 1) && !unit.GetInitiationYieldPopulation(-1) &&
           flat.Initialize() && flat.yield == -1 && flat.amount == 0, "missing yield and amount");
+    f.unchanged_rng();
 }
 
 void charges() {
@@ -112,7 +163,8 @@ void charges() {
 void beliefs() {
     Fixture f;
     auto& p = f.grants.State(0).religion;
-    auto& game = f.religions;
+    ActiveReligion active{f};
+    auto& game = *GameCore::Game::Religion::Edit(active.registry);
     game.religions.Edit() = {{1, 0, center}, {2, 1, {0, 2}}};
     Simulation::Test::GrantAmountFixture live{f};
     auto income = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustFaithPeacefulReligionFounders>(live, "2.99609375");
@@ -120,10 +172,8 @@ void beliefs() {
     check(income->Apply(live.recipient, 0) &&
           p.GetFaithFromPeacefulReligionFounders(game, majors) == 4 &&
           income->Remove(live.recipient, 0) && p.faith_per_peaceful_founder == 0, "faith per peaceful founder");
-    GameEffects::Effects::AdjustGainsAllFollowerBeliefs all;
-    p.SetGainsAllFollowerBeliefs(false);
-    check(all.Initialize(true) && all.Apply(p) && p.GainsAllFollowerBeliefs() &&
-          all.Remove(p) && !p.GainsAllFollowerBeliefs(), "all follower beliefs");
+    Test::CheckBoolean<GameEffects::Effects::AdjustGainsAllFollowerBeliefs>(
+        live, live.recipient, "Enable", false, [&] { return p.GainsAllFollowerBeliefs(); });
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion>(
         live, live.recipient, "Enable", false, [&] { return p.GainsFounderBeliefOfMajorityReligion(); });
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdoptAllyFoundedReligions>(
@@ -139,15 +189,16 @@ void beliefs() {
           !p.AdoptsAllyFoundedReligions() && local.ComputeReligiousMajority(game) == -1,
           "suzerain adoption and removal");
 
-    GameEffects::Effects::AdjustReligionAwardsEnvoy envoy;
-    GameEffects::Effects::AdjustReligionEnableAutoSpread automatic;
+    auto envoy = Test::CreateAmount<GameEffects::Effects::AdjustReligionAwardsEnvoy>(live, "true", "Enable");
+    auto automatic = Test::CreateAmount<GameEffects::Effects::AdjustReligionEnableAutoSpread>(live, "true", "Enable");
+    const auto subject = live.objects.MakeObject(6, 1, 2);
     auto* row = game.EditReligion(2);
     row->SetAwardsEnvoy(false);
     row->SetAutoSpreadsToNewCities(false);
-    check(envoy.Initialize(true) && !envoy.Apply(game, -1) && envoy.Apply(game, 2) &&
-          !envoy.Remove(game, 2) && row->IsAwardsEnvoy(), "envoy survives failed remove");
-    check(automatic.Initialize(true) && !automatic.Apply(game, 8) && automatic.Apply(game, 2) &&
-          !automatic.Remove(game, 2) && row->IsAutoSpreadsToNewCities(), "auto spread survives remove");
+    check(!envoy->Apply(live.objects.MakeObject(6, 1, -1), 1) && envoy->Apply(subject, 1) &&
+          !envoy->Remove(subject, 1) && row->IsAwardsEnvoy(), "envoy survives failed remove");
+    check(!automatic->Apply(live.objects.MakeObject(6, 1, 8), 1) && automatic->Apply(subject, 1) &&
+          !automatic->Remove(subject, 1) && row->IsAutoSpreadsToNewCities(), "auto spread survives remove");
     check(!game.GetReligion(1)->IsAwardsEnvoy() && !game.GetReligion(1)->IsAutoSpreadsToNewCities(),
           "other religion unchanged");
     f.unchanged_rng();
@@ -157,8 +208,11 @@ void pressure() {
     Fixture f;
     auto& game = f.religions;
     game.religions.Edit() = {{1, 0, {2, 1}}, {2, 1, {0, 2}}};
-    GameCore::Player::Religion player{0}, rival{1};
+    GameCore::Player::Religion rival{1};
     Simulation::Test::CityProductionFixture live;
+    auto& player = live.grants.State(0).religion;
+    live.game.players[0].id = 0;
+    const auto subject = live.objects.MakeObject(8, 0, 1);
     auto& city = live.city.city;
     city.population = 2;
     rel::CityView first{city, player, center}, second{city, rival, {2, 4}};
@@ -172,13 +226,19 @@ void pressure() {
     const auto pressure = [&] { return player.GetAdjacentCityReligiousPressure(1, source, target, game); };
     player.ChangeSpreadDistance(-9);
     check(player.GetSpreadDistance() == 1 && pressure() == 0, "out of range");
-    GameEffects::Effects::AdjustReligiousSpreadDistance distance;
-    check(distance.Initialize(511) && !distance.SupportsRemove() && distance.Apply(player) &&
+    // The destination fixture has its own context. Dispatch against the source's roster.
+    GameCore::Context::Globals::ms_pkCurrentContext = &live.catalog.context;
+    definition(GameCore::Definitions::GetTechnologyDefinitions(), &def::Technology::SetTechnologyType, "TECH_PRINTING", 3);
+    auto distance = Test::CreateAmount<GameEffects::Effects::AdjustReligiousSpreadDistance>(
+        live, "1.99609375", "DistanceChange");
+    check(!distance->SupportsRemove() && distance->Apply(subject, 1) &&
           player.GetSpreadDistance() == 2 && pressure() == 256, "inclusive distance");
-    GameEffects::Effects::AdjustReligiousSpreadStrength strength;
+    auto strength = create<GameEffects::Effects::AdjustReligiousSpreadStrength>(
+        live, {{"SpreadMultiplier", "25"}, {"EnhancingTechType", "TECH_PRINTING"},
+               {"TechEnabledSpreadMultiplier", "25.00390625"}});
     player.SetSpreadModifier(7, 8, 9);
-    check(strength.Initialize(25 * 256, 3, 25 * 256 + 1) && strength.Apply(player) &&
-          player.spread_tech == 3 && pressure() == 320, "replace prior spread strength");
+    check(strength->Apply(subject, 1) && player.spread_tech == 3 && pressure() == 320,
+          "replace prior spread strength");
     player.has_spread_tech = true;
     check(pressure() == 384, "enhancing technology");
     auto city_bonus = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligionPressure>(live, "-0.00390625");
@@ -190,8 +250,8 @@ void pressure() {
     auto ignore = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligionIgnorePressure>(other, "true", "Enable");
     check(ignore->Apply(other.subject, 0) && pressure() == 0 &&
           ignore->Remove(other.subject, 0) && pressure() == 384, "foreign pressure blocked");
-    check(strength.Remove(player) && player.spread_tech == -1 && player.tech_modifier == 0 &&
-          pressure() == 256 && distance.Remove(player) && pressure() == 0,
+    check(strength->Remove(subject, 1) && player.spread_tech == -1 && player.tech_modifier == 0 &&
+          pressure() == 256 && distance->Remove(subject, 1) && pressure() == 0,
           "reset strength and directly reverse distance");
     player.spread_distance = std::numeric_limits<Id>::max();
     player.ChangeSpreadDistance(1);
@@ -309,14 +369,13 @@ void lifecycle() {
     GameCore::XP2::Unit::Commands::Manager commands;
     ReligiousActions::Rules rules{f.lifetime, f, commands};
     rel::GreatPersonActivated first, second;
-    RangedOperations::PlayerWalls walls;
     p.strength_by_religion = {8};
-    p.Initialize(owner, rules, first, walls, 3);
+    p.Initialize(owner, rules, first, 3);
     check(&p.GetPlayer() == &owner && &p.EditPlayer() == &owner && p.id == 1 &&
           p.archive_id == 0x1f0001 && !first.Empty() && !balance.HasCreatedPantheon() &&
           !balance.GetFaithBalance() && f.faith.players[0].GetFaithBalance() == 99 &&
           p.strength_by_religion == std::vector<Id>(3) && p.GetSpreadDistance() == 7 &&
-          walls.same_religion_by_class == std::vector<Id>(3), "initialize live player religion");
+          std::ranges::equal(p.WallAttackCountsByClass(), std::vector<Id>(3)), "initialize live player religion");
     const bool can_found[]{true, false};
     check(!p.HasReligiousFoundingUnit(can_found), "empty roster");
     f.grants.InitUnit(1, warrior, {2, 4});
@@ -338,11 +397,11 @@ void lifecycle() {
     p.natural_wonder_relic = p.dispersal_faith = p.great_person_pressure = 5;
     p.start_inquisition_charges = p.trade_destination = p.trade_origin = 4;
     p.strength_by_religion[1] = 7;
-    walls.attack_by_class = {8};
-    walls.same_religion = walls.same_religion_by_class[2] = 9;
+    f.grants.State(1).wall_attack_by_class = {8};
+    p.WallAttackCount() = p.WallAttackCountsByClass()[2] = 9;
     f.religions.rules.adjacent_distance = 13;
     balance = {5, 512};
-    p.Reset(walls, 2);
+    p.Reset(2);
     check(!balance.GetFaithBalance() && !balance.HasCreatedPantheon() && p.faith_rate_change == 0 &&
           p.beliefs_earned == 0 && p.GetGreatPersonFounder() == -1 && !p.holy_city.IsValid() &&
           p.belief_yields.empty() && p.worship_modifiers.empty() && !p.building_discount &&
@@ -353,11 +412,11 @@ void lifecycle() {
           !p.spread_modifier && p.spread_tech == -1 && !p.tech_modifier && !p.natural_wonder_relic &&
           !p.dispersal_faith && !p.great_person_pressure && p.start_inquisition_charges == -1 &&
           !p.trade_destination && !p.trade_origin && p.strength_by_religion[1] == 7 &&
-          !walls.same_religion && walls.same_religion_by_class == std::vector<Id>(2) &&
-          walls.attack_by_class == std::vector<Id>{8}, "only initialize clears religion strength");
-    p.Initialize(owner, rules, second, walls, 0);
+          !p.WallAttackCount() && std::ranges::equal(p.WallAttackCountsByClass(), std::vector<Id>(2)) &&
+          f.grants.State(1).wall_attack_by_class == std::vector<Id>{8}, "only initialize clears religion strength");
+    p.Initialize(owner, rules, second, 0);
     check(first.Empty() && !second.Empty() && !p.strength_by_religion[1] &&
-          walls.same_religion_by_class.empty(), "replace subscription and resize");
+          p.WallAttackCountsByClass().empty(), "replace subscription and resize");
     p.dispersal_faith = 7;
     p.Uninitialize();
     check(p.archive_id == UINT32_MAX && !p.parent && !p.actions && second.Empty() &&
@@ -374,9 +433,8 @@ void great_person_pressure() {
     GameCore::XP2::Unit::Commands::Manager commands;
     ReligiousActions::Rules rules{f.lifetime, f, commands};
     rules.victory_range = 1;
-    RangedOperations::PlayerWalls walls;
     rel::GreatPersonActivated activated;
-    p.Initialize(owner, rules, activated, walls, 0);
+    p.Initialize(owner, rules, activated, 0);
     City population{2, 0};
     GameCore::Player::Religion rival{1};
     rel::CityView a{population, p, {11, 4}}, b{population, rival, {2, 4}};
@@ -425,24 +483,24 @@ void faith_modifiers() {
     Fixture f;
     auto& p = f.grants.State(0).religion;
     p.ChangeFaithFromDispersal(2);
-    GameEffects::Effects::AdjustPlayerFaithFromDispersal camp;
-    check(camp.Initialize(50 * 256 + 255) && !camp.Apply(p) && p.GetFaithFromDispersal() == 52 &&
-          camp.Remove(p) && p.GetFaithFromDispersal() == 2, "dispersal applies despite false result");
-    GameEffects::Effects::GrantPlayerFaithFromHarvest harvest;
+    Test::GrantAmountFixture live{f};
+    auto camp = Test::CreateAmount<GameEffects::Effects::AdjustPlayerFaithFromDispersal>(live, "50.99609375");
+    check(!camp->Apply(live.recipient, 1) && p.GetFaithFromDispersal() == 52 &&
+          camp->Remove(live.recipient, 1) && p.GetFaithFromDispersal() == 2, "dispersal applies despite false result");
+    auto harvest = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromHarvest>(live, "33");
     p.ChangeFaithHarvestModifier(-1);
-    check(harvest.Initialize(33 * 256) && !harvest.Apply(p) && !harvest.SupportsRemove() &&
-          !harvest.Remove(p) && p.GetFaithHarvestModifier() == 32, "harvest change persists");
-    GameEffects::Effects::GrantPlayerFaithFromRemoveFeature chop;
+    check(!harvest->Apply(live.recipient, 1) && !harvest->SupportsRemove() &&
+          !harvest->Remove(live.recipient, 1) && p.GetFaithHarvestModifier() == 32, "harvest change persists");
+    auto chop = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromRemoveFeature>(live, "-1.00390625");
     p.ChangeFaithChopModifier(8);
-    check(chop.Initialize(-257) && !chop.Apply(p) && !chop.SupportsRemove() && !chop.Remove(p) &&
+    check(!chop->Apply(live.recipient, 1) && !chop->SupportsRemove() && !chop->Remove(live.recipient, 1) &&
           p.faith_chop == 6 && p.GetFaithHarvestModifier() == 32, "independent chop modifier");
-    GameEffects::Effects::NaturalWonderRelic relic;
+    auto relic = Test::CreateAmount<GameEffects::Effects::NaturalWonderRelic>(live, "1.00390625");
     p.SetNaturalWonderRelic(std::numeric_limits<Id>::max());
-    check(relic.Initialize(257) && !relic.Apply(p) &&
-          p.GetNaturalWonderRelic() == std::numeric_limits<Id>::min() && !relic.SupportsRemove() &&
-          !relic.Remove(p) && p.GetNaturalWonderRelic() == std::numeric_limits<Id>::max(),
+    check(!relic->Apply(live.recipient, 1) &&
+          p.GetNaturalWonderRelic() == std::numeric_limits<Id>::min() && !relic->SupportsRemove() &&
+          !relic->Remove(live.recipient, 1) && p.GetNaturalWonderRelic() == std::numeric_limits<Id>::max(),
           "relic setter adds and direct removal reverses despite false results");
-    Simulation::Test::GrantAmountFixture live{f};
     auto discount = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustReligionBuildingDiscount>(live, "15.00390625", "Discount");
     p.ChangeReligionBuildingDiscount(4);
     check(discount->Apply(live.recipient, 0) && p.GetReligionBuildingDiscount() == 19 &&
@@ -530,26 +588,36 @@ void trade_and_sites() {
 }
 
 void wall_counts() {
-    PlayerWalls walls;
-    walls.same_religion_by_class.resize(2);
+    Fixture f;
+    Test::GrantAmountFixture live{f};
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    definition(GameCore::Definitions::GetUnitPromotionClassDefinitions(),
+               &def::UnitPromotionClass::SetPromotionClassType, "PROMOTION_CLASS_MELEE", 1);
+    auto& p = f.grants.State(0).religion;
+    p.WallAttackCountsByClass().assign(2, 0);
     RangedOperations::PromotionClasses classes{{10001, 10002}};
-    GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligion all;
-    ChangeEnableWallAttackWholeGameSameReligion(walls, -1);
-    check(all.Initialize() && all.Apply(walls) && !walls.GetEnableWallAttackWholeGameSameReligion() &&
-          all.Apply(walls) && walls.GetEnableWallAttackWholeGameSameReligion() && all.Remove(walls) &&
-          !walls.same_religion, "same religion wall attack stacks");
-    GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass selected;
-    ChangeEnableWallAttackWholeGameSameReligionPromotionClass(walls, 2, 0);
-    check(selected.Initialize() && selected.index == -1 && selected.Initialize(1) && selected.Apply(walls) &&
-          walls.GetEnableWallAttackWholeGameSameReligionPromotionClass(10002, classes) &&
-          selected.Remove(walls) && !walls.GetEnableWallAttackWholeGameSameReligionPromotionClass(1, classes) &&
-          walls.same_religion_by_class == std::vector<Id>{2, 0}, "class changes use resolved index");
+    auto all = Test::CreateAmount<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligion>(live, nullptr);
+    p.ChangeEnableWallAttackWholeGameSameReligion(-1);
+    check(all->Apply(live.recipient, 0) && !p.GetEnableWallAttackWholeGameSameReligion() &&
+          all->Apply(live.recipient, 0) && p.GetEnableWallAttackWholeGameSameReligion() &&
+          all->Remove(live.recipient, 0) && !p.WallAttackCount(), "same religion wall attack stacks");
+    auto selected = Test::CreateAmount<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass>(
+        live, "PROMOTION_CLASS_MELEE", "PromotionClass");
+    p.ChangeEnableWallAttackWholeGameSameReligionPromotionClass(2, GameCore::UnitPromotionClassTypes(0));
+    check(selected->Apply(live.recipient, 0) &&
+          p.GetEnableWallAttackWholeGameSameReligionPromotionClass(GameCore::UnitPromotionClassTypes(10002), classes) &&
+          selected->Remove(live.recipient, 0) &&
+          !p.GetEnableWallAttackWholeGameSameReligionPromotionClass(GameCore::UnitPromotionClassTypes(1), classes) &&
+          std::ranges::equal(p.WallAttackCountsByClass(), std::vector<Id>{2, 0}), "class changes use resolved index");
+    f.unchanged_rng();
 }
 
 void worship() {
     Fixture f;
     auto& p = f.grants.State(0).religion;
-    auto& game = f.religions;
+    ActiveReligion active{f};
+    auto& game = *GameCore::Game::Religion::Edit(active.registry);
     check(p.GetWorshipBuilding(game) == -1, "no founded religion");
     game.religions.Edit() = {{2, 1, center}, {1, 0, {1, 4}}};
     game.AddBuilding(9, 5);
@@ -557,25 +625,35 @@ void worship() {
     game.AddBuilding(2, 4);
     check(p.GetWorshipBuilding(game) == -1 && !game.IsUnitEnabledByThisReligion(9, 5),
           "missing religion skipped and empty list unresolved");
-    GameEffects::Effects::AddReligiousBuilding building;
-    check(building.Initialize(7) && !building.Apply(game, 9) && building.Apply(game, 1) &&
-          !building.SupportsRemove() && !building.Remove(game, 1), "building requires religion");
+    Test::GrantAmountFixture live{f};
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    definition(GameCore::Definitions::GetBuildingDefinitions(), &def::Building::SetBuildingType, "BUILDING_WAT", 7);
+    definition(GameCore::Definitions::GetUnitDefinitions(), &def::Unit::SetUnitType, "UNIT_WARRIOR_MONK", 5);
+    definition(GameCore::Definitions::GetYieldDefinitions(), &def::Yield::SetYieldType, "YIELD_FAITH", 5);
+    const auto missing = live.objects.MakeObject(4, 0, 9);
+    const auto belief = live.objects.MakeObject(4, 0, 1);
+    auto building = Test::CreateAmount<GameEffects::Effects::AddReligiousBuilding>(live, "BUILDING_WAT", "BuildingType");
+    check(!building->Apply(missing, 1) && building->Apply(belief, 1) &&
+          !building->SupportsRemove() && !building->Remove(belief, 1), "building requires religion");
     game.AddBuilding(1, 2);
     game.AddBuilding(1, 7);
     check(game.GetReligion(1)->enabled_buildings == std::vector<Id>{7, 2, 7} &&
           p.GetWorshipBuilding(game) == 7 && game.IsEnabledByThisReligion(1, 2),
           "first enabled building is worship and duplicate rows survive");
-    GameEffects::Effects::AddReligiousUnit unit;
-    check(unit.Initialize(5) && !unit.Apply(game, 9) && unit.Apply(game, 1) &&
-          !unit.SupportsRemove() && !unit.Remove(game, 1), "unit requires religion");
+    auto unit = Test::CreateAmount<GameEffects::Effects::AddReligiousUnit>(live, "UNIT_WARRIOR_MONK", "UnitType");
+    check(!unit->Apply(missing, 1) && unit->Apply(belief, 1) &&
+          !unit->SupportsRemove() && !unit->Remove(belief, 1), "unit requires religion");
     game.AddUnit(1, 5);
     check(game.GetReligion(1)->enabled_units == std::vector<Id>{5, 5} &&
           game.IsUnitEnabledByThisReligion(1, 5) && !game.IsUnitEnabledByThisReligion(2, 5) &&
           !game.IsUnitEnabledByThisReligion(1, 7), "unit and building lists are independent");
-    GameEffects::Effects::AddReligiousBuildingMultiplier multiplier;
+    using Multiplier = GameEffects::Effects::AddReligiousBuildingMultiplier;
+    auto multiplier = create<Multiplier>(live, {{"Multiplier", "-1.00390625"}, {"YieldType", "YIELD_FAITH"},
+                                                {"Founder", "true"}});
     p.AddReligiousBuildingModifier(5, 4, false);
-    check(multiplier.Initialize(-257, 5, true) && multiplier.Apply(p) && multiplier.Apply(p) &&
-          !multiplier.SupportsRemove() && !multiplier.Remove(p), "repeated founder modifier");
+    check(multiplier->Apply(live.recipient, 1) && multiplier->Apply(live.recipient, 1) &&
+          !multiplier->SupportsRemove() && !multiplier->Remove(live.recipient, 1), "repeated founder modifier");
     WorshipYields yields{p.id, p.GetWorshipBuilding(game), p.worship_modifiers};
     check(yields.GetReligiousBuildingYieldMultiplier(5, true) == 0 &&
           yields.GetReligiousBuildingYieldMultiplier(5, false) == 4 && p.worship_modifiers.size() == 3,
@@ -598,7 +676,8 @@ void worship() {
         if (!record || record->founder != p.id) return {};
         return WorshipYields{p.id, p.GetWorshipBuilding(game), p.worship_modifiers};
     };
-    check(multiplier.Initialize(10 * 256, 5) && multiplier.Apply(p) &&
+    multiplier = create<Multiplier>(live, {{"Multiplier", "10"}, {"YieldType", "YIELD_FAITH"}});
+    check(multiplier->Apply(live.recipient, 1) &&
           rates.CalculateYield(5).modifier.Value() == 0, "modifier requires the first building");
     owned.entries[7] = {static_cast<std::int16_t>(state.center), 0, false};
     check(rates.CalculateYield(5).modifier.Value() == 10 * 256, "live founder worship rows");
@@ -617,7 +696,6 @@ void worship() {
     purchase.founder_discount = [&](Id type) {
         return game.GetReligion(type)->founder == p.id ? p.GetReligionBuildingDiscount() : 0;
     };
-    Simulation::Test::GrantAmountFixture live{f};
     auto discount = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustReligionBuildingDiscount>(live, "25", "Discount");
     check(discount->Apply(live.recipient, 0) &&
           purchase.GetBuildingPurchaseCost(PurchaseYield::faith, 7) == 150 && discount->Remove(live.recipient, 0) &&
@@ -628,14 +706,12 @@ void worship() {
 
 void belief_income() {
     Fixture f;
-    using Kind = rel::BeliefYieldType;
-    check(NameToBeliefYieldType(0x2e0206b3) == Kind::cities &&
-          NameToBeliefYieldType(0x2bf0aa17) == Kind::followers &&
-          NameToBeliefYieldType(0x3d8939ca) == Kind::foreign_cities &&
-          NameToBeliefYieldType(0x4e39e7f2) == Kind::foreign_followers &&
-          NameToBeliefYieldType(0xa3e7f7d6) == Kind::districts &&
-          NameToBeliefYieldType(0x1786cfca) == Kind::cities_with_wonders &&
-          NameToBeliefYieldType(0) == Kind(-1), "six belief yield type hashes and unknown");
+    using Kind = GameCore::BeliefYieldTypes;
+    const auto kind = def::Utility::NameToBeliefYieldType;
+    check(kind(0x2e0206b3) == Kind(0) && kind(0x2bf0aa17) == Kind(1) &&
+          kind(0x3d8939ca) == Kind(2) && kind(0x4e39e7f2) == Kind(3) &&
+          kind(static_cast<int>(0xa3e7f7d6)) == Kind(4) && kind(0x1786cfca) == Kind(5) &&
+          kind(0) == Kind(-1), "six belief yield type hashes and unknown");
     auto& p = f.grants.State(0).religion;
     auto& game = f.religions;
     game.religions.Edit() = {{1, 0, center}};
@@ -648,14 +724,41 @@ void belief_income() {
     local.entries = {{GameCore::ReligionTypes(1), 3, {}, false}};
     GameCore::City::Religion* cities[]{&local};
     game.ever_alive_cities = cities;
-    GameEffects::Effects::AddPlayerBeliefYield personal;
-    GameEffects::Effects::AddReligiousBeliefYield communal;
-    check(personal.Initialize() && personal.row.kind == Kind(-1) && personal.row.district == -1 &&
-          personal.row.yield == -1 && !personal.row.divisor && !personal.row.amount &&
-          personal.Initialize(513, "BELIEF_YIELD_PER_DISTRICT", 1, 257, 5) && personal.Apply(p) &&
-          !personal.SupportsRemove() && !personal.Remove(p), "personal district yield");
-    check(communal.Initialize(-1, "BELIEF_YIELD_PER_FOLLOWER", -1, 513, 5) && communal.Apply(p) &&
-          !communal.SupportsRemove() && !communal.Remove(p), "negative half per follower");
+    Test::GrantAmountFixture live{f};
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<def::Repository>();
+    definition(GameCore::Definitions::GetDistrictDefinitions(), &def::District::SetDistrictType, "DISTRICT_HOLY_SITE", 1);
+    definition(GameCore::Definitions::GetYieldDefinitions(), &def::Yield::SetYieldType, "YIELD_FAITH", 5);
+    using Personal = GameEffects::Effects::AddPlayerBeliefYield;
+    auto empty = create<Personal>(live, {});
+    check(empty->Apply(live.recipient, 1) && p.belief_yields.size() == 1, "default belief yield");
+    const auto& defaults = p.belief_yields.front();
+    check(defaults.kind == rel::BeliefYieldType(-1) && defaults.district == -1 && defaults.yield == -1 &&
+          !defaults.divisor && !defaults.amount, "missing belief arguments");
+    p.belief_yields.clear();
+
+    Modifiers::ModifierRegistry registry;
+    const auto type = GameCore::Utilities::MakeHash("EFFECT_ADD_PLAYER_BELIEF_YIELD");
+    registry.rows.push_back({0, type, 1});
+    Modifiers::RegisterEffects(registry, live.effects);
+    check(registry.effects.size() == 1 && registry.effects.front()->type == type, "belief yield registered");
+    live.definition->arguments = {{"Amount", "2.00390625"}, {"BeliefYieldType", "BELIEF_YIELD_PER_DISTRICT"},
+                                  {"DistrictType", "DISTRICT_HOLY_SITE"}, {"PerXItems", "1.00390625"},
+                                  {"YieldType", "YIELD_FAITH"}};
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    std::weak_ptr<GameEffects::IModifierObject> weak_owner = owner;
+    const auto recipient = std::make_shared<GameEffects::Objects::Player>(live.objects, f.game.GetPlayer(0), 0, 0);
+    auto personal = registry.effects.front()->create(live.definition, owner);
+    check(personal && !personal->apply(owner, 1), "invalid belief yield subject");
+    owner.reset();
+    live.definition->arguments.clear();
+    check(weak_owner.expired() && personal->apply(recipient, 1) && !personal->remove(recipient, 1),
+          "personal district yield retains initialized values and releases its owner");
+    auto communal = create<GameEffects::Effects::AddReligiousBeliefYield>(
+        live, {{"Amount", "-0.00390625"}, {"BeliefYieldType", "BELIEF_YIELD_PER_FOLLOWER"},
+               {"PerXItems", "2.00390625"}, {"YieldType", "YIELD_FAITH"}});
+    check(communal->Apply(live.recipient, 1) && !communal->SupportsRemove() &&
+          !communal->Remove(live.recipient, 1), "negative half per follower");
     const rel::FaithInputs faith{f.faith};
     check(p.belief_yields.size() == 2 && p.GetFaithYield(game, faith) == 640,
           "four faith from districts less one and a half from followers");
@@ -687,54 +790,14 @@ int main() {
     }
 }
 
-// XP2 test 0x246a000 AddPlayerBeliefYield::AddPlayerBeliefYield
-
-// XP2 test 0x246aab0 AddReligiousBeliefYield::AddReligiousBeliefYield
-
-// XP2 test 0x246b010 AddReligiousBuilding::AddReligiousBuilding
-
-// XP2 test 0x246b590 AddReligiousBuildingMultiplier::AddReligiousBuildingMultiplier
-
-// XP2 test 0x246baf0 AddReligiousUnit::AddReligiousUnit
-
-
-// XP2 test 0x248c540 AdjustGainsAllFollowerBeliefs::AdjustGainsAllFollowerBeliefs
-
-// XP2 test 0x2494c40 AdjustPlayerFaithFromDispersal::AdjustPlayerFaithFromDispersal
-
-
-// XP2 test 0x24a8980 AdjustReligionAwardsEnvoy::AdjustReligionAwardsEnvoy
-
-// XP2 test 0x2591cb0 AdjustReligionAwardsEnvoyReligiousPressure::AdjustReligionAwardsEnvoyReligiousPressure
-
-// XP2 test 0x24a9440 AdjustReligionEnableAutoSpread::AdjustReligionEnableAutoSpread
-
-// XP2 test 0x24a9f00 AdjustReligiousSpreadDistance::AdjustReligiousSpreadDistance
-
-// XP2 test 0x24aa460 AdjustReligiousSpreadStrength::AdjustReligiousSpreadStrength
-
-// XP2 test 0x24b5cb0 AdjustUnitEnableWallAttackWholeGameSameReligion::AdjustUnitEnableWallAttackWholeGameSameReligion
-
-// XP2 test 0x24b6210 AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass
-
 // XP2 test 0x24b7790 AdjustUnitEvictPercent::AdjustUnitEvictPercent
 
 // XP2 test 0x24b9d30 AdjustUnitForeignSpread::AdjustUnitForeignSpread
 
 // XP2 test 0x24bfe00 AdjustUnitInitiationYield::AdjustUnitInitiationYield
 
-// XP2 test 0x2613e00 AdjustUnitInitiationYieldPopulation::AdjustUnitInitiationYieldPopulation
-
-// XP2 test 0x24c0360 AdjustUnitLandVictorySpread::AdjustUnitLandVictorySpread
-
 // XP2 test 0x24c33c0 AdjustUnitNoForeignSpread::AdjustUnitNoForeignSpread
 
 // XP2 test 0x24c95b0 AdjustUnitSpreadCharges::AdjustUnitSpreadCharges
 
-// XP2 test 0x24e9710 GrantPlayerFaithFromHarvest::GrantPlayerFaithFromHarvest
-
-// XP2 test 0x24e9c70 GrantPlayerFaithFromRemoveFeature::GrantPlayerFaithFromRemoveFeature
-
 // XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers
-
-// XP2 test 0x24f5110 NaturalWonderRelic::NaturalWonderRelic

@@ -5,6 +5,7 @@
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
+#include "GameEffects/Effects/Religion.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -455,18 +456,19 @@ void wall_modifiers() {
     player.attack_by_class = {-1, 2};
     check(!player.GetEnableWallAttackWholeGamePromotionClass(0) &&
           player.GetEnableWallAttackWholeGamePromotionClass(1), "class uses collection index");
-    player.same_religion_by_class = {1};
-    check(player.GetEnableWallAttackWholeGameSameReligionPromotionClass(class_a, classes) &&
-          !player.GetEnableWallAttackWholeGameSameReligionPromotionClass(class_b, classes) &&
-          !player.GetEnableWallAttackWholeGameSameReligionPromotionClass(UINT32_MAX, classes),
+    auto& faith = f.grants.State(0).religion;
+    faith.WallAttackCountsByClass().assign(1, 1);
+    check(faith.GetEnableWallAttackWholeGameSameReligionPromotionClass(GameCore::UnitPromotionClassTypes(class_a), classes) &&
+          !faith.GetEnableWallAttackWholeGameSameReligionPromotionClass(GameCore::UnitPromotionClassTypes(class_b), classes) &&
+          !faith.GetEnableWallAttackWholeGameSameReligionPromotionClass(GameCore::UnitPromotionClassTypes(UINT32_MAX), classes),
           "religion class lookup rejects missing and out of range classes");
     for (Id count : {-1, 0, 1}) {
-        f.city.prevent_bypass = player.same_religion = player.same_religion_by_class[0] = count;
+        f.city.prevent_bypass = faith.WallAttackCount() = faith.WallAttackCountsByClass()[0] = count;
         f.city.prevent_melee = -count;
         check(city.GetPreventBypassOuterDefenses() == (count > 0) &&
               city.GetPreventMeleeAttackOuterDefenses() == (count < 0) &&
-              player.GetEnableWallAttackWholeGameSameReligion() == (count > 0) &&
-              player.GetEnableWallAttackWholeGameSameReligionPromotionClass(class_a, classes) == (count > 0),
+              faith.GetEnableWallAttackWholeGameSameReligion() == (count > 0) &&
+              faith.GetEnableWallAttackWholeGameSameReligionPromotionClass(GameCore::UnitPromotionClassTypes(class_a), classes) == (count > 0),
               "signed city and religion counts require positive values");
     }
 }
@@ -599,10 +601,11 @@ void wall_damage() {
     free.cities[0].location = center;
     check(inner() == 1 && outer() == 4, "free city defenses queried at owning city");
     w.religions = &f.religions;
-    auto& player = w.wall_effects[0];
+    auto& player = f.grants.State(0).religion;
     w.promotion_classes.hashes = {class_a, class_b};
     f.promoted_types[0].promotion_class = class_b;
-    player.same_religion_by_class = {0, 1};
+    player.WallAttackCountsByClass().assign(2, 0);
+    player.ChangeEnableWallAttackWholeGameSameReligionPromotionClass(1, GameCore::UnitPromotionClassTypes(1));
     city.faith.majority = 7;
     f.religions.religions.Edit() = {{7, 1, center}, {9, 0, from}};
     check(outer() == 4, "religion grant requires equality with attacker founded religion");
@@ -610,9 +613,16 @@ void wall_damage() {
     check(outer() == 30, "class religion grant overrides urban suppression");
     f.promoted_types[0].promotion_class = class_a;
     check(outer() == 4, "matching religion with different class");
-    player.same_religion = 1;
+    CityTransfer::Player attackingPlayer{f.transfers, 0};
+    CityTransfer::Roster attackingRoster{attackingPlayer};
+    f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+    Modifiers::Events::Objects objects{f.cities, f.tiles, {}};
+    auto subject = std::make_shared<GameEffects::Objects::Player>(objects, f.game.GetPlayer(0), 0, 0);
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligion> factory;
+    auto grant = factory.Create(params);
     f.promoted_types[0].promotion_class = UINT32_MAX;
-    check(outer() == 30, "general religion grant works without class");
+    check(grant && grant->Apply(subject, 1) && outer() == 30 && grant->Remove(subject, 1) &&
+          outer() == 4 && grant->Apply(subject, 1), "general religion grant works without class");
     f.religions.religions.Edit().clear();
     city.faith.majority = Simulation::Religion::none;
     check(outer() == 30, "absent religions compare equal");
@@ -685,7 +695,7 @@ void district_generation() {
     check(outer() == 4, "urban defense suppresses support");
     w.religions = &f.religions;
     f.religions.religions.Edit() = {{3, 0, from}};
-    player.same_religion = 1;
+    f.grants.State(0).religion.ChangeEnableWallAttackWholeGameSameReligion(1);
     city.faith.majority = 3;
     check(outer() == 30, "matching religion override");
     f.wall = 100;

@@ -9,11 +9,13 @@ The evidence is static disassembly of the pinned Linux XP2 library in
 
 ## Effect inputs
 
-Pass resolved definition indices and signed Q8 numeric arguments to the
-effect initializers. Missing indices default to −1, numeric values to zero
-and flags to false. Whole amounts use arithmetic shift by eight, so raw −1
-becomes −1 whole. Supply the belief's founder for spread range and strength
-and the belief's religion type for envoy and automatic spread effects.
+The [factory products](effect_interface.md#religion-dispatch) read named
+arguments from the modifier definition. Definition indices default to −1.
+Whole amounts use arithmetic shift by eight, so raw −1 becomes −1 whole.
+The inquisition charge count defaults to −1. Condemnation favor and the
+numeric prohibition flag default to one. Belief effects read the founder
+and religion from the subject on every application and removal. The
+remaining standalone unit effects still take resolved arguments.
 
 * Distance changes add with 32-bit wrap. The distance effect reports
   `SupportsRemove() == false` at `0x2353bd0`, although direct removal
@@ -27,8 +29,8 @@ and the belief's religion type for envoy and automatic spread effects.
   set the inverse configured value on removal.
 * The religion's envoy and automatic spread effects fail if the record is
   missing. Removal returns false and leaves the flag alone. The city follower
-  calculation reads the envoy flag. The new-city automatic spread caller is
-  outside this module.
+  calculation reads the envoy flag. [City founding](found_city.md) reads
+  the automatic spread flag from the same religion record.
 * Unit eviction and foreign bonuses add signed amounts. A flat initiation
   yield replaces both fields. Removal clears them. Population grants append
   positive entries, and removal of a positive grant erases every identical
@@ -91,8 +93,8 @@ amount, divisor, district and yield to the player's ordered list. A
 synthetic player turn combines two district awards and three follower
 penalties into a gain of 640 Q8 faith.
 
-The building and unit effects take a resolved religion type and reject
-a missing record. Both append definition indices, retaining duplicates.
+The building and unit effects read the religion type from the belief
+subject and reject a missing record. Both append definition indices, retaining duplicates.
 Use `GameCore::Game::Religion::IsUnitEnabledByThisReligion` for the training predicate
 and `IsEnabledByThisReligion` for buildings. The first enabled building
 of the player's founded religion is its worship building. Bind
@@ -125,8 +127,11 @@ Holy site and ally capital effects set the inverse configured flag on
 removal. The existing city pressure query reads the flags directly
 through the player getters. The Great Person bonus changes the amount
 used by the [activation listener](religion.md). The same-religion wall
-attack effects increment or decrement the combat manager's counters.
-Use a valid promotion class index for the class-specific effect.
+attack effects increment or decrement counters in the attacker's player
+religion. District damage and the player religion stream use those same
+counters. The class-specific modifier requires an initialized array and
+a valid promotion class. The simulator checks the bounds before editing.
+Combat uses its loaded promotion class catalog for hash and index lookup.
 
 ## Requirement bindings
 

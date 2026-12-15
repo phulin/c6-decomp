@@ -163,6 +163,41 @@ Religion Religion::Construct(Instance* owner) {
             .start_inquisition_charges = 0, .parent = owner};
 }
 
+int& Religion::WallAttackCount() {
+    return m_aiEnableWallAttackWholeGameSameReligion.m_value;
+}
+
+Religion::WallAttackClasses& Religion::WallAttackCountsByClass() {
+    return m_aiEnableWallAttackWholeGameSameReligionPromotionClass.m_value;
+}
+
+// Linux XP2 RVA 0x2422760
+void Religion::ChangeEnableWallAttackWholeGameSameReligion(int delta) {
+    auto& count = m_aiEnableWallAttackWholeGameSameReligion.edit();
+    count = Simulation::Religion::add(count, delta);
+}
+
+// Linux XP2 RVA 0x2422790
+void Religion::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(int delta, UnitPromotionClassTypes type) {
+    auto& counts = m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit();
+    const auto index = static_cast<unsigned>(type);
+    if (index >= counts.size()) throw std::out_of_range("religion wall attack promotion class");
+    counts[index] = Simulation::Religion::add(counts[index], delta);
+}
+
+// Linux XP2 RVA 0x2be2180
+bool Religion::GetEnableWallAttackWholeGameSameReligion() const {
+    return m_aiEnableWallAttackWholeGameSameReligion.m_value > 0;
+}
+
+// Linux XP2 RVA 0x2b5fdb0
+bool Religion::GetEnableWallAttackWholeGameSameReligionPromotionClass(
+    UnitPromotionClassTypes type, const Simulation::RangedOperations::PromotionClasses& classes) const {
+    const auto index = classes.GetIndex(static_cast<std::uint32_t>(type));
+    const auto& counts = m_aiEnableWallAttackWholeGameSameReligionPromotionClass.m_value;
+    return index >= 0 && static_cast<unsigned>(index) < counts.size() && counts[index] > 0;
+}
+
 // Linux XP2 RVA 0x2b622f0
 const Instance& Religion::GetPlayer() const { return *parent; }
 
@@ -171,7 +206,7 @@ Instance& Religion::EditPlayer() { return *parent; }
 
 // Linux XP2 RVA 0x2b5e830
 void Religion::Initialize(Instance& owner, const Simulation::ReligiousActions::Rules& rules,
-                                Simulation::Religion::GreatPersonActivated& activated, Simulation::RangedOperations::PlayerWalls& walls,
+                                Simulation::Religion::GreatPersonActivated& activated,
                                 std::size_t promotion_classes) {
     parent = &owner;
     actions = &rules;
@@ -183,11 +218,11 @@ void Religion::Initialize(Instance& owner, const Simulation::ReligiousActions::R
     });
     if (unsubscribe) unsubscribe();
     unsubscribe = std::move(disconnect);
-    Reset(walls, promotion_classes);
+    Reset(promotion_classes);
 }
 
 // Linux XP2 RVA 0x2b5eaa0
-void Religion::Reset(Simulation::RangedOperations::PlayerWalls& walls, std::size_t promotion_classes) {
+void Religion::Reset(std::size_t promotion_classes) {
     const auto& world = actions->lifetime.world;
     auto& faith = world.grants.faith.players.at(id);
     faith.faith_q8 = 0;
@@ -217,8 +252,8 @@ void Religion::Reset(Simulation::RangedOperations::PlayerWalls& walls, std::size
     natural_wonder_relic = 0;
     dispersal_faith = 0;
     great_person_pressure = 0;
-    walls.same_religion = 0;
-    walls.same_religion_by_class.assign(promotion_classes, 0);
+    m_aiEnableWallAttackWholeGameSameReligion.edit() = 0;
+    m_aiEnableWallAttackWholeGameSameReligionPromotionClass.edit().assign(promotion_classes, 0);
     start_inquisition_charges = Simulation::Religion::none;
     trade_destination = 0;
     trade_origin = 0;

@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2b5d080	Simulation::Initialization::PlayerReligionStream::ReadBeliefYield	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	District defaults to -1 before version 5.
 0x2b5d100	Simulation::Initialization::PlayerReligionStream::WriteWorshipModifier	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	Version 20 with a one-byte founder flag.
 0x2b5d150	Simulation::Initialization::PlayerReligionStream::ReadWorshipModifier	tests/Serialization/PlayerFaithStream.cpp religion_entries	implemented	Reads the nested version independently.
-0x2b5d1a0	Simulation::Initialization::PlayerReligionStream::WriteReligion	tests/Serialization/PlayerFaithStream.cpp religion_versions	implemented	Version 20. Supply live faith and wall state and catalogs.
+0x2b5d1a0	Simulation::Initialization::PlayerReligionStream::WriteReligion	tests/Serialization/PlayerFaithStream.cpp religion_versions	implemented	Version 20. Write player religion including its wall counters with the live faith slot and catalogs.
 0x2b5d3d0	Simulation::Initialization::PlayerReligionStream::ReadReligion	tests/Serialization/PlayerFaithStream.cpp religion_versions	implemented	Versions 1 through 20. Supply prior state including old vector defaults. No archive bookkeeping.
 0x2d4f340	Simulation::Initialization::GreatPeoplePointsStream::WriteClass	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires Great Person class hashes in collection order.
 0x2d4f370	Simulation::Initialization::GreatPeoplePointsStream::ReadClass	tests/Serialization/PlayerFaithStream.cpp enums	implemented	Requires Great Person class hashes in collection order.

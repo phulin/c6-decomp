@@ -15,7 +15,6 @@ std::istream& ReadBeliefYieldType(std::istream&, Simulation::Religion::BeliefYie
 struct PlayerReligionStream {
     GameCore::Player::Religion& player;
     World::Religion& world;
-    RangedOperations::PlayerWalls& walls;
     const GameCore::Game::Techs& techs;
     CityOperations::Types<ProductionKind::district> districts{};
     std::span<const Hash> beliefs{}, individuals{}, promotion_classes{};

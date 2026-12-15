@@ -9,6 +9,8 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "ResearchFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "GameEffects/Effects/Religion.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
@@ -820,8 +822,11 @@ void remove_start() {
     auto m = f.manager();
     ops::StartData data;
     auto& player = f.w.players[0];
-    f.grants.State(0).religion.ChangeFaithHarvestModifier(33);
-    f.grants.State(0).religion.ChangeFaithChopModifier(60);
+    Test::GrantAmountFixture live{f};
+    auto harvest = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromHarvest>(live, "33");
+    auto feature = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromRemoveFeature>(live, "60");
+    check(!harvest->Apply(live.recipient, 1) && !feature->Apply(live.recipient, 1) &&
+          f.roster().religion.faith_chop == 60, "both grants return false and persist");
     player.behavior = {{forest, false, types.gold, 7}};
     f.w.features[forest].yields = {{types.production, 10}, {types.food, 10}};
     f.remove.Start(m, {}, data);

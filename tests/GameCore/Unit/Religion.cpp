@@ -1,3 +1,4 @@
+#include "UnitAmountEffectFixture.hpp"
 #include "GameCore/Unit/Religion.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -457,12 +458,23 @@ void spread_and_reception() {
           std::make_shared<req::ModifierObject>(1), std::make_shared<req::ModifierObject>(0)}) &&
           !received.IsMet(), "recipient starts with a different majority");
     auto& unit = f.unit().religion;
-    GameEffects::Effects::AdjustUnitInitiationYieldPopulation reward;
-    check(reward.Initialize(2 * 256, faith), "population reward");
+    f.processor.players[0].valid = true;
+    Test::UnitAmountFixture live{f.cities, f.unit()};
+    Test::DefinitionContext context{f.game};
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& definitions = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto row = std::make_unique<GameCore::Definition::Yield>();
+    row->SetCollectionIndex(faith);
+    row->SetYieldType("YIELD_FAITH");
+    definitions.push_back(std::move(row));
+    live.definition->arguments = {{"Amount", "2"}, {"YieldType", "YIELD_FAITH"}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitInitiationYieldPopulation> factory;
+    auto reward = factory.Create(live.params);
+    check(reward != nullptr, "population reward");
     const auto stop = received.GetOnStateChanged().Subscribe([&](auto*, auto previous, auto current) {
         check(previous == GameEffects::RequirementState::NotMet && current == GameEffects::RequirementState::Met && !city.faith.HasBeenInitiated(own) &&
               unit.GetSpreadCharges() == 2, "reception before initiation and charge spend");
-        check(reward.Apply(unit), "apply reward during conversion");
+        check(reward->Apply(live.subject, 1), "apply reward during conversion");
     });
     check(f.manager().Execute(f.xp.MakeRequest(f.context)) == ops::Result::started &&
           received.IsMet() && city.faith.HasBeenInitiated(own) &&

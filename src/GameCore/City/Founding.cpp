@@ -2009,8 +2009,8 @@ void FoundCity::Start(Manager& manager, const Node&,
     params.original_capital = params.capital && world.CanSetOriginalCapital(owner);
     params.transfer = 0x61723064;
     auto* city = world.Create(owner, params, placement, false);
-    if (majority != Simulation::Religion::none && world.religions.GetReligion(majority) &&
-        world.auto_spread.contains(majority) && city) {
+    const auto* religion = majority != Simulation::Religion::none ? world.religions.GetReligion(majority) : nullptr;
+    if (religion && religion->IsAutoSpreadsToNewCities() && city) {
         const auto needed = city->faith.PressureNeededForMajority(majority);
         city->faith.AddReligiousPressure(majority, Simulation::FoundCity::add(needed, needed), -1, world.religions);
     }

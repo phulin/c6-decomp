@@ -1,5 +1,9 @@
 #include "GameEffects/Effects/ReligiousActions.hpp"
-#include "AmountEffectFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/Religion.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "UnitOwnerFixture.hpp"
@@ -9,34 +13,63 @@ using namespace owner_tests;
 
 void modifiers() {
     Fixture f;
-    f.religions.religions.Edit() = {{1, 0, center}, {2, 1, {1, 3}}};
-    auto& game = f.religions;
+    Test::PlayerAmountFixture live;
+    auto& definitions = const_cast<GameCore::Definition::ReligionCollection&>(
+        GameCore::Definitions::GetReligionDefinitions());
+    for (auto name : {"PANTHEON", "FIRST", "SECOND", "UNFOUNDED"}) {
+        auto row = std::make_unique<GameCore::Definition::Religion>();
+        row->SetCollectionIndex(definitions.size());
+        row->SetReligionType(name);
+        definitions.push_back(std::move(row));
+    }
+    Components::Context parent;
+    Components::Game registry{parent, {}};
+    registry.religion_index = registry.GetComponentCount();
+    registry.AddComponent(GameCore::Game::Religion::CreateComponent(f.map, f, f.faith), "GameReligion");
+    GameCore::Game::Instance active;
+    active.components = &registry;
+    auto* saved = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+    auto& game = *GameCore::Game::Religion::Edit(registry);
+    game.religions.Edit() = {{0, 0, center}, {1, 1, center}, {2, 0, {1, 3}}};
     auto* religion = game.EditReligion(2);
-    check(religion && religion->founder == 1 && !game.EditReligion(99), "edit by type");
+    check(religion && religion->founder == 0 && !game.EditReligion(99), "edit by type");
     religion->ChangeAnyoneCondemnsFavor(-1);
     check(!religion->IsAnyoneCondemns() && religion->GetAnyoneCondemnsFavor() == -1, "nonpositive amount");
     religion->SetCondemnProhibited(true);
     check(religion->IsCondemnProhibited(), "ban independent of favor");
-    GameEffects::Effects::AdjustAnyoneCondemnsFavor favor;
-    GameEffects::Effects::AdjustCondemnProhibited ban;
-    for (Id type : {-1, 0, 98}) {
-        check(favor.Initialize({}, type) && favor.amount == 1 && !favor.Apply(game) && !favor.Remove(game) &&
-              ban.Initialize({}, type) && ban.prohibited && !ban.Apply(game) && !ban.Remove(game),
-              "none, pantheon and missing religion");
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustAnyoneCondemnsFavor> favors;
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCondemnProhibited> bans;
+    for (auto type : {"UNKNOWN", "PANTHEON", "UNFOUNDED"}) {
+        live.definition->arguments = {{"ReligionType", type}};
+        auto favor = favors.Create(live.params);
+        auto ban = bans.Create(live.params);
+        check(favor && !favor->Apply({}, 1) && !favor->Remove({}, 1) &&
+              ban && !ban->Apply({}, 1) && !ban->Remove({}, 1), "none, pantheon and missing religion");
     }
-    check(favor.Initialize(1023, 2) && favor.Apply(game) && religion->IsAnyoneCondemns() &&
-          religion->GetAnyoneCondemnsFavor() == 2 && favor.Remove(game) && !religion->IsAnyoneCondemns(),
+    live.definition->arguments = {{"ReligionType", "SECOND"}};
+    auto favor = favors.Create(live.params);
+    auto ban = bans.Create(live.params);
+    check(favor->Apply({}, 1) && !religion->GetAnyoneCondemnsFavor() && favor->Remove({}, 1) &&
+          ban->Remove({}, 1) && !religion->IsCondemnProhibited() && ban->Apply({}, 1) &&
+          religion->IsCondemnProhibited(), "global effects ignore the subject and default to one");
+    live.definition->arguments = {{"Amount", "3.99609375"}, {"ReligionType", "SECOND"}, {"Prohibited", "0.99609375"}};
+    favor = favors.Create(live.params);
+    ban = bans.Create(live.params);
+    check(favor->Apply(live.owner, 1) && religion->IsAnyoneCondemns() &&
+          religion->GetAnyoneCondemnsFavor() == 2 && favor->Remove(live.owner, 1) && !religion->IsAnyoneCondemns(),
           "favor floors and accumulates");
-    check(ban.Initialize(255, 2) && ban.Apply(game) && !religion->IsCondemnProhibited() &&
-          ban.Remove(game) && religion->IsCondemnProhibited(), "ban remove writes inverse");
+    check(ban->Apply({}, 1) && !religion->IsCondemnProhibited() &&
+          ban->Remove({}, 1) && religion->IsCondemnProhibited(), "ban remove writes inverse");
 
-    auto& founder = f.grants.State(1).religion;
+    auto& founder = live.grants.State(0).religion;
     founder.ChangeCombatLoss(-5);
-    GameEffects::Effects::AdjustReligiousCombatLoss loss;
-    check(loss.Initialize() && loss.reduction == 0 && loss.Initialize(10 * 256 + 20) && loss.Apply(founder) &&
-          founder.GetCombatLoss() == -15 && !loss.SupportsRemove() && loss.Remove(founder) &&
-          founder.GetCombatLoss() == -5, "loss applies negative amount despite supports-remove flag");
-    Simulation::Test::CityProductionFixture live;
+    auto loss = Test::CreateAmount<GameEffects::Effects::AdjustReligiousCombatLoss>(
+        live, "10.078125", "ReductionPercent");
+    auto belief = live.objects.MakeObject(7, 0, 2);
+    check(loss->Apply(belief, 1) && founder.GetCombatLoss() == -15 && !loss->SupportsRemove() &&
+          loss->Remove(belief, 1) && founder.GetCombatLoss() == -5,
+          "loss applies negative amount despite supports-remove flag");
+    GameCore::Context::Globals::ms_pkCurrentGame = saved;
     auto& city = live.city.faith;
     city.ChangeReligiousCombatBonus(-1);
     auto territory = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityReligiousCombatBonus>(live, "3.99609375");
@@ -44,12 +77,13 @@ void modifiers() {
           RemoveAmount(live, territory, "m_kReligion") && city.GetReligiousCombatBonus() == -1, "city bonus stacks and reverses");
     founder.strength_by_religion.resize(3);
     founder.ChangeUnitsReligionStrengthByReligion(1, 7);
-    GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType specific;
-    check(specific.Initialize() && specific.index == -1 && !specific.amount &&
-          specific.Initialize(-257, 1) && specific.amount == -2 && !specific.Apply(founder) &&
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType> strength;
+    live.definition->arguments = {{"Amount", "-1.00390625"}, {"ReligionType", "FIRST"}};
+    auto specific = strength.Create(live.params);
+    check(specific && !specific->Apply(live.recipient, 1) &&
           founder.GetUnitsReligionStrengthByReligion(45, 1) == 5 &&
           !founder.GetUnitsReligionStrengthByReligion(-1, -1) &&
-          !founder.GetUnitsReligionStrengthByReligion(2, 2) && !specific.Remove(founder) &&
+          !founder.GetUnitsReligionStrengthByReligion(2, 2) && !specific->Remove(live.recipient, 1) &&
           founder.GetUnitsReligionStrengthByReligion(45, 1) == 7, "player effect mutates before returning false");
     city.SetReligionIgnoreCombat(true);
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCityReligionIgnoreCombat>(
@@ -80,11 +114,15 @@ void apostle_modifiers() {
     auto& u = *f.grants.InitUnit(0, apostle, center);
     auto& p = f.grants.State(0).religion;
     p.SetStartInquisitionCharges(4);
-    GameEffects::Effects::AdjustInquisitionStartCharges cost;
-    check(cost.Initialize() && cost.Apply(p) && p.GetStartInquisitionCharges() == -1 &&
-          cost.Initialize(-257) && cost.Apply(p) && p.GetStartInquisitionCharges() == -2 &&
-          cost.Initialize(511) && cost.Apply(p) && p.GetStartInquisitionCharges() == 1 &&
-          cost.SupportsRemove() && cost.Remove(p) && p.GetStartInquisitionCharges() == -1,
+    Test::GrantAmountFixture live{f};
+    using Cost = GameEffects::Effects::AdjustInquisitionStartCharges;
+    auto missing = Test::CreateAmount<Cost>(live, nullptr);
+    auto negative = Test::CreateAmount<Cost>(live, "-1.00390625");
+    auto cost = Test::CreateAmount<Cost>(live, "1.99609375");
+    check(missing->Apply(live.recipient, 1) && p.GetStartInquisitionCharges() == -1 &&
+          negative->Apply(live.recipient, 1) && p.GetStartInquisitionCharges() == -2 &&
+          cost->Apply(live.recipient, 1) && p.GetStartInquisitionCharges() == 1 &&
+          cost->SupportsRemove() && cost->Remove(live.recipient, 1) && p.GetStartInquisitionCharges() == -1,
           "signed Q8 amount, overwrite and reset");
     GameEffects::Effects::AdjustUnitConvertsBarbarians effect;
     check(effect.Initialize() && effect.Apply(u) && !u.religion.IsConvertsBarbarians() &&
@@ -100,15 +138,5 @@ int main() {
     modifiers();
     apostle_modifiers();
 }
-
-// XP2 test 0x25e5430 AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor
-
-// XP2 test 0x25efaa0 AdjustCondemnProhibited::AdjustCondemnProhibited
-
-// XP2 test 0x24a99a0 AdjustReligiousCombatLoss::AdjustReligiousCombatLoss
-
-// XP2 test 0x2615900 AdjustUnitsReligiousStrengthByRelionType::AdjustUnitsReligiousStrengthByRelionType
-
-// XP2 test 0x2583fd0 AdjustInquisitionStartCharges::AdjustInquisitionStartCharges
 
 // XP2 test 0x24b4710 AdjustUnitConvertsBarbarians::AdjustUnitConvertsBarbarians

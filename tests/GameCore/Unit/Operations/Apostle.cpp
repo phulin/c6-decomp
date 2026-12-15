@@ -1,3 +1,4 @@
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Operations/Apostle.hpp"
 #include "GameEffects/Effects/ReligiousActions.hpp"
@@ -276,8 +277,9 @@ void requests() {
 
     Scenario g;
     g.charges(2);
-    GameEffects::Effects::AdjustInquisitionStartCharges cost;
-    check(cost.Initialize(256) && cost.Apply(g.player), "custom charge cost");
+    Test::GrantAmountFixture live{g};
+    auto cost = Test::CreateAmount<GameEffects::Effects::AdjustInquisitionStartCharges>(live, "1");
+    check(cost->Apply(live.recipient, 1), "custom charge cost");
     PlayerUnitProduction production;
     g.rules.inquisition_launched = [&](Id, Id) { production.launched_inquisition = g.player.HasLaunchedInquisition(); };
     request(g, launch, ops::Result::started);

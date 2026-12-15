@@ -5,6 +5,7 @@
 namespace GameCore::AI { struct ValueManager; }
 
 namespace GameCore {
+enum class BeliefYieldTypes : int;
 enum class ResourceTypes : int;
 enum class FreePowerSourceTypes : int;
 }
@@ -16,6 +17,7 @@ struct Utility {
     using Hash = std::uint32_t;
 
     static Id NameToBeliefClassType(Hash name);
+    static BeliefYieldTypes NameToBeliefYieldType(int name);
     static Id NameToCostProgressionModel(Hash name);
     static FreePowerSourceTypes NameToFreePowerSourceType(int name);
     static Id NameToDirectionType(Hash name);

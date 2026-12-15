@@ -894,7 +894,7 @@ void test_second() {
     capital->faith.SetMajorityReligion(2);
     std::array cities{&capital->faith};
     f.religions.ever_alive_cities = cities;
-    w.auto_spread.insert(2);
+    f.religions.EditReligion(2)->SetAutoSpreadsToNewCities(true);
     f.context.unit_id = f.grants.InitUnit(0, 0, second)->id;
     check(f.context.unit_id == 196610, "second settler");
     f.tile(second).feature = 4;

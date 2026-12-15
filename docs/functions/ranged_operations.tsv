@@ -42,7 +42,7 @@ rva	implementation	test	status	limits
 0x28e0800	Simulation::RangedOperations::Actor::GetCanMoveAfterAttacking	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
 0x293d400	Simulation::RangedOperations::Actor::SyncMovesRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
 0x295b170	Simulation::RangedOperations::PromotionClasses::GetTypeIndex	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.
-0x2b5fdb0	Simulation::RangedOperations::PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded religion counters and class definitions.
+0x2b5fdb0	GameCore::Player::Religion::GetEnableWallAttackWholeGameSameReligionPromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Player religion owns the count. Promotion class lookup uses the simulator combat catalog.
 0x2bd8cc0	GameCore::Combat::Manager::CalculateDamage	tests/GameCore/Combat/Melee.cpp wall_damage, district_generation, tests/GameCore/Combat/Ranged.cpp districts	implemented	Stock parameters. Supply initialized counters and bind player buildings, owning city, Free Cities and religion managers as applicable.
 0x2bd9100	GameCore::Combat::Manager::CanBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
 0x2bd91a0	GameCore::Combat::Manager::CanAttackTarget(Actor, Site, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs district overload.
@@ -58,7 +58,7 @@ rva	implementation	test	status	limits
 0x2be1dc0	GameCore::Combat::Manager::BypassSupport	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Bypass predicate for one adjacent unit.
 0x2be1ed0	GameCore::Combat::Manager::MeleeSupport	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Melee predicate for one adjacent unit.
 0x2be2160	Simulation::RangedOperations::PlayerWalls::GetEnableWallAttackWholeGamePromotionClass	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Initialized signed counter by collection index.
-0x2be2180	Simulation::RangedOperations::PlayerWalls::GetEnableWallAttackWholeGameSameReligion	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive religion counter.
+0x2be2180	GameCore::Player::Religion::GetEnableWallAttackWholeGameSameReligion	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Player religion owns the count. The component archive is unbound.
 0x2be21c0	Simulation::RangedOperations::Actor::GetIgnoreRangedVsDistrictPenalty	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
 0x2c27e40	Simulation::RangedOperations::Actor::ChangeAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
 0x2c27f20	Simulation::RangedOperations::Actor::GetCanAttackAfterMoving	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	Base moves from the loaded definition.

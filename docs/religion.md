@@ -38,7 +38,7 @@ A standalone reset preserves religion strength. It clears the player's
 faith, rate, pantheon, holy city, founder, belief rows, worship modifiers
 and counters in the order recovered at `0x2b5eaa0`. It reads the current
 adjacent city distance, clears the two same-religion wall attack fields
-in `PlayerWalls` and sizes the class vector to the supplied definition
+on the player religion component and sizes the class vector to the supplied definition
 count. No faith or pantheon reports fire. The callback and player remain
 bound. Keep the component at a stable address until `Uninitialize`, which
 disconnects it and invalidates the parent, manager and archive ID.

@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x23539a0	GameEffects::Effects::AdjustReligiousCombatLoss::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
-0x2353a20	GameEffects::Effects::AdjustReligiousCombatLoss::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved founder player.
-0x2353a60	GameEffects::Effects::AdjustReligiousCombatLoss::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved founder player.
+0x23539a0	GameEffects::Effects::AdjustReligiousCombatLoss::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Reads arguments through EffectParameters.
+0x2353a20	GameEffects::Effects::AdjustReligiousCombatLoss::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Uses the founder from the belief tuple and the active player roster.
+0x2353a60	GameEffects::Effects::AdjustReligiousCombatLoss::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Uses the founder from the belief tuple and the active player roster.
 0x2353aa0	GameEffects::Effects::AdjustReligiousCombatLoss::SupportsRemove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23a3580	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	ArgumentProcessor reads Enable, default false. See tools/amount_effects.py.
 0x23a35e0	GameEffects::Effects::AdjustCityReligionIgnoreCombat::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EditReligion() then SetReligionIgnoreCombat with the stored flag.
@@ -12,13 +12,13 @@ rva	implementation	test	status	limits
 0x23a9370	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EffectParameters and signed Q8 Amount.
 0x23a93f0	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23a9410	GameEffects::Effects::AdjustUnitDirectLoyaltyDamage::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x23cd9c0	GameEffects::Effects::AdjustAnyoneCondemnsFavor::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
+0x23cd9c0	GameEffects::Effects::AdjustAnyoneCondemnsFavor::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EffectParameters and argument list. Definition lookups use the active catalog.
 0x23cda80	GameEffects::Effects::AdjustAnyoneCondemnsFavor::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23cdac0	GameEffects::Effects::AdjustAnyoneCondemnsFavor::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x23cfaa0	GameEffects::Effects::AdjustCondemnProhibited::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved effect arguments.
+0x23cfaa0	GameEffects::Effects::AdjustCondemnProhibited::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EffectParameters and argument list. Definition lookups use the active catalog.
 0x23cfb60	GameEffects::Effects::AdjustCondemnProhibited::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
 0x23cfba0	GameEffects::Effects::AdjustCondemnProhibited::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
-0x23d8760	GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Resolved Q8 amount and religion definition index.
+0x23d8760	GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	EffectParameters and argument list. Definition lookups use the active catalog.
 0x23d8820	GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType::Apply	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
 0x23d8840	GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType::Remove	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Supply initialized vector and valid definition index.
 0x2422270	GameCore::Player::Religion::ChangeCombatLoss	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	-
@@ -70,3 +70,7 @@ rva	implementation	test	status	limits
 0x2da8790	GameCore::Unit::Operations::ReligiousHeal::MakeRequest	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-
 0x2da87b0	GameCore::Unit::Operations::ReligiousHeal::GetHealTargets	tests/GameCore/Unit/Operations/ReligiousActions.cpp healing	implemented	-
 0x2da8a80	GameCore::Unit::Operations::ReligiousHeal::GetOperationHash	tests/GameCore/Unit/Operations/ReligiousActions.cpp registration	implemented	-
+0x24a99a0	GameEffects::Effects::AdjustReligiousCombatLoss::AdjustReligiousCombatLoss	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Implicit constructor calls BeliefEffect and installs the product vptr. Scalar fields are read after initialization.
+0x25e5430	GameEffects::Effects::AdjustAnyoneCondemnsFavor::AdjustAnyoneCondemnsFavor	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Implicit constructor calls BaseEffect and installs the product vptr. Scalar fields are read after initialization.
+0x25efaa0	GameEffects::Effects::AdjustCondemnProhibited::AdjustCondemnProhibited	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Implicit constructor calls BaseEffect and installs the product vptr. Scalar fields are read after initialization.
+0x2615900	GameEffects::Effects::AdjustUnitsReligiousStrengthByRelionType::AdjustUnitsReligiousStrengthByRelionType	tests/GameEffects/Effects/ReligiousActions.cpp modifiers	implemented	Implicit constructor calls PlayerEffect and installs the product vptr. Scalar fields are read after initialization.

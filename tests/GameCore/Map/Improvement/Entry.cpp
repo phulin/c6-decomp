@@ -1,3 +1,4 @@
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "ResearchFixture.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
@@ -172,8 +173,9 @@ void initiation_rites() {
     f.player.treasury.SetGoldBalance(2560);
     f.player.dispersal_healing = 100;
     f.unit->health.damage = 66;
-    GameEffects::Effects::AdjustPlayerFaithFromDispersal camp;
-    check(camp.Initialize(50 * 256) && !camp.Apply(f.player.religion) &&
+    Test::GrantAmountFixture live{f};
+    auto camp = Test::CreateAmount<GameEffects::Effects::AdjustPlayerFaithFromDispersal>(live, "50");
+    check(!camp->Apply(live.recipient, 1) &&
           f.player.religion.GetFaithFromDispersal() == 50 && !f.faith.players[0].GetFaithBalance(),
           "Initiation Rites modifier before camp activation");
     check(f.rules.UnitActivateImprovement(f.unit, f.p) && f.player.religion.GetFaithFromDispersal() == 50 &&

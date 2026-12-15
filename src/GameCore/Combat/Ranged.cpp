@@ -132,18 +132,6 @@ bool PlayerWalls::GetEnableWallAttackWholeGamePromotionClass(
     return (units ? units->wall_attack_by_class : attack_by_class).at(index) > 0;
 }
 
-// Linux XP2 RVA 0x2be2180
-bool PlayerWalls::GetEnableWallAttackWholeGameSameReligion() const {
-    return same_religion > 0;
-}
-
-// Linux XP2 RVA 0x2b5fdb0
-bool PlayerWalls::GetEnableWallAttackWholeGameSameReligionPromotionClass(
-    Hash type, const PromotionClasses& classes) const {
-    const Id index = classes.GetIndex(type);
-    return index != -1 && index < std::ssize(same_religion_by_class) && same_religion_by_class[index] > 0;
-}
-
 // Linux XP2 RVA 0x26f92d0
 bool CityWalls::GetPreventBypassOuterDefenses() const {
     return city.prevent_bypass > 0;
@@ -785,11 +773,14 @@ Simulation::RangedOperations::Id Manager::CalculateDamage(const Results& r, Simu
             else if (!effects.attack_by_class.empty())
                 permanent = effects.GetEnableWallAttackWholeGamePromotionClass(index);
         }
-        if (d.walls && (effects.GetEnableWallAttackWholeGameSameReligion() ||
-                        effects.GetEnableWallAttackWholeGameSameReligionPromotionClass(type, promotion_classes))) {
-            if (!religions) throw std::invalid_argument("Wall attack requires the religion manager");
-            const auto& faith = sight.units.players.at(owner).religion;
-            same_religion = faith.GetReligionTypeCreated(*religions) == d.walls->city.faith.GetMajorityReligion();
+        if (const auto roster = sight.units.players.find(owner); d.walls && roster != sight.units.players.end()) {
+            const auto& faith = roster->second.religion;
+            if (faith.GetEnableWallAttackWholeGameSameReligion() ||
+                faith.GetEnableWallAttackWholeGameSameReligionPromotionClass(
+                    static_cast<UnitPromotionClassTypes>(type), promotion_classes)) {
+                if (!religions) throw std::invalid_argument("Wall attack requires the religion manager");
+                same_religion = faith.GetReligionTypeCreated(*religions) == d.walls->city.faith.GetMajorityReligion();
+            }
         }
     }
 

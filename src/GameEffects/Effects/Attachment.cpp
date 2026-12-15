@@ -201,19 +201,19 @@ bool CityEffect::Apply(const ModifierObjectReference& object, int) {
 }
 
 // Linux XP2 RVA 0x235e8b0
-bool BeliefEffect::Apply(const Simulation::Modifiers::Object& object) {
+bool BeliefEffect::Apply(const ModifierObjectReference& object, int) {
     auto* owner = object ? object->QueryInterface<GameEffects::IBeliefInterface>() : nullptr;
     return owner && Apply(owner->GetBelief());
 }
 
 // Linux XP2 RVA 0x235e8f0
-bool BeliefEffect::Remove(const Simulation::Modifiers::Object& object) {
+bool BeliefEffect::Remove(const ModifierObjectReference& object, int) {
     auto* owner = object ? object->QueryInterface<GameEffects::IBeliefInterface>() : nullptr;
     return owner && Remove(owner->GetBelief());
 }
 
 // Linux XP2 RVA 0x235e930
-bool BeliefEffect::Remove(Reference) { return false; }
+bool BeliefEffect::Remove(BeliefReference) { return false; }
 
 // Linux XP2 RVA 0x2369460
 bool DistrictEffect::Apply(const ModifierObjectReference& object, int) {
@@ -663,20 +663,8 @@ bool BaseEffect::GetMetaDataValue(const std::string &, GameEffects::ModifierObje
 // Linux XP2 RVA 0x243bc60
 BaseEffect::BaseEffect() = default;
 
-// XP2 pending 0x246b030
-void BeliefEffect::Construct() {
-    /* XP2 assembly
-    0x246b030: push   rbx
-    0x246b031: mov    rbx,rdi
-    0x246b034: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x246b039: mov    rax,QWORD PTR [rip+0x16a8ca0]        # 3b13ce0 <vtable for GameEffects::Effects::BeliefEffect+0xce388>
-    0x246b040: add    rax,0x10
-    0x246b044: mov    QWORD PTR [rbx],rax
-    0x246b047: pop    rbx
-    0x246b048: ret
-    */
-    ::xp2::unimplemented(0x246b030);
-}
+// Linux XP2 RVA 0x246b030
+BeliefEffect::BeliefEffect() = default;
 
 // Linux XP2 RVA 0x2468510
 CityEffect::CityEffect() = default;

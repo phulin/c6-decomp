@@ -29,8 +29,8 @@ roster and moves from the movement component.
   The world owns each city's population, workers, buildings, queue,
   culture, identity and religion. The initializer retains city order and
   capital location. Bind the new records to the religion manager's borrowed
-  city lists and optional identity context as they change. Supply religions
-  with automatic spread by index.
+  city lists and optional identity context as they change. Set automatic spread on each
+  eligible religion record.
 * The required `workers` query returns [worker inputs](growth.md) in
   stable city index order starting with the center. Refresh current plot
   ownership and yields on each call. `BindPlotYields` installs a live
@@ -168,8 +168,9 @@ The minimum-distance visitor reports each plot outside the new city's
 ownership. Final assignment precedes the local visibility report, center
 expulsion and final placement report. Creation signals precede home
 continent tracking, capital status, palace grants, loyalty and the
-production check. Automatic religion spread applies twice the pressure
-needed for a majority after creation.
+production check. After creation, the operation checks the majority religion’s
+`IsAutoSpreadsToNewCities()` flag at 0x2d9e4e9. When enabled, it applies
+twice the pressure needed for a majority.
 
 At 0x2894390 the initializer resets population, yield lists, terrain effects,
 unit creation modifiers and defenses. The member names in the archive

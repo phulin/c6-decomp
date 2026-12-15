@@ -141,7 +141,7 @@ rva	implementation	test	status	limits
 0x2d9e140	GameCore::Unit::Operations::FoundCity::GetOperationType	tests/GameCore/City/Founding.cpp test_opening	implemented	Explicit live operation registry.
 0x2d9e170	GameCore::Unit::Operations::FoundCity::FoundCity	tests/GameCore/City/Founding.cpp test_preview	implemented	-
 0x2d9e1a0	GameCore::Unit::Operations::FoundCity::CanStart	tests/GameCore/City/Founding.cpp test_preview, test_opening	implemented	FoundCity and feature definition flags supplied. Optional preview result.
-0x2d9e2b0	GameCore::Unit::Operations::FoundCity::Start	tests/GameCore/City/Founding.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Optional terrain and sight.
+0x2d9e2b0	GameCore::Unit::Operations::FoundCity::Start	tests/GameCore/City/Founding.cpp test_founding_reports, test_second, test_opening	implemented	Roster and operation must refer to the same placed unit. Reads the majority religion’s auto-spread flag after creation. Optional terrain and sight.
 0x2d9e6f0	GameCore::Unit::Operations::FoundCity::MakeRequest	tests/GameCore/City/Founding.cpp test_opening	implemented	Unused UnitID omitted. Registered handler supplies type and parameter lifetime. Only these two request fields change.
 0x2d9e790	GameCore::Unit::Operations::FoundCity::GetOperationHash	tests/GameCore/City/Founding.cpp test_preview	implemented	-
 0x2d9e7a0	Simulation::Initialization::GrantPlayer::IsSettlingDisabled	tests/GameCore/City/Founding.cpp test_preview	implemented	-

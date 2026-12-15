@@ -1,6 +1,17 @@
 #include "GameEffects/Effects/Religion.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
@@ -74,21 +85,24 @@ bool AdjustUnitFaithOnImprovementPlunder::Remove(UnitReference unit) {
 }
 
 // Linux XP2 RVA 0x23a8630
-bool AdjustReligionAwardsEnvoyReligiousPressure::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustReligionAwardsEnvoyReligiousPressure::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a86b0
-bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const {
-    auto* data = game.EditReligion(type);
-    if (!data) return false;
-    data->SetAwardsEnvoyReligiousPressure(amount);
+bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(BeliefReference belief) {
+    const int type = static_cast<int>(std::get<1>(std::get<1>(belief)));
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* game = active && active->components ? GameCore::Game::Religion::Edit(*active->components) : nullptr;
+    if (!game || !game->EditReligion(type)) return false;
+    game->EditReligion(type)->SetAwardsEnvoyReligiousPressure(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a8710
-bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(GameCore::Game::Religion&, Simulation::ReligionEffects::Id) const { return false; }
+bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(BeliefReference) { return false; }
 
 // Linux XP2 RVA 0x23ae5f0
 bool GrantReligiousPressureVersusEmergencyMembers::Initialize(
@@ -191,20 +205,21 @@ bool AdjustUnitNoForeignSpread::Remove(GameCore::Unit::Religion& subject) const 
 }
 
 // Linux XP2 RVA 0x2359480
-bool AdjustUnitLandVictorySpread::Initialize(bool value) {
-    enable = value;
+bool AdjustUnitLandVictorySpread::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bLandVictorySpread = args.GetBooleanValue("LandVictorySpread", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23594e0
-bool AdjustUnitLandVictorySpread::Apply(GameCore::Unit::Religion& subject) const {
-    subject.AddLandVictorySpread();
+bool AdjustUnitLandVictorySpread::Apply(UnitReference unit) {
+    unit->EditReligion().AddLandVictorySpread();
     return true;
 }
 
 // Linux XP2 RVA 0x2359500
-bool AdjustUnitLandVictorySpread::Remove(GameCore::Unit::Religion& subject) const {
-    subject.RemoveLandVictorySpread();
+bool AdjustUnitLandVictorySpread::Remove(UnitReference unit) {
+    unit->EditReligion().RemoveLandVictorySpread();
     return true;
 }
 
@@ -230,21 +245,23 @@ bool AdjustUnitInitiationYield::Remove(GameCore::Unit::Religion& subject) const 
 }
 
 // Linux XP2 RVA 0x23d8110
-bool AdjustUnitInitiationYieldPopulation::Initialize(Simulation::ReligionEffects::Q8 amount_q8, Simulation::ReligionEffects::Id yield_index) {
-    amount = amount_q8 >> 8;
-    yield = yield_index;
+bool AdjustUnitInitiationYieldPopulation::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d81d0
-bool AdjustUnitInitiationYieldPopulation::Apply(GameCore::Unit::Religion& subject) const {
-    subject.ChangeInitiationYieldPopulation(yield, amount);
+bool AdjustUnitInitiationYieldPopulation::Apply(UnitReference unit) {
+    unit->EditReligion().ChangeInitiationYieldPopulation(static_cast<int>(m_Yield), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d81f0
-bool AdjustUnitInitiationYieldPopulation::Remove(GameCore::Unit::Religion& subject) const {
-    subject.ChangeInitiationYieldPopulation(yield, Simulation::ReligionEffects::negate(amount));
+bool AdjustUnitInitiationYieldPopulation::Remove(UnitReference unit) {
+    unit->EditReligion().ChangeInitiationYieldPopulation(static_cast<int>(m_Yield), Simulation::ReligionEffects::negate(m_Amount));
     return true;
 }
 
@@ -375,20 +392,21 @@ bool AdjustFaithPeacefulReligionFounders::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x234c9d0
-bool AdjustGainsAllFollowerBeliefs::Initialize(bool value) {
-    enable = value;
+bool AdjustGainsAllFollowerBeliefs::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x234ca40
-bool AdjustGainsAllFollowerBeliefs::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetGainsAllFollowerBeliefs(enable);
+bool AdjustGainsAllFollowerBeliefs::Apply(PlayerReference player) {
+    player->EditReligion()->SetGainsAllFollowerBeliefs(m_Enable != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x234ca70
-bool AdjustGainsAllFollowerBeliefs::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetGainsAllFollowerBeliefs(!enable);
+bool AdjustGainsAllFollowerBeliefs::Remove(PlayerReference player) {
+    player->EditReligion()->SetGainsAllFollowerBeliefs(!m_Enable);
     return true;
 }
 
@@ -431,20 +449,23 @@ bool AdoptAllyFoundedReligions::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x2353ad0
-bool AdjustReligiousSpreadDistance::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustReligiousSpreadDistance::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDistanceChange = GameCore::FixedPoint::AsInt(args.GetNumericValue("DistanceChange", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2353b50
-bool AdjustReligiousSpreadDistance::Apply(GameCore::Player::Religion& subject) const {
-    subject.ChangeSpreadDistance(amount);
+bool AdjustReligiousSpreadDistance::Apply(BeliefReference belief) {
+    auto& player = GameCore::Context::Globals::GetPlayer(std::get<0>(std::get<1>(belief)));
+    player.EditReligion()->ChangeSpreadDistance(m_iDistanceChange);
     return true;
 }
 
 // Linux XP2 RVA 0x2353b90
-bool AdjustReligiousSpreadDistance::Remove(GameCore::Player::Religion& subject) const {
-    subject.ChangeSpreadDistance(Simulation::ReligionEffects::negate(amount));
+bool AdjustReligiousSpreadDistance::Remove(BeliefReference belief) {
+    auto& player = GameCore::Context::Globals::GetPlayer(std::get<0>(std::get<1>(belief)));
+    player.EditReligion()->ChangeSpreadDistance(Simulation::ReligionEffects::negate(m_iDistanceChange));
     return true;
 }
 
@@ -452,204 +473,212 @@ bool AdjustReligiousSpreadDistance::Remove(GameCore::Player::Religion& subject) 
 bool AdjustReligiousSpreadDistance::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2353c00
-bool AdjustReligiousSpreadStrength::Initialize(Simulation::ReligionEffects::Q8 amount_q8, Simulation::ReligionEffects::Id tech_index, Simulation::ReligionEffects::Q8 extra_q8) {
-    amount = amount_q8 >> 8;
-    technology = tech_index;
-    extra = extra_q8 >> 8;
+bool AdjustReligiousSpreadStrength::Initialize(const EffectParameters& parameters) {
+    const auto& technologies = GameCore::Definitions::GetTechnologyDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iSpreadMultiplier = GameCore::FixedPoint::AsInt(args.GetNumericValue("SpreadMultiplier", 0));
+    m_eSpreadEnhancingTech = static_cast<GameCore::TechTypes>(
+        args.GetDefinitionIndex("EnhancingTechType", technologies, UINT32_MAX));
+    m_iTechEnabledSpreadMultiplier = GameCore::FixedPoint::AsInt(args.GetNumericValue("TechEnabledSpreadMultiplier", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2353d20
-bool AdjustReligiousSpreadStrength::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetSpreadModifier(amount, technology, extra);
+bool AdjustReligiousSpreadStrength::Apply(BeliefReference belief) {
+    auto& player = GameCore::Context::Globals::GetPlayer(std::get<0>(std::get<1>(belief)));
+    player.EditReligion()->SetSpreadModifier(
+        m_iSpreadMultiplier, static_cast<int>(m_eSpreadEnhancingTech), m_iTechEnabledSpreadMultiplier);
     return true;
 }
 
 // Linux XP2 RVA 0x2353d60
-bool AdjustReligiousSpreadStrength::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetSpreadModifier(0, -1, 0);
+bool AdjustReligiousSpreadStrength::Remove(BeliefReference belief) {
+    auto& player = GameCore::Context::Globals::GetPlayer(std::get<0>(std::get<1>(belief)));
+    player.EditReligion()->SetSpreadModifier(0, -1, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x23536c0
-bool AdjustReligionAwardsEnvoy::Initialize(bool value) {
-    enable = value;
+bool AdjustReligionAwardsEnvoy::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2353730
-bool AdjustReligionAwardsEnvoy::Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const {
-    auto* row = game.EditReligion(type);
-    if (!row) return false;
-    row->SetAwardsEnvoy(enable);
+bool AdjustReligionAwardsEnvoy::Apply(BeliefReference belief) {
+    const int type = static_cast<int>(std::get<1>(std::get<1>(belief)));
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* game = active && active->components ? GameCore::Game::Religion::Edit(*active->components) : nullptr;
+    if (!game || !game->EditReligion(type)) return false;
+    game->EditReligion(type)->SetAwardsEnvoy(m_Enable != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2353790
-bool AdjustReligionAwardsEnvoy::Remove(GameCore::Game::Religion&, Simulation::ReligionEffects::Id) const {
-    return false;
-}
+bool AdjustReligionAwardsEnvoy::Remove(BeliefReference) { return false; }
 
 // Linux XP2 RVA 0x23538a0
-bool AdjustReligionEnableAutoSpread::Initialize(bool value) {
-    enable = value;
+bool AdjustReligionEnableAutoSpread::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Enable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2353910
-bool AdjustReligionEnableAutoSpread::Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const {
-    auto* row = game.EditReligion(type);
-    if (!row) return false;
-    row->SetAutoSpreadsToNewCities(enable);
+bool AdjustReligionEnableAutoSpread::Apply(BeliefReference belief) {
+    const int type = static_cast<int>(std::get<1>(std::get<1>(belief)));
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* game = active && active->components ? GameCore::Game::Religion::Edit(*active->components) : nullptr;
+    if (!game || !game->EditReligion(type)) return false;
+    game->EditReligion(type)->SetAutoSpreadsToNewCities(m_Enable != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2353970
-bool AdjustReligionEnableAutoSpread::Remove(GameCore::Game::Religion&, Simulation::ReligionEffects::Id) const {
-    return false;
-}
+bool AdjustReligionEnableAutoSpread::Remove(BeliefReference) { return false; }
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::ReligionEffects {
-
-// Linux XP2 RVA 0x21f1150
-Simulation::Religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name) {
-    using Kind = Simulation::Religion::BeliefYieldType;
-    switch (name) {
-    case 0x2e0206b3: return Kind::cities;
-    case 0x2bf0aa17: return Kind::followers;
-    case 0x3d8939ca: return Kind::foreign_cities;
-    case 0x4e39e7f2: return Kind::foreign_followers;
-    case 0xa3e7f7d6: return Kind::districts;
-    case 0x1786cfca: return Kind::cities_with_wonders;
-    default: return Kind(-1);
-    }
-}
-
-}
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2343e70
-bool AddPlayerBeliefYield::Initialize(Simulation::ReligionEffects::Q8 amount_q8, const char* kind, Simulation::ReligionEffects::Id district,
-                                       Simulation::ReligionEffects::Q8 per_q8, Simulation::ReligionEffects::Id yield) {
-    row.amount = amount_q8 >> 8;
-    row.kind = Simulation::ReligionEffects::NameToBeliefYieldType(GameCore::Utilities::MakeHash(kind));
-    row.district = district;
-    row.divisor = per_q8 >> 8;
-    row.yield = yield;
+bool AddPlayerBeliefYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_BeliefYieldType = GameCore::Definition::Utility::NameToBeliefYieldType(
+        static_cast<int>(GameCore::Utilities::MakeHash(args.GetStringValue("BeliefYieldType", "").c_str())));
+    m_DistrictType = static_cast<GameCore::DistrictTypes>(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_iPerXItems = GameCore::FixedPoint::AsInt(args.GetNumericValue("PerXItems", 0));
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2344030
-bool AddPlayerBeliefYield::Apply(GameCore::Player::Religion& subject) const {
-    subject.AddBeliefYield(row.kind, row.yield, row.amount, row.divisor, row.district);
+bool AddPlayerBeliefYield::Apply(PlayerReference player) {
+    player->EditReligion()->AddBeliefYield(static_cast<Simulation::Religion::BeliefYieldType>(m_BeliefYieldType),
+        static_cast<int>(m_YieldType), m_iAmount, m_iPerXItems, static_cast<int>(m_DistrictType));
     return true;
 }
 
 // Linux XP2 RVA 0x2344060
-bool AddPlayerBeliefYield::Remove(GameCore::Player::Religion&) const { return false; }
+bool AddPlayerBeliefYield::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x2344070
 bool AddPlayerBeliefYield::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2344180
-bool AddReligiousBeliefYield::Initialize(Simulation::ReligionEffects::Q8 amount_q8, const char* kind, Simulation::ReligionEffects::Id district,
-                                          Simulation::ReligionEffects::Q8 per_q8, Simulation::ReligionEffects::Id yield) {
-    row.amount = amount_q8 >> 8;
-    row.kind = Simulation::ReligionEffects::NameToBeliefYieldType(GameCore::Utilities::MakeHash(kind));
-    row.district = district;
-    row.divisor = per_q8 >> 8;
-    row.yield = yield;
+bool AddReligiousBeliefYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_BeliefYieldType = GameCore::Definition::Utility::NameToBeliefYieldType(
+        static_cast<int>(GameCore::Utilities::MakeHash(args.GetStringValue("BeliefYieldType", "").c_str())));
+    m_DistrictType = static_cast<GameCore::DistrictTypes>(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_iPerXItems = GameCore::FixedPoint::AsInt(args.GetNumericValue("PerXItems", 0));
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2344340
-bool AddReligiousBeliefYield::Apply(GameCore::Player::Religion& subject) const {
-    subject.AddBeliefYield(row.kind, row.yield, row.amount, row.divisor, row.district);
+bool AddReligiousBeliefYield::Apply(PlayerReference player) {
+    player->EditReligion()->AddBeliefYield(static_cast<Simulation::Religion::BeliefYieldType>(m_BeliefYieldType),
+        static_cast<int>(m_YieldType), m_iAmount, m_iPerXItems, static_cast<int>(m_DistrictType));
     return true;
 }
 
 // Linux XP2 RVA 0x2344370
-bool AddReligiousBeliefYield::Remove(GameCore::Player::Religion&) const { return false; }
+bool AddReligiousBeliefYield::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x2344380
 bool AddReligiousBeliefYield::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23443b0
-bool AddReligiousBuilding::Initialize(Simulation::ReligionEffects::Id index) {
-    building = index;
+bool AddReligiousBuilding::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Building = static_cast<GameCore::BuildingTypes>(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2344420
-bool AddReligiousBuilding::Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const {
-    if (!game.EditReligion(type)) return false;
-    game.AddBuilding(type, building);
+bool AddReligiousBuilding::Apply(BeliefReference belief) {
+    const int type = static_cast<int>(std::get<1>(std::get<1>(belief)));
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* game = active && active->components ? GameCore::Game::Religion::Edit(*active->components) : nullptr;
+    if (!game || !game->EditReligion(type)) return false;
+    game->AddBuilding(type, static_cast<int>(m_Building));
     return true;
 }
 
 // Linux XP2 RVA 0x2344470
-bool AddReligiousBuilding::Remove(GameCore::Game::Religion&, Simulation::ReligionEffects::Id) const { return false; }
+bool AddReligiousBuilding::Remove(BeliefReference) { return false; }
 
 // Linux XP2 RVA 0x2344480
 bool AddReligiousBuilding::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2344610
-bool AddReligiousUnit::Initialize(Simulation::ReligionEffects::Id index) {
-    unit = index;
+bool AddReligiousUnit::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Unit = static_cast<GameCore::UnitTypes>(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2344680
-bool AddReligiousUnit::Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const {
-    if (!game.EditReligion(type)) return false;
-    game.AddUnit(type, unit);
+bool AddReligiousUnit::Apply(BeliefReference belief) {
+    const int type = static_cast<int>(std::get<1>(std::get<1>(belief)));
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* game = active && active->components ? GameCore::Game::Religion::Edit(*active->components) : nullptr;
+    if (!game || !game->EditReligion(type)) return false;
+    game->AddUnit(type, static_cast<int>(m_Unit));
     return true;
 }
 
 // Linux XP2 RVA 0x23446d0
-bool AddReligiousUnit::Remove(GameCore::Game::Religion&, Simulation::ReligionEffects::Id) const { return false; }
+bool AddReligiousUnit::Remove(BeliefReference) { return false; }
 
 // Linux XP2 RVA 0x23446e0
 bool AddReligiousUnit::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23444b0
-bool AddReligiousBuildingMultiplier::Initialize(Simulation::ReligionEffects::Q8 multiplier_q8, Simulation::ReligionEffects::Id index, bool founder) {
-    percent = multiplier_q8 >> 8;
-    yield = index;
-    founder_only = founder;
+bool AddReligiousBuildingMultiplier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iMultiplier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Multiplier", 0));
+    m_YieldType = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_bFounder = args.GetBooleanValue("Founder", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23445a0
-bool AddReligiousBuildingMultiplier::Apply(GameCore::Player::Religion& subject) const {
-    subject.AddReligiousBuildingModifier(yield, percent, founder_only);
+bool AddReligiousBuildingMultiplier::Apply(PlayerReference player) {
+    player->EditReligion()->AddReligiousBuildingModifier(static_cast<int>(m_YieldType), m_iMultiplier, m_bFounder);
     return true;
 }
 
 // Linux XP2 RVA 0x23445d0
-bool AddReligiousBuildingMultiplier::Remove(GameCore::Player::Religion&) const { return false; }
+bool AddReligiousBuildingMultiplier::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x23445e0
 bool AddReligiousBuildingMultiplier::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x234e6b0
-bool AdjustPlayerFaithFromDispersal::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerFaithFromDispersal::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234e730
-bool AdjustPlayerFaithFromDispersal::Apply(GameCore::Player::Religion& subject) const {
-    subject.ChangeFaithFromDispersal(amount);
+bool AdjustPlayerFaithFromDispersal::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeFaithFromDispersal(m_Amount);
     return false;
 }
 
 // Linux XP2 RVA 0x234e750
-bool AdjustPlayerFaithFromDispersal::Remove(GameCore::Player::Religion& subject) const {
-    subject.ChangeFaithFromDispersal(Simulation::ReligionEffects::negate(amount));
+bool AdjustPlayerFaithFromDispersal::Remove(PlayerReference player) {
+    player->EditReligion()->ChangeFaithFromDispersal(Simulation::ReligionEffects::negate(m_Amount));
     return true;
 }
 
@@ -673,37 +702,39 @@ bool AdjustReligionBuildingDiscount::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x236bb30
-bool GrantPlayerFaithFromHarvest::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool GrantPlayerFaithFromHarvest::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236bbb0
-bool GrantPlayerFaithFromHarvest::Apply(GameCore::Player::Religion& subject) const {
-    subject.ChangeFaithHarvestModifier(amount);
+bool GrantPlayerFaithFromHarvest::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeFaithHarvestModifier(m_Amount);
     return false;
 }
 
 // Linux XP2 RVA 0x236bbd0
-bool GrantPlayerFaithFromHarvest::Remove(GameCore::Player::Religion&) const { return false; }
+bool GrantPlayerFaithFromHarvest::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x236bbe0
 bool GrantPlayerFaithFromHarvest::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236bc10
-bool GrantPlayerFaithFromRemoveFeature::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool GrantPlayerFaithFromRemoveFeature::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236bc90
-bool GrantPlayerFaithFromRemoveFeature::Apply(GameCore::Player::Religion& subject) const {
-    subject.ChangeFaithChopModifier(amount);
+bool GrantPlayerFaithFromRemoveFeature::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeFaithChopModifier(m_Amount);
     return false;
 }
 
 // Linux XP2 RVA 0x236bcb0
-bool GrantPlayerFaithFromRemoveFeature::Remove(GameCore::Player::Religion&) const { return false; }
+bool GrantPlayerFaithFromRemoveFeature::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x236bcc0
 bool GrantPlayerFaithFromRemoveFeature::SupportsRemove() const { return false; }
@@ -728,20 +759,21 @@ bool GrantPlayerReligiousPressureGreatPersonActivated::Remove(PlayerReference pl
 }
 
 // Linux XP2 RVA 0x236fce0
-bool NaturalWonderRelic::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool NaturalWonderRelic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236fd60
-bool NaturalWonderRelic::Apply(GameCore::Player::Religion& subject) const {
-    subject.SetNaturalWonderRelic(amount);
+bool NaturalWonderRelic::Apply(PlayerReference player) {
+    player->EditReligion()->SetNaturalWonderRelic(m_Amount);
     return false;
 }
 
 // Linux XP2 RVA 0x236fd80
-bool NaturalWonderRelic::Remove(GameCore::Player::Religion& subject) const {
-    subject.SetNaturalWonderRelic(Simulation::ReligionEffects::negate(amount));
+bool NaturalWonderRelic::Remove(PlayerReference player) {
+    player->EditReligion()->SetNaturalWonderRelic(Simulation::ReligionEffects::negate(m_Amount));
     return false;
 }
 
@@ -811,55 +843,42 @@ bool AdjustPlayerTradeRouteReligiousPressure::Remove(PlayerReference player) {
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::ReligionEffects {
-
-// Linux XP2 RVA 0x2422760
-void ChangeEnableWallAttackWholeGameSameReligion(PlayerWalls& walls, Id delta) {
-    walls.same_religion = Id(std::uint32_t(walls.same_religion) + delta);
-}
-
-// Linux XP2 RVA 0x2422790
-void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(PlayerWalls& walls, Id delta, Id index) {
-    auto& count = walls.same_religion_by_class.at(index);
-    count = Id(std::uint32_t(count) + delta);
-}
-
-}
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2356f10
-bool AdjustUnitEnableWallAttackWholeGameSameReligion::Initialize() { return true; }
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    return true;
+}
 
 // Linux XP2 RVA 0x2356f30
-bool AdjustUnitEnableWallAttackWholeGameSameReligion::Apply(Simulation::RangedOperations::PlayerWalls& walls) const {
-    Simulation::ReligionEffects::ChangeEnableWallAttackWholeGameSameReligion(walls, 1);
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeEnableWallAttackWholeGameSameReligion(1);
     return true;
 }
 
 // Linux XP2 RVA 0x2356f50
-bool AdjustUnitEnableWallAttackWholeGameSameReligion::Remove(Simulation::RangedOperations::PlayerWalls& walls) const {
-    Simulation::ReligionEffects::ChangeEnableWallAttackWholeGameSameReligion(walls, -1);
+bool AdjustUnitEnableWallAttackWholeGameSameReligion::Remove(PlayerReference player) {
+    player->EditReligion()->ChangeEnableWallAttackWholeGameSameReligion(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x2356f90
-bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize(Simulation::ReligionEffects::Id promotion_class) {
-    index = promotion_class;
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = static_cast<GameCore::UnitPromotionClassTypes>(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2357000
-bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Apply(Simulation::RangedOperations::PlayerWalls& walls) const {
-    Simulation::ReligionEffects::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(walls, 1, index);
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Apply(PlayerReference player) {
+    player->EditReligion()->ChangeEnableWallAttackWholeGameSameReligionPromotionClass(1, m_PromotionClass);
     return true;
 }
 
 // Linux XP2 RVA 0x2357020
-bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove(Simulation::RangedOperations::PlayerWalls& walls) const {
-    Simulation::ReligionEffects::ChangeEnableWallAttackWholeGameSameReligionPromotionClass(walls, -1, index);
+bool AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove(PlayerReference player) {
+    player->EditReligion()->ChangeEnableWallAttackWholeGameSameReligionPromotionClass(-1, m_PromotionClass);
     return true;
 }
 
@@ -869,41 +888,11 @@ const char* AddPlayerBeliefYield::GetTypeName() { return "EFFECT_ADD_PLAYER_BELI
 // Linux XP2 RVA 0x2343e60
 void AddPlayerBeliefYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x246a000
-void AddPlayerBeliefYield::Construct() {
-    /* XP2 assembly
-    0x246a000: push   rbx
-    0x246a001: mov    rbx,rdi
-    0x246a004: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x246a009: mov    rax,QWORD PTR [rip+0x16aa748]        # 3b14758 <vtable for GameEffects::Effects::AddPlayerBeliefYield+0xdabe0>
-    0x246a010: add    rax,0x10
-    0x246a014: mov    QWORD PTR [rbx],rax
-    0x246a017: pop    rbx
-    0x246a018: ret
-    */
-    ::xp2::unimplemented(0x246a000);
-}
-
 // Linux XP2 RVA 0x2344160
 const char* AddReligiousBeliefYield::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_BELIEF_YIELD"; }
 
 // Linux XP2 RVA 0x2344170
 void AddReligiousBeliefYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246aab0
-void AddReligiousBeliefYield::Construct() {
-    /* XP2 assembly
-    0x246aab0: push   rbx
-    0x246aab1: mov    rbx,rdi
-    0x246aab4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x246aab9: mov    rax,QWORD PTR [rip+0x16aa918]        # 3b153d8 <vtable for GameEffects::Effects::AddReligiousBeliefYield+0xdb720>
-    0x246aac0: add    rax,0x10
-    0x246aac4: mov    QWORD PTR [rbx],rax
-    0x246aac7: pop    rbx
-    0x246aac8: ret
-    */
-    ::xp2::unimplemented(0x246aab0);
-}
 
 // Linux XP2 RVA 0x2344390
 const char* AddReligiousBuilding::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_BUILDING"; }
@@ -911,62 +900,17 @@ const char* AddReligiousBuilding::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_B
 // Linux XP2 RVA 0x23443a0
 void AddReligiousBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x246b010
-void AddReligiousBuilding::Construct() {
-    /* XP2 assembly
-    0x246b010: push   rbx
-    0x246b011: mov    rbx,rdi
-    0x246b014: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x246b019: mov    rax,QWORD PTR [rip+0x16a37e8]        # 3b0e808 <vtable for GameEffects::Effects::AddReligiousBuilding+0xd4ab0>
-    0x246b020: add    rax,0x10
-    0x246b024: mov    QWORD PTR [rbx],rax
-    0x246b027: pop    rbx
-    0x246b028: ret
-    */
-    ::xp2::unimplemented(0x246b010);
-}
-
 // Linux XP2 RVA 0x2344490
 const char* AddReligiousBuildingMultiplier::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_BUILDING_MULTIPLIER"; }
 
 // Linux XP2 RVA 0x23444a0
 void AddReligiousBuildingMultiplier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x246b590
-void AddReligiousBuildingMultiplier::Construct() {
-    /* XP2 assembly
-    0x246b590: push   rbx
-    0x246b591: mov    rbx,rdi
-    0x246b594: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x246b599: mov    rax,QWORD PTR [rip+0x169d790]        # 3b08d30 <vtable for GameEffects::Effects::AddReligiousBuildingMultiplier+0xcef18>
-    0x246b5a0: add    rax,0x10
-    0x246b5a4: mov    QWORD PTR [rbx],rax
-    0x246b5a7: pop    rbx
-    0x246b5a8: ret
-    */
-    ::xp2::unimplemented(0x246b590);
-}
-
 // Linux XP2 RVA 0x23445f0
 const char* AddReligiousUnit::GetTypeName() { return "EFFECT_ADD_RELIGIOUS_UNIT"; }
 
 // Linux XP2 RVA 0x2344600
 void AddReligiousUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246baf0
-void AddReligiousUnit::Construct() {
-    /* XP2 assembly
-    0x246baf0: push   rbx
-    0x246baf1: mov    rbx,rdi
-    0x246baf4: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x246baf9: mov    rax,QWORD PTR [rip+0x16a2610]        # 3b0e110 <vtable for GameEffects::Effects::AddReligiousUnit+0xd4258>
-    0x246bb00: add    rax,0x10
-    0x246bb04: mov    QWORD PTR [rbx],rax
-    0x246bb07: pop    rbx
-    0x246bb08: ret
-    */
-    ::xp2::unimplemented(0x246baf0);
-}
 
 // Linux XP2 RVA 0x23455b0
 const char* AdjustBuildingSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_BUILDING_SPREAD_CHARGES"; }
@@ -1004,21 +948,6 @@ const char* AdjustGainsAllFollowerBeliefs::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x234c9c0
 void AdjustGainsAllFollowerBeliefs::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x248c540
-void AdjustGainsAllFollowerBeliefs::Construct() {
-    /* XP2 assembly
-    0x248c540: push   rbx
-    0x248c541: mov    rbx,rdi
-    0x248c544: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x248c549: mov    rax,QWORD PTR [rip+0x1686bf0]        # 3b13140 <vtable for GameEffects::Effects::AdjustGainsAllFollowerBeliefs+0xd5678>
-    0x248c550: add    rax,0x10
-    0x248c554: mov    QWORD PTR [rbx],rax
-    0x248c557: pop    rbx
-    0x248c558: ret
-    */
-    ::xp2::unimplemented(0x248c540);
-}
-
 // Linux XP2 RVA 0x234caa0
 const char* AdjustGainsFounderBeliefMajorityReligion::GetTypeName() { return "EFFECT_ADJUST_GAINS_FOUNDER_BELIEF_MAJORITY_RELIGION"; }
 
@@ -1030,21 +959,6 @@ const char* AdjustPlayerFaithFromDispersal::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x234e6a0
 void AdjustPlayerFaithFromDispersal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2494c40
-void AdjustPlayerFaithFromDispersal::Construct() {
-    /* XP2 assembly
-    0x2494c40: push   rbx
-    0x2494c41: mov    rbx,rdi
-    0x2494c44: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2494c49: mov    rax,QWORD PTR [rip+0x167d8f8]        # 3b12548 <vtable for GameEffects::Effects::AdjustPlayerFaithFromDispersal+0xd3ad0>
-    0x2494c50: add    rax,0x10
-    0x2494c54: mov    QWORD PTR [rbx],rax
-    0x2494c57: pop    rbx
-    0x2494c58: ret
-    */
-    ::xp2::unimplemented(0x2494c40);
-}
 
 // Linux XP2 RVA 0x23d57a0
 const char* AdjustPlayerTradeRouteReligiousPressure::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_RELIGIOUS_PRESSURE"; }
@@ -1058,41 +972,11 @@ const char* AdjustReligionAwardsEnvoy::GetTypeName() { return "EFFECT_ENABLE_REL
 // Linux XP2 RVA 0x23536b0
 void AdjustReligionAwardsEnvoy::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24a8980
-void AdjustReligionAwardsEnvoy::Construct() {
-    /* XP2 assembly
-    0x24a8980: push   rbx
-    0x24a8981: mov    rbx,rdi
-    0x24a8984: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x24a8989: mov    rax,QWORD PTR [rip+0x1667230]        # 3b0fbc0 <vtable for GameEffects::Effects::AdjustReligionAwardsEnvoy+0xcedd8>
-    0x24a8990: add    rax,0x10
-    0x24a8994: mov    QWORD PTR [rbx],rax
-    0x24a8997: pop    rbx
-    0x24a8998: ret
-    */
-    ::xp2::unimplemented(0x24a8980);
-}
-
 // Linux XP2 RVA 0x23a8610
 const char* AdjustReligionAwardsEnvoyReligiousPressure::GetTypeName() { return "EFFECT_ENABLE_RELIGION_AWARDS_ENVOY_RELIGIOUS_PRESSURE"; }
 
 // Linux XP2 RVA 0x23a8620
 void AdjustReligionAwardsEnvoyReligiousPressure::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2591cb0
-void AdjustReligionAwardsEnvoyReligiousPressure::Construct() {
-    /* XP2 assembly
-    0x2591cb0: push   rbx
-    0x2591cb1: mov    rbx,rdi
-    0x2591cb4: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x2591cb9: mov    rax,QWORD PTR [rip+0x15892d8]        # 3b1af98 <vtable for GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure+0xc79a0>
-    0x2591cc0: add    rax,0x10
-    0x2591cc4: mov    QWORD PTR [rbx],rax
-    0x2591cc7: pop    rbx
-    0x2591cc8: ret
-    */
-    ::xp2::unimplemented(0x2591cb0);
-}
 
 // Linux XP2 RVA 0x23537a0
 const char* AdjustReligionBuildingDiscount::GetTypeName() { return "EFFECT_ADJUST_RELIGION_BUILDING_DISCOUNT"; }
@@ -1106,41 +990,11 @@ const char* AdjustReligionEnableAutoSpread::GetTypeName() { return "EFFECT_ENABL
 // Linux XP2 RVA 0x2353890
 void AdjustReligionEnableAutoSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24a9440
-void AdjustReligionEnableAutoSpread::Construct() {
-    /* XP2 assembly
-    0x24a9440: push   rbx
-    0x24a9441: mov    rbx,rdi
-    0x24a9444: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x24a9449: mov    rax,QWORD PTR [rip+0x1671450]        # 3b1a8a0 <vtable for GameEffects::Effects::AdjustReligionEnableAutoSpread+0xd9978>
-    0x24a9450: add    rax,0x10
-    0x24a9454: mov    QWORD PTR [rbx],rax
-    0x24a9457: pop    rbx
-    0x24a9458: ret
-    */
-    ::xp2::unimplemented(0x24a9440);
-}
-
 // Linux XP2 RVA 0x2353ab0
 const char* AdjustReligiousSpreadDistance::GetTypeName() { return "EFFECT_ADJUST_RELIGIOUS_SPREAD_DISTANCE"; }
 
 // Linux XP2 RVA 0x2353ac0
 void AdjustReligiousSpreadDistance::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a9f00
-void AdjustReligiousSpreadDistance::Construct() {
-    /* XP2 assembly
-    0x24a9f00: push   rbx
-    0x24a9f01: mov    rbx,rdi
-    0x24a9f04: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x24a9f09: mov    rax,QWORD PTR [rip+0x165e7c0]        # 3b086d0 <vtable for GameEffects::Effects::AdjustReligiousSpreadDistance+0xc7668>
-    0x24a9f10: add    rax,0x10
-    0x24a9f14: mov    QWORD PTR [rbx],rax
-    0x24a9f17: pop    rbx
-    0x24a9f18: ret
-    */
-    ::xp2::unimplemented(0x24a9f00);
-}
 
 // Linux XP2 RVA 0x2353be0
 const char* AdjustReligiousSpreadStrength::GetTypeName() { return "EFFECT_ADJUST_RELIGIOUS_SPREAD_STRENGTH"; }
@@ -1148,62 +1002,17 @@ const char* AdjustReligiousSpreadStrength::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x2353bf0
 void AdjustReligiousSpreadStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24aa460
-void AdjustReligiousSpreadStrength::Construct() {
-    /* XP2 assembly
-    0x24aa460: push   rbx
-    0x24aa461: mov    rbx,rdi
-    0x24aa464: call   1f98900 <GameEffects::Effects::BeliefEffect::BeliefEffect()@plt>
-    0x24aa469: mov    rax,QWORD PTR [rip+0x1676910]        # 3b20d80 <vtable for GameEffects::Effects::AdjustReligiousSpreadStrength+0xdfc78>
-    0x24aa470: add    rax,0x10
-    0x24aa474: mov    QWORD PTR [rbx],rax
-    0x24aa477: pop    rbx
-    0x24aa478: ret
-    */
-    ::xp2::unimplemented(0x24aa460);
-}
-
 // Linux XP2 RVA 0x2356ef0
 const char* AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_SAME_RELIGION"; }
 
 // Linux XP2 RVA 0x2356f00
 void AdjustUnitEnableWallAttackWholeGameSameReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b5cb0
-void AdjustUnitEnableWallAttackWholeGameSameReligion::Construct() {
-    /* XP2 assembly
-    0x24b5cb0: push   rbx
-    0x24b5cb1: mov    rbx,rdi
-    0x24b5cb4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24b5cb9: mov    rax,QWORD PTR [rip+0x165b098]        # 3b10d58 <vtable for GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligion+0xce720>
-    0x24b5cc0: add    rax,0x10
-    0x24b5cc4: mov    QWORD PTR [rbx],rax
-    0x24b5cc7: pop    rbx
-    0x24b5cc8: ret
-    */
-    ::xp2::unimplemented(0x24b5cb0);
-}
-
 // Linux XP2 RVA 0x2356f70
 const char* AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_SAME_RELIGION_PROMOTION_CLASS"; }
 
 // Linux XP2 RVA 0x2356f80
 void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b6210
-void AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Construct() {
-    /* XP2 assembly
-    0x24b6210: push   rbx
-    0x24b6211: mov    rbx,rdi
-    0x24b6214: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24b6219: mov    rax,QWORD PTR [rip+0x164fed0]        # 3b060f0 <vtable for GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass+0xc3a18>
-    0x24b6220: add    rax,0x10
-    0x24b6224: mov    QWORD PTR [rbx],rax
-    0x24b6227: pop    rbx
-    0x24b6228: ret
-    */
-    ::xp2::unimplemented(0x24b6210);
-}
 
 // Linux XP2 RVA 0x23572f0
 const char* AdjustUnitEvictPercent::GetTypeName() { return "EFFECT_ADJUST_UNIT_EVICT_PERCENT"; }
@@ -1292,41 +1101,11 @@ const char* AdjustUnitInitiationYieldPopulation::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d8100
 void AdjustUnitInitiationYieldPopulation::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2613e00
-void AdjustUnitInitiationYieldPopulation::Construct() {
-    /* XP2 assembly
-    0x2613e00: push   rbx
-    0x2613e01: mov    rbx,rdi
-    0x2613e04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2613e09: mov    rax,QWORD PTR [rip+0x150a208]        # 3b1e018 <vtable for GameEffects::Effects::AdjustUnitInitiationYieldPopulation+0xc08b0>
-    0x2613e10: add    rax,0x10
-    0x2613e14: mov    QWORD PTR [rbx],rax
-    0x2613e17: pop    rbx
-    0x2613e18: ret
-    */
-    ::xp2::unimplemented(0x2613e00);
-}
-
 // Linux XP2 RVA 0x2359460
 const char* AdjustUnitLandVictorySpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_LAND_VICTORY_SPREAD"; }
 
 // Linux XP2 RVA 0x2359470
 void AdjustUnitLandVictorySpread::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c0360
-void AdjustUnitLandVictorySpread::Construct() {
-    /* XP2 assembly
-    0x24c0360: push   rbx
-    0x24c0361: mov    rbx,rdi
-    0x24c0364: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c0369: mov    rax,QWORD PTR [rip+0x1649070]        # 3b093e0 <vtable for GameEffects::Effects::AdjustUnitLandVictorySpread+0xc5a48>
-    0x24c0370: add    rax,0x10
-    0x24c0374: mov    QWORD PTR [rbx],rax
-    0x24c0377: pop    rbx
-    0x24c0378: ret
-    */
-    ::xp2::unimplemented(0x24c0360);
-}
 
 // Linux XP2 RVA 0x2359c30
 const char* AdjustUnitNoForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD"; }
@@ -1386,41 +1165,11 @@ const char* GrantPlayerFaithFromHarvest::GetTypeName() { return "EFFECT_GRANT_PL
 // Linux XP2 RVA 0x236bb20
 void GrantPlayerFaithFromHarvest::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24e9710
-void GrantPlayerFaithFromHarvest::Construct() {
-    /* XP2 assembly
-    0x24e9710: push   rbx
-    0x24e9711: mov    rbx,rdi
-    0x24e9714: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24e9719: mov    rax,QWORD PTR [rip+0x16331f8]        # 3b1c918 <vtable for GameEffects::Effects::GrantPlayerFaithFromHarvest+0xd3fd0>
-    0x24e9720: add    rax,0x10
-    0x24e9724: mov    QWORD PTR [rbx],rax
-    0x24e9727: pop    rbx
-    0x24e9728: ret
-    */
-    ::xp2::unimplemented(0x24e9710);
-}
-
 // Linux XP2 RVA 0x236bbf0
 const char* GrantPlayerFaithFromRemoveFeature::GetTypeName() { return "EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"; }
 
 // Linux XP2 RVA 0x236bc00
 void GrantPlayerFaithFromRemoveFeature::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e9c70
-void GrantPlayerFaithFromRemoveFeature::Construct() {
-    /* XP2 assembly
-    0x24e9c70: push   rbx
-    0x24e9c71: mov    rbx,rdi
-    0x24e9c74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24e9c79: mov    rax,QWORD PTR [rip+0x1623fb8]        # 3b0dc38 <vtable for GameEffects::Effects::GrantPlayerFaithFromRemoveFeature+0xc5250>
-    0x24e9c80: add    rax,0x10
-    0x24e9c84: mov    QWORD PTR [rbx],rax
-    0x24e9c87: pop    rbx
-    0x24e9c88: ret
-    */
-    ::xp2::unimplemented(0x24e9c70);
-}
 
 // Linux XP2 RVA 0x236beb0
 const char* GrantPlayerReligiousPressureGreatPersonActivated::GetTypeName() { return "EFFECT_GRANT_PLAYER_RELIGIOUS_PRESSURE_GREAT_PERSON_ACTIVATED"; }
@@ -1459,21 +1208,6 @@ void NaturalWonderRelic::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x24f5110
-void NaturalWonderRelic::Construct() {
-    /* XP2 assembly
-    0x24f5110: push   rbx
-    0x24f5111: mov    rbx,rdi
-    0x24f5114: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f5119: mov    rax,QWORD PTR [rip+0x1618c70]        # 3b0dd90 <vtable for GameEffects::Effects::NaturalWonderRelic+0xc3f78>
-    0x24f5120: add    rax,0x10
-    0x24f5124: mov    QWORD PTR [rbx],rax
-    0x24f5127: pop    rbx
-    0x24f5128: ret
-    */
-    ::xp2::unimplemented(0x24f5110);
 }
 
 // Linux XP2 RVA 0x2371970

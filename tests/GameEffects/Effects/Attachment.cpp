@@ -543,10 +543,6 @@ int main() {
 
 // XP2 test 0x2617980 AttachModifierToPlayerType::AttachModifierToPlayerType
 
-// XP2 test 0x246b030 BeliefEffect::BeliefEffect
-
-
 // XP2 test 0x243fdf0 DoNothing::DoNothing
-
 
 // XP2 test 0x2592790 TradeRouteEffect::TradeRouteEffect

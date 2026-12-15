@@ -117,14 +117,10 @@ struct VictoryBonuses {
 
 struct PlayerWalls {
     const PlayerBuildingProduction* buildings = nullptr;
-    std::vector<Id> attack_by_class{}, same_religion_by_class{};
-    Id same_religion = 0;
+    std::vector<Id> attack_by_class{};
 
     [[nodiscard]] bool GetEnableWallAttackWholeGamePromotionClass(
         Id index, const Initialization::GrantPlayer* units = nullptr) const;
-    [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligion() const;
-    [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligionPromotionClass(
-        Hash type, const PromotionClasses& classes) const;
 };
 
 struct CityWalls {

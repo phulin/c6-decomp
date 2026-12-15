@@ -19,6 +19,19 @@ Utility::Id Utility::NameToBeliefClassType(Hash name) {
     }
 }
 
+// Linux XP2 RVA 0x21f1150
+BeliefYieldTypes Utility::NameToBeliefYieldType(int name) {
+    switch (static_cast<Hash>(name)) {
+    case 0x2e0206b3u: return BeliefYieldTypes(0);
+    case 0x2bf0aa17u: return BeliefYieldTypes(1);
+    case 0x3d8939cau: return BeliefYieldTypes(2);
+    case 0x4e39e7f2u: return BeliefYieldTypes(3);
+    case 0xa3e7f7d6u: return BeliefYieldTypes(4);
+    case 0x1786cfcau: return BeliefYieldTypes(5);
+    default: return BeliefYieldTypes(-1);
+    }
+}
+
 // Linux XP2 RVA 0x21f1230
 Utility::Id Utility::NameToCostProgressionModel(Hash name) {
     switch (name) {

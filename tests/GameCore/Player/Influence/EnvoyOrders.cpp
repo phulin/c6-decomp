@@ -1,3 +1,5 @@
+#include "AmountEffectFixture.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -740,15 +742,29 @@ void real_changes() {
     GameCore::City::Religion* cities[]{&capital};
     GameCore::Game::ReligionData definitions[] = {{1, sender, {3, 3}}};
     FaithEffects effects;
-    GameCore::Game::Religion religions{map, effects, {}, definitions, cities, cities};
+    Simulation::Test::CityProductionFixture live;
+    Simulation::Components::Context context;
+    Simulation::Components::Game registry{context, {}};
+    registry.religion_index = registry.GetComponentCount();
+    registry.AddComponent(std::make_unique<GameCore::Game::Religion>(
+        map, effects, Simulation::Religion::Rules{}, definitions, cities, cities), "GameReligion");
+    GameCore::Game::Instance active;
+    active.components = &registry;
+    auto* saved = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+    auto& religions = *GameCore::Game::Religion::Edit(registry);
     o.religions = &religions;
     p.capital = &capital;
     p.faith = &minor;
     from.faith = &founder;
-    GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure award;
-    check(award.Initialize() && !award.amount && award.Initialize(15 * 256 + 255) &&
-          !award.Apply(religions, 3) && award.Apply(religions, 1) && award.Apply(religions, 1) &&
-          !award.Remove(religions, 1), "envoy pressure accumulates on a valid religion and persists");
+    using Award = GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure;
+    auto absent = Simulation::Test::CreateAmount<Award>(live, nullptr);
+    auto award = Simulation::Test::CreateAmount<Award>(live, "15.99609375");
+    auto belief = live.objects.MakeObject(7, sender, 1);
+    check(absent->Apply(belief, 1) && !religions.GetReligion(1)->GetAwardsEnvoyReligiousPressure() &&
+          !award->Apply(live.objects.MakeObject(7, sender, 3), 1) && award->Apply(belief, 1) &&
+          award->Apply(belief, 1) && !award->Remove(belief, 1),
+          "envoy pressure accumulates on a valid religion and persists");
+    GameCore::Context::Globals::ms_pkCurrentGame = saved;
     check(religions.GetReligion(1)->GetAwardsEnvoyReligiousPressure() == 30 &&
           congress.GetSendInfluenceTokenFavorByBonusType(GameCore::MinorCivBonusTypes(1)) == 3, "rule fields");
     std::string events;

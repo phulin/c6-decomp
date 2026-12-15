@@ -97,18 +97,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2433290
-struct AdjustUnitLandVictorySpread {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+// Linux XP2 RVA 0x2433290 0x24c0360
+struct AdjustUnitLandVictorySpread : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c0360
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_bLandVictorySpread;
 };
 
 // Linux XP2 RVA 0x2433240 0x2433270
@@ -126,18 +127,20 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24385f0
-struct AdjustUnitInitiationYieldPopulation {
-    Simulation::ReligionEffects::Id yield = -1, amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Id yield_index = -1);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+// Linux XP2 RVA 0x24385f0 0x2613e00
+struct AdjustUnitInitiationYieldPopulation : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2613e00
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24310c0 0x246f180
@@ -247,18 +250,19 @@ private:
     int m_amount;
 };
 
-// Linux XP2 RVA 0x2431d40
-struct AdjustGainsAllFollowerBeliefs {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2431d40 0x248c540
+struct AdjustGainsAllFollowerBeliefs : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248c540
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Enable;
 };
 
 // Linux XP2 RVA 0x2431d60 0x248caa0
@@ -291,61 +295,67 @@ private:
     bool m_bAdopt;
 };
 
-// Linux XP2 RVA 0x2432900
-struct AdjustReligiousSpreadDistance {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2432900 0x24a9f00
+struct AdjustReligiousSpreadDistance : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a9f00
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_iDistanceChange;
 };
 
-// Linux XP2 RVA 0x2432920
-struct AdjustReligiousSpreadStrength {
-    Simulation::ReligionEffects::Id amount = 0, technology = -1, extra = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Id tech_index = -1, Simulation::ReligionEffects::Q8 extra_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2432920 0x24aa460
+struct AdjustReligiousSpreadStrength : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24aa460
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+
+private:
+    int m_iSpreadMultiplier;
+    GameCore::TechTypes m_eSpreadEnhancingTech;
+    int m_iTechEnabledSpreadMultiplier;
 };
 
-// Linux XP2 RVA 0x2432880
-struct AdjustReligionAwardsEnvoy {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+// Linux XP2 RVA 0x2432880 0x24a8980
+struct AdjustReligionAwardsEnvoy : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a8980
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+
+private:
+    int m_Enable;
 };
 
-// Linux XP2 RVA 0x24363f0
-struct AdjustReligionAwardsEnvoyReligiousPressure {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+// Linux XP2 RVA 0x24363f0 0x2591cb0
+struct AdjustReligionAwardsEnvoyReligiousPressure : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2591cb0
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2436d70 0x2436da0
@@ -364,120 +374,125 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24328c0
-struct AdjustReligionEnableAutoSpread {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
+// Linux XP2 RVA 0x24328c0 0x24a9440
+struct AdjustReligionEnableAutoSpread : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a9440
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+
+private:
+    int m_Enable;
 };
 
-} // namespace GameEffects::Effects
 
-namespace Simulation::ReligionEffects {
+// Linux XP2 RVA 0x2430eb0 0x246a000
+struct AddPlayerBeliefYield : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-[[nodiscard]] Simulation::Religion::BeliefYieldType NameToBeliefYieldType(std::uint32_t name);
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 
-}
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2430eb0
-struct AddPlayerBeliefYield {
-    Simulation::Religion::BeliefYield row{Simulation::Religion::BeliefYieldType(-1), -1, 0, 0};
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, const char* kind = "", Simulation::ReligionEffects::Id district = -1,
-                    Simulation::ReligionEffects::Q8 per_q8 = 0, Simulation::ReligionEffects::Id yield = -1);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246a000
-    static void Construct();
+private:
+    GameCore::BeliefYieldTypes m_BeliefYieldType;
+    GameCore::YieldTypes m_YieldType;
+    int m_iAmount;
+    int m_iPerXItems;
+    GameCore::DistrictTypes m_DistrictType;
 };
 
-// Linux XP2 RVA 0x2430ef0
-struct AddReligiousBeliefYield {
-    Simulation::Religion::BeliefYield row{Simulation::Religion::BeliefYieldType(-1), -1, 0, 0};
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, const char* kind = "", Simulation::ReligionEffects::Id district = -1,
-                    Simulation::ReligionEffects::Q8 per_q8 = 0, Simulation::ReligionEffects::Id yield = -1);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430ef0 0x246aab0
+struct AddReligiousBeliefYield : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246aab0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::BeliefYieldTypes m_BeliefYieldType;
+    GameCore::YieldTypes m_YieldType;
+    int m_iAmount;
+    int m_iPerXItems;
+    GameCore::DistrictTypes m_DistrictType;
 };
 
-// Linux XP2 RVA 0x2430f10
-struct AddReligiousBuilding {
-    Simulation::ReligionEffects::Id building = -1;
-    bool Initialize(Simulation::ReligionEffects::Id index = -1);
-    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430f10 0x246b010
+struct AddReligiousBuilding : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246b010
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::BuildingTypes m_Building;
 };
 
-// Linux XP2 RVA 0x2430f50
-struct AddReligiousUnit {
-    Simulation::ReligionEffects::Id unit = -1;
-    bool Initialize(Simulation::ReligionEffects::Id index = -1);
-    bool Apply(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    bool Remove(GameCore::Game::Religion& game, Simulation::ReligionEffects::Id type) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430f50 0x246baf0
+struct AddReligiousUnit : BeliefEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246baf0
-    static void Construct();
+    using BeliefEffect::Apply;
+    using BeliefEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(BeliefReference) override;
+    bool Remove(BeliefReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::UnitTypes m_Unit;
 };
 
-// Linux XP2 RVA 0x2430f30
-struct AddReligiousBuildingMultiplier {
-    Simulation::ReligionEffects::Id yield = -1, percent = 0;
-    bool founder_only = false;
-    bool Initialize(Simulation::ReligionEffects::Q8 multiplier_q8 = 0, Simulation::ReligionEffects::Id index = -1, bool founder = false);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430f30 0x246b590
+struct AddReligiousBuildingMultiplier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246b590
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_iMultiplier;
+    bool m_bFounder;
 };
 
-// Linux XP2 RVA 0x2432060
-struct AdjustPlayerFaithFromDispersal {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x2432060 0x2494c40
+struct AdjustPlayerFaithFromDispersal : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2494c40
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24328a0 0x24a8ee0
@@ -495,34 +510,36 @@ private:
     int m_iDiscount;
 };
 
-// Linux XP2 RVA 0x2434670
-struct GrantPlayerFaithFromHarvest {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434670 0x24e9710
+struct GrantPlayerFaithFromHarvest : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e9710
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434690
-struct GrantPlayerFaithFromRemoveFeature {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434690 0x24e9c70
+struct GrantPlayerFaithFromRemoveFeature : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e9c70
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24346f0 0x24eac90
@@ -540,19 +557,20 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434b60
-struct NaturalWonderRelic {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434b60 0x24f5110
+struct NaturalWonderRelic : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f5110
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434dc0 0x24fad50
@@ -602,44 +620,32 @@ private:
     bool b_AffectsDestination;
 };
 
-} // namespace GameEffects::Effects
 
-namespace Simulation::ReligionEffects {
+// Linux XP2 RVA 0x2432e20 0x24b5cb0
+struct AdjustUnitEnableWallAttackWholeGameSameReligion : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-// The combat manager already owns both counters used by the matching getters.
-using RangedOperations::PlayerWalls;
-void ChangeEnableWallAttackWholeGameSameReligion(PlayerWalls&, Id delta);
-void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(PlayerWalls&, Id delta, Id index);
-
-}
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2432e20
-struct AdjustUnitEnableWallAttackWholeGameSameReligion {
-    bool Initialize();
-    bool Apply(Simulation::RangedOperations::PlayerWalls&) const;
-    bool Remove(Simulation::RangedOperations::PlayerWalls&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b5cb0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 };
 
-// Linux XP2 RVA 0x2432e40
-struct AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass {
-    Simulation::ReligionEffects::Id index = -1;
-    bool Initialize(Simulation::ReligionEffects::Id promotion_class = -1);
-    bool Apply(Simulation::RangedOperations::PlayerWalls&) const;
-    bool Remove(Simulation::RangedOperations::PlayerWalls&) const;
+// Linux XP2 RVA 0x2432e40 0x24b6210
+struct AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b6210
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::UnitPromotionClassTypes m_PromotionClass;
 };
 
 } // namespace GameEffects::Effects

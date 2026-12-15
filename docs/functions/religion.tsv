@@ -97,8 +97,8 @@ rva	implementation	test	status	limits
 0x2b25b20	GameCore::Game::ReligionData::GetAwardsEnvoyReligiousPressure	tests/GameCore/Player/Influence/EnvoyOrders.cpp real_changes	implemented	Live founded religion
 0x2b35630	GameCore::Player::Religion::ChangeFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Wrapping signed Q8
 0x2b3d450	GameCore::Player::Religion::GetFaithRateChange	tests/GameCore/Player/Religion.cpp faith_state	implemented	Signed Q8 rate
-0x2b5d9b0	GameCore::Player::Religion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Zeroed pre-reset fields, faith and pantheon stored in bound grants, wall modifiers external
-0x2b5e830	GameCore::Player::Religion::Initialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Host supplies live action world, wall counters, signal and definition counts
+0x2b5d9b0	GameCore::Player::Religion::Construct	tests/GameCore/Player/Religion.cpp construction	implemented	Zeroed pre-reset fields, faith and pantheon stored in bound grants, wall modifiers owned by player religion
+0x2b5e830	GameCore::Player::Religion::Initialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Host supplies live action world, signal and definition counts
 0x2b5e980	GameCore::Player::Religion::OnGreatPersonActivated	tests/GameEffects/Effects/Religion.cpp great_person_pressure	implemented	Bind activation event and combat victory radius
 0x2b5eaa0	GameCore::Player::Religion::Reset	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	Reset bound world faith and wall counters without resizing religion strength
 0x2b5edc0	GameCore::Player::Religion::Uninitialize	tests/GameEffects/Effects/Religion.cpp lifecycle	implemented	-

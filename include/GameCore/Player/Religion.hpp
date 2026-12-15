@@ -36,7 +36,7 @@ struct WorshipModifier {
 namespace Simulation::Initialization { struct Initializer; }
 namespace GameCore::Player { struct Instance; }
 namespace GameCore::Unit { struct Instance; }
-namespace Simulation::RangedOperations { struct PlayerWalls; }
+namespace Simulation::RangedOperations { struct PromotionClasses; }
 namespace Simulation::ReligiousActions { struct Rules; }
 namespace Simulation::World { struct Religion; }
 
@@ -329,6 +329,10 @@ struct Religion {
     Simulation::PlotCoord holy_city{-9999, -9999};
     Simulation::Religion::Id great_person_founder = Simulation::Religion::none;
     Simulation::Religion::Id beliefs_earned = 0;
+    using WallAttackClasses = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    FAutoVariable<int, Religion> m_aiEnableWallAttackWholeGameSameReligion{};
+    FAutoVariable<WallAttackClasses, Religion> m_aiEnableWallAttackWholeGameSameReligionPromotionClass{};
+
     Simulation::Religion::Id natural_wonder_relic = 0;
     Simulation::Religion::Id dispersal_faith = 0;
     Simulation::Religion::Id launched_inquisition = 0;
@@ -349,9 +353,17 @@ struct Religion {
 
     // The player and its action world stay bound until Uninitialize.
     void Initialize(Instance&, const Simulation::ReligiousActions::Rules&, Simulation::Religion::GreatPersonActivated&,
-                    Simulation::RangedOperations::PlayerWalls&, std::size_t promotion_classes);
+                    std::size_t promotion_classes);
     void Uninitialize();
-    void Reset(Simulation::RangedOperations::PlayerWalls&, std::size_t promotion_classes);
+    void Reset(std::size_t promotion_classes);
+    void ChangeEnableWallAttackWholeGameSameReligion(int delta);
+    void ChangeEnableWallAttackWholeGameSameReligionPromotionClass(int delta, UnitPromotionClassTypes);
+    [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligion() const;
+    [[nodiscard]] bool GetEnableWallAttackWholeGameSameReligionPromotionClass(
+        UnitPromotionClassTypes, const Simulation::RangedOperations::PromotionClasses&) const;
+    // Raw counters for the player religion stream, including nonpositive stacks.
+    int& WallAttackCount();
+    WallAttackClasses& WallAttackCountsByClass();
     [[nodiscard]] const Instance& GetPlayer() const;
     [[nodiscard]] Instance& EditPlayer();
     [[nodiscard]] bool HasReligiousFoundingUnit(std::span<const bool> can_found) const;

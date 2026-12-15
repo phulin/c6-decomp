@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x235e8b0	GameEffects::Effects::BeliefEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x235e8f0	GameEffects::Effects::BeliefEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x235e930	GameEffects::Effects::BeliefEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x235e8b0	GameEffects::Effects::BeliefEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Query IBeliefInterface and dispatch its tuple through the typed slot. Empty references also fail.
+0x235e8f0	GameEffects::Effects::BeliefEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Query IBeliefInterface and dispatch its tuple through the typed slot. Empty references also fail.
+0x235e930	GameEffects::Effects::BeliefEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Default typed removal returns false.
 0x2369460	GameEffects::Effects::DistrictEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23694a0	GameEffects::Effects::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23694e0	GameEffects::Effects::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
@@ -17,3 +17,4 @@ rva	implementation	test	status	limits
 0x2423a20	GameEffects::IModifierObject::QueryInterface<GameEffects::IDistrictInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	District GUID via slot 0x18 with unsupported interface reporting.
 0x242ec10	GameEffects::MakeDistrictReference	tests/GameEffects/Effects/Owner.cpp main	implemented	Borrowed pointer identity.
 0x23e9f80	GameEffects::Objects::District::~District	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	C++ deletion through the modifier object. The district remains owned by its placement.
+0x246b030	GameEffects::Effects::BeliefEffect::BeliefEffect	tests/GameEffects/Effects/Owner.cpp main	implemented	DWARF size 8. BaseEffect construction followed by the BeliefEffect vptr and typed slots at 0x68 and 0x70.

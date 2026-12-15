@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x23568d0	GameEffects::Effects::AdjustUnitConvertsBarbarians::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	Resolved optional effect argument
 0x2356940	GameEffects::Effects::AdjustUnitConvertsBarbarians::Apply	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
 0x2356970	GameEffects::Effects::AdjustUnitConvertsBarbarians::Remove	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
-0x23a5520	GameEffects::Effects::AdjustInquisitionStartCharges::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	Resolved optional effect argument
+0x23a5520	GameEffects::Effects::AdjustInquisitionStartCharges::Initialize	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	Reads arguments through EffectParameters.
 0x23a55b0	GameEffects::Effects::AdjustInquisitionStartCharges::Apply	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
 0x23a55d0	GameEffects::Effects::AdjustInquisitionStartCharges::Remove	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
 0x23a55f0	GameEffects::Effects::AdjustInquisitionStartCharges::SupportsRemove	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	-
@@ -35,3 +35,4 @@ rva	implementation	test	status	limits
 0x2da0200	GameCore::Unit::Operations::LaunchInquisition::Start	tests/GameCore/Unit/Operations/Apostle.cpp inquisition, requests	implemented	Supplied visibility and subscribers
 0x2da03e0	GameCore::Unit::Operations::LaunchInquisition::GetOperationHash	tests/GameCore/Unit/Operations/Apostle.cpp registration	implemented	-
 0x2da03f0	GameCore::Player::Religion::GetStartInquisitionCharges	tests/GameCore/Unit/Operations/Apostle.cpp apostle_modifiers	implemented	-
+0x2583fd0	GameEffects::Effects::AdjustInquisitionStartCharges::AdjustInquisitionStartCharges	tests/GameEffects/Effects/ReligiousActions.cpp apostle_modifiers	implemented	Implicit constructor calls PlayerEffect and installs the product vptr. Scalar fields are read after initialization.

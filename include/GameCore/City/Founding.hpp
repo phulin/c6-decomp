@@ -595,7 +595,7 @@ struct Placement {
     std::function<void(Simulation::PlotCoord, GameCore::Rules::Placement::ExpelOptions&)> expel{};
     std::function<void(Simulation::FoundCity::Hash, const GameCore::Unit::Instance&, Simulation::PlotCoord)> notify{};
     std::map<Simulation::FoundCity::Id, Simulation::FoundCity::Feature> features{};
-    std::set<Simulation::FoundCity::Id> founders{}, auto_spread{}, capturable_improvements{};
+    std::set<Simulation::FoundCity::Id> founders{}, capturable_improvements{};
     std::set<Simulation::FoundCity::Hash> annex_with_gold{Simulation::Initialization::major}; // Civilization levels with permission.
     std::map<Simulation::FoundCity::Hash, Simulation::FoundCity::Id> starting_tiles{};
     std::map<Simulation::FoundCity::Id, Simulation::FoundCity::Era> eras{}; // StartEra entries keyed by configured era index.

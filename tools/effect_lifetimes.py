@@ -210,6 +210,7 @@ def verify_native(native, records):
             require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and
                     layout["size"] == offset + 24 and members == fields, name)
         dispatch = {
+            "BeliefEffect": ("0x246b030", "0x235e8b0", "0x235e8f0", "0x235e930", 0x3b13ce0),
             "UnitEffect": ("0x2424860", "0x2371be0", "0x2371c20", "0x2371c60", 0x3b16490),
             "DistrictEffect": ("0x2480e50", "0x2369460", "0x23694a0", "0x23694e0", 0x3b09f70),
             "GovernorEffect": ("0x25834f0", "0x23adf10", "0x23adf50", "__cxa_pure_virtual", 0x3b08490),
@@ -231,6 +232,13 @@ def verify_native(native, records):
             imports[0x1f92e60] = symbol(NS + BASE, "C2")
             for slot, typed in (("0x28", "0x68"), ("0x30", "0x70")):
                 body = native.body(table[slot])
+                if name == "BeliefEffect":
+                    # GetBelief returns the tuple through rax and rdx. Save the typed slot across that call.
+                    require("QueryInterface<GameEffects::IBeliefInterface>()@plt" in body[5] and
+                            body[9] == f"mov r14,QWORD PTR [rcx+{typed}]" and
+                            body[12:16] == ("call QWORD PTR [rcx]", "mov rdi,rbx", "mov rsi,rax", "mov rax,r14") and
+                            body[19:] == ("jmp rax", "xor eax,eax", "add rsp,0x8", "pop rbx", "pop r14", "ret"), name)
+                    continue
                 require(f"QueryInterface<GameEffects::{interface}>()@plt" in body[3] and
                         body[8] == "call QWORD PTR [rcx]" and body[12] == f"mov rcx,QWORD PTR [rcx+{typed}]" and
                         body[-4:] == ("jmp rcx", "xor eax,eax", "pop rbx", "ret"), name)
@@ -330,7 +338,7 @@ def verify_host(records, cleanup, abstract):
     inherited = set()
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
-        if not cleanup[owner] and re.search(r"struct " + owner + r" : (City|District|Governor|Player|Unit)Effect \{",
+        if not cleanup[owner] and re.search(r"struct " + owner + r" : (Belief|City|District|Governor|Player|Unit)Effect \{",
                                            source[record["header"]]):
             inherited.add(owner)
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
@@ -418,7 +426,7 @@ def verify_host(records, cleanup, abstract):
     for module in ("GameEffects/Effects/Attachment", "GameEffects/Effects/World"):
         adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
     adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
-    for name in ("UnitEffect", "DistrictEffect", "GovernorEffect"):
+    for name in ("BeliefEffect", "UnitEffect", "DistrictEffect", "GovernorEffect"):
         require(adapters[symbol(NS + name, "C2")] == SAVE + (
             "call " + symbol(NS + BASE, "C2"), f"mov _ZTVN11GameEffects7Effects{len(name)}{name}E",
             "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret"), name)

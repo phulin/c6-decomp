@@ -132,16 +132,12 @@ struct UnitServices {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433b60
-struct BeliefEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    using Reference = GameEffects::BeliefReference;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(Reference) = 0;
-    virtual bool Remove(Reference);
-
-public:
-    // XP2 declaration 0x246b030
-    static void Construct();
+struct BeliefEffect : BaseEffect {
+    BeliefEffect();
+    bool Apply(const ModifierObjectReference&, int) override;
+    virtual bool Apply(BeliefReference) = 0;
+    bool Remove(const ModifierObjectReference&, int) override;
+    virtual bool Remove(BeliefReference);
 };
 
 // Linux XP2 RVA 0x2434260

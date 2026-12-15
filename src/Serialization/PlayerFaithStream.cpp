@@ -49,7 +49,7 @@ void read_list(In& in, std::vector<T>& rows, Decode decode) {
     for (Hash i = 0; i < count; ++i) decode(rows.emplace_back());
 }
 
-void write_array(Out& out, Hashes keys, const std::vector<Id>& values) {
+void write_array(Out& out, Hashes keys, const auto& values) {
     if (keys.size() != values.size()) throw std::invalid_argument("player array size mismatch");
     write_count(out, keys.size());
     for (std::size_t i = 0; i < keys.size(); ++i) {
@@ -58,11 +58,14 @@ void write_array(Out& out, Hashes keys, const std::vector<Id>& values) {
     }
 }
 
-void read_array(In& in, Hashes keys, std::vector<Id>& values) {
+void read_array(In& in, Hashes keys, auto& values) {
     for (auto n = take<Hash>(in); n; --n) {
         const auto index = index_of(keys, take<Hash>(in));
         const auto value = take(in);
-        if (index >= 0) values.at(index) = value;
+        if (index >= 0) {
+            if (static_cast<std::size_t>(index) >= values.size()) throw std::out_of_range("player array index");
+            values[index] = value;
+        }
     }
 }
 } // namespace
@@ -179,8 +182,8 @@ Out& PlayerReligionStream::WriteReligion(Out& out) const {
     Write(out, player.natural_wonder_relic);
     Write(out, player.dispersal_faith);
     Write(out, player.great_person_pressure);
-    Write(out, walls.same_religion);
-    write_array(out, promotion_classes, walls.same_religion_by_class);
+    Write(out, player.WallAttackCount());
+    write_array(out, promotion_classes, player.WallAttackCountsByClass());
     Write(out, player.start_inquisition_charges);
     Write(out, player.trade_destination);
     Write(out, player.trade_origin);
@@ -224,10 +227,10 @@ In& PlayerReligionStream::ReadReligion(In& in) const {
     player.natural_wonder_relic = field(8);
     player.dispersal_faith = field(12);
     player.great_person_pressure = field(18);
-    walls.same_religion = field(19);
-    walls.same_religion_by_class.resize(promotion_classes.size());
-    if (version >= 20) read_array(in, promotion_classes, walls.same_religion_by_class);
-    else std::ranges::fill(walls.same_religion_by_class, 0);
+    player.WallAttackCount() = field(19);
+    player.WallAttackCountsByClass().resize(promotion_classes.size());
+    if (version >= 20) read_array(in, promotion_classes, player.WallAttackCountsByClass());
+    else std::ranges::fill(player.WallAttackCountsByClass(), 0);
     player.start_inquisition_charges = field(15, -1);
     player.trade_destination = field(17);
     player.trade_origin = field(17);
