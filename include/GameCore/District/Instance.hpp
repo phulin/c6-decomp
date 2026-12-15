@@ -16,6 +16,8 @@
 
 namespace Simulation::DistrictConstruction { struct Placed; struct World; }
 
+namespace Simulation::Initialization { struct DistrictStream; }
+
 namespace GameCore::District {
 
 class Instance {
@@ -32,6 +34,19 @@ public:
     int GetType() const { return work.GetType(); }
     int GetOwner(const GameCore::Map::Improvement::Yields& plots) const { return work.GetOwner(plots); }
     const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance& map) const { return work.GetPlot(map); }
+    void ResetModifiers();
+    void ChangeAirSlotsModifier(int delta);
+    int GetAirSlotsModifier() const;
+    void ChangeExtraEntertainment(int delta);
+    int GetExtraEntertainment() const;
+    void ChangeExtraRegionalEntertainment(int delta);
+    int GetExtraRegionalEntertainment() const;
+    void ChangeExtraRegionalRange(int delta);
+    int GetExtraRegionalRange() const;
+    void ChangeTourismChange(int delta);
+    int GetTourismChange() const;
+    void ChangeWithinOneHexEspionageDefenseBonus(int delta);
+    int GetWithinOneHexEspionageDefenseBonus() const;
     ::Data::TypedVariantMap& EditDynamicProperties();
     const ::Data::TypedVariantMap& GetDynamicProperties() const;
     ::FAutoArchive & GetAutoArchive();
@@ -62,10 +77,10 @@ private:
     ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges{"m_aGreatPersonPointChanges", m_syncArchive};  // 0x1f0
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointMultiplier;  // 0x220
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointAdder;  // 0x238
-    ::FAutoVariable<int, GameCore::District::Instance> m_iTourismChange;  // 0x250
-    ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalRange;  // 0x268
-    ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalEntertainment;  // 0x280
-    ::FAutoVariable<int, GameCore::District::Instance> m_iExtraEntertainment;  // 0x298
+    ::FAutoVariable<int, GameCore::District::Instance> m_iTourismChange{"m_iTourismChange", m_syncArchive};  // 0x250
+    ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalRange{"m_iExtraRegionalRange", m_syncArchive};  // 0x268
+    ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalEntertainment{"m_iExtraRegionalEntertainment", m_syncArchive};  // 0x280
+    ::FAutoVariable<int, GameCore::District::Instance> m_iExtraEntertainment{"m_iExtraEntertainment", m_syncArchive};  // 0x298
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aExtraRegionalYields;  // 0x2b0
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aTourismAdjacencyYieldModifier;  // 0x2e0
     ::FAutoVariable<int, GameCore::District::Instance> m_iGarrisonDamage;  // 0x310
@@ -75,14 +90,16 @@ private:
     ::FAutoVariable<::Data::TypedVariantMap, GameCore::District::Instance> m_kProperties{"m_kProperties", m_syncArchive};  // 0x370
     ::FAutoVariable<int, GameCore::District::Instance> m_iCost;  // 0x3d8
     ::FAutoVariable<bool, GameCore::District::Instance> m_bIsComplete;  // 0x3f0
-    ::FAutoVariable<int, GameCore::District::Instance> m_iAirSlotsModifier;  // 0x408
-    ::FAutoVariable<int, GameCore::District::Instance> m_iWithinOneHexEspionageDefenseBonus;  // 0x420
+    ::FAutoVariable<int, GameCore::District::Instance> m_iAirSlotsModifier{"m_iAirSlotsModifier", m_syncArchive};  // 0x408
+    ::FAutoVariable<int, GameCore::District::Instance> m_iWithinOneHexEspionageDefenseBonus{"m_iWithinOneHexEspionageDefenseBonus", m_syncArchive};  // 0x420
     ::FAutoVariable<bool, GameCore::District::Instance> m_bUnderSiege;  // 0x438
     ::FAutoVariable<bool, GameCore::District::Instance> m_bPillaged;  // 0x450
     // XP2 Combat stores only ParentPtr<Instance>. The simulator also stores defense state.
     GameCore::District::Combat m_kCombat;  // 0x468
 
     friend struct Simulation::DistrictConstruction::Placed;
+    friend struct Simulation::Initialization::DistrictStream;
+    static int& StreamValue(FAutoVariable<int, Instance>& field) { return field.m_value; }
     Simulation::DistrictWork& work;
     Simulation::DistrictConstruction::World* world;
     int CollectAirUnits(ComponentIDArray*) const;

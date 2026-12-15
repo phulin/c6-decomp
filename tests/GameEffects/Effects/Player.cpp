@@ -1,3 +1,5 @@
+#include "DistrictAmountEffectFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/Player.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -8,6 +10,7 @@
 #include "GameCore/Player/Trade.hpp"
 
 #include <iostream>
+#include <ranges>
 #include <stdexcept>
 
 namespace {
@@ -110,17 +113,71 @@ void validity() {
     check(p.IsValid(config) && p.GetCivilizationType(config) == 0, "fallback configuration");
 }
 
+void district_registry() {
+    using namespace Simulation::Modifiers;
+    Simulation::Test::ConstructionFixture f;
+    Simulation::Test::DistrictAmountFixture live(f);
+    auto& district = live.site.instance;
+    constexpr std::array names{
+        "EFFECT_ADJUST_PLAYER_DISTRICT_AIR_SLOTS", "EFFECT_ADJUST_DISTRICT_EXTRA_ENTERTAINMENT",
+        "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_ENTERTAINMENT", "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_RANGE",
+        "EFFECT_ADJUST_DISTRICT_PROPERTY", "EFFECT_ADJUST_DISTRICT_TOURISM_CHANGE",
+        "EFFECT_ADJUST_DISTRICT_WITHIN_ONE_HEX_ESPIONAGE_DEFENSE_BONUS", "EFFECT_ASSIGN_DISTRICT_PROPERTY"
+    };
+    ModifierRegistry registry;
+    for (auto name : names | std::views::reverse)
+        registry.rows.push_back({0, GameCore::Utilities::MakeHash(name), 1});
+    RegisterEffects(registry, live.effects);
+    RegisterEffects(registry, live.effects);
+    check(registry.effects.size() == names.size(), "one factory for each district effect");
+    std::vector<Effect> active;
+    for (unsigned i = 0; i < names.size(); ++i) {
+        const auto& factory = registry.effects[i];
+        check(factory->type == GameCore::Utilities::MakeHash(names[i]), "XP2 startup order");
+        live.definition->arguments = {{"Amount", std::to_string(i + 1)}, {"Amount", "99"},
+                                      {"Key", i == 4 ? "counter" : "label"}, {"Value", "district"}};
+        auto effect = factory->create(live.definition, live.owner);
+        check(effect && !effect->apply(live.objects.MakeObject(&f.city), i) &&
+              effect->apply(live.subject, i), "registered district subject dispatch");
+        active.push_back(std::move(*effect));
+    }
+    const auto counter = GameCore::Utilities::MakeHash("counter");
+    const auto label = GameCore::Utilities::MakeHash("label");
+    const auto& properties = district.GetDynamicProperties();
+    check(district.GetAirSlotsModifier() == 1 && district.GetExtraEntertainment() == 2 &&
+          district.GetExtraRegionalEntertainment() == 3 && district.GetExtraRegionalRange() == 4 &&
+          properties.at(counter).AsInt() == 5 && district.GetTourismChange() == 6 &&
+          district.GetWithinOneHexEspionageDefenseBonus() == 7 &&
+          std::string_view(properties.at(label).AsString()) == "district", "independent live district state");
+    for (unsigned i = 0; i < active.size(); ++i)
+        check(active[i].remove(live.subject, i), "registered district removal");
+    check(!district.GetAirSlotsModifier() && !district.GetExtraEntertainment() &&
+          !district.GetExtraRegionalEntertainment() && !district.GetExtraRegionalRange() &&
+          !properties.at(counter).AsInt() && !district.GetTourismChange() &&
+          !district.GetWithinOneHexEspionageDefenseBonus() && !properties.contains(label), "undo district state");
+}
+
 void air_slots() {
-    Simulation::PlotYield::DistrictState state{2};
-    Simulation::DistrictWork district{state, 12};
-    Simulation::CaptureDistrict view{{3, 3, 19}, 12, 5};
+    Simulation::Test::ConstructionFixture f;
+    Simulation::Test::DistrictAmountFixture live(f);
+    auto& district = live.site.work;
+    Simulation::CaptureDistrict view{district.GetComponentID(f.yields), district.plot, 5};
     view.district = &district;
-    GameEffects::Effects::AdjustDistrictAirSlots adjust;
-    check(adjust.Initialize({.amount_q8 = -257}) && adjust.amount == -2 &&
-          adjust.Apply(district) && adjust.Apply(district) && view.GetAirSlots() == 1 &&
-          adjust.Remove(district) && view.GetAirSlots() == 3, "district modifiers accumulate on the placement");
-    check(adjust.Initialize({}) && adjust.Remove(district) && view.GetAirSlots() == 3,
-          "missing amount resets the effect to zero");
+    auto adjust = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustDistrictAirSlots>(live, "-1.00390625");
+    auto& dirty = live.Dirty("m_iAirSlotsModifier");
+    dirty = false;
+    check(adjust->Apply(live.subject, 1) && dirty && adjust->Apply(live.subject, 2) && view.GetAirSlots() == 1 &&
+          adjust->Remove(live.subject, 1) && view.GetAirSlots() == 3, "district modifiers accumulate on the placement");
+    dirty = false;
+    ++district.id;
+    check(!adjust->Apply(live.subject, 1) && !adjust->Remove(live.subject, 1) && !dirty && view.GetAirSlots() == 3,
+          "stale component rejects both edits");
+    --district.id;
+    check(adjust->Remove(live.subject, 2) && view.GetAirSlots() == 5, "remaining modifier unwinds");
+    dirty = false;
+    live.definition->arguments.clear();
+    check(adjust->Initialize(live.params) && adjust->Remove(live.subject, 3) && dirty && view.GetAirSlots() == 5,
+          "missing Amount resets to zero but still assigns the archived field");
 
     Simulation::Movement::Unit movement;
     Simulation::Combat::MeleeUnit health;
@@ -254,6 +311,7 @@ int main() try {
     district_traits();
     embark_pass();
     validity();
+    district_registry();
     air_slots();
     recommission();
     avoidance();
@@ -267,8 +325,6 @@ int main() try {
 }
 
 // XP2 test 0x25e7f40 AdjustCO2GenerationReduction::AdjustCO2GenerationReduction
-
-// XP2 test 0x2480e30 AdjustDistrictAirSlots::AdjustDistrictAirSlots
 
 // XP2 test 0x2489a40 AdjustFeaturePrereq::AdjustFeaturePrereq
 

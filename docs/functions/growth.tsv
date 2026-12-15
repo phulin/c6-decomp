@@ -56,9 +56,6 @@ rva	implementation	test	status	limits
 0x288c720	Simulation::AmenitySources::GetAddAmenityPerAdjacentLuxury	tests/GameCore/City/Growth.cpp CheckAmenitySources	implemented	-
 0x288c730	Simulation::AmenitySources::GetExtraAmenityModifier	tests/GameCore/City/Growth.cpp CheckAmenitySources	implemented	-
 0x288c740	GameCore::Definition::Building_XP2::GetEntertainmentBonusWithPower	tests/GameCore/City/Growth.cpp CheckEntertainment	implemented	Joined Building_XP2 column.
-0x288c750	Simulation::RegionalBuilding::GetExtraRegionalRange	tests/GameCore/City/Growth.cpp CheckEntertainment	implemented	Source district column.
-0x288c760	Simulation::RegionalBuilding::GetExtraRegionalEntertainment	tests/GameCore/City/Growth.cpp CheckEntertainment	implemented	Source district column.
-0x288c770	Simulation::DistrictEntertainment::GetExtraEntertainment	tests/GameCore/City/Growth.cpp CheckEntertainment	implemented	-
 0x288c780	GameCore::Definition::Project::GetAmenitiesWhileActive	tests/GameCore/City/Growth.cpp CheckEntertainment	implemented	-
 0x288c7a0	Simulation::AmenitySources::GetAmenitiesFromReligionAmenitiesFollowers	tests/GameCore/City/Growth.cpp CheckAmenitySources	implemented	-
 0x288c7b0	Simulation::AmenitySources::GetAmenitiesFromReligionMinimumFollowers	tests/GameCore/City/Growth.cpp CheckAmenitySources	implemented	-

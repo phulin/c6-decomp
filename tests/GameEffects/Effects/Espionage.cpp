@@ -47,7 +47,6 @@ int main() {
 
 // XP2 test 0x25e79e0 AdjustBoostAllSpies::AdjustBoostAllSpies
 
-// XP2 test 0x2484ed0 AdjustDistrictWithinOneHexEspionageDefenseBonus::AdjustDistrictWithinOneHexEspionageDefenseBonus
 
 // XP2 test 0x24879d0 AdjustEscapeBoost::AdjustEscapeBoost
 

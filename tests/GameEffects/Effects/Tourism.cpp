@@ -1,3 +1,4 @@
+#include "DistrictAmountEffectFixture.hpp"
 #include "GameEffects/Effects/Tourism.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -75,19 +76,17 @@ void city_rules() {
     auto improvement = Test::CreateAmount<GameEffects::Effects::AdjustCityImprovementTourism>(f, "3.03515625");
     auto parks = Test::CreateAmount<GameEffects::Effects::AdjustCityNationalParkTourism>(f, "3.03515625");
     auto features = Test::CreateAmount<GameEffects::Effects::AdjustCityTourismPerFeature>(f, "3.03515625");
-    PlotYield::DistrictState state{1, true};
-    DistrictYields yields{f.yields, state, *f.p};
-    t::District district{yields};
-    GameEffects::Effects::AdjustDistrictTourismChange change;
-    const t::Arguments args{.amount_q8 = 3 * 256 + 9};
+    Test::DistrictAmountFixture live(f);
+    t::District district{live.site.yields};
+    auto change = Test::CreateAmount<GameEffects::Effects::AdjustDistrictTourismChange>(live, "3.03515625");
     check(Test::ApplyAmount(f, improvement, "m_kCulture") && city.GetImprovementTourismModifier() == 3
           && Test::RemoveAmount(f, improvement, "m_kCulture") && !city.GetImprovementTourismModifier(), "improvement rate");
     check(Test::ApplyAmount(f, parks, "m_kCulture") && city.GetNationalParkTourismModifier() == 3
           && Test::RemoveAmount(f, parks, "m_kCulture") && !city.GetNationalParkTourismModifier(), "park rate");
     check(Test::ApplyAmount(f, features, "m_kCulture") && city.GetTourismPerFeature() == 3
           && Test::RemoveAmount(f, features, "m_kCulture") && !city.GetTourismPerFeature(), "feature bonus");
-    check(change.Initialize(args) && change.Apply(district) && district.GetTourismChange() == 3
-          && change.Remove(district) && !district.GetTourismChange(), "district bonus");
+    check(change->Apply(live.subject, 1) && district.GetTourismChange() == 3
+          && change->Remove(live.subject, 1) && !district.GetTourismChange(), "district bonus");
 }
 
 void green_energy_effect() {
@@ -331,8 +330,6 @@ int main() try {
 // XP2 test 0x2479a10 AdjustCityTourismLateEras::AdjustCityTourismLateEras
 
 // XP2 test 0x2484410 AdjustDistrictTourismAdjacencyYieldModifier::AdjustDistrictTourismAdjacencyYieldModifier
-
-// XP2 test 0x2484970 AdjustDistrictTourismChange::AdjustDistrictTourismChange
 
 // XP2 test 0x2487f30 AdjustExtraGreatWorkSlots::AdjustExtraGreatWorkSlots
 

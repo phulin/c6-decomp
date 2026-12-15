@@ -190,6 +190,7 @@ int main() {
     OwnerFixture f;
     Belief belief;
     dispatch(belief, f.objects.MakeObject(2, 0, 3), false);
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     District district;
     static_assert(sizeof(GameEffects::Effects::DistrictEffect) == 8);
     district.expected = GameEffects::MakeDistrictReference(f.district.native);

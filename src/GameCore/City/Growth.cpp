@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/IProperties.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -1350,19 +1351,16 @@ std::int32_t Building_XP2::GetEntertainmentBonusWithPower() const noexcept {
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x288c750
 std::int32_t RegionalBuilding::GetExtraRegionalRange() const noexcept {
-    return instance ? instance->GetExtraRegionalRange() : extra_range;
+    return instance && instance->native ? instance->native->GetExtraRegionalRange() : extra_range;
 }
 
-// Linux XP2 RVA 0x288c760
 std::int32_t RegionalBuilding::GetExtraRegionalEntertainment() const noexcept {
-    return instance ? instance->GetExtraRegionalEntertainment() : extra_entertainment;
+    return instance && instance->native ? instance->native->GetExtraRegionalEntertainment() : extra_entertainment;
 }
 
-// Linux XP2 RVA 0x288c770
 std::int32_t DistrictEntertainment::GetExtraEntertainment() const noexcept {
-    return instance ? instance->GetExtraEntertainment() : extra;
+    return instance && instance->native ? instance->native->GetExtraEntertainment() : extra;
 }
 
 }

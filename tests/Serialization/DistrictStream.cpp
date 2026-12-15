@@ -83,16 +83,16 @@ struct Fixture : Test::ConstructionFixture {
         d->yields->mirrors.push_back({1, 2, 3});
         d->regional_yields[4] = -8;
         d->tourism_modifiers[5] = 39;
-        d->tourism = -20;
-        d->extra_range = 3;
-        d->regional_entertainment = -2;
-        d->entertainment = 9;
+        d->native->ChangeTourismChange(-20);
+        d->native->ChangeExtraRegionalRange(3);
+        d->native->ChangeExtraRegionalEntertainment(-2);
+        d->native->ChangeExtraEntertainment(9);
         d->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(0), GameCore::FixedPoint::FromRaw(257));
         d->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(1), GameCore::FixedPoint::FromRaw(-1));
         d->person_multiplier = 11;
         d->person_adjuster = -4;
-        d->air_slots_modifier = 2;
-        d->espionage_defense = 3;
+        d->native->ChangeAirSlotsModifier(2);
+        d->native->ChangeWithinOneHexEspionageDefenseBonus(3);
         d->marked_for_delete = true;
         sites.placed.at(p->index).work.EditDynamicProperties()[505].Set(-17);
         auto* center = build.Create(city.GetLocation(), 0, false, false);
@@ -166,10 +166,10 @@ void instance() {
     check(work.yields->changes.values.at(1) == 9 && work.yields->base_changes.values.at(2) == 10 &&
           work.yields->adjacency_percent.values.at(3) == 11 && work.regional_yields.at(4) == -8 &&
           work.tourism_modifiers.at(5) == 39 && work.yields->mirrors.at(0).count == 3 &&
-          work.tourism == -20 && work.extra_range == 3 && work.regional_entertainment == -2 &&
-          work.entertainment == 9 && work.native->PointChanges()[0].GetRaw() == 257 &&
+          work.native->GetTourismChange() == -20 && work.native->GetExtraRegionalRange() == 3 && work.native->GetExtraRegionalEntertainment() == -2 &&
+          work.native->GetExtraEntertainment() == 9 && work.native->PointChanges()[0].GetRaw() == 257 &&
           work.native->PointChanges()[1].GetRaw() == -1 && work.person_multiplier == 11 &&
-          work.person_adjuster == -4 && work.air_slots_modifier == 2 && work.espionage_defense == 3,
+          work.person_adjuster == -4 && work.native->GetAirSlotsModifier() == 2 && work.native->GetWithinOneHexEspionageDefenseBonus() == 3,
           "yield, person and district modifiers");
     check(work.GetDynamicProperties().at(505).AsInt() == -17 && !work.marked_for_delete &&
           work.yields->appeal.empty(), "property map and omitted transient fields");
@@ -207,13 +207,13 @@ void instance_versions() {
         auto& d = f.stream.ReadInstance(wire, rows);
         check(wire.get() == '!' && d.IsComplete() && d.yields->changes.values.at(0) == 7 &&
               d.yields->base_changes.values.at(0) == (v >= 9 ? 9 : 0) &&
-              d.yields->adjacency_percent.values.at(0) == 8 && d.extra_range == (v >= 2 ? 2 : 0) &&
-              d.regional_entertainment == (v >= 2 ? 4 : 0) && d.entertainment == (v >= 10 ? 10 : 0) &&
+              d.yields->adjacency_percent.values.at(0) == 8 && d.native->GetExtraRegionalRange() == (v >= 2 ? 2 : 0) &&
+              d.native->GetExtraRegionalEntertainment() == (v >= 2 ? 4 : 0) && d.native->GetExtraEntertainment() == (v >= 10 ? 10 : 0) &&
               d.regional_yields.at(0) == (v >= 2 ? 12 : 0) && d.tourism_modifiers.at(0) == (v >= 14 ? 14 : 0) &&
-              d.tourism == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
+              d.native->GetTourismChange() == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
               d.native->PointChanges()[1].GetRaw() == (v >= 5 ? -515 : 0) && d.person_multiplier == (v >= 11 ? 11 : 0) &&
-              d.person_adjuster == (v >= 12 ? -12 : 0) && d.air_slots_modifier == (v >= 6 ? -6 : 0) &&
-              d.espionage_defense == (v >= 15 ? 15 : 0) && d.combat->besieged == (v >= 7) &&
+              d.person_adjuster == (v >= 12 ? -12 : 0) && d.native->GetAirSlotsModifier() == (v >= 6 ? -6 : 0) &&
+              d.native->GetWithinOneHexEspionageDefenseBonus() == (v >= 15 ? 15 : 0) && d.combat->besieged == (v >= 7) &&
               d.IsPillaged() == (v >= 13), "district instance version gates");
     }
 }

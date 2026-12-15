@@ -1,4 +1,5 @@
 #include "GameCore/City/Culture.hpp"
+#include "GameCore/District/Instance.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -136,11 +137,16 @@ Int City::GetNationalParkTourismModifier() const { return park_percent; }
 // Linux XP2 RVA 0x2883200
 Int City::GetTourismPerFeature() const { return per_feature; }
 
-// Linux XP2 RVA 0x2420e50
-void District::ChangeTourismChange(Int delta) { change = add(change, delta); }
+void District::ChangeTourismChange(Int delta) {
+    const auto* district = yields.state.instance;
+    if (district && district->native) district->native->ChangeTourismChange(delta);
+    else change = add(change, delta);
+}
 
-// Linux XP2 RVA 0x2883210
-Int District::GetTourismChange() const { return change; }
+Int District::GetTourismChange() const {
+    const auto* district = yields.state.instance;
+    return district && district->native ? district->native->GetTourismChange() : change;
+}
 
 // Linux XP2 RVA 0x291f470
 void District::ChangeTourismAdjacencyYieldModifier(Int yield, Int delta) {

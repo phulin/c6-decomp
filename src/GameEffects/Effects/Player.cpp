@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "FixedPointT.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/Player.hpp"
@@ -213,20 +214,21 @@ Id NameToResourceUsageType(Hash hash) {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234a0e0
-bool AdjustDistrictAirSlots::Initialize(const Simulation::PlayerEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustDistrictAirSlots::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234a160
-bool AdjustDistrictAirSlots::Apply(Simulation::DistrictWork& district) const {
-    district.ChangeAirSlotsModifier(amount);
+bool AdjustDistrictAirSlots::Apply(DistrictReference district) {
+    district->ChangeAirSlotsModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a180
-bool AdjustDistrictAirSlots::Remove(Simulation::DistrictWork& district) const {
-    district.ChangeAirSlotsModifier(static_cast<Simulation::PlayerEffects::Id>(0u - amount));
+bool AdjustDistrictAirSlots::Remove(DistrictReference district) {
+    district->ChangeAirSlotsModifier(-m_Amount);
     return true;
 }
 
@@ -387,21 +389,6 @@ const char* AdjustDistrictAirSlots::GetTypeName() { return "EFFECT_ADJUST_PLAYER
 
 // Linux XP2 RVA 0x234a0d0
 void AdjustDistrictAirSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2480e30
-void AdjustDistrictAirSlots::Construct() {
-    /* XP2 assembly
-    0x2480e30: push   rbx
-    0x2480e31: mov    rbx,rdi
-    0x2480e34: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2480e39: mov    rax,QWORD PTR [rip+0x16929b0]        # 3b137f0 <vtable for GameEffects::Effects::AdjustDistrictAirSlots+0xd7268>
-    0x2480e40: add    rax,0x10
-    0x2480e44: mov    QWORD PTR [rbx],rax
-    0x2480e47: pop    rbx
-    0x2480e48: ret
-    */
-    ::xp2::unimplemented(0x2480e30);
-}
 
 // Linux XP2 RVA 0x234c170
 const char* AdjustFeaturePrereq::GetTypeName() { return "EFFECT_ADJUST_FEATURE_PREREQ"; }

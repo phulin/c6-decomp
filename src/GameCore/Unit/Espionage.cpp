@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
@@ -1246,7 +1247,7 @@ Simulation::SpyOperations::Id Instance::ComputeNeededDieRoll(Simulation::SpyOper
             auto it = districts.find(origin->owner);
             if (it != districts.end()) {
                 for (const auto* district : it->second) {
-                    const auto amount = district->GetWithinOneHexEspionageDefenseBonus();
+                    const auto amount = district->native ? district->native->GetWithinOneHexEspionageDefenseBonus() : 0;
                     if (district->state.complete && !district->IsPillaged() && amount > 0 &&
                         Simulation::SpyOperations::distance(*this, where, district->GetLocation(Simulation::SpyOperations::plots(*this).map)) <= 1)
                         bonus -= amount;

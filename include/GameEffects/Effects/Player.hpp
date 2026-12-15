@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 
 #include "XP2/Types.hpp"
 
@@ -12,7 +13,7 @@ struct Culture;
 
 } // namespace GameCore::Player
 
-namespace Simulation { struct DistrictWork; struct RebaseMember; }
+namespace Simulation { struct RebaseMember; }
 namespace GameCore::City { struct Instance; }
 namespace GameEffects { class ArgumentProcessor; }
 namespace GameCore::Rules::Players::Shared { struct Instance; }
@@ -96,18 +97,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2431860
-struct AdjustDistrictAirSlots {
-    Simulation::PlayerEffects::Id amount = 0;
-    bool Initialize(const Simulation::PlayerEffects::Arguments&);
-    bool Apply(Simulation::DistrictWork&) const;
-    bool Remove(Simulation::DistrictWork&) const;
+// Linux XP2 RVA 0x2431860 0x2480e30
+struct AdjustDistrictAirSlots : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2480e30
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434350

@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Unit/Espionage.hpp"
@@ -21,18 +22,19 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24319e0
-struct AdjustDistrictWithinOneHexEspionageDefenseBonus {
-    Simulation::SpyOperations::Id amount = 0;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0);
-    bool Apply(Simulation::DistrictWork&) const;
-    bool Remove(Simulation::DistrictWork&) const;
+// Linux XP2 RVA 0x24319e0 0x2484ed0
+struct AdjustDistrictWithinOneHexEspionageDefenseBonus : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2484ed0
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2434880

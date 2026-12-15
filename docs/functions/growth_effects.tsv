@@ -39,15 +39,15 @@ rva	implementation	test	status	limits
 0x234a1c0	GameEffects::Effects::AdjustDistrictAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
 0x234a240	GameEffects::Effects::AdjustDistrictAmenity::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
 0x234a270	GameEffects::Effects::AdjustDistrictAmenity::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
-0x234a3e0	GameEffects::Effects::AdjustDistrictExtraEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
-0x234a460	GameEffects::Effects::AdjustDistrictExtraEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
-0x234a480	GameEffects::Effects::AdjustDistrictExtraEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
-0x234a4c0	GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
-0x234a540	GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
-0x234a560	GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
-0x234a5a0	GameEffects::Effects::AdjustDistrictExtraRegionalRange::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
-0x234a620	GameEffects::Effects::AdjustDistrictExtraRegionalRange::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
-0x234a640	GameEffects::Effects::AdjustDistrictExtraRegionalRange::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	-
+0x234a3e0	GameEffects::Effects::AdjustDistrictExtraEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
+0x234a460	GameEffects::Effects::AdjustDistrictExtraEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	DistrictReference calls ChangeExtraEntertainment with the whole Amount.
+0x234a480	GameEffects::Effects::AdjustDistrictExtraEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	DistrictReference calls ChangeExtraEntertainment with the negated whole Amount.
+0x234a4c0	GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
+0x234a540	GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	DistrictReference calls ChangeExtraRegionalEntertainment with the whole Amount.
+0x234a560	GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	DistrictReference calls ChangeExtraRegionalEntertainment with the negated whole Amount.
+0x234a5a0	GameEffects::Effects::AdjustDistrictExtraRegionalRange::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
+0x234a620	GameEffects::Effects::AdjustDistrictExtraRegionalRange::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	DistrictReference calls ChangeExtraRegionalRange with the whole Amount.
+0x234a640	GameEffects::Effects::AdjustDistrictExtraRegionalRange::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	DistrictReference calls ChangeExtraRegionalRange with the negated whole Amount.
 0x234a7a0	GameEffects::Effects::AdjustDistrictHousing::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
 0x234a820	GameEffects::Effects::AdjustDistrictHousing::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
 0x234a850	GameEffects::Effects::AdjustDistrictHousing::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.

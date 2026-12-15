@@ -1,3 +1,4 @@
+#include "DistrictAmountEffectFixture.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -111,9 +112,8 @@ void flags() {
 void districts() {
     Test::ConstructionFixture f;
     DistrictConstruction::World world{f.world, {}};
-    PlotYield::DistrictState state{};
-    DistrictWork work{state, f.p->index};
-    work.SetCity(f.city);
+    Test::DistrictAmountFixture live(f);
+    auto& work = live.site.work;
     GameEffects::Effects::AdjustDistrictAmenity amenity;
     GameEffects::Effects::AdjustDistrictHousing housing;
     check(amenity.Initialize(511) && amenity.Apply(work, world) && f.city.growth.amenities.districts == 1 &&
@@ -128,16 +128,17 @@ void districts() {
     auto& sources = f.city.growth;
     sources.amenities.district_entertainment = districts;
     sources.buildings = buildings;
-    GameEffects::Effects::AdjustDistrictExtraEntertainment local;
-    GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment extra;
-    GameEffects::Effects::AdjustDistrictExtraRegionalRange range;
-    check(local.Initialize(257) && local.Apply(work) && work.GetExtraEntertainment() == 1 &&
-          extra.Initialize(768) && extra.Apply(work) && work.GetExtraRegionalEntertainment() == 3 &&
+    auto local = Test::CreateAmount<GameEffects::Effects::AdjustDistrictExtraEntertainment>(live, "1.00390625");
+    auto extra = Test::CreateAmount<GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment>(live, "3");
+    auto range = Test::CreateAmount<GameEffects::Effects::AdjustDistrictExtraRegionalRange>(live, "2.03125");
+    check(local->Apply(live.subject, 1) && work.native->GetExtraEntertainment() == 1 &&
+          extra->Apply(live.subject, 2) && work.native->GetExtraRegionalEntertainment() == 3 &&
           GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 1, "only local bonus before extending range");
-    check(range.Initialize(520) && range.Apply(work) && work.GetExtraRegionalRange() == 2 &&
+    check(range->Apply(live.subject, 3) && work.native->GetExtraRegionalRange() == 2 &&
           GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 5, "regional boost reaches bound city");
-    check(extra.Remove(work) && GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 2 &&
-          range.Remove(work) && local.Remove(work) && GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 0,
+    check(extra->Remove(live.subject, 2) && GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 2 &&
+          range->Remove(live.subject, 3) && local->Remove(live.subject, 1) &&
+          GameCore::City::Growth::GetAmenitiesFromEntertainment(sources) == 0,
           "range and both entertainment counters revert");
 }
 
@@ -370,12 +371,6 @@ int main() {
 // XP2 test 0x257e310 AdjustCitySettlerConsumePop::AdjustCitySettlerConsumePop
 
 // XP2 test 0x24813b0 AdjustDistrictAmenity::AdjustDistrictAmenity
-
-// XP2 test 0x2481e70 AdjustDistrictExtraEntertainment::AdjustDistrictExtraEntertainment
-
-// XP2 test 0x24823d0 AdjustDistrictExtraRegionalEntertainment::AdjustDistrictExtraRegionalEntertainment
-
-// XP2 test 0x2482930 AdjustDistrictExtraRegionalRange::AdjustDistrictExtraRegionalRange
 
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
 

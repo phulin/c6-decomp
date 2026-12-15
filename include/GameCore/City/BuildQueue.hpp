@@ -1142,10 +1142,8 @@ struct DistrictWork {
     std::optional<PlotCoord> location{}; // Legacy plot-only rows resolve through the map.
     DistrictYields* yields = nullptr;
     GameCore::District::Combat* defenses = nullptr;
-    std::int32_t tourism = 0, extra_range = 0, regional_entertainment = 0, entertainment = 0;
     std::vector<std::int32_t> regional_yields{}, tourism_modifiers{};
     std::int32_t person_multiplier = 0, person_adjuster = 0;
-    std::int32_t air_slots_modifier = 0, espionage_defense = 0;
     GameCore::District::Instance* native = nullptr; // Owned by the stable placement.
 
     ::Data::TypedVariantMap properties{};
@@ -1170,15 +1168,6 @@ struct DistrictWork {
     [[nodiscard]] std::uint32_t GetTypeHash(std::span<const ZoningDefinition>) const;
     [[nodiscard]] GameCore::District::Combat* GetCombat();
     void SetComplete(bool complete, bool notify, DistrictConstruction::World* game);
-    void ChangeAirSlotsModifier(std::int32_t);
-    void ChangeWithinOneHexEspionageDefenseBonus(std::int32_t);
-    [[nodiscard]] std::int32_t GetWithinOneHexEspionageDefenseBonus() const;
-    void ChangeExtraEntertainment(std::int32_t);
-    void ChangeExtraRegionalEntertainment(std::int32_t);
-    void ChangeExtraRegionalRange(std::int32_t);
-    [[nodiscard]] std::int32_t GetExtraEntertainment() const;
-    [[nodiscard]] std::int32_t GetExtraRegionalEntertainment() const;
-    [[nodiscard]] std::int32_t GetExtraRegionalRange() const;
     void SetExtraRegionalYield(std::int32_t yield, std::int32_t amount);
     void ChangeExtraRegionalYield(std::int32_t yield, std::int32_t delta);
     [[nodiscard]] std::int32_t GetExtraRegionalYield(std::int32_t yield) const;

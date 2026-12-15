@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/IndexList.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Yields.hpp"
@@ -356,8 +357,8 @@ Index CityYields::CalculateRegionalYield(Index type, Index yield, Index& sum_q8)
         const auto it = regional_districts.find(plot);
         const auto extra = it == regional_districts.end() ? nullptr : &it->second;
         const auto* district = placed(rules, plot);
-        const auto range = add(def.regional_range, district ? district->GetExtraRegionalRange()
-                                                            : extra ? extra->range : 0);
+        const auto range = add(def.regional_range, district && district->native
+            ? district->native->GetExtraRegionalRange() : extra ? extra->range : 0);
         if (rules.map.GetPlotDistance(state.center, plot) > range) return;
         const bool local = source.key == state.key;
         const bool powered = local ? fully_powered : other_power.at(source.key.id);

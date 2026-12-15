@@ -111,12 +111,12 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
     write_array(out, yields, site.yields.changes.values);
     write_array(out, yields, site.yields.base_changes.values);
     write_array(out, yields, site.yields.adjacency_percent.values);
-    Write(out, d.extra_range);
-    Write(out, d.regional_entertainment);
-    Write(out, d.entertainment);
+    Write(out, site.instance.GetExtraRegionalRange());
+    Write(out, site.instance.GetExtraRegionalEntertainment());
+    Write(out, site.instance.GetExtraEntertainment());
     write_array(out, yields, d.regional_yields);
     write_array(out, yields, d.tourism_modifiers);
-    Write(out, d.tourism);
+    Write(out, site.instance.GetTourismChange());
     write_list(out, site.yields.mirrors, [&](const auto& row) { WriteMirror(out, row); });
     const auto& points = site.instance.PointChanges();
     if (person_classes.size() != points.size()) throw std::invalid_argument("district class count mismatch");
@@ -127,8 +127,8 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
     }
     Write(out, d.person_multiplier);
     Write(out, d.person_adjuster);
-    Write(out, d.air_slots_modifier);
-    Write(out, d.espionage_defense);
+    Write(out, site.instance.GetAirSlotsModifier());
+    Write(out, site.instance.GetWithinOneHexEspionageDefenseBonus());
     Write(out, site.damage.besieged);
     return Write(out, d.IsPillaged());
 }
@@ -189,12 +189,12 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     read_array(in, yields, site.yields.changes.values);
     if (version >= 9) read_array(in, yields, site.yields.base_changes.values);
     read_array(in, yields, site.yields.adjacency_percent.values);
-    if (version >= 2) Read(in, d.extra_range);
-    if (version >= 2) Read(in, d.regional_entertainment);
-    if (version >= 10) Read(in, d.entertainment);
+    if (version >= 2) Read(in, site.instance.StreamValue(site.instance.m_iExtraRegionalRange));
+    if (version >= 2) Read(in, site.instance.StreamValue(site.instance.m_iExtraRegionalEntertainment));
+    if (version >= 10) Read(in, site.instance.StreamValue(site.instance.m_iExtraEntertainment));
     if (version >= 2) read_array(in, yields, d.regional_yields);
     if (version >= 14) read_array(in, yields, d.tourism_modifiers);
-    if (version >= 3) Read(in, d.tourism);
+    if (version >= 3) Read(in, site.instance.StreamValue(site.instance.m_iTourismChange));
     if (version >= 4) read_list(in, site.yields.mirrors, [&](auto& row) { ReadMirror(in, row); });
     if (version >= 5) {
         for (auto n = take<Hash>(in); n; --n) {
@@ -205,8 +205,8 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     }
     if (version >= 11) Read(in, d.person_multiplier);
     if (version >= 12) Read(in, d.person_adjuster);
-    if (version >= 6) Read(in, d.air_slots_modifier);
-    if (version >= 15) Read(in, d.espionage_defense);
+    if (version >= 6) Read(in, site.instance.StreamValue(site.instance.m_iAirSlotsModifier));
+    if (version >= 15) Read(in, site.instance.StreamValue(site.instance.m_iWithinOneHexEspionageDefenseBonus));
     if (version >= 7) Read(in, site.damage.besieged);
     if (version >= 13) d.SetPillaged(take<bool>(in));
     return d;

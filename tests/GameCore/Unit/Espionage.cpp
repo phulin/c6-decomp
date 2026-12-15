@@ -1,3 +1,4 @@
+#include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -1535,16 +1536,17 @@ void player_modifiers() {
     check(Test::ApplyAmount(live, city, "m_iEspionageDefenseBonus") && live.city.GetEspionageDefenseBonus() == 2 &&
           Test::RemoveAmount(live, city, "m_iEspionageDefenseBonus") && !live.city.GetEspionageDefenseBonus(),
           "city spy defense dispatch");
-    GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus district;
-    w.districts[0] = {&f.work};
+    Test::DistrictAmountFixture site(f);
+    auto district = Test::CreateAmount<GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus>(site, "4");
+    w.districts[0] = {&site.site.work};
     auto roll = [&] { return w.ComputeNeededDieRoll(steal, f.actor, nullptr, away); };
     check(roll() == 12 && offense.Initialize(3 * 256 + 1) && offense.Apply(player) && roll() == 9 &&
           defense.Initialize(-1, false) && defense.Apply(f.defender) && roll() == 8 &&
           cityEffect->Apply(&f.city) && roll() == 10 &&
-          district.Initialize(1024) && district.Apply(f.work) && roll() == 14,
+          district->Apply(site.subject, 1) && roll() == 14,
           "live global, city and district modifiers feed the die roll");
     check(offense.Remove(player) && defense.Remove(f.defender) && cityEffect->Remove(&f.city) &&
-          district.Remove(f.work) && roll() == 12, "remove all defenses");
+          district->Remove(site.subject, 1) && roll() == 12, "remove all defenses");
     player.AddCounterSpyYieldAwardPerLevel(0, 9, 11);
     player.AddCounterSpyYieldAwardPerLevel(1, 7, 5);
     player.AddCounterSpyYieldAwardPerLevel(2, 8, 4);
@@ -2075,12 +2077,16 @@ void result_weights() {
     f.spies.sources.push_back({f.city.key, 20});
     f.spies.global_offense = 1;
     f.defender.global_defense = 2;
-    w.districts[0] = {&f.work, &f.district};
-    f.work.ChangeWithinOneHexEspionageDefenseBonus(2);
-    f.district.ChangeWithinOneHexEspionageDefenseBonus(3);
+    DistrictConstruction::Placed local(f.yields, *f.map.GetPlot(away), 0), nearby(f.yields, *f.p, 0);
+    local.work.SetLocation(f.map, away.x, away.y);
+    nearby.work.SetLocation(f.map, f.p->location.x, f.p->location.y);
+    local.state.complete = nearby.state.complete = true;
+    w.districts[0] = {&local.work, &nearby.work};
+    local.instance.ChangeWithinOneHexEspionageDefenseBonus(2);
+    nearby.instance.ChangeWithinOneHexEspionageDefenseBonus(3);
     f.city.ChangeEspionageDefenseBonus(1);
     check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 14, "city, district and source bonuses");
-    f.zone.pillaged = true;
+    local.state.pillaged = true;
     check(w.ComputeNeededDieRoll(siphon, f.actor, nullptr, away) == 12, "pillaged district excluded");
     check(!w.GetCounterSpy(away) && !w.GetCounterSpy(invalid), "no counterspy");
 }

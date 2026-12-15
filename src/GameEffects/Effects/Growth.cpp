@@ -266,56 +266,59 @@ bool AdjustDistrictAmenity::Remove(Simulation::DistrictWork& district, Simulatio
 }
 
 // Linux XP2 RVA 0x234a3e0
-bool AdjustDistrictExtraEntertainment::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustDistrictExtraEntertainment::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234a460
-bool AdjustDistrictExtraEntertainment::Apply(Simulation::DistrictWork& district) const {
-    district.ChangeExtraEntertainment(amount);
+bool AdjustDistrictExtraEntertainment::Apply(DistrictReference district) {
+    district->ChangeExtraEntertainment(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a480
-bool AdjustDistrictExtraEntertainment::Remove(Simulation::DistrictWork& district) const {
-    district.ChangeExtraEntertainment(-amount);
+bool AdjustDistrictExtraEntertainment::Remove(DistrictReference district) {
+    district->ChangeExtraEntertainment(-m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a4c0
-bool AdjustDistrictExtraRegionalEntertainment::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustDistrictExtraRegionalEntertainment::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234a540
-bool AdjustDistrictExtraRegionalEntertainment::Apply(Simulation::DistrictWork& district) const {
-    district.ChangeExtraRegionalEntertainment(amount);
+bool AdjustDistrictExtraRegionalEntertainment::Apply(DistrictReference district) {
+    district->ChangeExtraRegionalEntertainment(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a560
-bool AdjustDistrictExtraRegionalEntertainment::Remove(Simulation::DistrictWork& district) const {
-    district.ChangeExtraRegionalEntertainment(-amount);
+bool AdjustDistrictExtraRegionalEntertainment::Remove(DistrictReference district) {
+    district->ChangeExtraRegionalEntertainment(-m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a5a0
-bool AdjustDistrictExtraRegionalRange::Initialize(Simulation::GrowthEffects::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustDistrictExtraRegionalRange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234a620
-bool AdjustDistrictExtraRegionalRange::Apply(Simulation::DistrictWork& district) const {
-    district.ChangeExtraRegionalRange(amount);
+bool AdjustDistrictExtraRegionalRange::Apply(DistrictReference district) {
+    district->ChangeExtraRegionalRange(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234a640
-bool AdjustDistrictExtraRegionalRange::Remove(Simulation::DistrictWork& district) const {
-    district.ChangeExtraRegionalRange(-amount);
+bool AdjustDistrictExtraRegionalRange::Remove(DistrictReference district) {
+    district->ChangeExtraRegionalRange(-m_Amount);
     return true;
 }
 
@@ -1006,62 +1009,17 @@ const char* AdjustDistrictExtraEntertainment::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x234a3d0
 void AdjustDistrictExtraEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2481e70
-void AdjustDistrictExtraEntertainment::Construct() {
-    /* XP2 assembly
-    0x2481e70: push   rbx
-    0x2481e71: mov    rbx,rdi
-    0x2481e74: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2481e79: mov    rax,QWORD PTR [rip+0x169a5d0]        # 3b1c450 <vtable for GameEffects::Effects::AdjustDistrictExtraEntertainment+0xdfcc8>
-    0x2481e80: add    rax,0x10
-    0x2481e84: mov    QWORD PTR [rbx],rax
-    0x2481e87: pop    rbx
-    0x2481e88: ret
-    */
-    ::xp2::unimplemented(0x2481e70);
-}
-
 // Linux XP2 RVA 0x234a4a0
 const char* AdjustDistrictExtraRegionalEntertainment::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_ENTERTAINMENT"; }
 
 // Linux XP2 RVA 0x234a4b0
 void AdjustDistrictExtraRegionalEntertainment::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24823d0
-void AdjustDistrictExtraRegionalEntertainment::Construct() {
-    /* XP2 assembly
-    0x24823d0: push   rbx
-    0x24823d1: mov    rbx,rdi
-    0x24823d4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x24823d9: mov    rax,QWORD PTR [rip+0x1699c10]        # 3b1bff0 <vtable for GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment+0xdf7c8>
-    0x24823e0: add    rax,0x10
-    0x24823e4: mov    QWORD PTR [rbx],rax
-    0x24823e7: pop    rbx
-    0x24823e8: ret
-    */
-    ::xp2::unimplemented(0x24823d0);
-}
-
 // Linux XP2 RVA 0x234a580
 const char* AdjustDistrictExtraRegionalRange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_EXTRA_REGIONAL_RANGE"; }
 
 // Linux XP2 RVA 0x234a590
 void AdjustDistrictExtraRegionalRange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2482930
-void AdjustDistrictExtraRegionalRange::Construct() {
-    /* XP2 assembly
-    0x2482930: push   rbx
-    0x2482931: mov    rbx,rdi
-    0x2482934: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2482939: mov    rax,QWORD PTR [rip+0x168d7e8]        # 3b10128 <vtable for GameEffects::Effects::AdjustDistrictExtraRegionalRange+0xd3860>
-    0x2482940: add    rax,0x10
-    0x2482944: mov    QWORD PTR [rbx],rax
-    0x2482947: pop    rbx
-    0x2482948: ret
-    */
-    ::xp2::unimplemented(0x2482930);
-}
 
 // Linux XP2 RVA 0x234a780
 const char* AdjustDistrictHousing::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_HOUSING"; }

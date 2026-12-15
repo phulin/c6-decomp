@@ -233,18 +233,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x24319c0
-struct AdjustDistrictTourismChange {
-    Simulation::Tourism::Int amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(Simulation::Tourism::District&) const;
-    bool Remove(Simulation::Tourism::District&) const;
+// Linux XP2 RVA 0x24319c0 0x2484970
+struct AdjustDistrictTourismChange : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2484970
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437690 0x25eba60

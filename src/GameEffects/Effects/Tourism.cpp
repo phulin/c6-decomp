@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/Effects/Tourism.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -306,20 +307,21 @@ bool AdjustPlayerTourismFromNationalParks::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x234ad10
-bool AdjustDistrictTourismChange::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustDistrictTourismChange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234ad90
-bool AdjustDistrictTourismChange::Apply(Simulation::Tourism::District& subject) const {
-    subject.ChangeTourismChange(amount);
+bool AdjustDistrictTourismChange::Apply(DistrictReference district) {
+    district->ChangeTourismChange(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x234adb0
-bool AdjustDistrictTourismChange::Remove(Simulation::Tourism::District& subject) const {
-    subject.ChangeTourismChange(Simulation::Tourism::negate(amount));
+bool AdjustDistrictTourismChange::Remove(DistrictReference district) {
+    district->ChangeTourismChange(-m_Amount);
     return true;
 }
 
@@ -637,21 +639,6 @@ const char* AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_D
 
 // Linux XP2 RVA 0x234ad00
 void AdjustDistrictTourismChange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2484970
-void AdjustDistrictTourismChange::Construct() {
-    /* XP2 assembly
-    0x2484970: push   rbx
-    0x2484971: mov    rbx,rdi
-    0x2484974: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2484979: mov    rax,QWORD PTR [rip+0x1685a28]        # 3b0a3a8 <vtable for GameEffects::Effects::AdjustDistrictTourismChange+0xcd720>
-    0x2484980: add    rax,0x10
-    0x2484984: mov    QWORD PTR [rbx],rax
-    0x2484987: pop    rbx
-    0x2484988: ret
-    */
-    ::xp2::unimplemented(0x2484970);
-}
 
 // Linux XP2 RVA 0x234b6c0
 const char* AdjustExtraGreatWorkSlots::GetTypeName() { return "EFFECT_ADJUST_EXTRA_GREAT_WORK_SLOTS"; }

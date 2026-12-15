@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
 0x21a36c0	Simulation::DistrictWork::GetID	tests/GameCore/District/State.cpp district_identity	implemented	Full unsigned ID from the player roster or loader.
-0x2420cc0	Simulation::DistrictWork::ChangeAirSlotsModifier	tests/GameCore/District/State.cpp reset	implemented	Signed 32-bit counter.
-0x2420d50	Simulation::DistrictWork::ChangeExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
-0x2420d80	Simulation::DistrictWork::ChangeExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
-0x2420db0	Simulation::DistrictWork::ChangeExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	Signed 32-bit counter.
-0x2420e80	Simulation::DistrictWork::ChangeWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	Signed 32-bit counter.
+0x2420cc0	GameCore::District::Instance::ChangeAirSlotsModifier	tests/GameCore/District/State.cpp reset	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
+0x2420d50	GameCore::District::Instance::ChangeExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
+0x2420d80	GameCore::District::Instance::ChangeExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
+0x2420db0	GameCore::District::Instance::ChangeExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
+0x2420e80	GameCore::District::Instance::ChangeWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
 0x24214e0	GameCore::City::Buildings::ChangeNumUnitsSupported	tests/GameCore/District/State.cpp building_hooks	implemented	Low 16 bits added in place. Valid building index required.
 0x28602a0	Simulation::DistrictWork::GetCombat	tests/GameCore/District/State.cpp district_identity	implemented	Placed instances own a stable combat component.
 0x2864540	GameCore::City::Buildings::GetBuildingsAtLocation	tests/GameCore/District/State.cpp building_hooks	implemented	Ordinary vector overload. Entries span the definition collection.
@@ -18,9 +18,9 @@ rva	implementation	test	status	limits
 0x2865b70	Simulation::CityYields::ChangeYieldChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	-
 0x2865c10	Simulation::CityYields::FindUpdateChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	Supplied building replacements.
 0x2865ca0	Simulation::CityYields::RemoveYieldChangeCityStates	tests/GameCore/District/State.cpp building_hooks	implemented	Swap with last, then pop.
-0x288c750	Simulation::DistrictWork::GetExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	-
-0x288c760	Simulation::DistrictWork::GetExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
-0x288c770	Simulation::DistrictWork::GetExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	-
+0x288c750	GameCore::District::Instance::GetExtraRegionalRange	tests/GameCore/District/State.cpp regional	implemented	Reads the same archived counter used by the district stream.
+0x288c760	GameCore::District::Instance::GetExtraRegionalEntertainment	tests/GameCore/District/State.cpp regional	implemented	Reads the same archived counter used by the district stream.
+0x288c770	GameCore::District::Instance::GetExtraEntertainment	tests/GameCore/District/State.cpp regional	implemented	Reads the same archived counter used by the district stream.
 0x28b9400	Simulation::DistrictConstruction::World::SetComplete	tests/GameCore/District/State.cpp production, tests/GameCore/Game/Instance.cpp test_hotseat_centers	implemented	Bind route manager for selection, eligibility and placement.
 0x291d3b0	Simulation::DistrictWork::GetComponentID	tests/GameCore/District/State.cpp district_identity	implemented	Signed 16-bit plot owner, district tag and full ID.
 0x291d4b0	Simulation::DistrictConstruction::Placed::Placed	tests/GameCore/District/State.cpp district_identity	implemented	Placed owns the native instance, yields, damage and combat views. The class point array is registered with the instance archive. Other native registrations remain external.
@@ -55,6 +55,6 @@ rva	implementation	test	status	limits
 0x2ae4bd0	GameCore::Player::Districts::Reserve	tests/GameCore/District/State.cpp district_slots	implemented	Up to 65536 slots.
 0x2ae4cb0	GameCore::Player::Districts::AddBlock	tests/GameCore/District/State.cpp district_slots	implemented	Logical blocks of eight slots. Host allocation failures are exceptions.
 0x2ba6af0	Simulation::Initialization::GrantPlayer::GetAddOnDistrictFounding	tests/GameCore/District/State.cpp completion	implemented	Optional resolved DistrictReplace hash. Exact map takes precedence.
-0x2bea3d0	Simulation::DistrictWork::GetWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	-
+0x2bea3d0	GameCore::District::Instance::GetWithinOneHexEspionageDefenseBonus	tests/GameCore/District/State.cpp reset	implemented	Reads the same archived counter used by the district stream.
 0x2c9f260	Simulation::DistrictWork::GetX	tests/GameCore/District/State.cpp district_identity	implemented	-
 0x2c9f270	Simulation::DistrictWork::GetY	tests/GameCore/District/State.cpp district_identity	implemented	-

@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
 
 #include "GameCore/Game/StartingGrants.hpp"
@@ -74,20 +75,21 @@ bool AdjustCitySpyBonus::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x234adf0
-bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize(Simulation::SpyOperations::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234ae70
-bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply(Simulation::DistrictWork& district) const {
-    district.ChangeWithinOneHexEspionageDefenseBonus(amount);
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply(DistrictReference district) {
+    district->ChangeWithinOneHexEspionageDefenseBonus(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x234ae90
-bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(Simulation::DistrictWork& district) const {
-    district.ChangeWithinOneHexEspionageDefenseBonus(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(DistrictReference district) {
+    district->ChangeWithinOneHexEspionageDefenseBonus(-m_iAmount);
     return true;
 }
 
@@ -378,21 +380,6 @@ const char* AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() { ret
 
 // Linux XP2 RVA 0x234ade0
 void AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2484ed0
-void AdjustDistrictWithinOneHexEspionageDefenseBonus::Construct() {
-    /* XP2 assembly
-    0x2484ed0: push   rbx
-    0x2484ed1: mov    rbx,rdi
-    0x2484ed4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x2484ed9: mov    rax,QWORD PTR [rip+0x168f200]        # 3b140e0 <vtable for GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus+0xd73b8>
-    0x2484ee0: add    rax,0x10
-    0x2484ee4: mov    QWORD PTR [rbx],rax
-    0x2484ee7: pop    rbx
-    0x2484ee8: ret
-    */
-    ::xp2::unimplemented(0x2484ed0);
-}
 
 // Linux XP2 RVA 0x234b5c0
 const char* AdjustEscapeBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCAPE_BOOST"; }

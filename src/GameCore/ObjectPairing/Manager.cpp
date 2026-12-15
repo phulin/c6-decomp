@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -98,7 +99,7 @@ bool CaptureDistrict::IsMarkedForDelete() const noexcept {
 
 // Linux XP2 RVA 0x291f5a0
 std::int32_t CaptureDistrict::GetAirSlots() const noexcept {
-    const auto modifier = district ? district->air_slots_modifier : extra_air_slots;
+    const auto modifier = district && district->native ? district->native->GetAirSlotsModifier() : extra_air_slots;
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(air_slots) + modifier);
 }
 

@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
@@ -203,46 +204,49 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24318c0
-struct AdjustDistrictExtraEntertainment {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(Simulation::DistrictWork& district) const;
-    bool Remove(Simulation::DistrictWork& district) const;
+// Linux XP2 RVA 0x24318c0 0x2481e70
+struct AdjustDistrictExtraEntertainment : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2481e70
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24318e0
-struct AdjustDistrictExtraRegionalEntertainment {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(Simulation::DistrictWork& district) const;
-    bool Remove(Simulation::DistrictWork& district) const;
+// Linux XP2 RVA 0x24318e0 0x24823d0
+struct AdjustDistrictExtraRegionalEntertainment : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24823d0
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431900
-struct AdjustDistrictExtraRegionalRange {
-    Simulation::GrowthEffects::Id amount = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(Simulation::DistrictWork& district) const;
-    bool Remove(Simulation::DistrictWork& district) const;
+// Linux XP2 RVA 0x2431900 0x2482930
+struct AdjustDistrictExtraRegionalRange : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2482930
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431940

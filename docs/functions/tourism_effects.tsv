@@ -5,9 +5,9 @@ rva	implementation	test	status	limits
 0x2347f30	GameEffects::Effects::AdjustCityTourismLateEras::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x2347ff0	GameEffects::Effects::AdjustCityTourismLateEras::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
 0x2348010	GameEffects::Effects::AdjustCityTourismLateEras::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
-0x234ad10	GameEffects::Effects::AdjustDistrictTourismChange::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x234ad90	GameEffects::Effects::AdjustDistrictTourismChange::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
-0x234adb0	GameEffects::Effects::AdjustDistrictTourismChange::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	-
+0x234ad10	GameEffects::Effects::AdjustDistrictTourismChange::Initialize	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
+0x234ad90	GameEffects::Effects::AdjustDistrictTourismChange::Apply	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	DistrictReference calls ChangeTourismChange with the whole Amount.
+0x234adb0	GameEffects::Effects::AdjustDistrictTourismChange::Remove	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	DistrictReference calls ChangeTourismChange with the negated whole Amount.
 0x234b6e0	GameEffects::Effects::AdjustExtraGreatWorkSlots::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x234b820	GameEffects::Effects::AdjustExtraGreatWorkSlots::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved player building replacements and slot definitions.
 0x234b870	GameEffects::Effects::AdjustExtraGreatWorkSlots::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-

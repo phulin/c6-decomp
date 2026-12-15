@@ -65,6 +65,62 @@ DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& r
 
 namespace GameCore::District {
 
+void Instance::ResetModifiers() {
+    m_iAirSlotsModifier.m_value = 0;
+    m_iExtraEntertainment.m_value = 0;
+    m_iExtraRegionalEntertainment.m_value = 0;
+    m_iExtraRegionalRange.m_value = 0;
+    m_iTourismChange.m_value = 0;
+    m_iWithinOneHexEspionageDefenseBonus.m_value = 0;
+}
+
+// Linux XP2 RVA 0x2420cc0
+void Instance::ChangeAirSlotsModifier(int delta) {
+    m_iAirSlotsModifier.edit() = static_cast<int>(static_cast<unsigned>(m_iAirSlotsModifier.m_value) + delta);
+}
+
+int Instance::GetAirSlotsModifier() const { return m_iAirSlotsModifier.m_value; }
+
+// Linux XP2 RVA 0x2420d50
+void Instance::ChangeExtraEntertainment(int delta) {
+    m_iExtraEntertainment.edit() = static_cast<int>(static_cast<unsigned>(m_iExtraEntertainment.m_value) + delta);
+}
+
+// Linux XP2 RVA 0x288c770
+int Instance::GetExtraEntertainment() const { return m_iExtraEntertainment.m_value; }
+
+// Linux XP2 RVA 0x2420d80
+void Instance::ChangeExtraRegionalEntertainment(int delta) {
+    m_iExtraRegionalEntertainment.edit() = static_cast<int>(static_cast<unsigned>(m_iExtraRegionalEntertainment.m_value) + delta);
+}
+
+// Linux XP2 RVA 0x288c760
+int Instance::GetExtraRegionalEntertainment() const { return m_iExtraRegionalEntertainment.m_value; }
+
+// Linux XP2 RVA 0x2420db0
+void Instance::ChangeExtraRegionalRange(int delta) {
+    m_iExtraRegionalRange.edit() = static_cast<int>(static_cast<unsigned>(m_iExtraRegionalRange.m_value) + delta);
+}
+
+// Linux XP2 RVA 0x288c750
+int Instance::GetExtraRegionalRange() const { return m_iExtraRegionalRange.m_value; }
+
+// Linux XP2 RVA 0x2420e50
+void Instance::ChangeTourismChange(int delta) {
+    m_iTourismChange.edit() = static_cast<int>(static_cast<unsigned>(m_iTourismChange.m_value) + delta);
+}
+
+// Linux XP2 RVA 0x2883210
+int Instance::GetTourismChange() const { return m_iTourismChange.m_value; }
+
+// Linux XP2 RVA 0x2420e80
+void Instance::ChangeWithinOneHexEspionageDefenseBonus(int delta) {
+    m_iWithinOneHexEspionageDefenseBonus.edit() = static_cast<int>(static_cast<unsigned>(m_iWithinOneHexEspionageDefenseBonus.m_value) + delta);
+}
+
+// Linux XP2 RVA 0x2bea3d0
+int Instance::GetWithinOneHexEspionageDefenseBonus() const { return m_iWithinOneHexEspionageDefenseBonus.m_value; }
+
 // Linux XP2 RVA 0x2420e20
 ::Data::TypedVariantMap& Instance::EditDynamicProperties() { return m_kProperties.edit(); }
 
@@ -95,7 +151,7 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
     plot = -1;
     city_id = UINT32_MAX;
     state.type = -1;
-    tourism = extra_range = regional_entertainment = entertainment = 0;
+    if (native) native->ResetModifiers();
     if (combat) {
         combat->id = id;
         combat->garrison_damage = 0;
@@ -116,7 +172,6 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
     tourism_modifiers.assign(yield_count, 0);
     if (native) native->ResetPointChanges(person_classes);
     person_multiplier = person_adjuster = 0;
-    air_slots_modifier = espionage_defense = 0;
     if (combat) {
         combat->besieged = false;
         combat->city_center = false;
@@ -252,41 +307,6 @@ void DistrictConstruction::World::SetComplete(DistrictWork* district, bool compl
     const Id route = routes->GetBestRouteToBuild(p, owner, -1);
     if (route != -1 && routes->CanHaveRoute(p, route)) routes->SetRouteType(p, route, owner);
 }
-
-// Linux XP2 RVA 0x2420cc0
-void DistrictWork::ChangeAirSlotsModifier(Id delta) {
-    air_slots_modifier = add(air_slots_modifier, delta);
-}
-
-// Linux XP2 RVA 0x2420e80
-void DistrictWork::ChangeWithinOneHexEspionageDefenseBonus(Id delta) {
-    espionage_defense = add(espionage_defense, delta);
-}
-
-// Linux XP2 RVA 0x2bea3d0
-Id DistrictWork::GetWithinOneHexEspionageDefenseBonus() const { return espionage_defense; }
-
-// Linux XP2 RVA 0x2420d50
-void DistrictWork::ChangeExtraEntertainment(Id delta) {
-    entertainment = add(entertainment, delta);
-}
-
-// Linux XP2 RVA 0x2420d80
-void DistrictWork::ChangeExtraRegionalEntertainment(Id delta) {
-    regional_entertainment = add(regional_entertainment, delta);
-}
-
-// Linux XP2 RVA 0x2420db0
-void DistrictWork::ChangeExtraRegionalRange(Id delta) { extra_range = add(extra_range, delta); }
-
-// Linux XP2 RVA 0x288c750
-Id DistrictWork::GetExtraRegionalRange() const { return extra_range; }
-
-// Linux XP2 RVA 0x288c760
-Id DistrictWork::GetExtraRegionalEntertainment() const { return regional_entertainment; }
-
-// Linux XP2 RVA 0x288c770
-Id DistrictWork::GetExtraEntertainment() const { return entertainment; }
 
 // Linux XP2 RVA 0x291f3c0
 void DistrictWork::SetExtraRegionalYield(Id yield, Id amount) {

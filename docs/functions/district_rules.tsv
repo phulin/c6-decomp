@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x234a0e0	GameEffects::Effects::AdjustDistrictAirSlots::Initialize	tests/GameEffects/Effects/Player.cpp air_slots	implemented	Resolved Amount in signed Q8.
-0x234a160	GameEffects::Effects::AdjustDistrictAirSlots::Apply	tests/GameEffects/Effects/Player.cpp air_slots	implemented	Live signed slot modifier.
-0x234a180	GameEffects::Effects::AdjustDistrictAirSlots::Remove	tests/GameEffects/Effects/Player.cpp air_slots	implemented	Applies the negated delta.
+0x234a0e0	GameEffects::Effects::AdjustDistrictAirSlots::Initialize	tests/GameEffects/Effects/Player.cpp air_slots	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
+0x234a160	GameEffects::Effects::AdjustDistrictAirSlots::Apply	tests/GameEffects/Effects/Player.cpp air_slots	implemented	DistrictReference calls ChangeAirSlotsModifier with the whole Amount.
+0x234a180	GameEffects::Effects::AdjustDistrictAirSlots::Remove	tests/GameEffects/Effects/Player.cpp air_slots	implemented	DistrictReference calls ChangeAirSlotsModifier with the negated whole Amount.
 0x2369a00	GameEffects::Effects::GrantAirSlots::Initialize	tests/GameEffects/Effects/Player.cpp air_slots	implemented	Resolved Amount in signed Q8.
 0x2369a80	GameEffects::Effects::GrantAirSlots::Apply	tests/GameEffects/Effects/Player.cpp air_slots	implemented	Live signed slot modifier.
 0x2369aa0	GameEffects::Effects::GrantAirSlots::Remove	tests/GameEffects/Effects/Player.cpp air_slots	implemented	Applies the negated delta.

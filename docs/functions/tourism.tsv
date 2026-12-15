@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x21f1570	Simulation::Tourism::NameToTourismSourceType	tests/GameCore/City/Culture.cpp plots	implemented	-
 0x241f8b0	GameCore::City::Instance::EditCulture	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x24204f0	GameCore::City::Culture::SetMinEraEnhancedTourismModifier	tests/GameCore/City/Culture.cpp enhanced_era	implemented	-
-0x2420e50	Simulation::Tourism::District::ChangeTourismChange	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
+0x2420e50	GameCore::District::Instance::ChangeTourismChange	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Archived signed 32-bit district counter. Assignment dirties the variable even for an unchanged sum.
 0x2429200	Simulation::Tourism::Player::SetAllianceTourismMultiplier	tests/GameCore/City/Culture.cpp player_totals	implemented	-
 0x242b350	GameCore::City::Culture::ChangeTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy	implemented	Signed 32-bit addition wraps.
 0x242b370	GameCore::City::Culture::ChangeImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
@@ -51,7 +51,7 @@ rva	implementation	test	status	limits
 0x28830b0	GameCore::City::Culture::GetTourismFromGreenEnergyModifier	tests/GameCore/City/Culture.cpp green_energy, power_and_districts	implemented	-
 0x28831f0	Simulation::Tourism::City::GetImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	City-wide adjustment.
 0x2883200	Simulation::Tourism::City::GetTourismPerFeature	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
-0x2883210	Simulation::Tourism::District::GetTourismChange	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-
+0x2883210	GameCore::District::Instance::GetTourismChange	tests/GameEffects/Effects/Tourism.cpp city_rules	implemented	Reads the same archived counter used by the district stream.
 0x28b09d0	GameCore::City::Culture::Reset	tests/GameCore/City/Culture.cpp culture_assignment	implemented	Culture archive reset assigns a fresh temporary, clearing the parent. Archive dispatch is external.
 0x28b0c50	GameCore::City::Culture::operator=	tests/GameCore/City/Culture.cpp culture_assignment, tests/Serialization/PlayerCitiesStream.cpp archived	implemented	Member order copies the parent, signed counters, ordered tourism rows, era and rates, then Great Work rows.
 0x291f4b0	Simulation::Tourism::District::GetTourismAdjacencyYieldModifier	tests/GameCore/City/Culture.cpp power_and_districts	implemented	-

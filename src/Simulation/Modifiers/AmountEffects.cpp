@@ -17,6 +17,7 @@
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameEffects/Effects/Movement.hpp"
+#include "GameEffects/Effects/Player.hpp"
 #include "GameEffects/Effects/Production.hpp"
 #include "GameEffects/Effects/Purchase.hpp"
 #include "GameEffects/Effects/Religion.hpp"
@@ -72,7 +73,13 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityRangedStrike>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionExtraPromotions>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitySpyBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictAirSlots>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictExtraEntertainment>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalEntertainment>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictExtraRegionalRange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDistrictProperty>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictTourismChange>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustEmbarkedUnitMovement>(registry, game);

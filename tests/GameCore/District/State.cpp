@@ -248,7 +248,7 @@ void aircraft() {
     const auto adjust = [&](GameCore::Unit::Instance* unit) {
         GameCore::Unit::AdjustParent(unit, f.p->location, f.sites, bases);
     };
-    d.ChangeAirSlotsModifier(1);
+    d.native->ChangeAirSlotsModifier(1);
     adjust(incoming);
     check(pairs.GetParent(child) == pairs.invalid, "other formation class rejected");
     f.grants.types[0].formation_class = 0x31b700cb;
@@ -289,10 +289,10 @@ void reset() {
     detached.Initialize(nullptr);
     check(!detached.parent && d.GetCombat()->parent == &d, "independent parent links");
     d.GetCombat()->Initialize(nullptr);
-    d.ChangeAirSlotsModifier(-3);
-    d.ChangeWithinOneHexEspionageDefenseBonus(9);
-    d.ChangeWithinOneHexEspionageDefenseBonus(-1);
-    check(d.air_slots_modifier == -3 && d.GetWithinOneHexEspionageDefenseBonus() == 8, "counter deltas");
+    d.native->ChangeAirSlotsModifier(-3);
+    d.native->ChangeWithinOneHexEspionageDefenseBonus(9);
+    d.native->ChangeWithinOneHexEspionageDefenseBonus(-1);
+    check(d.native->GetAirSlotsModifier() == -3 && d.native->GetWithinOneHexEspionageDefenseBonus() == 8, "counter deltas");
     d.SetCost(25);
     d.marked_for_delete = true;
     d.state.complete = d.combat->besieged = true;
@@ -306,7 +306,10 @@ void reset() {
     y.AddYieldAdjacencyBonusMirror(1, 2);
     y.AddAppealYieldChange(2, 1, 3);
     d.ChangeExtraRegionalYield(1, -10);
-    d.tourism = d.extra_range = d.regional_entertainment = d.entertainment = 3;
+    d.native->ChangeExtraEntertainment(3);
+    d.native->ChangeExtraRegionalEntertainment(3);
+    d.native->ChangeExtraRegionalRange(3);
+    d.native->ChangeTourismChange(3);
     d.person_multiplier = d.person_adjuster = 12;
     d.native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(0), GameCore::FixedPoint::FromRaw(12));
     d.Initialize(4, 2);
@@ -321,8 +324,8 @@ void reset() {
           y.adjacency_percent.values == y.changes.values && d.regional_yields == y.changes.values &&
           d.tourism_modifiers == y.changes.values, "selective reset");
     check(d.native->PointChanges() == eastl::vector<GameCore::FixedPoint>(2) && !d.person_adjuster && !d.person_multiplier &&
-          !d.air_slots_modifier && !d.espionage_defense && !d.extra_range && !d.entertainment &&
-          !d.regional_entertainment && !d.tourism, "reset modifier state");
+          !d.native->GetAirSlotsModifier() && !d.native->GetWithinOneHexEspionageDefenseBonus() && !d.native->GetExtraRegionalRange() && !d.native->GetExtraEntertainment() &&
+          !d.native->GetExtraRegionalEntertainment() && !d.native->GetTourismChange(), "reset modifier state");
 }
 
 void district_costs() {
@@ -496,20 +499,20 @@ void regional() {
     check(d.GetExtraRegionalYield(1) == INT32_MIN, "regional amount wraps at 32 bits");
     d.SetExtraRegionalYield(1, 4);
     d.ChangeExtraRegionalYield(1, -1);
-    d.ChangeExtraRegionalEntertainment(5);
-    d.ChangeExtraEntertainment(-2);
-    d.ChangeExtraRegionalRange(INT32_MAX);
-    d.ChangeExtraRegionalRange(2);
-    check(d.GetExtraRegionalRange() == INT32_MIN + 1 && d.GetExtraRegionalEntertainment() == 5 &&
-          d.GetExtraEntertainment() == -2 && d.GetExtraRegionalYield(1) == 3, "separate signed counters");
-    d.ChangeExtraRegionalRange(INT32_MAX);
+    d.native->ChangeExtraRegionalEntertainment(5);
+    d.native->ChangeExtraEntertainment(-2);
+    d.native->ChangeExtraRegionalRange(INT32_MAX);
+    d.native->ChangeExtraRegionalRange(2);
+    check(d.native->GetExtraRegionalRange() == INT32_MIN + 1 && d.native->GetExtraRegionalEntertainment() == 5 &&
+          d.native->GetExtraEntertainment() == -2 && d.GetExtraRegionalYield(1) == 3, "separate signed counters");
+    d.native->ChangeExtraRegionalRange(INT32_MAX);
     const RegionalBuilding copies[]{{.distance = 2, .instance = &d}};
     const GameCore::Definition::Building_XP2 buildings[]{{.entertainment = 2, .regional_range = 1, .regional_copies = copies}};
     const DistrictEntertainment local[]{{3, 0, true, false, &d}};
     GrowthSources growth{buildings};
     growth.amenities.district_entertainment = local;
     check(GameCore::City::Growth::GetAmenitiesFromEntertainment(growth) == 1, "regional building out of range");
-    d.ChangeExtraRegionalRange(1);
+    d.native->ChangeExtraRegionalRange(1);
     check(GameCore::City::Growth::GetAmenitiesFromEntertainment(growth) == 8, "range and entertainment from district");
 
     auto& y = f.city.yields.emplace(f.city.city, f.city.citizens, f.queue, f.yields, f.city.plot_state);
@@ -555,7 +558,7 @@ void regional() {
     f.city.plot_state.center = f.map.GetPlotIndex(4, 6);
     int sum = -1;
     check(y.CalculateRegionalYield(0,1,sum) == 5*256 && sum == 5*256, "inclusive regional range");
-    d.ChangeExtraRegionalRange(-1);
+    d.native->ChangeExtraRegionalRange(-1);
     check(!y.CalculateRegionalYield(0,1,sum) && sum == 0, "live range reduction");
     b.prerequisite = &d.state;
     f.sites.DestroyDistrict(f.p->location);

@@ -2,9 +2,9 @@ rva	implementation	test	status	limits
 0x2347b50	GameEffects::Effects::AdjustCitySpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Amount with zero default. FixedPoint AsInt floors signed Q8.
 0x2347bd0	GameEffects::Effects::AdjustCitySpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Requires a city. Updates the live espionage defense counter and marks its archive field.
 0x2347bf0	GameEffects::Effects::AdjustCitySpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Requires a city. Updates the live espionage defense counter and marks its archive field.
-0x234adf0	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
-0x234ae70	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x234ae90	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
+0x234adf0	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
+0x234ae70	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	DistrictReference calls ChangeWithinOneHexEspionageDefenseBonus with the whole Amount.
+0x234ae90	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	DistrictReference calls ChangeWithinOneHexEspionageDefenseBonus with the negated whole Amount.
 0x234b5e0	GameEffects::Effects::AdjustEscapeBoost::Initialize	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Resolved arguments. Signed Q8 for numeric values.
 0x234b680	GameEffects::Effects::AdjustEscapeBoost::Apply	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
 0x234b6a0	GameEffects::Effects::AdjustEscapeBoost::Remove	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
