@@ -29,8 +29,9 @@ bool AdjustGameProperty::Initialize(const Simulation::Modifiers::Definition& def
 }
 
 bool AdjustGameProperty::Apply(const Simulation::Modifiers::Object& object) {
-    auto* view = dynamic_cast<Simulation::Modifiers::Events::GameInterface*>(object.get());
-    auto* game = view ? view->EditGame() : nullptr;
+    auto* view = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(
+        object ? object->QueryInterface<IGameInterface>() : nullptr);
+    auto* game = view ? view->GetInitializer() : nullptr;
     return game && Apply(*game);
 }
 
@@ -45,8 +46,9 @@ bool AdjustGameProperty::Apply(Simulation::Initialization::Initializer& game) {
 }
 
 bool AdjustGameProperty::Remove(const Simulation::Modifiers::Object& object) {
-    auto* view = dynamic_cast<Simulation::Modifiers::Events::GameInterface*>(object.get());
-    auto* game = view ? view->EditGame() : nullptr;
+    auto* view = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(
+        object ? object->QueryInterface<IGameInterface>() : nullptr);
+    auto* game = view ? view->GetInitializer() : nullptr;
     return game && Remove(*game);
 }
 

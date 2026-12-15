@@ -12,23 +12,23 @@ rva	implementation	test	status	limits
 0x23e8310	GameEffects::Objects::Alliance::IsTemporary	tests/GameEffects/Objects/Alliance.cpp main	implemented	-
 0x23e83e0	GameEffects::Objects::Alliance::Equal	tests/GameEffects/Objects/Alliance.cpp main	implemented	-
 0x23e8460	GameEffects::Objects::Alliance::GetAlliance	tests/GameEffects/Objects/Alliance.cpp main	implemented	-
-0x23e8480	GameEffects::Objects::Alliance::EditGame	tests/GameEffects/Objects/Alliance.cpp main	implemented	Game context supplied at construction.
-0x23e84a0	GameEffects::Objects::Alliance::GetGame	tests/GameEffects/Objects/Alliance.cpp main	implemented	Game context supplied at construction.
+0x23e8480	GameEffects::Objects::Alliance::EditGame	tests/GameEffects/Objects/Alliance.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23e84a0	GameEffects::Objects::Alliance::GetGame	tests/GameEffects/Objects/Alliance.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23e99c0	GameEffects::Objects::Congress::Congress	tests/GameEffects/Objects/Congress.cpp main	implemented	-
 0x23e9a20	GameEffects::Objects::Congress::GetTypeId	tests/GameEffects/Objects/Congress.cpp main	implemented	-
 0x23e9ac0	GameEffects::Objects::Congress::QueryInterface	tests/GameEffects/Objects/Congress.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
 0x23e9c90	GameEffects::Objects::Congress::IsTemporary	tests/GameEffects/Objects/Congress.cpp main	implemented	-
 0x23e9d10	GameEffects::Objects::Congress::Equal	tests/GameEffects/Objects/Congress.cpp main	implemented	-
-0x23e9d40	GameEffects::Objects::Congress::EditGame	tests/GameEffects/Objects/Congress.cpp main	implemented	-
-0x23e9d60	GameEffects::Objects::Congress::GetGame	tests/GameEffects/Objects/Congress.cpp main	implemented	-
+0x23e9d40	GameEffects::Objects::Congress::EditGame	tests/GameEffects/Objects/Congress.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23e9d60	GameEffects::Objects::Congress::GetGame	tests/GameEffects/Objects/Congress.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23eaba0	GameEffects::Objects::Emergency::Emergency	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
 0x23eac80	GameEffects::Objects::Emergency::GetTypeId	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
 0x23eae80	GameEffects::Objects::Emergency::QueryInterface	tests/GameEffects/Objects/Emergency.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
 0x23eb110	GameEffects::Objects::Emergency::IsTemporary	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
 0x23eb1e0	GameEffects::Objects::Emergency::Equal	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
 0x23eb260	GameEffects::Objects::Emergency::GetEmergency	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
-0x23eb280	GameEffects::Objects::Emergency::EditGame	tests/GameEffects/Objects/Emergency.cpp main	implemented	Game context supplied at construction.
-0x23eb2a0	GameEffects::Objects::Emergency::GetGame	tests/GameEffects/Objects/Emergency.cpp main	implemented	Game context supplied at construction.
+0x23eb280	GameEffects::Objects::Emergency::EditGame	tests/GameEffects/Objects/Emergency.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23eb2a0	GameEffects::Objects::Emergency::GetGame	tests/GameEffects/Objects/Emergency.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23eb2c0	GameEffects::Objects::Emergency::EditPlayer	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
 0x23eb2f0	GameEffects::Objects::Emergency::GetPlayer	tests/GameEffects/Objects/Emergency.cpp main	implemented	Read-only result uses the same validity check as EditValidPlayer.
 0x23eb320	GameEffects::Objects::Emergency::GetPlayerId	tests/GameEffects/Objects/Emergency.cpp main	implemented	-
@@ -43,15 +43,15 @@ rva	implementation	test	status	limits
 0x23eb920	GameEffects::Objects::Game::IsTemporary	tests/GameEffects/Objects/Game.cpp main	implemented	-
 0x23eb930	GameEffects::Objects::Game::GetGameSubType	tests/GameEffects/Objects/Game.cpp main	implemented	-
 0x23eb940	GameEffects::Objects::Game::GetGameSubValue	tests/GameEffects/Objects/Game.cpp main	implemented	-
-0x23eb950	GameEffects::Objects::Game::EditGame	tests/GameEffects/Objects/Game.cpp main	implemented	Game context supplied at construction.
-0x23eb970	GameEffects::Objects::Game::GetGame	tests/GameEffects/Objects/Game.cpp main	implemented	Game context supplied at construction.
+0x23eb950	GameEffects::Objects::Game::EditGame	tests/GameEffects/Objects/Game.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23eb970	GameEffects::Objects::Game::GetGame	tests/GameEffects/Objects/Game.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23ee650	GameEffects::Objects::PotentialTradeRoute::PotentialTradeRoute(endpoints)	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
 0x23ee740	GameEffects::Objects::PotentialTradeRoute::GetTypeId	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
 0x23ee940	GameEffects::Objects::PotentialTradeRoute::QueryInterface	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
 0x23eec10	GameEffects::Objects::PotentialTradeRoute::IsTemporary	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
 0x23eecf0	GameEffects::Objects::PotentialTradeRoute::Equal	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
-0x23eed70	GameEffects::Objects::PotentialTradeRoute::EditGame	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	Game context supplied at construction.
-0x23eed90	GameEffects::Objects::PotentialTradeRoute::GetGame	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	Game context supplied at construction.
+0x23eed70	GameEffects::Objects::PotentialTradeRoute::EditGame	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23eed90	GameEffects::Objects::PotentialTradeRoute::GetGame	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23eedb0	GameEffects::Objects::PotentialTradeRoute::EditRoute	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
 0x23eee20	GameEffects::Objects::PotentialTradeRoute::GetRoute	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
 0x23eee90	GameEffects::Objects::PotentialTradeRoute::GetOriginCity	tests/GameEffects/Objects/PotentialTradeRoute.cpp main	implemented	-
@@ -65,8 +65,8 @@ rva	implementation	test	status	limits
 0x23f0370	GameEffects::Objects::TradeRoute::QueryInterface	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	Unsupported interface diagnostics supplied by caller.
 0x23f0640	GameEffects::Objects::TradeRoute::IsTemporary	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	-
 0x23f0720	GameEffects::Objects::TradeRoute::Equal	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	-
-0x23f07a0	GameEffects::Objects::TradeRoute::EditGame	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	Game context supplied at construction.
-0x23f07c0	GameEffects::Objects::TradeRoute::GetGame	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	Game context supplied at construction.
+0x23f07a0	GameEffects::Objects::TradeRoute::EditGame	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23f07c0	GameEffects::Objects::TradeRoute::GetGame	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23f07e0	GameEffects::Objects::TradeRoute::EditRoute	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	-
 0x23f0850	GameEffects::Objects::TradeRoute::GetRoute	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	-
 0x23f08c0	GameEffects::Objects::TradeRoute::GetOriginCity	tests/GameEffects/Objects/TradeRoute.cpp main	implemented	-

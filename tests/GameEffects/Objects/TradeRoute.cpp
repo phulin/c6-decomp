@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
 #include "EffectOwnerFixture.hpp"
 
@@ -14,7 +15,8 @@ int main() {
     check(active && active != &preview, "distinct active and preview stores");
     using Owner = GameEffects::Objects::TradeRoute;
     Owner object(f.objects, routes, start, end);
-    check(object.GetOriginCity() == start && object.GetDestinationCity() == end &&
+    check(object.GetOriginCity() == GameCore::Player::CityID(GameCore::PlayerTypes(start.owner), start.id) &&
+          object.GetDestinationCity() == GameCore::Player::CityID(GameCore::PlayerTypes(end.owner), end.id) &&
           int(object.GetPlayerId()) == 0 && object.EditPlayer() == &f.game.players[0] &&
           object.GetPlayer() == &f.game.players[0], "directed endpoints and origin player");
     check(object.Equal(Owner(f.objects, routes, start, end)) &&
@@ -29,13 +31,13 @@ int main() {
     GameCore::Trade::CityRouteInfo removed;
     routes.graph.RemoveRouteByCityPair(start, end, removed);
     check(!object.EditRoute() && !object.GetRoute(), "removed route has no fallback");
-    check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
+    check(Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game, "bound game");
     check(object.GetTypeId().bytes.front() == 0x84 && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
     check(object.QueryInterface(GameEffects::ITradeRouteInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::TradeRouteInterface*>(&object), "TradeRoute interface");
+          static_cast<GameEffects::ITradeRouteInterface*>(&object), "TradeRoute interface");
     check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::GameInterface*>(&object), "Game interface");
+          static_cast<GameEffects::IGameInterface*>(&object), "Game interface");
     check(object.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::PlayerInterface*>(&object), "Player interface");
     int reports = 0;

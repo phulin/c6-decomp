@@ -15,12 +15,12 @@ rva	implementation	test	status	limits
 0x23ec300	GameEffects::Objects::Governor::EditGovernor	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec360	GameEffects::Objects::Governor::GetPlayer	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
 0x23ec3a0	GameEffects::Objects::Governor::GetCityComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	Returns the live city component ID or the default ComponentID when absent.
-0x23ec410	GameEffects::Objects::Governor::EditGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec430	GameEffects::Objects::Governor::GetGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
+0x23ec410	GameEffects::Objects::Governor::EditGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23ec430	GameEffects::Objects::Governor::GetGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23ec470	GameEffects::Objects::Governor::GetGovernorComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	ComponentID from the stored owner and generation ID. Governor type 0x4d from GovernorID constructors 0x242fdb0 and 0x243d320.
 0x23ec4b0	GameEffects::Objects::Governor::GetGovernorType	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec500	GameEffects::Objects::Governor::GetPlayerId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
-0x23ec520	GameEffects::Objects::Governor::GetPlot	tests/GameEffects/Objects/Governor.cpp identity	implemented	Simulator governor sites expose a plot location even without a bound City::Instance.
+0x23ec520	GameEffects::Objects::Governor::GetPlot	tests/GameEffects/Objects/Governor.cpp identity	implemented	Borrowed terrain-backed plot. Geometry-only worlds resolve index and location separately and return null for the native plot pointer.
 0x23ec550	GameEffects::Objects::Governor::GetPlotIndex	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec580	GameEffects::Objects::Governor::GetPlotLocation	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Uses the assigned site and identity map.
 0x23ec5d0	GameEffects::Objects::Governor::IsFixedLocation	tests/GameEffects/Objects/Governor.cpp identity	implemented	-

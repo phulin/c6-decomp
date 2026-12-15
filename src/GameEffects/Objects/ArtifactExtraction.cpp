@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/ArtifactExtraction.hpp"
 
 #include <bit>
@@ -16,9 +17,9 @@ Simulation::Modifiers::ObjectTypeId ArtifactExtraction::GetTypeId() const {
 
 // Linux XP2 RVA 0x2372560
 Simulation::Modifiers::Events::ObjectInterface* ArtifactExtraction::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
-    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::RandomInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
+    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IRandomInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
@@ -42,19 +43,25 @@ bool ArtifactExtraction::Equal(const ModifierObject& other) const {
 }
 
 // Linux XP2 RVA 0x23728f0
-Simulation::Modifiers::Events::Game* ArtifactExtraction::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* ArtifactExtraction::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* ArtifactExtraction::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x2372910
-const Simulation::Modifiers::Events::Game* ArtifactExtraction::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* ArtifactExtraction::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x2372930
-const GameCore::Map::IInstance::Plot* ArtifactExtraction::GetPlot() const {
+GameEffects::PlotReference ArtifactExtraction::GetPlot() const {
+    return Simulation::Modifiers::Events::BorrowPlot(GetInitializer(), GeometryPlot());
+}
+
+const GameCore::Map::IInstance::Plot* ArtifactExtraction::GeometryPlot() const {
     return objects.plots.map.GetPlot(location);
 }
 
 // Linux XP2 RVA 0x2372960
 Simulation::Modifiers::Id ArtifactExtraction::GetPlotIndex() const {
-    const auto* plot = GetPlot();
+    const auto* plot = GeometryPlot();
     return plot ? plot->GetIndex(objects.plots.map) : -1;
 }
 

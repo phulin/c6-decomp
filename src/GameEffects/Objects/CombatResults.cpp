@@ -19,9 +19,9 @@ Simulation::Modifiers::ObjectTypeId CombatResults::GetTypeId() const {
 
 // Linux XP2 RVA 0x2372d00
 Simulation::Modifiers::Events::ObjectInterface* CombatResults::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::ICombatResultsInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CombatResultsInterface*>(this);
-    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::RandomInterface*>(this);
+    if (type == GameEffects::ICombatResultsInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ICombatResultsInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotInterface*>(this);
+    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IRandomInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
@@ -44,13 +44,17 @@ bool CombatResults::Equal(const ModifierObject& other) const {
 const GameCore::Combat::Results* CombatResults::GetCombatResults() const { return results; }
 
 // Linux XP2 RVA 0x2373050
-const GameCore::Map::IInstance::Plot* CombatResults::GetPlot() const {
+GameEffects::PlotReference CombatResults::GetPlot() const {
+    return Simulation::Modifiers::Events::BorrowPlot(&objects.world.grants.game, GeometryPlot());
+}
+
+const GameCore::Map::IInstance::Plot* CombatResults::GeometryPlot() const {
     return objects.plots.map.GetPlot(results->GetLocation());
 }
 
 // Linux XP2 RVA 0x23730a0
 Simulation::Modifiers::Id CombatResults::GetPlotIndex() const {
-    return GetPlot() ? GetPlot()->GetIndex(objects.plots.map) : -1;
+    return GeometryPlot() ? GeometryPlot()->GetIndex(objects.plots.map) : -1;
 }
 
 // Linux XP2 RVA 0x23730e0
@@ -78,7 +82,7 @@ void BindCombatResults(Objects& objects, Requirements::CombatConditions& conditi
         if (!subject) return nullptr;
         auto owner = objects.pool.FindObject(subject->GetInstanceId());
         if (owner.get() != subject.get()) return nullptr;
-        const auto* view = dynamic_cast<const CombatResultsInterface*>(owner.get());
+        const auto* view = owner->QueryInterface<GameEffects::ICombatResultsInterface>();
         return view ? view->GetCombatResults() : nullptr;
     };
 }

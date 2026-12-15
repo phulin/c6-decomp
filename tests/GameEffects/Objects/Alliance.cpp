@@ -1,22 +1,22 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Objects/Alliance.hpp"
 #include "EffectOwnerFixture.hpp"
 
 int main() {
     OwnerFixture f;
-    using Modifiers::Collections::AllianceReference;
     GameEffects::Objects::Alliance object(f.objects, {5, -1, 9});
-    check(object.GetAlliance() == AllianceReference{-1, 5, 9} &&
+    check(object.GetAlliance() == GameEffects::AllianceReference{GameCore::PlayerTypes(-1), GameCore::PlayerTypes(5), GameCore::AllianceTypes(9)} &&
           object.Equal(GameEffects::Objects::Alliance(f.objects, {-1, 5, 9})) &&
           !object.Equal(GameEffects::Objects::Alliance(f.objects, {5, -1, 8})) &&
           !object.Equal(GameEffects::Objects::Alliance(f.objects, {5, 0, 9})), "signed pair ordering and alliance type");
-    check(GameEffects::Objects::Alliance(f.objects, {5, 5, 2}).GetAlliance() == AllianceReference{5, 5, 2}, "tied IDs");
-    check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
+    check(GameEffects::Objects::Alliance(f.objects, {5, 5, 2}).GetAlliance() == GameEffects::AllianceReference{GameCore::PlayerTypes(5), GameCore::PlayerTypes(5), GameCore::AllianceTypes(2)}, "tied IDs");
+    check(Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game, "bound game");
     check(object.GetTypeId().bytes.front() == 0xab && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
     check(object.QueryInterface(GameEffects::IAllianceInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::AllianceInterface*>(&object), "Alliance interface");
+          static_cast<GameEffects::IAllianceInterface*>(&object), "Alliance interface");
     check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::GameInterface*>(&object), "Game interface");
+          static_cast<GameEffects::IGameInterface*>(&object), "Game interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {
         check(&owner == &object && type == object.GetTypeId(), "unsupported type diagnostic");

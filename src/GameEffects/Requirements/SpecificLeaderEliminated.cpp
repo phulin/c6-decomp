@@ -39,8 +39,10 @@ bool SpecificLeaderEliminated::OnInitialize(const Simulation::Requirements::Para
 
 // Linux XP2 RVA 0x2391960
 GameEffects::RequirementState SpecificLeaderEliminated::Test() {
-    auto* view = data_->Query<Simulation::Modifiers::Events::GameInterface>(GetContext());
-    const auto* game = view ? view->GetGame() : nullptr;
+    const auto context = data_->Resolve(GetContext());
+    const auto* interface = context ? context->QueryInterface<IGameInterface>() : nullptr;
+    const auto* view = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(interface);
+    const auto* game = view ? view->GetInitializer() : nullptr;
     if (!game || !game->IsInitialized()) return GameEffects::RequirementState::NotMet;
     const auto& manager = game->GetPlayerManager();
     for (const auto id : manager.GetWasEverAlive()) {

@@ -5,44 +5,45 @@
 #include "GameEffects/ObjectInterfaces.hpp"
 #include "GameEffects/GameEvents.hpp"
 
-namespace Simulation::Modifiers::Events {
-
-struct RandomInterface : ObjectInterface {
-    virtual Id GetRandomValue(Id index) const = 0;
-};
-
-}
+#include "GameCore/Player/CityID.hpp"
 
 namespace GameEffects {
 
-struct IRandomInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x2424990
-    static void Construct();
+using ReligionReference = std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>;
+
+struct IRandomInterface : IModifierObjectInterface {
+    IRandomInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual int GetRandomValue(int index) const = 0;
 };
 
-struct IUnitDeathInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x2424a80
-    static void Construct();
+struct IUnitDeathInterface : IModifierObjectInterface {
+    IUnitDeathInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::UnitTypes GetVictimUnitType() const = 0;
+    virtual GameCore::PlayerTypes GetVictimPlayerType() const = 0;
+    virtual GameCore::UnitTypes GetKillerUnitType() const = 0;
+    virtual GameCore::DistrictTypes GetKillerDistrictType() const = 0;
+    virtual GameCore::PlayerTypes GetKillerPlayerType() const = 0;
+    virtual int GetTurnOfDeath() const = 0;
 };
 
-struct IAllianceInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fb80
-    static void Construct();
+struct IAllianceInterface : IModifierObjectInterface {
+    IAllianceInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual const AllianceReference GetAlliance() const = 0;
 };
 
-struct IBeliefInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fbc0
-    static void Construct();
+struct IBeliefInterface : IModifierObjectInterface {
+    IBeliefInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual const BeliefReference GetBelief() const = 0;
 };
 
-struct ICombatResultsInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x2424a70
-    static void Construct();
+struct ICombatResultsInterface : IModifierObjectInterface {
+    ICombatResultsInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual const GameCore::Combat::Results* GetCombatResults() const = 0;
 };
 
 struct IDistrictInterface : IModifierObjectInterface {
@@ -53,16 +54,10 @@ struct IDistrictInterface : IModifierObjectInterface {
     virtual GameCore::Player::ComponentID GetDistrictComponentId() const = 0;
 };
 
-struct IEmergencyInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fd10
-    static void Construct();
-};
-
-struct IGameInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x2424970
-    static void Construct();
+struct IEmergencyInterface : IModifierObjectInterface {
+    IEmergencyInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual const EmergencyReference GetEmergency() const = 0;
 };
 
 struct IGovernorInterface : IModifierObjectInterface {
@@ -74,28 +69,17 @@ struct IGovernorInterface : IModifierObjectInterface {
     virtual GameCore::GovernorTypes GetGovernorType() const = 0;
 };
 
-struct IPlotInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x2424980
-    static void Construct();
+struct IPlotYieldsInterface : IModifierObjectInterface {
+    IPlotYieldsInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual PlotYieldData& EditPlotYields() = 0;
+    virtual const PlotYieldData& GetPlotYields() const = 0;
 };
 
-struct IPlotYieldsInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fed0
-    static void Construct();
-};
-
-struct IProposedCombatInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242ff50
-    static void Construct();
-};
-
-struct IReligionInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fbd0
-    static void Construct();
+struct IReligionInterface : IModifierObjectInterface {
+    IReligionInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual const ReligionReference GetReligion() const = 0;
 };
 
 struct ITeamInterface : IModifierObjectInterface {
@@ -105,10 +89,13 @@ struct ITeamInterface : IModifierObjectInterface {
     virtual const GameCore::Player::List* GetTeamPlayers() const = 0;
 };
 
-struct ITradeRouteInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fee0
-    static void Construct();
+struct ITradeRouteInterface : IModifierObjectInterface {
+    ITradeRouteInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::Trade::Route* EditRoute() = 0;
+    virtual const GameCore::Trade::Route* GetRoute() const = 0;
+    virtual const GameCore::Player::CityID GetOriginCity() const = 0;
+    virtual const GameCore::Player::CityID GetDestinationCity() const = 0;
 };
 
 struct IUnitInterface : IModifierObjectInterface {

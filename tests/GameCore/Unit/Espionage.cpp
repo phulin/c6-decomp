@@ -2,7 +2,7 @@
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Definition/District.hpp"
-#include "GameEffects/Objects/Emergency.hpp"
+#include "DiplomaticSubjects.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
 
@@ -1984,11 +1984,7 @@ void emergency_spy() {
     col::Roster data;
     Congress::EmergencyStore store;
     col::DiplomaticRoster groups{data, store, f.relations};
-    struct Subject final : GameEffects::Objects::ModifierObject, Modifiers::Events::EmergencyInterface {
-        Subject() : GameEffects::Objects::ModifierObject{21} {}
-        Congress::EmergencyStore::Key GetEmergency() const override { return {1, 4, 12}; }
-    };
-    auto source = std::make_shared<Subject>();
+    auto source = std::make_shared<Test::EmergencySubject>(21, Congress::EmergencyStore::Key{1, 4, 12});
     GameEffects::Effects::KillEmergencyTargetSpyInCity effect;
     check(!effect.SupportsRemove(), "emergency capture is irreversible");
     check(effect.Initialize({}) && !effect.Apply(f.missions, groups, f.city) &&

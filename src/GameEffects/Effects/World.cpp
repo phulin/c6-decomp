@@ -43,6 +43,7 @@
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 #include <stdexcept>
 
@@ -50,9 +51,13 @@ namespace Simulation::Modifiers {
 namespace {
 
 GameCore::Game::Archaeology* ArchaeologyFromObject(const Object& object) {
-    auto* interface = object ? dynamic_cast<Events::GameInterface*>(object.get()) : nullptr;
-    auto* game = interface ? interface->EditGame() : nullptr;
-    return game && game->components ? Components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
+    auto* interface = object ? object->QueryInterface<GameEffects::IGameInterface>() : nullptr;
+    if (!interface) return nullptr;
+    if (auto* game = interface->EditGame())
+        return game->components ? Components::GameArchaeologyComponent::Edit(*game->components) : nullptr;
+    const auto* context = dynamic_cast<const Events::GameContext*>(interface);
+    auto* standalone = context ? context->GetInitializer() : nullptr;
+    return standalone && standalone->components ? Components::GameArchaeologyComponent::Edit(*standalone->components) : nullptr;
 }
 
 GameEffects::PlayerReference PlayerFromObject(const GameEffects::ModifierObjectReference& object) {
@@ -60,9 +65,9 @@ GameEffects::PlayerReference PlayerFromObject(const GameEffects::ModifierObjectR
     return interface ? interface->EditPlayer() : nullptr;
 }
 
-const GameCore::Map::IInstance::Plot* PlotFromObject(const Object& object) {
-    const auto* interface = object ? dynamic_cast<const Events::PlotInterface*>(object.get()) : nullptr;
-    return interface ? interface->GetPlot() : nullptr;
+const GameCore::Map::IInstance::Plot* PlotFromObject(const Object& object, const GameCore::Map::IInstance& map) {
+    const auto* interface = object ? object->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
+    return interface ? map.GetPlot(interface->GetPlotIndex()) : nullptr;
 }
 
 } // namespace
@@ -372,7 +377,7 @@ bool MapRemoveCliffsInDirection::Initialize(const Simulation::Modifiers::Definit
 
 // Linux XP2 RVA 0x236f9f0
 bool MapRemoveCliffsInDirection::Apply(const Simulation::Modifiers::Object& object) {
-    const auto* origin = Simulation::Modifiers::PlotFromObject(object);
+    const auto* origin = Simulation::Modifiers::PlotFromObject(object, data_.terrain.world.build.yields.map);
     if (!origin) return true;
     auto& builder = data_.terrain;
     const auto& rules = builder.world.build.yields;

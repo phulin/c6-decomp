@@ -18,9 +18,10 @@ UnitDeathKilledByUnit::~UnitDeathKilledByUnit() = default;
 
 // Linux XP2 RVA 0x23963c0
 bool UnitDeathKilledByUnit::OnInitialize(const Simulation::Requirements::Parameters&) {
-    auto* death = dynamic_cast<Simulation::Modifiers::Events::UnitDeathInterface*>(data_.Resolve(GetSubject()).get());
+    const auto subject = data_.Resolve(GetSubject());
+    auto* death = subject ? subject->TryQueryInterface<GameEffects::IUnitDeathInterface>() : nullptr;
     if (!death) return false;
-    SetState(death->GetKillerUnitType() != -1
+    SetState(death->GetKillerUnitType() != GameCore::UnitTypes(-1)
         ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }

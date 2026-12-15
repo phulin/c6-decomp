@@ -372,30 +372,30 @@ void adjacent_strength() {
     auto attack = std::make_shared<GameEffects::Objects::ProposedCombat>(
         GameEffects::ProposedCombat{f.unit.health, enemy.health, nullptr, CombatType::melee}, &objects);
     check(effect && !effect->apply(owner, 8) && effect->apply(attack, 8) &&
-          effect->remove(attack, 8) && attack->GetCombat().attack == 4 &&
-          attack->GetCombat().defense == 0, "two friendly matches across layers, no undo");
+          effect->remove(attack, 8) && attack->GetCombat()->attack == 4 &&
+          attack->GetCombat()->defense == 0, "two friendly matches across layers, no undo");
     f.def->arguments[0].value = "-1.25";
     auto defense = std::make_shared<GameEffects::Objects::ProposedCombat>(
         GameEffects::ProposedCombat{enemy.health, f.unit.health, nullptr, CombatType::melee}, &objects);
     auto penalty = factory->create(f.def, owner);
-    check(penalty && penalty->apply(defense, 8) && defense->GetCombat().defense == -4 &&
-          defense->GetCombat().attack == 0, "defender centered signed Q8 bonus");
+    check(penalty && penalty->apply(defense, 8) && defense->GetCombat()->defense == -4 &&
+          defense->GetCombat()->attack == 0, "defender centered signed Q8 bonus");
     auto apply = effect->apply;
     effect.reset();
-    check(owner.use_count() == references + 2 && apply(attack, 8) && attack->GetCombat().attack == 8,
+    check(owner.use_count() == references + 2 && apply(attack, 8) && attack->GetCombat()->attack == 8,
           "last dispatch reference keeps the original amount and owner alive");
     apply = {};
     check(owner.use_count() == references + 1, "final dispatch release destroys one product");
     f.def->arguments[1].value = "UNIT_UNKNOWN";
     {
         auto missing = factory->create(f.def, owner);
-        check(missing && missing->apply(attack, 8) && attack->GetCombat().attack == 8,
+        check(missing && missing->apply(attack, 8) && attack->GetCombat()->attack == 8,
               "unknown unit type matches no neighbors");
         auto wrong = factory->create(f.def, std::make_shared<GameEffects::Objects::ModifierObject>(0));
         check(wrong && !wrong->apply(attack, 8), "owner without player interface");
     }
     f.unit.operations.location = init::invalid;
-    check(!penalty->apply(defense, 8) && defense->GetCombat().defense == -4, "invalid center");
+    check(!penalty->apply(defense, 8) && defense->GetCombat()->defense == -4, "invalid center");
     penalty.reset();
     check(owner.use_count() == references, "all product owners released");
     f.unchanged_rng();

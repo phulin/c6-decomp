@@ -2,39 +2,29 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Player/Trade.hpp"
 
 #include <string>
 
-namespace Simulation::Modifiers::Events {
-
-struct TradeRouteInterface : ObjectInterface {
-    virtual GameCore::Trade::Route* EditRoute() = 0;
-    virtual const GameCore::Trade::Route* GetRoute() const = 0;
-    virtual Trade::CityID GetOriginCity() const = 0;
-    virtual Trade::CityID GetDestinationCity() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23f0150
-struct TradeRoute final : ModifierObject, Simulation::Modifiers::Events::TradeRouteInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface {
+struct TradeRoute final : ModifierObject, ITradeRouteInterface, IGameInterface, IPlayerInterface,
+        Simulation::Modifiers::Events::GameContext {
     TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes, const GameCore::Trade::Route& route);
     TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes,
                      Simulation::Trade::CityID origin, Simulation::Trade::CityID destination);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::Trade::Route* EditRoute() override;
     const GameCore::Trade::Route* GetRoute() const override;
-    Simulation::Trade::CityID GetOriginCity() const override;
-    Simulation::Trade::CityID GetDestinationCity() const override;
+    const GameCore::Player::CityID GetOriginCity() const override;
+    const GameCore::Player::CityID GetDestinationCity() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;

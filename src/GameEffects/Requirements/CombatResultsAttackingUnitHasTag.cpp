@@ -20,7 +20,8 @@ CombatResultsAttackingUnitHasTag::~CombatResultsAttackingUnitHasTag() = default;
 // Linux XP2 RVA 0x2377ed0
 bool CombatResultsAttackingUnitHasTag::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     const auto args = data_.Arguments(parameters);
-    auto* view = dynamic_cast<Simulation::Modifiers::Events::CombatResultsInterface*>(data_.Resolve(GetSubject()).get());
+    const auto subject = data_.Resolve(GetSubject());
+    auto* view = subject ? subject->QueryInterface<GameEffects::ICombatResultsInterface>() : nullptr;
     const auto* results = view ? view->GetCombatResults() : nullptr;
     const auto* unit = results ? results->GetUnit(Simulation::RangedOperations::Slot::attacker) : nullptr;
     const auto* def = unit ? unit->xp.state.unit.GetDefinition(data_.Grants()) : nullptr;

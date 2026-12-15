@@ -172,24 +172,16 @@ public:
 
 } // namespace GameEffects
 
-namespace Simulation::Combat {
-
-struct ProposedCombatInterface : Modifiers::Events::ObjectInterface {
-    virtual GameEffects::ProposedCombat& EditCombat() = 0;
-    virtual const GameEffects::ProposedCombat& GetCombat() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
-struct ProposedCombat final : ModifierObject, Simulation::Modifiers::Events::GameInterface,
-                              Simulation::Combat::ProposedCombatInterface, Simulation::Modifiers::Events::PlotInterface {
+struct ProposedCombat final : ModifierObject, IGameInterface, IProposedCombatInterface, IPlotInterface,
+        Simulation::Modifiers::Events::GameContext {
     explicit ProposedCombat(const GameEffects::ProposedCombat&, Simulation::Modifiers::Events::Objects* = nullptr);
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report);
-    Simulation::Initialization::Initializer* EditGame() override;
-    const Simulation::Initialization::Initializer* GetGame() const override;
-    bool IsFixedLocation() const;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
+    bool IsFixedLocation() const override;
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     std::string GetName() const;
     std::string GetTypeName() const;
@@ -197,9 +189,10 @@ struct ProposedCombat final : ModifierObject, Simulation::Modifiers::Events::Gam
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
     [[nodiscard]] const Simulation::Modifiers::Events::Objects* Objects() const { return objects_; }
-    GameEffects::ProposedCombat& EditCombat() override;
-    const GameEffects::ProposedCombat& GetCombat() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::ProposedCombat* EditCombat() override;
+    const GameEffects::ProposedCombat* GetCombat() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     std::int32_t GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
 private:

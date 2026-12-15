@@ -2,33 +2,26 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Congress/Manager.hpp"
 
 #include <string>
 
-namespace Simulation::Modifiers::Events {
-
-struct EmergencyInterface : ObjectInterface {
-    virtual Congress::EmergencyStore::Key GetEmergency() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23eac60
-struct Emergency final : ModifierObject, Simulation::Modifiers::Events::EmergencyInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::CityInterface {
+struct Emergency final : ModifierObject, IEmergencyInterface, IGameInterface, IPlayerInterface,
+        ICityInterface, Simulation::Modifiers::Events::GameContext {
     Emergency(Simulation::Modifiers::Events::Objects& objects, const Simulation::Congress::EmergencyStore& store,
                     GameCore::City::CManager cities, Simulation::Congress::EmergencyStore::Key key);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
-    Simulation::Congress::EmergencyStore::Key GetEmergency() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
+    const GameEffects::EmergencyReference GetEmergency() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;

@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
@@ -1391,7 +1392,7 @@ void test_ownership() {
     };
     w.yield_added = [&](const auto& effect) {
         check(w.PlotModifiers().GetCollection().back().id == effect.id && effect.plot == 502, "yield appended before add signal");
-        check(effect.object->GetPlot() == plot && effect.object->GetPlotIndex() == 502 &&
+        check(effect.object->GeometryPlot() == plot && effect.object->GetPlotIndex() == 502 &&
               effect.object->GetPlotLocation() == center && effect.object->data.GetCity()->key == effect.city, "yield subject bound before publication");
         events += '+';
     };
@@ -1700,17 +1701,17 @@ void test_yield_interfaces() {
               0xa4, 0xe7, 0x0c, 0xd3, 0x94, 0xd0, 0x03, 0x40,
               0xa9, 0x0f, 0x7b, 0xc6, 0x89, 0x8c, 0xff, 0xf7},
           "plot yield object reports its GUID through the modifier interface");
-    check(handle == 1 && object.GetGame() == &f.game && object.EditGame() == &f.game &&
+    check(handle == 1 && Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game &&
           &object.EditPlotYields() == world.GetPlotYields(handle) &&
-          &object.GetPlotYields() == &object.EditPlotYields() && object.GetPlot() == &p &&
+          &object.GetPlotYields() == &object.EditPlotYields() && object.GeometryPlot() == &p &&
           object.GetPlotLocation() == center && object.GetPlotIndex() == p.index,
           "live plot and embedded yield data");
     const auto query = [&](auto guid) { return object.QueryInterface(guid, true); };
-    check(query(GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()) == static_cast<PlotYieldInterface*>(&object) &&
+    check(query(GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()) == static_cast<GameEffects::IPlotYieldsInterface*>(&object) &&
           query(GameEffects::IPlayerInterface::GetInterfaceTypeId()) == static_cast<ev::PlayerInterface*>(&object) &&
           query(GameEffects::ICityInterface::GetInterfaceTypeId()) == static_cast<ev::CityInterface*>(&object) &&
-          query(GameEffects::IGameInterface::GetInterfaceTypeId()) == static_cast<ev::GameInterface*>(&object) &&
-          query(GameEffects::IPlotInterface::GetInterfaceTypeId()) == static_cast<ev::PlotInterface*>(&object),
+          query(GameEffects::IGameInterface::GetInterfaceTypeId()) == static_cast<GameEffects::IGameInterface*>(&object) &&
+          query(GameEffects::IPlotInterface::GetInterfaceTypeId()) == static_cast<GameEffects::IPlotInterface*>(&object),
           "five supported interfaces");
     const auto team_guid = GameEffects::ITeamInterface::GetInterfaceTypeId();
     Id reports = 0;
@@ -1749,7 +1750,7 @@ void test_yield_interfaces() {
     check(!object.GetCity() && !object.EditCity() && !object.EditPlayer() && !object.GetPlayer() &&
           !object.GetTeamPlayers() && !local.ObjectRelevant(subject), "stale city generation and player slot");
     GameEffects::Objects::PlotYields empty{world, -1, &first_city, -1};
-    check(!empty.GetPlot() && empty.GetPlotIndex() == -1 && empty.GetPlotLocation() == PlotCoord::Default() &&
+    check(!empty.GeometryPlot() && empty.GetPlotIndex() == -1 && empty.GetPlotLocation() == PlotCoord::Default() &&
           !empty.GetCity() && !empty.EditCity() && empty.GetCityComponentId().IsInvalid(),
           "null plot fallback");
 }
@@ -1797,7 +1798,7 @@ void test_yield_objects() {
     temporary->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(1), 2);
     std::unique_ptr<GameEffects::Objects::ModifierObject> disposable = std::move(temporary);
     disposable.reset();
-    check(object->data.GetCity() == &city && object->GetPlot() == &p,
+    check(object->data.GetCity() == &city && object->GeometryPlot() == &p,
           "virtual deletion leaves borrowed city and plot alive");
 }
 

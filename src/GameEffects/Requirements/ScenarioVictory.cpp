@@ -108,8 +108,10 @@ const GameCore::Player::List* ScenarioBindings::TeamPlayers(const Object& ref) c
 }
 
 bool ScenarioBindings::IsGame(const Object& ref) const {
-    auto* game = dynamic_cast<const ev::GameInterface*>(ResolveObject(objects, ref));
-    return game && game->GetGame() == &world.game;
+    auto* context = ResolveObject(objects, ref);
+    const auto* interface = context ? context->QueryInterface<GameEffects::IGameInterface>() : nullptr;
+    const auto* game = dynamic_cast<const ev::GameContext*>(interface);
+    return game && game->GetInitializer() == &world.game;
 }
 
 const GameCore::Player::Stats& ScenarioBindings::Stats(int player) const {

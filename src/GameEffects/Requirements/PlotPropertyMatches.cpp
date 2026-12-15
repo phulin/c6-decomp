@@ -28,8 +28,9 @@ PlotPropertyMatches::~PlotPropertyMatches() {
 // Linux XP2 RVA 0x238ecc0
 bool PlotPropertyMatches::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     if (!data_) return false;
-    if (!data_->Query<Simulation::Modifiers::Events::PlotInterface>(GetSubject())) return false;
-    auto* unit = data_->Query<Simulation::Modifiers::Events::UnitInterface>(GetSubject());
+    const auto subject = data_->Resolve(GetSubject());
+    if (!subject || !subject->QueryInterface<IPlotInterface>()) return false;
+    const auto* unit = subject->TryQueryInterface<IUnitInterface>();
     const auto args = data_->Arguments(parameters);
     m_propertyKey = GameCore::Utilities::MakeHash(args.GetStringValue("PropertyName", "").c_str());
     m_propertyMinimum = FixedPointT<8>::AsInt(args.GetNumericValue("PropertyMinimum", 0));
@@ -50,9 +51,10 @@ bool PlotPropertyMatches::OnInitialize(const Simulation::Requirements::Parameter
 
 // Linux XP2 RVA 0x238efe0
 GameEffects::RequirementState PlotPropertyMatches::Test() {
-    auto* view = data_->Query<Simulation::Modifiers::Events::PlotInterface>(GetSubject());
+    const auto subject = data_->Resolve(GetSubject());
+    const auto* view = subject ? subject->QueryInterface<IPlotInterface>() : nullptr;
     if (!view) return GameEffects::RequirementState::NeverMet;
-    const auto* plot = view->GetPlot();
+    const auto* plot = data_->objects.plots.map.GetPlot(view->GetPlotIndex());
     if (!plot) return GameEffects::RequirementState::NotMet;
     const auto& properties = data_->objects.plots.plots.at(plot->index).GetDynamicProperties();
     const auto* value = properties.FindVariant(m_propertyKey);
@@ -61,7 +63,8 @@ GameEffects::RequirementState PlotPropertyMatches::Test() {
 
 // Linux XP2 RVA 0x238f050
 void PlotPropertyMatches::OnPlotPropertyChanged(Simulation::PlotCoord location, unsigned, int) {
-    auto* view = data_->Query<Simulation::Modifiers::Events::PlotInterface>(GetSubject());
+    const auto subject = data_->Resolve(GetSubject());
+    const auto* view = subject ? subject->QueryInterface<IPlotInterface>() : nullptr;
     if (!view) return;
     const auto* plot = data_->objects.plots.map.GetPlot(location);
     if (plot && view->GetPlotIndex() == plot->index) Invalidate();

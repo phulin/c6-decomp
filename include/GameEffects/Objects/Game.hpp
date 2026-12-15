@@ -2,7 +2,6 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
 #include <string>
@@ -10,14 +9,15 @@
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23eb660
-struct Game final : ModifierObject, Simulation::Modifiers::Events::GameInterface {
+struct Game final : ModifierObject, IGameInterface, Simulation::Modifiers::Events::GameContext {
     Game(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Id value);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     Simulation::Modifiers::Object GetPrimaryObject() override;
     Simulation::Modifiers::Id GetGameSubType() const;
     Simulation::Modifiers::Id GetGameSubValue() const;

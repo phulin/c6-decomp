@@ -135,8 +135,8 @@ namespace Simulation::Combat {
 
 namespace {
 GameEffects::ProposedCombat* proposal(const Object& subject) {
-    auto* object = dynamic_cast<GameEffects::Objects::ProposedCombat*>(subject.get());
-    return object ? &object->EditCombat() : nullptr;
+    auto* object = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
+    return object ? object->EditCombat() : nullptr;
 }
 
 Id property(const PlotYield::PropertyMap& map, std::uint32_t key) {

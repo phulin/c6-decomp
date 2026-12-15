@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/PotentialTradeRoute.hpp"
 
 #include <bit>
@@ -26,10 +27,12 @@ bool PotentialTradeRoute::Equal(const ModifierObject& other) const {
 bool PotentialTradeRoute::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x23eed70
-Simulation::Modifiers::Events::Game* PotentialTradeRoute::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* PotentialTradeRoute::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* PotentialTradeRoute::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23eed90
-const Simulation::Modifiers::Events::Game* PotentialTradeRoute::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* PotentialTradeRoute::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23eedb0
 GameCore::Trade::Route* PotentialTradeRoute::EditRoute() {
@@ -42,24 +45,28 @@ const GameCore::Trade::Route* PotentialTradeRoute::GetRoute() const {
 }
 
 // Linux XP2 RVA 0x23eee90
-Simulation::Trade::CityID PotentialTradeRoute::GetOriginCity() const { return origin; }
+const GameCore::Player::CityID PotentialTradeRoute::GetOriginCity() const {
+    return {GameCore::PlayerTypes(origin.owner), origin.id};
+}
 
 // Linux XP2 RVA 0x23eeed0
-Simulation::Trade::CityID PotentialTradeRoute::GetDestinationCity() const { return destination; }
+const GameCore::Player::CityID PotentialTradeRoute::GetDestinationCity() const {
+    return {GameCore::PlayerTypes(destination.owner), destination.id};
+}
 
 // Linux XP2 RVA 0x23eef10
-Simulation::Modifiers::Events::Player* PotentialTradeRoute::EditPlayer() { return EditGame()->EditPlayer(origin.owner); }
+Simulation::Modifiers::Events::Player* PotentialTradeRoute::EditPlayer() { return GetInitializer()->EditPlayer(origin.owner); }
 
 // Linux XP2 RVA 0x23eef50
-const Simulation::Modifiers::Events::Player* PotentialTradeRoute::GetPlayer() const { return GetGame()->GameGetPlayer(origin.owner); }
+const Simulation::Modifiers::Events::Player* PotentialTradeRoute::GetPlayer() const { return GetInitializer()->GameGetPlayer(origin.owner); }
 
 // Linux XP2 RVA 0x23eef90
 GameCore::PlayerTypes PotentialTradeRoute::GetPlayerId() const { return GameCore::PlayerTypes(origin.owner); }
 
 // Linux XP2 RVA 0x23ee940
 Simulation::Modifiers::Events::ObjectInterface* PotentialTradeRoute::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::ITradeRouteInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TradeRouteInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::ITradeRouteInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITradeRouteInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;

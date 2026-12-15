@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -332,22 +333,20 @@ Simulation::Modifiers::ObjectTypeId ProposedCombat::GetTypeId() const {
 // Linux XP2 RVA 0x23ef310
 Simulation::Modifiers::Events::ObjectInterface* ProposedCombat::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
     using namespace Simulation::Modifiers::Events;
-    if (type == GameEffects::IProposedCombatInterface::GetInterfaceTypeId()) return static_cast<Simulation::Combat::ProposedCombatInterface*>(this);
-    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IProposedCombatInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IProposedCombatInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (report && objects_ && objects_->unsupported_interface) objects_->unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23ef680
-Simulation::Initialization::Initializer* ProposedCombat::EditGame() {
-    return objects_ ? &objects_->world.grants.game : nullptr;
-}
+GameCore::Game::Instance* ProposedCombat::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* ProposedCombat::GetInitializer() const { return objects_ ? &objects_->world.grants.game : nullptr; }
 
 // Linux XP2 RVA 0x23ef6a0
-const Simulation::Initialization::Initializer* ProposedCombat::GetGame() const {
-    return objects_ ? &objects_->world.grants.game : nullptr;
-}
+const GameCore::Game::Instance* ProposedCombat::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23ef760
 bool ProposedCombat::IsFixedLocation() const { return true; }
@@ -373,20 +372,24 @@ bool ProposedCombat::Equal(const ModifierObject& other) const {
 bool ProposedCombat::IsTemporary() const { return true; }
 
 // Linux XP2 RVA 0x23ef640
-GameEffects::ProposedCombat& ProposedCombat::EditCombat() { return info_; }
+GameEffects::ProposedCombat* ProposedCombat::EditCombat() { return &info_; }
 
 // Linux XP2 RVA 0x23ef660
-const GameEffects::ProposedCombat& ProposedCombat::GetCombat() const { return info_; }
+const GameEffects::ProposedCombat* ProposedCombat::GetCombat() const { return &info_; }
 
 // Linux XP2 RVA 0x23ef6c0
-const GameCore::Map::IInstance::Plot* ProposedCombat::GetPlot() const { return info_.plot; }
+GameEffects::PlotReference ProposedCombat::GetPlot() const {
+    return Simulation::Modifiers::Events::BorrowPlot(GetInitializer(), GeometryPlot());
+}
+
+const GameCore::Map::IInstance::Plot* ProposedCombat::GeometryPlot() const { return info_.plot; }
 
 // Linux XP2 RVA 0x23ef6e0
-std::int32_t ProposedCombat::GetPlotIndex() const { return GetPlot() ? GetPlot()->index : -1; }
+std::int32_t ProposedCombat::GetPlotIndex() const { return GeometryPlot() ? GeometryPlot()->index : -1; }
 
 // Linux XP2 RVA 0x23ef710
 Simulation::PlotCoord ProposedCombat::GetPlotLocation() const {
-    return GetPlot() ? GetPlot()->location : Simulation::PlotCoord::Default();
+    return GeometryPlot() ? GeometryPlot()->location : Simulation::PlotCoord::Default();
 }
 
 } // namespace GameEffects::Objects
@@ -422,7 +425,7 @@ CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
         [this](const Simulation::Modifiers::Object& obj) {
             const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(obj.get());
             if (!proposal) return;
-            const auto& c = proposal->GetCombat();
+            const auto& c = *proposal->GetCombat();
             auto a = c.attacker ? c.attacker->owner : c.attacking_district_owner.value_or(-1);
             auto d = c.defender ? c.defender->owner : c.defending_district_owner.value_or(-1);
             if (a != -1) Simulation::Combat::emit_if_bound(by_player_, GameCore::PlayerTypes(a), obj);
@@ -433,7 +436,7 @@ CombatProposals::CombatProposals(ModifierSystem* system) : system_(system) {
         [this](const Simulation::Modifiers::Object& obj) {
             const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(obj.get());
             if (!proposal) return;
-            const auto& c = proposal->GetCombat();
+            const auto& c = *proposal->GetCombat();
             const auto a = Simulation::Combat::participant(c.attacker);
             const auto d = Simulation::Combat::participant(c.defender);
             if (a.IsValid()) Simulation::Combat::emit_if_bound(by_unit_, a, obj);
@@ -464,14 +467,14 @@ CombatProposals::Id CombatProposals::ProposeCombat(const ProposedCombat& combat)
     object->SetInstanceId(static_cast<std::int32_t>(id));
     active_.push_back(object);
     event_.Emit(object);
-    if (proposed) proposed(id, object->EditCombat());
+    if (proposed) proposed(id, *object->EditCombat());
     return id;
 }
 
 // Linux XP2 RVA 0x23ca8a0
 const ProposedCombat* CombatProposals::GetCombatInfo(Id id) const {
     for (const auto& obj : active_)
-        if (Id(obj->GetInstanceId()) == id) return &static_cast<const GameEffects::Objects::ProposedCombat&>(*obj).GetCombat();
+        if (Id(obj->GetInstanceId()) == id) return static_cast<const GameEffects::Objects::ProposedCombat&>(*obj).GetCombat();
     return nullptr;
 }
 
@@ -487,7 +490,7 @@ Simulation::Modifiers::Modifiers CombatProposals::GetModifiers(Id id) const {
 void CombatProposals::Destroy(const Simulation::Modifiers::Object& obj) {
     if (system_) system_->ObjectDestroyed(obj);
     else obj->GetOnDestroyed().Emit(obj);
-    if (destroyed) destroyed(Id(obj->GetInstanceId()), static_cast<GameEffects::Objects::ProposedCombat&>(*obj).EditCombat());
+    if (destroyed) destroyed(Id(obj->GetInstanceId()), *static_cast<GameEffects::Objects::ProposedCombat&>(*obj).EditCombat());
 }
 
 // Linux XP2 RVA 0x23ca5d0

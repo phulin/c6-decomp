@@ -5,22 +5,44 @@
 
 namespace Simulation::Initialization { struct Initializer; }
 
+namespace GameEffects {
+
+struct IGameInterface : IModifierObjectInterface {
+    IGameInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::Game::Instance* EditGame() = 0;
+    virtual const GameCore::Game::Instance* GetGame() const = 0;
+};
+
+struct IPlotInterface : IModifierObjectInterface {
+    IPlotInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual PlotReference GetPlot() const = 0;
+    virtual PlotIndex GetPlotIndex() const = 0;
+    virtual GameCore::PlotCoord GetPlotLocation() const = 0;
+    virtual bool IsFixedLocation() const = 0;
+};
+
+struct IProposedCombatInterface : IModifierObjectInterface {
+    IProposedCombatInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual ProposedCombat* EditCombat() = 0;
+    virtual const ProposedCombat* GetCombat() const = 0;
+};
+
+} // namespace GameEffects
+
 namespace Simulation::Modifiers::Events {
 
 struct Objects;
 using Game = Initialization::Initializer;
-
 using ObjectInterface = GameEffects::IModifierObjectInterface;
 
-struct GameInterface : ObjectInterface {
-    virtual Game* EditGame() = 0;
-    virtual const Game* GetGame() const = 0;
+// Standalone rules and player bindings live on the simulator's initializer.
+struct GameContext {
+    virtual Game* GetInitializer() const = 0;
 };
 
-struct PlotInterface : ObjectInterface {
-    virtual const GameCore::Map::IInstance::Plot* GetPlot() const = 0;
-    virtual std::int32_t GetPlotIndex() const = 0;
-    virtual PlotCoord GetPlotLocation() const = 0;
-};
+GameEffects::PlotReference BorrowPlot(const Game* game, const GameCore::Map::IInstance::Plot* plot);
 
 } // namespace Simulation::Modifiers::Events

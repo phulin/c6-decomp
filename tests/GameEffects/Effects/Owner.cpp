@@ -138,7 +138,7 @@ void property_effects() {
 }
 
 struct Belief final : GameEffects::Effects::BeliefEffect {
-    bool Apply(Reference value) override { return value == Reference{2, {0, 3}}; }
+    bool Apply(Reference value) override { return value == Reference{GameCore::BeliefTypes(2), {GameCore::PlayerTypes(0), GameCore::ReligionTypes(3)}}; }
 };
 
 struct District final : GameEffects::Effects::DistrictEffect {

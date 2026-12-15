@@ -7,9 +7,9 @@ rva	implementation	test	status	limits
 0x23727b0	GameEffects::Objects::ArtifactExtraction::Less	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Equal-turn coordinate pointer ordering depends on allocation addresses.
 0x2372860	GameEffects::Objects::ArtifactExtraction::Equal	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
 0x23728e0	GameEffects::Objects::ArtifactExtraction::IsTemporary	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x23728f0	GameEffects::Objects::ArtifactExtraction::EditGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372910	GameEffects::Objects::ArtifactExtraction::GetGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
-0x2372930	GameEffects::Objects::ArtifactExtraction::GetPlot	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Uses the shared map coordinate lookup for EditPlot.
+0x23728f0	GameEffects::Objects::ArtifactExtraction::EditGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x2372910	GameEffects::Objects::ArtifactExtraction::GetGame	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x2372930	GameEffects::Objects::ArtifactExtraction::GetPlot	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	Borrowed terrain-backed plot. Geometry-only worlds resolve index and location separately and return null for the native plot pointer.
 0x2372960	GameEffects::Objects::ArtifactExtraction::GetPlotIndex	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
 0x2372990	GameEffects::Objects::ArtifactExtraction::GetPlotLocation	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
 0x23729d0	GameEffects::Objects::ArtifactExtraction::IsFixedLocation	tests/GameEffects/Objects/ArtifactExtraction.cpp main	implemented	-
@@ -22,19 +22,19 @@ rva	implementation	test	status	limits
 0x2372fc0	GameEffects::Objects::CombatResults::Equal	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2373020	GameEffects::Objects::CombatResults::IsTemporary	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2373030	GameEffects::Objects::CombatResults::GetCombatResults	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
-0x2373050	GameEffects::Objects::CombatResults::GetPlot	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Requires a live combat record.
+0x2373050	GameEffects::Objects::CombatResults::GetPlot	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Borrowed terrain-backed plot. Geometry-only worlds resolve index and location separately and return null for the native plot pointer.
 0x23730a0	GameEffects::Objects::CombatResults::GetPlotIndex	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x23730e0	GameEffects::Objects::CombatResults::GetPlotLocation	tests/GameEffects/Objects/CombatResults.cpp main	implemented	Requires a live combat record.
 0x2373120	GameEffects::Objects::CombatResults::GetRandomValue	tests/GameEffects/Objects/CombatResults.cpp main	implemented	-
 0x2373150	GameEffects::Objects::UnitDeath::UnitDeath	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	District killers require the live district resolver. Null results leave native rolls unspecified, modeled as 100.
-0x2373460	GameEffects::Objects::UnitDeath::GetGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
+0x2373460	GameEffects::Objects::UnitDeath::GetGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x2373490	GameEffects::Objects::UnitDeath::GetTypeId	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373530	GameEffects::Objects::UnitDeath::QueryInterface	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Unsupported interface diagnostics use the supplied callback.
 0x2373790	GameEffects::Objects::UnitDeath::Less	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373820	GameEffects::Objects::UnitDeath::Equal	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373880	GameEffects::Objects::UnitDeath::IsTemporary	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x2373890	GameEffects::Objects::UnitDeath::EditGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
-0x23738c0	GameEffects::Objects::UnitDeath::GetPlot	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Uses the shared map coordinate lookup for EditPlot.
+0x2373890	GameEffects::Objects::UnitDeath::EditGame	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23738c0	GameEffects::Objects::UnitDeath::GetPlot	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	Borrowed terrain-backed plot. Geometry-only worlds resolve index and location separately and return null for the native plot pointer.
 0x23738f0	GameEffects::Objects::UnitDeath::GetPlotIndex	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373920	GameEffects::Objects::UnitDeath::GetPlotLocation	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-
 0x2373960	GameEffects::Objects::UnitDeath::IsFixedLocation	tests/GameEffects/Objects/UnitDeath.cpp main	implemented	-

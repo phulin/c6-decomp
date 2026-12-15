@@ -1,15 +1,16 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Objects/Congress.hpp"
 #include "EffectOwnerFixture.hpp"
 
 int main() {
     OwnerFixture f;
     GameEffects::Objects::Congress object(f.objects);
-    check(object.EditGame() == &f.game && object.GetGame() == &f.game, "shared game");
+    check(Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game, "shared game");
     check(!object.IsTemporary() && object.GetTypeId().bytes.front() == 0xde &&
           object.Equal(GameEffects::Objects::Congress(f.objects)) && !object.Equal(GameEffects::Objects::Team(f.objects, 0)),
           "one congress per game");
     check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::GameInterface*>(&object), "Game interface");
+          static_cast<GameEffects::IGameInterface*>(&object), "Game interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {
         check(&owner == &object && type == object.GetTypeId(), "unsupported type diagnostic");

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 
 #include <bit>
@@ -24,22 +25,27 @@ bool Emergency::Equal(const ModifierObject& other) const {
 bool Emergency::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23eb280
-Simulation::Modifiers::Events::Game* Emergency::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* Emergency::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* Emergency::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23eb2a0
-const Simulation::Modifiers::Events::Game* Emergency::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* Emergency::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23eb260
-Simulation::Congress::EmergencyStore::Key Emergency::GetEmergency() const { return key; }
+const GameEffects::EmergencyReference Emergency::GetEmergency() const {
+    const auto [target, type, start] = key;
+    return {GameCore::PlayerTypes(target), GameCore::EmergencyTypes(type), start};
+}
 
 // Linux XP2 RVA 0x23eb2c0
 Simulation::Modifiers::Events::Player* Emergency::EditPlayer() {
-    return EditGame()->GetPlayerManager().EditValidPlayer(std::get<0>(key));
+    return GetInitializer()->GetPlayerManager().EditValidPlayer(std::get<0>(key));
 }
 
 // Linux XP2 RVA 0x23eb2f0
 const Simulation::Modifiers::Events::Player* Emergency::GetPlayer() const {
-    const auto& manager = GetGame()->GetPlayerManager();
+    const auto& manager = GetInitializer()->GetPlayerManager();
     const auto target = std::get<0>(key);
     if (static_cast<Simulation::Modifiers::Events::Hash>(target) > Simulation::Modifiers::Events::Game::scratch_id || manager.GetPlayerToIndex()[target] == -1) return nullptr;
     return manager.GetPlayer(target);
@@ -70,8 +76,8 @@ Simulation::Modifiers::Events::Component Emergency::GetCityComponentId() const {
 
 // Linux XP2 RVA 0x23eae80
 Simulation::Modifiers::Events::ObjectInterface* Emergency::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::IEmergencyInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::EmergencyInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IEmergencyInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IEmergencyInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CityInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);

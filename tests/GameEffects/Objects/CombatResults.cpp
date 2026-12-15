@@ -11,10 +11,10 @@ int main() {
     for (int i = 0; i < 3; ++i) check(object.GetRandomValue(i) == expected.Get(100), "combat roll order");
     check(object.GetRandomValue(-1) == 100 && object.GetRandomValue(3) == 100 &&
           f.gameplay.calls == 3 && f.gameplay == expected, "combat roll bounds");
-    check(object.GetCombatResults() == &results && !object.GetPlot() && object.GetPlotIndex() == -1 &&
+    check(object.GetCombatResults() == &results && !object.GeometryPlot() && object.GetPlotIndex() == -1 &&
           object.GetPlotLocation() == PlotCoord::Default(), "unplaced combat");
     results.SetLocation(f.p.location);
-    check(object.GetPlotLocation() == f.p.location && object.GetPlot() == &f.p &&
+    check(object.GetPlotLocation() == f.p.location && object.GeometryPlot() == &f.p &&
           object.GetPlotIndex() == f.p.index && object.IsFixedLocation(), "borrowed live position");
     check(object.GetTypeId().bytes.front() == 0x72 && object.IsTemporary() && object.temporary,
           "temporary combat identity");
@@ -39,11 +39,11 @@ int main() {
     check(leaf.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), collision, first}) &&
           leaf.GetState() == GameEffects::RequirementState::AlwaysMet, "combat requirement reads borrowed record");
     check(object.QueryInterface(GameEffects::ICombatResultsInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::CombatResultsInterface*>(&object), "CombatResults interface");
+          static_cast<GameEffects::ICombatResultsInterface*>(&object), "CombatResults interface");
     check(object.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::PlotInterface*>(&object), "Plot interface");
+          static_cast<GameEffects::IPlotInterface*>(&object), "Plot interface");
     check(object.QueryInterface(GameEffects::IRandomInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::RandomInterface*>(&object), "Random interface");
+          static_cast<GameEffects::IRandomInterface*>(&object), "Random interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {
         check(&owner == &object && type == object.GetTypeId(), "unsupported interface details");

@@ -114,16 +114,16 @@ void catalogs() {
 
     std::shared_ptr<GameEffects::Objects::Alliance> alliance;
     f.read(alliance, words({1, 8, 1, 0xa1234567}), alliances);
-    check(alliance->GetAlliance() == col::AllianceReference{1, 8, 0}, "normalized alliance");
+    check(alliance->GetAlliance() == GameEffects::AllianceReference{GameCore::PlayerTypes(1), GameCore::PlayerTypes(8), GameCore::AllianceTypes(0)}, "normalized alliance");
     f.write(alliance, words({1, 1, 8, 0xa1234567}), alliances);
     f.read(alliance, words({1, 1, 8, 0xb1234567}), alliances);
-    check(alliance->GetAlliance().type == -1, "unknown alliance");
+    check(std::get<2>(alliance->GetAlliance()) == GameCore::AllianceTypes(-1), "unknown alliance");
     f.write(alliance, words({1, 1, 8, UINT32_MAX}), alliances);
 
     std::shared_ptr<GameEffects::Objects::Belief> belief;
     const auto faith = words({1, 0xc1234567, 2, 0xd1234567});
     f.read(belief, faith, beliefs, religions);
-    check(belief->GetBelief() == ev::BeliefReference{0, {2, 0}}, "belief and founder");
+    check(belief->GetBelief() == GameEffects::BeliefReference{GameCore::BeliefTypes(0), {GameCore::PlayerTypes(2), GameCore::ReligionTypes(0)}}, "belief and founder");
     f.write(belief, faith, beliefs, religions);
 
     GameCore::Map::Instance world(f.map, f.b);
@@ -131,7 +131,7 @@ void catalogs() {
     std::shared_ptr<GameEffects::Objects::Emergency> emergency;
     const auto event = words({1, 9, 0xb1234567, 85});
     f.read(emergency, event, emergencies, store, GameCore::City::CManager{world});
-    check(emergency->GetEmergency() == Congress::EmergencyStore::Key{9, 0, 85}, "emergency without live event");
+    check(emergency->GetEmergency() == GameEffects::EmergencyReference{GameCore::PlayerTypes(9), GameCore::EmergencyTypes(0), 85}, "emergency without live event");
     f.write(emergency, event, emergencies);
 }
 
@@ -156,9 +156,9 @@ void snapshots() {
     std::shared_ptr<GameEffects::Objects::UnitDeath> death;
     const auto bytes = words({1, 1234, types[1], 4, 9, types[0], sites[0], 5, 6, 31});
     f.read(death, bytes, units, districts);
-    check(death == ev::MakeObject(f.objects, nullptr, 1234) && death->GetVictimUnitType() == 1 &&
-          death->GetVictimPlayerType() == 4 && death->GetKillerPlayerType() == 9 &&
-          death->GetKillerUnitType() == 0 && death->GetKillerDistrictType() == 0 &&
+    check(death == ev::MakeObject(f.objects, nullptr, 1234) && death->GetVictimUnitType() == GameCore::UnitTypes(1) &&
+          death->GetVictimPlayerType() == GameCore::PlayerTypes(4) && death->GetKillerPlayerType() == GameCore::PlayerTypes(9) &&
+          death->GetKillerUnitType() == GameCore::UnitTypes(0) && death->GetKillerDistrictType() == GameCore::DistrictTypes(0) &&
           death->GetPlotLocation() == PlotCoord{5, 6} && death->GetTurnOfDeath() == 31 &&
           death->GetRandomValue(0) == 100 && f.gameplay == expected, "death snapshot without rolls");
     f.write(death, bytes, units, districts);
@@ -166,8 +166,8 @@ void snapshots() {
     try {
         f.codec.Read(partial, death, units, districts);
     } catch (const std::runtime_error&) {
-        check(death == ev::MakeObject(f.objects, nullptr, 1235) && death->GetVictimPlayerType() == 7 &&
-              death->GetKillerPlayerType() == -1, "identity published before truncated snapshot");
+        check(death == ev::MakeObject(f.objects, nullptr, 1235) && death->GetVictimPlayerType() == GameCore::PlayerTypes(7) &&
+              death->GetKillerPlayerType() == GameCore::PlayerTypes(-1), "identity published before truncated snapshot");
         return;
     }
     throw std::runtime_error("accepted truncated unit death");

@@ -24,8 +24,10 @@ bool GameIsMultiplayer::OnInitialize(const Simulation::Requirements::Parameters&
 
 // Linux XP2 RVA 0x237a370
 GameEffects::RequirementState GameIsMultiplayer::Test() {
-    auto* view = data_.Query<scenario_events::GameInterface>(GetContext());
-    const auto* game = view ? view->GetGame() : nullptr;
+    const auto context = data_.Resolve(GetContext());
+    const auto* interface = context ? context->QueryInterface<IGameInterface>() : nullptr;
+    const auto* view = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(interface);
+    const auto* game = view ? view->GetInitializer() : nullptr;
     if (!game) return GameEffects::RequirementState::NotMet;
     return game->config.IsAnyMultiplayer() ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet;
 }

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/Congress.hpp"
 
 #include <bit>
@@ -19,14 +20,16 @@ bool Congress::Equal(const ModifierObject& other) const { return other.GetTypeId
 bool Congress::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23e9d40
-Simulation::Modifiers::Events::Game* Congress::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* Congress::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* Congress::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23e9d60
-const Simulation::Modifiers::Events::Game* Congress::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* Congress::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23e9ac0
 Simulation::Modifiers::Events::ObjectInterface* Congress::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }

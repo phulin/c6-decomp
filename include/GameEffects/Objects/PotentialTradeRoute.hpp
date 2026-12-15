@@ -2,7 +2,6 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
 
 #include <string>
@@ -10,19 +9,21 @@
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ee720
-struct PotentialTradeRoute final : ModifierObject, Simulation::Modifiers::Events::TradeRouteInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface {
+struct PotentialTradeRoute final : ModifierObject, ITradeRouteInterface, IGameInterface, IPlayerInterface,
+        Simulation::Modifiers::Events::GameContext {
     PotentialTradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes,
                      Simulation::Trade::CityID origin, Simulation::Trade::CityID destination);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::Trade::Route* EditRoute() override;
     const GameCore::Trade::Route* GetRoute() const override;
-    Simulation::Trade::CityID GetOriginCity() const override;
-    Simulation::Trade::CityID GetDestinationCity() const override;
+    const GameCore::Player::CityID GetOriginCity() const override;
+    const GameCore::Player::CityID GetDestinationCity() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;

@@ -26,10 +26,10 @@ bool RandomValueLessThan::OnInitialize(const Simulation::Requirements::Parameter
     const auto index = Q8::AsInt(args.GetNumericValue("Index", 0));
     const auto scaling = args.GetStringValue("Scaling", "");
     const auto subject = data_.Resolve(GetSubject());
-    auto* random = dynamic_cast<Simulation::Modifiers::Events::RandomInterface*>(subject.get());
+    auto* random = subject ? subject->QueryInterface<GameEffects::IRandomInterface>() : nullptr;
     if (args.GetBooleanValue("PopulationScaling", false)) {
-        auto* plot = dynamic_cast<Simulation::Modifiers::Events::PlotInterface*>(subject.get());
-        if (plot && plot->GetPlot() && plot->GetPlotLocation().IsValid()) {
+        auto* plot = subject ? subject->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
+        if (plot && plot->GetPlotIndex() >= 0 && plot->GetPlotLocation().IsValid()) {
             if (auto* city = data_.OwningCity(*plot))
                 chance = std::int32_t(std::uint32_t(chance) * city->city.GetPopulation());
         }

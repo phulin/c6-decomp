@@ -1,6 +1,5 @@
 #include "GameEffects/Collections/Diplomatic.hpp"
-#include "GameEffects/Objects/Alliance.hpp"
-#include "GameEffects/Objects/Emergency.hpp"
+#include "DiplomaticSubjects.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
 #include <iostream>
@@ -26,17 +25,8 @@ struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::M
     Id player;
 };
 
-struct AllianceSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::AllianceInterface {
-    AllianceSubject(Id instance, AllianceReference alliance) : GameEffects::Objects::ModifierObject{instance}, alliance{alliance} {}
-    AllianceReference GetAlliance() const override { return alliance; }
-    AllianceReference alliance;
-};
-
-struct EmergencySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::EmergencyInterface {
-    EmergencySubject(Id instance, Store::Key key) : GameEffects::Objects::ModifierObject{instance}, key{key} {}
-    Store::Key GetEmergency() const override { return key; }
-    Store::Key key;
-};
+using Simulation::Test::AllianceSubject;
+using Simulation::Test::EmergencySubject;
 
 struct Fixture {
     col::Roster data;

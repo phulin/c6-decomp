@@ -1,6 +1,5 @@
 #include "GameEffects/Collections/Combat.hpp"
-#include "GameEffects/Objects/Alliance.hpp"
-#include "GameEffects/Objects/Emergency.hpp"
+#include "DiplomaticSubjects.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
 #include <iostream>
@@ -25,19 +24,8 @@ struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::M
     Id player;
 };
 
-struct AllianceSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::AllianceInterface {
-    AllianceSubject(Id instance, col::AllianceReference alliance)
-        : GameEffects::Objects::ModifierObject{instance}, alliance{alliance} {}
-    col::AllianceReference GetAlliance() const override { return alliance; }
-    col::AllianceReference alliance;
-};
-
-struct EmergencySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::EmergencyInterface {
-    EmergencySubject(Id instance, Simulation::Congress::EmergencyStore::Key key)
-        : GameEffects::Objects::ModifierObject{instance}, key{key} {}
-    Simulation::Congress::EmergencyStore::Key GetEmergency() const override { return key; }
-    Simulation::Congress::EmergencyStore::Key key;
-};
+using Simulation::Test::AllianceSubject;
+using Simulation::Test::EmergencySubject;
 
 void participants() {
     MeleeUnit a{}, d{};
@@ -78,11 +66,11 @@ void objects() {
           a.GetTypeName() == "LOC_MODIFIER_OBJECT_PROPOSED_COMBAT" &&
           a.GetTypeId().bytes.front() == 0x79 && a.GetTypeId().bytes.back() == 0x96,
           "proposal identity");
-    a.EditCombat().attack = 12;
-    check(a.GetCombat().attack == 12 && input.attack == 0 && &a.GetCombat() == &a.EditCombat(),
+    a.EditCombat()->attack = 12;
+    check(a.GetCombat()->attack == 12 && input.attack == 0 && a.GetCombat() == a.EditCombat(),
           "private proposal copy");
-    check(a.GetPlot() == input.plot && a.GetPlotIndex() == 5 &&
-          a.GetPlotLocation() == Simulation::PlotCoord{1,1} && !blank.GetPlot() &&
+    check(a.GeometryPlot() == input.plot && a.GetPlotIndex() == 5 &&
+          a.GetPlotLocation() == Simulation::PlotCoord{1,1} && !blank.GeometryPlot() &&
           blank.GetPlotIndex() == -1 && blank.GetPlotLocation() == Simulation::PlotCoord::Default(),
           "plot interface");
     a.SetInstanceId(-5);
@@ -285,7 +273,7 @@ void modifier_lifetime() {
     effect->create = [&](const Definition&, const Object&) {
         Effect e;
         e.apply = [](const Object& subject, Id) {
-            dynamic_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat().AdjustPlayerStrengthModifier(1, 257);
+            dynamic_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat()->AdjustPlayerStrengthModifier(1, 257);
             return true;
         };
         e.remove = [&](const Object&, Id) { ++removed; return true; };

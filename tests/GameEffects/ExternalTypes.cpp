@@ -613,8 +613,8 @@ int main() {
     check(active == routes.MakeTradeRouteObject(a, b) && active != routes.MakeTradeRouteObject(b, a) &&
           preview != active && preview == routes.MakePotentialTradeRouteObject(a, b) &&
           active->GetInstanceId() > 0 && preview->GetInstanceId() < 0, "separate preview pool");
-    check(!dynamic_cast<ev::TradeRouteInterface&>(*preview).GetRoute(), "preview missing");
+    check(!dynamic_cast<GameEffects::ITradeRouteInterface&>(*preview).GetRoute(), "preview missing");
     auto& current = manager.CreateTempRoute(a, b, -1);
-    check(dynamic_cast<ev::TradeRouteInterface&>(*preview).EditRoute() == &current,
+    check(dynamic_cast<GameEffects::ITradeRouteInterface&>(*preview).EditRoute() == &current,
           "existing owner resolves newly created preview");
 }

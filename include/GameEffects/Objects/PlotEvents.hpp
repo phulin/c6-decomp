@@ -37,7 +37,7 @@ struct PlotEvents {
     Object Resolve(const Requirements::Object&) const;
     GameEffects::ArgumentProcessor Arguments(const Requirements::Parameters&) const;
     Id UnitType(const GameEffects::ArgumentProcessor&) const;
-    City* OwningCity(const PlotInterface&) const;
+    City* OwningCity(const GameEffects::IPlotInterface&) const;
     Id Scale(Id, Hash) const;
     bool Spawn(const Object& context, const Object& subject, Id type, bool unique,
                bool alternative, std::optional<Id> population_cost) const;

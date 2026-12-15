@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Reporting/Event/Functions.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -816,7 +817,7 @@ bool PlotYields::Equal(const ModifierObject& other) const {
 
 // Linux XP2 RVA 0x23ee350
 GameCore::PlayerTypes PlotYields::GetPlayerId() const {
-    const auto* location = GetPlot();
+    const auto* location = GeometryPlot();
     if (!location) return GameCore::PlayerTypes(-1);
     const auto& tile = world.plots.at(location->index);
     return GameCore::PlayerTypes(tile.owner == -1 ? tile.GetImprovementOwner() : tile.owner);
@@ -825,7 +826,7 @@ GameCore::PlayerTypes PlotYields::GetPlayerId() const {
 // Linux XP2 RVA 0x23ee4e0
 GameCore::Player::ComponentID PlotYields::GetCityComponentId() const {
     GameCore::Player::ComponentID key{-1, 2, UINT32_MAX};
-    if (const auto* location = GetPlot()) {
+    if (const auto* location = GeometryPlot()) {
         if (const auto& city = world.plots.at(location->index).purchased) key.Set(city->owner, city->id);
     }
     return key;
@@ -834,21 +835,23 @@ GameCore::Player::ComponentID PlotYields::GetCityComponentId() const {
 // Linux XP2 RVA 0x23edec0
 Simulation::Modifiers::Events::ObjectInterface* PlotYields::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
     using namespace Simulation::Modifiers::Events;
-    if (type == GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()) return static_cast<Simulation::FoundCity::PlotYieldInterface*>(this);
+    if (type == GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotYieldsInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
-    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotInterface*>(this);
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CityInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (report && world.plot_modifiers && world.plot_modifiers->unsupported_interface)
         world.plot_modifiers->unsupported_interface(*this, type);
     return nullptr;
 }
 
 // Linux XP2 RVA 0x23ee250
-Simulation::Initialization::Initializer* PlotYields::EditGame() { return &world.grants.game; }
+GameCore::Game::Instance* PlotYields::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* PlotYields::GetInitializer() const { return &world.grants.game; }
 
 // Linux XP2 RVA 0x23ee270
-const Simulation::Initialization::Initializer* PlotYields::GetGame() const { return &world.grants.game; }
+const GameCore::Game::Instance* PlotYields::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23ee290
 GameEffects::PlotYieldData& PlotYields::EditPlotYields() { return data; }
@@ -857,37 +860,41 @@ GameEffects::PlotYieldData& PlotYields::EditPlotYields() { return data; }
 const GameEffects::PlotYieldData& PlotYields::GetPlotYields() const { return data; }
 
 // Linux XP2 RVA 0x23ee2d0
-const GameCore::Map::IInstance::Plot* PlotYields::GetPlot() const {
+GameEffects::PlotReference PlotYields::GetPlot() const {
+    return const_cast<GameEffects::PlotReference>(data.GetPlot());
+}
+
+const GameCore::Map::IInstance::Plot* PlotYields::GeometryPlot() const {
     if (const auto* instance = data.GetPlot()) return &instance->plot;
     // Geometry-only worlds do not have a terrain-backed plot instance.
-    return GetGame()->map ? GetGame()->map->GetPlot(plot) : nullptr;
+    return GetInitializer()->map ? GetInitializer()->map->GetPlot(plot) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ee300
 Simulation::FoundCity::Id PlotYields::GetPlotIndex() const {
     if (data.GetPlot()) return data.GetPlotIndex();
-    const auto* tile = GetPlot();
-    return tile ? tile->GetIndex(*GetGame()->map) : -1;
+    const auto* tile = GeometryPlot();
+    return tile ? tile->GetIndex(*GetInitializer()->map) : -1;
 }
 
 // Linux XP2 RVA 0x23ee400
 Simulation::PlotCoord PlotYields::GetPlotLocation() const {
     if (data.GetPlot()) return data.GetPlotLocation();
-    const auto* tile = GetPlot();
+    const auto* tile = GeometryPlot();
     return tile ? tile->GetLocation() : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x23ee320
 GameCore::Player::Instance* PlotYields::EditPlayer() {
     const Simulation::FoundCity::Id owner = int(GetPlayerId());
-    return owner == -1 ? nullptr : EditGame()->GetPlayerManager().EditValidPlayer(owner);
+    return owner == -1 ? nullptr : GetInitializer()->GetPlayerManager().EditValidPlayer(owner);
 }
 
 // Linux XP2 RVA 0x23ee3b0
 const GameCore::Player::Instance* PlotYields::GetPlayer() const {
     const Simulation::FoundCity::Id owner = int(GetPlayerId());
     if (owner == -1) return nullptr;
-    const auto& manager = GetGame()->GetPlayerManager();
+    const auto& manager = GetInitializer()->GetPlayerManager();
     if (static_cast<Simulation::FoundCity::Hash>(owner) > Simulation::Initialization::Initializer::scratch_id ||
         manager.GetPlayerToIndex()[owner] == -1) return nullptr;
     return manager.GetPlayer(owner);
@@ -921,13 +928,13 @@ const GameCore::City::Instance* PlotYields::GetCity() const { return Simulation:
 // Linux XP2 RVA 0x23ee5e0
 GameCore::TeamTypes PlotYields::GetTeam() const {
     const auto* player = GetPlayer();
-    return GameCore::TeamTypes(player ? GetGame()->GetTeam(player->GetID()) : -1);
+    return GameCore::TeamTypes(player ? GetInitializer()->GetTeam(player->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23ee610
 const GameCore::Player::List* PlotYields::GetTeamPlayers() const {
     const auto team = GetTeam();
-    return team == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
+    return team == GameCore::TeamTypes(-1) ? nullptr : GetInitializer()->GetPlayerManager().GetTeamPlayers(team);
 }
 
 } // namespace GameEffects::Objects
@@ -1027,7 +1034,7 @@ bool SinglePlotYields::OnInitialize() {
     m_PlotYields = nullptr;
     signal_owner_.reset();
     // The missing-interface path retains the initial index of zero.
-    const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlotInterface*>(GetOwner().get());
+    const auto* target = GetOwner() ? GetOwner()->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
     m_PlotIndex = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
     if (m_PlotIndex < 0) return false;
     m_PlotYields = &world_.PlotModifiers();
@@ -1039,8 +1046,13 @@ bool SinglePlotYields::OnInitialize() {
 
 // Linux XP2 RVA 0x2342450
 bool SinglePlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
-    const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
-    return object && object->GetPlotIndex() == m_PlotIndex;
+    const auto* view = item ? item->QueryInterface<GameEffects::IPlotYieldsInterface>() : nullptr;
+    if (!view) return false;
+    const auto& data = view->GetPlotYields();
+    if (data.GetPlot()) return data.GetPlotIndex() == m_PlotIndex;
+    // A geometry-only simulator world stores the index on the plot owner.
+    const auto* geometry = item->TryQueryInterface<GameEffects::IPlotInterface>();
+    return geometry && geometry->GetPlotIndex() == m_PlotIndex;
 }
 
 // Linux XP2 RVA 0x23fc420

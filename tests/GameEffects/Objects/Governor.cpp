@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Requirements/Governor.hpp"
@@ -57,9 +58,9 @@ void identity() {
     auto* governor = obj.QueryInterface(GameEffects::IGovernorInterface::GetInterfaceTypeId(), true);
     auto* city = obj.QueryInterface(GameEffects::ICityInterface::GetInterfaceTypeId(), true);
     check(governor == static_cast<GameEffects::IGovernorInterface*>(&obj) && city == static_cast<GameEffects::ICityInterface*>(&obj) &&
-          obj.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
+          obj.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) == static_cast<GameEffects::IGameInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
-          obj.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
+          obj.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<GameEffects::IPlotInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::ITeamInterface::GetInterfaceTypeId(), true) == static_cast<GameEffects::ITeamInterface*>(&obj),
           "governor exposes six distinct interfaces even before assignment");
     check(!obj.QueryInterface(obj.GetTypeId(), false) && !misses &&
@@ -89,14 +90,14 @@ void identity() {
     GameEffects::Objects::Governor after(m,&later,0,0);
     check(obj.Less(after) && !after.Less(obj), "component comparison precedes subtype");
     check(obj.GetGovernor() == &g && obj.EditGovernor() == &g && !obj.GetCity() &&
-          !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} && !obj.GetPlot() &&
+          !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} && !obj.GeometryPlot() &&
           obj.GetPlotIndex() == -1, "unassigned owner");
     g.assigned = f.site.key();
     check(static_cast<GameEffects::IGovernorInterface*>(governor)->EditGovernor() == &g &&
           !static_cast<GameEffects::ICityInterface*>(city)->GetCity(), "site alone exposes no native city");
     check(m.GetAssignedCity(&g) == &f.site && m.EditAssignedCity(&g) == &f.site &&
           !obj.GetCity() && !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} &&
-          obj.GetPlot() == f.map.GetPlot(4,5) && obj.GetPlotIndex() == f.map.GetPlotIndex(4,5),
+          obj.GeometryPlot() == f.map.GetPlot(4,5) && obj.GetPlotIndex() == f.map.GetPlotIndex(4,5),
           "resolve at read time");
     m.instances.Clear();
     check(!obj.GetGovernor() && !obj.EditGovernor() && int(obj.GetGovernorType()) == -1 && !obj.GetCity(),
@@ -107,7 +108,7 @@ void live_owner() {
     Simulation::Test::ConstructionFixture live;
     Fixture f;
     GameEffects::Objects::Governor owner(f.manager, f.g, 0, 0);
-    check(!owner.EditGame() && !owner.GetGame() && !owner.GetPlayer() && !owner.EditPlayer() &&
+    check(!owner.GetInitializer() && !owner.GetPlayer() && !owner.EditPlayer() &&
           owner.GetPlotLocation() == Simulation::PlotCoord::Default(), "unbound governor");
     auto& game = live.game;
     auto& player = game.players[0];
@@ -130,7 +131,7 @@ void live_owner() {
     check(!city->GetCity() && !city->EditCity(), "assignment no longer resolves a live city");
     f.city.owner = 1;
     f.g->assigned = f.site.key();
-    check(owner.EditGame() == &game && owner.GetGame() == &game &&
+    check(Simulation::Test::UsesCurrentGame(owner) && owner.GetInitializer() == &game &&
           owner.GetPlayer() == &player && owner.EditPlayer() == &player &&
           owner.GetTeam() == GameCore::TeamTypes(8) && owner.GetTeamPlayers() == &members &&
           owner.GetPlotLocation() == f.city.location, "foreign site retains governor player and team");

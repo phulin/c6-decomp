@@ -88,6 +88,7 @@ template<class Source>
 using StateChanged = Signal<const Source*, GameEffects::RequirementState, GameEffects::RequirementState>;
 
 struct ModifierObject : GameEffects::IModifierObject {
+    using GameEffects::IModifierObject::QueryInterface;
     explicit ModifierObject(std::int32_t id = 0) : instance_id(id) {}
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override { return {}; }
     GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) override {

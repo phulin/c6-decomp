@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/Governor.hpp"
 
 #include "GameCore/City/Founding.hpp"
@@ -62,9 +63,9 @@ Simulation::Modifiers::Events::ObjectInterface* Governor::QueryInterface(const S
     using namespace Simulation::Modifiers::Events;
     if (type == GameEffects::IGovernorInterface::GetInterfaceTypeId()) return static_cast<IGovernorInterface*>(this);
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ICityInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
-    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotInterface*>(this);
     if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ITeamInterface*>(this);
     if (report && manager.game_effects && manager.game_effects->unsupported_interface)
         manager.game_effects->unsupported_interface(*this, type);
@@ -144,20 +145,22 @@ GameCore::GovernorTypes Governor::GetGovernorType() const {
 GameCore::PlayerTypes Governor::GetPlayerId() const { return GameCore::PlayerTypes(component_.owner); }
 
 // Linux XP2 RVA 0x23ec410
-Simulation::Initialization::Initializer* Governor::EditGame() { return manager.game(); }
+GameCore::Game::Instance* Governor::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* Governor::GetInitializer() const { return manager.game(); }
 
 // Linux XP2 RVA 0x23ec430
-const Simulation::Initialization::Initializer* Governor::GetGame() const { return manager.game(); }
+const GameCore::Game::Instance* Governor::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23ec2d0
 GameCore::Player::Instance* Governor::EditPlayer() {
-    auto* game = EditGame();
+    auto* game = GetInitializer();
     return game ? game->GetPlayerManager().EditValidPlayer(component_.owner) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ec360
 const GameCore::Player::Instance* Governor::GetPlayer() const {
-    const auto* game = GetGame();
+    const auto* game = GetInitializer();
     if (!game || static_cast<Simulation::Governors::Hash>(component_.owner) > Simulation::Initialization::Initializer::scratch_id) return nullptr;
     const auto& players = game->GetPlayerManager();
     return players.GetPlayerToIndex()[component_.owner] == -1 ? nullptr : players.GetPlayer(component_.owner);
@@ -165,31 +168,35 @@ const GameCore::Player::Instance* Governor::GetPlayer() const {
 
 // Linux XP2 RVA 0x23ec580
 Simulation::PlotCoord Governor::GetPlotLocation() const {
-    const auto* plot = GetPlot();
+    const auto* plot = GeometryPlot();
     return plot ? plot->GetLocation() : Simulation::PlotCoord::Default();
 }
 
 // Linux XP2 RVA 0x23ec5f0
 GameCore::TeamTypes Governor::GetTeam() const {
     const auto* player = GetPlayer();
-    return GameCore::TeamTypes(player ? GetGame()->GetTeam(player->GetID()) : -1);
+    return GameCore::TeamTypes(player ? GetInitializer()->GetTeam(player->GetID()) : -1);
 }
 
 // Linux XP2 RVA 0x23ec620
 const GameCore::Player::List* Governor::GetTeamPlayers() const {
     const auto team = GetTeam();
-    return team == GameCore::TeamTypes(-1) ? nullptr : GetGame()->GetPlayerManager().GetTeamPlayers(team);
+    return team == GameCore::TeamTypes(-1) ? nullptr : GetInitializer()->GetPlayerManager().GetTeamPlayers(team);
 }
 
 // Linux XP2 RVA 0x23ec520
-const GameCore::Map::IInstance::Plot* Governor::GetPlot() const {
+GameEffects::PlotReference Governor::GetPlot() const {
+    return Simulation::Modifiers::Events::BorrowPlot(GetInitializer(), GeometryPlot());
+}
+
+const GameCore::Map::IInstance::Plot* Governor::GeometryPlot() const {
     const auto* site = manager.GetAssignedCity(GetGovernor());
     return site && manager.world.map ? manager.world.map->GetPlot(site->identity.location) : nullptr;
 }
 
 // Linux XP2 RVA 0x23ec550
 Simulation::Governors::Int Governor::GetPlotIndex() const {
-    const auto* plot = GetPlot();
+    const auto* plot = GeometryPlot();
     return plot ? plot->index : -1;
 }
 

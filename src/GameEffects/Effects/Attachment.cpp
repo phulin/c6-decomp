@@ -181,13 +181,13 @@ bool CityEffect::Apply(const ModifierObjectReference& object, int) {
 
 // Linux XP2 RVA 0x235e8b0
 bool BeliefEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::BeliefInterface*>(object.get());
+    auto* owner = object ? object->QueryInterface<GameEffects::IBeliefInterface>() : nullptr;
     return owner && Apply(owner->GetBelief());
 }
 
 // Linux XP2 RVA 0x235e8f0
 bool BeliefEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::BeliefInterface*>(object.get());
+    auto* owner = object ? object->QueryInterface<GameEffects::IBeliefInterface>() : nullptr;
     return owner && Remove(owner->GetBelief());
 }
 
@@ -227,35 +227,35 @@ bool GovernorEffect::Remove(const ModifierObjectReference& object, int) {
 
 // Linux XP2 RVA 0x23af6c0
 bool TradeRouteEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::TradeRouteInterface*>(object.get());
+    auto* owner = object ? object->QueryInterface<GameEffects::ITradeRouteInterface>() : nullptr;
     auto* target = owner ? owner->EditRoute() : nullptr;
     return target && Apply(*target);
 }
 
 // Linux XP2 RVA 0x23af700
 bool TradeRouteEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::TradeRouteInterface*>(object.get());
+    auto* owner = object ? object->QueryInterface<GameEffects::ITradeRouteInterface>() : nullptr;
     auto* target = owner ? owner->EditRoute() : nullptr;
     return target && Remove(*target);
 }
 
 // Linux XP2 RVA 0x23a9f50
 bool AllianceEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::AllianceInterface*>(object.get());
+    auto* owner = object ? object->QueryInterface<GameEffects::IAllianceInterface>() : nullptr;
     if (!owner) return false;
     const auto pair = owner->GetAlliance();
-    auto* first = game.EditValidPlayer(pair.first);
-    auto* second = game.EditValidPlayer(pair.second);
+    auto* first = game.EditValidPlayer(int(std::get<0>(pair)));
+    auto* second = game.EditValidPlayer(int(std::get<1>(pair)));
     return first && second && Apply(*first, *second);
 }
 
 // Linux XP2 RVA 0x23a9fd0
 bool AllianceEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::AllianceInterface*>(object.get());
+    auto* owner = object ? object->QueryInterface<GameEffects::IAllianceInterface>() : nullptr;
     if (!owner) return false;
     const auto pair = owner->GetAlliance();
-    auto* first = game.EditValidPlayer(pair.first);
-    auto* second = game.EditValidPlayer(pair.second);
+    auto* first = game.EditValidPlayer(int(std::get<0>(pair)));
+    auto* second = game.EditValidPlayer(int(std::get<1>(pair)));
     return first && second && Remove(*first, *second);
 }
 

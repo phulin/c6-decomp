@@ -2,6 +2,7 @@
 
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ProposedCombat.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 #include <algorithm>
@@ -26,14 +27,17 @@ bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const Definition& def) {
 }
 
 bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool removing) const {
-    const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(m_Owner.get());
-    auto* proposal = dynamic_cast<GameEffects::Objects::ProposedCombat*>(subject.get());
-    if (!owner || !proposal) return true;
-    const auto* objects = proposal->Objects();
-    const auto* location = proposal->GetPlot();
+    const auto* owner = m_Owner ? m_Owner->QueryInterface<IPlayerInterface>() : nullptr;
+    auto* view = subject ? subject->QueryInterface<IProposedCombatInterface>() : nullptr;
+    const auto* location = subject ? subject->QueryInterface<IPlotInterface>() : nullptr;
+    if (!owner || !view || !location) return true;
+    const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(view);
+    const auto* objects = proposal ? proposal->Objects() : nullptr;
+    const auto* native = location->GetPlot();
+    const auto index = native ? native->plot.index : location->GetPlotIndex();
     Id amount = 0;
-    if (objects && location) {
-        const auto& plot = objects->plots.plots.at(location->index);
+    if (objects && index >= 0) {
+        const auto& plot = objects->plots.plots.at(index);
         if (plot.GetOwner() != -1) {
             const auto* city = objects->FindCity(Simulation::TeleportOperations::GetOwningCity(plot));
             if (city) {
@@ -47,7 +51,7 @@ bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool 
         }
     }
     if (const auto* player = owner->GetPlayer())
-        proposal->EditCombat().AdjustPlayerStrengthModifier(player->GetID(), amount);
+        if (auto* combat = view->EditCombat()) combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
     return true;
 }
 

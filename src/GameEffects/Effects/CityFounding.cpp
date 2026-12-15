@@ -80,7 +80,7 @@ bool AdjustPlotYield::Initialize(std::span<const Simulation::FoundCity::Id> amou
 
 // Linux XP2 RVA 0x2353110
 bool AdjustPlotYield::Apply(const Simulation::Modifiers::Object& subject, Simulation::FoundCity::Id) const {
-    auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(subject.get());
+    auto* object = subject ? subject->QueryInterface<GameEffects::IPlotYieldsInterface>() : nullptr;
     if (!object || amounts.empty() || yields.empty()) return false;
     for (std::size_t i = 0; i < yields.size(); ++i)
         object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(yields[i]), amounts[i < amounts.size() ? i : 0]);
@@ -89,7 +89,7 @@ bool AdjustPlotYield::Apply(const Simulation::Modifiers::Object& subject, Simula
 
 // Linux XP2 RVA 0x2353270
 bool AdjustPlotYield::Remove(const Simulation::Modifiers::Object& subject, Simulation::FoundCity::Id) const {
-    auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(subject.get());
+    auto* object = subject ? subject->QueryInterface<GameEffects::IPlotYieldsInterface>() : nullptr;
     if (!object || amounts.empty() || yields.empty()) return false;
     for (std::size_t i = 0; i < yields.size(); ++i) {
         const Simulation::FoundCity::Id amount = amounts[i < amounts.size() ? i : 0];
@@ -527,7 +527,9 @@ ModifierReferenceList PlotYields::GetModifiers(Handle handle) {
 const PlotYieldData* PlotYields::GetPlotYields(Handle handle) const {
     const auto it = std::ranges::lower_bound(effects_, handle, {}, &Simulation::FoundCity::PlotYieldEffect::id);
     if (it == effects_.end() || it->id != handle) return nullptr;
-    return &it->object->GetPlotYields();
+    IModifierObject& object = *it->object;
+    const auto* view = object.QueryInterface<IPlotYieldsInterface>();
+    return view ? &view->GetPlotYields() : nullptr;
 }
 
 } // namespace GameEffects

@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/Alliance.hpp"
 
 #include <bit>
@@ -25,18 +26,22 @@ bool Alliance::Equal(const ModifierObject& other) const {
 bool Alliance::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23e8480
-Simulation::Modifiers::Events::Game* Alliance::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* Alliance::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* Alliance::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23e84a0
-const Simulation::Modifiers::Events::Game* Alliance::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* Alliance::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23e8460
-Simulation::Modifiers::Collections::AllianceReference Alliance::GetAlliance() const { return key; }
+const GameEffects::AllianceReference Alliance::GetAlliance() const {
+    return {GameCore::PlayerTypes(key.first), GameCore::PlayerTypes(key.second), GameCore::AllianceTypes(key.type)};
+}
 
 // Linux XP2 RVA 0x23e80e0
 Simulation::Modifiers::Events::ObjectInterface* Alliance::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::IAllianceInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::AllianceInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IAllianceInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IAllianceInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }

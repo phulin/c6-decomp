@@ -129,7 +129,7 @@ namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433b60
 struct BeliefEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    using Reference = std::pair<Simulation::Modifiers::Id, std::pair<Simulation::Modifiers::Id, Simulation::Modifiers::Id>>;
+    using Reference = GameEffects::BeliefReference;
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Remove(const Simulation::Modifiers::Object&) override;
     virtual bool Apply(Reference) = 0;

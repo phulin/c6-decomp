@@ -7,40 +7,30 @@
 #include <string>
 
 namespace Simulation::Modifiers::Events { struct ObjectStream; }
-namespace Simulation::Modifiers::Events {
-
-struct UnitDeathInterface : ObjectInterface {
-    virtual Id GetVictimUnitType() const = 0;
-    virtual Id GetVictimPlayerType() const = 0;
-    virtual Id GetKillerUnitType() const = 0;
-    virtual Id GetKillerDistrictType() const = 0;
-    virtual Id GetKillerPlayerType() const = 0;
-    virtual Id GetTurnOfDeath() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x2373470
-struct UnitDeath final : ModifierObject, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::UnitDeathInterface, Simulation::Modifiers::Events::RandomInterface {
+struct UnitDeath final : ModifierObject, IGameInterface, IPlotInterface, IUnitDeathInterface,
+        IRandomInterface, Simulation::Modifiers::Events::GameContext {
     UnitDeath(Simulation::Modifiers::Events::Objects& objects, const GameCore::Combat::Results* results, Simulation::Modifiers::Id unique_id);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
     bool Less(const ModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
-    bool IsFixedLocation() const;
-    Simulation::Modifiers::Id GetVictimUnitType() const override;
-    Simulation::Modifiers::Id GetVictimPlayerType() const override;
-    Simulation::Modifiers::Id GetKillerUnitType() const override;
-    Simulation::Modifiers::Id GetKillerDistrictType() const override;
-    Simulation::Modifiers::Id GetKillerPlayerType() const override;
+    bool IsFixedLocation() const override;
+    GameCore::UnitTypes GetVictimUnitType() const override;
+    GameCore::PlayerTypes GetVictimPlayerType() const override;
+    GameCore::UnitTypes GetKillerUnitType() const override;
+    GameCore::DistrictTypes GetKillerDistrictType() const override;
+    GameCore::PlayerTypes GetKillerPlayerType() const override;
     Simulation::Modifiers::Id GetTurnOfDeath() const override;
     Simulation::Modifiers::Id GetRandomValue(Simulation::Modifiers::Id index) const override;
 private:

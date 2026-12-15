@@ -146,6 +146,7 @@ cpp_checks!(game_effects_objects_unit_death);
 cpp_checks!(combat_collections);
 cpp_checks!(combat_results);
 cpp_checks!(combat_requirements);
+cpp_checks!(modifier_object_queries);
 cpp_checks!(modifier_system);
 cpp_checks!(attachment_effects, owner_effects);
 cpp_checks!(world_effects);

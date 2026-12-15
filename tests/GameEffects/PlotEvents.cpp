@@ -277,7 +277,7 @@ void artifact() {
             check(unit.GetType() == 3 && unit.GetLocation().IsValid() && unit.GetLocation() != f.p.location,
                   "invalid original plot redirects the unit");
     auto* event = dynamic_cast<GameEffects::Objects::ArtifactExtraction*>(objects[0].get());
-    check(event && event->GetPlot() == &f.p, "artifact location");
+    check(event && event->GeometryPlot() == &f.p, "artifact location");
     const auto roll = event->GetRandomValue(0);
     f.add("inclusive", "REQUIREMENT_RANDOM_VALUE_LESS_THAN_OR_EQUAL_TO", {{"Chance", std::to_string(roll)}});
     check(f.leaf(objects[0], "inclusive")->IsMet() && !f.leaf(f.player, "inclusive")->IsMet(), "inclusive comparison");

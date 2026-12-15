@@ -29,29 +29,3 @@ int main() {
     check(GameEffects::ITradeRouteInterface::GetInterfaceTypeId(), "\x2a\x3c\xa8\x80\x7f\x9b\xc8\x4a\xa7\xaa\x80\xe1\xe3\x57\x35\x2a");
     check(GameEffects::IUnitInterface::GetInterfaceTypeId(), "\x54\x73\xdf\xb3\x54\x00\xa5\x4f\x94\x23\x32\x4c\x77\x04\xda\x9f");
 }
-
-// XP2 test 0x242fb80 IAllianceInterface::IAllianceInterface
-
-// XP2 test 0x242fbc0 IBeliefInterface::IBeliefInterface
-
-// XP2 test 0x2424a70 ICombatResultsInterface::ICombatResultsInterface
-
-
-// XP2 test 0x242fd10 IEmergencyInterface::IEmergencyInterface
-
-// XP2 test 0x2424970 IGameInterface::IGameInterface
-
-
-// XP2 test 0x2424980 IPlotInterface::IPlotInterface
-
-// XP2 test 0x242fed0 IPlotYieldsInterface::IPlotYieldsInterface
-
-// XP2 test 0x242ff50 IProposedCombatInterface::IProposedCombatInterface
-
-// XP2 test 0x2424990 IRandomInterface::IRandomInterface
-
-// XP2 test 0x242fbd0 IReligionInterface::IReligionInterface
-
-// XP2 test 0x242fee0 ITradeRouteInterface::ITradeRouteInterface
-
-// XP2 test 0x2424a80 IUnitDeathInterface::IUnitDeathInterface

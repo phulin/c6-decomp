@@ -43,9 +43,9 @@ rva	implementation	test	status	limits
 0x23ef630	GameEffects::Objects::ProposedCombat::IsTemporary	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef640	GameEffects::Objects::ProposedCombat::EditCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef660	GameEffects::Objects::ProposedCombat::GetCombat	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
-0x23ef680	GameEffects::Objects::ProposedCombat::EditGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
-0x23ef6a0	GameEffects::Objects::ProposedCombat::GetGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Live game from bound effect objects. Null for standalone proposals.
-0x23ef6c0	GameEffects::Objects::ProposedCombat::GetPlot	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
+0x23ef680	GameEffects::Objects::ProposedCombat::EditGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23ef6a0	GameEffects::Objects::ProposedCombat::GetGame	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23ef6c0	GameEffects::Objects::ProposedCombat::GetPlot	tests/GameEffects/Collections/Combat.cpp objects	implemented	Borrowed terrain-backed plot. Geometry-only worlds resolve index and location separately and return null for the native plot pointer.
 0x23ef6e0	GameEffects::Objects::ProposedCombat::GetPlotIndex	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef710	GameEffects::Objects::ProposedCombat::GetPlotLocation	tests/GameEffects/Collections/Combat.cpp objects	implemented	-
 0x23ef760	GameEffects::Objects::ProposedCombat::IsFixedLocation	tests/GameEffects/Effects/Combat.cpp proposal_interfaces	implemented	-

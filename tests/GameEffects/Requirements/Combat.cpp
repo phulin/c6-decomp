@@ -33,17 +33,17 @@ struct Fixture : Test::ConstructionFixture {
     PlotUnit& d = grants.State(1).units.try_emplace(5, PlotUnit{1, 1, 5}).first->second;
     std::shared_ptr<GameEffects::Objects::ProposedCombat> subject = std::make_shared<GameEffects::Objects::ProposedCombat>(
         GameEffects::ProposedCombat{a.health, d.health, p, Type::melee});
-    GameEffects::ProposedCombat& proposal = subject->EditCombat();
+    GameEffects::ProposedCombat& proposal = *subject->EditCombat();
     std::shared_ptr<GameEffects::SimpleRequirementDefinition> definition =
         std::make_shared<GameEffects::SimpleRequirementDefinition>();
     Parameters params{definition, std::make_shared<ModifierObject>(0), subject};
     PlotConditions plots{terrain, {[this](const Object& obj) {
-        return obj == subject ? subject->GetPlot() : nullptr;
+        return obj == subject ? subject->GeometryPlot() : nullptr;
     }}};
     std::string domains[3]{"SEA", "AIR", "LAND"};
     UnitConditions units{plots, domains};
     CombatConditions data{units, [this](const Object& obj) {
-        return obj == subject ? &subject->GetCombat() : nullptr;
+        return obj == subject ? subject->GetCombat() : nullptr;
     }};
     GameCore::Tag::Repository tags{{"UNIT"}, {"SPECIAL"}, {{101, 0}}, {{0, 0}}};
     UnitArguments unit_args{0, -1, "SPECIAL", "LAND", "CLASS"};

@@ -23,11 +23,14 @@ bool CombatOtherPlayerIsHuman::OnInitialize(const Simulation::Requirements::Para
 
 // Linux XP2 RVA 0x2377d60
 GameEffects::RequirementState CombatOtherPlayerIsHuman::Test() {
-    auto* view = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(data_.Resolve(GetContext()).get());
-    auto* proposal = dynamic_cast<Simulation::Combat::ProposedCombatInterface*>(data_.Resolve(GetSubject()).get());
+    const auto context = data_.Resolve(GetContext());
+    const auto* view = context ? context->QueryInterface<IPlayerInterface>() : nullptr;
+    const auto subject = data_.Resolve(GetSubject());
+    auto* proposal = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
     const auto* player = view ? view->GetPlayer() : nullptr;
-    if (!player || !proposal) return GameEffects::RequirementState::NotMet;
-    const auto& combat = proposal->GetCombat();
+    const auto* record = proposal ? proposal->GetCombat() : nullptr;
+    if (!player || !record) return GameEffects::RequirementState::NotMet;
+    const auto& combat = *record;
     if (!combat.HasPlayer(player->GetID())) return GameEffects::RequirementState::NotMet;
     const bool attacking = combat.PlayerIsAttacking(player->GetID());
     const auto district = attacking ? combat.defending_district_owner : combat.attacking_district_owner;

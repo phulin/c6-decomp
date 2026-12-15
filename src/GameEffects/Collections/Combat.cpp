@@ -3,8 +3,8 @@
 namespace Simulation::Modifiers::Collections {
 namespace {
 const Combat::ProposedCombat* info(const Object& object) {
-    const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(object.get());
-    return proposal ? &proposal->GetCombat() : nullptr;
+    const auto* proposal = object ? object->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
+    return proposal ? proposal->GetCombat() : nullptr;
 }
 }
 

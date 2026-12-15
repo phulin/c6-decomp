@@ -1,4 +1,4 @@
-#include "GameEffects/Objects/Alliance.hpp"
+#include "DiplomaticSubjects.hpp"
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Envoy.hpp"
@@ -109,15 +109,7 @@ void suzerain() {
     col::Roster roster;
     Congress::EmergencyStore events;
     col::DiplomaticRoster groups{roster, events, f.game};
-    struct Subject final : GameEffects::Objects::ModifierObject, Modifiers::Events::AllianceInterface {
-        Subject() : GameEffects::Objects::ModifierObject{42} {}
-        mutable int calls = 0;
-        col::AllianceReference GetAlliance() const override {
-            ++calls;
-            return {1, 0, 2};
-        }
-    };
-    auto source = std::make_shared<Subject>();
+    auto source = std::make_shared<Test::AllianceSubject>(42, col::AllianceReference{1, 0, 2});
     GameEffects::Effects::AlliancePlayersShareSuzerain sharing;
     f.orders.turn = f.turn;
     check(sharing.Initialize({}) && sharing.Apply(f.orders, groups) && sharing.Remove(f.orders, groups) &&

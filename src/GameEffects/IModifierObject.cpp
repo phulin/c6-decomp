@@ -6,538 +6,108 @@ namespace GameEffects {
 // Linux XP2 RVA 0x241cd60
 IModifierObject::IModifierObject() = default;
 
-// Linux XP2 RVA 0x241ee30
-template<> ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>() {
-    return static_cast<ICityInterface*>(QueryInterface(ICityInterface::GetInterfaceTypeId(), false));
-}
-
-// Linux XP2 RVA 0x241ee70
-template<> IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInterface>() {
-    return static_cast<IDistrictInterface*>(QueryInterface(IDistrictInterface::GetInterfaceTypeId(), false));
-}
-
-// Linux XP2 RVA 0x241eeb0
-template<> IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface>() {
-    return static_cast<IPlayerInterface*>(QueryInterface(IPlayerInterface::GetInterfaceTypeId(), false));
-}
-
-// Linux XP2 RVA 0x241eef0
-template<> IUnitInterface* IModifierObject::TryQueryInterface<IUnitInterface>() {
-    return static_cast<IUnitInterface*>(QueryInterface(IUnitInterface::GetInterfaceTypeId(), false));
-}
-
-// Linux XP2 RVA 0x241f180
-template<> ICityInterface* IModifierObject::QueryInterface<ICityInterface>() {
-    return static_cast<ICityInterface*>(QueryInterface(ICityInterface::GetInterfaceTypeId(), true));
-}
-
-// Linux XP2 RVA 0x241f270
-template<> ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>() {
-    return static_cast<ITeamInterface*>(QueryInterface(ITeamInterface::GetInterfaceTypeId(), true));
-}
-
-// Linux XP2 RVA 0x241f3a0
-template<> IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>() {
-    return static_cast<IPlayerInterface*>(QueryInterface(IPlayerInterface::GetInterfaceTypeId(), true));
-}
-
-// Linux XP2 RVA 0x241f420
-template<> IUnitInterface* IModifierObject::QueryInterface<IUnitInterface>() {
-    return static_cast<IUnitInterface*>(QueryInterface(IUnitInterface::GetInterfaceTypeId(), true));
-}
-
-// XP2 pending 0x241f4a0
-template<> IProposedCombatInterface* IModifierObject::QueryInterface<IProposedCombatInterface>() {
-    /* XP2 assembly
-    0x241f4a0: push   r14
-    0x241f4a2: push   rbx
-    0x241f4a3: sub    rsp,0x18
-    0x241f4a7: mov    rbx,rdi
-    0x241f4aa: mov    rax,QWORD PTR [rbx]
-    0x241f4ad: mov    r14,QWORD PTR [rax+0x18]
-    0x241f4b1: call   1f907d0 <GameEffects::IProposedCombatInterface::GetInterfaceTypeId()@plt>
-    0x241f4b6: mov    QWORD PTR [rsp+0x8],rax
-    0x241f4bb: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f4c0: lea    rsi,[rsp+0x8]
-    0x241f4c5: mov    edx,0x1
-    0x241f4ca: mov    rdi,rbx
-    0x241f4cd: call   r14
-    0x241f4d0: add    rsp,0x18
-    0x241f4d4: pop    rbx
-    0x241f4d5: pop    r14
-    0x241f4d7: ret
-    */
-    xp2::unimplemented(0x241f4a0);
-}
-
-// XP2 pending 0x241f640
-template<> IPlotInterface* IModifierObject::QueryInterface<IPlotInterface>() {
-    /* XP2 assembly
-    0x241f640: push   r14
-    0x241f642: push   rbx
-    0x241f643: sub    rsp,0x18
-    0x241f647: mov    rbx,rdi
-    0x241f64a: mov    rax,QWORD PTR [rbx]
-    0x241f64d: mov    r14,QWORD PTR [rax+0x18]
-    0x241f651: call   1e6c760 <GameEffects::IPlotInterface::GetInterfaceTypeId()@plt>
-    0x241f656: mov    QWORD PTR [rsp+0x8],rax
-    0x241f65b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f660: lea    rsi,[rsp+0x8]
-    0x241f665: mov    edx,0x1
-    0x241f66a: mov    rdi,rbx
-    0x241f66d: call   r14
-    0x241f670: add    rsp,0x18
-    0x241f674: pop    rbx
-    0x241f675: pop    r14
-    0x241f677: ret
-    */
-    xp2::unimplemented(0x241f640);
-}
-
-// XP2 pending 0x241f680
-template<> IPlotYieldsInterface* IModifierObject::QueryInterface<IPlotYieldsInterface>() {
-    /* XP2 assembly
-    0x241f680: push   r14
-    0x241f682: push   rbx
-    0x241f683: sub    rsp,0x18
-    0x241f687: mov    rbx,rdi
-    0x241f68a: mov    rax,QWORD PTR [rbx]
-    0x241f68d: mov    r14,QWORD PTR [rax+0x18]
-    0x241f691: call   1ee7310 <GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()@plt>
-    0x241f696: mov    QWORD PTR [rsp+0x8],rax
-    0x241f69b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f6a0: lea    rsi,[rsp+0x8]
-    0x241f6a5: mov    edx,0x1
-    0x241f6aa: mov    rdi,rbx
-    0x241f6ad: call   r14
-    0x241f6b0: add    rsp,0x18
-    0x241f6b4: pop    rbx
-    0x241f6b5: pop    r14
-    0x241f6b7: ret
-    */
-    xp2::unimplemented(0x241f680);
-}
-
-// XP2 pending 0x2421a20
-template<> IGameInterface* IModifierObject::QueryInterface<IGameInterface>() {
-    /* XP2 assembly
-    0x2421a20: push   r14
-    0x2421a22: push   rbx
-    0x2421a23: sub    rsp,0x18
-    0x2421a27: mov    rbx,rdi
-    0x2421a2a: mov    rax,QWORD PTR [rbx]
-    0x2421a2d: mov    r14,QWORD PTR [rax+0x18]
-    0x2421a31: call   1f78770 <GameEffects::IGameInterface::GetInterfaceTypeId()@plt>
-    0x2421a36: mov    QWORD PTR [rsp+0x8],rax
-    0x2421a3b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2421a40: lea    rsi,[rsp+0x8]
-    0x2421a45: mov    edx,0x1
-    0x2421a4a: mov    rdi,rbx
-    0x2421a4d: call   r14
-    0x2421a50: add    rsp,0x18
-    0x2421a54: pop    rbx
-    0x2421a55: pop    r14
-    0x2421a57: ret
-    */
-    xp2::unimplemented(0x2421a20);
-}
-
-// XP2 pending 0x2423440
-template<> IBeliefInterface* IModifierObject::QueryInterface<IBeliefInterface>() {
-    /* XP2 assembly
-    0x2423440: push   r14
-    0x2423442: push   rbx
-    0x2423443: sub    rsp,0x18
-    0x2423447: mov    rbx,rdi
-    0x242344a: mov    rax,QWORD PTR [rbx]
-    0x242344d: mov    r14,QWORD PTR [rax+0x18]
-    0x2423451: call   1e75790 <GameEffects::IBeliefInterface::GetInterfaceTypeId()@plt>
-    0x2423456: mov    QWORD PTR [rsp+0x8],rax
-    0x242345b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2423460: lea    rsi,[rsp+0x8]
-    0x2423465: mov    edx,0x1
-    0x242346a: mov    rdi,rbx
-    0x242346d: call   r14
-    0x2423470: add    rsp,0x18
-    0x2423474: pop    rbx
-    0x2423475: pop    r14
-    0x2423477: ret
-    */
-    xp2::unimplemented(0x2423440);
-}
-
-// Linux XP2 RVA 0x2423a20
-template<> IDistrictInterface* IModifierObject::QueryInterface<IDistrictInterface>() {
-    return static_cast<IDistrictInterface*>(QueryInterface(IDistrictInterface::GetInterfaceTypeId(), true));
-}
-
-// XP2 pending 0x2424af0
-template<> IProposedCombatInterface* IModifierObject::TryQueryInterface<IProposedCombatInterface>() {
-    /* XP2 assembly
-    0x2424af0: push   r14
-    0x2424af2: push   rbx
-    0x2424af3: sub    rsp,0x18
-    0x2424af7: mov    rbx,rdi
-    0x2424afa: mov    rax,QWORD PTR [rbx]
-    0x2424afd: mov    r14,QWORD PTR [rax+0x18]
-    0x2424b01: call   1f907d0 <GameEffects::IProposedCombatInterface::GetInterfaceTypeId()@plt>
-    0x2424b06: mov    QWORD PTR [rsp+0x8],rax
-    0x2424b0b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2424b10: lea    rsi,[rsp+0x8]
-    0x2424b15: xor    edx,edx
-    0x2424b17: mov    rdi,rbx
-    0x2424b1a: call   r14
-    0x2424b1d: add    rsp,0x18
-    0x2424b21: pop    rbx
-    0x2424b22: pop    r14
-    0x2424b24: ret
-    */
-    xp2::unimplemented(0x2424af0);
-}
-
-// XP2 pending 0x2424c50
-template<> IReligionInterface* IModifierObject::TryQueryInterface<IReligionInterface>() {
-    /* XP2 assembly
-    0x2424c50: push   r14
-    0x2424c52: push   rbx
-    0x2424c53: sub    rsp,0x18
-    0x2424c57: mov    rbx,rdi
-    0x2424c5a: mov    rax,QWORD PTR [rbx]
-    0x2424c5d: mov    r14,QWORD PTR [rax+0x18]
-    0x2424c61: call   1ee5740 <GameEffects::IReligionInterface::GetInterfaceTypeId()@plt>
-    0x2424c66: mov    QWORD PTR [rsp+0x8],rax
-    0x2424c6b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2424c70: lea    rsi,[rsp+0x8]
-    0x2424c75: xor    edx,edx
-    0x2424c77: mov    rdi,rbx
-    0x2424c7a: call   r14
-    0x2424c7d: add    rsp,0x18
-    0x2424c81: pop    rbx
-    0x2424c82: pop    r14
-    0x2424c84: ret
-    */
-    xp2::unimplemented(0x2424c50);
-}
-
-// XP2 pending 0x2424fb0
-template<> ICombatResultsInterface* IModifierObject::QueryInterface<ICombatResultsInterface>() {
-    /* XP2 assembly
-    0x2424fb0: push   r14
-    0x2424fb2: push   rbx
-    0x2424fb3: sub    rsp,0x18
-    0x2424fb7: mov    rbx,rdi
-    0x2424fba: mov    rax,QWORD PTR [rbx]
-    0x2424fbd: mov    r14,QWORD PTR [rax+0x18]
-    0x2424fc1: call   1f722c0 <GameEffects::ICombatResultsInterface::GetInterfaceTypeId()@plt>
-    0x2424fc6: mov    QWORD PTR [rsp+0x8],rax
-    0x2424fcb: mov    QWORD PTR [rsp+0x10],rdx
-    0x2424fd0: lea    rsi,[rsp+0x8]
-    0x2424fd5: mov    edx,0x1
-    0x2424fda: mov    rdi,rbx
-    0x2424fdd: call   r14
-    0x2424fe0: add    rsp,0x18
-    0x2424fe4: pop    rbx
-    0x2424fe5: pop    r14
-    0x2424fe7: ret
-    */
-    xp2::unimplemented(0x2424fb0);
-}
-
-// XP2 pending 0x2426330
-template<> IReligionInterface* IModifierObject::QueryInterface<IReligionInterface>() {
-    /* XP2 assembly
-    0x2426330: push   r14
-    0x2426332: push   rbx
-    0x2426333: sub    rsp,0x18
-    0x2426337: mov    rbx,rdi
-    0x242633a: mov    rax,QWORD PTR [rbx]
-    0x242633d: mov    r14,QWORD PTR [rax+0x18]
-    0x2426341: call   1ee5740 <GameEffects::IReligionInterface::GetInterfaceTypeId()@plt>
-    0x2426346: mov    QWORD PTR [rsp+0x8],rax
-    0x242634b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2426350: lea    rsi,[rsp+0x8]
-    0x2426355: mov    edx,0x1
-    0x242635a: mov    rdi,rbx
-    0x242635d: call   r14
-    0x2426360: add    rsp,0x18
-    0x2426364: pop    rbx
-    0x2426365: pop    r14
-    0x2426367: ret
-    */
-    xp2::unimplemented(0x2426330);
-}
-
-// XP2 pending 0x2426cc0
-template<> IPlotInterface* IModifierObject::TryQueryInterface<IPlotInterface>() {
-    /* XP2 assembly
-    0x2426cc0: push   r14
-    0x2426cc2: push   rbx
-    0x2426cc3: sub    rsp,0x18
-    0x2426cc7: mov    rbx,rdi
-    0x2426cca: mov    rax,QWORD PTR [rbx]
-    0x2426ccd: mov    r14,QWORD PTR [rax+0x18]
-    0x2426cd1: call   1e6c760 <GameEffects::IPlotInterface::GetInterfaceTypeId()@plt>
-    0x2426cd6: mov    QWORD PTR [rsp+0x8],rax
-    0x2426cdb: mov    QWORD PTR [rsp+0x10],rdx
-    0x2426ce0: lea    rsi,[rsp+0x8]
-    0x2426ce5: xor    edx,edx
-    0x2426ce7: mov    rdi,rbx
-    0x2426cea: call   r14
-    0x2426ced: add    rsp,0x18
-    0x2426cf1: pop    rbx
-    0x2426cf2: pop    r14
-    0x2426cf4: ret
-    */
-    xp2::unimplemented(0x2426cc0);
-}
-
-// XP2 pending 0x2426d20
-template<> IPlotYieldsInterface* IModifierObject::TryQueryInterface<IPlotYieldsInterface>() {
-    /* XP2 assembly
-    0x2426d20: push   r14
-    0x2426d22: push   rbx
-    0x2426d23: sub    rsp,0x18
-    0x2426d27: mov    rbx,rdi
-    0x2426d2a: mov    rax,QWORD PTR [rbx]
-    0x2426d2d: mov    r14,QWORD PTR [rax+0x18]
-    0x2426d31: call   1ee7310 <GameEffects::IPlotYieldsInterface::GetInterfaceTypeId()@plt>
-    0x2426d36: mov    QWORD PTR [rsp+0x8],rax
-    0x2426d3b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2426d40: lea    rsi,[rsp+0x8]
-    0x2426d45: xor    edx,edx
-    0x2426d47: mov    rdi,rbx
-    0x2426d4a: call   r14
-    0x2426d4d: add    rsp,0x18
-    0x2426d51: pop    rbx
-    0x2426d52: pop    r14
-    0x2426d54: ret
-    */
-    xp2::unimplemented(0x2426d20);
-}
-
-// XP2 pending 0x2427380
-template<> IRandomInterface* IModifierObject::QueryInterface<IRandomInterface>() {
-    /* XP2 assembly
-    0x2427380: push   r14
-    0x2427382: push   rbx
-    0x2427383: sub    rsp,0x18
-    0x2427387: mov    rbx,rdi
-    0x242738a: mov    rax,QWORD PTR [rbx]
-    0x242738d: mov    r14,QWORD PTR [rax+0x18]
-    0x2427391: call   1e59be0 <GameEffects::IRandomInterface::GetInterfaceTypeId()@plt>
-    0x2427396: mov    QWORD PTR [rsp+0x8],rax
-    0x242739b: mov    QWORD PTR [rsp+0x10],rdx
-    0x24273a0: lea    rsi,[rsp+0x8]
-    0x24273a5: mov    edx,0x1
-    0x24273aa: mov    rdi,rbx
-    0x24273ad: call   r14
-    0x24273b0: add    rsp,0x18
-    0x24273b4: pop    rbx
-    0x24273b5: pop    r14
-    0x24273b7: ret
-    */
-    xp2::unimplemented(0x2427380);
-}
-
-// XP2 pending 0x2427810
-template<> IUnitDeathInterface* IModifierObject::TryQueryInterface<IUnitDeathInterface>() {
-    /* XP2 assembly
-    0x2427810: push   r14
-    0x2427812: push   rbx
-    0x2427813: sub    rsp,0x18
-    0x2427817: mov    rbx,rdi
-    0x242781a: mov    rax,QWORD PTR [rbx]
-    0x242781d: mov    r14,QWORD PTR [rax+0x18]
-    0x2427821: call   1e88ef0 <GameEffects::IUnitDeathInterface::GetInterfaceTypeId()@plt>
-    0x2427826: mov    QWORD PTR [rsp+0x8],rax
-    0x242782b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2427830: lea    rsi,[rsp+0x8]
-    0x2427835: xor    edx,edx
-    0x2427837: mov    rdi,rbx
-    0x242783a: call   r14
-    0x242783d: add    rsp,0x18
-    0x2427841: pop    rbx
-    0x2427842: pop    r14
-    0x2427844: ret
-    */
-    xp2::unimplemented(0x2427810);
-}
-
-// XP2 pending 0x2427880
-template<> IUnitDeathInterface* IModifierObject::QueryInterface<IUnitDeathInterface>() {
-    /* XP2 assembly
-    0x2427880: push   r14
-    0x2427882: push   rbx
-    0x2427883: sub    rsp,0x18
-    0x2427887: mov    rbx,rdi
-    0x242788a: mov    rax,QWORD PTR [rbx]
-    0x242788d: mov    r14,QWORD PTR [rax+0x18]
-    0x2427891: call   1e88ef0 <GameEffects::IUnitDeathInterface::GetInterfaceTypeId()@plt>
-    0x2427896: mov    QWORD PTR [rsp+0x8],rax
-    0x242789b: mov    QWORD PTR [rsp+0x10],rdx
-    0x24278a0: lea    rsi,[rsp+0x8]
-    0x24278a5: mov    edx,0x1
-    0x24278aa: mov    rdi,rbx
-    0x24278ad: call   r14
-    0x24278b0: add    rsp,0x18
-    0x24278b4: pop    rbx
-    0x24278b5: pop    r14
-    0x24278b7: ret
-    */
-    xp2::unimplemented(0x2427880);
-}
-
-// XP2 pending 0x2427cf0
-template<> IAllianceInterface* IModifierObject::QueryInterface<IAllianceInterface>() {
-    /* XP2 assembly
-    0x2427cf0: push   r14
-    0x2427cf2: push   rbx
-    0x2427cf3: sub    rsp,0x18
-    0x2427cf7: mov    rbx,rdi
-    0x2427cfa: mov    rax,QWORD PTR [rbx]
-    0x2427cfd: mov    r14,QWORD PTR [rax+0x18]
-    0x2427d01: call   1e38240 <GameEffects::IAllianceInterface::GetInterfaceTypeId()@plt>
-    0x2427d06: mov    QWORD PTR [rsp+0x8],rax
-    0x2427d0b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2427d10: lea    rsi,[rsp+0x8]
-    0x2427d15: mov    edx,0x1
-    0x2427d1a: mov    rdi,rbx
-    0x2427d1d: call   r14
-    0x2427d20: add    rsp,0x18
-    0x2427d24: pop    rbx
-    0x2427d25: pop    r14
-    0x2427d27: ret
-    */
-    xp2::unimplemented(0x2427cf0);
-}
-
-// XP2 pending 0x2427ef0
-template<> IEmergencyInterface* IModifierObject::QueryInterface<IEmergencyInterface>() {
-    /* XP2 assembly
-    0x2427ef0: push   r14
-    0x2427ef2: push   rbx
-    0x2427ef3: sub    rsp,0x18
-    0x2427ef7: mov    rbx,rdi
-    0x2427efa: mov    rax,QWORD PTR [rbx]
-    0x2427efd: mov    r14,QWORD PTR [rax+0x18]
-    0x2427f01: call   1e19670 <GameEffects::IEmergencyInterface::GetInterfaceTypeId()@plt>
-    0x2427f06: mov    QWORD PTR [rsp+0x8],rax
-    0x2427f0b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2427f10: lea    rsi,[rsp+0x8]
-    0x2427f15: mov    edx,0x1
-    0x2427f1a: mov    rdi,rbx
-    0x2427f1d: call   r14
-    0x2427f20: add    rsp,0x18
-    0x2427f24: pop    rbx
-    0x2427f25: pop    r14
-    0x2427f27: ret
-    */
-    xp2::unimplemented(0x2427ef0);
-}
-
-// XP2 pending 0x2429290
-template<> ICombatResultsInterface* IModifierObject::TryQueryInterface<ICombatResultsInterface>() {
-    /* XP2 assembly
-    0x2429290: push   r14
-    0x2429292: push   rbx
-    0x2429293: sub    rsp,0x18
-    0x2429297: mov    rbx,rdi
-    0x242929a: mov    rax,QWORD PTR [rbx]
-    0x242929d: mov    r14,QWORD PTR [rax+0x18]
-    0x24292a1: call   1f722c0 <GameEffects::ICombatResultsInterface::GetInterfaceTypeId()@plt>
-    0x24292a6: mov    QWORD PTR [rsp+0x8],rax
-    0x24292ab: mov    QWORD PTR [rsp+0x10],rdx
-    0x24292b0: lea    rsi,[rsp+0x8]
-    0x24292b5: xor    edx,edx
-    0x24292b7: mov    rdi,rbx
-    0x24292ba: call   r14
-    0x24292bd: add    rsp,0x18
-    0x24292c1: pop    rbx
-    0x24292c2: pop    r14
-    0x24292c4: ret
-    */
-    xp2::unimplemented(0x2429290);
-}
-
-// Linux XP2 RVA 0x2429510
-template<> IGovernorInterface* IModifierObject::QueryInterface<IGovernorInterface>() {
-    return static_cast<IGovernorInterface*>(QueryInterface(IGovernorInterface::GetInterfaceTypeId(), true));
-}
-
-// XP2 pending 0x24296b0
-template<> ITradeRouteInterface* IModifierObject::QueryInterface<ITradeRouteInterface>() {
-    /* XP2 assembly
-    0x24296b0: push   r14
-    0x24296b2: push   rbx
-    0x24296b3: sub    rsp,0x18
-    0x24296b7: mov    rbx,rdi
-    0x24296ba: mov    rax,QWORD PTR [rbx]
-    0x24296bd: mov    r14,QWORD PTR [rax+0x18]
-    0x24296c1: call   1fa8560 <GameEffects::ITradeRouteInterface::GetInterfaceTypeId()@plt>
-    0x24296c6: mov    QWORD PTR [rsp+0x8],rax
-    0x24296cb: mov    QWORD PTR [rsp+0x10],rdx
-    0x24296d0: lea    rsi,[rsp+0x8]
-    0x24296d5: mov    edx,0x1
-    0x24296da: mov    rdi,rbx
-    0x24296dd: call   r14
-    0x24296e0: add    rsp,0x18
-    0x24296e4: pop    rbx
-    0x24296e5: pop    r14
-    0x24296e7: ret
-    */
-    xp2::unimplemented(0x24296b0);
-}
-
-// XP2 pending 0x242acf0
-template<> IEmergencyInterface* IModifierObject::TryQueryInterface<IEmergencyInterface>() {
-    /* XP2 assembly
-    0x242acf0: push   r14
-    0x242acf2: push   rbx
-    0x242acf3: sub    rsp,0x18
-    0x242acf7: mov    rbx,rdi
-    0x242acfa: mov    rax,QWORD PTR [rbx]
-    0x242acfd: mov    r14,QWORD PTR [rax+0x18]
-    0x242ad01: call   1e19670 <GameEffects::IEmergencyInterface::GetInterfaceTypeId()@plt>
-    0x242ad06: mov    QWORD PTR [rsp+0x8],rax
-    0x242ad0b: mov    QWORD PTR [rsp+0x10],rdx
-    0x242ad10: lea    rsi,[rsp+0x8]
-    0x242ad15: xor    edx,edx
-    0x242ad17: mov    rdi,rbx
-    0x242ad1a: call   r14
-    0x242ad1d: add    rsp,0x18
-    0x242ad21: pop    rbx
-    0x242ad22: pop    r14
-    0x242ad24: ret
-    */
-    xp2::unimplemented(0x242acf0);
-}
-
 // Linux XP2 RVA 0x2439e10
 // Linux XP2 RVA 0x2439e20
 IModifierObject::~IModifierObject() = default;
 
-// XP2 pending 0x2be2280
-template<> IAllianceInterface* IModifierObject::TryQueryInterface<IAllianceInterface>() {
-    /* XP2 assembly
-    0x2be2280: push   r14
-    0x2be2282: push   rbx
-    0x2be2283: sub    rsp,0x18
-    0x2be2287: mov    rbx,rdi
-    0x2be228a: mov    rax,QWORD PTR [rbx]
-    0x2be228d: mov    r14,QWORD PTR [rax+0x18]
-    0x2be2291: call   1e38240 <GameEffects::IAllianceInterface::GetInterfaceTypeId()@plt>
-    0x2be2296: mov    QWORD PTR [rsp+0x8],rax
-    0x2be229b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2be22a0: lea    rsi,[rsp+0x8]
-    0x2be22a5: xor    edx,edx
-    0x2be22a7: mov    rdi,rbx
-    0x2be22aa: call   r14
-    0x2be22ad: add    rsp,0x18
-    0x2be22b1: pop    rbx
-    0x2be22b2: pop    r14
-    0x2be22b4: ret
-    */
-    xp2::unimplemented(0x2be2280);
+template<class Interface>
+Interface* IModifierObject::QueryInterface() {
+    return static_cast<Interface*>(QueryInterface(Interface::GetInterfaceTypeId(), true));
 }
+
+template<class Interface>
+Interface* IModifierObject::TryQueryInterface() {
+    return static_cast<Interface*>(QueryInterface(Interface::GetInterfaceTypeId(), false));
+}
+
+// Linux XP2 RVA 0x241f180
+template ICityInterface* IModifierObject::QueryInterface<ICityInterface>();
+
+// Linux XP2 RVA 0x241f270
+template ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>();
+
+// Linux XP2 RVA 0x241f3a0
+template IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>();
+
+// Linux XP2 RVA 0x241f420
+template IUnitInterface* IModifierObject::QueryInterface<IUnitInterface>();
+
+// Linux XP2 RVA 0x241f4a0
+template IProposedCombatInterface* IModifierObject::QueryInterface<IProposedCombatInterface>();
+
+// Linux XP2 RVA 0x241f640
+template IPlotInterface* IModifierObject::QueryInterface<IPlotInterface>();
+
+// Linux XP2 RVA 0x241f680
+template IPlotYieldsInterface* IModifierObject::QueryInterface<IPlotYieldsInterface>();
+
+// Linux XP2 RVA 0x2421a20
+template IGameInterface* IModifierObject::QueryInterface<IGameInterface>();
+
+// Linux XP2 RVA 0x2423440
+template IBeliefInterface* IModifierObject::QueryInterface<IBeliefInterface>();
+
+// Linux XP2 RVA 0x2423a20
+template IDistrictInterface* IModifierObject::QueryInterface<IDistrictInterface>();
+
+// Linux XP2 RVA 0x2424fb0
+template ICombatResultsInterface* IModifierObject::QueryInterface<ICombatResultsInterface>();
+
+// Linux XP2 RVA 0x2426330
+template IReligionInterface* IModifierObject::QueryInterface<IReligionInterface>();
+
+// Linux XP2 RVA 0x2427380
+template IRandomInterface* IModifierObject::QueryInterface<IRandomInterface>();
+
+// Linux XP2 RVA 0x2427880
+template IUnitDeathInterface* IModifierObject::QueryInterface<IUnitDeathInterface>();
+
+// Linux XP2 RVA 0x2427cf0
+template IAllianceInterface* IModifierObject::QueryInterface<IAllianceInterface>();
+
+// Linux XP2 RVA 0x2427ef0
+template IEmergencyInterface* IModifierObject::QueryInterface<IEmergencyInterface>();
+
+// Linux XP2 RVA 0x2429510
+template IGovernorInterface* IModifierObject::QueryInterface<IGovernorInterface>();
+
+// Linux XP2 RVA 0x24296b0
+template ITradeRouteInterface* IModifierObject::QueryInterface<ITradeRouteInterface>();
+
+// Linux XP2 RVA 0x241ee30
+template ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>();
+
+// Linux XP2 RVA 0x241ee70
+template IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInterface>();
+
+// Linux XP2 RVA 0x241eeb0
+template IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface>();
+
+// Linux XP2 RVA 0x241eef0
+template IUnitInterface* IModifierObject::TryQueryInterface<IUnitInterface>();
+
+// Linux XP2 RVA 0x2424af0
+template IProposedCombatInterface* IModifierObject::TryQueryInterface<IProposedCombatInterface>();
+
+// Linux XP2 RVA 0x2424c50
+template IReligionInterface* IModifierObject::TryQueryInterface<IReligionInterface>();
+
+// Linux XP2 RVA 0x2426cc0
+template IPlotInterface* IModifierObject::TryQueryInterface<IPlotInterface>();
+
+// Linux XP2 RVA 0x2426d20
+template IPlotYieldsInterface* IModifierObject::TryQueryInterface<IPlotYieldsInterface>();
+
+// Linux XP2 RVA 0x2427810
+template IUnitDeathInterface* IModifierObject::TryQueryInterface<IUnitDeathInterface>();
+
+// Linux XP2 RVA 0x2429290
+template ICombatResultsInterface* IModifierObject::TryQueryInterface<ICombatResultsInterface>();
+
+// Linux XP2 RVA 0x242acf0
+template IEmergencyInterface* IModifierObject::TryQueryInterface<IEmergencyInterface>();
+
+// Linux XP2 RVA 0x2be2280
+template IAllianceInterface* IModifierObject::TryQueryInterface<IAllianceInterface>();
 
 } // namespace GameEffects

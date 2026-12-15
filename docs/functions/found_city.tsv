@@ -38,11 +38,11 @@ rva	implementation	test	status	limits
 0x23edec0	GameEffects::Objects::PlotYields::QueryInterface	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Five GUID comparisons. PlotYields inherits ITeamInterface but does not expose its GUID. Verify rejection and reporting through MajorOpposingPlayers.
 0x23ee1e0	GameEffects::Objects::PlotYields::Equal	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
 0x23ee240	GameEffects::Objects::PlotYields::IsTemporary	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
-0x23ee250	GameEffects::Objects::PlotYields::EditGame	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live game from starting grants.
-0x23ee270	GameEffects::Objects::PlotYields::GetGame	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Live game from starting grants.
+0x23ee250	GameEffects::Objects::PlotYields::EditGame	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
+0x23ee270	GameEffects::Objects::PlotYields::GetGame	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Tail call to GameCore::Context::Globals. The simulator initializer is a separate binding.
 0x23ee290	GameEffects::Objects::PlotYields::EditPlotYields	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
 0x23ee2b0	GameEffects::Objects::PlotYields::GetPlotYields	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
-0x23ee2d0	GameEffects::Objects::PlotYields::GetPlot	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	-
+0x23ee2d0	GameEffects::Objects::PlotYields::GetPlot	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Borrowed terrain-backed plot. Geometry-only worlds resolve index and location separately and return null for the native plot pointer.
 0x23ee300	GameEffects::Objects::PlotYields::GetPlotIndex	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Returns -1 for an unbound map.
 0x23ee320	GameEffects::Objects::PlotYields::EditPlayer	tests/GameCore/City/Founding.cpp test_yield_interfaces	implemented	Current plot or improvement owner.
 0x23ee350	GameEffects::Objects::PlotYields::GetPlayerId	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-

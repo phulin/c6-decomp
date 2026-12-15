@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "EffectOwnerFixture.hpp"
 
@@ -8,7 +9,7 @@ int main() {
     using Key = Congress::EmergencyStore::Key;
     const Key key{0, 8, 13};
     GameEffects::Objects::Emergency object(f.objects, store, {world}, key);
-    check(object.GetEmergency() == key && object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, key)) &&
+    check(object.GetEmergency() == GameEffects::EmergencyReference{GameCore::PlayerTypes(0), GameCore::EmergencyTypes(8), 13} && object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, key)) &&
           !object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, {0, 8, 14})), "exact emergency key");
     f.game.player_to_index[0] = 0;
     check(int(object.GetPlayerId()) == 0 && object.EditPlayer() == &f.game.players[0] &&
@@ -38,13 +39,13 @@ int main() {
           object.GetCityComponentId() == f.city.GetComponentID(), "first plot resolves live city");
     std::swap(event.data.front(), event.data.back());
     missing();
-    check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
+    check(Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game, "bound game");
     check(object.GetTypeId().bytes.front() == 0x1b && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
     check(object.QueryInterface(GameEffects::IEmergencyInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::EmergencyInterface*>(&object), "Emergency interface");
+          static_cast<GameEffects::IEmergencyInterface*>(&object), "Emergency interface");
     check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::GameInterface*>(&object), "Game interface");
+          static_cast<GameEffects::IGameInterface*>(&object), "Game interface");
     check(object.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) ==
           static_cast<ev::PlayerInterface*>(&object), "Player interface");
     check(object.QueryInterface(GameEffects::ICityInterface::GetInterfaceTypeId(), true) ==

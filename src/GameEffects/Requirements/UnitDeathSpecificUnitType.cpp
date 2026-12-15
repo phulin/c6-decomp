@@ -20,9 +20,10 @@ UnitDeathSpecificUnitType::~UnitDeathSpecificUnitType() = default;
 bool UnitDeathSpecificUnitType::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
     const auto args = data_.Arguments(parameters);
     const auto type = data_.UnitType(args);
-    auto* death = dynamic_cast<Simulation::Modifiers::Events::UnitDeathInterface*>(data_.Resolve(GetSubject()).get());
+    const auto subject = data_.Resolve(GetSubject());
+    auto* death = subject ? subject->TryQueryInterface<GameEffects::IUnitDeathInterface>() : nullptr;
     if (!death) return false;
-    SetState(type != -1 && death->GetVictimUnitType() == type
+    SetState(type != -1 && death->GetVictimUnitType() == GameCore::UnitTypes(type)
         ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }

@@ -1,6 +1,5 @@
 #include "GameEffects/Collections/Trade.hpp"
-#include "GameEffects/Objects/Alliance.hpp"
-#include "GameEffects/Objects/Emergency.hpp"
+#include "DiplomaticSubjects.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 
 #include <iostream>
@@ -18,17 +17,8 @@ void check(bool ok, const char* reason) {
 
 Object object(Id id) { return std::make_shared<GameEffects::Objects::ModifierObject>(id); }
 
-struct AllianceSubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::AllianceInterface {
-    AllianceSubject(Id instance, col::AllianceReference alliance) : GameEffects::Objects::ModifierObject{instance}, alliance{alliance} {}
-    col::AllianceReference GetAlliance() const override { return alliance; }
-    col::AllianceReference alliance;
-};
-
-struct EmergencySubject final : GameEffects::Objects::ModifierObject, Simulation::Modifiers::Events::EmergencyInterface {
-    EmergencySubject(Id instance, Simulation::Congress::EmergencyStore::Key key) : GameEffects::Objects::ModifierObject{instance}, key{key} {}
-    Simulation::Congress::EmergencyStore::Key GetEmergency() const override { return key; }
-    Simulation::Congress::EmergencyStore::Key key;
-};
+using Simulation::Test::AllianceSubject;
+using Simulation::Test::EmergencySubject;
 
 struct Fixture {
     GameCore::Map::IInstance map{9, 5, true, false};

@@ -73,14 +73,6 @@ using BeliefReference = std::pair<Id, ReligionReference>;
 
 using PlayerInterface = GameEffects::IPlayerInterface;
 
-struct BeliefInterface : ObjectInterface {
-    virtual BeliefReference GetBelief() const = 0;
-};
-
-struct ReligionInterface : ObjectInterface {
-    virtual ReligionReference GetReligion() const = 0;
-};
-
 using UnitInterface = GameEffects::IUnitInterface;
 
 struct ImprovementInterface : ObjectInterface {
@@ -93,7 +85,8 @@ struct ImprovementInterface : ObjectInterface {
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23ed590
-struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface {
+struct Player final : ModifierObject, IPlayerInterface, ITeamInterface, IGameInterface,
+        Simulation::Modifiers::Events::GameContext {
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetPlayerSubType() const;
     Simulation::Modifiers::Id GetPlayerSubValue() const;
@@ -103,9 +96,10 @@ struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterfa
     Simulation::Modifiers::Object GetPrimaryObject() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::TeamTypes GetTeam() const override;
     const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
@@ -129,12 +123,13 @@ public:
 };
 
 // Linux XP2 RVA 0x23f0cc0
-struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface {
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+struct Unit final : ModifierObject, IUnitInterface, IPlayerInterface, IPlotInterface, ITeamInterface,
+        IGameInterface, Simulation::Modifiers::Events::GameContext {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetUnitSubType() const;
     Simulation::Modifiers::Id GetUnitSubValue() const;
-    bool IsFixedLocation() const;
+    bool IsFixedLocation() const override;
     Unit(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::Unit*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -142,13 +137,15 @@ struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface
     const Simulation::Modifiers::Events::Unit* GetUnit() const override;
     Simulation::Modifiers::Events::Component GetUnitComponentId() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::TeamTypes GetTeam() const override;
     const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
     Simulation::Modifiers::Events::Unit* EditUnit() override;
@@ -183,13 +180,13 @@ using CityInterface = GameEffects::ICityInterface;
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e8ea0
-struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface,
-        Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+struct City final : ModifierObject, ICityInterface, IPlayerInterface, IPlotInterface, ITeamInterface,
+        IGameInterface, Simulation::Modifiers::Events::GameContext {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetCitySubType() const;
     Simulation::Modifiers::Id GetCitySubValue() const;
-    bool IsFixedLocation() const;
+    bool IsFixedLocation() const override;
     City(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::City*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -197,14 +194,16 @@ struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     const Simulation::Modifiers::Events::City* GetCity() const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
     Simulation::Modifiers::Events::City* EditCity() override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::TeamTypes GetTeam() const override;
     const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
 
@@ -227,13 +226,13 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
-struct District final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface,
-        Simulation::Modifiers::Events::PlotInterface, IDistrictInterface, Simulation::Modifiers::Events::CityInterface {
+struct District final : ModifierObject, IDistrictInterface, ICityInterface, IPlayerInterface,
+        IPlotInterface, ITeamInterface, IGameInterface, Simulation::Modifiers::Events::GameContext {
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetDistrictSubType() const;
     Simulation::Modifiers::Id GetDistrictSubValue() const;
     Simulation::Modifiers::Events::Component GetDistrictComponentId() const override;
-    bool IsFixedLocation() const;
+    bool IsFixedLocation() const override;
     District(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::District*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
@@ -241,17 +240,19 @@ struct District final : ModifierObject, Simulation::Modifiers::Events::GameInter
     const Simulation::Modifiers::Events::District* GetDistrict() const override;
     const Simulation::Modifiers::Events::City* GetCity() const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     Simulation::Modifiers::Events::District* EditDistrict() override;
     Simulation::Modifiers::Events::City* EditCity() override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::TeamTypes GetTeam() const override;
     const GameCore::Player::List* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
 
@@ -276,16 +277,18 @@ public:
 };
 
 // Linux XP2 RVA 0x23e86b0
-struct Belief final : ModifierObject, Simulation::Modifiers::Events::BeliefInterface, Simulation::Modifiers::Events::ReligionInterface, Simulation::Modifiers::Events::GameInterface {
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+struct Belief final : ModifierObject, IBeliefInterface, IReligionInterface, IGameInterface,
+        Simulation::Modifiers::Events::GameContext {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
     Belief(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Events::BeliefReference value);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
-    Simulation::Modifiers::Events::BeliefReference GetBelief() const override;
-    Simulation::Modifiers::Events::ReligionReference GetReligion() const override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    const GameEffects::BeliefReference GetBelief() const override;
+    const GameEffects::ReligionReference GetReligion() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
 
     Simulation::Modifiers::Id belief, player, religion;
     Simulation::Modifiers::Events::Objects& objects;
@@ -305,26 +308,29 @@ public:
 };
 
 // Linux XP2 RVA 0x23ec980
-struct Improvement final : ModifierObject, Simulation::Modifiers::Events::ImprovementInterface, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface,
-        Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+struct Improvement final : ModifierObject, ICityInterface,
+        Simulation::Modifiers::Events::ImprovementInterface, IPlotInterface, IPlayerInterface,
+        ITeamInterface, IGameInterface, Simulation::Modifiers::Events::GameContext {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetImprovement() const override;
-    bool IsFixedLocation() const;
+    bool IsFixedLocation() const override;
     Improvement(Simulation::Modifiers::Events::Objects& objects, const GameEffects::ImprovementReference& reference);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     Simulation::Modifiers::Events::Component GetCityComponentId() const override;
     Simulation::Modifiers::Events::City* EditCity() override;
     const Simulation::Modifiers::Events::City* GetCity() const override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;
     GameCore::TeamTypes GetTeam() const override;
     const GameCore::Player::List* GetTeamPlayers() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
 
@@ -346,15 +352,17 @@ public:
 };
 
 // Linux XP2 RVA 0x23ef800
-struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface, GameEffects::ITeamInterface, Simulation::Modifiers::Events::PlayerInterface {
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+struct Team final : ModifierObject, IPlayerInterface, ITeamInterface, IGameInterface,
+        Simulation::Modifiers::Events::GameContext {
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     Team(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id team);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject&) const override;
     bool IsTemporary() const;
     GameCore::TeamTypes GetTeam() const override;
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;

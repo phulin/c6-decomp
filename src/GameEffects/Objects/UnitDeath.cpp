@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "GameCore/Combat/Ranged.hpp"
@@ -40,7 +41,7 @@ UnitDeath::UnitDeath(Simulation::Modifiers::Events::Objects& objects, const Game
     const auto& unit = results->GetUnit(victim)->xp.state.unit;
     victim_unit = unit.GetType();
     victim_player = unit.GetOwner();
-    turn = GetGame()->GetCurrentGameTurn();
+    turn = GetInitializer()->GetCurrentGameTurn();
     location = results->GetLocation();
 }
 
@@ -51,10 +52,10 @@ Simulation::Modifiers::ObjectTypeId UnitDeath::GetTypeId() const {
 
 // Linux XP2 RVA 0x2373530
 Simulation::Modifiers::Events::ObjectInterface* UnitDeath::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
-    if (type == GameEffects::IUnitDeathInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::UnitDeathInterface*>(this);
-    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::RandomInterface*>(this);
+    if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IPlotInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
+    if (type == GameEffects::IUnitDeathInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IUnitDeathInterface*>(this);
+    if (type == GameEffects::IRandomInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IRandomInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }
@@ -76,19 +77,25 @@ bool UnitDeath::Equal(const ModifierObject& other) const {
 }
 
 // Linux XP2 RVA 0x2373890
-Simulation::Modifiers::Events::Game* UnitDeath::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* UnitDeath::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* UnitDeath::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x2373460
-const Simulation::Modifiers::Events::Game* UnitDeath::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* UnitDeath::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23738c0
-const GameCore::Map::IInstance::Plot* UnitDeath::GetPlot() const {
+GameEffects::PlotReference UnitDeath::GetPlot() const {
+    return Simulation::Modifiers::Events::BorrowPlot(GetInitializer(), GeometryPlot());
+}
+
+const GameCore::Map::IInstance::Plot* UnitDeath::GeometryPlot() const {
     return objects.plots.map.GetPlot(location);
 }
 
 // Linux XP2 RVA 0x23738f0
 Simulation::Modifiers::Id UnitDeath::GetPlotIndex() const {
-    const auto* plot = GetPlot();
+    const auto* plot = GeometryPlot();
     return plot ? plot->GetIndex(objects.plots.map) : -1;
 }
 
@@ -99,19 +106,19 @@ Simulation::PlotCoord UnitDeath::GetPlotLocation() const { return location; }
 bool UnitDeath::IsFixedLocation() const { return true; }
 
 // Linux XP2 RVA 0x2434ed0
-Simulation::Modifiers::Id UnitDeath::GetVictimUnitType() const { return victim_unit; }
+GameCore::UnitTypes UnitDeath::GetVictimUnitType() const { return GameCore::UnitTypes(victim_unit); }
 
 // Linux XP2 RVA 0x2434ee0
-Simulation::Modifiers::Id UnitDeath::GetVictimPlayerType() const { return victim_player; }
+GameCore::PlayerTypes UnitDeath::GetVictimPlayerType() const { return GameCore::PlayerTypes(victim_player); }
 
 // Linux XP2 RVA 0x2434ef0
-Simulation::Modifiers::Id UnitDeath::GetKillerUnitType() const { return killer_unit; }
+GameCore::UnitTypes UnitDeath::GetKillerUnitType() const { return GameCore::UnitTypes(killer_unit); }
 
 // Linux XP2 RVA 0x2434f00
-Simulation::Modifiers::Id UnitDeath::GetKillerDistrictType() const { return killer_district; }
+GameCore::DistrictTypes UnitDeath::GetKillerDistrictType() const { return GameCore::DistrictTypes(killer_district); }
 
 // Linux XP2 RVA 0x2434f10
-Simulation::Modifiers::Id UnitDeath::GetKillerPlayerType() const { return killer_player; }
+GameCore::PlayerTypes UnitDeath::GetKillerPlayerType() const { return GameCore::PlayerTypes(killer_player); }
 
 // Linux XP2 RVA 0x2434f20
 Simulation::Modifiers::Id UnitDeath::GetTurnOfDeath() const { return turn; }

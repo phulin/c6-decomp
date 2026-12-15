@@ -50,8 +50,8 @@ Id PlotEvents::UnitType(const GameEffects::ArgumentProcessor& args) const {
     return args.TryGetValue("UnitType", type) ? Grants().FindIndex(type.c_str()) : -1;
 }
 
-City* PlotEvents::OwningCity(const PlotInterface& view) const {
-    const auto* plot = view.GetPlot();
+City* PlotEvents::OwningCity(const GameEffects::IPlotInterface& view) const {
+    const auto* plot = objects.plots.map.GetPlot(view.GetPlotIndex());
     if (!plot) return nullptr;
     return objects.FindCity(TeleportOperations::GetOwningCity(objects.plots.plots.at(plot->index)));
 }
@@ -65,7 +65,7 @@ Id PlotEvents::Scale(Id value, Hash type) const {
 bool PlotEvents::Spawn(const Object& context, const Object& subject, Id type, bool unique,
                        bool alternative, std::optional<Id> population_cost) const {
     auto* owner = dynamic_cast<PlayerInterface*>(context.get());
-    auto* plot = dynamic_cast<PlotInterface*>(subject.get());
+    auto* plot = subject ? subject->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
     if (!owner || !plot || !owner->GetPlayer()) return false;
     const auto id = owner->GetPlayer()->GetID();
     auto& grants = Grants();

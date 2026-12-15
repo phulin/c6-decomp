@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "CombatEventFixture.hpp"
 
@@ -6,14 +7,14 @@ int main() {
     f.gameplay.Reset(456);
     GameCore::Random expected = f.gameplay;
     GameEffects::Objects::UnitDeath empty(f.objects, nullptr, -1);
-    check(!f.gameplay.calls && !empty.GetPlot() && empty.GetPlotIndex() == -1 &&
+    check(!f.gameplay.calls && !empty.GeometryPlot() && empty.GetPlotIndex() == -1 &&
           empty.GetPlotLocation() == PlotCoord::Default() && empty.GetTurnOfDeath() == -1 &&
-          empty.GetVictimPlayerType() == -1 && empty.GetVictimUnitType() == -1, "null results skip rolls");
+          empty.GetVictimPlayerType() == GameCore::PlayerTypes(-1) && empty.GetVictimUnitType() == GameCore::UnitTypes(-1), "null results skip rolls");
     GameCore::Unit::Instance other{2, 17, 9};
     Participant attacker(f, f.unit), defender(f, other);
     GameCore::Combat::Results results(&attacker.actor, &defender.actor, nullptr, f.p.location);
     GameEffects::Objects::UnitDeath surviving(f.objects, &results, 0);
-    check(surviving.GetTurnOfDeath() == -1 && !surviving.GetPlot() && surviving.GetKillerPlayerType() == -1 &&
+    check(surviving.GetTurnOfDeath() == -1 && !surviving.GeometryPlot() && surviving.GetKillerPlayerType() == GameCore::PlayerTypes(-1) &&
           f.gameplay.calls == 3, "no delayed death still consumes rolls");
     for (int i = 0; i < 3; ++i) check(surviving.GetRandomValue(i) == expected.Get(100), "survivor rolls");
 
@@ -26,24 +27,24 @@ int main() {
     f.processor.turn = 69;
     results.SetLocation({2, 3});
     f.unit.operations.delayed_death = true;
-    check(object.GetGame() == &f.game && object.EditGame() == &f.game && object.GetTurnOfDeath() == 68 &&
-          object.GetPlotLocation() == f.p.location && object.GetPlot() == &f.p &&
+    check(Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game && object.GetTurnOfDeath() == 68 &&
+          object.GetPlotLocation() == f.p.location && object.GeometryPlot() == &f.p &&
           object.GetPlotIndex() == f.p.index && object.IsFixedLocation(), "snapshot retains turn and location");
-    check(object.GetVictimUnitType() == 17 && object.GetVictimPlayerType() == 2 &&
-          object.GetKillerUnitType() == 3 && object.GetKillerPlayerType() == 0 &&
-          object.GetKillerDistrictType() == -1, "defender killed by attacking unit");
+    check(object.GetVictimUnitType() == GameCore::UnitTypes(17) && object.GetVictimPlayerType() == GameCore::PlayerTypes(2) &&
+          object.GetKillerUnitType() == GameCore::UnitTypes(3) && object.GetKillerPlayerType() == GameCore::PlayerTypes(0) &&
+          object.GetKillerDistrictType() == GameCore::DistrictTypes(-1), "defender killed by attacking unit");
     check(!object.IsTemporary() && !object.temporary && object.GetTypeId().bytes.front() == 0x40 &&
           empty.Less(surviving) && !object.Less(empty) && !empty.Equal(object), "signed death ID");
     auto first = ev::MakeObject(f.objects, &results, 7);
     auto* both = dynamic_cast<GameEffects::Objects::UnitDeath*>(first.get());
-    check(both && both->GetVictimUnitType() == 3 && both->GetKillerUnitType() == 17 &&
+    check(both && both->GetVictimUnitType() == GameCore::UnitTypes(3) && both->GetKillerUnitType() == GameCore::UnitTypes(17) &&
           both->GetTurnOfDeath() == 69 && both->Equal(object), "attacker death takes precedence");
     results.SetUnit(RangedOperations::Slot::defender, nullptr);
     auto same = ev::MakeObject(f.objects, &results, 7);
     check(same == first && first->GetInstanceId() > 0 && f.gameplay.calls == 12, "rolls precede ID sharing");
     GameEffects::Objects::UnitDeath alone(f.objects, &results, 8);
-    check(alone.GetVictimPlayerType() == 0 && alone.GetKillerPlayerType() == -1 &&
-          alone.GetKillerUnitType() == -1 && alone.GetKillerDistrictType() == -1, "absent killer");
+    check(alone.GetVictimPlayerType() == GameCore::PlayerTypes(0) && alone.GetKillerPlayerType() == GameCore::PlayerTypes(-1) &&
+          alone.GetKillerUnitType() == GameCore::UnitTypes(-1) && alone.GetKillerDistrictType() == GameCore::DistrictTypes(-1), "absent killer");
 
     DistrictEffects effects;
     int hp = 0, wall = 0;
@@ -52,22 +53,22 @@ int main() {
     RangedOperations::District district{site, damage, effects};
     results.SetDistrict(RangedOperations::Slot::defender, &district);
     GameEffects::Objects::UnitDeath defense(f.objects, &results, 9);
-    check(defense.GetKillerDistrictType() == 5 && defense.GetKillerPlayerType() == 0 &&
-          defense.GetKillerUnitType() == -1, "defending district");
+    check(defense.GetKillerDistrictType() == GameCore::DistrictTypes(5) && defense.GetKillerPlayerType() == GameCore::PlayerTypes(0) &&
+          defense.GetKillerUnitType() == GameCore::UnitTypes(-1), "defending district");
     results.SetUnit(RangedOperations::Slot::attacker, nullptr);
     results.SetDistrict(RangedOperations::Slot::attacker, &district);
     results.SetUnit(RangedOperations::Slot::defender, &defender.actor);
     GameEffects::Objects::UnitDeath strike(f.objects, &results, 10);
-    check(strike.GetKillerDistrictType() == 5 && strike.GetVictimUnitType() == 17 &&
-          strike.GetKillerPlayerType() == 0 && strike.GetVictimPlayerType() == 2, "attacking district");
+    check(strike.GetKillerDistrictType() == GameCore::DistrictTypes(5) && strike.GetVictimUnitType() == GameCore::UnitTypes(17) &&
+          strike.GetKillerPlayerType() == GameCore::PlayerTypes(0) && strike.GetVictimPlayerType() == GameCore::PlayerTypes(2), "attacking district");
     check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::GameInterface*>(&object), "Game interface");
+          static_cast<GameEffects::IGameInterface*>(&object), "Game interface");
     check(object.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::PlotInterface*>(&object), "Plot interface");
+          static_cast<GameEffects::IPlotInterface*>(&object), "Plot interface");
     check(object.QueryInterface(GameEffects::IRandomInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::RandomInterface*>(&object), "Random interface");
+          static_cast<GameEffects::IRandomInterface*>(&object), "Random interface");
     check(object.QueryInterface(GameEffects::IUnitDeathInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::UnitDeathInterface*>(&object), "UnitDeath interface");
+          static_cast<GameEffects::IUnitDeathInterface*>(&object), "UnitDeath interface");
     int reports = 0;
     f.objects.unsupported_interface = [&](const auto& owner, auto type) {
         check(&owner == &object && type == object.GetTypeId(), "unsupported interface details");

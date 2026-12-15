@@ -1,3 +1,5 @@
+#include "ModifierObjectViews.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Effects/AdjustUnitMaxLevel.hpp"
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 #include "GameCore/Definition/UnitPromotion.hpp"
@@ -306,9 +308,9 @@ void live_owners() {
     ev::BeliefReference value{12, {1, 19}};
     GameEffects::Objects::Belief belief(o, value);
     value.second = {4, 2};
-    check(belief.GetBelief() == ev::BeliefReference{12, {1, 19}} &&
-          belief.GetReligion() == ev::ReligionReference{1, 19} &&
-          belief.EditGame() == &f.game && belief.GetGame() == &f.game, "belief copies religion key");
+    check(belief.GetBelief() == GameEffects::BeliefReference{GameCore::BeliefTypes(12), {GameCore::PlayerTypes(1), GameCore::ReligionTypes(19)}} &&
+          belief.GetReligion() == GameEffects::ReligionReference{GameCore::PlayerTypes(1), GameCore::ReligionTypes(19)} &&
+          Simulation::Test::UsesCurrentGame(belief) && belief.GetInitializer() == &f.game, "belief copies religion key");
 
     auto foreign = f.city.GetComponentID();
     foreign.SetOwner(8);
@@ -324,7 +326,7 @@ void live_owners() {
           district.EditDistrict() == f.district.native && district.EditCity() == &f.city, "mutable owners");
 
     auto owner = [&](auto& subject) {
-        check(subject.EditGame() == &f.game && subject.GetGame() == &f.game &&
+        check(Simulation::Test::UsesCurrentGame(subject) && subject.GetInitializer() == &f.game &&
               int(subject.GetPlayerId()) == 0 && subject.GetPlayer() == &f.game.players[0] &&
               subject.EditPlayer() == &f.game.players[0] && subject.GetTeam() == GameCore::TeamTypes(7) &&
               subject.GetTeamPlayers() == &members, "owner and team roster");
@@ -336,8 +338,12 @@ void live_owners() {
     owner(improvement);
     owner(team);
 
-    auto plot = [](auto& subject, const GameCore::Map::IInstance::Plot* expected) {
-        check(subject.GetPlot() == expected && subject.GetPlotIndex() == (expected ? expected->index : -1) &&
+    GameCore::Map::Instance terrain(f.map, f.b);
+    check(!unit.GetPlot(), "geometry alone has no terrain instance");
+    f.game.map_instance = &terrain;
+    auto plot = [&](auto& subject, const GameCore::Map::IInstance::Plot* expected) {
+        check(subject.GetPlot() == (expected ? terrain.BorrowPlot(expected->index) : nullptr) &&
+              subject.GeometryPlot() == expected && subject.GetPlotIndex() == (expected ? expected->index : -1) &&
               subject.GetPlotLocation() == (expected ? expected->location : PlotCoord::Default()), "plot lookup");
     };
     plot(city, &f.p);
@@ -381,6 +387,8 @@ void live_owners() {
     plot(city, nullptr);
     plot(district, nullptr);
     plot(improvement, &f.p);
+    f.game.map_instance = nullptr;
+    check(!improvement.GetPlot(), "terrain binding released");
 }
 
 void interface_queries() {
@@ -451,15 +459,15 @@ void interface_queries() {
     auto shared = [&](auto& subject) {
         check(subject.QueryInterface(player_id, true) == static_cast<ev::PlayerInterface*>(&subject) &&
               subject.QueryInterface(team_id, true) == static_cast<GameEffects::ITeamInterface*>(&subject) &&
-              subject.QueryInterface(game_id, true) == static_cast<ev::GameInterface*>(&subject),
+              subject.QueryInterface(game_id, true) == static_cast<GameEffects::IGameInterface*>(&subject),
               "player, team and game views");
     };
     check(belief.QueryInterface(id(0x447d2b48dc58ee60, 0x69a17ca623e6dfb9), true) ==
-          static_cast<ev::BeliefInterface*>(&belief), "Belief Belief");
+          static_cast<GameEffects::IBeliefInterface*>(&belief), "Belief Belief");
     check(belief.QueryInterface(id(0x45a4e3945fc363c4, 0x98a208353ded3fa4), true) ==
-          static_cast<ev::ReligionInterface*>(&belief), "Belief Religion");
+          static_cast<GameEffects::IReligionInterface*>(&belief), "Belief Religion");
     check(belief.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
-          static_cast<ev::GameInterface*>(&belief), "Belief Game");
+          static_cast<GameEffects::IGameInterface*>(&belief), "Belief Game");
     check(!belief.QueryInterface(belief.GetTypeId(), false), "Belief unsupported");
     check(belief.IsTemporary() == false, "Belief IsTemporary");
     check(city.QueryInterface(id(0x42451e7fde7bb784, 0x64cbf0027251d595), true) ==
@@ -467,11 +475,11 @@ void interface_queries() {
     check(city.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
           static_cast<ev::PlayerInterface*>(&city), "City Player");
     check(city.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
-          static_cast<ev::PlotInterface*>(&city), "City Plot");
+          static_cast<GameEffects::IPlotInterface*>(&city), "City Plot");
     check(city.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
           static_cast<GameEffects::ITeamInterface*>(&city), "City Team");
     check(city.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
-          static_cast<ev::GameInterface*>(&city), "City Game");
+          static_cast<GameEffects::IGameInterface*>(&city), "City Game");
     check(!city.QueryInterface(city.GetTypeId(), false), "City unsupported");
     check(city.IsTemporary() == false, "City IsTemporary");
     check(city.GetCitySubType() == 3, "City GetCitySubType");
@@ -485,7 +493,7 @@ void interface_queries() {
     check(improvement.QueryInterface(id(0x4b5d70aab9ce0f3a, 0xd61d859616313080), true) ==
           static_cast<ev::ImprovementInterface*>(&improvement), "Improvement Improvement");
     check(improvement.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
-          static_cast<ev::PlotInterface*>(&improvement), "Improvement Plot");
+          static_cast<GameEffects::IPlotInterface*>(&improvement), "Improvement Plot");
     check(improvement.QueryInterface(id(0x42451e7fde7bb784, 0x64cbf0027251d595), true) ==
           static_cast<ev::CityInterface*>(&improvement), "Improvement City");
     check(improvement.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
@@ -493,7 +501,7 @@ void interface_queries() {
     check(improvement.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
           static_cast<GameEffects::ITeamInterface*>(&improvement), "Improvement Team");
     check(improvement.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
-          static_cast<ev::GameInterface*>(&improvement), "Improvement Game");
+          static_cast<GameEffects::IGameInterface*>(&improvement), "Improvement Game");
     check(!improvement.QueryInterface(improvement.GetTypeId(), false), "Improvement unsupported");
     check(improvement.IsTemporary() == false, "Improvement IsTemporary");
     check(improvement.GetImprovement() == 4, "Improvement GetImprovement");
@@ -506,18 +514,18 @@ void interface_queries() {
     check(team.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
           static_cast<ev::PlayerInterface*>(&team), "Team Player");
     check(team.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
-          static_cast<ev::GameInterface*>(&team), "Team Game");
+          static_cast<GameEffects::IGameInterface*>(&team), "Team Game");
     check(!team.QueryInterface(team.GetTypeId(), false), "Team unsupported");
     check(unit.QueryInterface(id(0x4fa50054b3df7354, 0x9fda04774c322394), true) ==
           static_cast<ev::UnitInterface*>(&unit), "Unit Unit");
     check(unit.QueryInterface(id(0x44aef4223bca4c49, 0x3afdce3e7b85108a), true) ==
           static_cast<ev::PlayerInterface*>(&unit), "Unit Player");
     check(unit.QueryInterface(id(0x43af121db653a88b, 0x849fd3a2ad2e1789), true) ==
-          static_cast<ev::PlotInterface*>(&unit), "Unit Plot");
+          static_cast<GameEffects::IPlotInterface*>(&unit), "Unit Plot");
     check(unit.QueryInterface(id(0x4f447dba211ebd46, 0x69d500c7e42cd883), true) ==
           static_cast<GameEffects::ITeamInterface*>(&unit), "Unit Team");
     check(unit.QueryInterface(id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5), true) ==
-          static_cast<ev::GameInterface*>(&unit), "Unit Game");
+          static_cast<GameEffects::IGameInterface*>(&unit), "Unit Game");
     check(!unit.QueryInterface(unit.GetTypeId(), false), "Unit unsupported");
     check(unit.IsTemporary() == false, "Unit IsTemporary");
     check(unit.GetUnitSubType() == 3, "Unit GetUnitSubType");
@@ -529,7 +537,7 @@ void interface_queries() {
     shared(district);
     check(district.QueryInterface(city_id, true) == static_cast<ev::CityInterface*>(&district) &&
           district.QueryInterface(district_id, true) == static_cast<GameEffects::IDistrictInterface*>(&district) &&
-          district.QueryInterface(plot_id, true) == static_cast<ev::PlotInterface*>(&district),
+          district.QueryInterface(plot_id, true) == static_cast<GameEffects::IPlotInterface*>(&district),
           "district-specific views");
     check(!player.QueryInterface(city_id, false) && !district.QueryInterface({}, false) && reports.empty(),
           "quiet unsupported queries");

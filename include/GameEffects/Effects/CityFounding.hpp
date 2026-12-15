@@ -120,29 +120,20 @@ private:
 
 } // namespace GameEffects
 
-namespace Simulation::FoundCity {
-
-struct PlotYieldInterface : Modifiers::Events::ObjectInterface {
-    virtual GameEffects::PlotYieldData& EditPlotYields() = 0;
-    virtual const GameEffects::PlotYieldData& GetPlotYields() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // The original city argument and the current owning city can differ.
-struct PlotYields final : ModifierObject, GameEffects::ITeamInterface, Simulation::Modifiers::Events::GameInterface,
-        Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface,
-        Simulation::Modifiers::Events::CityInterface, Simulation::FoundCity::PlotYieldInterface {
+struct PlotYields final : ModifierObject, ICityInterface, IGameInterface, IPlayerInterface, IPlotInterface,
+        IPlotYieldsInterface, ITeamInterface, Simulation::Modifiers::Events::GameContext {
     PlotYields(GameCore::City::Placement&, Simulation::FoundCity::Id plot, const GameCore::City::Instance* city, Simulation::FoundCity::Id improvement);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     [[nodiscard]] bool IsTemporary() const;
-    [[nodiscard]] bool IsFixedLocation() const;
+    [[nodiscard]] bool IsFixedLocation() const override;
     bool Equal(const ModifierObject&) const override;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report);
-    Simulation::Initialization::Initializer* EditGame() override;
-    const Simulation::Initialization::Initializer* GetGame() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::Player::Instance* EditPlayer() override;
     const GameCore::Player::Instance* GetPlayer() const override;
     [[nodiscard]] GameCore::PlayerTypes GetPlayerId() const override;
@@ -150,7 +141,8 @@ struct PlotYields final : ModifierObject, GameEffects::ITeamInterface, Simulatio
     [[nodiscard]] const GameCore::Player::List* GetTeamPlayers() const override;
     GameEffects::PlotYieldData& EditPlotYields() override;
     const GameEffects::PlotYieldData& GetPlotYields() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::FoundCity::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
     GameCore::City::Instance* EditCity() override;

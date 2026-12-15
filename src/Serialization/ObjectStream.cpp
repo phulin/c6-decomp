@@ -93,10 +93,10 @@ ComponentRecord read_component(In& in) {
 // Linux XP2 RVA 0x23e84c0
 Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Alliance>& object, const Alliances& rows) const {
     wire::Write(out, 1u);
-    const auto key = object->GetAlliance();
-    WritePlayerID(out, key.first);
-    WritePlayerID(out, key.second);
-    return write_alliance(out, key.type, rows);
+    const auto [first, second, type] = object->GetAlliance();
+    WritePlayerID(out, int(first));
+    WritePlayerID(out, int(second));
+    return write_alliance(out, int(type), rows);
 }
 
 // Linux XP2 RVA 0x23e8520
@@ -116,9 +116,9 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::B
     wire::Write(out, 1u);
     const auto belief = object->GetBelief();
     const auto [player, religion] = object->GetReligion();
-    Serialization::WriteIndexToHash(out, belief.first, beliefs);
-    WritePlayerID(out, player);
-    return write_religion(out, religion, religions);
+    Serialization::WriteIndexToHash(out, int(std::get<0>(belief)), beliefs);
+    WritePlayerID(out, int(player));
+    return write_religion(out, int(religion), religions);
 }
 
 // Linux XP2 RVA 0x23e8c70
@@ -137,8 +137,8 @@ In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Belief>& ob
 Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Emergency>& object, const Emergencies& rows) const {
     wire::Write(out, 1u);
     const auto [target, type, start] = object->GetEmergency();
-    WritePlayerID(out, target);
-    write_emergency(out, type, rows);
+    WritePlayerID(out, int(target));
+    write_emergency(out, int(type), rows);
     return wire::Write(out, start);
 }
 
@@ -282,16 +282,10 @@ In& read_city(In& in, GameCore::Player::CityID& city) {
     return in;
 }
 
-void write_endpoint(Out& out, Trade::CityID endpoint) {
-    GameCore::Player::CityID city;
-    city.Set(endpoint.owner, endpoint.id);
-    write_city(out, city);
-}
-
-Out& write_route(Out& out, const TradeRouteInterface& route) {
+Out& write_route(Out& out, const GameEffects::ITradeRouteInterface& route) {
     wire::Write(out, 1u);
-    write_endpoint(out, route.GetOriginCity());
-    write_endpoint(out, route.GetDestinationCity());
+    write_city(out, route.GetOriginCity());
+    write_city(out, route.GetDestinationCity());
     return out;
 }
 
@@ -332,7 +326,7 @@ In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::TradeRoute>
 // Linux XP2 RVA 0x23ed1f0
 Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Improvement>& object,
                          const UnitOperations::Improvements& rows) const {
-    const auto* plot = object->GetPlot();
+    const auto* plot = object->GeometryPlot();
     const auto type = object->GetImprovement();
     wire::Write(out, 3u);
     wire::Write(out, plot ? plot->GetIndex(objects.plots.map) : -1);

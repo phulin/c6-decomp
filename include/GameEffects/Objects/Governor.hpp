@@ -10,10 +10,9 @@ namespace GameEffects::Objects {
 
 // Governor and city IDs each have a fixed component type at this boundary.
 // Linux XP2 RVA 0x23ebc00
-class Governor final : public ModifierObject, public IGovernorInterface,
-        public GameEffects::ICityInterface, public Simulation::Modifiers::Events::GameInterface,
-        public Simulation::Modifiers::Events::PlayerInterface, public GameEffects::ITeamInterface,
-        public Simulation::Modifiers::Events::PlotInterface {
+class Governor final : public ModifierObject, public IGovernorInterface, public ICityInterface,
+        public IGameInterface, public IPlayerInterface, public IPlotInterface, public ITeamInterface,
+        public Simulation::Modifiers::Events::GameContext {
 public:
     Governor(GameCore::Player::Governors& manager, const GameCore::Governor::Instance* governor, Simulation::Governors::Int subtype, Simulation::Governors::Int subvalue);
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report) override;
@@ -28,8 +27,9 @@ public:
     Simulation::Governors::Int GetGovernorSubType() const;
     Simulation::Governors::Int GetGovernorSubValue() const;
     GameCore::PlayerTypes GetPlayerId() const override;
-    Simulation::Initialization::Initializer* EditGame() override;
-    const Simulation::Initialization::Initializer* GetGame() const override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
     GameCore::Player::Instance* EditPlayer() override;
     const GameCore::Player::Instance* GetPlayer() const override;
     GameCore::TeamTypes GetTeam() const override;
@@ -38,8 +38,9 @@ public:
     GameCore::Player::ComponentID GetGovernorComponentId() const override;
     GameCore::Player::ComponentID GetCityComponentId() const override;
     bool IsTemporary() const;
-    bool IsFixedLocation() const;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    bool IsFixedLocation() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Governors::Int GetPlotIndex() const override;
 
     GameCore::Player::Governors& manager;

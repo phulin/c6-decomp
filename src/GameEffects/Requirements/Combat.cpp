@@ -218,9 +218,8 @@ bool CombatTypeMatches::OnInitialize(const Simulation::Requirements::Parameters&
     const GameEffects::ArgumentProcessor arguments(p.definition->GetArguments(), owner);
     const auto type = GameCore::Utilities::MakeHash(arguments.GetStringValue("CombatType", "").c_str());
     const auto subject = std::const_pointer_cast<GameEffects::IModifierObject>(p.subject);
-    auto* queried = subject ? subject->QueryInterface(
-        GameEffects::IProposedCombatInterface::GetInterfaceTypeId(), true) : nullptr;
-    const auto* proposal = queried ? &static_cast<Simulation::Combat::ProposedCombatInterface*>(queried)->GetCombat() : nullptr;
+    auto* queried = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
+    const auto* proposal = queried ? queried->GetCombat() : nullptr;
     SetState(Simulation::Requirements::constant(proposal && std::uint32_t(proposal->type) == type));
     return true;
 }

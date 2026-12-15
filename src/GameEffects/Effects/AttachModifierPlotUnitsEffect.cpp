@@ -40,7 +40,7 @@ bool AttachModifierPlotUnitsEffect::Initialize(const mod::Definition& definition
 
 // Linux XP2 RVA 0x23ab480
 bool AttachModifierPlotUnitsEffect::Apply(const mod::Object& object) {
-    const auto* plot = dynamic_cast<const mod::Events::PlotInterface*>(object.get());
+    const auto* plot = object ? object->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
     const auto* map = data_.grants.game.map;
     if (!plot || !system_ || !plot->GetPlotLocation().IsValid() || !map) return false;
 

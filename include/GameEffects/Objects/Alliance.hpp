@@ -2,31 +2,24 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
-#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
 
 #include <string>
 
-namespace Simulation::Modifiers::Events {
-
-struct AllianceInterface : ObjectInterface {
-    virtual Collections::AllianceReference GetAlliance() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // Linux XP2 RVA 0x23e7f00
-struct Alliance final : ModifierObject, Simulation::Modifiers::Events::AllianceInterface, Simulation::Modifiers::Events::GameInterface {
+struct Alliance final : ModifierObject, IAllianceInterface, IGameInterface,
+        Simulation::Modifiers::Events::GameContext {
     Alliance(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Collections::AllianceReference key);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Equal(const ModifierObject& other) const override;
     bool IsTemporary() const;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
-    Simulation::Modifiers::Events::Game* EditGame() override;
-    const Simulation::Modifiers::Events::Game* GetGame() const override;
-    Simulation::Modifiers::Collections::AllianceReference GetAlliance() const override;
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
+    GameCore::Game::Instance* EditGame() override;
+    const GameCore::Game::Instance* GetGame() const override;
+    Simulation::Initialization::Initializer* GetInitializer() const override;
+    const GameEffects::AllianceReference GetAlliance() const override;
 private:
     Simulation::Modifiers::Events::Objects& objects;
     Simulation::Modifiers::Collections::AllianceReference key;

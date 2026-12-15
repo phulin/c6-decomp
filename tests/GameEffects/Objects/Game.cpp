@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Objects/Game.hpp"
 #include "EffectOwnerFixture.hpp"
 
@@ -8,11 +9,11 @@ int main() {
     check(object.Equal(GameEffects::Objects::Game(f.objects, 3, -42)) &&
           !object.Equal(GameEffects::Objects::Game(f.objects, 4, -42)) && !object.Equal(GameEffects::Objects::Game(f.objects, 3, 42)),
           "game subtype and value distinguish owners");
-    check(object.GetGame() == &f.game && object.EditGame() == &f.game, "bound game");
+    check(Simulation::Test::UsesCurrentGame(object) && object.GetInitializer() == &f.game, "bound game");
     check(object.GetTypeId().bytes.front() == 0xe2 && !object.Equal(GameEffects::Objects::Team(f.objects, 0)) &&
           object.IsTemporary() == false && object.temporary == object.IsTemporary(), "owner type and lifetime");
     check(object.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-          static_cast<ev::GameInterface*>(&object), "Game interface");
+          static_cast<GameEffects::IGameInterface*>(&object), "Game interface");
     auto primary = object.GetPrimaryObject();
     auto& base = dynamic_cast<GameEffects::Objects::Game&>(*primary);
     check(!base.GetGameSubType() && !base.GetGameSubValue() && base.GetPrimaryObject() == primary,

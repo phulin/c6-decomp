@@ -32,14 +32,16 @@ bool AssignGameProperty::Initialize(const Simulation::Modifiers::Definition& def
 // The base Game adapter resolves the archaeology component. The property
 // effect can also run on games with no archaeology component installed.
 bool AssignGameProperty::Apply(const Simulation::Modifiers::Object& subject) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::GameInterface*>(subject.get());
-    auto* game = owner ? owner->EditGame() : nullptr;
+    auto* owner = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(
+        subject ? subject->QueryInterface<IGameInterface>() : nullptr);
+    auto* game = owner ? owner->GetInitializer() : nullptr;
     return game && Apply(*game);
 }
 
 bool AssignGameProperty::Remove(const Simulation::Modifiers::Object& subject) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::GameInterface*>(subject.get());
-    auto* game = owner ? owner->EditGame() : nullptr;
+    auto* owner = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(
+        subject ? subject->QueryInterface<IGameInterface>() : nullptr);
+    auto* game = owner ? owner->GetInitializer() : nullptr;
     return game && Remove(*game);
 }
 

@@ -8,30 +8,23 @@
 
 namespace Simulation::Requirements { struct CombatConditions; }
 
-namespace Simulation::Modifiers::Events {
-
-struct CombatResultsInterface : ObjectInterface {
-    virtual const GameCore::Combat::Results* GetCombatResults() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // The caller keeps the combat record alive for the lifetime of the temporary object.
 // Linux XP2 RVA 0x2372c40
-struct CombatResults final : ModifierObject, Simulation::Modifiers::Events::CombatResultsInterface, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::RandomInterface {
+struct CombatResults final : ModifierObject, ICombatResultsInterface, IPlotInterface, IRandomInterface {
     CombatResults(Simulation::Modifiers::Events::Objects& objects, const GameCore::Combat::Results* results);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override;
     bool IsTemporary() const;
     bool Less(const ModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
     const GameCore::Combat::Results* GetCombatResults() const override;
-    const GameCore::Map::IInstance::Plot* GetPlot() const override;
+    GameEffects::PlotReference GetPlot() const override;
+    const GameCore::Map::IInstance::Plot* GeometryPlot() const;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
-    bool IsFixedLocation() const;
+    bool IsFixedLocation() const override;
     Simulation::Modifiers::Id GetRandomValue(Simulation::Modifiers::Id index) const override;
 private:
     Simulation::Modifiers::Events::Objects& objects;

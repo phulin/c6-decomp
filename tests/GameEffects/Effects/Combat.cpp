@@ -1,3 +1,4 @@
+#include "ModifierObjectViews.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -70,7 +71,7 @@ struct Fixture : Simulation::Test::ConstructionFixture {
     GameCore::Unit::Instance a{0, 1, 7}, d{1, 2, 8};
     Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(40);
     Object subject = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{a.health, d.health, nullptr, CombatType::melee});
-    GameEffects::ProposedCombat& info = static_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat();
+    GameEffects::ProposedCombat& info = *static_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat();
     GameCore::Player::Instance& player = game.players[0];
     ProposalBindings data{game};
 
@@ -112,12 +113,12 @@ void proposal_interfaces() {
         ++reports;
     };
     check(proposal.QueryInterface(GameEffects::IProposedCombatInterface::GetInterfaceTypeId(), true) ==
-              static_cast<ProposedCombatInterface*>(&proposal) &&
+              static_cast<GameEffects::IProposedCombatInterface*>(&proposal) &&
           proposal.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) ==
-              static_cast<Events::PlotInterface*>(&proposal) &&
+              static_cast<GameEffects::IPlotInterface*>(&proposal) &&
           proposal.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) ==
-              static_cast<Events::GameInterface*>(&proposal) && proposal.IsFixedLocation() &&
-          proposal.GetGame() == &f.game && proposal.EditGame() == &f.game, "live proposal interfaces");
+              static_cast<GameEffects::IGameInterface*>(&proposal) && proposal.IsFixedLocation() &&
+          Simulation::Test::UsesCurrentGame(proposal) && proposal.GetInitializer() == &f.game, "live proposal interfaces");
     check(!proposal.QueryInterface({}, false) && !reports && !proposal.QueryInterface({}, true) &&
           reports == 1, "only requested misses report");
     f.unchanged_rng();
@@ -131,7 +132,7 @@ void identity_strength() {
     auto owner = objects.MakeObject(&f.player);
     f.info.plot = f.p;
     auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(f.info, &objects);
-    auto& combat = subject->EditCombat();
+    auto& combat = *subject->EditCombat();
     auto& rows = f.city.identity.accumulated;
     rows = {{0, 1, false}, {1, 2, false}};
     AdjustUnitStrengthFromCulturalIdentity effect{f.data, owner};
@@ -253,8 +254,8 @@ void player_limits() {
         auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.a.health, f.d.health, nullptr,
             CombatType::melee});
         check(effect.Initialize(definition({{"Amount", std::to_string(amount)}})) &&
-              effect.Apply(subject) && subject->GetCombat().attack == amount &&
-              effect.Remove(subject) && !subject->GetCombat().attack, "default stack and property fields");
+              effect.Apply(subject) && subject->GetCombat()->attack == amount &&
+              effect.Remove(subject) && !subject->GetCombat()->attack, "default stack and property fields");
     }
     f.unchanged_rng();
 }

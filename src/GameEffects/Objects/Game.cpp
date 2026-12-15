@@ -1,3 +1,4 @@
+#include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Objects/Game.hpp"
 
 #include "GameEffects/ExternalTypes.hpp"
@@ -25,10 +26,12 @@ bool Game::Equal(const ModifierObject& other) const {
 bool Game::IsTemporary() const { return false; }
 
 // Linux XP2 RVA 0x23eb950
-Simulation::Modifiers::Events::Game* Game::EditGame() { return &objects.world.grants.game; }
+GameCore::Game::Instance* Game::EditGame() { return GameCore::Context::Globals::EditGame(); }
+
+Simulation::Initialization::Initializer* Game::GetInitializer() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23eb970
-const Simulation::Modifiers::Events::Game* Game::GetGame() const { return &objects.world.grants.game; }
+const GameCore::Game::Instance* Game::GetGame() const { return GameCore::Context::Globals::GetGame(); }
 
 // Linux XP2 RVA 0x23eb930
 Simulation::Modifiers::Id Game::GetGameSubType() const { return subtype; }
@@ -38,7 +41,7 @@ Simulation::Modifiers::Id Game::GetGameSubValue() const { return value; }
 
 // Linux XP2 RVA 0x23eb740
 Simulation::Modifiers::Events::ObjectInterface* Game::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
-    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
+    if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<GameEffects::IGameInterface*>(this);
     if (report && objects.unsupported_interface) objects.unsupported_interface(*this, type);
     return nullptr;
 }

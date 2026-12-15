@@ -30,13 +30,17 @@ void DiplomaticRoster::OnRelationSignal(Diplomacy::RelationSignal signal, Id fir
 }
 
 std::optional<AllianceReference> DiplomaticRoster::AllianceFor(const Object& object) const {
-    const auto* interface = object ? dynamic_cast<const Events::AllianceInterface*>(object.get()) : nullptr;
-    return interface ? std::optional<AllianceReference>{interface->GetAlliance()} : std::nullopt;
+    const auto* interface = object ? object->QueryInterface<GameEffects::IAllianceInterface>() : nullptr;
+    if (!interface) return std::nullopt;
+    const auto [first, second, type] = interface->GetAlliance();
+    return AllianceReference{int(first), int(second), int(type)};
 }
 
 std::optional<Congress::EmergencyStore::Key> DiplomaticRoster::EmergencyFor(const Object& object) const {
-    const auto* interface = object ? dynamic_cast<const Events::EmergencyInterface*>(object.get()) : nullptr;
-    return interface ? std::optional<Congress::EmergencyStore::Key>{interface->GetEmergency()} : std::nullopt;
+    const auto* interface = object ? object->QueryInterface<GameEffects::IEmergencyInterface>() : nullptr;
+    if (!interface) return std::nullopt;
+    const auto [target, type, start] = interface->GetEmergency();
+    return Congress::EmergencyStore::Key{int(target), int(type), start};
 }
 
 const GameCore::Emergency::Instance* DiplomaticRoster::Event(const Object& owner) const {

@@ -10,18 +10,6 @@
 #include "GameEffects/ProposedCombat.hpp"
 
 namespace {
-// The native factory owns interface references. Keep the same shared gameplay
-// objects and definition behind those references for the lifetime of the call.
-struct CombatObjectRef final : GameEffects::IModifierObject {
-    explicit CombatObjectRef(Simulation::Modifiers::Object value) : object(std::move(value)) {}
-    int GetInstanceId() const override { return object ? object->GetInstanceId() : -1; }
-    Simulation::Modifiers::ObjectTypeId GetTypeId() const override { return object ? object->GetTypeId() : Simulation::Modifiers::ObjectTypeId{}; }
-    GameEffects::IModifierObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override {
-        return object ? object->QueryInterface(type, report) : nullptr;
-    }
-    Simulation::Modifiers::Object object;
-};
-
 struct CombatDefinitionRef final : Simulation::Modifiers::DefinitionRef {
     CombatDefinitionRef(const Simulation::Combat::ProposalBindings& bindings, Simulation::Modifiers::Definition value)
         : DefinitionRef(std::move(value)), data(bindings) {}
@@ -37,15 +25,15 @@ Modifiers::EffectFactory ProposalBindings::AdjacentUnitFactory(std::uint32_t typ
         -> std::optional<Modifiers::Effect> {
         if (!effects || !def) return {};
         auto effect = Factory{}.Create({*effects, std::make_shared<CombatDefinitionRef>(*this, def),
-                                        std::make_shared<CombatObjectRef>(owner)});
+                                        owner});
         if (!effect) return {};
         return Modifiers::Effect{
             [effect](int id) { effect->AttachModifier(id); },
             [effect](int id) { effect->DetachModifier(id); },
             [effect](int id) { effect->BeforeUpdate(id); },
             [effect](int id) { effect->AfterUpdate(id); },
-            [effect](const auto& subject, int id) { return effect->Apply(std::make_shared<CombatObjectRef>(subject), id); },
-            [effect](const auto& subject, int id) { return effect->Remove(std::make_shared<CombatObjectRef>(subject), id); }};
+            [effect](const auto& subject, int id) { return effect->Apply(subject, id); },
+            [effect](const auto& subject, int id) { return effect->Remove(subject, id); }};
     }, [this](const Modifiers::Definition& def) {
         return int(Factory{}.ValidateDefinition(def ? std::make_shared<CombatDefinitionRef>(*this, def) : nullptr));
     }};
@@ -67,8 +55,7 @@ bool GrantStrengthPerAdjacentUnitType::Initialize(const EffectParameters& parame
     m_Owner = parameters.Owner;
     const auto* def = dynamic_cast<const CombatDefinitionRef*>(parameters.Definition.get());
     if (!def) return false;
-    const auto* owner = dynamic_cast<const CombatObjectRef*>(m_Owner.get());
-    GameEffects::ArgumentProcessor args(def->definition, owner ? owner->object : nullptr);
+    GameEffects::ArgumentProcessor args(parameters);
     args.functions = def->data.functions;
     m_pGameEffects = &parameters.GameEffects;
     m_ModifierId = parameters.Definition->GetId();
@@ -97,14 +84,15 @@ void GrantStrengthPerAdjacentUnitType::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x236d420
 bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subject, int) {
-    const auto* owner = dynamic_cast<const CombatObjectRef*>(m_Owner.get());
-    const auto* object = dynamic_cast<const CombatObjectRef*>(subject.get());
-    const auto* interface = owner ? dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(
-        owner->object.get()) : nullptr;
-    auto* proposal = object ? dynamic_cast<GameEffects::Objects::ProposedCombat*>(object->object.get()) : nullptr;
-    const auto* player = interface ? interface->GetPlayer() : nullptr;
-    if (!player || !proposal || !proposal->Objects()) return false;
-    auto& combat = proposal->EditCombat();
+    const auto* owner = m_Owner ? m_Owner->QueryInterface<IPlayerInterface>() : nullptr;
+    auto* view = subject ? subject->QueryInterface<IProposedCombatInterface>() : nullptr;
+    if (!owner || !view) return false;
+    const auto* player = owner->GetPlayer();
+    auto* record = view->EditCombat();
+    // The standalone unit roster belongs to the proposal's world.
+    const auto* proposal = dynamic_cast<const Objects::ProposedCombat*>(view);
+    if (!player || !record || !proposal || !proposal->Objects()) return false;
+    auto& combat = *record;
     const auto id = player->GetID();
     const auto* participant = combat.PlayerIsAttacking(id) ? combat.attacker : combat.defender;
     if (!participant) return false;

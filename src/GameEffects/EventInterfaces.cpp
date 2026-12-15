@@ -1,6 +1,9 @@
 #include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+
 #include <bit>
 
 namespace GameEffects {
@@ -95,66 +98,26 @@ Simulation::Modifiers::ObjectTypeId IUnitInterface::GetInterfaceTypeId() {
     return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x4fa50054b3df7354ULL, 0x9fda04774c322394ULL});
 }
 
-// XP2 pending 0x242fb80
-void IAllianceInterface::Construct() {
-    /* XP2 assembly
-    0x242fb80: mov    rax,QWORD PTR [rip+0x16e74b9]        # 3b17040 <vtable for GameEffects::IAllianceInterface+0xa6538>
-    0x242fb87: add    rax,0x10
-    0x242fb8b: mov    QWORD PTR [rdi],rax
-    0x242fb8e: ret
-    */
-    ::xp2::unimplemented(0x242fb80);
-}
+// Linux XP2 RVA 0x242fb80
+IAllianceInterface::IAllianceInterface() = default;
 
-// XP2 pending 0x242fbc0
-void IBeliefInterface::Construct() {
-    /* XP2 assembly
-    0x242fbc0: mov    rax,QWORD PTR [rip+0x16e0751]        # 3b10318 <vtable for GameEffects::IBeliefInterface+0x9f7f8>
-    0x242fbc7: add    rax,0x10
-    0x242fbcb: mov    QWORD PTR [rdi],rax
-    0x242fbce: ret
-    */
-    ::xp2::unimplemented(0x242fbc0);
-}
+// Linux XP2 RVA 0x242fbc0
+IBeliefInterface::IBeliefInterface() = default;
 
 // Linux XP2 RVA 0x242fc20
 ICityInterface::ICityInterface() = default;
 
-// XP2 pending 0x2424a70
-void ICombatResultsInterface::Construct() {
-    /* XP2 assembly
-    0x2424a70: mov    rax,QWORD PTR [rip+0x16f4789]        # 3b19200 <vtable for GameEffects::ICombatResultsInterface+0xa8848>
-    0x2424a77: add    rax,0x10
-    0x2424a7b: mov    QWORD PTR [rdi],rax
-    0x2424a7e: ret
-    */
-    ::xp2::unimplemented(0x2424a70);
-}
+// Linux XP2 RVA 0x2424a70
+ICombatResultsInterface::ICombatResultsInterface() = default;
 
 // Linux XP2 RVA 0x242fcb0
 IDistrictInterface::IDistrictInterface() = default;
 
-// XP2 pending 0x242fd10
-void IEmergencyInterface::Construct() {
-    /* XP2 assembly
-    0x242fd10: mov    rax,QWORD PTR [rip+0x16ef1a1]        # 3b1eeb8 <vtable for GameEffects::IEmergencyInterface+0xae2d0>
-    0x242fd17: add    rax,0x10
-    0x242fd1b: mov    QWORD PTR [rdi],rax
-    0x242fd1e: ret
-    */
-    ::xp2::unimplemented(0x242fd10);
-}
+// Linux XP2 RVA 0x242fd10
+IEmergencyInterface::IEmergencyInterface() = default;
 
-// XP2 pending 0x2424970
-void IGameInterface::Construct() {
-    /* XP2 assembly
-    0x2424970: mov    rax,QWORD PTR [rip+0x16f7229]        # 3b1bba0 <vtable for GameEffects::IGameInterface+0xab250>
-    0x2424977: add    rax,0x10
-    0x242497b: mov    QWORD PTR [rdi],rax
-    0x242497e: ret
-    */
-    ::xp2::unimplemented(0x2424970);
-}
+// Linux XP2 RVA 0x2424970
+IGameInterface::IGameInterface() = default;
 
 // Linux XP2 RVA 0x242fd80
 IGovernorInterface::IGovernorInterface() = default;
@@ -162,87 +125,42 @@ IGovernorInterface::IGovernorInterface() = default;
 // Linux XP2 RVA 0x242fc30
 IPlayerInterface::IPlayerInterface() = default;
 
-// XP2 pending 0x2424980
-void IPlotInterface::Construct() {
-    /* XP2 assembly
-    0x2424980: mov    rax,QWORD PTR [rip+0x16f42a1]        # 3b18c28 <vtable for GameEffects::IPlotInterface+0xa82b8>
-    0x2424987: add    rax,0x10
-    0x242498b: mov    QWORD PTR [rdi],rax
-    0x242498e: ret
-    */
-    ::xp2::unimplemented(0x2424980);
-}
+// Linux XP2 RVA 0x2424980
+IPlotInterface::IPlotInterface() = default;
 
-// XP2 pending 0x242fed0
-void IPlotYieldsInterface::Construct() {
-    /* XP2 assembly
-    0x242fed0: mov    rax,QWORD PTR [rip+0x16e94d1]        # 3b193a8 <vtable for GameEffects::IPlotYieldsInterface+0xa8760>
-    0x242fed7: add    rax,0x10
-    0x242fedb: mov    QWORD PTR [rdi],rax
-    0x242fede: ret
-    */
-    ::xp2::unimplemented(0x242fed0);
-}
+// Linux XP2 RVA 0x242fed0
+IPlotYieldsInterface::IPlotYieldsInterface() = default;
 
-// XP2 pending 0x242ff50
-void IProposedCombatInterface::Construct() {
-    /* XP2 assembly
-    0x242ff50: mov    rax,QWORD PTR [rip+0x16e19b1]        # 3b11908 <vtable for GameEffects::IProposedCombatInterface+0xa0c70>
-    0x242ff57: add    rax,0x10
-    0x242ff5b: mov    QWORD PTR [rdi],rax
-    0x242ff5e: ret
-    */
-    ::xp2::unimplemented(0x242ff50);
-}
+// Linux XP2 RVA 0x242ff50
+IProposedCombatInterface::IProposedCombatInterface() = default;
 
-// XP2 pending 0x2424990
-void IRandomInterface::Construct() {
-    /* XP2 assembly
-    0x2424990: mov    rax,QWORD PTR [rip+0x16f3299]        # 3b17c30 <vtable for GameEffects::IRandomInterface+0xa7290>
-    0x2424997: add    rax,0x10
-    0x242499b: mov    QWORD PTR [rdi],rax
-    0x242499e: ret
-    */
-    ::xp2::unimplemented(0x2424990);
-}
+// Linux XP2 RVA 0x2424990
+IRandomInterface::IRandomInterface() = default;
 
-// XP2 pending 0x242fbd0
-void IReligionInterface::Construct() {
-    /* XP2 assembly
-    0x242fbd0: mov    rax,QWORD PTR [rip+0x16dc2e1]        # 3b0beb8 <vtable for GameEffects::IReligionInterface+0x9b380>
-    0x242fbd7: add    rax,0x10
-    0x242fbdb: mov    QWORD PTR [rdi],rax
-    0x242fbde: ret
-    */
-    ::xp2::unimplemented(0x242fbd0);
-}
+// Linux XP2 RVA 0x242fbd0
+IReligionInterface::IReligionInterface() = default;
 
 // Linux XP2 RVA 0x242fc40
 ITeamInterface::ITeamInterface() = default;
 
-// XP2 pending 0x242fee0
-void ITradeRouteInterface::Construct() {
-    /* XP2 assembly
-    0x242fee0: mov    rax,QWORD PTR [rip+0x16e0d81]        # 3b10c68 <vtable for GameEffects::ITradeRouteInterface+0xa0000>
-    0x242fee7: add    rax,0x10
-    0x242feeb: mov    QWORD PTR [rdi],rax
-    0x242feee: ret
-    */
-    ::xp2::unimplemented(0x242fee0);
-}
+// Linux XP2 RVA 0x242fee0
+ITradeRouteInterface::ITradeRouteInterface() = default;
 
-// XP2 pending 0x2424a80
-void IUnitDeathInterface::Construct() {
-    /* XP2 assembly
-    0x2424a80: mov    rax,QWORD PTR [rip+0x16f0f09]        # 3b15990 <vtable for GameEffects::IUnitDeathInterface+0xa4fc0>
-    0x2424a87: add    rax,0x10
-    0x2424a8b: mov    QWORD PTR [rdi],rax
-    0x2424a8e: ret
-    */
-    ::xp2::unimplemented(0x2424a80);
-}
+// Linux XP2 RVA 0x2424a80
+IUnitDeathInterface::IUnitDeathInterface() = default;
 
 // Linux XP2 RVA 0x24300f0
 IUnitInterface::IUnitInterface() = default;
 
 } // namespace GameEffects
+
+namespace Simulation::Modifiers::Events {
+
+GameEffects::PlotReference BorrowPlot(const Game* game, const GameCore::Map::IInstance::Plot* plot) {
+    if (!plot) return nullptr;
+    const auto* map = game && game->map_instance ? game->map_instance : GameCore::Context::Globals::GetMap();
+    if (!map || map->grid.GetPlot(plot->index) != plot) return nullptr;
+    return const_cast<GameEffects::PlotReference>(map->BorrowPlot(plot->index));
+}
+
+} // namespace Simulation::Modifiers::Events

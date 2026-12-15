@@ -50,9 +50,12 @@ bool PlayerMeetsScoreThreshold::OnInitialize(const Simulation::Requirements::Par
 
 // Linux XP2 RVA 0x23878f0
 GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
-    auto* view = data_->Query<Simulation::Modifiers::Events::GameInterface>(GetContext());
-    const auto* game = view ? view->GetGame() : nullptr;
-    auto* subject = data_->Query<Simulation::Modifiers::Events::PlayerInterface>(GetSubject());
+    const auto context = data_->Resolve(GetContext());
+    const auto* interface = context ? context->QueryInterface<IGameInterface>() : nullptr;
+    const auto* view = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(interface);
+    const auto* game = view ? view->GetInitializer() : nullptr;
+    const auto object = data_->Resolve(GetSubject());
+    const auto* subject = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
     if (!game || !subject) return GameEffects::RequirementState::NotMet;
     const auto& majors = game->GetPlayerManager().GetAliveMajors();
     if (std::ranges::find(majors, int(subject->GetPlayerId())) == majors.end()) return GameEffects::RequirementState::NotMet;

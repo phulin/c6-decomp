@@ -36,7 +36,8 @@ bool UnitDeathXTurnsAgo::OnInitialize(const Simulation::Requirements::Parameters
 // Linux XP2 RVA 0x23967f0
 GameEffects::RequirementState UnitDeathXTurnsAgo::Test() {
     if (!data_) return GameEffects::RequirementState::NotMet;
-    auto* death = dynamic_cast<Simulation::Modifiers::Events::UnitDeathInterface*>(data_->Resolve(GetSubject()).get());
+    const auto subject = data_->Resolve(GetSubject());
+    auto* death = subject ? subject->QueryInterface<GameEffects::IUnitDeathInterface>() : nullptr;
     if (!death) return GameEffects::RequirementState::NotMet;
     const auto turn = data_->Grants().game.GetCurrentGameTurn();
     const auto delay = m_bScale ? data_->Scale(m_TurnDifference, m_eScalingType) : m_TurnDifference;
