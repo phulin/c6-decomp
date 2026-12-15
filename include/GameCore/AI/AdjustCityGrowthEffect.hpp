@@ -1,29 +1,22 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "FixedPointT.hpp"
+
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityGrowthEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityGrowthEffect : public GameEffectAnalysis {
 public:
-    class CityGrowthData;
-    // XP2 declaration 0x20c10a0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c11e0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct CityGrowthData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityGrowthEffect::CityGrowthData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddd10
+struct AdjustCityGrowthEffect::CityGrowthData : public GameEffectAnalysis::AnalysisData {
     CityGrowthData();
-    // XP2 declaration 0x20e0fd0
-    virtual ~CityGrowthData();
-private:
-    GameCore::FixedPoint m_multiplier;  // 0x8
+    ~CityGrowthData() override;
+    FixedPoint m_multiplier;  // 0x8
 };
 
 } // namespace GameCore::AI

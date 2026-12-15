@@ -3323,7 +3323,9 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
             analysis.Plot = &*placement;
         }
     }
-    value += ModifierValue(analysis, lists[index], changes);
+    const auto modifiers = ModifierValue(analysis, lists[index], changes);
+    if (modifiers == invalid) return invalid;
+    value += modifiers;
     if (!changes.size() && plot.IsValid()) {
         auto& change = changes.emplace_back();
         change.Location = plot;

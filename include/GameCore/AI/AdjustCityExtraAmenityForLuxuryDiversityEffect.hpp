@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityExtraAmenityForLuxuryDiversityEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityExtraAmenityForLuxuryDiversityEffect : public GameEffectAnalysis {
 public:
-    class LuxuryDiversityData;
-    // XP2 declaration 0x20c0a90
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c0b80
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct LuxuryDiversityData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityExtraAmenityForLuxuryDiversityEffect::LuxuryDiversityData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddc60
+struct AdjustCityExtraAmenityForLuxuryDiversityEffect::LuxuryDiversityData : public GameEffectAnalysis::AnalysisData {
     LuxuryDiversityData();
-    // XP2 declaration 0x20e0f30
-    virtual ~LuxuryDiversityData();
-private:
+    ~LuxuryDiversityData() override;
     int m_amount;  // 0x8
 };
 

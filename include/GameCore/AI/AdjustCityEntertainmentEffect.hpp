@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityEntertainmentEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityEntertainmentEffect : public GameEffectAnalysis {
 public:
-    class EntertainmentData;
-    // XP2 declaration 0x20c06b0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c07a0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct EntertainmentData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityEntertainmentEffect::EntertainmentData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddc20
+struct AdjustCityEntertainmentEffect::EntertainmentData : public GameEffectAnalysis::AnalysisData {
     EntertainmentData();
-    // XP2 declaration 0x20e0ef0
-    virtual ~EntertainmentData();
-private:
+    ~EntertainmentData() override;
     int m_amount;  // 0x8
 };
 

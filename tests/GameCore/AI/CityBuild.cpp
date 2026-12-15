@@ -3435,6 +3435,145 @@ void districtRequirements() {
     defs.active.effects = nullptr;
 }
 
+void growthModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    UnitDefinitions defs;
+    auto& global = defs.catalog.global_ai;
+    global.m_valueHorizons = {5, 12, 50};
+    defs.append(GetBuildingDefinitions());
+    defs.append(GetImprovementDefinitions());
+    defs.addWeight("PSEUDOYIELD_HAPPINESS", 1);
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 0.5f);
+
+    // Project the Hanging Gardens and Grand Bazaar rows into a simple candidate.
+    // Isolate population from the unsupported built-city and nearest-city collections.
+    struct Row { const char *id, *type, *collection, *effect, *amount; };
+    constexpr Row rows[]{
+        {"HANGING_GARDEN_ADDGROWTH", "MODIFIER_PLAYER_CITIES_ADJUST_CITY_GROWTH",
+         "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_GROWTH", "15"},
+        {"FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER", "MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_BUILDING_HOUSING", "2"},
+        {"OWNER_POPULATION", "TEST_OWNER_POPULATION", "COLLECTION_OWNER", "EFFECT_ADJUST_CITY_POPULATION", "2"},
+        {"CAPITAL_ENTERTAINMENT", "MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_ENTERTAINMENT",
+         "COLLECTION_PLAYER_CAPITAL_CITY", "EFFECT_ADJUST_CITY_ENTERTAINMENT", "1"},
+        {"GRANDBAZAAR_AMENITIES_LUXURIES", "MODIFIER_SINGLE_CITY_ADJUST_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY", "1"},
+        {"OWNER_HOUSING", "MODIFIER_SINGLE_CITY_ADJUST_IMPROVEMENT_HOUSING",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_IMPROVEMENT_HOUSING", "2"}
+    };
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    for (const auto* key : {"COLLECTION_PLAYER_CITIES", "COLLECTION_PLAYER_CAPITAL_CITY"}) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(key);
+        bindings.modifiers.collections.push_back(collection);
+    }
+    for (const auto& row : rows) {
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(row.effect);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({MakeHash(row.collection), effect->type, MakeHash(row.type)});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    GlobalAi::BuildingModifiers buildings;
+    global.m_buildingModifiers = &buildings;
+    auto& list = buildings.emplace_back();
+    list.reserve(5);
+    GlobalAi::ImprovementModifiers improvements;
+    global.m_improvementModifiers = &improvements;
+    auto& improvement = improvements.emplace_back().emplace_back();
+    AiMapChanges changes;
+    GameModifierAnalysis analysis;
+    auto init = [&](ModifierAnalyzer& analyzer, const Row& row) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = row.id;
+        definition->type = MakeHash(row.type);
+        definition->arguments.emplace_back("Amount", row.amount);
+        check(global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(definition), analyzer) &&
+              !analyzer.EffectAnalyzer->InitializeData({{"Amount", "0"}}) &&
+              !analyzer.EffectAnalyzer->Analyze(analysis, nullptr, changes), "growth effect dispatch, amount and data");
+    };
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    f.cities.players[0].Reserve(1);
+    f.record.growth.amenities.civics = 1;
+    f.record.growth.housing.coastal_land = true;
+    f.rates.effects[0].change = 9;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    ai.CalculateFoodCurve();
+    auto score = [&] {
+        return ValueManager::Value(GameCore::BuildingTypes{0}, {}, 2, 12, owner, f.record, PlotCoord::Default(), changes).raw;
+    };
+    init(list.emplace_back(), rows[0]);
+    analysis.Yield = GameCore::YieldTypes{1};
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    const auto& growth = list[0];
+    check(growth.EffectAnalyzer->Analyze(analysis, growth.EffectAnalyzerData, changes) &&
+          analysis.Yield == GameCore::YieldTypes{1} && analysis.ExpectedBonusValue == 2,
+          "absent city uses two food and preserves the selected yield");
+    analysis.Player = &owner;
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, growth, changes) && analysis.Yield == GameCore::YieldTypes{-1} &&
+          analysis.ExpectedBonusValue == 18 && score() == 18 * 256,
+          "Q8 growth uses seven surplus food plus four separately rounded padded cities");
+    init(list.emplace_back(), rows[1]);
+    check(score() == (18 + 64) * 256, "housing uses the current food curve and floors after clipping the interval");
+    init(list.emplace_back(), rows[2]);
+    check(score() == (18 + 64 + 39) * 256, "one-time population adds two successive food thresholds");
+    analysis.City = &f.record;
+    analysis.DiscountRate = 2;
+    analysis.StartTurn = 1;
+    analysis.ExpectedBonusValue = 0;
+    const auto* population = list[2].EffectAnalyzer;
+    check(population->Analyze(analysis, list[2].EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 38,
+          "population is discounted once at the start turn");
+    const std::unique_ptr<GameEffectAnalysis::AnalysisData> loss(population->InitializeData({{"Amount", "-1"}}));
+    check(population->Analyze(analysis, loss.get(), changes) && analysis.ExpectedBonusValue == 38,
+          "negative population does not refund food");
+    init(list.emplace_back(), rows[3]);
+    f.record.identity.capital = true;
+    check(score() == 131 * 256, "capital receives one discounted amenity");
+    init(list.emplace_back(), rows[4]);
+    check(score() == invalid_value, "missing resource plots invalidate the whole bid");
+    f.rules.cities.push_back(f.local);
+    f.defs.resources = {{400, MakeHash("RESOURCECLASS_LUXURY"), "RESOURCECLASS_LUXURY"}};
+    f.plot_player.unlocked = {true};
+    f.record.yields.emplace(f.record.city, f.record.citizens, f.record.queue, f.rules, f.local);
+    f.record.resources.Initialize(f.record, f.cities.plots);
+    for (int direction : {0, 1}) {
+        const auto index = f.map.GetAdjacentPlot(center, direction)->index;
+        f.rules.plots.at(index).resource = 0;
+        f.cities.plots.at(index).owner = 0;
+        f.cities.plots.at(index).working = f.record.key;
+    }
+    check(score() == 151 * 256, "two visible working plots count twice even for the same luxury type");
+    f.cities.plots.at(f.map.GetAdjacentPlot(center, 1)->index).working.reset();
+    check(score() == 141 * 256, "unworked luxury no longer adds an amenity");
+
+    init(improvement, rows[5]);
+    analysis.Player = nullptr;
+    check(!improvement.EffectAnalyzer->Analyze(analysis, improvement.EffectAnalyzerData, changes),
+          "improvement housing needs the player");
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    const auto* plot = map.BorrowPlot(f.local.center);
+    changes.emplace_back().PlotIndex = f.local.center;
+    check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 12, plot, f.record, changes).raw == 69 * 256 &&
+          changes.size() == 1 && !f.gameplay.calls && f.queue.IsEmpty(),
+          "owner improvement adds the same housing forecast to its five pseudo-yields");
+    defs.active.effects = nullptr;
+    global.m_buildingModifiers = nullptr;
+    global.m_improvementModifiers = nullptr;
+}
+
 void buildingValues() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -9688,6 +9827,7 @@ int main() {
     plotYieldModifiers();
     productionModifiers();
     districtRequirements();
+    growthModifiers();
     buildingValues();
     districtValues();
     decodeTrigger();

@@ -1,5 +1,11 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
+#include "GameCore/AI/AdjustCityGrowthEffect.hpp"
+#include "GameCore/AI/AdjustCityPopulationEffect.hpp"
+#include "GameCore/AI/AdjustCityEntertainmentEffect.hpp"
+#include "GameCore/AI/AdjustCityExtraAmenityForLuxuryDiversityEffect.hpp"
+#include "GameCore/AI/AdjustBuildingHousingEffect.hpp"
+#include "GameCore/AI/AdjustImprovementHousingEffect.hpp"
 #include "GameCore/AI/AdjustCityProductionBuilding.hpp"
 #include "GameCore/AI/AdjustCityProductionDistrict.hpp"
 #include "GameCore/AI/AdjustCityProductionUnit.hpp"
@@ -3025,7 +3031,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_BUILDING_MULTIPLIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_RELIGIOUS_UNIT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_HOUSING"), nullptr);
+    static AdjustBuildingHousingEffect buildingHousing;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_HOUSING"), &buildingHousing);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_PRODUCTION"), nullptr);
     static AdjustBuildingYieldEffect buildingYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_CHANGE"), &buildingYield);
@@ -3040,17 +3047,21 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_COMBAT_BONUS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_CORPS_ARMY_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_CULTURE_BORDER_EXPANSION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ENTERTAINMENT"), nullptr);
+    static AdjustCityEntertainmentEffect cityEntertainment;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ENTERTAINMENT"), &cityEntertainment);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"), nullptr);
+    static AdjustCityExtraAmenityForLuxuryDiversityEffect cityExtraAmenityForLuxuryDiversity;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"), &cityExtraAmenityForLuxuryDiversity);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_FREE_POWER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GROWTH"), nullptr);
+    static AdjustCityGrowthEffect cityGrowth;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GROWTH"), &cityGrowth);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_INNER_DEFENSE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_OUTER_DEFENSE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_POPULATION"), nullptr);
+    static AdjustCityPopulationEffect cityPopulation;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_POPULATION"), &cityPopulation);
     static AdjustCityProductionBuilding productionBuilding;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_BUILDING"), &productionBuilding);
     static AdjustCityProductionDistrict productionDistrict;
@@ -3114,7 +3125,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustImprovementAmenityEffect amenity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_AMENITY"), &amenity);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_PROPERTY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_HOUSING"), nullptr);
+    static AdjustImprovementHousingEffect improvementHousing;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_HOUSING"), &improvementHousing);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"), nullptr);
@@ -3596,15 +3608,16 @@ const GameRequirementSetAnalyzer* GameEffectAnalyzer::FindSubjectRequirements(un
     return found == sets.end() ? nullptr : &found->second;
 }
 
-static bool IsOwnerAmenity(const ModifierAnalyzer& analyzer) {
-    return !analyzer.EffectAnalyzerData &&
-           dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
-           dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);
+static bool IsOwnerImprovement(const ModifierAnalyzer& analyzer) {
+    if (!dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
+    if (dynamic_cast<const AdjustImprovementHousingEffect*>(analyzer.EffectAnalyzer))
+        return analyzer.EffectAnalyzerData != nullptr;
+    return !analyzer.EffectAnalyzerData && dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);
 }
 
 bool GameEffectAnalyzer::SupportsImprovementModifier(const ModifierAnalyzer& analyzer) {
     if (SupportsPlotYield(analyzer)) return true;
-    return IsOwnerAmenity(analyzer) &&
+    return IsOwnerImprovement(analyzer) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
@@ -3643,6 +3656,14 @@ static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
            dynamic_cast<const AdjustCityPopulationYieldEffect*>(analyzer.EffectAnalyzer);
 }
 
+static bool IsCityGrowthEffect(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const AdjustCityGrowthEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityPopulationEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityEntertainmentEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityExtraAmenityForLuxuryDiversityEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustBuildingHousingEffect*>(analyzer.EffectAnalyzer);
+}
+
 bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyzer) {
     // An initialized owner row can have no native effect analyzer, e.g. city identity.
     if (!analyzer.EffectAnalyzer)
@@ -3651,11 +3672,11 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
     const bool production = dynamic_cast<const AdjustCityProductionBuilding*>(analyzer.EffectAnalyzer) ||
                             dynamic_cast<const AdjustCityProductionDistrict*>(analyzer.EffectAnalyzer) ||
                             dynamic_cast<const AdjustCityProductionUnit*>(analyzer.EffectAnalyzer);
-    const bool productionSubject = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) ||
-                                   dynamic_cast<const PlayerCapitalCityAnalyzer*>(analyzer.CollectionAnalyzer) ||
-                                   dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer) ||
-                                   dynamic_cast<const PlayerDistrictsAnalyzer*>(analyzer.CollectionAnalyzer);
-    return (IsBuildingYield(analyzer) || (production && productionSubject)) &&
+    const bool city = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) ||
+                      dynamic_cast<const PlayerCapitalCityAnalyzer*>(analyzer.CollectionAnalyzer) ||
+                      dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer);
+    const bool district = dynamic_cast<const PlayerDistrictsAnalyzer*>(analyzer.CollectionAnalyzer);
+    return (IsBuildingYield(analyzer) || (production && (city || district)) || (city && IsCityGrowthEffect(analyzer))) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
@@ -3782,7 +3803,9 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visit independently of Analyze's return. Preserve the
         // simulator's invalid-value path when bound city growth inputs are missing.
-        if (!analyzed && analysis.Player && analysis.City && IsOwnerAmenity(analyzer)) available = false;
+        if (!analyzed && analysis.Player && analysis.City &&
+            (IsOwnerImprovement(analyzer) || (analyzer.EffectAnalyzerData && IsCityGrowthEffect(analyzer))))
+            available = false;
     }
     if (!visited) analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
     collection.ClearCollection(analysis);
