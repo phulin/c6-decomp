@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Localization/String.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include <EASTL/list.h>
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -46,8 +49,25 @@ public:
     AutoVariableString toString() const;
 };
 
-struct Manager {
-    Simulation::Contact::Manager& contacts;
+struct Manager : GameCore::Game::Component::IInstance {
+    Manager();
+    explicit Manager(Simulation::Contact::Manager&);
+    ~Manager() override;
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
+    void Initialize(GameCore::Game::IInstance*) override;
+    void SubscribeToSignals();
+    void Uninitialize() override;
+    void UnsubscribeToSignals();
+    virtual void Reset();
+
+    Simulation::Contact::Manager* contacts = nullptr;
+    std::uint64_t archive_id = UINT32_MAX;
+    std::shared_ptr<GameCore::Message::ISignal> turn_start_endpoint;
+    GameCore::Message::Handle turn_start;
+    OccurrenceList queued, items;
     TurnVisibility fallback{};
     std::vector<TurnVisibility> history{};
     const GameCore::Rules::Espionage::Shared::Instance* spies = nullptr;
@@ -57,31 +77,6 @@ struct Manager {
     Simulation::Gossip::Int ChooseNewSource(Simulation::Gossip::Int viewing, Simulation::Gossip::Int origin);
     void AddTurnVisibility(TurnVisibility);
 
-public:
-    // XP2 declaration 0x29b13d0
-    static const GameCore::Game::Gossip::Manager & Get();
-    // XP2 declaration 0x29b13f0
-    static GameCore::Game::Gossip::Manager & Edit();
-    // XP2 declaration 0x29b1410
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x29b1490
-    static GameCore::Game::Gossip::Manager * CreateComponent();
-    // XP2 declaration 0x29b1500
-    static void Construct();
-    // XP2 declaration 0x29b1890
-    // XP2 declaration 0x29b18f0
-    void Destruct();
-    // XP2 declaration 0x29b1910
-    void Initialize(GameCore::Game::IInstance * pkParent);
-    // XP2 declaration 0x29b1990
-    void SubscribeToSignals();
-    // XP2 declaration 0x29b1aa0
-    void Uninitialize();
-    // XP2 declaration 0x29b1ac0
-    void UnsubscribeToSignals();
-    // XP2 declaration 0x29b1b80
-    void Reset();
-    // XP2 declaration 0x29b1f60
     void OnTurnStart(const GameCore::Player::Instance *);
     // XP2 declaration 0x29b2420
     void SendGossip(GameCore::PlayerTypes ePlayer, const GameCore::Game::Gossip::OccurrenceRef pkItem);

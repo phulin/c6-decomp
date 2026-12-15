@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/City/Operations/Operation.hpp"
-#include "Simulation/Component.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 #include <cstdint>
 #include <map>
@@ -77,7 +77,7 @@ namespace GameCore::City::Operations {
 
 // Bound to one city's owner. The return from Add and Start exposes the
 // downstream queue result for tests, including failed front checks.
-struct Manager : Simulation::Components::Component {
+struct Manager : GameCore::Game::Component::IInstance {
     const GameCore::Phase::Processor* turns = nullptr;
     std::int32_t owner = -1;
     bool paused = false;
@@ -91,7 +91,7 @@ struct Manager : Simulation::Components::Component {
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
     static std::unique_ptr<Manager> CreateComponent();
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     virtual void Reset();
     virtual void RegisterOperations();

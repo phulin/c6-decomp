@@ -2957,7 +2957,7 @@ struct AirFixture : Fixture {
     Participant i{grants.State(barbarian), barbarian, 10, from, promotions, *this};
     Participant aa{grants.State(barbarian), barbarian, 11, from, promotions, *this};
     std::vector<const Simulation::Movement::Unit*> nearby{};
-    GameCore::Game::DiplomaticRelations contacts;
+    GameCore::Game::DiplomaticRelations contacts{64};
     GameCore::Map::Improvement::Builder build{cities, tiles};
     UnitPillage::World pillage{build, *this};
     GameCore::Player::Congress congress;

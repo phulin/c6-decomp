@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -43,6 +44,7 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 #include "GameCore/Player/Diplomacy/Actions.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -1119,7 +1121,17 @@ void test_visibility_deactivation() {
     GameCore::Diplomacy::Manager sessions;
     GameCore::Game::DiplomaticRelations relations{5};
     Contact::Manager contacts{f.game, relations, sessions, 0};
-    GameCore::Game::Gossip::Manager records{contacts};
+    using Gossip = GameCore::Game::Gossip::Manager;
+    Components::Context context;
+    Components::Game registry(context, {});
+    Gossip::RegisterComponent(registry, "GossipManager", Gossip::CreateComponent);
+    registry.AddComponent(registry.factories.front().create(), "GossipManager");
+    auto& records = *Gossip::Edit(registry);
+    records.Initialize(&registry);
+    Deals::Context deals;
+    Diplomacy::WarContext wars{deals};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState diplomacy{contacts, proposals};
     GameCore::Player::Diplomacy players[5];
     for (int i : {0, 2, 4, 1, 3}) {
         f.config.slots[i].level = i == 3 ? Contact::minor : Initialization::major;
@@ -1143,7 +1155,8 @@ void test_visibility_deactivation() {
     GameCore::Player::Resources stock{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, stock};
     manager.upkeep = &upkeep;
-    manager.gossip = &records;
+    f.game.components = &registry;
+    a.state = &diplomacy;
     upkeep.diplomacy = &a;
     records.changed = [&](const auto* viewer, const auto* viewed) {
         const auto& row = records.history.back();
@@ -1174,6 +1187,8 @@ void test_visibility_deactivation() {
     f.game.InitializeLists();
     a.RecordVisibilityLevels(records);
     check(records.history.size() == 2 && f.gameplay.calls == 2, "eliminated major excluded");
+    registry.UninitializeComponents();
+    f.game.components = nullptr;
 }
 
 void test_player_activation() {
@@ -2050,7 +2065,8 @@ void test_live_unit_orders() {
     CityTransfer::Player owner{world, 0};
     CityTransfer::Roster roster{owner};
     f.grants.experience = f.transfer.experience;
-    GameCore::Reporting::Notification::Manager notices;
+    GameCore::XP2::Reporting::Notification::Manager notices;
+    notices.Initialize(nullptr);
     TurnNotifications pending{notices, host};
     const AutoDecision definitions[]{{DecisionType::PromoteUnit, 2, false, false, false},
                                      {DecisionType::CommandUnits, 3, false}};
@@ -3745,7 +3761,8 @@ void test_bound_notifications() {
     Fixture f;
     auto& s = f.state;
     s.turn = 9;
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     TurnNotifications binding{manager, events};
     UnitDecision units[]{{.can_move = true, .ready_to_move = true}};
     binding.decisions.units = units;
@@ -4113,7 +4130,7 @@ void test_bound_congress() {
     a.player = 0;
     b.player = 1;
     a.met[1] = b.met[0] = true;
-    GameCore::Game::DiplomaticRelations relations;
+    GameCore::Game::DiplomaticRelations relations{64};
     relations.players[0] = &a;
     relations.players[1] = &b;
     relations.ever_alive_majors = {0, 1};
@@ -4156,7 +4173,8 @@ void test_bound_congress() {
         void UpdateEndTurnBlockingState(int player) override { refresh(player); }
     } events;
     events.refresh = [&](int id) { s.UpdateEndTurnBlockingState(id, f); };
-    GameCore::Reporting::Notification::Manager notices;
+    GameCore::XP2::Reporting::Notification::Manager notices;
+    notices.Initialize(nullptr);
     DecisionSources sources{.congress = &session, .sessions = &congress};
     TurnNotifications binding{notices, events};
     binding.decisions = {.player = 0, .turn = s.turn, .human = true, .sources = &sources};

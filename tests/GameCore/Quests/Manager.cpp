@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -569,7 +570,8 @@ void TestCommemorationRequirement() {
     GameCore::Reporting::Notification::CommemorationAvailable notice{2};
     Simulation::DecisionSources sources{.eras = &world};
     Simulation::PlayerDecisions owner{.player = 2, .sources = &sources};
-    GameCore::Reporting::Notification::Manager notifications;
+    GameCore::XP2::Reporting::Notification::Manager notifications;
+    notifications.Initialize(nullptr);
     const Simulation::AutoDecision definition{Simulation::DecisionType::CommemorationAvailable, 1, false};
     auto first = notifications.Create(definition, owner, {});
     auto active = notifications.Create(definition, owner, {});

@@ -206,7 +206,8 @@ void registration() {
     live->Reset();
     check(live->GetHandler(0) && GameCore::City::Commands::Manager::Get(game)->GetHandlerFromHash(CityCommand::purchase)
         == live->GetHandler(0), "reset preserves handlers");
-    live->Initialize();
+    live->Initialize(&game);
+    check(!live->parent, "command initialization ignores its parent argument");
     check(!live->GetHandlerFromHash(CityCommand::purchase), "initialize clears registrations");
     live->RegisterPurchase();
     live->Uninitialize();

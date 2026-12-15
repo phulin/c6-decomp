@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -3496,7 +3497,8 @@ void archived_dispositions() {
         check(c.key == WorkerCityID{target.owner, target.id} && target.GetBits() == 0x0002000100020000 &&
               !w.IsOccupied(c, true) && w.CanRaze(c), "archived noncapital target");
 
-        GameCore::Reporting::Notification::Manager notifications;
+        GameCore::XP2::Reporting::Notification::Manager notifications;
+        notifications.Initialize(nullptr);
         Blockers effects;
         PlayerDecisions decisions{0, 0, true, true, true};
         decisions.more_to_research = true;

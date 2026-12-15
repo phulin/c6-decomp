@@ -5,7 +5,7 @@
 
 #include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Combat/Manager.hpp"
-#include "Simulation/Component.hpp"
+#include "GameCore/Unit/CManager.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Pathfinder/PathCache.hpp"
 #include "GameCore/Unit/Movement.hpp"
@@ -67,7 +67,7 @@ namespace GameCore::Unit {
 
 // One per game. Bind the same player, placement and formation stores used
 // by founding. Immediate destruction invalidates the unit and its components.
-struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Component {
+struct Manager : CManager, Simulation::Combat::DeathEffects {
     GameCore::City::Placement& world;
     Simulation::UnitLifetime::Pairings pairings{};
     // City-center plot index -> resolved valid district component.
@@ -84,9 +84,7 @@ struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Compo
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
     static std::unique_ptr<Manager> CreateComponent(GameCore::City::Placement&);
-    Simulation::Components::Game* game = nullptr;
-    void Initialize(Simulation::Components::Game*);
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     void Reset();
     void ChangeMovesRemaining(const Instance&, Simulation::UnitLifetime::Id whole_moves);
@@ -112,9 +110,7 @@ struct Manager : Simulation::Combat::DeathEffects, Simulation::Components::Compo
     bool DoDelayedDeath(Instance&);
 
 public:
-    // XP2 declaration 0x26aee30
-    // XP2 declaration 0x26aee40
-    void Destruct();
+    ~Manager() override;
 };
 
 } // namespace GameCore::Unit

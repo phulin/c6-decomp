@@ -1,3 +1,4 @@
+#include "GameCore/Utilities.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Reporting/Notification/Decisions.hpp"
@@ -71,12 +72,8 @@ std::uint32_t PlayerDecisions::CityCount() const {
 
 namespace GameCore::Reporting::Notification {
 
-Manager::Manager() { Initialize(); }
-
-void Manager::Initialize() { Initialize(true); }
-
 // Linux XP2 RVA 0x2d2ef40
-bool Manager::IsInitialized() const { return initialized; }
+bool Manager::IsInitialized() const { return !players.empty(); }
 
 // Linux XP2 RVA 0x2cd1450
 void Instance::SetMessage(const std::string& value) {
@@ -1081,87 +1078,17 @@ void Manager::UnregisterNotifications() {
     if (base_pool) Instance::UnregisterDefault(*base_pool);
 }
 
-// Linux XP2 RVA 0x2d7bd50
-void Manager::UnregisterXP2Notifications() {
-    UnregisterNotifications();
-    const auto clear = [this](Simulation::DecisionType kind, void (*release)(PoolType&)) {
-        if (const auto it = pools.find(kind); it != pools.end() && it->second) release(*it->second);
-    };
-    clear(Simulation::DecisionType::ChooseArtifactPlayer, Simulation::NotificationPools::ChooseArtifactPlayer::Unregister);
-    clear(Simulation::DecisionType::ChooseBelief, Simulation::NotificationPools::ChooseBelief::Unregister);
-    clear(Simulation::DecisionType::ChooseCivic, Simulation::NotificationPools::ChooseCivic::Unregister);
-    clear(Simulation::DecisionType::ChooseDragnetPriority, Simulation::NotificationPools::ChooseDragnetPriority::Unregister);
-    clear(Simulation::DecisionType::ChooseEscapeRoute, Simulation::NotificationPools::ChooseEscapeRoute::Unregister);
-    clear(Simulation::DecisionType::ChooseCityProduction, Simulation::NotificationPools::ChooseCityProduction::Unregister);
-    clear(Simulation::DecisionType::ChoosePantheon, Simulation::NotificationPools::ChoosePantheon::Unregister);
-    clear(Simulation::DecisionType::ChooseReligion, Simulation::NotificationPools::ChooseReligion::Unregister);
-    clear(Simulation::DecisionType::ChooseTech, Simulation::NotificationPools::ChooseTech::Unregister);
-    clear(Simulation::DecisionType::ClaimGreatPerson, Simulation::NotificationPools::ClaimGreatPerson::Unregister);
-    clear(Simulation::DecisionType::ConsiderGovernmentChange, Simulation::NotificationPools::ConsiderGovernmentChange::Unregister);
-    clear(Simulation::DecisionType::ConsiderRazeCity, Simulation::NotificationPools::ConsiderRazeCity::Unregister);
-    clear(Simulation::DecisionType::CommandUnits, Simulation::NotificationPools::CommandUnits::Unregister);
-    clear(Simulation::DecisionType::CityRangeAttack, Simulation::NotificationPools::CityRangeAttack::Unregister);
-    clear(Simulation::DecisionType::FillCivicSlot, Simulation::NotificationPools::FillCivicSlot::Unregister);
-    clear(Simulation::DecisionType::GiveInfluenceToken, Simulation::NotificationPools::GiveInfluenceToken::Unregister);
-    clear(Simulation::DecisionType::PromoteUnit, Simulation::NotificationPools::PromoteUnit::Unregister);
-    clear(Simulation::DecisionType::DiplomacySession, Simulation::NotificationPools::DiplomacySession::Unregister);
-    clear(Simulation::DecisionType::PlayerDefeated, Simulation::NotificationPools::PlayerDefeated::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x492b0432u), Simulation::NotificationPools::ReciprocalPlayer::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xf94c970du), Simulation::NotificationPools::BoostCivic::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x223fbe46u), Simulation::NotificationPools::BoostTech::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xb73826b0u), Simulation::NotificationPools::CivicDiscovered::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x715a6581u), Simulation::NotificationPools::TechDiscovered::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0x0c19b649u), Simulation::NotificationPools::PrideMomentRecorded::Unregister);
-    clear(Simulation::DecisionType::GovernorAppointment, Simulation::NotificationPools::GovernorAppointment::Unregister);
-    clear(Simulation::DecisionType::GovernorOpportunity, Simulation::NotificationPools::GovernorOpportunity::Unregister);
-    clear(Simulation::DecisionType::GovernorPromotionNotification, Simulation::NotificationPools::GovernorPromotionNotification::Unregister);
-    clear(Simulation::DecisionType::GovernorIdleNotification, Simulation::NotificationPools::GovernorIdleNotification::Unregister);
-    clear(Simulation::DecisionType::ConsiderDisloyalCity, Simulation::NotificationPools::ConsiderDisloyalCity::Unregister);
-    clear(Simulation::DecisionType::AcknowledgeEmergency, Simulation::NotificationPools::AcknowledgeEmergency::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xb5dc4ce3u), Simulation::NotificationPools::EmergencyHappenings::Unregister);
-    clear(Simulation::DecisionType::CommemorationAvailable, CommemorationAvailable::Unregister);
-    clear(static_cast<Simulation::DecisionType>(0xb620cc6au), Simulation::NotificationPools::DedicationQuest::Unregister);
-    clear(Simulation::DecisionType::ForeignCityBecameFreeCity, ForeignCityBecameFreeCity::Unregister);
-    clear(Simulation::DecisionType::ConsiderCongress, Simulation::NotificationPools::ConsiderCongress::Unregister);
-    clear(Simulation::DecisionType::CongressInSession, Simulation::NotificationPools::CongressInSession::Unregister);
-    clear(Simulation::DecisionType::CongressResults, Simulation::NotificationPools::CongressResults::Unregister);
-}
-
 // Linux XP2 RVA 0x2d2ee00
-void Manager::Initialize(bool has_game) {
-    game_attached = has_game;
-    for (std::size_t i = 0; i < players.size(); ++i) {
-        players[i] = CreatePlayerNotification();
-        players[i].Initialize(static_cast<std::int32_t>(i));
-    }
-    initialized = true;
+void Manager::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
+    players.clear();
+    players.reserve(64);
+    for (int i = 0; i < 64; ++i) players.push_back(CreatePlayerNotification());
+    for (int i = 0; i < 64; ++i) players[i].Initialize(i);
     pools.clear();
-    base_pool = std::make_shared<PoolType>();
     creators.clear();
-    // Stock subclass registrations represented by this simulator.
-    for (const auto kind : {Simulation::DecisionType::ChooseCityProduction, Simulation::DecisionType::ChooseTech,
-                            Simulation::DecisionType::ChooseCivic, Simulation::DecisionType::CommandUnits,
-                            Simulation::DecisionType::ConsiderRazeCity, Simulation::DecisionType::FillCivicSlot,
-                            Simulation::DecisionType::CityRangeAttack, Simulation::DecisionType::ConsiderGovernmentChange,
-                            Simulation::DecisionType::AcknowledgeEmergency, Simulation::DecisionType::ChooseArtifactPlayer,
-                            Simulation::DecisionType::ChooseBelief, Simulation::DecisionType::ChooseDragnetPriority,
-                            Simulation::DecisionType::ChooseEscapeRoute, Simulation::DecisionType::ChoosePantheon,
-                            Simulation::DecisionType::ChooseReligion, Simulation::DecisionType::ClaimGreatPerson,
-                            Simulation::DecisionType::CommemorationAvailable, Simulation::DecisionType::CongressInSession,
-                            Simulation::DecisionType::CongressResults, Simulation::DecisionType::ConsiderCongress,
-                            Simulation::DecisionType::ConsiderDisloyalCity, Simulation::DecisionType::ForeignCityBecameFreeCity,
-                            Simulation::DecisionType::GiveInfluenceToken, Simulation::DecisionType::GovernorAppointment,
-                            Simulation::DecisionType::GovernorIdleNotification, Simulation::DecisionType::GovernorOpportunity,
-                            Simulation::DecisionType::GovernorPromotionNotification, Simulation::DecisionType::PlayerDefeated}) {
-        pools[kind] = std::make_shared<PoolType>();
-        Register(kind, [pool = pools.at(kind)](
-                           const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
-                           const Simulation::NotificationRequest& request) {
-            return Instance::Create(pool, definition, player, false, request);
-        });
-    }
-    PromoteUnit::Register(*this);
-    Simulation::Reporting::RegisterDuplicateChecks(*this);
+    RegisterNotifications();
+    RegisterParameters();
 }
 
 // Linux XP2 RVA 0x2d2f7d0
@@ -1173,8 +1100,8 @@ bool Manager::Register(Simulation::DecisionType kind, Creator creator) {
 // Linux XP2 RVA 0x2d2eef0
 void Manager::Uninitialize() {
     for (auto& player : players) player.Uninitialize();
-    initialized = false;
-    UnregisterXP2Notifications();
+    players.clear();
+    UnregisterNotifications();
     pools.clear();
     creators.clear();
     base_pool.reset();
@@ -1310,7 +1237,7 @@ void Manager::Cleanup(std::int32_t player) {
 void Manager::Update(const Simulation::PlayerDecisions& player, const Simulation::NotificationUpdate& update,
                                  Simulation::NotificationEffects& effects) {
     SendAutoNotify(player, update, effects);
-    if (!update.play_by_cloud || (game_attached && player.player == update.local_player))
+    if (!update.play_by_cloud || (parent && player.player == update.local_player))
         ProcessAutoActivate(player.player, update, effects);
     DismissExpired(player, effects);
     Cleanup(player.player);
@@ -1343,72 +1270,20 @@ void Manager::SetEndTurnBlockingState(std::int32_t& state, std::int32_t next,
 
 namespace GameCore::Reporting::Notification {
 
-// XP2 pending 0x2d2ed70
-void Manager::Construct() {
-    /* XP2 assembly
-    0x2d2ed70: push   r14
-    0x2d2ed72: push   rbx
-    0x2d2ed73: push   rax
-    0x2d2ed74: mov    rbx,rdi
-    0x2d2ed77: call   1f9d0c0 <GameCore::Game::Component::IInstance::IInstance()@plt>
-    0x2d2ed7c: mov    rax,QWORD PTR [rip+0xde0985]        # 3b0f708 <vtable for GameCore::Reporting::Notification::Manager+0x19418>
-    0x2d2ed83: add    rax,0x10
-    0x2d2ed87: mov    QWORD PTR [rbx],rax
-    0x2d2ed8a: lea    rdi,[rbx+0x18]
-    0x2d2ed8e: call   1e66060 <eastl::fixed_vector<std::__1::unique_ptr<GameCore::Reporting::Notification::PlayerNotifications, std::__1::default_delete<GameCore::Reporting::Notification::PlayerNotifications> >, 64ul, true, eastl::allocator>::fixed_vector()@plt>
-    0x2d2ed93: add    rsp,0x8
-    0x2d2ed97: pop    rbx
-    0x2d2ed98: pop    r14
-    0x2d2ed9a: ret
-    0x2d2ed9b: mov    r14,rax
-    0x2d2ed9e: mov    rdi,rbx
-    0x2d2eda1: call   1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    0x2d2eda6: mov    rdi,r14
-    0x2d2eda9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2d2ed70);
-}
+// Linux XP2 RVA 0x2d2ed70
+Manager::Manager() = default;
 
-// XP2 pending 0x2d2edb0
-// XP2 pending 0x2d2ede0
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x2d2edb0: push   rbx
-    0x2d2edb1: mov    rbx,rdi
-    0x2d2edb4: mov    rax,QWORD PTR [rip+0xde094d]        # 3b0f708 <vtable for GameCore::Reporting::Notification::Manager+0x19418>
-    0x2d2edbb: add    rax,0x10
-    0x2d2edbf: mov    QWORD PTR [rbx],rax
-    0x2d2edc2: lea    rdi,[rbx+0x18]
-    0x2d2edc6: call   1fae920 <eastl::vector<std::__1::unique_ptr<GameCore::Reporting::Notification::PlayerNotifications, std::__1::default_delete<GameCore::Reporting::Notification::PlayerNotifications> >, eastl::fixed_vector_allocator<8ul, 64ul, 8ul, 0ul, true, eastl::allocator> >::~vector()@plt>
-    0x2d2edcb: mov    rdi,rbx
-    0x2d2edce: pop    rbx
-    0x2d2edcf: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x2d2ede0: push   rbx
-    0x2d2ede1: mov    rbx,rdi
-    0x2d2ede4: call   1ee62f0 <GameCore::Reporting::Notification::Manager::~Manager()@plt>
-    0x2d2ede9: mov    rdi,rbx
-    0x2d2edec: pop    rbx
-    0x2d2eded: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d2edb0);
-}
+// Linux XP2 RVA 0x2d2edb0
+// Linux XP2 RVA 0x2d2ede0
+Manager::~Manager() = default;
 
-// XP2 pending 0x2d2ef30
-void Manager::Reset() {
-    /* XP2 assembly
-    0x2d2ef30: ret
-    */
-    ::xp2::unimplemented(0x2d2ef30);
-}
+// Linux XP2 RVA 0x2d2ef30
+void Manager::Reset() {}
 
-// XP2 pending 0x2d2ef60
+// Linux XP2 RVA 0x2d2ef60
 void Manager::RegisterNotifications() {
-    /* XP2 assembly
-    0x2d2ef60: jmp    1f22720 <GameCore::Reporting::Notification::Instance::RegisterDefault()@plt>
-    */
-    ::xp2::unimplemented(0x2d2ef60);
+    Instance::RegisterDefault();
+    base_pool = std::make_shared<PoolType>();
 }
 
 // XP2 pending 0x2d2f650
@@ -1555,23 +1430,10 @@ bool Manager::Write(Serialization::OStream & writeTo) {
     ::xp2::unimplemented(0x2d2f890);
 }
 
-// XP2 pending 0x2d2f900
+// Linux XP2 RVA 0x2d2f900
 void Manager::RegisterParameters() {
-    /* XP2 assembly
-    0x2d2f900: push   rax
-    0x2d2f901: lea    rdi,[rip+0x20008a]        # 2f2f992 <typeinfo name for GameCore::Diplomacy::Manager::Initialize(GameCore::Game::Instance*)::$_0+0x72>
-    0x2d2f908: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2d2f90d: mov    edi,0xc4d568d1
-    0x2d2f912: mov    esi,eax
-    0x2d2f914: call   1f29c10 <GameCore::Utilities::RegisterAlias(unsigned int, unsigned int)@plt>
-    0x2d2f919: lea    rdi,[rip+0x1df249]        # 2f0eb69 <typeinfo name for GameCore::Lua::MethodWrapper<GameCore::Cache::Lua::IGameHeroesManager, GameCore::Cache::Game::HeroesManager>+0x279>
-    0x2d2f920: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2d2f925: mov    edi,0xd0aca1c8
-    0x2d2f92a: mov    esi,eax
-    0x2d2f92c: pop    rax
-    0x2d2f92d: jmp    1f29c10 <GameCore::Utilities::RegisterAlias(unsigned int, unsigned int)@plt>
-    */
-    ::xp2::unimplemented(0x2d2f900);
+    GameCore::Utilities::RegisterAlias(0xc4d568d1, GameCore::Utilities::MakeHash("Message"));
+    GameCore::Utilities::RegisterAlias(0xd0aca1c8, GameCore::Utilities::MakeHash("Summary"));
 }
 
 } // namespace GameCore::Reporting::Notification

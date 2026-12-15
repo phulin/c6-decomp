@@ -24,7 +24,9 @@ rva	implementation	test	status	limits
 0x2980f50	GameCore::Game::DiplomaticRelations::RegisterComponent	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Game-local index and hash, supplied factory
 0x2980fd0	GameCore::Game::DiplomaticRelations::CreateComponent	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	-
 0x2981040	GameCore::Game::DiplomaticRelations::DiplomaticRelations	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Uninitialized tag. Empty arrays, no archive wrappers
-0x29819d0	GameCore::Game::DiplomaticRelations::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	64 slots. Also TestRelationComponent. Diagnostic subscriptions omitted
+0x2981860	GameCore::Game::DiplomaticRelations::~DiplomaticRelations	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Generated cleanup of represented members and game component base. Native archive wrappers excluded.
+0x29819b0	GameCore::Game::DiplomaticRelations::~DiplomaticRelations	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Generated cleanup of represented members and game component base. Native archive wrappers excluded.
+0x29819d0	GameCore::Game::DiplomaticRelations::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup, tests/Serialization/GameStream.cpp npc_service_registry	implemented	Parent assignment and 64 slots. Also TestRelationComponent. Diagnostic subscriptions omitted.
 0x2982610	GameCore::Game::DiplomaticRelations::Uninitialize	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Archive ID reset. Diagnostic subscriptions omitted
 0x2982690	GameCore::Game::DiplomaticRelations::Reset	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	Empty native body
 0x2984ea0	GameCore::Game::DiplomaticRelations::EditWarChangedTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	Valid distinct players, no archive dirty tracking

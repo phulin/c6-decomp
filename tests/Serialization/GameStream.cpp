@@ -1,3 +1,11 @@
+#include "Simulation/DecisionType.hpp"
+#include "GameCore/Utilities.hpp"
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameCore/City/Operations/Manager.hpp"
+#include "GameCore/City/Commands/Manager.hpp"
+#include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Barbarian/Manager.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "MapComponentFixture.hpp"
 #include "Serialization/PlayerID.hpp"
@@ -222,6 +230,98 @@ Components::Factory world_factory(Components::Group group, std::string_view name
         (name == "TradeManager" || name == "GameQuests" || name == "GameEras" || name == "GameStats" ||
          name == "GameReligion" || name == "EmergencyManager" || name == "WorldCongress")) return {};
     return [] { return std::make_unique<Components::Component>(); };
+}
+
+void npc_service_registry() {
+    using Units = GameCore::Unit::Manager;
+    using Notices = GameCore::XP2::Reporting::Notification::Manager;
+    using Commands = GameCore::City::Commands::Manager;
+    using Operations = GameCore::City::Operations::Manager;
+    using Barbarians = GameCore::Barbarian::Manager;
+    using FreeCities = GameCore::FreeCities::Manager;
+    using Relations = GameCore::Game::DiplomaticRelations;
+    using Gossip = GameCore::Game::Gossip::Manager;
+    InstanceHost f;
+    NpcGame services;
+    GameCore::XP2::Context::Instance context;
+    GameCore::XP2::Game::Instance owner(context, [](Components::Group group, std::string_view name) -> Components::Factory {
+        if (group == Components::Group::game &&
+            (name == "UnitManager" || name == "Notifications" || name == "CityCommands" || name == "CityOperations" ||
+             name == "BarbarianManager" || name == "DiplomaticRelations" || name == "GossipManager" ||
+             name == "FreeCitiesManager")) return {};
+        return [] { return std::make_unique<Components::Component>(); };
+    }, f.config, f.map_rng, f);
+    auto& state = *owner.state;
+    f.Attach(state);
+    auto& game = state.game;
+    game.map = &f.map;
+    StartingGrants grants{game, f.techs, f.culture, f.policies, f.faith, f, f};
+    GameCore::City::Placement placement{grants, f.religions};
+    game.grants = &grants;
+    GameCore::Map::Improvement::Builder builder{placement, f.yields};
+    Wonders::World land{builder};
+    GameCore::Map::Instance map{f.map, land};
+    game.map_instance = &map;
+    state.npc = &services;
+    owner.resolve_map = Test::MapFactory;
+    owner.RegisterComponents();
+    check(owner.unit_manager_index == 0 && owner.notifications_index == 1 && owner.city_commands_index == 6 &&
+          owner.city_operations_index == 7 && owner.barbarian_index == 13 && owner.relations_index == 14 &&
+          owner.gossip_index == 15 && owner.gossip_hash == MakeHash("GossipManager") && owner.free_cities_index == 19 &&
+          !Gossip::Get(owner) && !Units::Edit(owner) && !Notices::Get(owner), "registered XP2 service slots");
+    owner.CreateComponents();
+    auto* units = Units::Edit(owner);
+    auto* notices = dynamic_cast<Notices*>(Notices::Edit(owner));
+    auto* commands = Commands::Edit(owner);
+    auto* operations = Operations::Edit(owner);
+    auto* barbarians = Barbarians::Edit(owner);
+    auto* relations = Relations::Edit(owner);
+    auto* gossip = Gossip::Edit(owner);
+    auto* free = FreeCities::Edit(owner);
+    check(units && &units->world == &placement && !units->parent && notices && !notices->IsInitialized() &&
+          commands && !commands->GetHandler(0) && operations && !operations->GetHandler(0) && barbarians &&
+          !barbarians->game && relations && relations->pairs.empty() && gossip && Gossip::Get(owner) == gossip &&
+          !gossip->parent && !gossip->turn_start.get() && free && !free->game, "creation precedes attachment");
+    gossip->history.emplace_back();
+    gossip->items.push_back({});
+    gossip->queued.push_back({});
+    check(game.InitializeGame(), "initialize active game");
+    auto& signals = game.GetSignals();
+    check(units->parent == &owner && notices->parent == &owner && notices->players.size() == 64 &&
+          notices->players.back().owner == 63 && notices->creators.contains(DecisionType::ChooseTech) &&
+          commands->GetHandler(0) && operations->GetHandler(0) && !commands->parent && !operations->parent,
+          "notification owners and XP2 city handlers follow base initialization");
+    check(barbarians->parent == &owner && free->parent == &owner && barbarians->game == &services &&
+          free->game == &services && barbarians->clan_state.manager == barbarians && relations->parent == &owner &&
+          relations->archive_id == 0x6ffff && relations->pairs.size() == 2016, "shared NPC services and diplomacy");
+    check(gossip->parent == &owner && gossip->archive_id == 0xeffff && gossip->turn_start.get() &&
+          gossip->history.empty() && gossip->queued.empty() && gossip->items.empty() && !signals.player_turn_start.Empty(),
+          "gossip owns the turn subscription and resets its lists");
+    const auto before = rng(state.gameplay);
+    signals.player_turn_start.Emit(0);
+    gossip->queued.push_back({});
+    bool pending = false;
+    try {
+        signals.player_turn_start.Emit(0);
+    } catch (const std::logic_error&) {
+        pending = true;
+    }
+    check(pending && gossip->queued.size() == 1, "unsupported delivery leaves the queue intact");
+    gossip->history.emplace_back();
+    gossip->Reset();
+    check(gossip->parent == &owner && gossip->history.empty() && gossip->queued.empty() && gossip->turn_start.get() &&
+          rng(state.gameplay) == before, "empty queue and reset preserve the gameplay stream");
+    const auto& aliases = GameCore::Utilities::GetAliasArray(0xc4d568d1);
+    check(std::ranges::find(aliases, MakeHash("Message")) != aliases.end(), "notification parameter alias");
+    auto pool = std::weak_ptr(notices->base_pool);
+    GameStream stream{game, f, state.pause, f.deals};
+    stream.run = [&](S step) { f.steps.push_back(step); };
+    auto retained = game.signals;
+    stream.Uninitialize();
+    check(!notices->IsInitialized() && pool.expired() && !commands->GetHandler(0) && !operations->GetHandler(0) &&
+          !gossip->turn_start.get() && retained->player_turn_start.Empty() && gossip->archive_id == UINT32_MAX &&
+          relations->archive_id == UINT32_MAX && units->parent == &owner && !barbarians->player && !free->player,
+          "shutdown releases pools, handlers and subscriptions while preserving registered components");
 }
 
 void world_registry() {
@@ -1549,6 +1649,7 @@ int main(int argc, char** argv) try {
         archive(argv[2], false);
         return 0;
     }
+    npc_service_registry();
     world_registry();
     world_reload();
     instance_lifetime();

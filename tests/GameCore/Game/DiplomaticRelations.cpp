@@ -103,7 +103,7 @@ void TestRelationComponent() {
     auto* live = GameCore::Game::DiplomaticRelations::Edit(world);
     check(live && GameCore::Game::DiplomaticRelations::Get(world) == live && world.GetComponentByIndex(14) == live &&
           !live->player_count && live->pairs.empty(), "factory defers table initialization");
-    GameCore::Game::DiplomaticRelations empty{GameCore::Game::DiplomaticRelations::Uninitialized{}};
+    GameCore::Game::DiplomaticRelations empty;
     check(!empty.player_count && empty.grievance_log.empty() && empty.permanent.empty() &&
           !empty.GetAlliesShareVisFlag(), "blank relation store");
     auto fresh = GameCore::Game::DiplomaticRelations::CreateComponent();
@@ -214,7 +214,7 @@ void TestRelationSetup() {
     check(game.GetWarChangedTurn(1, 2) == 19 && &game.EditWarChangedTurn(1, 2) == &pair.war_turn &&
           game.HasDeclaredFriendship(1, 2) && !game.GetAlliesShareVisFlag() && game.grievance_log.size() == 1,
           "war stamp is symmetric and Reset leaves state alone");
-    game.Initialize();
+    game.Initialize(nullptr);
     check(game.player_count == 64 && game.pairs.size() == 2016 && game.war_types.size() == 2016 &&
           game.alliance_types.size() == 2016 && game.permanent.size() == 2016 &&
           game.index(63, 0) == 0 && game.index(1, 0) == 2015 && game.grievance_log.empty() &&
@@ -1007,8 +1007,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2981860 DiplomaticRelations::~DiplomaticRelations
-// XP2 test 0x29819b0 DiplomaticRelations::~DiplomaticRelations
 // XP2 test 0x29820f0 DiplomaticRelations::LogAllianceMade
 // XP2 test 0x2982190 DiplomaticRelations::LogAllianceEnded
 // XP2 test 0x2982250 DiplomaticRelations::LogDeal

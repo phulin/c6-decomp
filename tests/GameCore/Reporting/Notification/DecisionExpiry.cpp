@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Reporting/Notification/DecisionExpiry.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -45,7 +46,8 @@ struct Fixture {
     DecisionSources sources;
     PlayerDecisions p{.player = 0, .turn = 12, .human = true, .strategic_commands = true,
                       .tactical_commands = true, .sources = &sources};
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    Fixture() { manager.Initialize(nullptr); }
     NotificationUpdate update{.configured_human = true};
     Events events;
 

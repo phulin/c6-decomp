@@ -8,8 +8,10 @@ rva	implementation	test	status	limits
 0x26aece0	GameCore::Unit::Manager::Get	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
 0x26aed00	GameCore::Unit::Manager::Edit	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
 0x26aed20	GameCore::Unit::Manager::RegisterComponent	tests/GameCore/Unit/Manager.cpp test_component	implemented	Per-game factory index and name hash.
-0x26aeda0	GameCore::Unit::Manager::CreateComponent	tests/GameCore/Unit/Manager.cpp test_component	implemented	Host binds the founding world.
-0x26aee10	GameCore::Unit::Manager::Manager	tests/GameCore/Unit/Manager.cpp test_component	implemented	Host binds the founding world.
+0x26aeda0	GameCore::Unit::Manager::CreateComponent	tests/GameCore/Unit/Manager.cpp test_component, tests/Serialization/GameStream.cpp npc_service_registry	implemented	Owns a typed manager with the active map’s placement as a borrowed simulation argument.
+0x26aee10	GameCore::Unit::Manager::Manager	tests/GameCore/Unit/Manager.cpp test_component, tests/Serialization/GameStream.cpp npc_service_registry	implemented	CManager and IManager initialize the game component base. Placement is supplied separately from the native state.
+0x26aee30	GameCore::Unit::Manager::~Manager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Generated cleanup of represented members and game component base. Native archive wrappers excluded.
+0x26aee40	GameCore::Unit::Manager::~Manager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Generated cleanup of represented members and game component base. Native archive wrappers excluded.
 0x26aee60	GameCore::Unit::Manager::Initialize	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
 0x26aee70	GameCore::Unit::Manager::Uninitialize	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
 0x26aee80	GameCore::Unit::Manager::Reset	tests/GameCore/Unit/Manager.cpp test_component	implemented	-
@@ -20,9 +22,13 @@ rva	implementation	test	status	limits
 0x26afe80	GameCore::Unit::Manager::CreateFormation	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Host supplies decoded fields with matching identity. Returns the live formation owning the archive.
 0x26aff10	GameCore::Unit::Manager::DestroyFormation	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Decoded component identity and live player formation storage.
 0x26aff80	GameCore::Unit::Manager::GetMoveToPath	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	Supplied TestMoveTo and attack eligibility. Requires indexed map edges, owner visibility and portal state.
+0x26b0bf0	GameCore::Unit::CManager::CManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Abstract base construction during UnitManager creation.
 0x26b0cb0	GameCore::Formation::Instance::GetOwner	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-
 0x26b0d10	GameCore::Unit::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_archive_links	implemented	Logical archive identity only.
 0x26b0d30	GameCore::Formation::Instance::GetAutoArchive	tests/GameCore/Unit/Manager.cpp test_formations	implemented	Logical archive identity only.
+0x26b11f0	GameCore::Unit::IManager::IManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	Abstract base construction during UnitManager creation.
+0x26b1210	GameCore::Unit::CManager::~CManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	XP2 deleting destructor is an unreachable ud2. The C++ abstract base uses default subobject cleanup.
+0x26b1220	GameCore::Unit::IManager::~IManager	tests/Serialization/GameStream.cpp npc_service_registry	implemented	XP2 deleting destructor is an unreachable ud2. The C++ abstract base uses default subobject cleanup.
 0x26b1660	GameCore::Unit::MovementNode::MovementNode	tests/GameCore/Unit/Manager.cpp test_path_projection	implemented	-
 0x2809ce0	GameCore::Unit::Trade::GetLastOriginTradeCity	tests/GameCore/Player/Trade.cpp trader_state	implemented	-
 0x28e1300	GameCore::Formation::Instance::GetLocation	tests/GameCore/Unit/Manager.cpp test_formations	implemented	-

@@ -7,14 +7,11 @@ namespace GameCore::XP2::Reporting::Notification {
 
 class Manager : public GameCore::Reporting::Notification::Manager {
 public:
-    // XP2 declaration 0x2d7bbf0
-    static GameCore::XP2::Reporting::Notification::Manager * CreateComponent();
-    // XP2 declaration 0x2d7bc60
+    static std::unique_ptr<Manager> CreateComponent();
     Manager();
-    // XP2 declaration 0x2d7bc80
-    virtual void RegisterNotifications();
-    // XP2 declaration 0x2d7be20
-    virtual ~Manager();
+    ~Manager() override;
+    void RegisterNotifications() override;
+    void UnregisterNotifications() override;
 };
 
 } // namespace GameCore::XP2::Reporting::Notification

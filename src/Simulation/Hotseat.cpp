@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
@@ -286,7 +287,7 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     GameCore::Trade::Manager routes{map};
     YieldMonitor::Context yields{{terrain, routes, turns}};
     GameCore::Player::Operations::Manager registry;
-    GameCore::Reporting::Notification::Manager notices;
+    GameCore::XP2::Reporting::Notification::Manager notices;
 
     struct Player {
         CityTransfer::Player view;
@@ -617,6 +618,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     definitions.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     ActiveGame active(*this, source);
     world = &round;
+    notices.Initialize(game.components);
     game.grants = &grants;
     game.messages = &messages;
     game.InitializePlayerManager();

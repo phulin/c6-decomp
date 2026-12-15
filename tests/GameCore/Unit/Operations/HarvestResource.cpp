@@ -1,3 +1,5 @@
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -666,6 +668,15 @@ void impassable_city() {
 void impassable_units() {
     Fixture f;
     auto& w = f.w;
+    Components::Context context;
+    Components::Game game(context, {});
+    GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
+        return GameCore::Unit::Manager::CreateComponent(f.cities);
+    });
+    game.AddComponent(game.factories.front().create(), "UnitManager");
+    GameCore::Unit::Manager::Edit(game)->Initialize(&game);
+    f.game.components = &game;
+    w.lifetime = nullptr;
     std::string order;
     const Id index = f.p.index;
     GameCore::Game::NationalParks parks{f.build};

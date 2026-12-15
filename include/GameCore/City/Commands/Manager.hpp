@@ -3,7 +3,7 @@
 #include "XP2/Types.hpp"
 #include "GameCore/City/Commands/BaseHandler.hpp"
 
-#include "Simulation/Component.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
@@ -80,7 +80,7 @@ struct CityCommandResults {
 namespace GameCore::City::Commands {
 
 // The game owns the registered handlers. Multiple cities can use the same table.
-struct Manager : Simulation::Components::Component {
+struct Manager : GameCore::Game::Component::IInstance {
     using Hash = Simulation::CityCommand::Hash;
     using Id = std::int32_t;
     using Base = GameCore::City::Commands::BaseHandler;
@@ -105,7 +105,7 @@ struct Manager : Simulation::Components::Component {
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
     static std::unique_ptr<Manager> CreateComponent();
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     virtual void Reset();
     virtual void RegisterCommands();

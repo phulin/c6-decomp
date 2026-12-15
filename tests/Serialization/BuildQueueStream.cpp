@@ -106,8 +106,8 @@ void variants() {
     check(GetAliasArray(0xb5361112).empty(), "no alias registration before manager initialization");
     {
         GameCore::City::Operations::Manager manager;
-        manager.Initialize();
-        manager.Initialize();
+        manager.Initialize(nullptr);
+        manager.Initialize(nullptr);
         check(GetAliasArray(0x53777b05) == GameCore::Utilities::AliasArray{0xea9d0af0, 0x484dc9b4, 0x7323e97c},
               "reinitialization preserves ordered aliases without duplicates");
         manager.Uninitialize();

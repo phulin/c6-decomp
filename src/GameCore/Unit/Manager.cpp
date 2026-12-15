@@ -84,18 +84,16 @@ std::unique_ptr<Manager> Manager::CreateComponent(GameCore::City::Placement& wor
 Manager::Manager(GameCore::City::Placement& state) : world(state) {}
 
 // Linux XP2 RVA 0x26aee60
-void Manager::Initialize(Simulation::Components::Game* parent) { game = parent; }
-
-void Manager::Initialize() { Initialize(world.grants.game.components); }
+void Manager::Initialize(GameCore::Game::IInstance* game) { parent = game; }
 
 // Linux XP2 RVA 0x26aee70
 void Manager::Uninitialize() {}
 
 // Linux XP2 RVA 0x26aee80
 void Manager::Reset() {
-    auto* parent = game;
+    auto* game = parent;
     Uninitialize();
-    Initialize(parent);
+    Initialize(game);
 }
 
 // Linux XP2 RVA 0x26af880
@@ -483,22 +481,9 @@ bool Manager::GetMoveToPath(GameCore::Player::ComponentID key, std::uint32_t des
     return true;
 }
 
-// XP2 pending 0x26aee30
-// XP2 pending 0x26aee40
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x26aee30: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x26aee40: push   rbx
-    0x26aee41: mov    rbx,rdi
-    0x26aee44: call   1f4c800 <GameCore::Unit::Manager::~Manager()@plt>
-    0x26aee49: mov    rdi,rbx
-    0x26aee4c: pop    rbx
-    0x26aee4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26aee30);
-}
+// Linux XP2 RVA 0x26aee30
+// Linux XP2 RVA 0x26aee40
+Manager::~Manager() = default;
 
 // XP2 pending 0x26b1700
 void MovementNode::Construct(GameCore::Unit::MovementNode &&) {

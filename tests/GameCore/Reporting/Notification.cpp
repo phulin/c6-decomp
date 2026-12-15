@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -42,7 +43,8 @@ struct Events : NotificationEffects {
 constexpr Type ordinary{static_cast<DecisionType>(77), 99};
 
 void fields() {
-    const auto empty = GameCore::Reporting::Notification::Manager::CreatePlayerNotification();
+    GameCore::Reporting::Notification::Manager base;
+    const auto empty = base.CreatePlayerNotification();
     check(empty.next_id == 0 && empty.owner == 0 && empty.records.empty(), "zeroed player list");
     GameCore::Reporting::Notification::Instance n{.type = 77};
     n.SetMessage("m");
@@ -64,7 +66,8 @@ void fields() {
 }
 
 void sends() {
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     PlayerDecisions p{.player = 2, .turn = 9, .previously_active_this_turn = true};
     NotificationUpdate update{.configured_human = true};
@@ -168,7 +171,8 @@ void duplicates() {
 }
 
 void gameplay() {
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     PlayerDecisions player{.player = 2, .human = true};
     NotificationUpdate update{.configured_human = true};

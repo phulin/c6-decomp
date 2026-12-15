@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -337,7 +338,8 @@ void culture_queries() {
     cache.SetGovernmentChangeConsidered(false);
     check(f.effects.blocks == 1 && f.effects.updates == 0 && f.turns.players[0].blocking_state == 23,
           "blocking refresh without turn update");
-    GameCore::Reporting::Notification::Manager notifications;
+    GameCore::XP2::Reporting::Notification::Manager notifications;
+    notifications.Initialize(nullptr);
     TurnNotifications binding{notifications, f.effects};
     f.effects.notifications[0] = &binding;
     f.turns.local_player = 0;

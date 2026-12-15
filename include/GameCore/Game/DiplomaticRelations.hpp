@@ -6,6 +6,7 @@
 
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/City/WarWeariness.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
@@ -155,10 +156,9 @@ struct RelationEffects {
 
 namespace GameCore::Game {
 
-struct DiplomaticRelations : Simulation::Movement::Relations, Simulation::Components::Component {
-    struct Uninitialized {};
-    explicit DiplomaticRelations(Uninitialized);
-    explicit DiplomaticRelations(Simulation::Diplomacy::Int slots = 64);
+struct DiplomaticRelations : GameCore::Game::Component::IInstance, Simulation::Movement::Relations {
+    DiplomaticRelations();
+    explicit DiplomaticRelations(Simulation::Diplomacy::Int slots);
     static const DiplomaticRelations* Get(const Simulation::Components::Game&);
     static DiplomaticRelations* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
@@ -222,7 +222,7 @@ struct DiplomaticRelations : Simulation::Movement::Relations, Simulation::Compon
         return deals.at(slot).game_turn;
     }
 
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     void Reset();
     void SetAlliesShareVisFlag(bool enabled);
@@ -277,9 +277,7 @@ struct DiplomaticRelations : Simulation::Movement::Relations, Simulation::Compon
     void DoTurn(Simulation::Diplomacy::Int turn, std::span<const Simulation::Diplomacy::Int> living);
 
 public:
-    // XP2 declaration 0x2981860
-    // XP2 declaration 0x29819b0
-    void Destruct();
+    ~DiplomaticRelations() override;
     // XP2 declaration 0x29820f0
     void LogAllianceMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, unsigned int alliance);
     // XP2 declaration 0x2982190

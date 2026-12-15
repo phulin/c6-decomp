@@ -4392,7 +4392,7 @@ namespace GameCore::City::Operations {
 // after the manager has initialized (0x2d77dae, 0x2d77db3).
 Manager::Manager(const GameCore::Phase::Processor& turns, std::int32_t owner, bool paused)
     : turns(&turns), owner(owner), paused(paused) {
-    Initialize();
+    Initialize(nullptr);
     Simulation::CityBuildOperation::RegisterBase(*this);
     Simulation::CityBuildOperation::RegisterXP2(*this);
 }
@@ -4436,7 +4436,7 @@ void Manager::RegisterOperations() {}
 void Manager::UnregisterOperations() {}
 
 // Linux XP2 RVA 0x2822cd0
-void Manager::Initialize() {
+void Manager::Initialize(GameCore::Game::IInstance*) {
     Uninitialize();
     handlers_.reserve(1);
     RegisterParameters();

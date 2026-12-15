@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
@@ -418,7 +419,8 @@ void promotion_creation() {
     live.roster = &roster;
     const PlayerDecisions player{.player = 0, .human = true, .unit_start = &live};
     const AutoDecision def{DecisionType::PromoteUnit, 2, false};
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     manager.creators.erase(def.kind);
     check(GameCore::Reporting::Notification::PromoteUnit::Register(manager), "register the stock promotion factory");
     check(manager.Register(def.kind, [](const auto&, const auto&, const auto&) -> std::optional<GameCore::Reporting::Notification::Instance> {

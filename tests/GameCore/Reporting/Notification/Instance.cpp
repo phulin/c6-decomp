@@ -15,4 +15,3 @@
 // XP2 test 0x2d2e500 Instance::IsVisibleInUI
 // XP2 test 0x2d2e550 Instance::IsIconDisplayable
 // XP2 test 0x2d2e630 Instance::Create
-// XP2 test 0x2d2e650 Instance::RegisterDefault

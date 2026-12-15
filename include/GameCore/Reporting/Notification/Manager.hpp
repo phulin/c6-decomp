@@ -1,9 +1,9 @@
 #pragma once
 
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
-#include "Simulation/Component.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
-#include <array>
+#include <vector>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -16,31 +16,28 @@ namespace Simulation { struct NotificationUpdate; }
 
 namespace GameCore::Reporting::Notification {
 
-struct Manager : Simulation::Components::Component {
+struct Manager : GameCore::Game::Component::IInstance {
     using Simulation::Components::Component::Update;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
     static std::unique_ptr<Manager> CreateComponent();
-    void UnregisterNotifications();
-    void UnregisterXP2Notifications();
+    virtual void RegisterNotifications();
+    virtual void UnregisterNotifications();
     std::map<Simulation::DecisionType, std::shared_ptr<PoolType>> pools;
     GameCore::Player::ComponentID Send(const Instance&, std::span<const Simulation::AutoDecision>,
                             const Simulation::PlayerDecisions&, const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
-    std::array<PlayerNotifications, 64> players{};
+    std::vector<PlayerNotifications> players;
 
     using Creator = std::function<std::optional<Instance>(
         const Simulation::AutoDecision&, const Simulation::PlayerDecisions&, const Simulation::NotificationRequest&)>;
     std::map<Simulation::DecisionType, Creator> creators;
     std::shared_ptr<PoolType> base_pool;
-    bool initialized = false;
-    bool game_attached = false;
 
-    // Local convenience for existing turn bindings.
     Manager();
+    ~Manager() override;
     bool Register(Simulation::DecisionType, Creator);
-    void Initialize() override;
-    void Initialize(bool has_game);
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     [[nodiscard]] bool IsInitialized() const;
     [[nodiscard]] bool AcceptsNotifications(const Simulation::NotificationUpdate&) const;
@@ -49,7 +46,7 @@ struct Manager : Simulation::Components::Component {
     [[nodiscard]] std::optional<Instance> Create(const Simulation::AutoDecision&, const Simulation::PlayerDecisions&,
                                                      const Simulation::NotificationUpdate&,
                                                      const Simulation::NotificationRequest& = {}) const;
-    [[nodiscard]] static PlayerNotifications CreatePlayerNotification();
+    [[nodiscard]] virtual PlayerNotifications CreatePlayerNotification();
     GameCore::Player::ComponentID Send(Simulation::DecisionType type, std::uint32_t subtype, std::span<const Simulation::AutoDecision> definitions,
                             const Simulation::PlayerDecisions&, const Simulation::NotificationUpdate&, Simulation::NotificationEffects&);
     GameCore::Player::ComponentID Send(std::optional<Instance>, bool has_definition, const Simulation::PlayerDecisions&,
@@ -81,25 +78,16 @@ struct Manager : Simulation::Components::Component {
                                             Simulation::NotificationEffects& effects);
 
 public:
-    // XP2 declaration 0x2d2ed70
-    static void Construct();
-    // XP2 declaration 0x2d2edb0
-    // XP2 declaration 0x2d2ede0
-    void Destruct();
-    // XP2 declaration 0x2d2ef30
-    void Reset();
-    // XP2 declaration 0x2d2ef60
-    void RegisterNotifications();
+    virtual void Reset();
     // XP2 declaration 0x2d2f650
-    bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
+    bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence) override;
     // XP2 declaration 0x2d2f690
     void RestoreVisualState(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x2d2f820
     bool Read(Serialization::IStream & loadFrom);
     // XP2 declaration 0x2d2f890
     bool Write(Serialization::OStream & writeTo);
-    // XP2 declaration 0x2d2f900
-    void RegisterParameters();
+    virtual void RegisterParameters();
 };
 
 } // namespace GameCore::Reporting::Notification

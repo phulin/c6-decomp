@@ -1,3 +1,4 @@
+#include <type_traits>
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -108,6 +109,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
 };
 
 void test_component() {
+    static_assert(std::is_abstract_v<GameCore::Unit::IManager> && std::is_abstract_v<GameCore::Unit::CManager>);
+    static_assert(std::is_base_of_v<GameCore::Unit::CManager, GameCore::Unit::Manager>);
     Fixture f;
     Components::Context context;
     GameCore::XP2::Game::Instance xp2(context, [](auto, auto) { return Components::Factory{}; });
@@ -116,25 +119,25 @@ void test_component() {
           xp2.factories.at(xp2.unit_manager_index).hash == xp2.unit_manager_hash,
           "XP2 registration records the unit factory");
     Components::Game game(context, {});
-    check(!GameCore::Unit::Manager::Get(game) && !GameCore::Unit::Manager::Edit(game) && !f.manager.game, "no registered manager");
+    check(!GameCore::Unit::Manager::Get(game) && !GameCore::Unit::Manager::Edit(game) && !f.manager.parent, "no registered manager");
     game.RegisterComponent("Other", {});
     GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] { return GameCore::Unit::Manager::CreateComponent(f.cities); });
     check(game.unit_manager_index == 1 && game.unit_manager_hash == GameCore::Utilities::MakeHash("UnitManager") &&
           !GameCore::Unit::Manager::Get(game), "register captures hash and actual component index");
     auto created = GameCore::Unit::Manager::CreateComponent(f.cities);
-    check(created && !created->game && &created->world == &f.cities, "factory binds world");
+    check(created && !created->parent && &created->world == &f.cities, "factory binds world");
     game.AddComponent(nullptr, "Other");
     game.AddComponent(game.factories[1].create(), "UnitManager");
     auto* manager = GameCore::Unit::Manager::Edit(game);
     check(manager && GameCore::Unit::Manager::Get(game) == manager, "both lookups resolve the same object");
     manager->Initialize(&game);
     manager->Uninitialize();
-    check(manager->game == &game, "uninitialization leaves the parent attached");
+    check(manager->parent == &game, "uninitialization leaves the parent attached");
     manager->Reset();
-    check(manager->game == &game, "reset uses the saved parent");
+    check(manager->parent == &game, "reset uses the saved parent");
     f.game.components = &game;
-    created->Initialize();
-    check(created->game == &game, "factory adapter binds active game");
+    created->Initialize(f.game.components);
+    check(created->parent == &game, "factory receiver binds active game");
 
     auto& unit = f.add(0);
     auto& roster = f.grants.players.at(0).movement;
@@ -743,7 +746,5 @@ int main() {
     }
 }
 
-// XP2 test 0x26aee30 Manager::~Manager
-// XP2 test 0x26aee40 Manager::~Manager
 
 // XP2 test 0x26b1700 MovementNode::MovementNode

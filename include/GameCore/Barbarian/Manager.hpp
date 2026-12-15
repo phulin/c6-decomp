@@ -8,7 +8,7 @@
 
 #include "GameCore/Barbarian/UniqueUnitClaimData.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "Simulation/Component.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Message/Handle.hpp"
 
 #include <EASTL/vector.h>
@@ -581,7 +581,7 @@ public:
     GameCore::Barbarian::ClansManager & Assign(GameCore::Barbarian::ClansManager &&);
 };
 
-struct Manager : Simulation::Components::Component {
+struct Manager : GameCore::Game::Component::IInstance {
     using Simulation::Components::Component::InitializePlayer;
     Manager();
     static const Manager* Get(const Simulation::Components::Game&);
@@ -615,6 +615,7 @@ struct Manager : Simulation::Components::Component {
     Simulation::NpcKnowledge* knowledge = nullptr;
     std::int32_t control_priority = 4, current_turn = 0, boldness_per_turn = 0;
     Simulation::Economic economic{100};
+    ClansManager clan_state;
     ClansManager* clans = nullptr;
     std::vector<Simulation::NpcMajor> alive_majors{};
     std::vector<Simulation::TribeType> types{};
@@ -643,6 +644,7 @@ struct Manager : Simulation::Components::Component {
     std::uint64_t archive_id = 0xffffffff;
     std::vector<std::int32_t> defender_types{};
     std::array<Simulation::NpcGame::Handle, 9> handles{};
+    void Initialize(GameCore::Game::IInstance*) override;
     void Initialize(Simulation::NpcGame&);
     void InitializeSignals();
     void Reset();
@@ -700,9 +702,7 @@ struct Manager : Simulation::Components::Component {
 public:
     void AdjustForceNeeded(int tribe, unsigned int & numMelee, unsigned int & numRanged, unsigned int & numSiege, unsigned int & numSupport, GameCore::HandicapTypes handicap, bool raidingForce) const;
     GameCore::Definition::BarbarianAttackForceReference GetAttackForceForTribe(int tribe, GameCore::HandicapTypes targetHandicap, bool raidingForce) const;
-    // XP2 declaration 0x28332c0
-    // XP2 declaration 0x28333e0
-    void Destruct();
+    ~Manager() override;
 };
 
 } // namespace GameCore::Barbarian
@@ -770,8 +770,7 @@ public:
     int GetY() const;
 };
 
-struct Manager final : Simulation::Components::Component {
-    using Simulation::Components::Component::Initialize;
+struct Manager final : GameCore::Game::Component::IInstance {
     using Simulation::Components::Component::InitializePlayer;
     Manager();
     explicit Manager(Simulation::NpcPlayer* owner);
@@ -785,6 +784,7 @@ struct Manager final : Simulation::Components::Component {
     std::uint64_t archive_id = 0xffffffff;
     std::unique_ptr<Simulation::FreeCitySignals> subscriptions;
     std::array<GameCore::Message::Handle, 6> handles{};
+    void Initialize(GameCore::Game::IInstance*) override;
     void Initialize(Simulation::NpcGame&);
     void InitializeSignals();
     void UninitializeSignals();

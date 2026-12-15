@@ -8,6 +8,7 @@
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "Data/VariantKeys.hpp"
 
+namespace Simulation { struct NpcGame; }
 namespace Simulation::Influence { struct EnvoyEffects; }
 namespace Simulation::Emergency { struct Events; }
 
@@ -64,6 +65,7 @@ struct GameState {
     std::unique_ptr<GameEffects::ModifierSystem> effects;
     MessageHandle map_initialized;
 
+    NpcGame* npc = nullptr;
     Influence::EnvoyEffects* quest_envoys = nullptr;
     Emergency::Events* emergency_events = nullptr;
     WorldEffects world_effects{game};

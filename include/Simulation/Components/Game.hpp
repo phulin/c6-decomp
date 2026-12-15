@@ -45,6 +45,7 @@ struct Game : GameCore::Game::IInstance {
     Hash culture_index = UINT32_MAX, culture_hash = 0;
     Hash boost_index = UINT32_MAX, boost_hash = 0;
     Hash techs_index = UINT32_MAX, techs_hash = 0;
+    Hash gossip_index = UINT32_MAX, gossip_hash = 0;
     Hash relations_index = UINT32_MAX, relations_hash = 0;
     Hash history_index = UINT32_MAX, history_hash = 0;
     Hash city_operations_index = UINT32_MAX, city_operations_hash = 0;

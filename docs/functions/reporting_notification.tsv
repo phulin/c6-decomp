@@ -8,7 +8,7 @@ rva	implementation	test	status	limits
 0x2d2b950	GameCore::Reporting::Notification::DedicationQuest::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and ordered converted pair 0xf06a2af2 and 0x876d1a64.
 0x2d2c6f0	GameCore::Reporting::Notification::EmergencyHappenings::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and ordered converted pair 0xf06a2af2 and 0x876d1a64.
 0x2d2dd10	GameCore::Reporting::Notification::Instance::InitializeText	tests/GameCore/Reporting/Notification.cpp fields	implemented	Resolved definition and nullable C strings. No dictionary lookup or rendering.
-0x2d2ef80	GameCore::Reporting::Notification::Manager::CreatePlayerNotification	tests/GameCore/Reporting/Notification.cpp fields	implemented	Value-owned list with zeroed owner and counter. Allocator excluded.
+0x2d2ef80	GameCore::Reporting::Notification::Manager::CreatePlayerNotification	tests/GameCore/Reporting/Notification.cpp fields, tests/GameCore/Reporting/Notification/Manager.cpp test_manager_order	implemented	Value-owned list with zeroed owner and counter. Allocator excluded.
 0x2d2f1f0	GameCore::Reporting::Notification::Manager::Send	tests/GameCore/Reporting/Notification.cpp sends	implemented	Definition span, configured acceptance, owner -1 creation and existing pointer send. Subtype unused.
 0x2d31640	GameCore::Reporting::Notification::PrideMomentRecorded::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Base predicate then converted moment 0x68081e66.
 0x2d31e60	GameCore::Reporting::Notification::ReciprocalPlayer::IsDuplicate	tests/GameCore/Reporting/Notification.cpp duplicates	implemented	Type and either order of converted pair 0xf06a2af2 and 0x876d1a64.

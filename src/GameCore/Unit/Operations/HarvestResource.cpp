@@ -339,9 +339,11 @@ void World::OnTerrainOrFeatureChanged(const Plot& p) {
         const auto& occupants = build.game.grants.occupants.GetUnits(p.location, layer);
         const std::vector<GameCore::Player::ComponentID> snapshot(occupants.begin(), occupants.end());
         for (auto key : snapshot) {
-            if (!lifetime) throw std::logic_error("impassable plot with occupants requires unit lifetime");
-            auto* unit = lifetime->EditUnit(key);
-            if (unit && !unit->operations.IsDelayedDeath()) lifetime->DestroyUnit(unit, false);
+            auto* units = lifetime;
+            if (!units && Game().components) units = GameCore::Unit::Manager::Edit(*Game().components);
+            if (!units) throw std::logic_error("impassable plot with occupants requires unit lifetime");
+            auto* unit = units->EditUnit(key);
+            if (unit && !unit->operations.IsDelayedDeath()) units->DestroyUnit(unit, false);
         }
     }
 }

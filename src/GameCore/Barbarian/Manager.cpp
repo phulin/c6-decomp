@@ -1,3 +1,4 @@
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -147,10 +148,10 @@ const std::vector<Instance>& Manager::GetTribes() const { return tribes; }
 std::vector<Instance>& Manager::EditTribes() { return tribes; }
 
 // Linux XP2 RVA 0x21a36b0
-const ClansManager* Manager::GetClansManager() const { return clans; }
+const ClansManager* Manager::GetClansManager() const { return clans ? clans : &clan_state; }
 
 // Linux XP2 RVA 0x263d2d0
-ClansManager* Manager::EditClansManager() { return clans; }
+ClansManager* Manager::EditClansManager() { return clans ? clans : &clan_state; }
 
 // Linux XP2 RVA 0x28255d0
 Instance::Instance() = default;
@@ -594,9 +595,16 @@ std::unique_ptr<Manager> Manager::CreateComponent() {
     return std::make_unique<Manager>();
 }
 
-// Linux XP2 RVA 0x294e0b0
 void Manager::Initialize(Simulation::NpcGame& instance) {
     game = &instance;
+    Initialize(nullptr);
+}
+
+// Linux XP2 RVA 0x294e0b0
+void Manager::Initialize(GameCore::Game::IInstance* instance) {
+    parent = instance;
+    if (auto* owner = dynamic_cast<Simulation::Components::Game*>(parent); owner && owner->state)
+        game = owner->state->npc;
 }
 
 // Linux XP2 RVA 0x294e100
@@ -1029,7 +1037,7 @@ void ClansManager::UnsubscribeFromSignals() {
 // Linux XP2 RVA 0x2637020
 void ClansManager::Initialize(Manager& parent) {
     manager = &parent;
-    if (auto* conversion = manager->game->conversion) {
+    if (auto* conversion = manager->game ? manager->game->conversion : nullptr) {
         lifecycle = &conversion->lifecycle;
         conversion->Reset();
     }
@@ -1041,11 +1049,18 @@ void ClansManager::Uninitialize() {
     UnsubscribeFromSignals();
 }
 
-// Linux XP2 RVA 0x282e610
 void Manager::Initialize(Simulation::NpcGame& instance) {
     game = &instance;
-    if (clans) clans->Initialize(*this);
-    else if (game->conversion) game->conversion->Reset();
+    Initialize(nullptr);
+}
+
+// Linux XP2 RVA 0x282e610
+void Manager::Initialize(GameCore::Game::IInstance* instance) {
+    parent = instance;
+    if (auto* owner = dynamic_cast<Simulation::Components::Game*>(parent); owner && owner->state)
+        game = owner->state->npc;
+    if (!clans && game && game->conversion) clans = &clan_state;
+    EditClansManager()->Initialize(*this);
 }
 
 // Linux XP2 RVA 0x282d5a0
@@ -1111,7 +1126,7 @@ void Manager::Reset() {
 
 // Linux XP2 RVA 0x282e8e0
 void Manager::Uninitialize() {
-    if (clans) clans->Uninitialize();
+    EditClansManager()->Uninitialize();
     Reset();
     archive_id = Simulation::none;
 }
@@ -4024,73 +4039,9 @@ GameCore::Definition::BarbarianAttackForceReference Manager::GetAttackForceForTr
     return tribes[tribe].GetAttackForceForTribe(*this, handicap, raid);
 }
 
-// XP2 pending 0x28332c0
-// XP2 pending 0x28333e0
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x28332c0: push   rbx
-    0x28332c1: mov    rbx,rdi
-    0x28332c4: mov    rax,QWORD PTR [rip+0x12e268d]        # 3b15958 <vtable for GameCore::Barbarian::Manager+0x5ae08>
-    0x28332cb: add    rax,0x10
-    0x28332cf: mov    QWORD PTR [rbx],rax
-    0x28332d2: lea    rdi,[rbx+0x3a0]
-    0x28332d9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x28332de: lea    rdi,[rbx+0x390]
-    0x28332e5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x28332ea: lea    rdi,[rbx+0x380]
-    0x28332f1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x28332f6: lea    rdi,[rbx+0x370]
-    0x28332fd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2833302: lea    rdi,[rbx+0x360]
-    0x2833309: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x283330e: lea    rdi,[rbx+0x350]
-    0x2833315: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x283331a: lea    rdi,[rbx+0x340]
-    0x2833321: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2833326: lea    rdi,[rbx+0x330]
-    0x283332d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2833332: lea    rdi,[rbx+0x320]
-    0x2833339: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x283333e: lea    rdi,[rbx+0x308]
-    0x2833345: call   1f14ab0 <Types::Vector<GameCore::AI::RegionEvaluator<GameCore::Barbarian::CampLocationEvaluation, int>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x283334a: lea    rdi,[rbx+0x1f0]
-    0x2833351: call   1f61b50 <FAutoVariable<GameCore::Barbarian::ClansManager, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x2833356: lea    rdi,[rbx+0x1c0]
-    0x283335d: call   1f4c7d0 <FAutoVariable<eastl::vector<GameCore::Barbarian::CampLocation, eastl::allocator>, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x2833362: lea    rdi,[rbx+0x198]
-    0x2833369: call   1eca1b0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x283336e: lea    rdi,[rbx+0x170]
-    0x2833375: call   1e54710 <FAutoVariable<Types::Vector<GameCore::Barbarian::Instance, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x283337a: lea    rdi,[rbx+0x158]
-    0x2833381: call   1f9b1b0 <FAutoVariable<bool, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x2833386: lea    rdi,[rbx+0x130]
-    0x283338d: call   1e471a0 <FAutoVariable<Types::Vector<GameCore::UnitTypes, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x2833392: lea    rdi,[rbx+0x118]
-    0x2833399: call   1f55a10 <FAutoVariable<GameCore::ImprovementTypes, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x283339e: lea    rdi,[rbx+0x100]
-    0x28333a5: call   1f44ae0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x28333aa: lea    rdi,[rbx+0xe8]
-    0x28333b1: call   1f66c00 <FAutoVariable<unsigned int, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x28333b6: lea    rdi,[rbx+0xd0]
-    0x28333bd: call   1f66c00 <FAutoVariable<unsigned int, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x28333c2: lea    rdi,[rbx+0xb8]
-    0x28333c9: call   1f66c00 <FAutoVariable<unsigned int, GameCore::Barbarian::Manager>::~FAutoVariable()@plt>
-    0x28333ce: lea    rdi,[rbx+0x18]
-    0x28333d2: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x28333d7: mov    rdi,rbx
-    0x28333da: pop    rbx
-    0x28333db: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x28333e0: push   rbx
-    0x28333e1: mov    rbx,rdi
-    0x28333e4: call   1e89980 <GameCore::Barbarian::Manager::~Manager()@plt>
-    0x28333e9: mov    rdi,rbx
-    0x28333ec: pop    rbx
-    0x28333ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x28332c0);
-}
+// Linux XP2 RVA 0x28332c0
+// Linux XP2 RVA 0x28333e0
+Manager::~Manager() = default;
 
 } // namespace GameCore::Barbarian
 

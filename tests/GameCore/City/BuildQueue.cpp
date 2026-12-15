@@ -2730,7 +2730,8 @@ void CheckOperationRegistry() {
     Check(service && Manager::Get(game) == service && game.city_operations_index == 0 &&
           game.city_operations_hash == GameCore::Utilities::MakeHash("CityOperations"), "operation component identity");
     Check(!service->GetHandler(0), "operation component constructed empty");
-    service->Initialize();
+    service->Initialize(&game);
+    Check(!service->parent, "operation initialization ignores its parent argument");
     service->RegisterOperations();
     Check(!service->GetHandler(0), "base registration empty");
     Simulation::CityBuildOperation::RegisterXP2(*service);
@@ -2778,7 +2779,7 @@ void CheckOperationRegistry() {
     Check(!manager.CanStart(f.queue, request), "unsupported handler cannot build");
     request.operation = 17;
     Check(!manager.CanStart(f.queue, request) && !manager.MakeParameters(request), "absent runtime handler");
-    manager.Initialize();
+    manager.Initialize(nullptr);
     Check(!manager.GetHandler(0) && !manager.GetHandlerFromHash(hash), "component initialization precedes registration");
     Simulation::CityBuildOperation::RegisterXP2(manager);
     manager.build.MakeUnit(0, request);

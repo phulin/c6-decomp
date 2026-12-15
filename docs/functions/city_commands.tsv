@@ -41,7 +41,7 @@ rva	implementation	test	status	limits
 0x281ae60	GameCore::City::Commands::Manager::CreateComponent	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x281aef0	GameCore::City::Commands::Manager::~Manager	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Uninitialize precedes map and vector teardown.
 0x281af50	GameCore::City::Commands::Manager::~Manager	tests/GameCore/Messages/CityCommand.cpp purchase_handlers	implemented	Uninitialize precedes map and vector teardown.
-0x281af70	GameCore::City::Commands::Manager::Initialize	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
+0x281af70	GameCore::City::Commands::Manager::Initialize	tests/GameCore/City/Commands/Manager.cpp registration, tests/Serialization/GameStream.cpp npc_service_registry	implemented	Parent argument unused in XP2.
 0x281afa0	GameCore::City::Commands::Manager::Uninitialize	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x281afb0	GameCore::City::Commands::Manager::Reset	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-
 0x281afc0	GameCore::City::Commands::Manager::RegisterCommands	tests/GameCore/City/Commands/Manager.cpp registration	implemented	-

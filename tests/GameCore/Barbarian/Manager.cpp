@@ -734,7 +734,9 @@ void component_and_state() {
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto& manager = *GameCore::Barbarian::Manager::Edit(game);
-    check(&manager == GameCore::Barbarian::Manager::Get(game) && !manager.GetClansManager(), "live component lookup");
+    check(&manager == GameCore::Barbarian::Manager::Get(game) &&
+          manager.GetClansManager() == &manager.clan_state && manager.EditClansManager() == manager.GetClansManager() &&
+          manager.GetClansManager() != fresh->GetClansManager(), "live component owns its clan state");
     GameCore::Barbarian::ClansManager clans{};
     manager.clans = &clans;
     check(manager.EditClansManager() == &clans && manager.GetClansManager() == &clans, "same clans");
@@ -3187,7 +3189,5 @@ int main() try {
 // XP2 test 0x2825470 Instance::toString
 // XP2 test 0x2829cf0 ClanPlayerStats::toString
 
-// XP2 test 0x28332c0 Manager::~Manager
-// XP2 test 0x28333e0 Manager::~Manager
 
 // XP2 test 0x294bc20 Instance::toString

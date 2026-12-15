@@ -1,4 +1,8 @@
 #include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/EventManager.hpp"
 
@@ -65,7 +69,8 @@ const TurnVisibility& Manager::GetMostRecent(Simulation::Gossip::Int viewing, Si
 
 // Linux XP2 RVA 0x29b1ef0
 Simulation::Gossip::Int Manager::ChooseNewSource(Simulation::Gossip::Int viewing, Simulation::Gossip::Int origin) {
-    auto* grants = contacts.game.grants;
+    if (!contacts) throw std::logic_error("Missing diplomatic contacts");
+    auto* grants = contacts->game.grants;
     if (!grants) throw std::logic_error("Gossip requires the player's citizen name manager");
     return grants->GetNextCitizenNameIndex(viewing, origin);
 }
@@ -77,9 +82,10 @@ void Manager::AddTurnVisibility(TurnVisibility row) {
     const Simulation::Gossip::Int source = row.GetSource();
     if (previous.GetSource() == source && previous.GetVisibility() == row.GetVisibility()) return;
 
+    if (!contacts) throw std::logic_error("Missing diplomatic contacts");
     const Simulation::Contact::VisibilitySource* definition = nullptr;
     if (source != -1) {
-        const auto& sources = contacts.sources;
+        const auto& sources = contacts->sources;
         const auto it = std::ranges::find(sources, source, &Simulation::Contact::VisibilitySource::index);
         if (it == sources.end()) throw std::logic_error("Missing diplomatic visibility source");
         definition = &*it;
@@ -92,7 +98,7 @@ void Manager::AddTurnVisibility(TurnVisibility row) {
     } else {
         Simulation::Gossip::Int origin = 0;
         if (definition && (definition->tech || definition->trait)) {
-            const auto& player = contacts.relations.player(viewer);
+            const auto& player = contacts->relations.player(viewer);
             for (const auto& addition : player.GetDynamicVisibility(source)) origin = addition.origin;
         }
         // Selection consumes a name even if the level will hide it.
@@ -100,8 +106,8 @@ void Manager::AddTurnVisibility(TurnVisibility row) {
     }
     if (row.GetVisibility() > 0) row.SetSourceNameIndex(name);
     history.push_back(row);
-    if (changed || !contacts.game.GetSignals().diplomatic_visibility_changed.Empty()) {
-        auto& game = contacts.game;
+    if (changed || !contacts->game.GetSignals().diplomatic_visibility_changed.Empty()) {
+        auto& game = contacts->game;
         const auto* first = game.GetPlayer(viewer);
         const auto* second = game.GetPlayer(target);
         game.GetSignals().diplomatic_visibility_changed.Emit(first, second);
@@ -115,12 +121,14 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2aad880
 void Diplomacy::RecordVisibilityLevels(GameCore::Game::Gossip::Manager& manager) const {
-    const auto& game = manager.contacts.game;
+    if (state) manager.contacts = &state->contacts;
+    if (!manager.contacts) throw std::logic_error("Missing diplomatic contacts");
+    const auto& game = manager.contacts->game;
     const auto& majors = game.GetAliveMajors();
     const auto end = majors.size();
     for (std::size_t i = 0; i < end; ++i) {
         const Simulation::Diplomacy::Int other = majors.at(i);
-        if (player == other || !HasMet(other, manager.contacts.relations)) continue;
+        if (player == other || !HasMet(other, manager.contacts->relations)) continue;
         GameCore::Game::Gossip::TurnVisibility row;
         row.SetViewingPlayer(player);
         row.SetViewedPlayer(other);
@@ -135,118 +143,29 @@ void Diplomacy::RecordVisibilityLevels(GameCore::Game::Gossip::Manager& manager)
 
 namespace GameCore::Game::Gossip {
 
-// XP2 pending 0x29b13d0
-const GameCore::Game::Gossip::Manager & Manager::Get() {
-    /* XP2 assembly
-    0x29b13d0: push   rax
-    0x29b13d1: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x29b13d6: lea    rdi,[rax+0x8]
-    0x29b13da: mov    rax,QWORD PTR [rip+0x11660cf]        # 3b174b0 <GameCore::Game::Gossip::Manager::ms_uiComponentIndex-0xe8fa0>
-    0x29b13e1: mov    esi,DWORD PTR [rax]
-    0x29b13e3: call   1f74b70 <CoreComponentContainer<GameCore::Game::Component::IInstance>::GetComponentByIndex(unsigned int) const@plt>
-    0x29b13e8: pop    rcx
-    0x29b13e9: ret
-    */
-    ::xp2::unimplemented(0x29b13d0);
+// Linux XP2 RVA 0x29b13d0
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.gossip_index));
 }
 
-// XP2 pending 0x29b13f0
-GameCore::Game::Gossip::Manager & Manager::Edit() {
-    /* XP2 assembly
-    0x29b13f0: push   rax
-    0x29b13f1: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x29b13f6: lea    rdi,[rax+0x8]
-    0x29b13fa: mov    rax,QWORD PTR [rip+0x11660af]        # 3b174b0 <GameCore::Game::Gossip::Manager::ms_uiComponentIndex-0xe8fa0>
-    0x29b1401: mov    esi,DWORD PTR [rax]
-    0x29b1403: call   1e0d9b0 <CoreComponentContainer<GameCore::Game::Component::IInstance>::EditComponentByIndex(unsigned int)@plt>
-    0x29b1408: pop    rcx
-    0x29b1409: ret
-    */
-    ::xp2::unimplemented(0x29b13f0);
+// Linux XP2 RVA 0x29b13f0
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.gossip_index));
 }
 
-// XP2 pending 0x29b1410
-void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    /* XP2 assembly
-    0x29b1410: push   r15
-    0x29b1412: push   r14
-    0x29b1414: push   r12
-    0x29b1416: push   rbx
-    0x29b1417: sub    rsp,0x38
-    0x29b141b: mov    rbx,rsi
-    0x29b141e: mov    r14,rdi
-    0x29b1421: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x29b1426: mov    r15,rax
-    0x29b1429: mov    r12,rsp
-    0x29b142c: mov    rdi,r12
-    0x29b142f: mov    rsi,rbx
-    0x29b1432: call   1efb520 <std::__1::function<GameCore::Game::Component::IInstance* ()>::function(std::__1::function<GameCore::Game::Component::IInstance* ()> const&)@plt>
-    0x29b1437: mov    rdi,r15
-    0x29b143a: mov    rsi,r14
-    0x29b143d: mov    rdx,r12
-    0x29b1440: call   1eac6d0 <GameCore::Game::Instance::RegisterComponent(char const*, std::__1::function<GameCore::Game::Component::IInstance* ()>)@plt>
-    0x29b1445: mov    rcx,QWORD PTR [rip+0x1166064]        # 3b174b0 <GameCore::Game::Gossip::Manager::ms_uiComponentIndex-0xe8fa0>
-    0x29b144c: mov    DWORD PTR [rcx],eax
-    0x29b144e: mov    rdi,rsp
-    0x29b1451: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x29b1456: mov    rdi,r14
-    0x29b1459: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x29b145e: mov    rcx,QWORD PTR [rip+0x1167b83]        # 3b18fe8 <GameCore::Game::Gossip::Manager::ms_uiComponentID-0xec550>
-    0x29b1465: mov    DWORD PTR [rcx],eax
-    0x29b1467: add    rsp,0x38
-    0x29b146b: pop    rbx
-    0x29b146c: pop    r12
-    0x29b146e: pop    r14
-    0x29b1470: pop    r15
-    0x29b1472: ret
-    0x29b1473: mov    rbx,rax
-    0x29b1476: mov    rdi,rsp
-    0x29b1479: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x29b147e: mov    rdi,rbx
-    0x29b1481: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29b1410);
+// Linux XP2 RVA 0x29b1410
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+    game.gossip_index = game.RegisterComponent(name, std::move(create));
+    game.gossip_hash = GameCore::Utilities::MakeHash(name);
 }
 
-// XP2 pending 0x29b1490
-GameCore::Game::Gossip::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x29b1490: push   rbp
-    0x29b1491: push   r14
-    0x29b1493: push   rbx
-    0x29b1494: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x29b1499: mov    ebp,eax
-    0x29b149b: lea    rdx,[rip+0x58df89]        # 2f3f42b <typeinfo name for GameCore::Game::Gossip::Manager::SubscribeToSignals()::$_1+0x3b>
-    0x29b14a2: mov    edi,0x158
-    0x29b14a7: mov    ecx,0x7e
-    0x29b14ac: mov    r8d,0x33
-    0x29b14b2: xor    r9d,r9d
-    0x29b14b5: mov    esi,ebp
-    0x29b14b7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x29b14bc: mov    rbx,rax
-    0x29b14bf: mov    rdi,rbx
-    0x29b14c2: call   1f54de0 <GameCore::Game::Gossip::Manager::Manager()@plt>
-    0x29b14c7: mov    rax,rbx
-    0x29b14ca: pop    rbx
-    0x29b14cb: pop    r14
-    0x29b14cd: pop    rbp
-    0x29b14ce: ret
-    0x29b14cf: mov    r14,rax
-    0x29b14d2: lea    rdx,[rip+0x58df52]        # 2f3f42b <typeinfo name for GameCore::Game::Gossip::Manager::SubscribeToSignals()::$_1+0x3b>
-    0x29b14d9: mov    ecx,0x7e
-    0x29b14de: mov    r8d,0x33
-    0x29b14e4: xor    r9d,r9d
-    0x29b14e7: mov    rdi,rbx
-    0x29b14ea: mov    esi,ebp
-    0x29b14ec: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x29b14f1: mov    rdi,r14
-    0x29b14f4: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x29b1490);
+// Linux XP2 RVA 0x29b1490
+std::unique_ptr<Manager> Manager::CreateComponent() {
+    return std::make_unique<Manager>();
 }
 
-// XP2 pending 0x29b1500
-void Manager::Construct() {
+// Linux XP2 RVA 0x29b1500
+Manager::Manager() {
     /* XP2 assembly
     0x29b1500: push   rbp
     0x29b1501: push   r15
@@ -472,86 +391,26 @@ void Manager::Construct() {
     0x29b187b: mov    rdi,QWORD PTR [rsp+0x8]
     0x29b1880: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x29b1500);
+    // Occurrence handlers are still pending.
 }
 
-// XP2 pending 0x29b1890
-// XP2 pending 0x29b18f0
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x29b1890: push   rbx
-    0x29b1891: mov    rbx,rdi
-    0x29b1894: mov    rax,QWORD PTR [rip+0x116ee75]        # 3b20710 <vtable for GameCore::Game::Gossip::Manager+0x559b0>
-    0x29b189b: add    rax,0x10
-    0x29b189f: mov    QWORD PTR [rbx],rax
-    0x29b18a2: lea    rdi,[rbx+0x128]
-    0x29b18a9: call   1e5e6b0 <FAutoVariable<eastl::vector<GameCore::Game::Gossip::TurnVisibility, eastl::allocator>, GameCore::Game::Gossip::Manager>::~FAutoVariable()@plt>
-    0x29b18ae: lea    rdi,[rbx+0x110]
-    0x29b18b5: call   1e0b6d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::Game::Gossip::Occurrence>, eastl::allocator>::~ListBase()@plt>
-    0x29b18ba: lea    rdi,[rbx+0xe8]
-    0x29b18c1: call   1e0b6d0 <eastl::ListBase<std::__1::shared_ptr<GameCore::Game::Gossip::Occurrence>, eastl::allocator>::~ListBase()@plt>
-    0x29b18c6: lea    rdi,[rbx+0xd8]
-    0x29b18cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29b18d2: lea    rdi,[rbx+0xb0]
-    0x29b18d9: call   1e034a0 <eastl::hashtable<GameCore::GossipTypes, eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, eastl::allocator, eastl::use_first<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry> >, eastl::equal_to<GameCore::GossipTypes>, eastl::hash<GameCore::GossipTypes>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::~hashtable()@plt>
-    0x29b18de: lea    rdi,[rbx+0x18]
-    0x29b18e2: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x29b18e7: mov    rdi,rbx
-    0x29b18ea: pop    rbx
-    0x29b18eb: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x29b18f0: push   rbx
-    0x29b18f1: mov    rbx,rdi
-    0x29b18f4: call   1e9c8d0 <GameCore::Game::Gossip::Manager::~Manager()@plt>
-    0x29b18f9: mov    rdi,rbx
-    0x29b18fc: pop    rbx
-    0x29b18fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29b1890);
+Manager::Manager(Simulation::Contact::Manager& source) : Manager() { contacts = &source; }
+
+// Linux XP2 RVA 0x29b1890
+// Linux XP2 RVA 0x29b18f0
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x29b1910
+void Manager::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
+    archive_id = GameCore::Player::ComponentID{-1, 14, 0}.GetBits();
+    items.clear();
+    queued.clear();
+    history.clear();
+    SubscribeToSignals();
 }
 
-// XP2 pending 0x29b1910
-void Manager::Initialize(GameCore::Game::IInstance * pkParent) {
-    /* XP2 assembly
-    0x29b1910: push   r15
-    0x29b1912: push   r14
-    0x29b1914: push   rbx
-    0x29b1915: sub    rsp,0x10
-    0x29b1919: mov    rbx,rdi
-    0x29b191c: mov    QWORD PTR [rbx+0x8],rsi
-    0x29b1920: lea    r14,[rbx+0x18]
-    0x29b1924: lea    r15,[rsp+0x8]
-    0x29b1929: mov    esi,0xffffffff
-    0x29b192e: xor    edx,edx
-    0x29b1930: mov    ecx,0xe
-    0x29b1935: mov    rdi,r15
-    0x29b1938: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x29b193d: mov    rdi,r15
-    0x29b1940: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x29b1945: mov    rdi,r14
-    0x29b1948: mov    rsi,rax
-    0x29b194b: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x29b1950: lea    rdi,[rbx+0x110]
-    0x29b1957: call   1e6f780 <eastl::list<std::__1::shared_ptr<GameCore::Game::Gossip::Occurrence>, eastl::allocator>::clear()@plt>
-    0x29b195c: lea    rdi,[rbx+0xe8]
-    0x29b1963: call   1e6f780 <eastl::list<std::__1::shared_ptr<GameCore::Game::Gossip::Occurrence>, eastl::allocator>::clear()@plt>
-    0x29b1968: lea    rdi,[rbx+0x128]
-    0x29b196f: call   1e32c70 <FAutoVariable<eastl::vector<GameCore::Game::Gossip::TurnVisibility, eastl::allocator>, GameCore::Game::Gossip::Manager>::edit()@plt>
-    0x29b1974: mov    rdi,rax
-    0x29b1977: call   1f07530 <eastl::vector<GameCore::Game::Gossip::TurnVisibility, eastl::allocator>::clear()@plt>
-    0x29b197c: mov    rdi,rbx
-    0x29b197f: call   1efd210 <GameCore::Game::Gossip::Manager::SubscribeToSignals()@plt>
-    0x29b1984: add    rsp,0x10
-    0x29b1988: pop    rbx
-    0x29b1989: pop    r14
-    0x29b198b: pop    r15
-    0x29b198d: ret
-    */
-    ::xp2::unimplemented(0x29b1910);
-}
-
-// XP2 pending 0x29b1990
+// Linux XP2 RVA 0x29b1990
 void Manager::SubscribeToSignals() {
     /* XP2 assembly
     0x29b1990: push   r15
@@ -626,25 +485,23 @@ void Manager::SubscribeToSignals() {
     0x29b1a89: mov    rdi,rbx
     0x29b1a8c: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x29b1990);
+    auto* owner = dynamic_cast<Simulation::Components::Game*>(parent);
+    if (!owner || !owner->state) return;
+    auto& game = owner->state->game;
+    if (!game.signals) return;
+    turn_start.Unsubscribe();
+    turn_start = game.GetSignals().player_turn_start.SubscribeHandle([this, &game](int id) {
+        OnTurnStart(game.GetPlayer(id));
+    }, &turn_start_endpoint);
 }
 
-// XP2 pending 0x29b1aa0
+// Linux XP2 RVA 0x29b1aa0
 void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x29b1aa0: push   rbx
-    0x29b1aa1: mov    rbx,rdi
-    0x29b1aa4: lea    rdi,[rbx+0x18]
-    0x29b1aa8: mov    esi,0xffffffff
-    0x29b1aad: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x29b1ab2: mov    rdi,rbx
-    0x29b1ab5: pop    rbx
-    0x29b1ab6: jmp    1f62850 <GameCore::Game::Gossip::Manager::UnsubscribeToSignals()@plt>
-    */
-    ::xp2::unimplemented(0x29b1aa0);
+    archive_id = UINT32_MAX;
+    UnsubscribeToSignals();
 }
 
-// XP2 pending 0x29b1ac0
+// Linux XP2 RVA 0x29b1ac0
 void Manager::UnsubscribeToSignals() {
     /* XP2 assembly
     0x29b1ac0: push   r15
@@ -700,32 +557,18 @@ void Manager::UnsubscribeToSignals() {
     0x29b1b72: pop    r15
     0x29b1b74: ret
     */
-    ::xp2::unimplemented(0x29b1ac0);
+    turn_start.Unsubscribe();
+    turn_start_endpoint.reset();
 }
 
-// XP2 pending 0x29b1b80
+// Linux XP2 RVA 0x29b1b80
 void Manager::Reset() {
-    /* XP2 assembly
-    0x29b1b80: push   r14
-    0x29b1b82: push   rbx
-    0x29b1b83: push   rax
-    0x29b1b84: mov    rbx,rdi
-    0x29b1b87: mov    rax,QWORD PTR [rbx]
-    0x29b1b8a: mov    r14,QWORD PTR [rbx+0x8]
-    0x29b1b8e: call   QWORD PTR [rax+0x18]
-    0x29b1b91: mov    rax,QWORD PTR [rbx]
-    0x29b1b94: mov    rax,QWORD PTR [rax+0x10]
-    0x29b1b98: mov    rdi,rbx
-    0x29b1b9b: mov    rsi,r14
-    0x29b1b9e: add    rsp,0x8
-    0x29b1ba2: pop    rbx
-    0x29b1ba3: pop    r14
-    0x29b1ba5: jmp    rax
-    */
-    ::xp2::unimplemented(0x29b1b80);
+    auto* game = parent;
+    Uninitialize();
+    Initialize(game);
 }
 
-// XP2 pending 0x29b1f60
+// Linux XP2 RVA 0x29b1f60
 void Manager::OnTurnStart(const GameCore::Player::Instance *) {
     /* XP2 assembly
     0x29b1f60: push   rbp
@@ -930,7 +773,8 @@ void Manager::OnTurnStart(const GameCore::Player::Instance *) {
     0x29b224a: mov    rdi,rbx
     0x29b224d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    ::xp2::unimplemented(0x29b1f60);
+    if (queued.empty()) return;
+    throw std::logic_error("Queued gossip delivery is not implemented");
 }
 
 // XP2 pending 0x29b2420

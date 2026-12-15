@@ -1,3 +1,4 @@
+#include "GameCore/Game/Gossip/Manager.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -816,10 +817,15 @@ void TurnManager::DoTurn(const Simulation::PlayerTurn& owner) {
 // Linux XP2 RVA 0x2ba16f0
 void TurnManager::DoTurnDeactivate(const Simulation::PlayerTurn& owner) {
     if (IsMajor()) {
-        if (gossip) {
-            if (!upkeep || !upkeep->diplomacy)
-                throw std::logic_error("Recording gossip requires the player diplomacy manager");
-            upkeep->diplomacy->RecordVisibilityLevels(*gossip);
+        auto* records = gossip;
+        auto* diplomacy = upkeep ? upkeep->diplomacy : nullptr;
+        if (diplomacy && diplomacy->state) {
+            auto& game = diplomacy->state->contacts.game;
+            if (game.components) records = GameCore::Game::Gossip::Manager::Edit(*game.components);
+        }
+        if (records) {
+            if (!diplomacy) throw std::logic_error("Recording gossip requires the player diplomacy manager");
+            diplomacy->RecordVisibilityLevels(*records);
         } else effects.Run(Simulation::ActivationStep::record_visibility);
     }
     if (ai_control) ai_control->DoTurnDeactivate(true);

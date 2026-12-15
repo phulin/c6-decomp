@@ -1,60 +1,26 @@
+#include "GameCore/Quests/Manager.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameCore/Reporting/Notification.hpp"
+#include "GameCore/Reporting/Notification/Decisions.hpp"
+#include "GameCore/Reporting/Notification/PoolType.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
+#include "Simulation/NotificationPools.hpp"
+#include "Simulation/PlayerDecisions.hpp"
 
 namespace GameCore::XP2::Reporting::Notification {
 
-// XP2 pending 0x2d7bbf0
-GameCore::XP2::Reporting::Notification::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x2d7bbf0: push   rbp
-    0x2d7bbf1: push   r14
-    0x2d7bbf3: push   rbx
-    0x2d7bbf4: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d7bbf9: mov    ebp,eax
-    0x2d7bbfb: lea    rdx,[rip+0x214ba3]        # 2f907a5 <typeinfo name for GameCore::Map::Territory::Builder* (GameCore::Map::IInstance*)+0x35>
-    0x2d7bc02: mov    edi,0x240
-    0x2d7bc07: mov    ecx,0x36
-    0x2d7bc0c: mov    r8d,0x33
-    0x2d7bc12: xor    r9d,r9d
-    0x2d7bc15: mov    esi,ebp
-    0x2d7bc17: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d7bc1c: mov    rbx,rax
-    0x2d7bc1f: mov    rdi,rbx
-    0x2d7bc22: call   1f20780 <GameCore::XP2::Reporting::Notification::Manager::Manager()@plt>
-    0x2d7bc27: mov    rax,rbx
-    0x2d7bc2a: pop    rbx
-    0x2d7bc2b: pop    r14
-    0x2d7bc2d: pop    rbp
-    0x2d7bc2e: ret
-    0x2d7bc2f: mov    r14,rax
-    0x2d7bc32: lea    rdx,[rip+0x214b6c]        # 2f907a5 <typeinfo name for GameCore::Map::Territory::Builder* (GameCore::Map::IInstance*)+0x35>
-    0x2d7bc39: mov    ecx,0x36
-    0x2d7bc3e: mov    r8d,0x33
-    0x2d7bc44: xor    r9d,r9d
-    0x2d7bc47: mov    rdi,rbx
-    0x2d7bc4a: mov    esi,ebp
-    0x2d7bc4c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2d7bc51: mov    rdi,r14
-    0x2d7bc54: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d7bbf0);
+// Linux XP2 RVA 0x2d7bbf0
+std::unique_ptr<Manager> Manager::CreateComponent() {
+    return std::make_unique<Manager>();
 }
 
-// XP2 pending 0x2d7bc60
-Manager::Manager() {
-    /* XP2 assembly
-    0x2d7bc60: push   rbx
-    0x2d7bc61: mov    rbx,rdi
-    0x2d7bc64: call   1ed2be0 <GameCore::Reporting::Notification::Manager::Manager()@plt>
-    0x2d7bc69: mov    rax,QWORD PTR [rip+0xd9e2b8]        # 3b19f28 <vtable for GameCore::XP2::Reporting::Notification::Manager+0x1e8d8>
-    0x2d7bc70: add    rax,0x10
-    0x2d7bc74: mov    QWORD PTR [rbx],rax
-    0x2d7bc77: pop    rbx
-    0x2d7bc78: ret
-    */
-    xp2::unimplemented(0x2d7bc60);
-}
+// Linux XP2 RVA 0x2d7bc60
+Manager::Manager() = default;
 
-// XP2 pending 0x2d7bc80
+// Linux XP2 RVA 0x2d7be20
+Manager::~Manager() = default;
+
+// Linux XP2 RVA 0x2d7bc80
 void Manager::RegisterNotifications() {
     /* XP2 assembly
     0x2d7bc80: push   rax
@@ -99,20 +65,79 @@ void Manager::RegisterNotifications() {
     0x2d7bd3f: pop    rax
     0x2d7bd40: jmp    1e232b0 <GameCore::Reporting::Notification::CongressResults::Register()@plt>
     */
-    xp2::unimplemented(0x2d7bc80);
+    using Simulation::DecisionType;
+    using GameCore::Reporting::Notification::PoolType;
+    using GameCore::Reporting::Notification::Instance;
+    GameCore::Reporting::Notification::Manager::RegisterNotifications();
+    const auto install = [this](DecisionType kind) {
+        auto pool = std::make_shared<PoolType>();
+        pools[kind] = pool;
+        Register(kind, [pool](const Simulation::AutoDecision& definition, const Simulation::PlayerDecisions& player,
+                             const Simulation::NotificationRequest& request) {
+            return Instance::Create(pool, definition, player, false, request);
+        });
+    };
+    for (auto kind : {DecisionType::ChooseArtifactPlayer, DecisionType::ChooseBelief, DecisionType::ChooseCityProduction,
+                      DecisionType::ChooseDragnetPriority, DecisionType::ChooseEscapeRoute, DecisionType::ChoosePantheon,
+                      DecisionType::ChooseReligion, DecisionType::ChooseTech, DecisionType::ClaimGreatPerson,
+                      DecisionType::CommandUnits, DecisionType::CityRangeAttack, DecisionType::FillCivicSlot,
+                      DecisionType::ConsiderGovernmentChange, DecisionType::ConsiderRazeCity, DecisionType::ChooseCivic,
+                      DecisionType::GiveInfluenceToken}) install(kind);
+    GameCore::Reporting::Notification::PromoteUnit::Register(*this);
+    install(DecisionType::PlayerDefeated);
+    Simulation::Reporting::RegisterDuplicateChecks(*this);
+    for (auto kind : {DecisionType::GovernorAppointment, DecisionType::GovernorOpportunity,
+                      DecisionType::GovernorPromotionNotification, DecisionType::GovernorIdleNotification,
+                      DecisionType::ConsiderDisloyalCity, DecisionType::AcknowledgeEmergency,
+                      DecisionType::CommemorationAvailable, DecisionType::ForeignCityBecameFreeCity,
+                      DecisionType::ConsiderCongress, DecisionType::CongressInSession, DecisionType::CongressResults})
+        install(kind);
 }
 
-// XP2 pending 0x2d7be20
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d7be20: push   rbx
-    0x2d7be21: mov    rbx,rdi
-    0x2d7be24: call   1ee62f0 <GameCore::Reporting::Notification::Manager::~Manager()@plt>
-    0x2d7be29: mov    rdi,rbx
-    0x2d7be2c: pop    rbx
-    0x2d7be2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d7be20);
+// Linux XP2 RVA 0x2d7bd50
+void Manager::UnregisterNotifications() {
+    GameCore::Reporting::Notification::Manager::UnregisterNotifications();
+    const auto clear = [this](Simulation::DecisionType kind, void (*release)(GameCore::Reporting::Notification::PoolType&)) {
+        if (const auto it = pools.find(kind); it != pools.end() && it->second) release(*it->second);
+    };
+    clear(Simulation::DecisionType::ChooseArtifactPlayer, Simulation::NotificationPools::ChooseArtifactPlayer::Unregister);
+    clear(Simulation::DecisionType::ChooseBelief, Simulation::NotificationPools::ChooseBelief::Unregister);
+    clear(Simulation::DecisionType::ChooseCivic, Simulation::NotificationPools::ChooseCivic::Unregister);
+    clear(Simulation::DecisionType::ChooseDragnetPriority, Simulation::NotificationPools::ChooseDragnetPriority::Unregister);
+    clear(Simulation::DecisionType::ChooseEscapeRoute, Simulation::NotificationPools::ChooseEscapeRoute::Unregister);
+    clear(Simulation::DecisionType::ChooseCityProduction, Simulation::NotificationPools::ChooseCityProduction::Unregister);
+    clear(Simulation::DecisionType::ChoosePantheon, Simulation::NotificationPools::ChoosePantheon::Unregister);
+    clear(Simulation::DecisionType::ChooseReligion, Simulation::NotificationPools::ChooseReligion::Unregister);
+    clear(Simulation::DecisionType::ChooseTech, Simulation::NotificationPools::ChooseTech::Unregister);
+    clear(Simulation::DecisionType::ClaimGreatPerson, Simulation::NotificationPools::ClaimGreatPerson::Unregister);
+    clear(Simulation::DecisionType::ConsiderGovernmentChange, Simulation::NotificationPools::ConsiderGovernmentChange::Unregister);
+    clear(Simulation::DecisionType::ConsiderRazeCity, Simulation::NotificationPools::ConsiderRazeCity::Unregister);
+    clear(Simulation::DecisionType::CommandUnits, Simulation::NotificationPools::CommandUnits::Unregister);
+    clear(Simulation::DecisionType::CityRangeAttack, Simulation::NotificationPools::CityRangeAttack::Unregister);
+    clear(Simulation::DecisionType::FillCivicSlot, Simulation::NotificationPools::FillCivicSlot::Unregister);
+    clear(Simulation::DecisionType::GiveInfluenceToken, Simulation::NotificationPools::GiveInfluenceToken::Unregister);
+    clear(Simulation::DecisionType::PromoteUnit, Simulation::NotificationPools::PromoteUnit::Unregister);
+    clear(Simulation::DecisionType::DiplomacySession, Simulation::NotificationPools::DiplomacySession::Unregister);
+    clear(Simulation::DecisionType::PlayerDefeated, Simulation::NotificationPools::PlayerDefeated::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0x492b0432u), Simulation::NotificationPools::ReciprocalPlayer::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0xf94c970du), Simulation::NotificationPools::BoostCivic::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0x223fbe46u), Simulation::NotificationPools::BoostTech::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0xb73826b0u), Simulation::NotificationPools::CivicDiscovered::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0x715a6581u), Simulation::NotificationPools::TechDiscovered::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0x0c19b649u), Simulation::NotificationPools::PrideMomentRecorded::Unregister);
+    clear(Simulation::DecisionType::GovernorAppointment, Simulation::NotificationPools::GovernorAppointment::Unregister);
+    clear(Simulation::DecisionType::GovernorOpportunity, Simulation::NotificationPools::GovernorOpportunity::Unregister);
+    clear(Simulation::DecisionType::GovernorPromotionNotification, Simulation::NotificationPools::GovernorPromotionNotification::Unregister);
+    clear(Simulation::DecisionType::GovernorIdleNotification, Simulation::NotificationPools::GovernorIdleNotification::Unregister);
+    clear(Simulation::DecisionType::ConsiderDisloyalCity, Simulation::NotificationPools::ConsiderDisloyalCity::Unregister);
+    clear(Simulation::DecisionType::AcknowledgeEmergency, Simulation::NotificationPools::AcknowledgeEmergency::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0xb5dc4ce3u), Simulation::NotificationPools::EmergencyHappenings::Unregister);
+    clear(Simulation::DecisionType::CommemorationAvailable, GameCore::Reporting::Notification::CommemorationAvailable::Unregister);
+    clear(static_cast<Simulation::DecisionType>(0xb620cc6au), Simulation::NotificationPools::DedicationQuest::Unregister);
+    clear(Simulation::DecisionType::ForeignCityBecameFreeCity, GameCore::Reporting::Notification::ForeignCityBecameFreeCity::Unregister);
+    clear(Simulation::DecisionType::ConsiderCongress, Simulation::NotificationPools::ConsiderCongress::Unregister);
+    clear(Simulation::DecisionType::CongressInSession, Simulation::NotificationPools::CongressInSession::Unregister);
+    clear(Simulation::DecisionType::CongressResults, Simulation::NotificationPools::CongressResults::Unregister);
 }
 
 } // namespace GameCore::XP2::Reporting::Notification

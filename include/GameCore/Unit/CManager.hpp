@@ -7,10 +7,8 @@ namespace GameCore::Unit {
 
 class CManager : public GameCore::Unit::IManager {
 public:
-    // XP2 declaration 0x26b0bf0
     CManager();
-    // XP2 declaration 0x26b1210
-    virtual ~CManager();
+    ~CManager() override = 0;
     // XP2 declaration 0x2c158d0
     static const char * GetTypeName(const GameCore::Unit::Instance * pkUnit);
     // XP2 declaration 0x2c15930

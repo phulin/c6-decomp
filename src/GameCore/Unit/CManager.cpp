@@ -2,28 +2,11 @@
 
 namespace GameCore::Unit {
 
-// XP2 pending 0x26b0bf0
-CManager::CManager() {
-    /* XP2 assembly
-    0x26b0bf0: push   rbx
-    0x26b0bf1: mov    rbx,rdi
-    0x26b0bf4: call   1f5bba0 <GameCore::Unit::IManager::IManager()@plt>
-    0x26b0bf9: mov    rax,QWORD PTR [rip+0x1458728]        # 3b09328 <vtable for GameCore::Unit::CManager+0x56080>
-    0x26b0c00: add    rax,0x10
-    0x26b0c04: mov    QWORD PTR [rbx],rax
-    0x26b0c07: pop    rbx
-    0x26b0c08: ret
-    */
-    xp2::unimplemented(0x26b0bf0);
-}
+// Linux XP2 RVA 0x26b0bf0
+CManager::CManager() = default;
 
-// XP2 pending 0x26b1210
-CManager::~CManager() {
-    /* XP2 assembly
-    0x26b1210: ud2
-    */
-    xp2::unimplemented(0x26b1210);
-}
+// Linux XP2 RVA 0x26b1210
+CManager::~CManager() = default;
 
 // XP2 pending 0x2c158d0
 const char * CManager::GetTypeName(const GameCore::Unit::Instance * pkUnit) {

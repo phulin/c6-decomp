@@ -1,3 +1,4 @@
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Reporting/Notification/Decisions.hpp"
@@ -271,7 +272,8 @@ void test_fill_civic_slot() {
     state.UnlockPolicy(0);
     expect(!record.IsExpired(player), "explicit unlock restores availability");
 
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     const std::array automatic{AutoDecision{DecisionType::FillCivicSlot, 2, false}};
     const NotificationUpdate update{.automatic = automatic, .configured_human = true};
@@ -341,7 +343,8 @@ void test_government() {
     const UnitDecision units[]{{.can_move = true, .ready_to_move = true}};
     player.units = units;
     player.more_civics = player.more_to_research = player.tactical_commands = true;
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     const NotificationUpdate update{.automatic = stock, .configured_human = true};
     manager.Update(player, update, events);
@@ -366,7 +369,8 @@ void test_government() {
 }
 
 void test_queries() {
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     PlayerDecisions player{.player = 63, .human = true, .more_to_research = true};
     auto& owner = manager.players[63];
     expect(manager.GetEndTurnBlocking(player) == 0 && !owner.Find(0), "empty owner");
@@ -461,7 +465,8 @@ void test_set_blocker() {
 }
 
 void test_refresh() {
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     std::int32_t state = -1;
     events.observed_state = &state;
@@ -527,7 +532,8 @@ void test_component_fields() {
 }
 
 void test_component_ids() {
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     auto& owner = manager.players[1];
     owner.records = {GameCore::Reporting::Notification::Instance{.type = 5, .can_user_dismiss = false, .id = 2},
@@ -597,13 +603,51 @@ void test_pools() {
     pool.available.resize(1);
     pool.Clear();
     expect(pool.available.empty(), "clear pool");
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     manager.base_pool->available.resize(1);
-    manager.UnregisterNotifications();
+    using Base = GameCore::Reporting::Notification::Manager;
+    manager.Base::UnregisterNotifications();
     expect(manager.base_pool->available.empty(), "base pool");
     for (auto& [kind, owned] : manager.pools) owned->available.resize(1);
-    manager.UnregisterXP2Notifications();
+    manager.UnregisterNotifications();
     for (auto& [kind, owned] : manager.pools) expect(owned->available.empty(), "XP2 shutdown");
+}
+
+void test_manager_order() {
+    using Base = GameCore::XP2::Reporting::Notification::Manager;
+    struct Probe final : Base {
+        std::string order;
+        GameCore::Reporting::Notification::PlayerNotifications CreatePlayerNotification() override {
+            expect(parent && !base_pool && players.size() == order.size(), "parent before allocation");
+            if (!players.empty()) expect(players.back().owner == 0, "allocate all owners before initialization");
+            order += 'C';
+            return Base::CreatePlayerNotification();
+        }
+        void RegisterNotifications() override {
+            expect(players.size() == 64 && players.back().owner == 63, "initialize owners before registration");
+            order += 'R';
+            Base::RegisterNotifications();
+        }
+        void RegisterParameters() override {
+            expect(base_pool && creators.contains(DecisionType::ChooseTech), "stock registration before aliases");
+            order += 'P';
+            Base::RegisterParameters();
+        }
+        void UnregisterNotifications() override {
+            expect(!IsInitialized() && players.empty() && base_pool, "release owners before pools");
+            order += 'U';
+            Base::UnregisterNotifications();
+        }
+    };
+    Components::Context context;
+    Components::Game game(context, {});
+    Probe probe;
+    GameCore::Game::Component::IInstance& component = probe;
+    component.Initialize(&game);
+    component.Uninitialize();
+    expect(probe.order == std::string(64, 'C') + "RPU" && probe.parent == &game &&
+           !probe.base_pool && probe.pools.empty() && probe.creators.empty(), "notification lifecycle order");
 }
 
 void test_forwarding() {
@@ -617,6 +661,10 @@ void test_forwarding() {
     game.AddComponent(game.factories.front().create(), "Notifications");
     auto* manager = GameCore::Reporting::Notification::Manager::Edit(game);
     expect(manager && GameCore::Reporting::Notification::Manager::Get(game) == manager, "manager slot");
+    expect(!manager->IsInitialized() && !manager->parent && !manager->base_pool, "factory defers initialization");
+    manager->Initialize(&game);
+    manager->Reset();
+    expect(manager->parent == &game && manager->base_pool && manager->creators.empty(), "base registration");
     GameCore::Reporting::Notification::Instance original;
     original.type = 0x12345678;
     original.SetID(2, 100);
@@ -669,7 +717,8 @@ void test_forwarding() {
 
 void test_manager() {
     test_forwarding();
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     const PlayerDecisions player{.player = 5, .turn = 8};
     const AutoDecision def{DecisionType::ChooseTech, 2, true};
@@ -679,18 +728,19 @@ void test_manager() {
     for (int i = 0; i < 64; ++i)
         expect(manager.GetPlayerNotifications(i).owner == i &&
                !manager.EditPlayerNotifications(i).next_id, "initialized owner and counter");
-    auto& owner = manager.EditPlayerNotifications(5);
-    owner.Add(GameCore::Reporting::Notification::Instance{}, player, events);
-    owner.Initialize(7);
-    expect(!owner.next_id && owner.records.size() == 1, "owner initialization leaves records");
-    expect(owner.Add({}, player, events) == GameCore::Player::ComponentID{7, 38, 0}, "collection owns the ID");
-    owner.Uninitialize();
-    expect(owner.records.empty() && owner.owner == 7 && owner.next_id == 1, "release without resetting ID");
+    auto& first_owner = manager.EditPlayerNotifications(5);
+    first_owner.Add(GameCore::Reporting::Notification::Instance{}, player, events);
+    first_owner.Initialize(7);
+    expect(!first_owner.next_id && first_owner.records.size() == 1, "owner initialization leaves records");
+    expect(first_owner.Add({}, player, events) == GameCore::Player::ComponentID{7, 38, 0}, "collection owns the ID");
+    first_owner.Uninitialize();
+    expect(first_owner.records.empty() && first_owner.owner == 7 && first_owner.next_id == 1, "release without resetting ID");
     manager.Uninitialize();
     expect(!manager.IsInitialized() && !manager.AcceptsNotifications(update) &&
            !manager.Create(def, player, update), "uninitialized guards");
-    manager.Initialize(false);
-    expect(owner.owner == 5 && !owner.next_id && !manager.game_attached, "fresh owner array without game");
+    manager.Initialize(nullptr);
+    auto& owner = manager.EditPlayerNotifications(5);
+    expect(owner.owner == 5 && !owner.next_id && !manager.parent, "fresh owner array without game");
     update.game_uninitializing = true;
     expect(!manager.AcceptsNotifications(update) && !manager.Create(def, player, update), "game teardown");
     update.game_uninitializing = false;
@@ -781,7 +831,8 @@ void test_supersession() {
            D::IsStatementTypeInGroup(0x9ba93cc2, 0x80f49d23) &&
            D::IsStatementTypeInGroup(0x7e1dc89c, 0x8aafc584) &&
            !D::IsStatementTypeInGroup(0x07ad627c, 0), "statement groups");
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     GameCore::Diplomacy::Manager game;
     Messages::Manager queue;
@@ -865,7 +916,8 @@ void test_deal_notice() {
     GameCore::Diplomacy::Manager game;
     Messages::Manager queue;
     Deals::Context deals;
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     Events events;
     game.notification_effects = &events;
     for (int i : {0, 1}) game.players[i].notifications = &manager.players[i];
@@ -918,7 +970,8 @@ void test_auto_activate() {
     expect(!forced.HasBeenActivated(), "definition does not mark activation");
     forced.activated = true;
     expect(forced.HasBeenActivated() && forced.IsAutoActivate(true), "already activated remains eligible");
-    GameCore::Reporting::Notification::Manager rescan;
+    GameCore::XP2::Reporting::Notification::Manager rescan;
+    rescan.Initialize(nullptr);
     Events changed;
     auto& records = rescan.players[1].records;
     records = {{.dismissed = true, .auto_activate = true, .id = 6}, {.auto_activate = true, .id = 7}};
@@ -926,7 +979,10 @@ void test_auto_activate() {
     rescan.ProcessAutoActivate(1, {.configured_human = true, .turn_active = true}, changed);
     expect(records.front().HasBeenActivated() && !records.back().HasBeenActivated() &&
            records.back().IsLocked(), "dismissed candidate activated and synchronous lock seen on rescan");
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    Components::Context context;
+    Components::Game game(context, {});
+    manager.Initialize(&game);
     Events events;
     auto& owner = manager.players[0];
     owner.records = {GameCore::Reporting::Notification::Instance{.severity = 3, .auto_activate = true, .id = 1},
@@ -956,7 +1012,8 @@ void test_auto_activate() {
 }
 
 void captured() {
-    GameCore::Reporting::Notification::Manager manager;
+    GameCore::XP2::Reporting::Notification::Manager manager;
+    manager.Initialize(nullptr);
     std::int32_t player, threshold;
     bool network;
     std::uint32_t next;
@@ -1040,6 +1097,7 @@ int main(int argc, char** argv) {
         test_refresh();
         test_component_fields();
         test_component_ids();
+        test_manager_order();
         test_manager();
         test_pool();
         test_supersession();
@@ -1051,13 +1109,7 @@ int main(int argc, char** argv) {
     }
 }
 
-// XP2 test 0x2d2ed70 Manager::Manager
-// XP2 test 0x2d2edb0 Manager::~Manager
-// XP2 test 0x2d2ede0 Manager::~Manager
-// XP2 test 0x2d2ef30 Manager::Reset
-// XP2 test 0x2d2ef60 Manager::RegisterNotifications
 // XP2 test 0x2d2f650 Manager::RestoreVisualState
 // XP2 test 0x2d2f690 Manager::RestoreVisualState
 // XP2 test 0x2d2f820 Manager::Read
 // XP2 test 0x2d2f890 Manager::Write
-// XP2 test 0x2d2f900 Manager::RegisterParameters

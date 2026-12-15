@@ -163,14 +163,14 @@ void DiplomaticRelations::RegisterComponent(Simulation::Components::Game& game, 
 
 // Linux XP2 RVA 0x2980fd0
 std::unique_ptr<DiplomaticRelations> DiplomaticRelations::CreateComponent() {
-    return std::make_unique<DiplomaticRelations>(Uninitialized{});
+    return std::make_unique<DiplomaticRelations>();
 }
 
 // Linux XP2 RVA 0x2981040
-DiplomaticRelations::DiplomaticRelations(Uninitialized) : allies_share_vis_flag(false) {}
+DiplomaticRelations::DiplomaticRelations() : allies_share_vis_flag(false) {}
 
 // Standalone fixtures may use a smaller already initialized player table.
-DiplomaticRelations::DiplomaticRelations(Simulation::Diplomacy::Int slots) : DiplomaticRelations(Uninitialized{}) {
+DiplomaticRelations::DiplomaticRelations(Simulation::Diplomacy::Int slots) : DiplomaticRelations() {
     if (slots < 0 || slots > 64) throw std::out_of_range("invalid diplomacy slot count");
     Simulation::Diplomacy::initialize_pairs(*this, slots);
 }
@@ -178,7 +178,8 @@ DiplomaticRelations::DiplomaticRelations(Simulation::Diplomacy::Int slots) : Dip
 // Player components initialize their own views separately. Subscriptions
 // used solely by the diplomacy log are omitted.
 // Linux XP2 RVA 0x29819d0
-void DiplomaticRelations::Initialize() {
+void DiplomaticRelations::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
     archive_id = GameCore::Player::ComponentID{-1, 6, 0}.GetBits();
     Simulation::Diplomacy::initialize_pairs(*this, 64);
 }
@@ -1299,81 +1300,9 @@ void WearinessDistribution::ApplyWarWeariness(const GameCore::Player::Diplomacy&
 
 namespace GameCore::Game {
 
-// XP2 pending 0x2981860
-// XP2 pending 0x29819b0
-void DiplomaticRelations::Destruct() {
-    /* XP2 assembly
-    0x2981860: push   rbx
-    0x2981861: mov    rbx,rdi
-    0x2981864: mov    rax,QWORD PTR [rip+0x118a75d]        # 3b0bfc8 <vtable for GameCore::Game::DiplomaticRelations+0x43228>
-    0x298186b: add    rax,0x10
-    0x298186f: mov    QWORD PTR [rbx],rax
-    0x2981872: lea    rdi,[rbx+0x3a8]
-    0x2981879: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x298187e: lea    rdi,[rbx+0x398]
-    0x2981885: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x298188a: lea    rdi,[rbx+0x388]
-    0x2981891: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2981896: lea    rdi,[rbx+0x378]
-    0x298189d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29818a2: lea    rdi,[rbx+0x368]
-    0x29818a9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29818ae: lea    rdi,[rbx+0x358]
-    0x29818b5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29818ba: lea    rdi,[rbx+0x348]
-    0x29818c1: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29818c6: lea    rdi,[rbx+0x338]
-    0x29818cd: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x29818d2: lea    rdi,[rbx+0x320]
-    0x29818d9: call   1f20570 <FAutoVariable<bool, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x29818de: lea    rdi,[rbx+0x2f8]
-    0x29818e5: call   1ebfd60 <FAutoVariable<Types::Vector<GameCore::Game::GrievanceLogItem, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x29818ea: lea    rdi,[rbx+0x2d0]
-    0x29818f1: call   1dff000 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x29818f6: lea    rdi,[rbx+0x2a8]
-    0x29818fd: call   1f22900 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981902: lea    rdi,[rbx+0x280]
-    0x2981909: call   1dff000 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<int>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298190e: lea    rdi,[rbx+0x258]
-    0x2981915: call   1e4ad10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298191a: lea    rdi,[rbx+0x230]
-    0x2981921: call   1e0dc10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981926: lea    rdi,[rbx+0x208]
-    0x298192d: call   1e4ad10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::AllianceTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981932: lea    rdi,[rbx+0x1e0]
-    0x2981939: call   1f22900 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298193e: lea    rdi,[rbx+0x1b8]
-    0x2981945: call   1f22900 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::PlayerTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298194a: lea    rdi,[rbx+0x190]
-    0x2981951: call   1e3bc50 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::WarTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981956: lea    rdi,[rbx+0x168]
-    0x298195d: call   1e735b0 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<GameCore::TechTypes>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981962: lea    rdi,[rbx+0x140]
-    0x2981969: call   1e0dc10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298196e: lea    rdi,[rbx+0x118]
-    0x2981975: call   1e0dc10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298197a: lea    rdi,[rbx+0xf0]
-    0x2981981: call   1e0dc10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981986: lea    rdi,[rbx+0xc8]
-    0x298198d: call   1e0dc10 <FAutoVariable<Types::Vector<GameCore::Game::DiplomaticRelationship<bool>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x2981992: lea    rdi,[rbx+0xb0]
-    0x2981999: call   1f7f250 <FAutoVariable<int, GameCore::Game::DiplomaticRelations>::~FAutoVariable()@plt>
-    0x298199e: lea    rdi,[rbx+0x18]
-    0x29819a2: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x29819a7: mov    rdi,rbx
-    0x29819aa: pop    rbx
-    0x29819ab: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    */
-    /* XP2 assembly
-    0x29819b0: push   rbx
-    0x29819b1: mov    rbx,rdi
-    0x29819b4: call   1f09a70 <GameCore::Game::DiplomaticRelations::~DiplomaticRelations()@plt>
-    0x29819b9: mov    rdi,rbx
-    0x29819bc: pop    rbx
-    0x29819bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2981860);
-}
+// Linux XP2 RVA 0x2981860
+// Linux XP2 RVA 0x29819b0
+DiplomaticRelations::~DiplomaticRelations() = default;
 
 // XP2 pending 0x29820f0
 void DiplomaticRelations::LogAllianceMade(const GameCore::Player::Instance * player1, const GameCore::Player::Instance * player2, unsigned int alliance) {

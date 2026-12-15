@@ -1,3 +1,4 @@
+#include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -34,7 +35,8 @@
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Unit/Espionage.hpp"
-#include "GameCore/Reporting/Notification/Manager.hpp"
+#include "GameCore/XP2/Reporting/Notification/Manager.hpp"
+#include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
@@ -714,19 +716,39 @@ void Instance::RegisterComponents() {
             GameCore::Boost::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "Techs")
             GameCore::Game::Techs::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "DiplomaticRelations")
-            GameCore::Game::DiplomaticRelations::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "FreeCitiesManager")
-            GameCore::FreeCities::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "DiplomaticRelations") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Game::DiplomaticRelations::CreateComponent;
+            GameCore::Game::DiplomaticRelations::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "GossipManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Game::Gossip::Manager::CreateComponent;
+            GameCore::Game::Gossip::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "FreeCitiesManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::FreeCities::Manager::CreateComponent;
+            GameCore::FreeCities::Manager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "GameStats") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = &GameCore::Game::Stats::CreateComponent;
             GameCore::Game::Stats::RegisterComponent(*this, name, std::move(create));
         }
-        else if (std::string_view{name} == "BarbarianManager")
-            GameCore::Barbarian::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "UnitManager")
-            GameCore::Unit::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "BarbarianManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::Barbarian::Manager::CreateComponent;
+            GameCore::Barbarian::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "UnitManager") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = [this] {
+                if (!state || !state->game.map_instance) throw std::logic_error("UnitManager requires the game map");
+                return GameCore::Unit::Manager::CreateComponent(state->game.map_instance->GetImprovementBuilder().game);
+            };
+            GameCore::Unit::Manager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "ObjectPairing") {
             auto create = resolve(Simulation::Components::Group::game, name);
             if (!create) create = &GameCore::ObjectPairing::Manager::CreateComponent;
@@ -745,12 +767,21 @@ void Instance::RegisterComponents() {
             Simulation::Components::GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GreatPeople")
             Simulation::Components::GreatPeopleComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "CityOperations")
-            GameCore::City::Operations::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "Notifications")
-            GameCore::Reporting::Notification::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "CityCommands")
-            GameCore::City::Commands::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "CityOperations") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::City::Operations::Manager::CreateComponent;
+            GameCore::City::Operations::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "Notifications") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::XP2::Reporting::Notification::Manager::CreateComponent;
+            GameCore::Reporting::Notification::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "CityCommands") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::City::Commands::Manager::CreateComponent;
+            GameCore::City::Commands::Manager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "FalloutManager")
             GameCore::Game::Fallout::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameClimate")

@@ -1121,7 +1121,7 @@ void archived_command() {
     GameCore::City::Commands::Manager city_commands;
     GameCore::City::Operations::Manager city_operations(f.processor, 0);
     city_operations.Uninitialize();
-    city_operations.Initialize();
+    city_operations.Initialize(nullptr);
     const UnitOperations::Definitions rows({{ops::skip_hash}, {ops::move_to_hash}});
     UnitOperations::Registry registry(rows);
     registry.Initialize();

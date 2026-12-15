@@ -83,7 +83,7 @@ std::unique_ptr<Manager> Manager::CreateComponent() {
 }
 
 // Linux XP2 RVA 0x281af70
-void Manager::Initialize() {
+void Manager::Initialize(GameCore::Game::IInstance*) {
     Uninitialize();
     handlers.reserve(8);
     RegisterCommands();
@@ -216,7 +216,7 @@ void Manager::RegisterXP2() {
 const Manager& Manager::XP2() {
     static const Manager stock = [] {
         Manager registry;
-        registry.Initialize();
+        registry.Initialize(nullptr);
         registry.RegisterXP2();
         return registry;
     }();

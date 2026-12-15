@@ -381,12 +381,7 @@ GameCore::Reporting::Notification::Instance * Instance::Create(GameCore::Notific
     ::xp2::unimplemented(0x2d2e630);
 }
 
-// XP2 pending 0x2d2e650
-void Instance::RegisterDefault() {
-    /* XP2 assembly
-    0x2d2e650: ret
-    */
-    ::xp2::unimplemented(0x2d2e650);
-}
+// Linux XP2 RVA 0x2d2e650
+void Instance::RegisterDefault() {}
 
 } // namespace GameCore::Reporting::Notification

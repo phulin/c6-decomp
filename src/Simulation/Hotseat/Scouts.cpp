@@ -205,7 +205,7 @@ struct HotseatScouts::World final : ops::Effects {
     Simulation::Weather::Context weather{events};
     GameCore::Map::Terrain::Manager terrainManager{&grid};
     std::map<Id, GameCore::Player::Diplomacy> participants;
-    GameCore::Game::DiplomaticRelations diplomacy;
+    GameCore::Game::DiplomaticRelations diplomacy{64};
     GameCore::Formation::Instance empty;
     PlacementRules shared{grid, empty, roster.grants.movement.units, player.id, 0};
     // The scenario has no district bonuses to city strength.
