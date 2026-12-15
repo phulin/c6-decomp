@@ -344,24 +344,47 @@ void release_city_views(const Bindings& b) {
         }
     }
 }
+
+// AddAt preserves the city object. Its full ID comes from the body, so move
+// the transfer node without invalidating the borrowed Great Work storage.
+void rekey_city(const Bindings& b, std::map<Hash, CityTransfer::State>& states,
+                Hash previous, GameCore::City::Instance& city, bool live) {
+    if (city.key.id == previous) return;
+    if (states.contains(city.key.id)) throw std::invalid_argument("conflicting city transfer state");
+    auto state = states.extract(previous);
+    state.key() = city.key.id;
+    states.insert(std::move(state));
+    if (!live) return;
+    auto& world = b.overrides.world;
+    if (world.eras) world.eras->players.at(b.overrides.owner).cities.erase(Id(previous));
+    for (auto& view : b.world.yield_rules->cities)
+        if (view.key == WorkerCityID{b.overrides.owner, previous}) view.key = city.key;
+}
 } // namespace
 
-// CreateAt addresses a slot without consuming a generation. Never overwrite a
-// different live generation through a stale archive notification.
+// The outer ID selects the recycled slot. The first registered field supplies
+// its generation independently of the archive header and allocation serial.
 GameCore::City::Instance* PlayerCitiesStream::LoadArchive(Hash id, std::istream& in) const {
     const Bindings b(overrides);
     auto& roster = b.roster;
     const auto* previous = roster.GetAtIndex(Id(id & 0xffff));
-    if (previous && previous->key.id != id) return nullptr;
     auto* record = roster.CreateAt(id, b.world.grants.State(overrides.owner).religion, construction(b, city));
     if (!record) return nullptr;
     auto& states = overrides.world.states.at(overrides.owner);
+    const auto old = record->key;
+    const auto archiveID = record->GetAutoArchive().GetID();
     try {
-        load_city(in, *this, b, *record, states[id], true);
+        load_city(in, *this, b, *record, states[old.id], true);
+        rekey_city(b, states, old.id, *record, previous != nullptr);
     } catch (...) {
         if (!previous) {
             roster.Remove(id);
-            states.erase(id);
+            states.erase(old.id);
+        } else {
+            // Keep the published slot reachable if a replacement payload ends early.
+            record->key = record->plot_state.key = record->EditTrade().key = old;
+            record->growth.amenities.city_id = old.id;
+            record->GetAutoArchive().getHeader().m_id = archiveID;
         }
         throw;
     }
@@ -414,19 +437,7 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         load_city(in, *this, b, r, states[previous]);
         if (r.key.owner != overrides.owner || (r.key.id & 0xffff) != slot)
             throw std::invalid_argument("saved city differs from roster slot");
-        const auto id = r.key.id;
-        if (id != previous) {
-            if (states.contains(id)) throw std::invalid_argument("conflicting city transfer state");
-            r.ReleaseCityBuildAI();
-            auto state = states.extract(previous);
-            state.key() = id;
-            states.insert(std::move(state));
-            if (reuse && world.eras) world.eras->players.at(overrides.owner).cities.erase(Id(previous));
-        }
-        if (reuse && previous != id) {
-            for (auto& view : b.world.yield_rules->cities)
-                if (view.key == WorkerCityID{overrides.owner, previous}) view.key = r.key;
-        }
+        rekey_city(b, states, previous, r, reuse);
     }
     if (version >= max_slots) next.cities.Slots().Generation() = RecycledStream::generation(in);
     if (version == container_version) {

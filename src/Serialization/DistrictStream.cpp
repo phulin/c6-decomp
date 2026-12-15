@@ -290,6 +290,14 @@ void release_placements(DistrictConstruction::World& world, GameCore::Player::Di
             if (auto* production = city.queue.effects.districts; production && &production->player == &manager)
                 production->districts.clear();
             city.plot_state.districts.clear();
+            if (city.yields) {
+                for (auto& slot : city.yields->buildings) {
+                    const auto* state = slot.prerequisite;
+                    if (state && state->instance && manager.districts.contains(state->instance->id) &&
+                        manager.districts.at(state->instance->id) == state->instance)
+                        slot.prerequisite = nullptr;
+                }
+            }
         }
     }
     for (auto& view : rules.cities)

@@ -186,6 +186,7 @@ void archive_city() {
     const auto put = [&](auto... values) { (MessageStream::Write(out, values), ...); };
     put(ComponentID{PlayerTypes(0), 7, ComponentID::CITY}, std::uint8_t{2});
     codec.Write(out, std::string("City"));
+    const auto idOffset = static_cast<std::size_t>(out.tellp());
     put(id, city.GetLocation(), 0, 4);
     MessageStream::WriteAttributes(out, city.attributes, city.attribute_arrays);
     MessageStream::WriteProperties(out, city.properties, MessageStream::PropertyKeys::hashes);
@@ -241,11 +242,29 @@ void archive_city() {
           effect.project_q8 == 13 && live->plot_state.per_flood[2] == 22 && effect.powered_row_bonus == 39 &&
           live->population_unit_created == Ids{-2} && live->prevent_melee == 2, "archive yield order and tail");
     FAutoArchiveHeader stale{ComponentID{PlayerTypes(0), 0x80003, ComponentID::CITY}.GetBits(), "City", 2};
+    constexpr Hash newer = 0xf0010003;
+    auto changed = out.str();
+    changed.replace(idOffset, 4, words({newer}));
+    std::istringstream truncated(changed.substr(0, aiOffset));
+    rejects<std::runtime_error>([&] { Manager::CreateCity(f.codec, stale, truncated); });
+    check(f.transfer.Find({0, id}) == live && archive->GetID() == target.GetBits() &&
+          f.player.city_order == Ids{id} && f.transfer.states[0].size() == 1,
+          "truncated replacement keeps the published generation reachable");
+    auto* worksBefore = &f.transfer.GreatWorks(*live);
+    std::istringstream replace(changed + "!");
+    check(Manager::CreateCity(f.codec, stale, replace) == archive && replace.get() == '!' &&
+          !f.transfer.Find({0, id}) && f.transfer.Find({0, newer}) == live &&
+          &f.transfer.state(*live) == &flags && !f.transfer.states[0].contains(id) &&
+          &f.transfer.GreatWorks(*live) == worksBefore && live->loaded->tourism->buildings == worksBefore &&
+          f.player.city_order == Ids{Id(newer)} && f.plots.cities.size() == 1 &&
+          f.plots.cities.front().key == live->key && live->GetTrade().key == live->key &&
+          live->queue.effects.buildings->city_id == newer && live->growth.amenities.city_id == newer &&
+          archive->GetID() == ComponentID{PlayerTypes(0), newer, ComponentID::CITY}.GetBits() &&
+          !f.roster.cities.Slots().Generation(), "body generation rekeys live views without replacing storage");
     std::istringstream again(out.str());
-    check(!Manager::CreateCity(f.codec, stale, again) && again.tellg() == 0 &&
-          Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
+    check(Manager::CreateCity(f.codec, header, again) == archive && f.roster.Size() == 1 &&
           f.transfer.Find({0, id}) == live && f.player.city_order == Ids{id},
-          "stale generation rejected and repeated restore keeps the existing slot");
+          "the same slot can return to its earlier full ID");
     f.turns.players[0].valid = true;
     CityTransfer::Player owner{f.transfer, 0};
     CityTransfer::Roster roster{owner};
@@ -288,12 +307,17 @@ void archive_city() {
     tradeOut << ai->GetTrade();
     check(tradeRoundTrip.str() == tradeField && !signals.route_started.Empty() && !signals.route_ended.Empty(),
           "repeated attachment preserves the city ID, both trade counts and failed connections");
+    changed.replace(aiOffset, 4, words({aiID}));
+    std::istringstream rebind(changed);
+    check(Manager::CreateCity(f.codec, header, rebind) == archive &&
+          &manager.state(newer) == ai && ai->GetCity() == live && ai->GetTrade().currentRoutes() == 2 &&
+          manager.m_cityAis.size() == 1, "rekey keeps the independently archived AI and route state");
     auto& other = f.add(0x90004);
     other.districts.Initialize(other, f.cities);
     other.city_build_ai_id = aiID;
     other.PostAutoArchiveCreate();
     check(!other.HasCityBuildAI() && ai->GetCity() == live, "a repeated AI slot cannot steal another city's AI");
-    f.roster.Remove(id);
+    f.roster.Remove(newer);
     check(!manager.Find(aiID) && manager.m_cityAis.empty() && signals.route_started.Empty() && signals.route_ended.Empty(),
           "roster release destroys the AI and disconnects its two game subscriptions");
     auto* replacement = manager.Create();

@@ -13,7 +13,9 @@
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
+#include <algorithm>
 #include <array>
+#include <string_view>
 #include <iostream>
 #include <stdexcept>
 
@@ -194,7 +196,26 @@ void district_archive() {
     check(&instance == &f.sites.placed.at(f.p->index).instance && archive.owner == &instance &&
           archive.GetID() == d.GetComponentID(f.yields).GetBits(), "district archive ownership");
     auto& points = instance.PointChanges();
-    auto& mirrors = archive.variables.at(3);
+    const std::string_view names[] = {
+        "m_id", "m_kLocation", "m_iCityID", "m_eDistrictType", "m_aYieldChanges", "m_aBaseYieldChanges",
+        "m_aYieldAdjacencyModifiers", "m_aYieldAdjacencyMirrors", "m_aAppealYieldChanges",
+        "m_aGreatPersonPointChanges", "m_iGreatPersonPointMultiplier", "m_iGreatPersonPointAdder",
+        "m_iTourismChange", "m_iExtraRegionalRange", "m_iExtraRegionalEntertainment", "m_iExtraEntertainment",
+        "m_aExtraRegionalYields", "m_aTourismAdjacencyYieldModifier", "m_iGarrisonDamage", "m_iOuterDefensesDamage",
+        "m_iLastTurnDamaged", "m_iRemainingAttacks", "m_kProperties", "m_iCost", "m_bIsComplete",
+        "m_iAirSlotsModifier", "m_iWithinOneHexEspionageDefenseBonus", "m_bUnderSiege", "m_bPillaged"
+    };
+    check(std::ranges::equal(archive.variables, names, {}, &FAutoArchive::Variable::name),
+          "all district fields are registered in native order");
+    const auto& fields = archive.variables;
+    check(fields[0].value == &d.id && fields[1].value == &d.location && fields[2].value == &d.city_id &&
+          fields[3].value == &d.state.type && fields[8].value == &d.yields->appeal &&
+          fields[18].value == &d.combat->garrison_damage && fields[19].value == &d.combat->outer_damage &&
+          fields[20].value == &d.combat->last_turn_damaged && fields[21].value == &d.defenses->attacks_remaining &&
+          fields[23].value == &d.cost && fields[24].value == &d.state.complete &&
+          fields[27].value == &d.combat->besieged && fields[28].value == &d.state.pillaged,
+          "archive borrows the same fields used in production, combat and yields");
+    auto& mirrors = archive.variables.at(7);
     check(mirrors.name == "m_aYieldAdjacencyMirrors" && mirrors.value == &instance.AdjacencyMirrors() &&
           !mirrors.dirty, "registered adjacency mirrors");
     using Yield = GameCore::YieldTypes;
@@ -210,7 +231,7 @@ void district_archive() {
     instance.RemoveYieldAdjacencyBonusMirror(Yield(2), Yield(1));
     check(instance.AdjacencyMirrors().size() == 1 && instance.AdjacencyMirrors().front().m_eYieldToMirror == Yield(1),
           "last grant removes the matching pair only");
-    auto& field = archive.variables.at(4);
+    auto& field = archive.variables.at(9);
     check(field.name == "m_aGreatPersonPointChanges" && field.value == &points && !field.dirty,
           "registered class array");
     using Class = GameCore::GreatPersonClassTypes;

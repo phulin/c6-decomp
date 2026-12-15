@@ -177,11 +177,17 @@ void entries() {
 void district_archive() {
     using Manager = GameCore::City::Manager;
     using Globals = GameCore::Context::Globals;
-    struct Release : ArchiveSync {
+    struct ReleaseObserver : ArchiveSync {
         GameCore::Player::Districts* roster{};
+        unsigned remaining = 29;
         bool detached = false;
+        void Release(FAutoArchive& archive, const FAutoArchive::Variable& field) noexcept override {
+            if (!remaining || archive.variables.size() != remaining || &archive.variables.back() != &field ||
+                !field.value) remaining = UINT32_MAX;
+            else --remaining;
+        }
         void Detach(FAutoArchive& value) noexcept override {
-            detached = value.variables.empty() && roster->GetCount() == 1;
+            detached = !remaining && value.variables.empty() && roster->GetCount() == 1;
         }
     } release;
     Fixture f;
@@ -254,6 +260,9 @@ void district_archive() {
     FAutoArchiveHeader replacement{identity.GetBits(), "District::Instance"};
     check(Manager::CreateDistrict(replacement, input) == archive && archive->GetID() == identity.GetBits() &&
           d->id == identity.GetID() && f.manager.districts.at(identity.GetID()) == d && f.sites.EditDistrict(key) == d &&
+          archive->variables.size() == 29 && archive->variables[0].value == &d->id &&
+          archive->variables[8].value == &d->yields->appeal && d->yields->appeal.at(0).amount == 17 &&
+          archive->variables[23].value == &d->cost && d->cost == 95 &&
           d->yields->plot.location == location && !f.plot.district && f.other(0).district == &d->state &&
           f.production.districts.at(0) == d && f.manager.GetCount() == 1, "reuse occupied slot and move placement");
     release.roster = &f.manager;
@@ -569,10 +578,17 @@ void reload_districts() {
         check(!owner && dest.sites.EditDistrict(0, work.id) == &work, "release still-live placement");
         released.push_back(work.id);
     };
+    auto& city = dest.city;
+    auto& yields = city.yields.emplace(CityYields{city.city, city.citizens, city.queue, dest.yields, city.plot_state});
+    yields.buildings.resize(2);
+    yields.buildings[0].prerequisite = &existing->state;
+    yields.buildings[1].prerequisite = &foreign.state;
     src.manager.Reserve(9);
     std::stringstream larger;
     src.stream.WriteDistricts(larger);
     dest.stream.ReadDistricts(larger);
+    check(!yields.buildings[0].prerequisite && yields.buildings[1].prerequisite == &foreign.state,
+          "replacing the district pool retires only its own borrowed yield prerequisites");
     check(released == std::vector<Hash>{0x60000, 0x20001} && m.slot_capacity == 16 && m.peak_slot == 1 &&
           m.GetCount() == 2 && dest.plot.district == &dest.production.districts[1]->state &&
           dest.sites.EditDistrict(0, 1) == dest.production.districts[0], "capacity replacement relinks views");

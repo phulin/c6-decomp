@@ -2232,9 +2232,9 @@ void transfer() {
     const auto header = created->GetAutoArchive().getHeader();
     const FAutoArchiveHeader stale{ComponentID{PlayerTypes(1), 65537, ComponentID::CITY}.GetBits(), "City", 2};
     check(header.GetID() == ComponentID{PlayerTypes(1), 131073, ComponentID::CITY}.GetBits() &&
-          !GameCore::City::Manager::DestroyCity(w, stale) && w.Find(created->key) == created &&
-          GameCore::City::Manager::DestroyCity(w, header) &&
-          !GameCore::City::Manager::DestroyCity(w, header), "destroy only the transferred generation once");
+          !w.Find({1, 65537}) && w.Find(created->key) == created &&
+          GameCore::City::Manager::DestroyCity(w, stale) &&
+          !GameCore::City::Manager::DestroyCity(w, header), "archive destruction finds the occupied slot once");
     check(!w.Find({1, 131073}) && !w.pressure.at(center) && !a.purchased &&
           f.religions.ever_alive_cities.size() == 2, "transfer teardown");
 }

@@ -399,7 +399,6 @@ public:
     void ReconsiderWonderConstruction(GameCore::City::Instance * city, GameCore::BuildingTypes building);
     void InitializeLists();
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
-    // XP2 declaration 0x1fd8240
     void InitializePostLoad();
     GameCore::Player::ComponentID GetComponentID() const;
     void DoFoundCity();
@@ -407,7 +406,6 @@ public:
     void AnalyzeTerrain();
     // XP2 declaration 0x1fd9060
     void LogAnalyzedPlots();
-    // XP2 declaration 0x1fda8f0
     void PostAutoArchiveCreate();
     void CalculateDefendersNeeded();
     GameCore::AI::Control::ControlPriority CalculateIsUnderThreat();

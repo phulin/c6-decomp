@@ -803,6 +803,17 @@ void cityBuildArchive() {
           live.eventTrees().size() == 6 && std::ranges::all_of(live.eventTrees(), [](auto id) { return id == none; }),
           "reused slot receives a fresh archive and six invalid event IDs");
     live.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
+    f.game.players[0].id = 0;
+    f.record.SetCityBuildAI(nullptr);
+    live.m_pCity = nullptr;
+    active.SetID(0);
+    active.getHeader().SetPriority(0);
+    live.PostAutoArchiveCreate();
+    live.PostAutoArchiveCreate();
+    check(live.GetCity() == &f.record && f.record.m_pCityBuildAI == &live && f.record.HasCityBuildAI() &&
+          active.GetID() == live.GetComponentID().GetBits() && active.header.m_priority == 6 &&
+          live.yields == &f.rates && f.manager.m_cityAis.size() == 1,
+          "AI post-create restores both pointers and the archive without reallocating");
     check(active.variables[2].dirty && active.variables[3].dirty &&
           *static_cast<const bool*>(active.variables[3].value) && live.GetCityThreat() == 3,
           "threat mutation reaches the live archive");
@@ -6639,6 +6650,15 @@ void contractLifetime() {
     delayed.Subscribe(playerId, 1);
     restored.Subscribe(playerId, 1);
     missed.Subscribe(playerId, 1);
+    GameCore::AI::CityBuild saved;
+    saved.workingContract() = Handle(f.game);
+    saved.workingContract().Subscribe(playerId, 1);
+    saved.contracts().reserve(2);
+    saved.contracts().emplace_back(f.game).Subscribe(playerId, 1);
+    saved.contracts().emplace_back(f.game).Subscribe(playerId, 9);
+    saved.InitializePostLoad();
+    auto& fields = saved.GetAutoArchive().variables;
+    fields[7].dirty = fields[8].dirty = false;
     restored.InitializePostLoad();
     check(!missed.get(), "mutable miss clears the saved key");
     auto second = load(*secondGame);
@@ -6646,6 +6666,14 @@ void contractLifetime() {
     f.control.DirectlyAddContract(nullptr);
     check(f.control.contracts.empty(), "null registration ignored");
     auto request = load(f);
+    saved.InitializePostLoad();
+    saved.InitializePostLoad();
+    check(fields[7].dirty && fields[8].dirty &&
+          std::as_const(saved.workingContract()).get() == request.get() &&
+          std::as_const(saved.contracts()[0]).get() == request.get() &&
+          !std::as_const(saved.contracts()[1]).get(), "post-load resolves saved working and managed requests");
+    saved.workingContract().Release();
+    saved.contracts().clear();
     restored.InitializePostLoad();
     restored.InitializePostLoad();
     check(restored == request.get() && request->m_numHandles == 2 && !missed.get(),
@@ -13457,9 +13485,7 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x1fd2fb0 CityBuild::Write
 // XP2 test 0x1fd3360 CityBuild::Read
-// XP2 test 0x1fd8240 CityBuild::InitializePostLoad
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
-// XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate
 // XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
 // XP2 test 0x1fdeda0 CityBuild::HasFeature
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit

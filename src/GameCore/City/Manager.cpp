@@ -120,51 +120,6 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 
 // Linux XP2 RVA 0x28bc470
 ::FAutoArchive* Manager::CreateCity(const ::Simulation::PlayerCitiesStream& stream, const ::FAutoArchiveHeader& header, std::istream& data) {
-    /* XP2 assembly
-    0x28bc470: push   r15
-    0x28bc472: push   r14
-    0x28bc474: push   rbx
-    0x28bc475: sub    rsp,0x10
-    0x28bc479: mov    r14,rsi
-    0x28bc47c: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x28bc481: lea    r15,[rsp+0x8]
-    0x28bc486: mov    rdi,r15
-    0x28bc489: mov    rsi,rax
-    0x28bc48c: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x28bc491: mov    rdi,r15
-    0x28bc494: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x28bc499: mov    edi,eax
-    0x28bc49b: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x28bc4a0: mov    rdi,rax
-    0x28bc4a3: call   1f4d190 <GameCore::Player::Instance::EditCities()@plt>
-    0x28bc4a8: mov    rbx,rax
-    0x28bc4ab: mov    rdi,r15
-    0x28bc4ae: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x28bc4b3: mov    rdi,rbx
-    0x28bc4b6: mov    esi,eax
-    0x28bc4b8: call   1f59ea0 <GameCore::Player::Cities::CreateAt(unsigned int)@plt>
-    0x28bc4bd: mov    rbx,rax
-    0x28bc4c0: test   rbx,rbx
-    0x28bc4c3: je     28bc4f2
-    0x28bc4c5: mov    rdi,rbx
-    0x28bc4c8: call   1f620e0 <GameCore::City::Instance::GetAutoArchive()@plt>
-    0x28bc4cd: mov    rdi,rax
-    0x28bc4d0: mov    rsi,r14
-    0x28bc4d3: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x28bc4d8: mov    rdi,rbx
-    0x28bc4db: call   1e66ff0 <GameCore::City::Instance::PostAutoArchiveCreate()@plt>
-    0x28bc4e0: mov    rdi,rbx
-    0x28bc4e3: call   1e8d1b0 <GameCore::City::Instance::RestoreVisualState()@plt>
-    0x28bc4e8: mov    rdi,rbx
-    0x28bc4eb: call   1f620e0 <GameCore::City::Instance::GetAutoArchive()@plt>
-    0x28bc4f0: jmp    28bc4f4
-    0x28bc4f2: xor    eax,eax
-    0x28bc4f4: add    rsp,0x10
-    0x28bc4f8: pop    rbx
-    0x28bc4f9: pop    r14
-    0x28bc4fb: pop    r15
-    0x28bc4fd: ret
-    */
     const auto key = component(header);
     if (!key.IsValid() || int(key.GetPlayer()) != stream.overrides.owner) return nullptr;
     auto* city = stream.LoadArchive(key.GetID(), data);
@@ -177,7 +132,10 @@ unsigned int Manager::GetNumOriginalAICities(bool neverHuman) {
 bool Manager::DestroyCity(::Simulation::CityTransfer::World& world, const ::FAutoArchiveHeader& header) {
     const auto key = component(header);
     if (!key.IsValid()) return false;
-    auto* city = world.Find({int(key.GetPlayer()), key.GetID()});
+    const auto player = world.cities.players.find(int(key.GetOwner()));
+    if (player == world.cities.players.end()) return false;
+    // CManager::EditCity delegates to Cities::Find, which masks the generation.
+    auto* city = player->second.cities.Slots().Find(key.GetID());
     if (!city) return false;
     world.Destroy(city, true);
     return true;
@@ -185,49 +143,6 @@ bool Manager::DestroyCity(::Simulation::CityTransfer::World& world, const ::FAut
 
 // Linux XP2 RVA 0x28bc600
 ::FAutoArchive * Manager::CreateDistrict(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
-    /* XP2 assembly
-    0x28bc600: push   r15
-    0x28bc602: push   r14
-    0x28bc604: push   rbx
-    0x28bc605: sub    rsp,0x10
-    0x28bc609: mov    r14,rsi
-    0x28bc60c: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x28bc611: lea    r15,[rsp+0x8]
-    0x28bc616: mov    rdi,r15
-    0x28bc619: mov    rsi,rax
-    0x28bc61c: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x28bc621: mov    rdi,r15
-    0x28bc624: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x28bc629: mov    edi,eax
-    0x28bc62b: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x28bc630: mov    rdi,rax
-    0x28bc633: call   1f4cde0 <GameCore::Player::Instance::EditDistricts()@plt>
-    0x28bc638: mov    rbx,rax
-    0x28bc63b: mov    rdi,r15
-    0x28bc63e: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x28bc643: mov    rdi,rbx
-    0x28bc646: mov    esi,eax
-    0x28bc648: call   1e155a0 <GameCore::Player::Districts::CreateAt(unsigned int)@plt>
-    0x28bc64d: mov    rbx,rax
-    0x28bc650: test   rbx,rbx
-    0x28bc653: je     28bc67a
-    0x28bc655: mov    rdi,rbx
-    0x28bc658: call   1eaf030 <GameCore::District::Instance::GetAutoArchive()@plt>
-    0x28bc65d: mov    rdi,rax
-    0x28bc660: mov    rsi,r14
-    0x28bc663: call   1f9a130 <FAutoArchive::load(Serialization::IStream&)@plt>
-    0x28bc668: mov    rdi,rbx
-    0x28bc66b: call   1efea00 <GameCore::District::Instance::RestoreVisualState()@plt>
-    0x28bc670: mov    rdi,rbx
-    0x28bc673: call   1eaf030 <GameCore::District::Instance::GetAutoArchive()@plt>
-    0x28bc678: jmp    28bc67c
-    0x28bc67a: xor    eax,eax
-    0x28bc67c: add    rsp,0x10
-    0x28bc680: pop    rbx
-    0x28bc681: pop    r14
-    0x28bc683: pop    r15
-    0x28bc685: ret
-    */
     const auto key = component(archiveHeader);
     if (!key.IsValid()) return nullptr;
     auto* districts = Context::Globals::EditPlayer(PlayerTypes(key.GetPlayer())).EditDistricts();

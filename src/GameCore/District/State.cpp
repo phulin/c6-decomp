@@ -62,7 +62,26 @@ DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& r
     work.yields = &yields;
     work.defenses = &defenses;
     work.combat = &damage;
+    // The native constructor registers all 29 fields before Initialize.
+    // Interleave the placement's borrowed fields with the instance variables
+    // in registration order. Their addresses stay fixed across slot reloads.
+    auto& fields = instance.GetAutoArchive().variables;
+    fields.reserve(29);
+    fields.insert(fields.begin(), {{"m_id", &work.id}, {"m_kLocation", &work.location},
+                                   {"m_iCityID", &work.city_id}, {"m_eDistrictType", &state.type}});
+    fields.insert(fields.begin() + 8, {"m_aAppealYieldChanges", &yields.appeal});
+    fields.insert(fields.begin() + 18, {{"m_iGarrisonDamage", &defenses.damage},
+                                        {"m_iOuterDefensesDamage", &defenses.outer_damage},
+                                        {"m_iLastTurnDamaged", &damage.last_turn_damaged},
+                                        {"m_iRemainingAttacks", &defenses.attacks_remaining}});
+    fields.insert(fields.begin() + 23, {{"m_iCost", &work.cost}, {"m_bIsComplete", &state.complete}});
+    fields.insert(fields.end(), {{"m_bUnderSiege", &damage.besieged}, {"m_bPillaged", &state.pillaged}});
     work.Initialize(rules.defs.yields.empty() ? 6 : rules.defs.yields.size(), classes);
+}
+
+DistrictConstruction::Placed::~Placed() {
+    // The damage view is destroyed before the instance.
+    instance.GetAutoArchive().Close();
 }
 
 }

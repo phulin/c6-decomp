@@ -370,15 +370,18 @@ walks the registered variables. CityStream::LoadArchive follows the 73
 registrations in the city constructor and reuses individual component codecs.
 The ordinary versioned city save has a different order. Cultural identity
 has an independent archive. PostAutoArchiveCreate sets the component ID from
-the loaded owner and object ID. DestroyCity at `0x28bc500` selects the full
-generation and runs transfer-mode destruction.
+the loaded owner and object ID. The outer key selects a low-16-bit slot.
+The first registered variable supplies the full city ID, which can change
+without moving the city, its Great Work storage or its independent AI.
+DestroyCity at `0x28bc500` calls EditCity and Cities::Find. At `0x2a5cc9c`
+the lookup excludes UINT32_MAX and then selects the low slot. Destruction
+uses the current occupant in transfer mode.
 
 The archive check uses synthetic bytes and checks alignment, state, repeated
-loads and roster ownership. The host refuses conflicting live generations and
-releases a new slot on a truncated stream. Reloads into existing slots are
-in-place and can be partially applied on stream failure. Native sync
-registration, AI component relinking and presentation remain outside this
-check. See the [archive records](functions/city_archive.tsv).
+loads, roster ownership and AI component relinking. The host checks that the
+owner and low slot match. A truncated stream releases a new slot. Existing
+slots retain their published key but can have partially applied fields.
+Native synchronization and presentation remain outside this check. See the [archive records](functions/city_archive.tsv).
 
 ### District archive notifications
 
@@ -389,6 +392,8 @@ check. See the [archive records](functions/city_archive.tsv).
 low-16-bit slot at `0x2ae3fa7` regardless of generation. The constructor at
 `0x291d4b0` registers 29 fields. They include the appeal rows omitted from
 ordinary district saves and a vector of signed Q8 points in class order.
+Placement binds 13 variables to shared identity, combat, cost, completion,
+appeal and pillage fields. The remaining 16 use the instance auto variables.
 The executable reads the inner header at `0x3c451aa` and iterates the
 registered variables at `0x3c45ad0`. Neither this loop nor the callback
 shows a rollback. The behavior of the underlying stream on a short read

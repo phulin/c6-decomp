@@ -1069,10 +1069,11 @@ void CityStream::LoadArchive(In& in, State& state) const {
     const auto id = take<Hash>(in);
     const auto location = take<PlotCoord>(in);
     const auto owner = take<Id>(in);
-    if (owner != r.key.owner || id != r.key.id || type != "City")
+    if (owner != r.key.owner || (id & 0xffff) != (r.key.id & 0xffff) || id == UINT32_MAX || type != "City")
         throw std::invalid_argument("city archive differs from requested roster entry");
     header.m_id = encoded.GetBits();
     header.m_priority = priority;
+    r.key.id = id;
     c.location = r.view.location = location;
     c.owner = a.owner = owner;
     p.key = r.EditTrade().key = r.key;

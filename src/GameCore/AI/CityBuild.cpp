@@ -128,6 +128,10 @@ GameCore::City::Instance& CityBuild::city() const {
 
 void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
     if (restoring && m_pCity == &record) {
+        // A reused city slot can have a new full ID and reallocated citizen rows.
+        if (m_cityId.m_value != record.GetID()) m_cityId.edit() = record.GetID();
+        if (record.yields) yields = &*record.yields;
+        if (record.yields && record.yields->economic) focus = record.citizens.focus;
         InitializeArchive();
         bindCityListeners();
         return;
@@ -2155,41 +2159,10 @@ void CityBuild::AddPlayerAgenda(AgendaTypes agenda) {
     handler.ExecuteAgendaQuery(eventHandles(), agenda, HandicapTypes{player.difficulty});
 }
 
-// XP2 pending 0x1fd8240
+// Linux XP2 RVA 0x1fd8240
 void CityBuild::InitializePostLoad() {
-    /* XP2 assembly
-    0x1fd8240: push   r14
-    0x1fd8242: push   rbx
-    0x1fd8243: push   rax
-    0x1fd8244: mov    rbx,rdi
-    0x1fd8247: lea    rdi,[rbx+0x148]
-    0x1fd824e: call   1e71060 <FAutoVariable<GameCore::AI::Control::Handle, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd8253: mov    rdi,rax
-    0x1fd8256: call   1e08150 <GameCore::AI::Control::Handle::InitializePostLoad()@plt>
-    0x1fd825b: add    rbx,0x168
-    0x1fd8262: mov    rdi,rbx
-    0x1fd8265: call   1f790c0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::CityBuild>::edit()@plt>
-    0x1fd826a: mov    r14,rax
-    0x1fd826d: mov    rdi,r14
-    0x1fd8270: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x1fd8275: mov    rbx,rax
-    0x1fd8278: mov    rdi,r14
-    0x1fd827b: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x1fd8280: mov    r14,rax
-    0x1fd8283: cmp    rbx,r14
-    0x1fd8286: je     1fd82a1
-    0x1fd8288: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fd8290: mov    rdi,rbx
-    0x1fd8293: call   1e08150 <GameCore::AI::Control::Handle::InitializePostLoad()@plt>
-    0x1fd8298: add    rbx,0x10
-    0x1fd829c: cmp    r14,rbx
-    0x1fd829f: jne    1fd8290
-    0x1fd82a1: add    rsp,0x8
-    0x1fd82a5: pop    rbx
-    0x1fd82a6: pop    r14
-    0x1fd82a8: ret
-    */
-    ::xp2::unimplemented(0x1fd8240);
+    workingContract().InitializePostLoad();
+    for (auto& handle : contracts()) handle.InitializePostLoad();
 }
 
 // Linux XP2 RVA 0x1fd82b0
@@ -2638,26 +2611,21 @@ void CityBuild::LogAnalyzedPlots() {
     ::xp2::unimplemented(0x1fd9060);
 }
 
-// XP2 pending 0x1fda8f0
+// Linux XP2 RVA 0x1fda8f0
 void CityBuild::PostAutoArchiveCreate() {
-    /* XP2 assembly
-    0x1fda8f0: push   rbx
-    0x1fda8f1: mov    rbx,rdi
-    0x1fda8f4: call   1f60f40 <GameCore::AI::CityBuild::InitializeArchive()@plt>
-    0x1fda8f9: mov    edi,DWORD PTR [rbx+0xc8]
-    0x1fda8ff: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fda904: mov    rdi,rax
-    0x1fda907: call   1f9d560 <GameCore::Player::Instance::GetCities() const@plt>
-    0x1fda90c: mov    esi,DWORD PTR [rbx+0xb0]
-    0x1fda912: mov    rdi,rax
-    0x1fda915: call   1f68b90 <GameCore::Player::Cities::Find(unsigned int) const@plt>
-    0x1fda91a: mov    QWORD PTR [rbx+0x98],rax
-    0x1fda921: mov    rdi,rax
-    0x1fda924: mov    rsi,rbx
-    0x1fda927: pop    rbx
-    0x1fda928: jmp    1f47ee0 <GameCore::City::Instance::SetCityBuildAI(GameCore::AI::CityBuild*)@plt>
-    */
-    ::xp2::unimplemented(0x1fda8f0);
+    InitializeArchive();
+    // The AI and city archives arrive independently. Resolve the loaded city
+    // through the owning player without resetting the AI's archived fields.
+    auto* owner = manager().m_pkPlayer;
+    if (!owner || int(m_playerOwner.m_value) != owner->GetID()) return;
+    const auto* cities = owner->GetCities();
+    auto* record = cities ? cities->cities.Slots().Find(m_cityId.m_value) : nullptr;
+    if (!record || (m_pCity && m_pCity != record) ||
+        (record->m_pCityBuildAI && record->m_pCityBuildAI != this)) return;
+    m_pCity = record;
+    record->SetCityBuildAI(this);
+    if (record->yields) yields = &*record->yields;
+    bindCityListeners();
 }
 
 namespace {

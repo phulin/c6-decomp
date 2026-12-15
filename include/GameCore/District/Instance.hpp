@@ -87,16 +87,11 @@ public:
     const char * GetName() const;
 private:
     ::FAutoArchiveClassContainer<GameCore::District::Instance> m_syncArchive{*this, "District::Instance"};  // 0x0
-    ::FAutoVariable<unsigned int, GameCore::District::Instance> m_id;  // 0x98
-    bool m_MarkedForDelete;  // 0xb0
-    ::FAutoVariable<GameCore::PlotCoord, GameCore::District::Instance> m_kLocation;  // 0xb8
-    ::FAutoVariable<unsigned int, GameCore::District::Instance> m_iCityID;  // 0xd0
-    ::FAutoVariable<GameCore::DistrictTypes, GameCore::District::Instance> m_eDistrictType;  // 0xe8
+    // Placed binds the remaining fields to the shared work, yield and combat storage.
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldChanges{"m_aYieldChanges", m_syncArchive};  // 0x100
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aBaseYieldChanges{"m_aBaseYieldChanges", m_syncArchive};  // 0x130
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldAdjacencyModifiers{"m_aYieldAdjacencyModifiers", m_syncArchive};  // 0x160
     ::FAutoVariable<eastl::vector<GameCore::District::AdjacencyBonusMirror>, GameCore::District::Instance> m_aYieldAdjacencyMirrors{"m_aYieldAdjacencyMirrors", m_syncArchive};  // 0x190
-    ::FAutoVariable<eastl::vector<GameCore::District::AppealYieldChange>, GameCore::District::Instance> m_aAppealYieldChanges;  // 0x1c0
     ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges{"m_aGreatPersonPointChanges", m_syncArchive};  // 0x1f0
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointMultiplier{"m_iGreatPersonPointMultiplier", m_syncArchive};  // 0x220
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointAdder{"m_iGreatPersonPointAdder", m_syncArchive};  // 0x238
@@ -106,17 +101,9 @@ private:
     ::FAutoVariable<int, GameCore::District::Instance> m_iExtraEntertainment{"m_iExtraEntertainment", m_syncArchive};  // 0x298
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aExtraRegionalYields{"m_aExtraRegionalYields", m_syncArchive};  // 0x2b0
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aTourismAdjacencyYieldModifier{"m_aTourismAdjacencyYieldModifier", m_syncArchive};  // 0x2e0
-    ::FAutoVariable<int, GameCore::District::Instance> m_iGarrisonDamage;  // 0x310
-    ::FAutoVariable<int, GameCore::District::Instance> m_iOuterDefensesDamage;  // 0x328
-    ::FAutoVariable<int, GameCore::District::Instance> m_iLastTurnDamaged;  // 0x340
-    ::FAutoVariable<int, GameCore::District::Instance> m_iRemainingAttacks;  // 0x358
     ::FAutoVariable<::Data::TypedVariantMap, GameCore::District::Instance> m_kProperties{"m_kProperties", m_syncArchive};  // 0x370
-    ::FAutoVariable<int, GameCore::District::Instance> m_iCost;  // 0x3d8
-    ::FAutoVariable<bool, GameCore::District::Instance> m_bIsComplete;  // 0x3f0
     ::FAutoVariable<int, GameCore::District::Instance> m_iAirSlotsModifier{"m_iAirSlotsModifier", m_syncArchive};  // 0x408
     ::FAutoVariable<int, GameCore::District::Instance> m_iWithinOneHexEspionageDefenseBonus{"m_iWithinOneHexEspionageDefenseBonus", m_syncArchive};  // 0x420
-    ::FAutoVariable<bool, GameCore::District::Instance> m_bUnderSiege;  // 0x438
-    ::FAutoVariable<bool, GameCore::District::Instance> m_bPillaged;  // 0x450
     // XP2 Combat stores only ParentPtr<Instance>. The simulator also stores defense state.
     GameCore::District::Combat m_kCombat;  // 0x468
 

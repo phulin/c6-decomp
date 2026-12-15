@@ -36,6 +36,7 @@ struct Placed {
     GameCore::District::Combat& defenses = instance.m_kCombat;
     TurnDistrict damage{UINT32_MAX, defenses.damage, defenses.outer_damage};
     Placed(const GameCore::Map::Improvement::Yields&, const Plot&, std::size_t person_classes, World* world = nullptr);
+    ~Placed();
     Placed(const Placed&) = delete;
     Placed& operator=(const Placed&) = delete;
 };
