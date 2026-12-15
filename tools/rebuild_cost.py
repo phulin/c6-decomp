@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
+import shutil
 import stat
 import subprocess
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,9 +109,23 @@ def dependency_data(lines, objects, headers):
 
 
 def dependency_fanout(objects, headers):
-    with subprocess.Popen(["ninja", "-C", str(BUILD), "-t", "deps"],
-                          stdout=subprocess.PIPE, text=True) as proc:
-        result = dependency_data(proc.stdout, objects, headers)
+    # Even -t deps can replace Ninja's logs during compaction, leaving a
+    # running build writing to an unlinked file. Only expose a private copy.
+    with tempfile.TemporaryDirectory() as directory:
+        snapshot = Path(directory)
+        try:
+            shutil.copyfile(BUILD / ".ninja_deps", snapshot / ".ninja_deps")
+        except FileNotFoundError:
+            return {}, Counter()
+        # Ninja lists records only for outputs with a deps binding. Resolve
+        # relative paths against BUILD as usual, ignoring snapshot mtimes.
+        with (snapshot / "build.ninja").open("w") as manifest:
+            for obj in objects:
+                path = obj.replace("$", "$$").replace(" ", "$ ").replace(":", "$:")
+                manifest.write(f"build {path}: phony\n  deps = gcc\n")
+        with subprocess.Popen(["ninja", "-n", "-t", "deps"], cwd=snapshot,
+                              stdout=subprocess.PIPE, text=True) as proc:
+            result = dependency_data(proc.stdout, objects, headers)
     if proc.returncode:
         raise SystemExit("Ninja dependency data unavailable")
     return result
@@ -272,7 +288,7 @@ def main():
                 for path, count in entries:
                     print(f"  {count} compiled dependents  {path} ({label})")
 
-            print("  Current Ninja dependency graph is indicative.")
+            print("  Ninja dependency snapshot is indicative and may be incomplete during a build.")
             if requested_since is not None and checkout_since is not None and since < checkout_since:
                 print("  Path origin counts skipped (--since predates the latest checkout).")
             else:

@@ -2,6 +2,7 @@
 from collections import Counter
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -84,6 +85,38 @@ b.o: #deps 1, deps mtime 101 (VALID)
         self.assertEqual(dependencies, {
             "a.o": {"src/Unity/unity_0.cxx", "include/A.hpp", "src/Direct.cpp"}})
         self.assertEqual(fanout, {"include/A.hpp": 1})
+
+    def test_dependency_report_uses_only_a_private_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            build = root / "build"
+            build.mkdir()
+            (root / "input.h").touch()
+            manifest = build / "build.ninja"
+            manifest.write_text("""rule record
+  command = touch $out && echo $out: $in > record.d
+  depfile = record.d
+  deps = gcc
+build some$ file.o: record ../input.h
+""")
+            subprocess.run(["ninja"], cwd=build, check=True, capture_output=True)
+            # A live tree may be mid-regeneration. The report should neither
+            # load its manifest nor give Ninja its logs for repair.
+            manifest.write_text("invalid manifest")
+            deps = build / ".ninja_deps"
+            original = deps.read_bytes()
+            with patch.object(rebuild_cost, "ROOT", root), \
+                 patch.object(rebuild_cost, "BUILD", build):
+                dependencies, fanout = rebuild_cost.dependency_fanout(
+                    {"some file.o", "missing.o"}, {"input.h"})
+            self.assertEqual(dependencies, {"some file.o": {"input.h"}})
+            self.assertEqual(fanout, {"input.h": 1})
+            self.assertEqual(deps.read_bytes(), original)
+
+    def test_missing_dependency_log_has_no_records(self):
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(rebuild_cost, "BUILD", Path(directory)):
+            self.assertEqual(rebuild_cost.dependency_fanout({"a.o"}, set()), ({}, {}))
 
     def test_overlap_counts_are_per_distinct_object(self):
         objects = {"inherited.o", "worker.o", "both.o", "neither.o"}
