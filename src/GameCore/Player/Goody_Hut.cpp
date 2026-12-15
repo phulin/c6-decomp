@@ -13,6 +13,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameEffects/Effects/Research.hpp"
+#include "GameEffects/Effects/UnitHealing.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Activation.hpp"
