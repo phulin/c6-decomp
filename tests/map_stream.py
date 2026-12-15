@@ -1,4 +1,4 @@
-"""Check Linux map headers, continents, plots and their live ownership offline."""
+"""Check Linux map headers, geography, continents, plots and their live ownership offline."""
 
 import argparse
 import hashlib
@@ -36,15 +36,13 @@ def compare(check, reader, data, label):
     hashes(p["terrain_hash"] for p in plots)
     hashes(p["feature_hash"] for p in plots)
     rows(h for h, _ in header["resources"])
-    hashes(p["improvement_hash"] for p in plots)
-    supplied = ("visibility", "areas", "landmasses", "regions", "features", "units", "components")
+    area = state["areas"]["entries"][0][1]
+    rows(h for h, _ in area["improvements"])
+    rows(h for h, _ in area["yields"][0])
+    supplied = ("visibility", "units", "components")
     words([len(blocks[name]) for name in supplied])
-    for table in (state["areas"], state["landmasses"], state["regions"]["regions"]):
-        ids = [row.get("id", row.get("scalars", [None])[0]) for _, row in table["entries"]]
-        assert all((value & 0xFFFF) == i for i, value in enumerate(ids))
-        rows(ids)
-
-    expected = bytearray().join(blocks[name] for name in ("header", "continents", "plots"))
+    rebuilt = ("header", "areas", "landmasses", "regions", "continents", "features", "plots")
+    expected = bytearray().join(blocks[name] for name in rebuilt)
     for plot in plots:
         city = plot["city"]
         fields = (city["owner"], city["owning"], city["working"]) if city else (-1, 0xFFFFFFFF, 0xFFFFFFFF)
@@ -55,7 +53,11 @@ def compare(check, reader, data, label):
         offset = next((i for i, (a, b) in enumerate(zip(result.stdout, expected)) if a != b),
                       min(len(result.stdout), len(expected)))
         raise ValueError(f"{label} differs at byte {offset}")
-    print(f"{label} matched {len(plots)} plots, {sum(bool(p['city']) for p in plots)} city attributes, "
+    print(f"{label} matched {len(state['areas']['entries'])} areas, "
+          f"{len(state['landmasses']['entries'])} landmasses, "
+          f"{len(state['regions']['regions']['entries'])} regions, "
+          f"{len(state['regions']['chokepoints']['entries'])} chokepoints, "
+          f"{len(state['features']['entries'])} layouts, {len(plots)} plots, {sum(bool(p['city']) for p in plots)} city attributes, "
           f"{len(blocks['plots'])} plot bytes")
 
 

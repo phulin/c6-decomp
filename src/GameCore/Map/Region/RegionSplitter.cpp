@@ -178,7 +178,7 @@ bool Chokepoint::JoinRegion(Simulation::Regions::Id region) {
 Container::Container(const GameCore::Map::IInstance& map) : map(map) { Initialize(); }
 
 // Linux XP2 RVA 0x2d09910
-void Container::Initialize() { instances.entries.reserve(16); }
+void Container::Initialize() { instances.reserve(16); }
 
 // Linux XP2 RVA 0x2d09940
 void Container::Uninitialize() {

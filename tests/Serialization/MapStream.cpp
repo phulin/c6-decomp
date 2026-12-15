@@ -41,11 +41,13 @@ struct State : Fixture, Combat::HealthEffects {
         defs.resources[0].hash = 0x23456789;
         defs.resources[1].hash = 0xfedcba98;
         defs.improvements = {{0xaabbccdd}};
+        build.definitions.resize(defs.improvements.size());
     }
 
     void prepare() {
         world.Initialize({2, 1, 60, -70, true, false, 0});
         auto* area = world.EditAreas().Add();
+        area->Initialize(area->GetID(), false);
         auto* landmass = world.EditLandmasses().Add();
         auto* region = world.EditRegions().Add();
         for (Id index : {0, 1}) {
@@ -309,6 +311,134 @@ void missing_links() {
     } catch (const std::logic_error&) {}
 }
 
+void geography() {
+    State f;
+    f.defs.yields = {{0x11117777}, {0x8888aaaa}};
+    f.prepare();
+    auto& areas = f.world.EditAreas();
+    auto& lands = f.world.EditLandmasses();
+    auto& regions = f.world.EditRegions();
+    auto& layouts = f.harvest.layouts;
+    using Features = GameCore::Map::FeaturePlots;
+    auto& a = *areas.Get(0);
+    a.plots = 11;
+    a.coastal_rough = 7;
+    a.player_units[63] = -8;
+    a.player_yields[32][1] = 57;
+    a.ChangeResourceCount(1, 4);
+    a.ChangeRiverEdgeCount(6);
+    a.ChangeNaturalWonderCount(1);
+    f.build.areas.at(a.id).counts.at(0) = 22;
+    a.boundaries.east = 12;
+    a.mountains = true;
+    auto& land = *lands.Get(0);
+    land.plots = 5;
+    land.sum = {-47, 32};
+    land.centroid = {7, 9};
+    auto& r = *regions.Get(0);
+    r.continent = 8;
+    r.SetArea(a.id);
+    r.ChangePlotCount(19);
+    r.chokepoint = true;
+    auto* p = regions.AddChokepoint();
+    p->Initialize(p->id, {1, 1}, {4, 1});
+    p->JoinRegion(r.id);
+    r.JoinTo(p->id);
+    for (int i = 1; i <= 3; ++i) regions.Add();
+    regions.Remove(1);
+    regions.Remove(3);
+    const auto index = Features::AllocateLayout(layouts);
+    auto* layout = layouts.GetAtIndex(index);
+    layout->Add(0xfffe);
+    layout->Add(0);
+    f.harvest.feature_plots[0].layout = index;
+    f.stream.write_section = [](Section, const auto&, auto&) { return true; };
+    f.stream.read_section = [](Section, auto&, auto&) { return true; };
+    std::stringstream data;
+    data << f.stream;
+    data >> f.stream;
+    const auto view = f.world.View(0);
+    auto* loaded = areas.Get(view.GetAreaID());
+    check(loaded && loaded->id == 0x10000 && loaded->plots == 11 && loaded->player_units[63] == -8 &&
+          loaded->player_yields[32][1] == 57 && loaded->GetResourceCount(1) == 4 &&
+          loaded->GetRiverEdgeCount() == 6 && loaded->GetTotalNaturalWonders() == 1 &&
+          loaded->GetImprovementCount(0) == 22 && loaded->boundaries.east == 12 &&
+          f.world.GetRegionBuilder().areas.at(0).mountains, "live area and gameplay counts");
+    check(view.GetLandmass() == lands.Get(0) && lands.Get(0)->sum == PlotCoord{-47, 32} &&
+          lands.Get(0)->centroid == PlotCoord{-1, -1} && f.cities.landmass_sizes.at(0x10000) == 5,
+          "landmass delta, omitted centroid and size");
+    const auto* region = view.GetRegion();
+    const auto* point = regions.GetChokepoint(0);
+    check(region && region == regions.Get(0) && region->GetArea() == 0x10000 &&
+          region->continent == -1 && region->GetPlotCount() == 19 && point && point->initialized &&
+          region->GetLink(0) == point->GetID() && point->GetFront() == region->GetID() &&
+          point->GetStart() == PlotCoord{1, 1} && point->Contains({2, 1}), "region and chokepoint links");
+    const auto* feature = view.GetFeatureLayout();
+    check(feature && feature == layouts.GetAtIndex(index) && feature->GetLowestPlotIndex() == 0 &&
+          feature->GetPlots().front() == 0xfffe && layouts.Generation() == 0x10000, "live feature layout");
+    std::ostringstream copy;
+    copy << f.stream;
+    check(copy.str() == data.str(), "map geography round trip");
+    loaded->ChangeResourceCount(1, -1);
+    check(f.harvest.area_resources.at(loaded->id)[1] == 3, "area update after load");
+    check(regions.Add()->id == 0x50003 && regions.Add()->id == 0x60001, "restored generation and free order");
+
+    std::ostringstream raw;
+    Serialization::OStream writer{raw, f.defs, {}};
+    check(&(writer << *loaded) == &writer, "area insertion");
+    auto bytes = raw.str();
+    bytes[0] = 1;
+    bytes.erase(16, 4); // No coastal rough count before v2.
+    bytes[44] = 65;
+    bytes.insert(48 + 64 * 4, 4, 'x');
+    std::istringstream old(bytes + "!");
+    f.defs.yields[0].hash = f.defs.yields[1].hash;
+    f.defs.yields[1].hash = 0xabcdef12;
+    Serialization::IStream reader{old, f.defs, {}};
+    GameCore::Map::Area::Instance local;
+    check(&(reader >> local) == &reader && old.get() == '!' && local.coastal_rough == 0 &&
+          local.player_units[63] == -8 && local.player_yields[32][0] == 57 &&
+          local.player_yields[32][1] == 0 && local.GetResourceCount(1) == 3, "area version, array tail and hashes");
+}
+
+void malformed_geography() {
+    State f;
+    f.prepare();
+    auto& lands = f.world.EditLandmasses();
+    lands.Add();
+    std::ostringstream data;
+    Serialization::OStream writer{data, f.defs, {}};
+    writer << lands;
+    const auto bytes = data.str();
+    const auto tail = 20 + 2 * (4 + 21);
+    check(bytes.size() == tail + 16 + 14 * 4, "landmass wire width");
+    auto load = [&](const std::string& body) {
+        std::istringstream input(body);
+        Serialization::IStream reader{input, f.defs, {}};
+        reader >> lands;
+    };
+    for (const auto& [offset, value] : std::initializer_list<std::pair<int, int>>{
+            {8, 8}, {12, 15}, {16, 17}, {20, 16}, {28, 1}, {45, 0},
+            {tail, 1}, {tail + 4, 13}, {tail + 8, 4}, {tail + 12, 14},
+            {tail + 20, 2}, {tail + 20, 0}}) {
+        auto bad = bytes;
+        bad[offset] = char(value);
+        try {
+            load(bad);
+            throw std::runtime_error("accepted malformed geography pool");
+        } catch (const std::invalid_argument&) {}
+        lands.Clear();
+    }
+    reject([&] { load(bytes.substr(0, bytes.size() - 1)); });
+    check(lands.Get(1) && lands.Get(1)->id == 0x20001, "records loaded before truncated free links");
+    GameCore::Map::Region::Chokepoint point;
+    point.Initialize(3, {1, 1}, {3, 1});
+    std::istringstream empty;
+    Serialization::IStream reader{empty, f.defs, {}};
+    reject([&] { reader >> point; });
+    check(!point.initialized && point.endpoints.empty(), "chokepoint reset precedes version");
+}
+
 void map_body() {
     State f;
     f.prepare();
@@ -326,13 +456,16 @@ void map_body() {
         return section != Section::components;
     };
     std::ostringstream out;
-    check(!s.Write(out) && calls == std::vector{Section::visibility, Section::areas, Section::landmasses,
-          Section::regions, Section::feature_layouts, Section::units, Section::components},
+    check(!s.Write(out) && calls == std::vector{Section::visibility, Section::units, Section::components},
           "map write order and component result");
     std::ostringstream copy;
     check(&(copy << s) == &copy && copy.str() == out.str(), "map insertion");
     const auto current = copy.str();
-    check(current.size() == 78 + 4 + 24 + 1 + 135 + 2, "map size");
+    std::ostringstream layouts;
+    Serialization::OStream writer{layouts, f.defs, {}};
+    writer << f.world.GetFeaturePlots();
+    const auto layout_start = current.size() - 135 - 2 - layouts.str().size();
+    check(current.substr(layout_start, layouts.str().size()) == layouts.str(), "layouts immediately before plots");
     std::size_t initializations = 0;
     f.world.initialized = [&](auto& world) {
         ++initializations;
@@ -348,14 +481,9 @@ void map_body() {
             check(world.grid.GetMapSize() == 0 && world.GetLandPlotCount() == 14 &&
                   world.GetOwnedPlotCount() == 3 && world.GetNaturalWonderCount() == 5 &&
                   world.GetResourceCount(1) == 9 && world.GetLandResourceCount(1) == 4, "header fields");
-        if (section == Section::areas) world.EditAreas().Add();
-        if (section == Section::landmasses) world.EditLandmasses().Add();
-        if (section == Section::regions) world.EditRegions().Add();
-        if (section == Section::feature_layouts)
-            check(world.GetContinents().at(0).type == GameCore::ContinentTypes{0} && !world.build.game.plots.at(0).attributes,
-                  "continents before layouts and plots");
         if (section == Section::units)
-            check(world.build.game.plots.at(0).GetPlayer() == 7 && world.View(0).GetRegion(),
+            check(world.GetContinents().at(0).type == GameCore::ContinentTypes{0} &&
+                  world.build.game.plots.at(0).GetPlayer() == 7 && world.View(0).GetRegion(),
                   "plots before units");
         return section != Section::components;
     };
@@ -363,10 +491,9 @@ void map_body() {
         calls.clear();
         auto bytes = current;
         bytes[0] = char(version);
-        auto expected = std::vector{Section::visibility, Section::areas, Section::landmasses, Section::regions};
+        auto expected = std::vector{Section::visibility};
         if (version < 4) bytes.pop_back();
-        if (version < 3) bytes.erase(106, 1);
-        else expected.push_back(Section::feature_layouts);
+        if (version < 3) bytes.erase(layout_start, layouts.str().size());
         if (version == 1) bytes.insert(22, 8, 'z');
         expected.push_back(Section::units);
         if (version >= 4) expected.push_back(Section::components);
@@ -380,7 +507,7 @@ void map_body() {
     check(initializations == 6 && f.map.GetMapSize() == UINT32_MAX, "truncation after initialization");
 }
 
-// Archive metadata supplies definition order, owner pools and the lengths of
+// Archive metadata supplies definition order and the lengths of
 // manager calls that remain external. Emit only bytes reconstructed here.
 void archive() {
     State f;
@@ -403,25 +530,13 @@ void archive() {
     rows(f.defs.features);
     rows(f.defs.resources);
     rows(f.defs.improvements);
+    rows(f.defs.yields);
+    f.build.definitions.resize(f.defs.improvements.size());
     Stream stream{f.world, f.sizes, f.continents, {f.buildings}};
-    std::array<Hash, 7> lengths;
+    std::array<Hash, 3> lengths;
     for (auto& length : lengths) length = word();
-    std::vector<Hash> areas, landmasses, regions;
-    rows(areas);
-    rows(landmasses);
-    rows(regions);
-    stream.read_section = [&](Section section, auto& world, std::istream& in) {
+    stream.read_section = [&](Section section, auto&, std::istream& in) {
         in.ignore(lengths[std::size_t(section)]);
-        if (section == Section::areas) {
-            for (auto id : areas) world.EditAreas().Add()->id = Id(id);
-        }
-        if (section == Section::landmasses) {
-            for (auto id : landmasses) world.EditLandmasses().Add()->id = Id(id);
-            world.EditLandmasses().Publish();
-        }
-        if (section == Section::regions) {
-            for (auto id : regions) world.EditRegions().Add()->id = id;
-        }
         return true;
     };
     stream.write_section = [](Section, const auto&, std::ostream&) { return true; };
@@ -445,6 +560,8 @@ int main(int argc, char** argv) try {
         versions();
         properties();
         missing_links();
+        geography();
+        malformed_geography();
         map_body();
     }
 } catch (const std::exception& error) {

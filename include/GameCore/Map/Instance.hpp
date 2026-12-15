@@ -122,9 +122,7 @@ struct FeaturePlots {
     static unsigned AllocateLayout(Layouts&);
     static void DeallocateLayout(Layouts&, unsigned uiIndex);
 
-    // XP2 declaration 0x2a427c0
     void Write(Serialization::OStream & saveTo) const;
-    // XP2 declaration 0x2a42810
     void Read(Serialization::IStream & loadFrom);
 };
 
@@ -137,6 +135,10 @@ namespace Simulation::Map {
 void InitializeUtilities(const GameCore::AI::ValueManager&, std::vector<Id>& classes);
 
 
+}
+
+namespace Serialization {
+IStream& operator>>(IStream&, GameCore::Map::Area::Instance&);
 }
 
 namespace GameCore::Map::Area {
@@ -190,6 +192,7 @@ struct Instance {
 
 private:
     friend struct Container;
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Instance&);
     // Pool entries read the live world tables. Copies own independent counts.
     struct Counts {
         Simulation::Map::Id edges = 0, wonders = 0;

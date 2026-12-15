@@ -95,13 +95,25 @@ struct Slots {
     std::vector<std::unique_ptr<T>> entries{};
     std::vector<Id> free{};
     Id serial = 0;
+    // Native capacity grows in blocks of eight and survives Clear. Fresh
+    // slots above entries.size() follow the released stack in ascending order.
+    Id capacity = 0;
+
+    void reserve(Id count) {
+        if (count <= capacity) return;
+        capacity = RecycledIDContainer<T>::Capacity(count, "geography pool exceeds 16 bits");
+        entries.reserve(capacity);
+    }
 
     T* find(Id id) const {
         auto slot = id & 0xffff;
         return id != none && slot < entries.size() ? entries[slot].get() : nullptr;
     }
     std::pair<T*, Id> add() {
-        if (free.empty()) entries.emplace_back();
+        if (free.empty()) {
+            reserve(entries.size() + 1);
+            entries.emplace_back();
+        }
         const Id slot = free.empty() ? entries.size() - 1 : free.back();
         if (!free.empty()) free.pop_back();
         entries[slot] = std::make_unique<T>();

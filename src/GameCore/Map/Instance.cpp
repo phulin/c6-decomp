@@ -1162,7 +1162,7 @@ void Instance::ChangeCentroid(Simulation::PlotCoord delta) {
 }
 
 // Linux XP2 RVA 0x2ceeb90
-Container::Container(GameCore::Map::Instance& instance) : parent(instance) { slots.entries.reserve(16); }
+Container::Container(GameCore::Map::Instance& instance) : parent(instance) { slots.reserve(16); }
 
 // Linux XP2 RVA 0x2a48f50
 Container::~Container() = default;
@@ -1962,41 +1962,6 @@ Instance::~Instance() = default;
 } // namespace GameCore::Map::Area
 
 namespace GameCore::Map {
-
-// XP2 pending 0x2a427c0
-void FeaturePlots::Write(Serialization::OStream & saveTo) const {
-    /* XP2 assembly
-    0x2a427c0: push   rbx
-    0x2a427c1: mov    rbx,rsi
-    0x2a427c4: lea    rsi,[rip+0x513841]        # 2f5600c <GameCore::Map::CurrentVersion>
-    0x2a427cb: mov    rdi,rbx
-    0x2a427ce: call   1f5fbd0 <Serialization::OStream& Serialization::OStream::operator<< <int>(int const&)@plt>
-    0x2a427d3: lea    rsi,[rip+0x11c3696]        # 3c05e70 <GameCore::Map::ms_kFeatureLayoutCache>
-    0x2a427da: mov    rdi,rbx
-    0x2a427dd: pop    rbx
-    0x2a427de: jmp    1f9dce0 <Serialization::OStream& Serialization::operator<< <GameCore::Map::FeatureLayout, 8u, 16u>(Serialization::OStream&, RecycledIDContainer<GameCore::Map::FeatureLayout, 8u, 16u> const&)@plt>
-    */
-    ::xp2::unimplemented(0x2a427c0);
-}
-
-// XP2 pending 0x2a42810
-void FeaturePlots::Read(Serialization::IStream & loadFrom) {
-    /* XP2 assembly
-    0x2a42810: push   rbx
-    0x2a42811: sub    rsp,0x10
-    0x2a42815: mov    rbx,rsi
-    0x2a42818: lea    rsi,[rsp+0xc]
-    0x2a4281d: mov    rdi,rbx
-    0x2a42820: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x2a42825: lea    rsi,[rip+0x11c3644]        # 3c05e70 <GameCore::Map::ms_kFeatureLayoutCache>
-    0x2a4282c: mov    rdi,rbx
-    0x2a4282f: call   1f9d710 <Serialization::IStream& Serialization::operator>><GameCore::Map::FeatureLayout, 8u, 16u>(Serialization::IStream&, RecycledIDContainer<GameCore::Map::FeatureLayout, 8u, 16u>&)@plt>
-    0x2a42834: add    rsp,0x10
-    0x2a42838: pop    rbx
-    0x2a42839: ret
-    */
-    ::xp2::unimplemented(0x2a42810);
-}
 
 // Linux XP2 RVA 0x2a47f30
 void Instance::Setup() {}

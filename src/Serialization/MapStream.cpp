@@ -5,7 +5,8 @@
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Operations/ClanActions.hpp"
-#include "Serialization/MessageStream.hpp"
+#include "Serialization/ArrayStream.hpp"
+#include "Serialization/RecycledStream.hpp"
 #include "Serialization/MapResources.hpp"
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
@@ -414,12 +415,11 @@ bool Stream::Write(std::ostream& out) const {
     WriteResourceCounts(out, table, map.GetTerrainBuilder().world.resource_count);
     WriteResourceCounts(out, table, map.GetTerrainBuilder().world.land_resource_count);
     write_section(Section::visibility, map, out);
-    write_section(Section::areas, map, out);
-    write_section(Section::landmasses, map, out);
-    write_section(Section::regions, map, out);
+    Serialization::OStream geography{out, map.build.yields.defs, {}};
+    geography << map.GetAreas() << map.GetLandmasses() << map.GetRegions();
     wire::Write(out, Hash(map.GetContinents().size()));
     for (const auto& row : map.GetContinents()) WriteContinent(out, row);
-    write_section(Section::feature_layouts, map, out);
+    geography << map.GetFeaturePlots();
     WritePlots(out);
     write_section(Section::units, map, out);
     return write_section(Section::components, map, out);
@@ -454,13 +454,12 @@ bool Stream::Read(std::istream& in) const {
     ReadResourceCounts(in, table, map.GetTerrainBuilder().world.resource_count);
     ReadResourceCounts(in, table, map.GetTerrainBuilder().world.land_resource_count);
     read_section(Section::visibility, map, in);
-    read_section(Section::areas, map, in);
-    read_section(Section::landmasses, map, in);
-    read_section(Section::regions, map, in);
+    Serialization::IStream geography{in, map.build.yields.defs, {}};
+    geography >> map.EditAreas() >> map.EditLandmasses() >> map.EditRegions();
     auto& rows = map.EditContinents();
     rows.clear();
     for (Hash n = read<Hash>(in); n; --n) ReadContinent(in, rows.emplace_back());
-    if (version >= 3) read_section(Section::feature_layouts, map, in);
+    if (version >= 3) geography >> map.EditFeaturePlots();
     ReadPlots(in);
     read_section(Section::units, map, in);
     return version < 4 || read_section(Section::components, map, in);
@@ -473,3 +472,372 @@ std::istream& operator>>(std::istream& in, const Stream& body) {
 }
 
 } // namespace Simulation::Map
+
+namespace Serialization {
+namespace {
+namespace wire = Simulation::MessageStream;
+namespace pool = Simulation::RecycledStream;
+using Simulation::Map::Hash;
+using Simulation::Map::Id;
+
+template<class T>
+T take(std::istream& in) {
+    T value;
+    wire::Read(in, value);
+    return value;
+}
+
+void write_vector(std::ostream& out, const auto& values) {
+    if (values.size() > UINT32_MAX) throw std::length_error("geography vector too long");
+    wire::Write(out, Hash(values.size()));
+    for (const auto& value : values) wire::Write(out, value);
+}
+
+void read_vector(std::istream& in, auto& values) {
+    const auto count = pool::word(in);
+    values.clear();
+    for (Hash i = 0; i < count; ++i)
+        values.push_back(take<typename std::remove_reference_t<decltype(values)>::value_type>(in));
+}
+
+// The gameplay tables keep ordered definitions. Missing hashes still consume
+// their values and a repeated hash overwrites its earlier count.
+void write_counts(std::ostream& out, const auto& rows, auto count) {
+    wire::Write(out, Hash(rows.size()));
+    for (Hash i = 0; i < rows.size(); ++i) {
+        wire::Write(out, rows[i].hash);
+        wire::Write(out, count(i));
+    }
+}
+
+void read_counts(std::istream& in, const auto& rows, std::vector<Id>& values) {
+    values.assign(rows.size(), 0);
+    for (auto n = pool::word(in); n; --n) {
+        const auto hash = pool::word(in);
+        const auto value = take<Id>(in);
+        const auto it = std::ranges::find_if(rows, [hash](const auto& row) { return row.hash == hash; });
+        if (it != rows.end()) values[it - rows.begin()] = value;
+    }
+}
+
+// All five collections use RecycledIDContainer<T, 8, 16>. The entry key
+// precedes each record and is independent of the high word of its ID.
+void write_pool(OStream& out, Hash capacity, Hash generation, const std::vector<Hash>& free, auto get) {
+    wire::Write(out.bytes, 0x10001u);
+    wire::Write(out.bytes, 16u);
+    wire::Write(out.bytes, capacity);
+    wire::Write(out.bytes, Hash(capacity - free.size()));
+    for (Hash i = 0; i < capacity; ++i) {
+        if (const auto* row = get(i)) {
+            wire::Write(out.bytes, Id(i));
+            out << *row;
+        }
+    }
+    wire::Write(out.bytes, generation);
+    wire::Write(out.bytes, Hash(free.size()));
+    wire::Write(out.bytes, free.empty() ? UINT32_MAX : free.front());
+    wire::Write(out.bytes, free.empty() ? UINT32_MAX : free.back());
+    for (auto index : free) wire::Write(out.bytes, index);
+}
+
+void read_pool(IStream& in, auto reserve, auto add_at, auto size, Hash& generation, auto restore) {
+    if (pool::word(in.bytes) != 0x10001 || pool::word(in.bytes) != 16)
+        throw std::invalid_argument("unsupported geography pool format");
+    const auto capacity = pool::word(in.bytes);
+    if (capacity > 65536 || capacity % 8) throw std::invalid_argument("invalid geography capacity");
+    reserve(capacity);
+    const auto count = pool::word(in.bytes);
+    if (count > capacity || count < size()) throw std::invalid_argument("invalid geography count");
+    std::vector<bool> used(capacity);
+    for (Hash n = 0; n < count; ++n) {
+        const auto index = take<Id>(in.bytes);
+        if (Hash(index) >= capacity || used[index]) throw std::invalid_argument("invalid geography slot");
+        used[index] = true;
+        auto& row = *add_at(Hash(index));
+        in >> row;
+        if constexpr (requires { row.GetID(); }) {
+            if ((Hash(row.GetID()) & 0xffff) != Hash(index))
+                throw std::invalid_argument("geography ID differs from slot");
+        }
+    }
+    generation = pool::generation(in.bytes);
+    restore(pool::links(in.bytes, used, count, size()));
+}
+
+template<class T>
+void write_slots(OStream& out, const Simulation::Regions::Slots<T>& slots) {
+    const auto capacity = slots.capacity;
+    std::vector<Hash> free(slots.free.rbegin(), slots.free.rend());
+    for (Hash i = slots.entries.size(); i < capacity; ++i) free.push_back(i);
+    write_pool(out, capacity, slots.serial, free, [&](Hash index) { return slots.find(index); });
+}
+
+template<class T>
+void read_slots(IStream& in, Simulation::Regions::Slots<T>& slots, auto clear, auto add) {
+    read_pool(in, [&](Hash capacity) {
+        if (capacity != slots.capacity) {
+            clear();
+            slots.capacity = capacity;
+        }
+        // Materialize fresh slots after any released entries.
+        const Hash extent = slots.entries.size();
+        slots.entries.resize(capacity);
+        slots.free.insert(slots.free.begin(), capacity - extent, 0);
+        for (Hash i = extent; i < capacity; ++i) slots.free[capacity - 1 - i] = i;
+    }, [&](Hash slot) {
+        if (auto* existing = slots.find(slot)) return existing;
+        // Use the container's own constructor and world bindings. AddAt does
+        // not advance the generation, which follows the records in the stream.
+        auto next = std::find(slots.free.rbegin(), slots.free.rend(), slot);
+        if (next == slots.free.rend()) throw std::invalid_argument("missing free geography slot");
+        std::iter_swap(next, slots.free.rbegin());
+        auto* row = add();
+        slots.serial -= 0x10000u;
+        return row;
+    }, [&] { return slots.entries.size() - slots.free.size(); }, slots.serial, [&](const auto& order) {
+        slots.free.assign(order.rbegin(), order.rend());
+    });
+}
+} // namespace
+
+// Linux XP2 RVA 0x2cec530
+OStream& operator<<(OStream& out, const GameCore::Map::Area::Container& areas) {
+    wire::Write(out.bytes, Id{1});
+    write_slots(out, areas.slots);
+    return out;
+}
+
+// Linux XP2 RVA 0x2cec560
+IStream& operator>>(IStream& in, GameCore::Map::Area::Container& areas) {
+    take<Id>(in.bytes);
+    read_slots(in, areas.slots, [&] { areas.Clear(); }, [&] { return areas.Add(); });
+    areas.Publish();
+    return in;
+}
+
+// Linux XP2 RVA 0x2ceeb30
+OStream& operator<<(OStream& out, const GameCore::Map::Landmass::Container& lands) {
+    wire::Write(out.bytes, Id{1});
+    write_slots(out, lands.slots);
+    return out;
+}
+
+// Linux XP2 RVA 0x2ceeb60
+IStream& operator>>(IStream& in, GameCore::Map::Landmass::Container& lands) {
+    take<Id>(in.bytes);
+    read_slots(in, lands.slots, [&] { lands.Clear(); }, [&] { return lands.Add(); });
+    lands.Publish();
+    return in;
+}
+
+// Linux XP2 RVA 0x2d09830
+OStream& operator<<(OStream& out, const GameCore::Map::Region::Container& regions) {
+    wire::Write(out.bytes, Id{1});
+    write_slots(out, regions.instances);
+    write_slots(out, regions.chokepoints);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d09870
+IStream& operator>>(IStream& in, GameCore::Map::Region::Container& regions) {
+    take<Id>(in.bytes);
+    read_slots(in, regions.instances, [&] { regions.instances.clear(); }, [&] { return regions.Add(); });
+    read_slots(in, regions.chokepoints, [&] { regions.chokepoints.clear(); }, [&] { return regions.AddChokepoint(); });
+    return in;
+}
+
+// Linux XP2 RVA 0x2d00dc0
+OStream& operator<<(OStream& out, const GameCore::Map::Area::Instance& area) {
+    auto& bytes = out.bytes;
+    wire::Write(bytes, Id{2});
+    wire::Write(bytes, area.id);
+    wire::Write(bytes, area.plots);
+    wire::Write(bytes, area.coastal);
+    wire::Write(bytes, area.coastal_rough);
+    wire::Write(bytes, area.owned);
+    wire::Write(bytes, area.GetRiverEdgeCount());
+    wire::Write(bytes, area.units);
+    wire::Write(bytes, area.cities);
+    wire::Write(bytes, area.population);
+    wire::Write(bytes, area.starts);
+    wire::Write(bytes, area.GetTotalNaturalWonders());
+    wire::WriteArray(bytes, area.player_units);
+    wire::WriteArray(bytes, area.player_cities);
+    wire::WriteArray(bytes, area.player_population);
+    wire::WriteArray(bytes, area.free_specialists);
+    wire::WriteArray(bytes, area.revealed);
+    for (const auto& values : area.player_yields)
+        write_counts(bytes, out.definitions.yields, [&](Hash i) { return values.at(i); });
+    write_counts(bytes, out.definitions.resources, [&](Hash i) { return area.GetResourceCount(i); });
+    write_counts(bytes, out.definitions.improvements, [&](Hash i) { return area.GetImprovementCount(i); });
+    wire::Write(bytes, area.boundaries.east);
+    wire::Write(bytes, area.boundaries.north);
+    wire::Write(bytes, area.boundaries.south);
+    wire::Write(bytes, area.boundaries.west);
+    wire::Write(bytes, area.water);
+    wire::Write(bytes, area.mountains);
+    wire::Write(bytes, area.canyons);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d00fb0
+IStream& operator>>(IStream& in, GameCore::Map::Area::Instance& area) {
+    auto& bytes = in.bytes;
+    if (area.terrain) area.Reset();
+    else area = GameCore::Map::Area::Instance{};
+    const auto version = take<Id>(bytes);
+    const auto key = take<Id>(bytes);
+    if (key != area.id && !area.local) {
+        auto& world = area.terrain->world;
+        area.terrain->area_river_edges.erase(area.id);
+        world.area_wonders.erase(area.id);
+        world.area_resources.erase(area.id);
+        world.build.areas.erase(area.id);
+    }
+    area.id = key;
+    wire::Read(bytes, area.plots);
+    wire::Read(bytes, area.coastal);
+    if (version >= 2) wire::Read(bytes, area.coastal_rough);
+    wire::Read(bytes, area.owned);
+    wire::Read(bytes, area.river_edges());
+    wire::Read(bytes, area.units);
+    wire::Read(bytes, area.cities);
+    wire::Read(bytes, area.population);
+    wire::Read(bytes, area.starts);
+    wire::Read(bytes, area.natural_wonders());
+    wire::ReadArray(bytes, area.player_units);
+    wire::ReadArray(bytes, area.player_cities);
+    wire::ReadArray(bytes, area.player_population);
+    wire::ReadArray(bytes, area.free_specialists);
+    wire::ReadArray(bytes, area.revealed);
+    for (auto& values : area.player_yields) read_counts(bytes, in.definitions.yields, values);
+    read_counts(bytes, in.definitions.resources, area.resources());
+    read_counts(bytes, in.definitions.improvements, area.improvements());
+    wire::Read(bytes, area.boundaries.east);
+    wire::Read(bytes, area.boundaries.north);
+    wire::Read(bytes, area.boundaries.south);
+    wire::Read(bytes, area.boundaries.west);
+    wire::Read(bytes, area.water);
+    wire::Read(bytes, area.mountains);
+    wire::Read(bytes, area.canyons);
+    return in;
+}
+
+// Linux XP2 RVA 0x2d025c0
+OStream& operator<<(OStream& out, const GameCore::Map::Landmass::Instance& land) {
+    wire::Write(out.bytes, Id{1});
+    wire::Write(out.bytes, land.id);
+    wire::Write(out.bytes, land.plots);
+    wire::Write(out.bytes, land.water);
+    wire::Write(out.bytes, land.sum);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d02620
+IStream& operator>>(IStream& in, GameCore::Map::Landmass::Instance& land) {
+    take<Id>(in.bytes);
+    wire::Read(in.bytes, land.id);
+    wire::Read(in.bytes, land.plots);
+    wire::Read(in.bytes, land.water);
+    wire::Read(in.bytes, land.sum);
+    return in;
+}
+
+// Linux XP2 RVA 0x2d027d0
+OStream& operator<<(OStream& out, const GameCore::Map::Region::Instance& region) {
+    wire::Write(out.bytes, Id{1});
+    wire::Write(out.bytes, region.id);
+    wire::Write(out.bytes, region.plots);
+    wire::Write(out.bytes, region.chokepoint);
+    wire::Write(out.bytes, region.area);
+    write_vector(out.bytes, region.links);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d02830
+IStream& operator>>(IStream& in, GameCore::Map::Region::Instance& region) {
+    take<Id>(in.bytes);
+    wire::Read(in.bytes, region.id);
+    wire::Read(in.bytes, region.plots);
+    wire::Read(in.bytes, region.chokepoint);
+    wire::Read(in.bytes, region.area);
+    read_vector(in.bytes, region.links);
+    return in;
+}
+
+// Linux XP2 RVA 0x2d028a0
+OStream& operator<<(OStream& out, const GameCore::Map::Region::Chokepoint& point) {
+    wire::Write(out.bytes, Id{1});
+    wire::Write(out.bytes, point.id);
+    wire::Write(out.bytes, point.initialized);
+    write_vector(out.bytes, point.endpoints);
+    write_vector(out.bytes, point.points);
+    write_vector(out.bytes, point.regions);
+    return out;
+}
+
+// Linux XP2 RVA 0x2d02900
+IStream& operator>>(IStream& in, GameCore::Map::Region::Chokepoint& point) {
+    point.Reset();
+    take<Id>(in.bytes);
+    wire::Read(in.bytes, point.id);
+    wire::Read(in.bytes, point.initialized);
+    read_vector(in.bytes, point.endpoints);
+    read_vector(in.bytes, point.points);
+    read_vector(in.bytes, point.regions);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a42740
+OStream& operator<<(OStream& out, const GameCore::Map::FeatureLayout& layout) {
+    wire::Write(out.bytes, layout.m_uiLowestPlot);
+    write_vector(out.bytes, layout.m_kPlots);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a42770
+IStream& operator>>(IStream& in, GameCore::Map::FeatureLayout& layout) {
+    wire::Read(in.bytes, layout.m_uiLowestPlot);
+    read_vector(in.bytes, layout.m_kPlots);
+    return in;
+}
+
+// Linux XP2 RVA 0x2a427a0
+OStream& operator<<(OStream& out, const GameCore::Map::FeaturePlots& plots) {
+    plots.Write(out);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a427f0
+IStream& operator>>(IStream& in, GameCore::Map::FeaturePlots& plots) {
+    plots.Read(in);
+    return in;
+}
+
+} // namespace Serialization
+
+namespace GameCore::Map {
+
+// Linux XP2 RVA 0x2a427c0
+void FeaturePlots::Write(Serialization::OStream& saveTo) const {
+    Simulation::MessageStream::Write(saveTo.bytes, 1);
+    const auto& layouts = m_pkParent->GetTerrainBuilder().world.layouts;
+    Serialization::write_pool(saveTo, layouts.Capacity(), layouts.Generation(), layouts.FreeIndices(),
+                              [&](unsigned i) { return layouts.GetAtIndex(i); });
+}
+
+// Linux XP2 RVA 0x2a42810
+void FeaturePlots::Read(Serialization::IStream& loadFrom) {
+    Serialization::take<int>(loadFrom.bytes);
+    auto& layouts = m_pkParent->GetTerrainBuilder().world.layouts;
+    Serialization::read_pool(loadFrom, [&](unsigned capacity) {
+        if (capacity != layouts.Capacity()) {
+            layouts.Destroy();
+            layouts.Reserve(capacity);
+        }
+    }, [&](unsigned index) { return layouts.AddAt(index); },
+    [&] { return layouts.size(); }, layouts.Generation(),
+    [&](const auto& order) { layouts.RestoreFreeIndices(order); });
+}
+
+} // namespace GameCore::Map

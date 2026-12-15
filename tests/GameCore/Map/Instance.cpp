@@ -2318,7 +2318,4 @@ int main(int argc, char** argv) try {
 // XP2 test 0x286e680 CManager::GetOwnerName
 // XP2 test 0x286e6c0 CManager::GetOwnerName
 
-// XP2 test 0x2a427c0 FeaturePlots::Write
-// XP2 test 0x2a42810 FeaturePlots::Read
-
 // XP2 test 0x2a48490 Instance::RestoreVisualState

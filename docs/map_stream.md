@@ -1,8 +1,14 @@
 # Linux XP2 map and plot streams
 
-[Function records](functions/map_stream.tsv) cover the map serializer, contiguous plot records, city attributes, continent records and definition conversions. The [codec](../include/Serialization/MapStream.hpp) borrows the [map instance](map_instance.md), its definition tables and the supplied spans of map size, continent and building hashes in runtime order. Bind a route builder for route types, eras, bridge flags and pillage state.
+[Function records](functions/map_stream.tsv) cover the map serializer, contiguous plot records, city attributes, geographic pools, continent records and definition conversions. The [codec](../include/Serialization/MapStream.hpp) borrows the [map instance](map_instance.md), its definition tables and the supplied spans of map size, continent and building hashes in runtime order. Bind a route builder for route types, eras, bridge flags and pillage state.
 
-Map version 4 writes dimensions, latitude limits and wrap flags, followed by the size hash, three independent totals and two arrays of resource counts. Reading initializes the map from geometry before the size and counts arrive. Version 1 discards two old integers just after initialization. The host supplies the sections for visibility, areas, landmasses, regions, feature layouts, units and components in that order. The callbacks operate on the same stream. Populate the live geographic containers and their lookup tables before returning from the relevant callbacks. The map reads continents between regions and layouts, then reads plots before units. Layouts begin in version 3 and components in version 4. The component result passes through the map methods. Stream operators return the stream.
+Map version 4 writes dimensions, latitude limits and wrap flags, followed by the size hash, three independent totals and two arrays of resource counts. Reading initializes the map from geometry before the size and counts arrive. Version 1 discards two old integers just after initialization. The host supplies visibility, units and components through callbacks on the same stream. After visibility, the map reads areas, landmasses and regions, including the separate chokepoint pool. The map reads continents between regions and layouts, then reads plots before units. Layouts begin in version 3 and components in version 4. The component result passes through the map methods. Stream operators return the stream.
+
+## Geography
+
+The current XP2 pool format (0x10001) stores a signed slot before each live record. The high word of a generated ID belongs to the object. Plot links resolve against the low-word slot. The loader preserves each pool's block capacity, generation and ordered free chain. It rejects invalid 16-bit partitions before installing the chain. The native area pool operators at 0x2ced2c0 and 0x2ced440 show the shared field order. Malformed chains that would overwrite live pointers raise local exceptions.
+
+Area reads reset all 64 player rows and resolve yield, resource and improvement counts against the current definition hashes. Area counts use the same world tables as terrain changes, harvest and construction. The map publishes area summaries and landmass sizes before plots are read. Landmass records carry the centroid delta and omit the computed centroid. Regions omit the continent type. The layout pool belongs to the active simulation and includes the reserved zero layout. Each layout stores the lowest plot separately from its ordered 16-bit plot list.
 
 ## Plot restoration
 
@@ -24,9 +30,9 @@ cargo nextest run --locked -E 'test(=map_stream)'
 python3 -B tests/map_stream.py /home/phulin/c6-re
 ```
 
-The [archive check](../tests/map_stream.py) verifies the source checksums, supplies pool IDs and definition hashes, skips external manager ranges and compares the reconstructed header, continent vector and complete plot vector byte for byte. It separately compares each plot's signed owner byte and both city IDs on the restored plots. The definition ordering outside the resource table is synthetic. The [direct tests](../tests/Serialization/MapStream.cpp) cover earlier versions, truncation, manager order and stream continuation. No original engine runs are involved.
+The [archive check](../tests/map_stream.py) verifies the source checksums, supplies definition hashes, skips external manager ranges and compares the reconstructed header, all five pools, continent vector and complete plot vector byte for byte. It separately compares each plot's signed owner byte and both city IDs on the restored plots. Resource, improvement and yield ordering comes from the captured tables. Other definition ordering is synthetic. The [direct tests](../tests/Serialization/MapStream.cpp) cover earlier versions, truncation, manager order and stream continuation. No original engine runs are involved.
 
-The four archived comparisons matched all 699,706 checked stream bytes, including 695,998 plot-vector bytes. Each row is a separate saved state. In the purchase sequence the eighth plot is index 591, with player 0's city 65536 as both owning and working city.
+The four archived comparisons matched all 1,639,130 checked stream bytes, including 695,998 plot-vector bytes. Each row is a separate saved state. In the purchase sequence the eighth plot is index 591, with player 0's city 65536 as both owning and working city.
 
 | Archived state | Plots | Plots with city attributes | Plot-vector bytes |
 |---|---:|---:|---:|
