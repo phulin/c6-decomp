@@ -84,7 +84,7 @@ rva	implementation	test	status	limits
 0x2b22ce0	Simulation::Influence::EnvoyOrders::GetTotalTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
 0x2b22d50	Simulation::Influence::EnvoyOrders::GetEnemyNonVirtualTokensReceived	tests/GameCore/Player/Influence/EnvoyOrders.cpp:counts	implemented	Live roster supplied
 0x2b22de0	Simulation::Influence::EnvoyOrders::IsSuzerainUniqueBonusDisabled	tests/GameCore/Player/Influence/EnvoyOrders.cpp:conflict	implemented	-
-0x2b22df0	Simulation::Influence::EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:conflict	implemented	Game signal callback supplied
+0x2b22df0	Simulation::Influence::EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:conflict	implemented	Bound game emits the live minor and disabled flag before the optional observer.
 0x2b22ea0	Simulation::Influence::EnvoyOrders::IncrementOpenBordersCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:borders	implemented	Live diplomacy and turn supplied
 0x2b22fa0	Simulation::Influence::EnvoyOrders::DecrementOpenBordersCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:borders	implemented	Live diplomacy and turn supplied
 0x2b230a0	Simulation::Influence::EnvoyOrders::IncrementCopyStrategicsCount	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources	implemented	-

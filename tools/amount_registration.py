@@ -98,7 +98,7 @@ def check_registrations(native):
         "AdjustPlayerStrengthModifier", "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",
         "AdjustDefenderStrengthModifier", "AdjustUnitCombatUnitCapture", "AdjustUnitPostCombatYield",
         "AdjustUnitDamage", "RestoreUnitMovement", "AdjustUnitIgnoreResourceMaintenance",
-        "AttachModifierIfPromotionClassMatches", "AdjustUnitCombatCapture", "AdjustUnitEraStrengthModifier",
+        "AttachModifierEffect", "AttachModifierIfPromotionClassMatches", "AdjustUnitCombatCapture", "AdjustUnitEraStrengthModifier",
         "AdjustUnitCombatStrengthForEra", "AdjustHealCharges", "AdjustUnitDisasterCharges",
         "AdjustDistrictProperty", "AssignDistrictProperty",
         "AdjustCityYieldChange", "AdjustCityYieldModifier",

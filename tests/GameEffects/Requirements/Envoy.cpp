@@ -1,4 +1,6 @@
 #include "DiplomaticSubjects.hpp"
+#include "EnvoyRequirementFixture.hpp"
+#include "YieldEffectFixture.hpp"
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "RequirementFixture.hpp"
 #include "GameEffects/Requirements/Envoy.hpp"
@@ -76,34 +78,40 @@ void shared() {
 
 void tokens() {
     Fixture f;
-    GameEffects::Requirements::PlayerHasGivenInfluenceTokens two(f.q, f.envoys, 767), zero(f.q, f.envoys);
-    check(two.Initialize(f.params) && !two.IsMet() && zero.Initialize(f.params) && zero.IsMet(),
-          "zero minimum and positive threshold");
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(f.orders);
+    auto params = live->parameters(3, 0);
+    GameEffects::Requirements::PlayerHasGivenInfluenceTokens two, zero;
+    check(zero.Initialize(params) && zero.IsMet(), "default zero minimum");
+    params.Definition->EditArguments().emplace_back("MinimumTokens", "2.99609375");
+    check(two.Initialize(params) && !two.IsMet(), "positive threshold");
     auto& x = f.orders.players.at(3);
     x.received[0] = 1;
     x.virtual_tokens[0] = 1;
-    f.envoys.token.Emit(f.a, f.y, 1, 0, true);
+    live->signals.gave_influence_token.Emit(0, 4, 1, 0, true);
     check(!two.IsMet() && two.Test() == GameEffects::RequirementState::Met, "different recipient");
-    f.envoys.token.Emit(f.b, f.x, -3, 1, false);
+    live->signals.gave_influence_token.Emit(1, 3, -3, 1, false);
     check(two.IsMet(), "other sender triggers recount including virtual tokens");
     x.virtual_tokens[0] = 0;
-    two.OnPlayerGaveInfluenceToken(f.a, f.x);
+    two.OnPlayerGaveInfluenceToken(live->game.GetPlayer(0), live->game.GetPlayer(3));
     check(!two.IsMet(), "token loss");
-    f.params.context.reset();
-    check(zero.Initialize(f.params) && !zero.IsMet(), "missing context");
+    params.Context.reset();
+    check(zero.Initialize(params) && !zero.IsMet(), "missing context");
 }
 
 void suzerain() {
     Fixture f;
-    GameEffects::Requirements::PlayerIsSuzerain current(f.q, f.envoys);
-    check(current.Initialize(f.params) && current.Test() == GameEffects::RequirementState::NotMet, "no suzerain");
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(f.orders);
+    auto params = live->parameters(3, 0);
+    auto& players = live->game.players;
+    GameEffects::Requirements::PlayerIsSuzerain current;
+    check(current.Initialize(params) && current.Test() == GameEffects::RequirementState::NotMet, "no suzerain");
     f.levy[3].suzerain = 0;
-    f.envoys.token.Emit(f.a, f.y, 1, -1, false);
+    live->signals.gave_influence_token.Emit(0, 4, 1, -1, false);
     check(!current.IsMet(), "other city");
-    f.envoys.token.Emit(f.b, f.x, 1, -1, false);
+    live->signals.gave_influence_token.Emit(1, 3, 1, -1, false);
     check(current.IsMet(), "direct suzerain");
     f.levy[3].suzerain = 1;
-    current.OnPlayerGaveInfluenceToken(f.a, f.x);
+    current.OnPlayerGaveInfluenceToken(&players[0], &players[3]);
     check(!current.IsMet(), "changed suzerain");
     namespace col = Modifiers::Collections;
     col::Roster roster;
@@ -117,22 +125,22 @@ void suzerain() {
     check(sharing.Initialize(source) && sharing.owner == source && sharing.Apply(f.orders, groups) &&
           f.game.GetSharesSuzerainTurn(0, 1) == f.turn && current.Test() == GameEffects::RequirementState::Met,
           "effect owner supplies the two sharing players");
-    f.r.allied.Emit(f.a, f.c, 0);
+    live->signals.alliance_declared.Emit(&players[0], &players[2], 0);
     check(!current.IsMet(), "only the live suzerain's alliances trigger a refresh");
-    f.r.allied.Emit(f.b, f.c, 0);
+    live->signals.alliance_declared.Emit(&players[1], &players[2], 0);
     check(current.IsMet(), "shared suzerain");
     f.orders.turn = ++f.turn;
     check(sharing.Remove(f.orders, groups) && source->calls == 2 && !f.game.SharesSuzerain(0, 1) &&
           f.game.GetSharesSuzerainTurn(1, 0) == f.turn, "removal queries owner again and uses current turn");
-    f.r.ended.Emit(f.a, f.b, 0);
+    live->signals.alliance_ended.Emit(&players[0], &players[1], 0);
     check(!current.IsMet(), "sharing ended");
     f.game.SetSharesSuzerain(0, 1, true, f.turn);
-    f.r.leveled.Emit(f.b, f.a, 2);
+    live->signals.alliance_leveled.Emit(players[1], players[0], 2);
     check(current.IsMet(), "level event");
-    f.params.subject = std::make_shared<ModifierObject>(4);
-    check(current.Initialize(f.params) && current.Test() == GameEffects::RequirementState::NeverMet, "minor cannot qualify");
-    f.params.subject.reset();
-    check(current.Initialize(f.params) && current.Test() == GameEffects::RequirementState::NeverMet, "missing subject");
+    params.Subject = live->player(4);
+    check(current.Initialize(params) && current.Test() == GameEffects::RequirementState::NeverMet, "minor cannot qualify");
+    params.Subject.reset();
+    check(current.Initialize(params) && current.Test() == GameEffects::RequirementState::NeverMet, "missing subject");
 }
 
 void types() {
@@ -161,21 +169,23 @@ void types() {
 
 void unique_bonus() {
     Fixture f;
-    GameEffects::Requirements::PlayerIsSuzerainBonusEnabled enabled(f.q, f.envoys);
-    check(enabled.Initialize(f.params) && enabled.Test() == GameEffects::RequirementState::Met, "enabled");
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(f.orders);
+    auto params = live->parameters(3, 0);
+    auto& changed = live->signals.player_suzerain_unique_bonus_disable_changed;
+    GameEffects::Requirements::PlayerIsSuzerainBonusEnabled enabled;
+    check(enabled.Initialize(params) && enabled.Test() == GameEffects::RequirementState::Met, "enabled");
     f.orders.players.at(3).unique_bonus_disabled = 2;
-    f.envoys.disabled.Emit(nullptr, true);
-    f.envoys.disabled.Emit(&f.a, true);
+    changed.Emit(nullptr, true);
+    changed.Emit(live->game.GetPlayer(0), true);
     check(enabled.IsMet(), "unrelated change ignored");
-    f.envoys.disabled.Emit(&f.x, false);
+    changed.Emit(live->game.GetPlayer(3), false);
     check(!enabled.IsMet(), "live disable count");
     f.orders.players.at(3).unique_bonus_disabled = 0;
-    enabled.OnPlayerSuzerainUniqueBonusDisableChanged(&f.x, true);
+    enabled.OnPlayerSuzerainUniqueBonusDisableChanged(live->game.GetPlayer(3), true);
     check(enabled.IsMet(), "reenabled");
     GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled disable;
     std::vector<bool> states;
-    f.orders.signals.unique_bonus = [&](Int player, bool disabled) {
-        f.envoys.disabled.Emit(f.views[player], disabled);
+    f.orders.signals.unique_bonus = [&](Int, bool) {
         states.push_back(enabled.IsMet());
     };
     check(disable.Initialize() && disable.SupportsRemove() && disable.Apply(f.orders, 3) &&
@@ -184,8 +194,8 @@ void unique_bonus() {
           f.orders.players.at(3).unique_bonus_disabled == -1 &&
           states == std::vector<bool>{false, false, false, true, true},
           "stacked disable effects notify the live requirement on every signed count change");
-    f.params.context.reset();
-    check(enabled.Initialize(f.params) && enabled.Test() == GameEffects::RequirementState::NeverMet, "missing player");
+    params.Context.reset();
+    check(enabled.Initialize(params) && enabled.Test() == GameEffects::RequirementState::NeverMet, "missing player");
 }
 
 void competition() {
@@ -350,6 +360,135 @@ void lahore() {
     check(f.envoys.token.Empty(), "disconnect token handler");
 }
 
+void capital_bonuses() {
+    namespace col = Modifiers::Collections;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    col::Roster roster;
+    Modifiers::EffectBindings bindings;
+    constexpr auto attach = "MODIFIER_ALL_PLAYERS_ATTACH_MODIFIER";
+    constexpr auto capital = "MODIFIER_PLAYER_CAPITAL_CITY_ADJUST_CITY_YIELD_CHANGE";
+    for (auto name : {"COLLECTION_ALL_PLAYERS", "COLLECTION_PLAYER_CAPITAL_CITY"})
+        bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(
+            roster.Factory(MakeHash(name), name).value()));
+    bindings.modifiers.rows = {
+        {MakeHash("COLLECTION_ALL_PLAYERS"), MakeHash("EFFECT_ATTACH_MODIFIER"), MakeHash(attach)},
+        {MakeHash("COLLECTION_PLAYER_CAPITAL_CITY"), MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE"), MakeHash(capital)}};
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(f.orders, std::move(bindings));
+    auto& effects = live->effects;
+    auto& modifiers = effects.GetModifierSystem();
+    auto& requirements = effects.GetRequirementSystem();
+    Modifiers::EventRules rules{live->objects, modifiers};
+    effects.GetGameEventHandler().BindPlayerInitialization(rules, roster);
+    live->game.players[3].ever_alive = true;
+    auto& city = live->city;
+    city.yields.emplace(CityYields{city.city, city.citizens, city.queue, live->yields, city.plot_state});
+    col::City home{live->objects.MakeObject(&city), city.key, true};
+    col::Player major{live->player(0), 0}, rival{live->player(1), 1}, minor{live->player(3), 3, false, true};
+    major.cities = {&home};
+    roster.alive = {&major, &rival, &minor};
+    roster.player = [&](int id) -> const col::Player* {
+        for (auto* p : roster.alive) if (p->id == id) return p;
+        return nullptr;
+    };
+
+    auto& context = live->catalog.context;
+    context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Test::YieldEffectFixture::SetYields({"YIELD_CULTURE", "YIELD_FAITH", "YIELD_SCIENCE", "YIELD_GOLD"});
+    auto leaf = [&](std::string id, const char* type, int minimum = 0) {
+        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(type));
+        if (minimum) definition->arguments.emplace_back("MinimumTokens", std::to_string(minimum));
+        requirements.AddRequirementDefinition(definition);
+        return id;
+    };
+    auto set = [&](const std::string& name, std::vector<std::string> members) {
+        requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::move(members), name, MakeHash("REQUIREMENTSET_TEST_ALL")));
+    };
+    const auto peace = leaf("REQUIRES_PLAYER_AT_PEACE", "REQUIREMENT_PLAYER_IS_AT_PEACE");
+    for (const auto& [tier, threshold] : {std::pair{"SMALL", 1}, {"MEDIUM", 3}, {"LARGE", 6}}) {
+        const auto name = std::string("PLAYER_HAS_") + tier + "_INFLUENCE";
+        set(name, {leaf("REQUIRES_" + name, "REQUIREMENT_PLAYER_HAS_GIVEN_INFLUENCE_TOKENS", threshold), peace});
+    }
+    set("PLAYER_IS_SUZERAIN", {peace, leaf("REQUIRES_PLAYER_IS_SUZERAIN", "REQUIREMENT_PLAYER_IS_SUZERAIN"),
+        leaf("REQUIRES_PLAYER_IS_SUZERAIN_BONUS_ENABLED", "REQUIREMENT_PLAYER_IS_SUZERAIN_BONUS_ENABLED")});
+    auto parent = [&](const std::string& name, const std::string& subject, const std::string& child) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = name;
+        definition->type = MakeHash(attach);
+        definition->subject_set = subject;
+        definition->arguments = {{"ModifierId", child}};
+        modifiers.AddModifierDefinition(definition);
+    };
+    struct Bonus { const char* trait; const char* type; int amount; };
+    // Four capital links from XP2 gameplay.sqlite.
+    const Bonus bonuses[]{{"CULTURAL", "YIELD_CULTURE", 2}, {"RELIGIOUS", "YIELD_FAITH", 2},
+                          {"SCIENTIFIC", "YIELD_SCIENCE", 2}, {"TRADE", "YIELD_GOLD", 4}};
+    for (int i = 0; i < 4; ++i) {
+        const auto& [trait, type, amount] = bonuses[i];
+        const auto base = std::string("MINOR_CIV_") + trait;
+        auto child = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        child->id = base + "_YIELD_FOR_CAPITAL";
+        child->type = MakeHash(capital);
+        child->arguments = {{"Amount", std::to_string(amount)}, {"YieldType", type}};
+        modifiers.AddModifierDefinition(child);
+        parent(base + "_SMALL_INFLUENCE_BONUS", "PLAYER_HAS_SMALL_INFLUENCE", child->id);
+        const auto leader = MakeHash(("LEADER_" + base).c_str());
+        live->config.slots[3].leader = leader;
+        live->config.leaders[leader] = i;
+        rules.traits.push_back({leader, {}, base + "_SMALL_INFLUENCE_BONUS"});
+        roster.player_initialized.Emit(minor);
+        check(modifiers.GetModifierOwnedByCount(base + "_SMALL_INFLUENCE_BONUS", minor.object) == 1,
+              "minor owns trait parent");
+        auto& change = city.yields->effects.at(i).change;
+        f.orders.SetTokensReceived(3, 0, 1);
+        if (i == 0) {
+            check(!change, "contact required");
+            f.game.SetHasMet(3, 0, 5);
+            live->signals.players_met.Emit(0, 3);
+        }
+        check(change == amount && modifiers.GetModifierOwnedByCount(child->id, major.object) == 1 &&
+              !modifiers.GetModifierOwnedByCount(child->id, rival.object), "major owns only its qualifying child");
+        f.game.war_types[f.game.index(3, 0)] = 0;
+        live->signals.war_declared.Emit(0, 3, 0, false);
+        check(!change && !modifiers.GetModifierOwnedByCount(child->id, major.object), "war removes child");
+        f.game.war_types[f.game.index(3, 0)] = -1;
+        live->signals.peace_declared.Emit(3, 0);
+        check(change == amount, "peace restores child");
+        f.orders.SetTokensReceived(3, 0, 0);
+        check(!change, "last token lost");
+        f.orders.SetVirtualTokensReceived(3, 0, 1);
+        check(change == amount, "virtual token reacquires");
+        modifiers.ClearModifiers(minor.object);
+        check(!change && modifiers.GetAllModifiers().empty(), "parent teardown removes capital yield");
+        f.orders.SetVirtualTokensReceived(3, 0, 0);
+    }
+
+    // Isolate the higher thresholds with a known reversible child.
+    for (auto name : {"PLAYER_HAS_MEDIUM_INFLUENCE", "PLAYER_HAS_LARGE_INFLUENCE", "PLAYER_IS_SUZERAIN"}) {
+        parent(name, name, "MINOR_CIV_CULTURAL_YIELD_FOR_CAPITAL");
+        check(modifiers.AttachModifier(minor.object, name, true).code == 0, "attach higher requirement set");
+    }
+    auto& change = city.yields->effects.at(0).change;
+    f.orders.SetTokensReceived(3, 0, 2);
+    check(!change, "below three");
+    f.orders.SetTokensReceived(3, 0, 3);
+    check(change == 4, "three tokens plus suzerain");
+    f.orders.SetTokensReceived(3, 0, 6);
+    check(change == 6, "six tokens");
+    f.orders.SetTokensReceived(3, 1, 6);
+    check(change == 4, "rival tie removes suzerain");
+    f.orders.SetTokensReceived(3, 1, 5);
+    check(change == 6, "suzerain regained");
+    f.orders.ChangeSuzerainUniqueBonusDisabledCount(3, 1);
+    check(change == 4, "unique bonus disabled");
+    f.orders.ChangeSuzerainUniqueBonusDisabledCount(3, -1);
+    check(change == 6, "unique bonus restored");
+    modifiers.ClearModifiers(minor.object);
+    check(!change && live->signals.gave_influence_token.Empty() && live->signals.players_met.Empty() &&
+          live->signals.player_suzerain_unique_bonus_disable_changed.Empty(), "release nested listeners");
+}
+
 void test_constructors() {
     Fixture f;
     Simulation::Test::CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainOfX(f.q, f.envoys));
@@ -358,12 +497,12 @@ void test_constructors() {
     CheckFreshRequirement(GameEffects::Requirements::PlayerCityStateProtector(f.q, f.envoys));
     CheckFreshRequirement(GameEffects::Requirements::PlayerCompetingMinors(f.q, f.envoys));
     CheckFreshRequirement(GameEffects::Requirements::PlayerConqueringAllyingMinors(f.q, f.envoys));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerHasGivenInfluenceTokens(f.q, f.envoys));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerain(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasGivenInfluenceTokens());
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerain());
     CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainXType(f.q, f.envoys, 1));
     CheckFreshRequirement(GameEffects::Requirements::PlayerNotCompetingMinors(f.q, f.envoys));
     CheckFreshRequirement(GameEffects::Requirements::PlayerNotInvolvedMinors(f.q, f.envoys));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainBonusEnabled(f.q, f.envoys));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsSuzerainBonusEnabled());
 }
 
 } // namespace
@@ -372,6 +511,7 @@ int main() try {
     lahore();
     test_constructors();
     shared();
+    capital_bonuses();
     tokens();
     suzerain();
     types();

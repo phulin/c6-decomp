@@ -2,6 +2,10 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Requirements/PlayerIsSuzerainOfX.hpp"
 #include "GameEffects/Requirements/Envoy.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/Player/EventManager.hpp"
 
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -10,69 +14,114 @@
 
 namespace GameEffects::Requirements {
 
+namespace {
+const Simulation::Influence::EnvoyOrders* Envoys(const IRequirement::Object& context) {
+    auto* game = Simulation::Requirements::RelationGame(context);
+    return game ? game->GetSignals().envoys : nullptr;
+}
+}
+
 // Linux XP2 RVA 0x23bd290
-bool PlayerHasGivenInfluenceTokens::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = envoys_.token.Subscribe(
+bool PlayerHasGivenInfluenceTokens::OnInitialize(const RequirementParameters& parameters) {
+    using Simulation::Requirements::SignalPlayer;
+    m_MinimumTokens = GameCore::FixedPoint::AsInt(ArgumentProcessor(parameters).GetNumericValue("MinimumTokens", 0));
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto* game = Simulation::Requirements::RelationGame(GetContext());
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
+    m_OnPlayerGaveInfluenceTokenEventHandle = signals.gave_influence_token.SubscribeHandle(
         // Linux XP2 RVA 0x2414160
-        [this](View a, View b, Int, Int, bool) { OnPlayerGaveInfluenceToken(a, b); });
+        [this, game](int a, int b, int, int, bool) {
+            OnPlayerGaveInfluenceToken(SignalPlayer(game, a), SignalPlayer(game, b));
+        });
     return true;
+}
+
+// Linux XP2 RVA 0x23bd3c0
+// Linux XP2 RVA 0x23bd420
+PlayerHasGivenInfluenceTokens::~PlayerHasGivenInfluenceTokens() {
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
 }
 
 // Linux XP2 RVA 0x23bd440
-GameEffects::RequirementState PlayerHasGivenInfluenceTokens::Test() {
-    auto* receiver = ResolvePlayer(GetContext());
-    auto* sender = ResolvePlayer(GetSubject());
-    return receiver && sender &&
-           envoys_.orders.GetTokensReceived(receiver->player.id, sender->player.id) >= minimum_
-        ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState PlayerHasGivenInfluenceTokens::Test() {
+    const auto* receiver = Simulation::Requirements::RelationPlayer(GetContext());
+    const auto* sender = Simulation::Requirements::RelationPlayer(GetSubject());
+    const auto* orders = Envoys(GetContext());
+    if (!receiver || !sender || !orders || !orders->players.contains(receiver->GetID())) return RequirementState::NotMet;
+    return orders->GetTokensReceived(receiver->GetID(), sender->GetID()) >= m_MinimumTokens
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23bd4e0
-void PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken(View, View receiver) {
-    auto* p = ResolvePlayer(GetContext());
-    if (p && p->player.id == receiver.player.id) Invalidate();
+void PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken(const PlayerReference&, const PlayerReference& receiver) {
+    const auto* p = Simulation::Requirements::RelationPlayer(GetContext());
+    if (p && receiver && p->GetID() == receiver->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c0630
-bool PlayerIsSuzerain::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = envoys_.token.Subscribe(
+bool PlayerIsSuzerain::OnInitialize(const RequirementParameters& parameters) {
+    using Simulation::Requirements::SignalPlayer;
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto* game = Simulation::Requirements::RelationGame(GetContext());
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
+    m_OnAllianceEndedHandle.Unsubscribe();
+    m_OnAllianceStartedHandle.Unsubscribe();
+    m_OnAllianceLeveledHandle.Unsubscribe();
+    m_OnPlayerGaveInfluenceTokenEventHandle = signals.gave_influence_token.SubscribeHandle(
         // Linux XP2 RVA 0x24153d0
-        [this](View a, View b, Int, Int, bool) { OnPlayerGaveInfluenceToken(a, b); });
+        [this, game](int a, int b, int, int, bool) {
+            OnPlayerGaveInfluenceToken(SignalPlayer(game, a), SignalPlayer(game, b));
+        });
     // Linux XP2 RVA 0x24154b0
-    auto changed = [this](View a, View b, Int) { OnAllianceChanged(a.player.id, b.player.id); };
-    handles_[1] = world_.ended.Subscribe(changed);
-    handles_[2] = world_.allied.Subscribe(changed);
-    handles_[3] = world_.leveled.Subscribe(
+    auto changed = [this](const GameCore::Player::Instance* a, const GameCore::Player::Instance* b, int) {
+        if (a && b) OnAllianceChanged(GameCore::PlayerTypes(a->GetID()), GameCore::PlayerTypes(b->GetID()));
+    };
+    m_OnAllianceEndedHandle = signals.alliance_ended.SubscribeHandle(changed);
+    m_OnAllianceStartedHandle = signals.alliance_declared.SubscribeHandle(changed);
+    m_OnAllianceLeveledHandle = signals.alliance_leveled.SubscribeHandle(
         // Linux XP2 RVA 0x24155b0
-        [this](View a, View b, Int) { OnAllianceChanged(a.player.id, b.player.id); });
+        [this](GameCore::Player::Instance& a, GameCore::Player::Instance& b, int) {
+            OnAllianceChanged(GameCore::PlayerTypes(a.GetID()), GameCore::PlayerTypes(b.GetID()));
+        });
     return true;
 }
 
+// Linux XP2 RVA 0x23c0870
+// Linux XP2 RVA 0x23c0940
+PlayerIsSuzerain::~PlayerIsSuzerain() {
+    m_OnPlayerGaveInfluenceTokenEventHandle.Unsubscribe();
+    m_OnAllianceEndedHandle.Unsubscribe();
+    m_OnAllianceStartedHandle.Unsubscribe();
+    m_OnAllianceLeveledHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23c0960
-GameEffects::RequirementState PlayerIsSuzerain::Test() {
-    auto* city = ResolvePlayer(GetContext());
-    auto* subject = ResolvePlayer(GetSubject());
-    if (!city || !subject) return GameEffects::RequirementState::NeverMet;
-    const Int player = subject->player.id;
-    if (envoys_.orders.players.at(player).kind != Simulation::Influence::Kind::major) return GameEffects::RequirementState::NeverMet;
-    const Int suzerain = envoys_.orders.GetSuzerain(city->player.id);
-    if (suzerain == -1) return GameEffects::RequirementState::NotMet;
-    return suzerain == player || world_.relations.SharesSuzerain(suzerain, player) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState PlayerIsSuzerain::Test() {
+    const auto* city = Simulation::Requirements::RelationPlayer(GetContext());
+    const auto* subject = Simulation::Requirements::RelationPlayer(GetSubject());
+    auto* game = Simulation::Requirements::RelationGame(GetContext());
+    const auto* orders = Envoys(GetContext());
+    if (!city || !subject || !orders || !orders->players.contains(city->GetID()) || !game->IsMajor(subject->GetID()))
+        return RequirementState::NeverMet;
+    const int suzerain = orders->GetSuzerain(city->GetID());
+    if (suzerain == -1) return RequirementState::NotMet;
+    return suzerain == subject->GetID() || orders->relations.SharesSuzerain(suzerain, subject->GetID())
+        ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x23c0a50
-void PlayerIsSuzerain::OnPlayerGaveInfluenceToken(View, View receiver) {
-    if (queries_.interface_id(GetContext()) == receiver.player.id) Invalidate();
+void PlayerIsSuzerain::OnPlayerGaveInfluenceToken(const PlayerReference&, const PlayerReference& receiver) {
+    const auto* context = Simulation::Requirements::RelationPlayerInterface(GetContext());
+    if (context && receiver && int(context->GetPlayerId()) == receiver->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c0aa0
-void PlayerIsSuzerain::OnAllianceChanged(Int a, Int b) {
-    const auto* p = ResolvePlayer(GetContext());
-    if (!p) return;
-    const Int id = envoys_.orders.GetSuzerain(p->player.id);
-    if (id == a || id == b) Invalidate();
+void PlayerIsSuzerain::OnAllianceChanged(GameCore::PlayerTypes a, GameCore::PlayerTypes b) {
+    const auto* p = Simulation::Requirements::RelationPlayer(GetContext());
+    const auto* orders = Envoys(GetContext());
+    if (!p || !orders || !orders->players.contains(p->GetID())) return;
+    const int id = orders->GetSuzerain(p->GetID());
+    if (id == int(a) || id == int(b)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c0b20
@@ -108,24 +157,34 @@ void PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken(View, View) {
 }
 
 // Linux XP2 RVA 0x23f3c70
-bool PlayerIsSuzerainBonusEnabled::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = envoys_.disabled.Subscribe(
-        // Linux XP2 RVA 0x241a980
-        [this](const Simulation::Requirements::PlayerView* p, bool) { OnPlayerSuzerainUniqueBonusDisableChanged(p, false); });
+bool PlayerIsSuzerainBonusEnabled::OnInitialize(const RequirementParameters& parameters) {
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle.Unsubscribe();
+    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle =
+        signals.player_suzerain_unique_bonus_disable_changed.SubscribeHandle(
+            // Linux XP2 RVA 0x241a980
+            [this](PlayerReference p, bool disabled) { OnPlayerSuzerainUniqueBonusDisableChanged(p, disabled); });
     return true;
 }
 
+// Linux XP2 RVA 0x23f3d20
+// Linux XP2 RVA 0x23f3d80
+PlayerIsSuzerainBonusEnabled::~PlayerIsSuzerainBonusEnabled() {
+    m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23f3da0
-GameEffects::RequirementState PlayerIsSuzerainBonusEnabled::Test() {
-    const auto* p = ResolvePlayer(GetContext());
-    if (!p) return GameEffects::RequirementState::NeverMet;
-    return envoys_.orders.IsSuzerainUniqueBonusDisabled(p->player.id) ? GameEffects::RequirementState::NotMet : GameEffects::RequirementState::Met;
+RequirementState PlayerIsSuzerainBonusEnabled::Test() {
+    const auto* p = Simulation::Requirements::RelationPlayer(GetContext());
+    const auto* orders = Envoys(GetContext());
+    if (!p || !orders || !orders->players.contains(p->GetID())) return RequirementState::NeverMet;
+    return orders->IsSuzerainUniqueBonusDisabled(p->GetID()) ? RequirementState::NotMet : RequirementState::Met;
 }
 
 // Linux XP2 RVA 0x23f3de0
-void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(const Simulation::Requirements::PlayerView* p, bool) {
-    if (p && queries_.interface_id(GetContext()) == p->player.id) Invalidate();
+void PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged(const PlayerReference& p, bool) {
+    const auto* context = Simulation::Requirements::RelationPlayerInterface(GetContext());
+    if (p && context && int(context->GetPlayerId()) == p->GetID()) Invalidate();
 }
 
 // Linux XP2 RVA 0x237c380

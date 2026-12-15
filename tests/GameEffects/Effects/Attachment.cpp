@@ -60,7 +60,9 @@ struct Fixture {
         parent->id = "parent";
         parent->arguments = {{"ModifierId", "child"}, {"A", "2"}, {"ModifierId", "bogus"}, {"A", "3"}};
         Register(1, "EFFECT_DO_NOTHING");
-        Register(2, "EFFECT_ATTACH_MODIFIER");
+        auto factory = std::make_shared<GameEffects::Factories::EffectFactory<GameEffects::Effects::AttachModifierEffect>>();
+        system.GetLibrary().factories[2] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
+            Resolve{}, nullptr, std::make_shared<EffectFactory>(BindEffectFactory(effects, factory)));
         system.AddModifierDefinition(child);
         system.AddModifierDefinition(parent);
     }
@@ -133,21 +135,21 @@ void overrides() {
 
 void nested() {
     Fixture f;
-    GameEffects::Effects::AttachModifierEffect effect(f.bindings);
-    check(effect.GetTypeName() == "EFFECT_ATTACH_MODIFIER" && effect.SupportsRemove() &&
-          !effect.Initialize(f.child) && !effect.Apply(f.target), "empty child name");
-    f.bindings.system = nullptr;
-    check(!effect.Initialize(f.parent) && !effect.Apply(f.target) && !effect.Remove(f.target), "no manager");
-    f.bindings.system = &f.system;
-    check(effect.Initialize(f.parent) && !effect.Apply({}) && effect.Apply(f.target),
+    GameEffects::Effects::AttachModifierEffect effect;
+    GameEffects::EffectParameters child(f.effects, std::make_shared<DefinitionRef>(f.child), f.target);
+    GameEffects::EffectParameters parent(f.effects, std::make_shared<DefinitionRef>(f.parent), f.target);
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ATTACH_MODIFIER" && effect.SupportsRemove() &&
+          !effect.Apply(f.target, 0) && !effect.Remove(f.target, 0), "uninitialized effect");
+    check(!effect.Initialize(child) && !effect.Apply(f.target, 0), "empty child name");
+    check(effect.Initialize(parent) && !effect.Apply({}, 0) && effect.Apply(f.target, 7),
           "activate with forwarded arguments");
     const auto first = f.system.GetModifiersOwnedBy(f.target).at(0)->GetInstanceId();
     const ModifierArguments expected{{"B", "1"}, {"A", "2"}, {"A", "3"}};
     check(f.system.GetModifier(first)->GetDefinition()->arguments == expected &&
           f.parent->arguments.size() == 4, "strip all exact ModifierId rows only");
-    check(effect.Apply(f.target) && effect.Remove(f.target) && !f.system.GetModifier(first) &&
+    check(effect.Apply(f.target, 8) && effect.Remove(f.target, 8) && !f.system.GetModifier(first) &&
           f.system.GetModifiersOwnedBy(f.target).size() == 1, "remove first match only");
-    check(effect.Remove(f.target) && !effect.Remove(f.target), "no matches left");
+    check(effect.Remove(f.target, 7) && !effect.Remove(f.target, 7), "no matches left");
     auto attached = f.system.AttachModifier(f.target, "parent", true);
     check(attached.code == 0 && f.system.GetModifierOwnedByCount("child", f.target) == 1,
           "activate nested effect from factory");
@@ -534,9 +536,6 @@ int main() {
 }
 
 // XP2 test 0x2597930 AllianceEffect::AllianceEffect
-
-// XP2 test 0x24d0d00 AttachModifierEffect::AttachModifierEffect
-
 
 // XP2 test 0x2617400 AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType
 

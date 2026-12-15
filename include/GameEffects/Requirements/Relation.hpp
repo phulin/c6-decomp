@@ -15,7 +15,14 @@ namespace GameCore::Game { struct DiplomaticRelations; }
 namespace GameCore::Player { struct Diplomacy; }
 namespace Simulation::Diplomacy { struct WarContext; }
 
+namespace Simulation::Initialization { struct Initializer; }
+
 namespace Simulation::Requirements {
+
+Initialization::Initializer* RelationGame(const Object&);
+const GameEffects::IPlayerInterface* RelationPlayerInterface(const Object&);
+const GameCore::Player::Instance* RelationPlayer(const Object&);
+GameEffects::PlayerReference SignalPlayer(Initialization::Initializer*, int);
 
 struct RelationQueries {
     using Int = std::int32_t;
@@ -128,24 +135,24 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-// Linux XP2 RVA 0x23be940
-// Linux XP2 RVA 0x23bea10
-class PlayerIsAtPeace final : public Simulation::Requirements::RelationRequirement {
+class PlayerIsAtPeace final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x25c7cf0
-    PlayerIsAtPeace(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::RelationQueries& world, Int minimum_q8 = -256)
-        : Simulation::Requirements::RelationRequirement(std::move(queries), world), minimum_(minimum_q8 >> 8) {}
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnWarDeclared(View, View, Int);
-    void OnPeaceDeclared(View, View);
-    void OnTurnStarted(const Simulation::Requirements::PlayerView*);
+    PlayerIsAtPeace() = default;
+    ~PlayerIsAtPeace() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnWarDeclared(const PlayerReference&, const PlayerReference&, GameCore::WarTypes);
+    void OnPeaceDeclared(const PlayerReference&, const PlayerReference&);
+    void OnTurnStarted(const PlayerReference&);
 private:
-    Int minimum_;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    int m_minNumberTurns = -1;
+    GameCore::Message::Handle m_OnWarDeclaredHandle;
+    GameCore::Message::Handle m_OnPeaceDeclaredHandle;
+    GameCore::Message::Handle m_OnPlayerMetHandle;
+    GameCore::Message::Handle m_OnPlayerTurnStartedHandle;
 };
 
 // Linux XP2 RVA 0x23bee00

@@ -1,4 +1,5 @@
 #include "RequirementFixture.hpp"
+#include "EnvoyRequirementFixture.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
@@ -332,13 +333,21 @@ void test_history() {
 
 void peace() {
     Fixture f;
-    GameEffects::Requirements::PlayerIsAtPeace peace(f.q, f.r), delayed(f.q, f.r, 3 * 256 + 255);
+    Influence::EnvoyOrders orders(f.game);
+    orders.alive = {0, 1, 2, 3};
+    auto live = std::make_unique<Test::EnvoyRequirementFixture>(orders);
+    auto params = live->parameters(0, 1);
+    live->processor.turn = f.turn;
+    GameEffects::Requirements::PlayerIsAtPeace peace, delayed;
+    check(peace.Initialize(params), "default peace requirement");
+    params.Definition->EditArguments().emplace_back("Min Turns", "3.99609375");
     GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors all(f.q, f.r);
     GameEffects::Requirements::PlayerIsAtWar war(f.q, f.r);
-    check(peace.Initialize(f.params) && delayed.Initialize(f.params) && all.Initialize(f.params) &&
+    check(delayed.Initialize(params) && all.Initialize(f.params) &&
           war.Initialize(f.params) && !peace.IsMet() && all.IsMet() && !war.IsMet(), "initial peace");
     f.game.SetHasMet(0, 1, 19);
     f.r.met.Emit(f.a, f.b);
+    live->signals.players_met.Emit(0, 1);
     check(peace.IsMet() && delayed.IsMet(), "initial date uses last war change");
     f.war(0, 1, 0);
     check(f.r.IsAtWarWith(0, 1) && !f.r.IsAtWarWith(0, -1) &&
@@ -347,22 +356,28 @@ void peace() {
     check(!f.r.IsAtWarWith(0, 1) && all.Test() == GameEffects::RequirementState::Met, "defeated target");
     f.living[1] = true;
     f.r.war.Emit(f.c, f.minor, 2, false);
+    live->signals.war_declared.Emit(2, 3, 2, false);
     check(all.IsMet() && peace.IsMet() && !war.IsMet(), "unrelated war");
     f.r.war.Emit(f.b, f.a, 0, true);
+    live->signals.war_declared.Emit(1, 0, 0, true);
     check(!all.IsMet() && !peace.IsMet() && war.IsMet() && !delayed.IsMet(), "war signal");
     f.war(0, 1, -1);
     f.r.peace.Emit(f.a, f.b);
+    live->signals.peace_declared.Emit(0, 1);
     check(all.IsMet() && peace.IsMet() && !delayed.IsMet() && !war.IsMet(), "peace signal");
     f.turn += 2;
-    f.r.started.Emit(&f.a);
+    live->processor.turn = f.turn;
+    live->signals.player_turn_start.Emit(0);
     check(!delayed.IsMet(), "before threshold");
     ++f.turn;
-    f.r.started.Emit(&f.b);
+    live->processor.turn = f.turn;
+    live->signals.player_turn_start.Emit(1);
     check(!delayed.IsMet(), "wait for context turn");
-    f.r.started.Emit(&f.a);
+    live->signals.player_turn_start.Emit(0);
     check(delayed.IsMet(), "minimum turns inclusive");
     f.war(0, 2, 1);
     f.r.war.Emit(f.c, f.a, 1, false);
+    live->signals.war_declared.Emit(2, 0, 1, false);
     check(!all.IsMet() && peace.IsMet() && !war.IsMet(), "distinct context and subject wars");
     f.war(1, 3, 0);
     check(war.Test() == GameEffects::RequirementState::NotMet, "minor opponent");
@@ -370,7 +385,7 @@ void peace() {
     f.r.met.Emit(f.c, f.a);
     check(all.IsMet(), "contact can refresh all-major peace");
     f.war(0, 1, 1);
-    f.r.started.Emit(&f.a);
+    live->signals.player_turn_start.Emit(0);
     check(peace.IsMet() && !delayed.IsMet(), "only positive minimum subscribes to turns");
 }
 
@@ -442,7 +457,7 @@ void test_constructors() {
     CheckFreshRequirement(GameEffects::Requirements::PlayerDeclaredWar(f.q, f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlayerHasActiveAllianceOfAtLeastLevel(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerHasManyAlliances(f.q, f.r));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtPeace(f.q, f.r));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtPeace());
     CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtPeaceWithAllMajors(f.q, f.r));
     CheckFreshRequirement(GameEffects::Requirements::PlayerIsAtWar(f.q, f.r));
 }

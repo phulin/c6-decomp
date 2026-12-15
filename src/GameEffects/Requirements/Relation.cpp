@@ -1,11 +1,38 @@
 #include "GameEffects/Requirements/Relation.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/Player/EventManager.hpp"
 
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 #include "GameCore/Diplomacy/Statement/DeclareWar.hpp"
 
 namespace Simulation::Requirements {
+
+Initialization::Initializer* RelationGame(const Object& object) {
+    const auto* context = dynamic_cast<const Modifiers::Events::GameContext*>(object.get());
+    return context ? context->GetInitializer() : nullptr;
+}
+
+const GameEffects::IPlayerInterface* RelationPlayerInterface(const Object& object) {
+    auto* target = const_cast<GameEffects::IModifierObject*>(object.get());
+    return target ? target->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
+}
+
+const GameCore::Player::Instance* RelationPlayer(const Object& object) {
+    const auto* view = RelationPlayerInterface(object);
+    return view ? view->GetPlayer() : nullptr;
+}
+
+GameEffects::PlayerReference SignalPlayer(Initialization::Initializer* game, int id) {
+    return game && unsigned(id) < game->players.size() ? game->GetPlayer(id) : nullptr;
+}
+
 namespace {
 bool Member(const PlayerView* p, const PlayerView& first, const PlayerView& second) {
     return p && (&p->player == &first.player || &p->player == &second.player);
@@ -189,50 +216,86 @@ void PlayerAtWarAndHaveMet::OnPeaceDeclared(View a, View b) {
 }
 
 // Linux XP2 RVA 0x23be670
-bool PlayerIsAtPeace::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    handles_[0] = world_.war.Subscribe(
+bool PlayerIsAtPeace::OnInitialize(const RequirementParameters& parameters) {
+    using Simulation::Requirements::SignalPlayer;
+    m_minNumberTurns = GameCore::FixedPoint::AsInt(ArgumentProcessor(parameters).GetNumericValue("Min Turns", -256));
+    auto& signals = parameters.GameEffects.GetSignals();
+    auto* game = Simulation::Requirements::RelationGame(GetContext());
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnPlayerMetHandle.Unsubscribe();
+    m_OnPlayerTurnStartedHandle.Unsubscribe();
+    m_OnWarDeclaredHandle = signals.war_declared.SubscribeHandle(
         // Linux XP2 RVA 0x2414940
-        [this](View a, View b, Int type, bool) { OnWarDeclared(a, b, type); });
+        [this, game](int a, int b, std::uint32_t type, bool) {
+            OnWarDeclared(SignalPlayer(game, a), SignalPlayer(game, b), GameCore::WarTypes(type));
+        });
     // Linux XP2 RVA 0x2414a20
-    auto peace = [this](View a, View b) { OnPeaceDeclared(a, b); };
-    handles_[1] = world_.peace.Subscribe(peace);
-    handles_[2] = world_.met.Subscribe(peace);
-    if (minimum_ > 0) {
-        handles_[3] = world_.started.Subscribe(
+    auto peace = [this, game](int a, int b) { OnPeaceDeclared(SignalPlayer(game, a), SignalPlayer(game, b)); };
+    m_OnPeaceDeclaredHandle = signals.peace_declared.SubscribeHandle(peace);
+    m_OnPlayerMetHandle = signals.players_met.SubscribeHandle(peace);
+    if (m_minNumberTurns > 0)
+        m_OnPlayerTurnStartedHandle = signals.player_turn_start.SubscribeHandle(
             // Linux XP2 RVA 0x2414b00
-            [this](const Simulation::Requirements::PlayerView* player) { OnTurnStarted(player); });
-    }
+            [this, game](int player) { OnTurnStarted(SignalPlayer(game, player)); });
     return true;
 }
 
+// Linux XP2 RVA 0x23be940
+// Linux XP2 RVA 0x23bea10
+PlayerIsAtPeace::~PlayerIsAtPeace() {
+    m_OnWarDeclaredHandle.Unsubscribe();
+    m_OnPeaceDeclaredHandle.Unsubscribe();
+    m_OnPlayerMetHandle.Unsubscribe();
+    m_OnPlayerTurnStartedHandle.Unsubscribe();
+}
+
 // Linux XP2 RVA 0x23bea30
-GameEffects::RequirementState PlayerIsAtPeace::Test() {
-    const auto* a = ResolvePlayer(GetContext());
-    const auto* b = ResolvePlayer(GetSubject());
-    if (!a || !b || world_.IsAtWarWith(a->player.id, b->player.id)) return GameEffects::RequirementState::NotMet;
-    const auto& game = world_.relations;
-    const auto& owner = game.player(a->player.id);
-    if (!owner.HasMet(b->player.id, game)) return GameEffects::RequirementState::NotMet;
-    if (minimum_ < 0) return GameEffects::RequirementState::Met;
-    const auto turn = static_cast<std::uint32_t>(world_.turn);
-    return static_cast<Int>(turn - owner.GetAtWarChangeTurn(b->player.id, game)) >= minimum_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+RequirementState PlayerIsAtPeace::Test() {
+    const auto* a = Simulation::Requirements::RelationPlayer(GetContext());
+    const auto* b = Simulation::Requirements::RelationPlayer(GetSubject());
+    auto* game = Simulation::Requirements::RelationGame(GetContext());
+    if (!a || !b || !game) return RequirementState::NotMet;
+    const auto* state = game->player_lifecycle.diplomacy;
+    const auto* orders = game->GetSignals().envoys;
+    const auto* relations = state ? &state->contacts.relations :
+        orders ? &orders->relations :
+        game->components ? GameCore::Game::DiplomaticRelations::Get(*game->components) : nullptr;
+    const int other = b->GetID();
+    if (!relations || !relations->valid(a->GetID()) || !relations->valid(other)) return RequirementState::NotMet;
+    const auto& alive = orders ? orders->alive : game->GetAliveIDs();
+    const Simulation::Requirements::RelationQueries world{*relations, game->processor.turn, game->GetAliveMajorIDs(),
+        [&](int id) { return std::ranges::find(alive, id) != alive.end(); }};
+    if (world.IsAtWarWith(a->GetID(), other)) return RequirementState::NotMet;
+    const auto& owner = relations->player(a->GetID());
+    if (!owner.HasMet(other, *relations)) return RequirementState::NotMet;
+    if (m_minNumberTurns < 0) return RequirementState::Met;
+    const auto turn = static_cast<std::uint32_t>(game->GetCurrentGameTurn());
+    const auto elapsed = static_cast<int>(turn - owner.GetAtWarChangeTurn(other, *relations));
+    return elapsed >= m_minNumberTurns ? RequirementState::Met : RequirementState::NotMet;
+}
+
+namespace {
+bool BothPlayers(const SimpleRequirement& requirement, PlayerReference a, PlayerReference b) {
+    const auto* context = Simulation::Requirements::RelationPlayer(requirement.GetContext());
+    const auto* subject = Simulation::Requirements::RelationPlayer(requirement.GetSubject());
+    return context && subject && (context == a || context == b) && (subject == a || subject == b);
+}
 }
 
 // Linux XP2 RVA 0x23beb00
-void PlayerIsAtPeace::OnWarDeclared(View a, View b, Int) {
-    if (BothInPair(a, b)) Invalidate();
+void PlayerIsAtPeace::OnWarDeclared(const PlayerReference& a, const PlayerReference& b, GameCore::WarTypes) {
+    if (BothPlayers(*this, a, b)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23beb80
-void PlayerIsAtPeace::OnPeaceDeclared(View a, View b) {
-    if (BothInPair(a, b)) Invalidate();
+void PlayerIsAtPeace::OnPeaceDeclared(const PlayerReference& a, const PlayerReference& b) {
+    if (BothPlayers(*this, a, b)) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bec00
-void PlayerIsAtPeace::OnTurnStarted(const Simulation::Requirements::PlayerView* player) {
-    const auto* context = ResolvePlayer(GetContext());
-    if (player && context && &player->player == &context->player) Invalidate();
+void PlayerIsAtPeace::OnTurnStarted(const PlayerReference& player) {
+    if (player && Simulation::Requirements::RelationPlayer(GetContext()) == player) Invalidate();
 }
 
 // Linux XP2 RVA 0x23bec60

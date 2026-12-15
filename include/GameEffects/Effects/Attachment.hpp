@@ -246,25 +246,21 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-// Linux XP2 RVA 0x2433af0 0x2433b20
-class AttachModifierEffect final : public Simulation::Modifiers::ObjectEffectAdapter {
+class AttachModifierEffect final : public BaseEffect {
 public:
-    explicit AttachModifierEffect(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
+    AttachModifierEffect();
+    // Linux XP2 RVA 0x2433af0 0x2433b20
+    ~AttachModifierEffect() override = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
     bool SupportsRemove() const override;
 private:
-    Simulation::Modifiers::AttachmentBindings& data_;
-    GameEffects::ModifierSystem* system_ = nullptr;
-    std::string id_;
-    Simulation::Modifiers::ModifierArguments arguments_;
-
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24d0d00
-    static void Construct();
+    Instance* m_pGameEffects = nullptr;
+    ModifierId m_ModifierId;
+    ArgumentList m_Arguments;
 };
 
 // Linux XP2 RVA 0x2438740 0x2438770

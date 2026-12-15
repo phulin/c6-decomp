@@ -568,7 +568,10 @@ void EnvoyOrders::ChangeSuzerainUniqueBonusDisabledCount(Id owner, Id delta) {
     if (delta == 0) return;
     auto& count = players.at(owner).unique_bonus_disabled;
     count = add(count, delta);
-    if (game_present && signals.unique_bonus) signals.unique_bonus(owner, IsSuzerainUniqueBonusDisabled(owner));
+    if (!game_present) return;
+    const bool disabled = IsSuzerainUniqueBonusDisabled(owner);
+    if (game) game->GetSignals().player_suzerain_unique_bonus_disable_changed.Emit(game->GetPlayer(owner), disabled);
+    if (signals.unique_bonus) signals.unique_bonus(owner, disabled);
 }
 
 // Linux XP2 RVA 0x28996a0

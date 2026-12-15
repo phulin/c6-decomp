@@ -10,13 +10,13 @@ rva	implementation	test	status	limits
 0x23b9340	GameEffects::Requirements::PlayerConqueringAllyingMinors::OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x23b9390	GameEffects::Requirements::PlayerConqueringAllyingMinors::OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x23b93e0	GameEffects::Requirements::PlayerConqueringAllyingMinors::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
-0x23bd290	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x23bd440	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::Test	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x23bd4e0	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x23c0630	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0960	GameEffects::Requirements::PlayerIsSuzerain::Test	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0a50	GameEffects::Requirements::PlayerIsSuzerain::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x23c0aa0	GameEffects::Requirements::PlayerIsSuzerain::OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x23bd290	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23bd440	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::Test	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23bd4e0	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23c0630	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23c0960	GameEffects::Requirements::PlayerIsSuzerain::Test	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23c0a50	GameEffects::Requirements::PlayerIsSuzerain::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23c0aa0	GameEffects::Requirements::PlayerIsSuzerain::OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
 0x23c0b20	GameEffects::Requirements::PlayerIsSuzerainXType::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
 0x23c0d20	GameEffects::Requirements::PlayerIsSuzerainXType::Test	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
 0x23c0e50	GameEffects::Requirements::PlayerIsSuzerainXType::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
@@ -28,24 +28,24 @@ rva	implementation	test	status	limits
 0x23c1d90	GameEffects::Requirements::PlayerNotInvolvedMinors::OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x23c1de0	GameEffects::Requirements::PlayerNotInvolvedMinors::OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x23c1e30	GameEffects::Requirements::PlayerNotInvolvedMinors::OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
-0x23f3c70	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
-0x23f3da0	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::Test	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
-0x23f3de0	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x23f3c70	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::OnInitialize	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23f3da0	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::Test	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x23f3de0	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::OnPlayerSuzerainUniqueBonusDisableChanged	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
 0x2400190	GameEffects::Requirements::PlayerCityStateProtector::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Envoy.cpp protection	implemented	Live context statistics and signed Q8 bounds.
 0x2412250	GameEffects::Requirements::PlayerCompetingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
 0x2412330	GameEffects::Requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x2412410	GameEffects::Requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x24124f0	GameEffects::Requirements::PlayerConqueringAllyingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
-0x2414160	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Live recipient and sender. Supplied signals.
-0x24153d0	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x24154b0	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
-0x24155b0	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Live envoy players and the shared relation table.
+0x2414160	GameEffects::Requirements::PlayerHasGivenInfluenceTokens::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp tokens	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x24153d0	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x24154b0	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
+0x24155b0	GameEffects::Requirements::PlayerIsSuzerain::OnInitialize lambda OnAllianceChanged	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
 0x24156b0	GameEffects::Requirements::PlayerIsSuzerainXType::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp types	implemented	Caller resolves inherited leader from the configured leader hash.
 0x2415a30	GameEffects::Requirements::PlayerNotCompetingMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp competition	implemented	-
 0x2415b10	GameEffects::Requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnWarDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x2415bf0	GameEffects::Requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnPeaceDeclared	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
 0x2415cd0	GameEffects::Requirements::PlayerNotInvolvedMinors::OnInitialize lambda OnPlayerGaveInfluenceToken	tests/GameEffects/Requirements/Envoy.cpp involvement	implemented	-
-0x241a980	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::OnInitialize lambda OnPlayerSuzerainUniqueBonusDisableChanged	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Live disable count and supplied signals.
+0x241a980	GameEffects::Requirements::PlayerIsSuzerainBonusEnabled::OnInitialize lambda OnPlayerSuzerainUniqueBonusDisableChanged	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Native player interfaces and game signals. EnvoyOrders::BindGame supplies live influence and relation data.
 0x2984ee0	GameCore::Game::DiplomaticRelations::SetSharesSuzerain	tests/GameEffects/Requirements/Envoy.cpp shared	implemented	Turn supplied. Diagnostic logging omitted.
 0x2985010	GameCore::Game::DiplomaticRelations::SharesSuzerain	tests/GameEffects/Requirements/Envoy.cpp shared	implemented	-
 0x2985030	GameCore::Game::DiplomaticRelations::GetSharesSuzerainTurn	tests/GameEffects/Requirements/Envoy.cpp shared	implemented	-

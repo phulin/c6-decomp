@@ -303,6 +303,7 @@ def check_cleanup_paths(seen, transfers):
 
     # These requirements own native message handles instead of signal closures.
     handle_owners = {PREFIX + name for name in (
+        "PlayerHasGivenInfluenceTokens", "PlayerIsAtPeace", "PlayerIsSuzerain", "PlayerIsSuzerainBonusEnabled",
         "AllianceSharesSecretSociety", "PlayerHasMostWMDCityHits", "PlayerIsDifferentSecretSociety",
         "PlayerIsSameSecretSociety", "PlayerHasAtLeastNumMilitaryUnits", "PlayerNukeLover",
         "TeamHasMostWMDCityHits")}

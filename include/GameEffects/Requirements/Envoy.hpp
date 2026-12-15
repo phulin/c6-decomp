@@ -35,55 +35,52 @@ protected:
 
 namespace GameEffects::Requirements {
 
-// Linux XP2 RVA 0x23bd3c0
-// Linux XP2 RVA 0x23bd420
-class PlayerHasGivenInfluenceTokens final : public Simulation::Requirements::EnvoyRequirement {
+class PlayerHasGivenInfluenceTokens final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x25c49e0
-    PlayerHasGivenInfluenceTokens(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys, Int minimum_q8 = 0)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys), minimum_(minimum_q8 >> 8) {}
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnPlayerGaveInfluenceToken(View, View);
+    PlayerHasGivenInfluenceTokens() = default;
+    ~PlayerHasGivenInfluenceTokens() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnPlayerGaveInfluenceToken(const PlayerReference&, const PlayerReference&);
 private:
-    Int minimum_;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    GameCore::Message::Handle m_OnPlayerGaveInfluenceTokenEventHandle;
+    int m_MinimumTokens = 0;
 };
 
-// Linux XP2 RVA 0x23c0870
-// Linux XP2 RVA 0x23c0940
-class PlayerIsSuzerain final : public Simulation::Requirements::EnvoyRequirement {
+class PlayerIsSuzerain final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x25cc710
-    PlayerIsSuzerain(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnPlayerGaveInfluenceToken(View, View);
-    void OnAllianceChanged(Int, Int);
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    PlayerIsSuzerain() = default;
+    ~PlayerIsSuzerain() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnPlayerGaveInfluenceToken(const PlayerReference&, const PlayerReference&);
+    void OnAllianceChanged(GameCore::PlayerTypes, GameCore::PlayerTypes);
+private:
+    GameCore::Message::Handle m_OnPlayerGaveInfluenceTokenEventHandle;
+    GameCore::Message::Handle m_OnAllianceStartedHandle;
+    GameCore::Message::Handle m_OnAllianceEndedHandle;
+    GameCore::Message::Handle m_OnAllianceLeveledHandle;
+    int m_MinimumTokens = 0;
 };
 
-// Linux XP2 RVA 0x23f3d20
-// Linux XP2 RVA 0x23f3d80
-class PlayerIsSuzerainBonusEnabled final : public Simulation::Requirements::EnvoyRequirement {
+class PlayerIsSuzerainBonusEnabled final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x26334a0
-    PlayerIsSuzerainBonusEnabled(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::EnvoyQueries& envoys)
-        : Simulation::Requirements::EnvoyRequirement(std::move(queries), envoys) {}
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    GameEffects::RequirementState Test() override;
-    void OnPlayerSuzerainUniqueBonusDisableChanged(const Simulation::Requirements::PlayerView*, bool);
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    PlayerIsSuzerainBonusEnabled() = default;
+    ~PlayerIsSuzerainBonusEnabled() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
+    RequirementState Test() override;
+    void OnPlayerSuzerainUniqueBonusDisableChanged(const PlayerReference&, bool);
+private:
+    GameCore::Message::Handle m_OnPlayerSuzerainUniqueBonusDisableChangedEventHandle;
 };
 
 // Linux XP2 RVA 0x23c0c90

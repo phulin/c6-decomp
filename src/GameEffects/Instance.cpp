@@ -7,6 +7,7 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Utilities.hpp"
+#include "GameEffects/Requirements/Envoy.hpp"
 #include "GameEffects/Requirements/PlayerIsDifferentSecretSociety.hpp"
 #include "GameEffects/Requirements/PlayerIsSameSecretSociety.hpp"
 #include "GameEffects/Requirements/Standing.hpp"
@@ -128,8 +129,9 @@ void Instance::Initialize() {
     registerRequirement.operator()<Requirements::PlayerIsSameSecretSociety>();
     Simulation::Requirements::RegisterCombatRequirements(requirements_.library);
     Simulation::Requirements::RegisterUnitRequirements(requirements_.library);
-    Simulation::Requirements::NativeRequirements<Requirements::PlayerHasAtLeastNumMilitaryUnits>::Register(
-        requirements_.library);
+    Simulation::Requirements::NativeRequirements<Requirements::PlayerHasAtLeastNumMilitaryUnits,
+        Requirements::PlayerHasGivenInfluenceTokens, Requirements::PlayerIsAtPeace,
+        Requirements::PlayerIsSuzerain, Requirements::PlayerIsSuzerainBonusEnabled>::Register(requirements_.library);
     const auto all = GameCore::Utilities::MakeHash(RequirementSets::TestAll::GetTypeName());
     if (!requirements_.GetRequirementSetFactoryByType(all))
         requirements_.set_types[all] = [] { return std::make_shared<RequirementSets::TestAll>(); };

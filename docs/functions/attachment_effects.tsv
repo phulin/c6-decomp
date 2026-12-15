@@ -54,8 +54,8 @@ rva	implementation	test	status	limits
 0x2358a20	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::Remove	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Owner roster required. Mirrors the flag into live unit upkeep when bound.
 0x235e370	GameEffects::Effects::AttachModifierEffect::GetTypeName	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
 0x235e3d0	GameEffects::Effects::AttachModifierEffect::Initialize	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
-0x235e5b0	GameEffects::Effects::AttachModifierEffect::Apply	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
-0x235e650	GameEffects::Effects::AttachModifierEffect::Remove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Host supplies interface and object bindings.
+0x235e5b0	GameEffects::Effects::AttachModifierEffect::Apply	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Native EffectParameters and subject dispatch. ModifierSystem requires pooled simulator modifier objects.
+0x235e650	GameEffects::Effects::AttachModifierEffect::Remove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	Native EffectParameters and subject dispatch. ModifierSystem requires pooled simulator modifier objects.
 0x235e710	GameEffects::Effects::AttachModifierEffect::SupportsRemove	tests/GameEffects/Effects/Attachment.cpp nested	implemented	-
 0x235eb40	GameEffects::Effects::CityEffect::Apply	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Required ICityInterface query and EditCity precede typed slot 0x68. Host rejects null references.
 0x235eb80	GameEffects::Effects::CityEffect::Remove (object)	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Repeats the required ICityInterface query and EditCity before typed slot 0x70. Host rejects null references.
@@ -104,3 +104,4 @@ rva	implementation	test	status	limits
 0x24300f0	GameEffects::IUnitInterface::IUnitInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	DWARF size 8. Interface vptr, then EditUnit, GetUnit and GetUnitComponentId virtual slots.
 0x2424860	GameEffects::Effects::UnitEffect::UnitEffect	tests/GameEffects/Effects/Attachment.cpp promotion, unit_teardown, tools/effect_lifetimes.py	implemented	DWARF size 8. BaseEffect constructor then UnitEffect vptr. GameEffects owns simulation services, units borrow them weakly. Managers must outlive use. Computed checks only.
 0x2616e80	GameEffects::Effects::AttachModifierIfPromotionClassMatches::AttachModifierIfPromotionClassMatches	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	UnitEffect construction followed by derived vptr and empty modifier ID. Host string layout.
+0x24d0d00	GameEffects::Effects::AttachModifierEffect::AttachModifierEffect	tests/GameEffects/Effects/Attachment.cpp nested, tests/GameEffects/Requirements/Envoy.cpp capital_bonuses	implemented	Native factory and empty arguments. Computed XP2 capital link checks, synthetic higher-tier yield children.

@@ -138,8 +138,6 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToAdjacentPlotUnits>(*this); };
     else if (name == GameEffects::Effects::AttachModifierPlotUnitsEffect::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierPlotUnitsEffect>(*this); };
-    else if (name == GameEffects::Effects::AttachModifierEffect::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierEffect>(*this); };
     else if (name == GameEffects::Effects::AttachModifierToMinorCivBonusType::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToMinorCivBonusType>(*this); };
     else if (name == GameEffects::Effects::AttachModifierToPlayerType::GetTypeName())
@@ -290,29 +288,34 @@ bool UnitEffect::Remove(const ModifierObjectReference& object, int) {
 bool UnitEffect::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x235e370
-std::string_view AttachModifierEffect::GetTypeName() { return "EFFECT_ATTACH_MODIFIER"; }
+const char* AttachModifierEffect::GetTypeName() { return "EFFECT_ATTACH_MODIFIER"; }
 
 // Linux XP2 RVA 0x235e3d0
-bool AttachModifierEffect::Initialize(const Simulation::Modifiers::Definition& def) {
-    system_ = data_.system;
-    id_ = GameEffects::ArgumentProcessor(def, context).GetStringValue("ModifierId", "");
-    arguments_ = def->GetArguments();
-    std::erase_if(arguments_,
+bool AttachModifierEffect::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = args.GetStringValue("ModifierId", "");
+    m_Arguments = parameters.Definition->GetArguments();
+    std::erase_if(m_Arguments,
         // Linux XP2 RVA 0x23fcba0
-        [](const GameEffects::ArgumentDefinition& arg) { return arg.name == "ModifierId"; });
-    return system_ && !id_.empty();
+        [](const ArgumentDefinition& arg) { return arg.name == "ModifierId"; });
+    return m_pGameEffects && !m_ModifierId.empty();
 }
 
 // Linux XP2 RVA 0x235e5b0
-bool AttachModifierEffect::Apply(const Simulation::Modifiers::Object& object) {
-    return system_ && system_->AttachModifier(object, id_, arguments_, true).code == 0;
+bool AttachModifierEffect::Apply(const ModifierObjectReference& object, int) {
+    if (!m_pGameEffects) return false;
+    auto subject = std::dynamic_pointer_cast<Objects::ModifierObject>(object);
+    return m_pGameEffects->GetModifierSystem().AttachModifier(subject, m_ModifierId, m_Arguments, true).code == 0;
 }
 
 // Linux XP2 RVA 0x235e650
-bool AttachModifierEffect::Remove(const Simulation::Modifiers::Object& object) {
-    return system_ && Simulation::Modifiers::ClearFirst(*system_, object,
+bool AttachModifierEffect::Remove(const ModifierObjectReference& object, int) {
+    if (!m_pGameEffects) return false;
+    auto subject = std::dynamic_pointer_cast<Objects::ModifierObject>(object);
+    return Simulation::Modifiers::ClearFirst(m_pGameEffects->GetModifierSystem(), subject,
         // Linux XP2 RVA 0x23fcc00
-        [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == id_; });
+        [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == m_ModifierId; });
 }
 
 // Linux XP2 RVA 0x235e710
@@ -547,25 +550,8 @@ void AttachModifierEffect::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x24d0d00
-void AttachModifierEffect::Construct() {
-    /* XP2 assembly
-    0x24d0d00: push   rbx
-    0x24d0d01: mov    rbx,rdi
-    0x24d0d04: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x24d0d09: mov    rax,QWORD PTR [rip+0x16380e0]        # 3b08df0 <vtable for GameEffects::Effects::AttachModifierEffect+0xc35c8>
-    0x24d0d10: add    rax,0x10
-    0x24d0d14: mov    QWORD PTR [rbx],rax
-    0x24d0d17: xorps  xmm0,xmm0
-    0x24d0d1a: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x24d0d1e: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x24d0d22: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24d0d26: lea    rdi,[rbx+0x38]
-    0x24d0d2a: pop    rbx
-    0x24d0d2b: jmp    1fb81b0 <GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition>::Allocator()@plt>
-    */
-    ::xp2::unimplemented(0x24d0d00);
-}
+// Linux XP2 RVA 0x24d0d00
+AttachModifierEffect::AttachModifierEffect() = default;
 
 // Linux XP2 RVA 0x23d8c10
 void AttachModifierIfPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
