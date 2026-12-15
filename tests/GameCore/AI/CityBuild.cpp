@@ -7181,6 +7181,44 @@ struct StrategicLifetimeTest {
         f.roster.manager.upkeep = nullptr;
     }
 
+    static void strategicArchive() {
+        constexpr std::string_view names[] = {
+            "m_priority", "m_settleCities", "m_cityPlanner", "m_primaryRegions", "m_expansionRegions",
+            "m_tertiaryRegions", "m_doneIslandCheck", "m_isOnIsland", "m_commemorateEra",
+            "m_victoryManager", "m_yieldSensitivityBoost"
+        };
+        struct Releases final : Simulation::ArchiveSync {
+            std::array<std::string_view, 11> fields{};
+            unsigned count{};
+            bool detached{};
+            void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+                if (count < fields.size()) fields[count] = field.name;
+                ++count;
+            }
+            void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+        } released;
+        {
+            GrandStrategic ai;
+            auto& archive = ai.m_syncArchive;
+            const auto& fields = archive.variables;
+            check(!ai.m_pPlayer && archive.owner == &ai && archive.header.m_typeName == "AI::GrandStrategic" &&
+                  fields.size() == std::size(names), "fresh strategic archive");
+            for (unsigned i = 0; i < std::size(names); ++i)
+                check(fields[i].name == names[i] && fields[i].value && !fields[i].dirty,
+                      "strategic fields register clean in native order");
+            check(*static_cast<const Control::ControlPriority*>(fields[0].value) == Control::ControlPriority{4} &&
+                  fields[1].value == &ai.settleEvaluators() && fields[9].value == &ai.victoryStrategy() &&
+                  fields[2].value == &std::as_const(ai).GetCityPlanner() && !fields[2].dirty,
+                  "strategic archive borrows the live jobs and planner");
+            check(fields[2].value == &ai.GetCityPlanner() && fields[2].dirty,
+                  "only the mutable planner accessor records an edit");
+            archive.sync = &released;
+        }
+        check(released.detached && released.count == std::size(names) &&
+              std::equal(std::begin(names), std::end(names), released.fields.rbegin()),
+              "strategic fields release in reverse order before archive detach");
+    }
+
     static void settlementRegions() {
         using namespace Definitions;
         sqlite3* raw{};
@@ -7328,15 +7366,21 @@ struct StrategicLifetimeTest {
                             nullptr, nullptr, nullptr), "assign test settlement weights");
         auto& planner = ai.GetCityPlanner();
         planner.Initialize(&player);
+        auto& fields = ai.m_syncArchive.variables;
+        fields[1].dirty = fields[9].dirty = false;
         ai.BeginTurn(Priority{-1});
+        check(fields[1].dirty && fields[9].dirty, "turn reset edits victory and settlement jobs");
+        fields[1].dirty = fields[9].dirty = false;
         check(!jobs[0].IsReady() && ai.GetSettleScoreFor({4, 18}) == FixedPoint{0},
               "begin turn retains the previous site list");
         int polls = 0;
-        ai.DoOffTurn([&] {
+        const auto stop = ai.DoOffTurn([&] {
             ++polls;
             return OffTurnProcessingStatus::PROCESSED_STOP;
         });
         global.WaitForJobs();
+        check(stop == OffTurnProcessingStatus::PROCESSED_STOP && fields[1].dirty && fields[9].dirty &&
+              !ai.IsDoneOffTurn(), "region completion alone cannot satisfy missing unit estimates");
         PlotCoord best{};
         check(ai.GetBestSettleLocationInArea(best, area) == 29 && best == PlotCoord{18, 18},
               "higher scoring site sorts ahead of the earlier plot");
@@ -7530,15 +7574,25 @@ struct StrategicLifetimeTest {
         const auto turn = [&](int number) {
             f.turns.turn = number;
             ai.BeginTurn(Priority{-1});
-            ai.DoOffTurn([] { return OffTurnProcessingStatus::PROCESSED_STOP; });
+            bool calculated = false;
+            const auto status = ai.DoOffTurn([&] {
+                calculated = global.AreJobsRunning() && ai.GetUnitProduction().IsReady();
+                return OffTurnProcessingStatus::PROCESSED_CONTINUE;
+            });
             global.WaitForJobs();
-            check(victory.m_isDone, "off-turn stop retains the submitted job");
+            check(calculated && status == OffTurnProcessingStatus::PROCESSED_CONTINUE &&
+                  victory.m_isDone && ai.IsDoneOffTurn(), "unit estimates precede the poll and Control joins later");
             ai.DoTurnActivate(Priority{4}, true);
         };
         turn(26);
         check(!ai.IsOnIsland() && ai.IsPursuingStrategy(0) &&
               ai.GetSettleScoreFor({18, 18}) == FixedPoint{27 + 4 * scratch.MyNearestCity},
               "naval distance weights reach real plots before the mainland recheck");
+        jobs.back().Reset();
+        fields[1].dirty = fields[9].dirty = false;
+        check(!ai.IsDoneOffTurn() && ai.DoOffTurn({}) == OffTurnProcessingStatus::NOT_PROCESSED &&
+              !fields[1].dirty && !fields[9].dirty && !global.AreJobsRunning(),
+              "ready units skip submission and polling even when the last region is pending");
         turn(27);
         check(ai.IsPursuingStrategy(0) && events.size() == 1, "ordinary loss waits for the minimum duration");
         turn(28);
@@ -7832,6 +7886,7 @@ struct StrategicLifetimeTest {
 
 int main() {
     GameCore::AI::StrategicLifetimeTest::cityLists();
+    GameCore::AI::StrategicLifetimeTest::strategicArchive();
     GameCore::AI::StrategicLifetimeTest::settlementRegions();
     registration();
     cityBuildArchive();

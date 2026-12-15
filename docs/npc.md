@@ -366,6 +366,15 @@ No live or archived comparison was made for this decision.
 
 ### First-turn city-state settlement
 
+[GrandStrategic](functions/unit_roles.tsv) submits the victory job followed
+by all cached regions in order. It starts that batch, calculates unit
+estimates at `0x2123035` and polls once. Control joins the batch after
+dispatch. Ready unit estimates skip the whole dispatch even if a region
+is pending. The separate readiness check used by Military requires all
+regions and the unit estimates. The C++ check exercises these gates
+with active jobs and verifies that only a new dispatch edits the two
+job fields after the turn reset.
+
 The [regional jobs](functions/settlement_scores.tsv) run on the live map.
 Priority four initializes the cache for a minor with no previous entries.
 Control waits for the jobs before Homeland runs. The
@@ -506,7 +515,7 @@ earlier bids.
 `stock-city-state-opening-knowledge.jS8iSK/events.jsonl` (SHA-256
 `252b4be1913f39caa29210d4c5db559f787cc124f1a62771f882dda6809064fc`)
 records unit estimation at return address `0x212303a` before the priority-four
-Targets refresh. The fixture dispatches the registered off-turn listener
+Targets refresh for owners 8, 9 and 17 on turns one and two. The fixture dispatches the registered off-turn listener
 through `GrandStrategic::DoOffTurn`. Owner 17 has an activation scan at
 return PC `0x21aaef1`, priorities 3 through 0, and a deactivation scan
 at `0x202111d` before the second estimate. The fixture emits those player

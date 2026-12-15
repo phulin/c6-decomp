@@ -9,7 +9,7 @@ rva	implementation	test	status	limits	assembly
 0x208e930	GameCore::AI::Military::IsPreparingForWarWith	tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Reads the preparation vector at +0x590 for a valid player.	-
 0x20dfff0	GameCore::AI::UnitProduction::begin	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Borrowed offense rows.	-
 0x20e0000	GameCore::AI::UnitProduction::end	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	One past the last offense row.	-
-0x21235f0	GameCore::AI::GrandStrategic::IsDoneOffTurn	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Accumulates every settlement evaluator result, then checks unit production readiness. Empty evaluator list checked with live production.	-
+0x21235f0	GameCore::AI::GrandStrategic::IsDoneOffTurn	tests/GameCore/AI/CityBuild.cpp unitValues and settlementRegions	implemented	GNU 0x2123620..0x2123650 accumulates every region result before checking unit production. Checks cover empty and multiple regions, unavailable units and a pending final region with ready units.	-
 0x2146480	GameCore::AI::MilitaryDefense::MilitaryDefense	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Platform job base, null player, invalid subject and zero counts from 0x2e2b200.	-
 0x21464e0	GameCore::AI::MilitaryDefense::MilitaryDefense	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Fresh job base and move assignment. Initialize the moved-from current count to zero where native move construction leaves it unspecified.	-
 0x2146560	GameCore::AI::MilitaryDefense::operator=	tests/GameCore/AI/CityBuild.cpp unitValues	implemented	Swap owner, type, subject, counts and assignment storage. No job links transferred.	-
