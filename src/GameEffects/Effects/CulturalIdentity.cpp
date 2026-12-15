@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -15,13 +16,6 @@ Int q8(Int whole) {
 }
 
 }  // namespace
-
-// Linux XP2 RVA 0x2877ea0
-void ChangeCountAlwaysLoyalFlags(GameCore::City::CulturalIdentity& city, const Context& w, Int delta) {
-    city.always_loyal = static_cast<Int>(static_cast<std::uint32_t>(city.always_loyal) +
-                                         static_cast<std::uint32_t>(delta));
-    city.RecalculateConversionTrends(w);
-}
 
 }
 
@@ -129,20 +123,21 @@ bool AdjustPlayerPostPillageLoyalty::Remove(GameCore::Player::CulturalIdentity& 
 }
 
 // Linux XP2 RVA 0x23d5050
-bool AdjustPlayerSkipFreeCityStepModifier::Initialize(bool value) {
-    skip = value;
+bool AdjustPlayerSkipFreeCityStepModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Skip = args.GetBooleanValue("Skip", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d50b0
-bool AdjustPlayerSkipFreeCityStepModifier::Apply(GameCore::Player::CulturalIdentity& player) const {
-    player.ChangeGetSkipFreeCityStep(skip ? 1 : -1);
+bool AdjustPlayerSkipFreeCityStepModifier::Apply(PlayerReference player) {
+    player->EditCulturalIdentity()->ChangeGetSkipFreeCityStep(m_Skip ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d50e0
-bool AdjustPlayerSkipFreeCityStepModifier::Remove(GameCore::Player::CulturalIdentity& player) const {
-    player.ChangeGetSkipFreeCityStep(skip ? -1 : 1);
+bool AdjustPlayerSkipFreeCityStepModifier::Remove(PlayerReference player) {
+    player->EditCulturalIdentity()->ChangeGetSkipFreeCityStep(m_Skip ? -1 : 1);
     return true;
 }
 
@@ -210,20 +205,21 @@ bool AdjustIdentityPerTurnFromNearbyWonders::Remove(GameCore::Player::CulturalId
 }
 
 // Linux XP2 RVA 0x23a2900
-bool AdjustCityAlwaysLoyal::Initialize(bool value) {
-    always_loyal = value;
+bool AdjustCityAlwaysLoyal::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    b_AlwaysLoyal = args.GetBooleanValue("AlwaysLoyal", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2960
-bool AdjustCityAlwaysLoyal::Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
-    Simulation::Identity::ChangeCountAlwaysLoyalFlags(city, w, always_loyal);
+bool AdjustCityAlwaysLoyal::Apply(CityReference city) {
+    city->EditCulturalIdentity().ChangeCountAlwaysLoyalFlags(*city->districts.world->identities, b_AlwaysLoyal);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2980
-bool AdjustCityAlwaysLoyal::Remove(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const {
-    Simulation::Identity::ChangeCountAlwaysLoyalFlags(city, w, -always_loyal);
+bool AdjustCityAlwaysLoyal::Remove(CityReference city) {
+    city->EditCulturalIdentity().ChangeCountAlwaysLoyalFlags(*city->districts.world->identities, -b_AlwaysLoyal);
     return true;
 }
 
@@ -350,21 +346,6 @@ const char* AdjustCityAlwaysLoyal::GetTypeName() { return "EFFECT_ADJUST_CITY_AL
 
 // Linux XP2 RVA 0x23a28f0
 void AdjustCityAlwaysLoyal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2577cb0
-void AdjustCityAlwaysLoyal::Construct() {
-    /* XP2 assembly
-    0x2577cb0: push   rbx
-    0x2577cb1: mov    rbx,rdi
-    0x2577cb4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2577cb9: mov    rax,QWORD PTR [rip+0x15a53a0]        # 3b1d060 <vtable for GameEffects::Effects::AdjustCityAlwaysLoyal+0xcca88>
-    0x2577cc0: add    rax,0x10
-    0x2577cc4: mov    QWORD PTR [rbx],rax
-    0x2577cc7: pop    rbx
-    0x2577cc8: ret
-    */
-    ::xp2::unimplemented(0x2577cb0);
-}
 
 // Linux XP2 RVA 0x23a2ff0
 const char* AdjustCityIdentityPerCitizen::GetTypeName() { return "EFFECT_ADJUST_CITY_IDENTITY_PER_CITIZEN"; }
@@ -635,21 +616,6 @@ const char* AdjustPlayerSkipFreeCityStepModifier::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23d5040
 void AdjustPlayerSkipFreeCityStepModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x26051a0
-void AdjustPlayerSkipFreeCityStepModifier::Construct() {
-    /* XP2 assembly
-    0x26051a0: push   rbx
-    0x26051a1: mov    rbx,rdi
-    0x26051a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x26051a9: mov    rax,QWORD PTR [rip+0x15177a8]        # 3b1c958 <vtable for GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier+0xc0d70>
-    0x26051b0: add    rax,0x10
-    0x26051b4: mov    QWORD PTR [rbx],rax
-    0x26051b7: pop    rbx
-    0x26051b8: ret
-    */
-    ::xp2::unimplemented(0x26051a0);
-}
 
 // Linux XP2 RVA 0x23ae0e0
 const char* GrantCityLoyalty::GetTypeName() { return "EFFECT_GRANT_CITY_LOYALTY"; }

@@ -123,7 +123,7 @@ def verify_native(native, records):
             require(variant in ("D2", "D0") and raw[0] == symbol(row["owner"], variant)
                     and variant not in owners[name], a)
             owners[name][variant] = a
-    require(sum(map(len, owners.values())) == len(records) == 792 and len(owners) == 725, "effect inventory")
+    require(sum(map(len, owners.values())) == len(records) == 794 and len(owners) == 727, "effect inventory")
     layouts = {}
     with types.open() as stream:
         for line in stream:
@@ -225,7 +225,7 @@ def verify_native(native, records):
                                    ("mov rax,QWORD PTR [rdi+0x18]", "add rdi,0x18", "jmp QWORD PTR [rax+0x58]")), name)
     with native.image.open("rb") as image:
         check_plt(native, image, imports)
-    require(len(releases) == 713 and len(abstract) == 11, "factory inventory")
+    require(len(releases) == 715 and len(abstract) == 11, "factory inventory")
     return cleanup, abstract
 
 

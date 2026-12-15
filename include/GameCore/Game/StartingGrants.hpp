@@ -328,7 +328,7 @@ struct GrantPlayer {
     Id formation_strength[2][2]{};
     GameCore::Player::Stats* statistics = nullptr;
     bool no_settling = false;
-    Id embarked_modifier = 0, upgrade_cost_q8 = 0, album_sales_modifier = 0;
+    Id embarked_modifier = 0, upgrade_cost_q8 = 0, album_sales_modifier = 0, wall_attack = 0;
     std::vector<Id> extra_build_by_type{}, wall_attack_by_class{};
     // Borrowed for slot construction and teardown, including stream loads.
     StartingGrants* grants = nullptr;
@@ -353,6 +353,7 @@ struct GrantPlayer {
     [[nodiscard]] Id GetUpgradeCostModifier() const;
     [[nodiscard]] int GetExtraBuildCharges(GameCore::UnitTypes type) const;
     void ChangeExtraBuildCharges(Id type, Id delta);
+    void ChangeEnableWallAttackWholeGame(Id delta);
     void ChangeEnableWallAttackWholeGamePromotionClass(Id promotion_class, Id delta);
 
     void SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id delta);

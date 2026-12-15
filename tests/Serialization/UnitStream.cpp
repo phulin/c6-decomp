@@ -895,7 +895,7 @@ void player_units() {
     m.embarked_modifier = 5;
     m.upgrade_on_conquest = 2;
     m.upgrade_cost_q8 = -11;
-    m.wall_attack = -7;
+    m.owner.ChangeEnableWallAttackWholeGame(-7);
     m.owner.album_sales_modifier = 67;
     m.owner.on_district = {{101, {{102, 2}, {103, 4}}}, {104, {}}};
     m.owner.peak_units = 99;
@@ -936,7 +936,7 @@ void player_units() {
     check(n.no_settling && !n.no_foreign_heal && n.no_neutral_heal && n.embark_passes == m.embark_passes &&
           t.on_district == m.owner.on_district && n.extra_build == 3 && n.extra_spread == -9 &&
           n.extra_build_by_type == m.extra_build_by_type && n.embarked_modifier == 5 &&
-          n.upgrade_on_conquest == 2 && n.upgrade_cost_q8 == -11 && n.wall_attack == -7 &&
+          n.upgrade_on_conquest == 2 && n.upgrade_cost_q8 == -11 && n.wall_attack == -7 && t.wall_attack == -7 &&
           t.album_sales_modifier == 67 && n.fuel_demands == m.fuel_demands &&
           n.wall_attack_by_class == m.wall_attack_by_class, "manager and owner state");
     check(target.pool.selections == source.pool.selections && target.pool.proposed == source.pool.proposed &&

@@ -26,18 +26,19 @@ using Id = std::int32_t;
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2430f90
-struct AdjustAddAmenityPerAdjacentLuxury {
-    bool add = false;
-    bool Initialize(bool add_amenity = false);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2430f90 0x246c5b0
+struct AdjustAddAmenityPerAdjacentLuxury : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246c5b0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool m_AddAmenity;
 };
 
 // Linux XP2 RVA 0x2431030 0x246e090
@@ -278,18 +279,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431f40
-struct AdjustNoFreshWaterHousing {
-    bool no_housing = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2431f40 0x2491be0
+struct AdjustNoFreshWaterHousing : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2491be0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool m_NoHousing;
 };
 
 // Linux XP2 RVA 0x24327f0 0x24a7960

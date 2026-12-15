@@ -197,18 +197,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24385d0
-struct AdjustUnitIgnoreStrategicResourceLevied {
-    bool ignore = false;
-    bool Initialize(const Simulation::PlayerEffects::BonusArguments& args);
-    bool Apply(Simulation::PlayerEffects::Bonuses& target) const;
-    bool Remove(Simulation::PlayerEffects::Bonuses& target) const;
+// Linux XP2 RVA 0x24385d0 0x26138a0
+struct AdjustUnitIgnoreStrategicResourceLevied : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26138a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_Ignore;
 };
 
 } // namespace GameEffects::Effects

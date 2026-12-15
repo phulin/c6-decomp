@@ -1067,7 +1067,7 @@ void Instance::ChangeEraStrengthModifier(int delta) {
 namespace Simulation::Initialization {
 
 // Linux XP2 RVA 0x242ce60
-void UnitManager::ChangeEnableWallAttackWholeGame(Id delta) {
+void GrantPlayer::ChangeEnableWallAttackWholeGame(Id delta) {
     wall_attack = static_cast<Id>(Hash(wall_attack) + Hash(delta));
 }
 

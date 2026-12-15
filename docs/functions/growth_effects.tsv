@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
 0x21f1620	Simulation::GrowthEffects::NameToFreePowerSourceType	tests/GameEffects/Effects/Growth.cpp power	implemented	-
-0x2344850	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved AddAmenity.
-0x23448b0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
-0x23448e0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x2344850	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	EffectParameters via ArgumentProcessor. XP2 AddAmenity defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x23448b0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	True passes +1 and false passes -1. EditGrowth marks the live city component. The signed stack enables adjacent luxury amenities above zero.
+0x23448e0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	True passes -1 and false passes +1. EditGrowth marks the live city component. The signed stack enables adjacent luxury amenities above zero.
 0x2344ec0	GameEffects::Effects::AdjustBuildingHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2344f40	GameEffects::Effects::AdjustBuildingHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	-
 0x2344f60	GameEffects::Effects::AdjustBuildingHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	-
@@ -54,9 +54,9 @@ rva	implementation	test	status	limits
 0x234d750	GameEffects::Effects::AdjustImprovementHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234d7d0	GameEffects::Effects::AdjustImprovementHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x234d7f0	GameEffects::Effects::AdjustImprovementHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
-0x234dd50	GameEffects::Effects::AdjustNoFreshWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved NoHousing.
-0x234ddb0	GameEffects::Effects::AdjustNoFreshWaterHousing::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
-0x234dde0	GameEffects::Effects::AdjustNoFreshWaterHousing::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
+0x234dd50	GameEffects::Effects::AdjustNoFreshWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	EffectParameters via ArgumentProcessor. XP2 NoHousing defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x234ddb0	GameEffects::Effects::AdjustNoFreshWaterHousing::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	True passes +1 and false passes -1. EditGrowth marks the live city component. ChangeNoFreshWaterHousing at 0x24214c0 ignores the sign and increments on both calls.
+0x234dde0	GameEffects::Effects::AdjustNoFreshWaterHousing::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	True passes -1 and false passes +1. EditGrowth marks the live city component. ChangeNoFreshWaterHousing at 0x24214c0 ignores the sign and increments on both calls.
 0x2353340	GameEffects::Effects::AdjustPolicyAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23533c0	GameEffects::Effects::AdjustPolicyAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23533e0	GameEffects::Effects::AdjustPolicyAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-

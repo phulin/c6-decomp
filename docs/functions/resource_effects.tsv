@@ -38,9 +38,9 @@ rva	implementation	test	status	limits
 0x23d3e40	GameEffects::Effects::AdjustPlayerNoCapResource::Initialize	tests/GameEffects/Effects/Resources.cpp amenities	implemented	Resolved arguments.
 0x23d3eb0	GameEffects::Effects::AdjustPlayerNoCapResource::Apply	tests/GameEffects/Effects/Resources.cpp amenities	implemented	-
 0x23d3ed0	GameEffects::Effects::AdjustPlayerNoCapResource::Remove	tests/GameEffects/Effects/Resources.cpp amenities	implemented	-
-0x23d4160	GameEffects::Effects::AdjustPlayerPreventHarvestResource::Initialize	tests/GameEffects/Effects/Resources.cpp harvest_effects	implemented	Resolved arguments.
-0x23d41c0	GameEffects::Effects::AdjustPlayerPreventHarvestResource::Apply	tests/GameEffects/Effects/Resources.cpp harvest_effects	implemented	-
-0x23d41f0	GameEffects::Effects::AdjustPlayerPreventHarvestResource::Remove	tests/GameEffects/Effects/Resources.cpp harvest_effects	implemented	-
+0x23d4160	GameEffects::Effects::AdjustPlayerPreventHarvestResource::Initialize	tests/GameEffects/Effects/Resources.cpp harvest_effects, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	EffectParameters via ArgumentProcessor. XP2 Enable defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x23d41c0	GameEffects::Effects::AdjustPlayerPreventHarvestResource::Apply	tests/GameEffects/Effects/Resources.cpp harvest_effects, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	True passes +1 and false passes -1. EditResources changes the serialized player restriction tested by both harvest and wonder placement.
+0x23d41f0	GameEffects::Effects::AdjustPlayerPreventHarvestResource::Remove	tests/GameEffects/Effects/Resources.cpp harvest_effects, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	True passes -1 and false passes +1. EditResources changes the serialized player restriction tested by both harvest and wonder placement.
 0x23d43a0	GameEffects::Effects::AdjustPlayerResourceAccumulationModifier::Initialize	tests/GameEffects/Effects/Resources.cpp extraction	implemented	Resolved arguments.
 0x23d4460	GameEffects::Effects::AdjustPlayerResourceAccumulationModifier::Apply	tests/GameEffects/Effects/Resources.cpp extraction	implemented	-
 0x23d4540	GameEffects::Effects::AdjustPlayerResourceAccumulationModifier::Remove	tests/GameEffects/Effects/Resources.cpp extraction	implemented	-

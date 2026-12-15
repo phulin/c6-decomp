@@ -94,19 +94,24 @@ void flags() {
     auto& a = city.growth.amenities;
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCitiesFreshWaterBonus>(
         f, f.recipient, "HasBonus", false, [&] { return player.HasCitiesFreshWaterHousingBonus(); });
-    GameEffects::Effects::AdjustNoFreshWaterHousing dry;
+    using namespace GameEffects::Effects;
+    auto dry = Test::CreateAmount<AdjustNoFreshWaterHousing>(f, "true", "NoHousing");
+    auto wet = Test::CreateAmount<AdjustNoFreshWaterHousing>(f, nullptr);
     h.fresh_water = true;
-    check(GameCore::City::Growth::GetHousingFromWater(h) == 5 && dry.Initialize(true) && dry.Apply(city) &&
-          GameCore::City::Growth::GetHousingFromWater(h) == 2 && dry.Remove(city) && h.no_fresh_water_housing == 2,
-          "fresh water suppression increments even on removal");
-    check(dry.Initialize() && dry.Apply(city) && dry.Remove(city) && h.no_fresh_water_housing == 4,
-          "underlying no-housing change ignores sign");
-    GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury luxury;
+    check(GameCore::City::Growth::GetHousingFromWater(h) == 5 && ApplyAmount(f, dry, "m_kGrowth") &&
+          GameCore::City::Growth::GetHousingFromWater(h) == 2 && ApplyAmount(f, wet, "m_kGrowth") &&
+          h.no_fresh_water_housing == 2 && RemoveAmount(f, wet, "m_kGrowth") &&
+          RemoveAmount(f, dry, "m_kGrowth") && h.no_fresh_water_housing == 4,
+          "fresh water suppression increments even on removal and false arguments");
+    auto luxury = Test::CreateAmount<AdjustAddAmenityPerAdjacentLuxury>(f, "true", "AddAmenity");
+    auto subtract = Test::CreateAmount<AdjustAddAmenityPerAdjacentLuxury>(f, nullptr);
     a.adjacent_luxury_plots = 3;
-    check(luxury.Initialize() && luxury.Apply(city) && a.add_per_adjacent_luxury == -1 &&
-          luxury.Remove(city) && !a.add_per_adjacent_luxury, "false subtracts one stack");
-    check(luxury.Initialize(true) && luxury.Apply(city) && GameCore::City::Growth::GetAmenitiesFromLuxuries(a) == 3 &&
-          luxury.Remove(city) && !GameCore::City::Growth::GetAmenitiesFromLuxuries(a), "adjacent luxury activation");
+    check(ApplyAmount(f, subtract, "m_kGrowth") && a.add_per_adjacent_luxury == -1 &&
+          ApplyAmount(f, luxury, "m_kGrowth") && !GameCore::City::Growth::GetAmenitiesFromLuxuries(a) &&
+          ApplyAmount(f, luxury, "m_kGrowth") && GameCore::City::Growth::GetAmenitiesFromLuxuries(a) == 3 &&
+          RemoveAmount(f, luxury, "m_kGrowth") && !GameCore::City::Growth::GetAmenitiesFromLuxuries(a) &&
+          RemoveAmount(f, luxury, "m_kGrowth") && RemoveAmount(f, subtract, "m_kGrowth") &&
+          !a.add_per_adjacent_luxury, "luxury amenities activate only above zero");
 }
 
 void districts() {
@@ -356,8 +361,6 @@ int main() {
     }
 }
 
-// XP2 test 0x246c5b0 AdjustAddAmenityPerAdjacentLuxury::AdjustAddAmenityPerAdjacentLuxury
-
 // XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
 
 // XP2 test 0x25eaa40 AdjustCityFreePower::AdjustCityFreePower
@@ -373,8 +376,6 @@ int main() {
 // XP2 test 0x24813b0 AdjustDistrictAmenity::AdjustDistrictAmenity
 
 // XP2 test 0x24833f0 AdjustDistrictHousing::AdjustDistrictHousing
-
-// XP2 test 0x2491be0 AdjustNoFreshWaterHousing::AdjustNoFreshWaterHousing
 
 // XP2 test 0x2609200 AdjustPopulationAfterConquest::AdjustPopulationAfterConquest
 

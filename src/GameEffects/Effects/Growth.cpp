@@ -27,20 +27,21 @@ GameCore::City::Instance& owner(DistrictWork& district, DistrictConstruction::Wo
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2344850
-bool AdjustAddAmenityPerAdjacentLuxury::Initialize(bool add_amenity) {
-    add = add_amenity;
+bool AdjustAddAmenityPerAdjacentLuxury::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_AddAmenity = args.GetBooleanValue("AddAmenity", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23448b0
-bool AdjustAddAmenityPerAdjacentLuxury::Apply(GameCore::City::Instance& city) const {
-    city.growth.amenities.ChangeAddAmenityPerAdjacentLuxury(add ? 1 : -1);
+bool AdjustAddAmenityPerAdjacentLuxury::Apply(CityReference city) {
+    city->EditGrowth().sources.amenities.ChangeAddAmenityPerAdjacentLuxury(m_AddAmenity ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23448e0
-bool AdjustAddAmenityPerAdjacentLuxury::Remove(GameCore::City::Instance& city) const {
-    city.growth.amenities.ChangeAddAmenityPerAdjacentLuxury(add ? -1 : 1);
+bool AdjustAddAmenityPerAdjacentLuxury::Remove(CityReference city) {
+    city->EditGrowth().sources.amenities.ChangeAddAmenityPerAdjacentLuxury(m_AddAmenity ? -1 : 1);
     return true;
 }
 
@@ -360,20 +361,21 @@ bool AdjustImprovementHousing::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x234dd50
-bool AdjustNoFreshWaterHousing::Initialize(bool value) {
-    no_housing = value;
+bool AdjustNoFreshWaterHousing::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_NoHousing = args.GetBooleanValue("NoHousing", false);
     return true;
 }
 
 // Linux XP2 RVA 0x234ddb0
-bool AdjustNoFreshWaterHousing::Apply(GameCore::City::Instance& city) const {
-    city.growth.housing.ChangeNoFreshWaterHousing(no_housing ? 1 : -1);
+bool AdjustNoFreshWaterHousing::Apply(CityReference city) {
+    city->EditGrowth().sources.housing.ChangeNoFreshWaterHousing(m_NoHousing ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x234dde0
-bool AdjustNoFreshWaterHousing::Remove(GameCore::City::Instance& city) const {
-    city.growth.housing.ChangeNoFreshWaterHousing(no_housing ? -1 : 1);
+bool AdjustNoFreshWaterHousing::Remove(CityReference city) {
+    city->EditGrowth().sources.housing.ChangeNoFreshWaterHousing(m_NoHousing ? -1 : 1);
     return true;
 }
 
@@ -781,21 +783,6 @@ const char* AdjustAddAmenityPerAdjacentLuxury::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x2344840
 void AdjustAddAmenityPerAdjacentLuxury::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x246c5b0
-void AdjustAddAmenityPerAdjacentLuxury::Construct() {
-    /* XP2 assembly
-    0x246c5b0: push   rbx
-    0x246c5b1: mov    rbx,rdi
-    0x246c5b4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x246c5b9: mov    rax,QWORD PTR [rip+0x16a4118]        # 3b106d8 <vtable for GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury+0xd66e0>
-    0x246c5c0: add    rax,0x10
-    0x246c5c4: mov    QWORD PTR [rbx],rax
-    0x246c5c7: pop    rbx
-    0x246c5c8: ret
-    */
-    ::xp2::unimplemented(0x246c5b0);
-}
-
 // Linux XP2 RVA 0x2344ea0
 const char* AdjustBuildingHousing::GetTypeName() { return "EFFECT_ADJUST_BUILDING_HOUSING"; }
 
@@ -1077,21 +1064,6 @@ const char* AdjustNoFreshWaterHousing::GetTypeName() { return "EFFECT_ADJUST_NO_
 
 // Linux XP2 RVA 0x234dd40
 void AdjustNoFreshWaterHousing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2491be0
-void AdjustNoFreshWaterHousing::Construct() {
-    /* XP2 assembly
-    0x2491be0: push   rbx
-    0x2491be1: mov    rbx,rdi
-    0x2491be4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2491be9: mov    rax,QWORD PTR [rip+0x1674128]        # 3b05d18 <vtable for GameEffects::Effects::AdjustNoFreshWaterHousing+0xc7840>
-    0x2491bf0: add    rax,0x10
-    0x2491bf4: mov    QWORD PTR [rbx],rax
-    0x2491bf7: pop    rbx
-    0x2491bf8: ret
-    */
-    ::xp2::unimplemented(0x2491be0);
-}
 
 // Linux XP2 RVA 0x2353320
 const char* AdjustPolicyAmenity::GetTypeName() { return "EFFECT_ADJUST_POLICY_AMENITY"; }

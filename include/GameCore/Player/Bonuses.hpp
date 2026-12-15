@@ -15,7 +15,7 @@ namespace Simulation::PlayerEffects {
 
 struct BonusArguments {
     Id amount_q8 = 0, district = -1, project = -1, promotion_class = -1;
-    bool enable = false, ignore = false;
+    bool enable = false;
     std::shared_ptr<const void> context{};
 };
 
@@ -52,11 +52,9 @@ struct Bonuses {
     void ChangeFoundForeignContinentCityTradeRoute(Id amount);
     void ChangeGoldenAgeAddTradeRoute(Id amount);
     void ChangeModifiedLevyTokens(Id amount);
-    void ChangeIgnoreStrategicResourceLevied(Id amount);
     Id GetNumberOfModifiedCityTiles() const;
     Id GetPillageDistrictModifiers() const;
     Id GetPillageImprovementModifiers() const;
-    bool GetIgnoreStrategicResourceLevied() const;
     void SetCombatAdjacency(bool enable);
     void SetMoveCapitalDistrict(Id district);
     void SetMoveCapitalProject(Id project);

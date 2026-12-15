@@ -102,9 +102,16 @@ def check():
             Repeatable, OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit,
             Name, Type, Value, Extra, SecondExtra FROM DynamicModifiers JOIN Modifiers USING(ModifierType)
             JOIN ModifierArguments USING(ModifierId)
-            WHERE ModifierId IN ('FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER', 'CONTRACTOR_ENABLE_DISTRICT_PURCHASE')
+            WHERE ModifierId IN ('FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER', 'CONTRACTOR_ENABLE_DISTRICT_PURCHASE',
+                                 'TRAIT_MAORI_PREVENT_HARVEST', 'SKIP_FREE_CITY')
             ORDER BY ModifierId DESC""")
-        require(list(rows) == [("MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING", "COLLECTION_OWNER",
+        require(list(rows) == [("MODIFIER_PLAYER_ADJUST_PREVENT_HARVEST_RESOURCE", "COLLECTION_OWNER",
+                               "EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE", 0, 0, 0, 0, None, None, None, None,
+                               "Enable", "ARGTYPE_IDENTITY", "1", None, None),
+                               ("MODIFIER_PLAYER_ADJUST_SKIP_FREE_CITY_STEP", "COLLECTION_OWNER",
+                                "EFFECT_ADJUST_PLAYER_SKIP_FREE_CITY_STEP", 0, 0, 0, 0, None, None, None, None,
+                                "Skip", "ARGTYPE_IDENTITY", "1", None, None),
+                               ("MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING", "COLLECTION_OWNER",
                                "EFFECT_ADJUST_BUILDING_HOUSING", 0, 0, 0, 0, None, None, None, None,
                                "Amount", "ARGTYPE_IDENTITY", "2", None, None),
                                ("MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS", "COLLECTION_OWNER",

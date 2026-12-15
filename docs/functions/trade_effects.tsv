@@ -107,9 +107,9 @@ rva	implementation	test	status	limits
 0x23d5c10	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	Resolved effect arguments.
 0x23d5d60	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Apply	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
 0x23d5e00	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational::Remove	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
-0x234c520	GameEffects::Effects::AdjustForbidLandRoute::Initialize	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	Caller supplies the argument processor.
-0x234c580	GameEffects::Effects::AdjustForbidLandRoute::Apply	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	-
-0x234c5b0	GameEffects::Effects::AdjustForbidLandRoute::Remove	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	-
+0x234c520	GameEffects::Effects::AdjustForbidLandRoute::Initialize	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	EffectParameters via ArgumentProcessor. XP2 Domestic defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x234c580	GameEffects::Effects::AdjustForbidLandRoute::Apply	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	Add one domestic restriction if true, international otherwise. EditTrade and player trade stream share the counters.
+0x234c5b0	GameEffects::Effects::AdjustForbidLandRoute::Remove	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	Remove one domestic restriction if true, international otherwise. EditTrade and player trade stream share the counters.
 0x234c5e0	GameEffects::Effects::AdjustForbidLandRoute::SupportsRemove	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	-
 0x23549c0	GameEffects::Effects::AdjustTradeRouteWaterRange::Initialize	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	Caller supplies the argument processor.
 0x2354a40	GameEffects::Effects::AdjustTradeRouteWaterRange::Apply	tests/GameEffects/Effects/Trade.cpp route_limits	implemented	-

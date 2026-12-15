@@ -1,20 +1,20 @@
 #pragma once
 
-#include "GameEffects/Effects/World.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 namespace GameEffects::Effects {
 
-class AdjustUnitEnableWallAttackWholeGame : public Simulation::Modifiers::PlayerEffectAdapter {
-public:
-    explicit AdjustUnitEnableWallAttackWholeGame(Simulation::Modifiers::WorldBindings&);
-    ~AdjustUnitEnableWallAttackWholeGame() override;
+// Linux XP2 RVA 0x2438530 0x2611dc0
+struct AdjustUnitEnableWallAttackWholeGame : PlayerEffect {
     static const char* GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo&);
-    using Simulation::Modifiers::PlayerEffectAdapter::Apply;
-    using Simulation::Modifiers::PlayerEffectAdapter::Remove;
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
+    static void GetTypeInfo(TypeInfo&);
+
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
 private:
     bool m_Enable;
 };

@@ -1,4 +1,5 @@
 #include "GameEffects/Collections/PlayerImprovements.hpp"
+#include "GovernorEffectFixture.hpp"
 #include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
 #include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
@@ -223,16 +224,11 @@ void city_and_governors() {
     Identity::Context context{.map=&f.map};
     Governors::Rules rules;
     GameCore::Player::Governors governors{owner, context, rules};
-    GameCore::Player::Influence influence;
-    GameCore::Player::Resources resources{f.defs.resources};
-    PlayerUpkeep upkeep{f.techs, f.roster.techs, f.roster.treasury, f.culture, f.roster.culture, influence, resources};
-    upkeep.governors = &governors;
-    f.game.players[0].upkeep = &upkeep;
-    auto neutralize = f.world.Factory(5, "EFFECT_ADJUST_NEUTRALIZE_INDEFINITELY");
-    definition->arguments.clear();
-    auto off = neutralize->create(definition, f.player);
-    check(off && off->apply(f.player, 1) && !governors.indefinite, "default false");
-    definition->arguments = {{"Neutralize", "true"}};
+    auto fixture = std::make_unique<Test::PlayerGovernorEffectFixture>(governors);
+    auto& live = *fixture;
+    using Neutralize = GameEffects::Effects::AdjustNeutralizeIndefinitely;
+    auto off = Test::CreateAmount<Neutralize>(live, nullptr);
+    check(off->Apply(live.recipient, 1) && off->Remove(live.recipient, 1) && !governors.indefinite, "default false");
     auto& governor = governors.instances[0];
     governor.established = true;
     std::vector<int> reports;
@@ -242,10 +238,10 @@ void city_and_governors() {
             reports.push_back(governors.indefinite);
         }
     };
-    auto on = neutralize->create(definition, f.player);
-    check(on && on->apply(f.player, 1) && on->apply(f.player, 2) && governors.indefinite == 2 &&
-          on->remove(f.player, 1) && governors.indefinite == 1 && on->remove(f.player, 2) &&
-          !governors.indefinite && reports == std::vector<int>{0, 1, 1, 2, 1, 0} && !f.gameplay.calls,
+    auto on = Test::CreateAmount<Neutralize>(live, "true", "Neutralize");
+    check(on->Apply(live.recipient, 1) && on->Apply(live.recipient, 2) && governors.indefinite == 2 &&
+          on->Remove(live.recipient, 2) && governors.indefinite == 1 && on->Remove(live.recipient, 1) &&
+          !governors.indefinite && reports == std::vector<int>{0, 1, 1, 2, 1, 0} && !live.gameplay.calls,
           "stacked neutralization and removal");
 }
 }

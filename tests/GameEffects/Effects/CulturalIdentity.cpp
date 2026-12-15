@@ -68,20 +68,27 @@ void TestRewards() {
 
 void TestTransferFlags() {
     Fixture f;
-    auto& p = f.players[1];
-    GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier disable, enable;
-    check(disable.Initialize() && disable.Apply(p) && p.skip_free_city == -1 &&
-          f.a.GetPotentialTransferPlayer(f.w) == 62, "missing Skip subtracts one");
-    check(enable.Initialize(true) && enable.Apply(p) && !p.GetSkipFreeCityStep() &&
-          disable.Remove(p) && f.a.GetPotentialTransferPlayer(f.w) == 1 &&
-          enable.Remove(p) && !p.GetSkipFreeCityStep(), "counter must be strictly positive");
+    Simulation::Test::PlayerAmountFixture live;
+    live.transfers.loyalty.assign(std::begin(f.players), std::end(f.players));
+    f.w.alive = live.transfers.loyalty;
+    auto& p = live.transfers.loyalty.front();
+    using Skip = GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier;
+    auto disable = Simulation::Test::CreateAmount<Skip>(live, nullptr);
+    auto enable = Simulation::Test::CreateAmount<Skip>(live, "true", "Skip");
+    check(disable->Apply(live.recipient, 0) && p.skip_free_city == -1 &&
+          f.b.GetPotentialTransferPlayer(f.w) == 62, "missing Skip subtracts one");
+    check(enable->Apply(live.recipient, 0) && !p.GetSkipFreeCityStep() &&
+          enable->Apply(live.recipient, 1) && f.b.GetPotentialTransferPlayer(f.w) == 0 &&
+          enable->Remove(live.recipient, 1) && f.b.GetPotentialTransferPlayer(f.w) == 62 &&
+          enable->Remove(live.recipient, 0) && disable->Remove(live.recipient, 0) &&
+          !p.skip_free_city, "counter must be strictly positive");
     GameEffects::Effects::AdjustPlayerAlwaysLoyalCoastalHomeContinent coast;
-    p.home_continent = f.b.continent = 3;
-    f.b.coastal = true;
+    p.home_continent = f.a.continent = 3;
+    f.a.coastal = true;
     check(coast.Initialize() && coast.Apply(p) && coast.Apply(p) && coast.Remove(p) &&
-          f.b.IsAlwaysFullyLoyal(f.w), "coastal effects stack");
-    f.b.continent = 4;
-    check(!f.b.IsAlwaysFullyLoyal(f.w) && coast.Remove(p) && !p.IsAlwaysLoyalCoastalHomeContinent(),
+          f.a.IsAlwaysFullyLoyal(f.w), "coastal effects stack");
+    f.a.continent = 4;
+    check(!f.a.IsAlwaysFullyLoyal(f.w) && coast.Remove(p) && !p.IsAlwaysLoyalCoastalHomeContinent(),
           "continent restriction and final removal");
 }
 
@@ -147,15 +154,31 @@ void TestLoyalty() {
     Fixture f;
     auto& city = f.a;
     city.loyalty_q8 = 50 * 256;
-    ChangeCountAlwaysLoyalFlags(city, f.w, 0);
-    check(city.trend == Trend::rising && city.turns == 10, "zero flag delta still updates forecast");
-    GameEffects::Effects::AdjustCityAlwaysLoyal flag;
-    check(flag.Initialize(true) && flag.Apply(city, f.w) && city.trend == Trend::steady &&
-          city.turns == -1 && city.loyalty_q8 == 50 * 256 && flag.Remove(city, f.w) &&
-          city.trend == Trend::rising, "flag changes trend immediately without refilling");
-    city.trend = Trend::steady;
-    check(flag.Initialize() && flag.Apply(city, f.w) && city.trend == Trend::rising &&
-          flag.Remove(city, f.w) && !city.always_loyal, "false flag recomputes without changing count");
+    Simulation::Test::CityProductionFixture live;
+    live.cities.Initialize(live.city, {});
+    live.cities.identities = &f.w;
+    auto& identity = live.city.identity;
+    identity.location = city.location;
+    live.city.city.population = f.home.population;
+    identity.loyalty_q8 = city.loyalty_q8;
+    f.cities[0] = &identity;
+    using Loyal = GameEffects::Effects::AdjustCityAlwaysLoyal;
+    auto flag = Simulation::Test::CreateAmount<Loyal>(live, "true", "AlwaysLoyal");
+    auto zero = Simulation::Test::CreateAmount<Loyal>(live, nullptr);
+    auto& fields = identity.archive.variables;
+    auto field = std::ranges::find(fields, "m_iAlwaysLoyalFlagCount", &FAutoArchive::Variable::name);
+    check(field != fields.end(), "loyalty counter is archived");
+    field->dirty = false;
+    check(zero->Apply(live.subject, 0) && field->dirty && !identity.always_loyal &&
+          identity.trend == Trend::rising && identity.turns == 10, "zero flag delta still updates forecast");
+    check(flag->Apply(live.subject, 0) && flag->Apply(live.subject, 1) && identity.always_loyal == 2 &&
+          flag->Remove(live.subject, 1) && identity.trend == Trend::steady && identity.turns == -1 &&
+          identity.loyalty_q8 == 50 * 256 && flag->Remove(live.subject, 0) &&
+          identity.trend == Trend::rising, "flag changes trend immediately without refilling");
+    identity.trend = Trend::steady;
+    check(zero->Remove(live.subject, 0) && identity.trend == Trend::rising && !identity.always_loyal,
+          "false flag removal recomputes without changing count");
+    f.cities[0] = &city;
     GameEffects::Effects::GrantCityLoyalty grant;
     Int signals = 0;
     f.w.signal = [&](const auto&) { ++signals; };
@@ -182,8 +205,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2577cb0 AdjustCityAlwaysLoyal::AdjustCityAlwaysLoyal
-
 // XP2 test 0x257a7e0 AdjustCityIdentityPerCitizen::AdjustCityIdentityPerCitizen
 
 // XP2 test 0x257ad50 AdjustCityIdentityPerTurn::AdjustCityIdentityPerTurn
@@ -203,7 +224,5 @@ int main() {
 // XP2 test 0x258f6d0 AdjustPlayerPostCombatLoyalty::AdjustPlayerPostCombatLoyalty
 
 // XP2 test 0x258fc30 AdjustPlayerPostPillageLoyalty::AdjustPlayerPostPillageLoyalty
-
-// XP2 test 0x26051a0 AdjustPlayerSkipFreeCityStepModifier::AdjustPlayerSkipFreeCityStepModifier
 
 // XP2 test 0x25a0f40 GrantCityLoyalty::GrantCityLoyalty

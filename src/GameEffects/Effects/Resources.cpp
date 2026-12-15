@@ -369,20 +369,21 @@ bool AdjustExtraAccumaltionTerrainModifier::Remove(GameCore::City::Instance& cit
 }
 
 // Linux XP2 RVA 0x23d4160
-bool AdjustPlayerPreventHarvestResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    enabled = args.enable;
+bool AdjustPlayerPreventHarvestResource::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bEnable = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d41c0
-bool AdjustPlayerPreventHarvestResource::Apply(GameCore::Player::Resources& player) const {
-    player.ChangePreventHarvestResource(enabled ? 1 : -1);
+bool AdjustPlayerPreventHarvestResource::Apply(PlayerReference player) {
+    player->EditResources()->ChangePreventHarvestResource(m_bEnable ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d41f0
-bool AdjustPlayerPreventHarvestResource::Remove(GameCore::Player::Resources& player) const {
-    player.ChangePreventHarvestResource(enabled ? -1 : 1);
+bool AdjustPlayerPreventHarvestResource::Remove(PlayerReference player) {
+    player->EditResources()->ChangePreventHarvestResource(m_bEnable ? -1 : 1);
     return true;
 }
 
@@ -789,21 +790,6 @@ const char* AdjustPlayerPreventHarvestResource::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x23d4150
 void AdjustPlayerPreventHarvestResource::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2602070
-void AdjustPlayerPreventHarvestResource::Construct() {
-    /* XP2 assembly
-    0x2602070: push   rbx
-    0x2602071: mov    rbx,rdi
-    0x2602074: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2602079: mov    rax,QWORD PTR [rip+0x151b078]        # 3b1d0f8 <vtable for GameEffects::Effects::AdjustPlayerPreventHarvestResource+0xc1ab0>
-    0x2602080: add    rax,0x10
-    0x2602084: mov    QWORD PTR [rbx],rax
-    0x2602087: pop    rbx
-    0x2602088: ret
-    */
-    ::xp2::unimplemented(0x2602070);
-}
 
 // Linux XP2 RVA 0x23d42f0
 const char* AdjustPlayerResourceAccumulationModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER"; }

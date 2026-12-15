@@ -1,21 +1,22 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-#include "GameEffects/Effects/World.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 namespace GameEffects::Effects {
 
-class AdjustNeutralizeIndefinitely final : public Simulation::Modifiers::PlayerEffectAdapter {
-public:
-    explicit AdjustNeutralizeIndefinitely(Simulation::Modifiers::WorldBindings& data);
-    ~AdjustNeutralizeIndefinitely() override;
+// Linux XP2 RVA 0x2435ef0 0x2584530
+struct AdjustNeutralizeIndefinitely : PlayerEffect {
     static const char* GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo& info);
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
+    static void GetTypeInfo(TypeInfo&);
+
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
 private:
-    bool m_bNeutralizedIndefinitely = false;
+    bool m_bNeutralizedIndefinitely;
 };
 
 } // namespace GameEffects::Effects

@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Bonuses.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -297,20 +298,21 @@ bool AdjustPlayerCapital::Remove(Simulation::PlayerEffects::Bonuses& target) con
 }
 
 // Linux XP2 RVA 0x23d8030
-bool AdjustUnitIgnoreStrategicResourceLevied::Initialize(const Simulation::PlayerEffects::BonusArguments& args) {
-    ignore = args.ignore;
+bool AdjustUnitIgnoreStrategicResourceLevied::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Ignore = args.GetBooleanValue("Ignore", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8090
-bool AdjustUnitIgnoreStrategicResourceLevied::Apply(Simulation::PlayerEffects::Bonuses& target) const {
-    target.ChangeIgnoreStrategicResourceLevied(ignore ? 1 : -1);
+bool AdjustUnitIgnoreStrategicResourceLevied::Apply(PlayerReference player) {
+    player->ChangeIgnoreStrategicResourceLevied(m_Ignore ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d80c0
-bool AdjustUnitIgnoreStrategicResourceLevied::Remove(Simulation::PlayerEffects::Bonuses& target) const {
-    target.ChangeIgnoreStrategicResourceLevied(ignore ? -1 : 1);
+bool AdjustUnitIgnoreStrategicResourceLevied::Remove(PlayerReference player) {
+    player->ChangeIgnoreStrategicResourceLevied(m_Ignore ? -1 : 1);
     return true;
 }
 
@@ -470,21 +472,6 @@ const char* AdjustUnitIgnoreStrategicResourceLevied::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x23d8020
 void AdjustUnitIgnoreStrategicResourceLevied::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x26138a0
-void AdjustUnitIgnoreStrategicResourceLevied::Construct() {
-    /* XP2 assembly
-    0x26138a0: push   rbx
-    0x26138a1: mov    rbx,rdi
-    0x26138a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x26138a9: mov    rax,QWORD PTR [rip+0x14f5a30]        # 3b092e0 <vtable for GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied+0xabc18>
-    0x26138b0: add    rax,0x10
-    0x26138b4: mov    QWORD PTR [rbx],rax
-    0x26138b7: pop    rbx
-    0x26138b8: ret
-    */
-    ::xp2::unimplemented(0x26138a0);
-}
 
 // Linux XP2 RVA 0x23a96c0
 const char* AdjustUnitPillageDistrictModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"; }

@@ -282,6 +282,7 @@ struct CulturalIdentity : Simulation::Identity::CulturalIdentityState {
     [[nodiscard]] Simulation::Identity::Int GetExtraIdentityPerTurnPerCitizen() const;
     void ChangeExtraIdentityPerTurnPerCitizen(Simulation::Identity::Int delta_q8);
     [[nodiscard]] Simulation::Identity::Int GetIdentityPerTurnFromModifiers() const;
+    void ChangeCountAlwaysLoyalFlags(const Simulation::Identity::Context&, Simulation::Identity::Int delta);
     void ChangeIdentityPerTurnFromModifiers(const Simulation::Identity::Context&, Simulation::Identity::Int delta_q8);
     [[nodiscard]] Simulation::Identity::Int GetIdentityPressureFromAges(Simulation::Identity::Int target) const;
     void ChangeIdentityPressureFromAges(Simulation::Identity::Int delta_q8);

@@ -31,9 +31,9 @@ rva	implementation	test	status	limits
 0x23d6bd0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x23d6bf0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x23d6c10	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::SupportsRemove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x23d8030	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
-0x23d8090	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
-0x23d80c0	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23d8030	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts, tests/GameCore/Unit/Upgrade/Manager.cpp	implemented	EffectParameters via ArgumentProcessor. XP2 Ignore defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x23d8090	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts, tests/GameCore/Unit/Upgrade/Manager.cpp	implemented	True passes +1 and false passes -1. Changes the serialized player count used in unit upgrade checks and resource spending. Host player sync flags omitted.
+0x23d80c0	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts, tests/GameCore/Unit/Upgrade/Manager.cpp	implemented	True passes -1 and false passes +1. Changes the serialized player count used in unit upgrade checks and resource spending. Host player sync flags omitted.
 0x23dc860	GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::Initialize	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Caller supplies decoded effect arguments.
 0x23dc8e0	GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::Apply	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x23dc900	GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::Remove	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
@@ -56,7 +56,7 @@ rva	implementation	test	status	limits
 0x242c4c0	Simulation::PlayerEffects::Bonuses::ChangGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242c4f0	Simulation::PlayerEffects::Bonuses::ChangeHealingFromDispersal	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x242cc50	Simulation::PlayerEffects::Bonuses::SetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
-0x242cf30	Simulation::PlayerEffects::Bonuses::ChangeIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x242cf30	GameCore::Player::Instance::ChangeIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x242d410	Simulation::PlayerEffects::Bonuses::ChangeFoundForeignContinentCityTradeRoute	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242d440	Simulation::PlayerEffects::Bonuses::ChangeGoldenAgeAddTradeRoute	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242d490	Simulation::PlayerEffects::Bonuses::ChangeModifiedLevyTokens	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
@@ -79,4 +79,4 @@ rva	implementation	test	status	limits
 0x2b35290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnitsArray	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x2b352b0	Simulation::PlayerEffects::Bonuses::GetGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x2bf1450	Simulation::PlayerEffects::PlayerEvents::CityDestroyed	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Host supplies the World Builder query.
-0x2c49690	Simulation::PlayerEffects::Bonuses::GetIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x2c49690	GameCore::Player::Instance::GetIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-

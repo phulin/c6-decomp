@@ -29,19 +29,20 @@ struct Arguments {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2431ca0
-struct AdjustForbidLandRoute {
-    bool domestic = false;
-    bool Initialize(const GameEffects::ArgumentProcessor&);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431ca0 0x248aa60
+struct AdjustForbidLandRoute : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x248aa60
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    bool m_Domestic;
 };
 
 // Linux XP2 RVA 0x2432a90 0x24ada20

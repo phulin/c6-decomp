@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Bonuses.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 
 #include <memory>
@@ -45,12 +46,17 @@ void amounts() {
     check(heal.Initialize({.amount_q8 = 3 * 256}) && !heal.Apply(b) &&
           p.modifiers.healing_from_dispersal == 4 && heal.Remove(b) &&
           p.modifiers.healing_from_dispersal == 1, "healing applies despite false return");
-    GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied ignore;
-    b.ChangeIgnoreStrategicResourceLevied(1);
-    check(ignore.Initialize({}) && ignore.Apply(b) && !b.GetIgnoreStrategicResourceLevied() &&
-          ignore.Remove(b) && b.GetIgnoreStrategicResourceLevied() &&
-          ignore.Initialize({.ignore = true}) && ignore.Apply(b) &&
-          p.modifiers.ignore_strategic_resource_levied == 2 && ignore.Remove(b), "levied counter");
+    Test::PlayerAmountFixture live;
+    auto& owner = live.game.players[0];
+    using Levy = GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied;
+    auto require = Test::CreateAmount<Levy>(live, nullptr);
+    auto ignore = Test::CreateAmount<Levy>(live, "1", "Ignore");
+    check(require->Apply(live.recipient, 0) && owner.modifiers.ignore_strategic_resource_levied == -1 &&
+          ignore->Apply(live.recipient, 0) && !owner.GetIgnoreStrategicResourceLevied() &&
+          ignore->Apply(live.recipient, 1) && owner.GetIgnoreStrategicResourceLevied() &&
+          ignore->Remove(live.recipient, 1) && !owner.GetIgnoreStrategicResourceLevied() &&
+          ignore->Remove(live.recipient, 0) && require->Remove(live.recipient, 0) &&
+          owner.modifiers.ignore_strategic_resource_levied == 0, "levied counter");
     GameEffects::Effects::GrantCombatAdjacency adjacency;
     b.SetCombatAdjacency(true);
     check(adjacency.Initialize({}) && adjacency.Apply(b) && !p.military_combat_adjacency &&
@@ -106,4 +112,3 @@ int main() {
 // XP2 test 0x25f0000 AdjustDistrictAddNavalUnit::AdjustDistrictAddNavalUnit
 // XP2 test 0x260c7c0 AdjustSettledForeignContinentUnitClass::AdjustSettledForeignContinentUnitClass
 // XP2 test 0x25fd9d0 AdjustPlayerCapital::AdjustPlayerCapital
-// XP2 test 0x26138a0 AdjustUnitIgnoreStrategicResourceLevied::AdjustUnitIgnoreStrategicResourceLevied

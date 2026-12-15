@@ -193,6 +193,14 @@ Simulation::Identity::Int CulturalIdentity::GetIdentityPerTurnFromModifiers() co
     return per_turn_q8;
 }
 
+// Linux XP2 RVA 0x2877ea0
+void CulturalIdentity::ChangeCountAlwaysLoyalFlags(const Simulation::Identity::Context& w, Simulation::Identity::Int delta) {
+    always_loyal = Simulation::Identity::add(always_loyal, delta);
+    for (auto& field : archive.variables)
+        if (field.value == &always_loyal) field.dirty = true;
+    RecalculateConversionTrends(w);
+}
+
 // Linux XP2 RVA 0x28763c0
 void CulturalIdentity::ChangeIdentityPerTurnFromModifiers(const Simulation::Identity::Context& w, Simulation::Identity::Int delta_q8) {
     per_turn_q8 = Simulation::Identity::add(per_turn_q8, delta_q8);

@@ -779,13 +779,13 @@ void legality() {
     m.ignore_strategic = true;
     check(m.CanStart(&unit, false), "civilization level exemption");
     m.ignore_strategic = false;
-    PlayerEffects::Bonuses bonuses{f.game.players[0]};
-    GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied exemption;
-    check(exemption.Initialize({.ignore = true}) && exemption.Apply(bonuses), "apply levy exemption");
+    Simulation::Test::GrantAmountFixture live{f};
+    auto exemption = Test::CreateAmount<GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied>(live, "true", "Ignore");
+    check(exemption->Apply(live.recipient, 0), "apply levy exemption");
     check(!m.CanStart(&unit, false), "non-levied");
     unit.levied = true;
     check(m.CanStart(&unit, false), "levied exemption");
-    check(exemption.Remove(bonuses) && !m.CanStart(&unit, false), "removing exemption restores stock check");
+    check(exemption->Remove(live.recipient, 0) && !m.CanStart(&unit, false), "removing exemption restores stock check");
     unit.levied = false;
     auto& queue = f.cities.players.at(0).cities.at(first).queue;
     queue.SetIgnoreStrategicResourceRequirements(true);
@@ -1095,7 +1095,7 @@ void xp2_payment() {
             old.levied = true;
             other.manager.notify = [&](Event event, Unit&) {
                 if (event == Event::processed)
-                    PlayerEffects::Bonuses{other.game.players[0]}.ChangeIgnoreStrategicResourceLevied(1);
+                    other.game.players[0].ChangeIgnoreStrategicResourceLevied(1);
             };
         }
         if (i == 3) other.cities.plots.at(other.map.GetPlotIndex(center)).purchased.reset();

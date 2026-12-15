@@ -24,6 +24,16 @@ void reset_flat(std::vector<Bonuses::FlatBonus>& flat, std::span<const Hash> def
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x242cf30
+void Instance::ChangeIgnoreStrategicResourceLevied(int amount) {
+    Simulation::PlayerEffects::change(modifiers.ignore_strategic_resource_levied, amount);
+}
+
+// Linux XP2 RVA 0x2c49690
+bool Instance::GetIgnoreStrategicResourceLevied() const {
+    return modifiers.ignore_strategic_resource_levied > 0;
+}
+
 // Linux XP2 RVA 0x2a56620
 Bonuses::Bonuses(Simulation::Initialization::Initializer& owner, std::span<const Simulation::PlayerEffects::Hash> rows)
     : game(owner), definitions(rows) {
@@ -177,11 +187,6 @@ void Bonuses::ChangeModifiedLevyTokens(Id amount) {
     change(player.modifiers.levy_tokens, amount);
 }
 
-// Linux XP2 RVA 0x242cf30
-void Bonuses::ChangeIgnoreStrategicResourceLevied(Id amount) {
-    change(player.modifiers.ignore_strategic_resource_levied, amount);
-}
-
 // Linux XP2 RVA 0x2882d20
 Id Bonuses::GetNumberOfModifiedCityTiles() const {
     return player.modifiers.tiles;
@@ -195,11 +200,6 @@ Id Bonuses::GetPillageDistrictModifiers() const {
 // Linux XP2 RVA 0x28e0b70
 Id Bonuses::GetPillageImprovementModifiers() const {
     return player.modifiers.pillage_improvement;
-}
-
-// Linux XP2 RVA 0x2c49690
-bool Bonuses::GetIgnoreStrategicResourceLevied() const {
-    return player.modifiers.ignore_strategic_resource_levied > 0;
 }
 
 // Linux XP2 RVA 0x2423c00

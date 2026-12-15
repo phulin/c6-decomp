@@ -29,7 +29,7 @@ struct UnitManager {
     bool no_foreign_heal = false, no_neutral_heal = false;
     Id extra_build = 0, extra_spread = 0, upgrade_on_conquest = 0;
     Id& embarked_modifier = owner.embarked_modifier;
-    Id wall_attack = 0;
+    Id& wall_attack = owner.wall_attack;
     Id& upgrade_cost_q8 = owner.upgrade_cost_q8;
     std::vector<Id> fuel_demands{}, embark_passes{};
     std::vector<Id>& extra_build_by_type = owner.extra_build_by_type;
@@ -51,7 +51,6 @@ struct UnitManager {
                std::size_t promotion_classes, FormationUnlock corps = {}, FormationUnlock army = {});
     void InitializeResourceCosts();
     static UnitManager& ForPlayer(const StartingGrants&, Id owner);
-    void ChangeEnableWallAttackWholeGame(Id delta);
     void SetBannedProductionYield(PurchaseYield yield);
     void ChangeFreePass(Id type);
     void RemoveFreePass(Id type);

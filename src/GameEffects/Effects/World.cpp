@@ -15,7 +15,6 @@
 #include "GameEffects/Effects/AdjustGameRealismSetting.hpp"
 #include "GameEffects/Effects/ActivateVolcanoes.hpp"
 #include "GameEffects/Effects/AdjustPlayerValidUnitBuild.hpp"
-#include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame.hpp"
 #include "GameEffects/Effects/AdjustPlayerBanUnitProductionYield.hpp"
 #include "GameEffects/Effects/World.hpp"
 #include "GameEffects/Effects/AssignPlayerProperty.hpp"
@@ -25,7 +24,6 @@
 #include "GameEffects/Effects/CityGrantHero.hpp"
 #include "GameEffects/Effects/PlayerDiscoverHero.hpp"
 #include "GameEffects/Effects/AdjustGameProperty.hpp"
-#include "GameEffects/Effects/AdjustNeutralizeIndefinitely.hpp"
 #include "GameEffects/Effects/GrantYieldPerResourceTypeInCity.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Effects/AdjustPlayerImprovedRouteLevel.hpp"
@@ -107,8 +105,6 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::ActivateVolcanoes>(*this); });
     if (name == GameEffects::Effects::AdjustGameRealismSetting::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameRealismSetting>(*this); });
-    if (name == GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerBanUnitProductionYield::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerBanUnitProductionYield>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerValidUnitBuild::GetTypeName())
@@ -119,8 +115,6 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustGameProperty>(*this); });
     if (name == GameEffects::Effects::AssignGameProperty::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AssignGameProperty>(*this); });
-    if (name == GameEffects::Effects::AdjustNeutralizeIndefinitely::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustNeutralizeIndefinitely>(*this); });
     if (name == GameEffects::Effects::GrantYieldPerResourceTypeInCity::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::GrantYieldPerResourceTypeInCity>(*this); });
     if (name == GameEffects::Effects::TriggerGameMechanic::GetTypeName())

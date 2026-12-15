@@ -22,7 +22,19 @@ KEYS = {
     "AdjustPlayerReligiousTourismReduction": "Modifier",
     "AdjustReligionBuildingDiscount": "Discount",
 }
+BOOLEAN_COUNTERS = {
+    "AdjustAddAmenityPerAdjacentLuxury": ("AddAmenity", False),
+    "AdjustCityAlwaysLoyal": ("AlwaysLoyal", False),
+    "AdjustForbidLandRoute": ("Domestic", False),
+    "AdjustNeutralizeIndefinitely": ("Neutralize", False),
+    "AdjustNoFreshWaterHousing": ("NoHousing", False),
+    "AdjustPlayerPreventHarvestResource": ("Enable", False),
+    "AdjustPlayerSkipFreeCityStepModifier": ("Skip", False),
+    "AdjustUnitEnableWallAttackWholeGame": ("Enable", False),
+    "AdjustUnitIgnoreStrategicResourceLevied": ("Ignore", False),
+}
 BOOLEAN_KEYS = {
+    **BOOLEAN_COUNTERS,
     "AdjustCitiesFreshWaterBonus": ("HasBonus", False),
     "AdjustCityCanPurchaseDistricts": ("CanPurchase", False),
     "AdjustCityReligionIgnoreCombat": ("Enable", False),
@@ -188,6 +200,9 @@ def boolean_pair(native, layout, methods, source, field):
     subject = layout["bases"][0]["name"].removeprefix(NS).removesuffix("Effect")
     init = re.search(r"bool " + name + r"::Initialize\(.*?\{([^}]+)\}", source, re.S)
     require(init and f'{field} = args.GetBooleanValue("{key}", {str(default).lower()});' in init[1], name)
+    if name in BOOLEAN_COUNTERS:
+        boolean_counter(native, methods, name, subject, source, field)
+        return
     calls = None
     for method, invert in (("Apply", ""), ("Remove", "!")):
         body = native.body(methods[method])
@@ -203,6 +218,69 @@ def boolean_pair(native, layout, methods, source, field):
         access = "." if subject == "City" else "->"
         statement = f"{subject.lower()}->Edit{editor[1]}(){access}{setter[1]}({invert}{field});"
         require(f"bool {name}::{method}({subject}Reference {subject.lower()}) {{\n    {statement}\n    return true;" in source, name)
+
+
+def boolean_counter(native, methods, name, subject, source, field):
+    tail = ("mov al,0x1", "pop rbx", "ret")
+    for remove, method in enumerate(("Apply", "Remove")):
+        address = int(methods[method], 16)
+        body = native.body(methods[method])
+        header = f"bool {name}::{method}({subject}Reference {subject.lower()}) {{"
+        require(header in source, name)
+        host = source.split(header)[1].split("\n}")[0]
+        require(host.endswith("return true;"), name)
+        load = ("push rbx", "mov bl,BYTE PTR [rdi+0x8]", "mov rdi,rsi")
+        if name == "AdjustCityAlwaysLoyal":
+            negate = ("neg esi",) if remove else ()
+            flag = "-" + field if remove else field
+            require(f"EditCulturalIdentity().ChangeCountAlwaysLoyalFlags(*city->districts.world->identities, {flag});" in host, name)
+            require(body == (*SAVE, "mov rdi,rsi", "call 1f0cbe0 <GameCore::City::Instance::EditCulturalIdentity()@plt>",
+                             "movzx esi,BYTE PTR [rbx+0x8]", *negate, "mov rdi,rax",
+                             "call 1ebe1f0 <GameCore::City::CulturalIdentity::ChangeCountAlwaysLoyalFlags(int)@plt>",
+                             *tail), name)
+        elif name == "AdjustForbidLandRoute":
+            op, domestic, foreign = (("Add", "1e41520", "1f66740"), ("Remove", "1ee4530", "1e1a310"))[remove]
+            dest = f"<GameCore::Player::Trade::{op}ForbidLandRoute"
+            require("player->EditTrade()" in host and f"if ({field}) trade->{op}ForbidLandRouteDomestic();" in host and
+                    f"else trade->{op}ForbidLandRouteInternational();" in host, name)
+            require(body == (*load, "call 1e6dc60 <GameCore::Player::Instance::EditTrade()@plt>", "mov rdi,rax",
+                             "cmp bl,0x0", f"je {address + 27:x}", f"call {domestic} {dest}Domestic()@plt>",
+                             f"jmp {address + 32:x}", f"call {foreign} {dest}International()@plt>", *tail), name)
+        elif name == "AdjustNeutralizeIndefinitely":
+            edit = ("mov rbx,rdi", "mov rdi,rsi", "call 1fb0810 <GameCore::Player::Instance::GetID() const@plt>",
+                    "mov edi,eax", "call 1f02000 <GameCore::Player::Governors::Edit(GameCore::PlayerTypes)@plt>")
+            delta = -1 if remove else 1
+            neutralize = "governors->NeutralizeGovernor(nullptr, -1);"
+            update = f"governors->ChangeNeutralizedIndefinitely({delta});"
+            require("Governors::Edit(*player->game->components->ActiveManager(), player->GetID())" in host and
+                    f"if ({field})" in host and update in host and
+                    (neutralize not in host if remove else 0 <= host.find(neutralize) < host.index(update)), name)
+            change = "call 1e159e0 <GameCore::Player::Governors::ChangeNeutralizedIndefinitely(int)@plt>"
+            if remove:
+                require(body == ("push rbx", *edit, "cmp BYTE PTR [rbx+0x8],0x0", "je 23a56f6",
+                                 "mov esi,0xffffffff", "mov rdi,rax", change, *tail), name)
+            else:
+                require(body == ("push r14", "push rbx", "push rax", *edit, "mov r14,rax",
+                                 "cmp BYTE PTR [rbx+0x8],0x0", "je 23a56bb", "xor esi,esi", "mov edx,0xffffffff",
+                                 "mov rdi,r14", "call 1efec10 <GameCore::Player::Governors::NeutralizeGovernor(GameCore::Governor::Instance*, int)@plt>",
+                                 "mov esi,0x1", "mov rdi,r14", change, "mov al,0x1", "add rsp,0x8",
+                                 "pop rbx", "pop r14", "ret"), name)
+        else:
+            yes, no = ("0xffffffff", "0x1") if remove else ("0x1", "0xffffffff")
+            if name == "AdjustUnitIgnoreStrategicResourceLevied":
+                prefix = ("push rax", "mov rax,rsi", "cmp BYTE PTR [rdi+0x8],0x0")
+                offset = 17
+                tail = ("mov al,0x1", "pop rcx", "ret")
+            else:
+                editor = re.fullmatch(rf"call \w+ <GameCore::{subject}::Instance::(Edit\w+)\(\)@plt>", body[3])
+                require(editor and editor[1] + "()" in host, name)
+                prefix = (*load, body[3], "cmp bl,0x0")
+                offset = 24
+            change = re.fullmatch(rf"call \w+ <GameCore::{subject}::\w+::(Change\w+)\(int\)@plt>", body[-4])
+            delta = "-1 : 1" if remove else "1 : -1"
+            require(change and f"{change[1]}({field} ? {delta});" in host and
+                    body == (*prefix, f"je {address + offset:x}", "mov esi," + yes, f"jmp {address + offset + 5:x}",
+                             "mov esi," + no, "mov rdi,rax", body[-4], *tail), name)
 
 
 GOVERNOR_CHANGES = {
@@ -336,7 +414,7 @@ def check(discover):
             district == 6 and standard + district == len(layouts) - len(booleans) - 5 - len(CITY_COUNTERS) - len(GOVERNOR_CHANGES),
             "scalar effect coverage")
     verify_amounts(native, layouts, {row["header"] for row in records.values()})
-    print(f"Verified {len(booleans)} Boolean setter, {district} district and {standard} editor/counter pairs plus city counters, governor points, six governor effects, entertainment and growth")
+    print(f"Verified {len(booleans)} Boolean, {district} district and {standard} editor/counter pairs plus city counters, governor points, six governor effects, entertainment and growth")
 
 
 if __name__ == "__main__":

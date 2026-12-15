@@ -2,7 +2,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "Database/Sqlite.hpp"
-#include "AmountEffectFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 
 #include <stdexcept>
@@ -39,8 +39,21 @@ void stockOwnerEffects(sqlite3* db) {
                       'MODIFIER_CITY_ADJUST_CAN_PURCHASE_DISTRICTS',0,0,0,0,NULL,NULL,NULL,NULL);
         INSERT INTO ModifierArguments VALUES ('CONTRACTOR_ENABLE_DISTRICT_PURCHASE',
                                               'CanPurchase','1','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO Types VALUES ('MODIFIER_PLAYER_ADJUST_PREVENT_HARVEST_RESOURCE', -1058904931),
+                                 ('EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE', -511602605),
+                                 ('MODIFIER_PLAYER_ADJUST_SKIP_FREE_CITY_STEP', -1458255567),
+                                 ('EFFECT_ADJUST_PLAYER_SKIP_FREE_CITY_STEP', -2025733739);
+        INSERT INTO DynamicModifiers VALUES ('MODIFIER_PLAYER_ADJUST_PREVENT_HARVEST_RESOURCE',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_PLAYER_PREVENT_HARVEST_RESOURCE'),
+                                            ('MODIFIER_PLAYER_ADJUST_SKIP_FREE_CITY_STEP',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_PLAYER_SKIP_FREE_CITY_STEP');
+        INSERT INTO Modifiers VALUES ('TRAIT_MAORI_PREVENT_HARVEST',
+                      'MODIFIER_PLAYER_ADJUST_PREVENT_HARVEST_RESOURCE',0,0,0,0,NULL,NULL,NULL,NULL),
+                     ('SKIP_FREE_CITY','MODIFIER_PLAYER_ADJUST_SKIP_FREE_CITY_STEP',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES ('TRAIT_MAORI_PREVENT_HARVEST','Enable','1','ARGTYPE_IDENTITY',NULL,NULL),
+                                             ('SKIP_FREE_CITY','Skip','1','ARGTYPE_IDENTITY',NULL,NULL);
     )", nullptr, nullptr, nullptr), "stock owner effect rows");
-    auto fixture = std::make_unique<Simulation::Test::CityProductionFixture>();
+    auto fixture = std::make_unique<Simulation::Test::PlayerAmountFixture>();
     fixture->catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db);
     auto& game = fixture->effects;
     game.Initialize();
@@ -85,6 +98,25 @@ void stockOwnerEffects(sqlite3* db) {
     permission.modifier.reset();
     check(dirty && !gold.CanPurchaseDistricts() && city->GetOwnedModifiers().empty(),
           "last release edits city gold and removes the grant");
+
+    auto& loyalty = fixture->transfers.loyalty.emplace_back();
+    loyalty.id = 0;
+    auto player = fixture->objects.MakeObject(&fixture->game.players[0]);
+    auto harvest = system.AttachModifier(player, "TRAIT_MAORI_PREVENT_HARVEST", true);
+    auto skip = system.AttachModifier(player, "SKIP_FREE_CITY", true);
+    check(!harvest.code && harvest.modifier && !skip.code && skip.modifier &&
+          fixture->resources.IsPreventHarvestResource() && loyalty.GetSkipFreeCityStep(),
+          "stock owner modifiers resolve the player resource and loyalty editors");
+    system.ClearModifier(skip.modifier);
+    system.ClearModifier(harvest.modifier);
+    check(fixture->resources.IsPreventHarvestResource() && loyalty.GetSkipFreeCityStep(),
+          "retained player modifiers stay active");
+    skip.modifier.reset();
+    check(!loyalty.GetSkipFreeCityStep() && fixture->resources.IsPreventHarvestResource(),
+          "releasing Skip preserves the harvest ban");
+    harvest.modifier.reset();
+    check(!fixture->resources.IsPreventHarvestResource() && player->GetOwnedModifiers().empty(),
+          "last release lifts the harvest ban");
 }
 
 void catalog() {

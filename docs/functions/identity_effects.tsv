@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x23a2900	GameEffects::Effects::AdjustCityAlwaysLoyal::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Resolved effect arguments
-0x23a2960	GameEffects::Effects::AdjustCityAlwaysLoyal::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Event subscribers supplied
-0x23a2980	GameEffects::Effects::AdjustCityAlwaysLoyal::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Event subscribers supplied
+0x23a2900	GameEffects::Effects::AdjustCityAlwaysLoyal::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	EffectParameters via ArgumentProcessor. XP2 AlwaysLoyal defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x23a2960	GameEffects::Effects::AdjustCityAlwaysLoyal::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Add the zero-extended flag. Recalculate even at zero. Requires the live placement loyalty context.
+0x23a2980	GameEffects::Effects::AdjustCityAlwaysLoyal::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Negate the zero-extended flag. Recalculate even at zero. Requires the live placement loyalty context.
 0x23a3010	GameEffects::Effects::AdjustCityIdentityPerCitizen::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
 0x23a30a0	GameEffects::Effects::AdjustCityIdentityPerCitizen::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
 0x23a30e0	GameEffects::Effects::AdjustCityIdentityPerCitizen::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
@@ -46,7 +46,7 @@ rva	implementation	test	status	limits
 0x23d26d0	GameEffects::Effects::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
 0x23d26e0	GameEffects::Effects::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
 0x23d2700	GameEffects::Effects::AdjustPlayerAlwaysLoyalCoastalHomeContinent::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
-0x23d5050	GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	Resolved effect arguments
-0x23d50b0	GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
-0x23d50e0	GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags	implemented	-
-0x2877ea0	Simulation::Identity::ChangeCountAlwaysLoyalFlags	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Event subscribers supplied
+0x23d5050	GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	EffectParameters via ArgumentProcessor. XP2 Skip defaults false. Key bytes and default checked by tools/amount_effects.py.
+0x23d50b0	GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	True passes +1 and false passes -1. EditCulturalIdentity changes the serialized player stack used by GetPotentialTransferPlayer. Requires the transfer roster.
+0x23d50e0	GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestTransferFlags, tests/GameEffects/Instance.cpp stockOwnerEffects	implemented	True passes -1 and false passes +1. EditCulturalIdentity changes the serialized player stack used by GetPotentialTransferPlayer. Requires the transfer roster.
+0x2877ea0	GameCore::City::CulturalIdentity::ChangeCountAlwaysLoyalFlags	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Mark the archived count dirty before recalculating conversion trends. Host supplies the placement identity context.

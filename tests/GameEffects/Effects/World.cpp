@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/Policy.hpp"
@@ -322,14 +323,18 @@ void unit_production() {
     PlayerPromotions promotions{f.gameplay, 5, {}, {}};
     init::UnitManager manager{roster.grants, training, promotions};
     manager.parent = &f.game.players[0];
+    GameEffects::Instance effects{f.objects.pool};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGame> walls;
+    auto enable = walls.Create({effects, std::make_shared<DefinitionRef>(definition({{"Enable", "true"}})), f.world});
+    auto disable = walls.Create({effects, std::make_shared<DefinitionRef>(definition()), f.world});
+    check(enable && disable && !enable->Apply(f.invalid, 0) && !disable->Remove(f.invalid, 0) &&
+          disable->Apply(f.player, 0) && manager.wall_attack == -1 &&
+          enable->Apply(f.player, 0) && manager.wall_attack == 0 && enable->Apply(f.player, 1) &&
+          manager.wall_attack == 1 && roster.grants.wall_attack == 1 &&
+          enable->Remove(f.player, 1) && enable->Remove(f.player, 0) &&
+          manager.wall_attack == -1 && disable->Remove(f.player, 0) && !manager.wall_attack,
+          "signed whole-game enable count before unit manager installation");
     roster.grants.unit_manager = &manager;
-    auto walls = f.bindings.Factory(16, "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME").value();
-    auto enable = walls.create(definition({{"Enable", "true"}}), f.world);
-    auto disable = walls.create(definition(), f.world);
-    check(!enable->apply(f.invalid, 0) && disable->apply(f.player, 0) && manager.wall_attack == -1 &&
-          enable->apply(f.player, 0) && manager.wall_attack == 0 && disable->remove(f.player, 0) &&
-          manager.wall_attack == 1 && enable->remove(f.player, 0) && !manager.wall_attack,
-          "signed whole-game enable count");
 
     std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"};
     f.bindings.yield_types = yields;

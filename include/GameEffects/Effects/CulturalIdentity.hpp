@@ -6,12 +6,6 @@
 
 #include "GameCore/City/CulturalIdentity.hpp"
 
-namespace Simulation::Identity {
-
-void ChangeCountAlwaysLoyalFlags(GameCore::City::CulturalIdentity&, const Context&, Int delta);
-
-}
-
 namespace GameEffects::Effects {
 
 // The host resolves numeric effect arguments into signed Q8 before Initialize.
@@ -90,18 +84,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2438040
-struct AdjustPlayerSkipFreeCityStepModifier {
-    bool skip = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Player::CulturalIdentity& player) const;
-    bool Remove(GameCore::Player::CulturalIdentity& player) const;
+// Linux XP2 RVA 0x2438040 0x26051a0
+struct AdjustPlayerSkipFreeCityStepModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26051a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_Skip;
 };
 
 // Linux XP2 RVA 0x2437c40
@@ -147,18 +142,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24359f0
-struct AdjustCityAlwaysLoyal {
-    bool always_loyal = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const;
-    bool Remove(GameCore::City::CulturalIdentity& city, const Simulation::Identity::Context& w) const;
+// Linux XP2 RVA 0x24359f0 0x2577cb0
+struct AdjustCityAlwaysLoyal : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2577cb0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool b_AlwaysLoyal;
 };
 
 // Linux XP2 RVA 0x2435af0

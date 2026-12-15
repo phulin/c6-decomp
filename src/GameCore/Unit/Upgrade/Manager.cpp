@@ -207,7 +207,7 @@ bool Manager::CanUpgrade(const Simulation::UnitUpgrade::Unit* unit, bool visible
     if (!row || row->strategic_resource == -1 || ignore_strategic) return valid;
     const auto* queue = Queue(lifetime.world, plot);
     if (!queue || !row->resource_cost || queue->CanIgnoreStrategicResourceRequirements() ||
-        (Simulation::PlayerEffects::Bonuses{live.grants.game.players.at(unit->owner)}.GetIgnoreStrategicResourceLevied() &&
+        (live.grants.game.players.at(unit->owner).GetIgnoreStrategicResourceLevied() &&
          unit->levied)) return valid;
     const Simulation::UnitUpgrade::Id resource = row->strategic_resource;
     const Simulation::UnitUpgrade::Id available = Resources().GetResourceAmount(resource, Simulation::ResourceOwnership::Owned, true);
@@ -457,7 +457,7 @@ Simulation::UnitUpgrade::Unit* Manager::StartXP2(Simulation::UnitUpgrade::Unit& 
         if (row && row->strategic_resource != -1) {
             const auto* queue = Queue(lifetime.world, Plot(*next));
             if (queue && !queue->CanIgnoreStrategicResourceRequirements() &&
-                !(Simulation::PlayerEffects::Bonuses{live.grants.game.players.at(old.owner)}.GetIgnoreStrategicResourceLevied() &&
+                !(live.grants.game.players.at(old.owner).GetIgnoreStrategicResourceLevied() &&
                   levied)) {
                 const Simulation::UnitUpgrade::Id resource = row->strategic_resource;
                 const Simulation::UnitUpgrade::Id cost = GetUpgradeResourceCost(old);

@@ -700,6 +700,8 @@ struct Instance : Simulation::Initialization::StartingValues {
     [[nodiscard]] Simulation::FoundCity::Player* EditCities();
     [[nodiscard]] const Simulation::Initialization::GrantPlayer* GetUnits() const;
     [[nodiscard]] Simulation::Initialization::GrantPlayer* EditUnits();
+    void ChangeIgnoreStrategicResourceLevied(int amount);
+    [[nodiscard]] bool GetIgnoreStrategicResourceLevied() const;
     using Formations = GameCore::Player::Formations;
     [[nodiscard]] const Formations* GetFormations() const;
     [[nodiscard]] Formations* EditFormations();

@@ -73,15 +73,20 @@ void route_limits() {
     auto& player = game.players[0];
     Simulation::Modifiers::ModifierArguments values;
     GameEffects::ArgumentProcessor args(values, {});
-    GameEffects::Effects::AdjustForbidLandRoute international, domestic;
-    check(international.Initialize(args) && international.SupportsRemove() && international.Apply(player) &&
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.trade.emplace(game, 0);
+    using Limit = GameEffects::Effects::AdjustForbidLandRoute;
+    auto international = Simulation::Test::CreateAmount<Limit>(live, nullptr);
+    auto domestic = Simulation::Test::CreateAmount<Limit>(live, "true", "Domestic");
+    check(international->SupportsRemove() && international->Apply(live.recipient, 0) &&
           game.IsLandRouteAllowed(0, {0, 0}) && !game.IsLandRouteAllowed(0, {1, 0}),
           "missing Domestic restricts only foreign destinations");
-    values.emplace_back("Domestic", "true");
-    check(domestic.Initialize(args) && domestic.Apply(player) && domestic.Apply(player) &&
-          domestic.Remove(player) && international.Remove(player) &&
-          !game.IsLandRouteAllowed(0, {0, 0}) && game.IsLandRouteAllowed(0, {1, 0}) &&
-          domestic.Remove(player) && game.IsLandRouteAllowed(0, {0, 0}), "independent land restriction stacks");
+    check(domestic->Apply(live.recipient, 0) && domestic->Apply(live.recipient, 1) &&
+          domestic->Remove(live.recipient, 1) && !game.IsLandRouteAllowed(0, {0, 0}) &&
+          !game.IsLandRouteAllowed(0, {1, 0}) && domestic->Remove(live.recipient, 0) &&
+          game.IsLandRouteAllowed(0, {0, 0}) && !game.IsLandRouteAllowed(0, {1, 0}) &&
+          international->Remove(live.recipient, 0) && game.IsLandRouteAllowed(0, {1, 0}),
+          "independent land restriction stacks");
 
     game.water_refuel = 6;
     std::vector<Int> reports;
@@ -434,8 +439,6 @@ int main() {
 // XP2 test 0x247d6d0 AdjustCityYieldFromForeignTradeRoutesPassingThrough::AdjustCityYieldFromForeignTradeRoutesPassingThrough
 
 // XP2 test 0x247ed20 AdjustCityYieldPerMajorTradePartner::AdjustCityYieldPerMajorTradePartner
-
-// XP2 test 0x248aa60 AdjustForbidLandRoute::AdjustForbidLandRoute
 
 // XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
 

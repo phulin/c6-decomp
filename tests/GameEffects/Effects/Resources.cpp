@@ -142,14 +142,23 @@ void harvest_effects() {
     f.builder.players[0].stock = &player;
     player.ChangePreventHarvestResource(-1);
     check(!player.IsPreventHarvestResource(), "a negative restriction permits harvesting");
-    GameEffects::Effects::AdjustPlayerPreventHarvestResource block, allow;
-    check(block.Initialize({.enable = true}) && allow.Initialize({}) && block.Apply(player) &&
-          !player.IsPreventHarvestResource() && block.Apply(player) && player.IsPreventHarvestResource() &&
+    GameCore::Player::Influence influence;
+    PlayerUpkeep upkeep{f.techs, f.roster.grants.techs, f.roster.grants.treasury, f.culture,
+                        f.roster.grants.culture, influence, player};
+    f.roster.manager.upkeep = &upkeep;
+    f.game.players[0].id = 0;
+    auto recipient = f.objects.MakeObject(&f.game.players[0]);
+    using Ban = GameEffects::Effects::AdjustPlayerPreventHarvestResource;
+    auto block = Test::CreateAmount<Ban>(f, "true", "Enable");
+    auto allow = Test::CreateAmount<Ban>(f, nullptr);
+    check(block->Apply(recipient, 0) && !player.IsPreventHarvestResource() &&
+          block->Apply(recipient, 1) && player.IsPreventHarvestResource() &&
           !harvest.CanPlayerHarvestResource(f.p, 0, true, true) &&
           !f.world.CanPlayerHarvestResource(f.p, 0, true, true), "stacked prohibition before preview");
-    check(allow.Apply(player) && harvest.CanPlayerHarvestResource(f.p, 0, true, true) &&
-          allow.Remove(player) && player.IsPreventHarvestResource() && block.Remove(player) &&
-          !player.IsPreventHarvestResource(), "false Enable subtracts a count and removal restores it");
+    check(allow->Apply(recipient, 0) && harvest.CanPlayerHarvestResource(f.p, 0, true, true) &&
+          allow->Remove(recipient, 0) && player.IsPreventHarvestResource() && block->Remove(recipient, 1) &&
+          !player.IsPreventHarvestResource() && block->Remove(recipient, 0) &&
+          harvest.CanPlayerHarvestResource(f.p, 0, true, true), "false Enable subtracts and removal restores");
     auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityResourceHarvestBonus>(f, "25.00390625");
     check(effect->Apply(f.subject, 0) &&
           harvest.CalculateHarvestYield(20, 0, *f.p) == 25 && effect->Remove(f.subject, 0) &&
@@ -382,8 +391,6 @@ int main() {
 // XP2 test 0x25ffad0 AdjustPlayerFreeResourceImportExtraction::AdjustPlayerFreeResourceImportExtraction
 
 // XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
-
-// XP2 test 0x2602070 AdjustPlayerPreventHarvestResource::AdjustPlayerPreventHarvestResource
 
 // XP2 test 0x2602b60 AdjustPlayerResourceAccumulationModifier::AdjustPlayerResourceAccumulationModifier
 
