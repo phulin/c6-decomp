@@ -1,8 +1,6 @@
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
-#include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -73,29 +71,6 @@ void Manager::Reset() {
 }
 
 } // namespace GameCore::Unit::Upgrade
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23d5f10
-bool AdjustPlayerUnitUpgradeResourceCostDiscount::Initialize(const EffectParameters& parameters) {
-    ArgumentProcessor args(parameters);
-    m_iCostDiscount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
-    return true;
-}
-
-// Linux XP2 RVA 0x23d5f90
-bool AdjustPlayerUnitUpgradeResourceCostDiscount::Apply(PlayerReference player) {
-    player->EditUnits()->ChangeUpgradeCostModifier(m_iCostDiscount);
-    return true;
-}
-
-// Linux XP2 RVA 0x23d5fb0
-bool AdjustPlayerUnitUpgradeResourceCostDiscount::Remove(PlayerReference player) {
-    player->EditUnits()->ChangeUpgradeCostModifier(static_cast<int>(0u - m_iCostDiscount));
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation::UnitUpgrade {
 
@@ -685,21 +660,3 @@ void Manager::Destruct() {
 }
 
 } // namespace GameCore::Unit::Upgrade
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23d5ea0
-const char* AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_RESOURCE_COST_DISCOUNT"; }
-
-// Linux XP2 RVA 0x23d5eb0
-void AdjustPlayerUnitUpgradeResourceCostDiscount::GetTypeInfo(GameEffects::TypeInfo& info) {
-    info.CommonName("AdjustPlayerUnitUpgradeResourceCostDiscount");
-    info.SubjectInterface<GameEffects::IUnitInterface>();
-    info.Description("Game Effect for adjusting the strategic resource cost for unit upgrades");
-    info.Argument("Amount")
-        .Description("The integer percent value of discount on strategic resources required for unit upgrades")
-        .ArgumentType("int")
-        .DefaultValue(nullptr);
-}
-
-} // namespace GameEffects::Effects

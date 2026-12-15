@@ -8,11 +8,11 @@ rva	implementation	test	status	limits
 0x2355410	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
 0x2355490	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	-
 0x23554b0	GameEffects::Effects::AdjustUnitAttackExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
-0x2355690	GameEffects::Effects::AdjustUnitBuildCharges::Initialize	tests/GameCore/Unit/Progression.cpp charges	implemented	Resolved arguments and retained owner query. Builder fallback uses live definition table.
-0x23557d0	GameEffects::Effects::AdjustUnitBuildCharges::AttachModifier	tests/GameCore/Unit/Progression.cpp charges	implemented	Modifier interface and player resolved by owner query.
-0x2355830	GameEffects::Effects::AdjustUnitBuildCharges::DetachModifier	tests/GameCore/Unit/Progression.cpp charges	implemented	Modifier interface and player resolved by owner query.
-0x23558b0	GameEffects::Effects::AdjustUnitBuildCharges::Apply	tests/GameCore/Unit/Progression.cpp charges	implemented	Bound charge reports and delayed death manager.
-0x2355900	GameEffects::Effects::AdjustUnitBuildCharges::Remove	tests/GameCore/Unit/Progression.cpp charges	implemented	Bound charge reports and delayed death manager.
+0x2355690	GameEffects::Effects::AdjustUnitBuildCharges::Initialize	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Resolved arguments and retained owner query. Builder fallback uses live definition table.
+0x23557d0	GameEffects::Effects::AdjustUnitBuildCharges::AttachModifier	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Modifier interface and player resolved by owner query.
+0x2355830	GameEffects::Effects::AdjustUnitBuildCharges::DetachModifier	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Modifier interface and player resolved by owner query.
+0x23558b0	GameEffects::Effects::AdjustUnitBuildCharges::Apply	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Bound charge reports and delayed death manager.
+0x2355900	GameEffects::Effects::AdjustUnitBuildCharges::Remove	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Bound charge reports and delayed death manager.
 0x23574b0	GameEffects::Effects::AdjustUnitExperienceLevel::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
 0x2357530	GameEffects::Effects::AdjustUnitExperienceLevel::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Nullable unit experience view. Report listener supplied.
 0x2357580	GameEffects::Effects::AdjustUnitExperienceLevel::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
@@ -43,14 +43,14 @@ rva	implementation	test	status	limits
 0x2369930	GameEffects::Effects::GrantAbility::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
 0x23699a0	GameEffects::Effects::GrantAbility::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
 0x23699c0	GameEffects::Effects::GrantAbility::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Owner-specific ability store and definitions.
-0x236c7c0	GameEffects::Effects::GrantPromotion::Initialize	tests/GameCore/Unit/Progression.cpp promotions	implemented	Resolved promotion indices in argument order, up to 32.
-0x236c890	GameEffects::Effects::GrantPromotion::Apply	tests/GameCore/Unit/Progression.cpp promotions	implemented	Bound promotion definitions and experience.
-0x236c900	GameEffects::Effects::GrantPromotion::Remove	tests/GameCore/Unit/Progression.cpp promotions	implemented	-
-0x236c910	GameEffects::Effects::GrantPromotion::SupportsRemove	tests/GameCore/Unit/Progression.cpp promotions	implemented	-
-0x236e960	GameEffects::Effects::GrantUnitWithExperience::Initialize	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	Resolved effect arguments.
-0x236ea50	GameEffects::Effects::GrantUnitWithExperience::Apply	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	Bind the source owner’s stats, unit experience store, map and creation signal. Missing plot treated as invalid.
-0x236ebb0	GameEffects::Effects::GrantUnitWithExperience::Remove	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	-
-0x236ebc0	GameEffects::Effects::GrantUnitWithExperience::SupportsRemove	tests/GameCore/Unit/Progression.cpp grant_unit	implemented	-
+0x236c7c0	GameEffects::Effects::GrantPromotion::Initialize	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	Resolved promotion indices in argument order, up to 32.
+0x236c890	GameEffects::Effects::GrantPromotion::Apply	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	Bound promotion definitions and experience.
+0x236c900	GameEffects::Effects::GrantPromotion::Remove	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	-
+0x236c910	GameEffects::Effects::GrantPromotion::SupportsRemove	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	-
+0x236e960	GameEffects::Effects::GrantUnitWithExperience::Initialize	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	Resolved effect arguments.
+0x236ea50	GameEffects::Effects::GrantUnitWithExperience::Apply	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	Bind the source owner’s stats, unit experience store, map and creation signal. Missing plot treated as invalid.
+0x236ebb0	GameEffects::Effects::GrantUnitWithExperience::Remove	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	-
+0x236ebc0	GameEffects::Effects::GrantUnitWithExperience::SupportsRemove	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	-
 0x23a41b0	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
 0x23a42e0	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x23a4310	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-

@@ -830,31 +830,6 @@ bool Promote::GetResults(const Simulation::UnitCommands::Actor& actor, const Com
 
 } // namespace GameCore::Unit::Commands
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235a860
-bool AdjustUnitPromoteNoFinishMoves::Initialize(std::optional<bool> no_finish_moves) {
-    enabled = no_finish_moves.value_or(false);
-    return true;
-}
-
-// Linux XP2 RVA 0x235a8c0
-bool AdjustUnitPromoteNoFinishMoves::Apply(GameCore::Unit::Experience& xp) const {
-    xp.ChangePromoteNoFinishMoves(enabled ? 1 : -1);
-    return true;
-}
-
-// Linux XP2 RVA 0x235a8f0
-bool AdjustUnitPromoteNoFinishMoves::Remove(GameCore::Unit::Experience& xp) const {
-    xp.ChangePromoteNoFinishMoves(enabled ? -1 : 1);
-    return true;
-}
-
-// Linux XP2 RVA 0x235a920
-bool AdjustUnitPromoteNoFinishMoves::SupportsRemove() const { return true; }
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::UnitCommands {
 
 // Linux XP2 RVA 0x2d90160
@@ -3425,28 +3400,3 @@ void Manager::Destruct() {
 }
 
 } // namespace GameCore::XP2::Unit::Commands
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235a840
-const char* AdjustUnitPromoteNoFinishMoves::GetTypeName() { return "EFFECT_ADJUST_UNIT_PROMOTE_NO_FINISH_MOVES"; }
-
-// Linux XP2 RVA 0x235a850
-void AdjustUnitPromoteNoFinishMoves::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c5f50
-void AdjustUnitPromoteNoFinishMoves::Construct() {
-    /* XP2 assembly
-    0x24c5f50: push   rbx
-    0x24c5f51: mov    rbx,rdi
-    0x24c5f54: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c5f59: mov    rax,QWORD PTR [rip+0x164c8a8]        # 3b12808 <vtable for GameEffects::Effects::AdjustUnitPromoteNoFinishMoves+0xce3e0>
-    0x24c5f60: add    rax,0x10
-    0x24c5f64: mov    QWORD PTR [rbx],rax
-    0x24c5f67: pop    rbx
-    0x24c5f68: ret
-    */
-    ::xp2::unimplemented(0x24c5f50);
-}
-
-} // namespace GameEffects::Effects

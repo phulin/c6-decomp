@@ -120,25 +120,6 @@ struct Actor;
 
 }
 
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2433570
-struct AdjustUnitPromoteNoFinishMoves {
-    bool enabled = false;
-    bool Initialize(std::optional<bool> no_finish_moves);
-    bool Apply(GameCore::Unit::Experience&) const;
-    bool Remove(GameCore::Unit::Experience&) const;
-    [[nodiscard]] bool SupportsRemove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c5f50
-    static void Construct();
-};
-
-} // namespace GameEffects::Effects
-
 namespace Simulation::UnitCommands {
 
 // Resolve the operation queue, turn and movement state for an AI upgrade or dismissal.

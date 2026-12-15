@@ -11,6 +11,7 @@
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameEffects/Effects/UnitProgression.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"

@@ -1,5 +1,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameEffects/Effects/UnitProgression.hpp"
 
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -848,5 +849,3 @@ int main() {
 // XP2 test 0x2d7be40 Manager::CreateComponent
 // XP2 test 0x2d7beb0 Manager::Manager
 // XP2 test 0x2d7c030 Manager::~Manager
-
-// XP2 test 0x24c5f50 AdjustUnitPromoteNoFinishMoves::AdjustUnitPromoteNoFinishMoves

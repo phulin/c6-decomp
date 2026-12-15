@@ -250,6 +250,8 @@ set_source_files_properties(
     src/GameEffects/Effects/RockBand.cpp
     src/GameEffects/Effects/Tourism.cpp
     src/GameEffects/Effects/Trade.cpp
+    src/GameEffects/Effects/UnitCombat.cpp
+    src/GameEffects/Effects/UnitProgression.cpp
     src/GameEffects/Effects/UnitTeleport.cpp
     src/GameEffects/Effects/Visibility.cpp
     src/GameEffects/Effects/World.cpp
