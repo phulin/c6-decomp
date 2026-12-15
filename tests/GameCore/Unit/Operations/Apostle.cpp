@@ -288,8 +288,9 @@ void requests() {
     g.unchanged_rng();
 
     Scenario h;
-    GameEffects::Effects::AdjustUnitConvertsBarbarians ability;
-    check(ability.Initialize(true) && ability.Apply(h.unit), "grant ability");
+    Test::GrantAmountFixture conversion{h};
+    auto ability = Test::CreateAmount<GameEffects::Effects::AdjustUnitConvertsBarbarians>(conversion, "true", "Converts");
+    check(ability->Apply(conversion.objects.MakeObject(&h.unit), 0), "grant ability");
     auto* victim = h.grants.InitUnit(barbarians, warrior, h.map.GetAdjacentPlot(center, 2)->location);
     check(h.api.CanStart(0, h.unit.id, convert, {}, false), "adjacent only");
     request(h, convert, ops::Result::continued);
@@ -299,7 +300,8 @@ void requests() {
 
     Scenario i;
     i.charges(1);
-    ability.Apply(i.unit);
+    Test::GrantAmountFixture other{i};
+    check(ability->Apply(other.objects.MakeObject(&i.unit), 0), "grant last-charge conversion");
     // A stale slot resolves to null. Its owner still passes CanStart.
     i.grants.occupants.AddUnit({GameCore::PlayerTypes(barbarians), 43, GameCore::Player::ComponentID::UNIT}, center, 0, i.map);
     i.grants.State(barbarians);

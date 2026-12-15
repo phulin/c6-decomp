@@ -1,3 +1,4 @@
+#include "RegisteredEffectFixture.hpp"
 #include "GameEffects/Effects/ReligiousActions.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -124,11 +125,15 @@ void apostle_modifiers() {
           cost->Apply(live.recipient, 1) && p.GetStartInquisitionCharges() == 1 &&
           cost->SupportsRemove() && cost->Remove(live.recipient, 1) && p.GetStartInquisitionCharges() == -1,
           "signed Q8 amount, overwrite and reset");
-    GameEffects::Effects::AdjustUnitConvertsBarbarians effect;
-    check(effect.Initialize() && effect.Apply(u) && !u.religion.IsConvertsBarbarians() &&
-          effect.Remove(u) && u.religion.IsConvertsBarbarians() &&
-          effect.Initialize(true) && effect.Apply(u) && u.religion.IsConvertsBarbarians() &&
-          effect.Remove(u) && !u.religion.IsConvertsBarbarians(), "remove inverts configured value");
+    using Converts = GameEffects::Effects::AdjustUnitConvertsBarbarians;
+    static_assert(sizeof(Converts) == 32);
+    auto target = live.objects.MakeObject(&u);
+    auto source = live.objects.MakeObject(f.game.GetPlayer(0));
+    const auto references = source.use_count();
+    auto effect = Test::RegisteredEffect<Converts>(live, source, {{"Converts", "true"}});
+    check(source.use_count() == references && effect.apply(target, 1) && u.religion.IsConvertsBarbarians() &&
+          effect.remove(target, 1) && !u.religion.IsConvertsBarbarians(), "remove inverts configured value");
+    Test::CheckBoolean<Converts>(live, target, "Converts", false, [&] { return u.religion.IsConvertsBarbarians(); });
     f.unchanged_rng();
 }
 
@@ -138,5 +143,3 @@ int main() {
     modifiers();
     apostle_modifiers();
 }
-
-// XP2 test 0x24b4710 AdjustUnitConvertsBarbarians::AdjustUnitConvertsBarbarians

@@ -498,3 +498,26 @@ The minor selector needs the leader bonus table on the game's unit services.
 Great Person actions require live training or city transfer services.
 Emergency spy capture requires a live emergency and espionage service.
 The checks use computed gameplay fixtures. They do not establish live XP2 parity.
+
+## Trade and religious units
+
+The [16 constructors](functions/trade_religion_dispatch.tsv) use the
+XP2 registration order. Nine trade products keep the raw Q8 amount.
+The four international resource bonuses and the major partner bonus
+apply to the city. Follower and path tile rates apply to the player.
+Both transfers to and from other cities change the destination city's
+trade component and return false. Only the outgoing gift reads Domestic.
+The stock catalog has no dynamic rows for the two local luxury and
+strategic resource bonuses, the partner bonus or either player rate.
+
+Five unit products construct an empty const owner reference and leave it
+empty. Spread charges retain the modifier owner, adjust the player's
+Units counter on attachment and change only units with positive charges.
+Removal reports the new count before requesting delayed death at zero.
+The simulator requires bound reports and a live unit manager for removal.
+
+The one-shot pressure grant retains the emergency owner. It snapshots
+member religions before changing pressure, preserving duplicates even if
+a subscriber changes the roster. The game religion component supplies the
+founder records and ever-alive city order. The registry checks use synthetic
+arguments and live simulator subjects. They do not compare a running XP2 game.

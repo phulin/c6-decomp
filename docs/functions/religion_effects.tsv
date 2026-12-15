@@ -60,26 +60,26 @@ rva	implementation	test	status	limits
 0x2356f90	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Initialize	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	EffectParameters and argument list. Definition lookups use the active catalog.
 0x2357000	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Apply	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	Valid promotion class index
 0x2357020	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGameSameReligionPromotionClass::Remove	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	Valid promotion class index
-0x2357310	GameEffects::Effects::AdjustUnitEvictPercent::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	Resolved argument values
+0x2357310	GameEffects::Effects::AdjustUnitEvictPercent::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	EffectParameters and ArgumentProcessor.
 0x2357390	GameEffects::Effects::AdjustUnitEvictPercent::Apply	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x23573b0	GameEffects::Effects::AdjustUnitEvictPercent::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
-0x2357930	GameEffects::Effects::AdjustUnitForeignSpread::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	Resolved argument values
+0x2357930	GameEffects::Effects::AdjustUnitForeignSpread::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	EffectParameters and ArgumentProcessor.
 0x23579b0	GameEffects::Effects::AdjustUnitForeignSpread::Apply	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x23579d0	GameEffects::Effects::AdjustUnitForeignSpread::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
-0x2359330	GameEffects::Effects::AdjustUnitInitiationYield::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	Resolved argument values
+0x2359330	GameEffects::Effects::AdjustUnitInitiationYield::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	EffectParameters and ArgumentProcessor.
 0x23593f0	GameEffects::Effects::AdjustUnitInitiationYield::Apply	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x2359430	GameEffects::Effects::AdjustUnitInitiationYield::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x2359480	GameEffects::Effects::AdjustUnitLandVictorySpread::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	Reads arguments through EffectParameters.
 0x23594e0	GameEffects::Effects::AdjustUnitLandVictorySpread::Apply	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x2359500	GameEffects::Effects::AdjustUnitLandVictorySpread::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
-0x2359c50	GameEffects::Effects::AdjustUnitNoForeignSpread::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	Resolved argument values
+0x2359c50	GameEffects::Effects::AdjustUnitNoForeignSpread::Initialize	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	EffectParameters and ArgumentProcessor.
 0x2359cb0	GameEffects::Effects::AdjustUnitNoForeignSpread::Apply	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x2359cd0	GameEffects::Effects::AdjustUnitNoForeignSpread::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
-0x235b580	GameEffects::Effects::AdjustUnitSpreadCharges::Initialize	tests/GameEffects/Effects/Religion.cpp charges	implemented	Resolved argument values
-0x235b650	GameEffects::Effects::AdjustUnitSpreadCharges::AttachModifier	tests/GameEffects/Effects/Religion.cpp charges	implemented	Player unit manager lookup supplied
-0x235b680	GameEffects::Effects::AdjustUnitSpreadCharges::DetachModifier	tests/GameEffects/Effects/Religion.cpp charges	implemented	Player unit manager lookup supplied
-0x235b6c0	GameEffects::Effects::AdjustUnitSpreadCharges::Apply	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
-0x235b700	GameEffects::Effects::AdjustUnitSpreadCharges::Remove	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
+0x235b580	GameEffects::Effects::AdjustUnitSpreadCharges::Initialize	tests/GameEffects/Effects/Religion.cpp charges	implemented	EffectParameters and ArgumentProcessor. Retains the owner.
+0x235b650	GameEffects::Effects::AdjustUnitSpreadCharges::AttachModifier	tests/GameEffects/Effects/Religion.cpp charges	implemented	Query the retained player and adjust its live Units component.
+0x235b680	GameEffects::Effects::AdjustUnitSpreadCharges::DetachModifier	tests/GameEffects/Effects/Religion.cpp charges	implemented	Query the retained player and adjust its live Units component.
+0x235b6c0	GameEffects::Effects::AdjustUnitSpreadCharges::Apply	tests/GameEffects/Effects/Religion.cpp charges	implemented	Positive charges require bound unit reports.
+0x235b700	GameEffects::Effects::AdjustUnitSpreadCharges::Remove	tests/GameEffects/Effects/Religion.cpp charges	implemented	Positive charges require bound unit reports. Check the live manager before changing charges and request delayed death only at exact zero.
 0x235cef0	GameEffects::Effects::AdoptAllyFoundedReligions::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	ArgumentProcessor reads Adopt, default false. See tools/amount_effects.py.
 0x235cf50	GameEffects::Effects::AdoptAllyFoundedReligions::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	EditReligion() then SetAdoptsAllyFoundedReligions with the stored flag.
 0x235cf70	GameEffects::Effects::AdoptAllyFoundedReligions::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	EditReligion() then SetAdoptsAllyFoundedReligions with the inverted flag.
@@ -116,8 +116,8 @@ rva	implementation	test	status	limits
 0x23a9530	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Initialize	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23a95b0	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Apply	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
 0x23a95d0	GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder::Remove	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
-0x23ae5f0	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Initialize	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	Modifier owner and resolved Amount and Range Q8
-0x23ae710	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Apply	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	Bind emergency context lookup, ever-alive cities and pressure subscribers
+0x23ae5f0	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Initialize	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	EffectParameters and ArgumentProcessor. Retains the owner.
+0x23ae710	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Apply	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	Active emergency and religion components. Uses the supplied ever-alive city order and religion founder records.
 0x23aea20	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::Remove	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	-
 0x23aea30	GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers::SupportsRemove	tests/GameEffects/Effects/Religion.cpp emergency_pressure	implemented	-
 0x23af780	GameEffects::Effects::TreatHolySiteAsHolyCity::Initialize	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	ArgumentProcessor reads Value, default false. See tools/amount_effects.py.
@@ -131,7 +131,7 @@ rva	implementation	test	status	limits
 0x23d81f0	GameEffects::Effects::AdjustUnitInitiationYieldPopulation::Remove	tests/GameEffects/Effects/Religion.cpp unit_modifiers	implemented	-
 0x2422760	GameCore::Player::Religion::ChangeEnableWallAttackWholeGameSameReligion	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	Player religion owns the count. The component archive is unbound.
 0x2422790	GameCore::Player::Religion::ChangeEnableWallAttackWholeGameSameReligionPromotionClass	tests/GameEffects/Effects/Religion.cpp wall_counts	implemented	Player religion owns the count. The component archive is unbound.
-0x24230f0	Simulation::ReligionEffects::PlayerUnits::ChangeExtraSpreadCharges	tests/GameEffects/Effects/Religion.cpp charges	implemented	-
+0x24230f0	GameCore::Player::Units::ChangeExtraSpreadCharges	tests/GameEffects/Effects/Religion.cpp charges	implemented	Wrapping delta on the roster’s m_iExtraSpreadCharges auto variable.
 0x2607720	GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure::AdjustPlayerTradeRouteReligiousPressure	tests/GameEffects/Effects/Religion.cpp trade_and_sites	implemented	Implicit PlayerEffect construction through registered factory. Stock trait arguments supplied in the test.
 0x246a000	GameEffects::Effects::AddPlayerBeliefYield::AddPlayerBeliefYield	tests/GameEffects/Effects/Religion.cpp belief_income	implemented	Implicit constructor calls PlayerEffect and installs the product vptr. Scalar fields are read after initialization.
 0x246aab0	GameEffects::Effects::AddReligiousBeliefYield::AddReligiousBeliefYield	tests/GameEffects/Effects/Religion.cpp belief_income	implemented	Implicit constructor calls PlayerEffect and installs the product vptr. Scalar fields are read after initialization.

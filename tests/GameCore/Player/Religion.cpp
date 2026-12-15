@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -777,7 +778,7 @@ void construction() {
     Simulation::Components::Context context;
     Simulation::Components::Game registry(context, {});
     check(!GameCore::Game::Religion::Get(registry), "missing religion component");
-    registry.AddComponent(std::make_unique<Simulation::Components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<Simulation::Test::GameComponent>(), "Other");
     registry.AddComponent(std::move(instance), "GameReligion");
     registry.religion_index = 1;
     check(GameCore::Game::Religion::Get(registry) == &game, "registered religion component");

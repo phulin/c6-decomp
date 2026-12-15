@@ -246,20 +246,21 @@ bool AdjustInquisitionStartCharges::Remove(PlayerReference player) {
 bool AdjustInquisitionStartCharges::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23568d0
-bool AdjustUnitConvertsBarbarians::Initialize(std::optional<bool> value) {
-    converts = value.value_or(false);
+bool AdjustUnitConvertsBarbarians::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Converts = args.GetBooleanValue("Converts", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2356940
-bool AdjustUnitConvertsBarbarians::Apply(Simulation::ApostleOperations::Unit& unit) const {
-    unit.religion.SetConvertsBarbarians(converts != 0);
+bool AdjustUnitConvertsBarbarians::Apply(UnitReference unit) {
+    unit->EditReligion().SetConvertsBarbarians(m_Converts != 0);
     return true;
 }
 
 // Linux XP2 RVA 0x2356970
-bool AdjustUnitConvertsBarbarians::Remove(Simulation::ApostleOperations::Unit& unit) const {
-    unit.religion.SetConvertsBarbarians(converts == 0);
+bool AdjustUnitConvertsBarbarians::Remove(UnitReference unit) {
+    unit->EditReligion().SetConvertsBarbarians(m_Converts == 0);
     return true;
 }
 
@@ -274,22 +275,5 @@ const char* AdjustUnitConvertsBarbarians::GetTypeName() { return "EFFECT_ADJUST_
 
 // Linux XP2 RVA 0x23568c0
 void AdjustUnitConvertsBarbarians::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24b4710
-void AdjustUnitConvertsBarbarians::Construct() {
-    /* XP2 assembly
-    0x24b4710: push   rbx
-    0x24b4711: mov    rbx,rdi
-    0x24b4714: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b4719: mov    rax,QWORD PTR [rip+0x1665f38]        # 3b1a658 <vtable for GameEffects::Effects::AdjustUnitConvertsBarbarians+0xd82a0>
-    0x24b4720: add    rax,0x10
-    0x24b4724: mov    QWORD PTR [rbx],rax
-    0x24b4727: xorps  xmm0,xmm0
-    0x24b472a: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24b472e: pop    rbx
-    0x24b472f: ret
-    */
-    ::xp2::unimplemented(0x24b4710);
-}
 
 } // namespace GameEffects::Effects

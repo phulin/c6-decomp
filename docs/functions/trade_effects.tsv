@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x23481d0	GameEffects::Effects::AdjustCityTradeRouteYieldForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Signed Q8 Amount converted to a whole integer before resolving YieldType. Unknown yields retain the -1 sentinel.
 0x2348290	GameEffects::Effects::AdjustCityTradeRouteYieldForInternational::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23482e0	GameEffects::Effects::AdjustCityTradeRouteYieldForInternational::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
-0x2348350	GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348350	GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
 0x2348410	GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2348460	GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23484d0	GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Signed Q8 Amount converted to a whole integer before resolving YieldType. Unknown yields retain the -1 sentinel.
@@ -23,19 +23,19 @@ rva	implementation	test	status	limits
 0x23487d0	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Signed Q8 Amount converted to a whole integer before resolving YieldType. Unknown yields retain the -1 sentinel.
 0x2348890	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23488e0	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
-0x2348950	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348950	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
 0x2348a10	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2348a60	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
-0x2348ad0	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348ad0	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
 0x2348b90	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2348be0	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
-0x2348c50	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2348c50	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
 0x2348d10	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2348d60	GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2349070	GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Signed Q8 Amount converted to a whole integer before resolving YieldType. Unknown yields retain the -1 sentinel.
 0x2349130	GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2349180	GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
-0x23496d0	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x23496d0	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
 0x2349790	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23497e0	GameEffects::Effects::AdjustCityYieldPerMajorTradePartner::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x234ecd0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier::Initialize	tests/GameEffects/Effects/Trade.cpp percentages	implemented	ArgumentProcessor reads YieldType and Amount independently, up to 32 entries each. Retains fractional Q8 values.
@@ -59,15 +59,15 @@ rva	implementation	test	status	limits
 0x2351290	GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	YieldType defaults to -1. Amount keeps fractional Q8.
 0x2351350	GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Apply	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns false after the edit. Unbound simulator trade returns false.
 0x23513a0	GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute::Remove	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns false after the edit. Unbound simulator trade returns false.
-0x23514f0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower::Initialize	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	Resolved effect arguments.
-0x23515b0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower::Apply	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
-0x2351600	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower::Remove	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
+0x23514f0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
+0x23515b0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower::Apply	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	-
+0x2351600	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower::Remove	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	-
 0x2351680	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Initialize	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	Whole Amount, optional endpoint flags, plot definition index and YieldType. Unresolved indices use -1.
 0x23517d0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Apply	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
 0x2351870	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity::Remove	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
-0x2351930	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile::Initialize	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	Resolved effect arguments.
-0x23519f0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile::Apply	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
-0x2351a40	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile::Remove	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
+0x2351930	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
+0x23519f0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile::Apply	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	-
+0x2351a40	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile::Remove	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	-
 0x2351ac0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	YieldType defaults to -1. Amount floors to whole units.
 0x2351b80	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::Apply	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns true after the edit. Unbound simulator trade returns false.
 0x2351bd0	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity::Remove	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns true after the edit. Unbound simulator trade returns false.
@@ -83,7 +83,7 @@ rva	implementation	test	status	limits
 0x2354dd0	GameEffects::Effects::AdjustTradeRouteYieldForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	YieldType defaults to -1. Amount floors to whole units. Intercontinental defaults to false.
 0x2354ec0	GameEffects::Effects::AdjustTradeRouteYieldForInternational::Apply	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns false after the edit. Unbound simulator trade returns false.
 0x2354f10	GameEffects::Effects::AdjustTradeRouteYieldForInternational::Remove	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns false after the edit. Unbound simulator trade returns false.
-0x2354f80	GameEffects::Effects::AdjustTradeRouteYieldFromOthers::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x2354f80	GameEffects::Effects::AdjustTradeRouteYieldFromOthers::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup.
 0x2355040	GameEffects::Effects::AdjustTradeRouteYieldFromOthers::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2355090	GameEffects::Effects::AdjustTradeRouteYieldFromOthers::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x2355100	GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForDomestic::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	YieldType defaults to -1. Amount keeps fractional Q8.
@@ -98,7 +98,7 @@ rva	implementation	test	status	limits
 0x23a8be0	GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Initialize	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	YieldType defaults to -1. Amount keeps fractional Q8.
 0x23a8ca0	GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Apply	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns true after the edit. Unbound simulator trade returns false.
 0x23a8cf0	GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational::Remove	tests/GameEffects/Effects/Trade.cpp player_yield_products	implemented	Trade takes raw Q8. Returns true after the edit. Unbound simulator trade returns false.
-0x23a8d60	GameEffects::Effects::AdjustTradeRouteYieldToOthers::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	Resolved effect arguments.
+0x23a8d60	GameEffects::Effects::AdjustTradeRouteYieldToOthers::Initialize	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	EffectParameters with raw Q8 Amount and active YieldType lookup. Domestic defaults to false.
 0x23a8e50	GameEffects::Effects::AdjustTradeRouteYieldToOthers::Apply	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23a8ec0	GameEffects::Effects::AdjustTradeRouteYieldToOthers::Remove	tests/GameEffects/Effects/Trade.cpp city_bonuses	implemented	-
 0x23d5960	GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic::Initialize	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	Whole Amount, optional endpoint flags, plot definition index and YieldType. Unresolved indices use -1.

@@ -5,21 +5,6 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
 
-#include "GameCore/Unit/Religion.hpp"
-#include "GameEffects/Requirements/SimpleRequirement.hpp"
-
-namespace Simulation::Requirements { struct EmergencyQueries; }
-namespace GameCore::Unit { struct Manager; }
-
-namespace Simulation::ReligionEffects {
-
-using Simulation::Religion::Id;
-using Simulation::Religion::Q8;
-
-namespace ops = SkipTurn;
-
-}
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2436540 0x2594de0
@@ -53,48 +38,57 @@ private:
 };
 
 // Linux XP2 RVA 0x2432ec0 0x2432ef0
-struct AdjustUnitEvictPercent {
-    Simulation::ReligionEffects::Id amount = 0;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+struct AdjustUnitEvictPercent : UnitEffect {
+    // Linux XP2 RVA 0x24b7790
+    AdjustUnitEvictPercent() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b7790
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    const ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2432fd0 0x2433000
-struct AdjustUnitForeignSpread {
-    Simulation::ReligionEffects::Id amount = 0;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+struct AdjustUnitForeignSpread : UnitEffect {
+    // Linux XP2 RVA 0x24b9d30
+    AdjustUnitForeignSpread() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b9d30
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    const ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x24333e0 0x2433410
-struct AdjustUnitNoForeignSpread {
-    bool enable = false;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+struct AdjustUnitNoForeignSpread : UnitEffect {
+    // Linux XP2 RVA 0x24c33c0
+    AdjustUnitNoForeignSpread() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c33c0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_NoSpread;
+    const ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2433290 0x24c0360
@@ -113,18 +107,22 @@ private:
 };
 
 // Linux XP2 RVA 0x2433240 0x2433270
-struct AdjustUnitInitiationYield {
-    Simulation::ReligionEffects::Id yield = -1, amount = 0;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Id yield_index = -1);
-    bool Apply(GameCore::Unit::Religion& subject) const;
-    bool Remove(GameCore::Unit::Religion& subject) const;
+struct AdjustUnitInitiationYield : UnitEffect {
+    // Linux XP2 RVA 0x24bfe00
+    AdjustUnitInitiationYield() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bfe00
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
+    const ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x24385f0 0x2613e00
@@ -158,36 +156,24 @@ private:
     int m_Amount;
 };
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::ReligionEffects {
-
-// Bind the player's existing unit manager to its per-player charge counter.
-struct PlayerUnits {
-    Id extra_spread_charges = 0;
-    void ChangeExtraSpreadCharges(Id delta);
-};
-
-}
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x24336e0 0x2433710
-struct AdjustUnitSpreadCharges {
-    using Resolve = std::function<Simulation::ReligionEffects::PlayerUnits*(const Simulation::Requirements::Object&)>;
-    Simulation::Requirements::Object owner{};
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::Requirements::Object context, Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    void AttachModifier(Simulation::ReligionEffects::Id modifier, const Resolve&) const;
-    void DetachModifier(Simulation::ReligionEffects::Id modifier, const Resolve&) const;
-    bool Apply(GameCore::Unit::Religion&, Simulation::SkipTurn::Effects&) const;
-    bool Remove(GameCore::Unit::Instance&, Simulation::SkipTurn::Effects&, GameCore::Unit::Manager&) const;
+struct AdjustUnitSpreadCharges : UnitEffect {
+    // Linux XP2 RVA 0x24c95b0
+    AdjustUnitSpreadCharges() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c95b0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2431460 0x2477f30
@@ -359,19 +345,23 @@ private:
 };
 
 // Linux XP2 RVA 0x2436d70 0x2436da0
-struct GrantReligiousPressureVersusEmergencyMembers {
-    Simulation::Requirements::Object owner{};
-    Simulation::ReligionEffects::Id amount = 0, range = 0;
-    bool Initialize(Simulation::Requirements::Object context, Simulation::ReligionEffects::Q8 amount_q8 = 0, Simulation::ReligionEffects::Q8 range_q8 = 0);
-    bool Apply(const GameCore::City::Religion& subject, const GameCore::Game::Religion&, const Simulation::Requirements::EmergencyQueries&) const;
-    bool Remove(const GameCore::City::Religion& subject) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantReligiousPressureVersusEmergencyMembers : CityEffect {
+    // Linux XP2 RVA 0x25a1a10
+    GrantReligiousPressureVersusEmergencyMembers() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a1a10
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    ModifierObjectReference m_Owner;
+    int m_Amount;
+    int m_Range;
 };
 
 // Linux XP2 RVA 0x24328c0 0x24a9440

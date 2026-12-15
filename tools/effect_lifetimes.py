@@ -120,7 +120,10 @@ def verify_constructors(native, layouts, tables, got, imports):
     growth = {row["implementation"].split("::")[-1]: row["rva"]
               for row in read_tsv(ROOT / "docs/functions/growth_products.tsv")}
     require(len(growth) == 21, "growth constructor coverage")
-    for name, address in (constructors | diplomacy | growth).items():
+    trade_religion = {row["implementation"].split("::")[-1]: row["rva"]
+                      for row in read_tsv(ROOT / "docs/functions/trade_religion_dispatch.tsv")}
+    require(len(trade_religion) == 16, "trade and religion constructor coverage")
+    for name, address in (constructors | diplomacy | growth | trade_religion).items():
         owner = NS + name
         layout = layouts[name]
         base, = layout["bases"]
@@ -154,6 +157,8 @@ def verify_constructors(native, layouts, tables, got, imports):
             tail.extend(("xorps xmm0,xmm0", f"movups XMMWORD PTR [rbx+{offset:#x}],xmm0"))
             if name == "AdjustPopulationFromPlot":
                 require(kind == "shared_ptr" and offset == 16, name)
+            elif name in trade_religion:
+                require(kind == "shared_ptr" and offset == (16 if parent == NS + "UnitEffect" else 8), name)
             elif name in diplomacy:
                 require(kind == "shared_ptr" and offset == 8, name)
             else:
@@ -173,7 +178,7 @@ def verify_constructors(native, layouts, tables, got, imports):
         imports[int(code[2].split()[1], 16)] = symbol(parent, "C2")
         factory = native.body(factories[name])
         # Value initialization covers the complete product following libc++'s shared control block.
-        # The four fixed-point products keep the control block in r15.
+        # The fixed-point products keep the control block in r15.
         start, reg = (24, "r15") if fixed else (25, "r13")
         chunks, remainder = divmod(layout["size"], 16)
         stores = [f"movups XMMWORD PTR [{reg}+{24 + 16 * i:#x}],xmm0" for i in reversed(range(chunks))]
@@ -473,7 +478,11 @@ extern "C" void end_adapter_{base}(Adapter_{base}* p) {{ p->Adapter_{base}::~Ada
                       "AdjustUnitDomainProduction", "AdjustUnitTagEraProduction"):
             require(release == virtual and members == ["basic_string"], name)
             kinds.append(BASE)
-        elif name.startswith("AlliancePlayer") or name in ("AllianceGrantSharedVis", "AdjustUnitPillageDistrictModifier", "AddFavor", "AdjustPopulationFromPlot"):
+        elif name.startswith("AlliancePlayer") or name in (
+                "AllianceGrantSharedVis", "AdjustUnitPillageDistrictModifier", "AddFavor", "AdjustPopulationFromPlot",
+                "AdjustUnitConvertsBarbarians", "AdjustUnitEvictPercent", "AdjustUnitForeignSpread",
+                "AdjustUnitInitiationYield", "AdjustUnitNoForeignSpread", "AdjustUnitSpreadCharges",
+                "GrantReligiousPressureVersusEmergencyMembers"):
             require(release == virtual and members == ["shared_ptr"], name)
             kinds.append(BASE)
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierEffect",

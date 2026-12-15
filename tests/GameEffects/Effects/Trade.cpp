@@ -1,3 +1,4 @@
+#include "RegisteredEffectFixture.hpp"
 #include "GameEffects/Effects/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -15,33 +16,13 @@
 #include <type_traits>
 
 namespace {
-using namespace Simulation::TradeEffects;
+using Simulation::Test::RegisteredEffect;
 using namespace Simulation::Trade;
 constexpr CityID home{0, 7}, local{0, 9}, foreign{1, 8};
 constexpr Int gold = 2;
 
 void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
-}
-
-// A negative fraction distinguishes arithmetic shift from truncation and raw Q8.
-template<class Effect, class Target, class Row>
-void verify(Effect effect, Target& target, Row field, Int expected, bool result, Arguments args = {}) {
-    auto& value = [&]() -> Int& {
-        if constexpr (std::is_same_v<Target, GameCore::City::Trade>) return (target.*field)[gold].raw;
-        else return target.rates[gold].*field;
-    }();
-    value = 13;
-    check(effect.Initialize({}) && effect.yield == -1 && effect.Apply(target) == result && value == 13,
-          "default yield sentinel");
-    args.yield = gold;
-    args.amount_q8 = -257;
-    check(effect.Initialize(args) && effect.yield == gold, "yield argument");
-    check(effect.Apply(target) == result && value == 13 + expected, "apply delta and return value");
-    check(effect.Apply(target) == result && value == 13 + 2 * expected, "stack delta");
-    check(effect.Remove(target) == result && value == 13 + expected &&
-          effect.Remove(target) == result && value == 13, "remove signed delta");
-    value = 0;
 }
 
 void meeting_capacity() {
@@ -227,24 +208,40 @@ void city_bonuses() {
     verify_city.operator()<GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough>(
         &GameCore::City::Trade::m_axYieldFromForeignRoutesPassingThrough, no_city, 2);
 
-    GameCore::City::Trade c{home};
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational{},
-           c, &GameCore::City::Trade::m_axYieldPerDestinationLuxuryResourceForInternational, -257, true);
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational{},
-           c, &GameCore::City::Trade::m_axYieldPerLocalBonusResourceForInternational, -257, true);
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational{},
-           c, &GameCore::City::Trade::m_axYieldPerLocalLuxuryResourceForInternational, -257, true);
-    verify(GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational{},
-           c, &GameCore::City::Trade::m_axYieldPerLocalStrategicResourceForInternational, -257, true);
-    verify(GameEffects::Effects::AdjustCityYieldPerMajorTradePartner{}, c, &GameCore::City::Trade::m_axYieldPerMajorTradePartner, -257, true);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldFromOthers{}, c, &GameCore::City::Trade::m_axFlatYieldBonusFromOthers, -257, false);
-    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &GameCore::City::Trade::m_axFlatYieldBonusToOthersForDomestic, -257, false, {.domestic = true});
-    verify(GameEffects::Effects::AdjustTradeRouteYieldToOthers{}, c, &GameCore::City::Trade::m_axFlatYieldBonusToOthers, -257, false);
+    auto city_object = f.objects.MakeObject(&f.city);
+    const auto verify_fraction = [&]<class Product>(auto field, bool result = true, bool domestic = false) {
+        static_assert(sizeof(Product) == (std::is_same_v<Product, GameEffects::Effects::AdjustTradeRouteYieldToOthers> ? 24 : 16));
+        auto& value = (from.*field)[gold].raw;
+        value = 13;
+        auto missing = RegisteredEffect<Product>(f, city_object, {{"YieldType", "UNKNOWN"}, {"Amount", "1"}});
+        check(missing.apply(city_object, 0) == result && value == 13, "unknown trade yield");
+        auto effect = RegisteredEffect<Product>(f, city_object, {{"YieldType", "YIELD_GOLD"}, {"Amount", "-1.00390625"},
+                                                              {"Domestic", domestic ? "true" : "false"}});
+        check(effect.apply(city_object, 0) == result && value == 13 - 257 &&
+              effect.apply(city_object, 1) == result && value == 13 - 514 &&
+              effect.remove(city_object, 0) == result && value == 13 - 257 &&
+              effect.remove(city_object, 1) == result && value == 13, Product::GetTypeName());
+        value = 0;
+    };
+    using namespace GameEffects::Effects;
+    using Trade = GameCore::City::Trade;
+    verify_fraction.operator()<AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational>(
+        &Trade::m_axYieldPerDestinationLuxuryResourceForInternational);
+    verify_fraction.operator()<AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational>(
+        &Trade::m_axYieldPerLocalBonusResourceForInternational);
+    verify_fraction.operator()<AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational>(
+        &Trade::m_axYieldPerLocalLuxuryResourceForInternational);
+    verify_fraction.operator()<AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational>(
+        &Trade::m_axYieldPerLocalStrategicResourceForInternational);
+    verify_fraction.operator()<AdjustCityYieldPerMajorTradePartner>(&Trade::m_axYieldPerMajorTradePartner);
+    verify_fraction.operator()<AdjustTradeRouteYieldFromOthers>(&Trade::m_axFlatYieldBonusFromOthers, false);
+    verify_fraction.operator()<AdjustTradeRouteYieldToOthers>(&Trade::m_axFlatYieldBonusToOthersForDomestic, false, true);
+    verify_fraction.operator()<AdjustTradeRouteYieldToOthers>(&Trade::m_axFlatYieldBonusToOthers, false);
 
-    GameEffects::Effects::AdjustTradeRouteYieldFromOthers receive;
-    constexpr Int low = std::numeric_limits<Int>::min();
-    check(receive.Initialize({gold, low}) && !receive.Apply(c) && c.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw == low &&
-          !receive.Remove(c) && !c.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw, "Q8 minimum negation wraps");
+    auto receive = RegisteredEffect<AdjustTradeRouteYieldFromOthers>(
+        f, city_object, {{"YieldType", "YIELD_GOLD"}, {"Amount", "-8388608"}});
+    check(!receive.apply(city_object, 0) && from.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw == std::numeric_limits<Int>::min() &&
+          !receive.remove(city_object, 0) && !from.GetFlatYieldBonusFromOthers(GameCore::YieldTypes{gold}).raw, "Q8 minimum negation wraps");
 }
 
 void player_yield_products() {
@@ -276,6 +273,8 @@ void player_yield_products() {
               "missing amount defaults to zero");
         value = 0;
     };
+    verify_product(AdjustPlayerTradeRouteYieldPerFollower{}, &PlayerRates::per_follower, -257, true);
+    verify_product(AdjustPlayerTradeRouteYieldPerPathTile{}, &PlayerRates::path_tile, -257, true);
     verify_product(AdjustCityStateTradeRouteDistrictYield{}, &PlayerRates::city_state_district, -512, true);
     verify_product(AdjustCityStateTradeRouteFlatYield{}, &PlayerRates::city_state, -512, true);
     verify_product(AdjustTradeRouteYield{}, &PlayerRates::flat, -512, false);
@@ -297,8 +296,7 @@ void player_bonuses() {
     GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::Trade::Manager g{map};
     auto& p = g.players[0];
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerFollower{}, p, &PlayerRates::per_follower, -257, true);
-    verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPathTile{}, p, &PlayerRates::path_tile, -257, true);
+
 
     Simulation::Test::PlayerAmountFixture live;
     live.upkeep.trade.emplace(g, 0);
@@ -567,48 +565,70 @@ void registered_yields() {
 }
 
 void live_yields() {
-    GameCore::Map::IInstance map{44, 26, true, false};
-    GameCore::Trade::Manager g{map};
-    g.cities = {{home, 0}, {local, 2}, {foreign, 4}};
-    auto& a = g.cities[0];
-    auto& b = g.cities[1];
-    auto& c = g.cities[2];
-    a.bonus = 3;
-    c.luxury = 2;
+    using namespace GameEffects::Effects;
     Simulation::Test::PlayerAmountFixture f;
     Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    GameCore::Trade::Manager g{f.map};
+    g.Bind(f.cities);
+    auto player_object = f.objects.MakeObject(f.game.GetPlayer(0));
+    auto city_object = f.objects.MakeObject(&f.city);
+    const auto origin = f.city.key;
+    f.game.player_to_id[1] = f.game.player_to_index[1] = f.game.players[1].id = 1;
+    f.processor.players[1].valid = true;
+    auto& b = f.cities.players[0].cities.try_emplace(local.id, local, f.grants.State(0).religion).first->second;
+    auto& c = f.cities.players[1].cities.try_emplace(foreign.id, foreign, f.grants.State(1).religion).first->second;
+    auto domestic = f.objects.MakeObject(&b);
+    auto international = f.objects.MakeObject(&c);
+    f.city.EditTrade().plot = 0;
+    b.EditTrade().plot = 2;
+    c.EditTrade().plot = 4;
+    f.city.EditTrade().bonus = 3;
+    c.EditTrade().luxury = 2;
     f.upkeep.trade.emplace(g, 0);
     g.players[0].major = true;
     g.players[1].major = true;
     GameCore::Trade::Route route;
-    route.Initialize(1, 0, {0, 10}, home, foreign, 6);
-    g.graph.AddPath(home, foreign, {0, 1, 2, 3, 4});
-    g.graph.AddRoute(home, foreign, route);
-    auto link = std::make_shared<GameEffects::Objects::TradeRoute>(f.objects, g, home, foreign);
+    route.Initialize(1, 0, {0, 10}, origin, foreign, 6);
+    g.graph.AddPath(origin, foreign, {0, 1, 2, 3, 4});
+    g.graph.AddRoute(origin, foreign, route);
+    auto link = std::make_shared<GameEffects::Objects::TradeRoute>(f.objects, g, origin, foreign);
 
-    f.definition->arguments = {{"Amount", "1.99609375"}, {"YieldType", "YIELD_GOLD"}};
     GameEffects::Effects::AdjustTradeRouteYield flat;
-    GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational bonus;
-    GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational luxury;
-    GameEffects::Effects::AdjustTradeRouteYieldToOthers gift;
-    GameEffects::Effects::AdjustTradeRouteYieldFromOthers receive;
+    const auto rate = [&]<class Product>(const char* amount) {
+        return RegisteredEffect<Product>(f, player_object, {{"YieldType", "YIELD_GOLD"}, {"Amount", amount}});
+    };
+    auto bonus = rate.operator()<AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational>("0.13671875");
+    auto luxury = rate.operator()<AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational>("0.07421875");
+    auto gift = rate.operator()<AdjustTradeRouteYieldToOthers>("0.02734375");
+    auto receive = rate.operator()<AdjustTradeRouteYieldFromOthers>("0.19921875");
+    auto followers = rate.operator()<AdjustPlayerTradeRouteYieldPerFollower>("0.5");
+    auto path = rate.operator()<AdjustPlayerTradeRouteYieldPerPathTile>("0.25");
+    auto& player = g.players[0];
+    check(followers.apply(player_object, 0) && path.apply(player_object, 0) &&
+          player.GetYieldPerFollower(gold) == 128 && player.GetYieldPerPathTile(gold) == 64 &&
+          followers.remove(player_object, 0) && path.remove(player_object, 0) &&
+          !player.GetYieldPerFollower(gold) && !player.GetYieldPerPathTile(gold), "registered player rates");
+    f.definition->arguments = {{"Amount", "1.99609375"}, {"YieldType", "YIELD_GOLD"}};
     f.definition->arguments.emplace_back("AffectDestination", "1");
     auto ends = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTradeRouteYieldChange>().Create(f.params);
-    check(flat.Initialize(f.params) && !flat.Apply(f.recipient, 0) &&
-          bonus.Initialize({gold, 35}) && bonus.Apply(a) && luxury.Initialize({gold, 19}) && luxury.Apply(a) &&
-          gift.Initialize({gold, 7}) && !gift.Apply(c) && receive.Initialize({gold, 51}) && !receive.Apply(c) &&
+    check(flat.Initialize(f.params) && !flat.Apply(player_object, 0) &&
+          bonus.apply(city_object, 0) && luxury.apply(city_object, 0) &&
+          !gift.apply(international, 0) && !receive.apply(international, 0) &&
           ends && ends->Apply(link, 1),
           "attach foreign effects to live cities, player and edge");
-    check(g.CalculateYieldFromOutgoingRoutes(home, gold) == 256 + 3 * 35 + 2 * 19 + 7 &&
+    check(g.CalculateYieldFromOutgoingRoutes(origin, gold) == 256 + 3 * 35 + 2 * 19 + 7 &&
           g.CalculateYieldFromIncomingRoutes(foreign, gold) == 51,
           "destination-only edge bonus is stored but neither route calculation reads it");
     f.definition->arguments = {{"Amount", "1.00390625"}, {"YieldType", "YIELD_GOLD"}, {"AffectOrigin", "1"}};
     check(ends->Remove(link, 1) && ends->Initialize(f.params) && ends->Apply(link, 1) && g.CalculateYieldFromIncomingRoutes(foreign, gold) == 307 &&
-          g.CalculateYieldFromOutgoingRoutes(home, gold) == 662, "both calculations read live origin bonus");
-    check(!gift.Remove(c) && gift.Initialize({.yield = gold, .amount_q8 = 57, .domestic = true}) &&
-          !gift.Apply(b) && bonus.Remove(a) && luxury.Remove(a) && ends->Remove(link, 1) &&
-          g.CalculateYieldFromOutgoingRoutes(home, gold) == 256 &&
-          g.CalculateOriginYieldFromModifiers(home, local, gold, -1, false) == 313,
+          g.CalculateYieldFromOutgoingRoutes(origin, gold) == 662, "both calculations read live origin bonus");
+    auto local_gift = RegisteredEffect<AdjustTradeRouteYieldToOthers>(f, player_object,
+        {{"YieldType", "YIELD_GOLD"}, {"Amount", "0.22265625"}, {"Domestic", "1"}});
+    check(!gift.remove(international, 0) && !receive.remove(international, 0) &&
+          !local_gift.apply(domestic, 0) && bonus.remove(city_object, 0) && luxury.remove(city_object, 0) &&
+          ends->Remove(link, 1) &&
+          g.CalculateYieldFromOutgoingRoutes(origin, gold) == 256 &&
+          g.CalculateOriginYieldFromModifiers(origin, local, gold, -1, false) == 313,
           "domestic gift and removal on live foreign edge");
 }
 } // namespace
@@ -632,21 +652,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x247aa60 AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerDestinationLuxuryResourceForInternational
-
-// XP2 test 0x247c020 AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational::AdjustCityTradeRouteYieldPerLocalBonusResourceForInternational
-
-// XP2 test 0x247c5c0 AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational::AdjustCityTradeRouteYieldPerLocalLuxuryResourceForInternational
-
-// XP2 test 0x247cb60 AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational::AdjustCityTradeRouteYieldPerLocalStrategicResourceForInternational
-
-// XP2 test 0x247ed20 AdjustCityYieldPerMajorTradePartner::AdjustCityYieldPerMajorTradePartner
-
-// XP2 test 0x24a06f0 AdjustPlayerTradeRouteYieldPerFollower::AdjustPlayerTradeRouteYieldPerFollower
-
-// XP2 test 0x24a11f0 AdjustPlayerTradeRouteYieldPerPathTile::AdjustPlayerTradeRouteYieldPerPathTile
-
-// XP2 test 0x24af610 AdjustTradeRouteYieldFromOthers::AdjustTradeRouteYieldFromOthers
-
-// XP2 test 0x25932d0 AdjustTradeRouteYieldToOthers::AdjustTradeRouteYieldToOthers

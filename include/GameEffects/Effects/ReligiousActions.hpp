@@ -1,6 +1,5 @@
 #pragma once
 
-#include "GameCore/Unit/Operations/Apostle.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
@@ -129,18 +128,21 @@ private:
 };
 
 // Linux XP2 RVA 0x2432d40 0x2432d70
-struct AdjustUnitConvertsBarbarians {
-    Simulation::ApostleOperations::Id converts = 0;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(std::optional<bool> value = {});
-    bool Apply(Simulation::ApostleOperations::Unit&) const;
-    bool Remove(Simulation::ApostleOperations::Unit&) const;
+struct AdjustUnitConvertsBarbarians : UnitEffect {
+    // Linux XP2 RVA 0x24b4710
+    AdjustUnitConvertsBarbarians() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b4710
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Converts;
+    const ModifierObjectReference m_Owner;
 };
 
 } // namespace GameEffects::Effects

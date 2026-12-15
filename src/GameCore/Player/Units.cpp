@@ -25,6 +25,13 @@ Units::UnitList::const_iterator Units::begin() const { return m_kUnits.begin(); 
 // Linux XP2 RVA 0x2036bc0
 Units::UnitList::const_iterator Units::end() const { return m_kUnits.end(); }
 
+// Linux XP2 RVA 0x24230f0
+void Units::ChangeExtraSpreadCharges(int iChange) {
+    m_iExtraSpreadCharges.edit() = int(std::uint32_t(m_iExtraSpreadCharges.m_value) + iChange);
+}
+
+int Units::GetExtraSpreadCharges() const { return m_iExtraSpreadCharges.m_value; }
+
 void Units::SetParent(Instance* parent) { m_pkParent = parent; }
 
 // Linux XP2 RVA 0x2ba5580

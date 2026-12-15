@@ -74,7 +74,7 @@ def check_registrations(native):
     order = list(registrations(native))
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
-    tables = ("city_unit_dispatch", "growth_products", "diplomacy_products", "religion_effects", "religious_actions", "apostle_operations",
+    tables = ("trade_religion_dispatch", "city_unit_dispatch", "growth_products", "diplomacy_products", "religion_effects", "religious_actions", "apostle_operations",
               "tourism_dispatch", "production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
               "unit_modifiers", "unit_dispatch", "movement_grant_dispatch", "research_dispatch", "world_dispatch", "spy_governor_dispatch", "village_effects", "city_components", "resource_effects", "resource_dispatch", "city_combat_state",
               "plot_effects", "envoy_orders", "player_bonuses", "trade_grants", "trade_dispatch", "congress")
@@ -128,9 +128,14 @@ def check_registrations(native):
         "AdjustDistrictGreatPersonPoints", "AdjustNoGreatPersonPoints",
     })
     # Agenda initialization and application are still pending.
-    products.update(n for n in order if n.startswith("Diplomacy") and not n.startswith("DiplomacyAgenda"))
+    diplomacy = [n for n in order if n.startswith("Diplomacy") and not n.startswith("DiplomacyAgenda")]
+    products.update(diplomacy)
     source = (ROOT / "src/Simulation/Modifiers/AmountEffects.cpp").read_text()
-    registered = re.findall(r"RegisterEffect<GameEffects::Effects::(\w+)>\(registry, game\);", source)
+    registration = re.compile(r"RegisterEffect<GameEffects::Effects::(\w+)>\(registry, game\);")
+    registered = registration.findall(source)
+    guards = re.findall(r"if\s*\(game\.diplomacy\(\)\)\s*\{([^{}]*)\}", source)
+    guarded = [name for body in guards for name in registration.findall(body)]
+    require(guarded == diplomacy, "only diplomacy effects should require a diplomacy context")
     require(set(registered) == products and registered == [p for p in order if p in products],
             "missing, duplicate or unordered effect registration")
     getters = {label: address for address, labels in native.symbols.items()

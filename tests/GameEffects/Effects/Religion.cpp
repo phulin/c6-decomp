@@ -1,3 +1,4 @@
+#include "RegisteredEffectFixture.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -13,7 +14,8 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameEffects/Requirements/Emergency.hpp"
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/City/Gold.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"
@@ -25,7 +27,7 @@
 
 namespace {
 using namespace owner_tests;
-using namespace Simulation::ReligionEffects;
+using Simulation::Test::RegisteredEffect;
 
 namespace def = GameCore::Definition;
 
@@ -70,38 +72,34 @@ void unit_modifiers() {
     context.context.m_pkDefinitions = std::make_unique<def::Repository>();
     definition(GameCore::Definitions::GetYieldDefinitions(), &def::Yield::SetYieldType, "YIELD_GOLD", 2);
     unit.SetEvictPercent(22);
-    auto token = std::make_shared<int>(1);
-    std::weak_ptr<int> retained = token;
-    {
-        GameEffects::ModifierObjectReference owner(token, nullptr);
-        auto effect = std::make_unique<GameEffects::Effects::AdjustUnitEvictPercent>(GameEffects::Effects::AdjustUnitEvictPercent{.owner = owner});
-        token.reset();
-        owner.reset();
-        check(effect->Initialize() && retained.use_count() == 1, "effect retains the owner");
-    }
-    check(retained.expired(), "deleting the effect releases the owner");
-
-    GameEffects::Effects::AdjustUnitEvictPercent evict;
-    check(evict.Initialize(-257) && evict.Apply(unit) && unit.GetEvictPercent() == 20 &&
-          evict.Remove(unit) && unit.GetEvictPercent() == 22, "eviction signed Q8");
-    GameEffects::Effects::AdjustUnitForeignSpread foreign;
-    check(foreign.Initialize(33 * 256 + 1) && foreign.Apply(unit) &&
-          unit.GetForeignSpreadModifier() == 33 && foreign.Remove(unit) &&
-          unit.GetForeignSpreadModifier() == 0, "foreign pressure");
-    GameEffects::Effects::AdjustUnitNoForeignSpread domestic;
-    check(domestic.Initialize() && domestic.Apply(unit) && !unit.IsNoForeignSpread() &&
-          domestic.Remove(unit) && unit.IsNoForeignSpread(), "inverse of configured flag on removal");
+    using namespace GameEffects::Effects;
+    static_assert(sizeof(AdjustUnitEvictPercent) == 32 && sizeof(AdjustUnitForeignSpread) == 32 &&
+                  sizeof(AdjustUnitNoForeignSpread) == 32 && sizeof(AdjustUnitInitiationYield) == 32);
+    const auto references = live.owner.use_count();
+    auto evict = RegisteredEffect<AdjustUnitEvictPercent>(live, live.owner, {{"Amount", "-1.00390625"}});
+    check(evict.apply(live.subject, 0) && unit.GetEvictPercent() == 20 &&
+          evict.remove(live.subject, 0) && unit.GetEvictPercent() == 22, "eviction signed Q8");
+    auto foreign = RegisteredEffect<AdjustUnitForeignSpread>(live, live.owner, {{"Amount", "33.00390625"}});
+    check(foreign.apply(live.subject, 0) && unit.GetForeignSpreadModifier() == 33 &&
+          foreign.remove(live.subject, 0) && !unit.GetForeignSpreadModifier(), "foreign pressure");
+    auto domestic = RegisteredEffect<AdjustUnitNoForeignSpread>(live, live.owner, {});
+    check(domestic.apply(live.subject, 0) && !unit.IsNoForeignSpread() &&
+          domestic.remove(live.subject, 0) && unit.IsNoForeignSpread(), "inverse of configured flag on removal");
+    Test::CheckBoolean<AdjustUnitNoForeignSpread>(live, live.subject, "NoSpread", false, [&] { return unit.IsNoForeignSpread(); });
     auto victory = Test::CreateAmount<GameEffects::Effects::AdjustUnitLandVictorySpread>(
         live, "false", "LandVictorySpread");
     check(victory->Apply(live.subject, 1) && victory->Apply(live.subject, 1) &&
           victory->Remove(live.subject, 1) && unit.IsLandVictorySpread() &&
           victory->Remove(live.subject, 1) && !unit.IsLandVictorySpread(), "counter independent of argument");
 
-    GameEffects::Effects::AdjustUnitInitiationYield flat;
+    auto flat = RegisteredEffect<AdjustUnitInitiationYield>(
+        live, live.owner, {{"Amount", "-1.00390625"}, {"YieldType", "YIELD_GOLD"}});
     unit.SetInitiationAmount(3);
-    check(flat.Initialize(-257, 5) && flat.Apply(unit) && unit.GetInitiationYield() == 5 &&
-          unit.GetInitiationAmount() == -2 && flat.Remove(unit) && unit.GetInitiationYield() == -1 &&
+    check(flat.apply(live.subject, 0) && unit.GetInitiationYield() == 2 &&
+          unit.GetInitiationAmount() == -2 && flat.remove(live.subject, 0) && unit.GetInitiationYield() == -1 &&
           unit.GetInitiationAmount() == 0, "flat removal clears both fields");
+    check(live.owner.use_count() == references, "const owner fields stay empty");
+    auto empty = RegisteredEffect<AdjustUnitInitiationYield>(live, live.owner, {});
     using Scaled = GameEffects::Effects::AdjustUnitInitiationYieldPopulation;
     auto scaled = create<Scaled>(live, {{"Amount", "2.00390625"}, {"YieldType", "YIELD_GOLD"}});
     check(scaled->Apply(live.subject, 1) && scaled->Apply(live.subject, 1) &&
@@ -110,7 +108,7 @@ void unit_modifiers() {
     auto missing = create<Scaled>(live, {{"Amount", "1"}, {"YieldType", "UNKNOWN"}});
     check(missing->Apply(live.subject, 1) && unit.GetInitiationYieldPopulation(-1) == 1 &&
           missing->Remove(live.subject, 1) && !unit.GetInitiationYieldPopulation(-1) &&
-          flat.Initialize() && flat.yield == -1 && flat.amount == 0, "missing yield and amount");
+          empty.apply(live.subject, 0) && unit.GetInitiationYield() == -1 && !unit.GetInitiationAmount(), "missing yield and amount");
     f.unchanged_rng();
 }
 
@@ -118,31 +116,41 @@ void charges() {
     Fixture f;
     auto& actor = *f.grants.InitUnit(0, apostle, center);
     auto& unit = actor.religion;
-    PlayerUnits units;
+    Test::GrantAmountFixture owner{f};
+    Test::UnitAmountFixture live{f.cities, actor};
+    using Spread = GameEffects::Effects::AdjustUnitSpreadCharges;
+    static_assert(sizeof(Spread) == 32);
+    auto& units = f.grants.State(0).units.Native();
     units.ChangeExtraSpreadCharges(-1);
-    GameEffects::Effects::AdjustUnitSpreadCharges spread;
-    const auto owner = std::make_shared<Requirements::ModifierObject>(8);
-    const auto resolve = [&](const auto& object) { return object == owner ? &units : nullptr; };
-    check(spread.Initialize(owner, 3 * 256 + 17) && spread.amount == 3, "retain owner, shift amount");
-    spread.AttachModifier(1, resolve);
-    check(units.extra_spread_charges == 2, "attached to player units");
-    spread.DetachModifier(9, resolve);
-    check(units.extra_spread_charges == -1, "detached without checking modifier id");
-    check(spread.Initialize({}, 3 * 256), "absent player interface");
-    spread.AttachModifier(1, resolve);
-    spread.DetachModifier(1, resolve);
-    check(units.extra_spread_charges == -1, "no player change");
-    check(spread.Apply(unit, f) && unit.GetSpreadCharges() == 6 &&
-          spread.Remove(actor, f, f.lifetime) && unit.GetSpreadCharges() == 3 &&
+    const auto recipient = owner.objects.MakeObject(f.game.GetPlayer(0));
+    const auto owners = recipient.use_count();
+    auto spread = RegisteredEffect<Spread>(live, recipient, {{"Amount", "3.06640625"}});
+    check(recipient.use_count() == owners + 1, "spread retains the modifier owner");
+    spread.activate(1);
+    check(units.GetExtraSpreadCharges() == 2, "attached to player units");
+    spread.deactivate(9);
+    check(units.GetExtraSpreadCharges() == -1, "detached without checking modifier id");
+    auto absent = RegisteredEffect<Spread>(live, live.owner, {{"Amount", "3"}});
+    absent.activate(1);
+    absent.deactivate(1);
+    check(units.GetExtraSpreadCharges() == -1 && !spread.apply(live.subject, 1), "missing owner or reports");
+    live.effects.units()->unit_reports = &f;
+    check(spread.apply(live.subject, 1) && unit.GetSpreadCharges() == 6 &&
+          !spread.remove(live.subject, 1) && unit.GetSpreadCharges() == 6, "missing lifetime leaves charges intact");
+    live.effects.units()->lifetime = &f.lifetime;
+    check(spread.remove(live.subject, 1) && unit.GetSpreadCharges() == 3 &&
           !actor.health.delayed_death, "unit effect while charges positive");
     f.trace.clear();
-    check(spread.Remove(actor, f, f.lifetime) && actor.health.delayed_death &&
+    check(spread.remove(live.subject, 1) && actor.health.delayed_death &&
           unit.GetSpreadCharges() == 0 && f.trace == "event death sight ", "zero after removal kills");
     f.trace.clear();
-    check(spread.Apply(unit, f) && spread.Remove(actor, f, f.lifetime) && f.trace.empty(),
+    check(absent.apply(live.subject, 1) && absent.remove(live.subject, 1) && f.trace.empty(),
           "zero charges skip both updates");
+    spread = {};
+    check(recipient.use_count() == owners, "final product release frees owner");
     auto& second = *f.grants.InitUnit(0, warrior, center);
-    Test::UnitAmountFixture live{f.cities, second};
+    live.subject = live.objects.MakeObject(&second, 0, 0);
+    live.effects.units()->unit_reports = nullptr;
     auto building = Test::CreateAmount<GameEffects::Effects::AdjustBuildingSpreadCharges>(live, "1.00390625");
     check(!building->Apply(live.subject, 1) && !second.GetReligion().GetSpreadCharges(), "missing report service");
     live.effects.units()->unit_reports = &f;
@@ -154,7 +162,7 @@ void charges() {
           "building changes uncharged unit and leaves it alive");
     check(f.events == std::vector<ops::Event>{{ops::EventType(0xb2176dc4), 0, 1, 0},
                                               {ops::EventType(0xb2176dc4), 0, 0, 1}}, "spread reports new and old charges");
-    check(building->Apply(live.subject, 1) && spread.Remove(second, f, f.lifetime) &&
+    check(building->Apply(live.subject, 1) && absent.remove(live.subject, 1) &&
           second.religion.GetSpreadCharges() == -2 && !second.health.delayed_death,
           "negative result bypasses exact zero kill");
     f.unchanged_rng();
@@ -294,15 +302,15 @@ void emergency_pressure() {
     } f;
     GameCore::Congress::Manager session;
     GameCore::Diplomacy::Manager diplomacy;
-    GameCore::Emergency::Manager manager{session, diplomacy};
-    Emergency::Events events;
-    using Key = Congress::EmergencyStore::Key;
-    Requirements::EmergencyQueries queries{manager, events,
-        [](const Requirements::Object& o) -> std::optional<Key> {
-            if (!o) return {};
-            return Key{0, 7, o->GetInstanceId()};
-        }, {}};
-    auto& game = f.religions;
+    Test::CityProductionFixture live;
+    GameCore::Map::Instance map{live.map, live.world};
+    ActiveReligion active{f};
+    auto& game = *GameCore::Game::Religion::Edit(active.registry);
+    active.registry.emergency_index = active.registry.GetComponentCount();
+    active.registry.AddComponent(std::make_unique<GameCore::Emergency::Manager>(session, diplomacy), "Emergencies");
+    auto& manager = *GameCore::Emergency::Manager::Edit(active.registry);
+    live.city.identity.location = center;
+    auto city_object = live.objects.MakeObject(&live.city);
     auto& owner = f.grants.State(1).religion;
     GameCore::Player::Religion other{2};
     City city{3, 0}, near{3, 0}, far{1, 0};
@@ -313,13 +321,14 @@ void emergency_pressure() {
     GameCore::City::Religion* cities[]{&subject, &distant, &neighbor};
     game.ever_alive_cities = cities;
     game.alive_cities = {cities, 2};
-    GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers burst;
-    check(burst.Initialize({}) && !burst.amount && !burst.range && burst.Apply(subject, game, queries),
-          "missing emergency interface is a successful no-op");
-    auto context = std::make_shared<Requirements::ModifierObject>(17);
-    check(burst.Initialize(context, 40 * 256 + 1, 511) && burst.owner == context &&
-          burst.amount == 40 && burst.range == 1 && burst.Apply(subject, game, queries),
-          "retain context and ignore missing instance");
+    using Burst = GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers;
+    static_assert(sizeof(Burst) == 32);
+    auto missing = Test::CreateAmount<Burst>(live, nullptr);
+    check(missing->Apply(live.subject, 0) && !missing->SupportsRemove(), "missing emergency interface is a successful no-op");
+    auto context = std::make_shared<GameEffects::Objects::Emergency>(
+        live.objects, session.emergencies, GameCore::City::CManager{map}, Congress::EmergencyStore::Key{0, 7, 17});
+    auto burst = RegisteredEffect<Burst>(live, context, {{"Amount", "40.00390625"}, {"Range", "1.99609375"}});
+    check(context.use_count() == 2 && burst.apply(city_object, 1), "retain context and ignore missing instance");
     auto& e = session.emergencies.entries.emplace_back();
     e.target = 0;
     e.type = 7;
@@ -327,12 +336,12 @@ void emergency_pressure() {
     e.members = {1, 3, 1, 2};
     f.current = &e;
     game.religions.Edit() = {{2, 1, center}, {0, 2, {11, 4}}};
-    check(!burst.Apply(subject, game, queries) && f.changes.empty() && subject.entries.size() == 1,
+    check(!burst.apply(city_object, 1) && f.changes.empty() && subject.entries.size() == 1,
           "missing target religion rejects the entire burst");
     game.religions.Edit().push_back({1, 0, {4, 4}});
     manager.definitions[7].rewards.push_back({false, "BURST"});
     manager.effects.attach = [&](const auto& event, const auto& name, bool active) {
-        check(&event == &e && name == "BURST" && active && burst.Apply(subject, game, queries),
+        check(&event == &e && name == "BURST" && active && burst.apply(city_object, 1),
               "apply attached emergency reward");
     };
     manager.ApplyRewards(&e, false);
@@ -346,9 +355,14 @@ void emergency_pressure() {
           neighbor.entries[0].m_xPressure.raw == 10 * 256 && neighbor.entries[1].m_eReligion == GameCore::ReligionTypes(1) &&
           neighbor.entries[1].m_xPressure.raw == 40 * 256 && distant.entries.empty(),
           "wrapped range includes ever-alive cities, removes type zero and skips unfounded members");
-    check(!burst.SupportsRemove() && !burst.Remove(subject) && burst.Initialize(context, 256, -1) &&
-          burst.Apply(subject, game, queries) && subject.entries[0].m_xPressure.raw == 40 * 256,
-          "no removal and negative range excludes the subject itself");
+    check(!burst.remove(city_object, 1), "pressure burst cannot be removed");
+    burst = RegisteredEffect<Burst>(live, context, {{"Amount", "1"}, {"Range", "-0.00390625"}});
+    std::weak_ptr<GameEffects::IModifierObject> retained = context;
+    context.reset();
+    check(!retained.expired() && burst.apply(city_object, 1) && subject.entries[0].m_xPressure.raw == 40 * 256,
+          "negative range excludes the subject itself");
+    burst = {};
+    check(retained.expired(), "release emergency owner");
     f.unchanged_rng();
 }
 
@@ -789,15 +803,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x24b7790 AdjustUnitEvictPercent::AdjustUnitEvictPercent
-
-// XP2 test 0x24b9d30 AdjustUnitForeignSpread::AdjustUnitForeignSpread
-
-// XP2 test 0x24bfe00 AdjustUnitInitiationYield::AdjustUnitInitiationYield
-
-// XP2 test 0x24c33c0 AdjustUnitNoForeignSpread::AdjustUnitNoForeignSpread
-
-// XP2 test 0x24c95b0 AdjustUnitSpreadCharges::AdjustUnitSpreadCharges
-
-// XP2 test 0x25a1a10 GrantReligiousPressureVersusEmergencyMembers::GrantReligiousPressureVersusEmergencyMembers

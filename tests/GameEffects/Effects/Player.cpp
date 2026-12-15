@@ -264,19 +264,29 @@ void recommission() {
     manager.UpdateNuclearReactorStatus();
     std::vector<Id> reports;
     manager.report_reset = [&](Id plot) { reports.push_back(plot); };
-    auto effect = product<CityRecommissionReactor>(live, {});
+    using GameCore::Utilities::MakeHash;
+    Simulation::Modifiers::ModifierRegistry factories;
+    const auto reactor = MakeHash("EFFECT_CITY_RECOMMISSION_REACTOR");
+    factories.rows.push_back({0, reactor, 1});
+    factories.rows.push_back({0, MakeHash("EFFECT_DIPLOMACY_NEW_WARMONGER"), 2});
+    Simulation::Modifiers::RegisterEffects(factories, live.effects);
+    check(!live.effects.diplomacy() && factories.effects.size() == 1 && factories.effects.front()->type == reactor,
+          "recommissioning remains available without a diplomacy context");
+    auto effect = factories.effects.front()->create(live.definition, live.owner);
+    const auto subject = live.objects.MakeObject(&city);
+    check(effect && !effect->apply(live.owner, 1), "recommissioning needs a city");
     city.identity.location = Simulation::PlotCoord::Default();
-    check(!effect->Apply(live.subject, 1) && manager.GetReactorAge(3) == 1,
+    check(!effect->apply(subject, 1) && manager.GetReactorAge(3) == 1,
           "invalid city location bypasses building lookup");
     city.identity.location = {1, 1};
-    check(effect->Apply(live.subject, 1) && !manager.GetReactorAge(3) && manager.GetReactorAge(4) == 1 &&
+    check(effect->apply(subject, 1) && !manager.GetReactorAge(3) && manager.GetReactorAge(4) == 1 &&
           reports == std::vector<Id>{3}, "first located reactor only, including a pillaged one");
-    check(!effect->Remove(live.subject, 1) && !manager.GetReactorAge(3), "removal cannot undo age reset");
+    check(!effect->remove(subject, 1) && !manager.GetReactorAge(3), "removal cannot undo age reset");
     manager.RemoveNuclearReactor(3);
-    check(effect->Apply(live.subject, 1) && reports.size() == 1 && manager.GetReactorAge(4) == 1,
+    check(effect->apply(subject, 1) && reports.size() == 1 && manager.GetReactorAge(4) == 1,
           "success depends on the building location even if the age record is absent");
     city.buildings.entries.resize(2);
-    check(!effect->Apply(live.subject, 1), "no located reactor");
+    check(!effect->apply(subject, 1), "no located reactor");
     GameCore::Context::Globals::ms_pkCurrentGame = previous;
 }
 

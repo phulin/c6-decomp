@@ -26,6 +26,8 @@ public:
     UnitList::const_iterator end() const;
     UnitList::iterator begin();
     UnitList::iterator end();
+    void ChangeExtraSpreadCharges(int iChange);
+    [[nodiscard]] int GetExtraSpreadCharges() const;
     void SetParent(Instance* parent);
     GameCore::Unit::Instance* Find(GameCore::IDType id) const;
     GameCore::Unit::Instance* Create(const GameCore::Unit::InitializationParameters& kParameters,
@@ -54,7 +56,7 @@ private:
     ::FAutoVariable<eastl::hash_map<unsigned int, eastl::hash_map<unsigned int, unsigned int>>, GameCore::Player::Units> m_aiAddOnDistrictFounding;  // 0x2d0
     ::FAutoVariable<int, GameCore::Player::Units> m_iExtraBuildCharges;  // 0x308
     FAutoVariable<std::vector<int>, GameCore::Player::Units> m_aiExtraBuildCharges;  // 0x320
-    ::FAutoVariable<int, GameCore::Player::Units> m_iExtraSpreadCharges;  // 0x348
+    ::FAutoVariable<int, GameCore::Player::Units> m_iExtraSpreadCharges{"m_iExtraSpreadCharges", m_syncArchive};  // 0x348
     ::FAutoVariable<int, GameCore::Player::Units> m_iEmbarkedMovementModifier;  // 0x360
     ::FAutoVariable<int, GameCore::Player::Units> m_iUpgradeMilitaryFormationOnCityConquestCount;  // 0x378
     ::FAutoVariable<eastl::vector<GameCore::Player::RandomPromotionSelection>, GameCore::Player::Units> m_PromotionSelections;  // 0x390

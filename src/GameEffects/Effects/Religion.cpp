@@ -14,18 +14,18 @@
 #include "GameCore/Player/Techs.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
-#include "GameEffects/Requirements/Emergency.hpp"
+#include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "Simulation/Initialization/GrantPlayer.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 
-namespace Simulation::ReligionEffects {
-namespace {
-Id negate(Id value) { return Id(0u - std::uint32_t(value)); }
-} // namespace
-
-}
-
 namespace GameEffects::Effects {
+namespace {
+int negate(int value) { return int(0u - std::uint32_t(value)); }
+} // namespace
 
 // Linux XP2 RVA 0x23479a0
 bool AdjustCityReligionExtraPromotions::Initialize(const EffectParameters& parameters) {
@@ -42,7 +42,7 @@ bool AdjustCityReligionExtraPromotions::Apply(CityReference city) {
 
 // Linux XP2 RVA 0x2347a40
 bool AdjustCityReligionExtraPromotions::Remove(CityReference city) {
-    city->EditReligion().ChangeNumExtraPromotions(Simulation::ReligionEffects::negate(m_Amount));
+    city->EditReligion().ChangeNumExtraPromotions(negate(m_Amount));
     return true;
 }
 
@@ -105,102 +105,110 @@ bool AdjustReligionAwardsEnvoyReligiousPressure::Apply(BeliefReference belief) {
 bool AdjustReligionAwardsEnvoyReligiousPressure::Remove(BeliefReference) { return false; }
 
 // Linux XP2 RVA 0x23ae5f0
-bool GrantReligiousPressureVersusEmergencyMembers::Initialize(
-    Simulation::Requirements::Object context, Simulation::ReligionEffects::Q8 amount_q8, Simulation::ReligionEffects::Q8 range_q8) {
-    owner = std::move(context);
-    amount = amount_q8 >> 8;
-    range = range_q8 >> 8;
+bool GrantReligiousPressureVersusEmergencyMembers::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Range = GameCore::FixedPoint::AsInt(args.GetNumericValue("Range", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ae710
-bool GrantReligiousPressureVersusEmergencyMembers::Apply(
-    const GameCore::City::Religion& subject, const GameCore::Game::Religion& game, const Simulation::Requirements::EmergencyQueries& queries) const {
-    const auto key = queries.key(owner);
-    if (!key) return true;
-    const auto* emergency = queries.manager.Session().emergencies.EditEmergency(*key);
+bool GrantReligiousPressureVersusEmergencyMembers::Apply(CityReference subject) {
+    auto* active = GameCore::Context::Globals::GetGame();
+    auto* components = active ? active->components : nullptr;
+    auto* manager = components ? GameCore::Emergency::Manager::Edit(*components) : nullptr;
+    const auto* view = m_Owner ? m_Owner->QueryInterface<IEmergencyInterface>() : nullptr;
+    if (!view || !manager || !manager->congress) return true;
+    const auto [target, emergencyType, start] = view->GetEmergency();
+    auto* emergency = manager->Session().emergencies.EditEmergency({int(target), int(emergencyType), start});
     if (!emergency) return true;
+    auto* game = GameCore::Game::Religion::Edit(*components);
+    if (!game) return false;
 
-    const auto founded = [&](Simulation::ReligionEffects::Id player) {
-        const auto* data = game.GetReligionCreatedByPlayer(player);
+    const auto founded = [&](int player) {
+        const auto* data = game->GetReligionCreatedByPlayer(player);
         return data ? data->type : Simulation::Religion::none;
     };
-    const Simulation::ReligionEffects::Id type = founded(emergency->GetTarget());
+    const int type = founded(emergency->GetTarget());
     if (type == Simulation::Religion::none) return false;
-    std::vector<Simulation::ReligionEffects::Id> members;
+    // Pressure reports can change the emergency roster synchronously.
+    std::vector<int> members;
     for (auto it = emergency->GetMemberPlayers(); it != emergency->GetMemberPlayersEnd(); ++it)
         members.push_back(founded(*it));
 
-    // The member list is a snapshot. Pressure changes can notify subscribers synchronously.
-    for (auto* city : game.ever_alive_cities) {
-        if (game.map.GetPlotDistance(city->GetCity().location, subject.GetCity().location) > range) continue;
-        city->AddReligiousPressure(type, Simulation::ReligionEffects::Q8(std::uint32_t(amount) << 8), Simulation::Religion::none, game);
-        for (Simulation::ReligionEffects::Id member : members) {
+    const auto amount = GameCore::FixedPoint(m_Amount).GetRaw();
+    for (auto* city : game->ever_alive_cities) {
+        if (game->map.GetPlotDistance(city->GetCity().location, subject->GetLocation()) > m_Range) continue;
+        city->AddReligiousPressure(type, amount, Simulation::Religion::none, *game);
+        for (int member : members) {
             if (member != Simulation::Religion::none)
-                city->RemovePressureOneReligion(member, Simulation::ReligionEffects::Q8(std::uint32_t(amount) << 8),
-                                                emergency->GetTarget(), game);
+                city->RemovePressureOneReligion(member, amount, emergency->GetTarget(), *game);
         }
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23aea20
-bool GrantReligiousPressureVersusEmergencyMembers::Remove(const GameCore::City::Religion&) const { return false; }
+bool GrantReligiousPressureVersusEmergencyMembers::Remove(CityReference) { return false; }
 
 // Linux XP2 RVA 0x23aea30
 bool GrantReligiousPressureVersusEmergencyMembers::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2357310
-bool AdjustUnitEvictPercent::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitEvictPercent::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2357390
-bool AdjustUnitEvictPercent::Apply(GameCore::Unit::Religion& subject) const {
-    subject.ChangeEvictPercent(amount);
+bool AdjustUnitEvictPercent::Apply(UnitReference unit) {
+    unit->EditReligion().ChangeEvictPercent(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23573b0
-bool AdjustUnitEvictPercent::Remove(GameCore::Unit::Religion& subject) const {
-    subject.ChangeEvictPercent(Simulation::ReligionEffects::negate(amount));
+bool AdjustUnitEvictPercent::Remove(UnitReference unit) {
+    unit->EditReligion().ChangeEvictPercent(negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2357930
-bool AdjustUnitForeignSpread::Initialize(Simulation::ReligionEffects::Q8 amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitForeignSpread::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23579b0
-bool AdjustUnitForeignSpread::Apply(GameCore::Unit::Religion& subject) const {
-    subject.ChangeForeignSpreadModifier(amount);
+bool AdjustUnitForeignSpread::Apply(UnitReference unit) {
+    unit->EditReligion().ChangeForeignSpreadModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23579d0
-bool AdjustUnitForeignSpread::Remove(GameCore::Unit::Religion& subject) const {
-    subject.ChangeForeignSpreadModifier(Simulation::ReligionEffects::negate(amount));
+bool AdjustUnitForeignSpread::Remove(UnitReference unit) {
+    unit->EditReligion().ChangeForeignSpreadModifier(negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2359c50
-bool AdjustUnitNoForeignSpread::Initialize(bool value) {
-    enable = value;
+bool AdjustUnitNoForeignSpread::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_NoSpread = args.GetBooleanValue("NoSpread", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2359cb0
-bool AdjustUnitNoForeignSpread::Apply(GameCore::Unit::Religion& subject) const {
-    subject.SetNoForeignSpread(enable);
+bool AdjustUnitNoForeignSpread::Apply(UnitReference unit) {
+    unit->EditReligion().SetNoForeignSpread(m_NoSpread);
     return true;
 }
 
 // Linux XP2 RVA 0x2359cd0
-bool AdjustUnitNoForeignSpread::Remove(GameCore::Unit::Religion& subject) const {
-    subject.SetNoForeignSpread(!enable);
+bool AdjustUnitNoForeignSpread::Remove(UnitReference unit) {
+    unit->EditReligion().SetNoForeignSpread(!m_NoSpread);
     return true;
 }
 
@@ -224,23 +232,25 @@ bool AdjustUnitLandVictorySpread::Remove(UnitReference unit) {
 }
 
 // Linux XP2 RVA 0x2359330
-bool AdjustUnitInitiationYield::Initialize(Simulation::ReligionEffects::Q8 amount_q8, Simulation::ReligionEffects::Id yield_index) {
-    amount = amount_q8 >> 8;
-    yield = yield_index;
+bool AdjustUnitInitiationYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23593f0
-bool AdjustUnitInitiationYield::Apply(GameCore::Unit::Religion& subject) const {
-    subject.SetInitiationYield(yield);
-    subject.SetInitiationAmount(amount);
+bool AdjustUnitInitiationYield::Apply(UnitReference unit) {
+    unit->EditReligion().SetInitiationYield(static_cast<int>(m_Yield));
+    unit->EditReligion().SetInitiationAmount(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2359430
-bool AdjustUnitInitiationYield::Remove(GameCore::Unit::Religion& subject) const {
-    subject.SetInitiationYield(-1);
-    subject.SetInitiationAmount(0);
+bool AdjustUnitInitiationYield::Remove(UnitReference unit) {
+    unit->EditReligion().SetInitiationYield(-1);
+    unit->EditReligion().SetInitiationAmount(0);
     return true;
 }
 
@@ -261,7 +271,7 @@ bool AdjustUnitInitiationYieldPopulation::Apply(UnitReference unit) {
 
 // Linux XP2 RVA 0x23d81f0
 bool AdjustUnitInitiationYieldPopulation::Remove(UnitReference unit) {
-    unit->EditReligion().ChangeInitiationYieldPopulation(static_cast<int>(m_Yield), Simulation::ReligionEffects::negate(m_Amount));
+    unit->EditReligion().ChangeInitiationYieldPopulation(static_cast<int>(m_Yield), negate(m_Amount));
     return true;
 }
 
@@ -288,49 +298,49 @@ bool AdjustBuildingSpreadCharges::Remove(UnitReference unit) {
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::ReligionEffects {
-
-// Linux XP2 RVA 0x24230f0
-void PlayerUnits::ChangeExtraSpreadCharges(Id delta) {
-    extra_spread_charges = Id(std::uint32_t(extra_spread_charges) + delta);
-}
-
-}
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x235b580
-bool AdjustUnitSpreadCharges::Initialize(Simulation::Requirements::Object context, Simulation::ReligionEffects::Q8 amount_q8) {
-    owner = std::move(context);
-    amount = amount_q8 >> 8;
+bool AdjustUnitSpreadCharges::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235b650
-void AdjustUnitSpreadCharges::AttachModifier(Simulation::ReligionEffects::Id, const Resolve& resolve) const {
-    if (auto* units = resolve(owner)) units->ChangeExtraSpreadCharges(amount);
+void AdjustUnitSpreadCharges::AttachModifier(int) {
+    auto* owner = m_Owner ? m_Owner->QueryInterface<IPlayerInterface>() : nullptr;
+    auto* player = owner ? owner->EditPlayer() : nullptr;
+    if (auto* units = player ? player->EditUnits() : nullptr)
+        units->units.Native().ChangeExtraSpreadCharges(m_Amount);
 }
 
 // Linux XP2 RVA 0x235b680
-void AdjustUnitSpreadCharges::DetachModifier(Simulation::ReligionEffects::Id, const Resolve& resolve) const {
-    if (auto* units = resolve(owner)) units->ChangeExtraSpreadCharges(Simulation::ReligionEffects::negate(amount));
+void AdjustUnitSpreadCharges::DetachModifier(int) {
+    auto* owner = m_Owner ? m_Owner->QueryInterface<IPlayerInterface>() : nullptr;
+    auto* player = owner ? owner->EditPlayer() : nullptr;
+    if (auto* units = player ? player->EditUnits() : nullptr)
+        units->units.Native().ChangeExtraSpreadCharges(negate(m_Amount));
 }
 
 // Linux XP2 RVA 0x235b6c0
-bool AdjustUnitSpreadCharges::Apply(GameCore::Unit::Religion& unit, Simulation::SkipTurn::Effects& reports) const {
-    if (unit.GetSpreadCharges() > 0) unit.ChangeSpreadCharges(amount, reports);
+bool AdjustUnitSpreadCharges::Apply(UnitReference unit) {
+    if (unit->GetReligion().GetSpreadCharges() <= 0) return true;
+    auto services = unit->unit_services.lock();
+    if (!services || !services->unit_reports) return false;
+    unit->EditReligion().ChangeSpreadCharges(m_Amount, *services->unit_reports);
     return true;
 }
 
 // Linux XP2 RVA 0x235b700
-bool AdjustUnitSpreadCharges::Remove(GameCore::Unit::Instance& unit, Simulation::SkipTurn::Effects& reports,
-                                     GameCore::Unit::Manager& lifetime) const {
-    if (unit.religion.GetSpreadCharges() > 0) {
-        unit.religion.ChangeSpreadCharges(Simulation::ReligionEffects::negate(amount), reports);
-        if (unit.religion.GetSpreadCharges() == 0) lifetime.Kill(&unit, true, -1);
-    }
+bool AdjustUnitSpreadCharges::Remove(UnitReference unit) {
+    if (unit->GetReligion().GetSpreadCharges() <= 0) return true;
+    auto services = unit->unit_services.lock();
+    if (!services || !services->unit_reports) return false;
+    auto* manager = services->lifetime;
+    if (!manager || manager->EditUnit({GameCore::PlayerTypes(unit->owner), unit->id, GameCore::Player::ComponentID::UNIT}) != unit)
+        return false;
+    unit->EditReligion().ChangeSpreadCharges(negate(m_Amount), *services->unit_reports);
+    if (unit->GetReligion().GetSpreadCharges() == 0) manager->Kill(unit, true, -1);
     return true;
 }
 
@@ -349,7 +359,7 @@ bool AdjustCityReligionPressure::Apply(CityReference city) {
 
 // Linux XP2 RVA 0x23a37c0
 bool AdjustCityReligionPressure::Remove(CityReference city) {
-    city->EditReligion().ChangePressureModifier(Simulation::ReligionEffects::negate(m_Amount));
+    city->EditReligion().ChangePressureModifier(negate(m_Amount));
     return true;
 }
 
@@ -465,7 +475,7 @@ bool AdjustReligiousSpreadDistance::Apply(BeliefReference belief) {
 // Linux XP2 RVA 0x2353b90
 bool AdjustReligiousSpreadDistance::Remove(BeliefReference belief) {
     auto& player = GameCore::Context::Globals::GetPlayer(std::get<0>(std::get<1>(belief)));
-    player.EditReligion()->ChangeSpreadDistance(Simulation::ReligionEffects::negate(m_iDistanceChange));
+    player.EditReligion()->ChangeSpreadDistance(negate(m_iDistanceChange));
     return true;
 }
 
@@ -537,7 +547,6 @@ bool AdjustReligionEnableAutoSpread::Apply(BeliefReference belief) {
 
 // Linux XP2 RVA 0x2353970
 bool AdjustReligionEnableAutoSpread::Remove(BeliefReference) { return false; }
-
 
 // Linux XP2 RVA 0x2343e70
 bool AddPlayerBeliefYield::Initialize(const EffectParameters& parameters) {
@@ -678,7 +687,7 @@ bool AdjustPlayerFaithFromDispersal::Apply(PlayerReference player) {
 
 // Linux XP2 RVA 0x234e750
 bool AdjustPlayerFaithFromDispersal::Remove(PlayerReference player) {
-    player->EditReligion()->ChangeFaithFromDispersal(Simulation::ReligionEffects::negate(m_Amount));
+    player->EditReligion()->ChangeFaithFromDispersal(negate(m_Amount));
     return true;
 }
 
@@ -697,7 +706,7 @@ bool AdjustReligionBuildingDiscount::Apply(PlayerReference player) {
 
 // Linux XP2 RVA 0x2353860
 bool AdjustReligionBuildingDiscount::Remove(PlayerReference player) {
-    player->EditReligion()->ChangeReligionBuildingDiscount(Simulation::ReligionEffects::negate(m_iDiscount));
+    player->EditReligion()->ChangeReligionBuildingDiscount(negate(m_iDiscount));
     return true;
 }
 
@@ -773,7 +782,7 @@ bool NaturalWonderRelic::Apply(PlayerReference player) {
 
 // Linux XP2 RVA 0x236fd80
 bool NaturalWonderRelic::Remove(PlayerReference player) {
-    player->EditReligion()->SetNaturalWonderRelic(Simulation::ReligionEffects::negate(m_Amount));
+    player->EditReligion()->SetNaturalWonderRelic(negate(m_Amount));
     return false;
 }
 
@@ -837,12 +846,11 @@ bool AdjustPlayerTradeRouteReligiousPressure::Apply(PlayerReference player) {
 // Linux XP2 RVA 0x23d58f0
 bool AdjustPlayerTradeRouteReligiousPressure::Remove(PlayerReference player) {
     if (b_AffectsDestination)
-        player->EditReligion()->ChangeSpreadTradeRoutePressureDestinationModifier(Simulation::ReligionEffects::negate(m_Amount));
+        player->EditReligion()->ChangeSpreadTradeRoutePressureDestinationModifier(negate(m_Amount));
     if (b_AffectsOrigin)
-        player->EditReligion()->ChangeSpreadTradeRoutePressureOriginModifier(Simulation::ReligionEffects::negate(m_Amount));
+        player->EditReligion()->ChangeSpreadTradeRoutePressureOriginModifier(negate(m_Amount));
     return true;
 }
-
 
 // Linux XP2 RVA 0x2356f10
 bool AdjustUnitEnableWallAttackWholeGameSameReligion::Initialize(const EffectParameters& parameters) {
@@ -1020,23 +1028,6 @@ const char* AdjustUnitEvictPercent::GetTypeName() { return "EFFECT_ADJUST_UNIT_E
 // Linux XP2 RVA 0x2357300
 void AdjustUnitEvictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b7790
-void AdjustUnitEvictPercent::Construct() {
-    /* XP2 assembly
-    0x24b7790: push   rbx
-    0x24b7791: mov    rbx,rdi
-    0x24b7794: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b7799: mov    rax,QWORD PTR [rip+0x1659f38]        # 3b116d8 <vtable for GameEffects::Effects::AdjustUnitEvictPercent+0xced80>
-    0x24b77a0: add    rax,0x10
-    0x24b77a4: mov    QWORD PTR [rbx],rax
-    0x24b77a7: xorps  xmm0,xmm0
-    0x24b77aa: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24b77ae: pop    rbx
-    0x24b77af: ret
-    */
-    ::xp2::unimplemented(0x24b7790);
-}
-
 // Linux XP2 RVA 0x23a9430
 const char* AdjustUnitFaithOnDistrictPlunder::GetTypeName() { return "EFFECT_ADJUST_UNIT_FAITH_ON_DISTRICT_PLUNDER"; }
 
@@ -1055,45 +1046,11 @@ const char* AdjustUnitForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNIT_
 // Linux XP2 RVA 0x2357920
 void AdjustUnitForeignSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b9d30
-void AdjustUnitForeignSpread::Construct() {
-    /* XP2 assembly
-    0x24b9d30: push   rbx
-    0x24b9d31: mov    rbx,rdi
-    0x24b9d34: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b9d39: mov    rax,QWORD PTR [rip+0x1655ef8]        # 3b0fc38 <vtable for GameEffects::Effects::AdjustUnitForeignSpread+0xcce80>
-    0x24b9d40: add    rax,0x10
-    0x24b9d44: mov    QWORD PTR [rbx],rax
-    0x24b9d47: xorps  xmm0,xmm0
-    0x24b9d4a: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24b9d4e: pop    rbx
-    0x24b9d4f: ret
-    */
-    ::xp2::unimplemented(0x24b9d30);
-}
-
 // Linux XP2 RVA 0x2359310
 const char* AdjustUnitInitiationYield::GetTypeName() { return "EFFECT_ADJUST_UNIT_INITIATION_YIELD"; }
 
 // Linux XP2 RVA 0x2359320
 void AdjustUnitInitiationYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24bfe00
-void AdjustUnitInitiationYield::Construct() {
-    /* XP2 assembly
-    0x24bfe00: push   rbx
-    0x24bfe01: mov    rbx,rdi
-    0x24bfe04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bfe09: mov    rax,QWORD PTR [rip+0x164fde8]        # 3b0fbf8 <vtable for GameEffects::Effects::AdjustUnitInitiationYield+0xcc300>
-    0x24bfe10: add    rax,0x10
-    0x24bfe14: mov    QWORD PTR [rbx],rax
-    0x24bfe17: xorps  xmm0,xmm0
-    0x24bfe1a: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24bfe1e: pop    rbx
-    0x24bfe1f: ret
-    */
-    ::xp2::unimplemented(0x24bfe00);
-}
 
 // Linux XP2 RVA 0x23d80f0
 const char* AdjustUnitInitiationYieldPopulation::GetTypeName() { return "EFFECT_ADJUST_UNIT_INITIATION_YIELD_POPULATION"; }
@@ -1113,45 +1070,11 @@ const char* AdjustUnitNoForeignSpread::GetTypeName() { return "EFFECT_ADJUST_UNI
 // Linux XP2 RVA 0x2359c40
 void AdjustUnitNoForeignSpread::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24c33c0
-void AdjustUnitNoForeignSpread::Construct() {
-    /* XP2 assembly
-    0x24c33c0: push   rbx
-    0x24c33c1: mov    rbx,rdi
-    0x24c33c4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c33c9: mov    rax,QWORD PTR [rip+0x164f918]        # 3b12ce8 <vtable for GameEffects::Effects::AdjustUnitNoForeignSpread+0xcedb0>
-    0x24c33d0: add    rax,0x10
-    0x24c33d4: mov    QWORD PTR [rbx],rax
-    0x24c33d7: xorps  xmm0,xmm0
-    0x24c33da: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24c33de: pop    rbx
-    0x24c33df: ret
-    */
-    ::xp2::unimplemented(0x24c33c0);
-}
-
 // Linux XP2 RVA 0x235b560
 const char* AdjustUnitSpreadCharges::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPREAD_CHARGES"; }
 
 // Linux XP2 RVA 0x235b570
 void AdjustUnitSpreadCharges::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24c95b0
-void AdjustUnitSpreadCharges::Construct() {
-    /* XP2 assembly
-    0x24c95b0: push   rbx
-    0x24c95b1: mov    rbx,rdi
-    0x24c95b4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24c95b9: mov    rax,QWORD PTR [rip+0x164a980]        # 3b13f40 <vtable for GameEffects::Effects::AdjustUnitSpreadCharges+0xcf4d8>
-    0x24c95c0: add    rax,0x10
-    0x24c95c4: mov    QWORD PTR [rbx],rax
-    0x24c95c7: xorps  xmm0,xmm0
-    0x24c95ca: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24c95ce: pop    rbx
-    0x24c95cf: ret
-    */
-    ::xp2::unimplemented(0x24c95b0);
-}
 
 // Linux XP2 RVA 0x235ced0
 const char* AdoptAllyFoundedReligions::GetTypeName() { return "EFFECT_ADOPT_ALLY_FOUNDED_RELIGIONS"; }
@@ -1182,23 +1105,6 @@ const char* GrantReligiousPressureVersusEmergencyMembers::GetTypeName() { return
 
 // Linux XP2 RVA 0x23ae5e0
 void GrantReligiousPressureVersusEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25a1a10
-void GrantReligiousPressureVersusEmergencyMembers::Construct() {
-    /* XP2 assembly
-    0x25a1a10: push   rbx
-    0x25a1a11: mov    rbx,rdi
-    0x25a1a14: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25a1a19: mov    rax,QWORD PTR [rip+0x15745b0]        # 3b15fd0 <vtable for GameEffects::Effects::GrantReligiousPressureVersusEmergencyMembers+0xc0b38>
-    0x25a1a20: add    rax,0x10
-    0x25a1a24: mov    QWORD PTR [rbx],rax
-    0x25a1a27: xorps  xmm0,xmm0
-    0x25a1a2a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x25a1a2e: pop    rbx
-    0x25a1a2f: ret
-    */
-    ::xp2::unimplemented(0x25a1a10);
-}
 
 // Linux XP2 RVA 0x236fca0
 const char* NaturalWonderRelic::GetTypeName() { return "EFFECT_ADJUST_NATURAL_WONDER_RELIC"; }
