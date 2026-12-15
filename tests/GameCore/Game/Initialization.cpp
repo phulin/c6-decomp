@@ -2037,7 +2037,7 @@ void test_player_body() {
         Part::congress, Part::cities, Part::diplomacy, Part::districts, Part::names, Part::culture,
         Part::espionage, Part::religion, Part::resources, Part::stats, Part::techs, Part::treasury,
         Part::units, Part::trade, Part::great_people_points, Part::influence, Part::quests,
-        Part::excluded_component, Part::improvements, Part::governors, Part::cultural_identity, Part::heroes
+        Part::wmds, Part::improvements, Part::governors, Part::cultural_identity, Part::heroes
     };
     const std::vector<Part> participant{
         Part::control, Part::influence_map, Part::planning, Part::city_manager, Part::culture_ai,

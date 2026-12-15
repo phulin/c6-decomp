@@ -1,3 +1,4 @@
+#include "GameCore/Player/WMDs.hpp"
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Game/Initialization.hpp"

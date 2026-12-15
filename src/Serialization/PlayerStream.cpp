@@ -1,3 +1,4 @@
+#include "GameCore/Player/WMDs.hpp"
 #include "Serialization/BehaviorTreeStream.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -477,7 +478,7 @@ constexpr PlayerPart before_eras[]{
     resources, stats, techs, treasury
 };
 constexpr PlayerPart after_eras[]{
-    trade, great_people_points, influence, quests, excluded_component,
+    trade, great_people_points, influence, quests, wmds,
     improvements, governors, cultural_identity, heroes
 };
 constexpr PlayerPart participant_parts[]{
@@ -596,6 +597,9 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
             (player.GetQuests() && player.GetQuests() != &q.state))
             throw std::invalid_argument("quests belong to another player");
     }
+    if (records.wmd_definitions && (!player.m_pkWMDs || player.m_pkWMDs != player.owned_wmds.get() ||
+        !player.game || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.id}) != &player))
+        throw std::invalid_argument("inventory differs from player");
     if (records.improvements_stream) {
         const auto& state = records.improvements_stream->state;
         const auto* view = player.GetImprovements();
@@ -645,6 +649,10 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             records.influence_stream->WriteInfluence(out);
         else if (part == PlayerPart::quests && records.quests_stream)
             records.quests_stream->WriteQuests(out);
+        else if (part == PlayerPart::wmds && records.wmd_definitions) {
+            Serialization::OStream stream{out, *records.wmd_definitions, {}};
+            stream << player.GetWMDs();
+        }
         else if (part == PlayerPart::improvements && records.improvements_stream)
             records.improvements_stream->WriteImprovements(out);
         else if (part == PlayerPart::cities && records.cities) records.cities->Write(out);
@@ -768,6 +776,10 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             records.influence_stream->ReadInfluence(in, player.id);
         else if (part == PlayerPart::quests && records.quests_stream)
             records.quests_stream->ReadQuests(in);
+        else if (part == PlayerPart::wmds && records.wmd_definitions) {
+            Serialization::IStream stream{in, *records.wmd_definitions, {}};
+            stream >> player.EditWMDs();
+        }
         else if (part == PlayerPart::improvements && records.improvements_stream)
             records.improvements_stream->ReadImprovements(in);
         else if (part == PlayerPart::cities && records.cities) records.cities->Read(in);

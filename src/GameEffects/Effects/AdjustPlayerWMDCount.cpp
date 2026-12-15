@@ -1,3 +1,4 @@
+#include "GameCore/Player/WMDs.hpp"
 #include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Instance.hpp"

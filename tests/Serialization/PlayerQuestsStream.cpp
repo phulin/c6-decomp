@@ -211,7 +211,7 @@ void player_body() {
         Part marker;
         MessageStream::Read(in, marker);
         if (part == Part::influence) check(!f.state.parent, "quest load too early");
-        if (part == Part::excluded_component)
+        if (part == Part::wmds)
             check(f.state.archive_id == 0x1e0000 && f.plots.improved.empty(), "component order");
         if (part == Part::governors) check(f.plots.improvement_array_size == 96, "improvements loaded late");
         return part == marker && part != Part::quests && part != Part::improvements;

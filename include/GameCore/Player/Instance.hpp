@@ -2,7 +2,6 @@
 
 #include "GameCore/AI/PlayerComponent.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
-#include "GameCore/Player/WMDs.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "Simulation/PlotYield/PropertyMap.hpp"
 #include "Types/Vector.hpp"
@@ -110,7 +109,8 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::CityManager* m_pkCityAIManager = nullptr; // 0x658
     GameCore::AI::Diplomatic* m_pkDiplomaticAi = nullptr; // 0x668, borrowed from the roster world
     GameCore::AI::Homeland* m_pkHomelandAI = nullptr; // 0x680
-    std::unique_ptr<WMDs> owned_wmds{};
+    struct DeleteWMDs { void operator()(WMDs*) const noexcept; };
+    std::unique_ptr<WMDs, DeleteWMDs> owned_wmds{};
     WMDs* m_pkWMDs = nullptr; // 0x760
     Heroes* m_pkHeroes = nullptr; // 0x770, borrowed from the game hero manager
     GameCore::AI::Military* military_ai = nullptr;

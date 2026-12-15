@@ -8,6 +8,15 @@ resolves the ID in the current game and calls `GameCore::Player::Quests::Initial
 The player's participation flag selects the archive ID. The world quest
 manager owns the actual assignments and history independently.
 
+Supply `PlayerRecords::wmd_definitions` to stream the intervening
+`GameCore::Player::WMDs` inventory. The player owns this component.
+The active context supplies its definition collection during initialization
+and serialization. Version 1 contains an index-hash array of signed integers.
+The reader edits the initialized vector once, consumes unknown entries
+and leaves omitted entries unchanged. It reads no separate array-size field.
+The [Context comparison](game_stream.md#verification) reads this record at
+5,210,118 and reaches Improvements at 5,210,142 on both passes.
+
 Bind `PlayerRecords::improvements_stream` to the initialized
 `GameCore::Map::Improvement::Builder::players` entry for this player. When using the activation
 roster, point `ImprovementCapture::improvements` at that entry as well.
@@ -55,7 +64,7 @@ first-player gap to Improvements. The script verifies the complete
 ordered record digests for both sets against the Linux reports.
 The player ID and participation flag come from each parent prefix.
 The historical first-player cuts use `linux-player38-post-stats.md` and
-the benchmark parent binding. The intervening component is external.
+the benchmark parent binding. That isolated comparison omits the inventory.
 Only the test uses archive offsets. The synthetic checks cover failed
 streams, participant changes, player dispatch, capture and unchanged
 gameplay RNG. No engine execution or whole-save replay is involved.

@@ -389,6 +389,7 @@ set_source_files_properties(
     src/Serialization/PlayerHeroesStream.cpp
     src/Serialization/PlayerPropertyStream.cpp
     src/Serialization/PlayerQuestsStream.cpp
+    src/Serialization/PlayerWMDsStream.cpp
     src/Serialization/PlayerSpyStream.cpp
     src/Serialization/PlayerStatsStream.cpp
     src/Serialization/PlayerStream.cpp

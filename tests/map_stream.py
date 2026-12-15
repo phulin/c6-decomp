@@ -19,16 +19,20 @@ def player_prefix(root, game_check, metadata, data):
     trace = gzip.decompress(owners.read_bytes())
     if hashlib.sha256(trace).hexdigest() != fixture["trace_sha256"]:
         raise ValueError("unexpected player trace")
-    players, quests = [], []
+    players, controls = [], []
     for line in trace.splitlines():
-        if b'"owner":"GameCore::Player::Instance"' not in line and b'"owner":"GameCore::Player::Quests"' not in line:
+        if b'"owner":"GameCore::Player::Instance"' not in line and b'"owner":"GameCore::AI::Control::Manager"' not in line:
             continue
         row = json.loads(line)
         if row["event"] == "owner" and row["save"] == 1:
-            (players if row["owner"].endswith("Instance") else quests).append(row)
-    if len(players) != 43 or quests[0]["parent"] != players[0]["call"]:
+            (players if row["owner"].endswith("Instance") else controls).append(row)
+    if len(players) != 43 or not controls or controls[0]["parent"] != players[0]["call"]:
         raise ValueError("unexpected player owners")
-    end = quests[0]["end"]
+    if struct.unpack_from("<BB", data, players[0]["start"] + 76) != (1, 1):
+        raise ValueError("expected a living participant in the first player slot")
+    end = controls[0]["end"]
+    if (controls[0]["start"], end) != (5215161, 5220145):
+        raise ValueError("unexpected first Control boundaries")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -49,16 +53,21 @@ def player_prefix(root, game_check, metadata, data):
                       "GreatPersonIndividuals", "Happinesses", "LoyaltyLevels", "Continents",
                       "DiplomaticActions", "DiplomaticVisibilitySources", "Civilizations", "UnitAbilities",
                       "UnitPromotionClasses", "Technologies", "Civics", "Governments", "Policies",
-                      "GovernmentTiers", "UnitPromotions", "UnitOperations"):
+                      "GovernmentTiers", "UnitPromotions", "UnitOperations", "Governors",
+                      "GovernorPromotions", "HeroClasses"):
             rows([zlib.crc32(row[0].encode()) ^ 0xffffffff
                   for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid")])
+        names = [row[0].encode() for row in db.execute("SELECT * FROM WMDs ORDER BY rowid")]
+        payload.extend(struct.pack("<I", len(names)))
+        for name in names:
+            payload.extend(struct.pack("<I", len(name)) + name)
         domains = {"DOMAIN_SEA": 0, "DOMAIN_AIR": 1, "DOMAIN_LAND": 2}
         rows([domains[d] for d, in db.execute("SELECT Domain FROM Units ORDER BY rowid")])
     actual = subprocess.check_output([game_check, "--player-prefix"], input=payload + prefix + b"!")
     if actual != prefix:
         pos = next((i for i, (a, b) in enumerate(zip(actual, prefix)) if a != b), min(len(actual), end))
         raise ValueError(f"Context through player zero differs at {pos}, wrote {len(actual)} of {end}")
-    print(f"Matched {end} bytes through player zero Quests with 42 reserved slots and the visibility roster supplied by the fixture")
+    print(f"Matched {end} bytes through player zero Control with 42 reserved slots and the visibility roster supplied by the fixture")
 
 
 def compare(check, reader, data, label, game_check=None, root=None):
@@ -167,7 +176,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero Quests")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero Control")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

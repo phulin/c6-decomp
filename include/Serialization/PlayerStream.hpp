@@ -10,11 +10,10 @@ namespace Simulation::Research::Stream { struct CultureCatalog; }
 namespace Simulation::Initialization {
 
 // Each external call must consume or produce one complete native substream.
-// The excluded component at 0x2b4f16b remains entirely host-owned.
 enum class PlayerPart {
     congress, cities, diplomacy, districts, names, culture, espionage, religion,
     resources, stats, techs, treasury, units, trade, great_people_points, influence,
-    quests, excluded_component, improvements, governors, cultural_identity, heroes,
+    quests, wmds, improvements, governors, cultural_identity, heroes,
     control, influence_map, planning, city_manager, culture_ai, diplomatic, economic,
     governors_ai, grand_strategic, homeland, military, research, tactical, targets,
     behavior_trees, properties
@@ -70,6 +69,7 @@ struct PlayerRecords {
     const PlayerQuestsStream* quests_stream = nullptr;
     const PlayerImprovementsStream* improvements_stream = nullptr;
     const PlayerPropertyStream* property_stream = nullptr;
+    const GameCore::AI::ValueManager* wmd_definitions = nullptr;
     // Supply the stream context to serialize the player's live AI control.
     const GameCore::AI::ValueManager* control_definitions = nullptr;
     const GameCore::AI::ValueManager* city_ai_definitions = nullptr;

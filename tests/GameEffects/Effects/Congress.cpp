@@ -1,3 +1,4 @@
+#include "GameCore/Player/WMDs.hpp"
 #include "GameEffects/Effects/Congress.hpp"
 #include "GameEffects/Effects/AdjustGlobalWMDStockpile.hpp"
 #include "GameEffects/Effects/AdjustPlayerWMDCount.hpp"
@@ -362,7 +363,7 @@ void test_project_counters() {
         auto& player = f.game.players[id];
         player.game = &f.game;
         player.id = id;
-        player.owned_wmds = std::make_unique<GameCore::Player::WMDs>(&player);
+        player.owned_wmds.reset(new GameCore::Player::WMDs(&player));
         player.m_pkWMDs = player.owned_wmds.get();
         player.EditWMDs().Initialize(&player);
     }

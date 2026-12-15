@@ -1946,7 +1946,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     build.BindCity(city);
     build.setThreatState(GameCore::AI::Control::ControlPriority{-1}, false);
     auto& owner = game.players[2];
-    owner.owned_wmds = std::make_unique<GameCore::Player::WMDs>(&owner);
+    owner.owned_wmds.reset(new GameCore::Player::WMDs(&owner));
     owner.m_pkWMDs = owner.owned_wmds.get();
     owner.m_pkWMDs->Initialize(&owner);
     const auto& attacks = evaluate(2);

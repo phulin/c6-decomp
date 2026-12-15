@@ -1,3 +1,4 @@
+#include "GameCore/Player/WMDs.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -308,6 +309,10 @@ const CulturalIdentity* Instance::GetCulturalIdentity() const {
 GameCore::AI::CityManager* Instance::GetCityManager() {
     // Standalone scenarios can supply an already configured manager.
     return roster && roster->city_manager ? roster->city_manager : m_pkCityAIManager;
+}
+
+void Instance::DeleteWMDs::operator()(WMDs* state) const noexcept {
+    delete state;
 }
 
 void Instance::DeleteCityManager::operator()(AI::CityManager* manager) const noexcept {
@@ -1090,7 +1095,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
         if (kind == Simulation::Initialization::Kind::events) events = std::make_shared<Simulation::Initialization::EventManager>(this);
         else if (kind == Simulation::Initialization::Kind::wmds) {
-            owned_wmds = std::make_unique<WMDs>(this);
+            owned_wmds.reset(new WMDs(this));
             m_pkWMDs = owned_wmds.get();
         } else {
             if (game->player_lifecycle.construct) game->player_lifecycle.construct(kind, *this);
