@@ -42,7 +42,8 @@ struct World : Fixture {
         .abilities = {0x81000001, 0x81000002}, .terrain = {4001, 4002},
         .features = {5001}, .person_classes = {6001, 6002}, .promotion_classes = {7001, 7002},
         .promotions = {8001, 8002, 8003}, .individuals = {9001}, .religions = {10001},
-        .buildings = {11001}, .heroes = {12001}, .citizen_names = {"first", "second"}};
+        .buildings = {11001}, .heroes = {12001}, .citizen_names = {"first", "second"},
+        .yields = {13001, 13002}, .districts = {14001, 14002}, .improvements = {15001}};
     UnitOperations::Definitions definitions{{{ops::move_to_hash}, {ops::skip_hash}}};
     UnitOperations::Registry registry{definitions};
     Stream codec{grants, registry, types};
@@ -79,6 +80,65 @@ struct World : Fixture {
         return unit;
     }
 };
+
+void rock_band() {
+    World f;
+    auto& source = f.create().EditRockBand();
+    source.ChangeMaxLevel(true);
+    source.ChangeLevel(2);
+    source.ChangeAlbumSales(4);
+    source.ChangePostTourismBombForeignLoyalty(-5);
+    source.ChangeModifiedRockbandLevelNationalPark(6);
+    source.ChangeModifiedTourismBombValueNationalPark(7);
+    source.ChangeModifiedRockbandLevelNaturalWonder(8);
+    source.ChangeModifiedTourismBombValueNaturalWonder(-9);
+    source.ChangeModifiedTourismBombPlayerRange(10);
+    source.ChangeModifiedTourismBombValueAtRange(-11);
+    source.RemoveTourismBombCityConvertCity();
+    source.ChangeModifiedTourismBombValueTargetPeace(12);
+    source.ChangeModifiedYieldPerTourismBomb(1, -13);
+    source.AddConcertPlot(19);
+    source.AddConcertPlot(17);
+    source.ChangeModifiedRockbandLevelDistrict(1, 14);
+    source.ChangeModifiedRockbandLevelImprovement(0, 15);
+    source.ChangeModifiedTourismBombValueDistrict(0, -16);
+    source.ChangeModifiedTourismBombValueImprovement(0, 17);
+
+    std::stringstream data, expected;
+    f.codec.WriteRockBand(data, source);
+    put(expected, 10, true, false, 3, 4, -5, 6, 7, 8, -9, 10, -11, -1, 12,
+        2u, 13001u, 0, 13002u, -13, 2u, 19, 17,
+        2u, 14001u, 0, 14002u, 14, 1u, 15001u, 15,
+        2u, 14001u, -16, 14002u, 0, 1u, 15001u, 17);
+    check(data.str() == expected.str(), "Rock Band version, signed fields and dense hash arrays");
+    f.types.districts = {14002, 14001};
+    f.types.yields = {13002};
+    f.types.improvements = {15999};
+    GameCore::Unit::RockBand loaded;
+    loaded.ChangeModifiedTourismBombValueImprovement(0, 49);
+    loaded.AddConcertPlot(42);
+    f.codec.ReadRockBand(data, loaded);
+    check(data.peek() == EOF && loaded.GetLevel() == 3 && loaded.IsMaxLevel() && !loaded.IsMaxPromotions()
+          && loaded.sales == 4 && loaded.GetPostTourismBombForeignLoyalty() == -5
+          && loaded.GetModifiedRockbandLevelNationaPark() == 6 && loaded.GetModifiedTourismBombValueNationalPark() == 7
+          && loaded.GetModifiedRockbandLevelNaturalWonder() == 8 && loaded.GetModifiedTourismBombValueNaturalWonder() == -9
+          && loaded.GetModifiedTourismBombPlayerRange() == 10 && loaded.GetModifiedTourismBombValueAtRange() == -11
+          && loaded.convert == -1 && loaded.GetModifiedTourismBombValueTargetPeace() == 12,
+          "Rock Band scalar order");
+    check(loaded.GetModifiedYieldPerTourismBomb(0) == -13 && loaded.concerts == std::vector<Id>{19, 17}
+          && loaded.GetModifiedRockbandLevelDistrict(0) == 14 && loaded.GetModifiedTourismBombValueDistrict(1) == -16
+          && !loaded.GetModifiedRockbandLevelImprovement(0) && !loaded.GetModifiedTourismBombValueImprovement(0),
+          "Rock Band hash remap, absent definitions and concert order");
+    std::stringstream bad;
+    put(bad, 11);
+    bool rejected = false;
+    try { f.codec.ReadRockBand(bad, loaded); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && loaded.GetLevel() == 3, "unsupported Rock Band version leaves component untouched");
+    rejected = false;
+    try { f.codec.WriteRockBand(bad, source); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected, "Rock Band writer rejects a missing modified yield");
+    f.unchanged_rng();
+}
 
 void check_modifiers() {
     Fixture f;
@@ -307,6 +367,9 @@ void live_stream() {
     a.disabled_operations->SetOperationDisabled(0, true);
     GameCore::AI::Planning::Instance planner;
     b.SetAiPlanner(&planner);
+    a.EditRockBand().ChangeModifiedYieldPerTourismBomb(1, -33);
+    a.EditRockBand().ChangeModifiedTourismBombValueImprovement(0, 17);
+    a.EditRockBand().AddConcertPlot(52);
     b.EditRockBand().ChangeModifiedRockbandLevelNationalPark(8);
     bool reset = false, registered = false;
     target.grants.component = [&](auto step, auto& u) {
@@ -320,7 +383,7 @@ void live_stream() {
     };
     std::stringstream data;
     source.codec.Write(data, a, m);
-    const std::vector order{Record::combat, Record::rock_band, Record::espionage,
+    const std::vector order{Record::combat, Record::espionage,
                             Record::attributes, Record::properties};
     check(source.writes == order && data.str().size() > 400, "writer boundaries");
     const auto original = data.str();
@@ -328,6 +391,9 @@ void live_stream() {
     target.codec.Read(data, b, n);
     check(next(data) == 0x12345678 && reset && registered && target.reads == order, "load order and alignment");
     check(!b.GetRockBand().GetModifiedRockbandLevelNationaPark() &&
+          b.GetRockBand().GetModifiedYieldPerTourismBomb(1) == -33 &&
+          b.GetRockBand().GetModifiedTourismBombValueImprovement(0) == 17 &&
+          b.GetRockBand().GetRockBandPlayedAtPlot(52) &&
           b.GetRockBand().parent == UnitLifetime::GetComponentID(b) &&
           &b.EditMovementModifiers() == &n.modifiers && &b.EditExperience() == &target.xp(b),
           "load resets the embedded band and preserves live unit editors");
@@ -439,13 +505,13 @@ void old_units() {
         f.codec.WriteExperience(data, f.xp(u));
         f.codec.WritePerson(data, u);
         f.codec.WriteReligion(data, u, m);
-        if (version == 19) put(data, 101);
+        if (version == 19) f.codec.WriteRockBand(data, u.GetRockBand());
         Stream::WriteTrade(data, u.trade);
         if (version == 19) {
             f.codec.WriteArchaeology(data, u);
-            put(data, 102);
+            put(data, 101);
         }
-        put(data, 103, 1, 0u, 104);
+        put(data, 102, 1, 0u, 103);
         f.codec.Read(data, u, m);
         check(data.peek() == EOF && m.remaining_q8 == 257 && u.build_charges == 3 &&
               !m.invalid_terrain[0] && !m.invalid_terrain[1] &&
@@ -1034,7 +1100,7 @@ void captured(bool roster) {
         Hash formation;
         Id moves, charges;
         Hash queued, movement_property;
-        std::array<std::pair<Id, Id>, 4> external{};
+        std::array<std::pair<Id, Id>, 3> external{};
     };
     const auto count = roster ? next<Hash>(in) : 1u;
     const auto serial = roster ? next<Hash>(in) : 0u;
@@ -1055,6 +1121,9 @@ void captured(bool roster) {
     types.features = rows();
     types.person_classes = rows();
     types.promotions = rows();
+    types.yields = rows();
+    types.districts = rows();
+    types.improvements = rows();
     std::vector<GameCore::Definition::UnitOperation> entries;
     for (auto h : rows()) entries.push_back({h});
     UnitOperations::Definitions definitions{entries};
@@ -1155,6 +1224,7 @@ int main(int argc, char** argv) {
         else if (argc == 2 && std::string_view(argv[1]) == "--captured-player") captured(true);
         else {
             check_modifiers();
+            rock_band();
             progression();
             ownership();
             live_stream();

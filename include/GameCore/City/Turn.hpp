@@ -112,6 +112,8 @@ struct Culture {
     [[nodiscard]] const Simulation::Initialization::GrantPlayer& GetPlayer(const Simulation::Initialization::StartingGrants&) const;
     [[nodiscard]] Simulation::Initialization::GrantPlayer& EditPlayer(Simulation::Initialization::StartingGrants&) const;
     [[nodiscard]] std::int32_t GetCultureYield() const;
+    void ChangeTourism(ImprovementTypes, GreatWorkObjectTypes, bool wonder, bool religious,
+                       int scalingFactor, int modifierId);
     void ChangeImprovementTourismModifier(std::int32_t delta);
     void ChangeNationalParkTourismModifier(std::int32_t delta);
     void ChangeTourismPerFeature(std::int32_t delta);

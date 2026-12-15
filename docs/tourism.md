@@ -175,8 +175,10 @@ addition. A themed building applies the larger of its summed yield
 multipliers and the player's replacement to the running building total.
 Unbound yield views retain their supplied whole amounts.
 
-The [Great Work effects](functions/tourism_effects.tsv) take resolved collection
-indices, booleans and signed Q8 arguments. `AsInt` at `0x1fccdb0` uses an
+The [Great Work effects](functions/tourism_effects.tsv) read arguments through
+`ArgumentProcessor`. City effects resolve Great Work objects, slots and
+the city yield change type through XP2 hash switches. The player effects
+resolve Great Work object names directly against the definition collection. `AsInt` at `0x1fccdb0` uses an
 arithmetic right shift. Any nonzero whole yield change clears its scaling
 factor. A positive field appends a row. Otherwise negative inputs erase
 every exact inverse pair with the same object and yield. Zeroes do nothing.
@@ -184,10 +186,13 @@ Removing player-wide replacements and automatic theming thresholds writes
 the negated amount. Extra slots are permanent. The per-work grant calls
 the player's yield handler once and returns false after the grant.
 
-`AdjustCityTourism::Bind` dispatches through `Simulation::Modifiers::Effect` with a
-borrowed city on a `CityObject`. The host provides effect registration,
-resolved arguments, live subject views and the player building replacement
-table. Park adjustments use the existing national park manager.
+`AdjustCityTourism` queries `ICityInterface` on every Apply and Remove,
+then passes the modifier ID to the city's culture component. A negative
+rate removes every row matching that ID, improvement, Great Work object
+and both flags. The [registered effects](effect_interface.md#tourism-and-rock-band-dispatch)
+use the current owner's building replacements and the slots shared with
+production and city transfer. Park adjustments use the existing national
+park manager.
 
 ## Diplomatic favor
 

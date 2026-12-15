@@ -1,3 +1,10 @@
+#include "TourismEffectFixture.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkSlotType.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/City/Culture.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "YieldEffectFixture.hpp"
@@ -10,6 +17,7 @@
 #include "GameEffects/Effects/Growth.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "AmountEffectFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 
 #include <iostream>
@@ -47,29 +55,36 @@ void city_rules() {
     Test::CityProductionFixture f;
     t::Rules rules{f.cities};
     t::City city{f.city, rules};
-    GameEffects::Effects::AdjustCityTourism tourism;
-    check(tourism.Initialize({.scaling_q8 = 135 * 256 + 255, .object = 3, .improvement = 2,
-                              .boosts_wonders = true, .religious = true})
-          && tourism.Apply(city, 12) && city.GetWonderTourismModifier() == 135
+    Test::AddTourismRow(GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(),
+                        &GameCore::Definition::GreatWorkObjectType::SetGreatWorkObjectType, "GREATWORKOBJECT_WRITING", 3);
+    Test::AddTourismRow(GameCore::Definitions::GetImprovementDefinitions(),
+                        &GameCore::Definition::Improvement::SetImprovementType, "IMPROVEMENT_TEST", 2);
+    Test::AddTourismRow(GameCore::Definitions::GetEraDefinitions(),
+                        &GameCore::Definition::Era::SetEraType, "ERA_TEST", 3);
+    auto tourism = Test::CreateTourismEffect<GameEffects::Effects::AdjustCityTourism>(f, {
+        {"ScalingFactor", "135.99609375"}, {"GreatWorkObjectType", "GREATWORKOBJECT_WRITING"},
+        {"ImprovementType", "IMPROVEMENT_TEST"}, {"BoostsWonders", "true"}, {"Religious", "true"}});
+    check(tourism->Apply(f.subject, 12) && city.GetWonderTourismModifier() == 135
           && city.GetGreatWorkTourismModifier(3) == 135 && city.GetReligiousTourismModifier() == 135
           && city.GetImprovementTourismModifier(2) == 135, "resolved categories and scaling");
-    const auto wrong = std::make_shared<GameEffects::Objects::ModifierObject>(1);
-    const auto subject = std::make_shared<t::CityObject>(2);
-    check(!tourism.Apply(wrong, 13) && !tourism.Remove(wrong, 13)
-          && !tourism.Apply(subject, 13) && !tourism.Remove(subject, 13), "reject missing interface or city");
-    subject->city = &city;
-    check(tourism.Apply(subject, 13) && tourism.Apply(subject, 13)
-          && tourism.Remove(city, 12) && city.GetWonderTourismModifier() == 170
-          && tourism.Remove(subject, 13) && city.modifiers.empty(), "source-specific removal");
-    const auto effect = tourism.Bind();
-    check(effect.apply(subject, 9) && city.modifiers.front().source == 9 && effect.remove(subject, 9)
-          && city.modifiers.empty(), "dispatch through modifier operations");
+    f.processor.players[0].valid = false;
+    check(!tourism->Apply(f.subject, 13) && !tourism->Remove(f.subject, 12)
+          && city.modifiers.size() == 1, "unavailable city leaves active source intact");
+    f.processor.players[0].valid = true;
+    check(tourism->Apply(f.subject, 13) && tourism->Apply(f.subject, 13)
+          && tourism->Remove(f.subject, 12) && city.GetWonderTourismModifier() == 170
+          && tourism->Remove(f.subject, 13) && city.modifiers.empty(), "source-specific removal");
+    auto unknown = Test::CreateTourismEffect<GameEffects::Effects::AdjustCityTourism>(f, {
+        {"ScalingFactor", "110"}, {"GreatWorkObjectType", "UNKNOWN"}, {"ImprovementType", "UNKNOWN"}});
+    check(unknown->Apply(f.subject, 9) && city.modifiers.front() == t::Modifier{-1, -1, false, false, 110, 9}
+          && unknown->Remove(f.subject, 9) && city.modifiers.empty(), "unresolved categories and flag defaults");
 
     auto& culture = f.city.turn.culture;
-    GameEffects::Effects::AdjustCityTourismLateEras late;
-    check(late.Initialize({.modifier_q8 = -257, .era = 3}) && late.Apply(culture)
+    auto late = Test::CreateTourismEffect<GameEffects::Effects::AdjustCityTourismLateEras>(
+        f, {{"Modifier", "-1.00390625"}, {"MinimumEra", "ERA_TEST"}});
+    check(Test::ApplyAmount(f, late, "m_kCulture")
           && culture.GetMinEraEnhancedTourism() == 3 && culture.GetEnhancedTourismModifier() == -2
-          && late.Remove(culture) && culture.GetMinEraEnhancedTourism() == -1
+          && Test::RemoveAmount(f, late, "m_kCulture") && culture.GetMinEraEnhancedTourism() == -1
           && !culture.GetEnhancedTourismModifier(), "floor signed Q8, reset both fields");
 
     auto improvement = Test::CreateAmount<GameEffects::Effects::AdjustCityImprovementTourism>(f, "3.03515625");
@@ -86,6 +101,45 @@ void city_rules() {
           && Test::RemoveAmount(f, features, "m_kCulture") && !city.GetTourismPerFeature(), "feature bonus");
     check(change->Apply(live.subject, 1) && district.GetTourismChange() == 3
           && change->Remove(live.subject, 1) && !district.GetTourismChange(), "district bonus");
+}
+
+void curator() {
+    Test::PlayerAmountFixture f;
+    Test::AddTourismRow(GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(),
+                        &GameCore::Definition::GreatWorkObjectType::SetGreatWorkObjectType, "GREATWORKOBJECT_WRITING", 0);
+    Relics::Rules defs;
+    defs.definitions = {{0}};
+    defs.buildings = {{{{1, 1}}}};
+    Relics::Culture game{f.gameplay, defs};
+    game.works.emplace_back(0, 0, "", 1);
+    f.transfers.culture = &game;
+    auto& slots = f.transfers.GreatWorks(f.city);
+    slots.works.emplace_back(0, std::vector<Relics::Slot>{{1, 0}});
+    t::Rules rules{f.cities};
+    rules.great_works = &game;
+    rules.works = {{4}};
+    rules.writing = 0;
+    t::City view{f.city, rules, &slots};
+    check(view.GetTourismFromGreatWorks(false) == 4, "base writing tourism");
+
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    def->type = GameCore::Utilities::MakeHash("MODIFIER_SINGLE_CITY_ADJUST_TOURISM");
+    def->id = "CURATOR_DOUBLE_WRITING_TOURISM";
+    def->arguments = {{"GreatWorkObjectType", "GREATWORKOBJECT_WRITING"}, {"ScalingFactor", "200"}};
+    Modifiers::ModifierRegistry registry;
+    registry.rows.push_back({GameCore::Utilities::MakeHash("COLLECTION_OWNER"),
+                             GameCore::Utilities::MakeHash("EFFECT_ADJUST_CITY_TOURISM"), def->type});
+    Modifiers::RegisterEffects(registry, f.effects);
+    auto& system = f.effects.GetModifierSystem();
+    system.Initialize(registry);
+    system.AddModifierDefinition(def);
+    auto result = system.AttachModifier(f.objects.MakeObject(&f.city), def->id, true);
+    check(!result.code && result.modifier && view.modifiers.size() == 1
+          && view.modifiers.front().source == result.modifier->GetInstanceId()
+          && view.GetTourismFromGreatWorks(false) == 8, "Curator doubles live writing output with the instance ID");
+    result.modifier->Deactivate();
+    check(view.modifiers.empty() && view.GetTourismFromGreatWorks(false) == 4 && !f.gameplay.GetCallCount(),
+          "Curator deactivation restores output without consuming gameplay RNG");
 }
 
 void green_energy_effect() {
@@ -241,24 +295,33 @@ void work_rules() {
     Test::PlayerAmountFixture f;
     auto& player = f.grants.State(0).culture;
     auto& culture = f.city.turn.culture;
-    const t::Arguments args{.amount_q8 = 2 * 256 + 1, .change_q8 = 257, .scaling_q8 = 175 * 256,
-                            .object = 3, .yield = 2, .building = 1, .slot = 4, .no_tourism = true};
-    GameEffects::Effects::AdjustCityGreatWorkYield work;
-    check(work.Initialize(args) && work.Apply(culture) && culture.GetGreatWorkYieldChange(3, 2) == 1
-          && culture.GetGreatWorkYieldModifier(3, 2) == 100 && work.Remove(culture)
+    Test::AddTourismRow(GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(),
+                        &GameCore::Definition::GreatWorkObjectType::SetGreatWorkObjectType, "GREATWORKOBJECT_WRITING", 3);
+    Test::AddTourismRow(GameCore::Definitions::GetGreatWorkSlotTypeDefinitions(),
+                        &GameCore::Definition::GreatWorkSlotType::SetGreatWorkSlotType, "GREATWORKSLOT_WRITING", 4);
+    Test::AddTourismRow(GameCore::Definitions::GetBuildingDefinitions(),
+                        &GameCore::Definition::Building::SetBuildingType, "BUILDING_TEST", 1);
+    Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    const Modifiers::ModifierArguments args{{"Amount", "2.00390625"}, {"YieldChange", "1.00390625"},
+        {"ScalingFactor", "175"}, {"GreatWorkObjectType", "GREATWORKOBJECT_WRITING"}, {"YieldType", "YIELD_GOLD"},
+        {"BuildingType", "BUILDING_TEST"}, {"GreatWorkSlotType", "GREATWORKSLOT_WRITING"}, {"NoTourism", "true"}};
+    auto work = Test::CreateTourismEffect<GameEffects::Effects::AdjustCityGreatWorkYield>(f, args);
+    check(work->Apply(f.subject, 1) && culture.GetGreatWorkYieldChange(3, 2) == 1
+          && culture.GetGreatWorkYieldModifier(3, 2) == 100 && work->Remove(f.subject, 1)
           && culture.great_work_yields.empty(), "nonzero change overrides scaling");
-    check(work.Initialize({.change_q8 = 255, .scaling_q8 = 135 * 256, .object = 3, .yield = 2})
-          && work.Apply(culture) && culture.GetGreatWorkYieldModifier(3, 2) == 135
-          && work.Remove(culture) && culture.great_work_yields.empty(), "fractional change becomes zero");
+    f.definition->arguments = {{"YieldChange", "0.99609375"}, {"ScalingFactor", "135"},
+        {"GreatWorkObjectType", "GREATWORKOBJECT_WRITING"}, {"YieldType", "YIELD_GOLD"}};
+    check(work->Initialize(f.params) && work->Apply(f.subject, 1) && culture.GetGreatWorkYieldModifier(3, 2) == 135
+          && work->Remove(f.subject, 1) && culture.great_work_yields.empty(), "fractional change becomes zero");
 
     player.great_work_tourism.emplace_back().type = 3;
-    GameEffects::Effects::AdjustGreatWorkObjectTourismModifier modify;
-    check(modify.Initialize(args) && modify.Apply(player) && modify.Apply(player)
-          && t::GetGreatWorkObjectTourismModifier(player, 3) == 4 && modify.Remove(player)
+    auto modify = Test::CreateTourismEffect<GameEffects::Effects::AdjustGreatWorkObjectTourismModifier>(f, args);
+    check(modify->Apply(f.recipient, 1) && modify->Apply(f.recipient, 1)
+          && t::GetGreatWorkObjectTourismModifier(player, 3) == 4 && modify->Remove(f.recipient, 1)
           && t::GetGreatWorkObjectTourismModifier(player, 3) == 2, "object modifiers accumulate");
-    GameEffects::Effects::AdjustGreatWorkObjectNoTourism disable;
-    check(disable.Initialize(args) && disable.Apply(player) && t::GetGreatWorkObjectNoTourism(player, 3)
-          && disable.Remove(player) && !t::GetGreatWorkObjectNoTourism(player, 3), "object exclusion");
+    auto disable = Test::CreateTourismEffect<GameEffects::Effects::AdjustGreatWorkObjectNoTourism>(f, args);
+    check(disable->Apply(f.recipient, 1) && t::GetGreatWorkObjectNoTourism(player, 3)
+          && disable->Remove(f.recipient, 1) && !t::GetGreatWorkObjectNoTourism(player, 3), "object exclusion");
     auto tourism = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllGreatWorksTourismModifier>(f, "2.00390625");
     check(tourism->Apply(f.recipient, 0) && t::GetAllGreatWorksTourismReplacement(player) == 2
           && tourism->Remove(f.recipient, 0) && t::GetAllGreatWorksTourismReplacement(player) == -2,
@@ -267,42 +330,43 @@ void work_rules() {
     check(yields->Apply(f.recipient, 0) && player.GetAllGreatWorksYieldReplacement() == 2
           && yields->Remove(f.recipient, 0) && player.GetAllGreatWorksYieldReplacement() == -2,
           "yield removal assigns negative replacement");
-    GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots threshold;
-    check(threshold.Initialize(args) && threshold.Apply(player) && player.GetAutoThemedBuildingsWithXSlots() == 2
-          && threshold.Remove(player) && player.GetAutoThemedBuildingsWithXSlots() == -2,
+    auto threshold = Test::CreateTourismEffect<GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots>(f, args);
+    check(threshold->Apply(f.recipient, 1) && player.GetAutoThemedBuildingsWithXSlots() == 2
+          && threshold->Remove(f.recipient, 1) && player.GetAutoThemedBuildingsWithXSlots() == -2,
           "ordinary threshold removal");
-    check(threshold.Initialize({.amount_q8 = 3 * 256, .is_wonder = true}) && threshold.Apply(player)
-          && player.GetAutoThemedWondersWithXSlots() == 3 && threshold.Remove(player)
+    f.definition->arguments = {{"Amount", "3"}, {"IsWonder", "true"}};
+    check(threshold->Initialize(f.params) && threshold->Apply(f.recipient, 1)
+          && player.GetAutoThemedWondersWithXSlots() == 3 && threshold->Remove(f.recipient, 1)
           && player.GetAutoThemedWondersWithXSlots() == -3 && player.GetAutoThemedBuildingsWithXSlots() == -2,
           "separate wonder threshold");
 
     PlayerBuildingProduction production{{-1, 0}};
-    GameEffects::Effects::AdjustPlayerAutoThemedBuilding theme;
-    check(theme.Initialize(args) && theme.Apply(player, production) && theme.building == 0
-          && player.GetAutoThemedBuilding() == 0 && theme.Apply(player, production)
-          && theme.building == -1 && player.GetAutoThemedBuilding() == 0
-          && theme.Remove(player) && player.GetAutoThemedBuilding() == -1, "remap stored building on each apply");
+    f.cities.players[0].production = &production;
+    auto theme = Test::CreateTourismEffect<GameEffects::Effects::AdjustPlayerAutoThemedBuilding>(f, args);
+    check(theme->Apply(f.recipient, 1) && player.GetAutoThemedBuilding() == 0, "resolve building replacement");
+    player.SetAutoThemedBuilding(5);
+    check(theme->Apply(f.recipient, 1) && player.GetAutoThemedBuilding() == 5
+          && theme->Remove(f.recipient, 1) && player.GetAutoThemedBuilding() == -1, "remap stored building on each apply");
 
-    t::Rules rules{f.cities};
     Relics::Rules defs;
     defs.buildings = {{{{1, 1}}}};
     defs.definitions = {{3}, {4}};
     Relics::Culture game{f.gameplay, defs};
     for (int type : {0, 1, 0}) game.works.emplace_back(type, 0, "", 1);
-    rules.great_works = &game;
+    f.transfers.culture = &game;
+    f.cities.yield_rules = &f.yields;
     f.city.buildings.entries = {{5}};
-    Relics::Buildings slots{f.city.identity, f.city.buildings};
-    t::City city{f.city, rules, &slots};
-    GameEffects::Effects::AdjustExtraGreatWorkSlots extra;
-    check(extra.Initialize(args) && extra.Apply(slots, production, defs) && slots.GetNumGreatWorkSlots(0) == 3
-          && slots.GetGreatWorkSlotType(0, 2) == 4 && !extra.SupportsRemove() && !extra.Remove(slots)
+    auto& slots = f.transfers.GreatWorks(f.city);
+    auto extra = Test::CreateTourismEffect<GameEffects::Effects::AdjustExtraGreatWorkSlots>(f, args);
+    check(extra->Apply(f.subject, 1) && slots.GetNumGreatWorkSlots(0) == 3
+          && slots.GetGreatWorkSlotType(0, 2) == 4 && !extra->SupportsRemove() && !extra->Remove(f.subject, 1)
           && slots.GetNumGreatWorkSlots(0) == 3, "permanent slots on replacement");
     slots.works.front().slots = {{1, 0}, {4, 1}, {4, 2}};
-    GameEffects::Effects::GrantYieldPerGreatWorkInCity grant;
+    auto grant = Test::CreateTourismEffect<GameEffects::Effects::GrantYieldPerGreatWorkInCity>(f, args);
     auto& treasury = f.grants.State(0).treasury;
     const auto gold = treasury.GetGoldBalance();
-    check(grant.Initialize(args) && !grant.Apply(city, f.defs.types) && treasury.GetGoldBalance() == gold + 4 * 256
-          && !grant.SupportsRemove() && !grant.Remove(city) && treasury.GetGoldBalance() == gold + 4 * 256
+    check(!grant->Apply(f.subject, 1) && treasury.GetGoldBalance() == gold + 4 * 256
+          && !grant->SupportsRemove() && !grant->Remove(f.subject, 1) && treasury.GetGoldBalance() == gold + 4 * 256
           && !f.gameplay.GetCallCount(), "grant per matching work returns false and cannot be undone");
 }
 } // namespace
@@ -310,6 +374,7 @@ void work_rules() {
 int main() try {
     thanh_tourism();
     city_rules();
+    curator();
     green_energy_effect();
     green_energy_dispatch();
     player_rules();
@@ -318,22 +383,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x25e6450 AdjustAutoThemedBuildingsWithXSlots::AdjustAutoThemedBuildingsWithXSlots
-
-// XP2 test 0x2473250 AdjustCityGreatWorkYield::AdjustCityGreatWorkYield
-
-// XP2 test 0x257edd0 AdjustCityTourism::AdjustCityTourism
-
-// XP2 test 0x2479a10 AdjustCityTourismLateEras::AdjustCityTourismLateEras
-
-
-// XP2 test 0x2487f30 AdjustExtraGreatWorkSlots::AdjustExtraGreatWorkSlots
-
-// XP2 test 0x25f5310 AdjustGreatWorkObjectNoTourism::AdjustGreatWorkObjectNoTourism
-
-// XP2 test 0x25f5870 AdjustGreatWorkObjectTourismModifier::AdjustGreatWorkObjectTourismModifier
-
-// XP2 test 0x2493160 AdjustPlayerAutoThemedBuilding::AdjustPlayerAutoThemedBuilding
-
-// XP2 test 0x24f3b20 GrantYieldPerGreatWorkInCity::GrantYieldPerGreatWorkInCity

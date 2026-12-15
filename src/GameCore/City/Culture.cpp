@@ -68,18 +68,6 @@ City::City(GameCore::City::Instance& city, const Rules& rules, const Relics::Bui
       park_percent(city.turn.culture.park_percent),
       per_feature(city.turn.culture.per_feature) {}
 
-// Linux XP2 RVA 0x2881610
-void City::ChangeTourism(Int improvement, Int object, bool wonder, bool religious, Int rate, Int source) {
-    if (rate > 0) {
-        modifiers.push_back({improvement, object, wonder, religious, rate, source});
-    } else if (rate < 0) {
-        std::erase_if(modifiers, [&](const Modifier& row) {
-            return row.improvement == improvement && row.object == object && row.wonder == wonder
-                && row.religious == religious && row.source == source;
-        });
-    }
-}
-
 // Linux XP2 RVA 0x2880bd0
 Int City::GetReligiousTourismModifier() const {
     return modifier(*this, [](const Modifier& row) { return row.religious; });
@@ -103,6 +91,22 @@ Int City::GetWonderTourismModifier() const {
 } // namespace Simulation::Tourism
 
 namespace GameCore::City {
+
+// Linux XP2 RVA 0x2881610
+void Culture::ChangeTourism(ImprovementTypes improvement, GreatWorkObjectTypes object,
+                            bool wonder, bool religious, int scalingFactor, int modifierId) {
+    if (scalingFactor > 0) {
+        tourism_modifiers.push_back({int(improvement), int(object), wonder, religious, scalingFactor, modifierId});
+    } else if (scalingFactor < 0) {
+        const auto previous = tourism_modifiers;
+        tourism_modifiers.clear();
+        for (const auto& row : previous) {
+            if (row.improvement != int(improvement) || row.object != int(object) || row.wonder != wonder ||
+                row.religious != religious || row.source != modifierId)
+                tourism_modifiers.push_back(row);
+        }
+    }
+}
 
 // Linux XP2 RVA 0x242b370
 void Culture::ChangeImprovementTourismModifier(std::int32_t delta) {

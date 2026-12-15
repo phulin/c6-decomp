@@ -1,3 +1,5 @@
+#include "TourismEffectFixture.hpp"
+#include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -914,7 +916,6 @@ void concert_reports() {
 }
 
 void modified_performance() {
-    using namespace RockBandEffects;
     Fixture f;
     auto manager = f.manager();
     auto& unit = f.unit();
@@ -928,25 +929,29 @@ void modified_performance() {
     auto legal = [&] { return f.concert.CanStart(manager, {}, location, false); };
     check(!legal() && preview.result == Requirement::venue && preview.tourism == 101
           && preview.death_percent == 37, "no improvement permission before effect");
-    GameEffects::Effects::AdjustTourismBombValueImprovement venue;
-    GameEffects::Effects::AdjustRockBandLevelImprovement level;
-    check(venue.Initialize({.amount_q8 = 10 * 256, .improvement = 3}) && venue.Apply(band)
-          && level.Initialize({.amount_q8 = 256, .improvement = 3}) && level.Apply(band)
+    Test::GrantAmountFixture live{f};
+    Test::YieldEffectFixture catalog;
+    auto target = live.objects.MakeObject(&unit);
+    Test::AddTourismRow(GameCore::Definitions::GetImprovementDefinitions(),
+                        &GameCore::Definition::Improvement::SetImprovementType, "IMPROVEMENT_VENUE", 3);
+    auto venue = Test::CreateTourismEffect<GameEffects::Effects::AdjustTourismBombValueImprovement>(
+        live, {{"Amount", "10"}, {"ImprovementType", "IMPROVEMENT_VENUE"}});
+    auto level = Test::CreateTourismEffect<GameEffects::Effects::AdjustRockBandLevelImprovement>(
+        live, {{"Amount", "1"}, {"ImprovementType", "IMPROVEMENT_VENUE"}});
+    check(venue->Apply(target, 1) && level->Apply(target, 1)
           && legal() && preview.tourism == 111 && preview.death_percent == 26,
           "live venue effects change admission and preview");
-    check(venue.Remove(band) && level.Remove(band) && !legal() && preview.tourism == 101
+    check(venue->Remove(target, 1) && level->Remove(target, 1) && !legal() && preview.tourism == 101
           && preview.death_percent == 37 && !f.gameplay.calls, "removal restores preview before draw");
-    Simulation::Test::GrantAmountFixture live{f};
     auto sales = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(live, "5");
-    auto target = live.objects.MakeObject(&unit);
     auto peace = Test::CreateAmount<GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace>(live, "25");
-    GameEffects::Effects::AdjustTourismBombRange range;
-    GameEffects::Effects::AdjustYieldPerTourismBomb gold;
-    check(venue.Apply(band) && level.Apply(band)
-          && sales->Apply(live.recipient, 0)
-          && peace->Apply(target, 1)
-          && range.Initialize({.modifier_q8 = -50 * 256, .range_q8 = 2 * 256}) && range.Apply(band)
-          && gold.Initialize({.amount_q8 = -25 * 256, .yield = 2}) && gold.Apply(band),
+    auto range = Test::CreateTourismEffect<GameEffects::Effects::AdjustTourismBombRange>(
+        live, {{"Modifier", "-50"}, {"Range", "2"}});
+    auto gold = Test::CreateTourismEffect<GameEffects::Effects::AdjustYieldPerTourismBomb>(
+        live, {{"Amount", "-25"}, {"YieldType", "YIELD_GOLD"}});
+    check(venue->Apply(target, 1) && level->Apply(target, 1)
+          && sales->Apply(live.recipient, 0) && peace->Apply(target, 1)
+          && range->Apply(target, 1) && gold->Apply(target, 1),
           "attach player and unit bonuses");
     rules.at_war_with_major = [](Id) { return false; };
     ops::StartData data;

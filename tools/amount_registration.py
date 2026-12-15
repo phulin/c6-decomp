@@ -75,7 +75,7 @@ def check_registrations(native):
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
     tables = ("religion_effects", "religious_actions", "apostle_operations",
-              "production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
+              "tourism_dispatch", "production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
               "unit_modifiers", "unit_dispatch", "research_dispatch", "spy_governor_dispatch", "village_effects", "city_components", "resource_effects", "resource_dispatch", "city_combat_state",
               "plot_effects", "envoy_orders", "player_bonuses", "trade_grants", "trade_dispatch", "congress")
     products = {m[1] for table in tables for r in read_tsv(docs / (table + ".tsv"))

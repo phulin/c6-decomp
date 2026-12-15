@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x2881120	Simulation::Tourism::City::RecordTourismFromDistricts	tests/GameCore/City/Culture.cpp recording	implemented	Ordered district views with AllowsHolyCity. Bind holy city and roster.
 0x28812b0	Simulation::Tourism::City::RecordTourismFromImprovements	tests/GameCore/City/Culture.cpp recording	implemented	Map and improvement tourism rules supplied.
 0x28814d0	Simulation::Tourism::City::RecordTourismFromFeatures	tests/GameCore/City/Culture.cpp recording	implemented	Bind plot ownership and feature state.
-0x2881610	Simulation::Tourism::City::ChangeTourism	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
+0x2881610	GameCore::City::Culture::ChangeTourism	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
 0x2881730	Simulation::Tourism::City::GetImprovementTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	Improvement type overload.
 0x2881780	Simulation::Tourism::City::GetGreatWorkTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-
 0x28817d0	Simulation::Tourism::City::GetWonderTourismModifier	tests/GameCore/City/Culture.cpp tourism_modifiers	implemented	-

@@ -13,15 +13,66 @@
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 
+#include "GameCore/City/Culture.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkSlotType.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Utility.hpp"
+#include "GameEffects/Effects/CityOwner.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+
 namespace Simulation::Tourism {
-
-CityObject::CityObject(Int id) : GameEffects::Objects::ModifierObject(id) {}
-
 namespace {
 Int negate(Int amount) { return Int(0u - Hash(amount)); }
-} // namespace
 
+// XP2's name switches use the game's resolved global indices.
+GameCore::GreatWorkObjectTypes WorkObject(const GameEffects::ArgumentProcessor& args) {
+    const auto& rows = GameCore::Definitions::GetGreatWorkObjectTypeDefinitions();
+    const auto hash = GameCore::Utilities::MakeHash(args.GetStringValue("GreatWorkObjectType", "").c_str());
+    return GameCore::GreatWorkObjectTypes(GameCore::Definition::Utility::NameToGreatWorkObjectType(hash, {
+        rows.FindIndex("GREATWORKOBJECT_MUSIC"), rows.FindIndex("GREATWORKOBJECT_WRITING"),
+        rows.FindIndex("GREATWORKOBJECT_ARTIFACT"), rows.FindIndex("GREATWORKOBJECT_PORTRAIT"),
+        rows.FindIndex("GREATWORKOBJECT_LANDSCAPE"), rows.FindIndex("GREATWORKOBJECT_HERO"),
+        rows.FindIndex("GREATWORKOBJECT_PRODUCT"), rows.FindIndex("GREATWORKOBJECT_RELIGIOUS"),
+        rows.FindIndex("GREATWORKOBJECT_SCULPTURE"), rows.FindIndex("GREATWORKOBJECT_RELIC")}));
 }
+
+GameCore::GreatWorkSlotTypes WorkSlot(const std::string& type) {
+    const auto& rows = GameCore::Definitions::GetGreatWorkSlotTypeDefinitions();
+    const auto hash = GameCore::Utilities::MakeHash(type.c_str());
+    return GameCore::GreatWorkSlotTypes(GameCore::Definition::Utility::NameToGreatWorkSlotType(hash, {
+        rows.FindIndex("GREATWORKSLOT_ARTIFACT"), rows.FindIndex("GREATWORKSLOT_CATHEDRAL"),
+        rows.FindIndex("GREATWORKSLOT_ART"), rows.FindIndex("GREATWORKSLOT_RELIC"),
+        rows.FindIndex("GREATWORKSLOT_PALACE"), rows.FindIndex("GREATWORKSLOT_MUSIC"),
+        rows.FindIndex("GREATWORKSLOT_PRODUCT"), rows.FindIndex("GREATWORKSLOT_HERO"),
+        rows.FindIndex("GREATWORKSLOT_WRITING")}));
+}
+
+GameCore::YieldTypes WorkYield(const std::string& type) {
+    const auto& rows = GameCore::Definitions::GetYieldDefinitions();
+    const PlotYield::YieldTypes ids{rows.FindIndex("YIELD_FOOD"), rows.FindIndex("YIELD_PRODUCTION"),
+        rows.FindIndex("YIELD_GOLD"), rows.FindIndex("YIELD_SCIENCE"),
+        rows.FindIndex("YIELD_CULTURE"), rows.FindIndex("YIELD_FAITH")};
+    return GameCore::YieldTypes(ids.NameToYieldType(GameCore::Utilities::MakeHash(type.c_str())));
+}
+
+int Replacement(const GameCore::Player::Instance& player, GameCore::BuildingTypes building) {
+    const auto* cities = player.GetCities();
+    if (!cities || !cities->production) throw std::logic_error("missing Great Work building replacements");
+    return cities->production->GetBuildBuilding(int(building));
+}
+
+CityTransfer::World& WorkWorld(GameEffects::CityReference city) {
+    const auto& owner = Modifiers::CityEffectOwner(city->GetOwner());
+    if (!owner.roster || !owner.roster->player.world.culture)
+        throw std::logic_error("missing Great Work culture");
+    return owner.roster->player.world;
+}
+} // namespace
+} // namespace Simulation::Tourism
 
 namespace GameEffects::Effects {
 
@@ -73,210 +124,222 @@ bool AdjustDistrictTourismAdjacencyYieldModifier::Remove(DistrictReference distr
 }
 
 // Linux XP2 RVA 0x23469a0
-bool AdjustCityGreatWorkYield::Initialize(const Simulation::Tourism::Arguments& args) {
-    change = args.change_q8 >> 8;
-    scaling = args.scaling_q8 >> 8;
-    object = args.object;
-    yield = args.yield;
-    if (change != 0) scaling = 0;
+bool AdjustCityGreatWorkYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iYieldChange = GameCore::FixedPoint::AsInt(args.GetNumericValue("YieldChange", 0));
+    m_iScalingFactor = GameCore::FixedPoint::AsInt(args.GetNumericValue("ScalingFactor", 0));
+    m_eGreatWorkObject = Simulation::Tourism::WorkObject(args);
+    m_eYieldType = Simulation::Tourism::WorkYield(args.GetStringValue("YieldType", ""));
+    if (m_iYieldChange != 0) m_iScalingFactor = 0;
     return true;
 }
 
 // Linux XP2 RVA 0x2346b50
-bool AdjustCityGreatWorkYield::Apply(GameCore::City::Culture& city) const {
-    city.ChangeGreatWorkYieldModifier(object, yield, change, scaling);
+bool AdjustCityGreatWorkYield::Apply(CityReference city) {
+    city->EditCulture().ChangeGreatWorkYieldModifier(int(m_eGreatWorkObject), int(m_eYieldType), m_iYieldChange, m_iScalingFactor);
     return true;
 }
 
 // Linux XP2 RVA 0x2346b80
-bool AdjustCityGreatWorkYield::Remove(GameCore::City::Culture& city) const {
-    city.ChangeGreatWorkYieldModifier(object, yield, Simulation::Tourism::negate(change), Simulation::Tourism::negate(scaling));
+bool AdjustCityGreatWorkYield::Remove(CityReference city) {
+    city->EditCulture().ChangeGreatWorkYieldModifier(int(m_eGreatWorkObject), int(m_eYieldType), Simulation::Tourism::negate(m_iYieldChange), Simulation::Tourism::negate(m_iScalingFactor));
     return true;
 }
 
 // Linux XP2 RVA 0x2347f30
-bool AdjustCityTourismLateEras::Initialize(const Simulation::Tourism::Arguments& args) {
-    modifier = args.modifier_q8 >> 8;
-    era = args.era;
+bool AdjustCityTourismLateEras::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Modifier", 0));
+    m_eMinEra = GameCore::EraTypes(args.GetDefinitionIndex("MinimumEra", GameCore::Definitions::GetEraDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2347ff0
-bool AdjustCityTourismLateEras::Apply(GameCore::City::Culture& city) const {
-    city.SetMinEraEnhancedTourismModifier(era, modifier);
+bool AdjustCityTourismLateEras::Apply(CityReference city) {
+    city->EditCulture().SetMinEraEnhancedTourismModifier(int(m_eMinEra), m_iModifier);
     return true;
 }
 
 // Linux XP2 RVA 0x2348010
-bool AdjustCityTourismLateEras::Remove(GameCore::City::Culture& city) const {
-    city.SetMinEraEnhancedTourismModifier(-1, 0);
+bool AdjustCityTourismLateEras::Remove(CityReference city) {
+    city->EditCulture().SetMinEraEnhancedTourismModifier(-1, 0);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3c30
-bool AdjustCityTourism::Initialize(const Simulation::Tourism::Arguments& args) {
-    scaling = args.scaling_q8 >> 8;
-    wonders = args.boosts_wonders;
-    religious = args.religious;
-    improvement = args.improvement;
-    object = args.object;
+bool AdjustCityTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iScalingFactor = GameCore::FixedPoint::AsInt(args.GetNumericValue("ScalingFactor", 0));
+    m_bAffectsWonders = args.GetBooleanValue("BoostsWonders", false);
+    m_bAffectsReligiousTourism = args.GetBooleanValue("Religious", false);
+    m_eImprovement = GameCore::ImprovementTypes(args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), -1));
+    m_eGreatWorkObject = Simulation::Tourism::WorkObject(args);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3dc0
-bool AdjustCityTourism::Apply(Simulation::Tourism::City& city, Simulation::Tourism::Int source) const {
-    city.ChangeTourism(improvement, object, wonders, religious, scaling, source);
+bool AdjustCityTourism::Apply(CityReference city, int source) {
+    city->EditCulture().ChangeTourism(m_eImprovement, m_eGreatWorkObject, m_bAffectsWonders,
+                                       m_bAffectsReligiousTourism, m_iScalingFactor, source);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3e00
-bool AdjustCityTourism::Remove(Simulation::Tourism::City& city, Simulation::Tourism::Int source) const {
-    city.ChangeTourism(improvement, object, wonders, religious, Simulation::Tourism::negate(scaling), source);
+bool AdjustCityTourism::Remove(CityReference city, int source) {
+    city->EditCulture().ChangeTourism(m_eImprovement, m_eGreatWorkObject, m_bAffectsWonders,
+                                       m_bAffectsReligiousTourism, Simulation::Tourism::negate(m_iScalingFactor), source);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3e40
-bool AdjustCityTourism::Apply(const Simulation::Modifiers::Object& subject, Simulation::Tourism::Int source) const {
-    const auto* object = dynamic_cast<Simulation::Tourism::CityObject*>(subject.get());
-    if (!object || !object->city) return false;
-    Apply(*object->city, source);
+bool AdjustCityTourism::Apply(const ModifierObjectReference& object, int source) {
+    auto* subject = object ? object->QueryInterface<ICityInterface>() : nullptr;
+    auto* city = subject ? subject->EditCity() : nullptr;
+    if (!city) return false;
+    Apply(city, source);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3e80
-bool AdjustCityTourism::Remove(const Simulation::Modifiers::Object& subject, Simulation::Tourism::Int source) const {
-    const auto* object = dynamic_cast<Simulation::Tourism::CityObject*>(subject.get());
-    if (!object || !object->city) return false;
-    Remove(*object->city, source);
+bool AdjustCityTourism::Remove(const ModifierObjectReference& object, int source) {
+    auto* subject = object ? object->QueryInterface<ICityInterface>() : nullptr;
+    auto* city = subject ? subject->EditCity() : nullptr;
+    if (!city) return false;
+    Remove(city, source);
     return true;
 }
 
-Simulation::Modifiers::Effect AdjustCityTourism::Bind() const {
-    Simulation::Modifiers::Effect result;
-    result.apply = [rule = *this](const auto& object, Simulation::Tourism::Int source) { return rule.Apply(object, source); };
-    result.remove = [rule = *this](const auto& object, Simulation::Tourism::Int source) { return rule.Remove(object, source); };
-    return result;
-}
-
 // Linux XP2 RVA 0x234b6e0
-bool AdjustExtraGreatWorkSlots::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    slot = args.slot;
-    building = args.building;
+bool AdjustExtraGreatWorkSlots::Initialize(const EffectParameters& parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eSlotType = Simulation::Tourism::WorkSlot(args.GetStringValue("GreatWorkSlotType", ""));
+    m_eBuilding = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234b820
-bool AdjustExtraGreatWorkSlots::Apply(Simulation::Relics::Buildings& buildings, const Simulation::PlayerBuildingProduction& player,
-                                      const Simulation::Relics::Rules& rules) const {
-    buildings.ChangeExtraGreatWorkSlots(player.GetBuildBuilding(building), slot, amount, rules);
+bool AdjustExtraGreatWorkSlots::Apply(CityReference city) {
+    const auto& owner = Simulation::Modifiers::CityEffectOwner(city->GetOwner());
+    const int building = Simulation::Tourism::Replacement(owner, m_eBuilding);
+    city->EditBuildings();
+    auto& world = Simulation::Tourism::WorkWorld(city);
+    world.GreatWorks(*city).ChangeExtraGreatWorkSlots(building, int(m_eSlotType), m_iAmount, world.culture->rules);
     return true;
 }
 
 // Linux XP2 RVA 0x234b870
-bool AdjustExtraGreatWorkSlots::Remove(Simulation::Relics::Buildings&) const { return false; }
+bool AdjustExtraGreatWorkSlots::Remove(CityReference) { return false; }
 
 // Linux XP2 RVA 0x234b880
 bool AdjustExtraGreatWorkSlots::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236f300
-bool GrantYieldPerGreatWorkInCity::Initialize(const Simulation::Tourism::Arguments& args) {
-    object = args.object;
-    yield = args.yield;
-    amount = args.amount_q8 >> 8;
+bool GrantYieldPerGreatWorkInCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_GreatWorkObjectType = Simulation::Tourism::WorkObject(args);
+    m_Yield = GameCore::YieldTypes(args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236f430
-bool GrantYieldPerGreatWorkInCity::Apply(const Simulation::Tourism::City& city, const Simulation::PlotYield::YieldTypes& indices) const {
-    const auto count = city.buildings && city.rules.great_works
-        ? city.buildings->GetNumGreatWorks(*city.rules.great_works, object) : 0;
-    const Simulation::Tourism::Int total_q8 = Simulation::Tourism::Int((Simulation::Tourism::Hash(amount) * Simulation::Tourism::Hash(count)) << 8);
-    city.rules.world.grants.GrantYield(city.record.GetOwner(), yield, total_q8, indices);
+bool GrantYieldPerGreatWorkInCity::Apply(CityReference city) {
+    auto& world = Simulation::Tourism::WorkWorld(city);
+    const int count = world.GreatWorks(*city).GetNumGreatWorks(*world.culture, int(m_GreatWorkObjectType));
+    if (!world.cities.yield_rules) throw std::logic_error("missing Great Work yield definitions");
+    const int total = int((unsigned(m_Amount) * unsigned(count)) << 8);
+    world.cities.grants.GrantYield(city->GetOwner(), int(m_Yield), total, world.cities.yield_rules->defs.types);
     return false;
 }
 
 // Linux XP2 RVA 0x236f4a0
-bool GrantYieldPerGreatWorkInCity::Remove(const Simulation::Tourism::City&) const { return false; }
+bool GrantYieldPerGreatWorkInCity::Remove(CityReference) { return false; }
 
 // Linux XP2 RVA 0x236f4b0
 bool GrantYieldPerGreatWorkInCity::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x234e190
-bool AdjustPlayerAutoThemedBuilding::Initialize(const Simulation::Tourism::Arguments& args) {
-    building = args.building;
+bool AdjustPlayerAutoThemedBuilding::Initialize(const EffectParameters& parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234e210
-bool AdjustPlayerAutoThemedBuilding::Apply(GameCore::Player::Culture& player, const Simulation::PlayerBuildingProduction& production) {
-    building = production.GetBuildBuilding(building);
-    if (building != -1) player.SetAutoThemedBuilding(building);
+bool AdjustPlayerAutoThemedBuilding::Apply(PlayerReference player) {
+    m_eBuilding = GameCore::BuildingTypes(Simulation::Tourism::Replacement(*player, m_eBuilding));
+    if (int(m_eBuilding) != -1) player->EditCulture()->SetAutoThemedBuilding(int(m_eBuilding));
     return true;
 }
 
 // Linux XP2 RVA 0x234e260
-bool AdjustPlayerAutoThemedBuilding::Remove(GameCore::Player::Culture& player) const {
-    player.SetAutoThemedBuilding(-1);
+bool AdjustPlayerAutoThemedBuilding::Remove(PlayerReference player) {
+    player->EditCulture()->SetAutoThemedBuilding(-1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdd00
-bool AdjustAutoThemedBuildingsWithXSlots::Initialize(const Simulation::Tourism::Arguments& args) {
-    amount = args.amount_q8 >> 8;
-    wonder = args.is_wonder;
+bool AdjustAutoThemedBuildingsWithXSlots::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_bIsWonder = args.GetBooleanValue("IsWonder", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23cddb0
-bool AdjustAutoThemedBuildingsWithXSlots::Apply(GameCore::Player::Culture& player) const {
-    if (wonder) player.ChangeAutoThemedWondersWithXSlots(amount);
-    else player.ChangeAutoThemedBuildingsWithXSlots(amount);
+bool AdjustAutoThemedBuildingsWithXSlots::Apply(PlayerReference player) {
+    if (m_bIsWonder) player->EditCulture()->ChangeAutoThemedWondersWithXSlots(m_Amount);
+    else player->EditCulture()->ChangeAutoThemedBuildingsWithXSlots(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cddf0
-bool AdjustAutoThemedBuildingsWithXSlots::Remove(GameCore::Player::Culture& player) const {
-    if (wonder) player.ChangeAutoThemedWondersWithXSlots(Simulation::Tourism::negate(amount));
-    else player.ChangeAutoThemedBuildingsWithXSlots(Simulation::Tourism::negate(amount));
+bool AdjustAutoThemedBuildingsWithXSlots::Remove(PlayerReference player) {
+    if (m_bIsWonder) player->EditCulture()->ChangeAutoThemedWondersWithXSlots(Simulation::Tourism::negate(m_Amount));
+    else player->EditCulture()->ChangeAutoThemedBuildingsWithXSlots(Simulation::Tourism::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d12c0
-bool AdjustGreatWorkObjectNoTourism::Initialize(const Simulation::Tourism::Arguments& args) {
-    object = args.object;
-    disabled = args.no_tourism;
+bool AdjustGreatWorkObjectNoTourism::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_greatWorkObjectType = GameCore::GreatWorkObjectTypes(args.GetDefinitionIndex("GreatWorkObjectType", GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), -1));
+    m_noTourism = args.GetBooleanValue("NoTourism", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1360
-bool AdjustGreatWorkObjectNoTourism::Apply(GameCore::Player::Culture& player) const {
-    player.SetGreatWorkObjectNoTourism(object, disabled);
+bool AdjustGreatWorkObjectNoTourism::Apply(PlayerReference player) {
+    player->EditCulture()->SetGreatWorkObjectNoTourism(int(m_greatWorkObjectType), m_noTourism);
     return true;
 }
 
 // Linux XP2 RVA 0x23d1380
-bool AdjustGreatWorkObjectNoTourism::Remove(GameCore::Player::Culture& player) const {
-    player.SetGreatWorkObjectNoTourism(object, !disabled);
+bool AdjustGreatWorkObjectNoTourism::Remove(PlayerReference player) {
+    player->EditCulture()->SetGreatWorkObjectNoTourism(int(m_greatWorkObjectType), !m_noTourism);
     return true;
 }
 
 // Linux XP2 RVA 0x23d13d0
-bool AdjustGreatWorkObjectTourismModifier::Initialize(const Simulation::Tourism::Arguments& args) {
-    object = args.object;
-    amount = args.amount_q8 >> 8;
+bool AdjustGreatWorkObjectTourismModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_greatWorkObjectType = GameCore::GreatWorkObjectTypes(args.GetDefinitionIndex("GreatWorkObjectType", GameCore::Definitions::GetGreatWorkObjectTypeDefinitions(), -1));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1490
-bool AdjustGreatWorkObjectTourismModifier::Apply(GameCore::Player::Culture& player) const {
-    player.ChangeGreatWorkObjectTourismModifier(object, amount);
+bool AdjustGreatWorkObjectTourismModifier::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeGreatWorkObjectTourismModifier(int(m_greatWorkObjectType), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d14b0
-bool AdjustGreatWorkObjectTourismModifier::Remove(GameCore::Player::Culture& player) const {
-    player.ChangeGreatWorkObjectTourismModifier(object, Simulation::Tourism::negate(amount));
+bool AdjustGreatWorkObjectTourismModifier::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeGreatWorkObjectTourismModifier(int(m_greatWorkObjectType), Simulation::Tourism::negate(m_Amount));
     return true;
 }
 
@@ -526,41 +589,11 @@ const char* AdjustAutoThemedBuildingsWithXSlots::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23cdcf0
 void AdjustAutoThemedBuildingsWithXSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e6450
-void AdjustAutoThemedBuildingsWithXSlots::Construct() {
-    /* XP2 assembly
-    0x25e6450: push   rbx
-    0x25e6451: mov    rbx,rdi
-    0x25e6454: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e6459: mov    rax,QWORD PTR [rip+0x1522d98]        # 3b091f8 <vtable for GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots+0xb0ef0>
-    0x25e6460: add    rax,0x10
-    0x25e6464: mov    QWORD PTR [rbx],rax
-    0x25e6467: pop    rbx
-    0x25e6468: ret
-    */
-    ::xp2::unimplemented(0x25e6450);
-}
-
 // Linux XP2 RVA 0x2346980
 const char* AdjustCityGreatWorkYield::GetTypeName() { return "EFFECT_ADJUST_CITY_GREATWORK_YIELD"; }
 
 // Linux XP2 RVA 0x2346990
 void AdjustCityGreatWorkYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2473250
-void AdjustCityGreatWorkYield::Construct() {
-    /* XP2 assembly
-    0x2473250: push   rbx
-    0x2473251: mov    rbx,rdi
-    0x2473254: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2473259: mov    rax,QWORD PTR [rip+0x16a48e8]        # 3b17b48 <vtable for GameEffects::Effects::AdjustCityGreatWorkYield+0xdceb0>
-    0x2473260: add    rax,0x10
-    0x2473264: mov    QWORD PTR [rbx],rax
-    0x2473267: pop    rbx
-    0x2473268: ret
-    */
-    ::xp2::unimplemented(0x2473250);
-}
 
 // Linux XP2 RVA 0x23cee50
 void AdjustCityGreenEnergyTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -583,41 +616,11 @@ const char* AdjustCityTourism::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURIS
 // Linux XP2 RVA 0x23a3c20
 void AdjustCityTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x257edd0
-void AdjustCityTourism::Construct() {
-    /* XP2 assembly
-    0x257edd0: push   rbx
-    0x257edd1: mov    rbx,rdi
-    0x257edd4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x257edd9: mov    rax,QWORD PTR [rip+0x158ec90]        # 3b0da70 <vtable for GameEffects::Effects::AdjustCityTourism+0xbc778>
-    0x257ede0: add    rax,0x10
-    0x257ede4: mov    QWORD PTR [rbx],rax
-    0x257ede7: pop    rbx
-    0x257ede8: ret
-    */
-    ::xp2::unimplemented(0x257edd0);
-}
-
 // Linux XP2 RVA 0x2347f10
 const char* AdjustCityTourismLateEras::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM_LATE_ERAS"; }
 
 // Linux XP2 RVA 0x2347f20
 void AdjustCityTourismLateEras::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2479a10
-void AdjustCityTourismLateEras::Construct() {
-    /* XP2 assembly
-    0x2479a10: push   rbx
-    0x2479a11: mov    rbx,rdi
-    0x2479a14: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2479a19: mov    rax,QWORD PTR [rip+0x16a47a0]        # 3b1e1c0 <vtable for GameEffects::Effects::AdjustCityTourismLateEras+0xe2948>
-    0x2479a20: add    rax,0x10
-    0x2479a24: mov    QWORD PTR [rbx],rax
-    0x2479a27: pop    rbx
-    0x2479a28: ret
-    */
-    ::xp2::unimplemented(0x2479a10);
-}
 
 // Linux XP2 RVA 0x23cf4f0
 const char* AdjustCityTourismPerFeature::GetTypeName() { return "EFFECT_ADJUST_CITY_TOURISM_PER_FEATURE"; }
@@ -631,7 +634,6 @@ const char* AdjustDistrictTourismAdjacencyYieldModifier::GetTypeName() { return 
 // Linux XP2 RVA 0x234abe0
 void AdjustDistrictTourismAdjacencyYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-
 // Linux XP2 RVA 0x234acf0
 const char* AdjustDistrictTourismChange::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_TOURISM_CHANGE"; }
 
@@ -644,62 +646,17 @@ const char* AdjustExtraGreatWorkSlots::GetTypeName() { return "EFFECT_ADJUST_EXT
 // Linux XP2 RVA 0x234b6d0
 void AdjustExtraGreatWorkSlots::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2487f30
-void AdjustExtraGreatWorkSlots::Construct() {
-    /* XP2 assembly
-    0x2487f30: push   rbx
-    0x2487f31: mov    rbx,rdi
-    0x2487f34: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2487f39: mov    rax,QWORD PTR [rip+0x1684fc8]        # 3b0cf08 <vtable for GameEffects::Effects::AdjustExtraGreatWorkSlots+0xcfc40>
-    0x2487f40: add    rax,0x10
-    0x2487f44: mov    QWORD PTR [rbx],rax
-    0x2487f47: pop    rbx
-    0x2487f48: ret
-    */
-    ::xp2::unimplemented(0x2487f30);
-}
-
 // Linux XP2 RVA 0x23d12a0
 const char* AdjustGreatWorkObjectNoTourism::GetTypeName() { return "EFFECT_ADJUST_GREAT_WORK_OBJECT_NO_TOURISM"; }
 
 // Linux XP2 RVA 0x23d12b0
 void AdjustGreatWorkObjectNoTourism::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25f5310
-void AdjustGreatWorkObjectNoTourism::Construct() {
-    /* XP2 assembly
-    0x25f5310: push   rbx
-    0x25f5311: mov    rbx,rdi
-    0x25f5314: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f5319: mov    rax,QWORD PTR [rip+0x151e5f8]        # 3b13918 <vtable for GameEffects::Effects::AdjustGreatWorkObjectNoTourism+0xb9ab0>
-    0x25f5320: add    rax,0x10
-    0x25f5324: mov    QWORD PTR [rbx],rax
-    0x25f5327: pop    rbx
-    0x25f5328: ret
-    */
-    ::xp2::unimplemented(0x25f5310);
-}
-
 // Linux XP2 RVA 0x23d13b0
 const char* AdjustGreatWorkObjectTourismModifier::GetTypeName() { return "EFFECT_ADJUST_GREAT_WORK_OBJECT_TOURISM_MODIFIER"; }
 
 // Linux XP2 RVA 0x23d13c0
 void AdjustGreatWorkObjectTourismModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f5870
-void AdjustGreatWorkObjectTourismModifier::Construct() {
-    /* XP2 assembly
-    0x25f5870: push   rbx
-    0x25f5871: mov    rbx,rdi
-    0x25f5874: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f5879: mov    rax,QWORD PTR [rip+0x1522048]        # 3b178c8 <vtable for GameEffects::Effects::AdjustGreatWorkObjectTourismModifier+0xbd9c0>
-    0x25f5880: add    rax,0x10
-    0x25f5884: mov    QWORD PTR [rbx],rax
-    0x25f5887: pop    rbx
-    0x25f5888: ret
-    */
-    ::xp2::unimplemented(0x25f5870);
-}
 
 // Linux XP2 RVA 0x234e0a0
 const char* AdjustPlayerAlwaysFullReligiousTourism::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"; }
@@ -712,21 +669,6 @@ const char* AdjustPlayerAutoThemedBuilding::GetTypeName() { return "EFFECT_ADJUS
 
 // Linux XP2 RVA 0x234e180
 void AdjustPlayerAutoThemedBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2493160
-void AdjustPlayerAutoThemedBuilding::Construct() {
-    /* XP2 assembly
-    0x2493160: push   rbx
-    0x2493161: mov    rbx,rdi
-    0x2493164: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2493169: mov    rax,QWORD PTR [rip+0x167b5a8]        # 3b0e718 <vtable for GameEffects::Effects::AdjustPlayerAutoThemedBuilding+0xcffc0>
-    0x2493170: add    rax,0x10
-    0x2493174: mov    QWORD PTR [rbx],rax
-    0x2493177: pop    rbx
-    0x2493178: ret
-    */
-    ::xp2::unimplemented(0x2493160);
-}
 
 // Linux XP2 RVA 0x23d3ef0
 const char* AdjustPlayerOverallTourismReduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_OVERALL_TOURISM_REDUCTION"; }
@@ -771,20 +713,5 @@ const char* GrantYieldPerGreatWorkInCity::GetTypeName() { return "EFFECT_GRANT_Y
 
 // Linux XP2 RVA 0x236f2f0
 void GrantYieldPerGreatWorkInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f3b20
-void GrantYieldPerGreatWorkInCity::Construct() {
-    /* XP2 assembly
-    0x24f3b20: push   rbx
-    0x24f3b21: mov    rbx,rdi
-    0x24f3b24: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24f3b29: mov    rax,QWORD PTR [rip+0x1628030]        # 3b1bb60 <vtable for GameEffects::Effects::GrantYieldPerGreatWorkInCity+0xd1fb8>
-    0x24f3b30: add    rax,0x10
-    0x24f3b34: mov    QWORD PTR [rbx],rax
-    0x24f3b37: pop    rbx
-    0x24f3b38: ret
-    */
-    ::xp2::unimplemented(0x24f3b20);
-}
 
 } // namespace GameEffects::Effects

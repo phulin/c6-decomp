@@ -362,3 +362,25 @@ slot and checks the gameplay draw count. The effect returns false even
 after a successful grant. The visibility and tourism checks require the
 player's live research and culture bindings. These checks do not establish
 live XP2 parity.
+
+## Tourism and Rock Band dispatch
+
+The [constructor records](functions/tourism_dispatch.tsv) cover seven
+UnitEffect, four CityEffect and four PlayerEffect products plus AdjustCityTourism.
+The factory value-initializes twelve 16-byte and four 24-byte products.
+Only scalar fields survive initialization. The seven unit effects resolve
+the current unit on each call and edit the Rock Band used by concerts.
+
+AdjustCityTourism inherits BaseEffect directly. Its table at 0x3a51308
+uses 0x23a3e40 and 0x23a3e80 to query ICityInterface and forward the modifier
+ID. City culture appends positive rates and removes every row matching the
+source and categories for a negative rate. The city stream stores these rows
+and Great Work yield changes. The building effects use the owner’s current
+replacement table and the Great Work slots used by production and transfers.
+They require a bound roster and game culture. The per-work grant also needs
+the city's yield rules. XP2 returns false after awarding the yield.
+
+Computed checks use synthetic definitions and live simulator subjects. They
+cover signed Q8 inputs, cached arguments, invalid subjects, permanent slots,
+yield grants, concert admission, tourism payouts and gameplay RNG. These
+checks do not compare against a running XP2 game.

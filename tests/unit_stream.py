@@ -53,11 +53,13 @@ def comparison(row, body, roster=None, offset=0):
     cursor += 16 + 56
     cursor += 4 + word(cursor) * 12 + 4
     assert word(cursor) == 10
-    start = cursor
     cursor += 50
-    for width in (4, 0, 4, 4, 4, 4):
-        array(width)
-    skipped.append((start, cursor))
+    yields = array(4)
+    array(0)  # Ordered concert plots.
+    districts = array(4)
+    improvements = array(4)
+    assert array(4) == districts
+    assert array(4) == improvements
     assert word(cursor) == 2 and word(cursor + 40) == 4
     cursor += 40 + 22
     assert word(cursor) == 7 and word(cursor + 4) == word(cursor + 8) == 0
@@ -84,7 +86,7 @@ def comparison(row, body, roster=None, offset=0):
 
     meta = [row["owner"], row["id"], row["native_definition_index"], word(8),
             row["native_domain"], row["formation_id"], word(77), word(89), queued, bool(word(cursor)),
-            *abilities, *terrain, *features, *classes, *promotions, *operations]
+            *abilities, *terrain, *features, *classes, *promotions, *yields, *districts, *improvements, *operations]
     if roster is not None:
         roster["units"].extend(meta[1:10])
         if "tables" in roster:
@@ -155,7 +157,7 @@ def player_comparison(directory, row, units):
     resources = array()
     end = cursor
     assert word() == 2  # Player.Eras follows
-    tables = roster.get("tables", [0, 0, 0, 0, len(selections), *selections, 0])
+    tables = roster.get("tables", [0, 0, 0, 0, len(selections), *selections, 0, 0, 0, 0])
     meta = [row["owner"], len(units), serial, *roster["units"], *tables]
     for values in (hashes, classes, civics, techs, resources):
         meta.extend([len(values), *values])

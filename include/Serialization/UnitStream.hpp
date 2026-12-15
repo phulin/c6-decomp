@@ -18,6 +18,7 @@ struct UnitStreamTypes {
     std::vector<Hash> abilities{}, terrain{}, features{}, person_classes{}, promotion_classes{};
     std::vector<Hash> promotions{}, individuals{}, religions{}, buildings{}, heroes{};
     std::vector<std::string> citizen_names{};
+    std::vector<Hash> yields{}, districts{}, improvements{};
 };
 
 struct UnitStream {
@@ -27,7 +28,7 @@ struct UnitStream {
 
     // These callees own their stream framing. They must read/write exactly
     // one component at the current cursor. Properties use named keys (option 1).
-    enum class Record { combat, rock_band, espionage, attributes, properties };
+    enum class Record { combat, espionage, attributes, properties };
     std::function<void(Record, std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&)> write_record{};
     std::function<void(Record, std::istream&, GameCore::Unit::Instance&, Simulation::Movement::Unit&)> read_record{};
     std::function<void(GameCore::Unit::Instance&)> subscribe_home{};
@@ -60,6 +61,8 @@ struct UnitStream {
     static void ReadPopulation(std::istream&, ReligiousUnits::InitiationYieldPopulation&);
     void WriteReligion(std::ostream&, const GameCore::Unit::Instance&, const Simulation::Movement::Unit&) const;
     void ReadReligion(std::istream&, GameCore::Unit::Instance&, Simulation::Movement::Unit&) const;
+    void WriteRockBand(std::ostream&, const GameCore::Unit::RockBand&) const;
+    void ReadRockBand(std::istream&, GameCore::Unit::RockBand&) const;
     static void WriteTrade(std::ostream&, const GameCore::Unit::Trade&);
     static void ReadTrade(std::istream&, GameCore::Unit::Trade&);
     void WriteArchaeology(std::ostream&, const GameCore::Unit::Instance&) const;

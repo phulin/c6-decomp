@@ -89,7 +89,6 @@ struct City {
     City(GameCore::City::Instance&, const Rules&, const Relics::Buildings* = nullptr,
          std::span<const District* const> = {});
 
-    void ChangeTourism(Int improvement, Int object, bool wonder, bool religious, Int percent, Int source);
     void ChangeImprovementTourismModifier(Int delta);
     void ChangeNationalParkTourismModifier(Int delta);
     void ChangeTourismPerFeature(Int delta);

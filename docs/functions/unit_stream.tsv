@@ -8,8 +8,8 @@ rva	implementation	test	status	limits
 0x2c19500	Simulation::Initialization::UnitStream::ReadPerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes. Native fields follow the version tag. Reading preserves ParentPtr without reporting.
 0x2c1bb20	Simulation::Initialization::UnitStream::WriteHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
 0x2c1bb60	Simulation::Initialization::UnitStream::ReadHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
-0x2c22d00	Simulation::Initialization::UnitStream::Write	tests/Serialization/UnitStream.cpp live_stream, captured	implemented	Five nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Native iteration order after promotion table edits remains unknown.
-0x2c231f0	Simulation::Initialization::UnitStream::Read	tests/Serialization/UnitStream.cpp live_stream, old_units, captured	implemented	Five nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Requires matching allocated roster IDs. Archive registration supplied and dirty wrappers omitted.
+0x2c22d00	Simulation::Initialization::UnitStream::Write	tests/Serialization/UnitStream.cpp live_stream, captured	implemented	Four nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Native iteration order after promotion table edits remains unknown.
+0x2c231f0	Simulation::Initialization::UnitStream::Read	tests/Serialization/UnitStream.cpp live_stream, old_units, captured	implemented	Four nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Requires matching allocated roster IDs. Archive registration supplied and dirty wrappers omitted.
 0x2c241d0	Simulation::Initialization::UnitStream::WriteHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c24230	Simulation::Initialization::UnitStream::ReadHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c242a0	Simulation::Initialization::UnitStream::WriteReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
@@ -24,6 +24,8 @@ rva	implementation	test	status	limits
 0x2c43bd0	Simulation::Initialization::UnitStream::ReadReligion	tests/Serialization/UnitStream.cpp progression	implemented	Supply religion hashes. The two legacy flags are separate from the active counters.
 0x2c43db0	Simulation::Initialization::UnitStream::WritePopulation	tests/Serialization/UnitStream.cpp progression	implemented	-
 0x2c43df0	Simulation::Initialization::UnitStream::ReadPopulation	tests/Serialization/UnitStream.cpp progression	implemented	-
+0x2c44af0	Simulation::Initialization::UnitStream::WriteRockBand	tests/Serialization/UnitStream.cpp rock_band, live_stream, captured	implemented	Version 10. Requires collection-order yield, district and improvement hashes. Rejects missing definitions for nonzero entries.
+0x2c44c50	Simulation::Initialization::UnitStream::ReadRockBand	tests/Serialization/UnitStream.cpp rock_band, live_stream, captured	implemented	Current XP2 version 10 only. Unknown hashes are consumed and ignored. The parent belongs to the enclosing unit.
 0x2c458e0	Simulation::Initialization::UnitStream::WritePlot	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c45910	Simulation::Initialization::UnitStream::ReadPlot	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c48500	Simulation::Initialization::UnitStream::WriteTrade	tests/Serialization/UnitStream.cpp ownership	implemented	The live trade view accepts city component type 2.

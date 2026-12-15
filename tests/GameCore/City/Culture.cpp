@@ -90,8 +90,8 @@ void culture_assignment() {
     source.SetMinEraEnhancedTourismModifier(4, -8);
     source.ChangeGreatWorkYieldModifier(2, 4, 3, 125);
     source.ChangeGreatWorkYieldModifier(2, 4, 7, 150);
-    f.tourism.ChangeTourism(1, 2, false, true, 120, 10);
-    f.tourism.ChangeTourism(3, 2, true, false, 140, -1);
+    source.ChangeTourism(GameCore::ImprovementTypes(1), GameCore::GreatWorkObjectTypes(2), false, true, 120, 10);
+    source.ChangeTourism(GameCore::ImprovementTypes(3), GameCore::GreatWorkObjectTypes(2), true, false, 140, -1);
     f.tourism.ChangeImprovementTourismModifier(-19);
     f.tourism.ChangeNationalParkTourismModifier(20);
     f.tourism.ChangeTourismPerFeature(9);
@@ -100,7 +100,7 @@ void culture_assignment() {
         f.grants.State(1).religion).first->second;
     auto& target = other.turn.culture;
     t::City view{other, f.rules};
-    view.ChangeTourism(7, 7, true, true, 110, 13);
+    target.ChangeTourism(GameCore::ImprovementTypes(7), GameCore::GreatWorkObjectTypes(7), true, true, 110, 13);
     target.ChangeGreatWorkYieldModifier(7, 4, 1, 50);
     check(&(target = source) == &target && &target.EditCity() == &f.city &&
           &target.GetPlayer(f.grants) == &f.grants.State(0), "assignment copies the parent and returns the target");
@@ -254,7 +254,7 @@ void recording() {
     std::array roster{&f.city.faith};
     f.religions.ever_alive_cities = roster;
     f.player.religion.holy_city = f.city.view.location;
-    c.ChangeTourism(-1, -1, false, true, 140, 1);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), false, true, 140, 1);
     c.RecordTourismFromDistricts();
     check(out == List{Location(site, 20)}, "holy and flat entries truncate separately");
 
@@ -303,7 +303,7 @@ void recording() {
     out.clear();
     f.config.eras = {{10, 3}};
     f.game.players[0].era = 0;
-    c.ChangeTourism(-1, -1, true, false, 150, 9);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), true, false, 150, 9);
     c.RecordTourismFromWonders();
     check(out == List{Location(25, 9)}, "record active wonder only");
     out.clear();
@@ -348,17 +348,17 @@ void enhanced_era() {
 void tourism_modifiers() {
     Fixture f;
     auto& c = f.tourism;
-    c.ChangeTourism(1, 2, false, true, 150, 7);
-    c.ChangeTourism(1, 2, false, true, 80, 7);
-    c.ChangeTourism(1, 2, false, true, 90, 8);
-    c.ChangeTourism(1, 2, true, false, 120, 7);
-    c.ChangeTourism(2, 3, true, true, 200, 7);
-    c.ChangeTourism(2, 3, true, true, 0, 7);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(1), GameCore::GreatWorkObjectTypes(2), false, true, 150, 7);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(1), GameCore::GreatWorkObjectTypes(2), false, true, 80, 7);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(1), GameCore::GreatWorkObjectTypes(2), false, true, 90, 8);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(1), GameCore::GreatWorkObjectTypes(2), true, false, 120, 7);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(2), GameCore::GreatWorkObjectTypes(3), true, true, 200, 7);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(2), GameCore::GreatWorkObjectTypes(3), true, true, 0, 7);
     check(c.modifiers.size() == 5 && c.GetReligiousTourismModifier() == 220
           && c.GetWonderTourismModifier() == 220 && c.GetGreatWorkTourismModifier(2) == 140
           && c.GetImprovementTourismModifier(2) == 200 && c.GetGreatWorkTourismModifier(4) == 100,
           "add percentage offsets from 100 for each matching category");
-    c.ChangeTourism(1, 2, false, true, -1, 7);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(1), GameCore::GreatWorkObjectTypes(2), false, true, -1, 7);
     check(c.modifiers.size() == 3 && c.modifiers.front().source == 8
           && c.GetImprovementTourismModifier(1) == 110 && c.GetReligiousTourismModifier() == 190,
           "remove all matching sources regardless of percentage");
@@ -467,7 +467,7 @@ void plots() {
     check(!c.GetTourismFromFeatureOnPlot({}) && c.GetTourismFromFeatureOnPlot(f.plot) == 2
           && c.GetTourismFromFeatures() == 4, "only matching owner and city within hexspace");
     c.ChangeImprovementTourismModifier(50);
-    c.ChangeTourism(0, -1, false, false, 150, 1);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(0), GameCore::GreatWorkObjectTypes(-1), false, false, 150, 1);
     f.rules.improvements[71] = {0xd73035a6, 0, 0};
     Simulation::Test::SetResearchNodes(f.culture, {{0}});
     Simulation::Test::SetResearchNodes(f.techs, {{0}});
@@ -572,7 +572,7 @@ void wonder_output() {
     f.techs.definitions = {{200, 2}};
     f.rules.buildings = {{true, 0, 0}, {true, -1, 0}, {true}, {}, {true}, {true}};
     f.city.buildings.entries = {{10}, {11}, {12}, {13}, {14, -1, true}, {}};
-    c.ChangeTourism(-1, -1, true, false, 150, 5);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), true, false, 150, 5);
     check(c.GetTourismFromOneWonder(0) == 7 && c.GetTourismFromOneWonder(1) == 3
           && c.GetTourismFromOneWonder(2) == 9 && c.GetTourismFromWonders() == 19,
           "civic before tech, zero elapsed floor, chronology one fallback and eligibility");
@@ -627,8 +627,8 @@ void great_works() {
           && !t::GetGreatWorkObjectNoTourism(player, -1) && c.GetTourismFromGreatWorks(true) == 2,
           "suppressed object and default modifiers");
     player.SetGreatWorkObjectNoTourism(1, false);
-    c.ChangeTourism(-1, 1, false, false, 120, 4);
-    c.ChangeTourism(-1, -1, false, true, 150, 5);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(1), false, false, 120, 4);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), false, true, 150, 5);
     check(c.GetBuildingTourismFromGreatWorks(true, 1) == 11, "sum city, object and religious modifiers");
     buildings.works.front().slots.resize(2);
     defs.definitions[1].person = "B";
@@ -864,7 +864,7 @@ void city_totals() {
     f.religions.ever_alive_cities = roster;
     check(!c.GetTourism() && !c.GetReligiousTourism(), "no holy city");
     f.player.religion.holy_city = f.city.view.location;
-    c.ChangeTourism(-1, -1, false, true, 140, 8);
+    f.city.EditCulture().ChangeTourism(GameCore::ImprovementTypes(-1), GameCore::GreatWorkObjectTypes(-1), false, true, 140, 8);
     f.player.culture.ChangeTourismModifier(50);
     check(c.GetReligiousTourism() == 16, "holy city rounds before player percent");
     GameCore::Game::NationalParks parks{f.builder};

@@ -305,6 +305,52 @@ void UnitStream::ReadReligion(std::istream& in, Unit& u, Moving& m) const {
     r.parent = GameCore::Unit::Religion::Parent{u.owner, u.id};
 }
 
+// Linux XP2 RVA 0x2c44af0
+void UnitStream::WriteRockBand(std::ostream& out, const GameCore::Unit::RockBand& band) const {
+    // XP2 writes every definition in collection order, including unmodified venues.
+    auto write = [&](Rows rows, const auto& modifiers) {
+        std::vector<Id> values(rows.size());
+        for (auto [index, amount] : modifiers) {
+            if (!amount) continue;
+            if (Hash(index) >= rows.size()) throw std::invalid_argument("missing Rock Band definition");
+            values[index] = amount;
+        }
+        put_array(out, rows, values);
+    };
+    put(out, Id{10}, band.max_level, band.max_promotions, band.level, band.sales, band.loyalty,
+        band.levels.national_park, band.tourism.national_park, band.levels.natural_wonder,
+        band.tourism.natural_wonder, band.range, band.range_percent, band.convert, band.peace);
+    write(types.yields, band.yields);
+    put(out, Hash(band.concerts.size()));
+    for (Id plot : band.concerts) put(out, plot);
+    write(types.districts, band.levels.districts);
+    write(types.improvements, band.levels.improvements);
+    write(types.districts, band.tourism.districts);
+    write(types.improvements, band.tourism.improvements);
+}
+
+// Linux XP2 RVA 0x2c44c50
+void UnitStream::ReadRockBand(std::istream& in, GameCore::Unit::RockBand& band) const {
+    if (take<Id>(in) != 10) throw std::invalid_argument("unsupported Rock Band record");
+    auto read = [&](Rows rows, auto& modifiers) {
+        std::vector<Id> values;
+        get_array(in, rows, values);
+        modifiers.clear();
+        for (Hash i = 0; i < values.size(); ++i)
+            if (values[i]) modifiers.emplace(Id(i), values[i]);
+    };
+    get(in, band.max_level, band.max_promotions, band.level, band.sales, band.loyalty,
+        band.levels.national_park, band.tourism.national_park, band.levels.natural_wonder,
+        band.tourism.natural_wonder, band.range, band.range_percent, band.convert, band.peace);
+    read(types.yields, band.yields);
+    band.concerts.clear();
+    for (auto count = take<Hash>(in); count; --count) band.concerts.push_back(take<Id>(in));
+    read(types.districts, band.levels.districts);
+    read(types.improvements, band.levels.improvements);
+    read(types.districts, band.tourism.districts);
+    read(types.improvements, band.tourism.improvements);
+}
+
 // Linux XP2 RVA 0x2c48500
 void UnitStream::WriteTrade(std::ostream& out, const GameCore::Unit::Trade& t) {
     put(out, Id{2});
@@ -473,7 +519,7 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
     WriteExperience(out, experience(u));
     WritePerson(out, u);
     WriteReligion(out, u, m);
-    write_record(Record::rock_band, out, u, m);
+    WriteRockBand(out, u.GetRockBand());
     WriteTrade(out, u.trade);
     WriteArchaeology(out, u);
     write_record(Record::espionage, out, u, m);
@@ -607,7 +653,7 @@ std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Movin
     ReadExperience(in, grants.GetExperience(u));
     ReadPerson(in, u);
     ReadReligion(in, u, m);
-    if (version >= 17) read_record(Record::rock_band, in, u, m);
+    if (version >= 17) ReadRockBand(in, u.EditRockBand());
     ReadTrade(in, u.trade);
     if (version >= 4) ReadArchaeology(in, u);
     if (version >= 5) read_record(Record::espionage, in, u, m);

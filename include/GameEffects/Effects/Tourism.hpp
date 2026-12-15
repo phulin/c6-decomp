@@ -5,11 +5,6 @@
 #include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameEffects/Effects/Attachment.hpp"
-#include "GameCore/City/Culture.hpp"
-
-namespace GameCore::City { struct Culture; }
-namespace Simulation { struct PlayerBuildingProduction; }
-namespace Simulation::Relics { struct Rules; }
 
 namespace GameEffects::Effects {
 
@@ -28,21 +23,6 @@ private:
     int m_Amount;
 };
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::Tourism {
-
-// Resolved arguments. Numeric inputs are signed Q8 and types are collection indices.
-struct Arguments {
-    Int amount_q8 = 0, modifier_q8 = 0, change_q8 = 0, scaling_q8 = 0;
-    Int object = -1, yield = -1, era = -1, improvement = -1, building = -1, slot = -1;
-    bool boosts_wonders = false, religious = false, no_tourism = false, is_wonder = false;
-};
-
-}
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x24319a0
 struct AdjustDistrictTourismAdjacencyYieldModifier : DistrictEffect {
     AdjustDistrictTourismAdjacencyYieldModifier();
@@ -60,151 +40,156 @@ private:
     GameCore::YieldTypes m_YieldType;
 };
 
-// Linux XP2 RVA 0x24312a0
-struct AdjustCityGreatWorkYield {
-    Simulation::Tourism::Int change = 0, scaling = 0, object = -1, yield = -1;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::City::Culture&) const;
-    bool Remove(GameCore::City::Culture&) const;
+// Linux XP2 RVA 0x24312a0 0x2473250
+struct AdjustCityGreatWorkYield : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2473250
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::GreatWorkObjectTypes m_eGreatWorkObject;
+    GameCore::YieldTypes m_eYieldType;
+    int m_iYieldChange;
+    int m_iScalingFactor;
 };
 
-// Linux XP2 RVA 0x2431500
-struct AdjustCityTourismLateEras {
-    Simulation::Tourism::Int era = -1, modifier = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::City::Culture&) const;
-    bool Remove(GameCore::City::Culture&) const;
+// Linux XP2 RVA 0x2431500 0x2479a10
+struct AdjustCityTourismLateEras : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2479a10
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::EraTypes m_eMinEra;
+    int m_iModifier;
 };
 
-} // namespace GameEffects::Effects
+// Linux XP2 RVA 0x2435c90 0x257edd0
+struct AdjustCityTourism : BaseEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-namespace Simulation::Tourism {
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference, int);
+    bool Remove(CityReference, int);
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
 
-struct CityObject final : GameEffects::Objects::ModifierObject {
-    explicit CityObject(Int id);
-    City* city = nullptr;
+private:
+    GameCore::ImprovementTypes m_eImprovement;
+    GameCore::GreatWorkObjectTypes m_eGreatWorkObject;
+    bool m_bAffectsWonders;
+    bool m_bAffectsReligiousTourism;
+    int m_iScalingFactor;
 };
 
-}
+// Linux XP2 RVA 0x2431b00 0x2487f30
+struct AdjustExtraGreatWorkSlots : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-namespace GameEffects::Effects {
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    bool SupportsRemove() const override;
 
-// Linux XP2 RVA 0x2435c90
-struct AdjustCityTourism {
-    Simulation::Tourism::Int scaling = 0, improvement = -1, object = -1;
-    bool wonders = false, religious = false;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(Simulation::Tourism::City&, Simulation::Tourism::Int source) const;
-    bool Remove(Simulation::Tourism::City&, Simulation::Tourism::Int source) const;
-    bool Apply(const Simulation::Modifiers::Object&, Simulation::Tourism::Int source) const;
-    bool Remove(const Simulation::Modifiers::Object&, Simulation::Tourism::Int source) const;
-    [[nodiscard]] Simulation::Modifiers::Effect Bind() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257edd0
-    static void Construct();
+private:
+    GameCore::BuildingTypes m_eBuilding;
+    GameCore::GreatWorkSlotTypes m_eSlotType;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2431b00
-struct AdjustExtraGreatWorkSlots {
-    Simulation::Tourism::Int building = -1, slot = -1, amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(Simulation::Relics::Buildings&, const Simulation::PlayerBuildingProduction&, const Simulation::Relics::Rules&) const;
-    bool Remove(Simulation::Relics::Buildings&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434ab0 0x24f3b20
+struct GrantYieldPerGreatWorkInCity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2487f30
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::GreatWorkObjectTypes m_GreatWorkObjectType;
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434ab0
-struct GrantYieldPerGreatWorkInCity {
-    Simulation::Tourism::Int object = -1, yield = -1, amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(const Simulation::Tourism::City&, const Simulation::PlotYield::YieldTypes&) const;
-    bool Remove(const Simulation::Tourism::City&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431fc0 0x2493160
+struct AdjustPlayerAutoThemedBuilding : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f3b20
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::BuildingTypes m_eBuilding;
 };
 
-// Linux XP2 RVA 0x2431fc0
-struct AdjustPlayerAutoThemedBuilding {
-    Simulation::Tourism::Int building = -1;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&, const Simulation::PlayerBuildingProduction&);
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2437490 0x25e6450
+struct AdjustAutoThemedBuildingsWithXSlots : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2493160
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
+    bool m_bIsWonder;
 };
 
-// Linux XP2 RVA 0x2437490
-struct AdjustAutoThemedBuildingsWithXSlots {
-    Simulation::Tourism::Int amount = 0;
-    bool wonder = false;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2437a40 0x25f5310
+struct AdjustGreatWorkObjectNoTourism : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e6450
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::GreatWorkObjectTypes m_greatWorkObjectType;
+    bool m_noTourism;
 };
 
-// Linux XP2 RVA 0x2437a40
-struct AdjustGreatWorkObjectNoTourism {
-    Simulation::Tourism::Int object = -1;
-    bool disabled = false;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2437a60 0x25f5870
+struct AdjustGreatWorkObjectTourismModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f5310
-    static void Construct();
-};
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-// Linux XP2 RVA 0x2437a60
-struct AdjustGreatWorkObjectTourismModifier {
-    Simulation::Tourism::Int object = -1, amount = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f5870
-    static void Construct();
+private:
+    GameCore::GreatWorkObjectTypes m_greatWorkObjectType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431fa0 0x2492c00

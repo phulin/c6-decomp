@@ -24,8 +24,17 @@ the simulator's movement, health and trade views without running placement,
 promotion or turn events. Bind `maintenance` for a live activation record.
 If an archaeologist has a home city, `subscribe_home` must restore its callback.
 
-Five nested calls use ordered stream bindings. Supply the combat modifiers,
-rock band, espionage, attributes and final properties in both directions.
+The [Rock Band](culture_operations.md) record between religion and trade
+uses version 10. Supply yield, district and improvement hashes in definition
+order. The writer emits both limit flags, eleven counters, yield modifiers,
+ordered concert plots, district and improvement levels, then district and
+improvement tourism. The five hash arrays include unmodified definitions
+with zero values. The reader restores the unit's own band and leaves its
+parent binding intact. Synthetic checks exercise nonzero venue changes,
+reordered definitions, skipped hashes and invalid records.
+
+Four nested calls use ordered stream bindings. Supply the combat modifiers,
+espionage, attributes and final properties in both directions.
 For properties, `WriteScalarProperties` and `ReadScalarProperties` use the
 [shared typed map](player_property_stream.md), including selected arrays
 and nested maps. The writer overlays live unit values and emits empty key
@@ -92,7 +101,7 @@ Static evidence comes from the pinned Linux XP2 reader and component readers,
 plus `c6-re/evidence/linux/unit-archive-schema.json`,
 `unit-wire-contracts.json`, `unit-wire-contracts-scalars.json` and
 `unit-wire-contracts-variants.json`. The [function records](functions/unit_stream.tsv)
-map 29 distinct addresses to direct tests. Synthetic tests cover current
+map 31 distinct addresses to direct tests. Synthetic tests cover current
 round trips, selected older versions including 1, 19 and 27, mismatched
 slots, truncation, operation parameters, reset and registration order,
 and unchanged gameplay and map RNG counters.
@@ -102,17 +111,17 @@ six archived Linux action directories for Granary growth, Farm construction,
 the last Builder charge, Move To, the movement turn and Iron Mine stockpile.
 It uses each manifest's unit ID, definition index, domain and formation ID,
 and derives definition hash order from the dense arrays. The comparison
-checks 65 units and six queued nodes. All **217,157 of 311,732 bytes** in the
+checks 65 units and six queued nodes. All **297,887 of 311,732 bytes** in the
 supported regions matched on reserialization. The test binds the scalar
 property adapter and checks the movement property in seven records. It
-checks offsets and excludes the other four external component bodies in
+checks offsets and excludes the other three external component bodies in
 both directions. Every captured result comes from an existing archive.
 The same test locates the unique version 22, container version 65,537 and
 16-bit index-width header in each of 48 archived player bodies. It checks
 the embedded units against the separate unit files and the next Eras
 version at the calculated end. All **310,128 bytes outside the child units**
-matched. Including the same 65 child units above, **527,285 of 621,860 bytes**
-matched. The four external child components account for the 94,575 excluded
+matched. Including the same 65 child units above, **608,015 of 621,860 bytes**
+matched. The three external child components account for the 13,845 excluded
 bytes. A second read of each of the 48 player components checks the
 restored fields, serial and appended queue sizes. The byte totals count
 only the first write. This exercises replay locally and provides no
