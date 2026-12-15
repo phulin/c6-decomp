@@ -1279,8 +1279,6 @@ int main() {
 // XP2 test 0x2661dd0 Instance::CountSeqHumanTurnsUntilPlayerTurn
 // XP2 test 0x2661de0 Instance::GetBasePhaseTimeLimit
 // XP2 test 0x2667800 Instance::EditGameSummary
-// XP2 test 0x2667a40 Instance::IsKindOf
-// XP2 test 0x2667a50 Instance::IsFinalKindOf
 // XP2 test 0x27a1060 Instance::GetAnalysisManager
 // XP2 test 0x290d950 Instance::GetGameSummary
 // XP2 test 0x2d7b500 Instance::GetGameSummary

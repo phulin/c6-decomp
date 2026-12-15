@@ -250,9 +250,9 @@ rva	disposition	owner	home	evidence
 0x2a152d0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Improvement_XP2>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2a137e0	catalog-lookup closure in enclosing symbol
 0x2a31620	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2a2e6c0	catalog-lookup closure in enclosing symbol
 0x2a316d0	lambda	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Technology_XP2>::Find(unsigned int) const	include/GameCore/Definition/Collections.hpp#0x2a2e6c0	catalog-lookup closure in enclosing symbol
-0x2a474e0	scaffold	GameCore::Map::Get()	src/GameCore/Map/Instance.cpp	Map_Instance.cpp:149 returns const class GameCore::Map::Instance &
-0x2a47570	scaffold	GameCore::Map::EditInstance()	src/GameCore/Map/Instance.cpp	Map_Instance.cpp:193 returns class GameCore::Map::Instance &
-0x2a47580	scaffold	GameCore::Map::Edit()	src/GameCore/Map/Instance.cpp	Map_Instance.cpp:201 returns class GameCore::Map::Instance &
+0x2a474e0	scaffold	GameCore::Map::Get()	src/GameCore/Map/Functions.cpp	Map_Instance.cpp:149 returns const class GameCore::Map::Instance &
+0x2a47570	scaffold	GameCore::Map::EditInstance()	src/GameCore/Map/Functions.cpp	Map_Instance.cpp:193 returns class GameCore::Map::Instance &
+0x2a47580	scaffold	GameCore::Map::Edit()	src/GameCore/Map/Functions.cpp	Map_Instance.cpp:201 returns class GameCore::Map::Instance &
 0x2a55680	library	eastl		EASTL turn-phase algorithm instantiation
 0x2a55700	library	eastl		EASTL turn-phase algorithm instantiation
 0x2a56070	library	eastl		EASTL turn-phase algorithm instantiation

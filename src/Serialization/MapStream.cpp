@@ -344,14 +344,15 @@ std::istream& operator>>(std::istream& in, PlotRecord plot) {
 namespace GameCore::Map {
 
 Simulation::Map::Hash Instance::StoredPlotCount() const {
-    return static_cast<Simulation::Map::Hash>(grid.plots_.size());
+    return static_cast<Simulation::Map::Hash>(storage().plots_.size());
 }
 
 void Instance::ResizePlotStorage(Simulation::Map::Hash count) {
     if (count > INT32_MAX) throw std::length_error("plot index exceeds signed range");
+    ownsPlots = true;
     const Simulation::Map::Hash old = StoredPlotCount();
     if (old != count) borrowedPlots.clear();
-    grid.plots_.resize(count);
+    storage().plots_.resize(count);
     build.tiles.resize(count);
     build.yields.plots.resize(count);
     build.game.plots.resize(count);
@@ -370,7 +371,7 @@ void Instance::ResizePlotStorage(Simulation::Map::Hash count) {
     }
     // Vector growth invokes the plot default constructor, not map initialization.
     for (Simulation::Map::Hash i = old; i < count; ++i)
-        grid.plots_[i] = GameCore::Map::Plot::Instance::Default(terrain, i, regions.owners);
+        storage().plots_[i] = GameCore::Map::Plot::Instance::Default(terrain, i, regions.owners);
 }
 
 } // namespace GameCore::Map

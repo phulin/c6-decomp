@@ -16,6 +16,7 @@ public:
     void AddCity(const GameCore::Player::ComponentID&, const Simulation::PlotCoord&);
     void RemoveCity(const GameCore::Player::ComponentID&, const Simulation::PlotCoord&);
     void Clear();
+    [[nodiscard]] GameCore::Player::ComponentID GetCity(unsigned int uiPlotIndex) const;
     [[nodiscard]] GameCore::Player::ComponentID GetCity(const Simulation::PlotCoord&) const;
     [[nodiscard]] GameCore::Player::ComponentID GetCity(int x, int y) const;
 protected:

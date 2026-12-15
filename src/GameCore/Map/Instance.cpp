@@ -4,6 +4,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "GameCore/Map/Functions.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -25,6 +26,10 @@ GameCore::Player::ComponentID GameCore::Map::CityContainer::GetCity(const Simula
         const auto* plot = cache->GetPlot(location);
         if (!plot || !plot->GetCityAttributes().city) return GameCore::ObjectPairing::Manager::invalid;
         return cache->GetCityPlots().GetPurchasedByCityID(location);
+    }
+    if (const auto* world = dynamic_cast<const GameCore::Map::Instance*>(m_pkParent)) {
+        const auto* plot = world->GetPlot(location);
+        return plot ? GetCity(unsigned(plot->index)) : GameCore::ObjectPairing::Manager::invalid;
     }
     const auto* live = dynamic_cast<const Simulation::Map::LiveCityMap*>(m_pkParent);
     if (!live) return GameCore::ObjectPairing::Manager::invalid;
@@ -97,7 +102,6 @@ struct InstanceValues {
     eastl::vector<Continent::Instance, eastl::allocator> m_kContinents;
     CityPlots m_kCityPlots;
     FeaturePlots m_kFeaturePlots;
-    Simulation::Map::LiveCityMap cityParent;
     CityContainer m_kCities;
 };
 
@@ -273,13 +277,10 @@ void FeaturePlots::Clear(int iX, int iY) {
 
 namespace Simulation::Map {
 
-// Linux XP2 RVA 0x2a474e0
 const GameCore::Map::Instance& Get(const Initialization::Initializer& game) { return *game.GetMap(); }
 
-// Linux XP2 RVA 0x2a47570
 GameCore::Map::Instance& EditInstance(Initialization::Initializer& game) { return *game.EditMap(); }
 
-// Linux XP2 RVA 0x2a47580
 GameCore::Map::Instance& Edit(Initialization::Initializer& game) { return *game.EditMap(); }
 
 }
@@ -287,16 +288,16 @@ GameCore::Map::Instance& Edit(Initialization::Initializer& game) { return *game.
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a48960
-Simulation::Initialization::Initializer* Instance::GetGame() const { return &game; }
+GameCore::Game::Instance* Instance::GetGame() const { return game.components; }
 
 // Linux XP2 RVA 0x2a496f0
 IInstance::Plot* Instance::EditPlot(Simulation::Map::Id index) {
-    return Simulation::Map::Hash(index) < grid.plots_.size() ? &grid.plots_[index] : nullptr;
+    return Simulation::Map::Hash(index) < storage().plots_.size() ? &storage().plots_[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2a49760
 IInstance::Plot* Instance::EditPlotUnchecked(Simulation::Map::Id index) {
-    return &grid.plots_[index];
+    return &storage().plots_[index];
 }
 
 // Linux XP2 RVA 0x2a48980
@@ -308,60 +309,75 @@ IInstance::Plot* Instance::EditPlot(Simulation::Map::Id x, Simulation::Map::Id y
 }
 
 // Linux XP2 RVA 0x2a48950
-Simulation::Initialization::Initializer& Instance::EditParent() { return game; }
+GameCore::Game::Instance& Instance::EditParent() {
+    if (!game.components) throw std::logic_error("standalone map has no game parent");
+    return *game.components;
+}
 
 // Linux XP2 RVA 0x2a48c50
 IInstance::Plot* Instance::EditPlotCheckInvalid(Simulation::Map::Id x, Simulation::Map::Id y) {
     if (x == Simulation::PlotCoord::Default().x || y == Simulation::PlotCoord::Default().y) return nullptr;
-    return &grid.plots_.at(grid.GetPlotIndex(x, y));
+    return &storage().plots_.at(grid.GetPlotIndex(x, y));
 }
 
 // Linux XP2 RVA 0x2a48cd0
 IInstance::Plot* Instance::EditPlotCheckInvalid(Simulation::PlotCoord p) {
     if (p.x == Simulation::PlotCoord::Default().x || p.y == Simulation::PlotCoord::Default().y) return nullptr;
-    return &grid.plots_.at(grid.GetPlotIndex(p.x, p.y));
+    return &storage().plots_.at(grid.GetPlotIndex(p.x, p.y));
 }
 
 // Linux XP2 RVA 0x2a48d60
 IInstance::Plot* Instance::EditPlotUnchecked(Simulation::Map::Id x, Simulation::Map::Id y) {
-    return &grid.plots_.at(grid.GetPlotIndex(x, y));
+    return &storage().plots_.at(grid.GetPlotIndex(x, y));
 }
 
 // Linux XP2 RVA 0x2a48dd0
 IInstance::Plot* Instance::EditPlotUnchecked(Simulation::PlotCoord p) {
-    return &grid.plots_.at(grid.GetPlotIndex(p.x, p.y));
+    return &storage().plots_.at(grid.GetPlotIndex(p.x, p.y));
 }
 
 // Linux XP2 RVA 0x2a47330
 InstanceValues::InstanceValues(Instance* parent, const Simulation::Wonders::World& land)
     : m_kPlayerVisibility(parent->game),
       visibilityBinding{parent->build.yields, m_kPlayerVisibility},
-      harvest{parent->build, m_kPlayerVisibility}, m_kTerrainBuilder{harvest, land},
+      harvest{parent->build, m_kPlayerVisibility, &parent->counts}, m_kTerrainBuilder{harvest, land},
       m_kAreas(*parent), m_kAreaBuilder(*parent),
       m_kLandmasses(*parent), m_kLandmassBuilder(*parent),
       m_kRegions(parent->grid), m_kRegionBuilder(land, m_kRegions),
       m_kStartPositioner(m_kTerrainBuilder), m_kCityPlots(parent->build.game),
-      m_kFeaturePlots(parent, harvest), cityParent(parent->build.yields), m_kCities(&cityParent) {
+      m_kFeaturePlots(parent, harvest), m_kCities(parent) {
     m_kTerrainBuilder.parent = parent;
     m_kRegionBuilder.Bind(m_kTerrainBuilder);
-    // Restore only if construction fails. A replaced map can die before us.
-    visibilityBinding.previous = nullptr;
 }
 
 // Linux XP2 RVA 0x2a47590
-Instance::Instance(IInstance& grid, const Simulation::Wonders::World& land)
-    : grid(grid), build(land.builder), game(build.game.grants.game) {
+Instance::Instance(IInstance& grid, const Simulation::Wonders::World& land, Simulation::ArchiveSync* sync)
+    : IInstance(grid.storage()), grid(grid), build(land.builder), game(build.game.grants.game),
+      m_syncArchive(*this, "Map", sync) {
     if (game.map != &grid || &build.yields.map != &grid)
         throw std::invalid_argument("map builders must share geometry and plot state");
+    m_syncArchive.Register("m_iLandPlots", &counts.m_iLandPlots);
+    m_syncArchive.Register("m_iOwnedPlots", &owned_plots);
+    m_syncArchive.Register("m_iNaturalWonderCount", &counts.m_iNaturalWonderCount);
+    m_syncArchive.Register("m_aiResourceCount", &counts.m_aiResourceCount);
+    m_syncArchive.Register("m_aiLandResourceCount", &counts.m_aiLandResourceCount);
+    m_syncArchive.Register("m_aPlots", &storage().plots_);
+    m_syncArchive.Register("m_kUnits", &GetUnits());
+    using GameCore::Player::ComponentID;
+    m_syncArchive.SetID(ComponentID{GameCore::PlayerTypes(-1), 0, ComponentID::MAP_INSTANCE}.GetBits());
     m_pkValues = std::make_unique<InstanceValues>(this, land);
+    m_pkValues->visibilityBinding.previous = nullptr;
 }
 
+// Linux XP2 RVA 0x2a47950
+// Linux XP2 RVA 0x2a47b20
 Instance::~Instance() {
+    Uninitialize();
     if (game.map_instance == this) game.map_instance = nullptr;
     if (build.game.terrain_builder == &GetTerrainBuilder()) build.game.terrain_builder = nullptr;
 }
 
-const Plot::Instance* Instance::BorrowPlot(Simulation::Map::Id index) const {
+const GameCore::Map::Plot::Instance* Instance::BorrowPlot(Simulation::Map::Id index) const {
     const auto* plot = grid.GetPlot(index);
     if (!plot) return nullptr;
     return &borrowedPlots.try_emplace(index, m_pkValues->m_kTerrainBuilder, *plot, GetRegionBuilder().owners).first->second;
@@ -438,11 +454,17 @@ Data::TypedVariantManager* IInstance::GetPropertyValueManager() const {
 void Instance::Uninitialize() {
     UninitializeComponents();
     borrowedPlots.clear();
-    if (!grid.plots_.empty()) {
-        GetCityPlots().Uninitialize();
-        EditFeaturePlots().Uninitialize();
+    // InitPlots and stream resize claim the supplied grid. A replacement may
+    // have rebound it before the previous map is deleted.
+    const bool active = game.map_instance ? game.map_instance == this
+                                          : build.yields.visibility == &GetPlayerVisibility();
+    if (std::exchange(ownsPlots, false) && active) {
+        if (!storage().plots_.empty()) {
+            GetCityPlots().Uninitialize();
+            EditFeaturePlots().Uninitialize();
+        }
+        std::vector<IInstance::Plot>().swap(storage().plots_);
     }
-    std::vector<IInstance::Plot>().swap(grid.plots_);
     GetRegionBuilder().Uninitialize();
     EditRegions().Uninitialize();
     GetStartPositioner().Uninitialize();
@@ -465,7 +487,7 @@ void Instance::Initialize(const Simulation::Initialization::MapParameters& param
     EditUnits().Initialize(grid.GetGridWidth(), grid.GetGridHeight());
     EditUnits().AddLayer(0);
     InitializeComponents();
-    if (GetGame()->signals) GetGame()->GetSignals().map_initialized.Dispatch(this);
+    if (game.signals) game.GetSignals().map_initialized.Dispatch(this);
     if (initialized) initialized(*this);
 }
 
@@ -477,14 +499,18 @@ void Instance::InitializeComponents() {
     if (standalone_territories) sites.Initialize();
     if (standalone_builder) builder.Initialize(*this);
     if (!registry) return;
+    if (initializedRegistry) initializedRegistry->initializedWorld = nullptr;
+    if (registry->initializedWorld) registry->initializedWorld->initializedRegistry = nullptr;
+    initializedRegistry = registry;
+    registry->initializedWorld = this;
     for (Simulation::Map::Hash i = 0; i < registry->GetComponentCount(); ++i)
         registry->EditComponentByIndex(i)->Initialize();
 }
 
 // Linux XP2 RVA 0x2a445e0
 void Instance::UninitializeComponents() {
-    auto* registry = game.components ? game.components->map.get() : nullptr;
-    if (registry) {
+    if (auto* registry = std::exchange(initializedRegistry, nullptr)) {
+        registry->initializedWorld = nullptr;
         for (auto i = registry->GetComponentCount(); i != 0; --i)
             registry->EditComponentByIndex(i - 1)->Uninitialize();
     }
@@ -497,24 +523,24 @@ void Instance::Reset(const Simulation::Initialization::MapParameters& params) {
     if (params.width <= 0 || params.height <= 0 || params.width > 32768 || params.height > 32768)
         throw std::invalid_argument("map dimensions must fit pathfinder nodes");
     borrowedPlots.clear();
-    if (!grid.plots_.empty()) {
+    if (!storage().plots_.empty()) {
         GetCityPlots().Uninitialize();
         EditFeaturePlots().Uninitialize();
     }
     const auto previous = grid.GetPlotCount();
-    grid.width_ = params.width;
-    grid.height_ = params.height;
-    if (previous != grid.GetPlotCount() || grid.plots_.empty()) {
-        std::vector<IInstance::Plot>().swap(grid.plots_);
+    storage().width_ = params.width;
+    storage().height_ = params.height;
+    if (previous != grid.GetPlotCount() || storage().plots_.empty()) {
+        std::vector<IInstance::Plot>().swap(storage().plots_);
         EditPlayerVisibility().Destroy();
     }
     auto& resources = m_pkValues->harvest;
     GetTerrainBuilder().land_plots = owned_plots = resources.natural_wonders = 0;
-    grid.top_latitude_ = std::clamp(params.top_latitude, -90, 90);
-    grid.bottom_latitude_ = std::clamp(params.bottom_latitude, -90, 90);
-    grid.map_size_ = params.size;
-    grid.wrap_x_ = params.wrap_x;
-    grid.wrap_y_ = params.wrap_y;
+    storage().top_latitude_ = std::clamp(params.top_latitude, -90, 90);
+    storage().bottom_latitude_ = std::clamp(params.bottom_latitude, -90, 90);
+    storage().map_size_ = params.size;
+    storage().wrap_x_ = params.wrap_x;
+    storage().wrap_y_ = params.wrap_y;
     const auto count = build.yields.defs.resources.size();
     if (count) {
         resources.resource_count.assign(count, 0);
@@ -537,12 +563,13 @@ void Instance::Reset(const Simulation::Initialization::MapParameters& params) {
 
 // Linux XP2 RVA 0x2a47f40
 void Instance::InitPlots() {
+    ownsPlots = true;
     auto& terrain = GetTerrainBuilder();
     auto& resources = m_pkValues->harvest;
     borrowedPlots.clear();
     const auto count = grid.GetPlotCount();
-    const bool allocate = grid.plots_.empty() && count;
-    grid.plots_.resize(count);
+    const bool allocate = storage().plots_.empty() && count;
+    storage().plots_.resize(count);
     build.tiles.resize(count);
     build.yields.plots.resize(count);
     build.game.plots.resize(count);
@@ -560,7 +587,7 @@ void Instance::InitPlots() {
     }
     EditPlayerVisibility().Initialize(grid.GetGridWidth(), grid.GetGridHeight(),
                                       grid.IsWrapX(), grid.IsWrapY());
-    if (grid.plots_.empty()) return;
+    if (storage().plots_.empty()) return;
     for (Simulation::Map::Id y = 0; y < grid.GetGridHeight(); ++y) {
         for (Simulation::Map::Id x = 0; x < grid.GetGridWidth(); ++x) {
             const Simulation::Map::Id index = grid.GetPlotIndex(x, y);
@@ -1531,13 +1558,27 @@ const Instance* CManager::GetCity(Core core, GameCore::Player::ComponentID key) 
 }
 
 // Linux XP2 RVA 0x286de80
+const Instance* CManager::GetCityAt(const Interfaces::ICore& parent, const Simulation::PlotCoord& location) const {
+    const auto& selected = Map::GetInstance(parent);
+    const auto key = selected.GetCities().GetCity(location);
+    if (!key.IsValid()) return nullptr;
+    return GetCity(parent.IsFinalKindOf(0) ? Core::live : Core::cached, key);
+}
+
+// Linux XP2 RVA 0x286dee0
+const Instance* CManager::GetCityAt(const Interfaces::ICore& parent, unsigned int index) const {
+    const auto& selected = Map::GetInstance(parent);
+    const auto key = selected.GetCities().GetCity(index);
+    if (!key.IsValid()) return nullptr;
+    return GetCity(parent.IsFinalKindOf(0) ? Core::live : Core::cached, key);
+}
+
 const Instance* CManager::GetCityAt(Core core, Simulation::PlotCoord location) const {
     const auto* source = core == Core::live ? &live : cache;
     if (!source) return nullptr;
     return GetCity(core, source->GetCities().GetCity(location));
 }
 
-// Linux XP2 RVA 0x286dee0
 const Instance* CManager::GetCityAt(Core core, Simulation::Map::Hash index) const {
     const auto* source = core == Core::live ? &live : cache;
     return GetCity(core, source ? source->GetCity(index) : GameCore::Player::ComponentID{});
@@ -1563,13 +1604,27 @@ Instance* CManager::EditCityAt(Simulation::Map::Hash index) const {
 namespace GameCore::Map {
 
 // Linux XP2 RVA 0x2a41630
-GameCore::Player::ComponentID Instance::GetCity(Simulation::Map::Hash index) const {
-    const auto* plot = grid.GetPlot(Simulation::Map::Id(index));
-    if (plot) {
-        const auto& tile = build.yields.plots.at(plot->index);
-        if (tile.IsCity(build.yields.defs)) return Simulation::TeleportOperations::GetOwningCity(tile);
+GameCore::Player::ComponentID CityContainer::GetCity(unsigned int index) const {
+    if (const auto* cache = dynamic_cast<const GameCore::Cache::Map::Instance*>(m_pkParent)) {
+        const auto* plot = cache->GetPlotByIndex(int(index));
+        if (!plot || !plot->GetCityAttributes().city) return {};
+        const auto& attributes = plot->GetCityAttributes();
+        return GameCore::Player::CityID(GameCore::PlayerTypes(attributes.GetPlayer()),
+                                        attributes.purchased ? attributes.purchased->id : UINT32_MAX);
     }
-    return {};
+    const auto* world = dynamic_cast<const Instance*>(m_pkParent);
+    const auto* adapter = dynamic_cast<const Simulation::Map::LiveCityMap*>(m_pkParent);
+    if (!world && !adapter) return {};
+    const auto& rules = world ? world->build.yields : adapter->yields;
+    const auto* plot = rules.map.GetPlot(int(index));
+    if (!plot) return {};
+    const auto& tile = rules.plots.at(plot->index);
+    return tile.IsCity(rules.defs) ? Simulation::TeleportOperations::GetOwningCity(tile)
+                                   : GameCore::ObjectPairing::Manager::invalid;
+}
+
+GameCore::Player::ComponentID Instance::GetCity(Simulation::Map::Hash index) const {
+    return GetCities().GetCity(index);
 }
 
 // Linux XP2 RVA 0x2a417d0
@@ -1943,79 +1998,6 @@ void FeaturePlots::Read(Serialization::IStream & loadFrom) {
     ::xp2::unimplemented(0x2a42810);
 }
 
-// XP2 pending 0x2a47950
-// XP2 pending 0x2a47b20
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2a47950: push   r14
-    0x2a47952: push   rbx
-    0x2a47953: push   rax
-    0x2a47954: mov    rbx,rdi
-    0x2a47957: mov    rax,QWORD PTR [rip+0x10bfcba]        # 3b07618 <vtable for GameCore::Map::Instance+0x322c8>
-    0x2a4795e: add    rax,0x10
-    0x2a47962: mov    QWORD PTR [rbx],rax
-    0x2a47965: call   1f09a40 <GameCore::Map::Instance::Uninitialize()@plt>
-    0x2a4796a: mov    r14,QWORD PTR [rbx+0x288]
-    0x2a47971: test   r14,r14
-    0x2a47974: je     2a47986
-    0x2a47976: mov    rdi,r14
-    0x2a47979: call   1f5e860 <GameCore::Map::InstanceValues::~InstanceValues()@plt>
-    0x2a4797e: mov    rdi,r14
-    0x2a47981: call   1e79f60 <operator delete(void*)@plt>
-    0x2a47986: lea    rdi,[rbx+0x1d0]
-    0x2a4798d: call   1e12990 <FAutoVariable<GameCore::Map::UnitContainer, void>::~FAutoVariable()@plt>
-    0x2a47992: lea    rdi,[rbx+0x1a0]
-    0x2a47999: call   1ec3260 <FAutoVariable<eastl::vector<GameCore::Map::Plot::Instance, eastl::allocator>, void>::~FAutoVariable()@plt>
-    0x2a4799e: lea    rdi,[rbx+0x170]
-    0x2a479a5: call   1e0db20 <FAutoVariable<eastl::vector<int, eastl::allocator>, void>::~FAutoVariable()@plt>
-    0x2a479aa: lea    rdi,[rbx+0x140]
-    0x2a479b1: call   1e0db20 <FAutoVariable<eastl::vector<int, eastl::allocator>, void>::~FAutoVariable()@plt>
-    0x2a479b6: lea    rdi,[rbx+0x128]
-    0x2a479bd: call   1eaf310 <FAutoVariable<int, void>::~FAutoVariable()@plt>
-    0x2a479c2: lea    rdi,[rbx+0x110]
-    0x2a479c9: call   1eaf310 <FAutoVariable<int, void>::~FAutoVariable()@plt>
-    0x2a479ce: lea    rdi,[rbx+0xf8]
-    0x2a479d5: call   1eaf310 <FAutoVariable<int, void>::~FAutoVariable()@plt>
-    0x2a479da: lea    rdi,[rbx+0x60]
-    0x2a479de: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2a479e3: mov    rdi,rbx
-    0x2a479e6: add    rsp,0x8
-    0x2a479ea: pop    rbx
-    0x2a479eb: pop    r14
-    0x2a479ed: jmp    1f57190 <GameCore::Map::IInstance::~IInstance()@plt>
-    0x2a479f2: mov    r14,rax
-    0x2a479f5: lea    rdi,[rbx+0x1d0]
-    0x2a479fc: call   1e12990 <FAutoVariable<GameCore::Map::UnitContainer, void>::~FAutoVariable()@plt>
-    0x2a47a01: lea    rdi,[rbx+0x1a0]
-    0x2a47a08: call   1ec3260 <FAutoVariable<eastl::vector<GameCore::Map::Plot::Instance, eastl::allocator>, void>::~FAutoVariable()@plt>
-    0x2a47a0d: lea    rdi,[rbx+0x170]
-    0x2a47a14: call   1e0db20 <FAutoVariable<eastl::vector<int, eastl::allocator>, void>::~FAutoVariable()@plt>
-    0x2a47a19: lea    rdi,[rbx+0x140]
-    0x2a47a20: call   1e0db20 <FAutoVariable<eastl::vector<int, eastl::allocator>, void>::~FAutoVariable()@plt>
-    0x2a47a25: lea    rdi,[rbx+0x128]
-    0x2a47a2c: call   1eaf310 <FAutoVariable<int, void>::~FAutoVariable()@plt>
-    0x2a47a31: lea    rdi,[rbx+0x110]
-    0x2a47a38: call   1eaf310 <FAutoVariable<int, void>::~FAutoVariable()@plt>
-    0x2a47a3d: lea    rdi,[rbx+0xf8]
-    0x2a47a44: call   1eaf310 <FAutoVariable<int, void>::~FAutoVariable()@plt>
-    0x2a47a49: lea    rdi,[rbx+0x60]
-    0x2a47a4d: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2a47a52: mov    rdi,rbx
-    0x2a47a55: call   1f57190 <GameCore::Map::IInstance::~IInstance()@plt>
-    0x2a47a5a: mov    rdi,r14
-    0x2a47a5d: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2a47b20: push   rbx
-    0x2a47b21: mov    rbx,rdi
-    0x2a47b24: call   1e02a30 <GameCore::Map::Instance::~Instance()@plt>
-    0x2a47b29: mov    rdi,rbx
-    0x2a47b2c: pop    rbx
-    0x2a47b2d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2a47950);
-}
-
 // Linux XP2 RVA 0x2a47f30
 void Instance::Setup() {}
 
@@ -2055,38 +2037,21 @@ bool Instance::RestoreVisualState() {
     ::xp2::unimplemented(0x2a48490);
 }
 
-// XP2 pending 0x2a48970
-const GameCore::Game::Instance & Instance::GetParent() const {
-    /* XP2 assembly
-    0x2a48970: mov    rax,QWORD PTR [rdi+0x20]
-    0x2a48974: ret
-    */
-    ::xp2::unimplemented(0x2a48970);
+// Linux XP2 RVA 0x2a48970
+const GameCore::Game::Instance& Instance::GetParent() const {
+    if (!game.components) throw std::logic_error("standalone map has no game parent");
+    return *game.components;
 }
 
-// XP2 pending 0x2a496d0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2a496d0: test   esi,esi
-    0x2a496d2: sete   al
-    0x2a496d5: ret
-    */
-    ::xp2::unimplemented(0x2a496d0);
-}
+// Linux XP2 RVA 0x2a496d0
+bool Instance::IsKindOf(unsigned int uiType) const { return uiType == 0; }
 
-// XP2 pending 0x2a496e0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2a496e0: test   esi,esi
-    0x2a496e2: sete   al
-    0x2a496e5: ret
-    */
-    ::xp2::unimplemented(0x2a496e0);
-}
+// Linux XP2 RVA 0x2a496e0
+bool Instance::IsFinalKindOf(unsigned int uiType) const { return uiType == 0; }
 
 // Linux XP2 RVA 0x2a49220
 InstanceValues::~InstanceValues() = default;
 
-void Instance::RestoreMapSize(Simulation::Map::Hash size) { grid.map_size_ = size; }
+void Instance::RestoreMapSize(Simulation::Map::Hash size) { storage().map_size_ = size; }
 
 } // namespace GameCore::Map

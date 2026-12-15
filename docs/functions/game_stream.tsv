@@ -13,7 +13,7 @@ rva	implementation	test	status	limits
 0x290d7f0	GameCore::Context::Instance::SetLoadingState	tests/Serialization/GameStream.cpp metadata, context	implemented	-
 0x2a0b2d0	Simulation::Initialization::UninitializeProcessor	tests/Serialization/GameStream.cpp lifecycle	implemented	Delegates to autoplay only.
 0x2a41900	GameCore::Map::CityPlots::RestorePlotYieldData	tests/GameCore/Map/Instance.cpp restore_yields, tests/Serialization/GameStream.cpp post_load	implemented	Requires a loaded city table and map. Bind plot yield rules to refresh the cached data pointers.
-0x2a47a70	GameCore::Map::Instance::Uninitialize	tests/GameCore/Map/Instance.cpp teardown	implemented	Frees the grid and resets registered map managers. Host retains the separate plot views until reinitialization.
+0x2a47a70	GameCore::Map::Instance::Uninitialize	tests/GameCore/Map/Instance.cpp teardown	implemented	Releases initialized or resized grid storage, city and feature attributes and map services. Standalone geometry and replacement worlds retain their own bindings.
 0x2bec460	Simulation::Initialization::RuleStream::Read	tests/Serialization/GameStream.cpp rules, archive	implemented	Placement rule version shared with registered component when present. Supply other legacy rule lookups and bodies.
 0x2bec510	Simulation::Initialization::RuleStream::Write	tests/Serialization/GameStream.cpp rules, archive	implemented	Manager v1 saves only placement.
 0x2bef150	Simulation::Initialization::RuleStream::ReadPlacement	tests/Serialization/GameStream.cpp rules	implemented	Reads version after the rule ID.

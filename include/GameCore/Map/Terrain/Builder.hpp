@@ -388,7 +388,7 @@ struct Builder {
     const Simulation::Wonders::World& land;
     std::vector<Simulation::Terrain::Feature> features{};
     std::map<Simulation::Terrain::Id, Simulation::Terrain::Edges> edges{};
-    Simulation::Terrain::Id land_plots = 0;
+    Simulation::Terrain::Id& land_plots = world.counts.m_iLandPlots;
     std::map<Simulation::Terrain::Id, Simulation::Terrain::Id> area_river_edges{};
     bool world_builder_active = false;
     float avoid_feature_max_multiplier = 0.004f;

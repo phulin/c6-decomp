@@ -3,6 +3,8 @@
 #include "Simulation/YieldAnalysis.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
@@ -18,7 +20,8 @@ bool MountainTunnelEffect::Analyze(GameModifierAnalysis& analysis, const Analysi
     if (!analysis.Plot || !analysis.Player) return true;
     const auto* map = Context::Globals::GetMap();
     if (!map || !map->GetRouteBuilder()) return false;
-    const auto* manager = Map::Route::Manager::Get(*map->GetGame());
+    const auto* game = map->GetGame();
+    const auto* manager = game && game->components ? Map::Route::Manager::Get(game->components->map.get()) : nullptr;
     if (!manager) return false;
     const auto& roads = map->GetRouteBuilder()->map.routes;
     int routes = 0;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include <memory>
 #include "GameCore/Unit/Operations/RemoveFeature.hpp"
 
 #include "GameCore/Map/FeatureLayout.hpp"
@@ -64,7 +65,17 @@ struct Preview {
 void GetConstructionsAtLocation(const GameCore::City::BuildQueue&, Id plot, std::vector<Id>& out);
 [[nodiscard]] bool IsCityCenter(const GameCore::City::Instance*, const DistrictWork&, const GameCore::Map::IInstance&);
 
+// These fields belong to the live map. Standalone harvest simulations
+// provide the same counters without constructing a map instance.
+struct MapCounts {
+    Id m_iLandPlots = 0;
+    Id m_iNaturalWonderCount = 0;
+    std::vector<Id> m_aiResourceCount, m_aiLandResourceCount;
+};
+
 struct World {
+    World(GameCore::Map::Improvement::Builder&, GameCore::Map::Player::Visibility::Manager&,
+          MapCounts* = nullptr);
     GameCore::Map::Improvement::Builder& build;
     GameCore::Map::Player::Visibility::Manager& visibility;
     std::map<Id, Player> players{};
@@ -72,11 +83,16 @@ struct World {
     std::map<Id, Feature> features{};
     Id escalation = 1000, improved_degradation = 50, pillaged_degradation = 30;
     // Counts are by deposit, independent of the quantity on the tile.
-    std::vector<Id> resource_count{}, land_resource_count{};
+private:
+    std::unique_ptr<MapCounts> standaloneCounts;
+public:
+    MapCounts& counts;
+    std::vector<Id>& resource_count = counts.m_aiResourceCount;
+    std::vector<Id>& land_resource_count = counts.m_aiLandResourceCount;
     std::map<Id, std::vector<Id>> area_resources{};
     std::map<Id, FeaturePlot> feature_plots{};
     RecycledIDContainer<GameCore::Map::FeatureLayout, 8, 16> layouts{};
-    Id natural_wonders = 0;
+    Id& natural_wonders = counts.m_iNaturalWonderCount;
     std::map<Id, Id> area_wonders{};
     std::set<Id> impassable_terrain{}, impassable_features{};
     std::function<void(const Plot&)> became_impassable{}, update_appeal{};

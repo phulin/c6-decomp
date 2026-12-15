@@ -23,6 +23,7 @@ struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Com
     void ReadComponents(std::istream&, const Reader&);
     void WriteComponents(std::ostream&, const Writer&) const;
     Game& parent;
+    GameCore::Map::Instance* initializedWorld = nullptr;
     Hash route_index = UINT32_MAX;
     std::vector<ComponentEntry> entries;
     Id RegisterComponent(const char*, MapFactory);

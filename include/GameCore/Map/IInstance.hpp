@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/PlotCoord.hpp"
+#include "GameCore/Interfaces/ICore.hpp"
 #include "XP2/Types.hpp"
 
 #include <array>
@@ -48,7 +49,7 @@ struct Hexspace {
 
 namespace GameCore::Map {
 
-struct IInstance {
+struct IInstance : Interfaces::ICore {
     // Only plot identity and location are needed for geometry.
     struct Plot {
         std::int32_t index;
@@ -65,10 +66,13 @@ struct IInstance {
 
     // XP2 has a polymorphic map interface. The factory teardown remains in
     // Simulation::Components::Map, separate from this host geometry.
-    virtual ~IInstance() = default;
-    IInstance(const IInstance&) = default;
+    ~IInstance() override = default;
+    bool IsKindOf(unsigned int) const override;
+    bool IsFinalKindOf(unsigned int) const override;
+    [[nodiscard]] virtual const CityContainer& GetCities() const;
+    IInstance(const IInstance&);
     IInstance(IInstance&&) = default;
-    IInstance& operator=(const IInstance&) = default;
+    IInstance& operator=(const IInstance&);
     IInstance& operator=(IInstance&&) = default;
 
     [[nodiscard]] Data::TypedVariantManager* GetPropertyValueManager() const;
@@ -181,13 +185,20 @@ private:
     friend struct Simulation::Map::LiveCityMap;
     // Only the map interface exists before the first grid is allocated.
     IInstance();
-    std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;
-    std::uint32_t map_size_ = UINT32_MAX;
-    std::int32_t width_;
-    std::int32_t height_;
-    bool wrap_x_;
-    bool wrap_y_;
-    std::vector<Plot> plots_;
+    // Standalone geometry and cache snapshots own their storage. The concrete
+    // live map shares the grid already bound to the gameplay builders.
+    struct Storage {
+        std::int32_t top_latitude_ = 90, bottom_latitude_ = -90;
+        std::uint32_t map_size_ = UINT32_MAX;
+        std::int32_t width_ = 0, height_ = 0;
+        bool wrap_x_ = false, wrap_y_ = false;
+        std::vector<Plot> plots_;
+    };
+    explicit IInstance(Storage&);
+    Storage& storage();
+    const Storage& storage() const;
+    Storage owned_;
+    Storage* borrowed_ = nullptr;
 
 public:
     class ComponentEntry;

@@ -19,6 +19,12 @@
 
 namespace Simulation::Harvest {
 
+World::World(GameCore::Map::Improvement::Builder& builder, GameCore::Map::Player::Visibility::Manager& sight,
+             MapCounts* mapCounts)
+    : build(builder), visibility(sight),
+      standaloneCounts(mapCounts ? nullptr : std::make_unique<MapCounts>()),
+      counts(mapCounts ? *mapCounts : *standaloneCounts) {}
+
 Initialization::Initializer& World::Game() const { return build.game.grants.game; }
 
 namespace ops = SkipTurn;

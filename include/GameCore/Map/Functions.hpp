@@ -4,15 +4,14 @@
 
 namespace GameCore::Map {
 
-const GameCore::Map::Instance & GetInstance();
-// XP2 declaration 0x2a474f0
-const GameCore::Map::IInstance & GetInstance(const GameCore::Interfaces::ICore * pkParent);
-// XP2 declaration 0x2a47510
-const GameCore::Map::IInstance & Get(const GameCore::Interfaces::ICore * pkParent);
-// XP2 declaration 0x2a47530
-const GameCore::Map::IInstance & GetInstance(const GameCore::Interfaces::ICore & kParent);
-// XP2 declaration 0x2a47550
-const GameCore::Map::IInstance & Get(const GameCore::Interfaces::ICore & kParent);
-// XP2 declaration 0x2a4f700
+const Instance& GetInstance();
+const Instance& Get();
+const IInstance& GetInstance(const Interfaces::ICore* pkParent);
+const IInstance& Get(const Interfaces::ICore* pkParent);
+const IInstance& GetInstance(const Interfaces::ICore& kParent);
+const IInstance& Get(const Interfaces::ICore& kParent);
+Instance& EditInstance();
+Instance& Edit();
 void UninitializeUtilities();
+
 } // namespace GameCore::Map

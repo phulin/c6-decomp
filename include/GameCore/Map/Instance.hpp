@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "FAutoArchive.hpp"
 
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Territory/Builder.hpp"
@@ -43,6 +44,8 @@ struct CManager {
     [[nodiscard]] const Instance* GetCity(Core, GameCore::Player::ComponentID) const;
     [[nodiscard]] const Instance* GetCityAt(Core, Simulation::Map::Hash index) const;
     [[nodiscard]] const Instance* GetCityAt(Core, Simulation::PlotCoord) const;
+    [[nodiscard]] const Instance* GetCityAt(const Interfaces::ICore&, const Simulation::PlotCoord&) const;
+    [[nodiscard]] const Instance* GetCityAt(const Interfaces::ICore&, unsigned int) const;
     [[nodiscard]] Instance* EditCityAt(Simulation::Map::Hash index) const;
     [[nodiscard]] Instance* EditCityAt(Simulation::PlotCoord) const;
 
@@ -308,12 +311,13 @@ struct Builder : Simulation::Movement::PathCallbacks {
 
 namespace GameCore::Map {
 
-struct Instance {
+struct Instance : IInstance {
     IInstance& grid;
     Improvement::Builder& build;
     Simulation::Initialization::Initializer& game;
 private:
-    std::unique_ptr<InstanceValues> m_pkValues;
+    friend struct InstanceValues;
+    Simulation::Harvest::MapCounts counts;
 public:
     // Standalone worlds own their components until the XP2 registry takes them.
     mutable std::unique_ptr<Territory::Container> standalone_territories;
@@ -328,8 +332,13 @@ public:
     std::vector<Simulation::Map::Id> terrain_classes{};
     std::function<void(std::string_view)> register_key{};
     std::function<void(Instance&)> formation_movement{}, trade_movement{}, initialized{};
-    Instance(IInstance&, const Simulation::Wonders::World&);
-    ~Instance();
+    FAutoArchiveClassContainer<Instance> m_syncArchive;
+private:
+    std::unique_ptr<InstanceValues> m_pkValues;
+public:
+    std::unique_ptr<GameCore::Cache::Map::Instance> cache;
+    Instance(IInstance&, const Simulation::Wonders::World&, Simulation::ArchiveSync* = nullptr);
+    ~Instance() override;
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
     void Initialize();
@@ -339,11 +348,11 @@ public:
     void InitPlots();
     void ResizePlotStorage(Simulation::Map::Hash count);
     [[nodiscard]] Simulation::Map::Hash StoredPlotCount() const;
-    [[nodiscard]] Simulation::Initialization::Initializer* GetGame() const;
+    [[nodiscard]] GameCore::Game::Instance* GetGame() const;
     [[nodiscard]] IInstance::Plot* EditPlot(Simulation::Map::Id index);
     [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::Map::Id index);
     [[nodiscard]] IInstance::Plot* EditPlot(Simulation::Map::Id x, Simulation::Map::Id y);
-    [[nodiscard]] Simulation::Initialization::Initializer& EditParent();
+    [[nodiscard]] GameCore::Game::Instance& EditParent();
     [[nodiscard]] IInstance::Plot* EditPlotCheckInvalid(Simulation::Map::Id x, Simulation::Map::Id y);
     [[nodiscard]] IInstance::Plot* EditPlotCheckInvalid(Simulation::PlotCoord);
     [[nodiscard]] IInstance::Plot* EditPlotUnchecked(Simulation::Map::Id x, Simulation::Map::Id y);
@@ -373,7 +382,7 @@ public:
     [[nodiscard]] UnitContainer& EditUnits();
     [[nodiscard]] const UnitContainer& GetUnits() const;
     [[nodiscard]] CityContainer& EditCities();
-    [[nodiscard]] const CityContainer& GetCities() const;
+    [[nodiscard]] const CityContainer& GetCities() const override;
     [[nodiscard]] GameCore::Map::Area::Container& EditAreas();
     [[nodiscard]] const GameCore::Map::Area::Container& GetAreas() const;
     [[nodiscard]] GameCore::Map::Landmass::Container& EditLandmasses();
@@ -413,28 +422,25 @@ public:
     void ChangeNaturalWonderCount(Simulation::Map::Id);
     [[nodiscard]] GameCore::Map::Plot::Instance View(Simulation::Map::Id) const;
     // A borrowed view survives other queries until plot storage is reset or resized.
-    [[nodiscard]] const Plot::Instance* BorrowPlot(Simulation::Map::Id index) const;
+    [[nodiscard]] const GameCore::Map::Plot::Instance* BorrowPlot(Simulation::Map::Id index) const;
     [[nodiscard]] bool FindWater(const IInstance::Plot*, Simulation::Map::Id range, bool fresh) const;
     [[nodiscard]] bool FindSecondContinent(const IInstance::Plot*, Simulation::Map::Id range) const;
     [[nodiscard]] bool IsNearContinent(const IInstance::Plot*, Simulation::Map::Id continent, Simulation::Map::Id range) const;
     [[nodiscard]] bool AreSameArea(Simulation::PlotCoord, Simulation::PlotCoord) const;
 
 public:
-    // XP2 declaration 0x2a47950
-    // XP2 declaration 0x2a47b20
-    void Destruct();
     void Setup();
     // XP2 declaration 0x2a48490
     bool RestoreVisualState();
-    // XP2 declaration 0x2a48970
     const GameCore::Game::Instance & GetParent() const;
-    // XP2 declaration 0x2a496d0
-    bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2a496e0
-    bool IsFinalKindOf(unsigned int uiType) const;
+    bool IsKindOf(unsigned int uiType) const override;
+    bool IsFinalKindOf(unsigned int uiType) const override;
 
 private:
-    mutable std::unordered_map<Simulation::Map::Id, Plot::Instance> borrowedPlots;
+    friend struct Simulation::Components::Map;
+    Simulation::Components::Map* initializedRegistry = nullptr;
+    bool ownsPlots = false;
+    mutable std::unordered_map<Simulation::Map::Id, GameCore::Map::Plot::Instance> borrowedPlots;
 };
 
 } // namespace GameCore::Map

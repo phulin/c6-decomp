@@ -9,7 +9,16 @@
 #include "GameCore/Cache/Context/Instance.hpp"
 #include "GameCore/Cache/Map/Component/IInstance.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+
 namespace GameCore::Cache::Map {
+
+// Linux XP2 RVA 0x27c3b00
+const Instance& GetInstance() {
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map || !map->cache) throw std::logic_error("no current map cache");
+    return *map->cache;
+}
 namespace {
 
 Plot::Instance* at_location(Plot::Instance* plots, const GameCore::Map::IInstance& grid, int x, int y) {

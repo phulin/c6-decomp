@@ -4,8 +4,8 @@ rva	implementation	test	status	limits
 0x241f9a0	GameCore::City::Instance::EditGrowth	tests/GameCore/City/Instance.cpp startup	implemented	-
 0x286dd00	GameCore::City::CManager::GetCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
 0x286dd70	GameCore::City::CManager::GetCity(Core, NotificationTarget)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Caller selects the live or supplied cached view. Returns the borrowed record behind the export wrapper.
-0x286de80	GameCore::City::CManager::GetCityAt(Core, PlotCoord)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Uses the selected map and player view.
-0x286dee0	GameCore::City::CManager::GetCityAt(Core, Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Uses the selected map and player view.
+0x286de80	GameCore::City::CManager::GetCityAt(const ICore&, const PlotCoord&)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Selects the current map through ICore. The simulator supplies player views and returns the borrowed city behind the native wrapper.
+0x286dee0	GameCore::City::CManager::GetCityAt(const ICore&, unsigned int)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Selects the current map through ICore. The simulator supplies player views and returns the borrowed city behind the native wrapper.
 0x286dfc0	GameCore::City::CManager::EditCityAt(PlotCoord)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
 0x286e040	GameCore::City::CManager::EditCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.
 0x286e240	Simulation::DistrictConstruction::World::EditDistrict(NotificationTarget)	tests/GameCore/City/Districts.cpp city_roster	implemented	-

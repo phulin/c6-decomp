@@ -91,10 +91,8 @@ public:
     uint32_t GetBasePhaseTimeLimit();
     // XP2 declaration 0x2667800
     GameCore::GameSummary::Instance & EditGameSummary();
-    // XP2 declaration 0x2667a40
-    bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2667a50
-    bool IsFinalKindOf(unsigned int uiType) const;
+    bool IsKindOf(unsigned int uiType) const override;
+    bool IsFinalKindOf(unsigned int uiType) const override;
     // XP2 declaration 0x27a1060
     const GameCore::Analysis::Manager & GetAnalysisManager() const;
     // XP2 declaration 0x290d950

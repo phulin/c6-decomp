@@ -13,6 +13,8 @@ namespace Simulation::Initialization { struct Initializer; }
 
 namespace GameCore::Cache::Map {
 
+const Instance& GetInstance();
+
 class Instance : public GameCore::Map::IInstance {
 public:
     const GameCore::Cache::Map::Plot::Instance * GetPlotByIndex(int iIndex) const;

@@ -568,25 +568,11 @@ GameCore::GameSummary::Instance & Instance::EditGameSummary() {
     ::xp2::unimplemented(0x2667800);
 }
 
-// XP2 pending 0x2667a40
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2667a40: test   esi,esi
-    0x2667a42: sete   al
-    0x2667a45: ret
-    */
-    ::xp2::unimplemented(0x2667a40);
-}
+// Linux XP2 RVA 0x2667a40
+bool Instance::IsKindOf(unsigned int uiType) const { return uiType == 0; }
 
-// XP2 pending 0x2667a50
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2667a50: test   esi,esi
-    0x2667a52: sete   al
-    0x2667a55: ret
-    */
-    ::xp2::unimplemented(0x2667a50);
-}
+// Linux XP2 RVA 0x2667a50
+bool Instance::IsFinalKindOf(unsigned int uiType) const { return uiType == 0; }
 
 // XP2 pending 0x27a1060
 const GameCore::Analysis::Manager & Instance::GetAnalysisManager() const {

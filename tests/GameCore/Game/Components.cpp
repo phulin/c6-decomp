@@ -638,6 +638,8 @@ void core_lifetime() {
     struct Derived final : ICore {
         explicit Derived(int& count) : count(count) {}
         ~Derived() override { ++count; }
+        bool IsKindOf(unsigned type) const override { return type == 0; }
+        bool IsFinalKindOf(unsigned type) const override { return type == 0; }
         int& count;
     };
     int count = 0;

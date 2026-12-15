@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2a415f0	GameCore::Map::CityContainer::CityContainer	tests/GameCore/Map/Instance.cpp storage	implemented	Stores the borrowed IInstance pointer at +8 and zeros width and height at +0/+4. Live simulator queries use a scoped map view over the plot rules.
 0x2a41610	GameCore::Map::CityContainer::Initialize	tests/GameCore/Map/Instance.cpp storage	implemented	Stores both dimensions.
 0x2a41620	GameCore::Map::CityContainer::Uninitialize	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret.
-0x2a41630	GameCore::Map::Instance::GetCity	tests/GameCore/Map/Instance.cpp storage	implemented	Reads the live district and owner from plot rules.
+0x2a41630	GameCore::Map::CityContainer::GetCity	tests/GameCore/Map/Instance.cpp storage	implemented	Reads live plot rules or reflected city attributes by index.
 0x2a417d0	GameCore::Map::Instance::GetCityAttributes	tests/GameCore/Map/Instance.cpp storage	implemented	Plot-backed sparse city attributes.
 0x2a41800	GameCore::Map::CityContainer::AddCity	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret. City identity stays on the plot.
 0x2a41810	GameCore::Map::CityContainer::RemoveCity	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret. City identity stays on the plot.

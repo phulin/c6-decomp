@@ -281,35 +281,35 @@ int32_t IInstance::Plot::GetIndex(const IInstance& map) const {
 }
 
 IInstance::IInstance(int32_t width, int32_t height, bool wrap_x, bool wrap_y)
-    : width_(width), height_(height), wrap_x_(wrap_x), wrap_y_(wrap_y) {
+    : owned_{.width_ = width, .height_ = height, .wrap_x_ = wrap_x, .wrap_y_ = wrap_y, .plots_ = {}} {
     const auto count = static_cast<std::int64_t>(width) * height;
     if (width <= 0 || height <= 0 || count > std::numeric_limits<int32_t>::max()) {
         throw std::invalid_argument("Map dimensions must yield a positive signed plot count");
     }
-    plots_.reserve(count);
+    storage().plots_.reserve(count);
     for (int32_t index = 0; index < count; ++index) {
-        plots_.push_back({index, GetPlotXY(index)});
+        storage().plots_.push_back({index, GetPlotXY(index)});
     }
 }
 
 // Linux XP2 RVA 0x2004f10
 bool IInstance::IsWrapX() const {
-    return wrap_x_;
+    return storage().wrap_x_;
 }
 
 // Linux XP2 RVA 0x2166e60
 bool IInstance::IsWrapY() const {
-    return wrap_y_;
+    return storage().wrap_y_;
 }
 
 // Linux XP2 RVA 0x2004f20
 int32_t IInstance::GetGridWidth() const {
-    return width_;
+    return storage().width_;
 }
 
 // Linux XP2 RVA 0x21436d0
 int32_t IInstance::GetGridHeight() const {
-    return height_;
+    return storage().height_;
 }
 
 // Linux XP2 RVA 0x2d072d0
@@ -327,7 +327,7 @@ int32_t IInstance::GetMaxPlotDistance() const {
 // Linux XP2 RVA 0x243d0b0
 IInstance::Plot* IInstance::EditPlotFromDelta(Simulation::PlotCoord origin, int32_t dq, int32_t dr) {
     const auto* p = GetPlot(Simulation::translate(origin, dq, dr));
-    return p ? &plots_[p->index] : nullptr;
+    return p ? &storage().plots_[p->index] : nullptr;
 }
 
 // Linux XP2 RVA 0x242d640
@@ -338,7 +338,7 @@ IInstance::Plot* IInstance::EditPlotFromDeltaWithRangeCheck(Simulation::PlotCoor
 // Linux XP2 RVA 0x2bd7ae0
 IInstance::Plot* IInstance::EditAdjacentPlot(int32_t x, int32_t y, int32_t direction) {
     const auto* p = GetPlot(Simulation::step({x, y}, direction));
-    return p ? &plots_[p->index] : nullptr;
+    return p ? &storage().plots_[p->index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2bd7bd0
@@ -403,7 +403,7 @@ void IInstance::IterateEdgeEndpoints(const Plot* p, int32_t direction, EndpointV
 
 // Linux XP2 RVA 0x2036a60
 uint32_t IInstance::GetPlotCount() const {
-    return static_cast<uint32_t>(width_) * static_cast<uint32_t>(height_);
+    return static_cast<uint32_t>(storage().width_) * static_cast<uint32_t>(storage().height_);
 }
 
 // Linux XP2 RVA 0x2799070
@@ -413,7 +413,7 @@ bool IInstance::IsPlot(uint32_t index) const {
 
 // Linux XP2 RVA 0x2143670
 bool IInstance::IsPlot(int32_t x, int32_t y) const {
-    return x >= 0 && x < width_ && y >= 0 && y < height_;
+    return x >= 0 && x < storage().width_ && y >= 0 && y < storage().height_;
 }
 
 // Linux XP2 RVA 0x27993b0
@@ -423,7 +423,7 @@ bool IInstance::IsPlot(Simulation::PlotCoord coord) const {
 
 // Linux XP2 RVA 0x21436b0
 int32_t IInstance::GetPlotIndex(int32_t x, int32_t y) const {
-    return std::bit_cast<int32_t>(static_cast<uint32_t>(y) * static_cast<uint32_t>(width_) +
+    return std::bit_cast<int32_t>(static_cast<uint32_t>(y) * static_cast<uint32_t>(storage().width_) +
                                   static_cast<uint32_t>(x));
 }
 
@@ -434,12 +434,12 @@ int32_t IInstance::GetPlotIndex(Simulation::PlotCoord coord) const {
 
 // Linux XP2 RVA 0x21a3ee0
 Simulation::PlotCoord IInstance::GetPlotXY(int32_t index) const {
-    return {index % width_, index / width_};
+    return {index % storage().width_, index / storage().width_};
 }
 
 // Linux XP2 RVA 0x2a49730
 const IInstance::Plot* IInstance::GetPlot(int32_t index) const {
-    return static_cast<uint32_t>(index) < plots_.size() ? &plots_[index] : nullptr;
+    return static_cast<uint32_t>(index) < storage().plots_.size() ? &storage().plots_[index] : nullptr;
 }
 
 // Linux XP2 RVA 0x2a48a30
@@ -447,8 +447,8 @@ const IInstance::Plot* IInstance::GetPlot(int32_t x, int32_t y) const {
     if (x == Simulation::invalid_plot.x || y == Simulation::invalid_plot.y) {
         return nullptr;
     }
-    x = CoordRange(x, width_, wrap_x_);
-    y = CoordRange(y, height_, wrap_y_);
+    x = CoordRange(x, storage().width_, storage().wrap_x_);
+    y = CoordRange(y, storage().height_, storage().wrap_y_);
     return IsPlot(x, y) ? GetPlot(GetPlotIndex(x, y)) : nullptr;
 }
 
@@ -459,39 +459,39 @@ const IInstance::Plot* IInstance::GetPlot(Simulation::PlotCoord coord) const {
 
 // Linux XP2 RVA 0x2a49780
 const IInstance::Plot* IInstance::GetPlotUnchecked(int32_t index) const {
-    return &plots_.at(index);
+    return &storage().plots_.at(index);
 }
 
 // Linux XP2 RVA 0x2a48db0
 const IInstance::Plot* IInstance::GetPlotUnchecked(int32_t x, int32_t y) const {
-    return &plots_.at(GetPlotIndex(x, y));
+    return &storage().plots_.at(GetPlotIndex(x, y));
 }
 
 // Linux XP2 RVA 0x2a48e10
 const IInstance::Plot* IInstance::GetPlotUnchecked(Simulation::PlotCoord coord) const {
-    return &plots_.at(GetPlotIndex(coord.x, coord.y));
+    return &storage().plots_.at(GetPlotIndex(coord.x, coord.y));
 }
 
 // Linux XP2 RVA 0x2a48ca0
 const IInstance::Plot* IInstance::GetPlotCheckInvalid(int32_t x, int32_t y) const {
     if (x == Simulation::invalid_plot.x || y == Simulation::invalid_plot.y) return nullptr;
-    return &plots_.at(GetPlotIndex(x, y));
+    return &storage().plots_.at(GetPlotIndex(x, y));
 }
 
 // Linux XP2 RVA 0x2a48d20
 const IInstance::Plot* IInstance::GetPlotCheckInvalid(Simulation::PlotCoord coord) const {
     if (coord.x == Simulation::invalid_plot.x || coord.y == Simulation::invalid_plot.y) return nullptr;
-    return &plots_.at(GetPlotIndex(coord.x, coord.y));
+    return &storage().plots_.at(GetPlotIndex(coord.x, coord.y));
 }
 
 // Linux XP2 RVA 0x2a460f0
-int32_t IInstance::GetTopLatitude() const { return top_latitude_; }
+int32_t IInstance::GetTopLatitude() const { return storage().top_latitude_; }
 
 // Linux XP2 RVA 0x2a46100
-int32_t IInstance::GetBottomLatitude() const { return bottom_latitude_; }
+int32_t IInstance::GetBottomLatitude() const { return storage().bottom_latitude_; }
 
 // Linux XP2 RVA 0x2799060
-uint32_t IInstance::GetMapSize() const { return map_size_; }
+uint32_t IInstance::GetMapSize() const { return storage().map_size_; }
 
 // Linux XP2 RVA 0x2103f80
 const IInstance::Plot* IInstance::GetPlotAtHex(int32_t q, int32_t r) const {
@@ -537,7 +537,7 @@ Simulation::PlotCoord IInstance::GetAdjacentPlotLocation(Simulation::PlotCoord o
         return Simulation::PlotCoord::Copy(origin);
     }
     const auto next = Simulation::step(origin, direction);
-    return {CoordRange(next.x, width_, wrap_x_), CoordRange(next.y, height_, wrap_y_)};
+    return {CoordRange(next.x, storage().width_, storage().wrap_x_), CoordRange(next.y, storage().height_, storage().wrap_y_)};
 }
 
 // Linux XP2 RVA 0x2d61480
@@ -570,7 +570,7 @@ Simulation::PlotCoord IInstance::GetPlotDelta(
 int32_t IInstance::GetDirectionToPlot(int32_t x1, int32_t y1, int32_t x2, int32_t y2) const {
     const auto q1 = Simulation::Hexspace::PlotXToX(x1, y1);
     const auto q2 = Simulation::Hexspace::PlotXToX(x2, y2);
-    const auto dq = WrapCoordDifference(Simulation::subtract(q2, q1), width_, wrap_x_);
+    const auto dq = WrapCoordDifference(Simulation::subtract(q2, q1), storage().width_, storage().wrap_x_);
     if (y2 > y1) {
         return dq < 0 ? 5 : 0;
     }
@@ -771,6 +771,22 @@ void IInstance::Destruct() {
     ::xp2::unimplemented(0x2a443f0);
 }
 
-IInstance::IInstance() : width_(0), height_(0), wrap_x_(false), wrap_y_(false) {}
+IInstance::IInstance() = default;
+IInstance::IInstance(Storage& grid) : borrowed_(&grid) {}
+IInstance::IInstance(const IInstance& source) : owned_(source.storage()) {}
+IInstance& IInstance::operator=(const IInstance& source) {
+    storage() = source.storage();
+    return *this;
+}
+
+IInstance::Storage& IInstance::storage() { return borrowed_ ? *borrowed_ : owned_; }
+const IInstance::Storage& IInstance::storage() const { return borrowed_ ? *borrowed_ : owned_; }
+
+const CityContainer& IInstance::GetCities() const {
+    throw std::logic_error("geometry has no city container");
+}
+
+bool IInstance::IsKindOf(unsigned int type) const { return type == 0; }
+bool IInstance::IsFinalKindOf(unsigned int type) const { return type == 0; }
 
 } // namespace GameCore::Map

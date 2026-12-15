@@ -250,7 +250,8 @@ void map_cache() {
     const GameCore::Player::CityID key(GameCore::PlayerTypes(2), 47);
     check(cities.Initialize() && cities.GetPurchasedByCityID(p) == key &&
           cities.GetWorkingCityID(p).GetID() == 23 && !cities.GetWorkingCityID({0, -1}).IsValid() &&
-          cache.GetCities().GetCity(p) == key, "city attribute lifetime and map parent");
+          cache.GetCities().GetCity(p) == key && cache.GetCities().GetCity(9u) == key &&
+          !cache.GetCities().GetCity(UINT32_MAX).IsValid(), "city attribute lifetime and map parent");
     auto& b = cache.EditPlot(2)->EditCityAttributes();
     b.SetPlayer(2);
     b.SetOwningCity(47);
@@ -420,6 +421,23 @@ void city_manager() {
     };
     auto& live = place(game, 0x10009, 9);
     auto& cached = place(snapshot, 0x20009, 7);
+    struct Restore {
+        GameCore::Context::Instance* prior = GameCore::Context::Globals::ms_pkCurrentContext;
+        ~Restore() { GameCore::Context::Globals::ms_pkCurrentContext = prior; }
+    } restore;
+    Test::DefinitionContext context(game.game);
+    check(cities.GetCityAt(game.world, 9u) == &live && cities.GetCityAt(game.world, {-1, 1}) == &live &&
+          !cities.GetCityAt(game.world, UINT32_MAX), "core selection resolves city identity on the live map");
+    game.world.cache = std::make_unique<GameCore::Cache::Map::Instance>(nullptr);
+    auto& reflected = *game.world.cache;
+    reflected.Initialize(&snapshot.world, false);
+    reflected.EditCityPlots().Initialize();
+    auto& centerAttributes = reflected.EditPlot(7)->EditCityAttributes();
+    centerAttributes.SetPlayer(64);
+    centerAttributes.SetOwningCity(9);
+    centerAttributes.city = true;
+    check(cities.GetCityAt(reflected, 7u) == &cached && cities.GetCityAt(reflected, {2, 1}) == &cached &&
+          !cities.GetCityAt(reflected, 9u), "cached identity selects the supplied reflected player roster");
     check(cities.GetCityAt(9) == &live && !cities.GetCityAt(7) && !cities.GetCityAt(UINT32_MAX) &&
           cities.GetCity(Core::live, stale) == &live && cities.GetCity(Core::cached, stale) == &cached,
           "live and cached player 64 have independent slot generations");
@@ -1054,8 +1072,18 @@ void access() {
     auto& w = f.world;
     const auto& r = w;
     check(&Map::Get(f.game) == &r && &Map::Edit(f.game) == &w &&
-          &Map::EditInstance(f.game) == &w && r.GetGame() == &f.game, "live map and game");
-    check(&w.EditParent() == &f.game && !w.GetOwnedPlotCount() && !w.GetNaturalWonderCount() &&
+          &Map::EditInstance(f.game) == &w && !r.GetGame(), "standalone map without a game registry");
+    try {
+        (void)w.GetParent();
+        check(false, "unbound map parent accepted");
+    } catch (const std::logic_error&) {}
+    Components::Context parent;
+    Components::Game game(parent, {});
+    f.game.components = &game;
+    check(r.GetGame() == &game && &w.GetParent() == &game && &w.EditParent() == &game,
+          "one current game parent for all three accessors");
+    f.game.components = nullptr;
+    check(!w.GetOwnedPlotCount() && !w.GetNaturalWonderCount() &&
           !w.GetLandPlotCount() && !w.GetAreas().GetCount() && f.terrain.recalculate_regions &&
           f.terrain.build_continents && f.harvest.resource_count.empty() &&
           f.harvest.land_resource_count.empty(), "fresh map counters, containers and callbacks");
@@ -1112,6 +1140,126 @@ struct Listener : GameCore::Map::Component::IInstance {
     void Initialize() override { log.push_back(id); }
     void Uninitialize() override { log.push_back(-id); }
 };
+
+void native_lifetime() {
+    namespace Native = GameCore::Map;
+    Simulation::Test::ConstructionFixture f;
+    Components::Context parent;
+    Components::Game game(parent, {});
+    game.map = std::make_unique<Components::Map>(game);
+    f.game.components = &game;
+    std::vector<Id> order;
+    for (int i : {1, 2})
+        game.map->AddComponent(std::make_unique<Listener>(game.map.get(), i, order), "Listener");
+    struct Sync : Simulation::ArchiveSync {
+        std::vector<std::string_view> released;
+        bool detached = false;
+        std::weak_ptr<int> values;
+        bool valuesReleasedFirst = true;
+        void Release(FAutoArchive&, const FAutoArchive::Variable& v) noexcept override {
+            valuesReleasedFirst &= values.expired();
+            released.push_back(v.name);
+        }
+        void Detach(FAutoArchive&) noexcept override { detached = true; }
+    } sync;
+    sync.released.reserve(7);
+    std::unique_ptr<Native::IInstance> owner = std::make_unique<Native::Instance>(f.map, f.world, &sync);
+    auto& map = static_cast<Native::Instance&>(*owner);
+    f.game.map_instance = &map;
+    f.game.visibility = &map.EditPlayerVisibility();
+    map.Initialize();
+    auto witness = std::make_shared<int>(1);
+    sync.values = witness;
+    map.GetTerrainBuilder().recalculate_regions = [held = std::move(witness)] {};
+    map.ChangeLandPlotCount(2);
+    map.ChangeOwnedPlots(1);
+    map.ChangeNaturalWonderCount(3);
+    const auto& fields = map.m_syncArchive.variables;
+    check(map.m_syncArchive.GetID() == ComponentID{PlayerTypes(-1), 0, ComponentID::MAP_INSTANCE}.GetBits() &&
+          fields.size() == 7 && fields[0].value == &map.GetTerrainBuilder().land_plots &&
+          fields[1].value == &map.owned_plots &&
+          fields[2].value == &map.GetTerrainBuilder().world.natural_wonders &&
+          fields[3].value == &map.GetTerrainBuilder().world.resource_count &&
+          fields[4].value == &map.GetTerrainBuilder().world.land_resource_count &&
+          fields[6].value == &map.GetUnits() && map.GetLandPlotCount() == 2 &&
+          map.GetOwnedPlotCount() == 1 && map.GetNaturalWonderCount() == 3, "live archive bindings");
+    check(owner->GetPlot(3) == f.map.GetPlot(3) && map.EditPlot(3) == owner->GetPlot(3) &&
+          &owner->GetCities() == &map.GetCities(), "interface shares storage and city container");
+    f.cities.EditCityAttributes(*owner->GetPlot(3)).SetPlayer(1);
+    owner.reset();
+    check(order == std::vector<Id>{1, 2, -2, -1} && !f.game.map_instance && !f.game.visibility &&
+          !f.yields.visibility && !f.map.GetPlot(3) && !f.cities.plots.at(3).HasCityAttributes(),
+          "virtual deletion uninitializes components and plot state");
+    check(sync.detached && sync.valuesReleasedFirst && sync.released == std::vector<std::string_view>{"m_kUnits", "m_aPlots",
+          "m_aiLandResourceCount", "m_aiResourceCount", "m_iNaturalWonderCount",
+          "m_iOwnedPlots", "m_iLandPlots"}, "reverse archive release before detach");
+    order.clear();
+    {
+        auto old = std::make_unique<Native::Instance>(f.map, f.world);
+        f.game.map_instance = old.get();
+        old->Initialize();
+        Native::Instance restored(f.map, f.world);
+        f.game.map_instance = &restored;
+        restored.Initialize();
+        f.cities.EditCityAttributes(*restored.GetPlot(3)).SetPlayer(1);
+        old.reset();
+        check(f.game.map_instance == &restored && f.cities.plots.at(3).HasCityAttributes() &&
+              order == std::vector<Id>{1, 2, 1, 2}, "old map leaves replacement plot and component bindings live");
+        check(restored.GetPlot(3) == f.map.GetPlot(3) && restored.GetPlot(3)->index == 3 &&
+              !restored.GetLandPlotCount() && !restored.GetOwnedPlotCount(), "same grid reused");
+        restored.Uninitialize();
+    }
+    check(order == std::vector<Id>{1, 2, 1, 2, -2, -1} && !f.gameplay.calls && !f.map_rng.calls,
+          "explicit shutdown followed by destruction does not repeat component hooks");
+    f.game.components = nullptr;
+}
+
+void core_access() {
+    namespace Native = GameCore::Map;
+    using GameCore::Context::Globals;
+    Fixture f;
+    struct Restore {
+        GameCore::Context::Instance* prior = Globals::ms_pkCurrentContext;
+        ~Restore() { Globals::ms_pkCurrentContext = prior; }
+    } restore;
+    Test::DefinitionContext context(f.game);
+    Components::Context parent;
+    Components::Game game(parent, {});
+    f.game.components = &game;
+    auto& map = f.world;
+    map.Initialize();
+    const GameCore::Interfaces::ICore& core = map.GetParent();
+    check(core.IsKindOf(0) && !core.IsKindOf(1) && core.IsFinalKindOf(0) && !core.IsFinalKindOf(1) &&
+          map.IsKindOf(0) && !map.IsKindOf(1) && map.IsFinalKindOf(0) && !map.IsFinalKindOf(1),
+          "game and map live core type");
+    check(&Native::Get() == &map && &Native::EditInstance() == &map && &Native::Edit() == &map &&
+          &Native::Get(core) == &map && &Native::Get(&core) == &map &&
+          &Native::GetInstance(map) == &map && &Native::GetInstance(&map) == &map,
+          "both live overloads resolve the current concrete map");
+    try {
+        (void)Native::Get(nullptr);
+        check(false, "null core accepted");
+    } catch (const std::invalid_argument&) {}
+    auto& cache = map.cache;
+    cache = std::make_unique<GameCore::Cache::Map::Instance>(nullptr);
+    f.yields.unowned_appeal = [](const Native::IInstance::Plot& plot) { return plot.index - 2; };
+    cache->Initialize(&map, true);
+    f.yields.unowned_appeal = [](const Native::IInstance::Plot&) { return 17; };
+    check(cache->GetPlot(3)->GetAppeal() == 1 && f.yields.GetAppeal(*map.GetPlot(3)) == 17,
+          "cached plot appeal survives a live rule change");
+    check(&Native::Get(*cache) == cache.get() && &Native::Get(cache.get()) == cache.get() &&
+          &Native::GetInstance(*cache) == cache.get() && &Native::GetInstance(cache.get()) == cache.get() &&
+          Native::Get(*cache).GetPlot(3) != map.GetPlot(3), "cache snapshot has independent dense storage");
+    const auto classes = map.terrain_classes;
+    Native::UninitializeUtilities();
+    check(map.terrain_classes == classes && !f.gameplay.calls && !f.map_rng.calls, "utility shutdown is empty");
+    auto retained = std::move(cache);
+    try {
+        (void)Native::Get(*retained);
+        check(false, "missing cache fell back to live data");
+    } catch (const std::logic_error&) {}
+    f.game.components = nullptr;
+}
 
 void route_component() {
     using Routes = GameCore::Map::Route::Manager;
@@ -2131,6 +2279,8 @@ int main(int argc, char** argv) try {
     access();
     restore_yields();
     value_lifetime();
+    native_lifetime();
+    core_access();
     teardown();
     city_manager();
     improvement_properties();
@@ -2171,9 +2321,4 @@ int main(int argc, char** argv) try {
 // XP2 test 0x2a427c0 FeaturePlots::Write
 // XP2 test 0x2a42810 FeaturePlots::Read
 
-// XP2 test 0x2a47950 Instance::~Instance
-// XP2 test 0x2a47b20 Instance::~Instance
 // XP2 test 0x2a48490 Instance::RestoreVisualState
-// XP2 test 0x2a48970 Instance::GetParent
-// XP2 test 0x2a496d0 Instance::IsKindOf
-// XP2 test 0x2a496e0 Instance::IsFinalKindOf
