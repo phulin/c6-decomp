@@ -45,6 +45,13 @@ struct Host : lua::Host, api::IEngineUtility1, api::IScriptSystem1, api::IScript
     void SendCacheEvent(unsigned, GameCore::Events::CacheEventStreamID) override { throw std::logic_error("unexpected cache event"); }
     void BeginEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
     void EndEventBlock(unsigned) override { throw std::logic_error("unexpected block"); }
+    lua_State* CreateLuaThread(const char*, bool) override { throw std::logic_error("unexpected create"); }
+    void FreeLuaThread(lua_State*) override { throw std::logic_error("unexpected free"); }
+    void ExposeStateToTuner(lua_State*) override { throw std::logic_error("unexpected expose"); }
+    bool LoadFile(lua_State*, const wchar_t*) override { throw std::logic_error("unexpected load"); }
+    bool FileExists(const wchar_t*, bool) override { throw std::logic_error("unexpected lookup"); }
+    unsigned int GetGameplayScriptCount() override { return 0; }
+    const wchar_t* GetGameplayScript(unsigned int) override { throw std::logic_error("unexpected path"); }
     int queries = 0;
     api::IScriptSystem1& GetScriptSystem() override { return *this; }
     api::IEngineUtility1& GetEngineUtility() override { ++queries; return *this; }

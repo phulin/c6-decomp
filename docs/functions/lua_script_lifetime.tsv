@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x290d610	GameCore::Context::Instance::CreateScriptingManager	tests/GameCore/Scripting/Manager.cpp restore	implemented	Host allocation without XP2 heap tags.
+0x2d4d080	GameCore::Scripting::Manager::Manager	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Types::List with sparse slots, host vector storage and logical insertion order.
+0x2d4d090	GameCore::Scripting::Manager::~Manager	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	The host script system must remain bound while any of its threads are live.
+0x2d4d0c0	GameCore::Scripting::Manager::Uninitialize	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Free retained threads in insertion order before clearing entries. The host owns Lua thread destruction.
+0x2d4d170	GameCore::Scripting::Manager::Initialize	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	-
+0x2d4d180	GameCore::Scripting::Manager::StartupGame	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Empty in Linux XP2.
+0x2d4d190	GameCore::Scripting::Manager::ShutdownGame	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	-
+0x2d4d1e0	GameCore::Scripting::Manager::LoadGameplayScripts	tests/GameCore/Scripting/Manager.cpp lifetime, restore	implemented	Read host inventory count once. Visit every path in order and accumulate success. No script system or zero paths succeeds. C6_ASSETS_DIR enables a computed check of XP2 WorldCongress registration and CanUseResolutions with test-only typed-local translation, event sinks and synthetic resolution data. No captured inventory or native HKS parity claim.
+0x2d4d260	GameCore::Scripting::Manager::LoadState	tests/GameCore/Scripting/Manager.cpp lifetime, nullThread, restore	implemented	Host slots +0x00 through +0x20 supply file and thread services. Evict before checking existence. Forward redirection and ignore unused error flag. Retain non-null successful states before tuner exposure. Tests use separate Lua 5.1 VMs with live RegisterScriptLibraries. External path and UTF-8 conversion approximated for normal filenames.
+0x2d4d450	GameCore::Scripting::Manager::UnloadState	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	First matching file title, ignoring directories and final extension. Linux wcscasecmp stands in for external Platform::_wcsicmp. Non-ASCII case folding and overlength titles unverified.
+0x2d4d630	GameCore::Scripting::Manager::GetInstance	tests/GameCore/Scripting/Manager.cpp restore	implemented	Requires the current context.
+0x2d4d7e0	GameCore::Scripting::Manager::StateEntry::StateEntry	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Empty path and null state.
+0x2d4d800	GameCore::Scripting::Manager::StateEntry::~StateEntry	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Entry destruction never releases the thread.
+0x2d4d8b0	GameCore::Context::Instance::GetScripting	tests/GameCore/Scripting/Manager.cpp restore	implemented	Context-owned manager. Standalone streams that skip Context::Initialize allocate on first access.
+0x2d4e160	GameCore::Scripting::Manager::StateEntry::StateEntry	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Move copies the inline title and borrowed state pointer.
+0x2d4e190	GameCore::Scripting::Manager::StateEntry::StateEntry	tests/GameCore/Scripting/Manager.cpp lifetime	implemented	Copies rebind title storage during list growth.

@@ -2,53 +2,38 @@
 
 #include "Path/FixedBuffer.hpp"
 #include "Types/List.hpp"
-#include "XP2/Types.hpp"
 #include "GameCore/Lua/API.hpp"
 
 namespace GameCore::Scripting {
 
 class Manager {
 public:
-    class StateEntry;
+    struct StateEntry;
     using StatesList = ::Types::List<StateEntry, 1, 0>;
-    // XP2 declaration 0x2d4d080
     Manager();
-    // XP2 declaration 0x2d4d090
+    Manager(const Manager&) = delete;
+    Manager& operator=(const Manager&) = delete;
     ~Manager();
-    // XP2 declaration 0x2d4d0c0
     void Uninitialize();
-    // XP2 declaration 0x2d4d170
     bool Initialize();
-    // XP2 declaration 0x2d4d180
     void StartupGame();
-    // XP2 declaration 0x2d4d190
     void ShutdownGame();
     // DWARF: bool IsGameCoreState(lua_State * L) const;
-    // This lookup only reads the VM. The standalone simulator has no global context.
     static bool IsGameCoreState(lua_State* L);
-    // XP2 declaration 0x2d4d1e0
     bool LoadGameplayScripts();
-    // XP2 declaration 0x2d4d260
-    bool LoadState(const ::Types::IOPath * pszPath, bool bAllowRedirection, bool bErrorOnFail);
-    // XP2 declaration 0x2d4d450
-    void UnloadState(const ::Types::IOPath * pszPath);
-    // XP2 declaration 0x2d4d630
+    // Types::IOPath is wchar_t in the Linux symbols.
+    bool LoadState(const wchar_t* pszPath, bool bAllowRedirection, bool bErrorOnFail);
+    void UnloadState(const wchar_t* pszPath);
     static GameCore::Scripting::Manager & GetInstance();
 private:
     StatesList m_aLuaStates;  // 0x0
 };
 
-class Manager::StateEntry {
-public:
-    // XP2 declaration 0x2d4d7e0
-    StateEntry();
-    // XP2 declaration 0x2d4d800
+struct Manager::StateEntry {
+    StateEntry() noexcept;
     ~StateEntry();
-    // XP2 declaration 0x2d4e160
-    StateEntry(Manager::StateEntry &&);
-    // XP2 declaration 0x2d4e190
+    StateEntry(Manager::StateEntry &&) noexcept;
     StateEntry(const Manager::StateEntry &);
-private:
     Path::FixedBuffer m_szPath;  // 0x0
     lua_State * m_pkState;  // 0x420
 };

@@ -188,8 +188,7 @@ public:
     virtual GameCore::Game::Instance * CreateGame();
     // XP2 declaration 0x290d590
     GameCore::Tutorial::Instance * CreateTutorial();
-    // XP2 declaration 0x290d610
-    GameCore::Scripting::Manager * CreateScriptingManager();
+    virtual GameCore::Scripting::Manager* CreateScriptingManager();
     // XP2 declaration 0x290d680
     GameCore::WorldBuilder::Manager * CreateWorldBuilderManager();
     // XP2 declaration 0x290d6f0
@@ -198,7 +197,6 @@ public:
     GameCore::Tuner::Manager & GetTuner();
     // XP2 declaration 0x2cb5190
     GameCore::Context::Achievements * EditAchievements();
-    // XP2 declaration 0x2d4d8b0
     GameCore::Scripting::Manager & GetScripting();
     // XP2 declaration 0x2da4dd0
     GameCore::Tutorial::Instance * GetTutorial();
@@ -209,6 +207,7 @@ protected:
 private:
     Simulation::Initialization::GameStream* host = nullptr;
     std::unique_ptr<GameCore::Game::Instance> m_pkGame;
+    std::unique_ptr<GameCore::Scripting::Manager> m_pkScriptingManager;
     mutable std::optional<Simulation::Initialization::GameStream> game_stream;
     void ReleaseGame(bool release_rules_first);
     void DetachCapabilities();

@@ -24,6 +24,7 @@
 #include "GameCore/District/Pillage.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/GameStream.hpp"
+#include "GameCore/Scripting/Manager.hpp"
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "Serialization/PlayerStream.hpp"
@@ -2047,6 +2048,11 @@ bool Initializer::InitializeNewGame() {
     }
     parameters.emplace(0, 0, 90, -90, true, false, none);
     const bool previous = DisableVisibilityUpdateMessages(true);
+    auto liveScripts = [this] {
+        auto* context = GameCore::Context::Globals::GetContext();
+        return context && context->scripting && GameCore::Context::Globals::GetScriptSystem() &&
+               &context->GetStream().game == this;
+    };
     bool success = false;
     std::string path;
     const Script script = map_files
@@ -2100,14 +2106,20 @@ bool Initializer::InitializeNewGame() {
             success = InitializePlayersFromStartPositions(true);
             if (success) {
                 path.replace(path.rfind('.'), std::string::npos, ".lua");
-                map_files->load_state(path);
+                if (liveScripts()) {
+                    auto wide = std::wstring_convert<std::codecvt_utf8<wchar_t>>{}.from_bytes(path);
+                    GameCore::Scripting::Manager::GetInstance().LoadState(wide.c_str(), false, false);
+                } else {
+                    map_files->load_state(path);
+                }
             } else {
                 effects.ReportError(Error::initialize_players, 0x5c1317d7);
             }
         }
     }
     if (success) {
-        effects.Run(Step::load_gameplay_scripts);
+        if (liveScripts()) GameCore::Scripting::Manager::GetInstance().LoadGameplayScripts();
+        else effects.Run(Step::load_gameplay_scripts);
         if (!config.world_builder) InitializeVictoryConditions();
         if (!config.world_builder) {
             effects.Run(Step::new_game_lua);

@@ -5,6 +5,8 @@
 #include "GameCore/Player/ComponentID.hpp"
 #include <algorithm>
 
+struct lua_State;
+
 namespace GameCore::Lua {
 
 // Owned typed input for unit script requests. Player orders already have
@@ -38,6 +40,15 @@ struct IScriptSystemArgs1 {
 
 struct IScriptSystem1 {
     enum class EventTarget : int { GAMECORE = 0, UI = 1, ALL = 2 };
+
+    // First seven host slots (+0x00 through +0x30) used by Scripting::Manager.
+    virtual lua_State* CreateLuaThread(const char* title, bool) = 0;
+    virtual void FreeLuaThread(lua_State*) = 0;
+    virtual void ExposeStateToTuner(lua_State*) = 0;
+    virtual bool LoadFile(lua_State*, const wchar_t* path) = 0;
+    virtual bool FileExists(const wchar_t* path, bool allowRedirection) = 0;
+    virtual unsigned int GetGameplayScriptCount() = 0;
+    virtual const wchar_t* GetGameplayScript(unsigned int index) = 0;
 
     virtual IScriptSystemArgs1* CreateArgs() = 0;
     virtual void DestroyArgs(IScriptSystemArgs1*) = 0;

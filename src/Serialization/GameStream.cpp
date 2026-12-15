@@ -10,6 +10,7 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "GameCore/Scripting/Manager.hpp"
 #include "Serialization/GameLinkedStream.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Game/NameManager.hpp"
@@ -786,6 +787,7 @@ void Instance::DetachCapabilities() {
 
 Instance::~Instance() {
     if (m_pkGame) ReleaseGame(true);
+    m_pkScriptingManager.reset();
     DetachCapabilities();
     if (Globals::ms_pkCurrentContext == this) {
         Globals::ms_pkCurrentContext = nullptr;
@@ -803,8 +805,11 @@ void Instance::SetLoadingState(bool value) { loading = value; }
 void Instance::InitializeExistingGame() {
     auto& stream = GetStream();
     if (scripting) {
+        GetScripting().StartupGame();
         stream.run(Simulation::Initialization::RestoreStep::startup_scripts);
-        stream.game.effects.Run(Simulation::Initialization::Step::load_gameplay_scripts);
+        GetScripting().LoadGameplayScripts();
+        if (!Globals::GetScriptSystem())
+            stream.game.effects.Run(Simulation::Initialization::Step::load_gameplay_scripts);
     }
     if (achievements) stream.run(Simulation::Initialization::RestoreStep::startup_achievements);
     if (stream.game.IsInstanced()) stream.run(Simulation::Initialization::RestoreStep::startup_summary);
@@ -1358,6 +1363,7 @@ bool Instance::Initialize(Connection configuration, Connection gameplay) {
         m_pConfigurationDatabase = std::move(configuration);
         m_pGameplayDatabase = std::move(gameplay);
         Globals::ms_pkConfiguration = &EditConfiguration();
+        if (scripting) GetScripting().Initialize();
         m_Initialized = true;
     }
     return true;
@@ -1456,6 +1462,7 @@ void Instance::Uninitialize() {
     if (!m_Initialized) return;
     m_Initialized = false;
     ReleaseGame(true);
+    m_pkScriptingManager.reset();
     m_pGameplayDatabase.reset();
     m_pConfigurationDatabase.reset();
 }
@@ -1787,7 +1794,10 @@ bool Instance::InitializeNewGame(const ::Data::TypedVariantMap * pkSourceConfig,
     if (pkSourceConfig) SetConfiguration(*pkSourceConfig);
     auto& stream = GetStream();
     using Simulation::Initialization::RestoreStep;
-    if (scripting && stream.run) stream.run(RestoreStep::startup_scripts);
+    if (scripting) {
+        GetScripting().StartupGame();
+        if (stream.run) stream.run(RestoreStep::startup_scripts);
+    }
     if (!stream.game.InitializeNewGame()) return false;
     if (achievements && stream.run) stream.run(RestoreStep::startup_achievements);
     return true;
@@ -2422,6 +2432,7 @@ void Instance::ShutdownGame() {
     0x290d4ff: pop    r14
     0x290d501: jmp    1f09300 <FAutoArchive_ShutdownClassNameMap()@plt>
     */
+    if (m_pkScriptingManager) m_pkScriptingManager->ShutdownGame();
     ReleaseGame(false);
     m_pkDefinitions.reset();
     DetachCapabilities();
@@ -2474,41 +2485,9 @@ GameCore::Tutorial::Instance * Instance::CreateTutorial() {
     ::xp2::unimplemented(0x290d590);
 }
 
-// XP2 pending 0x290d610
-GameCore::Scripting::Manager * Instance::CreateScriptingManager() {
-    /* XP2 assembly
-    0x290d610: push   rbp
-    0x290d611: push   r14
-    0x290d613: push   rbx
-    0x290d614: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x290d619: mov    ebp,eax
-    0x290d61b: lea    rdx,[rip+0x621b19]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d622: mov    edi,0x30
-    0x290d627: mov    ecx,0x277
-    0x290d62c: mov    r8d,0x33
-    0x290d632: xor    r9d,r9d
-    0x290d635: mov    esi,ebp
-    0x290d637: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x290d63c: mov    rbx,rax
-    0x290d63f: mov    rdi,rbx
-    0x290d642: call   1e6eea0 <GameCore::Scripting::Manager::Manager()@plt>
-    0x290d647: mov    rax,rbx
-    0x290d64a: pop    rbx
-    0x290d64b: pop    r14
-    0x290d64d: pop    rbp
-    0x290d64e: ret
-    0x290d64f: mov    r14,rax
-    0x290d652: lea    rdx,[rip+0x621ae2]        # 2f2f13b <typeinfo name for GameCore::Context::Instance+0x7b>
-    0x290d659: mov    ecx,0x277
-    0x290d65e: mov    r8d,0x33
-    0x290d664: xor    r9d,r9d
-    0x290d667: mov    rdi,rbx
-    0x290d66a: mov    esi,ebp
-    0x290d66c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x290d671: mov    rdi,r14
-    0x290d674: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x290d610);
+// Linux XP2 RVA 0x290d610
+GameCore::Scripting::Manager* Instance::CreateScriptingManager() {
+    return new GameCore::Scripting::Manager;
 }
 
 // XP2 pending 0x290d680
@@ -2603,13 +2582,11 @@ GameCore::Context::Achievements * Instance::EditAchievements() {
     ::xp2::unimplemented(0x2cb5190);
 }
 
-// XP2 pending 0x2d4d8b0
-GameCore::Scripting::Manager & Instance::GetScripting() {
-    /* XP2 assembly
-    0x2d4d8b0: mov    rax,QWORD PTR [rdi+0x1a18]
-    0x2d4d8b7: ret
-    */
-    ::xp2::unimplemented(0x2d4d8b0);
+// Linux XP2 RVA 0x2d4d8b0
+GameCore::Scripting::Manager& Instance::GetScripting() {
+    // Standalone streams may skip Context::Initialize.
+    if (!m_pkScriptingManager) m_pkScriptingManager.reset(CreateScriptingManager());
+    return *m_pkScriptingManager;
 }
 
 // XP2 pending 0x2da4dd0

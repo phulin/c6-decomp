@@ -3,6 +3,7 @@
 #include "String/Base.hpp"
 
 #include <cstdint>
+#include <string_view>
 
 namespace String {
 
@@ -20,8 +21,20 @@ class Buffer;
 
 template<unsigned int SIZE>
 class Buffer<SIZE, WIDE_CHAR> : public Base<WIDE_CHAR> {
-    std::uint32_t m_uiLength;
-    CharType m_szBuffer[SIZE];
+    std::uint32_t m_uiLength = 0;
+    CharType m_szBuffer[SIZE]{};
+public:
+    Buffer() noexcept { text = m_szBuffer; }
+    Buffer(const Buffer& source) noexcept : Buffer() { *this = source; }
+    Buffer& operator=(const Buffer& source) noexcept {
+        if (this != &source) assign({source.text, source.m_uiLength});
+        return *this;
+    }
+    void assign(std::wstring_view value) noexcept {
+        m_uiLength = value.copy(m_szBuffer, SIZE - 1);
+        m_szBuffer[m_uiLength] = L'\0';
+    }
+    const wchar_t* c_str() const noexcept { return text; }
 };
 
 template<unsigned int SIZE>

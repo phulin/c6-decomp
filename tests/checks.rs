@@ -59,6 +59,7 @@ cpp_checks!(type_lookups);
 fn lua_templates() {
     run(&mut Command::new(build().join("check_lua_templates")));
     run(&mut Command::new(build().join("check_lua_registration")));
+    run(&mut Command::new(build().join("check_lua_script_lifetime")));
     run(&mut Command::new(build().join("check_lua_tribes")));
     run(&mut Command::new(build().join("check_lua_script_map")));
     run(&mut Command::new(build().join("check_lua_properties")));

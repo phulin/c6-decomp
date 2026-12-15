@@ -8,6 +8,7 @@
 #include "GameCore/Definition/GreatWorkCollectionBuilder.hpp"
 #include "GameCore/Definition/ResearchCatalog.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Scripting/ScriptHost.hpp"
 #include "Serialization/PlayerGovernorStream.hpp"
 #include "Serialization/PlayerHeroesStream.hpp"
 #include "Serialization/StringStream.hpp"
@@ -3895,6 +3896,12 @@ void metadata() {
     check(f.steps == std::vector<S>{S::startup_scripts, S::startup_achievements, S::startup_summary} &&
           f.order == std::vector<Id>{-50}, "script load and startup hooks");
     f.steps.clear();
+    Simulation::Test::ScriptHost scripts;
+    context.InitializeExistingGame();
+    check(scripts.queries == 1 && f.order.size() == 1 &&
+          f.steps == std::vector<S>{S::startup_scripts, S::startup_achievements, S::startup_summary},
+          "live load replaces host step and failure still starts achievements and summary");
+    f.steps.clear();
     context.scripting = context.achievements = f.game.game_attached = false;
     context.InitializeExistingGame();
     check(f.steps.empty() && f.order.size() == 1, "absent context services");
@@ -4700,10 +4707,8 @@ int main(int argc, char** argv) try {
 // XP2 test 0x290cd60 Instance::InitializeVisualState
 // XP2 test 0x290cfc0 Instance::RegisterAutoArchiveTypes
 // XP2 test 0x290d590 Instance::CreateTutorial
-// XP2 test 0x290d610 Instance::CreateScriptingManager
 // XP2 test 0x290d680 Instance::CreateWorldBuilderManager
 // XP2 test 0x290d6f0 Instance::CreateCacheContext
 // XP2 test 0x290d880 Instance::GetTuner
 // XP2 test 0x2cb5190 Instance::EditAchievements
-// XP2 test 0x2d4d8b0 Instance::GetScripting
 // XP2 test 0x2da4dd0 Instance::GetTutorial

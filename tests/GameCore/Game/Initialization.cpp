@@ -1,3 +1,4 @@
+#include "GameCore/Scripting/ScriptHost.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
@@ -3479,6 +3480,18 @@ void test_new_game() {
                !fail.saw(load_gameplay_scripts) && fail.saw(close_world_builder_map) &&
                fail.errors == std::vector<Error>{generated ? Error::initialize_players : Error::generate_map},
                "failure leaves roster and unwinds generator");
+    }
+    {
+        Fixture live;
+        Test::ScriptHost scripts;
+        Test::DefinitionContext owner(live.game);
+        live.observe = [&](Step step) {
+            if (step == destroy_generator) expect(scripts.queries == 0, "generator before scripts");
+            if (step == global_defeats) expect(scripts.queries == 1, "scripts before victory");
+        };
+        expect(live.game.InitializeNewGame() && scripts.queries == 1 &&
+               !live.saw(load_gameplay_scripts) && live.saw(new_game_signal),
+               "missing gameplay file does not abort startup");
     }
     Fixture builder;
     builder.config.world_builder = true;
