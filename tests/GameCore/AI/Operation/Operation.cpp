@@ -14,6 +14,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "ConstructionFixture.hpp"
+#include "CombatParticipants.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -1418,10 +1419,9 @@ void OpeningKnowledge() {
     auto& events = game.GetSignals();
     auto& live = targets.EditKnowledgeBase();
     const auto seed = world.gameplay.GetSeed();
-    Simulation::PlayerPromotions promotions{world.gameplay, 5, {}, {}};
-    bool friendlyPromote{}, friendlyNotify{}, hostilePromote{}, hostileNotify{};
-    GameCore::Unit::Experience friendly{second, second.health, promotions, friendlyPromote, friendlyNotify};
-    GameCore::Unit::Experience hostile{hidden, hidden.health, promotions, hostilePromote, hostileNotify};
+    Simulation::Test::Participant home(world, second), away(world, hidden);
+    auto& friendly = home.xp;
+    auto& hostile = away.xp;
     world.grants.experience = [&](Unit& unit) -> GameCore::Unit::Experience& {
         if (&unit == &friendly.unit) return friendly;
         check(&unit == &hostile.unit);
@@ -1441,6 +1441,31 @@ void OpeningKnowledge() {
     hostile.level = 4;
     live.UnitKilledBy(&hidden, Enemy{2});
     check(war.CurrentWarScore().raw == 25 * 256 && !live.GetWarKnowledge(Enemy{2}).CurrentWarScore().raw);
+    using Simulation::RangedOperations::Slot;
+    GameCore::Combat::Results results;
+    results.SetUnit(Slot::attacker, &home.actor);
+    results.SetUnit(Slot::defender, &away.actor);
+    hidden.health.damage = hidden.health.max_damage;
+    second.health.damage = second.health.max_damage;
+    events.combat_occurred.Emit(results);
+    check(war.CurrentWarScore().raw == -5 * 256);
+    second.health.damage = 17;
+    events.combat_occurred.Emit(results);
+    check(war.CurrentWarScore().raw == 30 * 256);
+    results.SetUnit(Slot::attacker, nullptr);
+    events.combat_occurred.Emit(results);
+    check(war.CurrentWarScore().raw == 30 * 256);
+    results.SetUnit(Slot::attacker, &away.actor);
+    results.SetUnit(Slot::defender, &home.actor);
+    events.combat_occurred.Emit(results);
+    check(war.CurrentWarScore().raw == 65 * 256);
+    hidden.health.damage = 0;
+    second.health.damage = second.health.max_damage;
+    events.combat_occurred.Emit(results);
+    check(war.CurrentWarScore().raw == 35 * 256);
+    second.health.damage = 17;
+    events.combat_occurred.Emit(results);
+    check(war.CurrentWarScore().raw == 35 * 256);
     world.grants.experience = {};
     const auto& definitions = *GameCore::Context::Globals::GetDefinitions();
     auto& buildings = const_cast<GameCore::Definition::BuildingCollection&>(definitions.GetBuildingDefinitions());
@@ -1460,11 +1485,11 @@ void OpeningKnowledge() {
     war.ImprovementPillaged(GameCore::ImprovementTypes{0}, true);
     war.BuildingPillaged(buildingType, false);
     war.DistrictPillaged(districtType, true);
-    check(war.CurrentWarScore().raw == 4 * 256);
+    check(war.CurrentWarScore().raw == 14 * 256);
     war.ImprovementPillaged(GameCore::ImprovementTypes{0}, false);
     war.BuildingPillaged(buildingType, true);
     war.DistrictPillaged(districtType, false);
-    check(war.CurrentWarScore().raw == 25 * 256 && war.Goal().raw == 40 * 256);
+    check(war.CurrentWarScore().raw == 35 * 256 && war.Goal().raw == 40 * 256);
     second.military_formation = 1;
     signals.unit_created_in_city.Emit(&second, world.city.GetID());
     check(army.Units(1, rows) == 2 && rows[1].UnitId == second.GetID() &&
@@ -1528,7 +1553,7 @@ void OpeningKnowledge() {
     owned.ids.clear();
     player.districts = nullptr;
     targets.Uninitialize();
-    check(events.city_destroyed.Empty() && events.player_destroyed.Empty() && events.players_met.Empty() &&
+    check(events.combat_occurred.Empty() && events.city_destroyed.Empty() && events.player_destroyed.Empty() && events.players_met.Empty() &&
           events.player_introduced.Empty() && signals.unit_created_in_city.Empty() &&
           signals.unit_damaged_by.Empty() && world.gameplay.GetSeed() == seed && !world.gameplay.GetCallCount());
     player.external_targets = nullptr;

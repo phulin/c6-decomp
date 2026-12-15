@@ -1,3 +1,4 @@
+#include "CombatParticipants.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -7047,6 +7048,7 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     const auto index = f.local.center;
     f.game.allocation = {0};
     f.game.grants = &f.grants;
+    f.game.turn_state(0).valid = f.game.turn_state(0).alive = true;
     GameCore::Map::Player::Visibility::Manager visibility(f.game);
     visibility.Initialize(44, 26, true, false);
     visibility.InitializePlayer(0);
@@ -7175,6 +7177,30 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
         player.GetSignals().turn_deactivate.Emit(-1);
         check(observed.NumKnownCities() == 1 && live.GetOperationStartPoints() == std::vector{center},
               "deactivation observes the revealed district without duplicating it");
+        using Simulation::RangedOperations::Slot;
+        Simulation::Test::DistrictEffects effects;
+        Simulation::RangedOperations::Site enemy{1}, ours{0};
+        int hp = 199, walls = 0;
+        Simulation::TurnDistrict damage{district.id, hp, walls};
+        damage.garrison_max = 200;
+        Simulation::RangedOperations::District attacker{enemy, damage, effects}, defender{ours, damage, effects};
+        GameCore::Combat::Results result;
+        result.SetDistrict(Slot::attacker, &attacker);
+        result.SetDistrict(Slot::defender, &defender);
+        auto& wars = live.EditKnowledgeBase();
+        auto& score = wars.EditWarKnowledge(GameCore::PlayerTypes{1});
+        const int value = f.defs.CityValue(observed.GetKnownCity(0u), nullptr, f.building_defs, f.world.pressure).raw;
+        check(value > 0, "observed district has positive city value");
+        f.game.GetSignals().combat_occurred.Emit(result);
+        const int attacked = int((-std::int64_t(value) * 5) >> 8);
+        check(score.CurrentWarScore().raw == attacked, "surviving district counts as an attack");
+        hp = damage.garrison_max;
+        f.game.GetSignals().combat_occurred.Emit(result);
+        const int lost = attacked - int((std::int64_t(value) * 76) >> 8);
+        check(score.CurrentWarScore().raw == lost, "maximum garrison damage counts as a lost city");
+        result.defense.SetID({2, 3, district.id});
+        f.game.GetSignals().combat_occurred.Emit(result);
+        check(score.CurrentWarScore().raw == lost, "ignore foreign combat without an observer");
         live.Uninitialize();
         check(signal.Empty() && !observed.NumKnownCities(), "explicit disconnect clears observations");
         // Destroy temporary signal banks before their subscriber, as on game reset.

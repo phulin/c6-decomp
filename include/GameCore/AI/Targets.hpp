@@ -71,7 +71,6 @@ private:
     void CityDestroyed(GameCore::City::Instance * city);
     // XP2 declaration 0x21ab060
     void UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger);
-    // XP2 declaration 0x21ab1a0
     void UnitKilled(const GameCore::Combat::Results & results);
     void UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId);
     void WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b, GameCore::WarTypes war, bool bIsJointWar);

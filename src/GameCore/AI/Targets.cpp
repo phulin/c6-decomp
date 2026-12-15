@@ -2,6 +2,7 @@
 
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -29,7 +30,7 @@ namespace Simulation {
 // The initializer can replace both signal tables on reset. Keep their weak
 // disconnectors behind the native handles so either side can be torn down first.
 struct TargetSignals final : GameCore::Message::ISignal {
-    std::array<Requirements::Unsubscribe, 10> slots;
+    std::array<Requirements::Unsubscribe, 11> slots;
     GameCore::Message::Handle bind(std::size_t index, Requirements::Unsubscribe disconnect) {
         slots.at(index) = std::move(disconnect);
         return {index + 1, this};
@@ -601,6 +602,9 @@ void Targets::InitializeSignals() {
         const auto plot = map->View(tile->index);
         RevealedPlot(unit, &plot);
     }));
+    auto combat = signals->bind(10, game.combat_occurred.Subscribe([this](const Combat::Results& results) {
+        UnitKilled(results);
+    }));
     auto war = signals->bind(3, game.war_declared.Subscribe([this](int a, int b, unsigned type, bool joint) {
         auto& players = m_player->game->players;
         if (unsigned(a) >= players.size() || unsigned(b) >= players.size()) return;
@@ -632,6 +636,7 @@ void Targets::InitializeSignals() {
     m_turnActivatedSignal = std::move(activate);
     m_turnDeactivatedSignal = std::move(deactivate);
     m_plotVisibilitySignal = std::move(revealed);
+    m_unitKilledSignal = std::move(combat);
     m_warStartedSignal = std::move(war);
     m_playerIntroducedSignal = std::move(introduced);
     m_cityDestroyedSignal = std::move(destroyed);
@@ -1226,6 +1231,7 @@ void Targets::Uninitialize() {
     m_unitDamagedBySignal.Unsubscribe();
     m_plotVisibilitySignal.Unsubscribe();
     m_cityDestroyedSignal.Unsubscribe();
+    m_unitKilledSignal.Unsubscribe();
     m_playerDestroyedSignal.Unsubscribe();
     m_playerMetSignal.Unsubscribe();
     m_warStartedSignal.Unsubscribe();
@@ -3120,254 +3126,44 @@ void Targets::UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModi
     xp2::unimplemented(0x21ab060);
 }
 
-// XP2 pending 0x21ab1a0
+// Linux XP2 RVA 0x21ab1a0
 void Targets::UnitKilled(const GameCore::Combat::Results & results) {
-    /* XP2 assembly
-    0x21ab1a0: push   rbp
-    0x21ab1a1: push   r15
-    0x21ab1a3: push   r14
-    0x21ab1a5: push   r13
-    0x21ab1a7: push   r12
-    0x21ab1a9: push   rbx
-    0x21ab1aa: sub    rsp,0x38
-    0x21ab1ae: mov    rbp,rsi
-    0x21ab1b1: mov    r13,rdi
-    0x21ab1b4: xor    esi,esi
-    0x21ab1b6: mov    rdi,rbp
-    0x21ab1b9: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x21ab1be: mov    r12,rax
-    0x21ab1c1: mov    esi,0x1
-    0x21ab1c6: mov    rdi,rbp
-    0x21ab1c9: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x21ab1ce: mov    r14,rax
-    0x21ab1d1: mov    esi,0x2
-    0x21ab1d6: mov    rdi,rbp
-    0x21ab1d9: call   1e6d1a0 <GameCore::Combat::Results::GetUnit(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x21ab1de: xor    esi,esi
-    0x21ab1e0: mov    rdi,rbp
-    0x21ab1e3: call   1f36f10 <GameCore::Combat::Results::GetDistrict(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x21ab1e8: mov    rbx,rax
-    0x21ab1eb: mov    esi,0x1
-    0x21ab1f0: mov    rdi,rbp
-    0x21ab1f3: call   1f36f10 <GameCore::Combat::Results::GetDistrict(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x21ab1f8: mov    r15,rax
-    0x21ab1fb: test   r12,r12
-    0x21ab1fe: je     21ab20a
-    0x21ab200: mov    rdi,r12
-    0x21ab203: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21ab208: jmp    21ab217
-    0x21ab20a: test   rbx,rbx
-    0x21ab20d: je     21ab22c
-    0x21ab20f: mov    rdi,rbx
-    0x21ab212: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x21ab217: mov    rbx,r15
-    0x21ab21a: mov    r15d,eax
-    0x21ab21d: test   r14,r14
-    0x21ab220: je     21ab23a
-    0x21ab222: mov    rdi,r14
-    0x21ab225: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21ab22a: jmp    21ab258
-    0x21ab22c: mov    rbx,r15
-    0x21ab22f: mov    r15d,0xffffffff
-    0x21ab235: test   r14,r14
-    0x21ab238: jne    21ab222
-    0x21ab23a: test   rbx,rbx
-    0x21ab23d: je     21ab434
-    0x21ab243: mov    esi,0x1
-    0x21ab248: mov    rdi,rbp
-    0x21ab24b: call   1eab5d0 <GameCore::Combat::Results::GetCombatMember(GameCore::Combat::CombatMemberTypes) const@plt>
-    0x21ab250: mov    rdi,rax
-    0x21ab253: call   1ef5700 <GameCore::Combat::Member::GetPlayer() const@plt>
-    0x21ab258: mov    ebp,eax
-    0x21ab25a: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21ab261: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab266: cmp    r15d,eax
-    0x21ab269: jne    21ab2d2
-    0x21ab26b: cmp    r15d,0xffffffff
-    0x21ab26f: je     21ab4f6
-    0x21ab275: cmp    ebp,0xffffffff
-    0x21ab278: je     21ab4f6
-    0x21ab27e: test   r12,r12
-    0x21ab281: je     21ab2fa
-    0x21ab283: mov    rdi,r12
-    0x21ab286: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x21ab28b: test   al,al
-    0x21ab28d: je     21ab2fa
-    0x21ab28f: mov    rdi,r12
-    0x21ab292: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21ab297: mov    r14d,eax
-    0x21ab29a: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21ab2a1: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab2a6: mov    ebx,eax
-    0x21ab2a8: add    r13,0x270
-    0x21ab2af: mov    rdi,r13
-    0x21ab2b2: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab2b7: mov    rdi,rax
-    0x21ab2ba: cmp    r14d,ebx
-    0x21ab2bd: jne    21ab43e
-    0x21ab2c3: mov    esi,ebp
-    0x21ab2c5: call   1e94d30 <GameCore::AI::CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes)@plt>
-    0x21ab2ca: mov    rdi,rax
-    0x21ab2cd: mov    rsi,r12
-    0x21ab2d0: jmp    21ab34d
-    0x21ab2d2: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21ab2d9: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab2de: cmp    ebp,0xffffffff
-    0x21ab2e1: je     21ab4f6
-    0x21ab2e7: cmp    r15d,0xffffffff
-    0x21ab2eb: je     21ab4f6
-    0x21ab2f1: cmp    ebp,eax
-    0x21ab2f3: je     21ab27e
-    0x21ab2f5: jmp    21ab4f6
-    0x21ab2fa: test   r14,r14
-    0x21ab2fd: je     21ab360
-    0x21ab2ff: mov    rdi,r14
-    0x21ab302: call   1f7c490 <GameCore::Unit::Instance::IsDead() const@plt>
-    0x21ab307: test   al,al
-    0x21ab309: je     21ab360
-    0x21ab30b: mov    rdi,r14
-    0x21ab30e: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21ab313: mov    r12d,eax
-    0x21ab316: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21ab31d: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab322: mov    ebx,eax
-    0x21ab324: add    r13,0x270
-    0x21ab32b: mov    rdi,r13
-    0x21ab32e: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab333: mov    rdi,rax
-    0x21ab336: cmp    r12d,ebx
-    0x21ab339: jne    21ab44e
-    0x21ab33f: mov    esi,r15d
-    0x21ab342: call   1e94d30 <GameCore::AI::CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes)@plt>
-    0x21ab347: mov    rdi,rax
-    0x21ab34a: mov    rsi,r14
-    0x21ab34d: add    rsp,0x38
-    0x21ab351: pop    rbx
-    0x21ab352: pop    r12
-    0x21ab354: pop    r13
-    0x21ab356: pop    r14
-    0x21ab358: pop    r15
-    0x21ab35a: pop    rbp
-    0x21ab35b: jmp    1e40670 <GameCore::AI::WarKnowledge::EnemyKilledMyUnit(GameCore::Unit::Instance const*)@plt>
-    0x21ab360: test   rbx,rbx
-    0x21ab363: je     21ab4f6
-    0x21ab369: mov    rdi,rbx
-    0x21ab36c: call   1f66ec0 <GameCore::District::Instance::GetCityID() const@plt>
-    0x21ab371: mov    r14,rsp
-    0x21ab374: mov    rdi,r14
-    0x21ab377: mov    esi,ebp
-    0x21ab379: mov    edx,eax
-    0x21ab37b: call   1e09430 <GameCore::Player::CityID::CityID(GameCore::PlayerTypes, unsigned int)@plt>
-    0x21ab380: mov    QWORD PTR [rsp+0x8],rbx
-    0x21ab385: lea    rbx,[r13+0x280]
-    0x21ab38c: lea    r12,[rsp+0x30]
-    0x21ab391: mov    rdi,r12
-    0x21ab394: mov    rsi,r14
-    0x21ab397: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x21ab39c: mov    rdi,rbx
-    0x21ab39f: mov    rsi,r12
-    0x21ab3a2: call   1f2e2e0 <GameCore::AI::CivKnowledge::GetKnownCity(GameCore::Player::CityID) const@plt>
-    0x21ab3a7: mov    r14,rax
-    0x21ab3aa: test   r14,r14
-    0x21ab3ad: je     21ab4f6
-    0x21ab3b3: mov    rdi,QWORD PTR [rsp+0x8]
-    0x21ab3b8: call   1fb8bc8 <GameCore::District::Instance::GetOwner() const@plt>
-    0x21ab3bd: mov    r12d,eax
-    0x21ab3c0: mov    rdi,QWORD PTR [r13+0xa0]
-    0x21ab3c7: lea    r13,[r13+0x270]
-    0x21ab3ce: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab3d3: mov    ebx,eax
-    0x21ab3d5: mov    rdi,r13
-    0x21ab3d8: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab3dd: mov    rdi,rax
-    0x21ab3e0: cmp    r12d,ebx
-    0x21ab3e3: jne    21ab46e
-    0x21ab3e9: mov    esi,r15d
-    0x21ab3ec: call   1e94d30 <GameCore::AI::CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes)@plt>
-    0x21ab3f1: mov    r15,rax
-    0x21ab3f4: mov    esi,0x5e97d629
-    0x21ab3f9: mov    rbp,QWORD PTR [rsp+0x8]
-    0x21ab3fe: mov    rdi,rbp
-    0x21ab401: call   1fb9488 <GameCore::District::Instance::GetDamage(GameCore::DefenseTypes) const@plt>
-    0x21ab406: mov    ebx,eax
-    0x21ab408: mov    esi,0x5e97d629
-    0x21ab40d: mov    rdi,rbp
-    0x21ab410: call   1fb8d38 <GameCore::District::Instance::GetMaxDamage(GameCore::DefenseTypes) const@plt>
-    0x21ab415: cmp    ebx,eax
-    0x21ab417: jge    21ab4bf
-    0x21ab41d: lea    rbx,[rsp+0x28]
-    0x21ab422: mov    rsi,rsp
-    0x21ab425: mov    rdi,rbx
-    0x21ab428: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x21ab42d: mov    ecx,0x1
-    0x21ab432: jmp    21ab4af
-    0x21ab434: mov    ebp,0xffffffff
-    0x21ab439: jmp    21ab25a
-    0x21ab43e: mov    esi,r15d
-    0x21ab441: call   1e94d30 <GameCore::AI::CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes)@plt>
-    0x21ab446: mov    rdi,rax
-    0x21ab449: mov    rsi,r12
-    0x21ab44c: jmp    21ab45b
-    0x21ab44e: mov    esi,ebp
-    0x21ab450: call   1e94d30 <GameCore::AI::CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes)@plt>
-    0x21ab455: mov    rdi,rax
-    0x21ab458: mov    rsi,r14
-    0x21ab45b: add    rsp,0x38
-    0x21ab45f: pop    rbx
-    0x21ab460: pop    r12
-    0x21ab462: pop    r13
-    0x21ab464: pop    r14
-    0x21ab466: pop    r15
-    0x21ab468: pop    rbp
-    0x21ab469: jmp    1f996c0 <GameCore::AI::WarKnowledge::KilledEnemyUnit(GameCore::Unit::Instance const*)@plt>
-    0x21ab46e: mov    esi,ebp
-    0x21ab470: call   1e94d30 <GameCore::AI::CivKnowledge::EditWarKnowledge(GameCore::PlayerTypes)@plt>
-    0x21ab475: mov    r15,rax
-    0x21ab478: mov    esi,0x5e97d629
-    0x21ab47d: mov    rbp,QWORD PTR [rsp+0x8]
-    0x21ab482: mov    rdi,rbp
-    0x21ab485: call   1fb9488 <GameCore::District::Instance::GetDamage(GameCore::DefenseTypes) const@plt>
-    0x21ab48a: mov    ebx,eax
-    0x21ab48c: mov    esi,0x5e97d629
-    0x21ab491: mov    rdi,rbp
-    0x21ab494: call   1fb8d38 <GameCore::District::Instance::GetMaxDamage(GameCore::DefenseTypes) const@plt>
-    0x21ab499: cmp    ebx,eax
-    0x21ab49b: jge    21ab4d6
-    0x21ab49d: lea    rbx,[rsp+0x10]
-    0x21ab4a2: mov    rsi,rsp
-    0x21ab4a5: mov    rdi,rbx
-    0x21ab4a8: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x21ab4ad: xor    ecx,ecx
-    0x21ab4af: mov    rdi,r15
-    0x21ab4b2: mov    rsi,rbx
-    0x21ab4b5: mov    rdx,r14
-    0x21ab4b8: call   1ef9720 <GameCore::AI::WarKnowledge::CityAttacked(GameCore::Player::CityID, GameCore::AI::CityKnowledge const&, bool)@plt>
-    0x21ab4bd: jmp    21ab4f6
-    0x21ab4bf: lea    rbx,[rsp+0x20]
-    0x21ab4c4: mov    rsi,rsp
-    0x21ab4c7: mov    rdi,rbx
-    0x21ab4ca: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x21ab4cf: mov    ecx,0x1
-    0x21ab4d4: jmp    21ab4e8
-    0x21ab4d6: lea    rbx,[rsp+0x18]
-    0x21ab4db: mov    rsi,rsp
-    0x21ab4de: mov    rdi,rbx
-    0x21ab4e1: call   1f4aba0 <GameCore::Player::CityID::CityID(GameCore::Player::CityID const&)@plt>
-    0x21ab4e6: xor    ecx,ecx
-    0x21ab4e8: mov    rdi,r15
-    0x21ab4eb: mov    rsi,rbx
-    0x21ab4ee: mov    rdx,r14
-    0x21ab4f1: call   1e31750 <GameCore::AI::WarKnowledge::LoseCity(GameCore::Player::CityID, GameCore::AI::CityKnowledge const&, bool)@plt>
-    0x21ab4f6: add    rsp,0x38
-    0x21ab4fa: pop    rbx
-    0x21ab4fb: pop    r12
-    0x21ab4fd: pop    r13
-    0x21ab4ff: pop    r14
-    0x21ab501: pop    r15
-    0x21ab503: pop    rbp
-    0x21ab504: ret
-    */
-    xp2::unimplemented(0x21ab1a0);
+    using Simulation::RangedOperations::Slot;
+    const auto* source = results.GetUnit(Slot::attacker);
+    const auto* target = results.GetUnit(Slot::defender);
+    const auto* attackingDistrict = results.GetDistrict(Slot::attacker);
+    const auto* district = results.GetDistrict(Slot::defender);
+    const auto* attacker = source ? &source->xp.state.unit : nullptr;
+    const auto* defender = target ? &target->xp.state.unit : nullptr;
+    const int from = attacker ? attacker->GetOwner() : attackingDistrict ? attackingDistrict->site.owner : -1;
+    const int to = defender ? defender->GetOwner() : district ? results.GetCombatMember(Slot::defender)->GetPlayer() : -1;
+    const int observer = m_player->GetID();
+    if (from == -1 || to == -1 || (from != observer && to != observer)) return;
+
+    if (attacker && attacker->health.IsDead()) {
+        EditKnowledgeBase().UnitKilledBy(attacker, PlayerTypes{to});
+        return;
+    }
+    if (defender && defender->health.IsDead()) {
+        EditKnowledgeBase().UnitKilledBy(defender, PlayerTypes{from});
+        return;
+    }
+    if (!district) return;
+
+    // Ownership at resolution may differ from the defending combat member.
+    const auto owner = district->site.owner;
+    const auto index = sites_->players.find(owner);
+    if (index == sites_->players.end() || !index->second) return;
+    const auto& slots = index->second->GetList();
+    const auto slot = slots.find(district->damage.id);
+    if (slot == slots.end() || !slot->second || slot->second->id != district->damage.id) return;
+    const Player::CityID city{PlayerTypes{to}, slot->second->GetCityID()};
+    const auto* known = GetKnowledgeBase().GetKnownCity(city);
+    if (!known) return;
+    const bool mine = owner == observer;
+    auto& war = EditKnowledgeBase().EditWarKnowledge(PlayerTypes{mine ? from : to});
+    if (district->HasMaxDamage()) war.LoseCity(city, *known, mine);
+    else war.CityAttacked(city, *known, mine);
 }
 
 // Linux XP2 RVA 0x21ab510
