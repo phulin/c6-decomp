@@ -1,14 +1,14 @@
 rva	implementation	test	status	limits
-0x236ef30	GameEffects::Effects::GrantYieldPerExcessLuxuries::Initialize	tests/GameEffects/Effects/CityRewards.cpp festival_yield	implemented	Synthetic DLC arguments.
+0x236ef30	GameEffects::Effects::GrantYieldPerExcessLuxuries::Initialize	tests/GameEffects/Effects/CityRewards.cpp festival_yield	implemented	Factory argument processor and gameplay definition indices.
 0x236eff0	GameEffects::Effects::GrantYieldPerExcessLuxuries::Apply	tests/GameEffects/Effects/CityRewards.cpp festival_yield	implemented	Requires owner resources and matching grant state.
 0x236f060	GameEffects::Effects::GrantYieldPerExcessLuxuries::Remove	tests/GameEffects/Effects/CityRewards.cpp festival_yield	implemented	No removal supported.
 0x236f070	GameEffects::Effects::GrantYieldPerExcessLuxuries::SupportsRemove	tests/GameEffects/Effects/CityRewards.cpp festival_yield	implemented	No removal supported.
-0x236d720	GameEffects::Effects::GrantTourismPerExcessLuxuries::Initialize	tests/GameEffects/Effects/CityRewards.cpp festival_tourism	implemented	Synthetic DLC arguments.
+0x236d720	GameEffects::Effects::GrantTourismPerExcessLuxuries::Initialize	tests/GameEffects/Effects/CityRewards.cpp festival_tourism	implemented	Factory argument processor with signed Q8 input.
 0x236d7a0	GameEffects::Effects::GrantTourismPerExcessLuxuries::Apply	tests/GameEffects/Effects/CityRewards.cpp festival_tourism	implemented	Host supplies the owner tourism view in alive major order.
 0x236d8c0	GameEffects::Effects::GrantTourismPerExcessLuxuries::Remove	tests/GameEffects/Effects/CityRewards.cpp festival_tourism	implemented	No removal supported.
 0x236d8d0	GameEffects::Effects::GrantTourismPerExcessLuxuries::SupportsRemove	tests/GameEffects/Effects/CityRewards.cpp festival_tourism	implemented	No removal supported.
-0x236f0a0	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Initialize	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	Synthetic DLC arguments.
-0x236f190	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Apply	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	Direct callback only. Byzantium_Gaul_RemoveData_Expansion2.xml deletes Biosphere science grants.
+0x236f0a0	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Initialize	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	Factory argument processor and gameplay definition indices.
+0x236f190	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Apply	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	Factory dispatch on synthetic rows. Byzantium_Gaul_RemoveData_Expansion2.xml deletes Biosphere science grants.
 0x236f2c0	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Remove	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	No removal supported.
 0x236f2d0	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::SupportsRemove	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	No removal supported.
 0x2370f30	GameEffects::Effects::PurchaseProductionInCity::Initialize	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	Constructs the argument processor without reading arguments.

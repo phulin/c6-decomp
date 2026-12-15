@@ -11,14 +11,14 @@ rva	implementation	test	status	limits
 0x2369d80	GameEffects::Effects::GrantCityTradingPost::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Updates the city and matching manager view before the report.
 0x2369dc0	GameEffects::Effects::GrantCityTradingPost::Remove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
 0x2369dd0	GameEffects::Effects::GrantCityTradingPost::SupportsRemove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
-0x236acc0	GameEffects::Effects::GrantFreeResourceFromUnitPlot::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
+0x236acc0	GameEffects::Effects::GrantFreeResourceFromUnitPlot::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Factory argument processor with signed Q8 input.
 0x236ad40	GameEffects::Effects::GrantFreeResourceFromUnitPlot::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Unit owner visibility and builder stock.
 0x236adc0	GameEffects::Effects::GrantFreeResourceFromUnitPlot::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
 0x236add0	GameEffects::Effects::GrantFreeResourceFromUnitPlot::SupportsRemove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
-0x236ae00	GameEffects::Effects::GrantFreeResourceInCity::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
-0x236aec0	GameEffects::Effects::GrantFreeResourceInCity::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Resolves current city owner against builder accounts.
-0x236aef0	GameEffects::Effects::GrantFreeResourceInCity::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Resolves current city owner against builder accounts.
-0x236af40	GameEffects::Effects::GrantFreeResourceVisibility::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Decoded arguments with signed Q8 numeric values.
+0x236ae00	GameEffects::Effects::GrantFreeResourceInCity::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Factory argument processor and gameplay definition indices.
+0x236aec0	GameEffects::Effects::GrantFreeResourceInCity::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Current owner resources and active upkeep signals.
+0x236aef0	GameEffects::Effects::GrantFreeResourceInCity::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Current owner resources and active upkeep signals.
+0x236af40	GameEffects::Effects::GrantFreeResourceVisibility::Initialize	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Factory argument processor and gameplay definition indices.
 0x236afb0	GameEffects::Effects::GrantFreeResourceVisibility::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Bound visibility, plot rules and resource subscribers.
 0x236afd0	GameEffects::Effects::GrantFreeResourceVisibility::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
 0x236afe0	GameEffects::Effects::GrantFreeResourceVisibility::SupportsRemove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.

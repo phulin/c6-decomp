@@ -1,29 +1,24 @@
 #pragma once
 
-#include "GameCore/Game/Economic/Manager.hpp"
-#include "GameEffects/Effects/Attachment.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-
-#include <string_view>
+#include "GameEffects/Effects/CityEffect.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2433bc0
-struct CityGrantRandomResourceProduct final : Simulation::Modifiers::ObjectEffectAdapter {
-    explicit CityGrantRandomResourceProduct(GameCore::Game::Economic::Manager& manager);
-    GameCore::Game::Economic::Manager& manager;
-    Simulation::Monopolies::Int resource = -1;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Apply(GameCore::City::Instance*);
-    bool Remove(const Simulation::Modifiers::Object&) override;
+struct CityGrantRandomResourceProduct : CityEffect {
+    CityGrantRandomResourceProduct();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
     bool SupportsRemove() const override;
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24d2510
-    static void Construct();
+private:
+    GameCore::ResourceTypes m_eResourceType;
 };
 
 } // namespace GameEffects::Effects

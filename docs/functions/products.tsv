@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x235eda0	GameEffects::Effects::CityGrantRandomResourceProduct::GetTypeName	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
-0x235edf0	GameEffects::Effects::CityGrantRandomResourceProduct::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	Reads the shared resource collection via ArgumentProcessor::GetDefinitionIndex (0x20dfe20). Uses the existing simulator definition adapter.
+0x235edf0	GameEffects::Effects::CityGrantRandomResourceProduct::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	Factory argument processor and gameplay definition indices.
 0x235ee60	GameEffects::Effects::CityGrantRandomResourceProduct::Apply	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
 0x235eea0	GameEffects::Effects::CityGrantRandomResourceProduct::Remove	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
 0x235eeb0	GameEffects::Effects::CityGrantRandomResourceProduct::SupportsRemove	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-

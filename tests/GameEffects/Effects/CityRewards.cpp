@@ -8,7 +8,8 @@
 #include "GameEffects/Effects/GrantYieldPerFeatureTypeInCity.hpp"
 #include "GameEffects/Effects/PurchaseProductionInCity.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
-#include "CityProductionFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "YieldEffectFixture.hpp"
 
 #include <stdexcept>
 
@@ -20,79 +21,83 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : Test::ConstructionFixture {
+struct Fixture : Test::PlayerAmountFixture {
     GameCore::Definition::Resource luxury[1]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 1}};
-    GameCore::Player::Resources resources{luxury};
-    GameCore::Player::Influence influence;
-    Initialization::GrantPlayer& owner = grants.State(0);
-    PlayerUpkeep upkeep{techs, owner.techs, owner.treasury, culture, owner.culture, influence, resources};
-    const std::string yield_names[6]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD",
-                                     "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"};
-    const std::string feature_names[2]{"FEATURE_FOREST", "FEATURE_MARSH"};
-    CityRewardBindings bindings{builder, yield_names, feature_names};
-    std::shared_ptr<GameEffects::SimpleModifierDefinition> def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    Initialization::GrantPlayer& recipientState = grants.State(0);
 
     Fixture() {
-        game.players[0].id = 0;
         game.players[0].initialized = true;
+        game.players[0].game = &game;
         config.slots[0].civilization = 7;
-        processor.players[0].valid = true;
-        game.players[0].upkeep = &upkeep;
         grants.economic = Economic{150};
+        resources = GameCore::Player::Resources{luxury};
         resources.Stock()[0].amounts[0] = 4;
+        cities.BindPlotYields(yields);
+        Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD",
+                                           "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"});
+        auto marsh = std::make_unique<GameCore::Definition::Feature>();
+        marsh->SetFeatureType("FEATURE_MARSH");
+        marsh->SetCollectionIndex(1);
+        const_cast<GameCore::Definition::FeatureCollection&>(
+            GameCore::Definitions::GetFeatureDefinitions()).push_back(std::move(marsh));
+    }
+
+    template<class T>
+    auto grant() {
+        auto effect = GameEffects::Factories::EffectFactory<T>().Create(params);
+        definition->arguments.clear();
+        check(effect && !effect->SupportsRemove() && !effect->Apply(owner, 0), "requires city subject");
+        return effect;
     }
 };
 
 void festival_yield() {
     Fixture f;
-    GameEffects::Effects::GrantYieldPerExcessLuxuries grant(f.bindings);
-    f.def->arguments = {{"YieldType", "YIELD_CULTURE"}, {"Amount", "50"}};
-    check(grant.Initialize(f.def) && grant.yield == 4 && grant.amount == 50, "festival arguments");
-    check(grant.Apply(f.city) && f.owner.culture.overflow_q8 == 225 * 256, "speed after luxury count");
-    check(!grant.SupportsRemove() && !grant.Remove(f.city) && f.owner.culture.overflow_q8 == 225 * 256,
+    using Grant = GameEffects::Effects::GrantYieldPerExcessLuxuries;
+    f.definition->arguments = {{"YieldType", "YIELD_CULTURE"}, {"Amount", "50"}};
+    auto grant = f.grant<Grant>();
+    check(grant->Apply(f.subject, 0) && f.recipientState.culture.overflow_q8 == 225 * 256, "speed after luxury count");
+    check(!grant->SupportsRemove() && !grant->Remove(f.subject, 0) && f.recipientState.culture.overflow_q8 == 225 * 256,
           "festival grant persists");
-    f.def->arguments = {{"YieldType", "YIELD_GOLD"}, {"Amount", "1.99"}};
-    check(grant.Initialize(f.def) && grant.amount == 1 && grant.Apply(f.city) &&
-          f.owner.treasury.GetGoldBalance() == 4 * 256, "truncate before count, speed then truncate again");
-    f.def->arguments = {{"YieldType", "unknown"}};
-    check(grant.Initialize(f.def) && grant.yield == -1 && !grant.amount && !f.gameplay.GetCallCount(),
+    f.definition->arguments = {{"YieldType", "YIELD_GOLD"}, {"Amount", "1.99"}};
+    check(grant->Initialize(f.params) && grant->Apply(f.subject, 0) &&
+          f.recipientState.treasury.GetGoldBalance() == 4 * 256, "truncate before count, speed then truncate again");
+    f.definition->arguments = {{"YieldType", "unknown"}};
+    check(grant->Initialize(f.params) && !f.gameplay.GetCallCount(),
           "unresolved yield and missing amount");
 }
 
 void festival_tourism() {
     Fixture f;
-    GameEffects::Effects::GrantTourismPerExcessLuxuries grant(f.bindings);
+    using Grant = GameEffects::Effects::GrantTourismPerExcessLuxuries;
     GameCore::Player::Culture first(f.culture), last(f.culture);
-    Simulation::Civics::Major majors[]{{3, 0, first}, {0, 0, f.owner.culture}, {1, 1, last}};
+    Simulation::Civics::Major majors[]{{3, 0, first}, {0, 0, f.recipientState.culture}, {1, 1, last}};
     Simulation::Civics::TourismWorld world{majors[1], majors, 3};
-    f.bindings.tourism = [&](int owner) -> const Simulation::Civics::TourismWorld& {
-        check(owner == 0, "tourism owner");
-        return world;
-    };
+    f.upkeep.culture_turn.tourism = &world;
     f.culture.tourism_to_move_citizen = 75;
     f.culture.culture_per_citizen = 100;
     first.staycationers = last.staycationers = 2;
-    f.def->arguments = {{"Amount", "50.75"}};
-    check(grant.Initialize(f.def) && grant.amount == 50 && grant.Apply(f.city), "tourism reward");
-    auto& culture = f.owner.culture;
+    f.definition->arguments = {{"Amount", "50.75"}};
+    auto grant = f.grant<Grant>();
+    check(grant->Apply(f.subject, 0), "tourism reward");
+    auto& culture = f.recipientState.culture;
     check(culture.GetTourismOn(3) == 225 * 256 && culture.GetTourismOn(1) == 225 * 256 &&
           !culture.GetTourismOn(0) && !culture.GetTourismOn(2), "include unmet teammate, skip owner");
     check(culture.GetTouristsFrom(3) == 1 && first.staycationers == 1 &&
           culture.GetTouristsFrom(1) == 1 && last.staycationers == 1, "immediate recomputation");
-    check(!grant.SupportsRemove() && !grant.Remove(f.city) && culture.GetTourismOn(3) == 225 * 256,
+    check(!grant->SupportsRemove() && !grant->Remove(f.subject, 0) && culture.GetTourismOn(3) == 225 * 256,
           "tourism persists");
-    f.def->arguments.clear();
+    f.definition->arguments.clear();
     culture.tourists_from[1] = 0;
-    check(grant.Initialize(f.def) && grant.amount == 0 && grant.Apply(f.city) &&
+    check(grant->Initialize(f.params) && grant->Apply(f.subject, 0) &&
           culture.GetTouristsFrom(1) == 1 && !f.gameplay.GetCallCount(), "zero amount still recomputes");
 }
 
 void feature_yield() {
     Fixture f;
-    GameEffects::Effects::GrantYieldPerFeatureTypeInCity grant(f.bindings);
-    f.def->arguments = {{"FeatureType", "FEATURE_MARSH"}, {"YieldType", "YIELD_SCIENCE"}, {"Amount", "100"}};
-    check(grant.Initialize(f.def) && grant.feature == 1 && grant.yield == 3 && grant.amount == 100,
-          "Biosphere arguments");
+    using Grant = GameEffects::Effects::GrantYieldPerFeatureTypeInCity;
+    f.definition->arguments = {{"FeatureType", "FEATURE_MARSH"}, {"YieldType", "YIELD_SCIENCE"}, {"Amount", "100"}};
+    auto grant = f.grant<Grant>();
     f.city.identity.location = {0, 0};
     f.yields.cities.push_back({{1, 42}});
     f.yields.cities.push_back({{0, 43}});
@@ -110,30 +115,23 @@ void feature_yield() {
     }
     check(present >= 5 && present < int(FoundCity::CityHexspace::GetNumPlots()), "edge hexspace");
     int reports = 0;
-    f.owner.research_effects.report = [&](auto, int) { ++reports; };
-    check(grant.Apply(f.city) && f.owner.techs.overflow_q8 == 200 * 256 && reports == 1,
+    f.recipientState.research_effects.report = [&](auto, int) { ++reports; };
+    check(grant->Apply(f.subject, 0) && f.recipientState.techs.overflow_q8 == 200 * 256 && reports == 1,
           "match working city ID only, include center, no speed adjustment");
-    check(!grant.SupportsRemove() && !grant.Remove(f.city) && reports == 1, "feature yield persists");
+    check(!grant->SupportsRemove() && !grant->Remove(f.subject, 0) && reports == 1, "feature yield persists");
     for (auto& plot : f.cities.plots) plot.working.reset();
-    check(grant.Apply(f.city) && reports == 2 && f.owner.techs.overflow_q8 == 200 * 256,
+    check(grant->Apply(f.subject, 0) && reports == 2 && f.recipientState.techs.overflow_q8 == 200 * 256,
           "zero matches still grant zero");
-    f.def->arguments.clear();
-    check(grant.Initialize(f.def) && grant.feature == -1 && grant.yield == -1 && !grant.amount &&
-          !f.gameplay.GetCallCount(), "feature defaults");
+    f.definition->arguments.clear();
+    check(grant->Initialize(f.params) && !f.gameplay.GetCallCount(), "feature defaults");
 }
 
 void purchase_production() {
     Fixture f;
-    Test::DefinitionContext context{f.game};
-    f.game.players[0].game = &f.game;
-    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
-    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
-    GameEffects::Instance effects{objects.pool};
-    auto subject = std::make_shared<GameEffects::Objects::City>(objects, &f.city, 0, 0);
-    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    auto subject = f.subject;
     GameEffects::Factories::EffectFactory<GameEffects::Effects::PurchaseProductionInCity> factory;
-    auto purchase = factory.Create({effects, std::make_shared<DefinitionRef>(f.def), owner});
-    check(purchase && !purchase->Apply(owner, 0), "no arguments required and subject must be a city");
+    auto purchase = factory.Create(f.params);
+    check(purchase && !purchase->Apply(f.owner, 0), "no arguments required and subject must be a city");
     BuildingWork work;
     BuildingCompletion completion{.buildings = f.city.buildings, .game_era = 3, .work = &work};
     BuildingDefinition row;
@@ -150,7 +148,7 @@ void purchase_production() {
     f.queue.valid_wonder_features = std::vector<bool>(3);
     f.queue.wonder_feature_multipliers_q8.resize(3, 256);
     auto& queue = f.queue;
-    auto& gold = f.owner.treasury;
+    auto& gold = f.recipientState.treasury;
     queue.entries = {{{ProductionKind::building, 0}}};
     queue.construction_plots = {static_cast<short>(f.p->index)};
     queue.buildings_q8 = {2 * 256 + 128};

@@ -1,68 +1,38 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 #include "String/Basic.hpp"
-
-#include <string>
-
-#include "GameCore/Map/Plot/Yields.hpp"
-
-namespace Simulation::PlotEffects {
-
-using PlotYield::CityState;
-using PlotYield::Hash;
-using PlotYield::Index;
-using PlotYield::Player;
-using PlotYield::Property;
-
-// Definition references resolved by the argument processor. Numeric arguments
-// still have their signed Q8 values.
-struct Arguments {
-    Index amount_q8 = 0, scaling_factor_q8 = 100 * 256;
-    Index yield = -1, terrain = -1, improvement = -1, person_class = -1, resource = -1;
-    std::string key{};
-    Index tiles_required_q8 = 256, district = -1, feature = -1;
-    std::string description{};
-};
-
-struct PlotTarget {
-    GameCore::Map::Improvement::Yields* rules = nullptr;
-    std::function<PlotCoord()> location{}; // Empty when the object lacks IPlotInterface.
-    std::function<Property()> create_map{}; // Empty uses the standard typed map.
-};
-
-}
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2431ee0
-struct AdjustImprovementProperty {
-    Simulation::PlotEffects::Hash key = 0;
-    Simulation::PlotEffects::Index amount = 0;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(const Simulation::PlotEffects::PlotTarget&) const;
-    bool Remove(const Simulation::PlotEffects::PlotTarget&) const;
+struct AdjustImprovementProperty : BaseEffect {
+    AdjustImprovementProperty();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2490b80
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+private:
+    uint32_t m_Key;
+    int32_t m_Amount;
 };
 
 // Linux XP2 RVA 0x2436d50
-struct GrantImprovementAdjacentYields {
-    Simulation::PlotEffects::Index scaling_factor = 100;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(const Simulation::PlotEffects::PlotTarget&) const;
-    bool Remove(const Simulation::PlotEffects::PlotTarget&) const;
+struct GrantImprovementAdjacentYields : BaseEffect {
+    GrantImprovementAdjacentYields();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a14b0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+private:
+    int m_iScalingFactor;
 };
 
 // Linux XP2 RVA 0x24377b0
@@ -83,59 +53,76 @@ private:
 };
 
 // Linux XP2 RVA 0x2438360
-struct AdjustTerrainYieldFromAdjacentImprovements {
-    Simulation::PlotEffects::Index terrain = -1, improvement = -1, yield = -1, amount = 0;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+struct AdjustTerrainYieldFromAdjacentImprovements : CityEffect {
+    AdjustTerrainYieldFromAdjacentImprovements();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260d7e0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::TerrainTypes m_Terrain;
+    GameCore::ImprovementTypes m_Improvement;
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24377f0
-struct AdjustCityYieldPerTerrainClassCitiesImprovement {
-    Simulation::PlotEffects::Index yield = -1, improvement = -1, amount = 0;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+struct AdjustCityYieldPerTerrainClassCitiesImprovement : CityEffect {
+    AdjustCityYieldPerTerrainClassCitiesImprovement();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ef540
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    GameCore::ImprovementTypes m_Improvement;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24326e0
-struct AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource {
-    Simulation::PlotEffects::Index person_class = -1, resource = -1, yield = -1, amount = 0;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::Player&) const;
-    bool Remove(Simulation::PlotYield::Player&) const;
+struct AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource : PlayerEffect {
+    AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a50b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::GreatPersonClassTypes m_GreatPersonClass;
+    GameCore::ResourceTypes m_Resource;
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437b20
-struct AdjustImprovementValidTerrain {
-    Simulation::PlotEffects::Index terrain = -1, improvement = -1;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+struct AdjustImprovementValidTerrain : CityEffect {
+    AdjustImprovementValidTerrain();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f7930
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::TerrainTypes m_TerrainType;
+    GameCore::ImprovementTypes m_ImprovementType;
 };
 
 // Linux XP2 RVA 0x24359b0 0x25771f0
@@ -154,21 +141,24 @@ private:
 };
 
 // Linux XP2 RVA 0x2434af0 0x2434b20
-struct ImprovementAdjacency {
+struct ImprovementAdjacency : CityEffect {
+    ImprovementAdjacency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
     GameCore::DistrictTypes m_District;
     GameCore::ImprovementTypes m_Improvement;
     GameCore::YieldTypes m_Yield;
     int m_TilesRequired;
     int m_Amount;
     GameCore::LocalizationString m_Description;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(CityReference);
-    bool Remove(CityReference);
-
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f4630
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2436be0 0x2436c10
@@ -213,19 +203,22 @@ private:
 };
 
 // Linux XP2 RVA 0x2436e50 0x2436e80
-struct RiverAdjacency {
+struct RiverAdjacency : CityEffect {
+    RiverAdjacency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
     GameCore::DistrictTypes m_District;
     GameCore::YieldTypes m_Yield;
     int m_Amount;
     GameCore::LocalizationString m_Description;
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(CityReference);
-    bool Remove(CityReference);
-
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a2fd0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2436ea0 0x2436ed0

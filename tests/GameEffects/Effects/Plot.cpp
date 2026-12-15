@@ -1,3 +1,7 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameEffects/Effects/Plot.hpp"
@@ -20,7 +24,7 @@ int sqlite3_close(sqlite3*);
 
 namespace {
 using namespace Simulation::PlotYield;
-using namespace Simulation::PlotEffects;
+
 constexpr auto high = std::numeric_limits<Index>::max();
 constexpr auto low = std::numeric_limits<Index>::min();
 
@@ -34,7 +38,7 @@ struct Fixture {
     GameCore::Map::Improvement::Yields rules{map, defs};
     const GameCore::Map::IInstance::Plot& center = *map.GetPlot(0, 2);
     Plot& plot = rules.plots.at(center.index);
-    PlotTarget target{&rules, [&] { return center.location; }};
+
     Player player;
 
     Fixture() {
@@ -56,6 +60,97 @@ struct Fixture {
     Index get(Index yield) const { return rules.GetYield(center, yield, -1); }
 };
 
+struct PlotSubject final : GameEffects::Objects::ModifierObject, GameEffects::IPlotInterface {
+    GameCore::PlotCoord location = Simulation::PlotCoord::Default();
+    mutable int lookups = 0;
+
+    GameEffects::PlotReference GetPlot() const override { return nullptr; }
+    GameEffects::PlotIndex GetPlotIndex() const override { return -1; }
+    GameCore::PlotCoord GetPlotLocation() const override { ++lookups; return location; }
+    bool IsFixedLocation() const override { return true; }
+    GameEffects::IModifierObjectInterface* QueryInterface(
+            const GameEffects::ModifierObjectInterfaceTypeId& type, bool report) override {
+        check(report && type == GameEffects::IPlotInterface::GetInterfaceTypeId(), "required plot interface");
+        return static_cast<GameEffects::IPlotInterface*>(this);
+    }
+};
+
+struct MapFixture : Simulation::Test::CityProductionFixture {
+    GameCore::Map::Instance active{map, world};
+    std::shared_ptr<PlotSubject> target = std::make_shared<PlotSubject>();
+
+    MapFixture() {
+        game.map_instance = &active;
+        defs.yields = {{food}, {production}, {gold}};
+        defs.improvements = {{201}, {202}};
+        plot.improvement = 0;
+        Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    }
+
+    int index(int direction) const { return neighbor(direction)->index; }
+    int get(int yield) const { return yields.GetYield(*p, yield, -1); }
+};
+
+void add_improvement(const char* type, unsigned index) {
+    auto row = std::make_unique<GameCore::Definition::Improvement>();
+    row->SetImprovementType(type);
+    row->SetCollectionIndex(index);
+    const_cast<GameCore::Definition::ImprovementCollection&>(
+        GameCore::Definitions::GetImprovementDefinitions()).push_back(std::move(row));
+}
+
+void terrain(const char* type, unsigned index) {
+    auto row = std::make_unique<GameCore::Definition::Terrain>();
+    row->SetTerrainType(type);
+    row->SetCollectionIndex(index);
+    const_cast<GameCore::Definition::TerrainCollection&>(
+        GameCore::Definitions::GetTerrainDefinitions()).push_back(std::move(row));
+}
+
+void resource_products() {
+    using namespace Simulation::Modifiers;
+    using GameCore::Utilities::MakeHash;
+    Simulation::Test::CityProductionFixture f;
+    constexpr std::array names{
+        "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_TYPE",
+        "EFFECT_ADJUST_IMPROVEMENT_PROPERTY",
+        "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT",
+        "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_GREAT_PERSON_CLASS_ON_RESOURCE",
+        "EFFECT_ADJUST_RESOURCE_YIELD_BY_COUNT",
+        "EFFECT_ADJUST_YIELD_BY_NUMBER_OF_RESOURCES",
+        "EFFECT_ADJUST_BUILDING_FEATURE_YIELD_CHANGE",
+        "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT",
+        "EFFECT_GRANT_FREE_RESOURCE_FROM_UNIT_PLOT",
+        "EFFECT_GRANT_FREE_RESOURCE_IN_CITY",
+        "EFFECT_GRANT_FREE_RESOURCE_VISIBILITY",
+        "EFFECT_GRANT_TOURISM_PER_EXCESS_LUXURIES",
+        "EFFECT_GRANT_YIELD_PER_EXCESS_LUXURIES",
+        "EFFECT_GRANT_YIELD_PER_FEATURE_IN_CITY",
+        "EFFECT_IMPROVEMENT_ADJACENCY",
+        "EFFECT_ADJUST_CITY_ALLOWED_INCOMING_REGIONAL_STACKING",
+        "EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_APPEAL",
+        "EFFECT_GRANT_IMPROVEMENT_ADJACENT_YIELDS",
+        "EFFECT_RIVER_ADJACENCY",
+        "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT",
+        "EFFECT_ADJUST_EXTRA_ACCUMALATION_TERRAIN",
+        "EFFECT_ADJUST_IMPROVEMENT_VALID_TERRAIN",
+        "EFFECT_ADJUST_PLAYER_BAN_RESOURCE",
+        "EFFECT_ADJUST_PLAYER_NO_CAP_RESOURCE",
+        "EFFECT_ADJUST_TERRAIN_YIELD_FROM_ADJACENT_IMPROVEMENTS",
+    };
+    ModifierRegistry registry;
+    for (auto it = names.rbegin(); it != names.rend(); ++it)
+        registry.rows.push_back({0, MakeHash(*it), 1});
+    RegisterEffects(registry, f.effects);
+    RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == names.size(), "one factory per resource, plot and yield product");
+    for (unsigned i = 0; i < names.size(); ++i) {
+        const auto& factory = registry.effects[i];
+        check(factory->type == MakeHash(names[i]), "resource, plot and yield startup order");
+        check(bool(factory->create(f.definition, f.owner)), names[i]);
+    }
+}
+
 void properties() {
     Property value{21, 0x1234567800000001ULL, 0x20000000, std::make_shared<PropertyMap>()};
     value.Set(-3);
@@ -64,7 +159,8 @@ void properties() {
     value.Clear();
     check(!value.type && !value.bits && !value.flags, "clear all variant fields");
 
-    Fixture f;
+    MapFixture f;
+    check(GameCore::Context::Globals::EditMap() == &f.active, "live map binding");
     auto& root = f.plot.EditDynamicProperties();
     check(&root == &f.plot.EditDynamicProperties() && root.empty(), "create plot map only once");
     const auto edit = [&] { return f.plot.EditDynamicProperties(improvement_properties); };
@@ -81,51 +177,50 @@ void properties() {
     check(f.plot.EditDynamicProperties(root_properties) != &root && root.contains(root_properties),
         "mutable keyed accessor always looks up the key");
 
-    GameEffects::Effects::AdjustImprovementProperty effect;
-    check(effect.Initialize({.amount_q8 = -1, .key = "Directions"})
-        && effect.key == directions && effect.amount == -1, "name hash and negative Q8 floor");
-    check(!effect.Apply({}) && !effect.Remove({&f.rules})
-        && !effect.Apply({&f.rules, [] { return Simulation::PlotCoord::Default(); }})
+    f.definition->arguments = {{"Amount", "-0.00390625"}, {"Key", "Directions"}};
+    auto effect = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustImprovementProperty>().Create(f.params);
+    f.definition->arguments.clear();
+    check(effect && !effect->Apply(f.owner, 0) && !effect->Remove(f.target, 0)
         && !root.contains(improvement_properties), "rejected targets allocate nothing");
+    f.target->location = f.p->location;
     f.plot.improvement = -1;
-    check(effect.Apply(f.target) && mask() == 0xffffffffu,
+    check(effect->Apply(f.target, 0) && mask() == 0xffffffffu,
         "owner pointer is sufficient without an improvement type");
-    check(effect.Remove(f.target) && mask() == 0
+    check(effect->Remove(f.target, 0) && mask() == 0
         && f.plot.GetDynamicProperties(improvement_properties).contains(directions), "zero is written, key retained");
-    check(effect.Remove(f.target) && mask() == 1, "subtract from current value");
+    check(effect->Remove(f.target, 0) && mask() == 1, "subtract from current value");
     (*edit())[directions].Set(low);
-    check(effect.Apply(f.target) && mask() == high, "property addition wraps");
+    check(effect->Apply(f.target, 0) && mask() == high, "property addition wraps");
     (*edit())[directions].flags = 0x20000000;
-    check(effect.Apply(f.target) && mask() == 0xffffffffu, "array read converts to zero");
-    check(effect.Initialize({}) && effect.key == 0xffffffffu && effect.amount == 0, "key defaults");
+    check(effect->Apply(f.target, 0) && mask() == 0xffffffffu, "array read converts to zero");
+    check(effect->Initialize(f.params) && effect->Apply(f.target, 0) && edit()->at(0xffffffffu).AsInt() == 0, "key defaults");
 }
 
 void adjacent_grant() {
-    Fixture f;
-    GameEffects::Effects::GrantImprovementAdjacentYields grant;
-    check(grant.Initialize({}) && grant.scaling_factor == 100, "default scaling factor");
-    check(!grant.Apply({}) && !grant.Remove({&f.rules})
-        && !grant.Remove({&f.rules, [] { return Simulation::PlotCoord::Default(); }})
+    MapFixture f;
+    using Grant = GameEffects::Effects::GrantImprovementAdjacentYields;
+    auto grant = Simulation::Test::CreateAmount<Grant>(f, nullptr);
+    check(!grant->Apply(f.target, 0) && !grant->Remove(f.target, 0)
         && !f.plot.properties, "missing subject and invalid location");
-    check(!grant.Apply({&f.rules, f.target.location, [] { return Property{}; }})
-        && f.plot.properties && f.plot.GetDynamicProperties(improvement_properties).empty(),
-        "map factory failure follows nested map creation");
-    check(grant.Remove(f.target) && f.plot.GetDynamicProperties(improvement_properties).empty(),
+    f.target->location = f.p->location;
+    f.plot.EditDynamicProperties()[improvement_properties].Set(3);
+    check(!grant->Apply(f.target, 0), "malformed property map rejected");
+    f.plot.EditDynamicProperties().erase(improvement_properties);
+    check(grant->Remove(f.target, 0) && f.plot.GetDynamicProperties(improvement_properties).empty(),
         "removal skips absent value");
 
-    f.rules.features.changes[f.index(0)] = {3, -3, high};
-    f.rules.features.changes[f.index(1)] = {3, -3, high};
-    f.rules.features.changes[f.index(5)] = {-1, 1, 0};
-    int lookups = 0;
-    f.target.location = [&] { ++lookups; return f.center.location; };
-    check(grant.Initialize({.scaling_factor_q8 = 50 * 256 + 255})
-        && grant.scaling_factor == 50 && grant.Apply(f.target) && lookups == 8,
+    f.yields.features.changes[f.index(0)] = {3, -3, high};
+    f.yields.features.changes[f.index(1)] = {3, -3, high};
+    f.yields.features.changes[f.index(5)] = {-1, 1, 0};
+    f.target->lookups = 0;
+    f.definition->arguments = {{"ScalingFactor", "50.99609375"}};
+    check(grant->Initialize(f.params) && grant->Apply(f.target, 0) && f.target->lookups == 8,
         "validate, resolve and enumerate all six directions");
     check(f.get(0) == 2 && f.get(1) == -2 && f.get(2) == high - 1,
         "64-bit product and signed truncation for each neighboring yield");
     const auto& properties = f.plot.GetDynamicProperties(improvement_properties);
     check(properties.at(yield_changes).AsMap()->size() == 3, "one key per yield");
-    f.rules.features.changes[f.index(0)][0] = 11;
+    f.yields.features.changes[f.index(0)][0] = 11;
     check(f.get(0) == 2, "stored grant does not track neighbor edits");
     f.plot.pillaged = true;
     check(f.get(0) == 0, "pillage hides stored grant");
@@ -134,37 +229,41 @@ void adjacent_grant() {
     f.defs.improvements[1].appeal_yield = food;
     f.defs.improvements[1].appeal_percent = 100;
     std::vector<Index> visited;
-    for (Index dir : {0, 3, 5}) f.rules.plots.at(f.index(dir)).improvement = 1;
-    f.rules.unowned_appeal = [&](const GameCore::Map::IInstance::Plot& neighbor) {
+    for (Index dir : {0, 3, 5}) f.yields.plots.at(f.index(dir)).improvement = 1;
+    f.yields.unowned_appeal = [&](const GameCore::Map::IInstance::Plot& neighbor) {
         check(f.get(0) == 2, "old grant readable throughout scan");
         visited.push_back(neighbor.index);
         return 0;
     };
-    check(grant.Initialize({}) && grant.Apply(f.target)
+    f.definition->arguments.clear();
+    check(grant->Initialize(f.params) && grant->Apply(f.target, 0)
         && visited == std::vector<Index>{f.index(0), f.index(3), f.index(5)}
         && f.get(0) == 13 && f.get(1) == -5 && f.get(2) == -2,
         "ordered rescan replaces map and wraps accumulated values");
-    check(grant.Remove(f.target) && f.get(0) == 0 && properties.at(yield_changes).type == 0
-        && !properties.at(yield_changes).entries && grant.Remove(f.target),
+    check(grant->Remove(f.target, 0) && f.get(0) == 0 && properties.at(yield_changes).type == 0
+        && !properties.at(yield_changes).entries && grant->Remove(f.target, 0),
         "removal clears the value without erasing the key");
 
-    Fixture edge;
-    edge.defs.yields = {{food}, {food}};
-    edge.rules.features.fallback = {1, 2};
-    const auto& location = *edge.map.GetPlot(0, 0);
-    auto& plot = edge.rules.plots.at(location.index);
+    f.defs.yields = {{food}, {food}};
+    auto& rows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    rows.clear();
+    Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_FOOD"});
+    f.yields.features.fallback = {1, 2};
+    const auto& location = *f.map.GetPlot(0, 0);
+    auto& plot = f.yields.plots.at(location.index);
     plot.improvement = 0;
-    check(grant.Apply({&edge.rules, [&] { return location.location; }})
+    f.target->location = location.location;
+    check(grant->Apply(f.target, 0)
         && plot.GetDynamicProperties(improvement_properties).at(yield_changes).AsMap()->at(food).AsInt() == 12,
         "edge skips two missing plots and accumulates duplicate definition hashes");
 }
 
 void city_yields() {
     Fixture f;
-    auto& city = f.rules.cities.front();
     GameCore::Player::Religion religion{0};
     GameCore::City::Instance record{{0, 7}, religion};
-    city.buildings = &record.buildings;
+    auto& city = record.plot_state;
+    f.rules.cities.front().buildings = &record.buildings;
     record.plot_state.per_flood.resize(3);
     record.ChangeYieldPerFlood(GameCore::YieldTypes(-1), high);
     record.ChangeYieldPerFlood(GameCore::YieldTypes(3), 1);
@@ -180,14 +279,20 @@ void city_yields() {
     neighbor.improvement = 1;
     neighbor.owner = 0;
     neighbor.pillaged = true;
-    GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements adjacent;
-    check(adjacent.Initialize({.amount_q8 = 3 * 256, .yield = 1, .terrain = 0, .improvement = 1})
-        && adjacent.Apply(city) && f.get(1) == 7, "terrain bonus on a pillaged neighbor");
-    GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement classes;
-    check(classes.Initialize({.amount_q8 = 4 * 256, .yield = 1, .improvement = 0})
-        && classes.Apply(city) && f.get(1) == 15, "two terrain classes");
-    check(adjacent.Remove(city) && f.get(1) == 12 && flood->Remove(&record) && f.get(1) == 8
-        && classes.Remove(city) && f.get(1) == 0, "removal changes live plot calculations");
+    terrain("TERRAIN_GRASS", 0);
+    add_improvement("IMPROVEMENT_FARM", 0);
+    add_improvement("IMPROVEMENT_MINE", 1);
+    args.definition->arguments = {{"TerrainType", "TERRAIN_GRASS"}, {"ImprovementType", "IMPROVEMENT_MINE"},
+        {"Amount", "3"}, {"YieldType", "YIELD_PRODUCTION"}};
+    using Adjacent = GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements;
+    auto adjacent = std::static_pointer_cast<Adjacent>(GameEffects::Factories::EffectFactory<Adjacent>().Create(args.params));
+    check(adjacent && adjacent->Apply(&record) && f.get(1) == 7, "terrain bonus on a pillaged neighbor");
+    args.definition->arguments = {{"ImprovementType", "IMPROVEMENT_FARM"}, {"Amount", "4"}, {"YieldType", "YIELD_PRODUCTION"}};
+    using Classes = GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement;
+    auto classes = std::static_pointer_cast<Classes>(GameEffects::Factories::EffectFactory<Classes>().Create(args.params));
+    check(classes && classes->Apply(&record) && f.get(1) == 15, "two terrain classes");
+    check(adjacent->Remove(&record) && f.get(1) == 12 && flood->Remove(&record) && f.get(1) == 8
+        && classes->Remove(&record) && f.get(1) == 0, "removal changes live plot calculations");
     city.AddCityTerrainModifier(0, -1, 1, 5);
     city.AddCityTerrainModifier(0, 0, 1, 0);
     city.AddCityTerrainModifier(0, 0, 1, -1);
@@ -208,7 +313,7 @@ void city_yields() {
     city.AddYieldPerTerrainClassCitiesImprovement(2, 1, -4);
     city.AddYieldPerTerrainClassCitiesImprovement(1, 0, 3);
     city.RemoveYieldPerTerrainClassCitiesImprovement(-1, 1, 0);
-    check(city.class_modifiers.size() == 3 && classes.Remove(city)
+    check(city.class_modifiers.size() == 3 && classes->Remove(&record)
         && city.class_modifiers.size() == 1 && city.class_modifiers[0].change.amount == 0,
         "class effect negates its amount and truncates on a lone amount match");
     city.RemoveYieldPerTerrainClassCitiesImprovement(2, 5, 99);
@@ -224,14 +329,34 @@ void person_resource() {
     GreatPeople people{{{1, 0}, {1, 1}, {1, 0}}};
     f.rules.great_people = &people;
     auto& p = f.player;
+    Simulation::Test::PlayerAmountFixture live;
+    GameCore::Game::GreatPeople manager;
+    Simulation::GreatPeople::Player owner{.id = 0, .plot_player = &p};
+    GameCore::Player::GreatPeoplePoints points(manager, &owner);
+    live.upkeep.great_people.emplace(points, f.defs.types);
+
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(-1, 1, 0, 3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, -1, 0, 3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, -1, 3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 0, 0);
     check(p.resource_modifiers.size() == 1, "invalid references rejected, zero is stored");
-    GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource effect;
-    check(effect.Initialize({.amount_q8 = 3 * 256, .yield = 2, .person_class = 1, .resource = 0})
-        && effect.Apply(p) && f.get(2) == 6 && effect.Remove(p) && f.get(2) == 12,
+    Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    auto merchant = std::make_unique<GameCore::Definition::GreatPersonClass>();
+    merchant->SetGreatPersonClassType("GREAT_PERSON_CLASS_MERCHANT");
+    merchant->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::GreatPersonClassCollection&>(
+        GameCore::Definitions::GetGreatPersonClassDefinitions()).push_back(std::move(merchant));
+    auto silk = std::make_unique<GameCore::Definition::Resource>();
+    silk->SetResourceType("RESOURCE_SILK");
+    silk->collection_index = 0;
+    const_cast<GameCore::Definition::ResourceCollection&>(
+        GameCore::Definitions::GetResourceDefinitions()).push_back(std::move(silk));
+    live.definition->arguments = {{"GreatPersonClassType", "GREAT_PERSON_CLASS_MERCHANT"},
+        {"ResourceType", "RESOURCE_SILK"}, {"YieldType", "YIELD_GOLD"}, {"Amount", "3"}};
+    using Effect = GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource;
+    auto effect = GameEffects::Factories::EffectFactory<Effect>().Create(live.params);
+    check(effect && effect->Apply(live.recipient, 0) && f.get(2) == 6 &&
+          effect->Remove(live.recipient, 0) && f.get(2) == 12,
         "resource effect removal passes the same positive amount as application");
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 1, -3);
     p.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(2, 1, 0, -4);
@@ -331,23 +456,24 @@ void district_bonuses() {
         && int(rows.back().m_eYield) == -1 && rows.back().m_iTilesRequired == 1 && !rows.back().m_iAmount
         && rows.back().m_szDescription.IsEmpty() && fractional.Remove(&f.city) && rows.empty(), "default adjacency arguments");
 
-    Arguments args{.amount_q8 = 5 * 256 + 1, .yield = 2, .improvement = 1,
-        .tiles_required_q8 = 2 * 256 + 255, .district = 1};
-    args.description = "LOC_ADJACENCY_DESCRIPTION_TEST";
+    add_improvement("IMPROVEMENT_MINE", 1);
+    f.definition->arguments = {{"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"},
+        {"Amount", "5.00390625"}, {"ImprovementType", "IMPROVEMENT_MINE"}, {"TilesRequired", "2.99609375"},
+        {"Description", "LOC_ADJACENCY_DESCRIPTION_TEST"}};
     f.plot.river = true;
     f.other(4).improvement = 1;
-    auto* city = &f.city;
-    GameEffects::Effects::RiverAdjacency river;
-    GameEffects::Effects::ImprovementAdjacency improvement;
-    check(river.Initialize(args) && river.Apply(city) && total() == 5
+    auto river = GameEffects::Factories::EffectFactory<GameEffects::Effects::RiverAdjacency>().Create(f.params);
+    auto mine = GameEffects::Factories::EffectFactory<GameEffects::Effects::ImprovementAdjacency>().Create(f.params);
+    f.definition->arguments.clear();
+    check(river && river->Apply(subject, 0) && total() == 5
         && rows.back().m_iTilesRequired == 1, "river always uses one tile");
-    check(improvement.Initialize(args) && improvement.Apply(city) && total() == 7
-        && rows.size() == 2 && rows[0].m_szDescription == args.description.c_str()
-        && rows[1].m_szDescription == args.description.c_str(), "one matching improvement");
-    args.amount_q8 = 7 * 256;
-    args.tiles_required_q8 = 256;
-    check(improvement.Initialize(args) && improvement.Apply(city) && total() == 14
-        && improvement.Remove(city) && total() == 5 && river.Remove(city) && total() == 0
+    check(mine && mine->Apply(subject, 0) && total() == 7
+        && rows.size() == 2 && rows[0].m_szDescription == "LOC_ADJACENCY_DESCRIPTION_TEST"
+        && rows[1].m_szDescription == "LOC_ADJACENCY_DESCRIPTION_TEST", "one matching improvement");
+    f.definition->arguments = {{"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"},
+        {"Amount", "7"}, {"ImprovementType", "IMPROVEMENT_MINE"}};
+    check(mine->Initialize(f.params) && mine->Apply(subject, 0) && total() == 14
+        && mine->Remove(subject, 0) && total() == 5 && river->Remove(subject, 0) && total() == 0
         && rows.empty(), "remove every matching improvement bonus");
 }
 
@@ -415,21 +541,23 @@ void stock(const char* path) {
 }
 
 void permissions() {
-    CityState city{{0, 7}};
+    auto live = std::make_unique<Simulation::Test::CityProductionFixture>();
+    auto& city = live->city.plot_state;
     city.AddCityValidTerrainImprovement(-1, 2);
     city.AddCityValidTerrainImprovement(3, -1);
     city.AddCityValidTerrainImprovement(3, 4);
     city.RemoveCityValidTerrainImprovement(-1, 4);
     check(city.valid_terrains.size() == 1 && city.HasCityValidTerrainImprovement(3, 4)
         && !city.HasCityValidTerrainImprovement(4, 3), "valid terrain guards and key order");
-    GameEffects::Effects::AdjustImprovementValidTerrain terrain;
-    check(terrain.Initialize({.terrain = 5, .improvement = 1}) && terrain.Apply(city)
-        && city.HasCityValidTerrainImprovement(1, 5), "terrain permission applied");
+    terrain("TERRAIN_GRASS", 5);
+    add_improvement("IMPROVEMENT_MINE", 1);
+    live->definition->arguments = {{"TerrainType", "TERRAIN_GRASS"}, {"ImprovementType", "IMPROVEMENT_MINE"}};
+    auto effect = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustImprovementValidTerrain>().Create(live->params);
+    check(effect && effect->Apply(live->subject, 0) && city.HasCityValidTerrainImprovement(1, 5), "terrain permission applied");
     city.AddCityValidTerrainImprovement(2, 6);
-    check(terrain.Remove(city) && city.valid_terrains.size() == 1, "terrain permission truncates");
+    check(effect->Remove(live->subject, 0) && city.valid_terrains.size() == 1, "terrain permission truncates");
     city.RemoveCityValidTerrainImprovement(9, 4);
     check(city.valid_terrains.empty(), "terrain alone matches");
-    auto live = std::make_unique<Simulation::Test::CityProductionFixture>();
     auto& owner = live->city;
     using GameCore::ImprovementTypes;
     for (int id : {-1, 2, 3, 2}) owner.AddCityAllowedImprovement(ImprovementTypes(id));
@@ -446,6 +574,7 @@ void permissions() {
 int main(int argc, char** argv) {
     try {
         if (argc == 2) stock(argv[1]);
+        resource_products();
         properties();
         adjacent_grant();
         city_yields();
@@ -457,20 +586,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-
-// XP2 test 0x25ef540 AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement
-
-// XP2 test 0x2490b80 AdjustImprovementProperty::AdjustImprovementProperty
-
-// XP2 test 0x25f7930 AdjustImprovementValidTerrain::AdjustImprovementValidTerrain
-
-// XP2 test 0x24a50b0 AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource
-
-// XP2 test 0x260d7e0 AdjustTerrainYieldFromAdjacentImprovements::AdjustTerrainYieldFromAdjacentImprovements
-
-// XP2 test 0x25a14b0 GrantImprovementAdjacentYields::GrantImprovementAdjacentYields
-
-// XP2 test 0x24f4630 ImprovementAdjacency::ImprovementAdjacency
-
-// XP2 test 0x25a2fd0 RiverAdjacency::RiverAdjacency

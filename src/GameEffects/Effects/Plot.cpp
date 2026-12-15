@@ -1,18 +1,19 @@
 #include "GameEffects/Effects/Plot.hpp"
-#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
-#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/Improvement.hpp"
-#include "GameEffects/TypeInfo.hpp"
-#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/City/Founding.hpp"
+#include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
-#include "GameEffects/Effects/Player.hpp"
+#include "GameEffects/ObjectInterfaces.hpp"
+#include "GameEffects/TypeInfo.hpp"
 
 #include <algorithm>
 
@@ -78,7 +79,9 @@ void CityState::RemoveCityValidTerrainImprovement(Index improvement, Index terra
 
 // Linux XP2 RVA 0x28982f0
 bool CityState::HasCityValidTerrainImprovement(Index improvement, Index terrain) const {
-    return std::ranges::any_of(valid_terrains, [&](const ValidTerrain& row) {
+    const auto& rows = buildings && buildings->parent
+        ? buildings->GetCity().plot_state.valid_terrains : valid_terrains;
+    return std::ranges::any_of(rows, [&](const ValidTerrain& row) {
         return row.terrain == terrain && row.improvement == improvement;
     });
 }
@@ -101,17 +104,26 @@ void Player::ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
 namespace PlotEffects {
 namespace {
 
-PlotYield::Plot* resolve(const PlotTarget& target) {
-    if (target.rules && target.location && target.location().IsValid()) {
-        if (const auto* plot = target.rules->map.GetPlot(target.location())) {
-            return &target.rules->plots.at(plot->index);
-        }
-    }
-    return nullptr;
+using namespace PlotYield;
+
+struct Target {
+    GameEffects::IPlotInterface* subject{};
+    GameCore::Map::Improvement::Yields* rules{};
+    Plot* plot{};
+};
+
+Target resolve(const GameEffects::ModifierObjectReference& object) {
+    auto* subject = object ? object->QueryInterface<GameEffects::IPlotInterface>() : nullptr;
+    auto* map = GameCore::Context::Globals::EditMap();
+    if (!subject || !map || !subject->GetPlotLocation().IsValid()) return {};
+    auto& rules = map->GetImprovementYields();
+    const auto* plot = rules.map.GetPlot(subject->GetPlotLocation());
+    if (!plot) return {};
+    return {subject, &rules, &rules.plots.at(plot->index)};
 }
 
-bool adjust(const PlotTarget& target, Hash key, Index amount) {
-    auto* plot = resolve(target);
+bool adjust(const GameEffects::ModifierObjectReference& object, Hash key, Index amount) {
+    auto* plot = resolve(object).plot;
     if (!plot) return false;
     const auto* value = plot->GetDynamicProperties(PlotYield::improvement_properties).FindVariant(key);
     const auto previous = value ? value->AsInt() : 0;
@@ -152,47 +164,54 @@ bool Instance::GetCityAllowedImprovement(ImprovementTypes improvement) const {
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x2490b80
+AdjustImprovementProperty::AdjustImprovementProperty() = default;
+
 // Linux XP2 RVA 0x234d830
-bool AdjustImprovementProperty::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    key = GameCore::Utilities::MakeHash(args.key.c_str());
+bool AdjustImprovementProperty::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x234d920
-bool AdjustImprovementProperty::Apply(const Simulation::PlotEffects::PlotTarget& target) const {
-    return Simulation::PlotEffects::adjust(target, key, amount);
+bool AdjustImprovementProperty::Apply(const ModifierObjectReference& object, int) {
+    return Simulation::PlotEffects::adjust(object, m_Key, m_Amount);
 }
 
 // Linux XP2 RVA 0x234da10
-bool AdjustImprovementProperty::Remove(const Simulation::PlotEffects::PlotTarget& target) const {
-    return Simulation::PlotEffects::adjust(target, key, Simulation::negate_amount(amount));
+bool AdjustImprovementProperty::Remove(const ModifierObjectReference& object, int) {
+    return Simulation::PlotEffects::adjust(object, m_Key, Simulation::negate_amount(m_Amount));
 }
 
+// Linux XP2 RVA 0x25a14b0
+GrantImprovementAdjacentYields::GrantImprovementAdjacentYields() = default;
+
 // Linux XP2 RVA 0x23ae210
-bool GrantImprovementAdjacentYields::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    scaling_factor = Simulation::PlayerEffects::AsInt(args.scaling_factor_q8);
+bool GrantImprovementAdjacentYields::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iScalingFactor = GameCore::FixedPoint::AsInt(args.GetNumericValue("ScalingFactor", 100 * 256));
     return true;
 }
 
 // Linux XP2 RVA 0x23ae2a0
-bool GrantImprovementAdjacentYields::Apply(const Simulation::PlotEffects::PlotTarget& target) const {
-    auto* plot = Simulation::PlotEffects::resolve(target);
+bool GrantImprovementAdjacentYields::Apply(const ModifierObjectReference& object, int) {
+    const auto target = Simulation::PlotEffects::resolve(object);
+    auto* plot = target.plot;
     if (!plot || !plot->EditDynamicProperties(Simulation::PlotYield::improvement_properties)) return false;
-    Simulation::PlotEffects::Property changes = target.create_map ? target.create_map()
-        : Simulation::PlotEffects::Property{.type = 10, .entries = std::make_shared<Simulation::PlotYield::PropertyMap>()};
-    if ((changes.type != 10 && changes.type != 22) || !changes.entries) return false;
+    Simulation::PlotYield::Property changes{.type = 10, .entries = std::make_shared<Simulation::PlotYield::PropertyMap>()};
     const auto& rules = *target.rules;
-    for (Simulation::PlotEffects::Index direction = 0; direction < 6; ++direction) {
-        const auto* neighbor = rules.map.GetAdjacentPlot(target.location(), direction);
+    for (int direction = 0; direction < 6; ++direction) {
+        const auto* neighbor = rules.map.GetAdjacentPlot(target.subject->GetPlotLocation(), direction);
         if (!neighbor) continue;
-        for (Simulation::PlotEffects::Index yield = 0; static_cast<Simulation::PlotEffects::Hash>(yield) < rules.defs.yields.size(); ++yield) {
-            const auto hash = rules.defs.yields[yield].hash;
+        for (const auto& yield : GameCore::Definitions::GetYieldDefinitions()) {
+            const auto hash = yield->GetYieldTypeHash();
             const auto found = changes.entries->find(hash);
             const auto previous = found == changes.entries->end() ? 0 : found->second.AsInt();
-            const auto value = rules.GetPlotYield(*neighbor, yield);
-            const auto delta = std::int64_t{value} * scaling_factor / 100;
-            (*changes.entries)[hash].Set(static_cast<Simulation::PlotEffects::Index>(previous + delta));
+            const auto value = rules.GetPlotYield(*neighbor, int(yield->GetCollectionIndex()));
+            const auto delta = std::int64_t{value} * m_iScalingFactor / 100;
+            (*changes.entries)[hash].Set(int(previous + delta));
         }
     }
     // Commit only after the entire scan. Neighbor queries can still see the old grant.
@@ -203,8 +222,8 @@ bool GrantImprovementAdjacentYields::Apply(const Simulation::PlotEffects::PlotTa
 }
 
 // Linux XP2 RVA 0x23ae500
-bool GrantImprovementAdjacentYields::Remove(const Simulation::PlotEffects::PlotTarget& target) const {
-    auto* plot = Simulation::PlotEffects::resolve(target);
+bool GrantImprovementAdjacentYields::Remove(const ModifierObjectReference& object, int) {
+    auto* plot = Simulation::PlotEffects::resolve(object).plot;
     if (!plot) return false;
     auto* properties = plot->EditDynamicProperties(Simulation::PlotYield::improvement_properties);
     if (!properties) return false;
@@ -236,85 +255,129 @@ bool AdjustCityYieldPerFlood::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x260d7e0
+AdjustTerrainYieldFromAdjacentImprovements::AdjustTerrainYieldFromAdjacentImprovements() = default;
+
 // Linux XP2 RVA 0x23d6e30
-bool AdjustTerrainYieldFromAdjacentImprovements::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    terrain = args.terrain;
-    improvement = args.improvement;
-    yield = args.yield;
+bool AdjustTerrainYieldFromAdjacentImprovements::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_Improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6f60
-bool AdjustTerrainYieldFromAdjacentImprovements::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddCityTerrainModifier(terrain, improvement, yield, amount);
+bool AdjustTerrainYieldFromAdjacentImprovements::Apply(CityReference city) {
+    if (int(m_Improvement) != -1 && m_Amount > 0)
+        city->MarkEdited(&city->plot_state.terrain_modifiers);
+    city->plot_state.AddCityTerrainModifier(int(m_Terrain), int(m_Improvement), int(m_Yield), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6f80
-bool AdjustTerrainYieldFromAdjacentImprovements::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveCityTerrainModifier(terrain, improvement, yield, amount);
+bool AdjustTerrainYieldFromAdjacentImprovements::Remove(CityReference city) {
+    if (int(m_Improvement) != -1 && m_Amount > 0)
+        city->MarkEdited(&city->plot_state.terrain_modifiers);
+    city->plot_state.RemoveCityTerrainModifier(int(m_Terrain), int(m_Improvement), int(m_Yield), m_Amount);
     return true;
 }
 
+// Linux XP2 RVA 0x25ef540
+AdjustCityYieldPerTerrainClassCitiesImprovement::AdjustCityYieldPerTerrainClassCitiesImprovement() = default;
+
 // Linux XP2 RVA 0x23cf950
-bool AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
-    improvement = args.improvement;
+bool AdjustCityYieldPerTerrainClassCitiesImprovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23cfa40
-bool AdjustCityYieldPerTerrainClassCitiesImprovement::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddYieldPerTerrainClassCitiesImprovement(yield, improvement, amount);
+bool AdjustCityYieldPerTerrainClassCitiesImprovement::Apply(CityReference city) {
+    if (int(m_Yield) != -1 && int(m_Improvement) != -1)
+        city->MarkEdited(&city->plot_state.class_modifiers);
+    city->plot_state.AddYieldPerTerrainClassCitiesImprovement(int(m_Yield), int(m_Improvement), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cfa60
-bool AdjustCityYieldPerTerrainClassCitiesImprovement::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveYieldPerTerrainClassCitiesImprovement(yield, improvement, Simulation::negate_amount(amount));
+bool AdjustCityYieldPerTerrainClassCitiesImprovement::Remove(CityReference city) {
+    if (int(m_Yield) != -1 && int(m_Improvement) != -1)
+        city->MarkEdited(&city->plot_state.class_modifiers);
+    city->plot_state.RemoveYieldPerTerrainClassCitiesImprovement(int(m_Yield), int(m_Improvement), Simulation::negate_amount(m_Amount));
     return true;
 }
 
+// Linux XP2 RVA 0x24a50b0
+AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource() = default;
+
 // Linux XP2 RVA 0x2352660
-bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    person_class = args.person_class;
-    resource = args.resource;
-    yield = args.yield;
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_GreatPersonClass = GameCore::GreatPersonClassTypes(
+        args.GetDefinitionIndex("GreatPersonClassType", GameCore::Definitions::GetGreatPersonClassDefinitions(), UINT32_MAX));
+    m_Resource = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2352790
-bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply(Simulation::PlotYield::Player& player) const {
-    player.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(yield, person_class, resource, amount);
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Apply(PlayerReference player) {
+    auto* points = player->EditGreatPeoplePoints();
+    if (!points || !points->GetPlayer() || !points->EditPlayer().plot_player) return false;
+    points->EditPlayer().plot_player->ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
+        int(m_Yield), int(m_GreatPersonClass), int(m_Resource), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23527c0
-bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove(Simulation::PlotYield::Player& player) const {
-    // 0x23527d5 reloads the same signed amount as Apply.
-    player.ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(yield, person_class, resource, amount);
+bool AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Remove(PlayerReference player) {
+    // XP2 reloads the same signed amount on removal.
+    auto* points = player->EditGreatPeoplePoints();
+    if (!points || !points->GetPlayer() || !points->EditPlayer().plot_player) return false;
+    points->EditPlayer().plot_player->ChangeChangeYieldChangePerEarnedGreatPersonClassOnResource(
+        int(m_Yield), int(m_GreatPersonClass), int(m_Resource), m_Amount);
     return true;
 }
 
+// Linux XP2 RVA 0x25f7930
+AdjustImprovementValidTerrain::AdjustImprovementValidTerrain() = default;
+
 // Linux XP2 RVA 0x23d1bf0
-bool AdjustImprovementValidTerrain::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    improvement = args.improvement;
-    terrain = args.terrain;
+bool AdjustImprovementValidTerrain::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ImprovementType = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_TerrainType = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1ca0
-bool AdjustImprovementValidTerrain::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddCityValidTerrainImprovement(improvement, terrain);
+bool AdjustImprovementValidTerrain::Apply(CityReference city) {
+    if (int(m_ImprovementType) != -1 && int(m_TerrainType) != -1)
+        city->MarkEdited(&city->plot_state.valid_terrains);
+    city->plot_state.AddCityValidTerrainImprovement(int(m_ImprovementType), int(m_TerrainType));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1cc0
-bool AdjustImprovementValidTerrain::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveCityValidTerrainImprovement(improvement, terrain);
+bool AdjustImprovementValidTerrain::Remove(CityReference city) {
+    if (int(m_ImprovementType) != -1 && int(m_TerrainType) != -1)
+        city->MarkEdited(&city->plot_state.valid_terrains);
+    city->plot_state.RemoveCityValidTerrainImprovement(int(m_ImprovementType), int(m_TerrainType));
     return true;
 }
 
@@ -338,14 +401,21 @@ bool AdjustCityAllowedImprovement::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x24f4630
+ImprovementAdjacency::ImprovementAdjacency() = default;
+
 // Linux XP2 RVA 0x236f6b0
-bool ImprovementAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    m_TilesRequired = GameCore::FixedPoint::AsInt(args.tiles_required_q8);
-    m_Amount = GameCore::FixedPoint::AsInt(args.amount_q8);
-    m_Description = args.description.c_str();
-    m_Improvement = GameCore::ImprovementTypes(args.improvement);
-    m_District = GameCore::DistrictTypes(args.district);
-    m_Yield = GameCore::YieldTypes(args.yield);
+bool ImprovementAdjacency::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = GameCore::FixedPoint::AsInt(args.GetNumericValue("TilesRequired", 256));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_Improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
@@ -421,12 +491,18 @@ bool FeatureAdjacency::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x25a2fd0
+RiverAdjacency::RiverAdjacency() = default;
+
 // Linux XP2 RVA 0x23af010
-bool RiverAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    m_Amount = GameCore::FixedPoint::AsInt(args.amount_q8);
-    m_Description = args.description.c_str();
-    m_District = GameCore::DistrictTypes(args.district);
-    m_Yield = GameCore::YieldTypes(args.yield);
+bool RiverAdjacency::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
@@ -494,41 +570,11 @@ const char* AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeName() { ret
 // Linux XP2 RVA 0x23cf940
 void AdjustCityYieldPerTerrainClassCitiesImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25ef540
-void AdjustCityYieldPerTerrainClassCitiesImprovement::Construct() {
-    /* XP2 assembly
-    0x25ef540: push   rbx
-    0x25ef541: mov    rbx,rdi
-    0x25ef544: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25ef549: mov    rax,QWORD PTR [rip+0x151be00]        # 3b0b350 <vtable for GameEffects::Effects::AdjustCityYieldPerTerrainClassCitiesImprovement+0xb1f78>
-    0x25ef550: add    rax,0x10
-    0x25ef554: mov    QWORD PTR [rbx],rax
-    0x25ef557: pop    rbx
-    0x25ef558: ret
-    */
-    ::xp2::unimplemented(0x25ef540);
-}
-
 // Linux XP2 RVA 0x234d810
 const char* AdjustImprovementProperty::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_PROPERTY"; }
 
 // Linux XP2 RVA 0x234d820
 void AdjustImprovementProperty::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2490b80
-void AdjustImprovementProperty::Construct() {
-    /* XP2 assembly
-    0x2490b80: push   rbx
-    0x2490b81: mov    rbx,rdi
-    0x2490b84: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2490b89: mov    rax,QWORD PTR [rip+0x1685448]        # 3b15fd8 <vtable for GameEffects::Effects::AdjustImprovementProperty+0xd7cd0>
-    0x2490b90: add    rax,0x10
-    0x2490b94: mov    QWORD PTR [rbx],rax
-    0x2490b97: pop    rbx
-    0x2490b98: ret
-    */
-    ::xp2::unimplemented(0x2490b80);
-}
 
 // Linux XP2 RVA 0x23d1bd0
 const char* AdjustImprovementValidTerrain::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_VALID_TERRAIN"; }
@@ -536,62 +582,17 @@ const char* AdjustImprovementValidTerrain::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d1be0
 void AdjustImprovementValidTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25f7930
-void AdjustImprovementValidTerrain::Construct() {
-    /* XP2 assembly
-    0x25f7930: push   rbx
-    0x25f7931: mov    rbx,rdi
-    0x25f7934: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25f7939: mov    rax,QWORD PTR [rip+0x151ca18]        # 3b14358 <vtable for GameEffects::Effects::AdjustImprovementValidTerrain+0xba090>
-    0x25f7940: add    rax,0x10
-    0x25f7944: mov    QWORD PTR [rbx],rax
-    0x25f7947: pop    rbx
-    0x25f7948: ret
-    */
-    ::xp2::unimplemented(0x25f7930);
-}
-
 // Linux XP2 RVA 0x2352640
 const char* AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_GREAT_PERSON_CLASS_ON_RESOURCE"; }
 
 // Linux XP2 RVA 0x2352650
 void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24a50b0
-void AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource::Construct() {
-    /* XP2 assembly
-    0x24a50b0: push   rbx
-    0x24a50b1: mov    rbx,rdi
-    0x24a50b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a50b9: mov    rax,QWORD PTR [rip+0x166e170]        # 3b13230 <vtable for GameEffects::Effects::AdjustPlayerYieldChangePerEarnedGreatPersonClassOnResource+0xd2a68>
-    0x24a50c0: add    rax,0x10
-    0x24a50c4: mov    QWORD PTR [rbx],rax
-    0x24a50c7: pop    rbx
-    0x24a50c8: ret
-    */
-    ::xp2::unimplemented(0x24a50b0);
-}
-
 // Linux XP2 RVA 0x23d6e10
 const char* AdjustTerrainYieldFromAdjacentImprovements::GetTypeName() { return "EFFECT_ADJUST_TERRAIN_YIELD_FROM_ADJACENT_IMPROVEMENTS"; }
 
 // Linux XP2 RVA 0x23d6e20
 void AdjustTerrainYieldFromAdjacentImprovements::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x260d7e0
-void AdjustTerrainYieldFromAdjacentImprovements::Construct() {
-    /* XP2 assembly
-    0x260d7e0: push   rbx
-    0x260d7e1: mov    rbx,rdi
-    0x260d7e4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x260d7e9: mov    rax,QWORD PTR [rip+0x1500ee8]        # 3b0e6d8 <vtable for GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements+0xb1b50>
-    0x260d7f0: add    rax,0x10
-    0x260d7f4: mov    QWORD PTR [rbx],rax
-    0x260d7f7: pop    rbx
-    0x260d7f8: ret
-    */
-    ::xp2::unimplemented(0x260d7e0);
-}
 
 // Linux XP2 RVA 0x23ad3a0
 const char* DistrictAdjacency::GetTypeName() { return "EFFECT_DISTRICT_ADJACENCY"; }
@@ -626,52 +627,11 @@ const char* GrantImprovementAdjacentYields::GetTypeName() { return "EFFECT_GRANT
 // Linux XP2 RVA 0x23ae200
 void GrantImprovementAdjacentYields::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25a14b0
-void GrantImprovementAdjacentYields::Construct() {
-    /* XP2 assembly
-    0x25a14b0: push   rbx
-    0x25a14b1: mov    rbx,rdi
-    0x25a14b4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25a14b9: mov    rax,QWORD PTR [rip+0x1575948]        # 3b16e08 <vtable for GameEffects::Effects::GrantImprovementAdjacentYields+0xc1a00>
-    0x25a14c0: add    rax,0x10
-    0x25a14c4: mov    QWORD PTR [rbx],rax
-    0x25a14c7: pop    rbx
-    0x25a14c8: ret
-    */
-    ::xp2::unimplemented(0x25a14b0);
-}
-
 // Linux XP2 RVA 0x236f690
 const char* ImprovementAdjacency::GetTypeName() { return "EFFECT_IMPROVEMENT_ADJACENCY"; }
 
 // Linux XP2 RVA 0x236f6a0
 void ImprovementAdjacency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f4630
-void ImprovementAdjacency::Construct() {
-    /* XP2 assembly
-    0x24f4630: push   r14
-    0x24f4632: push   rbx
-    0x24f4633: push   rax
-    0x24f4634: mov    rbx,rdi
-    0x24f4637: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24f463c: mov    rax,QWORD PTR [rip+0x1611afd]        # 3b06140 <vtable for GameEffects::Effects::ImprovementAdjacency+0xbc458>
-    0x24f4643: add    rax,0x10
-    0x24f4647: mov    QWORD PTR [rbx],rax
-    0x24f464a: lea    rdi,[rbx+0x20]
-    0x24f464e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x24f4653: add    rsp,0x8
-    0x24f4657: pop    rbx
-    0x24f4658: pop    r14
-    0x24f465a: ret
-    0x24f465b: mov    r14,rax
-    0x24f465e: mov    rdi,rbx
-    0x24f4661: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24f4666: mov    rdi,r14
-    0x24f4669: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x24f4630);
-}
 
 // Linux XP2 RVA 0x23aef40
 const char* RiverAdjacency::GetTypeName() { return "EFFECT_RIVER_ADJACENCY"; }
@@ -692,32 +652,6 @@ void RiverAdjacency::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
-}
-
-// XP2 pending 0x25a2fd0
-void RiverAdjacency::Construct() {
-    /* XP2 assembly
-    0x25a2fd0: push   r14
-    0x25a2fd2: push   rbx
-    0x25a2fd3: push   rax
-    0x25a2fd4: mov    rbx,rdi
-    0x25a2fd7: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25a2fdc: mov    rax,QWORD PTR [rip+0x156c89d]        # 3b0f880 <vtable for GameEffects::Effects::RiverAdjacency+0xba168>
-    0x25a2fe3: add    rax,0x10
-    0x25a2fe7: mov    QWORD PTR [rbx],rax
-    0x25a2fea: lea    rdi,[rbx+0x18]
-    0x25a2fee: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x25a2ff3: add    rsp,0x8
-    0x25a2ff7: pop    rbx
-    0x25a2ff8: pop    r14
-    0x25a2ffa: ret
-    0x25a2ffb: mov    r14,rax
-    0x25a2ffe: mov    rdi,rbx
-    0x25a3001: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x25a3006: mov    rdi,r14
-    0x25a3009: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x25a2fd0);
 }
 
 // Linux XP2 RVA 0x23af240

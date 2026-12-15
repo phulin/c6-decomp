@@ -1,29 +1,24 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-
-#include "GameEffects/Effects/CityRewards.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434900
-struct GrantTourismPerExcessLuxuries final : Simulation::Modifiers::CityEffectAdapter {
-    explicit GrantTourismPerExcessLuxuries(Simulation::Modifiers::CityRewardBindings& data);
-    using Simulation::Modifiers::CityEffectAdapter::Apply;
-    using Simulation::Modifiers::CityEffectAdapter::Remove;
-    Simulation::Modifiers::CityRewardBindings& data;
-    Simulation::Modifiers::Id amount = 0;
+struct GrantTourismPerExcessLuxuries : CityEffect {
+    GrantTourismPerExcessLuxuries();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(GameCore::City::Instance&) override;
-    bool Remove(GameCore::City::Instance&) override;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
     bool SupportsRemove() const override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24efa30
-    static void Construct();
+private:
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

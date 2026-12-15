@@ -8,11 +8,10 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
-#include "GameEffects/Effects/Player.hpp"
 
 #include <stdexcept>
 
@@ -210,76 +209,90 @@ void change_free_extraction(GameCore::Player::Instance& player, ResourceTypes re
 
 } // namespace
 
-using PlayerEffects::AsInt;
-
-namespace {
-void grant_resource(GameCore::Player::Improvements& player, Id resource, Id amount) {
-    if (!player.stock) throw std::logic_error("missing grant resource account");
-    player.stock->ChangeFreeResources(resource, amount, player.effects);
-}
-} // namespace
-
-}
+} // namespace Simulation::ResourceModifiers
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x24e6590
+GrantFreeResourceFromUnitPlot::GrantFreeResourceFromUnitPlot() = default;
+
 // Linux XP2 RVA 0x236acc0
-bool GrantFreeResourceFromUnitPlot::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool GrantFreeResourceFromUnitPlot::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236ad40
-bool GrantFreeResourceFromUnitPlot::Apply(const GameCore::Unit::Instance& unit, GameCore::Map::Improvement::Builder& world) const {
-    const auto& rules = world.yields;
-    const Simulation::ResourceModifiers::Id owner = unit.GetOwner();
-    const auto* plot = unit.GetPlot(rules.map);
-    if (plot) {
-        const Simulation::ResourceModifiers::Id type = rules.GetVisibleResource(owner, Simulation::GrowthPlots::GetResourceType(rules.plots.at(plot->index)));
-        if (type != -1) Simulation::ResourceModifiers::grant_resource(world.players.at(owner), type, amount);
+bool GrantFreeResourceFromUnitPlot::Apply(UnitReference unit) {
+    auto& player = GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes(unit->GetOwner()));
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+    const auto& rules = map->GetImprovementYields();
+    if (const auto* plot = unit->GetPlot(rules.map)) {
+        const int resource = Simulation::GrowthPlots::GetResourceType(rules.plots.at(plot->index));
+        const int visible = rules.GetVisibleResource(player.GetID(), resource);
+        if (visible != -1)
+            player.EditResources()->ChangeFreeResources(visible, m_Amount, player.active_upkeep()->resource_effects);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x236adc0
-bool GrantFreeResourceFromUnitPlot::Remove() const { return false; }
+bool GrantFreeResourceFromUnitPlot::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236add0
 bool GrantFreeResourceFromUnitPlot::SupportsRemove() const { return false; }
 
+// Linux XP2 RVA 0x24e6af0
+GrantFreeResourceInCity::GrantFreeResourceInCity() = default;
+
 // Linux XP2 RVA 0x236ae00
-bool GrantFreeResourceInCity::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    resource = args.resource_type;
+bool GrantFreeResourceInCity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_ResourceType = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x236aec0
-bool GrantFreeResourceInCity::Apply(const GameCore::City::Instance& city, GameCore::Map::Improvement::Builder& world) const {
-    Simulation::ResourceModifiers::grant_resource(world.players.at(city.GetOwner()), resource, amount);
+bool GrantFreeResourceInCity::Apply(CityReference city) {
+    auto& player = GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes(city->GetOwner()));
+    player.EditResources()->ChangeFreeResources(int(m_ResourceType), m_Amount,
+        player.active_upkeep()->resource_effects);
     return true;
 }
 
 // Linux XP2 RVA 0x236aef0
-bool GrantFreeResourceInCity::Remove(const GameCore::City::Instance& city, GameCore::Map::Improvement::Builder& world) const {
-    Simulation::ResourceModifiers::grant_resource(world.players.at(city.GetOwner()), resource, Simulation::ResourceModifiers::negate(amount));
+bool GrantFreeResourceInCity::Remove(CityReference city) {
+    auto& player = GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes(city->GetOwner()));
+    player.EditResources()->ChangeFreeResources(int(m_ResourceType), Simulation::ResourceModifiers::negate(m_Amount),
+        player.active_upkeep()->resource_effects);
     return true;
 }
 
+// Linux XP2 RVA 0x24e7050
+GrantFreeResourceVisibility::GrantFreeResourceVisibility() = default;
+
 // Linux XP2 RVA 0x236af40
-bool GrantFreeResourceVisibility::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    resource = args.resource_type;
+bool GrantFreeResourceVisibility::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ResourceType = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x236afb0
-bool GrantFreeResourceVisibility::Apply(Simulation::ResourceReveal::Resources& player) const {
-    player.SetFreeResourceVisibility(resource);
+bool GrantFreeResourceVisibility::Apply(PlayerReference player) {
+    auto* upkeep = player->active_upkeep();
+    if (upkeep && upkeep->research_effects.resources)
+        upkeep->research_effects.resources->SetFreeResourceVisibility(int(m_ResourceType));
     return false;
 }
 
 // Linux XP2 RVA 0x236afd0
-bool GrantFreeResourceVisibility::Remove() const { return false; }
+bool GrantFreeResourceVisibility::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x236afe0
 bool GrantFreeResourceVisibility::SupportsRemove() const { return false; }
@@ -381,22 +394,27 @@ bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(CityReference city) {
     return true;
 }
 
+// Linux XP2 RVA 0x25f1ae0
+AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier() = default;
+
 // Linux XP2 RVA 0x23d01e0
-bool AdjustExtraAccumaltionTerrainModifier::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    terrain = args.terrain_type;
+bool AdjustExtraAccumaltionTerrainModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_TerrainType = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d02a0
-bool AdjustExtraAccumaltionTerrainModifier::Apply(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeExtraAccumulationTerrainModifier(terrain, amount);
+bool AdjustExtraAccumaltionTerrainModifier::Apply(CityReference city) {
+    city->EditResources().ChangeExtraAccumulationTerrainModifier(int(m_TerrainType), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d02c0
-bool AdjustExtraAccumaltionTerrainModifier::Remove(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeExtraAccumulationTerrainModifier(terrain, Simulation::ResourceModifiers::negate(amount));
+bool AdjustExtraAccumaltionTerrainModifier::Remove(CityReference city) {
+    city->EditResources().ChangeExtraAccumulationTerrainModifier(int(m_TerrainType), Simulation::ResourceModifiers::negate(m_Amount));
     return true;
 }
 
@@ -480,58 +498,89 @@ bool AdjustPlayerFreeResourceImportExtraction::Remove(PlayerReference player) {
     return true;
 }
 
+// Linux XP2 RVA 0x2495700
+AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport() = default;
+
 // Linux XP2 RVA 0x234e8a0
-bool AdjustPlayerFreeResourceImport::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    resource = args.resource_type;
+bool AdjustPlayerFreeResourceImport::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_ResourceType = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x234e960
-bool AdjustPlayerFreeResourceImport::Apply(Simulation::Deals::Player& player) const {
-    player.BeginImportResource(resource, amount);
+bool AdjustPlayerFreeResourceImport::Apply(PlayerReference player) {
+    auto* upkeep = player->active_upkeep();
+    if (!upkeep) return false;
+    if (upkeep->deals) {
+        auto& deals = *upkeep->deals;
+        deals.manager.GetContext().players.at(deals.player).BeginImportResource(int(m_ResourceType), m_Amount);
+    } else {
+        player->EditResources()->ChangeResourceAmount(int(m_ResourceType), Simulation::ResourceOwnership::Imported,
+            m_Amount, upkeep->resource_effects);
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x234e980
-bool AdjustPlayerFreeResourceImport::Remove(Simulation::Deals::Player& player) const {
-    player.EndImportResource(resource, amount);
+bool AdjustPlayerFreeResourceImport::Remove(PlayerReference player) {
+    auto* upkeep = player->active_upkeep();
+    if (!upkeep) return false;
+    if (upkeep->deals) {
+        auto& deals = *upkeep->deals;
+        deals.manager.GetContext().players.at(deals.player).EndImportResource(int(m_ResourceType), m_Amount);
+    } else {
+        player->EditResources()->ChangeResourceAmount(int(m_ResourceType), Simulation::ResourceOwnership::Imported,
+            Simulation::ResourceModifiers::negate(m_Amount), upkeep->resource_effects);
+    }
     return true;
 }
 
+// Linux XP2 RVA 0x25fbef0
+AdjustPlayerBanResource::AdjustPlayerBanResource() = default;
+
 // Linux XP2 RVA 0x23d2b20
-bool AdjustPlayerBanResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    resource = args.resource_type;
+bool AdjustPlayerBanResource::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Resource = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d2b90
-bool AdjustPlayerBanResource::Apply(GameCore::Player::Resources& player) const {
-    player.ChangeBannedResource(resource, 1);
+bool AdjustPlayerBanResource::Apply(PlayerReference player) {
+    player->EditResources()->ChangeBannedResource(int(m_Resource), 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2bb0
-bool AdjustPlayerBanResource::Remove(GameCore::Player::Resources& player) const {
-    player.ChangeBannedResource(resource, -1);
+bool AdjustPlayerBanResource::Remove(PlayerReference player) {
+    player->EditResources()->ChangeBannedResource(int(m_Resource), -1);
     return true;
 }
 
+// Linux XP2 RVA 0x2601050
+AdjustPlayerNoCapResource::AdjustPlayerNoCapResource() = default;
+
 // Linux XP2 RVA 0x23d3e40
-bool AdjustPlayerNoCapResource::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    resource = args.resource_type;
+bool AdjustPlayerNoCapResource::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Resource = GameCore::ResourceTypes(
+        args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3eb0
-bool AdjustPlayerNoCapResource::Apply(GameCore::Player::Resources& player) const {
-    player.ChangeNoCapResource(resource, 1);
+bool AdjustPlayerNoCapResource::Apply(PlayerReference player) {
+    player->EditResources()->ChangeNoCapResource(int(m_Resource), 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3ed0
-bool AdjustPlayerNoCapResource::Remove(GameCore::Player::Resources& player) const {
-    player.ChangeNoCapResource(resource, -1);
+bool AdjustPlayerNoCapResource::Remove(PlayerReference player) {
+    player->EditResources()->ChangeNoCapResource(int(m_Resource), -1);
     return true;
 }
 
@@ -672,62 +721,17 @@ const char* AdjustExtraAccumaltionTerrainModifier::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23d01d0
 void AdjustExtraAccumaltionTerrainModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25f1ae0
-void AdjustExtraAccumaltionTerrainModifier::Construct() {
-    /* XP2 assembly
-    0x25f1ae0: push   rbx
-    0x25f1ae1: mov    rbx,rdi
-    0x25f1ae4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25f1ae9: mov    rax,QWORD PTR [rip+0x152a1e8]        # 3b1bcd8 <vtable for GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier+0xc24b0>
-    0x25f1af0: add    rax,0x10
-    0x25f1af4: mov    QWORD PTR [rbx],rax
-    0x25f1af7: pop    rbx
-    0x25f1af8: ret
-    */
-    ::xp2::unimplemented(0x25f1ae0);
-}
-
 // Linux XP2 RVA 0x23d2b00
 const char* AdjustPlayerBanResource::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_RESOURCE"; }
 
 // Linux XP2 RVA 0x23d2b10
 void AdjustPlayerBanResource::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25fbef0
-void AdjustPlayerBanResource::Construct() {
-    /* XP2 assembly
-    0x25fbef0: push   rbx
-    0x25fbef1: mov    rbx,rdi
-    0x25fbef4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25fbef9: mov    rax,QWORD PTR [rip+0x1515178]        # 3b11078 <vtable for GameEffects::Effects::AdjustPlayerBanResource+0xb6590>
-    0x25fbf00: add    rax,0x10
-    0x25fbf04: mov    QWORD PTR [rbx],rax
-    0x25fbf07: pop    rbx
-    0x25fbf08: ret
-    */
-    ::xp2::unimplemented(0x25fbef0);
-}
-
 // Linux XP2 RVA 0x234e880
 const char* AdjustPlayerFreeResourceImport::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT"; }
 
 // Linux XP2 RVA 0x234e890
 void AdjustPlayerFreeResourceImport::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2495700
-void AdjustPlayerFreeResourceImport::Construct() {
-    /* XP2 assembly
-    0x2495700: push   rbx
-    0x2495701: mov    rbx,rdi
-    0x2495704: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2495709: mov    rax,QWORD PTR [rip+0x1682430]        # 3b17b40 <vtable for GameEffects::Effects::AdjustPlayerFreeResourceImport+0xd8f88>
-    0x2495710: add    rax,0x10
-    0x2495714: mov    QWORD PTR [rbx],rax
-    0x2495717: pop    rbx
-    0x2495718: ret
-    */
-    ::xp2::unimplemented(0x2495700);
-}
 
 // Linux XP2 RVA 0x23d3a30
 const char* AdjustPlayerFreeResourceImportExtraction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_FREE_RESOURCE_IMPORT_EXTRACTION"; }
@@ -749,21 +753,6 @@ const char* AdjustPlayerNoCapResource::GetTypeName() { return "EFFECT_ADJUST_PLA
 
 // Linux XP2 RVA 0x23d3e30
 void AdjustPlayerNoCapResource::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2601050
-void AdjustPlayerNoCapResource::Construct() {
-    /* XP2 assembly
-    0x2601050: push   rbx
-    0x2601051: mov    rbx,rdi
-    0x2601054: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2601059: mov    rax,QWORD PTR [rip+0x1520aa0]        # 3b21b00 <vtable for GameEffects::Effects::AdjustPlayerNoCapResource+0xc6698>
-    0x2601060: add    rax,0x10
-    0x2601064: mov    QWORD PTR [rbx],rax
-    0x2601067: pop    rbx
-    0x2601068: ret
-    */
-    ::xp2::unimplemented(0x2601050);
-}
 
 // Linux XP2 RVA 0x234f7e0
 const char* AdjustPlayerOwnedBonusResourceAmenities::GetTypeName() { return "EFFECT_ADJUST_OWNED_BONUS_RESOURCE_EXTRA_AMENITIES"; }
@@ -819,62 +808,17 @@ const char* GrantFreeResourceFromUnitPlot::GetTypeName() { return "EFFECT_GRANT_
 // Linux XP2 RVA 0x236acb0
 void GrantFreeResourceFromUnitPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24e6590
-void GrantFreeResourceFromUnitPlot::Construct() {
-    /* XP2 assembly
-    0x24e6590: push   rbx
-    0x24e6591: mov    rbx,rdi
-    0x24e6594: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24e6599: mov    rax,QWORD PTR [rip+0x162d260]        # 3b13800 <vtable for GameEffects::Effects::GrantFreeResourceFromUnitPlot+0xcb448>
-    0x24e65a0: add    rax,0x10
-    0x24e65a4: mov    QWORD PTR [rbx],rax
-    0x24e65a7: pop    rbx
-    0x24e65a8: ret
-    */
-    ::xp2::unimplemented(0x24e6590);
-}
-
 // Linux XP2 RVA 0x236ade0
 const char* GrantFreeResourceInCity::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_IN_CITY"; }
 
 // Linux XP2 RVA 0x236adf0
 void GrantFreeResourceInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24e6af0
-void GrantFreeResourceInCity::Construct() {
-    /* XP2 assembly
-    0x24e6af0: push   rbx
-    0x24e6af1: mov    rbx,rdi
-    0x24e6af4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24e6af9: mov    rax,QWORD PTR [rip+0x16344f8]        # 3b1aff8 <vtable for GameEffects::Effects::GrantFreeResourceInCity+0xd2ba0>
-    0x24e6b00: add    rax,0x10
-    0x24e6b04: mov    QWORD PTR [rbx],rax
-    0x24e6b07: pop    rbx
-    0x24e6b08: ret
-    */
-    ::xp2::unimplemented(0x24e6af0);
-}
-
 // Linux XP2 RVA 0x236af20
 const char* GrantFreeResourceVisibility::GetTypeName() { return "EFFECT_GRANT_FREE_RESOURCE_VISIBILITY"; }
 
 // Linux XP2 RVA 0x236af30
 void GrantFreeResourceVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e7050
-void GrantFreeResourceVisibility::Construct() {
-    /* XP2 assembly
-    0x24e7050: push   rbx
-    0x24e7051: mov    rbx,rdi
-    0x24e7054: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24e7059: mov    rax,QWORD PTR [rip+0x1629980]        # 3b109e0 <vtable for GameEffects::Effects::GrantFreeResourceVisibility+0xc84e8>
-    0x24e7060: add    rax,0x10
-    0x24e7064: mov    QWORD PTR [rbx],rax
-    0x24e7067: pop    rbx
-    0x24e7068: ret
-    */
-    ::xp2::unimplemented(0x24e7050);
-}
 
 // Linux XP2 RVA 0x23dcef0
 const char* GrantPlayerFreeResourceExtracted::GetTypeName() { return "EFFECT_GRANT_PLAYER_FREE_RESOURCE_EXTRACTED"; }

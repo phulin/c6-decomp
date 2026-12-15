@@ -1,3 +1,4 @@
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Growth.hpp"
@@ -217,11 +218,16 @@ void extraction() {
     resourceRows({{"RESOURCE_WHEAT", {}}, {"RESOURCE_IRON", mine}, {"RESOURCE_SILVER", Rule{false, 0, 2, 5}},
                   {"RESOURCE_COAL", mine}, {"RESOURCE_OIL", mine}});
     auto specific = product<GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource>(f, "3", "RESOURCE_IRON");
-    GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier terrain;
+    auto row = std::make_unique<GameCore::Definition::Terrain>();
+    row->SetTerrainType("TERRAIN_DESERT");
+    row->SetCollectionIndex(2);
+    const_cast<GameCore::Definition::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions()).push_back(std::move(row));
+    f.definition->arguments = {{"TerrainType", "TERRAIN_DESERT"}, {"Amount", "50.75"}};
+    auto terrain = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier>().Create(f.params);
     check(common->Apply(f.subject, 0) &&
           diversity->Apply(f.subject, 0) &&
           specific->Apply(f.subject, 0) &&
-          terrain.Initialize({.amount_q8 = 50 * 256, .terrain_type = 2}) && terrain.Apply(c),
+          terrain && terrain->Apply(f.subject, 0),
           "install general, diversity, specific and terrain amounts");
     const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
     auto& player = f.resources;
@@ -246,7 +252,7 @@ void extraction() {
     tile.pillaged = true;
     player.DoTurnActivate({&view, 1});
     check(player.GetResourceAccumulationPerTurn(1) == 11 * 256, "second activation uses updated diversity");
-    check(all->Remove(f.recipient, 0) && common->Remove(f.subject, 0) && specific->Remove(f.subject, 0) && terrain.Remove(c) &&
+    check(all->Remove(f.recipient, 0) && common->Remove(f.subject, 0) && specific->Remove(f.subject, 0) && terrain->Remove(f.subject, 0) &&
           diversity->Remove(f.subject, 0) && !view.GetExtraAccumulationForStrategicDiversityModifier() &&
           !player.GetExtraAccumulationModifier(4), "undo all modifiers");
     player.DoTurnActivate({&view, 1});
@@ -297,12 +303,17 @@ void imports() {
         check(type == 1 && amount == 2 && !player.HasResource(1, ResourceOwnership::Imported), "signal before import");
         ++starts;
     };
-    GameEffects::Effects::AdjustPlayerFreeResourceImport imported;
-    check(imported.Initialize({.amount_q8 = 767, .resource_type = 1}) && imported.Apply(owner) &&
-          player.GetAvailableResourceAmount(1) == 2 && imported.Remove(owner) &&
-          !player.GetAvailableResourceAmount(1) && starts == 1, "import changes available luxury immediately");
     Test::PlayerAmountFixture live{nullptr, &player};
     resourceRows({{"RESOURCE_IRON", mine}, {"RESOURCE_SILVER", {}}});
+    live.catalog.deal_context.players.emplace(0, owner);
+    live.upkeep.deals.emplace(live.catalog.deals, 0);
+    auto imported = product<GameEffects::Effects::AdjustPlayerFreeResourceImport>(live, "2.99609375", "RESOURCE_SILVER");
+    check(imported->Apply(live.recipient, 0) && player.GetAvailableResourceAmount(1) == 2 &&
+          imported->Remove(live.recipient, 0) && !player.GetAvailableResourceAmount(1) && starts == 1,
+          "import changes available luxury immediately");
+    live.upkeep.deals.reset();
+    check(imported->Apply(live.recipient, 0) && player.GetAvailableResourceAmount(1) == 2 &&
+          imported->Remove(live.recipient, 0) && !player.GetAvailableResourceAmount(1), "standalone stock import");
     using Hattusa = GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction;
     auto rate = product<Hattusa>(live, "2", "RESOURCE_IRON");
     auto missing = product<Hattusa>(live, "4");
@@ -321,13 +332,14 @@ void amenities() {
     const GameCore::Definition::Resource defs[]{{.class_name = "RESOURCECLASS_LUXURY", .happiness = 2}, {.class_name = "RESOURCECLASS_BONUS"}};
     GameCore::Player::Resources player{defs};
     player.ChangeResourceAmount(0, ResourceOwnership::Owned, 1);
-    GameEffects::Effects::AdjustPlayerBanResource ban;
-    GameEffects::Effects::AdjustPlayerNoCapResource no_cap;
-    check(ban.Initialize({.resource_type = 0}) && ban.Apply(player) && !player.CanAccessResourceForAmenities(0) &&
-          no_cap.Initialize({.resource_type = 1}) && no_cap.Apply(player) && player.IsNoCapResource(1) &&
-          ban.Remove(player) && player.CanAccessResourceForAmenities(0) && no_cap.Remove(player) &&
-          !player.IsNoCapResource(1), "independent ban and allocation cap counters");
     Simulation::Test::PlayerAmountFixture live{nullptr, &player};
+    resourceRows({{"RESOURCE_SILVER", {}}, {"RESOURCE_WHEAT", {}}});
+    auto ban = product<GameEffects::Effects::AdjustPlayerBanResource>(live, nullptr, "RESOURCE_SILVER");
+    auto no_cap = product<GameEffects::Effects::AdjustPlayerNoCapResource>(live, nullptr, "RESOURCE_WHEAT");
+    check(ban->Apply(live.recipient, 0) && !player.CanAccessResourceForAmenities(0) &&
+          no_cap->Apply(live.recipient, 0) && player.IsNoCapResource(1) &&
+          ban->Remove(live.recipient, 0) && player.CanAccessResourceForAmenities(0) && no_cap->Remove(live.recipient, 0) &&
+          !player.IsNoCapResource(1), "independent ban and allocation cap counters");
     auto a = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities>(live, "2.00390625");
     auto b = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities>(live, "-0.00390625");
     auto& events = live.upkeep.resource_effects;
@@ -343,34 +355,43 @@ void amenities() {
 
 void immediate_grants() {
     Fixture f;
-    GameCore::Player::Resources account{Economic{100}, {std::nullopt, mine, std::nullopt, std::nullopt, std::nullopt}};
+    auto& account = f.resources;
+    account = GameCore::Player::Resources{Economic{100}, {std::nullopt, mine, std::nullopt, std::nullopt, std::nullopt}};
     GameCore::Player::Resources next{Economic{100}, {std::nullopt}};
-    f.builder.players[0].stock = &account;
-    f.builder.players[1].stock = &next;
+    PlayerUpkeep nextUpkeep{f.techs, f.roster.grants.techs, f.roster.grants.treasury, f.culture,
+                            f.roster.grants.culture, f.influence, next};
+    f.game.players[1].id = 1;
+    f.game.player_to_index[1] = f.game.player_to_id[1] = 1;
+    f.processor.players[1].valid = true;
+    f.game.players[1].upkeep = &nextUpkeep;
+    resourceRows({{"RESOURCE_WHEAT", {}}, {"RESOURCE_IRON", mine}});
+    GameCore::Map::Instance map{f.map, f.world};
+    f.game.map_instance = &map;
     std::vector<Id> changes;
-    f.builder.players[0].effects.amount_changed = [&](Id id, ResourceOwnership kind, Id delta) {
+    f.upkeep.resource_effects.amount_changed = [&](Id id, ResourceOwnership kind, Id delta) {
         check(kind == ResourceOwnership::Owned, "grant goes to owned stock");
         changes.insert(changes.end(), {id, delta});
     };
-    GameEffects::Effects::GrantFreeResourceInCity city;
-    check(city.Initialize({}) && city.resource == -1 && city.Apply(f.city, f.builder) &&
-          city.Remove(f.city, f.builder) && changes.empty(), "missing resource ignored");
-    check(city.Initialize({.amount_q8 = 511, .resource_type = 0}) && city.Apply(f.city, f.builder) &&
-          account.Stock()[0].amounts[0] == 1, "immediate grant");
+    using CityGrant = GameEffects::Effects::GrantFreeResourceInCity;
+    auto missing = product<CityGrant>(f, nullptr);
+    check(missing->Apply(f.subject, 0) && missing->Remove(f.subject, 0) && changes.empty(), "missing resource ignored");
+    auto city = product<CityGrant>(f, "1.99609375", "RESOURCE_WHEAT");
+    check(city->Apply(f.subject, 0) && account.Stock()[0].amounts[0] == 1, "immediate grant");
     f.city.key.owner = 1;
-    check(city.Remove(f.city, f.builder) && next.Stock()[0].amounts[0] == -1 &&
+    auto typed = std::static_pointer_cast<CityGrant>(city);
+    check(typed->Remove(&f.city) && next.Stock()[0].amounts[0] == -1 &&
           account.Stock()[0].amounts[0] == 1, "remove resolves current owner");
 
-    GameCore::Unit::Instance unit{0, 0, 65536};
-    GameEffects::Effects::GrantFreeResourceFromUnitPlot deposit;
+    auto& unit = f.grants.State(0).units.try_emplace(65536, 0, 0, 65536).first->second;
     unit.operations.location = Initialization::invalid;
-    check(deposit.Initialize({.amount_q8 = -257}) && deposit.amount == -2 &&
-          !deposit.Apply(unit, f.builder), "unplaced unit");
+    auto deposit = Test::CreateAmount<GameEffects::Effects::GrantFreeResourceFromUnitPlot>(f, "2.99609375");
+    auto subject = f.objects.MakeObject(&unit);
+    check(!deposit->Apply(subject, 0), "unplaced unit");
     unit.operations.location = f.p->location;
     f.plot.resource = 1;
     f.plot.owner = 1;
     f.viewer.unlocked[1] = false;
-    check(deposit.Initialize({.amount_q8 = 767}) && !deposit.Apply(unit, f.builder) &&
+    check(!deposit->Apply(subject, 0) &&
           changes == std::vector{0, 1}, "unit owner cannot see the resource");
     f.game.allocation = f.game.lists.alive = f.game.lists.ever_alive = {0};
     f.processor.players[0].valid = f.processor.players[0].alive = true;
@@ -383,12 +404,15 @@ void immediate_grants() {
         check(owner == 0 && id == 1 && f.viewer.unlocked[id], "visibility before unlock");
         ++calls;
     };
-    GameEffects::Effects::GrantFreeResourceVisibility visibility;
-    check(visibility.Initialize({}) && !visibility.Apply(resources) && !calls &&
-          visibility.Initialize({.resource_type = 1}) && !visibility.Apply(resources) &&
-          !visibility.Apply(resources) && calls == 1 && !visibility.Remove() &&
-          !visibility.SupportsRemove() && f.viewer.unlocked[1], "one permanent unlock");
-    check(!deposit.Apply(unit, f.builder) && !deposit.Remove() && !deposit.SupportsRemove() &&
+    f.upkeep.research_effects.resources = &resources;
+    using Visibility = GameEffects::Effects::GrantFreeResourceVisibility;
+    auto visibility = Test::CreateAmount<Visibility>(f, nullptr);
+    check(!visibility->Apply(f.recipient, 0) && calls == 0, "unknown resource remains hidden");
+    f.definition->arguments = {{"ResourceType", "RESOURCE_IRON"}};
+    check(visibility->Initialize(f.params) && !visibility->Apply(f.recipient, 0) &&
+          !visibility->Apply(f.recipient, 0) && calls == 1 && !visibility->Remove(f.recipient, 0) &&
+          !visibility->SupportsRemove() && f.viewer.unlocked[1], "one permanent unlock");
+    check(!deposit->Apply(subject, 0) && !deposit->Remove(subject, 0) && !deposit->SupportsRemove() &&
           changes == std::vector{0, 1, 1, 2} && account.Stock()[1].amounts[0] == 2 &&
           !account.GetFreeResourcesExtracted(1) && !f.gameplay.calls,
           "visible foreign deposit grants owned stock without improvements, extraction or RNG");
@@ -438,17 +462,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x25f1ae0 AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier
-
-// XP2 test 0x25fbef0 AdjustPlayerBanResource::AdjustPlayerBanResource
-
-// XP2 test 0x2495700 AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport
-
-// XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
-
-// XP2 test 0x24e6590 GrantFreeResourceFromUnitPlot::GrantFreeResourceFromUnitPlot
-
-// XP2 test 0x24e6af0 GrantFreeResourceInCity::GrantFreeResourceInCity
-
-// XP2 test 0x24e7050 GrantFreeResourceVisibility::GrantFreeResourceVisibility

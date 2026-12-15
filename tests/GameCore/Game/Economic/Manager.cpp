@@ -1,3 +1,7 @@
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
@@ -421,7 +425,23 @@ void TestIndustryChanges() {
 
 void TestProducts() {
     Fixture f;
-    auto& m = f.manager;
+    Components::Context context;
+    GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
+        return [] { return std::make_unique<Components::Component>(); };
+    }};
+    game.resolve_game = Simulation::Test::GameFactory;
+    game.RegisterComponents();
+    GameCore::Game::Economic::Manager::RegisterComponent(game, "GameEconomic", [&] {
+        auto result = GameCore::Game::Economic::Manager::CreateComponent();
+        result->world = &f.world;
+        result->cities = &f.transfers;
+        result->capability = f.manager.capability;
+        result->allowance = f.manager.allowance;
+        return result.release();
+    });
+    game.resolve_map = Simulation::Test::MapFactory;
+    game.CreateComponents();
+    auto& m = *GameCore::Game::Economic::Manager::Edit(game);
     auto& transfers = f.transfers;
     Relics::Rules rules;
     rules.definitions = {{4}, {7}, {7}, {7}, {7}, {7}};
@@ -506,7 +526,6 @@ void TestProducts() {
           culture.works.back().type == 2 && !m.CanCreateNewProduct(0, 1) &&
           f.gameplay.calls == before + 3 && trace.size() == 6, "no slot leaves unplaced product registered");
 
-    GameEffects::Effects::CityGrantRandomResourceProduct effect{m};
     auto defn = std::make_shared<GameEffects::SimpleModifierDefinition>();
     auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
     catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
@@ -518,19 +537,26 @@ void TestProducts() {
         resources.push_back(std::move(row));
     }
     defn->arguments = {{"ResourceType", "resource_a"}};
-    check(effect.GetTypeName() == "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT" &&
-          effect.Initialize(defn) && effect.resource == -1 && !effect.Apply(&first),
-          "resource names are case sensitive");
-    defn->arguments[0].value = "RESOURCE_A";
-    check(effect.Initialize(defn) && effect.resource == 0 && !effect.Apply(nullptr) &&
-          f.gameplay.calls == before + 3, "first matching resource and null city");
-    m.product_resources[5] = 100;
-    local.works.push_back({4, {{9}}});
     Modifiers::Events::Objects objects{f.cities, f.yields, {}};
     auto subject = objects.MakeObject(&first);
-    check(!effect.Apply(subject) && local.GetGreatWorkInSlot(4, 0) == 4 &&
-          culture.works.back().type == 5 && !effect.SupportsRemove() && !effect.Remove(subject) &&
+    GameEffects::Instance effects{objects.pool};
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(defn), subject};
+    using Product = GameEffects::Effects::CityGrantRandomResourceProduct;
+    GameEffects::Factories::EffectFactory<Product> factory;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentGame;
+    GameCore::Context::Globals::ms_pkCurrentGame = &game;
+    auto effect = factory.Create(params);
+    check(effect && !effect->Apply(subject, 0) && f.gameplay.calls == before + 3, "resource names are case sensitive");
+    defn->arguments[0].value = "RESOURCE_A";
+    check(effect->Initialize(params) && !std::static_pointer_cast<Product>(effect)->Apply(nullptr) &&
+          f.gameplay.calls == before + 3, "first matching resource and null city");
+    defn->arguments.clear();
+    m.product_resources[5] = 100;
+    local.works.push_back({4, {{9}}});
+    check(!effect->Apply(subject, 0) && local.GetGreatWorkInSlot(4, 0) == 4 &&
+          culture.works.back().type == 5 && !effect->SupportsRemove() && !effect->Remove(subject, 0) &&
           f.gameplay.calls == before + 4, "one-shot product grant returns false even when placed");
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
 }
 
 void TestGate() {

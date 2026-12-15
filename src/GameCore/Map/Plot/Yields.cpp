@@ -1002,7 +1002,9 @@ Index CityState::GetYieldPerFlood(Index yield) const {
 
 // Linux XP2 RVA 0x2898170
 bool CityState::HasCityTerrainAdjacentImprovementModifier(Index terrain, Index yield) const {
-    for (const auto& row : terrain_modifiers) {
+    const auto& rows = buildings && buildings->parent
+        ? buildings->GetCity().plot_state.terrain_modifiers : terrain_modifiers;
+    for (const auto& row : rows) {
         if (row.terrain == terrain && row.change.yield == yield) {
             return true;
         }
@@ -1014,7 +1016,9 @@ bool CityState::HasCityTerrainAdjacentImprovementModifier(Index terrain, Index y
 Index CityState::GetCityTerrainAdjacentImprovementModifier(
     Index terrain, Index improvement, Index yield) const {
     Index total = 0;
-    for (const auto& row : terrain_modifiers) {
+    const auto& rows = buildings && buildings->parent
+        ? buildings->GetCity().plot_state.terrain_modifiers : terrain_modifiers;
+    for (const auto& row : rows) {
         if (row.terrain == terrain && row.improvement == improvement && row.change.yield == yield) {
             total = add(total, q8(row.change.amount));
         }
@@ -1025,7 +1029,9 @@ Index CityState::GetCityTerrainAdjacentImprovementModifier(
 // Linux XP2 RVA 0x2898490
 Index CityState::GetYieldPerTerrainClassCitiesImprovement(Index yield, Index improvement) const {
     Index total = 0;
-    for (const auto& row : class_modifiers) {
+    const auto& rows = buildings && buildings->parent
+        ? buildings->GetCity().plot_state.class_modifiers : class_modifiers;
+    for (const auto& row : rows) {
         if (row.change.yield == yield && row.improvement == improvement) {
             total = add(total, row.change.amount);
         }

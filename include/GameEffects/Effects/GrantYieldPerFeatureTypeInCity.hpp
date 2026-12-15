@@ -1,29 +1,26 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-
-#include "GameEffects/Effects/CityRewards.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434a90
-struct GrantYieldPerFeatureTypeInCity final : Simulation::Modifiers::CityEffectAdapter {
-    explicit GrantYieldPerFeatureTypeInCity(Simulation::Modifiers::CityRewardBindings& data);
-    using Simulation::Modifiers::CityEffectAdapter::Apply;
-    using Simulation::Modifiers::CityEffectAdapter::Remove;
-    Simulation::Modifiers::CityRewardBindings& data;
-    Simulation::Modifiers::Id feature = -1, yield = -1, amount = 0;
+struct GrantYieldPerFeatureTypeInCity : CityEffect {
+    GrantYieldPerFeatureTypeInCity();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(GameCore::City::Instance&) override;
-    bool Remove(GameCore::City::Instance&) override;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
     bool SupportsRemove() const override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f35c0
-    static void Construct();
+private:
+    GameCore::FeatureTypes m_Feature;
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

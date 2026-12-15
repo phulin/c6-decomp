@@ -340,3 +340,25 @@ slot restoration, award order, RNG calls and seeds. The optional stock
 catalog check attaches and releases GREATLIBRARY_BOOST_SCIENTIST and
 MINOR_CIV_SEOUL_TECH_BOOST_BONUS. These use synthetic player components
 without a live XP2 comparison.
+
+## Resource, plot and city yield dispatch
+
+The [construction records](functions/resource_dispatch.tsv) cover 25 factory
+products. Seventeen inherit CityEffect, five PlayerEffect and one UnitEffect.
+The other two query IPlotInterface directly. ImprovementAdjacency,
+RiverAdjacency and AdjustDistrictYieldBasedOnAppeal own their description
+strings. AdjustCityYieldPerTerrainType keeps its raw Q8 amount. The other
+numeric amounts use the integer conversion during initialization.
+
+Plot yield queries read the owning city's archived terrain and improvement
+lists. The Great Person resource modifier uses the same player list as
+GreatPeoplePointsStream. Its Remove method passes the original signed amount
+at 0x23527d5. The adjacent improvement grant visits all six directions and
+replaces the property map only after the scan.
+
+The computed checks use synthetic city and player rosters. The economic
+component test follows a random product from the factory to a Great Work
+slot and checks the gameplay draw count. The effect returns false even
+after a successful grant. The visibility and tourism checks require the
+player's live research and culture bindings. These checks do not establish
+live XP2 parity.
