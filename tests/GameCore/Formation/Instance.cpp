@@ -37,6 +37,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/UnitInfluenceJob.hpp"
+#include "Platform/CriticalSection.hpp"
 #include "GameCore/AI/Planning/UnitPlanningJob.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -136,6 +137,7 @@ struct InfluenceMapTest {
     static constexpr auto allocate = [](InfluenceMap& map) { map.Allocate(); };
     static constexpr auto player = [](const InfluenceMap& map, const auto& p) { return map.ShouldIgnorePlayer(p); };
     static constexpr auto unit = [](const InfluenceMap& map, const auto& u) { return map.ShouldIgnoreUnit(u); };
+    static constexpr auto city = [](const InfluenceMap& map, const auto& c) { return map.ShouldIgnoreCity(c); };
     static constexpr auto district = [](const InfluenceMap& map, const auto& d) { return map.ShouldIgnoreDistrict(d); };
 };
 struct HomelandExplorerTest {
@@ -626,9 +628,12 @@ void influenceGeneration() {
     unit.operations.location = PlotCoord::Default();
     check(Probe::unit(influence, unit), "unplaced opponent");
     unit.operations.location = f.p->location;
-    moving.combat = 0;
+    moving.combat = unit.health.combat = 0;
     check(Probe::unit(influence, unit), "civilian");
-    moving.combat = 20;
+    unit.health.ChangeBombardStrengthModifier(1);
+    check(!Probe::unit(influence, unit), "positive bombard modifier qualifies as combat");
+    unit.health.ChangeBombardStrengthModifier(-1);
+    moving.combat = unit.health.combat = 20;
     moving.hidden_visibility = true;
     check(Probe::unit(influence, unit), "hidden opponent");
     moving.hidden_visibility = false;
@@ -667,7 +672,12 @@ void influenceGeneration() {
     enemyDistricts.districts.emplace(7, &work);
     f.player.max_melee = 33;
     rules.occupants = [](PlotCoord, int) -> Movement::Occupants { return {}; };
-    check(!Probe::district(influence, work), "visible district");
+    check(!Probe::district(influence, work) && Probe::city(influence, f.city),
+          "visible district does not reveal a city's separate center");
+    const int center = f.map.GetPlotIndex(f.city.GetLocation());
+    view.SetGroupVisibilityCount(Visibility::combined, center, 1);
+    check(!Probe::city(influence, f.city), "visible city center");
+    view.SetGroupVisibilityCount(Visibility::combined, center, 0);
     influence.UpdateInfluenceMap();
     check(influence.GetInfluence(here) == 23 && influence.GetInfluence(near) == 1,
           "district defense and nonattacking ring");
@@ -711,11 +721,24 @@ void influenceGeneration() {
     job.bindWorld(sites, nullptr);
     job.Intialize(GameCore::PlayerTypes{1}, &units, &available, &influence.bindMap(f.map),
                   &influence.religiousCells(), nullptr);
-    job.Execute(0);
-    job.Execute(1);
+    AI::UnitInfluenceJob moved(std::move(job));
+    moved.Execute(0);
+    moved.Execute(1);
     check(available[0] == 1 && influence.GetInfluence(here) == 29, "worker claims a unit only once");
-    job.ExecuteIndex(0);
+    moved.ExecuteIndex(0);
     check(influence.GetInfluence(here) == 58, "serial execution adds without claim lookup");
+    Platform::CriticalSection section;
+    AI::UnitInfluenceJob::InfluenceVector empty;
+    moved.Intialize(GameCore::PlayerTypes{1}, &units, &available, &empty, &influence.religiousCells(), &section);
+    bool rejected = false;
+    try {
+        moved.ExecuteIndex(0);
+    } catch (const std::out_of_range&) {
+        rejected = true;
+    }
+    check(rejected && section.GetLockCount() == -1 && !section.GetRecursionCount() && section.Try(),
+          "invalid air cell releases the influence lock");
+    section.Leave();
 
     moving.domain = group.domain = 2;
     moving.ranged_combat = 0;
@@ -744,6 +767,115 @@ void influenceGeneration() {
     influence.UpdateInfluenceMap();
     check(influence.GetInfluence(near) == 20 && !influence.GetReligiousInfluence(near),
           "overlapping range extensions counted once and old religious danger cleared");
+    AI::GlobalAi global;
+    Test::BehaviorTreeGame active(&global);
+    using Globals = GameCore::Context::Globals;
+    auto* previousParameters = std::exchange(Globals::ms_pkParameters, &active.game.parameters);
+    const auto seed = f.gameplay.GetSeed();
+    const auto calls = f.gameplay.GetCallCount();
+    moving.ranged_combat = 90;
+    moving.bombard_combat = 42;
+    unit.health.ChangeBombardStrengthModifier(3);
+    unit.health.formation = Combat::MilitaryFormation::corps;
+    unit.health.formation_adjustment = 2;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(near) == 38,
+          "bombard gets corps and unit bonuses before subtracting 17 and excludes ranged combat");
+    moving.bombard_combat = 20;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(near) == 32, "stronger melee includes owner formation adjustment");
+    unit.health.ChangeBombardStrengthModifier(-3);
+    moving.bombard_combat = 0;
+    moving.ranged_combat = 30;
+    unit.hero_ranged_modifier = 1;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(near) == 43, "ranged strength includes formation and hero modifiers");
+    const auto ranged = influence.bindMap(f.map);
+    unit.SetAiPlanner(nullptr);
+    CoastalRaid::Capture capture{f.lifetime, f, f};
+    InfluenceSearch search{pool, rules, {1, 2, 1, 2}};
+    influence.bindGeneration(sites, rules.relations, &strength, &capture, &search);
+    influence.UpdateInfluenceMap();
+    check(!unit.GetAiPlanner() && influence.bindMap(f.map) == ranged,
+          "outside the enemy planning turn a fresh search uses its formation and sight");
+
+    unit.health.formation = Combat::MilitaryFormation::standard;
+    unit.health.formation_adjustment = unit.hero_ranged_modifier = 0;
+    moving.ranged_combat = unit.range = 0;
+    moving.domain = group.domain = 0;
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].water = int(i) == here || int(i) == near;
+        f.yields.plots.at(i).terrain = plots[i].water ? 1 : 0;
+    }
+    const auto shore = f.neighbor(1)->index;
+    const auto sea = f.neighbor(5)->index;
+    plots[sea].water = plots[sea].impassable = true;
+    f.yields.plots.at(sea).terrain = 1;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(near) == 20 && !influence.GetInfluence(shore),
+          "naval movement alone cannot project melee influence onto land");
+    auto& raid = capture.modifiers[{unit.GetOwner(), unit.GetID()}];
+    raid.SetConductRaid(true);
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(shore) == 20 && !influence.GetInfluence(sea) &&
+          !influence.GetInfluence(f.map.GetPlotIndex(8, 6)),
+          "two reachable water cells share one raid target and exclude water outside movement");
+    unit.range = 1;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(shore) == 20 && influence.GetInfluence(sea) == 20,
+          "raid and ranged extensions deduplicate land while ranged threats include water");
+    raid.SetConductRaid(false);
+    moving.domain = group.domain = 2;
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].water = plots[i].impassable = false;
+        f.yields.plots.at(i).terrain = 0;
+    }
+    auto other = f.add(0, 2);
+    const auto next = f.neighbor(2)->index;
+    view.SetGroupVisibilityCount(Visibility::combined, next, 1);
+    other.operations.unit.ranged_combat = 31;
+    other.unit.range = 1;
+    f.other(0).feature = 1;
+    AI::UnitInfluenceJob::InfluenceVector pendingCells(f.map.GetPlotCount());
+    available[0] = 0;
+    AI::UnitInfluenceJob pending;
+    pending.bindWorld(sites, &capture, &search, plots);
+    pending.Intialize(GameCore::PlayerTypes{1}, &units, &available, &pendingCells, &influence.religiousCells(), nullptr);
+    locks.clear();
+    {
+        JobSubmission submission(global.m_aiJobList);
+        global.SubmitJob(pending, "AI Influence Map");
+        roster.manager.DoTurnActivate(true);
+        const auto serial = influence.bindMap(f.map);
+        check(!available[0] && serial[near] == 54, "serial overlap adds both units before feature danger");
+        pool.SetMaxPathFinders(2);
+        pool.Initialize(f.map);
+        roster.manager.DoTurnActivate(false);
+        check(available[0] && pendingCells[near] == 20 && serial == influence.bindMap(f.map) &&
+              !global.AreJobsRunning() && locks == std::vector<bool>{true, false, true, false},
+              "reactivation drains the shared queue and joins both workers before unlocking");
+    }
+    f.other(0).feature = -1;
+    const auto formation = std::exchange(other.operations.unit.formation, std::nullopt);
+    bool failed = false;
+    try {
+        influence.UpdateInfluenceMap();
+    } catch (const std::logic_error&) {
+        failed = true;
+    }
+    other.operations.unit.formation = formation;
+    check(failed && !global.AreJobsRunning() && !f.game.game_state_locks,
+          "failed formation lookup joins outstanding jobs and releases game state");
+    for (auto& finder : pool.finders) {
+        check(!finder->GetScratchPointer1() && finder->TryLock(), "influence returns clean pathfinders");
+        finder->ReleaseLock();
+    }
+    other.operations.unit.domain = 1;
+    influence.UpdateInfluenceMap();
+    check(influence.GetInfluence(next) == 51 && !global.AreJobsRunning() &&
+          f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+          "mixed air and formation jobs recover without consuming gameplay randomness");
+    Globals::ms_pkParameters = previousParameters;
     rules.relations.war_types.front() = -1;
     influence.UpdateInfluenceMap();
     check(!influence.GetInfluence(near) && !f.gameplay.calls && !f.game.game_state_locks,

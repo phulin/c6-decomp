@@ -5,6 +5,7 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/UnitInfluenceJob.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -220,6 +221,7 @@ struct HotseatScouts::World final : ops::Effects {
     AI::Tactical tactical;
     std::vector<mv::Plot> plots;
     GameCore::Formation::Movement pool{{false, true}};
+    InfluenceSearch influenceSearch{pool, shared, costs};
     UnitStart start;
     RestRepair::Rules rest{start};
     UnitPillage::World pillage{build, end};
@@ -304,6 +306,7 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
         slot.blocked_entry.resize(grants.types.size());
     }
     shared.relations = diplomacy;
+    shared.plot = [this](PlotCoord p) -> const auto& { return tile(p); };
     AI::Planning::Instance::bindUnits(grants, shared);
     for (unsigned i = 0; i < grants.types.size(); ++i)
         shared.definitions[i] = {end.player.definitions.at(i).name, GameCore::Utilities::MakeHash("DOMAIN_LAND"),
@@ -351,7 +354,7 @@ void HotseatScouts::World::initialize() {
     // Both NPCs observe the same map through their own visibility and knowledge.
     const auto bindTargets = [&](GameCore::Player::Instance& owner, AI::InfluenceMap& cells, AI::Targets& list) {
         cells.Initialize(&owner);
-        cells.bindGeneration(sites, diplomacy, &strength);
+        cells.bindGeneration(sites, diplomacy, &strength, &capture, &influenceSearch);
         owner.influence_map = &cells;
         owner.EditDistricts()->sites = &sites;
         owner.GetCityManager()->district_strength = &strength;

@@ -11,6 +11,7 @@
 
 namespace Simulation {
 struct DistrictWork;
+struct InfluenceSearch;
 namespace CityRangeAttack { struct DistrictStrength; }
 namespace CoastalRaid { struct Capture; }
 namespace DistrictConstruction { struct World; }
@@ -30,7 +31,8 @@ public:
     // Borrow the same rosters, war table and city strength rules as target collection.
     void bindGeneration(Simulation::DistrictConstruction::World&, const Simulation::Movement::Relations&,
                         const Simulation::CityRangeAttack::DistrictStrength* = nullptr,
-                        const Simulation::CoastalRaid::Capture* = nullptr);
+                        const Simulation::CoastalRaid::Capture* = nullptr,
+                        const Simulation::InfluenceSearch* = nullptr);
     bool generatesFor(const Player::Instance& player) const { return sites_ && m_player == &player; }
     void bindMovement(std::span<const Map::Plot::Instance> plots, const Game::Fallout::Manager& fallout);
     using LocationVector = ::Types::Vector<GameCore::PlotCoord, ::Types::LinearAlloc::Default<1, 0>>;
@@ -55,7 +57,6 @@ public:
     const Map::Plot::Instance* GetSafestMovePlotFor(Unit::Instance* unit, FixedPointT<8> range,
         const LocationVector* excludedPlots, bool canSwap, PlotCoord goal, int needMovesLeft) const;
 private:
-    // XP2 declaration 0x2142490
     bool ShouldIgnoreCity(const GameCore::City::Instance & city) const;
 public:
     const short * front() const;
@@ -71,6 +72,7 @@ private:
     const Simulation::Movement::Relations* relations_{};
     const Simulation::CityRangeAttack::DistrictStrength* strength_{};
     const Simulation::CoastalRaid::Capture* raids_{};
+    const Simulation::InfluenceSearch* search_{};
     const Map::IInstance* map_{};
     std::span<const Map::Plot::Instance> plots_{};
     const Game::Fallout::Manager* fallout_{};
