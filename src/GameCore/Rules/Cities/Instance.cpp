@@ -1,6 +1,8 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
 
 #include "GameCore/Game/Climate/Manager.hpp"
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Utilities/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameEffects/Effects/Growth.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -32,7 +34,9 @@ const GameCore::City::Instance* Shared::Instance::GetNearestPlayerCity(
 }
 
 // Linux XP2 RVA 0x2bd40d0
-Instance* Get(const Simulation::Rules::Cities::Owner& owner) { return owner.get(); }
+Instance* Get(const Manager& rules) {
+    return dynamic_cast<Instance*>(rules.GetRules(GameCore::Utilities::MakeHash("CITIES")));
+}
 
 // Linux XP2 RVA 0x2bd40e0
 bool Instance::IsKindOf(std::uint32_t type) const { return type == 0xd65a8912 || type == 0; }
@@ -47,20 +51,12 @@ std::uint32_t Instance::GetID() const { return 0xd65a8912; }
 Instance::Instance(const Simulation::DistrictConstruction::World& world) : sites(world), last_read_version(0) {}
 
 // Linux XP2 RVA 0x2bd7be0
+// Linux XP2 RVA 0x2bd7c10
 Instance::~Instance() {
     if (submerged) submerged();
     if (ownership) ownership();
     for (auto& release : superseded) release();
 }
-
-} // namespace GameCore::Rules::Cities
-
-namespace Simulation::Rules::Cities {
-// Linux XP2 RVA 0x2bd7c10
-void DeleteInstance::operator()(GameCore::Rules::Cities::Instance* instance) const { delete instance; }
-} // namespace Simulation::Rules::Cities
-
-namespace GameCore::Rules::Cities {
 
 // Linux XP2 RVA 0x2bd4180
 void Instance::Read(std::istream& input) { Simulation::MessageStream::Read(input, last_read_version); }
@@ -94,9 +90,9 @@ void Instance::SubscribeToSignals() {
 void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2bd4330
-void Instance::Uninitialize(Simulation::Rules::Cities::Owner& owner) {
+void Instance::Uninitialize() {
     UnsubscribeFromSignals();
-    owner.reset();
+    ReleaseInstance();
 }
 
 // Linux XP2 RVA 0x2bd4360

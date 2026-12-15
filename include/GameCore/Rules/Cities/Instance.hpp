@@ -1,7 +1,10 @@
 #pragma once
 
 #include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Rules/IInstance.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
+
+namespace GameCore::Rules { struct Manager; }
 
 namespace Simulation::DistrictConstruction { struct World; }
 namespace GameCore::City { struct Instance; }
@@ -17,32 +20,22 @@ struct Instance {
 } // namespace Shared
 
 struct Instance;
-} // namespace GameCore::Rules::Cities
+[[nodiscard]] Instance* Get(const Manager&);
 
-namespace Simulation::Rules::Cities {
-struct DeleteInstance {
-    void operator()(GameCore::Rules::Cities::Instance*) const;
-};
-using Owner = std::unique_ptr<GameCore::Rules::Cities::Instance, DeleteInstance>;
-} // namespace Simulation::Rules::Cities
-
-namespace GameCore::Rules::Cities {
-[[nodiscard]] Instance* Get(const Simulation::Rules::Cities::Owner&);
-
-struct Instance : Shared::Instance {
+struct Instance final : Shared::Instance, IInstance {
     explicit Instance(const Simulation::DistrictConstruction::World&);
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
-    ~Instance();
+    ~Instance() override;
 
     const Simulation::DistrictConstruction::World& sites;
     std::uint32_t last_read_version;
     [[nodiscard]] bool IsKindOf(std::uint32_t) const;
     [[nodiscard]] bool IsFinalKindOf(std::uint32_t) const;
-    [[nodiscard]] std::uint32_t GetID() const;
-    void Initialize();
-    void InitializePostLoad();
-    void Uninitialize(Simulation::Rules::Cities::Owner&);
+    [[nodiscard]] std::uint32_t GetID() const override;
+    void Initialize() override;
+    void InitializePostLoad() override;
+    void Uninitialize() override;
     void Read(std::istream&);
     void Write(std::ostream&);
     void SubscribeToSignals();

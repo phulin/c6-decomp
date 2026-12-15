@@ -1,3 +1,4 @@
+#include "GameCore/Rules/Diplomacy/Functions.hpp"
 #include "CostGroupFixture.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
 #include "GameCore/Definition/Building.hpp"
@@ -300,6 +301,7 @@ void rules() {
         {"IMPROVEMENT", GameCore::Rules::Improvements::Create, 0xd23c514a},
         {"UNITS", GameCore::Rules::Units::Create, 0xe11b4906},
         {"YIELDS", GameCore::Rules::Yields::Create, 0x83626bbf},
+        {"DIPLOMACY", GameCore::Rules::Diplomacy::Create, 0xfc731e25},
         {"PLAYERS", GameCore::Rules::Players::Create, 0xe6f44243},
         {"COMBAT", GameCore::Rules::Combat::Create, 0x8256dbe1},
         {"MOVEMENT", GameCore::Rules::Movement::Create, 0xcd11f644},

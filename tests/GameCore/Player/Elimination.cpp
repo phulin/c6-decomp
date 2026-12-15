@@ -146,6 +146,9 @@ void test_introduction() {
     registry.Initialize();
     auto* installed = GameCore::Rules::Players::Instance::Get(registry);
     check(installed && installed == registry.GetRules(GameCore::Utilities::MakeHash("PLAYERS")), "live player rules");
+    check(installed->IsKindOf(0) && !installed->IsFinalKindOf(0) &&
+          installed->IsKindOf(0xe6f44243) && installed->IsFinalKindOf(0xe6f44243) &&
+          !installed->IsKindOf(1) && !installed->IsFinalKindOf(1), "player rule type and base");
     auto witness = std::make_shared<int>(1);
     installed->report = [witness](Hash, Hash, Hash, Id) {};
     installed->Uninitialize();
@@ -964,10 +967,7 @@ int main() {
     }
 }
 
-// XP2 test 0x2bf1380 Instance::IsKindOf
-// XP2 test 0x2bf13a0 Instance::IsFinalKindOf
 // XP2 test 0x2bf13b0 Instance::Instance
 // XP2 test 0x2bf13e0 Instance::Read
 // XP2 test 0x2bf13f0 Instance::Write
 // XP2 test 0x2bf18f0 Instance::GetWarmongerLevel
-// XP2 test 0x2bf2000 Instance::~Instance

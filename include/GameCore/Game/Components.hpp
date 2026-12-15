@@ -22,6 +22,11 @@
 #include <utility>
 #include <vector>
 
+namespace Simulation::Builder { struct Planting; }
+namespace Simulation::DistrictConstruction { struct World; }
+namespace Simulation::SkipTurn { struct Effects; }
+namespace GameCore::Unit { struct Manager; }
+namespace GameCore::Map::Improvement { struct Yields; }
 namespace Simulation::PlotYield { struct PlotInput; }
 namespace GameCore::Game { struct Eras; }
 namespace Simulation { struct ArchiveSync; }
@@ -37,6 +42,15 @@ namespace GameCore::Rules { struct Manager; }
 namespace Simulation::Components {
 
 struct Game;
+
+// Supply the live worlds before registering built-in rules. They outlive the manager.
+struct RuleWorld {
+    const Builder::Planting* planting = nullptr;
+    const DistrictConstruction::World* sites = nullptr;
+    GameCore::Unit::Manager* units = nullptr;
+    SkipTurn::Effects* reports = nullptr;
+    const GameCore::Map::Improvement::Yields* plots = nullptr;
+};
 }
 
 namespace GameCore::Rules::Units {
@@ -224,6 +238,7 @@ struct Manager {
     static void Create(Simulation::Components::Game&);
     static Manager& Get(Simulation::Components::Game&);
     static void Set(Simulation::Components::Game&, Manager* owned);
+    Simulation::Components::RuleWorld world;
     std::vector<Entry> entries;
     void Register(const char*, Simulation::Components::Factory);
     [[nodiscard]] Simulation::Components::Component* GetRules(Simulation::Components::Hash) const;

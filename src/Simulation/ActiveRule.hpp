@@ -10,11 +10,16 @@
 namespace Simulation::Components {
 
 // Publish only after the concrete constructor succeeds.
-template<class T>
-T* CreateRule(const std::shared_ptr<RuleSlot>& slot) {
+template<class T, class Factory>
+T* CreateRule(const std::shared_ptr<RuleSlot>& slot, Factory construct) {
     if (!slot) throw std::invalid_argument("missing rule slot");
     if (auto* instance = dynamic_cast<T*>(slot->instance.get())) return instance;
-    return static_cast<T*>(Rule::Install(slot, std::make_unique<T>()));
+    return static_cast<T*>(Rule::Install(slot, construct()));
+}
+
+template<class T>
+T* CreateRule(const std::shared_ptr<RuleSlot>& slot) {
+    return CreateRule<T>(slot, [] { return std::make_unique<T>(); });
 }
 
 // XP2 loads a process singleton. The simulator keeps one slot per game.

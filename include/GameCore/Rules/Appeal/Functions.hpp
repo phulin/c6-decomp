@@ -1,9 +1,11 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+
+namespace Simulation::Builder { struct Planting; }
 
 namespace GameCore::Rules::Appeal {
 
-// XP2 declaration 0x2bd3460
-GameCore::Rules::IInstance * Create();
+IInstance* Create(const std::shared_ptr<Simulation::Components::RuleSlot>& slot,
+                  const Simulation::Builder::Planting& planting);
 } // namespace GameCore::Rules::Appeal

@@ -70,7 +70,7 @@ rva	implementation	test	status	limits
 0x2bec370	GameCore::Rules::Manager::InitializePostLoad	tests/GameCore/Game/Components.cpp rules	implemented	-
 0x2bec3b0	GameCore::Rules::Manager::UninitializeRules	tests/GameCore/Game/Components.cpp rules	implemented	Forward uninitialization followed by reverse registration destruction. Clears shared slots even for supplied components.
 0x2bec430	GameCore::Rules::Manager::GetRules	tests/GameCore/Game/Components.cpp rules	implemented	-
-0x2bec560	GameCore::Rules::Manager::Register	tests/GameCore/Game/Components.cpp rules	implemented	Host registrations take precedence. Appeal, Cities, Diplomacy and Placement require supplied factories with live dependencies.
+0x2bec560	GameCore::Rules::Manager::Register	tests/GameCore/Game/Components.cpp rules	implemented	Host registrations take precedence. All 20 built-ins registered. Appeal, Cities and Placement borrow host world bindings supplied before registration.
 0x2bec6a0	GameCore::Rules::Manager::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf3fa0	GameCore::Rules::Units::Instance::Get	tests/GameCore/Game/Components.cpp rules	implemented	Game-scoped rule instance.
 0x2bf4030	GameCore::Rules::Units::Instance::Initialize	tests/GameCore/Game/Components.cpp rules	implemented	Zeroes the rule version word.

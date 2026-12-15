@@ -1,5 +1,14 @@
 #include "MapComponentFixture.hpp"
+#include "GameCore/Rules/Diplomacy/Functions.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "Serialization/GameStream.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"
@@ -16,6 +25,7 @@
 
 #include <iostream>
 #include <limits>
+#include <sstream>
 #include <stdexcept>
 #include <tuple>
 #include <type_traits>
@@ -57,10 +67,25 @@ struct Fixture {
 
 void TestRelationComponent() {
     namespace component = Simulation::Components;
+    struct Reports final : Simulation::SkipTurn::Effects {
+        std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
+        void Send(int, Simulation::Movement::Id, Simulation::SkipTurn::Event) override {}
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(int) override {}
+    } reports;
+    Simulation::Test::ConstructionFixture f;
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Simulation::Harvest::World harvest{f.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    Simulation::Builder::Planting planting{terrain};
+    Simulation::DistrictConstruction::World sites{f.world, {}};
+    GameCore::Unit::Manager units{f.cities};
     component::Context context;
-    GameCore::XP2::Game::Instance world{context, [](auto, auto) -> component::Factory {
+    GameCore::XP2::Game::Instance world{context, [](auto group, auto) -> component::Factory {
+        if (group == component::Group::rule) return {};
         return [] { return std::make_unique<component::Component>(); };
     }};
+    world.rules->world = {&planting, &sites, &units, &reports, &f.yields};
     world.RegisterComponents();
     check(world.relations_index == 14 &&
           world.relations_hash == GameCore::Utilities::MakeHash("DiplomaticRelations") &&
@@ -78,23 +103,43 @@ void TestRelationComponent() {
           !empty.GetAlliesShareVisFlag(), "blank relation store");
     auto fresh = GameCore::Game::DiplomaticRelations::CreateComponent();
     check(fresh && fresh.get() != live && fresh->pairs.empty(), "factory creates independent storage");
-    world.rules->Register("DIPLOMACY", [] { return std::make_unique<GameCore::Rules::Diplomacy::Instance>(); });
     check(!GameCore::Rules::Diplomacy::Instance::Get(*world.rules), "registration alone creates no diplomacy rules");
-    Simulation::Test::ConstructionFixture f;
     f.game.components = &world;
     check(f.game.InitializeGame() && live->archive_id == 0x6ffff && live->pairs.size() == 2016 &&
           live->rules && live->rules == GameCore::Rules::Diplomacy::Instance::Get(*world.rules) &&
           live->rules == world.rules->GetRules(GameCore::Utilities::MakeHash("DIPLOMACY")),
           "startup connects registered game and rule components");
+    check(world.rules->entries.size() == 20, "all XP2 rule services registered");
+    for (const auto& entry : world.rules->entries)
+        check(dynamic_cast<GameCore::Rules::IInstance*>(entry.GetInstance()), "native rule factory at startup");
+    auto* placement = GameCore::Rules::Placement::Instance::Get(*world.rules);
+    check(placement && &placement->lifetime == &units && f.cities.appeal &&
+          GameCore::Rules::Cities::Get(*world.rules) && !f.game.GetSignals().plot_city_ownership_changed.Empty(),
+          "startup installs live placement, appeal and construction rules");
+    Simulation::Initialization::RuleStream stream;
+    std::stringstream bytes;
+    stream.Write(bytes);
+    stream.Read(bytes, &world);
+    world.rules->InitializePostLoad();
+    check(placement->last_read_version == 1 && !stream.placement_version, "read placement version into live service");
     live->EditWarChangedTurn(3, 1) = 12;
     live->Uninitialize();
     check(live->archive_id == UINT32_MAX && GameCore::Game::DiplomaticRelations::Get(world)->GetWarChangedTurn(1, 3) == 12,
           "detach archive without clearing pair data");
     auto* diplomacy = GameCore::Rules::Diplomacy::Instance::Get(*world.rules);
+    auto slot = std::make_shared<component::RuleSlot>();
+    auto* other = GameCore::Rules::Diplomacy::Create(slot);
+    check(other != diplomacy && GameCore::Rules::Diplomacy::Create(slot) == other &&
+          other->GetID() == 0xfc731e25 && diplomacy->IsKindOf(0) && !diplomacy->IsFinalKindOf(0) &&
+          diplomacy->IsKindOf(other->GetID()) && diplomacy->IsFinalKindOf(other->GetID()) &&
+          !diplomacy->IsKindOf(1) && !diplomacy->IsFinalKindOf(1), "diplomacy service identity");
     live->rules = nullptr;
     diplomacy->Uninitialize();
-    check(!GameCore::Rules::Diplomacy::Instance::Get(*world.rules),
-          "diplomacy rule releases its registry slot");
+    check(!GameCore::Rules::Diplomacy::Instance::Get(*world.rules) && other == slot->instance.get(),
+          "diplomacy rule releases only its registry slot");
+    world.rules->Uninitialize();
+    check(!f.cities.appeal && !f.cities.expel && f.game.GetSignals().plot_city_ownership_changed.Empty(),
+          "rule shutdown detaches live world hooks");
 }
 
 void TestSymmetricDeals() {
@@ -980,9 +1025,5 @@ int main() {
 // XP2 test 0x2988a30 GrievanceLogItem::toString
 // XP2 test 0x298a660 GrievanceLogItem::~GrievanceLogItem
 
-// XP2 test 0x2be2680 Instance::IsKindOf
-// XP2 test 0x2be26a0 Instance::IsFinalKindOf
 // XP2 test 0x2be26e0 Instance::Read
 // XP2 test 0x2be26f0 Instance::Write
-// XP2 test 0x2be2b60 Instance::~Instance
-// XP2 test 0x2be2b80 Instance::GetID

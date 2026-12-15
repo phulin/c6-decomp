@@ -13,6 +13,7 @@
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include <cstring>
+#include <stdexcept>
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameEffects/ProposedCombat.hpp"
@@ -43,6 +44,10 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/ObjectPairing/Manager.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Diplomacy/Functions.hpp"
+#include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
 #include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Civilizations/Functions.hpp"
@@ -62,7 +67,20 @@
 
 namespace Simulation::Components {
 namespace {
-GameCore::Rules::Manager::Creator builtin_rule(std::string_view name) {
+GameCore::Rules::Manager::Creator builtin_rule(std::string_view name, const RuleWorld& world) {
+    if (name == "APPEAL") return [planting = world.planting](const auto& slot) {
+        if (!planting) throw std::logic_error("missing appeal planting rules");
+        return GameCore::Rules::Appeal::Create(slot, *planting);
+    };
+    if (name == "CITIES") return [sites = world.sites](const auto& slot) {
+        if (!sites) throw std::logic_error("missing city construction world");
+        return GameCore::Rules::Cities::Create(slot, *sites);
+    };
+    if (name == "DIPLOMACY") return GameCore::Rules::Diplomacy::Create;
+    if (name == "PLACEMENT") return [units = world.units, reports = world.reports, plots = world.plots](const auto& slot) {
+        if (!units || !reports || !plots) throw std::logic_error("missing placement world");
+        return GameCore::Rules::Placement::Create(slot, *units, *reports, *plots);
+    };
     if (name == "BUILDINGS") return GameCore::Rules::Buildings::Create;
     if (name == "CIVICS") return GameCore::Rules::Civics::Create;
     if (name == "CIVILIZATIONS") return GameCore::Rules::Civilizations::Create;
@@ -241,7 +259,7 @@ void Manager::Register(const char* name, Simulation::Components::Factory create)
             return Simulation::Components::Rule::Install(slot, factory());
         };
     } else {
-        registration.create = Simulation::Components::builtin_rule(name);
+        registration.create = Simulation::Components::builtin_rule(name, world);
     }
     for (auto& entry : entries) {
         if (entry.hash != hash) continue;

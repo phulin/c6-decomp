@@ -1,3 +1,5 @@
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/Cities/Functions.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Rules/Cities/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -54,9 +56,13 @@ void lifecycle() {
     auto empty = [&] {
         return signals.plot_city_ownership_changed.Empty() && signals.plot_submerged_state_changed.Empty();
     };
-    Rules::Cities::Owner owner{new GameCore::Rules::Cities::Instance(f.sites)};
+    GameCore::Rules::Manager owner;
+    owner.world.sites = &f.sites;
+    owner.Register("CITIES", {});
+    check(!GameCore::Rules::Cities::Get(owner), "no city rule until creation");
+    owner.CreateRules();
     auto* rules = GameCore::Rules::Cities::Get(owner);
-    check(rules == owner.get() && rules->last_read_version == 0 && empty(), "initial city rule state");
+    check(rules && rules == owner.entries.front().GetInstance() && rules->last_read_version == 0 && empty(), "initial city rule state");
     constexpr auto id = 0xd65a8912u;
     check(rules->GetID() == id && rules->IsKindOf(id) && rules->IsKindOf(0) &&
           !rules->IsKindOf(1) && rules->IsFinalKindOf(id) && !rules->IsFinalKindOf(0) &&
@@ -68,7 +74,10 @@ void lifecycle() {
     rules->Write(output);
     check(rules->last_read_version == 0x87563412 && input.get() == '!' && output.str().empty() &&
           empty(), "read one unsigned version, no write payload or post-load effects");
-    rules->Initialize();
+    owner.CreateRules();
+    check(GameCore::Rules::Cities::Create(owner.entries.front().slot, f.sites) == rules &&
+          rules->last_read_version == 0x87563412 && empty(), "repeat city creation keeps state without subscriptions");
+    owner.InitializeRules();
     check(!rules->last_read_version && !signals.plot_city_ownership_changed.Empty() &&
           !signals.plot_submerged_state_changed.Empty(), "initialize resets version and subscribes twice");
     rules->UnsubscribeFromSignals();
@@ -77,9 +86,9 @@ void lifecycle() {
     rules->last_read_version = 7;
     rules->SubscribeToSignals();
     check(!empty() && rules->last_read_version == 7, "direct subscription preserves version");
-    rules->Uninitialize(owner);
+    rules->Uninitialize();
     check(empty() && !GameCore::Rules::Cities::Get(owner), "uninitialize releases game owner");
-    f.instance.Uninitialize(owner);
+    f.instance.Uninitialize();
     check(empty(), "uninitialize without registered game instance");
     {
         GameCore::Rules::Cities::Instance temporary{f.sites};
@@ -90,10 +99,18 @@ void lifecycle() {
               "replaced handles leave the first pair subscribed");
     }
     check(empty(), "destroyed receiver has no live callbacks");
-    auto* detached = new GameCore::Rules::Cities::Instance(f.sites);
-    detached->SubscribeToSignals();
-    Rules::Cities::DeleteInstance{}(detached);
-    check(empty(), "deleting destructor disconnects both live handles");
+    Fixture other;
+    auto slot = std::make_shared<Components::RuleSlot>();
+    auto* detached = GameCore::Rules::Cities::Create(slot, other.sites);
+    detached->Initialize();
+    owner.Initialize();
+    owner.InitializePostLoad();
+    check(!empty() && !other.game.GetSignals().plot_city_ownership_changed.Empty(), "independent city listeners");
+    owner.Uninitialize();
+    check(empty() && !other.game.GetSignals().plot_city_ownership_changed.Empty(), "release only this game");
+    slot.reset();
+    check(other.game.GetSignals().plot_city_ownership_changed.Empty() &&
+          other.game.GetSignals().plot_submerged_state_changed.Empty(), "deleting destructor disconnects both live handles");
 }
 
 void submergence() {

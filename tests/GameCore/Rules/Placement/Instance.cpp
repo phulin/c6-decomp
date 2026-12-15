@@ -1,3 +1,4 @@
+#include "GameCore/Rules/Placement/Functions.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -51,9 +52,8 @@ struct Fixture : owner_tests::Fixture {
 void lifecycle() {
     Fixture f;
     GameCore::Rules::Manager registry;
-    registry.Register("PLACEMENT", [&] {
-        return std::make_unique<GameCore::Rules::Placement::Instance>(f.lifetime, f, f.plots);
-    });
+    registry.world = {.units = &f.lifetime, .reports = &f, .plots = &f.plots};
+    registry.Register("PLACEMENT", {});
     check(!GameCore::Rules::Placement::Instance::Get(registry), "no placement singleton before creation");
     registry.Register("MOVEMENT", {});
     check(!MovementRules::Get(registry), "no movement rule before creation");
@@ -64,6 +64,17 @@ void lifecycle() {
     auto* instance = MovementRules::Get(registry);
     check(instance && instance == registry.GetRules(GameCore::Utilities::MakeHash("MOVEMENT")),
           "live movement rule");
+    Fixture other;
+    auto slot = std::make_shared<Components::RuleSlot>();
+    auto* direct = GameCore::Rules::Placement::Create(slot, other.lifetime, other, other.plots);
+    check(direct != placement && direct == GameCore::Rules::Placement::Create(slot, f.lifetime, f, f.plots) &&
+          placement->GetID() == 0xf3e6941e && placement->IsKindOf(0) && !placement->IsFinalKindOf(0) &&
+          placement->IsKindOf(direct->GetID()) && placement->IsFinalKindOf(direct->GetID()) &&
+          !placement->IsKindOf(1) && !placement->IsFinalKindOf(1), "placement identity and independent worlds");
+    placement->last_read_version = 42;
+    registry.CreateRules();
+    check(GameCore::Rules::Placement::Instance::Get(registry) == placement && placement->last_read_version == 42 &&
+          &placement->reports == &f && &placement->plots == &f.plots, "repeat placement creation keeps world and state");
     placement->Uninitialize();
     check(!GameCore::Rules::Placement::Instance::Get(registry) && MovementRules::Get(registry) == instance,
           "placement releases only its own rule slot");
@@ -73,7 +84,17 @@ void lifecycle() {
     check(movement.last_read_version == 9, "post-load preserves movement version");
     movement.Initialize();
     check(!movement.last_read_version, "movement initialization");
-    auto& rules = f.rules;
+    check(!f.grants.placement.rule_60 && !f.grants.placement.rule_68 && !f.cities.expel &&
+          other.grants.placement.rule_60 && other.cities.expel, "only released placement hooks removed");
+    direct->Uninitialize();
+    auto empty = std::make_shared<Components::RuleSlot>();
+    try {
+        GameCore::Rules::Placement::Create(empty, f.lifetime, f, other.plots);
+        check(false, "foreign map accepted");
+    } catch (const std::invalid_argument&) {}
+    check(!empty->instance && !f.cities.expel, "failed map binding publishes nothing");
+    registry.CreateRules();
+    auto& rules = *GameCore::Rules::Placement::Instance::Get(registry);
     auto& g = f.grants;
     rules.InitializePostLoad();
     check(!g.occupants.GetLayerCount() && !rules.GetDefaultMapLayer(g, nullptr) &&
@@ -96,8 +117,8 @@ void lifecycle() {
     rules.last_read_version = 1;
     rules.InitializePostLoad();
     check(!first.GetLocationLayer(g.occupants) && g.layer_zero_counts[index] == 4, "current save version");
-    rules.Initialize();
-    rules.InitializePostLoad();
+    registry.InitializeRules();
+    registry.InitializePostLoad();
     check(!rules.last_read_version && first.GetLocationLayer(g.occupants) == 3 &&
           second.GetLocationLayer(g.occupants) == 3 && f.moving(second).layer == 3 && first.layer == 3 &&
           g.occupants.GetUnitCount(center, 0) == 2 && g.layer_zero_counts[index] == 2 &&
@@ -644,8 +665,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2bef0f0 Instance::IsKindOf
-// XP2 test 0x2bef110 Instance::IsFinalKindOf
-// XP2 test 0x2bef120 Instance::Instance
-// XP2 test 0x2bf10a0 Instance::~Instance

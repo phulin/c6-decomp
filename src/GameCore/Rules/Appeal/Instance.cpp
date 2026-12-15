@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Appeal/Instance.hpp"
+#include "Simulation/RuleListener.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -174,7 +175,7 @@ namespace GameCore::Rules::Appeal {
 GameCore::Map::Improvement::Yields& Instance::Yields() const { return planting.terrain.world.build.yields; }
 
 // Linux XP2 RVA 0x2bd3570
-void Instance::Initialize() { state = 0; }
+void Instance::Initialize() { last_read_version = 0; }
 
 // Linux XP2 RVA 0x2bd3de0
 Simulation::Appeal::Hash Instance::GetID() const { return 0x997e7b28; }
@@ -305,9 +306,12 @@ void Instance::UpdateAndTestAdjacent(const Simulation::Appeal::Plot* plot, std::
 Instance* Instance::Get(const GameCore::City::Placement& world) { return world.appeal; }
 
 void Instance::BindMap() {
-    planting.terrain.world.build.game.appeal = this;
-    Yields().unowned_appeal = [this](const Simulation::Appeal::Plot& plot) { return GetAppeal(plot); };
-    planting.terrain.world.update_appeal = [this](const Simulation::Appeal::Plot& plot) { Update(plot.GetLocation()); };
+    auto& world = planting.terrain.world;
+    Simulation::Components::Connect(Yields().unowned_appeal, *this,
+        [](Instance& rule, const Simulation::Appeal::Plot& plot) { return rule.GetAppeal(plot); });
+    Simulation::Components::Connect(world.update_appeal, *this,
+        [](Instance& rule, const Simulation::Appeal::Plot& plot) { rule.Update(plot.GetLocation()); });
+    world.build.game.appeal = this;
 }
 
 std::function<void(Simulation::Appeal::Index)> Instance::CityUpdater() {
@@ -409,48 +413,14 @@ void PlotIsAppealBetween::OnPlotAppealChanged(const Simulation::Appeal::Plot& pl
 
 namespace GameCore::Rules::Appeal {
 
-// XP2 pending 0x2bd34f0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bd34f0: mov    al,0x1
-    0x2bd34f2: cmp    esi,0x997e7b28
-    0x2bd34f8: je     2bd34fe
-    0x2bd34fa: test   esi,esi
-    0x2bd34fc: jne    2bd34ff
-    0x2bd34fe: ret
-    0x2bd34ff: xor    eax,eax
-    0x2bd3501: ret
-    */
-    ::xp2::unimplemented(0x2bd34f0);
-}
+// Linux XP2 RVA 0x2bd34f0
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2bd3510
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bd3510: cmp    esi,0x997e7b28
-    0x2bd3516: sete   al
-    0x2bd3519: ret
-    */
-    ::xp2::unimplemented(0x2bd3510);
-}
+// Linux XP2 RVA 0x2bd3510
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2bd3520
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2bd3520: push   rbx
-    0x2bd3521: mov    rbx,rdi
-    0x2bd3524: call   1f82550 <GameCore::Rules::Appeal::Shared::Instance::Instance()@plt>
-    0x2bd3529: mov    rdi,rbx
-    0x2bd352c: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bd3531: mov    rax,QWORD PTR [rip+0xf4d0b0]        # 3b205e8 <vtable for GameCore::Rules::Appeal::Instance+0x3df68>
-    0x2bd3538: add    rax,0x10
-    0x2bd353c: mov    QWORD PTR [rbx],rax
-    0x2bd353f: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bd3546: pop    rbx
-    0x2bd3547: ret
-    */
-    ::xp2::unimplemented(0x2bd3520);
-}
+// Linux XP2 RVA 0x2bd3520
+Instance::Instance(const Simulation::Builder::Planting& source) : planting(source) {}
 
 // XP2 pending 0x2bd3550
 void Instance::Read(Serialization::IStream & stream) {
@@ -474,33 +444,15 @@ void Instance::Write(Serialization::OStream & stream) {
 // Linux XP2 RVA 0x2bd3580
 void Instance::InitializePostLoad() {}
 
-// XP2 pending 0x2bd3590
-void Instance::Uninitialize() {
-    /* XP2 assembly
-    0x2bd3590: mov    rdi,QWORD PTR [rip+0x10331a1]        # 3c06738 <GameCore::Rules::Appeal::ms_pkInstance>
-    0x2bd3597: test   rdi,rdi
-    0x2bd359a: je     2bd35a7
-    0x2bd359c: push   rax
-    0x2bd359d: mov    rax,QWORD PTR [rdi]
-    0x2bd35a0: call   QWORD PTR [rax+0x8]
-    0x2bd35a3: add    rsp,0x8
-    0x2bd35a7: mov    QWORD PTR [rip+0x1033186],0x0        # 3c06738 <GameCore::Rules::Appeal::ms_pkInstance>
-    0x2bd35b2: ret
-    */
-    ::xp2::unimplemented(0x2bd3590);
-}
+// Linux XP2 RVA 0x2bd3590
+void Instance::Uninitialize() { ReleaseInstance(); }
 
-// XP2 pending 0x2bd3dc0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bd3dc0: push   rbx
-    0x2bd3dc1: mov    rbx,rdi
-    0x2bd3dc4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bd3dc9: mov    rdi,rbx
-    0x2bd3dcc: pop    rbx
-    0x2bd3dcd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bd3dc0);
+// Linux XP2 RVA 0x2bd3dc0
+Instance::~Instance() {
+    auto& world = planting.terrain.world;
+    if (world.build.game.appeal == this) world.build.game.appeal = nullptr;
+    Simulation::Components::Disconnect(world.update_appeal, *this);
+    Simulation::Components::Disconnect(Yields().unowned_appeal, *this);
 }
 
 } // namespace GameCore::Rules::Appeal

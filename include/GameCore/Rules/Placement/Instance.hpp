@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameCore/Rules/Placement/Shared/Instance.hpp"
 
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -22,7 +23,7 @@ struct MovementRules final : GameCore::Rules::IInstance {
 
 namespace GameCore::Rules::Placement {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
     static Instance* Get(const GameCore::Rules::Manager&);
     using Unit = GameCore::Unit::Instance;
     using Options = ExpelOptions;
@@ -38,8 +39,11 @@ struct Instance final : Simulation::Components::Rule {
     std::function<bool(Simulation::Components::Id, Simulation::Components::Id)> teams_friendly{};
 
     Instance(GameCore::Unit::Manager& manager, Simulation::SkipTurn::Effects& events,
-                   const GameCore::Map::Improvement::Yields& map) : lifetime(manager), reports(events), plots(map) {}
-    // Call after creating the host. The installed listeners borrow this component.
+             const GameCore::Map::Improvement::Yields& map);
+    ~Instance() override;
+    unsigned int GetID() const override;
+    static constexpr unsigned int ID = 0xf3e6941e;
+    // The factory calls Bind once. Standalone rules can opt in explicitly.
     void Bind();
     void Initialize() override;
     void InitializePostLoad() override;
@@ -74,14 +78,8 @@ private:
     [[nodiscard]] bool Reject(const Options&, Simulation::Components::Id owner) const;
 
 public:
-    // XP2 declaration 0x2bef0f0
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bef110
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bef120
-    static void Construct();
-    // XP2 declaration 0x2bf10a0
-    void Destruct();
 };
 
 } // namespace GameCore::Rules::Placement

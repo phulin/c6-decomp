@@ -392,30 +392,11 @@ std::shared_ptr<Victory::RequirementSet> World::GetRequirementSet(
 
 namespace GameCore::Rules::Players {
 
-// XP2 pending 0x2bf1380
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bf1380: mov    al,0x1
-    0x2bf1382: cmp    esi,0xe6f44243
-    0x2bf1388: je     2bf138e
-    0x2bf138a: test   esi,esi
-    0x2bf138c: jne    2bf138f
-    0x2bf138e: ret
-    0x2bf138f: xor    eax,eax
-    0x2bf1391: ret
-    */
-    ::xp2::unimplemented(0x2bf1380);
-}
+// Linux XP2 RVA 0x2bf1380
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2bf13a0
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bf13a0: cmp    esi,0xe6f44243
-    0x2bf13a6: sete   al
-    0x2bf13a9: ret
-    */
-    ::xp2::unimplemented(0x2bf13a0);
-}
+// Linux XP2 RVA 0x2bf13a0
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
 // XP2 pending 0x2bf13b0
 void Instance::Construct() {
@@ -527,17 +508,7 @@ Localization::String Instance::GetWarmongerLevel(int iWarmongerPoints) {
     ::xp2::unimplemented(0x2bf18f0);
 }
 
-// XP2 pending 0x2bf2000
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bf2000: push   rbx
-    0x2bf2001: mov    rbx,rdi
-    0x2bf2004: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bf2009: mov    rdi,rbx
-    0x2bf200c: pop    rbx
-    0x2bf200d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bf2000);
-}
+// Linux XP2 RVA 0x2bf2000
+Instance::~Instance() = default;
 
 } // namespace GameCore::Rules::Players

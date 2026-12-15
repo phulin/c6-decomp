@@ -1,14 +1,26 @@
 rva	implementation	test	status	limits
 0x26ad550	GameCore::Rules::Districts::Shared::Instance::Instance	tests/GameCore/Game/Components.cpp rules	implemented	XP2 returns immediately. Simulator maps default to empty.
+0x2bd3460	GameCore::Rules::Appeal::Create	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Game slot for ms_pkInstance at 0x3c06738. Borrows live planting data and installs map callbacks once.
+0x2bd34f0	GameCore::Rules::Appeal::Instance::IsKindOf	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Base ID zero or exact type.
+0x2bd3510	GameCore::Rules::Appeal::Instance::IsFinalKindOf	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Concrete type only.
+0x2bd3520	GameCore::Rules::Appeal::Instance::Instance	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Shared and interface bases then zero version. Borrows planting.
+0x2bd3590	GameCore::Rules::Appeal::Instance::Uninitialize	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Releases only the registered game slot.
 0x2bd3ce0	GameCore::Rules::IInstance::IInstance	tests/GameCore/Game/Components.cpp rules	implemented	ICore base construction through concrete rule factories. Simulator slot binding is separate from native fields.
+0x2bd3dc0	GameCore::Rules::Appeal::Instance::~Instance	tests/GameCore/Rules/Appeal/Instance.cpp lifecycle	implemented	Virtual deletion also disconnects map hooks still owned by this receiver.
 0x2bd3df0	GameCore::Rules::IInstance::~IInstance	tests/GameCore/Game/Components.cpp rules	implemented	XP2 abstract deleting entry traps. Checked abstract type and virtual destruction of derived instances, without comparing generated code.
 0x2bd3ec0	GameCore::Rules::Buildings::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c06740. Reuse or publish after construction. Standard C++ allocation.
+0x2bd4050	GameCore::Rules::Cities::Create	tests/GameCore/Rules/Cities/Instance.cpp lifecycle	implemented	Game slot for ms_pkInstance at 0x3c06748. Borrows construction sites. Subscriptions start in Initialize.
 0x2bd8500	GameCore::Rules::Civics::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c06750. Reuse or publish after construction. Standard C++ allocation.
 0x2bd8690	GameCore::Rules::Civilizations::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c06758. Reuse or publish after construction. Standard C++ allocation.
 0x2bd8710	GameCore::Rules::Civilizations::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	Active game slot for ms_pkInstance at 0x3c06758. Unbound access throws.
 0x2bd8820	GameCore::Rules::Combat::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c06760. Constructs the existing Simulation::Combat::StrengthRules service with standard allocation. Gameplay data remains host-bound.
 0x2bd8950	Simulation::Combat::StrengthRules::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Release through the owning game slot.
 0x2be25d0	Simulation::Combat::StrengthRules::GetID	tests/GameCore/Game/Components.cpp rules	implemented	Constant native ID.
+0x2be25f0	GameCore::Rules::Diplomacy::Create	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Game slot for ms_pkInstance at 0x3c06768. Configuration lookup and congress timing still supplied by host.
+0x2be2680	GameCore::Rules::Diplomacy::Instance::IsKindOf	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Base ID zero or exact type.
+0x2be26a0	GameCore::Rules::Diplomacy::Instance::IsFinalKindOf	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Concrete type only.
+0x2be2b60	GameCore::Rules::Diplomacy::Instance::~Instance	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Standard virtual deleting destructor.
+0x2be2b80	GameCore::Rules::Diplomacy::Instance::GetID	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationComponent	implemented	Constant native ID.
 0x2be2b90	GameCore::Rules::Districts::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c06770. Reuse or publish after construction. Standard C++ allocation.
 0x2be2c20	GameCore::Rules::Districts::Instance::IsKindOf	tests/GameCore/Game/Components.cpp rules	implemented	Base ID zero or exact concrete type.
 0x2be2c40	GameCore::Rules::Districts::Instance::IsFinalKindOf	tests/GameCore/Game/Components.cpp rules	implemented	Concrete type only.
@@ -42,7 +54,15 @@ rva	implementation	test	status	limits
 0x2becde0	GameCore::Rules::Movement::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c067a8. Constructs the existing Simulation::Components::MovementRules service with standard allocation. Gameplay data remains host-bound.
 0x2becf10	Simulation::Components::MovementRules::Uninitialize	tests/GameCore/Game/Components.cpp rules	implemented	Release through the owning game slot.
 0x2bef000	Simulation::Components::MovementRules::GetID	tests/GameCore/Game/Components.cpp rules	implemented	Constant native ID.
-0x2bf12f0	GameCore::Rules::Players::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c067b8. Reuse or publish after construction. Standard C++ allocation.
+0x2bef060	GameCore::Rules::Placement::Create	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Game slot for ms_pkInstance at 0x3c067b0. Binds live map, reports and unit manager before publication.
+0x2bef0f0	GameCore::Rules::Placement::Instance::IsKindOf	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Base ID zero or exact type.
+0x2bef110	GameCore::Rules::Placement::Instance::IsFinalKindOf	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Concrete type only.
+0x2bef120	GameCore::Rules::Placement::Instance::Instance	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Shared and interface bases then zero version. Borrows placement world.
+0x2bf10a0	GameCore::Rules::Placement::Instance::~Instance	tests/GameCore/Rules/Placement/Instance.cpp lifecycle	implemented	Virtual deletion also disconnects placement hooks still owned by this receiver.
+0x2bf12f0	GameCore::Rules::Players::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c067b8. Standard C++ allocation. Constructor 0x2bf13b0 remains pending because Players::Shared::Instance currently requires formation, map and units. The simulator initializes IInstance and the version but lacks that shared base and its 0x26ae6b0 constructor.
+0x2bf1380	GameCore::Rules::Players::Instance::IsKindOf	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	Base ID zero or exact type.
+0x2bf13a0	GameCore::Rules::Players::Instance::IsFinalKindOf	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	Concrete type only.
+0x2bf2000	GameCore::Rules::Players::Instance::~Instance	tests/GameCore/Player/Elimination.cpp test_introduction	implemented	Standard virtual deleting destructor. Native shared base is empty. See 0x2bf12f0 for the simulator ownership gap.
 0x2bf2130	GameCore::Rules::Religions::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c067c0. Reuse or publish after construction. Standard C++ allocation.
 0x2bf21b0	GameCore::Rules::Religions::Get	tests/GameCore/Rules/Services.cpp active_research_rules	implemented	Active game slot for ms_pkInstance at 0x3c067c0. Unbound access throws.
 0x2bf22c0	GameCore::Rules::Techs::Create	tests/GameCore/Game/Components.cpp rules	implemented	Explicit game slot for ms_pkInstance at 0x3c067c8. Reuse or publish after construction. Standard C++ allocation.

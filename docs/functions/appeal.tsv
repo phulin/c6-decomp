@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x2a48ae0	GameCore::Rules::Appeal::Instance::EditPlot	tests/GameCore/Rules/Appeal/Instance.cpp cache	implemented	Mutable lookup uses a callback for plot-vector edit tracking.
 0x2bc96f0	Simulation::PlotYield::Plot::GetCachedAppeal	tests/GameCore/Rules/Appeal/Instance.cpp cache	implemented	-
 0x2bc9700	Simulation::PlotYield::Plot::SetAppeal	tests/GameCore/Rules/Appeal/Instance.cpp cache	implemented	-
-0x2bd3570	GameCore::Rules::Appeal::Instance::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp calculation	implemented	Initializes one signed field. Its later use is unknown.
+0x2bd3570	GameCore::Rules::Appeal::Instance::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp calculation	implemented	Zeroes the unsigned last read version at offset 8.
 0x2bd35c0	GameCore::Rules::Appeal::Instance::GetAppeal	tests/GameCore/Rules/Appeal/Instance.cpp calculation	implemented	Resolved district, river flag and consistent landmass water status.
 0x2bd37f0	GameCore::Rules::Appeal::Instance::UpdateOnly	tests/GameCore/Rules/Appeal/Instance.cpp cache	implemented	Local signal and supplied event reporter.
 0x2bd3870	GameCore::Rules::Appeal::Instance::Update(const Plot*)	tests/GameCore/Rules/Appeal/Instance.cpp propagation	implemented	-

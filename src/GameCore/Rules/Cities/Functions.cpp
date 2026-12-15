@@ -1,45 +1,13 @@
 #include "GameCore/Rules/Cities/Functions.hpp"
+#include "GameCore/Rules/Cities/Instance.hpp"
+#include "Simulation/ActiveRule.hpp"
 
 namespace GameCore::Rules::Cities {
 
-// XP2 pending 0x2bd4050
-GameCore::Rules::IInstance * Create() {
-    /* XP2 assembly
-    0x2bd4050: push   rbp
-    0x2bd4051: push   r14
-    0x2bd4053: push   rbx
-    0x2bd4054: cmp    QWORD PTR [rip+0x10326ec],0x0        # 3c06748 <GameCore::Rules::Cities::ms_pkInstance>
-    0x2bd405c: jne    2bd4098
-    0x2bd405e: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2bd4063: mov    ebp,eax
-    0x2bd4065: lea    rdx,[rip+0x3978f0]        # 2f6b95c <typeinfo name for GameCore::Rules::Buildings::Shared::Instance+0x2c>
-    0x2bd406c: mov    edi,0x30
-    0x2bd4071: mov    ecx,0x3b
-    0x2bd4076: mov    r8d,0x33
-    0x2bd407c: xor    r9d,r9d
-    0x2bd407f: mov    esi,ebp
-    0x2bd4081: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2bd4086: mov    rbx,rax
-    0x2bd4089: mov    rdi,rbx
-    0x2bd408c: call   1e3f810 <GameCore::Rules::Cities::Instance::Instance()@plt>
-    0x2bd4091: mov    QWORD PTR [rip+0x10326b0],rbx        # 3c06748 <GameCore::Rules::Cities::ms_pkInstance>
-    0x2bd4098: mov    rax,QWORD PTR [rip+0x10326a9]        # 3c06748 <GameCore::Rules::Cities::ms_pkInstance>
-    0x2bd409f: pop    rbx
-    0x2bd40a0: pop    r14
-    0x2bd40a2: pop    rbp
-    0x2bd40a3: ret
-    0x2bd40a4: mov    r14,rax
-    0x2bd40a7: lea    rdx,[rip+0x3978ae]        # 2f6b95c <typeinfo name for GameCore::Rules::Buildings::Shared::Instance+0x2c>
-    0x2bd40ae: mov    ecx,0x3b
-    0x2bd40b3: mov    r8d,0x33
-    0x2bd40b9: xor    r9d,r9d
-    0x2bd40bc: mov    rdi,rbx
-    0x2bd40bf: mov    esi,ebp
-    0x2bd40c1: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2bd40c6: mov    rdi,r14
-    0x2bd40c9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2bd4050);
+// Linux XP2 RVA 0x2bd4050
+IInstance* Create(const std::shared_ptr<Simulation::Components::RuleSlot>& slot,
+                  const Simulation::DistrictConstruction::World& sites) {
+    return Simulation::Components::CreateRule<Instance>(slot, [&] { return std::make_unique<Instance>(sites); });
 }
 
 // XP2 pending 0x2bd4a70

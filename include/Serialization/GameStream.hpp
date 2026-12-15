@@ -43,7 +43,6 @@ void UninitializeProcessor(GameCore::Phase::Processor&);
 struct RuleStream {
     Hash placement_version = 0; // Used when placement rules are not registered.
     std::function<void(Hash, std::istream&)> read_legacy_rule{};
-    [[nodiscard]] static Hash PlacementID();
     static void WritePlacement(std::ostream&);
     static void ReadPlacement(std::istream&, Hash& version);
     void Write(std::ostream&) const;

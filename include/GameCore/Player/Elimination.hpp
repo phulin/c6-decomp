@@ -24,6 +24,7 @@ using Victory::Unsubscribe;
 namespace GameCore::Rules::Players {
 
 struct Instance final : IInstance {
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Elimination::Hash last_read_version = 0;
     std::function<void(Simulation::Elimination::Hash event, Simulation::Elimination::Hash reason, Simulation::Elimination::Hash key, Simulation::Elimination::Id)> report{};
@@ -34,10 +35,7 @@ struct Instance final : IInstance {
     [[nodiscard]] Simulation::Elimination::Hash GetID() const override;
     void PlayerIntroduced(Simulation::Initialization::Initializer&, Simulation::Elimination::Id player, Simulation::Elimination::Hash reason);
 
-public:
-    // XP2 declaration 0x2bf1380
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bf13a0
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2bf13b0
     static void Construct();
@@ -48,8 +46,6 @@ public:
     // XP2 declaration 0x2bf18f0
     // DWARF: Localization::String GetWarmongerLevel(int iWarmongerPoints);
     Localization::String GetWarmongerLevel(int iWarmongerPoints);
-    // XP2 declaration 0x2bf2000
-    void Destruct();
 };
 
 } // namespace GameCore::Rules::Players

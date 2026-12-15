@@ -1,3 +1,5 @@
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Rules/Appeal/Functions.hpp"
 #include "ResearchFixture.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
@@ -162,6 +164,41 @@ void loaded_citizens() {
           "all 37 plots update appeal with their six neighbors without changing workers");
     citizens.InitializePostLoad(&f.rules);
     check(edits == 37 * 7 && !citizens.pending_post_load, "appeal restoration runs once");
+}
+
+void lifecycle() {
+    namespace appeal = GameCore::Rules::Appeal;
+    Fixture first, second;
+    GameCore::Rules::Manager registry;
+    registry.world.planting = &first.planting;
+    registry.Register("APPEAL", {});
+    registry.CreateRules();
+    auto* live = appeal::Instance::Get(first.cities);
+    auto slot = std::make_shared<Components::RuleSlot>();
+    auto* other = appeal::Create(slot, second.planting);
+    check(live && live == registry.entries.front().GetInstance() && live != other &&
+          other == appeal::Instance::Get(second.cities) && !live->last_read_version &&
+          live->IsKindOf(0) && !live->IsFinalKindOf(0) && live->IsKindOf(0x997e7b28) &&
+          live->IsFinalKindOf(0x997e7b28) && !live->IsKindOf(1) && !live->IsFinalKindOf(1),
+          "game-local appeal factory and type");
+    live->last_read_version = 9;
+    registry.CreateRules();
+    registry.InitializePostLoad();
+    check(live == appeal::Instance::Get(first.cities) && live->last_read_version == 9 &&
+          other == appeal::Create(slot, first.planting) && first.yields.unowned_appeal(*first.p) == live->GetAppeal(*first.p),
+          "repeated creation preserves live services and map queries");
+    registry.InitializeRules();
+    check(!live->last_read_version, "fresh appeal version");
+    first.harvest.update_appeal = [](const Plot&) {};
+    live->Uninitialize();
+    check(!registry.entries.front().GetInstance() && !appeal::Instance::Get(first.cities) &&
+          !first.yields.unowned_appeal && first.harvest.update_appeal && appeal::Instance::Get(second.cities) == other,
+          "appeal release preserves a replacement hook and other game");
+    registry.CreateRules();
+    registry.Uninitialize();
+    other->Uninitialize();
+    check(!appeal::Instance::Get(first.cities) && !first.harvest.update_appeal && !second.yields.unowned_appeal &&
+          !second.harvest.update_appeal && !slot->instance, "recreated appeal hooks disconnect on shutdown");
 }
 
 void loaded_player() {
@@ -357,9 +394,9 @@ void calculation() {
     auto& rules = f.rules;
     auto& tile = f.plot;
     auto& g = f.city.city.growth;
-    rules.state = 91;
+    rules.last_read_version = 91;
     rules.Initialize();
-    check(!rules.state && rules.GetID() == 0x997e7b28, "initialization");
+    check(!rules.last_read_version && rules.GetID() == 0x997e7b28, "initialization");
     g.ChangeExtraAppeal(6);
     tile.terrain = 2;
     tile.feature = 1;
@@ -657,6 +694,7 @@ void requirement() {
 
 int main() {
     try {
+        lifecycle();
         loaded_buildings();
         find_closest_city_plot();
         edit_closest_city_plot();
@@ -677,10 +715,5 @@ int main() {
     }
 }
 
-// XP2 test 0x2bd34f0 Instance::IsKindOf
-// XP2 test 0x2bd3510 Instance::IsFinalKindOf
-// XP2 test 0x2bd3520 Instance::Instance
 // XP2 test 0x2bd3550 Instance::Read
 // XP2 test 0x2bd3560 Instance::Write
-// XP2 test 0x2bd3590 Instance::Uninitialize
-// XP2 test 0x2bd3dc0 Instance::~Instance

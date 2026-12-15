@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameCore/Rules/Diplomacy/Shared/Instance.hpp"
 
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -23,8 +24,9 @@ namespace GameCore::Map::Player::Visibility { struct Manager; }
 
 namespace GameCore::Rules::Diplomacy {
 
-struct Instance final : Simulation::Components::Rule {
+struct Instance final : Shared::Instance, IInstance {
     Instance();
+    ~Instance() override;
     static Instance* Get(const GameCore::Rules::Manager&);
     Simulation::Diplomacy::Id last_read_version;
     std::function<bool(Simulation::Diplomacy::Id)> game_value{};
@@ -38,19 +40,13 @@ struct Instance final : Simulation::Components::Rule {
     [[nodiscard]] Simulation::Diplomacy::Int GetWorldCongressTurnsBetweenSessions() const;
     [[nodiscard]] Simulation::Diplomacy::Int GetWorldCongressTurnsBetweenSpecialSessions() const;
 
-public:
-    // XP2 declaration 0x2be2680
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2be26a0
     bool IsFinalKindOf(unsigned int uiType) const;
     // XP2 declaration 0x2be26e0
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2be26f0
     void Write(Serialization::OStream & stream);
-    // XP2 declaration 0x2be2b60
-    void Destruct();
-    // XP2 declaration 0x2be2b80
-    unsigned int GetID() const;
+    unsigned int GetID() const override;
 };
 
 } // namespace GameCore::Rules::Diplomacy

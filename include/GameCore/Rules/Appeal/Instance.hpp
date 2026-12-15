@@ -1,6 +1,7 @@
 #pragma once
 
-#include "XP2/Types.hpp"
+#include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/Rules/Appeal/Shared/Instance.hpp"
 
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -18,17 +19,19 @@ using Plot = GameCore::Map::IInstance::Plot;
 
 namespace GameCore::Rules::Appeal {
 
-struct Instance {
+struct Instance final : Shared::Instance, IInstance {
+    explicit Instance(const Simulation::Builder::Planting&);
+    ~Instance() override;
     static Instance* Get(const GameCore::City::Placement&);
     const Simulation::Builder::Planting& planting;
     std::map<Simulation::Appeal::Index, const GameCore::Player::Governors*> governors_by_owner{};
     Simulation::Requirements::Signal<const Simulation::Appeal::Plot&, Simulation::Appeal::Index> changed{};
     std::function<void(Simulation::Appeal::Hash, Simulation::PlotCoord)> report{};
     std::function<void()> track_plot_edit{};
-    Simulation::Appeal::Index state = 0;
+    unsigned int last_read_version = 0;
 
-    void Initialize();
-    [[nodiscard]] Simulation::Appeal::Hash GetID() const;
+    void Initialize() override;
+    [[nodiscard]] Simulation::Appeal::Hash GetID() const override;
     [[nodiscard]] bool HasFeatureBeenAdded(const Simulation::Appeal::Plot&) const;
     [[nodiscard]] Simulation::Appeal::Index GetAddCivicReference(Simulation::Appeal::Index feature) const;
     void AccumulateAdjacent(const Simulation::Appeal::Plot&, Simulation::Appeal::Index& total) const;
@@ -44,22 +47,14 @@ struct Instance {
     [[nodiscard]] std::function<void(Simulation::Appeal::Index)> CityUpdater();
     [[nodiscard]] GameCore::Map::Improvement::Yields& Yields() const;
 
-public:
-    // XP2 declaration 0x2bd34f0
     bool IsKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bd3510
     bool IsFinalKindOf(unsigned int uiType) const;
-    // XP2 declaration 0x2bd3520
-    static void Construct();
     // XP2 declaration 0x2bd3550
     void Read(Serialization::IStream & stream);
     // XP2 declaration 0x2bd3560
     void Write(Serialization::OStream & stream);
-    void InitializePostLoad();
-    // XP2 declaration 0x2bd3590
-    void Uninitialize();
-    // XP2 declaration 0x2bd3dc0
-    void Destruct();
+    void InitializePostLoad() override;
+    void Uninitialize() override;
 };
 
 } // namespace GameCore::Rules::Appeal

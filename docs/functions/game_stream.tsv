@@ -18,7 +18,7 @@ rva	implementation	test	status	limits
 0x2bec510	Simulation::Initialization::RuleStream::Write	tests/Serialization/GameStream.cpp rules, archive	implemented	Manager v1 saves only placement.
 0x2bef150	Simulation::Initialization::RuleStream::ReadPlacement	tests/Serialization/GameStream.cpp rules	implemented	Reads version after the rule ID.
 0x2bef160	Simulation::Initialization::RuleStream::WritePlacement	tests/Serialization/GameStream.cpp rules	implemented	-
-0x2bf10c0	Simulation::Initialization::RuleStream::PlacementID	tests/Serialization/GameStream.cpp rules	implemented	-
+0x2bf10c0	GameCore::Rules::Placement::Instance::GetID	tests/GameCore/Rules/Placement/Instance.cpp lifecycle, tests/Serialization/GameStream.cpp rules	implemented	The stream and service use the same constant ID.
 0x2c11de0	Simulation::Initialization::ContextTrailers::WriteTutorial	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
 0x2c11df0	Simulation::Initialization::ContextTrailers::ReadTutorial	tests/Serialization/GameStream.cpp context, archive_trailers	implemented	XP2 context v5. Matched the current save trailer byte for byte.
 0x2d341d0	Simulation::Initialization::IndexSerializer::Initialize	tests/GameCore/Definition/Repository.cpp lifecycle, tests/Serialization/GameStream.cpp index_initialization	implemented	Per-context version, indices and count. Typed yield lookups use the current catalog. Standalone overload accepts ordered plot rules.

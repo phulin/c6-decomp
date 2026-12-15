@@ -19,6 +19,7 @@
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/GameStream.hpp"
+#include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -783,7 +784,7 @@ void handoff() {
 
 void rules() {
     RuleStream rules;
-    check(rules.PlacementID() == 0xf3e6941e, "placement hash");
+    check(GameCore::Rules::Placement::Instance::ID == 0xf3e6941e, "placement hash");
     std::stringstream data;
     rules.WritePlacement(data);
     check(data.str() == std::string("\x1e\x94\xe6\xf3\1\0\0\0", 8), "placement hash and version");
@@ -801,7 +802,7 @@ void rules() {
     rules.Read(wrong, nullptr);
     check(wrong.tellg() == 12 && rules.placement_version == 1, "unknown v1 ID has no skipped payload");
     std::stringstream legacy;
-    for (auto v : {2u, 15u, 93u, rules.PlacementID(), 29u, 0u}) Write(legacy, v);
+    for (auto v : {2u, 15u, 93u, GameCore::Rules::Placement::Instance::ID, 29u, 0u}) Write(legacy, v);
     std::vector<Hash> looked_up;
     rules.read_legacy_rule = [&](Hash key, std::istream& in) {
         looked_up.push_back(key);

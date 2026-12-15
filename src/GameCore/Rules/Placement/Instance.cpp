@@ -1,6 +1,7 @@
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
+#include "Simulation/RuleListener.hpp"
 
 #include <stdexcept>
 
@@ -185,9 +186,12 @@ void Instance::EmbarkedStateChange(Simulation::Movement::Player& player, Simulat
 void Instance::Bind() {
     auto& world = lifetime.world;
     if (&plots.map != world.grants.game.map) throw std::invalid_argument("placement map mismatch");
-    world.grants.placement.rule_60 = [this](Unit& unit, Simulation::PlotCoord p) { AwardPostMoveBonuses(unit, p); };
-    world.grants.placement.rule_68 = [this](Unit& unit, Simulation::PlotCoord p) { NotifyBarbarianApproach(unit, p); };
-    world.expel = [this](Simulation::PlotCoord p, Options& options) { ExpelFromPlot(p, &options); };
+    Simulation::Components::Connect(world.grants.placement.rule_60, *this,
+        [](Instance& rule, Unit& unit, Simulation::PlotCoord p) { rule.AwardPostMoveBonuses(unit, p); });
+    Simulation::Components::Connect(world.grants.placement.rule_68, *this,
+        [](Instance& rule, Unit& unit, Simulation::PlotCoord p) { rule.NotifyBarbarianApproach(unit, p); });
+    Simulation::Components::Connect(world.expel, *this,
+        [](Instance& rule, Simulation::PlotCoord p, Options& options) { rule.ExpelFromPlot(p, &options); });
 }
 
 // Linux XP2 RVA 0x2bf08e0
@@ -391,63 +395,29 @@ void Instance::ExpelFromCity(Simulation::WorkerCityID city, Simulation::Componen
     ExpelFromCity(&options);
 }
 
-// XP2 pending 0x2bef0f0
-bool Instance::IsKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bef0f0: mov    al,0x1
-    0x2bef0f2: cmp    esi,0xf3e6941e
-    0x2bef0f8: je     2bef0fe
-    0x2bef0fa: test   esi,esi
-    0x2bef0fc: jne    2bef0ff
-    0x2bef0fe: ret
-    0x2bef0ff: xor    eax,eax
-    0x2bef101: ret
-    */
-    ::xp2::unimplemented(0x2bef0f0);
-}
+// Linux XP2 RVA 0x2bef0f0
+bool Instance::IsKindOf(unsigned int type) const { return !type || type == GetID(); }
 
-// XP2 pending 0x2bef110
-bool Instance::IsFinalKindOf(unsigned int uiType) const {
-    /* XP2 assembly
-    0x2bef110: cmp    esi,0xf3e6941e
-    0x2bef116: sete   al
-    0x2bef119: ret
-    */
-    ::xp2::unimplemented(0x2bef110);
-}
+// Linux XP2 RVA 0x2bef110
+bool Instance::IsFinalKindOf(unsigned int type) const { return type == GetID(); }
 
-// XP2 pending 0x2bef120
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2bef120: push   rbx
-    0x2bef121: mov    rbx,rdi
-    0x2bef124: call   1f51080 <GameCore::Rules::Placement::Shared::Instance::Instance()@plt>
-    0x2bef129: mov    rdi,rbx
-    0x2bef12c: call   1ec32e0 <GameCore::Rules::IInstance::IInstance()@plt>
-    0x2bef131: mov    rax,QWORD PTR [rip+0xf2b858]        # 3b1a990 <vtable for GameCore::Rules::Placement::Instance+0x36f50>
-    0x2bef138: add    rax,0x10
-    0x2bef13c: mov    QWORD PTR [rbx],rax
-    0x2bef13f: mov    DWORD PTR [rbx+0x8],0x0
-    0x2bef146: pop    rbx
-    0x2bef147: ret
-    */
-    ::xp2::unimplemented(0x2bef120);
-}
+// Linux XP2 RVA 0x2bef120
+Instance::Instance(GameCore::Unit::Manager& manager, Simulation::SkipTurn::Effects& events,
+                   const GameCore::Map::Improvement::Yields& map)
+    : lifetime(manager), reports(events), plots(map) {}
+
+// Linux XP2 RVA 0x2bf10c0
+unsigned int Instance::GetID() const { return ID; }
 
 // Linux XP2 RVA 0x2bef330
 void Instance::Uninitialize() { ReleaseInstance(); }
 
-// XP2 pending 0x2bf10a0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2bf10a0: push   rbx
-    0x2bf10a1: mov    rbx,rdi
-    0x2bf10a4: call   1ef9c30 <GameCore::Interfaces::ICore::~ICore()@plt>
-    0x2bf10a9: mov    rdi,rbx
-    0x2bf10ac: pop    rbx
-    0x2bf10ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bf10a0);
+// Linux XP2 RVA 0x2bf10a0
+Instance::~Instance() {
+    auto& world = lifetime.world;
+    Simulation::Components::Disconnect(world.expel, *this);
+    Simulation::Components::Disconnect(world.grants.placement.rule_68, *this);
+    Simulation::Components::Disconnect(world.grants.placement.rule_60, *this);
 }
 
 } // namespace GameCore::Rules::Placement

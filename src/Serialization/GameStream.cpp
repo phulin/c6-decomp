@@ -108,12 +108,9 @@ constexpr Section before_pause[] = {
 
 } // namespace
 
-// Linux XP2 RVA 0x2bf10c0
-Hash RuleStream::PlacementID() { return 0xf3e6941e; }
-
 // Linux XP2 RVA 0x2bef160
 void RuleStream::WritePlacement(std::ostream& out) {
-    MessageStream::Write(out, PlacementID());
+    MessageStream::Write(out, GameCore::Rules::Placement::Instance::ID);
     MessageStream::Write(out, 1u);
 }
 
@@ -139,12 +136,12 @@ void RuleStream::Read(std::istream& in, Components::Game* game) {
         Hash ignored;
         MessageStream::Read(in, ignored);
         MessageStream::Read(in, key);
-        if (key == PlacementID()) ReadPlacement(in, target);
+        if (key == GameCore::Rules::Placement::Instance::ID) ReadPlacement(in, target);
         return;
     }
     do {
         MessageStream::Read(in, key);
-        if (key == PlacementID()) ReadPlacement(in, target);
+        if (key == GameCore::Rules::Placement::Instance::ID) ReadPlacement(in, target);
         else if (read_legacy_rule) read_legacy_rule(key, in);
     } while (key);
 }
