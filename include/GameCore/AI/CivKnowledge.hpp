@@ -71,12 +71,10 @@ public:
     int GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const;
     // DWARF: int GetArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, int referenceStrength, uint turnsSinceSeen, bool includeCityAttacks) const;
     int GetArmyAt(GameCore::PlayerTypes player, const Simulation::PlotCoord& location, unsigned range, ArmyInfo& info, int referenceStrength, unsigned int turnsSinceSeen, bool includeCityAttacks) const;
-    // XP2 declaration 0x2001890
     // DWARF: bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, uint range, GameCore::AI::CivKnowledge::ArmyInfo & info, uint turnsSinceSeen) const;
     bool GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, ArmyInfo & info, unsigned int turnsSinceSeen) const;
     // DWARF: bool GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, GameCore::AI::CivKnowledge::ArmyInfo & info, uint turnsSinceSeen) const;
     bool GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, ArmyInfo & info, unsigned int turnsSinceSeen) const;
-    // XP2 declaration 0x2001b60
     int GetArmyStrength(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, unsigned int turnsSinceSeen) const;
     // DWARF: void GetUnseenUnits(GameCore::PlayerTypes playerId, GameCore::AI::CivKnowledge::ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;
     void GetUnseenUnits(GameCore::PlayerTypes playerId, ArmyInfo & info, int turnsSinceSeen, int allowedRange) const;

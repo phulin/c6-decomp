@@ -7,6 +7,8 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 
+#include <algorithm>
+
 namespace GameCore::AI {
 
 // XP2 pending 0x1ffc7e0
@@ -649,37 +651,9 @@ int CityKnowledge::GetNumDefenses() const {
     return count;
 }
 
-// XP2 pending 0x1ffe870
+// Linux XP2 RVA 0x1ffe870
 int CityKnowledge::GetNumDistricts() const {
-    /* XP2 assembly
-    0x1ffe870: push   r14
-    0x1ffe872: push   rbx
-    0x1ffe873: push   rax
-    0x1ffe874: mov    r14,rdi
-    0x1ffe877: add    r14,0x60
-    0x1ffe87b: mov    rdi,r14
-    0x1ffe87e: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1ffe883: mov    rbx,rax
-    0x1ffe886: mov    rdi,r14
-    0x1ffe889: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1ffe88e: mov    rcx,rax
-    0x1ffe891: xor    eax,eax
-    0x1ffe893: cmp    rbx,rcx
-    0x1ffe896: je     1ffe8b4
-    0x1ffe898: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1ffe8a0: xor    edx,edx
-    0x1ffe8a2: cmp    DWORD PTR [rbx],0x1
-    0x1ffe8a5: sete   dl
-    0x1ffe8a8: add    rax,rdx
-    0x1ffe8ab: add    rbx,0x4
-    0x1ffe8af: cmp    rcx,rbx
-    0x1ffe8b2: jne    1ffe8a0
-    0x1ffe8b4: add    rsp,0x8
-    0x1ffe8b8: pop    rbx
-    0x1ffe8b9: pop    r14
-    0x1ffe8bb: ret
-    */
-    xp2::unimplemented(0x1ffe870);
+    return int(std::count(m_cityDistricts.begin(), m_cityDistricts.end(), 1));
 }
 
 // Linux XP2 RVA 0x1ffe8c0
@@ -855,41 +829,19 @@ GameCore::AI::CityKnowledge & CityKnowledge::operator=(GameCore::AI::CityKnowled
 // Linux XP2 RVA 0x206f300
 bool CityKnowledge::IsOccupied() const { return m_isOccupied; }
 
-// XP2 pending 0x20b3e40
+// Linux XP2 RVA 0x20b3e40
 GameCore::FixedPoint CityKnowledge::GetLoyaltyChange() const {
-    /* XP2 assembly
-    0x20b3e40: push   rbx
-    0x20b3e41: mov    rbx,rdi
-    0x20b3e44: add    rsi,0x24
-    0x20b3e48: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20b3e4d: mov    rax,rbx
-    0x20b3e50: pop    rbx
-    0x20b3e51: ret
-    */
-    xp2::unimplemented(0x20b3e40);
+    return m_loyaltyChangePerTurn;
 }
 
-// XP2 pending 0x20b3e60
+// Linux XP2 RVA 0x20b3e60
 GameCore::PlayerTypes CityKnowledge::GetNextHighestIdentity() const {
-    /* XP2 assembly
-    0x20b3e60: mov    eax,DWORD PTR [rdi+0x28]
-    0x20b3e63: ret
-    */
-    xp2::unimplemented(0x20b3e60);
+    return m_nextCivIdentity;
 }
 
-// XP2 pending 0x20b3e70
+// Linux XP2 RVA 0x20b3e70
 GameCore::FixedPoint CityKnowledge::GetLoyalty() const {
-    /* XP2 assembly
-    0x20b3e70: push   rbx
-    0x20b3e71: mov    rbx,rdi
-    0x20b3e74: add    rsi,0x20
-    0x20b3e78: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x20b3e7d: mov    rax,rbx
-    0x20b3e80: pop    rbx
-    0x20b3e81: ret
-    */
-    xp2::unimplemented(0x20b3e70);
+    return m_currentLoyalty;
 }
 
 // Linux XP2 RVA 0x20def20
@@ -897,13 +849,9 @@ int CityKnowledge::TimeSinceSeen() const {
     return m_turnsSinceObservation;
 }
 
-// XP2 pending 0x20def30
+// Linux XP2 RVA 0x20def30
 GameCore::ReligionTypes CityKnowledge::GetReligion() const {
-    /* XP2 assembly
-    0x20def30: mov    eax,DWORD PTR [rdi+0x2c]
-    0x20def33: ret
-    */
-    xp2::unimplemented(0x20def30);
+    return m_cityReligion;
 }
 
 // Linux XP2 RVA 0x216f8e0

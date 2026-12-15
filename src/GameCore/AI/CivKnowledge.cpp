@@ -10,6 +10,8 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -933,104 +935,19 @@ int CivKnowledge::GetArmyAt(GameCore::PlayerTypes player, const Simulation::Plot
     return int(strength);
 }
 
-// XP2 pending 0x2001890
+// Linux XP2 RVA 0x2001890
 bool CivKnowledge::GetFullArmyAt(GameCore::PlayerTypes player, const GameCore::PlotCoord & location, unsigned int range, GameCore::AI::CivKnowledge::ArmyInfo & info, unsigned int turnsSinceSeen) const {
-    /* XP2 assembly
-    0x2001890: push   rbp
-    0x2001891: push   r15
-    0x2001893: push   r14
-    0x2001895: push   r13
-    0x2001897: push   r12
-    0x2001899: push   rbx
-    0x200189a: sub    rsp,0x68
-    0x200189e: mov    r13d,r9d
-    0x20018a1: mov    r12d,ecx
-    0x20018a4: mov    r15,rdx
-    0x20018a7: mov    ebp,esi
-    0x20018a9: mov    r14,rdi
-    0x20018ac: mov    QWORD PTR [rsp+0x8],r8
-    0x20018b1: mov    rdi,r8
-    0x20018b4: call   1fa4120 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x20018b9: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x20018be: mov    rdi,rax
-    0x20018c1: call   1eb2df0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::GetCount() const@plt>
-    0x20018c6: mov    ebx,eax
-    0x20018c8: lea    rdi,[rsp+0x20]
-    0x20018cd: call   1f893f0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x20018d2: mov    DWORD PTR [rsp+0x4],ebx
-    0x20018d6: test   ebx,ebx
-    0x20018d8: je     200199c
-    0x20018de: movsxd rax,ebp
-    0x20018e1: lea    rax,[rax+rax*2]
-    0x20018e5: lea    rbp,[r14+rax*8]
-    0x20018e9: add    rbp,0x18
-    0x20018ed: xor    r14d,r14d
-    0x20018f0: lea    rbx,[rsp+0x20]
-    0x20018f5: mov    QWORD PTR [rsp+0x18],rbp
-    0x20018fa: mov    QWORD PTR [rsp+0x10],r15
-    0x20018ff: mov    DWORD PTR [rsp],r12d
-    0x2001903: mov    r9d,0xffffffff
-    0x2001909: mov    rdi,rbp
-    0x200190c: mov    esi,r14d
-    0x200190f: mov    rdx,r15
-    0x2001912: mov    ecx,r12d
-    0x2001915: mov    r8,rbx
-    0x2001918: call   1e0b980 <GameCore::AI::ArmyKnowledge::UnitsAt(unsigned int, GameCore::PlotCoord const&, unsigned int, Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >&, unsigned int) const@plt>
-    0x200191d: mov    rdi,rbx
-    0x2001920: call   1ee0a30 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2001925: mov    rdi,rbx
-    0x2001928: mov    r15,rax
-    0x200192b: call   1f91ff0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2001930: mov    r12,rax
-    0x2001933: cmp    r15,r12
-    0x2001936: je     200197f
-    0x2001938: nop    DWORD PTR [rax+rax*1+0x0]
-    0x2001940: lea    rdi,[rsp+0x38]
-    0x2001945: mov    rsi,r15
-    0x2001948: call   1e781d0 <GameCore::AI::UnitInfo::UnitInfo(GameCore::AI::UnitInfo const&)@plt>
-    0x200194d: cmp    DWORD PTR [rsp+0x44],r13d
-    0x2001952: ja     2001976
-    0x2001954: lea    rbp,[rsp+0x58]
-    0x2001959: mov    rdi,rbp
-    0x200195c: mov    esi,r14d
-    0x200195f: lea    rdx,[rsp+0x48]
-    0x2001964: call   1f967d0 <GameCore::AI::CivKnowledge::ArmyUnitInfo::ArmyUnitInfo(GameCore::UnitTypes, GameCore::PlotCoord const&)@plt>
-    0x2001969: mov    rdi,QWORD PTR [rsp+0x8]
-    0x200196e: mov    rsi,rbp
-    0x2001971: call   1f233a0 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::push_back(GameCore::AI::CivKnowledge::ArmyUnitInfo&&)@plt>
-    0x2001976: add    r15,0x20
-    0x200197a: cmp    r12,r15
-    0x200197d: jne    2001940
-    0x200197f: add    r14d,0x1
-    0x2001983: cmp    r14d,DWORD PTR [rsp+0x4]
-    0x2001988: mov    r12d,DWORD PTR [rsp]
-    0x200198c: mov    r15,QWORD PTR [rsp+0x10]
-    0x2001991: mov    rbp,QWORD PTR [rsp+0x18]
-    0x2001996: jb     2001903
-    0x200199c: mov    rdi,QWORD PTR [rsp+0x8]
-    0x20019a1: call   1eb6390 <Types::Vector<GameCore::AI::CivKnowledge::ArmyUnitInfo, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x20019a6: test   eax,eax
-    0x20019a8: setne  bl
-    0x20019ab: lea    rdi,[rsp+0x20]
-    0x20019b0: call   1e061d0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x20019b5: mov    eax,ebx
-    0x20019b7: add    rsp,0x68
-    0x20019bb: pop    rbx
-    0x20019bc: pop    r12
-    0x20019be: pop    r13
-    0x20019c0: pop    r14
-    0x20019c2: pop    r15
-    0x20019c4: pop    rbp
-    0x20019c5: ret
-    0x20019c6: jmp    20019ca
-    0x20019c8: jmp    20019ca
-    0x20019ca: mov    rbx,rax
-    0x20019cd: lea    rdi,[rsp+0x20]
-    0x20019d2: call   1e061d0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x20019d7: mov    rdi,rbx
-    0x20019da: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2001890);
+    if (!game || !game->map) throw std::logic_error("missing army knowledge map");
+    info.clear();
+    const unsigned count = Definitions::GetUnitDefinitions().GetCount();
+    ArmyKnowledge::UnitInfoList units;
+    for (unsigned type = 0; type < count; ++type) {
+        m_playerArmies.at(unsigned(player)).UnitsAt(type, location, range, units, UINT32_MAX, *game->map);
+        for (const auto& unit : units)
+            if (unit.TurnsSinceObservation <= turnsSinceSeen)
+                info.push_back(ArmyUnitInfo(UnitTypes(type), unit.Location));
+    }
+    return info.size() != 0;
 }
 
 // Linux XP2 RVA 0x20019e0
@@ -1049,136 +966,22 @@ bool CivKnowledge::GetFullArmyIn(GameCore::PlayerTypes player, const GameCore::M
     return info.size() != 0;
 }
 
-// XP2 pending 0x2001b60
+// Linux XP2 RVA 0x2001b60
 int CivKnowledge::GetArmyStrength(GameCore::PlayerTypes player, const GameCore::Map::Area::Instance * area, const GameCore::Map::Region::Instance * region, unsigned int turnsSinceSeen) const {
-    /* XP2 assembly
-    0x2001b60: push   rbp
-    0x2001b61: push   r15
-    0x2001b63: push   r14
-    0x2001b65: push   r13
-    0x2001b67: push   r12
-    0x2001b69: push   rbx
-    0x2001b6a: sub    rsp,0x58
-    0x2001b6e: mov    DWORD PTR [rsp+0xc],r8d
-    0x2001b73: mov    r12,rcx
-    0x2001b76: mov    rbp,rdx
-    0x2001b79: mov    r15d,esi
-    0x2001b7c: mov    r14,rdi
-    0x2001b7f: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2001b84: mov    rdi,rax
-    0x2001b87: call   1eb2df0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::GetCount() const@plt>
-    0x2001b8c: mov    DWORD PTR [rsp+0x8],eax
-    0x2001b90: mov    r13d,0xffffffff
-    0x2001b96: mov    ebx,0xffffffff
-    0x2001b9b: test   rbp,rbp
-    0x2001b9e: je     2001baa
-    0x2001ba0: mov    rdi,rbp
-    0x2001ba3: call   1f7c790 <GameCore::Map::Area::Instance::GetID() const@plt>
-    0x2001ba8: mov    ebx,eax
-    0x2001baa: test   r12,r12
-    0x2001bad: je     2001bba
-    0x2001baf: mov    rdi,r12
-    0x2001bb2: call   1f82030 <GameCore::Map::Region::Instance::GetID() const@plt>
-    0x2001bb7: mov    r13d,eax
-    0x2001bba: lea    rdi,[rsp+0x20]
-    0x2001bbf: call   1f893f0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2001bc4: cmp    DWORD PTR [rsp+0x8],0x0
-    0x2001bc9: je     2001cdd
-    0x2001bcf: movsxd rax,r15d
-    0x2001bd2: lea    rax,[rax+rax*2]
-    0x2001bd6: lea    rax,[r14+rax*8]
-    0x2001bda: add    rax,0x18
-    0x2001bde: mov    QWORD PTR [rsp+0x18],rax
-    0x2001be3: xor    ebp,ebp
-    0x2001be5: xor    r14d,r14d
-    0x2001be8: mov    DWORD PTR [rsp+0x14],r13d
-    0x2001bed: mov    DWORD PTR [rsp+0x10],ebx
-    0x2001bf1: mov    rdi,QWORD PTR [rsp+0x18]
-    0x2001bf6: mov    esi,r14d
-    0x2001bf9: mov    edx,ebx
-    0x2001bfb: mov    ecx,r13d
-    0x2001bfe: lea    r8,[rsp+0x20]
-    0x2001c03: call   1fb4230 <GameCore::AI::ArmyKnowledge::UnitsIn(unsigned int, unsigned int, unsigned int, Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >&) const@plt>
-    0x2001c08: test   eax,eax
-    0x2001c0a: jle    2001cc3
-    0x2001c10: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2001c15: mov    rdi,rax
-    0x2001c18: mov    esi,r14d
-    0x2001c1b: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2001c20: mov    rdi,rax
-    0x2001c23: call   1f5b350 <GameCore::Definition::Unit::GetCombat() const@plt>
-    0x2001c28: mov    ebx,eax
-    0x2001c2a: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2001c2f: mov    rdi,rax
-    0x2001c32: mov    esi,r14d
-    0x2001c35: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2001c3a: mov    rdi,rax
-    0x2001c3d: call   1f3f160 <GameCore::Definition::Unit::GetRangedCombat() const@plt>
-    0x2001c42: cmp    ebx,eax
-    0x2001c44: jle    2001c60
-    0x2001c46: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2001c4b: mov    rdi,rax
-    0x2001c4e: mov    esi,r14d
-    0x2001c51: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2001c56: mov    rdi,rax
-    0x2001c59: call   1f5b350 <GameCore::Definition::Unit::GetCombat() const@plt>
-    0x2001c5e: jmp    2001c78
-    0x2001c60: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x2001c65: mov    rdi,rax
-    0x2001c68: mov    esi,r14d
-    0x2001c6b: call   1f905f0 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>::At(unsigned int) const@plt>
-    0x2001c70: mov    rdi,rax
-    0x2001c73: call   1f3f160 <GameCore::Definition::Unit::GetRangedCombat() const@plt>
-    0x2001c78: mov    r15d,eax
-    0x2001c7b: lea    rbx,[rsp+0x20]
-    0x2001c80: mov    rdi,rbx
-    0x2001c83: call   1ee0a30 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2001c88: mov    r12,rax
-    0x2001c8b: mov    rdi,rbx
-    0x2001c8e: call   1f91ff0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2001c93: mov    r13,rax
-    0x2001c96: cmp    r12,r13
-    0x2001c99: mov    ebx,DWORD PTR [rsp+0xc]
-    0x2001c9d: je     2001cc3
-    0x2001c9f: nop
-    0x2001ca0: lea    rdi,[rsp+0x38]
-    0x2001ca5: mov    rsi,r12
-    0x2001ca8: call   1e781d0 <GameCore::AI::UnitInfo::UnitInfo(GameCore::AI::UnitInfo const&)@plt>
-    0x2001cad: xor    eax,eax
-    0x2001caf: cmp    DWORD PTR [rsp+0x44],ebx
-    0x2001cb3: ja     2001cb8
-    0x2001cb5: mov    eax,r15d
-    0x2001cb8: add    ebp,eax
-    0x2001cba: add    r12,0x20
-    0x2001cbe: cmp    r13,r12
-    0x2001cc1: jne    2001ca0
-    0x2001cc3: add    r14d,0x1
-    0x2001cc7: cmp    r14d,DWORD PTR [rsp+0x8]
-    0x2001ccc: mov    r13d,DWORD PTR [rsp+0x14]
-    0x2001cd1: mov    ebx,DWORD PTR [rsp+0x10]
-    0x2001cd5: jb     2001bf1
-    0x2001cdb: jmp    2001cdf
-    0x2001cdd: xor    ebp,ebp
-    0x2001cdf: lea    rdi,[rsp+0x20]
-    0x2001ce4: call   1e061d0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2001ce9: mov    eax,ebp
-    0x2001ceb: add    rsp,0x58
-    0x2001cef: pop    rbx
-    0x2001cf0: pop    r12
-    0x2001cf2: pop    r13
-    0x2001cf4: pop    r14
-    0x2001cf6: pop    r15
-    0x2001cf8: pop    rbp
-    0x2001cf9: ret
-    0x2001cfa: jmp    2001cfe
-    0x2001cfc: jmp    2001cfe
-    0x2001cfe: mov    rbx,rax
-    0x2001d01: lea    rdi,[rsp+0x20]
-    0x2001d06: call   1e061d0 <Types::Vector<GameCore::AI::UnitInfo, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2001d0b: mov    rdi,rbx
-    0x2001d0e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2001b60);
+    const auto& definitions = Definitions::GetUnitDefinitions();
+    const unsigned areaId = area ? area->GetID() : UINT32_MAX;
+    const unsigned regionId = region ? region->GetID() : UINT32_MAX;
+    ArmyKnowledge::UnitInfoList units;
+    unsigned strength = 0;
+    for (unsigned type = 0; type < definitions.GetCount(); ++type) {
+        if (m_playerArmies.at(unsigned(player)).UnitsIn(type, areaId, regionId, units) <= 0) continue;
+        const auto* definition = definitions.At(type);
+        const int score = std::max(definition->GetCombat(), definition->GetRangedCombat());
+        for (const auto& unit : units)
+            if (unit.TurnsSinceObservation <= turnsSinceSeen)
+                strength += unsigned(score);
+    }
+    return int(strength);
 }
 
 // Linux XP2 RVA 0x2001d20

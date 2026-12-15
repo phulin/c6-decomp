@@ -475,6 +475,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         auto row = std::make_unique<GameCore::Definition::Unit>();
         row->SetCollectionIndex(rows.size());
         row->SetUnitType(name);
+        row->SetCombat(rows.size() ? 11 : 15);
+        row->SetRangedCombat(rows.size() ? 0 : 20);
         rows.push_back(std::move(row));
     }
     const Coord target{0, 4};
@@ -520,6 +522,14 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(!knowledge.GetFullArmyIn(Enemy{1}, nullptr, nullptr, regional, 20) && !regional.size());
     check(knowledge.GetFullArmyIn(Enemy{1}, nullptr, nullptr, regional, 21) && regional.size() == 4 &&
           regional[0].UnitType == Type{0} && regional[3].UnitType == Type{1});
+    check(knowledge.GetArmyStrength(Enemy{1}, nullptr, &region, 0) == 20);
+    check(knowledge.GetArmyStrength(Enemy{1}, nullptr, nullptr, 20) == 0);
+    check(knowledge.GetArmyStrength(Enemy{1}, nullptr, nullptr, 21) == 71);
+    check(knowledge.GetFullArmyAt(Enemy{1}, target, 3, regional, 21) && regional.size() == 5 &&
+          regional[2].Location == west && regional[4].UnitType == Type{1} && regional[4].Location == target);
+    check(!knowledge.GetFullArmyAt(Enemy{1}, target, 2, regional, 20) && !regional.size());
+    check(knowledge.GetFullArmyAt(Enemy{1}, target, 3, regional, 0) && regional.size() == 1 &&
+          regional[0].Num == 1 && regional[0].Location == west);
     check(&knowledge.GetArmyKnowledge(Enemy{1}) == &army && &(copy = army) == &copy);
     army.IncrementTurn();
     check(army[0] == 1 && !army[1] && army.GetUnit(0, 0) == 0x10002 && !army.Units(1, found) && !found.size());
@@ -602,7 +612,16 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         district.AttackStrength = 5;
         district.Location = city.m_location;
     }
+    auto& observation = knowledge.m_knownCities.front();
+    observation.m_cityDistricts = {1, 2, 0, -1, 1};
+    observation.m_currentLoyalty.SetRaw(89 * 256 + 1);
+    observation.m_loyaltyChangePerTurn.SetRaw(-99);
+    observation.m_nextCivIdentity = Enemy{2};
+    observation.m_cityReligion = GameCore::ReligionTypes{4};
     const auto& city = knowledge.GetKnownCity(0u);
+    check(city.GetNumDistricts() == 2 && city.GetLoyalty().raw == 89 * 256 + 1 &&
+          city.GetLoyaltyChange().raw == -99 && city.GetNextHighestIdentity() == Enemy{2} &&
+          city.GetReligion() == GameCore::ReligionTypes{4});
     check(knowledge.GetKnownCity(city.GetId()) == &city && !knowledge.GetKnownCity({Enemy{2}, 5}));
     check(city.GetDefense(false) == 12 && city.GetDefense(true) == 22);
     check(knowledge.GetKnownCity(1u).GetDefense(true) == 24);

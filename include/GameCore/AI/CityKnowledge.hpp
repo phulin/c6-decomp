@@ -42,7 +42,6 @@ public:
     void Update(Simulation::DistrictWork& district, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     void Update(BuildingTypes wonder, const Simulation::PlotCoord& location, const Map::Improvement::Builder& builder);
     int GetNumDefenses() const;
-    // XP2 declaration 0x1ffe870
     int GetNumDistricts() const;
     int GetNumWonders(std::span<const Simulation::BuildingDefinition> buildings) const;
     int GetDefense(bool fullValue) const;
@@ -57,14 +56,10 @@ public:
     CityKnowledge(GameCore::AI::CityKnowledge &&) noexcept;
     GameCore::AI::CityKnowledge & operator=(GameCore::AI::CityKnowledge &&);
     bool IsOccupied() const;
-    // XP2 declaration 0x20b3e40
     GameCore::FixedPoint GetLoyaltyChange() const;
-    // XP2 declaration 0x20b3e60
     GameCore::PlayerTypes GetNextHighestIdentity() const;
-    // XP2 declaration 0x20b3e70
     GameCore::FixedPoint GetLoyalty() const;
     int TimeSinceSeen() const;
-    // XP2 declaration 0x20def30
     GameCore::ReligionTypes GetReligion() const;
     CityKnowledge(const GameCore::AI::CityKnowledge &);
     int GetPopulation() const;
