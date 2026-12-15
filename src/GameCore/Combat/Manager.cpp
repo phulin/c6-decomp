@@ -1,6 +1,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/City/Combat.hpp"
 #include "GameCore/City/Commands/RangeAttack.hpp"
