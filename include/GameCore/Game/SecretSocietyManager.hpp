@@ -6,6 +6,8 @@
 
 #include "GameCore/Map/IInstance.hpp"
 
+#include <EASTL/vector.h>
+
 #include <optional>
 
 namespace GameCore::Game { struct DiplomaticRelations; }
@@ -33,25 +35,21 @@ namespace GameCore::Game {
 
 struct SecretSociety {
     SecretSociety();
-    explicit SecretSociety(Simulation::SecretSocieties::Id);
-    Simulation::SecretSocieties::Id type = -1, turn = -1;
-    Simulation::PlotCoord location = Simulation::PlotCoord::Default();
-    std::vector<Simulation::SecretSocieties::Id> members{}, aware{};
+    explicit SecretSociety(SecretSocietyTypes);
+    ~SecretSociety();
+    SecretSociety(SecretSociety&&);
+    SecretSociety& operator=(SecretSociety&&);
+    SecretSociety(const SecretSociety&);
+    SecretSociety& operator=(const SecretSociety&);
 
-public:
+    SecretSocietyTypes type = SecretSocietyTypes(-1);
+    int level = 0, turn = -1;
+    PlotCoord location = PlotCoord::Default();
+    eastl::vector<PlayerTypes> members{}, aware{};
+
     // XP2 declaration 0x2dcbf10
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2dce850
-    void Destruct();
-    // XP2 declaration 0x2dcf2c0
-    static void Construct(GameCore::Game::SecretSociety &&);
-    // XP2 declaration 0x2dcf4b0
-    GameCore::Game::SecretSociety & Assign(GameCore::Game::SecretSociety &&);
-    // XP2 declaration 0x2dd0610
-    static void Construct(const GameCore::Game::SecretSociety &);
-    // XP2 declaration 0x2dd0940
-    GameCore::Game::SecretSociety & Assign(const GameCore::Game::SecretSociety &);
 };
 
 } // namespace GameCore::Game
@@ -88,7 +86,7 @@ struct SecretSocietyManager final : GameCore::Game::Component::IInstance {
     const Simulation::Governors::Rules* rules = nullptr;
     std::array<GameCore::Player::Governors*, 64> governors{};
     std::vector<std::optional<Simulation::SecretSocieties::Definition>> definitions{};
-    std::vector<SecretSociety> societies{};
+    eastl::vector<SecretSociety> societies{};
     std::function<void(Simulation::SecretSocieties::Hash event, Simulation::SecretSocieties::Id player, Simulation::SecretSocieties::Id society)> report{};
     std::function<void(Simulation::SecretSocieties::Notice)> notify{};
 

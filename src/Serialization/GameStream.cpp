@@ -25,6 +25,8 @@
 #include "GameCore/Game/Stats.hpp"
 #include "Serialization/GameStatsErasStream.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
+#include "GameCore/Game/SecretSocietyManager.hpp"
+#include "Serialization/GameHeroesSocietiesStream.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/PropertyStream.hpp"
@@ -179,6 +181,21 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         if (record == great_people && game.components) {
             if (auto* live = GameCore::Game::GreatPeople::Get(*game.components)) {
                 out << *live;
+                return;
+            }
+        }
+        if (record == societies && game.components) {
+            if (auto* live = GameCore::Game::SecretSocietyManager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == heroes && game.components) {
+            if (auto* live = dynamic_cast<const GameCore::Game::HeroesManager*>(
+                    game.components->GetComponentByIndex(game.components->heroes_index))) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
                 return;
             }
         }
@@ -380,6 +397,20 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         if (record == great_people && game.components) {
             if (auto* live = GameCore::Game::GreatPeople::Edit(*game.components)) {
                 in >> *live;
+                return;
+            }
+        }
+        if (record == societies && game.components) {
+            if (auto* live = GameCore::Game::SecretSocietyManager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == heroes && game.components) {
+            if (auto* live = GameCore::Game::HeroesManager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
                 return;
             }
         }

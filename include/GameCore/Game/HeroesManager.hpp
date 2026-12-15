@@ -7,6 +7,8 @@
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 
+#include <EASTL/vector.h>
+
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -160,25 +162,12 @@ public:
 
 } // namespace GameCore::Player
 
-namespace Simulation {
-
-namespace Heroes {
-
-struct PlayerTotals {
-    Int id, discovered = 0, claimed = 0, recalls = 0;
-    bool operator==(const PlayerTotals&) const = default;
-};
-struct HeroTotals {
-    Int hero, discoveries = 0, appearances = 0, claimant = -1;
-    bool operator==(const HeroTotals&) const = default;
-};
-
-}
-}
-
 namespace GameCore::Game {
 
 struct HeroesManager final : Component::IInstance {
+    struct HeroTrackingData;
+    struct PlayerHeroesTrackingData;
+
     const Simulation::Identity::Context& context;
     bool enabled = false, multiplayer = false;
     Simulation::Heroes::Int local = -1, fortify_max = 2;
@@ -191,11 +180,11 @@ struct HeroesManager final : Component::IInstance {
     Simulation::CityTransfer::World* world = nullptr;
     std::map<Simulation::Heroes::Int, GameCore::Player::Heroes> players{};
     std::vector<Simulation::Heroes::Progression> progression{};
-    std::vector<Simulation::Heroes::Int> claimants{};
-    std::vector<bool> valid{};
+    eastl::vector<int> claimants{};
+    eastl::vector<bool> valid{};
     Simulation::Heroes::Int lost_claim_percent = 0, hut_percent = 0, continent_percent = 0, wonder_percent = 0;
     Simulation::Heroes::Int hero_slot = -1, low_lifespan_threshold = 0;
-    std::function<void(Simulation::Heroes::Int turn, std::span<const Simulation::Heroes::PlayerTotals>, std::span<const Simulation::Heroes::HeroTotals>)> track{};
+    std::function<void(Simulation::Heroes::Int turn, std::span<const PlayerHeroesTrackingData>, std::span<const HeroTrackingData>)> track{};
     std::function<void(Simulation::Heroes::Int player, Simulation::Heroes::Int hero)> discovered_signal{};
     std::function<void(Simulation::Heroes::Int player, Simulation::Heroes::Int hero, Simulation::Heroes::Source)> discovered_report{}, discovered_notice{};
     std::function<void(Simulation::Heroes::Unit&, Simulation::Heroes::Int hero)> claimed_notice{}, initialized_signal{}, initialized_report{};
@@ -255,8 +244,6 @@ struct HeroesManager final : Component::IInstance {
                                                     Simulation::TurnUnit* unit) const;
 
 public:
-    class HeroTrackingData;
-    class PlayerHeroesTrackingData;
     static const GameCore::Game::HeroesManager & Get();
     static std::unique_ptr<HeroesManager> CreateComponent(const Simulation::Identity::Context&);
     explicit HeroesManager(const Simulation::Identity::Context&);
@@ -358,26 +345,18 @@ struct Hero {
 
 namespace GameCore::Game {
 
-class HeroesManager::HeroTrackingData {
-public:
-    // XP2 declaration 0x265a680
+struct HeroesManager::HeroTrackingData {
     HeroTrackingData();
-    // XP2 declaration 0x265a700
     ~HeroTrackingData();
-private:
     GameCore::HeroClassTypes eClass;  // 0x0
     int iNumDiscoveries;  // 0x4
     int iNumAppearances;  // 0x8
     GameCore::PlayerTypes eClaimPlayer;  // 0xc
 };
 
-class HeroesManager::PlayerHeroesTrackingData {
-public:
-    // XP2 declaration 0x265a630
+struct HeroesManager::PlayerHeroesTrackingData {
     PlayerHeroesTrackingData();
-    // XP2 declaration 0x265a670
     ~PlayerHeroesTrackingData();
-private:
     GameCore::PlayerTypes ePlayer;  // 0x0
     int iNumDiscovered;  // 0x4
     int iNumClaimed;  // 0x8

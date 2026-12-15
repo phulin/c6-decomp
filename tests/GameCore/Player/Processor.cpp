@@ -510,7 +510,7 @@ void test_world_heroes() {
     GameCore::Game::HeroesManager heroes{context};
     w.manager.hero_manager = &heroes;
     heroes.track = [&](int turn, auto players, auto classes) {
-        check(turn == 8 && players.size() == 2 && players.front().id == 1 && classes.empty() &&
+        check(turn == 8 && players.size() == 2 && players.front().ePlayer == GameCore::PlayerTypes(1) && classes.empty() &&
               w.f.trace.back() == "economy", "bound heroes after economics in alive-major order");
         w.f.trace.emplace_back("heroes tracked");
     };

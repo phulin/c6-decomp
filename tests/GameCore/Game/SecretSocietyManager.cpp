@@ -28,6 +28,9 @@ using namespace Simulation;
 using namespace Simulation::SecretSocieties;
 namespace init = Simulation::Initialization;
 using Ids = std::vector<Id>;
+using GameCore::PlayerTypes;
+using GameCore::SecretSocietyTypes;
+using Players = eastl::vector<PlayerTypes>;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
@@ -148,8 +151,9 @@ void component() {
 void lifecycle() {
     Fixture f;
     auto& m = f.m;
-    GameCore::Game::SecretSociety empty, typed{2};
-    check(empty.type == -1 && typed.type == 2 && empty.turn == -1 && typed.turn == -1 &&
+    GameCore::Game::SecretSociety empty, typed{SecretSocietyTypes(2)};
+    check(empty.type == SecretSocietyTypes(-1) && typed.type == SecretSocietyTypes(2) &&
+          !empty.level && !typed.level && empty.turn == -1 && typed.turn == -1 &&
           empty.location == invalid && typed.location == invalid && typed.members.empty() &&
           typed.aware.empty(), "society defaults");
     m.CreateSociety(2, origin);
@@ -233,7 +237,7 @@ void discovery() {
     m.DiscoverSociety(0, 0, elsewhere);
     check(order == std::vector<Hash>{0xda3ef23d, 0xeace7288, 0xc9d2ed78, 1, 0xeace7288, 0xc9d2ed78, 1} &&
           f.titles[0].points == 1 && !f.titles[0].HasTitleBeenConsidered() &&
-          m.GetSociety(2)->location == origin && m.GetSociety(2)->aware == Ids{0} &&
+          m.GetSociety(2)->location == origin && m.GetSociety(2)->aware == Players{PlayerTypes(0)} &&
           m.IsAwareOfAnySociety(0) && !m.IsAwareOfAnySociety(1) && !m.IsMemberOfAnySociety(0) &&
           f.titles[0].IsAwareOfSecretSociety(2) && !f.gameplay.calls, "one title, ordered signals, no roll");
 }
@@ -275,12 +279,12 @@ void chance() {
     m.AttemptDiscoverSociety(0, 0, origin, 100);
     check(f.gameplay.calls == 1 && f.notices.size() == 3 && !f.map_rng.calls, "no repeated discovery");
     f.game.lists.ever_majors = {0, 1, 2, 4, 5, 6, 7, 8, 9};
-    m.EditSociety(0)->aware = {0, 1};
+    m.EditSociety(0)->aware = {PlayerTypes(0), PlayerTypes(1)};
     f.gameplay.Initialize(19);
     m.AttemptDiscoverSociety(2, 0, invalid, 100);
     check(m.IsAware(2, 0) && f.gameplay.seed == 0xe1b80250,
           "Q8 truncates two ninths to 56, so roll 88 beats 89");
-    m.EditSociety(0)->aware = {0, 1, 4, 5, 6, 7, 8, 9};
+    m.EditSociety(0)->aware = {PlayerTypes(0), PlayerTypes(1), PlayerTypes(4), PlayerTypes(5), PlayerTypes(6), PlayerTypes(7), PlayerTypes(8), PlayerTypes(9)};
     f.gameplay.Initialize(14);
     m.AttemptDiscoverSociety(2, 0, invalid, 100);
     check(m.IsAware(2, 0), "awareness term floors at ten, roll 59");
@@ -426,9 +430,9 @@ void membership() {
           "exclusive membership and directional knowledge");
     m.LeaveSociety(2, 0);
     m.LeaveSociety(1, 0);
-    check(m.GetSociety(0)->members == Ids{0, 1}, "leaving from the tail preserves entry");
+    check(m.GetSociety(0)->members == Players{PlayerTypes(0), PlayerTypes(1)}, "leaving from the tail preserves entry");
     m.LeaveSociety(0, 0);
-    check(m.GetSociety(0)->members == Ids{1, 1} && m.GetNumPlayersInSociety(0) == 2 &&
+    check(m.GetSociety(0)->members == Players{PlayerTypes(1), PlayerTypes(1)} && m.GetNumPlayersInSociety(0) == 2 &&
           !m.IsMember(0, 0) && m.IsAware(0, 0) && left == Ids{1, 0} &&
           f.relations.GetAlliancePointsPerTurn(0, 1, {}) == 0, "compaction without erase");
 }
@@ -620,11 +624,6 @@ int main() {
 }
 
 // XP2 test 0x2dcbf10 SecretSociety::toString
-// XP2 test 0x2dce850 SecretSociety::~SecretSociety
-// XP2 test 0x2dcf2c0 SecretSociety::SecretSociety
-// XP2 test 0x2dcf4b0 SecretSociety::operator=
-// XP2 test 0x2dd0610 SecretSociety::SecretSociety
-// XP2 test 0x2dd0940 SecretSociety::operator=
 
 // XP2 test 0x2dcc690 SecretSocietyManager::InitializeLogging
 // XP2 test 0x2dccf70 SecretSocietyManager::LogEvent

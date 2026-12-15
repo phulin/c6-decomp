@@ -747,10 +747,13 @@ void test_claims() {
     f.other_player.SetHeroDiscovered(0, true, {});
     f.stats.constructed[0] = 3;
     m.track = [&](int turn, auto totals, auto heroes) {
-        check(turn == 17 && totals[0] == Heroes::PlayerTotals{1,1,0,0} &&
-              totals[1] == Heroes::PlayerTotals{0,1,1,2} &&
-              heroes[0] == Heroes::HeroTotals{0,2,3,0} &&
-              heroes[1] == Heroes::HeroTotals{1,0,0,-1}, "tracking aggregates");
+        check(turn == 17 && totals[0].ePlayer == PlayerTypes(1) && totals[0].iNumDiscovered == 1 &&
+              !totals[0].iNumClaimed && !totals[0].iNumRecalled && totals[1].ePlayer == PlayerTypes(0) &&
+              totals[1].iNumDiscovered == 1 && totals[1].iNumClaimed == 1 && totals[1].iNumRecalled == 2 &&
+              heroes[0].eClass == GameCore::HeroClassTypes(0) && heroes[0].iNumDiscoveries == 2 &&
+              heroes[0].iNumAppearances == 3 && heroes[0].eClaimPlayer == PlayerTypes(0) &&
+              heroes[1].eClass == GameCore::HeroClassTypes(1) && !heroes[1].iNumDiscoveries &&
+              !heroes[1].iNumAppearances && heroes[1].eClaimPlayer == PlayerTypes(-1), "tracking aggregates");
     };
     m.DoTurn(17, f.game.lists.majors);
     check(!f.gameplay.calls, "world tracking consumes no random draw");
@@ -936,10 +939,6 @@ int main() {
 // XP2 test 0x2658530 HeroesManager::OnMetPlayer
 // XP2 test 0x2658840 HeroesManager::SendCanFaithPurchaseHeroNotification
 // XP2 test 0x2658930 HeroesManager::SendHeroRecalledByPlayerNotifications
-// XP2 test 0x265a680 HeroTrackingData::HeroTrackingData
-// XP2 test 0x265a700 HeroTrackingData::~HeroTrackingData
-// XP2 test 0x265a630 PlayerHeroesTrackingData::PlayerHeroesTrackingData
-// XP2 test 0x265a670 PlayerHeroesTrackingData::~PlayerHeroesTrackingData
 
 // XP2 test 0x269df60 HeroClaimData::toString
 

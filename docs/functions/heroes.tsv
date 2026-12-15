@@ -101,3 +101,7 @@ rva	implementation	test	status	limits
 0x2c1bd10	Simulation::Heroes::Hero::GetClassDefinition	tests/GameCore/Game/HeroesManager.cpp test_hero	implemented	Supplied definitions
 0x2c1bd90	GameCore::Unit::Hero::SetOriginCityID	tests/GameCore/Game/HeroesManager.cpp test_rewards	implemented	-
 0x2c1bdc0	Simulation::Heroes::Hero::DoEndTurn	tests/GameCore/Game/HeroesManager.cpp test_hero, tests/GameCore/Player/Processor.cpp test_bound_hero, test_live_hero	implemented	Borrowed live city lists, supplied properties and report sink
+0x265a630	GameCore::Game::HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims, tests/Serialization/GameStream.cpp heroes_societies	implemented	Invalid player and three zero counters.
+0x265a670	GameCore::Game::HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	Default destruction of scalar fields.
+0x265a680	GameCore::Game::HeroesManager::HeroTrackingData::HeroTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims, tests/Serialization/GameStream.cpp heroes_societies	implemented	Invalid class and claimant and zero counters from 0x2ef1040.
+0x265a700	GameCore::Game::HeroesManager::HeroTrackingData::~HeroTrackingData	tests/GameCore/Game/HeroesManager.cpp test_claims	implemented	Default destruction of scalar fields.

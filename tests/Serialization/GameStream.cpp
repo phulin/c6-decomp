@@ -54,6 +54,11 @@
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GameHeroesSocietiesStream.hpp"
+#include "GameCore/Definition/HeroClass.hpp"
+#include "GameCore/Definition/SecretSociety.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameEffects/Effects/PlayerGrants.hpp"
 #include "Serialization/GamePeopleReligionStream.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -112,12 +117,15 @@ struct RepositoryTest {
     EraCollection& eras;
     ReligionCollection& religions;
     BeliefCollection& beliefs;
+    HeroClassCollection& heroes;
+    SecretSocietyCollection& societies;
 
     explicit RepositoryTest(Repository& repo)
         : units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
           options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
-          religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions) {}
+          religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions),
+          heroes(repo.m_HeroClassDefinitions), societies(repo.m_SecretSocietyDefinitions) {}
 };
 } // namespace GameCore::Definition
 
@@ -694,7 +702,8 @@ void world_registry() {
         return false;
     };
     next_heroes.track = [&](int turn, auto players, auto) {
-        check(turn == 8 && players.size() == 2 && players[0].id == 1 && players[1].id == 0,
+        check(turn == 8 && players.size() == 2 && players[0].ePlayer == GameCore::PlayerTypes(1) &&
+              players[1].ePlayer == GameCore::PlayerTypes(0),
               "hero manager receives the live major order");
         log.emplace_back("heroes");
     };
@@ -1135,6 +1144,159 @@ void archived_people_religion(std::istream& in, Fixture& f) {
     std::cout << "Matched 497 Religion and 4,761 Great People bytes.\n";
 }
 
+void add_hero(GameCore::Definition::HeroClassCollection& rows, const char* name) {
+    auto row = std::make_unique<GameCore::Definition::HeroClass>();
+    row->SetHeroClassType(name);
+    row->SetCollectionIndex(rows.GetCount());
+    rows.push_back(std::move(row));
+}
+
+void add_society(GameCore::Definition::SecretSocietyCollection& rows, const char* name) {
+    auto row = std::make_unique<GameCore::Definition::SecretSociety>();
+    row->SetSecretSocietyType(name);
+    row->SetCollectionIndex(rows.GetCount());
+    rows.push_back(std::move(row));
+}
+
+void heroes_societies() {
+    using GameCore::PlayerTypes;
+    using GameCore::SecretSocietyTypes;
+    Fixture f;
+    auto repo = stream_definitions(f);
+    const auto before = rng(f.gameplay);
+    add_hero(repo.heroes, "HERO_A");
+    add_hero(repo.heroes, "HERO_B");
+    PlayerEffects::Grants projects{f.game.players[0]};
+    GameCore::Player::Congress congress{};
+    GameCore::Player::Stats stats{f.grants.State(0).treasury, congress};
+    stats.constructed = {3};
+    GameCore::Game::HeroesManager heroes{f.transfers.pressure};
+    const GameCore::Game::HeroesManager::HeroTrackingData blank_hero;
+    const GameCore::Game::HeroesManager::PlayerHeroesTrackingData blank_player;
+    check(blank_hero.eClass == GameCore::HeroClassTypes(-1) && blank_hero.eClaimPlayer == PlayerTypes(-1) &&
+          !blank_hero.iNumDiscoveries && !blank_hero.iNumAppearances && blank_player.ePlayer == PlayerTypes(-1) &&
+          !blank_player.iNumDiscovered && !blank_player.iNumClaimed && !blank_player.iNumRecalled,
+          "hero tracking starts with invalid identities and zero counters");
+    heroes.classes[0].unit = 0;
+    heroes.classes[1].unit = 1;
+    heroes.claimants = {-1, 0};
+    heroes.valid = {true, false};
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, {}, {}};
+    out << heroes;
+    std::ostringstream expected;
+    for (Hash word : {3u, 2u, MakeHash("HERO_A"), UINT32_MAX, MakeHash("HERO_B"), 0u, 2u, MakeHash("HERO_A")})
+        Write(expected, word);
+    Write(expected, true);
+    Write(expected, MakeHash("HERO_B"));
+    Write(expected, false);
+    check(bytes.str() == expected.str(), "hero claims precede separately keyed byte flags");
+    repo.heroes.clear();
+    add_hero(repo.heroes, "HERO_B");
+    add_hero(repo.heroes, "HERO_C");
+    heroes.claimants = {-1, 7};
+    heroes.valid = {true, true};
+    Serialization::IStream in{bytes, {}, {}};
+    in >> heroes;
+    check(heroes.GetHeroClaimPlayer(0) == 0 && !heroes.IsHeroClassValid(0) &&
+          heroes.GetHeroClaimPlayer(1) == 7 && heroes.IsHeroClassValid(1),
+          "removed hero hashes consumed and omitted destinations preserved");
+    auto& owner = heroes.players.try_emplace(0, heroes, 0, projects, stats).first->second;
+    owner.discovered = {true, false};
+    bool tracked = false;
+    heroes.track = [&](int turn, auto players, auto rows) {
+        tracked = turn == 8 && players.size() == 1 && rows.size() == 2 &&
+            players[0].iNumClaimed == 1 && players[0].iNumRecalled == 2 &&
+            rows[0].eClaimPlayer == PlayerTypes(0) && rows[0].iNumAppearances == 3 &&
+            rows[1].eClaimPlayer == PlayerTypes(-1);
+    };
+    const Id majors[] = {0};
+    heroes.DoTurn(8, majors);
+    check(tracked && rng(f.gameplay) == before, "tracking uses the loaded claimant without drawing");
+
+    auto reject = [](auto& target, std::string raw) {
+        std::istringstream stream(raw);
+        Serialization::IStream input{stream, {}, {}};
+        try { input >> target; }
+        catch (const std::runtime_error&) { return; }
+        throw std::runtime_error("accepted malformed hero or society row");
+    };
+    reject(heroes, bytes.str().substr(0, 37));
+    reject(heroes, bytes.str().replace(0, 4, 4, char(0)));
+    reject(heroes, bytes.str().replace(37, 1, 1, char(2)));
+    reject(heroes, bytes.str().replace(4, 4, 4, char(0xff)));
+
+    add_society(repo.societies, "SOCIETY_A");
+    GameCore::Game::SecretSocietyManager societies;
+    auto& row = societies.societies.emplace_back(SecretSocietyTypes(0));
+    row.level = 3;
+    row.turn = 14;
+    row.location = {12, 9};
+    row.members = {PlayerTypes(5), PlayerTypes(5)};
+    row.aware = {PlayerTypes(5), PlayerTypes(1), PlayerTypes(4)};
+    auto copy = row;
+    GameCore::Game::SecretSociety assigned;
+    assigned = copy;
+    copy.members.clear();
+    GameCore::Game::SecretSociety moved(std::move(assigned));
+    copy = std::move(moved);
+    check(copy.members == row.members && copy.aware == row.aware && copy.level == 3 &&
+          copy.location == row.location && copy.turn == row.turn && copy.type == row.type &&
+          copy.members.data() != row.members.data(), "society copy and move retain independent player lists");
+    std::stringstream records;
+    Serialization::OStream save{records, {}, {}};
+    save << societies;
+    std::ostringstream wire;
+    for (Hash word : {1u, 1u, 1u, MakeHash("SOCIETY_A"), 3u, 14u, 12u, 9u, 2u, 5u, 5u, 3u, 5u, 1u, 4u})
+        Write(wire, word);
+    check(records.str() == wire.str(), "society versions, founding data and ordered player lists");
+    repo.societies.clear();
+    add_society(repo.societies, "SOCIETY_B");
+    add_society(repo.societies, "SOCIETY_A");
+    Serialization::IStream load{records, {}, {}};
+    load >> societies;
+    const auto* loaded = societies.GetSociety(1);
+    check(loaded && loaded->level == 3 && loaded->turn == 14 && loaded->location == copy.location &&
+          loaded->members == copy.members && loaded->aware == copy.aware && societies.IsAware(1, 1) &&
+          societies.GetNumPlayersInSociety(1) == 2 && rng(f.gameplay) == before, "society hash remap and duplicates");
+    societies.societies.emplace_back(SecretSocietyTypes(0));
+    records.seekg(0);
+    load >> societies;
+    check(societies.societies.size() == 1 && societies.GetNumPlayersInSociety(1) == 2,
+          "repeated load replaces every existing society");
+    repo.societies.clear();
+    records.seekg(0);
+    load >> societies;
+    check(societies.societies.front().type == SecretSocietyTypes(-1) &&
+          societies.societies.front().aware == copy.aware, "unknown society keeps its payload");
+    reject(societies, records.str().substr(0, 59));
+    check(societies.societies.size() == 1 && societies.societies[0].members == copy.members &&
+          societies.societies[0].aware.size() == 3, "interrupted player read leaves the appended slot");
+    reject(societies, records.str().replace(4, 4, 4, char(0xff)));
+    check(societies.societies.empty(), "societies clear before the incoming count");
+    reject(societies, records.str().replace(8, 4, 4, char(0)));
+    reject(societies, records.str().replace(32, 4, 4, char(0xff)));
+}
+
+void archived_heroes_societies(std::istream& in, Fixture& f) {
+    stream_definitions(f);
+    GameCore::Game::SecretSocietyManager societies;
+    GameCore::Game::HeroesManager heroes{f.transfers.pressure};
+    constexpr std::streamoff start = 73282899;
+    in.seekg(start);
+    std::string raw(20, 0);
+    in.read(raw.data(), raw.size());
+    std::istringstream bytes(raw);
+    Serialization::IStream load{bytes, {}, {}};
+    load >> societies >> heroes;
+    std::ostringstream encoded;
+    Serialization::OStream save{encoded, {}, {}};
+    save << societies << heroes;
+    check(societies.societies.empty() && heroes.claimants.empty() && heroes.valid.empty() &&
+          bytes.peek() == EOF && encoded.str() == raw, "empty captured Societies and Heroes before Economy");
+    std::cout << "Matched 8 Secret Society and 12 Heroes bytes.\n";
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -1175,6 +1337,8 @@ void world_reload() {
     game.capability_manager = &capabilities;
     heroes.classes[0] = {};
     auto definitions = stream_definitions(f);
+    add_hero(definitions.heroes, "HERO_A");
+    add_society(definitions.societies, "SOCIETY_A");
     add_definition(definitions.units, &GameCore::Definition::Unit::m_UnitTypeHash, 123);
 
     add_definition(definitions.classes, &GameCore::Definition::GreatPersonClass::m_GreatPersonClassTypeHash, 201);
@@ -1192,6 +1356,7 @@ void world_reload() {
     people.individuals = {{0, 0}, {0, 0}, {0, 0}, {0, 0}};
     game.InitializeGame();
     heroes.claimants[0] = 2;
+    heroes.valid[0] = false;
     const auto host_random = rng(f.gameplay);
     const auto calls = game.gameplay.calls;
     std::string city_name;
@@ -1199,6 +1364,8 @@ void world_reload() {
           rng(f.gameplay) == host_random, "city naming draws from the attached game");
     names.MarkCityNamedAsUsed(city_name);
     societies.CreateSociety(0, {3, 3});
+    societies.EditSociety(0)->members = {GameCore::PlayerTypes(0)};
+    societies.EditSociety(0)->aware = {GameCore::PlayerTypes(0), GameCore::PlayerTypes(1)};
     religion.minimum_faith_next_pantheon = 41;
     religion.world->pantheon_player = 1;
     auto& founded = religion.religions.Edit().emplace_back();
@@ -1236,7 +1403,8 @@ void world_reload() {
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [](S step) { check(step != S::heroes, "registered heroes handle post-load"); };
     stream.write = [&](R record, std::ostream& out) {
-        check(record != R::religion && record != R::great_people, "live faith and timeline writers");
+        check(record != R::heroes && record != R::societies && record != R::religion &&
+              record != R::great_people, "live manager writers");
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
         if (record == R::congress) Write(out, session.last_special);
         if (record == R::trade) Write(out, trade.next_id);
@@ -1244,7 +1412,8 @@ void world_reload() {
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream& in) {
-        check(record != R::religion && record != R::great_people, "live faith and timeline readers");
+        check(record != R::heroes && record != R::societies && record != R::religion &&
+              record != R::great_people, "live manager readers");
         if (record == R::emergencies) {
             check(session.emergencies.entries.empty(), "emergency initialization cleared the Congress records");
             Id type;
@@ -1252,7 +1421,9 @@ void world_reload() {
             emergencies.add(1, type).members = {0};
         }
         if (record == R::congress) MessageStream::Read(in, session.last_special);
-        if (record == R::heroes) heroes.valid.at(0) = false;
+        if (record == R::culture)
+            check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
+                  "both manager records load before validity is rebuilt");
         if (record == R::trade) {
             check(!trade.next_id && !quests.assigned && !stats.GetNumUnitsConstructed(0) &&
                   !eras.GetPlayerEraScorePerTechBoost(0), "reset precedes the first world record");
@@ -1269,12 +1440,13 @@ void world_reload() {
     bytes << stream;
     bytes.put('!');
     bytes >> stream;
-    check(GameCore::Game::HeroesManager::Edit(owner) == &heroes && heroes.claimants == std::vector<Id>{-1} &&
+    check(GameCore::Game::HeroesManager::Edit(owner) == &heroes && heroes.GetHeroClaimPlayer(0) == 2 &&
           f.grants.hero_manager == &heroes && heroes.handles.size() == 18 && heroes.valid.at(0) &&
           GameCore::Game::GreatPeople::Get(owner) == &people && people.gameplay == &game.gameplay &&
           GameCore::Game::NameManager::Get(owner) == &names && names.used.empty() && names.unit_parts.size() == 1 &&
           GameCore::Game::History::Manager::Get(owner) == &history && eras.live_history == &history &&
-          GameCore::Game::SecretSocietyManager::Get(owner) == &societies && societies.societies.empty() &&
+          GameCore::Game::SecretSocietyManager::Get(owner) == &societies && societies.IsAware(1, 0) &&
+          societies.GetNumPlayersInSociety(0) == 1 && societies.GetSociety(0)->location == PlotCoord{3, 3} &&
           old->great_person_points.Empty() && old->diplomatic_visibility_changed.Empty() && old->game_started.Empty() &&
           !game.GetSignals().great_person_points.Empty() && !game.GetSignals().diplomatic_visibility_changed.Empty() &&
           !game.GetSignals().game_started.Empty(), "reload keeps service identity and replaces signal subscriptions");
@@ -1317,8 +1489,16 @@ void world_reload() {
     const Id majors[] = {0, 1};
     religion.world->DoTurn(majors);
     check(religion.world->CanFoundPantheonThisTurn(0), "loaded pantheon selector skips the previous founder");
+    check(game.ManagerInitializePlayer(1, -1) && game.IsMajor(1) && societies.IsAllowedToUse(1),
+          "discovery attempt requires an allocated major");
     GameCore::Random expected;
     expected = state.gameplay;
+    check(societies.GetSocietyMembership(0) == 0 && !societies.IsMember(1, 0),
+          "loaded awareness and membership remain distinct");
+    expected.Get(100);
+    societies.AttemptDiscoverSociety(1, 0, {4, 4}, 200);
+    check(societies.GetSociety(0)->aware.size() == 2 && rng(state.gameplay) == rng(expected),
+          "the loaded society consumes one roll and suppresses duplicate discovery");
     const auto next = 2 + expected.Get(2);
     check(people.RemoveAndReplacePerson(people.present.at(0)) && people.GetPersonBeenRecruitedBy(1) == 0 &&
           people.GetAvailablePersonByClass(0) == next && rng(state.gameplay) == rng(expected),
@@ -2424,6 +2604,7 @@ void archive(const char* path, bool current) {
     in.read(prefix.data(), size);
     if (current) {
         check(out.str() == prefix, "current context and game prefix round trip");
+        archived_heroes_societies(in, f);
         archived_people_religion(in, f);
         archive_trailers(in);
         in.clear();
@@ -2445,6 +2626,7 @@ int main(int argc, char** argv) try {
     npc_service_registry();
     world_registry();
     stats_eras();
+    heroes_societies();
     people_religion();
     world_reload();
     instance_lifetime();

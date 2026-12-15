@@ -124,7 +124,7 @@ void TestDiplomaticAllianceEvaluators() {
     game.processor.local_player = -1;
     auto societies = GameCore::Game::SecretSocietyManager::CreateComponent();
     societies->session = &game;
-    societies->societies.emplace_back(0).members = {0, 1};
+    societies->societies.emplace_back(GameCore::SecretSocietyTypes(0)).members = {PlayerTypes(0), PlayerTypes(1)};
     active.components.society_index = active.components.GetComponentCount();
     active.components.AddComponent(std::move(societies), "SecretSocietyManager");
     check(ProposeAllianceEvaluator::Cost(owner, other, &ai, research) == FixedPoint{5000} &&

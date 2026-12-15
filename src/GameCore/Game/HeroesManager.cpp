@@ -330,21 +330,24 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2656140
 void HeroesManager::DoTurn(Simulation::Heroes::Int turn, std::span<const Simulation::Heroes::Int> alive_majors) const {
-    std::vector<Simulation::Heroes::PlayerTotals> totals;
-    std::vector<Simulation::Heroes::HeroTotals> heroes;
-    for (Simulation::Heroes::Int id : alive_majors) totals.push_back({id});
+    eastl::vector<PlayerHeroesTrackingData> totals;
+    eastl::vector<HeroTrackingData> heroes;
+    for (int id : alive_majors) totals.emplace_back().ePlayer = PlayerTypes(id);
     for (const auto& [hero, def] : classes) {
-        auto& row = heroes.emplace_back(Simulation::Heroes::HeroTotals{hero});
+        auto& row = heroes.emplace_back();
+        row.eClass = HeroClassTypes(hero);
         for (auto& player : totals) {
-            const auto it = players.find(player.id);
+            const int id = int(player.ePlayer);
+            const auto it = players.find(id);
             if (it == players.end() || !it->second.IsHeroDiscovered(hero)) continue;
-            ++row.discoveries;
-            ++player.discovered;
-            if (GetHeroClaimPlayer(hero) != player.id) continue;
-            row.claimant = player.id;
-            row.appearances = it->second.stats.GetNumUnitsConstructed(def.unit);
-            ++player.claimed;
-            player.recalls = Simulation::add_strength(player.recalls, Simulation::add_strength(row.appearances, -1));
+            ++row.iNumDiscoveries;
+            ++player.iNumDiscovered;
+            if (GetHeroClaimPlayer(hero) != id) continue;
+            row.eClaimPlayer = player.ePlayer;
+            row.iNumAppearances = it->second.stats.GetNumUnitsConstructed(def.unit);
+            ++player.iNumClaimed;
+            player.iNumRecalled = Simulation::add_strength(player.iNumRecalled,
+                Simulation::add_strength(row.iNumAppearances, -1));
         }
     }
     if (track) track(turn, totals, heroes);
@@ -2241,42 +2244,19 @@ bool HeroesManager::CanStartCommand(std::uint32_t hash, const Simulation::Heroes
     return false;
 }
 
-// XP2 pending 0x265a680
-HeroesManager::HeroTrackingData::HeroTrackingData() {
-    /* XP2 assembly
-    0x265a680: movaps xmm0,XMMWORD PTR [rip+0x8969b9]        # 2ef1040 <typeinfo name for GameCore::Message::Slot<GameCore::Game::Economic::Manager, void, GameCore::Player::Instance*, GameCore::ResourceTypes>(GameCore::Game::Economic::Manager*, void (GameCore::Game::Economic::Manager::*)(GameCore::Player::Instance*, GameCore::ResourceTypes))::{lambda(GameCore::Player::Instance*, GameCore::ResourceTypes)#1}+0xa0>
-    0x265a687: movups XMMWORD PTR [rdi],xmm0
-    0x265a68a: ret
-    */
-    ::xp2::unimplemented(0x265a680);
-}
+// Linux XP2 RVA 0x265a630
+HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData()
+    : ePlayer(PlayerTypes(-1)), iNumDiscovered(0), iNumClaimed(0), iNumRecalled(0) {}
 
-// XP2 pending 0x265a700
-HeroesManager::HeroTrackingData::~HeroTrackingData() {
-    /* XP2 assembly
-    0x265a700: ret
-    */
-    ::xp2::unimplemented(0x265a700);
-}
+// Linux XP2 RVA 0x265a670
+HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() = default;
 
-// XP2 pending 0x265a630
-HeroesManager::PlayerHeroesTrackingData::PlayerHeroesTrackingData() {
-    /* XP2 assembly
-    0x265a630: mov    eax,0xffffffff
-    0x265a635: movd   xmm0,eax
-    0x265a639: movdqu XMMWORD PTR [rdi],xmm0
-    0x265a63d: ret
-    */
-    ::xp2::unimplemented(0x265a630);
-}
+// Linux XP2 RVA 0x265a680
+HeroesManager::HeroTrackingData::HeroTrackingData()
+    : eClass(HeroClassTypes(-1)), iNumDiscoveries(0), iNumAppearances(0), eClaimPlayer(PlayerTypes(-1)) {}
 
-// XP2 pending 0x265a670
-HeroesManager::PlayerHeroesTrackingData::~PlayerHeroesTrackingData() {
-    /* XP2 assembly
-    0x265a670: ret
-    */
-    ::xp2::unimplemented(0x265a670);
-}
+// Linux XP2 RVA 0x265a700
+HeroesManager::HeroTrackingData::~HeroTrackingData() = default;
 
 } // namespace GameCore::Game
 

@@ -24,8 +24,8 @@ const Definition* find(const GameCore::Game::SecretSocietyManager& manager, Id t
     return Hash(type) < rows.size() && rows[type] ? &*rows[type] : nullptr;
 }
 
-bool contains(const std::vector<Id>& list, Id player) {
-    return std::ranges::find(list, player) != list.end();
+bool contains(const eastl::vector<GameCore::PlayerTypes>& list, Id player) {
+    return std::ranges::find(list, GameCore::PlayerTypes(player)) != list.end();
 }
 
 Id continent(const GameCore::Map::Improvement::Yields* rules, PlotCoord where) {
@@ -61,7 +61,22 @@ namespace GameCore::Game {
 SecretSociety::SecretSociety() = default;
 
 // Linux XP2 RVA 0x2dcbea0
-SecretSociety::SecretSociety(Simulation::SecretSocieties::Id index) : type(index) {}
+SecretSociety::SecretSociety(SecretSocietyTypes index) : type(index) {}
+
+// Linux XP2 RVA 0x2dce850
+SecretSociety::~SecretSociety() = default;
+
+// Linux XP2 RVA 0x2dcf2c0
+SecretSociety::SecretSociety(SecretSociety&&) = default;
+
+// Linux XP2 RVA 0x2dcf4b0
+SecretSociety& SecretSociety::operator=(SecretSociety&&) = default;
+
+// Linux XP2 RVA 0x2dd0610
+SecretSociety::SecretSociety(const SecretSociety&) = default;
+
+// Linux XP2 RVA 0x2dd0940
+SecretSociety& SecretSociety::operator=(const SecretSociety&) = default;
 
 // Linux XP2 RVA 0x2dcbd00
 const SecretSocietyManager* SecretSocietyManager::Get(const Simulation::Components::Game& game) {
@@ -164,21 +179,21 @@ bool SecretSocietyManager::IsAllowedToUse(Simulation::SecretSocieties::Id player
 // Linux XP2 RVA 0x2dcc8c0
 const SecretSociety* SecretSocietyManager::GetSociety(Simulation::SecretSocieties::Id type) const {
     if (type == -1) return nullptr;
-    const auto it = std::ranges::find(societies, type, &SecretSociety::type);
+    const auto it = std::ranges::find(societies, SecretSocietyTypes(type), &SecretSociety::type);
     return it == societies.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x2dcca80
 SecretSociety* SecretSocietyManager::EditSociety(Simulation::SecretSocieties::Id type) {
     if (type == -1) return nullptr;
-    const auto it = std::ranges::find(societies, type, &SecretSociety::type);
+    const auto it = std::ranges::find(societies, SecretSocietyTypes(type), &SecretSociety::type);
     return it == societies.end() ? nullptr : &*it;
 }
 
 // Linux XP2 RVA 0x2dccaf0
 void SecretSocietyManager::CreateSociety(Simulation::SecretSocieties::Id type, Simulation::PlotCoord location) {
     if (GetSociety(type) || !GetParent()) return;
-    SecretSociety row(type);
+    SecretSociety row{SecretSocietyTypes(type)};
     row.turn = GetParent()->GetCurrentGameTurn();
     row.location = location;
     societies.push_back(std::move(row));
@@ -194,7 +209,7 @@ bool SecretSocietyManager::IsMember(Simulation::SecretSocieties::Id player, Simu
 // Linux XP2 RVA 0x2dcc920
 Simulation::SecretSocieties::Id SecretSocietyManager::GetSocietyMembership(Simulation::SecretSocieties::Id player) const {
     for (const auto& row : societies)
-        if (IsMember(player, row.type)) return row.type;
+        if (IsMember(player, int(row.type))) return int(row.type);
     return -1;
 }
 
@@ -210,16 +225,16 @@ bool SecretSocietyManager::IsAware(Simulation::SecretSocieties::Id player, Simul
 // Linux XP2 RVA 0x2dcca10
 bool SecretSocietyManager::IsAwareOfAnySociety(Simulation::SecretSocieties::Id player) const {
     for (const auto& row : societies)
-        if (IsAware(player, row.type)) return true;
+        if (IsAware(player, int(row.type))) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2dce2b0
 Simulation::SecretSocieties::Id SecretSocietyManager::AreMembersOfSameSociety(Simulation::SecretSocieties::Id first, Simulation::SecretSocieties::Id second) const {
     for (const auto& row : societies) {
-        const bool a = IsMember(first, row.type);
-        const bool b = IsMember(second, row.type);
-        if (a && b) return row.type;
+        const bool a = IsMember(first, int(row.type));
+        const bool b = IsMember(second, int(row.type));
+        if (a && b) return int(row.type);
     }
     return -1;
 }
@@ -228,7 +243,7 @@ Simulation::SecretSocieties::Id SecretSocietyManager::AreMembersOfSameSociety(Si
 bool SecretSocietyManager::IsKnownMemberOfDifferentSociety(Simulation::SecretSocieties::Id first, Simulation::SecretSocieties::Id second) const {
     if (!IsMemberOfAnySociety(first) || !IsMemberOfAnySociety(second)) return false;
     for (const auto& row : societies)
-        if (!IsMember(first, row.type) && IsAware(first, row.type) && IsMember(second, row.type))
+        if (!IsMember(first, int(row.type)) && IsAware(first, int(row.type)) && IsMember(second, int(row.type)))
             return true;
     return false;
 }
@@ -246,7 +261,7 @@ void SecretSocietyManager::AttemptDiscoverSociety(Simulation::SecretSocieties::I
     const Simulation::SecretSocieties::Id here = Simulation::SecretSocieties::continent(plots, location);
     if (here != -1) {
         for (const auto& other : societies)
-            if (other.type != type && Simulation::SecretSocieties::continent(plots, other.location) == here) geography -= 20;
+            if (other.type != SecretSocietyTypes(type) && Simulation::SecretSocieties::continent(plots, other.location) == here) geography -= 20;
         geography = std::clamp(geography, 10, 50);
     }
     if (const auto* row = GetSociety(type)) {
@@ -270,7 +285,7 @@ void SecretSocietyManager::DiscoverSociety(Simulation::SecretSocieties::Id playe
     if (!GetSociety(type)) CreateSociety(type, location);
     auto* row = EditSociety(type);
     if (!row || IsAware(player, type)) return;
-    row->aware.push_back(player);
+    row->aware.push_back(PlayerTypes(player));
     if (first) {
         auto* titles = governors.at(player);
         if (!titles) {
@@ -290,7 +305,7 @@ void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, S
     auto* row = EditSociety(type);
     if (!row || !Simulation::SecretSocieties::find(*this, type) || !IsAware(player, type) ||
         IsMember(player, type) || IsMemberOfAnySociety(player)) return;
-    row->members.push_back(player);
+    row->members.push_back(PlayerTypes(player));
     if (report) report(0x83d6ba74, player, type);
     if (notify) notify({0x5edb214e, player, type});
     EditParent()->GetSignals().society_joined.Emit(player, type);
@@ -299,7 +314,8 @@ void SecretSocietyManager::JoinSociety(Simulation::SecretSocieties::Id player, S
     const auto* joined = GetSociety(type);
     if (!joined) return;
     const auto members = joined->members;
-    for (Simulation::SecretSocieties::Id other : members) {
+    for (PlayerTypes member : members) {
+        const int other = int(member);
         if (other == player || !session->turn_state(player).IsAlive() ||
             !session->turn_state(other).IsAlive()) continue;
         if (!relations) throw std::logic_error("society membership requires player diplomacy");
@@ -323,8 +339,8 @@ void SecretSocietyManager::LeaveSociety(Simulation::SecretSocieties::Id player, 
     // XP2 discards the end returned by eastl::remove (0x2dce910). The
     // compacted prefix overwrites earlier entries and the tail stays intact.
     auto out = row->members.begin();
-    for (Simulation::SecretSocieties::Id id : row->members)
-        if (id != player) *out++ = id;
+    for (PlayerTypes id : row->members)
+        if (id != PlayerTypes(player)) *out++ = id;
     if (report) report(0x6de27f3d, player, type);
     EditParent()->GetSignals().society_left.Emit(player, type);
 }
@@ -343,7 +359,7 @@ void SecretSocietyManager::OnGovernorAppointed(const GameCore::Governor::Instanc
 void SecretSocietyManager::OnGameEraChanged(Simulation::SecretSocieties::Id, Simulation::SecretSocieties::Id next) {
     if (!rules) return;
     for (const auto& society : societies) {
-        const auto* row = Simulation::SecretSocieties::find(*this, society.type);
+        const auto* row = Simulation::SecretSocieties::find(*this, int(society.type));
         if (!row || row->governor == -1) continue;
         const auto* governor = rules->FindGovernor(static_cast<Simulation::SecretSocieties::Hash>(row->governor));
         if (!governor) continue;
@@ -351,8 +367,8 @@ void SecretSocietyManager::OnGameEraChanged(Simulation::SecretSocieties::Id, Sim
             const auto& conditions = rules->promotions.at(promotion).earliest_eras;
             // The promotion hash resolves to one condition via Find.
             if (conditions.empty() || conditions.front() == -1 || conditions.front() != next) continue;
-            for (Simulation::SecretSocieties::Id player : society.members)
-                if (notify) notify({0x04000066, player, society.type});
+            for (PlayerTypes player : society.members)
+                if (notify) notify({0x04000066, int(player), int(society.type)});
         }
     }
 }
@@ -447,153 +463,6 @@ AutoVariableString SecretSociety::toString() const {
     0x2dcbfa2: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2dcbf10);
-}
-
-// XP2 pending 0x2dce850
-void SecretSociety::Destruct() {
-    /* XP2 assembly
-    0x2dce850: push   rbx
-    0x2dce851: mov    rbx,rdi
-    0x2dce854: lea    rdi,[rbx+0x38]
-    0x2dce858: call   1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
-    0x2dce85d: add    rbx,0x18
-    0x2dce861: mov    rdi,rbx
-    0x2dce864: pop    rbx
-    0x2dce865: jmp    1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2dce850);
-}
-
-// XP2 pending 0x2dcf2c0
-void SecretSociety::Construct(GameCore::Game::SecretSociety &&) {
-    /* XP2 assembly
-    0x2dcf2c0: push   r15
-    0x2dcf2c2: push   r14
-    0x2dcf2c4: push   rbx
-    0x2dcf2c5: mov    r15,rsi
-    0x2dcf2c8: mov    rbx,rdi
-    0x2dcf2cb: mov    eax,DWORD PTR [r15+0x8]
-    0x2dcf2cf: mov    DWORD PTR [rbx+0x8],eax
-    0x2dcf2d2: mov    rax,QWORD PTR [r15]
-    0x2dcf2d5: mov    QWORD PTR [rbx],rax
-    0x2dcf2d8: lea    rdi,[rbx+0xc]
-    0x2dcf2dc: lea    rsi,[r15+0xc]
-    0x2dcf2e0: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2dcf2e5: lea    r14,[rbx+0x18]
-    0x2dcf2e9: lea    rsi,[r15+0x18]
-    0x2dcf2ed: mov    rdi,r14
-    0x2dcf2f0: call   1e2b270 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
-    0x2dcf2f5: add    rbx,0x38
-    0x2dcf2f9: add    r15,0x38
-    0x2dcf2fd: mov    rdi,rbx
-    0x2dcf300: mov    rsi,r15
-    0x2dcf303: call   1e2b270 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
-    0x2dcf308: pop    rbx
-    0x2dcf309: pop    r14
-    0x2dcf30b: pop    r15
-    0x2dcf30d: ret
-    0x2dcf30e: mov    rbx,rax
-    0x2dcf311: mov    rdi,r14
-    0x2dcf314: call   1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
-    0x2dcf319: mov    rdi,rbx
-    0x2dcf31c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dcf2c0);
-}
-
-// XP2 pending 0x2dcf4b0
-GameCore::Game::SecretSociety & SecretSociety::Assign(GameCore::Game::SecretSociety &&) {
-    /* XP2 assembly
-    0x2dcf4b0: push   r14
-    0x2dcf4b2: push   rbx
-    0x2dcf4b3: push   rax
-    0x2dcf4b4: mov    rbx,rsi
-    0x2dcf4b7: mov    r14,rdi
-    0x2dcf4ba: mov    eax,DWORD PTR [rbx+0x8]
-    0x2dcf4bd: mov    DWORD PTR [r14+0x8],eax
-    0x2dcf4c1: mov    rax,QWORD PTR [rbx]
-    0x2dcf4c4: mov    QWORD PTR [r14],rax
-    0x2dcf4c7: mov    rax,QWORD PTR [rbx+0xc]
-    0x2dcf4cb: mov    QWORD PTR [r14+0xc],rax
-    0x2dcf4cf: lea    rdi,[r14+0x18]
-    0x2dcf4d3: lea    rsi,[rbx+0x18]
-    0x2dcf4d7: call   1f7d0a0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
-    0x2dcf4dc: lea    rdi,[r14+0x38]
-    0x2dcf4e0: add    rbx,0x38
-    0x2dcf4e4: mov    rsi,rbx
-    0x2dcf4e7: call   1f7d0a0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator>&&)@plt>
-    0x2dcf4ec: mov    rax,r14
-    0x2dcf4ef: add    rsp,0x8
-    0x2dcf4f3: pop    rbx
-    0x2dcf4f4: pop    r14
-    0x2dcf4f6: ret
-    */
-    ::xp2::unimplemented(0x2dcf4b0);
-}
-
-// XP2 pending 0x2dd0610
-void SecretSociety::Construct(const GameCore::Game::SecretSociety &) {
-    /* XP2 assembly
-    0x2dd0610: push   r15
-    0x2dd0612: push   r14
-    0x2dd0614: push   rbx
-    0x2dd0615: mov    r15,rsi
-    0x2dd0618: mov    rbx,rdi
-    0x2dd061b: mov    eax,DWORD PTR [r15+0x8]
-    0x2dd061f: mov    DWORD PTR [rbx+0x8],eax
-    0x2dd0622: mov    rax,QWORD PTR [r15]
-    0x2dd0625: mov    QWORD PTR [rbx],rax
-    0x2dd0628: lea    rdi,[rbx+0xc]
-    0x2dd062c: lea    rsi,[r15+0xc]
-    0x2dd0630: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2dd0635: lea    r14,[rbx+0x18]
-    0x2dd0639: lea    rsi,[r15+0x18]
-    0x2dd063d: mov    rdi,r14
-    0x2dd0640: call   1e29340 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
-    0x2dd0645: add    rbx,0x38
-    0x2dd0649: add    r15,0x38
-    0x2dd064d: mov    rdi,rbx
-    0x2dd0650: mov    rsi,r15
-    0x2dd0653: call   1e29340 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::vector(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
-    0x2dd0658: pop    rbx
-    0x2dd0659: pop    r14
-    0x2dd065b: pop    r15
-    0x2dd065d: ret
-    0x2dd065e: mov    rbx,rax
-    0x2dd0661: mov    rdi,r14
-    0x2dd0664: call   1f20d40 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::~vector()@plt>
-    0x2dd0669: mov    rdi,rbx
-    0x2dd066c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2dd0610);
-}
-
-// XP2 pending 0x2dd0940
-GameCore::Game::SecretSociety & SecretSociety::Assign(const GameCore::Game::SecretSociety &) {
-    /* XP2 assembly
-    0x2dd0940: push   r14
-    0x2dd0942: push   rbx
-    0x2dd0943: push   rax
-    0x2dd0944: mov    rbx,rsi
-    0x2dd0947: mov    r14,rdi
-    0x2dd094a: mov    eax,DWORD PTR [rbx+0x10]
-    0x2dd094d: mov    DWORD PTR [r14+0x10],eax
-    0x2dd0951: movups xmm0,XMMWORD PTR [rbx]
-    0x2dd0954: movups XMMWORD PTR [r14],xmm0
-    0x2dd0958: lea    rdi,[r14+0x18]
-    0x2dd095c: lea    rsi,[rbx+0x18]
-    0x2dd0960: call   1f114d0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
-    0x2dd0965: lea    rdi,[r14+0x38]
-    0x2dd0969: add    rbx,0x38
-    0x2dd096d: mov    rsi,rbx
-    0x2dd0970: call   1f114d0 <eastl::vector<GameCore::PlayerTypes, eastl::allocator>::operator=(eastl::vector<GameCore::PlayerTypes, eastl::allocator> const&)@plt>
-    0x2dd0975: mov    rax,r14
-    0x2dd0978: add    rsp,0x8
-    0x2dd097c: pop    rbx
-    0x2dd097d: pop    r14
-    0x2dd097f: ret
-    */
-    ::xp2::unimplemented(0x2dd0940);
 }
 
 // XP2 pending 0x2dcc690

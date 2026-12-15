@@ -20,6 +20,10 @@ Climate v28 restores resource and sequestration rows, climate counters, two 64-p
 
 The optional current capture check below also compares 43,074 bytes from offset 71,530,029 through the end of RandomEvents at 71,573,103. The boundary was located using the climate version, nested resource rows, emission counts and following National Parks version. The compact test catalog resolves the observed hashes for 20 resource rows, 95 storms and 329 historical events. This comparison checks isolated records. The registered game roundtrip, droughts, one-offs, carbon sequestration, malformed records and resumed turn use synthetic inputs.
 
+## Secret Societies and Heroes
+
+Registered Secret Societies v1 and Heroes v3 follow Fallout and precede Economy. Each society stores a type hash, level, founding turn and plot, then separate ordered lists of members and aware players. Duplicate entries survive reload. Heroes stores claimant IDs and validity flags in two arrays keyed by hero class hash. Reset sizes the arrays before reading. An unknown hash consumes its value without updating a destination. Post-load rebuilds validity before validating player discovery orders. The manager records leave player-owned discoveries and personal claim histories to the player stream.
+
 ## Restore order
 
 Context rejects an outer version above 5, a newer major or a mismatched nonempty GUID with result 2 before resetting gameplay. The typed map reader consumes unrelated entries and uses the existing variant conversions for version fields. The Linux host parser at `0x3c3c3fb` accepts spaces, opening braces and hyphens between GUID fields. Its wrapper at `0x3c3c68f` returns the empty GUID on failure. Interrupted reads retain the loading flag and prior mutations.
@@ -49,5 +53,7 @@ The Context 5, Game 22 archive beginning with SHA-256 `ff31f4c543e0` matched all
 The [Religion and Great People checks](functions/game_people_religion_stream.tsv) compare the 497 bytes at offset 4,695,864 and the 4,761 bytes at offset 71,497,442. They use observed hashes with synthetic scalar indices and the captured class order. The records contain seven religions, 159 past recruits and nine empty present slots. A separate synthetic reload exercises claims, rejections, guarantees, pantheon selection and a replacement draw.
 
 The current capture also checks the 1,840 Stats bytes at offset 71,573,526 and 46,358 Eras bytes at offset 72,439,167 on either side of History. The fixture takes unit and building definition order from the archived keys and supplies the observed era and commemoration hashes. It checks selected building counts, scores and thresholds independently of re-encoding. See the [function records](functions/game_stats_eras_stream.tsv).
+
+The [Secret Societies and Heroes checks](functions/game_heroes_societies_stream.tsv) compare 8 and 12 bytes respectively at offset 73,282,899 in the current archive. Both managers have empty collections in that capture. Synthetic checks cover populated rows, shifted definition indices, repeated loads, truncated payloads, claim tracking and the next society discovery roll.
 
 The remaining checks are synthetic. They exercise Context versions 1 through 5 and Game version gates 1 through 23 with one-byte markers for external sections and the player prefix for each player. They check pause rejection, the next hotseat handoff and subsequent draw, graph rebuilding, city destruction, domain repair, teardown and partial reads. This evidence does not establish a full archived load, live engine agreement or compatibility of historical subsystem records.
