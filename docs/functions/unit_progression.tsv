@@ -13,8 +13,8 @@ rva	implementation	test	status	limits
 0x2355830	GameEffects::Effects::AdjustUnitBuildCharges::DetachModifier	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Modifier interface and player resolved by owner query.
 0x23558b0	GameEffects::Effects::AdjustUnitBuildCharges::Apply	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Bound charge reports and delayed death manager.
 0x2355900	GameEffects::Effects::AdjustUnitBuildCharges::Remove	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Bound charge reports and delayed death manager.
-0x23574b0	GameEffects::Effects::AdjustUnitExperienceLevel::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	Resolved effect arguments.
-0x2357530	GameEffects::Effects::AdjustUnitExperienceLevel::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Nullable unit experience view. Report listener supplied.
+0x23574b0	GameEffects::Effects::AdjustUnitExperienceLevel::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	EffectParameters and signed Q8 Amount.
+0x2357530	GameEffects::Effects::AdjustUnitExperienceLevel::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Nullable subject. Roster supplies experience and its report listener.
 0x2357580	GameEffects::Effects::AdjustUnitExperienceLevel::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
 0x2357590	GameEffects::Effects::AdjustUnitExperienceLevel::SupportsRemove	tests/GameCore/Unit/Progression.cpp experience	implemented	-
 0x23575c0	GameEffects::Effects::AdjustUnitExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
@@ -23,18 +23,18 @@ rva	implementation	test	status	limits
 0x2357bd0	GameEffects::Effects::AdjustUnitGrantExperience::Initialize	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x2357cd0	GameEffects::Effects::AdjustUnitGrantExperience::Remove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
 0x2357ce0	GameEffects::Effects::AdjustUnitGrantExperience::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
-0x2359700	GameEffects::Effects::AdjustUnitMilitaryFormation::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
-0x23597b0	GameEffects::Effects::AdjustUnitMilitaryFormation::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	Formation signal subscribers supplied.
+0x2359700	GameEffects::Effects::AdjustUnitMilitaryFormation::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	MilitaryFormationType defaults to NO_MILITARY_FORMATION before hashing.
+0x23597b0	GameEffects::Effects::AdjustUnitMilitaryFormation::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	Unit services supply CityTraining and formation signals.
 0x23597d0	GameEffects::Effects::AdjustUnitMilitaryFormation::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x23597e0	GameEffects::Effects::AdjustUnitMilitaryFormation::SupportsRemove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x2359a90	GameEffects::Effects::AdjustUnitNWDeferredCharges::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
 0x2359b10	GameEffects::Effects::AdjustUnitNWDeferredCharges::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
 0x2359b30	GameEffects::Effects::AdjustUnitNWDeferredCharges::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x2359ee0	GameEffects::Effects::AdjustUnitOwner::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Optional ID represents the resolved player interface.
+0x2359ee0	GameEffects::Effects::AdjustUnitOwner::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Owner TryQueryInterface<IPlayerInterface> then GetPlayerId. Only the ID survives initialization.
 0x2359f10	GameEffects::Effects::AdjustUnitOwner::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Bound ownership and placement services.
 0x2359f50	GameEffects::Effects::AdjustUnitOwner::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
 0x2359f60	GameEffects::Effects::AdjustUnitOwner::SupportsRemove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x235afc0	GameEffects::Effects::AdjustUnitRelicUponDeath::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
+0x235afc0	GameEffects::Effects::AdjustUnitRelicUponDeath::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Empty RelicSource maps to -1. Otherwise store its hash.
 0x235b0c0	GameEffects::Effects::AdjustUnitRelicUponDeath::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
 0x235b0e0	GameEffects::Effects::AdjustUnitRelicUponDeath::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
 0x235be40	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Initialize	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
@@ -47,14 +47,14 @@ rva	implementation	test	status	limits
 0x236c890	GameEffects::Effects::GrantPromotion::Apply	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	Bound promotion definitions and experience.
 0x236c900	GameEffects::Effects::GrantPromotion::Remove	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	-
 0x236c910	GameEffects::Effects::GrantPromotion::SupportsRemove	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	-
-0x236e960	GameEffects::Effects::GrantUnitWithExperience::Initialize	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	Resolved effect arguments.
+0x236e960	GameEffects::Effects::GrantUnitWithExperience::Initialize	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	Signed Q8 Experience then UnitType definition index and UniqueOverride.
 0x236ea50	GameEffects::Effects::GrantUnitWithExperience::Apply	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	Bind the source owner’s stats, unit experience store, map and creation signal. Missing plot treated as invalid.
 0x236ebb0	GameEffects::Effects::GrantUnitWithExperience::Remove	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	-
 0x236ebc0	GameEffects::Effects::GrantUnitWithExperience::SupportsRemove	tests/GameEffects/Effects/UnitProgression.cpp grant_unit	implemented	-
 0x23a41b0	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
 0x23a42e0	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Apply	tests/GameCore/Unit/Progression.cpp formations	implemented	-
 0x23a4310	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::Remove	tests/GameCore/Unit/Progression.cpp formations	implemented	-
-0x23d9800	GameEffects::Effects::ChangeUnitOperationAvailable::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Resolved effect arguments.
+0x23d9800	GameEffects::Effects::ChangeUnitOperationAvailable::Initialize	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	OperationType definition index then Available, default false.
 0x23d98a0	GameEffects::Effects::ChangeUnitOperationAvailable::Apply	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
 0x23d98c0	GameEffects::Effects::ChangeUnitOperationAvailable::Remove	tests/GameCore/Unit/Progression.cpp ability_and_operation	implemented	Use the disabled flags bound to the operation manager.
 0x241fee0	GameCore::Unit::Instance::EditReligion	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Embedded religion record. Archive bookkeeping omitted.

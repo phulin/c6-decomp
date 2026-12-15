@@ -106,7 +106,7 @@ void OperationPillageCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & da
                 if (moving.GetDomain() == 2 && water) continue;
                 const auto& row = player.game->grants->types.at(unit->GetType());
                 const Simulation::Stats::Unit stats{unit->health, unit->GetType(), row.domain,
-                    row.ranged, row.bombard, unit->hero_ranged_modifier};
+                    row.ranged, row.bombard, unit->health.ranged_modifier, unit->health.GetBombardStrengthModifier()};
                 if (stats.GetBombardCombat() > 0) continue;
                 const auto* group = roster.movement.GetFormation(unit->GetID());
                 if (!group || Simulation::FormationCommands::GetUnitCount(*group) > 1 ||

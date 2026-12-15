@@ -6,6 +6,8 @@
 #include "GameEffects/Collections/Roster.hpp"
 #include "GameEffects/ExternalTypes.hpp"
 #include "GameEffects/Effects/GoodyHut.hpp"
+#include "GameEffects/Effects/UnitHealing.hpp"
+#include "UnitAmountEffectFixture.hpp"
 
 #include "GameEffects/Effects/Congress.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -382,15 +384,17 @@ void rate_grant() {
 
 void healing() {
     Fixture f;
+    f.processor.players[0].valid = true;
+    auto& actor = *f.grants.State(0).AddUnitSlot();
     Health health;
-    f.hut.health_effects = &health;
-    f.unit.health.damage = 70;
-    AdjustUnitHeal heal{50};
-    const Subject target{0, &f.unit};
-    expect(!heal(f.hut, target) && f.unit.health.damage == 20 && !health.cleared, "partial heal");
-    heal(f.hut, target);
-    heal(f.hut, target);
-    expect(f.unit.health.damage == 0 && health.changed == 2 && health.cleared == 1,
+    Test::UnitAmountFixture live{f.cities, actor};
+    live.effects.units()->health = &health;
+    actor.health.damage = 70;
+    auto heal = Test::CreateAmount<GameEffects::Effects::AdjustUnitHeal>(live, "50");
+    expect(!heal->Apply(live.subject, 1) && actor.health.damage == 20 && !health.cleared, "partial heal");
+    heal->Apply(live.subject, 1);
+    heal->Apply(live.subject, 1);
+    expect(actor.health.damage == 0 && health.changed == 2 && health.cleared == 1,
            "full heal clears operation once");
 }
 

@@ -70,8 +70,8 @@ rva	implementation	test	status	limits
 0x2ce2370	GameCore::Lua::IUnit::lHasHiddenVisibility	tests/GameCore/Lua/Unit.cpp exercise	implemented	Reads effective movement visibility and the roster forfeit flag.
 0x2ce23a0	GameCore::Lua::IUnit::lIgnoresZOC	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live roster and movement state. Uses the native Lua return type.
 0x2ce23d0	GameCore::Lua::IUnit::lGetCombat	tests/GameCore/Lua/Unit.cpp exercise	implemented	Optional argument two uses Lua truthiness to ignore embarkation. Defaults to false.
-0x2ce2430	GameCore::Lua::IUnit::lGetRangedCombat	tests/GameCore/Lua/Unit.cpp exercise	implemented	Uses the same live stats view as training. Includes hero ranged adjustment. The roster has no additional bombard modifier.
-0x2ce2460	GameCore::Lua::IUnit::lGetBombardCombat	tests/GameCore/Lua/Unit.cpp exercise	implemented	Uses the same live stats view as training. Includes hero ranged adjustment. The roster has no additional bombard modifier.
+0x2ce2430	GameCore::Lua::IUnit::lGetRangedCombat	tests/GameCore/Lua/Unit.cpp exercise	implemented	Uses the same live stats view as training. Reads ranged and bombard modifiers from the unit.
+0x2ce2460	GameCore::Lua::IUnit::lGetBombardCombat	tests/GameCore/Lua/Unit.cpp exercise	implemented	Uses the same live stats view as training. Reads ranged and bombard modifiers from the unit.
 0x2ce2490	GameCore::Lua::IUnit::lGetAntiAirCombat	tests/GameCore/Lua/Unit.cpp exercise	implemented	Requires the bound live ranged actor for its anti-air modifier.
 0x2ce24c0	GameCore::Lua::IUnit::lGetRange	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live roster and movement state. Uses the native Lua return type.
 0x2ce25f0	GameCore::Lua::IUnit::lGetBuildCharges	tests/GameCore/Lua/Unit.cpp exercise	implemented	Live roster and movement state. Uses the native Lua return type.

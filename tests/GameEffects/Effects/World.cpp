@@ -228,8 +228,8 @@ void hero_effects() {
     check(knight->Remove(target, 1) && unit.health.combat_modifier == -12, "remove recomputes era");
     GameEffects::Effects::AdjustUnitCombatStrengthForEra typed;
     check(typed.Initialize(params(definition({{"MedievalEraAmount", "-1.25"}, {"Type", "RANGED"}}))) &&
-          typed.GetEraAmount(&unit) == -2 && typed.Apply(&unit) && unit.hero_ranged_modifier == -2 &&
-          typed.Remove(&unit) && !unit.hero_ranged_modifier, "signed ranged amount");
+          typed.GetEraAmount(&unit) == -2 && typed.Apply(&unit) && unit.health.ranged_modifier == -2 &&
+          typed.Remove(&unit) && !unit.health.ranged_modifier, "signed ranged amount");
     check(typed.Initialize(params(definition({{"MedievalEraAmount", "9"}, {"Type", "BOMBARD"}}))) &&
           typed.Apply(&unit) && unit.health.bombard_modifier == 9 &&
           typed.Remove(&unit) && !unit.health.bombard_modifier, "bombard amount");

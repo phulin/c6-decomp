@@ -63,11 +63,6 @@ struct Subject {
     PlotCoord location = Initialization::invalid;
 };
 
-struct AdjustUnitHeal {
-    Int amount;
-    bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;
-};
-
 struct GrantPlayerRandomTechnology {
     Int count;
     bool operator()(GameCore::Player::Goody_Hut&, const Subject&) const;

@@ -12,6 +12,9 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Map/MapAnalysis.hpp"
@@ -270,7 +273,7 @@ int OperationTeam::UpdateUnits(unsigned controllingTree, FixedPointT<8> enemyStr
         if (!unit) continue;
         const auto& type = m_player->game->grants->types.at(unit->GetType());
         const Simulation::Stats::Unit stats{unit->health, unit->GetType(), type.domain, type.ranged,
-                                    type.bombard, unit->hero_ranged_modifier};
+                                    type.bombard, unit->health.ranged_modifier, unit->health.GetBombardStrengthModifier()};
         strength += unsigned(std::max(unit->health.GetCombat(false), stats.GetRangedCombat()));
         strength -= unsigned(int(float(stats.GetDamage()) * .1f));
         for (std::size_t i = 0; i < requirements.size(); ++i) {
@@ -343,7 +346,7 @@ int battleAdd(int a, int b) {
 
 Simulation::Stats::Unit battleStats(const StartingGrants& grants, const Unit::Instance& unit) {
     const auto& row = grants.types.at(unit.GetType());
-    return {unit.health, unit.GetType(), row.domain, row.ranged, row.bombard, unit.hero_ranged_modifier};
+    return {unit.health, unit.GetType(), row.domain, row.ranged, row.bombard, unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()};
 }
 
 int battleStrength(const StartingGrants& grants, const Unit::Instance& unit) {

@@ -5,19 +5,20 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x24330e0
-struct AdjustUnitHeal {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> amount_q8);
-    bool Apply(Simulation::Combat::MeleeUnit&, Simulation::Combat::HealthEffects&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x24330e0 0x24bc2d0
+struct AdjustUnitHeal : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bc2d0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2433100
@@ -37,19 +38,20 @@ private:
     GameCore::TerritoryTypes m_Territory;
 };
 
-// Linux XP2 RVA 0x2433120
-struct AdjustUnitHealingReligionModifiers {
-    std::int32_t amount = 0;
-    Simulation::Combat::Territory territory = Simulation::Combat::Territory::none;
-    bool Initialize(std::optional<std::int32_t> amount_q8, std::string_view type);
-    bool Apply(Simulation::Combat::MeleeUnit*) const;
-    bool Remove(Simulation::Combat::MeleeUnit*) const;
+// Linux XP2 RVA 0x2433120 0x24bcd90
+struct AdjustUnitHealingReligionModifiers : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24bcd90
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    GameCore::TerritoryTypes m_Territory;
 };
 
 // Linux XP2 RVA 0x2435c10 0x257d850
@@ -82,17 +84,16 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2434630
-struct GrantHealAfterAction {
-    bool Apply(Simulation::Movement::Unit&) const;
-    bool Remove(Simulation::Movement::Unit&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434630 0x24e8c50
+struct GrantHealAfterAction : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e8c50
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 };
 
 // Linux XP2 RVA 0x24334d0 0x24c5400

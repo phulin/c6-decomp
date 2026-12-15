@@ -3,10 +3,12 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/UnitEffect.hpp"
 
 #include <string>
 
+namespace Simulation { struct CityTraining; }
+namespace Simulation::UnitOwner { struct Manager; }
 namespace Simulation::CoastalRaid { struct Capture; }
 namespace Simulation::SkipTurn { struct Effects; }
 namespace GameCore::Unit { struct Manager; }
@@ -114,6 +116,8 @@ struct UnitServices {
     GameEffects::Instance& game;
     Initialization::StartingGrants& grants;
     Combat::HealthEffects* health = nullptr;
+    const CityTraining* training = nullptr;
+    const UnitOwner::Manager* ownership = nullptr;
     const GameCore::AI::ValueManager* yields = nullptr;
     GameCore::Unit::Manager* lifetime = nullptr;
     SkipTurn::Effects* unit_reports = nullptr;
@@ -184,15 +188,6 @@ struct AllianceEffect : Simulation::Modifiers::ObjectEffectAdapter {
 public:
     // XP2 declaration 0x2597930
     static void Construct();
-};
-
-// Linux XP2 RVA 0x2434e30
-struct UnitEffect : BaseEffect {
-    UnitEffect();
-    bool Apply(const ModifierObjectReference&, int) override;
-    virtual bool Apply(UnitReference) = 0;
-    bool Remove(const ModifierObjectReference&, int) override;
-    virtual bool Remove(UnitReference);
 };
 
 // Linux XP2 RVA 0x2432d90

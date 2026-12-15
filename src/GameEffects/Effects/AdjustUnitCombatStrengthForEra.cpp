@@ -4,7 +4,7 @@
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Eras.hpp"
-#include "GameCore/Unit/CombatModifiers.hpp"
+#include "GameEffects/Effects/UnitCombat.hpp"
 
 namespace GameEffects::Effects {
 
@@ -65,18 +65,11 @@ bool AdjustUnitCombatStrengthForEra::Change(UnitReference unit, int delta) {
     auto services = unit->unit_services.lock();
     if (!services) return false;
     if (!delta) return true;
-    auto& roster = services->grants.players.at(unit->owner);
-    auto& moving = roster.grants->players.at(unit->owner).movement.units.at(unit->id);
-    Simulation::TurnUnit turn{moving, unit->health, unit->operations};
-    switch (static_cast<int>(m_eType)) {
-    case 1: turn.ChangeCombatStrengthModifier(delta); break;
-    case 2:
-        turn.ranged_modifier = unit->hero_ranged_modifier;
-        turn.ChangeRangedStrengthModifier(delta);
-        unit->hero_ranged_modifier = turn.ranged_modifier;
-        break;
-    case 3: unit->EditCombatModifiers().ChangeBombardStrengthModifier(delta); break;
-    case 4: unit->EditCombatModifiers().ChangeAntiAirStrengthModifier(delta); break;
+    switch (m_eType) {
+    case StrengthTypes::MELEE: unit->EditCombatModifiers().ChangeCombatStrengthModifier(delta); break;
+    case StrengthTypes::RANGED: unit->EditCombatModifiers().ChangeRangedStrengthModifier(delta); break;
+    case StrengthTypes::BOMBARD: unit->EditCombatModifiers().ChangeBombardStrengthModifier(delta); break;
+    case StrengthTypes::ANTIAIR: unit->EditCombatModifiers().ChangeAntiAirStrengthModifier(delta); break;
     }
     return true;
 }

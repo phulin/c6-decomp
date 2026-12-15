@@ -1,5 +1,6 @@
 #include "GameEffects/ProposedCombat.hpp"
-#include "GameCore/Combat/Manager.hpp"
+#include "GameCore/Unit/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 namespace Simulation::Combat {
 
@@ -40,46 +41,40 @@ CombatProposals::~CombatProposals() {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2357770
-bool AdjustUnitFlankingBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
-{
-    amount = percent_q8.value_or(0) >> 8;
+bool AdjustUnitFlankingBonusModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = GameCore::FixedPoint::AsInt(args.GetNumericValue("Percent", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23577f0
-bool AdjustUnitFlankingBonusModifier::Apply(Simulation::Combat::MeleeUnit& unit) const
-{
-    unit.ChangeFlankingBonusModifier(amount);
+bool AdjustUnitFlankingBonusModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeFlankingBonusModifier(m_Percent);
     return true;
 }
 
 // Linux XP2 RVA 0x2357810
-bool AdjustUnitFlankingBonusModifier::Remove(Simulation::Combat::MeleeUnit& unit) const
-{
-    // XP2 uses sete after comparing the stored amount with zero.
-    unit.ChangeFlankingBonusModifier(amount == 0);
+bool AdjustUnitFlankingBonusModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeFlankingBonusModifier(m_Percent == 0);
     return true;
 }
 
 // Linux XP2 RVA 0x235b870
-bool AdjustUnitSupportBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
-{
-    amount = percent_q8.value_or(0) >> 8;
+bool AdjustUnitSupportBonusModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = GameCore::FixedPoint::AsInt(args.GetNumericValue("Percent", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235b8f0
-bool AdjustUnitSupportBonusModifier::Apply(Simulation::Combat::MeleeUnit& unit) const
-{
-    unit.ChangeSupportBonusModifier(amount);
+bool AdjustUnitSupportBonusModifier::Apply(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeSupportBonusModifier(m_Percent);
     return true;
 }
 
 // Linux XP2 RVA 0x235b910
-bool AdjustUnitSupportBonusModifier::Remove(Simulation::Combat::MeleeUnit& unit) const
-{
-    // XP2 uses sete after comparing the stored amount with zero.
-    unit.ChangeSupportBonusModifier(amount == 0);
+bool AdjustUnitSupportBonusModifier::Remove(UnitReference unit) {
+    unit->EditCombatModifiers().ChangeSupportBonusModifier(m_Percent == 0);
     return true;
 }
 
@@ -89,41 +84,11 @@ const char* AdjustUnitFlankingBonusModifier::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x2357760
 void AdjustUnitFlankingBonusModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b9270
-void AdjustUnitFlankingBonusModifier::Construct() {
-    /* XP2 assembly
-    0x24b9270: push   rbx
-    0x24b9271: mov    rbx,rdi
-    0x24b9274: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b9279: mov    rax,QWORD PTR [rip+0x165b0e0]        # 3b14360 <vtable for GameEffects::Effects::AdjustUnitFlankingBonusModifier+0xd16e8>
-    0x24b9280: add    rax,0x10
-    0x24b9284: mov    QWORD PTR [rbx],rax
-    0x24b9287: pop    rbx
-    0x24b9288: ret
-    */
-    ::xp2::unimplemented(0x24b9270);
-}
-
 // Linux XP2 RVA 0x235b850
 const char* AdjustUnitSupportBonusModifier::GetTypeName() { return "EFFECT_ADJUST_UNIT_SUPPORT_BONUS_MODIFIER"; }
 
 // Linux XP2 RVA 0x235b860
 void AdjustUnitSupportBonusModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24ca070
-void AdjustUnitSupportBonusModifier::Construct() {
-    /* XP2 assembly
-    0x24ca070: push   rbx
-    0x24ca071: mov    rbx,rdi
-    0x24ca074: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24ca079: mov    rax,QWORD PTR [rip+0x1640588]        # 3b0a608 <vtable for GameEffects::Effects::AdjustUnitSupportBonusModifier+0xc5a60>
-    0x24ca080: add    rax,0x10
-    0x24ca084: mov    QWORD PTR [rbx],rax
-    0x24ca087: pop    rbx
-    0x24ca088: ret
-    */
-    ::xp2::unimplemented(0x24ca070);
-}
 
 } // namespace GameEffects::Effects
 

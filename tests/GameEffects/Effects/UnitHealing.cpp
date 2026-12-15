@@ -42,8 +42,12 @@ void territory_effects() {
           "both effects accept missing subjects");
     for (auto type : {"ALL", "FRIENDLY", "NEUTRAL", "ENEMY"}) {
         live.definition->arguments = {{"Amount", "3.99609375"}, {"Type", type}};
-        check(ordinary.Initialize(live.params) && faith.Initialize(-257, type), "territory names accepted");
-        check(ordinary.Apply(&actor) && faith.Apply(&unit), "effects applied");
+        check(ordinary.Initialize(live.params), "ordinary territory names accepted");
+        live.definition->arguments = {{"Amount", "-1.00390625"}, {"Type", type}};
+        check(faith.Initialize(live.params), "religious territory names accepted");
+        auto product = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitHealingReligionModifiers>()
+            .Create(live.params);
+        check(ordinary.Apply(&actor) && product && product->Apply(live.subject, 1), "effects applied");
         const std::string_view name = type;
         auto expected = [&](std::string_view territory, int amount) {
             return name == "ALL" || name == territory ? amount : 0;
@@ -52,14 +56,15 @@ void territory_effects() {
               && unit.religious_healing == GameCore::Unit::HealthReligionModifiers{expected("ENEMY", -2), expected("NEUTRAL", -2),
                                                                   expected("FRIENDLY", -2)},
               "integer amounts assigned to matching counters");
-        check(ordinary.Remove(&actor) && faith.Remove(&unit) && unit.healing == GameCore::Unit::HealthModifiers{} &&
+        check(ordinary.Remove(&actor) && product->Remove(live.subject, 1) && unit.healing == GameCore::Unit::HealthModifiers{} &&
               unit.religious_healing == GameCore::Unit::HealthReligionModifiers{}, "remove reverses each counter");
     }
     GameEffects::Factories::EffectFactory<Ordinary> factory;
     live.definition->arguments = {{"Type", "enemy"}, {"Amount", "-1.00390625"}};
     check(!ordinary.Initialize(live.params) && !factory.Create(live.params) && ordinary.Apply(&actor) &&
           unit.healing == GameCore::Unit::HealthModifiers{-2, 0, 0} && ordinary.Remove(&actor) &&
-          !faith.Initialize(9 * 256, "") && faith.amount == 9 && faith.territory == Territory::enemy,
+          !faith.Initialize(live.params) && faith.Apply(&actor) &&
+          unit.religious_healing == GameCore::Unit::HealthReligionModifiers{-2, 0, 0} && faith.Remove(&actor),
           "amount stored before exact type validation");
     live.definition->arguments.clear();
     check(!factory.Create(live.params), "missing Type rejected");
@@ -268,28 +273,33 @@ void stock_database(const char* path) {
 }
 
 void instant_and_action() {
-    MeleeUnit unit;
+    Test::ConstructionFixture f;
+    f.processor.players[0].valid = true;
+    auto& actor = *f.grants.State(0).AddUnitSlot();
+    Test::UnitAmountFixture live{f.cities, actor};
+    auto& unit = actor.health;
     Log log;
-    GameEffects::Effects::AdjustUnitHeal heal;
-    check(heal.Initialize({}) && !heal.amount && heal.Initialize(5 * 256 + 1) && heal.amount == 5,
-          "instant amount defaults and Q8");
-    check(!heal.Apply(unit, log) && log.calls.empty(), "no SetDamage when already healthy");
+    live.effects.units()->health = &log;
+    using Heal = GameEffects::Effects::AdjustUnitHeal;
+    auto heal = Test::CreateAmount<Heal>(live, "5.00390625");
+    check(!heal->Apply(live.subject, 1) && log.calls.empty(), "no SetDamage when already healthy");
     unit.damage = 4;
-    check(!heal.Apply(unit, log) && unit.damage == 0 && log.calls == "DQC",
+    check(!heal->Apply(live.subject, 1) && unit.damage == 0 && log.calls == "DQC",
           "instant heal clears queue without UnitHealed, returns false");
-    check(!heal.SupportsRemove() && !heal.Remove(unit) && unit.damage == 0, "instant heal is irreversible");
+    check(!heal->SupportsRemove() && !heal->Remove(live.subject, 1) && unit.damage == 0, "instant heal is irreversible");
     unit.damage = 99;
-    check(heal.Initialize(-1) && !heal.Apply(unit, log) && unit.damage == 100 && log.calls == "DQCD",
+    heal = Test::CreateAmount<Heal>(live, "-0.00390625");
+    check(!heal->Apply(live.subject, 2) && unit.damage == 100 && log.calls == "DQCD",
           "negative amount can damage without manager kill");
-    heal.amount = INT32_MIN;
-    check(!heal.Apply(unit, log) && !unit.damage && log.calls == "DQCDDQC", "wrapped subtraction before max");
+    unit.damage = INT32_MAX;
+    check(!heal->Apply(live.subject, 2) && !unit.damage && log.calls == "DQCDDQC", "wrapped subtraction before max");
 
-    Simulation::Movement::Unit move{};
-    GameEffects::Effects::GrantHealAfterAction grant;
+    auto& move = f.grants.State(0).movement.units.at(actor.id);
+    auto grant = Test::CreateAmount<GameEffects::Effects::GrantHealAfterAction>(live, nullptr);
     SetHealAfterAction(move, true);
     check(CanHealAfterAction(move) && !move.eligible_to_heal, "action permission is separate from eligibility");
-    check(!grant.SupportsRemove() && grant.Remove(move) && !CanHealAfterAction(move) &&
-          grant.Apply(move) && move.can_heal_after_action, "explicit remove clears even when unsupported");
+    check(!grant->SupportsRemove() && grant->Remove(live.subject, 3) && !CanHealAfterAction(move) &&
+          grant->Apply(live.subject, 3) && move.can_heal_after_action, "explicit remove clears even when unsupported");
 }
 
 } // namespace
@@ -302,9 +312,3 @@ int main(int argc, char** argv) {
 }
 
 // XP2 test 0x2580910 AdjustDisableHealing::AdjustDisableHealing
-
-// XP2 test 0x24bc2d0 AdjustUnitHeal::AdjustUnitHeal
-
-// XP2 test 0x24bcd90 AdjustUnitHealingReligionModifiers::AdjustUnitHealingReligionModifiers
-
-// XP2 test 0x24e8c50 GrantHealAfterAction::GrantHealAfterAction

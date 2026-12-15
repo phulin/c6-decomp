@@ -93,8 +93,8 @@ void test_hero() {
         reports.push_back(city.owner);
     };
     health.combat_modifier = std::numeric_limits<int>::max();
-    state.ChangeCombatStrengthModifier(1);
-    state.ChangeRangedStrengthModifier(-3);
+    health.ChangeCombatStrengthModifier(1);
+    health.ChangeRangedStrengthModifier(-3);
     check(health.combat_modifier == std::numeric_limits<int>::min() &&
           state.ranged_modifier == -3, "signed modifier wrap");
     health.combat_modifier = 0;
@@ -807,11 +807,11 @@ void test_creation() {
     auto& roster = f.grants.State(0);
     auto& unit = roster.units.begin()->second;
     check(p.IsHeroUnitAlive(0) && !p.IsHeroUnitAlive(-1) && unit.hero_class == 0 &&
-          unit.health.GetCombat() == 20 && unit.hero_ranged_modifier == 5 &&
+          unit.health.GetCombat() == 20 && unit.health.ranged_modifier == 5 &&
           unit.properties.at(0xb16c65f9).AsInt() == 13, "live trained unit");
     m.ApplyHeroClassProgression(nullptr, {});
     m.ApplyHeroClassProgression(&unit, {0,1,22,14,0});
-    check(unit.health.GetCombat() == 22 && unit.hero_ranged_modifier == 6 &&
+    check(unit.health.GetCombat() == 22 && unit.health.ranged_modifier == 6 &&
           !unit.GetActionCharges(), "relative adjustment and explicit zero charges");
     TurnUnit view{roster.movement.units.at(unit.id), unit.health, unit.operations};
     unit.properties[0xa5429035].Set(3);

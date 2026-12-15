@@ -1045,14 +1045,14 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     TargetChecks::Cities(targets);
     check(collected.begin()[0].TargetType == Target{1});
     collected.begin()[1].TargetType = Target{4};
-    seen.hero_ranged_modifier = 8;
+    seen.health.ranged_modifier = 8;
     seen.range = 2;
     TargetChecks::Cities(targets);
     check(collected.begin()[0].TargetType == Target{1});
     seen.range = 3;
     TargetChecks::Cities(targets);
     check(collected.begin()[0].TargetType == Target{2});
-    seen.hero_ranged_modifier = 0;
+    seen.health.ranged_modifier = 0;
 
     // A one-turn-old observation resolves the current location and retains the observed ID.
     auto& absent = grants.State(1).units.try_emplace(0x1000a, 1, 1, 0x1000a).first->second;

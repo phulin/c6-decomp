@@ -256,7 +256,7 @@ Unit& World::Actor(const GameCore::Unit::Operations::Manager& manager) const {
 // Linux XP2 RVA 0x2be1b80
 Id World::GetMinimumCoastalRaidMovement(const Unit& unit) const {
     Id cost = capture.Effects(unit).GetAdvancedCoastalRaid() ? advanced_cost : INT32_MAX;
-    if (pillage.Effects(unit).GetAdvancedPillaging()) cost = std::min(cost, pillage.advanced_cost);
+    if (unit.GetCombatModifiers().GetAdvancedPillaging()) cost = std::min(cost, pillage.advanced_cost);
     cost = std::min(cost, pillage.movement_cost);
     return cost == INT32_MAX ? mover(pillage.build.game.grants, unit).GetMaxMoves() : cost;
 }

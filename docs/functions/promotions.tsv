@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
 0x213cfe0	GameCore::Unit::Experience::GetVeteranName	tests/GameCore/Player/Espionage.cpp reset_experience	implemented	Resolved name index.
-0x235a860	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Initialize	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	Resolved NoFinishMoves argument.
-0x235a8c0	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Apply	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
-0x235a8f0	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Remove	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
-0x235a920	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::SupportsRemove	tests/GameCore/Unit/Commands/Handlers.cpp stored_promotions	implemented	-
+0x235a860	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Initialize	tests/GameEffects/Effects/UnitProgression.cpp promotion_moves	implemented	ArgumentProcessor reads NoFinishMoves, default false.
+0x235a8c0	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Apply	tests/GameEffects/Effects/UnitProgression.cpp promotion_moves	implemented	The XP2 experience setter increments for both signs.
+0x235a8f0	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::Remove	tests/GameEffects/Effects/UnitProgression.cpp promotion_moves	implemented	The XP2 experience setter increments for both signs.
+0x235a920	GameEffects::Effects::AdjustUnitPromoteNoFinishMoves::SupportsRemove	tests/GameEffects/Effects/UnitProgression.cpp promotion_moves	implemented	-
 0x236e800	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::Initialize	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	Resolved UnitType argument.
 0x236e870	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::Apply	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-
 0x236e890	GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices::Remove	tests/GameCore/Player/Espionage.cpp promotion_predicates	implemented	-

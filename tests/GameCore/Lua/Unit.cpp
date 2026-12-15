@@ -181,7 +181,8 @@ void exercise() {
     unit.health.embarked = true;
     moving.ranged_combat = 12;
     moving.bombard_combat = 14;
-    unit.hero_ranged_modifier = 1;
+    unit.health.ranged_modifier = 1;
+    unit.health.ChangeBombardStrengthModifier(2);
     f.grants.types.front().formation_class = 0xc2510aa7;
     run(L, R"(
         assert(u:GetOriginalOwner() == 4 and u:GetDomain() == 2)
@@ -190,7 +191,7 @@ void exercise() {
         assert(not u:IsEmbarked() and u:GetUpgradeCost() == 0)
         assert(u:GetBuildCharges() == 2 and u:GetParkCharges() == 3 and u:GetDisasterCharges() == 4)
         assert(u:GetRange() == 5 and u:GetCombat() == 23 and u:GetCombat(false) == 23)
-        assert(u:GetCombat(0) == 10 and u:GetRangedCombat() == 13 and u:GetBombardCombat() == 14)
+        assert(u:GetCombat(0) == 10 and u:GetRangedCombat() == 13 and u:GetBombardCombat() == 16)
         assert(not pcall(u.GetAntiAirCombat, u))
         assert(select('#', u:SetFortifyTurns('6')) == 0 and u:GetFortifyTurns() == 6)
         u:SetFortifyTurns(-1)

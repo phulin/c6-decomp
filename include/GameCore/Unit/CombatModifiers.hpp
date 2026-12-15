@@ -9,7 +9,6 @@ namespace Simulation {
 struct TurnUnit;
 namespace RangedOperations { struct Actor; }
 namespace CoastalRaid { struct Modifiers; }
-namespace UnitPillage { struct Modifiers; }
 namespace Movement { struct Unit; }
 namespace Combat { struct MeleeUnit; }
 }
@@ -21,7 +20,6 @@ namespace GameCore::Unit {
 struct CombatModifiers {
     Simulation::RangedOperations::Actor& actor;
     Simulation::CoastalRaid::Modifiers& raid;
-    Simulation::UnitPillage::Modifiers& pillage;
     void Reset();
 
 public:
@@ -34,17 +32,9 @@ public:
 
 namespace Simulation::Combat {
 
-void SetAdvancedPillaging(UnitPillage::Modifiers&, bool);
 void SetCaptureCombatUnits(CoastalRaid::Modifiers&, bool);
-void SetBypassWalls(RangedOperations::Actor&, bool);
-void SetEnableWallAttack(RangedOperations::Actor&, bool);
-void SetCannotAttack(RangedOperations::Actor&, bool);
-void SetIgnoreRangedVsDistrictPenalty(RangedOperations::Actor&, bool);
-void SetForceRetreat(RangedOperations::Actor&, bool);
 [[nodiscard]] bool CanForceRetreat(const RangedOperations::Actor&);
 [[nodiscard]] std::int32_t GetAntiAirStrengthModifier(const RangedOperations::Actor&);
 [[nodiscard]] std::int32_t GetRangedStrengthModifier(const TurnUnit&);
-void ChangeWMDFalloutResistance(TurnUnit&, std::int32_t delta);
-void ChangeWaterDamageResistance(TurnUnit&, std::int32_t delta);
 
 } // namespace Simulation::Combat

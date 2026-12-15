@@ -3,7 +3,6 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
-#include "GameEffects/Effects/UnitProgression.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
 
 #include "GameCore/Formation/Instance.hpp"
@@ -739,12 +738,10 @@ void stored_promotions() {
     f.unit.stored_promotions = 1;
     f.mover.combat = 0;
     s.find_notification = [](int) -> GameCore::Reporting::Notification::PromoteUnit* { throw std::logic_error("AI notification"); };
-    GameEffects::Effects::AdjustUnitPromoteNoFinishMoves effect;
-    check(effect.Initialize({}) && !effect.enabled && effect.SupportsRemove() &&
-          effect.Apply(xp) && !s.GetPromoteNoFinishMoves(), "default effect increments to zero");
-    check(effect.Initialize(true) && effect.enabled, "resolved no-finish flag");
+    xp.ChangePromoteNoFinishMoves(-1);
+    check(!s.GetPromoteNoFinishMoves(), "default increment reaches zero");
     xp.promoted = [&](int) {
-        check(effect.Apply(xp), "apply during promotion");
+        xp.ChangePromoteNoFinishMoves(1);
         f.context.player_human = false;
     };
     f.rng.seed = 9;
@@ -758,7 +755,8 @@ void stored_promotions() {
     check(f.player_xp.selections.front().count == 1 && f.rng.calls == 2 &&
           f.player_xp.proposed == std::vector<ProposedPromotion>{{9,10},{9,f.unit.id}},
           "clear proposals, draw again with new counts");
-    check(effect.Remove(xp) && xp.no_finish_moves == 2, "removal passes -1 but setter increments");
+    xp.ChangePromoteNoFinishMoves(-1);
+    check(xp.no_finish_moves == 2, "negative delta still increments");
     xp.Reset();
     check(!s.GetPromoteNoFinishMoves(), "experience reset reaches command modifier");
 }

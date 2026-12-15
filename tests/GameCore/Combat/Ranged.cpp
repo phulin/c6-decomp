@@ -1,9 +1,10 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Effects/UnitCombat.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
-#include "GameEffects/Effects/Ranged.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
@@ -588,15 +589,32 @@ void generation() {
     check(r.attack.strength.modifier_q8 == -5 * 256 && r.defense.strength.modifier_q8 == 3 * 256 &&
           r.attack.damage_to == 0 && r.attack.final_damage_to == 0 && !r.retaliates && !r.advances &&
           r.defense.damage_to == 27 && f.gameplay.calls == 601, "average damage omits melee bonuses");
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool};
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(def), {}};
+    using Strength = GameEffects::Effects::AdjustUnitCombatStrength;
+    GameEffects::Factories::EffectFactory<Strength> factory;
+    def->arguments = {{"Type", "RANGED"}, {"Amount", "16"}};
+    auto ranged = std::static_pointer_cast<Strength>(factory.Create(params));
+    check(ranged && ranged->Apply(&f.a.unit), "ranged modifier applied");
+    w.GenerateRangedUnitVsUnitCombatResults(r, nullptr);
+    check(r.attack.strength.base_q8 == 41 * 256 && r.defense.xp == 4 && ranged->Remove(&f.a.unit),
+          "ranged damage and defender experience use the modified strength");
     f.d.move.domain = 0;
     w.GenerateRangedUnitVsUnitCombatResults(r, nullptr);
     check(r.attack.strength.modifier_q8 == -22 * 256, "ranged vs naval penalty");
     f.d.move.domain = 2;
-    f.a.move.bombard_combat = 42;
+    f.a.move.bombard_combat = 40;
+    def->arguments = {{"Type", "BOMBARD"}, {"Amount", "2"}};
+    auto bombard = std::static_pointer_cast<Strength>(factory.Create(params));
+    check(bombard && bombard->Apply(&f.a.unit), "bombard modifier applied");
     w.GenerateBombardUnitVsUnitCombatResults(r, nullptr);
     check(r.type == Type::bombard && r.attack.strength.base_q8 == 42 * 256 &&
           r.attack.strength.modifier_q8 == -22 * 256 && r.defense.damage_to == 27,
           "bombard vs land penalty");
+    check(bombard->Remove(&f.a.unit), "bombard modifier removed");
+    f.a.move.bombard_combat = 42;
     f.d.unit.health.damage = 90;
     f.d.actor.retreat_when_killed = true;
     w.find_retreat = [](Actor&, bool test) { check(test, "test retreat"); return from; };
@@ -2650,9 +2668,7 @@ struct PriorityFixture : Fixture {
         commands.worlds.ranged = &combat_world;
         commands.Initialize();
         check(commands.MakeRequest(UnitCommands::priority_target, args, order), "priority location request");
-        GameEffects::Effects::AdjustUnitBypassCombatUnit ability;
-        ability.Initialize(true);
-        ability.Apply(a.move);
+        SetBypassCombatUnits(a.move, true);
         d.move.combat = d.unit.health.combat = 0;
         d.move.formation_class = 1;
     }
@@ -3297,7 +3313,7 @@ void air_targets() {
     f.a.unit.health.damage = 40;
     check(w.CanAirPillage(a, 10, to) && !w.CanAirPillage(a, 11, to) &&
           w.TestAirAttackInto(a, to), "incoming damage, ordinary threshold");
-    f.pillage.players[0].units[archer].advanced = true;
+    f.a.unit.health.SetAdvancedPillaging(true);
     check(w.CanAirPillage(a, 59, to) && !w.CanAirPillage(a, 60, to), "advanced threshold");
     f.cities.plots.at(f.dest->index).improvement_owner = 0;
     check(!w.CanAirPillage(a, 0, to), "improvement owner distinct from plot owner");
@@ -3753,12 +3769,12 @@ void air_payloads() {
     check(w.CanUseWMD(a, nullptr) && w.CanDeployWMD(&a, 10, &r) &&
           r.wmd_status == WMDStatus::deployed && !w.CanDeployWMD(&a, 11, &r) &&
           r.wmd_status == WMDStatus::intercepted, "definition capability and inclusive health threshold");
-    f.pillage.players[0].units[archer].advanced = true;
+    f.a.unit.health.SetAdvancedPillaging(true);
     check(w.CanDeployWMD(&a, 59, nullptr) && !w.CanDeployWMD(&a, 60, &r) &&
           r.wmd_status == WMDStatus::intercepted, "advanced threshold includes existing damage");
 
     f.a.unit.health.damage = 0;
-    f.pillage.players[0].units[archer].advanced = false;
+    f.a.unit.health.SetAdvancedPillaging(false);
     r.SetUnit(Slot::interceptor, &f.i.actor);
     r.SetUnit(Slot::anti_air, &f.aa.actor);
     check(w.GenerateAirCombatResults(&r, &f.gameplay) && r.wmd_status == WMDStatus::intercepted &&
@@ -3830,7 +3846,7 @@ void air_locations() {
     w.GenerateAirUnitVsLocationCombatResults(r, nullptr);
     check(!r.location_pillaged && r.attack.damage_to == 60 && r.interceptor.hit.damage_to == 30 &&
           r.attack.xp == 4 && r.defense.xp != 0 && !r.anti_air.hit.xp, "support blocks normal pillage");
-    f.pillage.players[0].units[archer].advanced = true;
+    f.a.unit.health.SetAdvancedPillaging(true);
     w.GenerateAirUnitVsLocationCombatResults(r, nullptr);
     check(r.location_pillaged, "advanced pillage after support");
     std::vector<std::pair<Id, Id>> buildings;

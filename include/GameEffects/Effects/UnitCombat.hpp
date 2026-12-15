@@ -4,9 +4,9 @@
 
 #include "GameCore/Unit/CombatModifiers.hpp"
 
-#include <string_view>
-
 namespace GameEffects::Effects {
+
+enum class StrengthTypes : int { MELEE = 1, RANGED, BOMBARD, ANTIAIR };
 
 // Linux XP2 RVA 0x2433350 0x24c23a0
 struct AdjustUnitMovement : UnitEffect {
@@ -248,18 +248,20 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x24334b0
-struct AdjustUnitPlunderYields {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x24334b0 0x24c4ea0
+struct AdjustUnitPlunderYields : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c4ea0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    GameCore::TerritoryTypes m_Territory;
 };
 
 // Linux XP2 RVA 0x2433730 0x24c9b10
@@ -277,18 +279,19 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2433820
-struct AdjustUnitWaterProtection {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t water_damage_q8 = 0);
-    bool Apply(Simulation::TurnUnit&) const;
-    bool Remove(Simulation::TurnUnit&) const;
+// Linux XP2 RVA 0x2433820 0x24cbb80
+struct AdjustUnitWaterProtection : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24cbb80
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iWaterResistance;
 };
 
 // Linux XP2 RVA 0x2437360 0x25e3920
@@ -366,150 +369,157 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432b70
-struct AdjustUnitAdvancedPillaging {
-    bool enabled = false;
-    bool Initialize(bool use_advanced_pillaging = false);
-    bool Apply(Simulation::UnitPillage::Modifiers&) const;
-    bool Remove(Simulation::UnitPillage::Modifiers&) const;
+// Linux XP2 RVA 0x2432b70 0x24b0120
+struct AdjustUnitAdvancedPillaging : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b0120
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2432c80
-struct AdjustUnitBypassWalls {
-    bool enabled = false;
-    bool Initialize(bool enable = false);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b26c0
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2432ca0
-struct AdjustUnitCannotAttack {
-    bool enabled = false;
-    bool Initialize(bool disable = false);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b2c20
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2432e00
-struct AdjustUnitEnableWallAttack {
-    std::int32_t enabled = false;
-    bool Initialize(bool enable = false);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b5760
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2432fb0
-struct AdjustUnitForceRetreat {
-    bool enabled = false;
-    bool Initialize(bool force_retreat = false);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b97d0
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2433430
-struct AdjustUnitNoReductionForDamage {
-    bool enabled = true;
-    bool Initialize(bool no_reduction = true);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c3920
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x24385b0
-struct AdjustUnitIgnoreRangedVsDistrictPenalty {
-    bool enabled = false;
-    bool Initialize(bool ignore = false);
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2613340
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2433800
-struct AdjustUnitWMDProtection {
-    std::int32_t blast = 0, fallout = 0;
-    bool Initialize(std::int32_t blast_q8 = 0, std::int32_t fallout_q8 = 0);
-    bool Apply(Simulation::TurnUnit&) const;
-    bool Remove(Simulation::TurnUnit&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24cb620
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2436500
-struct AdjustUnitDiploVizCombatModifier {
-    std::int32_t amount = 0;
-    bool delta = false;
-    bool Initialize(std::int32_t amount_q8 = 0, bool delta_with_opponent = false);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2594320
-    static void Construct();
-};
-
-// Linux XP2 RVA 0x2432d00
-struct AdjustUnitCombatStrength {
-    enum class Type : std::int32_t { none, melee, ranged, bombard, anti_air };
-    std::int32_t amount = 0;
-    Type type = Type::none;
-    bool Initialize(std::int32_t amount_q8 = 0, std::string_view kind = {});
-    bool Apply(Simulation::RangedOperations::Actor&) const;
-    bool Remove(Simulation::RangedOperations::Actor&) const;
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
 
 private:
-    void change(Simulation::RangedOperations::Actor&, std::int32_t delta) const;
+    bool m_UseAdvancedPillaging;
+};
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b3c40
-    static void Construct();
+// Linux XP2 RVA 0x2432c80 0x24b26c0
+struct AdjustUnitBypassWalls : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_Enable;
+};
+
+// Linux XP2 RVA 0x2432ca0 0x24b2c20
+struct AdjustUnitCannotAttack : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_Disable;
+};
+
+// Linux XP2 RVA 0x2432e00 0x24b5760
+struct AdjustUnitEnableWallAttack : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Enable;
+};
+
+// Linux XP2 RVA 0x2432fb0 0x24b97d0
+struct AdjustUnitForceRetreat : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_bForceRetreat;
+};
+
+// Linux XP2 RVA 0x2433430 0x24c3920
+struct AdjustUnitNoReductionForDamage : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_bNoReduction;
+};
+
+// Linux XP2 RVA 0x24385b0 0x2613340
+struct AdjustUnitIgnoreRangedVsDistrictPenalty : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_bIgnore;
+};
+
+// Linux XP2 RVA 0x2433800 0x24cb620
+struct AdjustUnitWMDProtection : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iBlastResistance;
+    int m_iFalloutResistance;
+};
+
+// Linux XP2 RVA 0x2436500 0x2594320
+struct AdjustUnitDiploVizCombatModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
+    bool m_bDeltaWithOpponent;
+};
+
+// Linux XP2 RVA 0x2432d00 0x24b3c40
+struct AdjustUnitCombatStrength : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
+    StrengthTypes m_eType;
 };
 
 } // namespace GameEffects::Effects

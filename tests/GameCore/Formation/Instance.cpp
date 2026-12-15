@@ -822,7 +822,7 @@ void influenceGeneration() {
     unit.health.ChangeBombardStrengthModifier(-3);
     moving.bombard_combat = 0;
     moving.ranged_combat = 30;
-    unit.hero_ranged_modifier = 1;
+    unit.health.ranged_modifier = 1;
     influence.UpdateInfluenceMap();
     check(influence.GetInfluence(near) == 43, "ranged strength includes formation and hero modifiers");
     const auto ranged = influence.bindMap(f.map);
@@ -835,7 +835,7 @@ void influenceGeneration() {
           "outside the enemy planning turn a fresh search uses its formation and sight");
 
     unit.health.formation = Combat::MilitaryFormation::standard;
-    unit.health.formation_adjustment = unit.hero_ranged_modifier = 0;
+    unit.health.formation_adjustment = unit.health.ranged_modifier = 0;
     moving.ranged_combat = unit.range = 0;
     moving.domain = group.domain = 0;
     for (unsigned i = 0; i < plots.size(); ++i) {

@@ -259,7 +259,7 @@ bool InfluenceMap::ShouldIgnoreUnit(const GameCore::Unit::Instance & unit) const
     auto& roster = sites_->terrain.builder.game.grants.players.at(unit.GetOwner());
     auto& moving = roster.movement.units.at(unit.GetID());
     const Simulation::Stats::Unit stats{unit.health, unit.GetType(), moving.GetDomain(),
-        moving.ranged_combat, moving.bombard_combat, unit.hero_ranged_modifier, unit.health.GetBombardStrengthModifier()};
+        moving.ranged_combat, moving.bombard_combat, unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()};
     if (unit.health.GetCombat(false) <= 0 && stats.GetRangedCombat() <= 0 && stats.GetBombardCombat() <= 0)
         return true;
     if (!unit.GetLocation().IsValid()) return true;

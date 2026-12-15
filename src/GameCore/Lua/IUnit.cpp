@@ -40,7 +40,7 @@ const auto* formation(lua_State* L, const Unit::Instance& unit) {
 Simulation::Stats::Unit combatView(lua_State* L, const Unit::Instance& unit) {
     const auto& moving = movement(L, unit).units.at(unit.id);
     return {unit.health, unit.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
-            unit.hero_ranged_modifier, 0, unit.levied, unit.military_formation == -1};
+            unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier(), unit.levied, unit.military_formation == -1};
 }
 
 const GameCore::Unit::Operations::Manager& orders(lua_State* L, const Unit::Instance& unit) {

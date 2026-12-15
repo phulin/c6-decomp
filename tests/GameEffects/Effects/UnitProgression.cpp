@@ -1,9 +1,14 @@
 #include "GameEffects/Effects/UnitProgression.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "UnitOwnerFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/Unit.hpp"
 
 namespace {
 using namespace owner_tests;
@@ -79,48 +84,85 @@ void charges() {
     f.unchanged_rng();
 }
 
+void promotion_moves() {
+    Fixture f;
+    f.grants.experience = f.transfer.experience;
+    auto& unit = *f.grants.InitUnit(0, warrior, center);
+    auto& xp = unit.EditExperience();
+    Test::UnitAmountFixture live{f.cities, unit};
+    using Product = GameEffects::Effects::AdjustUnitPromoteNoFinishMoves;
+    auto effect = Test::CreateAmount<Product>(live, nullptr);
+    xp.no_finish_moves = -1;
+    check(effect->SupportsRemove() && effect->Apply(live.subject, 1) && !xp.no_finish_moves,
+          "missing NoFinishMoves passes a negative increment");
+    effect = Test::CreateAmount<Product>(live, "true", "NoFinishMoves");
+    check(effect->Apply(live.subject, 2) && xp.no_finish_moves == 1 &&
+          effect->Remove(live.subject, 2) && xp.no_finish_moves == 2, "XP2 increments even on removal");
+    f.unchanged_rng();
+}
+
 void grant_unit() {
     Fixture f;
     auto& player = f.grants.State(0);
     f.stats.player = &player;
     f.grants.experience = f.transfer.experience;
     auto& source = *f.grants.InitUnit(0, apostle, center);
-    GameEffects::Effects::GrantUnitWithExperience grant;
-    check(grant.Initialize() && grant.type == -1 && !grant.unique_override && !grant.experience &&
-          grant.Apply(source, f.live) && player.units.size() == 1, "invalid type still succeeds");
+    Test::DefinitionContext catalog{f.game};
+    auto& repo = *(catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>());
+    auto& definitions = const_cast<GameCore::Definition::UnitCollection&>(repo.GetUnitDefinitions());
+    auto row = std::make_unique<GameCore::Definition::Unit>();
+    row->SetUnitType("UNIT_APOSTLE");
+    row->SetCollectionIndex(apostle);
+    definitions.push_back(std::move(row));
+    Test::UnitAmountFixture live{f.cities, source};
+    player.statistics = &f.stats;
+    using Grant = GameEffects::Effects::GrantUnitWithExperience;
+    auto grant = Test::CreateAmount<Grant>(live, nullptr);
+    check(grant->Apply(live.subject, 1) && player.units.size() == 1, "invalid type still succeeds");
     player.build_units[apostle] = -1;
-    check(grant.Initialize(-1, apostle, true) && grant.Apply(source, f.live) && player.units.size() == 1,
+    auto make = [&](const char* xp, bool unique) {
+        live.definition->arguments = {{"UnitType", "UNIT_APOSTLE"}, {"Experience", xp}};
+        if (unique) live.definition->arguments.push_back({"UniqueOverride", "true"});
+        return GameEffects::Factories::EffectFactory<Grant>().Create(live.params);
+    };
+    grant = make("-0.00390625", true);
+    check(grant && grant->Apply(live.subject, 2) && player.units.size() == 1,
           "missing unique replacement does not fall back");
     player.build_units[apostle] = warrior;
     Unit unplaced{0, apostle, 12345};
     unplaced.operations.location = init::invalid;
-    check(grant.Apply(unplaced, f.live) && player.units.size() == 1, "invalid plot skips grant");
+    unplaced.roster = source.roster;
+    check(static_cast<Grant&>(*grant).Apply(&unplaced) && player.units.size() == 1, "invalid plot skips grant");
 
     Unit* created = nullptr;
-    f.grants.dispatch = [&](init::GrantStep step, Id, Unit* unit, Id) {
-        if (step == init::GrantStep::game_unit) f.xp(*unit).points = 4;
-    };
-    f.live.created = [&](Unit& unit, Hash city) {
-        check(city == init::none && unit.owner == source.owner && &source != &unit &&
-              f.stats.GetNumUnitsConstructed(unit.type) == 0, "unit signal before stats with no city");
-        created = &unit;
-    };
-    check(grant.Initialize(3 * 256 + 1, apostle) && grant.Apply(source, f.live) && created &&
+    int signals = 0;
+    auto listener = f.game.GetSignals().unit_created.SubscribeHandle([&](auto* unit, const auto* city) {
+        check(unit && !city && unit->owner == source.owner && &source != unit &&
+              f.stats.GetNumUnitsConstructed(unit->type) == 0, "unit signal before stats with no city");
+        if (++signals % 2) {
+            check(!unit->GetLocation().IsValid(), "initial creation before placement");
+            f.xp(*unit).points = 4;
+            return;
+        }
+        check(unit->GetLocation().IsValid(), "grant reports after placement");
+        if (unit->type == warrior) {
+            check(f.xp(*unit).points == 15 && f.xp(*unit).can_promote && f.xp(*unit).notify_needed &&
+                  f.pool.IsProposedPromotion(unit->id, 1), "fill to next level before signal");
+        } else check(f.xp(*unit).points == 7, "grant experience before signal");
+        created = unit;
+    });
+    grant = make("3.00390625", false);
+    check(grant && grant->Apply(live.subject, 3) && created &&
           created->type == apostle && f.xp(*created).points == 7 &&
           f.stats.GetNumUnitsConstructed(apostle) == 1, "positive experience adds to existing XP");
     f.unchanged_rng();
     f.classes[warrior].random_choices = 1;
     f.pool.selections = {{0, 4}, {1, 1}, {2, 3}};
     created = nullptr;
-    f.live.created = [&](Unit& unit, Hash city) {
-        check(city == init::none && unit.type == warrior && f.xp(unit).points == 15 &&
-              f.xp(unit).can_promote && f.xp(unit).notify_needed && f.pool.IsProposedPromotion(unit.id, 1) &&
-              f.stats.GetNumUnitsConstructed(warrior) == 0, "fill to next level before signal");
-        created = &unit;
-    };
-    check(grant.Initialize(-1, apostle, true) && grant.experience == -1 && grant.Apply(source, f.live) &&
-          created && f.stats.GetNumUnitsConstructed(warrior) == 1 && player.max_melee == 20 &&
-          !grant.SupportsRemove() && !grant.Remove() && player.units.size() == 3 && !f.xp(source).points,
+    grant = make("-0.00390625", true);
+    check(grant && grant->Apply(live.subject, 4) &&
+          signals == 4 && created && created->type == warrior && f.stats.GetNumUnitsConstructed(warrior) == 1 && player.max_melee == 20 &&
+          !grant->SupportsRemove() && !grant->Remove(live.subject, 4) && player.units.size() == 3 && !f.xp(source).points,
           "unique unit construction and permanent result");
     check(f.gameplay.GetCallCount() == 3 && f.gameplay.GetSeed() == 1668141782 &&
           !f.map_rng.GetCallCount() && f.map_rng.GetSeed() == 321, "only promotion choices consume RNG");
@@ -132,6 +174,7 @@ int main() {
     promotions();
     charges();
     grant_unit();
+    promotion_moves();
 }
 
 // XP2 test 0x257fe30 AdjustCorpsArmyModifiedStrength::AdjustCorpsArmyModifiedStrength
@@ -140,20 +183,6 @@ int main() {
 
 // XP2 test 0x24b1c00 AdjustUnitBuildCharges::AdjustUnitBuildCharges
 
-// XP2 test 0x24b8250 AdjustUnitExperienceLevel::AdjustUnitExperienceLevel
-
-// XP2 test 0x24c1380 AdjustUnitMilitaryFormation::AdjustUnitMilitaryFormation
-
 // XP2 test 0x24c2900 AdjustUnitNWDeferredCharges::AdjustUnitNWDeferredCharges
 
-// XP2 test 0x24c43e0 AdjustUnitOwner::AdjustUnitOwner
-
-// XP2 test 0x24c7570 AdjustUnitRelicUponDeath::AdjustUnitRelicUponDeath
-
-// XP2 test 0x2617ef0 ChangeUnitOperationAvailable::ChangeUnitOperationAvailable
-
 // XP2 test 0x24ecd10 GrantPromotion::GrantPromotion
-
-// XP2 test 0x24f1ff0 GrantUnitWithExperience::GrantUnitWithExperience
-
-// XP2 test 0x24c5f50 AdjustUnitPromoteNoFinishMoves::AdjustUnitPromoteNoFinishMoves

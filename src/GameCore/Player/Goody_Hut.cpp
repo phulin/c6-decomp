@@ -16,7 +16,6 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameEffects/Effects/Research.hpp"
-#include "GameEffects/Effects/UnitHealing.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -189,25 +188,6 @@ const Simulation::Village::SubType* Goody_Hut::GetNewType(const Simulation::Vill
     visits = static_cast<Simulation::Village::Int>(Simulation::Village::Hash(visits) + 1);
     return &chosen;
 }
-
-} // namespace GameCore::Player
-
-
-
-namespace Simulation::Village {
-
-// Linux XP2 RVA 0x2358100
-bool AdjustUnitHeal::operator()(GameCore::Player::Goody_Hut& hut, const Subject& target) const {
-    auto& health = required(target.unit).health;
-    if (health.damage <= 0) return false;
-    return GameEffects::Effects::AdjustUnitHeal{amount}.Apply(health, required(hut.health_effects));
-}
-
-}
-
-
-
-namespace GameCore::Player {
 
 // The modifier argument pass preceding CompleteMovement feeds visualization only.
 // Linux XP2 RVA 0x2b06db0

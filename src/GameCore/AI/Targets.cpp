@@ -90,7 +90,7 @@ bool hasRangedStrength(const StartingGrants& grants, const Unit::Instance& unit)
     const auto* row = unit.GetDefinition(grants);
     if (!row) return false;
     const Simulation::Stats::Unit stats{unit.health, unit.GetType(), row->domain, row->ranged, row->bombard,
-                                        unit.hero_ranged_modifier, unit.health.GetBombardStrengthModifier()};
+                                        unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()};
     return stats.GetRangedCombat() > 0 || stats.GetBombardCombat() > 0;
 }
 

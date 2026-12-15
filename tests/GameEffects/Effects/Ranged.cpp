@@ -1,5 +1,9 @@
 #include "GameEffects/Effects/Ranged.hpp"
 
+#include "GameCore/Combat/Ranged.hpp"
+#include "UnitOwnerFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
+
 #include <stdexcept>
 
 namespace {
@@ -11,24 +15,20 @@ void check(bool ok, const char* why) {
 }
 
 void priority_modifiers() {
-    Unit unit;
-    SetBypassCombatUnits(unit, true);
+    owner_tests::Fixture f;
+    auto& actor = *f.grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    Test::UnitAmountFixture live{f.cities, actor};
+    auto& unit = f.moving(actor);
     SetFightWhileEmbarked(unit, true);
-    check(CanBypassCombatUnits(unit) && CanFightWhileEmbarked(unit), "independent combat abilities");
-    GameEffects::Effects::AdjustUnitBypassCombatUnit bypass;
-    check(bypass.Initialize({}) && bypass.Apply(unit) && !CanBypassCombatUnits(unit) &&
-          CanFightWhileEmbarked(unit) && bypass.Remove(unit) && CanBypassCombatUnits(unit),
-          "missing Bypass defaults false, removal inverts it");
-    check(bypass.Initialize(true) && bypass.Apply(unit) && CanBypassCombatUnits(unit) &&
-          bypass.Remove(unit) && !CanBypassCombatUnits(unit), "bypass removal does not restore prior state");
-    GameEffects::Effects::AdjustUnitFightWhileEmbarked fight;
-    check(fight.Initialize({}) && fight.Apply(unit) && !CanFightWhileEmbarked(unit) &&
-          fight.Remove(unit) && CanFightWhileEmbarked(unit), "missing CanFight and inverse removal");
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitBypassCombatUnit>(live, live.subject, "Bypass", false,
+        [&] { return CanBypassCombatUnits(unit); });
+    check(CanFightWhileEmbarked(unit), "independent combat abilities");
     unit.domain = 2;
     unit.embarked = true;
-    check(fight.Initialize(true) && fight.Apply(unit) && CanFightWhileEmbarked(unit, Type::ranged) &&
-          fight.Remove(unit) && !CanFightWhileEmbarked(unit, Type::ranged) && !CanBypassCombatUnits(unit),
-          "stock ability feeds the embarked ranged rule");
+    Test::CheckBoolean<GameEffects::Effects::AdjustUnitFightWhileEmbarked>(live, live.subject, "CanFight", false,
+        [&] { return CanFightWhileEmbarked(unit, Type::ranged); });
+    check(!actor.health.can_fight_embarked && !CanBypassCombatUnits(unit), "both abilities removed");
+    f.unchanged_rng();
 }
 
 } // namespace
@@ -36,6 +36,3 @@ void priority_modifiers() {
 int main() {
     priority_modifiers();
 }
-
-// XP2 test 0x24b2160 AdjustUnitBypassCombatUnit::AdjustUnitBypassCombatUnit
-// XP2 test 0x2612de0 AdjustUnitFightWhileEmbarked::AdjustUnitFightWhileEmbarked

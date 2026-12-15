@@ -184,13 +184,7 @@ bool Manager::CanAttackPlot(const Simulation::RangedOperations::Actor* a, const 
 }
 
 bool Manager::meets_air_health_threshold(const Simulation::RangedOperations::Actor& a, Simulation::RangedOperations::Id incoming) const {
-    const auto& unit = a.orders.unit;
-    bool advanced = false;
-    if (air_pillage && air_pillage->players.contains(unit.owner)) {
-        const auto& effects = air_pillage->players.at(unit.owner).units;
-        auto it = effects.find(a.orders.context.unit_id);
-        advanced = it != effects.end() && it->second.GetAdvancedPillaging();
-    }
+    const bool advanced = a.maintenance.unit.health.GetAdvancedPillaging();
     const auto damage = Simulation::RangedOperations::add(a.maintenance.unit.health.damage, incoming);
     const auto percent = Simulation::RangedOperations::Id(Simulation::RangedOperations::Hash(damage) * 100u) / 100;
     return 100 - percent >= (advanced ? 1 : 50);

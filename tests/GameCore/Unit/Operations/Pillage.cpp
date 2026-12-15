@@ -383,9 +383,9 @@ void pillage_checks() {
           !h.BaseCanStart(m, raid, false, &base) && base.insufficient_moves &&
           base.amounts == std::vector<std::pair<Plunder, Id>>{{Plunder::heal, 50}},
           "XP2 previews all positive kinds before checking movement");
-    f.w.players[0].units[actor].advanced = true;
+    f.unit().health.SetAdvancedPillaging(true);
     u.remaining_q8 = 256;
-    check(f.w.players[0].units[actor].GetAdvancedPillaging() && h.CanStart(m, {}, raid, false),
+    check(f.unit().health.GetAdvancedPillaging() && h.CanStart(m, {}, raid, false),
           "exact advanced cost");
     u.remaining_q8 = 0;
     check(!h.CanStart(m, {}, raid, true), "no movement even in preview");
@@ -654,7 +654,7 @@ void route_pillage() {
     f.plot.district = nullptr;
     m.unit.remaining_q8 = 511;
     check(f.cut.CanStart(m, {}, raid, true) && !f.cut.CanStart(m, {}, raid, false), "route preview");
-    f.w.players[0].units[actor].advanced = true;
+    f.unit().health.SetAdvancedPillaging(true);
     check(f.cut.CanStart(m, {}, raid, false), "advanced route cost");
     f.unit().build_charges = 2;
     check(f.execute(cut_id) == ops::Result::started && f.unit().build_charges == 2 &&
@@ -876,7 +876,7 @@ void post_effects() {
         check(&actor_unit == &unit && improvement == farm && building == -1 && district == -1 &&
               index == f.p.index && f.plot.pillaged && f.score.tiles_pillaged == 1 &&
               unit.health.damage == 85 && m.unit.remaining_q8 == 512, "map and stats before signal");
-        effect.advanced = true;
+        unit.health.SetAdvancedPillaging(true);
     };
     w.joint_war = [&](Id, Id) {
         check(m.unit.remaining_q8 == 256 && unit.health.damage == 65, "plunder after cost and property");

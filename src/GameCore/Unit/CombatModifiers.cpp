@@ -190,7 +190,7 @@ void CombatModifiers::Reset() {
     actor.bypass_walls = false;
     actor.enable_wall_attack = false;
     actor.cannot_attack = false;
-    pillage.advanced = false;
+    unit.advanced_pillaging = false;
     move.bypass_combat = false;
     raid.conduct = false;
     unit.no_reduction_for_damage = false;
@@ -235,7 +235,10 @@ void MeleeUnit::ChangeBonusAttacks(Int delta) { bonus_attacks = add(bonus_attack
 Int MeleeUnit::GetBonusAttacks() const { return bonus_attacks; }
 
 // Linux XP2 RVA 0x24224e0
-void SetAdvancedPillaging(UnitPillage::Modifiers& pillage, bool value) { pillage.advanced = value; }
+void MeleeUnit::SetAdvancedPillaging(bool value) { advanced_pillaging = value; }
+
+// Linux XP2 RVA 0x2be2480
+bool MeleeUnit::GetAdvancedPillaging() const { return advanced_pillaging; }
 
 // Linux XP2 RVA 0x2422660
 void SetCaptureCombatUnits(CoastalRaid::Modifiers& raid, bool value) { raid.capture_combat = value; }
@@ -244,21 +247,21 @@ void SetCaptureCombatUnits(CoastalRaid::Modifiers& raid, bool value) { raid.capt
 void MeleeUnit::SetCapturedCombatUnitType(Int type) { captured_combat_unit_type = type; }
 
 // Linux XP2 RVA 0x24225f0
-void SetBypassWalls(RangedOperations::Actor& actor, bool value) { actor.bypass_walls = value; }
+void MeleeUnit::SetBypassWalls(bool value) { bypass_walls = value; }
 
 // Linux XP2 RVA 0x2422740
-void SetEnableWallAttack(RangedOperations::Actor& actor, bool value) { actor.enable_wall_attack = value; }
+void MeleeUnit::SetEnableWallAttack(bool value) { enable_wall_attack = value; }
 
 // Linux XP2 RVA 0x2422610
-void SetCannotAttack(RangedOperations::Actor& actor, bool value) { actor.cannot_attack = value; }
+void MeleeUnit::SetCannotAttack(bool value) { cannot_attack = value; }
 
 // Linux XP2 RVA 0x242cf10
-void SetIgnoreRangedVsDistrictPenalty(RangedOperations::Actor& actor, bool value) {
-    actor.ignore_district_penalty = value;
+void MeleeUnit::SetIgnoreRangedVsDistrictPenalty(bool value) {
+    ignore_district_penalty = value;
 }
 
 // Linux XP2 RVA 0x2422900
-void SetForceRetreat(RangedOperations::Actor& actor, bool value) { actor.force_retreat = value; }
+void MeleeUnit::SetForceRetreat(bool value) { force_retreat = value; }
 
 // Linux XP2 RVA 0x28e0810
 bool CanForceRetreat(const RangedOperations::Actor& actor) { return actor.force_retreat; }
@@ -268,6 +271,12 @@ Int MeleeUnit::GetCombatStrengthModifier() const { return combat_modifier; }
 
 // Linux XP2 RVA 0x2c2c4e0
 Int GetRangedStrengthModifier(const TurnUnit& turn) { return turn.ranged_modifier; }
+
+// Linux XP2 RVA 0x2422690
+void MeleeUnit::ChangeCombatStrengthModifier(Int amount) { combat_modifier = add(combat_modifier, amount); }
+
+// Linux XP2 RVA 0x24226a0
+void MeleeUnit::ChangeRangedStrengthModifier(Int amount) { ranged_modifier = add(ranged_modifier, amount); }
 
 // Linux XP2 RVA 0x24226b0
 void MeleeUnit::ChangeBombardStrengthModifier(Int delta) {
@@ -384,13 +393,13 @@ void MeleeUnit::ChangeWMDBlastResistance(Int delta) { blast_resistance = add(bla
 Int MeleeUnit::GetWMDBlastResistance() const { return blast_resistance; }
 
 // Linux XP2 RVA 0x24231c0
-void ChangeWMDFalloutResistance(TurnUnit& turn, Int delta) {
-    turn.fallout_resistance = add(turn.fallout_resistance, delta);
+void MeleeUnit::ChangeWMDFalloutResistance(Int delta) {
+    fallout_resistance = add(fallout_resistance, delta);
 }
 
 // Linux XP2 RVA 0x24231e0
-void ChangeWaterDamageResistance(TurnUnit& turn, Int delta) {
-    turn.water_resistance = add(turn.water_resistance, delta);
+void MeleeUnit::ChangeWaterDamageResistance(Int delta) {
+    water_resistance = add(water_resistance, delta);
 }
 
 // Linux XP2 RVA 0x2422a40

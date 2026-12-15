@@ -777,7 +777,6 @@ void TurnManager::UnitsDoEndTurn(std::int32_t turn, Simulation::UnitEndEffects& 
         if (unit.health.hero) {
             if (hero_manager) Simulation::Heroes::Hero{&unit, *hero_manager}.DoEndTurn();
             else end.EndHeroTurn(id);
-            if (live_hero) live_hero->hero_ranged_modifier = unit.ranged_modifier;
         }
         unit.Heal(end);
         const auto activity = unit.GetActivityType();

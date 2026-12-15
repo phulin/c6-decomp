@@ -63,12 +63,15 @@ struct Actor {
     Village::Experience xp;
     bool& attack_after_moving = xp.state.unit.attack_after_moving;
     bool target_air = false, free_cities = false;
-    bool ignore_district_penalty = false, retreat_when_killed = false, force_retreat = false;
+    bool& ignore_district_penalty = xp.state.unit.health.ignore_district_penalty;
+    bool retreat_when_killed = false;
+    bool& force_retreat = xp.state.unit.health.force_retreat;
 
-    bool cannot_attack = false;
+    bool& cannot_attack = xp.state.unit.health.cannot_attack;
     Id& post_combat_heal = xp.state.unit.health.post_combat_heal;
     Id& anti_air_modifier = xp.state.unit.health.anti_air_modifier;
-    bool bypass_walls = false, enable_wall_attack = false;
+    bool& bypass_walls = xp.state.unit.health.bypass_walls;
+    bool& enable_wall_attack = xp.state.unit.health.enable_wall_attack;
     std::map<Hash, std::uint8_t>& bypass_classes = xp.state.unit.bypass_classes;
     std::map<Hash, std::uint8_t>& wall_attack_classes = xp.state.unit.wall_attack_classes;
 

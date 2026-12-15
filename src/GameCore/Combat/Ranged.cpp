@@ -6,6 +6,7 @@
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Game/Stats.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Combat/CityAttack.hpp"
@@ -43,6 +44,11 @@ Id q8(Id value) {
 
 Id ceil_q8(Id value) {
     return (value >> 8) + ((value & 255) != 0);
+}
+
+Stats::Unit combat_stats(const Unit& moving, const Combat::MeleeUnit& modifiers) {
+    return {modifiers, moving.type, moving.domain, moving.ranged_combat, moving.bombard_combat,
+            modifiers.ranged_modifier, modifiers.GetBombardStrengthModifier()};
 }
 
 Hash promotion_class(const Actor& a) {
@@ -606,8 +612,9 @@ Id CalculateExperienceEarned(bool attacking, const ExperienceMember* a, const Ex
     if (!a || !d) return 0;
     const bool ranged = type == Type::ranged || type == Type::bombard;
     const auto& unit = a->movement;
-    const Id attack = q8(type == Type::ranged ? unit.ranged_combat :
-                         type == Type::bombard ? unit.bombard_combat : unit.combat);
+    const auto stats = RangedOperations::combat_stats(unit, a->xp.state.health);
+    const Id attack = q8(type == Type::ranged ? stats.GetRangedCombat() :
+                         type == Type::bombard ? stats.GetBombardCombat() : unit.combat);
     const Id defense = q8(d->movement.combat);
     if (attack <= 0 || defense <= 0) return 0;
     const Id numerator = Id(Hash(attacking ? defense : attack) * (kill ? 2u : 1u));
@@ -664,8 +671,9 @@ void Manager::strengths(Results& r, Simulation::Combat::MeleeContext context) co
     auto attacker = Simulation::RangedOperations::snapshot(*r.attacker);
     attacker.ignore_rivers = a.ignore_rivers;
     attacker.ignore_shores = a.ignore_shores;
+    const auto stats = Simulation::RangedOperations::combat_stats(a, attacker);
     attack.base_q8 = Simulation::RangedOperations::q8(melee ? attacker.GetCombat(attacker.embarked && context.coastal_land)
-                              : ranged ? a.ranged_combat : a.bombard_combat);
+                              : ranged ? stats.GetRangedCombat() : stats.GetBombardCombat());
     // District previews can retain a unit in the same defender slot.
     // Match the district generators selected by GetVersusType (0x28e32b0).
     if (!r.district) {

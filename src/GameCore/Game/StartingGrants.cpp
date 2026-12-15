@@ -1406,7 +1406,7 @@ void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
     else unit.religion.Reset(moving, {});
     unit.EditRockBand().Reset();
     unit.EditTrade().Reset();
-    unit.hero_ranged_modifier = 0;
+    unit.health.ranged_modifier = 0;
     GameCore::Unit::Hero{&unit}.Reset();
     if (component) component(UnitComponent::reset, unit);
     unit.disabled_operations.reset();

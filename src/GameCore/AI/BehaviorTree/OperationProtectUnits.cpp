@@ -37,7 +37,7 @@ bool needsHealing(const Unit::Instance& unit, float fraction) {
 int protectionBombard(const Unit::Instance& unit, const Simulation::Initialization::StartingGrants& grants) {
     const auto& row = grants.types.at(unit.GetType());
     return Simulation::Stats::Unit{unit.health, unit.GetType(), row.domain, row.ranged, row.bombard,
-                                   unit.hero_ranged_modifier}.GetBombardCombat();
+                                   unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()}.GetBombardCombat();
 }
 
 void promoteInOperation(Player::Instance& player, Unit::Instance& unit, std::optional<int> horizon) {

@@ -1835,7 +1835,7 @@ void test_live_hero() {
     hero.health.id = 2;
     hero.health.hero = true;
     hero.hero_class = 3;
-    hero.hero_ranged_modifier = 5;
+    hero.health.ranged_modifier = 5;
     hero.properties[0xb16c65f9].Set(4);
     hero.properties[0xa5429035].Set(2);
     auto& moves = state.movement.units.at(2);
@@ -1847,7 +1847,7 @@ void test_live_hero() {
     e.roster.manager.UnitsDoEndTurn(3, e);
     e.roster.manager.UnitsDoEndTurn(4, e);
     check(view.hero_class == 3 && hero.lifespan == 2 &&
-          hero.properties.at(0xb16c65f9).AsInt() == 2 && hero.hero_ranged_modifier == 9 &&
+          hero.properties.at(0xb16c65f9).AsInt() == 2 && hero.health.ranged_modifier == 9 &&
           hero.health.combat_modifier == 4 && e.log == std::vector<std::string>{"life 3", "life 2"},
           "live hero lifespan and strength across turns");
     manager.enabled = true;

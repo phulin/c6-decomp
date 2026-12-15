@@ -95,7 +95,7 @@ void effects() {
     Fixture f;
     auto cost = [&] { return f.world.GetMinimumCoastalRaidMovement(*f.actor); };
     check(cost() == 3, "normal cost");
-    f.pillage.players[0].units[f.actor->id].advanced = true;
+    f.actor->health.SetAdvancedPillaging(true);
     check(cost() == 1, "pillage modifier");
     f.modifiers().advanced = 1;
     check(cost() == 0, "raid modifier");
@@ -258,7 +258,7 @@ void base_raid() {
     Preview preview;
     check(base && !base->CanStart(m, order, false, &preview) && preview.insufficient_moves &&
           f.raid.CanStart(m, order, center, false), "only XP2 uses advanced coastal cost");
-    f.pillage.players[0].units[f.actor->id].advanced = true;
+    f.actor->health.SetAdvancedPillaging(true);
     check(base->CanStart(m, {}, false, &preview) && preview.plots == std::vector<Hash>{Hash(f.site.index)},
           "base preview applies advanced pillaging");
     ops::StartData invalid;

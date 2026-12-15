@@ -2,12 +2,12 @@ rva	implementation	test	status	limits
 0x20e9c60	Simulation::RangedOperations::PromotionClasses::Find	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded hashes in collection order. Index lookup precedes hash lookup.
 0x2167880	Simulation::RangedOperations::Actor::IsBypassWalls	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
 0x2167890	Simulation::RangedOperations::Actor::IsEnableWallAttack	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
-0x2355970	GameEffects::Effects::AdjustUnitBypassCombatUnit::Initialize	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Decoded Bypass argument.
+0x2355970	GameEffects::Effects::AdjustUnitBypassCombatUnit::Initialize	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	ArgumentProcessor reads Bypass, default false.
 0x23559e0	GameEffects::Effects::AdjustUnitBypassCombatUnit::Apply	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
 0x2355a10	GameEffects::Effects::AdjustUnitBypassCombatUnit::Remove	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
-0x23d7e70	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Initialize	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Decoded CanFight argument.
-0x23d7ee0	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Apply	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
-0x23d7f10	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Remove	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
+0x23d7e70	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Initialize	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	ArgumentProcessor reads CanFight, default false.
+0x23d7ee0	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Apply	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Live movement flag and corresponding combat view.
+0x23d7f10	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Remove	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Live movement flag and corresponding combat view.
 0x24225d0	Simulation::RangedOperations::SetBypassCombatUnits	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
 0x242cef0	Simulation::RangedOperations::SetFightWhileEmbarked	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
 0x26b0d90	Simulation::RangedOperations::Actor::GetAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
@@ -30,10 +30,10 @@ rva	implementation	test	status	limits
 0x28cf1a0	GameCore::Combat::Manager::SetCombatTypeFromMembers	tests/GameCore/Combat/Ranged.cpp all_members	implemented	-
 0x28cf220	GameCore::Combat::Manager::GenerateRangedCombatResults	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
 0x28cf290	GameCore::Combat::Manager::GenerateBombardCombatResults	tests/GameCore/Combat/Ranged.cpp dispatch, operation_district	implemented	Dispatch by GetVersusType at 0x28cf2a4. District generators use district defense even when a planner reply also sets a defending unit (0x28d0e11, 0x28d0e84).
-0x28d08c0	GameCore::Combat::Manager::GenerateRangedUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation, unit_proposals	implemented	Gameplay fields. Supply other additive bonuses. Preview text excluded. Share unit proposal across strengths through damage (0x28d09ad..0x28d0c0a).
-0x28d0de0	GameCore::Combat::Manager::GenerateRangedUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
-0x28d1750	GameCore::Combat::Manager::GenerateBombardUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation, unit_proposals	implemented	Gameplay fields. Supply other additive bonuses. Forget shared unit proposal before damage (0x28d182f..0x28d19ba).
-0x28d1b80	GameCore::Combat::Manager::GenerateBombardUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP. Bind district strength inputs or supply base modifiers, bonuses and effects.
+0x28d08c0	GameCore::Combat::Manager::GenerateRangedUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation, unit_proposals	implemented	Read the live unit strength modifier. Supply other additive bonuses. Preview text excluded. Share unit proposal across strengths through damage (0x28d09ad..0x28d0c0a).
+0x28d0de0	GameCore::Combat::Manager::GenerateRangedUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP with live ranged and bombard modifiers. Bind district strength inputs or supply base modifiers, bonuses and effects.
+0x28d1750	GameCore::Combat::Manager::GenerateBombardUnitVsUnitCombatResults	tests/GameCore/Combat/Ranged.cpp generation, unit_proposals	implemented	Read the live unit strength modifier. Supply other additive bonuses. Forget shared unit proposal before damage (0x28d182f..0x28d19ba).
+0x28d1b80	GameCore::Combat::Manager::GenerateBombardUnitVsDistrictCombatResults	tests/GameCore/Combat/Ranged.cpp districts	implemented	Gameplay damage and XP with live ranged and bombard modifiers. Bind district strength inputs or supply base modifiers, bonuses and effects.
 0x28d5590	GameCore::Combat::Manager::ResolveRangedCombat	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
 0x28d89a0	GameCore::Combat::Manager::ResolveRangedUnitVsUnitCombat	tests/GameCore/Combat/Ranged.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
 0x28d9280	GameCore::Combat::Manager::ResolveRangedUnitVsDistrictCombat	tests/GameCore/Combat/Ranged.cpp districts	implemented	Supply district state, city end effects and joint war XP.
@@ -47,7 +47,7 @@ rva	implementation	test	status	limits
 0x2bd9100	GameCore::Combat::Manager::CanBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
 0x2bd91a0	GameCore::Combat::Manager::CanAttackTarget(Actor, Site, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Unit vs district overload.
 0x2bd9260	GameCore::Combat::Manager::CanMeleeAttackOuterDefenses	tests/GameCore/Combat/Melee.cpp adjacent_walls	implemented	Attacker promotion class from the player's unit definitions.
-0x2bd93b0	Simulation::RangedOperations::CalculateExperienceEarned	tests/GameCore/Combat/Ranged.cpp experience	implemented	Shared stock rules for units and districts. Resolved XP eligibility, strengths and player categories.
+0x2bd93b0	Simulation::RangedOperations::CalculateExperienceEarned	tests/GameCore/Combat/Ranged.cpp experience	implemented	Shared stock rules for units and districts. Ranged and bombard strengths include unit modifiers. Supply XP eligibility, melee values and player categories.
 0x2be01e0	GameCore::Combat::Manager::GetDefenseType	tests/GameCore/Combat/Ranged.cpp districts, tests/GameCore/Combat/Melee.cpp wall_damage	implemented	Live bypass query before damage prevention.
 0x2be0240	GameCore::Combat::Manager::CanAttackTarget(player, Site*, Type)	tests/GameCore/Combat/Ranged.cpp legality	implemented	Player vs district overload.
 0x2be0290	GameCore::Combat::Manager::CanAttackPlayer	tests/GameCore/Combat/Ranged.cpp legality	implemented	Supply declaration permission and both banned-action queries.

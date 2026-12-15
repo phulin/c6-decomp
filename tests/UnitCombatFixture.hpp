@@ -28,7 +28,7 @@ struct Fixture : SkipTurn::Effects {
     RangedOperations::Actor actor{manager, maintenance, {xp}};
     CoastalRaid::Modifiers raid;
     UnitPillage::Modifiers pillage;
-    GameCore::Unit::CombatModifiers modifiers{actor, raid, pillage};
+    GameCore::Unit::CombatModifiers modifiers{actor, raid};
 
     std::optional<bool> CanStartOperation(Int, Int, Int) override { throw std::logic_error("operation"); }
     void Send(Int, Simulation::Movement::Id, SkipTurn::Event) override { throw std::logic_error("send"); }

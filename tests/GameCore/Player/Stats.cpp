@@ -506,9 +506,9 @@ void TestLiveCombatUnits() {
     f.cities.Destroy(fleet);
     Check(stats.GetNumCombatUnits() == 3 && stats.GetNumLandUnits() == 1 && stats.GetNumNavalUnits() == 1 &&
           !stats.GetNumArmy() && !stats.GetNumFleet(), "delayed and immediate death");
-    civilian->hero_ranged_modifier = 1;
+    civilian->health.ranged_modifier = 1;
     Check(civilian->IsCombat() && stats.GetNumCombatUnits() == 4, "positive ranged modifier grants combat");
-    civilian->hero_ranged_modifier = -1;
+    civilian->health.ranged_modifier = -1;
     civilian->health.bombard_modifier = 1;
     Check(civilian->IsCombat() && stats.GetNumLandUnits() == 2, "positive bombard modifier grants combat");
     civilian->health.bombard_modifier = -1;

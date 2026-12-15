@@ -199,6 +199,21 @@ struct MeleeUnit {
     std::int32_t captured_combat_unit_type = -1;
     std::int32_t bonus_attacks = 0, post_combat_heal = 0, anti_air_modifier = 0, direct_loyalty_damage = 0;
 
+    std::int32_t ranged_modifier = 0, fallout_resistance = 0, water_resistance = 0;
+    bool advanced_pillaging = false, bypass_walls = false, enable_wall_attack = false;
+    bool cannot_attack = false, force_retreat = false, ignore_district_penalty = false;
+
+    void ChangeCombatStrengthModifier(std::int32_t amount);
+    void ChangeRangedStrengthModifier(std::int32_t amount);
+    void ChangeWMDFalloutResistance(std::int32_t delta);
+    void ChangeWaterDamageResistance(std::int32_t delta);
+    void SetAdvancedPillaging(bool);
+    [[nodiscard]] bool GetAdvancedPillaging() const;
+    void SetBypassWalls(bool);
+    void SetEnableWallAttack(bool);
+    void SetCannotAttack(bool);
+    void SetForceRetreat(bool);
+    void SetIgnoreRangedVsDistrictPenalty(bool);
     void ChangeBonusAttacks(std::int32_t delta);
     [[nodiscard]] std::int32_t GetBonusAttacks() const;
     void ChangePostCombatHeal(std::int32_t delta);

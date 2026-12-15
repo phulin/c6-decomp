@@ -1,6 +1,9 @@
 #include "GameEffects/Effects/UnitHealing.hpp"
 
+#include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 
@@ -23,38 +26,33 @@ Int negate(Int value) {
 
 } // namespace Simulation
 
-namespace Simulation::Combat {
-namespace {
-
-bool read_territory(std::string_view type, Territory& result) {
-    if (type == "ALL") result = Territory::all;
-    else if (type == "FRIENDLY") result = Territory::friendly;
-    else if (type == "NEUTRAL") result = Territory::neutral;
-    else if (type == "ENEMY") result = Territory::enemy;
-    else return false;
-    return true;
-}
-
-} // namespace
-
-} // namespace Simulation::Combat
-
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2358080
-bool AdjustUnitHeal::Initialize(std::optional<Simulation::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustUnitHeal::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2358100
-bool AdjustUnitHeal::Apply(Simulation::Combat::MeleeUnit& unit, Simulation::Combat::HealthEffects& effects) const {
-    if (unit.damage > 0) unit.SetDamage(std::max(0, Simulation::add(unit.damage, Simulation::negate(amount))), effects);
+bool AdjustUnitHeal::Apply(UnitReference unit) {
+    auto& health = unit->health;
+    if (health.damage > 0) {
+        auto data = unit->unit_services.lock();
+        auto* effects = data ? data->health : nullptr;
+        if (!effects && unit->roster) {
+            auto* owner = unit->roster->game.players.at(unit->GetOwner()).roster;
+            if (owner) effects = owner->manager.unit_end;
+        }
+        if (!effects) return false;
+        health.SetDamage(std::max(0, Simulation::add(health.damage, Simulation::negate(m_Amount))), *effects);
+    }
     return false;
 }
 
 // Linux XP2 RVA 0x2358140
-bool AdjustUnitHeal::Remove(Simulation::Combat::MeleeUnit&) const { return false; }
+bool AdjustUnitHeal::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x2358150
 bool AdjustUnitHeal::SupportsRemove() const { return false; }
@@ -89,20 +87,28 @@ bool AdjustUnitHealingModifiers::Remove(UnitReference unit) {
 }
 
 // Linux XP2 RVA 0x2358410
-bool AdjustUnitHealingReligionModifiers::Initialize(std::optional<Simulation::Int> amount_q8, std::string_view type) {
-    amount = amount_q8.value_or(0) >> 8;
-    return Simulation::Combat::read_territory(type, territory);
+bool AdjustUnitHealingReligionModifiers::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    const auto type = args.GetStringValue("Type", "");
+    using enum GameCore::TerritoryTypes;
+    if (type == "ALL") m_Territory = ALL_TERRITORIES;
+    else if (type == "FRIENDLY") m_Territory = FRIENDLY_TERRITORY;
+    else if (type == "NEUTRAL") m_Territory = NEUTRAL_TERRITORY;
+    else if (type == "ENEMY") m_Territory = ENEMY_TERRITORY;
+    else return false;
+    return true;
 }
 
 // Linux XP2 RVA 0x2358640
-bool AdjustUnitHealingReligionModifiers::Apply(Simulation::Combat::MeleeUnit* unit) const {
-    if (unit) unit->ChangeTerritoryHealingReligion(territory, amount);
+bool AdjustUnitHealingReligionModifiers::Apply(UnitReference unit) {
+    if (unit) unit->health.ChangeTerritoryHealingReligion(Simulation::Combat::Territory(m_Territory), m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2358660
-bool AdjustUnitHealingReligionModifiers::Remove(Simulation::Combat::MeleeUnit* unit) const {
-    if (unit) unit->ChangeTerritoryHealingReligion(territory, Simulation::negate(amount));
+bool AdjustUnitHealingReligionModifiers::Remove(UnitReference unit) {
+    if (unit) unit->health.ChangeTerritoryHealingReligion(Simulation::Combat::Territory(m_Territory), Simulation::negate(m_Amount));
     return true;
 }
 
@@ -150,14 +156,18 @@ bool AdjustDisableHealing::Remove(Simulation::Combat::PlayerHealing& player) con
 bool AdjustDisableHealing::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x236b9c0
-bool GrantHealAfterAction::Apply(Simulation::Movement::Unit& unit) const {
-    Simulation::Combat::SetHealAfterAction(unit, true);
+bool GrantHealAfterAction::Apply(UnitReference unit) {
+    if (!unit->roster) return false;
+    auto& moving = unit->roster->players.at(unit->GetOwner()).movement.units.at(unit->GetID());
+    Simulation::Combat::SetHealAfterAction(moving, true);
     return true;
 }
 
 // Linux XP2 RVA 0x236b9e0
-bool GrantHealAfterAction::Remove(Simulation::Movement::Unit& unit) const {
-    Simulation::Combat::SetHealAfterAction(unit, false);
+bool GrantHealAfterAction::Remove(UnitReference unit) {
+    if (!unit->roster) return false;
+    auto& moving = unit->roster->players.at(unit->GetOwner()).movement.units.at(unit->GetID());
+    Simulation::Combat::SetHealAfterAction(moving, false);
     return true;
 }
 
@@ -216,21 +226,6 @@ const char* AdjustUnitHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEAL"; }
 // Linux XP2 RVA 0x2358070
 void AdjustUnitHeal::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24bc2d0
-void AdjustUnitHeal::Construct() {
-    /* XP2 assembly
-    0x24bc2d0: push   rbx
-    0x24bc2d1: mov    rbx,rdi
-    0x24bc2d4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bc2d9: mov    rax,QWORD PTR [rip+0x164ac28]        # 3b06f08 <vtable for GameEffects::Effects::AdjustUnitHeal+0xc3cf0>
-    0x24bc2e0: add    rax,0x10
-    0x24bc2e4: mov    QWORD PTR [rbx],rax
-    0x24bc2e7: pop    rbx
-    0x24bc2e8: ret
-    */
-    ::xp2::unimplemented(0x24bc2d0);
-}
-
 // Linux XP2 RVA 0x2358160
 const char* AdjustUnitHealingModifiers::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEALING_MODIFIERS"; }
 
@@ -243,21 +238,6 @@ const char* AdjustUnitHealingReligionModifiers::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x2358400
 void AdjustUnitHealingReligionModifiers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24bcd90
-void AdjustUnitHealingReligionModifiers::Construct() {
-    /* XP2 assembly
-    0x24bcd90: push   rbx
-    0x24bcd91: mov    rbx,rdi
-    0x24bcd94: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24bcd99: mov    rax,QWORD PTR [rip+0x1654078]        # 3b10e18 <vtable for GameEffects::Effects::AdjustUnitHealingReligionModifiers+0xcdac0>
-    0x24bcda0: add    rax,0x10
-    0x24bcda4: mov    QWORD PTR [rbx],rax
-    0x24bcda7: pop    rbx
-    0x24bcda8: ret
-    */
-    ::xp2::unimplemented(0x24bcd90);
-}
-
 // Linux XP2 RVA 0x235a130
 const char* AdjustUnitPostCombatHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_POST_COMBAT_HEAL"; }
 
@@ -269,20 +249,5 @@ const char* GrantHealAfterAction::GetTypeName() { return "EFFECT_GRANT_HEAL_AFTE
 
 // Linux XP2 RVA 0x236b9b0
 void GrantHealAfterAction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e8c50
-void GrantHealAfterAction::Construct() {
-    /* XP2 assembly
-    0x24e8c50: push   rbx
-    0x24e8c51: mov    rbx,rdi
-    0x24e8c54: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24e8c59: mov    rax,QWORD PTR [rip+0x1625370]        # 3b0dfd0 <vtable for GameEffects::Effects::GrantHealAfterAction+0xc57c8>
-    0x24e8c60: add    rax,0x10
-    0x24e8c64: mov    QWORD PTR [rbx],rax
-    0x24e8c67: pop    rbx
-    0x24e8c68: ret
-    */
-    ::xp2::unimplemented(0x24e8c50);
-}
 
 } // namespace GameEffects::Effects

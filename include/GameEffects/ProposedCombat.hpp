@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/UnitEffect.hpp"
 #include "GameEffects/ObjectInterfaces.hpp"
 #include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/Player/ComponentID.hpp"
@@ -93,32 +94,34 @@ std::int32_t GetAttackStrengthModifier(const MeleeUnit* attacker, const MeleeUni
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2432f90
-struct AdjustUnitFlankingBonusModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> percent_q8);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2432f90 0x24b9270
+struct AdjustUnitFlankingBonusModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b9270
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Percent;
 };
 
-// Linux XP2 RVA 0x2433750
-struct AdjustUnitSupportBonusModifier {
-    std::int32_t amount = 0;
-    bool Initialize(std::optional<std::int32_t> percent_q8);
-    bool Apply(Simulation::Combat::MeleeUnit&) const;
-    bool Remove(Simulation::Combat::MeleeUnit&) const;
+// Linux XP2 RVA 0x2433750 0x24ca070
+struct AdjustUnitSupportBonusModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ca070
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Percent;
 };
 
 } // namespace GameEffects::Effects

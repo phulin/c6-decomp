@@ -53,7 +53,7 @@ void UnitInfluenceJob::ExecuteIndex(unsigned int uiIndex) {
     const auto& moving = roster.units.at(unit.GetID());
     const int range = unit.range;
     const Simulation::Stats::Unit stats{unit.health, unit.GetType(), moving.GetDomain(),
-        moving.ranged_combat, moving.bombard_combat, unit.hero_ranged_modifier, unit.health.GetBombardStrengthModifier()};
+        moving.ranged_combat, moving.bombard_combat, unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()};
     const auto bombard = stats.GetBombardCombat();
     const auto melee = unit.health.GetCombat(false);
     int attack;

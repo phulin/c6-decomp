@@ -63,13 +63,8 @@ const Modifiers& World::Effects(const GameCore::Unit::Instance& unit) const {
     return it == units.end() ? empty : it->second;
 }
 
-// Linux XP2 RVA 0x2be2480
-bool Modifiers::GetAdvancedPillaging() const {
-    return advanced;
-}
-
 Id World::Cost(const GameCore::Unit::Instance& unit) const {
-    return Effects(unit).GetAdvancedPillaging() ? advanced_cost : movement_cost;
+    return unit.GetCombatModifiers().GetAdvancedPillaging() ? advanced_cost : movement_cost;
 }
 
 void World::Spend(const GameCore::Unit::Instance& unit) {

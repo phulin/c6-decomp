@@ -37,27 +37,27 @@ rva	implementation	test	status	limits
 0x21a38c0	GameCore::Map::IInstance::GetPlotDistance(int32_t, int32_t)	tests/GameCore/Map/IInstance.cpp direction	implemented	-
 0x21a3ee0	GameCore::Map::IInstance::GetPlotXY	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
 0x23508b0	GameEffects::ProposedCombat::AdjustPlayerStrengthModifier	tests/GameCore/Combat/Manager.cpp check_proposal	implemented	-
-0x2357770	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Initialize	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	Resolved Percent argument.
+0x2357770	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Initialize	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	Signed Q8 Percent.
 0x23577f0	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Apply	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	-
-0x2357810	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Remove	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	-
-0x2358080	GameEffects::Effects::AdjustUnitHeal::Initialize	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	Resolved arguments
-0x2358100	GameEffects::Effects::AdjustUnitHeal::Apply	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
+0x2357810	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Remove	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	XP2 adds one for zero Percent and zero otherwise.
+0x2358080	GameEffects::Effects::AdjustUnitHeal::Initialize	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	EffectParameters and signed Q8 Amount.
+0x2358100	GameEffects::Effects::AdjustUnitHeal::Apply	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action, tests/GameCore/Player/Goody_Hut.cpp healing	implemented	Positive damage requires bound health effects. Wrapped subtraction and zero floor precede SetDamage. Always returns false.
 0x2358140	GameEffects::Effects::AdjustUnitHeal::Remove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
 0x2358150	GameEffects::Effects::AdjustUnitHeal::SupportsRemove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
 0x2358180	GameEffects::Effects::AdjustUnitHealingModifiers::Initialize	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	Signed Q8 Amount before exact Type validation through ArgumentProcessor.
 0x23583b0	GameEffects::Effects::AdjustUnitHealingModifiers::Apply	tests/GameEffects/Effects/UnitHealing.cpp territory_effects, naval_promotions, stock	implemented	UnitReference null is a successful no-op. Computed naval turns and optional gameplay.sqlite checks exercise promotion, ability, Cothon and Dead Sea modifiers through the live registry. Caller supplies rosters, source links, domain names and world data.
 0x23583d0	GameEffects::Effects::AdjustUnitHealingModifiers::Remove	tests/GameEffects/Effects/UnitHealing.cpp territory_effects, naval_promotions, stock	implemented	UnitReference null is a successful no-op. Computed naval turns and optional gameplay.sqlite checks exercise promotion, ability, Cothon and Dead Sea modifiers through the live registry. Caller supplies rosters, source links, domain names and world data.
-0x2358410	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Initialize	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	Resolved arguments
+0x2358410	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Initialize	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	Signed Q8 Amount before exact Type validation.
 0x2358640	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Apply	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	-
 0x2358660	GameEffects::Effects::AdjustUnitHealingReligionModifiers::Remove	tests/GameEffects/Effects/UnitHealing.cpp territory_effects	implemented	-
 0x235a150	GameEffects::Effects::AdjustUnitPostCombatHeal::Initialize	tests/GameCore/Combat/Melee.cpp aftermath	implemented	EffectParameters and signed Q8 Amount.
 0x235a1d0	GameEffects::Effects::AdjustUnitPostCombatHeal::Apply	tests/GameCore/Combat/Melee.cpp aftermath	implemented	-
 0x235a1f0	GameEffects::Effects::AdjustUnitPostCombatHeal::Remove	tests/GameCore/Combat/Melee.cpp aftermath	implemented	-
-0x235b870	GameEffects::Effects::AdjustUnitSupportBonusModifier::Initialize	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	Resolved Percent argument.
+0x235b870	GameEffects::Effects::AdjustUnitSupportBonusModifier::Initialize	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	Signed Q8 Percent.
 0x235b8f0	GameEffects::Effects::AdjustUnitSupportBonusModifier::Apply	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	-
-0x235b910	GameEffects::Effects::AdjustUnitSupportBonusModifier::Remove	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	-
+0x235b910	GameEffects::Effects::AdjustUnitSupportBonusModifier::Remove	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	XP2 adds one for zero Percent and zero otherwise.
 0x236b9c0	GameEffects::Effects::GrantHealAfterAction::Apply	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
-0x236b9e0	GameEffects::Effects::GrantHealAfterAction::Remove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
+0x236b9e0	GameEffects::Effects::GrantHealAfterAction::Remove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	Explicit removal clears permission despite SupportsRemove returning false.
 0x236ba00	GameEffects::Effects::GrantHealAfterAction::SupportsRemove	tests/GameEffects/Effects/UnitHealing.cpp instant_and_action	implemented	-
 0x236d660	Simulation::Combat::ProposedCombat::PlayerIsAttacking	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-
 0x237b8b0	GameEffects::Requirements::OpponentIsWounded::GetTypeName	tests/GameCore/Unit/HealthModifiers.cpp requirements_for_damage	implemented	-

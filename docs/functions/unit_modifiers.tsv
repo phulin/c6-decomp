@@ -1,24 +1,24 @@
 rva	implementation	test	status	limits
 0x217a2a0	Simulation::Combat::MeleeUnit::GetNumberHolyCitiesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2355280	GameEffects::Effects::AdjustUnitAdvancedPillaging::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2355280	GameEffects::Effects::AdjustUnitAdvancedPillaging::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads UseAdvancedPillaging, default false.
 0x23552e0	GameEffects::Effects::AdjustUnitAdvancedPillaging::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2355300	GameEffects::Effects::AdjustUnitAdvancedPillaging::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23555d0	GameEffects::Effects::AdjustUnitBarbarianCombat::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x2355650	GameEffects::Effects::AdjustUnitBarbarianCombat::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x2355670	GameEffects::Effects::AdjustUnitBarbarianCombat::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
-0x2355a60	GameEffects::Effects::AdjustUnitBypassWalls::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2355a60	GameEffects::Effects::AdjustUnitBypassWalls::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads Enable, default false.
 0x2355ac0	GameEffects::Effects::AdjustUnitBypassWalls::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2355ae0	GameEffects::Effects::AdjustUnitBypassWalls::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
-0x2355b30	GameEffects::Effects::AdjustUnitCannotAttack::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2355b30	GameEffects::Effects::AdjustUnitCannotAttack::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads Disable, default false.
 0x2355b90	GameEffects::Effects::AdjustUnitCannotAttack::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2355bb0	GameEffects::Effects::AdjustUnitCannotAttack::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2355c00	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x2355c80	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Live movement roster. Counters for starting terrain and territory clamp independently.
 0x2355ca0	GameEffects::Effects::AdjustUnitClearTerrainStartMovement::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Live movement roster. Counters for starting terrain and territory clamp independently.
-0x2355e60	GameEffects::Effects::AdjustUnitCombatStrength::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2355e60	GameEffects::Effects::AdjustUnitCombatStrength::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Signed Q8 Amount and exact Type. Unrecognized names select melee.
 0x23560a0	GameEffects::Effects::AdjustUnitCombatStrength::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2356120	GameEffects::Effects::AdjustUnitCombatStrength::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
-0x2356e20	GameEffects::Effects::AdjustUnitEnableWallAttack::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2356e20	GameEffects::Effects::AdjustUnitEnableWallAttack::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads Enable, default false.
 0x2356e90	GameEffects::Effects::AdjustUnitEnableWallAttack::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2356ec0	GameEffects::Effects::AdjustUnitEnableWallAttack::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2357060	GameEffects::Effects::AdjustUnitEnterForeignLands::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads Enter with false fallback.
@@ -27,7 +27,7 @@ rva	implementation	test	status	limits
 0x2357240	GameEffects::Effects::AdjustUnitEscortMobility::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	ArgumentProcessor reads EscortMobility with false fallback.
 0x23572a0	GameEffects::Effects::AdjustUnitEscortMobility::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
 0x23572c0	GameEffects::Effects::AdjustUnitEscortMobility::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	The grant roster stores this MovementModifiers setter on the movement unit.
-0x2357860	GameEffects::Effects::AdjustUnitForceRetreat::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2357860	GameEffects::Effects::AdjustUnitForceRetreat::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads ForceRetreat, default false.
 0x23578c0	GameEffects::Effects::AdjustUnitForceRetreat::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23578e0	GameEffects::Effects::AdjustUnitForceRetreat::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2357a10	GameEffects::Effects::AdjustUnitFriendlyTerritoryCombat::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
@@ -57,7 +57,7 @@ rva	implementation	test	status	limits
 0x2359b70	GameEffects::Effects::AdjustUnitNeighborCombatModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x2359bf0	GameEffects::Effects::AdjustUnitNeighborCombatModifier::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x2359c10	GameEffects::Effects::AdjustUnitNeighborCombatModifier::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
-0x2359d20	GameEffects::Effects::AdjustUnitNoReductionForDamage::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x2359d20	GameEffects::Effects::AdjustUnitNoReductionForDamage::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads NoReduction, default true.
 0x2359d90	GameEffects::Effects::AdjustUnitNoReductionForDamage::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2359db0	GameEffects::Effects::AdjustUnitNoReductionForDamage::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x2359e00	GameEffects::Effects::AdjustUnitNumAttacks::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
@@ -66,19 +66,19 @@ rva	implementation	test	status	limits
 0x2359f90	GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x235a010	GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x235a030	GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
-0x235a070	GameEffects::Effects::AdjustUnitPlunderYields::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x235a070	GameEffects::Effects::AdjustUnitPlunderYields::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Signed Q8 Amount only. The DWARF territory field is unused.
 0x235a0f0	GameEffects::Effects::AdjustUnitPlunderYields::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x235a110	GameEffects::Effects::AdjustUnitPlunderYields::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x235b790	GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x235b810	GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x235b830	GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
-0x235bfe0	GameEffects::Effects::AdjustUnitWMDProtection::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x235bfe0	GameEffects::Effects::AdjustUnitWMDProtection::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Signed Q8 Blast then Fallout.
 0x235c0b0	GameEffects::Effects::AdjustUnitWMDProtection::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x235c0f0	GameEffects::Effects::AdjustUnitWMDProtection::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
-0x235c1a0	GameEffects::Effects::AdjustUnitWaterProtection::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x235c1a0	GameEffects::Effects::AdjustUnitWaterProtection::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Signed Q8 WaterDamage.
 0x235c220	GameEffects::Effects::AdjustUnitWaterProtection::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x235c240	GameEffects::Effects::AdjustUnitWaterProtection::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
-0x23a9220	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x23a9220	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Signed Q8 Amount then DeltaWithOpponent, default false.
 0x23a92d0	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23a9310	GameEffects::Effects::AdjustUnitDiploVizCombatModifier::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23cd070	GameEffects::Effects::AdjustAdjacentLevyCombatBonus::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
@@ -96,25 +96,25 @@ rva	implementation	test	status	limits
 0x23d7d90	GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement::Initialize	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x23d7e10	GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement::Apply	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Live movement roster. Counters for starting terrain and territory clamp independently.
 0x23d7e30	GameEffects::Effects::AdjustUnitEnemyTerritoryStartMovement::Remove	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Live movement roster. Counters for starting terrain and territory clamp independently.
-0x23d7f60	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	Resolved arguments.
+0x23d7f60	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	ArgumentProcessor reads Ignore, default false.
 0x23d7fc0	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23d7fe0	GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_effects	implemented	-
 0x23d8320	GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus::Initialize	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	EffectParameters and signed Q8 Amount.
 0x23d83a0	GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus::Apply	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
 0x23d83c0	GameEffects::Effects::AdjustUnitPerUnusedMovementCombatBonus::Remove	tests/GameEffects/Effects/UnitCombat.cpp combat_amounts	implemented	-
-0x24224e0	Simulation::Combat::SetAdvancedPillaging	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24224e0	Simulation::Combat::MeleeUnit::SetAdvancedPillaging	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2422530	Simulation::Combat::MeleeUnit::ChangeVersusBarbarian	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24225f0	Simulation::Combat::SetBypassWalls	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x2422610	Simulation::Combat::SetCannotAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24225f0	Simulation::Combat::MeleeUnit::SetBypassWalls	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422610	Simulation::Combat::MeleeUnit::SetCannotAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2422640	GameCore::Unit::MovementModifiers::ChangeClearTerrainStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
 0x2422660	Simulation::Combat::SetCaptureCombatUnits	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2422670	Simulation::Combat::MeleeUnit::SetCapturedCombatUnitType	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x24226b0	Simulation::Combat::MeleeUnit::ChangeBombardStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x24226c0	Simulation::Combat::MeleeUnit::ChangeAntiAirStrengthModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	Live combat fields on MeleeUnit.
-0x2422740	Simulation::Combat::SetEnableWallAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422740	Simulation::Combat::MeleeUnit::SetEnableWallAttack	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x24227d0	Simulation::Movement::Unit::SetEnterForeignLands	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
 0x2422820	Simulation::Movement::Unit::SetEscortMobility	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x2422900	Simulation::Combat::SetForceRetreat	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x2422900	Simulation::Combat::MeleeUnit::SetForceRetreat	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2422940	Simulation::Combat::MeleeUnit::ChangeFriendlyTerritoryCombatMod	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2422960	GameCore::Unit::MovementModifiers::ChangeFriendlyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
 0x2422a40	Simulation::Combat::MeleeUnit::ChangeNumberHolyCitiesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
@@ -130,15 +130,15 @@ rva	implementation	test	status	limits
 0x2422db0	Simulation::Combat::MeleeUnit::ChangePlunderYieldModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2423120	Simulation::Combat::MeleeUnit::ChangeStrengthReductionForDamageModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x24231b0	Simulation::Combat::MeleeUnit::ChangeWMDBlastResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24231c0	Simulation::Combat::ChangeWMDFalloutResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
-0x24231e0	Simulation::Combat::ChangeWaterDamageResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24231c0	Simulation::Combat::MeleeUnit::ChangeWMDFalloutResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x24231e0	Simulation::Combat::MeleeUnit::ChangeWaterDamageResistance	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2428f30	Simulation::Combat::MeleeUnit::ChangeHigherDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x2428f50	Simulation::Combat::MeleeUnit::ChangeEachDiploVizCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x242ae20	Simulation::Combat::MeleeUnit::ChangeAdjacentLevyCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x242bfe0	Simulation::Combat::MeleeUnit::ChangeNumberAlliesCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x242cdf0	Simulation::Combat::MeleeUnit::ChangeCombatBonusAgainstDistrict	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x242ced0	GameCore::Unit::MovementModifiers::ChangeEnemyTerritoryStartMovement	tests/GameCore/Unit/CombatModifiers.cpp movement_state	implemented	-
-0x242cf10	Simulation::Combat::SetIgnoreRangedVsDistrictPenalty	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
+0x242cf10	Simulation::Combat::MeleeUnit::SetIgnoreRangedVsDistrictPenalty	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x242cf90	Simulation::Combat::MeleeUnit::ChangePerUnusedMovementCombatModifier	tests/GameCore/Unit/CombatModifiers.cpp combat_state	implemented	-
 0x24b6770	GameEffects::Effects::AdjustUnitEnterForeignLands::AdjustUnitEnterForeignLands	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x24b7230	GameEffects::Effects::AdjustUnitEscortMobility::AdjustUnitEscortMobility	tests/GameEffects/Effects/UnitCombat.cpp movement_effects	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.

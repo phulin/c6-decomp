@@ -1,5 +1,4 @@
 #include "GameEffects/Effects/UnitCombat.hpp"
-#include "UnitCombatFixture.hpp"
 #include "UnitOwnerFixture.hpp"
 #include "UnitAmountEffectFixture.hpp"
 
@@ -7,32 +6,12 @@
 #include <stdexcept>
 
 namespace {
-using unit_combat_tests::Fixture;
 using namespace Simulation;
 using namespace Simulation::Combat;
 using Int = std::int32_t;
 
 void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
-}
-
-template<class Effect, class Unit, class Read>
-void amount_effect(Unit& unit, Read read, const char* why) {
-    Effect effect;
-    check(effect.Initialize(-257) && effect.amount == -2, why);
-    check(effect.Initialize() && effect.amount == 0 && effect.Apply(unit) && read() == 0, why);
-    check(effect.Initialize(3 * 256 + 255) && effect.amount == 3 && effect.Apply(unit) && read() == 3, why);
-    check(effect.Apply(unit) && read() == 6 && effect.Remove(unit) && read() == 3, why);
-    check(effect.Remove(unit) && read() == 0, why);
-}
-
-template<class Effect, class Unit, class Read>
-void flag_effect(Unit& unit, Read read, const char* why, bool default_value = false) {
-    Effect effect;
-    check(effect.Initialize() && effect.Apply(unit) && read() == default_value, why);
-    check(effect.Remove(unit) && read() != default_value, why);
-    check(effect.Initialize(false) && effect.Apply(unit) && !read() && effect.Remove(unit) && read(), why);
-    check(effect.Initialize(true) && effect.Apply(unit) && read() && effect.Remove(unit) && !read(), why);
 }
 
 void movement_effects() {
@@ -144,55 +123,66 @@ void combat_amounts() {
 }
 
 void combat_effects() {
-    Fixture f;
-    auto& h = f.health;
-    auto& a = f.actor;
-    amount_effect<GameEffects::Effects::AdjustUnitPlunderYields>(h, [&] { return h.GetPlunderYieldModifier(); }, "plunder");
-    amount_effect<GameEffects::Effects::AdjustUnitWaterProtection>(f.turn, [&] { return f.turn.GetWaterDamageResistance(); }, "water");
-    flag_effect<GameEffects::Effects::AdjustUnitAdvancedPillaging>(f.pillage, [&] { return f.pillage.GetAdvancedPillaging(); },
-                                            "advanced pillage");
-    flag_effect<GameEffects::Effects::AdjustUnitBypassWalls>(a, [&] { return a.IsBypassWalls(); }, "bypass");
-    flag_effect<GameEffects::Effects::AdjustUnitCannotAttack>(a, [&] { return a.IsCannotAttack(); }, "cannot attack");
-    flag_effect<GameEffects::Effects::AdjustUnitEnableWallAttack>(a, [&] { return a.IsEnableWallAttack(); }, "wall attack");
-    flag_effect<GameEffects::Effects::AdjustUnitForceRetreat>(a, [&] { return CanForceRetreat(a); }, "retreat");
-    flag_effect<GameEffects::Effects::AdjustUnitNoReductionForDamage>(h, [&] { return h.IsNoReductionForDamage(); }, "no reduction", true);
-    flag_effect<GameEffects::Effects::AdjustUnitIgnoreRangedVsDistrictPenalty>(a,
-        [&] { return a.GetIgnoreRangedVsDistrictPenalty(); }, "district penalty");
+    using namespace GameEffects::Effects;
+    UnitAmounts live;
+    auto& h = live.unit.EditCombatModifiers();
+    auto& subject = live.subject;
+    TurnUnit turn{live.moving(live.unit), h, live.unit.operations};
+    combat_amount<AdjustUnitPlunderYields>(live, [&] { return h.GetPlunderYieldModifier(); });
+    auto water = Test::CreateAmount<AdjustUnitWaterProtection>(live, "-1.00390625", "WaterDamage");
+    check(water->Apply(subject, 1) && turn.GetWaterDamageResistance() == -2 &&
+          water->Remove(subject, 1) && !turn.GetWaterDamageResistance(), "water resistance");
+    Test::CheckBoolean<AdjustUnitAdvancedPillaging>(live, subject, "UseAdvancedPillaging", false,
+        [&] { return h.GetAdvancedPillaging(); });
+    Test::CheckBoolean<AdjustUnitBypassWalls>(live, subject, "Enable", false, [&] { return h.bypass_walls; });
+    Test::CheckBoolean<AdjustUnitCannotAttack>(live, subject, "Disable", false, [&] { return h.cannot_attack; });
+    Test::CheckBoolean<AdjustUnitEnableWallAttack>(live, subject, "Enable", false, [&] { return h.enable_wall_attack; });
+    Test::CheckBoolean<AdjustUnitForceRetreat>(live, subject, "ForceRetreat", false, [&] { return h.force_retreat; });
+    Test::CheckBoolean<AdjustUnitNoReductionForDamage>(live, subject, "NoReduction", true,
+        [&] { return h.IsNoReductionForDamage(); });
+    Test::CheckBoolean<AdjustUnitIgnoreRangedVsDistrictPenalty>(live, subject, "Ignore", false,
+        [&] { return h.ignore_district_penalty; });
 
-    GameEffects::Effects::AdjustUnitWMDProtection protection;
-    check(protection.Initialize(-257, 513) && protection.Apply(f.turn) && h.GetWMDBlastResistance() == -2
-        && f.turn.GetWMDFalloutResistance() == 2, "independent Q8 resistance amounts");
-    check(protection.Remove(f.turn) && !h.GetWMDBlastResistance() && !f.turn.GetWMDFalloutResistance()
-        && protection.Initialize() && !protection.blast && !protection.fallout, "resistance removal and defaults");
+    live.definition->arguments = {{"Blast", "-1.00390625"}, {"Fallout", "2.00390625"}};
+    auto protection = GameEffects::Factories::EffectFactory<AdjustUnitWMDProtection>().Create(live.params);
+    live.definition->arguments.clear();
+    check(protection && protection->Apply(subject, 2) && h.GetWMDBlastResistance() == -2 &&
+          turn.GetWMDFalloutResistance() == 2, "independent Q8 resistance amounts");
+    check(protection->Remove(subject, 2) && !h.GetWMDBlastResistance() && !turn.GetWMDFalloutResistance(),
+          "resistance removal");
+    protection = Test::CreateAmount<AdjustUnitWMDProtection>(live, nullptr);
+    check(protection->Apply(subject, 2) && !h.GetWMDBlastResistance() && !turn.GetWMDFalloutResistance(),
+          "resistance defaults");
 
-    GameEffects::Effects::AdjustUnitDiploVizCombatModifier visibility;
-    check(visibility.Initialize(1025) && visibility.Apply(h) && h.GetEachDiploVizCombatModifier() == 4
-        && !h.GetHigherDiploVizCombatModifier() && visibility.Remove(h) && !h.GetEachDiploVizCombatModifier(),
-        "default visibility branch");
-    check(visibility.Initialize(60 * 256, true) && visibility.Apply(h) && visibility.Apply(h)
-        && !h.GetEachDiploVizCombatModifier() && h.GetHigherDiploVizCombatModifier() == 100
-        && visibility.Remove(h) && h.GetHigherDiploVizCombatModifier() == 40,
-        "opponent delta branch and non-invertible cap");
-    check(visibility.Initialize() && !visibility.delta && !visibility.amount, "visibility defaults");
+    auto visibility = Test::CreateAmount<AdjustUnitDiploVizCombatModifier>(live, "4.00390625");
+    check(visibility->Apply(subject, 3) && h.GetEachDiploVizCombatModifier() == 4 &&
+          !h.GetHigherDiploVizCombatModifier() && visibility->Remove(subject, 3) && !h.GetEachDiploVizCombatModifier(),
+          "default visibility branch");
+    live.definition->arguments = {{"Amount", "60"}, {"DeltaWithOpponent", "true"}};
+    visibility = GameEffects::Factories::EffectFactory<AdjustUnitDiploVizCombatModifier>().Create(live.params);
+    check(visibility && visibility->Apply(subject, 4) && visibility->Apply(subject, 5) &&
+          !h.GetEachDiploVizCombatModifier() && h.GetHigherDiploVizCombatModifier() == 100 &&
+          visibility->Remove(subject, 5) && h.GetHigherDiploVizCombatModifier() == 40,
+          "opponent delta branch and non-invertible cap");
 
-    GameEffects::Effects::AdjustUnitCombatStrength strength;
     auto values = [&] {
-        return std::array{h.GetCombatStrengthModifier(), GetRangedStrengthModifier(f.turn),
-                          h.GetBombardStrengthModifier(), GetAntiAirStrengthModifier(a)};
+        return std::array{h.GetCombatStrengthModifier(), GetRangedStrengthModifier(turn),
+                          h.GetBombardStrengthModifier(), h.anti_air_modifier};
     };
     const std::array<Int, 4> zero{};
-    strength.amount = 8;
-    check(strength.Apply(a) && values() == zero && strength.Remove(a) && values() == zero, "unknown strength id");
     for (const auto& [name, index] : std::array<std::pair<const char*, int>, 6>{
              {{"MELEE", 0}, {"RANGED", 1}, {"BOMBARD", 2}, {"ANTIAIR", 3}, {"ranged", 0}, {"", 0}}}) {
         auto expected = zero;
         expected[index] = -2;
-        check(strength.Initialize(-257, name) && strength.Apply(a) && values() == expected
-            && strength.Remove(a) && values() == zero, "combat strength selector");
+        live.definition->arguments = {{"Amount", "-1.00390625"}, {"Type", name}};
+        auto strength = GameEffects::Factories::EffectFactory<AdjustUnitCombatStrength>().Create(live.params);
+        check(strength && strength->Apply(subject, 6) && values() == expected &&
+              strength->Remove(subject, 6) && values() == zero, "combat strength selector");
     }
-    check(strength.Initialize() && !strength.amount && strength.type == GameEffects::Effects::AdjustUnitCombatStrength::Type::melee,
-          "default melee");
-    check(!f.random.GetCallCount(), "effects do not draw randomness");
+    auto strength = Test::CreateAmount<AdjustUnitCombatStrength>(live, "2");
+    check(strength->Apply(subject, 7) && h.GetCombat() == 22 &&
+          strength->Remove(subject, 7) && h.GetCombat() == 20, "default melee");
+    live.unchanged_rng();
 }
 
 } // namespace
@@ -202,27 +192,3 @@ int main() {
     combat_amounts();
     combat_effects();
 }
-
-// XP2 test 0x24b0120 AdjustUnitAdvancedPillaging::AdjustUnitAdvancedPillaging
-
-// XP2 test 0x24b26c0 AdjustUnitBypassWalls::AdjustUnitBypassWalls
-
-// XP2 test 0x24b2c20 AdjustUnitCannotAttack::AdjustUnitCannotAttack
-
-// XP2 test 0x24b3c40 AdjustUnitCombatStrength::AdjustUnitCombatStrength
-
-// XP2 test 0x2594320 AdjustUnitDiploVizCombatModifier::AdjustUnitDiploVizCombatModifier
-
-// XP2 test 0x24b5760 AdjustUnitEnableWallAttack::AdjustUnitEnableWallAttack
-
-// XP2 test 0x24b97d0 AdjustUnitForceRetreat::AdjustUnitForceRetreat
-
-// XP2 test 0x2613340 AdjustUnitIgnoreRangedVsDistrictPenalty::AdjustUnitIgnoreRangedVsDistrictPenalty
-
-// XP2 test 0x24c3920 AdjustUnitNoReductionForDamage::AdjustUnitNoReductionForDamage
-
-// XP2 test 0x24c4ea0 AdjustUnitPlunderYields::AdjustUnitPlunderYields
-
-// XP2 test 0x24cb620 AdjustUnitWMDProtection::AdjustUnitWMDProtection
-
-// XP2 test 0x24cbb80 AdjustUnitWaterProtection::AdjustUnitWaterProtection

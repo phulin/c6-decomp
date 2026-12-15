@@ -75,7 +75,7 @@ struct Instance {
     std::optional<Simulation::Initialization::Id> levy_start{}, levy_duration{};
 
     bool attack_after_moving = false;
-    Simulation::Initialization::Id hero_class = -1, hero_ranged_modifier = 0;
+    Simulation::Initialization::Id hero_class = -1;
     GameCore::Player::ComponentID hero_origin{};
     std::optional<Simulation::Initialization::Id> lifespan{}; // property 0xb16c65f9
     Simulation::Initialization::Id barbarian_target = -1;

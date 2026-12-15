@@ -9,6 +9,8 @@
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "UnitOwnerFixture.hpp"
 #include "UnitAmountEffectFixture.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Repository.hpp"
 
 namespace {
 using namespace owner_tests;
@@ -46,17 +48,20 @@ void experience() {
     check(general->Apply(live.subject, 3) && xp.general_q8 == 258 &&
           general->Remove(live.subject, 3) && xp.general_q8 == 255, "negative percentage is converted on removal");
 
-    GameEffects::Effects::AdjustUnitExperienceLevel level;
-    check(level.Initialize() && !level.amount && !level.Apply(nullptr), "missing subject");
+    using Level = GameEffects::Effects::AdjustUnitExperienceLevel;
+    auto level = Test::CreateAmount<Level>(live, nullptr);
+    check(!level->Apply({}, 4) && !static_cast<Level&>(*level).Apply(nullptr), "missing subject");
     Id reported = 0;
     xp.report = [&](Hash event, Id value) {
         check(event == 0xa038d885 && value == xp.level, "level written before report");
         reported = value;
     };
-    check(level.Initialize(2 * 256 + 90) && level.Apply(&xp) && reported == 3 && xp.points == 15 &&
+    level = Test::CreateAmount<Level>(live, "2.3515625");
+    check(level->Apply(live.subject, 4) && reported == 3 && xp.points == 15 &&
           xp.can_promote && xp.notify_needed && xp.at_threshold, "changing level leaves XP flags intact");
     xp.level = INT32_MAX;
-    check(level.Apply(&xp) && reported == INT32_MIN + 1 && !level.SupportsRemove() && !level.Remove() &&
+    check(level->Apply(live.subject, 4) && reported == INT32_MIN + 1 && !level->SupportsRemove() &&
+          !level->Remove(live.subject, 4) &&
           xp.level == reported, "level wraps and cannot be removed");
     f.unchanged_rng();
 }
@@ -95,9 +100,12 @@ void formations() {
           NameToMilitaryFormationType(GameCore::Utilities::MakeHash("CORPS_MILITARY_FORMATION")) == 1 &&
           NameToMilitaryFormationType(GameCore::Utilities::MakeHash("ARMY_MILITARY_FORMATION")) == 2 &&
           NameToMilitaryFormationType(0) == -1, "formation hashes");
-    GameEffects::Effects::AdjustUnitMilitaryFormation formation;
+    Test::UnitAmountFixture live{f.cities, unit};
+    live.effects.units()->training = &f.live;
+    using Formation = GameEffects::Effects::AdjustUnitMilitaryFormation;
+    auto formation = Test::CreateAmount<Formation>(live, nullptr);
     GameEffects::Effects::AdjustCorpsArmyModifiedStrength strength;
-    check(formation.Initialize() && formation.formation == -1 && !formation.Apply(nullptr, f.live) &&
+    check(!static_cast<Formation&>(*formation).Apply(nullptr) &&
           strength.Initialize() && strength.corps && strength.domain == 2 && !strength.amount,
           "formation defaults and missing unit");
     f.live.formation_report = [&](Hash event, const Unit& subject) {
@@ -106,8 +114,9 @@ void formations() {
         f.trace += "report ";
     };
     f.live.formation_signal = [&](const Unit&) { f.trace += "signal "; };
-    check(formation.Initialize("CORPS_MILITARY_FORMATION") && formation.Apply(&unit, f.live) &&
-          !formation.Remove() && !formation.SupportsRemove() && unit.military_formation == 1 &&
+    formation = Test::CreateAmount<Formation>(live, "CORPS_MILITARY_FORMATION", "MilitaryFormationType");
+    check(formation->Apply(live.subject, 1) && !formation->Remove(live.subject, 1) &&
+          !formation->SupportsRemove() && unit.military_formation == 1 &&
           f.trace == "report signal ", "permanent corps");
     check(strength.Initialize(true, "DOMAIN_LAND", 3 * 256 + 1) && strength.Apply(player) &&
           unit.health.GetCombat() == 33 && strength.Remove(player) && unit.health.GetCombat() == 30,
@@ -115,7 +124,8 @@ void formations() {
     check(strength.Initialize(false, "DOMAIN_SEA", -1) && strength.Apply(player) &&
           player.GetModifiedArmyCorpsStrength(false, false) == -1 && strength.Remove(player) &&
           !player.GetModifiedArmyCorpsStrength(false, false), "naval army adjustment");
-    check(formation.Initialize() && formation.Apply(&unit, f.live) && unit.military_formation == -1 &&
+    formation = Test::CreateAmount<Formation>(live, nullptr);
+    check(formation->Apply(live.subject, 2) && unit.military_formation == -1 &&
           unit.health.GetCombat() == 20, "default resets rank");
     f.unchanged_rng();
 }
@@ -127,20 +137,29 @@ void religion_and_owner() {
     check(&unit.EditReligion() == &unit.GetReligion() && charges.Initialize() && !charges.amount &&
           charges.Initialize(-257) && charges.Apply(unit) && unit.GetReligion().GetNWDeferredCharges() == -2 &&
           charges.Remove(unit) && unit.GetReligion().GetNWDeferredCharges() == 0, "deferred charges stay signed");
-    GameEffects::Effects::AdjustUnitRelicUponDeath relic;
+    Test::UnitAmountFixture live{f.cities, unit};
+    using Relic = GameEffects::Effects::AdjustUnitRelicUponDeath;
+    auto relic = Test::CreateAmount<Relic>(live, "RELIC_SOURCE_GOVERNOR", "RelicSource");
     unit.religion.SetRelicUponDeath(Relics::martyred_apostle);
-    check(relic.Initialize("RELIC_SOURCE_GOVERNOR") && relic.Apply(unit) &&
-          Hash(unit.religion.IsRelicUponDeath()) == Relics::governor && relic.Remove(unit) &&
-          unit.religion.IsRelicUponDeath() == -1, "removal clears the source");
-    check(relic.Initialize() && relic.source == -1, "empty source");
-    GameEffects::Effects::AdjustUnitOwner transfer;
-    check(!transfer.Initialize({}) && transfer.Initialize(0) && !transfer.Initialize({}) && !transfer.owner &&
-          transfer.Apply(nullptr, f.transfer), "owner interface and null subject");
+    check(relic->Apply(live.subject, 1) && Hash(unit.religion.IsRelicUponDeath()) == Relics::governor &&
+          relic->Remove(live.subject, 1) && unit.religion.IsRelicUponDeath() == -1, "removal clears the source");
+    unit.religion.SetRelicUponDeath(Relics::martyred_apostle);
+    relic = Test::CreateAmount<Relic>(live, nullptr);
+    check(relic->Apply(live.subject, 2) && unit.religion.IsRelicUponDeath() == -1, "empty source");
+    live.effects.units()->ownership = &f.transfer;
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitOwner> factory;
+    check(!factory.Create(live.params), "owner lacks player interface");
+    f.game.players[0].id = 0;
+    live.params.Owner = live.objects.MakeObject(&f.game.players[0]);
+    const auto refs = live.params.Owner.use_count();
+    auto transfer = factory.Create(live.params);
+    check(transfer && live.params.Owner.use_count() == refs && !transfer->Apply({}, 3), "only player ID retained");
+    live.params.Owner.reset();
     Unit* acquired = nullptr;
     f.transfer.unit_signal = [&](Unit& next) { acquired = &next; };
-    check(transfer.Apply(&unit, f.transfer) && unit.operations.IsDelayedDeath() && acquired &&
+    check(transfer->Apply(live.subject, 3) && unit.operations.IsDelayedDeath() && acquired &&
           !acquired->levied && acquired->GetOwner() == 0 && acquired->GetLocation() == center &&
-          !transfer.SupportsRemove() && !transfer.Remove(), "permanent ownership replacement");
+          !transfer->SupportsRemove() && !transfer->Remove(live.subject, 3), "permanent ownership replacement");
     f.unchanged_rng();
 }
 
@@ -160,20 +179,30 @@ void ability_and_operation() {
           manager.RemoveAbilityCount(unit, 1) && !veteran.HasAbility(1), "stacked ability counts");
 
     UnitOperations::Definitions rows({{ops::move_to_hash}, {ops::skip_hash}});
-    UnitOperations::Disabled disabled{rows, {false, false}};
+    auto& disabled = unit.disabled_operations.emplace(rows, std::vector<bool>{false, false});
     ops::Context context{};
     context.skip_id = 1;
     context.disabled_operations = &disabled;
     context.turn_active = context.tactical_commands = context.has_plot = true;
     GameCore::Unit::Operations::Manager orders{f.moving(unit), unit.operations, nullptr, context, f};
-    GameEffects::Effects::ChangeUnitOperationAvailable change;
-    check(change.Initialize() && change.operation == -1 && !change.available && change.Apply(disabled) &&
-          orders.CanStart(), "unknown index ignored");
-    check(change.Initialize(1) && change.Apply(disabled) && !orders.CanStart() &&
-          !disabled.IsOperationDisabled(0) && change.Remove(disabled) && orders.CanStart(),
-          "operation admission reads effect");
-    check(change.Initialize(1, true) && change.Apply(disabled) && orders.CanStart() &&
-          change.Remove(disabled) && !orders.CanStart(), "removal writes the inverse without saving state");
+    Test::DefinitionContext catalog{f.game};
+    auto& repo = *(catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>());
+    auto& definitions = const_cast<GameCore::Definition::UnitOperationCollection&>(repo.GetUnitOperationDefinitions());
+    auto operation = std::make_unique<GameCore::Definition::UnitOperation>();
+    operation->SetOperationType("UNITOPERATION_SKIP");
+    operation->SetCollectionIndex(1);
+    definitions.push_back(std::move(operation));
+    Test::UnitAmountFixture live{f.cities, unit};
+    using Change = GameEffects::Effects::ChangeUnitOperationAvailable;
+    auto change = Test::CreateAmount<Change>(live, nullptr);
+    check(change->Apply(live.subject, 1) && orders.CanStart(), "unknown index ignored");
+    change = Test::CreateAmount<Change>(live, "UNITOPERATION_SKIP", "OperationType");
+    check(change->Apply(live.subject, 2) && !orders.CanStart() && !disabled.IsOperationDisabled(0) &&
+          change->Remove(live.subject, 2) && orders.CanStart(), "operation admission reads effect");
+    live.definition->arguments = {{"OperationType", "UNITOPERATION_SKIP"}, {"Available", "true"}};
+    change = GameEffects::Factories::EffectFactory<Change>().Create(live.params);
+    check(change && change->Apply(live.subject, 3) && orders.CanStart() &&
+          change->Remove(live.subject, 3) && !orders.CanStart(), "removal writes the inverse without saving state");
     f.unchanged_rng();
 }
 

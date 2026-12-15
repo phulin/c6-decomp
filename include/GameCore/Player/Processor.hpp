@@ -178,15 +178,14 @@ struct TurnUnit {
     PlotCoord location{-9999, -9999};
     std::int32_t type = -1, hero_class = -1;
     bool human = false;
-    std::int32_t fallout_resistance = 0, water_resistance = 0;
+    std::int32_t& fallout_resistance = health.fallout_resistance;
+    std::int32_t& water_resistance = health.water_resistance;
     std::optional<std::int32_t> lifespan{};       // 0xb16c65f9
     std::optional<std::int32_t>& movement_plot = movement.movement_plot;
 
-    std::int32_t ranged_modifier = 0;
+    std::int32_t& ranged_modifier = health.ranged_modifier;
     std::int32_t hero_strength_per_turn = 0; // 0xa5429035
     bool hero_fortify = false; // 0xe222b493
-    void ChangeCombatStrengthModifier(std::int32_t amount);
-    void ChangeRangedStrengthModifier(std::int32_t amount);
 
     [[nodiscard]] bool IsDelayedDeath() const noexcept;
     [[nodiscard]] std::uint32_t GetActivityType() const noexcept;

@@ -184,3 +184,28 @@ live global state. Agenda scoring and text formatting remain pending.
 
 These checks concern C++ lifetime behavior. They do not verify binary layout,
 allocator identity, gameplay dispatch or live engine parity.
+
+## Unit combat, healing and progression
+
+The [unit constructor records](functions/unit_dispatch.tsv) cover 26
+UnitEffect products. Each XP2 constructor calls UnitEffect and installs
+the derived vptr. The factory clears storage at control block offset 0x18
+before construction. GrantHealAfterAction occupies eight bytes and
+GrantUnitWithExperience occupies 24. The other 24 products occupy 16
+bytes. None retains the definition or owner. AdjustUnitOwner asks the
+owner for IPlayerInterface and saves the player ID.
+
+The object slots resolve the current unit before dispatching to the
+typed methods. Combat actors and turn processing read the unit's shared
+combat state. Movement, experience, operation availability and religion
+use the roster's existing records. The host binds health callbacks,
+CityTraining and the ownership manager through UnitServices. Those
+services must outlive their use.
+
+The computed factory tests cover signed Q8 conversion, inverse flags,
+territory validation, promotion choices, formation reports and ownership
+replacement. XP2 flanking and support removal use a zero comparison at
+0x2357810 and 0x235b910. They add one when Percent is zero. Instant
+healing returns false even after changing damage. The unit grant test
+checks signal order, construction statistics and gameplay RNG draws.
+These tests use synthetic fixtures without live XP2 comparisons.

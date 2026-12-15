@@ -41,16 +41,6 @@ static std::int32_t add_strength(std::int32_t old, std::int32_t delta) {
     return static_cast<std::int32_t>(static_cast<std::uint32_t>(old) + delta);
 }
 
-// Linux XP2 RVA 0x2422690
-void TurnUnit::ChangeCombatStrengthModifier(std::int32_t amount) {
-    health.combat_modifier = add_strength(health.combat_modifier, amount);
-}
-
-// Linux XP2 RVA 0x24226a0
-void TurnUnit::ChangeRangedStrengthModifier(std::int32_t amount) {
-    ranged_modifier = add_strength(ranged_modifier, amount);
-}
-
 }
 
 namespace Simulation::Heroes {
@@ -142,8 +132,8 @@ void Hero::DoEndTurn() {
     }
 
     if (const auto delta = unit->hero_strength_per_turn) {
-        unit->ChangeCombatStrengthModifier(delta);
-        if (unit->movement.ranged_combat > 0) unit->ChangeRangedStrengthModifier(delta);
+        unit->health.ChangeCombatStrengthModifier(delta);
+        if (unit->movement.ranged_combat > 0) unit->health.ChangeRangedStrengthModifier(delta);
     }
     if (unit->hero_fortify) Fortify::SetFortifyTurns(unit->operations, manager.fortify_max);
 }
@@ -759,7 +749,6 @@ Simulation::Heroes::Unit* HeroesManager::LoadTurnUnit(Simulation::TurnUnit& view
     auto* unit = owner->second.FindByID(view.health.id);
     if (!unit || &unit->health != &view.health) return nullptr;
     view.hero_class = unit->hero_class;
-    view.ranged_modifier = unit->hero_ranged_modifier;
     view.lifespan = unit->lifespan;
     if (unit->properties.contains(Simulation::Heroes::lifespan)) view.lifespan = Simulation::Heroes::property(unit->properties, Simulation::Heroes::lifespan);
     view.hero_strength_per_turn = Simulation::Heroes::property(unit->properties, 0xa5429035);
@@ -771,17 +760,14 @@ Simulation::Heroes::Unit* HeroesManager::LoadTurnUnit(Simulation::TurnUnit& view
 void HeroesManager::ApplyHeroClassProgression(Simulation::Heroes::Unit* unit, const Simulation::Heroes::Progression& row) const {
     if (!unit) return;
     auto& moving = world->cities.grants.players.at(unit->owner).movement.units.at(unit->id);
-    Simulation::TurnUnit view{moving, unit->health, unit->operations};
     if (row.melee)
-        view.ChangeCombatStrengthModifier(static_cast<Simulation::Heroes::Int>(
+        unit->health.ChangeCombatStrengthModifier(static_cast<Simulation::Heroes::Int>(
             static_cast<std::uint32_t>(*row.melee) - unit->health.GetCombat(false)));
     if (row.ranged) {
-        view.ranged_modifier = unit->hero_ranged_modifier;
         const Simulation::Stats::Unit stats{unit->health, unit->type, moving.domain,
-                                moving.ranged_combat, moving.bombard_combat, view.ranged_modifier};
-        view.ChangeRangedStrengthModifier(static_cast<Simulation::Heroes::Int>(
+                                moving.ranged_combat, moving.bombard_combat, unit->health.ranged_modifier, unit->health.GetBombardStrengthModifier()};
+        unit->health.ChangeRangedStrengthModifier(static_cast<Simulation::Heroes::Int>(
             static_cast<std::uint32_t>(*row.ranged) - stats.GetRangedCombat()));
-        unit->hero_ranged_modifier = view.ranged_modifier;
     }
     if (row.charges) unit->SetActionCharges(*row.charges);
 }
@@ -1327,7 +1313,7 @@ void HeroesManager::ResurrectKill(const Simulation::Heroes::Unit* hero, const Si
     player.movement.RestoreUnitMovement(unit->id, grants.reports);
     const auto& moving = player.movement.units.at(unit->id);
     players.at(owner).stats.UnitConstructed({unit->health, type, moving.domain, moving.ranged_combat,
-        moving.bombard_combat, unit->hero_ranged_modifier, 0, unit->levied, unit->military_formation == -1});
+        moving.bombard_combat, unit->health.ranged_modifier, unit->health.GetBombardStrengthModifier(), unit->levied, unit->military_formation == -1});
 }
 
 // Linux XP2 RVA 0x2654b60

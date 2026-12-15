@@ -76,19 +76,20 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2432f30
-struct AdjustUnitExperienceLevel {
-    Simulation::UnitProgression::Id amount = 0;
-    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
-    bool Apply(GameCore::Unit::Experience*) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2432f30 0x24b8250
+struct AdjustUnitExperienceLevel : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b8250
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2432f50 0x24b87b0
@@ -106,19 +107,20 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24332f0
-struct AdjustUnitMilitaryFormation {
-    Simulation::UnitProgression::Id formation = -1;
-    bool Initialize(const std::string& name = "NO_MILITARY_FORMATION");
-    bool Apply(Simulation::UnitProgression::Unit*, const Simulation::CityTraining&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x24332f0 0x24c1380
+struct AdjustUnitMilitaryFormation : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c1380
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::MilitaryFormationTypes m_eFormationType;
 };
 
 // Linux XP2 RVA 0x2433370 0x24333a0
@@ -136,33 +138,35 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2433470
-struct AdjustUnitOwner {
-    Simulation::UnitProgression::Id owner = -1;
-    bool Initialize(std::optional<Simulation::UnitProgression::Id> modifier_player);
-    bool Apply(Simulation::UnitProgression::Unit*, const Simulation::UnitOwner::Manager&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2433470 0x24c43e0
+struct AdjustUnitOwner : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c43e0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::PlayerTypes m_OwnerID;
 };
 
-// Linux XP2 RVA 0x2433620
-struct AdjustUnitRelicUponDeath {
-    Simulation::UnitProgression::Id source = -1;
-    bool Initialize(const std::string& relic_source = {});
-    bool Apply(Simulation::UnitProgression::Unit&) const;
-    bool Remove(Simulation::UnitProgression::Unit&) const;
+// Linux XP2 RVA 0x2433620 0x24c7570
+struct AdjustUnitRelicUponDeath : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c7570
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::RelicSource m_eRelicSource;
 };
 
 // Linux XP2 RVA 0x2434330 0x24e19a0
@@ -195,51 +199,54 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2434a10
-struct GrantUnitWithExperience {
-    Simulation::UnitProgression::Id type = -1, experience = 0;
-    bool unique_override = false;
-    bool Initialize(Simulation::UnitProgression::Id experience_q8 = 0, Simulation::UnitProgression::Id unit_type = -1, bool unique = false);
-    // Bind the source owner's stats and creation signal. There is no originating city.
-    bool Apply(const Simulation::UnitProgression::Unit&, const Simulation::CityTraining&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434a10 0x24f1ff0
+struct GrantUnitWithExperience : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f1ff0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::UnitTypes m_UnitType;
+    int m_Experience;
+    bool m_UniqueOverride;
 };
 
-// Linux XP2 RVA 0x2438830
-struct ChangeUnitOperationAvailable {
-    Simulation::UnitProgression::Id operation = -1;
-    bool available = false;
-    bool Initialize(Simulation::UnitProgression::Id operation_type = -1, bool is_available = false);
-    bool Apply(Simulation::UnitOperations::Disabled&) const;
-    bool Remove(Simulation::UnitOperations::Disabled&) const;
+// Linux XP2 RVA 0x2438830 0x2617ef0
+struct ChangeUnitOperationAvailable : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2617ef0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::UnitOperationTypes m_eOperationType;
+    bool m_bAvailable;
 };
 
-// Linux XP2 RVA 0x2433570
-struct AdjustUnitPromoteNoFinishMoves {
-    bool enabled = false;
-    bool Initialize(std::optional<bool> no_finish_moves);
-    bool Apply(GameCore::Unit::Experience&) const;
-    bool Remove(GameCore::Unit::Experience&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2433570 0x24c5f50
+struct AdjustUnitPromoteNoFinishMoves : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c5f50
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    bool m_NoFinishMoves;
 };
 
 // Linux XP2 RVA 0x2438180 0x2608740

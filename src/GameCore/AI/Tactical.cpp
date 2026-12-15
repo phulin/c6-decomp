@@ -3457,7 +3457,7 @@ void Tactical::GatherUnitMoveList() {
 namespace {
 Simulation::Stats::Unit tacticalStats(const Player::Instance& player, const Unit::Instance& unit) {
     const auto& row = player.game->grants->types.at(unit.GetType());
-    return {unit.health, unit.GetType(), row.domain, row.ranged, row.bombard, unit.hero_ranged_modifier};
+    return {unit.health, unit.GetType(), row.domain, row.ranged, row.bombard, unit.health.ranged_modifier, unit.health.GetBombardStrengthModifier()};
 }
 } // namespace
 

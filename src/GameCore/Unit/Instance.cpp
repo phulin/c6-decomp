@@ -38,7 +38,7 @@ bool Instance::IsCombat() const {
     const auto* row = roster ? GetDefinition(*roster) : nullptr;
     const Simulation::Stats::Unit stats{health, GetType(), row ? row->domain : -1,
         row ? row->ranged : 0, row ? row->bombard : 0,
-        hero_ranged_modifier, health.GetBombardStrengthModifier()};
+        health.ranged_modifier, health.GetBombardStrengthModifier()};
     return stats.GetRangedCombat() > 0 || stats.GetBombardCombat() > 0;
 }
 

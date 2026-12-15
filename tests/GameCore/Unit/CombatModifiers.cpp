@@ -221,8 +221,8 @@ void combat_state() {
     h.ChangeBonusAttacks(high);
     h.ChangeBonusAttacks(1);
     check(h.GetBonusAttacks() == low, "bonus attacks wrap");
-    turn.ChangeCombatStrengthModifier(4);
-    turn.ChangeRangedStrengthModifier(-5);
+    h.ChangeCombatStrengthModifier(4);
+    h.ChangeRangedStrengthModifier(-5);
     h.ChangeBombardStrengthModifier(6);
     h.ChangeAntiAirStrengthModifier(7);
     check(h.GetCombatStrengthModifier() == 4 && h.GetCombat() == 24 && GetRangedStrengthModifier(turn) == -5
@@ -244,8 +244,8 @@ void combat_state() {
     h.ChangeNumberMilitaryPoliciesCombatModifier(-13);
     h.ChangeNumberNeighborCombatModifier(14);
     h.ChangeWMDBlastResistance(130);
-    ChangeWMDFalloutResistance(turn, -200);
-    ChangeWaterDamageResistance(turn, 300);
+    h.ChangeWMDFalloutResistance(-200);
+    h.ChangeWaterDamageResistance(300);
     check(h.GetVersusBarbarian() == -2 && h.GetFriendlyTerritoryCombatMod() == 3
         && h.GetFlankingBonusModifier() == 4 && h.GetSupportBonusModifier() == -5
         && h.GetPerLuxuryAttackModifier() == 6 && h.GetPlunderYieldModifier() == low + 1,
@@ -274,16 +274,16 @@ void combat_state() {
 
     h.SetCapturedCombatUnitType(17);
     h.SetNoReductionForDamage(true);
-    SetForceRetreat(a, true);
-    SetIgnoreRangedVsDistrictPenalty(a, true);
-    SetCannotAttack(a, true);
-    SetBypassWalls(a, true);
-    SetEnableWallAttack(a, true);
+    h.SetForceRetreat(true);
+    h.SetIgnoreRangedVsDistrictPenalty(true);
+    h.SetCannotAttack(true);
+    h.SetBypassWalls(true);
+    h.SetEnableWallAttack(true);
     SetCaptureCombatUnits(f.raid, true);
-    SetAdvancedPillaging(f.pillage, true);
+    h.SetAdvancedPillaging(true);
     check(h.captured_combat_unit_type == 17 && h.IsNoReductionForDamage() && CanForceRetreat(a)
         && a.GetIgnoreRangedVsDistrictPenalty() && a.IsCannotAttack() && a.IsBypassWalls()
-        && a.IsEnableWallAttack() && f.raid.CanCaptureCombatUnits() && f.pillage.GetAdvancedPillaging(),
+        && a.IsEnableWallAttack() && f.raid.CanCaptureCombatUnits() && h.GetAdvancedPillaging(),
         "flags visible through original owners");
     f.maintenance.SetFuelStrengthReductionModifier(4);
     f.raid.SetConductRaid(true);
@@ -297,7 +297,7 @@ void combat_state() {
         && !f.raid.GetRaidBonus() && !a.GetPostCombatHeal() && h.captured_combat_unit_type == -1
         && !h.GetBonusAttacks(), "reset ordinary bonuses and capture sentinel");
     check(!a.IsBypassWalls() && !a.IsEnableWallAttack() && !a.IsCannotAttack()
-        && !f.pillage.GetAdvancedPillaging() && !u.bypass_combat && !f.raid.CanConductRaid()
+        && !h.GetAdvancedPillaging() && !u.bypass_combat && !f.raid.CanConductRaid()
         && !h.IsNoReductionForDamage() && !f.raid.CanCaptureCombatUnits() && !CanForceRetreat(a)
         && !a.GetIgnoreRangedVsDistrictPenalty() && !u.fight_while_embarked && !h.can_fight_embarked,
         "reset combat flags");
@@ -392,10 +392,10 @@ void combat_integration() {
     check(barb.Initialize(params("-1.00390625")) && barb.Apply(&unit) &&
           luxury.Initialize(params("3")) && luxury.Apply(&unit) &&
           allies.Initialize(params("1")) && allies.Apply(&unit) && moves.Initialize(params("2")) && moves.Apply(&unit)
-        && wounded.Initialize() && wounded.Apply(h), "apply combat effects");
+        && wounded.Initialize(params("0")) && wounded.Apply(&unit), "apply combat effects");
     check(GetAttackStrengthModifier(h, opponent, {}) == (-2 + 6 + 3 + 3) * 256,
           "strength query reads modified counters");
-    check(wounded.Remove(h) && GetAttackStrengthModifier(h, opponent, {}) == 10 * 256
+    check(wounded.Remove(&unit) && GetAttackStrengthModifier(h, opponent, {}) == 10 * 256
         - GetStrengthReductionForDamage(50, 0), "wounded penalty returns");
 }
 } // namespace
