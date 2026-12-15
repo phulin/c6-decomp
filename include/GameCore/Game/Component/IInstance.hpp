@@ -9,6 +9,8 @@ class IInstance : public Simulation::Components::CoreComponent<GameCore::Game::I
 public:
     IInstance();
     ~IInstance() override = 0;
+    using Simulation::Components::Component::Initialize;
+    virtual void Initialize(GameCore::Game::IInstance* parent) = 0;
     // XP2 declaration 0x2976d90
     virtual bool RestoreVisualState(GameCore::Game::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2976da0

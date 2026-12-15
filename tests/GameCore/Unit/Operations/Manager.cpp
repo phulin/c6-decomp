@@ -81,9 +81,8 @@ void registration() {
     check(registry.Register(std::move(first)) && registry.SlotCount() == 3 &&
           registry.GetHandler(2)->GetType() == 2 && !registry.GetHandler(1), "growth and assignment");
     registry.Reset();
-    registry.Initialize();
     check(registry.SlotCount() == 3 && registry.GetHandlerFromHash(sleep_hash) == view.GetHandler(2)
-          && deaths.size() == 1, "reset and same-size resize preserve registrations");
+          && deaths.size() == 1, "reset preserves registrations");
     check(registry.Register(std::make_unique<Tracked>(sleep_hash, deaths, 3)) &&
           deaths == std::vector{1, 2}, "superseded handler destroyed");
     auto* live = registry.GetHandler(2);
@@ -106,6 +105,18 @@ void registration() {
           "ordered teardown and map clear");
     registry.Initialize();
     check(registry.SlotCount() == 3 && !registry.GetHandler(2), "empty slots after teardown");
+    registry.Register(std::make_unique<Tracked>(custom, deaths, 5));
+    registry.Initialize();
+    check(registry.SlotCount() == 3 && !view.GetHandler(0) && view.GetHandlerIDFromHash(custom) == -1 &&
+          deaths == std::vector{1, 2, 4, 3, 5}, "initialize releases handlers before sizing slots");
+    {
+        auto owned = Registry::CreateComponent(rows);
+        check(!owned->parent && owned->active && !owned->SlotCount(), "fresh operation component");
+        owned->Initialize();
+        owned->Register(std::make_unique<Tracked>(custom, deaths, 6));
+        std::unique_ptr<GameCore::Game::Component::IInstance> component = std::move(owned);
+    }
+    check(deaths == std::vector{1, 2, 4, 3, 5, 6}, "game component destruction releases handlers");
 }
 
 void xp2_registration() {

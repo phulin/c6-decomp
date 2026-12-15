@@ -448,10 +448,6 @@ private:
     void CheckQueue() const;
 
 public:
-    // XP2 declaration 0x2da12a0
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2da1320
-    static GameCore::Unit::Operations::Manager * CreateComponent();
     // XP2 declaration 0x2da16b0
     const char * GetHandlerName(GameCore::UnitOperationTypes eOperation) const;
     // XP2 declaration 0x2da2d40
@@ -460,9 +456,6 @@ public:
     // XP2 declaration 0x2da2da0
     // DWARF: virtual Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
     Localization::String GetOperationDetailText(GameCore::UnitOperationTypes eOperation, GameCore::Unit::Instance * pkUnit, const GameCore::Map::Plot::Instance * pkPlot) const;
-    // XP2 declaration 0x2da3230
-    // XP2 declaration 0x2da3260
-    void Destruct();
 };
 
 } // namespace GameCore::Unit::Operations

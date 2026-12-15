@@ -4,6 +4,7 @@
 
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/City/Training.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
 namespace Simulation::UnitUpgrade {
@@ -52,9 +53,16 @@ namespace GameCore::Unit::Upgrade {
 
 // Bind one player's production, formation and stats views to the same starting
 // roster as the lifetime manager. Experience objects must survive delayed death.
-struct Manager : public Simulation::Components::Component {
+struct Manager : public GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent(
+        GameCore::Unit::Manager&, Simulation::UnitTraining&, Simulation::CityTraining&,
+        Simulation::ResourceClimate&, Simulation::Combat::HealthEffects&, Simulation::SkipTurn::Effects&,
+        std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)>);
+    ~Manager() override;
+    // Linux XP2 RVA 0x2c49660
     Manager(GameCore::Unit::Manager& lifetime, Simulation::UnitTraining& training, Simulation::CityTraining& live,
             Simulation::ResourceClimate& climate, Simulation::Combat::HealthEffects& health, Simulation::SkipTurn::Effects& effects,
             std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience)
@@ -70,9 +78,7 @@ struct Manager : public Simulation::Components::Component {
     std::function<GameCore::Unit::Experience&(Simulation::UnitUpgrade::Unit&)> experience;
     Simulation::UnitUpgrade::Rules rules{};
     Simulation::UnitUpgrade::Territory territory{};
-    Simulation::Components::Game* game = nullptr;
-    void Initialize() override { Initialize(live.grants.game.components); }
-    void Initialize(Simulation::Components::Game*);
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     void Reset();
     Simulation::UnitUpgrade::Id government_percent = 0;
@@ -118,18 +124,10 @@ private:
     void Record(Simulation::UnitUpgrade::Unit&);
 
 public:
-    // XP2 declaration 0x2c48a60
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2c48ae0
-    static GameCore::Unit::Upgrade::Manager * CreateComponent();
     // XP2 declaration 0x2c48b60
     const GameCore::Game::Instance & GetParent() const;
     // XP2 declaration 0x2c48b70
     GameCore::Game::Instance & EditParent();
-    // XP2 declaration 0x2c49660
-    static void Construct();
-    // XP2 declaration 0x2c496c0
-    void Destruct();
 };
 
 } // namespace GameCore::Unit::Upgrade

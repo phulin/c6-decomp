@@ -1,143 +1,122 @@
 #include "GameCore/Unit/Commands/Manager.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+
+#include <stdexcept>
+#include <utility>
 
 namespace GameCore::Unit::Commands {
 
-// XP2 pending 0x2d8b400
-void Manager::RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc) {
-    /* XP2 assembly
-    0x2d8b400: push   r15
-    0x2d8b402: push   r14
-    0x2d8b404: push   r12
-    0x2d8b406: push   rbx
-    0x2d8b407: sub    rsp,0x38
-    0x2d8b40b: mov    rbx,rsi
-    0x2d8b40e: mov    r14,rdi
-    0x2d8b411: call   1dfea70 <GameCore::Game::GetInstance()@plt>
-    0x2d8b416: mov    r15,rax
-    0x2d8b419: mov    r12,rsp
-    0x2d8b41c: mov    rdi,r12
-    0x2d8b41f: mov    rsi,rbx
-    0x2d8b422: call   1efb520 <std::__1::function<GameCore::Game::Component::IInstance* ()>::function(std::__1::function<GameCore::Game::Component::IInstance* ()> const&)@plt>
-    0x2d8b427: mov    rdi,r15
-    0x2d8b42a: mov    rsi,r14
-    0x2d8b42d: mov    rdx,r12
-    0x2d8b430: call   1eac6d0 <GameCore::Game::Instance::RegisterComponent(char const*, std::__1::function<GameCore::Game::Component::IInstance* ()>)@plt>
-    0x2d8b435: mov    rcx,QWORD PTR [rip+0xd90f04]        # 3b1c340 <GameCore::Unit::Commands::Manager::ms_uiComponentIndex-0xe4340>
-    0x2d8b43c: mov    DWORD PTR [rcx],eax
-    0x2d8b43e: mov    rdi,rsp
-    0x2d8b441: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x2d8b446: mov    rdi,r14
-    0x2d8b449: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2d8b44e: mov    rcx,QWORD PTR [rip+0xd80dfb]        # 3b0c250 <GameCore::Unit::Commands::Manager::ms_uiComponentID-0xfbac4>
-    0x2d8b455: mov    DWORD PTR [rcx],eax
-    0x2d8b457: add    rsp,0x38
-    0x2d8b45b: pop    rbx
-    0x2d8b45c: pop    r12
-    0x2d8b45e: pop    r14
-    0x2d8b460: pop    r15
-    0x2d8b462: ret
-    0x2d8b463: mov    rbx,rax
-    0x2d8b466: mov    rdi,rsp
-    0x2d8b469: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x2d8b46e: mov    rdi,rbx
-    0x2d8b471: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d8b400);
+// Linux XP2 RVA 0x2d7bfb0
+Manager::Manager() = default;
+
+// Linux XP2 RVA 0x2d8b5d0
+void Manager::Reset() {}
+
+// Linux XP2 RVA 0x2d8b3c0
+const Manager* Manager::Get(const Simulation::Components::Game& game) {
+    return dynamic_cast<const Manager*>(game.GetComponentByIndex(game.unit_commands_index));
 }
 
-// XP2 pending 0x2d8b480
-GameCore::Unit::Commands::Manager * Manager::CreateComponent() {
-    /* XP2 assembly
-    0x2d8b480: push   rbp
-    0x2d8b481: push   r14
-    0x2d8b483: push   rbx
-    0x2d8b484: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2d8b489: mov    ebp,eax
-    0x2d8b48b: lea    rdx,[rip+0x208085]        # 2f93517 <typeinfo name for GameCore::Unit::Commands::Jump::CanStart(GameCore::Unit::Instance const*, GameCore::Unit::Commands::Command const&, bool, Data::TypedVariantMap*)::$_0+0x67>
-    0x2d8b492: mov    edi,0x68
-    0x2d8b497: mov    ecx,0x1e
-    0x2d8b49c: mov    r8d,0x33
-    0x2d8b4a2: xor    r9d,r9d
-    0x2d8b4a5: mov    esi,ebp
-    0x2d8b4a7: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2d8b4ac: mov    rbx,rax
-    0x2d8b4af: xorps  xmm0,xmm0
-    0x2d8b4b2: movups XMMWORD PTR [rbx+0x50],xmm0
-    0x2d8b4b6: movups XMMWORD PTR [rbx+0x40],xmm0
-    0x2d8b4ba: movups XMMWORD PTR [rbx+0x30],xmm0
-    0x2d8b4be: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x2d8b4c2: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x2d8b4c6: movups XMMWORD PTR [rbx],xmm0
-    0x2d8b4c9: mov    QWORD PTR [rbx+0x60],0x0
-    0x2d8b4d1: mov    rdi,rbx
-    0x2d8b4d4: call   1edd700 <GameCore::Unit::Commands::Manager::Manager()@plt>
-    0x2d8b4d9: mov    rax,rbx
-    0x2d8b4dc: pop    rbx
-    0x2d8b4dd: pop    r14
-    0x2d8b4df: pop    rbp
-    0x2d8b4e0: ret
-    0x2d8b4e1: mov    r14,rax
-    0x2d8b4e4: lea    rdx,[rip+0x20802c]        # 2f93517 <typeinfo name for GameCore::Unit::Commands::Jump::CanStart(GameCore::Unit::Instance const*, GameCore::Unit::Commands::Command const&, bool, Data::TypedVariantMap*)::$_0+0x67>
-    0x2d8b4eb: mov    ecx,0x1e
-    0x2d8b4f0: mov    r8d,0x33
-    0x2d8b4f6: xor    r9d,r9d
-    0x2d8b4f9: mov    rdi,rbx
-    0x2d8b4fc: mov    esi,ebp
-    0x2d8b4fe: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2d8b503: mov    rdi,r14
-    0x2d8b506: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2d8b480);
+// Linux XP2 RVA 0x2d8b3e0
+Manager* Manager::Edit(Simulation::Components::Game& game) {
+    return dynamic_cast<Manager*>(game.EditComponentByIndex(game.unit_commands_index));
 }
 
-// XP2 pending 0x2d8b510
-// XP2 pending 0x2d8b570
-Manager::~Manager() {
-    /* XP2 assembly
-    0x2d8b510: push   r14
-    0x2d8b512: push   rbx
-    0x2d8b513: push   rax
-    0x2d8b514: mov    rbx,rdi
-    0x2d8b517: mov    rax,QWORD PTR [rip+0xd86a8a]        # 3b11fa8 <vtable for GameCore::Unit::Commands::Manager+0x15258>
-    0x2d8b51e: add    rax,0x10
-    0x2d8b522: mov    QWORD PTR [rbx],rax
-    0x2d8b525: call   1e81890 <GameCore::Unit::Commands::Manager::Uninitialize()@plt>
-    0x2d8b52a: lea    rdi,[rbx+0x38]
-    0x2d8b52e: call   1f9e640 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::UnitCommandTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::UnitCommandTypes> >, true, true>::~rbtree()@plt>
-    0x2d8b533: lea    rdi,[rbx+0x18]
-    0x2d8b537: call   1e4b430 <eastl::vector<GameCore::Unit::Commands::BaseHandler*, eastl::allocator>::~vector()@plt>
-    0x2d8b53c: mov    rdi,rbx
-    0x2d8b53f: add    rsp,0x8
-    0x2d8b543: pop    rbx
-    0x2d8b544: pop    r14
-    0x2d8b546: jmp    1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    0x2d8b54b: mov    r14,rax
-    0x2d8b54e: lea    rdi,[rbx+0x38]
-    0x2d8b552: call   1f9e640 <eastl::rbtree<unsigned int, eastl::pair<unsigned int const, GameCore::UnitCommandTypes>, eastl::less<unsigned int>, eastl::allocator, eastl::use_first<eastl::pair<unsigned int const, GameCore::UnitCommandTypes> >, true, true>::~rbtree()@plt>
-    0x2d8b557: lea    rdi,[rbx+0x18]
-    0x2d8b55b: call   1e4b430 <eastl::vector<GameCore::Unit::Commands::BaseHandler*, eastl::allocator>::~vector()@plt>
-    0x2d8b560: mov    rdi,rbx
-    0x2d8b563: call   1e73730 <GameCore::Game::Component::IInstance::~IInstance()@plt>
-    0x2d8b568: mov    rdi,r14
-    0x2d8b56b: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2d8b570: push   rbx
-    0x2d8b571: mov    rbx,rdi
-    0x2d8b574: call   1f1fbd0 <GameCore::Unit::Commands::Manager::~Manager()@plt>
-    0x2d8b579: mov    rdi,rbx
-    0x2d8b57c: pop    rbx
-    0x2d8b57d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2d8b510);
+// Linux XP2 RVA 0x2d8b400
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+    game.unit_commands_index = game.RegisterComponent(name, std::move(create));
+    game.unit_commands_hash = GameCore::Utilities::MakeHash(name);
 }
 
-// XP2 pending 0x2d8b5e0
-void Manager::RegisterCommands() {
-    /* XP2 assembly
-    0x2d8b5e0: ret
-    */
-    xp2::unimplemented(0x2d8b5e0);
+// Linux XP2 RVA 0x2d8b480
+std::unique_ptr<Manager> Manager::CreateComponent() {
+    return std::make_unique<Manager>();
+}
+
+// Linux XP2 RVA 0x2d8b510
+// Linux XP2 RVA 0x2d8b570
+Manager::~Manager() { Uninitialize(); }
+
+// Linux XP2 RVA 0x2d8b590
+void Manager::Initialize(GameCore::Game::IInstance*) {
+    Uninitialize();
+    handlers.reserve(16);
+    RegisterCommands();
+}
+
+// Linux XP2 RVA 0x2d8b5e0
+void Manager::RegisterCommands() {}
+
+// Linux XP2 RVA 0x2d8bc30
+void Manager::Register(std::unique_ptr<BaseHandler> handler) {
+    if (!handler) throw std::invalid_argument("missing unit command handler");
+    for (std::size_t i = 0; i < handlers.size(); ++i) {
+        if (handlers[i]->GetHash() != handler->GetHash()) continue;
+        handlers[i].reset();
+        handlers[i] = std::move(handler);
+        handlers[i]->Register(static_cast<Simulation::UnitCommands::Int>(i));
+        return;
+    }
+    const auto id = static_cast<Simulation::UnitCommands::Int>(handlers.size());
+    handler->Register(id);
+    handlers.push_back(std::move(handler));
+    ids[handlers.back()->GetHash()] = id;
+}
+
+// Linux XP2 RVA 0x2d8b650
+BaseHandler* Manager::GetHandler(Simulation::UnitCommands::Int id) {
+    return static_cast<Simulation::UnitCommands::Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b680
+const BaseHandler* Manager::GetHandler(Simulation::UnitCommands::Int id) const {
+    return static_cast<Simulation::UnitCommands::Hash>(id) < handlers.size() ? handlers[id].get() : nullptr;
+}
+
+// Linux XP2 RVA 0x2d8b710
+Simulation::UnitCommands::Int Manager::GetHandlerIDFromHash(Simulation::UnitCommands::Hash hash) const {
+    const auto found = ids.find(hash);
+    return found == ids.end() ? -1 : found->second;
+}
+
+// Linux XP2 RVA 0x2d8b6b0
+BaseHandler* Manager::GetHandlerFromHash(Simulation::UnitCommands::Hash hash) {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2d8b6e0
+const BaseHandler* Manager::GetHandlerFromHash(Simulation::UnitCommands::Hash hash) const {
+    const auto id = GetHandlerIDFromHash(hash);
+    return id == -1 ? nullptr : GetHandler(id);
+}
+
+// Linux XP2 RVA 0x2d8b5f0
+void Manager::UnregisterCommands() {
+    for (auto& handler : handlers) handler.reset();
+    handlers.clear();
+    ids.clear();
+}
+
+// Linux XP2 RVA 0x2d8b5c0
+void Manager::Uninitialize() { UnregisterCommands(); }
+
+// Linux XP2 RVA 0x2d8ba30
+bool Manager::MakeRequest(Simulation::UnitCommands::Hash hash, const Simulation::UnitCommands::Values& values, Request& out) const {
+    out.runtime_id = GetHandlerIDFromHash(hash);
+    if (out.runtime_id == -1) return false;
+    const auto* handler = GetHandler(out.runtime_id);
+    return handler && handler->MakeRequest(values, out);
+}
+
+// Linux XP2 RVA 0x2d8ba80
+bool Manager::MakeParameters(Request& out) const {
+    if (out.runtime_id == -1) return false;
+    const auto* handler = GetHandler(out.runtime_id);
+    if (!handler) return false;
+    out.parameters = handler->MakeParameters();
+    return true;
 }
 
 } // namespace GameCore::Unit::Commands

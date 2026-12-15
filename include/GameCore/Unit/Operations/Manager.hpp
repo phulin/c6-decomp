@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include <string>
@@ -262,14 +262,18 @@ struct Worlds {
 
 // Shared portion of Unit::Operations::Manager. The existing per-unit Manager
 // borrows these registrations through Context.
-class Registry : public Components::Component {
+class Registry : public GameCore::Game::Component::IInstance {
 public:
     static const Registry* Get(const Components::Game&);
     static Registry* Edit(Components::Game&);
 
+    static void RegisterComponent(Components::Game&, const char*, Components::Factory);
+    static std::unique_ptr<Registry> CreateComponent(const Definitions&);
+    static std::unique_ptr<Registry> CreateComponent(Definitions&&) = delete;
     explicit Registry(const Definitions&);
+    ~Registry() override;
     Registry(Definitions&&) = delete;
-    void Initialize() override;
+    void Initialize(GameCore::Game::IInstance* = nullptr) override;
     void Uninitialize() override;
     void Reset();
     bool Register(std::unique_ptr<GameCore::Unit::Operations::BaseHandler>);
@@ -289,7 +293,7 @@ public:
     // registry and handler set stable while contexts borrow them.
     // XP2 startup retains IDs for unbound operations. The standalone helper
     // only installs handlers with a world or a supplied implementation.
-    void RegisterXP2(const Worlds& = {});
+    void RegisterXP2(const Worlds& = {}, GameCore::Unit::Upgrade::Manager* upgrades = nullptr);
     void RegisterAvailable(const Worlds& = {});
     void Bind(ops::Context&) const;
     [[nodiscard]] std::size_t SlotCount() const { return handlers.size(); }

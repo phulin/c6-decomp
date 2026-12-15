@@ -22,7 +22,7 @@ public:
     Factory();
     ~Factory() override;
     void Initialize() override;
-    virtual void Initialize(GameCore::Game::IInstance * pkParent);
+    void Initialize(GameCore::Game::IInstance* parent) override;
 private:
     friend void InitializeBehaviorTreeNodeIndices();
     std::array<NODE_TYPE, static_cast<unsigned>(NODE_TYPE::Count)> nodeIndices{};

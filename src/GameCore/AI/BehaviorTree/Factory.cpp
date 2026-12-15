@@ -245,13 +245,11 @@ void Factory::Initialize(GameCore::Game::IInstance * pkParent) {
     loadPrototypes();
 }
 
-// The simulator registry owns a concrete Game::Instance without the native
-// IInstance base. Only initialize the component belonging to that active game.
 void Factory::Initialize() {
-    if (!Context::Globals::GetGame() || &Factory::Get() != this)
+    const auto* game = Context::Globals::GetGame();
+    if (!game || &Factory::Get() != this)
         throw std::logic_error("behavior tree factory belongs to another game");
-    Reset();
-    if (GlobalAi::IsInstanced() && GlobalAi::Get().IsInitialized()) loadPrototypes();
+    Initialize(game->components);
 }
 
 namespace {

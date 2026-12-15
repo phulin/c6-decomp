@@ -31,6 +31,7 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameCore/Game/Calendar/TurnDates.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
@@ -936,14 +937,25 @@ void Initializer::InitializeProcessor() {
 // Linux XP2 RVA 0x26614e0
 void Initializer::InitializeBaseComponents() {
     for (Hash i = 0; i < (components ? components->GetComponentCount() : effects.ComponentCount()); ++i) {
-        if (components) components->EditComponentByIndex(i)->Initialize();
-        else effects.Run(Step::initialize_component, static_cast<Id>(i));
+        if (!components) {
+            effects.Run(Step::initialize_component, static_cast<Id>(i));
+            continue;
+        }
+        auto* component = components->EditComponentByIndex(i);
+        if (auto* instance = dynamic_cast<GameCore::Game::Component::IInstance*>(component))
+            instance->Initialize(components);
+        else component->Initialize();
     }
 }
 
 // Linux XP2 RVA 0x2d77d80
 void Initializer::InitializeComponents() {
     InitializeBaseComponents();
+    if (components) {
+        if (!commands) commands = dynamic_cast<GameCore::XP2::Unit::Commands::Manager*>(
+            GameCore::Unit::Commands::Manager::Edit(*components));
+        if (!operations) operations = UnitOperations::Registry::Edit(*components);
+    }
     effects.Run(Step::register_xp2_commands);
     auto* city_registry = city_commands;
     if (!city_registry && components) city_registry = GameCore::City::Commands::Manager::Edit(*components);
@@ -955,8 +967,9 @@ void Initializer::InitializeComponents() {
         CityBuildOperation::RegisterXP2(*city_ops);
     }
     if (operations) {
-        if (operation_worlds) operations->RegisterXP2(*operation_worlds);
-        else operations->RegisterXP2();
+        auto* upgrades = components ? GameCore::Unit::Upgrade::Manager::Edit(*components) : nullptr;
+        if (operation_worlds) operations->RegisterXP2(*operation_worlds, upgrades);
+        else operations->RegisterXP2({}, upgrades);
     }
     if (commands) commands->RegisterXP2Upgrade();
 }

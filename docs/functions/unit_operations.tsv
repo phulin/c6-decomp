@@ -29,7 +29,9 @@ rva	implementation	test	status	limits
 0x2da1050	Simulation::SkipTurn::Operations::GetAt	tests/GameCore/Unit/Operations/Manager.cpp queue	implemented	-
 0x2da1260	Simulation::UnitOperations::Registry::Get	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
 0x2da1280	Simulation::UnitOperations::Registry::Edit	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game supplied explicitly. Absent or incompatible components return null.
-0x2da13b0	Simulation::UnitOperations::Registry::Initialize	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Loaded definition count. Logging omitted.
+0x2da12a0	Simulation::UnitOperations::Registry::RegisterComponent	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Game-scoped slot and identifier hash. Supplied factory runs in CreateComponents.
+0x2da1320	Simulation::UnitOperations::Registry::CreateComponent	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Shared manager storage borrows operation definitions in collection order. Per-unit queue views remain separate.
+0x2da13b0	Simulation::UnitOperations::Registry::Initialize	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Call at 0x2da13bf uses slot +0x18, relocation 0x3aff898 to Uninitialize. Resize to the supplied definition count. Logging omitted.
 0x2da1450	Simulation::UnitOperations::Registry::Uninitialize	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
 0x2da14b0	Simulation::UnitOperations::Registry::Reset	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
 0x2da14c0	Simulation::UnitOperations::Registry::Register	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Takes ownership on success and rejection. Logging omitted.
@@ -49,6 +51,8 @@ rva	implementation	test	status	limits
 0x2da2ce0	Simulation::UnitOperations::Registry::GetTimeToComplete	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	Requires registered index and corresponding time override.
 0x2da2e10	Simulation::UnitOperations::Registry::Registry	tests/GameCore/Unit/Upgrade/Manager.cpp registered_managers	implemented	Definition table supplied by the host. Per-unit queues bind separately.
 0x2da3220	GameCore::Definition::UnitOperation::IsHoldCycling	tests/GameCore/Unit/Operations/Manager.cpp definitions	implemented	-
+0x2da3230	Simulation::UnitOperations::Registry::~Registry	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	RAII storage releases any remaining handlers. XP2 normally unregisters them during game shutdown.
+0x2da3260	Simulation::UnitOperations::Registry::~Registry	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	Virtual deletion through the game component interface.
 0x2da4240	GameCore::Unit::Operations::MoveTo::Register	tests/GameCore/Unit/Operations/Manager.cpp registration	implemented	-
 0x2da4270	GameCore::Unit::Operations::MoveTo::Create	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-
 0x2da42b0	GameCore::Unit::Operations::MoveTo::GetOperationType	tests/GameCore/Unit/Operations/Manager.cpp requests	implemented	-

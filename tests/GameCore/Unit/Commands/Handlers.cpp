@@ -48,6 +48,24 @@ struct Probe : GameCore::Unit::Commands::BaseHandler {
 };
 
 void registration() {
+    using Base = GameCore::Unit::Commands::Manager;
+    using Expansion = GameCore::XP2::Unit::Commands::Manager;
+    std::vector<Hash> destroyed;
+    for (bool xp2 : {false, true}) {
+        std::unique_ptr<Base> owned;
+        if (xp2) owned = Expansion::CreateComponent();
+        else owned = Base::CreateComponent();
+        check(!owned->GetHandler(0) && !owned->parent && owned->active, "fresh command component");
+        owned->Initialize();
+        check(owned->GetHandlerIDFromHash(upgrade) == (xp2 ? 15 : -1),
+              "virtual registration distinguishes base from XP2");
+        for (Hash hash : {42u, 43u}) {
+            auto probe = std::make_unique<Probe>(hash);
+            probe->destroyed = [&, hash] { destroyed.push_back(hash); };
+            owned->Register(std::move(probe));
+        }
+    }
+    check(destroyed == std::vector<Hash>{42, 43, 42, 43}, "virtual destruction releases handlers in order");
     GameCore::Unit::Commands::Command cmd;
     GameCore::Unit::Commands::Request request;
     check(cmd.runtime_id == -1 && !cmd.parameters && !cmd.flags &&
@@ -852,8 +870,3 @@ int main() {
 
 // XP2 test 0x2140310 Request::Request
 // XP2 test 0x21403b0 Request::Request
-
-
-// XP2 test 0x2d7be40 Manager::CreateComponent
-// XP2 test 0x2d7beb0 Manager::Manager
-// XP2 test 0x2d7c030 Manager::~Manager

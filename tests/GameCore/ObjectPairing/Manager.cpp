@@ -76,9 +76,9 @@ void test_pairing() {
     Components::Context context;
     Components::Game game{context, {}};
     pairs.Initialize(&game);
-    check(pairs.game == &game && pairs.GetParent(a) == base, "attach without resetting pairs");
+    check(pairs.parent == &game && pairs.GetParent(a) == base, "attach without resetting pairs");
     pairs.Initialize(nullptr);
-    check(!pairs.game && pairs.GetParent(b) == base, "null parent clears binding only");
+    check(!pairs.parent && pairs.GetParent(b) == base, "null parent clears binding only");
     pairs.DoTurn();
     check(!pairs.MoveChild(base, b) && pairs.MoveChild(other, b) && pairs.GetChildren(base) == std::vector{a}
           && pairs.GetParent(b) == other && !pairs.RemoveChild(base, b), "move by full key");
@@ -92,7 +92,7 @@ void test_pairing() {
     pairs.AddChild(base, a);
     Components::Component& component = pairs;
     component.Uninitialize();
-    check(pairs.resets == 2 && pairs.game == &game && !pairs.GetNumChildren(base) &&
+    check(pairs.resets == 2 && pairs.parent == &game && !pairs.GetNumChildren(base) &&
           pairs.GetParent(a) == invalid && reports.size() == 6,
           "shutdown dispatches virtual reset without removal events or detaching the game");
 }
@@ -214,9 +214,5 @@ int main() {
     }
 }
 
-// XP2 test 0x2696480 Manager::RegisterComponent
-// XP2 test 0x2696500 Manager::CreateComponent
-// XP2 test 0x26966e0 Manager::~Manager
-// XP2 test 0x2696720 Manager::~Manager
 // XP2 test 0x26967a0 Manager::GetInstance
 // XP2 test 0x2696df0 Manager::toString

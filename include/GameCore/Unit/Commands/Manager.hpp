@@ -1,32 +1,52 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 
-#include <EASTL/map.h>
-#include <EASTL/vector.h>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <vector>
+
+namespace Simulation::UnitCommands { struct Actor; struct Values; }
 
 namespace GameCore::Unit::Commands {
 
 class Manager : public GameCore::Game::Component::IInstance {
 public:
-    // XP2 declaration 0x2d8b400
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2d8b480
-    static GameCore::Unit::Commands::Manager * CreateComponent();
-    // XP2 declaration 0x2d8b510
-    // XP2 declaration 0x2d8b570
-    virtual ~Manager();
-    // XP2 declaration 0x2d8b5e0
-    virtual void RegisterCommands();
-private:
-    using HandlerArray = eastl::vector<BaseHandler*>;
-    using HandlerMap = eastl::map<unsigned int, GameCore::UnitCommandTypes>;
+    static const Manager* Get(const Simulation::Components::Game&);
+    static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
+    Manager();
+    ~Manager() override;
 
-    unsigned int ms_uiComponentIndex;
-    unsigned int ms_uiComponentID;
-    HandlerArray m_aHandlers;  // 0x18
-    HandlerMap m_kHandlerMap;  // 0x38
+    void Initialize(GameCore::Game::IInstance* = nullptr) override;
+    void Uninitialize() override;
+    virtual void Reset();
+    virtual void RegisterCommands();
+    virtual void UnregisterCommands();
+    virtual void Register(std::unique_ptr<BaseHandler>);
+    virtual BaseHandler* GetHandler(std::int32_t);
+    virtual const BaseHandler* GetHandler(std::int32_t) const;
+    virtual std::int32_t GetHandlerIDFromHash(std::uint32_t) const;
+    virtual BaseHandler* GetHandlerFromHash(std::uint32_t);
+    virtual const BaseHandler* GetHandlerFromHash(std::uint32_t) const;
+    virtual bool MakeRequest(std::uint32_t, const Simulation::UnitCommands::Values&, Request&) const;
+    virtual bool MakeParameters(Request&) const;
+    virtual bool CanStart(const Simulation::UnitCommands::Actor&, const Command&, bool preview = false,
+                          Simulation::UnitCommands::Values* = nullptr);
+    virtual bool GetResults(const Simulation::UnitCommands::Actor&, const Command&, bool preview = false,
+                            Simulation::UnitCommands::Values* = nullptr);
+    virtual void Start(Simulation::UnitCommands::Actor&, const Request&);
+    virtual void Execute(Simulation::UnitCommands::Actor&, const Request&);
+    virtual bool HoldCycling(const Simulation::UnitCommands::Actor&);
+
+    // Missing definitions remain registered, but cannot hold cycling.
+    std::map<std::uint32_t, bool> hold_cycling{};
+
+private:
+    std::vector<std::unique_ptr<BaseHandler>> handlers;
+    std::map<std::uint32_t, std::int32_t> ids;
 };
 
 } // namespace GameCore::Unit::Commands

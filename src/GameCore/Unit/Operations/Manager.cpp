@@ -37,6 +37,21 @@
 
 namespace Simulation::UnitOperations {
 
+// Linux XP2 RVA 0x2da12a0
+void Registry::RegisterComponent(Components::Game& game, const char* name, Components::Factory create) {
+    game.unit_operations_index = game.RegisterComponent(name, std::move(create));
+    game.unit_operations_hash = GameCore::Utilities::MakeHash(name);
+}
+
+// Linux XP2 RVA 0x2da1320
+std::unique_ptr<Registry> Registry::CreateComponent(const Definitions& rows) {
+    return std::make_unique<Registry>(rows);
+}
+
+// Linux XP2 RVA 0x2da3230
+// Linux XP2 RVA 0x2da3260
+Registry::~Registry() = default;
+
 // Linux XP2 RVA 0x2da2e10
 Registry::Registry(const Definitions& rows) : definitions(rows) {}
 
@@ -133,8 +148,8 @@ void Disabled::SetOperationDisabled(Id value, bool disabled) {
 }
 
 // Linux XP2 RVA 0x2da13b0
-void Registry::Initialize() {
-    Reset();
+void Registry::Initialize(GameCore::Game::IInstance*) {
+    Uninitialize();
     handlers.resize(definitions.size());
 }
 
@@ -256,6 +271,7 @@ struct RegistrationPass {
     Registry& registry;
     const Worlds& worlds;
     bool retain_unbound;
+    GameCore::Unit::Upgrade::Manager* upgrades = nullptr;
 
     void external(Hash hash, bool replacement = false) const {
         auto handler = worlds.factory ? worlds.factory(hash, replacement) : nullptr;
@@ -325,6 +341,8 @@ void RegistrationPass::run() const {
     GameCore::Unit::Operations::SkipTurn::Register(registry);
     GameCore::Unit::Operations::Sleep::Register(registry);
     if (worlds.upgrades) GameCore::Unit::Operations::Upgrade::Register(registry, worlds.upgrades);
+    else if (upgrades)
+        GameCore::Unit::Operations::Upgrade::Register(registry, [manager = upgrades](Id) -> auto& { return *manager; });
     else external(GameCore::Unit::Operations::Upgrade::GetOperationHash());
     bind<GameCore::Unit::Operations::Fortify>(worlds.rest);
     bind<GameCore::Unit::Operations::RestRepair>(worlds.rest);
@@ -367,8 +385,8 @@ void RegistrationPass::run() const {
 
 } // namespace
 
-void Registry::RegisterXP2(const Worlds& worlds) {
-    RegistrationPass{*this, worlds, true}.run();
+void Registry::RegisterXP2(const Worlds& worlds, GameCore::Unit::Upgrade::Manager* upgrades) {
+    RegistrationPass{*this, worlds, true, upgrades}.run();
 }
 
 void Registry::RegisterAvailable(const Worlds& worlds) {

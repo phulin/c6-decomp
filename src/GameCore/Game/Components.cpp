@@ -39,6 +39,10 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "GameCore/Unit/Upgrade/Manager.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Rules/Buildings/Functions.hpp"
 #include "GameCore/Rules/Civics/Functions.hpp"
 #include "GameCore/Rules/Civilizations/Functions.hpp"
@@ -659,14 +663,20 @@ void Instance::RegisterComponents() {
             GameCore::Barbarian::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitManager")
             GameCore::Unit::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "UnitCommands")
-            unit_commands_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
+        else if (std::string_view{name} == "ObjectPairing") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::ObjectPairing::Manager::CreateComponent;
+            GameCore::ObjectPairing::Manager::RegisterComponent(*this, name, std::move(create));
+        }
+        else if (std::string_view{name} == "UnitCommands") {
+            auto create = resolve(Simulation::Components::Group::game, name);
+            if (!create) create = &GameCore::XP2::Unit::Commands::Manager::CreateComponent;
+            GameCore::Unit::Commands::Manager::RegisterComponent(*this, name, std::move(create));
+        }
         else if (std::string_view{name} == "UnitOperations")
-            unit_operations_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
-        else if (std::string_view{name} == "ObjectPairing")
-            pairing_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
+            Simulation::UnitOperations::Registry::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "UnitUpgrade")
-            unit_upgrade_index = RegisterComponent(name, resolve(Simulation::Components::Group::game, name));
+            GameCore::Unit::Upgrade::Manager::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GameArchaeology")
             Simulation::Components::GameArchaeologyComponent::RegisterComponent(*this, name, resolve(Simulation::Components::Group::game, name));
         else if (std::string_view{name} == "GreatPeople")

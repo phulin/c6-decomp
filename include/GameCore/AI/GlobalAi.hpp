@@ -180,14 +180,12 @@ public:
     // XP2 declaration 0x20fb190
     static GameCore::AgendaTypes GetHistoricalAgenda(const GameCore::Player::Instance * player);
     static const GameCore::AI::GlobalAi & Get();
-    // XP2 declaration 0x20fb210
     static const GameCore::AI::GlobalAi & Get(const GameCore::Game::IInstance * pkGame);
     // XP2 declaration 0x20fb220
     static GameCore::AI::GlobalAi & Edit();
     // XP2 declaration 0x20fb230
     static GameCore::AI::GlobalAi & Edit(GameCore::Game::IInstance * pkGame);
     static bool IsInstanced();
-    // XP2 declaration 0x20fb260
     static bool IsInstanced(const GameCore::Game::IInstance * pkGame);
     // XP2 declaration 0x2118e40
     // DWARF: const Types::Vector<Types::Vector<GameCore::AI::ModifierAnalyzer, Types::LinearAlloc::Default<1, 0> >, Types::LinearAlloc::Default<1, 0> > & GetGovernorModifierAnalyzers() const;

@@ -507,6 +507,9 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     def.BehaviorTreeName = "Free Cities Assault";
     Simulation::Test::BehaviorTreeGame activeGame(&GameCore::Context::Globals::GetGame()->GetGlobalAi());
     auto& factory = BT::Factory::Edit();
+    check(!GameCore::AI::GlobalAi::IsInstanced(nullptr) &&
+          GameCore::AI::GlobalAi::IsInstanced(&activeGame.components) &&
+          &GameCore::AI::GlobalAi::Get(&activeGame.components) == activeGame.game.global_ai);
     BT::BehaviorTree::InitializeUpdateFunctions();
 
     world.config.slots[0].status = 1;
@@ -544,6 +547,8 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     {
         Simulation::Test::BehaviorTreeGame separate;
         check(&BT::Factory::Get() != &factory);
+        check(!GameCore::AI::GlobalAi::IsInstanced(&separate.components) &&
+              !GameCore::AI::GlobalAi::IsInstanced(&activeGame.components));
         BT::Factory::Edit().Initialize();
         check(!trees.CreateBehaviorTree(def.BehaviorTreeName, "other", nullptr, nullptr));
         bool rejected = false;

@@ -427,8 +427,10 @@ struct Game : GameCore::Game::IInstance {
     Hash free_cities_index = UINT32_MAX, free_cities_hash = 0;
     Hash stats_index = UINT32_MAX;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
-    Hash pairing_index = UINT32_MAX, unit_upgrade_index = UINT32_MAX;
-    Hash unit_commands_index = UINT32_MAX, unit_operations_index = UINT32_MAX;
+    Hash pairing_index = UINT32_MAX, pairing_hash = 0;
+    Hash unit_commands_index = UINT32_MAX, unit_commands_hash = 0;
+    Hash unit_operations_index = UINT32_MAX, unit_operations_hash = 0;
+    Hash unit_upgrade_index = UINT32_MAX, unit_upgrade_hash = 0;
     Hash unit_manager_index = UINT32_MAX, unit_manager_hash = 0;
     Hash archaeology_index = UINT32_MAX, archaeology_hash = 0;
     Hash great_people_index = UINT32_MAX, great_people_hash = 0;

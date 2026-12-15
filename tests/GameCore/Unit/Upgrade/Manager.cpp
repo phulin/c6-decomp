@@ -12,6 +12,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/City/Operations/XP2/Build.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"
 #include "GameCore/Player/Bonuses.hpp"
@@ -727,36 +728,72 @@ void prices() {
 void registered_managers() {
     Fixture f;
     Components::Context context;
-    UnitOperations::Definitions rows{{{ops::skip_hash}}};
-    using Commands = GameCore::XP2::Unit::Commands::Manager;
+    using Commands = GameCore::Unit::Commands::Manager;
+    using Expansion = GameCore::XP2::Unit::Commands::Manager;
     using Operations = UnitOperations::Registry;
+    using Operation = GameCore::Unit::Operations::Upgrade;
+    using Upgrades = GameCore::Unit::Upgrade::Manager;
+    const auto hash = Operation::GetOperationHash();
+    const UnitOperations::Definitions rows({{hash}, {0x77777777}, {ops::skip_hash}, {ops::move_to_hash}});
     GameCore::XP2::Game::Instance game{context, [&](Components::Group, std::string_view name) -> Components::Factory {
-        if (name == "ObjectPairing") return [] { return std::make_unique<GameCore::ObjectPairing::Manager>(); };
-        if (name == "UnitCommands") return [] { return std::make_unique<Commands>(); };
-        if (name == "UnitOperations") return [&] { return std::make_unique<Operations>(rows); };
-        if (name == "UnitUpgrade") return [&] { return std::make_unique<GameCore::Unit::Upgrade::Manager>(f.manager); };
+        if (name == "ObjectPairing" || name == "UnitCommands") return {};
+        if (name == "UnitOperations") return [&] { return Operations::CreateComponent(rows); };
+        if (name == "UnitUpgrade") return [&] {
+            return Upgrades::CreateComponent(f.lifetime, f.training, f.live, f.climate, f, f, f.manager.experience);
+        };
         return [] { return std::make_unique<Components::Component>(); };
     }};
     game.RegisterComponents();
+    using GameCore::Utilities::MakeHash;
+    check(game.pairing_index == 2 && game.unit_commands_index == 3 && game.unit_operations_index == 4 &&
+          game.unit_upgrade_index == 5 && game.pairing_hash == MakeHash("ObjectPairing") &&
+          game.unit_commands_hash == MakeHash("UnitCommands") && game.unit_operations_hash == MakeHash("UnitOperations") &&
+          game.unit_upgrade_hash == MakeHash("UnitUpgrade"), "XP2 component slots and names");
     check(!GameCore::ObjectPairing::Manager::Get(game) && !Commands::Edit(game) && !Operations::Get(game) &&
           !GameCore::Unit::Upgrade::Manager::Edit(game), "registration alone creates no live managers");
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* pairs = GameCore::ObjectPairing::Manager::Edit(game);
-    auto* commands = Commands::Edit(game);
+    auto* commands = dynamic_cast<Expansion*>(Commands::Edit(game));
     auto* operations = Operations::Edit(game);
     auto* upgrades = GameCore::Unit::Upgrade::Manager::Edit(game);
     check(pairs && pairs == GameCore::ObjectPairing::Manager::Get(game) && commands && commands == Commands::Get(game) &&
           operations && operations == Operations::Get(game) && upgrades && upgrades == GameCore::Unit::Upgrade::Manager::Get(game),
           "read and write access share the four registered components");
-    check(pairs->archive_id == 0x11ffff && !pairs->game && !pairs->GetNumChildren({0, 1, 1}) &&
+    check(pairs->archive_id == 0x11ffff && !pairs->parent && !upgrades->parent && !pairs->GetNumChildren({0, 1, 1}) &&
           !commands->GetHandler(0) && !operations->SlotCount() &&
           operations->GetHandlerIDFromHash(ops::skip_hash) == -1, "fresh managers before initialization");
     f.game.components = &game;
-    upgrades->Initialize();
-    operations->Initialize();
-    check(GameCore::Unit::Upgrade::Manager::Get(game)->game == &game && &upgrades->live == &f.live &&
-          Operations::Get(game)->SlotCount() == 1, "live ownership and definition count");
+    unsigned replacements = 0;
+    commands->factory = [&](Hash key, bool xp2) -> std::unique_ptr<GameCore::Unit::Commands::BaseHandler> {
+        if (key == UnitCommands::upgrade && xp2) {
+            check(commands->GetHandlerIDFromHash(key) == 15 &&
+                  dynamic_cast<GameCore::Unit::Commands::Upgrade*>(commands->GetHandler(15)) &&
+                  !dynamic_cast<GameCore::Unit::Commands::XP2::Upgrade*>(commands->GetHandler(15)) &&
+                  operations->GetHandlerIDFromHash(ops::skip_hash) == 2, "operation pass precedes replacement");
+            ++replacements;
+        }
+        return nullptr;
+    };
+    f.game.InitializeComponents();
+    check(pairs->parent == &game && upgrades->parent == &game && &upgrades->live == &f.live &&
+          f.game.operations == operations && f.game.commands == commands, "borrow the game-owned managers");
+    check(replacements == 1 && commands->GetHandlerIDFromHash(UnitCommands::upgrade) == 15 &&
+          dynamic_cast<GameCore::Unit::Commands::XP2::Upgrade*>(commands->GetHandler(15)),
+          "XP2 replaces the base Upgrade command in place");
+    auto* upgrade = dynamic_cast<Operation*>(operations->GetHandler(0));
+    check(operations->SlotCount() == 4 && operations->GetHandlerIDFromHash(hash) == 0 &&
+          upgrade && &upgrade->resolve(0) == upgrades && !operations->GetHandler(1) &&
+          dynamic_cast<GameCore::Unit::Operations::SkipTurn*>(operations->GetHandler(2)) &&
+          operations->GetHandlerIDFromHash(ops::move_to_hash) == 3, "definition IDs and live Upgrade operation");
+    const UnitOperations::Worlds worlds{.upgrades = [&](Id) -> Upgrades& { return f.manager; }};
+    f.game.operation_worlds = &worlds;
+    game.UninitializeComponents();
+    check(!commands->GetHandler(0) && operations->SlotCount() == 0, "teardown clears game registries");
+    f.game.InitializeComponents();
+    upgrade = dynamic_cast<Operation*>(operations->GetHandler(0));
+    check(replacements == 2 && upgrade && &upgrade->resolve(0) == &f.manager,
+          "supplied operation world takes precedence on reinitialization");
 }
 
 void lifecycle_and_discounts() {
@@ -766,14 +803,14 @@ void lifecycle_and_discounts() {
     Components::Context context;
     Components::Game game{context, {}};
     manager.Reset();
-    check(!manager.game, "reset before attachment");
+    check(!manager.parent, "reset before attachment");
     manager.Initialize(&game);
     manager.Initialize(nullptr);
     manager.Uninitialize();
-    check(manager.game == &game, "null initialization and no-op teardown retain game");
+    check(manager.parent == &game, "null initialization and no-op teardown retain game");
     unit.veteran.discount = 2;
     manager.Reset();
-    check(manager.game == &game && unit.veteran.discount == 2, "reset preserves live owner");
+    check(manager.parent == &game && unit.veteran.discount == 2, "reset preserves live owner");
     unit.veteran.discount = 0;
 
     Simulation::Test::GrantAmountFixture live{f};
@@ -1347,9 +1384,5 @@ int main() {
 
 // XP2 test 0x2db9390 Upgrade::~Upgrade
 
-// XP2 test 0x2c48a60 Manager::RegisterComponent
-// XP2 test 0x2c48ae0 Manager::CreateComponent
 // XP2 test 0x2c48b60 Manager::GetParent
 // XP2 test 0x2c48b70 Manager::EditParent
-// XP2 test 0x2c49660 Manager::Manager
-// XP2 test 0x2c496c0 Manager::~Manager

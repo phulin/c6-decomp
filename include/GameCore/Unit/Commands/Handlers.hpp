@@ -4,7 +4,7 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Unit/Commands/Manager.hpp"
 
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
@@ -178,15 +178,12 @@ public:
 
 namespace GameCore::XP2::Unit::Commands {
 
-struct Manager : public Simulation::Components::Component {
-    static const Manager* Get(const Simulation::Components::Game&);
-    static Manager* Edit(Simulation::Components::Game&);
+struct Manager : public GameCore::Unit::Commands::Manager {
+    static std::unique_ptr<Manager> CreateComponent();
     Manager();
-    void Reset();
+    ~Manager() override;
+    void RegisterCommands() override;
 
-    // Loaded UnitCommands entries indexed by type hash. Absent definitions
-    // remain registered, but cannot hold cycling.
-    std::map<Simulation::UnitCommands::Hash, bool> hold_cycling{};
     // Optional factory for external commands. The second argument marks
     // an expansion-specific replacement or addition.
     std::function<std::unique_ptr<GameCore::Unit::Commands::BaseHandler>(Simulation::UnitCommands::Hash, bool)> factory{};
@@ -205,42 +202,15 @@ struct Manager : public Simulation::Components::Component {
         Simulation::UnitCommands::HeroCommands* heroes = nullptr;
     } worlds;
 
-    void Initialize() override;
-    void Uninitialize() override;
-    void RegisterCommands();
     void Bind(Simulation::ClanEntry&, std::function<Simulation::UnitCommands::Actor(Simulation::TurnUnit&)> resolve);
     void RegisterUpgrade();
     void RegisterXP2Upgrade();
     void RegisterRaidClan();
     void RegisterDisperseClan();
-    void UnregisterCommands();
-    void Register(std::unique_ptr<GameCore::Unit::Commands::BaseHandler>);
-    GameCore::Unit::Commands::BaseHandler* GetHandler(Simulation::UnitCommands::Int);
-    const GameCore::Unit::Commands::BaseHandler* GetHandler(Simulation::UnitCommands::Int) const;
-    Simulation::UnitCommands::Int GetHandlerIDFromHash(Simulation::UnitCommands::Hash) const;
-    GameCore::Unit::Commands::BaseHandler* GetHandlerFromHash(Simulation::UnitCommands::Hash);
-    const GameCore::Unit::Commands::BaseHandler* GetHandlerFromHash(Simulation::UnitCommands::Hash) const;
-    bool MakeRequest(Simulation::UnitCommands::Hash, const Simulation::UnitCommands::Values&, GameCore::Unit::Commands::Request&) const;
-    bool MakeParameters(GameCore::Unit::Commands::Request&) const;
-    bool CanStart(const Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&, bool preview = false, Simulation::UnitCommands::Values* = nullptr);
-    bool GetResults(const Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Command&, bool preview = false, Simulation::UnitCommands::Values* = nullptr);
-    void Start(Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Request&);
-    void Execute(Simulation::UnitCommands::Actor&, const GameCore::Unit::Commands::Request&);
-    bool HoldCycling(const Simulation::UnitCommands::Actor&);
 
 private:
-    std::vector<std::unique_ptr<GameCore::Unit::Commands::BaseHandler>> handlers{};
-    std::map<Simulation::UnitCommands::Hash, Simulation::UnitCommands::Int> ids{};
     bool RegisterBound(Simulation::UnitCommands::Hash, bool expansion);
     void RegisterExternal(Simulation::UnitCommands::Hash, bool expansion = false);
-
-public:
-    // XP2 declaration 0x2d7be40
-    static GameCore::XP2::Unit::Commands::Manager * CreateComponent();
-    // XP2 declaration 0x2d7beb0
-    static void Construct();
-    // XP2 declaration 0x2d7c030
-    void Destruct();
 };
 
 } // namespace GameCore::XP2::Unit::Commands

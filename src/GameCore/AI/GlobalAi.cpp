@@ -3836,15 +3836,12 @@ const GameCore::AI::GlobalAi & GlobalAi::Get() {
     return game->GetGlobalAi();
 }
 
-// XP2 pending 0x20fb210
-const GameCore::AI::GlobalAi & GlobalAi::Get(const GameCore::Game::IInstance * pkGame) {
-    /* XP2 assembly
-    0x20fb210: push   rax
-    0x20fb211: call   1fb28e0 <GameCore::Game::Instance::GetGlobalAi() const@plt>
-    0x20fb216: pop    rcx
-    0x20fb217: ret
-    */
-    ::xp2::unimplemented(0x20fb210);
+// Linux XP2 RVA 0x20fb210
+const GameCore::AI::GlobalAi& GlobalAi::Get(const GameCore::Game::IInstance* parent) {
+    const auto* game = Context::Globals::GetGame();
+    if (!parent || !game || game->components != parent || !game->HasGlobalAi())
+        throw std::logic_error("missing global AI for game");
+    return game->GetGlobalAi();
 }
 
 // XP2 pending 0x20fb220
@@ -3877,16 +3874,10 @@ bool GlobalAi::IsInstanced() {
     return game && game->HasGlobalAi();
 }
 
-// XP2 pending 0x20fb260
-bool GlobalAi::IsInstanced(const GameCore::Game::IInstance * pkGame) {
-    /* XP2 assembly
-    0x20fb260: test   rdi,rdi
-    0x20fb263: je     20fb26a
-    0x20fb265: jmp    1ec82a0 <GameCore::Game::Instance::HasGlobalAi() const@plt>
-    0x20fb26a: xor    eax,eax
-    0x20fb26c: ret
-    */
-    ::xp2::unimplemented(0x20fb260);
+// Linux XP2 RVA 0x20fb260
+bool GlobalAi::IsInstanced(const GameCore::Game::IInstance* parent) {
+    const auto* game = Context::Globals::GetGame();
+    return parent && game && game->components == parent && game->HasGlobalAi();
 }
 
 // XP2 pending 0x2118e40

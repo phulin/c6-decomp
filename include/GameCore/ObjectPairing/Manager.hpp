@@ -3,7 +3,7 @@
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
-#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/Component/IInstance.hpp"
 
 #include "GameCore/Player/Processor.hpp"
 
@@ -23,19 +23,20 @@ struct DistrictWork;
 namespace GameCore::ObjectPairing {
 
 // The same player component key is also used for notification targets.
-struct Manager : public Simulation::Components::Component {
+struct Manager : public GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static std::unique_ptr<Manager> CreateComponent();
     Manager();
+    ~Manager() override;
     const std::uint64_t archive_id = Key{-1, 17, 0}.GetBits();
 
     using Key = GameCore::Player::ComponentID;
     static constexpr Key invalid{-1, 0, UINT32_MAX};
     enum Event : std::uint32_t { added = 0x9442ce92, removed = 0x67872549 };
     std::function<void(Event subtype, Key parent, Key child)> report{};
-    Simulation::Components::Game* game = nullptr;
-    using Simulation::Components::Component::Initialize;
-    void Initialize(Simulation::Components::Game*);
+    void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;
     virtual void Reset();
     void DoTurn() noexcept;
@@ -51,13 +52,6 @@ private:
     std::map<std::uint64_t, Key> parents;
 
 public:
-    // XP2 declaration 0x2696480
-    static void RegisterComponent(const char * pszComponentID, GameCore::Game::CreateComponentFunc kFunc);
-    // XP2 declaration 0x2696500
-    static GameCore::ObjectPairing::Manager * CreateComponent();
-    // XP2 declaration 0x26966e0
-    // XP2 declaration 0x2696720
-    void Destruct();
     // XP2 declaration 0x26967a0
     static GameCore::ObjectPairing::Manager & GetInstance();
     // XP2 declaration 0x2696df0
