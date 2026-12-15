@@ -836,7 +836,9 @@ void Manager::PropagateVisibilityChanges(Simulation::Visibility::Id player, Simu
     if (effects.report_block) effects.report_block(plot_event, true);
     if (mask & 1) {
         send(plot_event, state);
-        if (map->fallout && map->fallout->HasFallout(index))
+        const auto* fallout = game_.components ? GameCore::Game::Fallout::Manager::Get(*game_.components) : nullptr;
+        if (!fallout) fallout = map->fallout;
+        if (fallout && fallout->HasFallout(index))
             send(0x8cbda9f3, state == Simulation::Visibility::State::visible ? Simulation::Visibility::State::visible : Simulation::Visibility::State::unknown);
     }
     if ((mask & 2) && tile.feature != -1) {
@@ -853,8 +855,10 @@ void Manager::PropagateVisibilityChanges(Simulation::Visibility::Id player, Simu
         if (tile.GetImprovementType() != -1) send(0xf391d7b3, state);
         const auto* routes = map->GetRouteBuilder();
         if (routes && routes->map.routes.at(index).GetRouteType() != -1) send(0x33d8725a, state);
-        if (map->parks) {
-            if (const auto* park = map->parks->GetAtLocation(location))
+        const auto* parks = game_.components ? GameCore::Game::NationalParks::Get(*game_.components) : nullptr;
+        if (!parks) parks = map->parks;
+        if (parks) {
+            if (const auto* park = parks->GetAtLocation(location))
                 send(0xd5243371, state, park->GetID());
         }
     }

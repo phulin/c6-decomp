@@ -1,0 +1,15 @@
+rva	implementation	test	status	limits
+0x295ea00	Serialization::operator<< ArchaeologicalRecord	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	ArtifactType is an int. Both player eras use active Era definition hashes.
+0x295ea70	Serialization::operator>> ArchaeologicalRecord	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 2 only. Unresolved era hashes map to -1.
+0x295eae0	Serialization::operator<< Archaeology	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 2 list followed by land and sea flags. Generation scratch state is outside this record.
+0x295eb40	Serialization::operator>> Archaeology	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 2 only. Requires an active Era repository for nonempty records.
+0x29a7ff0	Serialization::operator<< Fallout::Instance	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 4, signed remaining turns and one byte for work prevention.
+0x29a8030	Serialization::operator>> Fallout::Instance	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 4 only.
+0x29a8070	Serialization::operator<< Fallout::NuclearReactors	tests/Serialization/GameStream.cpp plot_records	implemented	Version 4 plot, owner, age and last accident turn. Synthetic reactor evidence only.
+0x29a80d0	Serialization::operator>> Fallout::NuclearReactors	tests/Serialization/GameStream.cpp plot_records	implemented	Version 4 only. Synthetic reactor evidence only.
+0x29a8130	Serialization::operator<< Fallout::Manager	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Plot and reactor vectors precede the damage override. Checkpoint has no reactors.
+0x29a8190	Serialization::operator>> Fallout::Manager	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 4 only. Replaces rows after complete input without firing gameplay reports.
+0x2a048f0	Serialization::operator<< ParkData	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 1 founder, turn, ordered tile indices and byte-counted park name.
+0x2a04950	Serialization::operator>> ParkData	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 1 only. Uses the existing EASTL plot list and String::Basic name.
+0x2a049b0	Serialization::operator<< NationalParks	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 1 list. Seven archived parks including a multibyte name.
+0x2a049f0	Serialization::operator>> NationalParks	tests/Serialization/GameStream.cpp plot_records, archived_plot_records	implemented	Version 1 only. Requires nonempty parks with valid builder indices. Refreshes simulator tile flags without gameplay events.

@@ -25,6 +25,10 @@
 #include "GameCore/Game/History/Stream.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Stats.hpp"
+#include "GameCore/Game/Archaeology.hpp"
+#include "GameCore/Game/Fallout/Manager.hpp"
+#include "GameCore/Unit/RockBand.hpp"
+#include "Serialization/GamePlotStream.hpp"
 #include "Serialization/GameStatsErasStream.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
@@ -252,6 +256,24 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
                     out << *live;
                     return;
                 }
+            } else if (record == national_parks) {
+                if (auto* live = GameCore::Game::NationalParks::Get(*game.components)) {
+                    Serialization::OStream bytes{out, {}, {}};
+                    bytes << *live;
+                    return;
+                }
+            } else if (record == archaeology) {
+                if (auto* live = GameCore::Game::Archaeology::Get(*game.components)) {
+                    Serialization::OStream bytes{out, {}, {}};
+                    bytes << *live;
+                    return;
+                }
+            } else if (record == fallout) {
+                if (auto* live = GameCore::Game::Fallout::Manager::Get(*game.components)) {
+                    Serialization::OStream bytes{out, {}, {}};
+                    bytes << *live;
+                    return;
+                }
             }
         }
         stream.write(record, out);
@@ -470,6 +492,25 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
             } else if (record == eras) {
                 if (auto* live = GameCore::Game::Eras::Edit(*game.components)) {
                     in >> *live;
+                    return;
+                }
+            } else if (record == national_parks) {
+                if (auto* live = GameCore::Game::NationalParks::Edit(*game.components)) {
+                    Serialization::IStream bytes{in, {}, {}};
+                    bytes >> *live;
+                    return;
+                }
+            } else if (record == archaeology) {
+                if (auto* live = GameCore::Game::Archaeology::Edit(*game.components)) {
+                    Serialization::IStream bytes{in, {}, {}};
+                    bytes >> *live;
+                    return;
+                }
+            } else if (record == fallout) {
+                if (auto* live = GameCore::Game::Fallout::Manager::Edit(*game.components)) {
+                    Serialization::IStream bytes{in, {}, {}};
+                    bytes >> *live;
+                    if (auto* state = OwnedState(game)) state->world.fallout = live;
                     return;
                 }
             }

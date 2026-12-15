@@ -47,7 +47,7 @@ rva	implementation	test	status	limits
 0x2a48600	GameCore::Map::Instance::SwapVisibility	tests/GameCore/Map/Instance.cpp observer	implemented	Bind routes for the last pass.
 0x2a488a0	GameCore::Map::Instance::GetImprovementYields()	tests/GameCore/Map/Instance.cpp storage	implemented	Mutable reference to the same builder-owned rules as the const overload.
 0x2a488b0	GameCore::Map::Instance::GetImprovementYields() const	tests/GameCore/Map/Instance.cpp storage	implemented	Shared plot yield rules.
-0x2bc1b20	GameCore::Map::Player::Visibility::Manager::PropagateVisibilityChanges	tests/GameCore/Map/Instance.cpp propagation, observer	implemented	Bind the map and optional game managers. Reports use logical payloads and movement completion uses a hook or the contact manager.
+0x2bc1b20	GameCore::Map::Player::Visibility::Manager::PropagateVisibilityChanges	tests/GameCore/Map/Instance.cpp propagation, observer, tests/Serialization/GameStream.cpp plot_records	implemented	Prefers the registered park and fallout managers and falls back to map bindings. Reports use logical payloads and movement completion uses a hook or the contact manager.
 0x2bcc170	GameCore::Map::Instance::CanAccessResourceForProjectProduction	tests/GameCore/Map/Instance.cpp storage	implemented	Requires the owner's live stockpile.
 0x2bce280	GameCore::Map::Route::Builder::RestoreVisibility(const Plot&)	tests/GameCore/Map/Instance.cpp observer	implemented	Live route table and observer visibility. Host report sink.
 0x2bce340	GameCore::Map::Route::Builder::RestoreVisibility()	tests/GameCore/Map/Instance.cpp observer	implemented	Live route table.

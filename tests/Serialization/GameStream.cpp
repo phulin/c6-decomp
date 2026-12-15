@@ -71,6 +71,7 @@
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
 #include "GameCore/Definition/Religion.hpp"
+#include "Serialization/GamePlotStream.hpp"
 #include "Serialization/GameStatsErasStream.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -969,6 +970,50 @@ void stats_eras() {
 }
 
 // Isolate the two records on either side of the already verified History v2 body.
+void archived_plot_records(std::istream& in, Fixture& f) {
+    auto repo = stream_definitions(f);
+    // Observed hashes with synthetic indices. The checkpoint map is 106 by 66.
+    for (Hash key : {0x53804a82u, 0xe7d909feu, 0x91a5c357u, 0x3293c0c9u, 0xa503a0d0u})
+        add_definition(repo.eras, &GameCore::Definition::Era::m_EraTypeHash, key);
+    GameCore::Map::IInstance grid{106, 66, true, false};
+    GameCore::Map::Improvement::Yields yields{grid, f.defs};
+    GameCore::Map::Improvement::Builder builder{f.cities, yields};
+    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    Harvest::World harvest{builder, sight};
+    Relics::Rules rules;
+    Relics::Culture works{f.gameplay, rules};
+    GameCore::Game::NationalParks parks{builder};
+    GameCore::Game::Archaeology sites{harvest, works, 7};
+    GameCore::Game::Fallout::Manager fallout{grid};
+    const auto before = rng(f.gameplay);
+    auto compare = [&](std::streamoff begin, std::streamoff end, auto& manager) {
+        in.seekg(begin);
+        Serialization::IStream reader{in, f.defs, {}};
+        reader >> manager;
+        check(in.tellg() == end, "checkpoint plot manager boundary");
+        std::ostringstream bytes;
+        Serialization::OStream writer{bytes, f.defs, {}};
+        writer << manager;
+        std::string original(end - begin, 0);
+        in.seekg(begin);
+        in.read(original.data(), original.size());
+        check(original == bytes.str(), "checkpoint plot manager bytes");
+    };
+    compare(71573103, 71573526, parks);
+    compare(72485525, 72489887, sites);
+    compare(73219919, 73282899, fallout);
+    check(parks.GetCount() == 7 && parks.GetNationalParkName(grid.GetPlotXY(1910)) == "Olonets National Park" &&
+          parks.GetNationalParkName(grid.GetPlotXY(1890)) == "Jönköping National Park" &&
+          builder.tiles.at(1910).national_park, "checkpoint park indices and UTF-8 names");
+    check(sites.records.size() == 136 && sites.GetObjectAtPlot(grid.GetPlotIndex(105, 29)) == 0 &&
+          sites.land_generated && sites.sea_generated && sites.records[0].first_player == 15 &&
+          sites.records[0].second_player == 63 && sites.records[1].second_era == -1,
+          "checkpoint acting and target players and site generation");
+    check(fallout.plots.size() == 6996 && !fallout.GetReactorCount() && fallout.GetFalloutDamageOverride() == -1 &&
+          !fallout.HasFallout(6995) && rng(f.gameplay) == before, "checkpoint inactive fallout and RNG");
+    std::cout << "Matched 423 National Parks, 4,362 Archaeology and 62,980 Fallout bytes.\n";
+}
+
 void archived_stats_eras(std::istream& in, Fixture& f) {
     auto repo = stream_definitions(f);
     constexpr std::streamoff stats_start = 71573526, history_start = 71575366;
@@ -1679,12 +1724,26 @@ struct MapHost : InstanceHost {
     GameStream body{live, *this, owner.state->pause, deals};
     GameCore::Context::Instance session{body};
 
-    MapHost() {
+    Relics::Rules relic_rules;
+    Relics::Culture works{live.gameplay, relic_rules};
+
+    explicit MapHost(bool plot_records = false) {
         Attach(*owner.state);
         live.map = &map;
         live.grants = &starting;
         live.map_instance = &tiles.emplace(map, land);
         tiles->GetTerrainBuilder().world.routes = &routes;
+        if (plot_records) {
+            GameCore::Game::Fallout::Manager::RegisterComponent(owner, "FalloutManager", [this] {
+                return GameCore::Game::Fallout::Manager::CreateComponent(map, live).release();
+            });
+            GameCore::Game::NationalParks::RegisterComponent(owner, "GameNationalParks", [this] {
+                return GameCore::Game::NationalParks::CreateComponent(improvements).release();
+            });
+            GameCore::Game::Archaeology::RegisterComponent(owner, "GameArchaeology", [this] {
+                return GameCore::Game::Archaeology::CreateComponent(tiles->GetTerrainBuilder().world, works, 7).release();
+            });
+        }
         placement.BindPlotYields(yields);
         owner.CreateComponents();
         body.run = stream.run;
@@ -1700,6 +1759,136 @@ struct MapHost : InstanceHost {
         };
     }
 };
+
+void plot_records() {
+    MapHost f{true};
+    auto& game = f.live;
+    auto& map = *f.tiles;
+    auto repo = stream_definitions(f);
+    auto add_era = [&](Hash hash) {
+        add_definition(repo.eras, &GameCore::Definition::Era::m_EraTypeHash, hash);
+    };
+    add_era(0xabcd1234);
+    add_era(0xabcdbbbb);
+    const Hash sizes[]{0xbadcafe};
+    Map::Stream catalog{map, sizes};
+    f.body.map_stream = &catalog;
+    game.InitializeGame();
+    game.ManagerInitializePlayer(0, -1);
+    game.InitializeLocalPlayer();
+    game.SetCurrentGameTurn(53);
+    map.Initialize({4, 3, 60, -70, true, false, 0});
+    auto* area = map.EditAreas().Add();
+    area->Initialize(area->GetID(), false);
+    auto* land = map.EditLandmasses().Add();
+    for (int i = 0; i < 12; ++i) {
+        f.improvements.tiles.at(i).area = area->GetID();
+        f.placement.plots.at(i).landmass = land->GetID();
+        f.yields.plots.at(i).terrain = 0;
+    }
+    auto& parks = *GameCore::Game::NationalParks::Edit(f.owner);
+    auto& sites = *GameCore::Game::Archaeology::Edit(f.owner);
+    auto& fallout = *GameCore::Game::Fallout::Manager::Edit(f.owner);
+    auto& park = parks.parks.emplace_back();
+    park.founder = GameCore::PlayerTypes{0};
+    park.turn = 37;
+    park.name = "Peaks";
+    park.plots = {1, 4, 5, 9};
+    const auto location = f.map.GetPlotXY(5);
+    sites.WriteRecord(3, location, 0, 1, 4, 0);
+    sites.land_generated = true;
+    check(fallout.AddFallout(5, 3), "map initialized fallout slots");
+    fallout.SetFalloutPreventsWork(5, false);
+    fallout.AddNuclearReactor(7, 4);
+    fallout.UpdateNuclearReactorStatus();
+    fallout.SetReactorAccidentTurn(7, 14);
+    fallout.SetFalloutDamageOverride(29);
+    f.owner.EditSyncRandom().Initialize(3291);
+    const auto before = rng(game.gameplay), generator = rng(f.map_rng);
+    std::ostringstream bytes;
+    bytes << f.body;
+    check(rng(game.gameplay) == before, "plot record save preserves gameplay RNG");
+    const auto next = game.GetRandNum(51);
+    const auto after = rng(game.gameplay);
+    repo.eras.clear();
+    add_era(0xabcdbbbb);
+    add_era(0xabcd1234);
+    int reports = 0;
+    fallout.signal = [&](PlotCoord, int, bool) { ++reports; };
+    parks.report = [&](auto) { ++reports; };
+    for (int pass = 0; pass < 2; ++pass) {
+        const auto previous = game.signals;
+        const int prior_reports = reports;
+        std::istringstream in(bytes.str() + "!");
+        in >> f.body;
+        check(in.get() == '!' && reports == prior_reports && game.signals != previous &&
+              GameCore::Game::NationalParks::Get(f.owner) == &parks &&
+              GameCore::Game::Archaeology::Get(f.owner) == &sites &&
+              GameCore::Game::Fallout::Manager::Get(f.owner) == &fallout &&
+              f.state->world.fallout == &fallout, "plot owners survive reload without replay");
+        previous->map_initialized.Dispatch(&map);
+        check(parks.GetCount() == 1 && parks.GetNationalParkName(location) == "Peaks" &&
+              parks.GetAtLocation(location)->turn == 37 && f.improvements.tiles[5].national_park,
+              "park lookup and builder flags agree");
+        check(sites.GetObjectAtPlot(5) == 0 && sites.GetArchaeologyList().size() == 1 &&
+              sites.records[0].first_era == 0 && sites.records[0].second_era == 1 &&
+              sites.land_generated && !sites.sea_generated, "both archaeology eras follow changed definitions");
+        check(f.improvements.HasFallout(5) && fallout.HasFallout(location) && !fallout.GetFalloutPreventsWork(5) &&
+              fallout.GetFalloutTurnsRemaining(5) == 3 && fallout.GetFalloutDamage() == 29 &&
+              fallout.GetReactorCount() == 1 && fallout.GetReactorAge(7) == 1 &&
+              fallout.GetReactorByIndex(0)->owner == GameCore::PlayerTypes{4} &&
+              fallout.GetReactorByIndex(0)->last_accident == 14, "live fallout ignores retired signal owners");
+        std::vector<Hash> visible;
+        auto& sight = map.EditPlayerVisibility();
+        sight.effects.report = [&](const Visibility::Report& row) { visible.push_back(row.event); };
+        sight.PropagateVisibilityChanges(0, 5, Visibility::State::visible, 9, false, 5, 0, {});
+        sight.effects.report = {};
+        check(visible == std::vector<Hash>{0x827289e6, 0x8cbda9f3, 0xd5243371},
+              "visibility resolves fallout and park through the current registry");
+        parks.RemovePark(5);
+        sites.WriteRecord(1, location, 1, 1);
+        f.state->world.FalloutDoTurn();
+        check(!parks.IsNationalPark(location) && !f.improvements.tiles[5].national_park &&
+              fallout.GetFalloutTurnsRemaining(5) == 2 && fallout.GetReactorAge(7) == 2 &&
+              rng(game.gameplay) == before && rng(f.map_rng) == generator &&
+              game.GetRandNum(51) == next && rng(game.gameplay) == after, "live mutations resume with the saved RNG");
+    }
+    for (auto record : {R::national_parks, R::archaeology, R::fallout})
+        check(std::ranges::find(f.records, record) == f.records.end(), "registered managers bypass host callbacks");
+
+    auto encode = [&](const auto& owner) {
+        std::ostringstream out;
+        Serialization::OStream writer{out, f.defs, {}};
+        writer << owner;
+        return out.str();
+    };
+    auto reject = [&](auto& owner, const std::string& data) {
+        std::istringstream input(data);
+        Serialization::IStream reader{input, f.defs, {}};
+        try {
+            reader >> owner;
+            throw std::logic_error("malformed plot record accepted");
+        } catch (const std::runtime_error&) {}
+    };
+    auto& restored = parks.parks.emplace_back();
+    restored.plots = {5};
+    f.improvements.tiles[5].national_park = true;
+    auto invalid = encode(parks);
+    invalid[24] = char(99);
+    reject(parks, invalid);
+    check(parks.IsNationalPark(location) && f.improvements.tiles[5].national_park, "invalid plot preserves live park");
+    invalid = encode(sites);
+    invalid[8] = 1;
+    reject(sites, invalid);
+    invalid = encode(fallout);
+    invalid.pop_back();
+    reject(fallout, invalid);
+    check(sites.records.size() == 2 && fallout.GetReactorAge(7) == 2 && rng(game.gameplay) == after,
+          "failed child and truncated manager leave active records intact");
+    f.body.Uninitialize();
+    check(!parks.GetCount() && !f.improvements.tiles[5].national_park && sites.records.empty() &&
+          fallout.plots.empty(), "plot owners release map data on teardown");
+}
 
 void map_reload() {
     MapHost f;
@@ -2857,6 +3046,7 @@ void archive(const char* path, bool current) {
         archive_trailers(in);
         in.clear();
         archive_climate(in);
+        archived_plot_records(in, f);
         archived_stats_eras(in, f);
     }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
@@ -2883,6 +3073,7 @@ int main(int argc, char** argv) try {
     people_religion();
     world_reload();
     instance_lifetime();
+    plot_records();
     map_reload();
     owned_parameters();
     instance_destruction();

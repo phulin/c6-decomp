@@ -77,6 +77,9 @@ Builder::Builder(GameCore::City::Placement& game, Yields& yields)
     : game(game), yields(yields), tiles(yields.map.GetPlotCount()) {}
 
 bool Builder::HasFallout(Simulation::Builder::Id plot) const {
+    if (const auto* registry = game.grants.game.components)
+        if (const auto* live = GameCore::Game::Fallout::Manager::Get(*registry))
+            return live->HasFallout(plot);
     return fallout ? fallout->HasFallout(plot) : tiles.at(plot).fallout;
 }
 
