@@ -369,12 +369,12 @@ GameEffects::Collections::SinglePlotYields	GameEffects/Effects/CityFounding	Game
 GameEffects::Collections::UnitNearestOwnerCity	GameEffects/Collections/Roster	GameEffects::Collections::UnitNearestOwnerCity	GameEffects_Collections_UnitNearestOwnerCity.h:17	GameEffects/Collections/Roster GameCore/Player/Goody_Hut
 GameEffects::CombatProposals	GameEffects/ProposedCombat	GameEffects::CombatProposals	GameEffects_CombatProposals.h:20	GameCore/Combat/Manager
 GameEffects::Effects::AddFavor	GameEffects/Effects/Congress	GameEffects::Effects::AddFavor	GameEffects_Effects_AddFavor.h:18	GameEffects/Effects/Congress
-GameEffects::Effects::AdjustBorderExpansion	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustBorderExpansion	GameEffects_Effects_AdjustBorderExpansion.h:18	GameCore/City/Founding
+GameEffects::Effects::AdjustBorderExpansion	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustBorderExpansion	GameEffects_Effects_AdjustBorderExpansion.h:18	GameEffects/Effects/CityFounding
 GameEffects::Effects::AdjustCanFaithPurchaseDistricts	GameCore/Player/Governors	GameEffects::Effects::AdjustCanFaithPurchaseDistricts	GameEffects_Effects_AdjustCanFaithPurchaseDistricts.h:18	GameCore/City/Gold
 GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor	GameCore/Player/Governors	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor	GameEffects_Effects_AdjustChangeResourcePowerProvidedGovernor.h:18	GameCore/City/Power
 GameEffects::Effects::AdjustCityCanPurchaseDistricts	GameCore/Player/Governors	GameEffects::Effects::AdjustCityCanPurchaseDistricts	GameEffects_Effects_AdjustCityCanPurchaseDistricts.h:18	GameCore/City/Gold
-GameEffects::Effects::AdjustCityReligionOnCapture	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustCityReligionOnCapture	GameEffects_Effects_AdjustCityReligionOnCapture.h:18	GameCore/City/Founding
-GameEffects::Effects::AdjustDisableSettling	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustDisableSettling	GameEffects_Effects_AdjustDisableSettling.h:18	GameCore/City/Founding
+GameEffects::Effects::AdjustCityReligionOnCapture	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustCityReligionOnCapture	GameEffects_Effects_AdjustCityReligionOnCapture.h:18	GameEffects/Effects/CityFounding
+GameEffects::Effects::AdjustDisableSettling	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustDisableSettling	GameEffects_Effects_AdjustDisableSettling.h:18	GameEffects/Effects/CityFounding
 GameEffects::Effects::AdjustExtraHealGovernor	GameCore/Player/Governors	GameEffects::Effects::AdjustExtraHealGovernor	GameEffects_Effects_AdjustExtraHealGovernor.h:18	GameCore/Unit/HealthModifiers
 GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor	GameCore/Player/Governors	GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor	GameEffects_Effects_AdjustFeatureNoImprovementAppealGovernor.h:18	GameEffects/Effects/Appeal
 GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor	GameEffects/Effects/Congress	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor	GameEffects_Effects_AdjustGovernmentSlotTypeGrantFavor.h:18	GameEffects/Effects/Congress
@@ -393,13 +393,13 @@ GameEffects::Effects::AdjustPlayerSuzerainFavorByBonusType	GameEffects/Effects/C
 GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier	GameEffects/Effects/Congress	GameEffects::Effects::AdjustPlayerSuzerainFavorMultiplier	GameEffects_Effects_AdjustPlayerSuzerainFavorMultiplier.h:17	GameEffects/Effects/Congress
 GameEffects::Effects::AdjustPlayerTourismFavor	GameEffects/Effects/Congress	GameEffects::Effects::AdjustPlayerTourismFavor	GameEffects_Effects_AdjustPlayerTourismFavor.h:17	GameEffects/Effects/Congress
 GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	GameEffects/Effects/Congress	GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier	GameEffects_Effects_AdjustPlayerTradeRouteByBonusTypeModifier.h:17	GameEffects/Effects/Congress
-GameEffects::Effects::AdjustPlotYield	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustPlotYield	GameEffects_Effects_AdjustPlotYield.h:18	GameCore/City/Founding
+GameEffects::Effects::AdjustPlotYield	GameEffects/Effects/CityFounding	GameEffects::Effects::AdjustPlotYield	GameEffects_Effects_AdjustPlotYield.h:18	GameEffects/Effects/CityFounding
 GameEffects::Effects::AdjustUnitFlankingBonusModifier	GameEffects/ProposedCombat	GameEffects::Effects::AdjustUnitFlankingBonusModifier	GameEffects_Effects_AdjustUnitFlankingBonusModifier.h:18	GameEffects/ProposedCombat
 GameEffects::Effects::AdjustUnitHeal	GameEffects/Effects/UnitHealing	GameEffects::Effects::AdjustUnitHeal	GameEffects_Effects_AdjustUnitHeal.h:18	GameEffects/Effects/UnitHealing GameCore/Player/Goody_Hut
 GameEffects::Effects::AdjustUnitSupportBonusModifier	GameEffects/ProposedCombat	GameEffects::Effects::AdjustUnitSupportBonusModifier	GameEffects_Effects_AdjustUnitSupportBonusModifier.h:18	GameEffects/ProposedCombat
 GameEffects::Effects::AllianceGrantSharedVis	GameEffects/Effects/Visibility	GameEffects::Effects::AllianceGrantSharedVis	GameEffects_Effects_AllianceGrantSharedVis.h:16	GameEffects/Effects/Visibility
-GameEffects::Effects::GrantPlot	GameEffects/Effects/CityFounding	GameEffects::Effects::GrantPlot	GameEffects_Effects_GrantPlot.h:18	GameCore/City/Founding
-GameEffects::Effects::NoCultureBorderExpansion	GameEffects/Effects/CityFounding	GameEffects::Effects::NoCultureBorderExpansion	GameEffects_Effects_NoCultureBorderExpansion.h:18	GameCore/City/Founding
+GameEffects::Effects::GrantPlot	GameEffects/Effects/CityFounding	GameEffects::Effects::GrantPlot	GameEffects_Effects_GrantPlot.h:18	GameEffects/Effects/CityFounding
+GameEffects::Effects::NoCultureBorderExpansion	GameEffects/Effects/CityFounding	GameEffects::Effects::NoCultureBorderExpansion	GameEffects_Effects_NoCultureBorderExpansion.h:18	GameEffects/Effects/CityFounding
 GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType	GameEffects/Effects/Congress	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType	GameEffects_Effects_PlayerSendGoldToEmergenciesOfType.h:19	GameEffects/Effects/Congress
 GameEffects::Effects::TooltippedTrackedValue	GameEffects/Effects/Congress	GameEffects::Effects::TooltippedTrackedValue	GameEffects_Effects_TooltippedTrackedValue.h:16	GameEffects/Effects/Congress
 GameEffects::Factories::DynamicModifierFactory	GameEffects/Modifiers/DynamicModifier	GameEffects::Factories::DynamicModifierFactory	GameEffects_Factories_DynamicModifierFactory.h:19	GameEffects/ModifierSystem
