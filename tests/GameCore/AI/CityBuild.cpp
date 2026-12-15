@@ -1457,11 +1457,13 @@ struct MinorCityCenter {
     GameCore::AI::GrandStrategic strategy;
     py::DistrictState state{0, true};
     DistrictWork cityCenter;
-    GameCore::Map::Player::Visibility::Manager visibility;
     GameCore::Map::Improvement::Builder builder;
+    Wonders::World land{builder};
+    GameCore::Map::Instance map;
+    GameCore::Map::Player::Visibility::Manager& visibility = map.EditPlayerVisibility();
 
     explicit MinorCityCenter(Fixture& f)
-        : cityCenter{state, f.local.center}, visibility(f.game), builder{f.cities, f.rules} {
+        : cityCenter{state, f.local.center}, builder{f.cities, f.rules}, map{f.map, land} {
         f.config.slots[0].level = Religion::minor_level;
         f.turns.players[0].major = false;
         f.game.allocation = {0};
@@ -1610,10 +1612,8 @@ void militaryPolicies() {
     player.external_targets = &targets;
     auto& knowledge = targets.EditKnowledgeBase();
     knowledge.game = &f.game;
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
+    auto& land = city.land;
     f.game.map_instance = &map;
     GameModifierAnalysis analysis;
     AiMapChanges changes;
@@ -1662,7 +1662,7 @@ void militaryPolicies() {
     soldier.SetMaintenance(0);
     check(score(0) == 5, "maintenance rereads the unit definition");
 
-    const auto area = map.areas.Add()->GetID();
+    const auto area = map.EditAreas().Add()->GetID();
     city.builder.tiles.at(f.local.center).area = area;
     f.game.lists.barbarians = {1, 2};
     UnitInfo seen;
@@ -2414,9 +2414,7 @@ void harvestValues() {
     PlayerPromotions promotions{f.gameplay, 1, {}, {}};
     init::UnitManager manager{units, f.training, promotions};
     units.unit_manager = &manager;
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    auto& terrain = city.map.GetTerrainBuilder();
     f.cities.terrain_builder = &terrain;
     const auto* site = f.map.GetPlot(13, 8);
     const GameCore::Map::Plot::Instance plot{terrain, *site};
@@ -2812,11 +2810,8 @@ void traderValues() {
         UnitPillage::World pillage{city.builder, health};
         ResourceClimate climate;
         GameCore::Map::Route::Builder roads{pillage, climate};
-        Wonders::World land{city.builder};
-        Harvest::World harvest{city.builder, city.visibility};
-        harvest.routes = &roads;
-        GameCore::Map::Terrain::Builder terrain{harvest, land};
-        GameCore::Map::Instance map{f.map, terrain};
+        auto& map = city.map;
+        map.GetTerrainBuilder().world.routes = &roads;
         definitions.catalog.game.map_instance = f.game.map_instance = &map;
         registry.map = registry.CreateMap();
         Routes::RegisterComponent(*registry.map, "Route", [&](auto*) { return Routes::CreateComponent(&map); });
@@ -2984,9 +2979,7 @@ void minorCombatValues() {
     f.config.slots[0].level = init::free_cities;
     f.costs.free_cities = true;
     ai.InitializePlotAnalyzers();
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    auto& terrain = city.map.GetTerrainBuilder();
     f.cities.terrain_builder = &terrain;
     neighbor.water = false;
     tile.valid_domains = 0;
@@ -2997,7 +2990,7 @@ void minorCombatValues() {
     f.zones[1].military_domain = "DOMAIN_SEA";
     f.rules.plots[district.plot].terrain = 15;
     f.cities.plots[district.plot].landmass = 4;
-    f.cities.landmass_sizes[4] = land.lake_max_size;
+    f.cities.landmass_sizes[4] = city.land.lake_max_size;
     evaluate();
     check(ai.UnitValue(0) == invalid_value && ai.UnitValue(1) == 17 * 256,
           "inland Harbor on a lake keeps the ranged exception");
@@ -3274,10 +3267,7 @@ void unitValues() {
         check(!job.IsUpdated(), "next turn clears the analyzer result");
     }
     {
-        Simulation::Wonders::World land{city.builder};
-        Simulation::Harvest::World harvest{city.builder, city.visibility};
-        GameCore::Map::Terrain::Builder terrain{harvest, land};
-        GameCore::Map::Instance map{f.map, terrain};
+        auto& map = city.map;
         definitions.catalog.game.map_instance = &map;
         f.record.districts.world = &f.cities;
         f.record.districts.parent = &f.record;
@@ -3542,10 +3532,7 @@ void plotYieldModifiers() {
     Fixture f;
     MinorCityCenter city(f);
     auto& owner = f.game.players[0];
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
     defs.catalog.game.map_instance = f.game.map_instance = &map;
     const auto at = [&](int i) { return Hex::GetPlotFromCityIndex(f.map, f.record, i)->index; };
     auto& north = f.rules.plots.at(at(1));
@@ -4069,10 +4056,7 @@ void growthModifiers() {
     analysis.Player = nullptr;
     check(!improvement.EffectAnalyzer->Analyze(analysis, improvement.EffectAnalyzerData, changes),
           "improvement housing needs the player");
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
     const auto* plot = map.BorrowPlot(f.local.center);
     changes.emplace_back().PlotIndex = f.local.center;
     check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 12, plot, f.record, changes).raw == 69 * 256 &&
@@ -4975,10 +4959,7 @@ void plotReservations() {
     UnitDefinitions::Restore restore;
     Fixture f;
     MinorCityCenter minor(f);
-    Wonders::World land{minor.builder};
-    Harvest::World harvest{minor.builder, minor.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = minor.map;
     f.game.map_instance = &map;
     auto& player = f.game.players[0];
     player.game = &f.game;
@@ -5147,10 +5128,8 @@ void cityTreeActions(bool district) {
     Fixture f;
     MinorCityCenter minor(f);
     auto& builder = minor.builder;
-    Wonders::World land{builder};
-    Harvest::World harvest{builder, minor.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = minor.map;
+    auto& land = minor.land;
     f.game.map_instance = &map;
     auto& player = f.game.players[0];
     player.game = &f.game;
@@ -5407,10 +5386,7 @@ void plotContracts() {
     f.game.grants = &f.grants;
     GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
     Wonders::World land{builder};
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, land};
     f.game.map_instance = &map;
     auto& economy = f.manager.economy;
     f.ai();
@@ -8323,7 +8299,7 @@ void placedBuildingValues() {
     auto& owner = f.game.players[0];
     owner.game = &f.game;
     (void)f.ai();
-    Wonders::World land{city.builder};
+    auto& land = city.land;
     land.definitions[0] = {};
     Wonders::Construction construction{land, f.record};
     f.buildings.wonders = &construction;
@@ -8331,9 +8307,7 @@ void placedBuildingValues() {
     f.building_defs[0].rules.wonder = f.building_defs[0].requires_placement = true;
     f.building_defs[1].rules.type_hash = barrier.GetBuildingTypeHash();
     f.game.GetSignals().buildings = f.building_defs;
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
     defs.catalog.game.map_instance = f.game.map_instance = &map;
     f.rules.cities.push_back(f.local);
     GameCore::Game::GreatPeople people;
@@ -8628,10 +8602,7 @@ void districtYieldModifiers() {
         std::vector<std::string>{"REQUIRES_HARBOR"}, "DISTRICT_IS_HARBOR", MakeHash("REQUIREMENTSET_TEST_ALL")));
     Fixture f;
     MinorCityCenter city(f);
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
     rules.defs.catalog.game.map_instance = &map;
     const auto* site = f.map.GetPlot(13, 8);
     DistrictConstruction::Placed harbor{f.rules, *site, 0};
@@ -8862,10 +8833,8 @@ void adjacentImprovementBids() {
     auto& ai = f.ai();
     ai.InitializePlotAnalyzers();
     ai.CalculateFoodCurve();
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
+    auto& terrain = map.GetTerrainBuilder();
     defs.catalog.game.map_instance = f.game.map_instance = &map;
     f.cities.terrain_builder = &terrain;
     const auto* site = map.BorrowPlot(f.map.GetPlotIndex(13, 8));
@@ -9044,10 +9013,8 @@ void powerPlotValuation() {
     ai.InitializePlotAnalyzers();
     ai.CalculateFoodCurve();
     auto& owner = f.game.players[0];
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
+    auto& terrain = map.GetTerrainBuilder();
     defs.catalog.game.map_instance = f.game.map_instance = &map;
     f.cities.terrain_builder = &terrain;
     const auto* site = map.BorrowPlot(f.map.GetPlotIndex(13, 8));
@@ -9230,10 +9197,7 @@ void plotYieldRequirements() {
     rules.defs.append(GetResourceDefinitions(), [](auto& row) { row.SetResourceType("RESOURCE_RICE"); });
     Fixture f;
     MinorCityCenter city(f);
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
     const auto* site = map.BorrowPlot(f.map.GetPlotIndex(13, 8));
     auto& tile = f.rules.plots.at(site->plot.index);
     py::DistrictState harbor{1, true};
@@ -9424,9 +9388,7 @@ void stockModifierCatalog(const char* path) {
                 adjacency.feature = selector(row.GetFeatureReference());
             }
             check(projected.adjacency.size() == 12, "loaded Campus adjacencies");
-            Wonders::World land{center.builder};
-            Harvest::World harvest{center.builder, center.visibility};
-            GameCore::Map::Terrain::Builder terrain{harvest, land};
+            auto& terrain = center.map.GetTerrainBuilder();
             f.cities.terrain_builder = &terrain;
             std::vector<ZoningDefinition> zones(GetDistrictDefinitions().GetCount());
             std::vector<int> available(zones.size(), -1);
@@ -9441,7 +9403,7 @@ void stockModifierCatalog(const char* path) {
             available[campus] = campus;
             f.zone_player.definitions = zones;
             f.zone_player.build_districts = available;
-            DistrictConstruction::World placement{land, zones};
+            DistrictConstruction::World placement{center.land, zones};
             DistrictConstruction::Construction sites{placement, f.record};
             f.zoning.sites = &sites;
             const auto* site = f.map.GetPlot(13, 8);
@@ -9828,9 +9790,7 @@ void districtScoreModifiers() {
     auto& ai = f.ai();
     ai.InitializePlotAnalyzers();
     ai.CalculateFoodCurve();
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    auto& terrain = city.map.GetTerrainBuilder();
     f.cities.terrain_builder = &terrain;
     const auto* site = f.map.GetPlot(13, 8);
     const GameCore::Map::Plot::Instance plot{terrain, *site};
@@ -10173,10 +10133,8 @@ void archivedOpeningProduction() {
         owner.game = &f.game;
         if (!owner.player_signals) owner.player_signals = std::make_unique<GameCore::Player::Signals>();
         auto& signals = owner.GetSignals();
-        Wonders::World land{center.builder};
-        Harvest::World harvest{center.builder, center.visibility};
-        GameCore::Map::Terrain::Builder terrain{harvest, land};
-        GameCore::Map::Instance map{f.map, terrain};
+        auto& map = center.map;
+        auto& land = center.land;
         f.game.map_instance = &map;
         struct RestoreMap {
             GameCore::Map::Instance*& slot;
@@ -10438,10 +10396,7 @@ void trees() {
     auto& a = f.ai();
     GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
     Wonders::World land{builder};
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, land};
     f.game.map_instance = &map;
     GameCore::Definition::BehaviorTreeCollection rows;
     auto row = std::make_unique<GameCore::Definition::BehaviorTree>();
@@ -10871,12 +10826,10 @@ void freeCityTargets() {
     f.queue.entries.push_back({project});
     auto& build = f.ai();
 
-    Wonders::World land{city.builder};
-    Harvest::World harvest{city.builder, city.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = city.map;
+    auto& land = city.land;
     definitions.catalog.game.map_instance = f.game.map_instance = &map;
-    const auto area = map.areas.Add()->GetID();
+    const auto area = map.EditAreas().Add()->GetID();
     city.builder.areas.try_emplace(area);
     for (auto& tile : city.builder.tiles) tile.area = area;
     city.builder.definitions.resize(1);
@@ -11041,7 +10994,10 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     f.game.allocation = {0};
     f.game.grants = &f.grants;
     f.game.turn_state(0).valid = f.game.turn_state(0).alive = true;
-    GameCore::Map::Player::Visibility::Manager visibility(f.game);
+    GameCore::Map::Improvement::Builder builder(f.cities, f.rules);
+    Simulation::Wonders::World terrain{builder};
+    GameCore::Map::Instance map{f.map, terrain};
+    auto& visibility = map.EditPlayerVisibility();
     visibility.Initialize(44, 26, true, false);
     visibility.InitializePlayer(0);
     f.game.visibility = &visibility;
@@ -11055,8 +11011,6 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     f.world.pressure.alive = f.world.loyalty;
     f.cities.identities = &f.world.pressure;
 
-    GameCore::Map::Improvement::Builder builder(f.cities, f.rules);
-    Simulation::Wonders::World terrain{builder};
     Simulation::DistrictConstruction::World sites{terrain, f.zones};
     sites.players[0] = &f.zone_player;
     sites.city_defenses = [](const GameCore::City::Instance&) { return CityDefenses{false, {}, 100, 17}; };
@@ -11133,9 +11087,6 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
     check(fresh.TimeSinceSeen() == -1 && !fresh.GetNumWonders(f.building_defs), "missing wonder plot ignored");
 
     {
-        Harvest::World harvest{builder, visibility};
-        GameCore::Map::Terrain::Builder ground{harvest, terrain};
-        GameCore::Map::Instance map{f.map, ground};
         f.game.map_instance = &map;
         GameCore::AI::Targets live;
         auto& signal = f.game.GetSignals().plot_revealed;
@@ -11361,13 +11312,11 @@ void captureValues() {
     f.world.pressure.map = &f.map;
     GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
     Wonders::World land{builder};
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    GameCore::Map::Instance map{f.map, land};
+    auto& sight = map.EditPlayerVisibility();
     sight.Initialize(44, 26, true, false);
     sight.InitializePlayer(0);
     f.game.visibility = &sight;
-    Harvest::World harvest{builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
     f.game.map_instance = &map;
     GameCore::AI::GlobalAi global;
     global.m_defaultAiDiscount = 2;
@@ -11468,7 +11417,7 @@ void captureValues() {
     types.push_back(std::move(row));
     targets.targetTypes = &types;
     GameCore::AI::TargetsTest::SetOrigin(targets, center);
-    auto* area = map.areas.Add();
+    auto* area = map.EditAreas().Add();
     builder.areas.try_emplace(area->GetID());
     for (auto location : {center, destination})
         builder.tiles.at(f.map.GetPlotIndex(location)).area = area->GetID();
@@ -11631,10 +11580,7 @@ void threats() {
     {
         GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
         Wonders::World land{builder};
-        GameCore::Map::Player::Visibility::Manager sight{f.game};
-        Harvest::World harvest{builder, sight};
-        GameCore::Map::Terrain::Builder terrain{harvest, land};
-        GameCore::Map::Instance map{f.map, terrain};
+        GameCore::Map::Instance map{f.map, land};
         f.game.map_instance = &map;
         GameCore::AI::WarKnowledge war;
         war.Initialize(GameCore::PlayerTypes{1}, GameCore::WarTypes{0}, 100);
@@ -12012,15 +11958,13 @@ void cityDefense() {
     f.roster.grants.max_melee = 30;
     Simulation::CityRangeAttack::DistrictStrength strength{f.grants, placement};
     GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
-    GameCore::Map::Player::Visibility::Manager visibility{f.game};
+    Wonders::World land{builder};
+    GameCore::Map::Instance map{f.map, land};
+    auto& visibility = map.EditPlayerVisibility();
     f.game.allocation = {0, 1};
     visibility.Initialize(44, 26, true, false);
     visibility.InitializePlayer(0);
     f.game.visibility = &visibility;
-    Wonders::World land{builder};
-    Harvest::World harvest{builder, visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
     f.game.map_instance = &map;
     DistrictConstruction::World sites{land, f.zones};
     player.player_signals = std::make_unique<GameCore::Player::Signals>();
@@ -12322,13 +12266,10 @@ namespace GameCore::AI {
 struct StrategicLifetimeTest {
     static void foundingTree(UnitDefinitions& defs, Fixture& f, MinorCityCenter& center, CityBuild& build) {
         namespace bt = BehaviorTree;
-        Simulation::Wonders::World land{center.builder};
-        Simulation::Harvest::World harvest{center.builder, center.visibility};
-        Map::Terrain::Builder terrain{harvest, land};
-        Map::Instance map{f.map, terrain};
+        auto& map = center.map;
         defs.catalog.game.map_instance = f.game.map_instance = &map;
         auto* region = map.EditRegions().Add();
-        map.regions.owners.at(f.local.center) = region;
+        map.GetRegionBuilder().owners.at(f.local.center) = region;
         region->ChangePlotCount(1);
 
         Definition::BehaviorTreeCollection rows;
@@ -12647,12 +12588,9 @@ struct StrategicLifetimeTest {
         player.influence_map = &influence;
         auto& danger = influence.bindMap(f.map);
         danger.resize(f.map.GetPlotCount());
-        Simulation::Wonders::World land{center.builder};
-        Simulation::Harvest::World harvest{center.builder, center.visibility};
-        Map::Terrain::Builder terrain{harvest, land};
-        Map::Instance map{f.map, terrain};
+        auto& map = center.map;
         defs.catalog.game.map_instance = f.game.map_instance = &map;
-        const auto area = map.areas.Add()->GetID();
+        const auto area = map.EditAreas().Add()->GetID();
         auto& regions = map.EditRegions();
         regions.Add()->SetArea(area);
         regions.Add()->ChangePlotCount(1);
@@ -12662,7 +12600,7 @@ struct StrategicLifetimeTest {
         lastRegion->SetArea(area);
         for (int x : {4, 18, 30}) {
             auto* region = x == 30 ? lastRegion : firstRegion;
-            map.regions.owners.at(f.map.GetPlotIndex(x, 18)) = region;
+            map.GetRegionBuilder().owners.at(f.map.GetPlotIndex(x, 18)) = region;
             region->ChangePlotCount(1);
             for (int dx : {0, 1, 3, 4})
                 center.visibility.EditVisibility(0).SetGroupRevealed(
@@ -12835,7 +12773,7 @@ struct StrategicLifetimeTest {
         Targets targets;
         targets.EditKnowledgeBase().game = &f.game;
         player.external_targets = &targets;
-        auto* home = map.areas.Get(area);
+        auto* home = map.EditAreas().Get(area);
         home->ChangePlotCount(10);
         home->ChangeCoastalPlotCount(2);
         center.builder.tiles.at(f.local.center).area = area;

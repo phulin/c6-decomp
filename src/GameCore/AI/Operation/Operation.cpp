@@ -50,7 +50,7 @@ void resolveDistrict(Operation& op, const Simulation::PlotCoord& location, const
     if (map) {
         const auto* plot = map->grid.GetPlot(location);
         if (!plot) throw std::logic_error("invalid operation district target");
-        op.m_target.TargetId = map->GetCities().plots.at(plot->index).GetDistrict();
+        op.m_target.TargetId = map->GetImprovementBuilder().game.plots.at(plot->index).GetDistrict();
         return;
     }
     const auto index = op.m_player->game->map->GetPlotIndex(location);

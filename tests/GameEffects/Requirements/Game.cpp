@@ -264,10 +264,7 @@ void feature() {
     feature->SetCollectionIndex(1);
     const_cast<GameCore::Definition::FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions())
         .push_back(std::move(feature));
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
     f.game.map_instance = &map;
     auto subject = std::make_shared<GameEffects::Objects::Game>(f.objects, 0, 0);
     using Leaf = GameEffects::Requirements::MapHasFeature;

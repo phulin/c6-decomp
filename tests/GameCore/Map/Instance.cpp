@@ -1,3 +1,4 @@
+#include "ConstructionFixture.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -15,6 +16,7 @@
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/Stats.hpp"
 
+#include <EASTL/vector.h>
 #include <cstddef>
 #include <type_traits>
 
@@ -298,12 +300,11 @@ void map_cache() {
 
 void restore_yields() {
     Fixture f;
-    GameCore::Map::InstanceValues values(f.world, f.map, f.terrain);
-    check(&values.areas.parent == &f.world && &values.landmasses.parent == &f.world &&
-          &values.landmass_builder.parent == &f.world && &values.area_builder.parent == &f.world &&
-          &values.cities.world == &f.cities && values.features.m_pkParent == &f.world &&
-          &values.resources.visibility == &f.sight && values.landmasses.slots.entries.empty() &&
-          values.landmasses.slots.entries.capacity() >= 16, "map value bindings and initial slots");
+    check(&f.world.GetAreas().parent == &f.world && &f.world.GetLandmasses().parent == &f.world &&
+          &f.world.GetLandmassBuilder().parent == &f.world && &f.world.GetAreaBuilder().parent == &f.world &&
+          &f.world.GetCityPlots().world == &f.cities && f.world.GetFeaturePlots().m_pkParent == &f.world &&
+          &f.world.GetResourceBuilder().sight == &f.sight && f.world.GetLandmasses().slots.entries.empty() &&
+          f.world.GetLandmasses().slots.entries.capacity() >= 16, "map value bindings and initial slots");
     f.world.Initialize();
     auto& plots = f.world.GetCityPlots();
     auto& world = f.cities;
@@ -333,17 +334,66 @@ void restore_yields() {
           !f.gameplay.calls && !f.map_rng.calls, "rebind only working plots with a live city in map order");
 }
 
+void value_lifetime() {
+    Simulation::Test::ConstructionFixture f;
+    const auto* first = f.map.GetPlot(0);
+    f.cities.EditCityAttributes(*first).SetPlayer(0);
+    f.cities.EditCityAttributes(*first).SetDistrict(17);
+    const auto* original = f.yields.visibility;
+    GameCore::Map::IInstance other(3, 2, false, false);
+    try {
+        GameCore::Map::Instance rejected(other, f.world);
+        check(false, "mismatched geometry accepted");
+    } catch (const std::invalid_argument&) {}
+    check(f.yields.visibility == original, "rejection preserves the previous visibility binding");
+    std::weak_ptr<int> regionLifetime, terrainLifetime;
+    {
+        GameCore::Map::Instance map(f.map, f.world);
+        f.game.map_instance = &map;
+        f.game.visibility = &map.EditPlayerVisibility();
+        f.cities.terrain_builder = &map.GetTerrainBuilder();
+        check(f.yields.visibility == f.game.visibility && &map.GetResourceBuilder().sight == f.game.visibility &&
+              &map.GetRegionBuilder().container == &map.EditRegions(), "one owner per map service");
+        auto region = std::make_shared<int>(1), terrain = std::make_shared<int>(2);
+        regionLifetime = region;
+        terrainLifetime = terrain;
+        map.GetRegionBuilder().analyze_whole_map = [region](auto&) {};
+        map.GetTerrainBuilder().recalculate_regions = [terrain] {};
+        map.GetAreaBuilder().Initialize();
+        map.EditAreas().Add();
+        map.EditLandmasses().Add();
+        map.EditRegions().Add()->JoinTo(3);
+        map.EditRegions().AddChokepoint()->JoinRegion(1);
+        map.AddContinentInUse(GameCore::ContinentTypes{4});
+    }
+    check(regionLifetime.expired() && terrainLifetime.expired() && !f.game.map_instance &&
+          !f.game.visibility && !f.cities.terrain_builder && f.yields.visibility == original &&
+          f.map.GetPlot(0) == first && f.cities.GetCityAttributes(*first).GetDistrict().GetID() == 17,
+          "partial map destruction preserves supplied geometry and live city attributes");
+    auto replaced = std::make_unique<GameCore::Map::Instance>(f.map, f.world);
+    GameCore::Map::Instance next(f.map, f.world);
+    f.game.map_instance = &next;
+    f.game.visibility = &next.EditPlayerVisibility();
+    f.cities.terrain_builder = &next.GetTerrainBuilder();
+    replaced.reset();
+    check(f.game.map_instance == &next && f.game.visibility == &next.GetPlayerVisibility() &&
+          f.cities.terrain_builder == &next.GetTerrainBuilder(), "releasing an old map preserves newer bindings");
+    check(next.GetContinents().empty() && !next.GetRegions().GetCount() &&
+          !next.GetAreas().GetCount() && !next.GetPlayerVisibility().GetPlayerCount() &&
+          f.yields.visibility == &next.GetPlayerVisibility(), "new map starts with independent values");
+}
+
 void teardown() {
     Fixture f;
     auto& map = f.world;
     map.Initialize();
-    check(map.cities.initialized && map.features.m_bInitialized && map.regions.initialized, "setup");
+    check(map.GetCityPlots().initialized && map.EditFeaturePlots().m_bInitialized && map.GetRegionBuilder().initialized, "setup");
     map.Uninitialize();
-    check(!map.cities.initialized && !map.features.m_bInitialized && !map.regions.initialized &&
-          !map.regions.finder && !f.sight.GetPlayerCount(), "release map managers");
+    check(!map.GetCityPlots().initialized && !map.EditFeaturePlots().m_bInitialized && !map.GetRegionBuilder().initialized &&
+          !map.GetRegionBuilder().finder && !f.sight.GetPlayerCount(), "release map managers");
     map.Uninitialize();
     map.Initialize();
-    check(map.cities.initialized && map.features.m_bInitialized && map.regions.initialized &&
+    check(map.GetCityPlots().initialized && map.EditFeaturePlots().m_bInitialized && map.GetRegionBuilder().initialized &&
           f.map.GetPlot(19)->index == 19 && !f.gameplay.calls && !f.map_rng.calls,
           "reallocate plot storage from preserved dimensions");
 }
@@ -513,7 +563,7 @@ void map_queries() {
     f.map_rng.Initialize(5);
     f.gameplay.Initialize(99);
     GameCore::Fractal::Instance sample;
-    Simulation::Fractal::InitializeMap(sample, w.terrain, 2, 0, nullptr, 2, 2);
+    Simulation::Fractal::InitializeMap(sample, w.GetTerrainBuilder(), 2, 0, nullptr, 2, 2);
     check(sample.flags == Simulation::Fractal::wrap_x && sample.width == 5 && sample.height == 4 &&
           sample.GetHeight(0, 0) == 72 && f.map_rng.calls == 20 && f.map_rng.seed == 1600283377 &&
           !f.gameplay.calls && f.gameplay.seed == 99, "fractal uses live geometry and map stream");
@@ -714,7 +764,7 @@ void storage() {
     check(container.m_pkParent == &parent && !container.m_uiWidth && !container.m_uiHeight,
           "city container borrows its parent and starts with zero dimensions");
     container.Initialize(f.map.GetGridWidth(), f.map.GetGridHeight());
-    check(w.GetCity(7) == identity && container.GetCity(p.location.x, p.location.y) == identity &&
+    check(w.GetCity(7) == identity && w.GetCities().GetCity(p.location) == identity && container.GetCity(p.location.x, p.location.y) == identity &&
           !container.GetCity(-1, -1).IsValid(), "city center identity");
     container.RemoveCity(identity, p.location);
     container.Clear();
@@ -765,7 +815,7 @@ void storage() {
           "either stock category suffices on project admission");
 
     std::vector<Id> amounts{1, 2, 3};
-    w.areas.Add()->ResetPlayerYields(amounts);
+    w.EditAreas().Add()->ResetPlayerYields(amounts);
     check(amounts == std::vector<Id>{0, 0}, "clear in yield definition order");
 }
 
@@ -1023,15 +1073,15 @@ void access() {
           seam.EditPlotUnchecked(-1, 2) == wrapped.map.GetPlot(9) &&
           seam.EditPlotUnchecked({5, 1}) == wrapped.map.GetPlot(10),
           "raw indices cross a row without wrapping");
-    check(&w.GetAreaBuilder() == &r.GetAreaBuilder() && &w.area_builder.parent == &w &&
-          &w.GetLandmassBuilder() == &r.GetLandmassBuilder() && &w.landmass_builder.parent == &w &&
+    check(&w.GetAreaBuilder() == &r.GetAreaBuilder() && &w.GetAreaBuilder().parent == &w &&
+          &w.GetLandmassBuilder() == &r.GetLandmassBuilder() && &w.GetLandmassBuilder().parent == &w &&
           &w.GetRegionBuilder() == &r.GetRegionBuilder() && &r.GetRegionBuilder().map == &f.map &&
           &w.GetStartPositioner() == &r.GetStartPositioner() && &r.GetStartPositioner().game == &f.game,
           "builders belong to the same instance");
-    check(&w.GetResourceBuilder() == &f.harvest && &r.GetResourceBuilder() == &f.harvest &&
+    check(&w.GetResourceBuilder() == &f.harvest.reveal && &r.GetResourceBuilder() == &f.harvest.reveal &&
           &w.GetTerrainBuilder() == &f.terrain && &r.GetTerrainBuilder() == &f.terrain &&
           &w.GetImprovementBuilder() == &f.build && &r.GetImprovementBuilder() == &f.build &&
-          !w.GetRouteBuilder() && !r.GetRouteBuilder(), "borrowed builders");
+          !w.GetRouteBuilder() && !r.GetRouteBuilder(), "live builders");
     UnitPillage::World pillage{f.build, f};
     ResourceClimate climate;
     GameCore::Map::Route::Builder routes{pillage, climate};
@@ -1039,16 +1089,16 @@ void access() {
     check(w.GetRouteBuilder() == &routes && r.GetRouteBuilder() == &routes, "live route builder");
     check(&w.GetCityPlots() == &r.GetCityPlots() && &r.GetCityPlots().world == &f.cities &&
           &w.EditFeaturePlots() == &r.GetFeaturePlots() && r.GetFeaturePlots().m_pkParent == &w &&
-          &w.EditCities() == &r.GetCities() && &w.EditCities() == &f.cities &&
+          &w.EditCities() == &r.GetCities() &&
           &w.EditUnits() == &r.GetUnits() && &w.EditUnits() == &f.grants.occupants,
           "shared plots, cities and units");
     check(&w.EditPlayerVisibility() == &f.sight && &w.GetPlayerVisibility() == &f.sight &&
           &r.GetPlayerVisibility() == &f.sight && &r.GetPlayerVisibility(-1) == &f.sight.GetVisibility(-1),
           "shared sight views");
-    check(&w.EditAreas() == &r.GetAreas() && &w.areas.parent == &w &&
-          &w.EditRegions() == &r.GetRegions() && &w.EditRegions() == &w.regions.container &&
-          &w.EditLandmasses() == &r.GetLandmasses() && &w.landmasses.parent == &w &&
-          &w.EditContinents() == &r.GetContinents() && &w.EditContinents() == &f.terrain.continents,
+    check(&w.EditAreas() == &r.GetAreas() && &w.EditAreas().parent == &w &&
+          &w.EditRegions() == &r.GetRegions() && &w.EditRegions() == &w.GetRegionBuilder().container &&
+          &w.EditLandmasses() == &r.GetLandmasses() && &w.EditLandmasses().parent == &w &&
+          &w.EditContinents() == &r.GetContinents(),
           "mutable and read-only containers");
 }
 
@@ -1186,12 +1236,12 @@ void initialization_order() {
         log.push_back(3);
     };
     w.formation_movement = [&](GameCore::Map::Instance& owner) {
-        check(owner.regions.initialized && owner.area_builder.finder, "builders before movement");
+        check(owner.GetRegionBuilder().initialized && owner.GetAreaBuilder().finder, "builders before movement");
         log.push_back(4);
     };
     w.trade_movement = [&](GameCore::Map::Instance&) { log.push_back(5); };
     w.initialized = [&](GameCore::Map::Instance& owner) {
-        check(owner.GetUnits().FindLayer(0) && owner.cities.initialized && owner.features.m_bInitialized,
+        check(owner.GetUnits().FindLayer(0) && owner.GetCityPlots().initialized && owner.EditFeaturePlots().m_bInitialized,
               "signal after unit layer and plot managers");
         log.push_back(6);
     };
@@ -1205,7 +1255,7 @@ void initialization_order() {
     check(classes == std::vector<Id>{17, 8, 7, 6} && w.terrain_classes[0] == 17,
           "only first class copied, empty entries retain old value");
     auto* first = f.map.GetPlot(0);
-    auto* finder = w.area_builder.GetPathfinder();
+    auto* finder = w.GetAreaBuilder().GetPathfinder();
     f.sight.EditVisibility(7).SetGroupRevealed(Visibility::own, 4, true);
     f.cities.EditCityAttributes(*first).SetPlayer(7);
     f.terrain.features.resize(2);
@@ -1213,12 +1263,12 @@ void initialization_order() {
     for (int i : {3, 4}) f.terrain.ApplyTerrainType(f.map.GetPlot(i), 0);
     check(f.terrain.SetMultiTiledFeatureType(std::vector<Id>{4, 3}, {0, 2}) &&
           w.View(3).GetFeatureLayout() && w.View(3).GetFeatureLayout() == w.View(4).GetFeatureLayout() &&
-          w.View(3).GetFeatureLayout() == w.features.GetLayoutIndex(1),
+          w.View(3).GetFeatureLayout() == w.EditFeaturePlots().GetLayoutIndex(1),
           "terrain placement links both plots to the first available layout");
-    check(w.cities.Initialize() && w.features.Initialize() && w.features.GetLayoutIndex(1)->GetLowestPlotIndex() == 3 &&
+    check(w.GetCityPlots().Initialize() && w.EditFeaturePlots().Initialize() && w.EditFeaturePlots().GetLayoutIndex(1)->GetLowestPlotIndex() == 3 &&
           f.cities.plots.front().HasCityAttributes(), "idempotent plot manager setup");
-    w.regions.container.Add();
-    w.terrain.continents.push_back({});
+    w.EditRegions().Add();
+    w.EditContinents().push_back({});
     w.owned_plots = 8;
     f.harvest.resource_count[0] = 4;
     f.terrain.land_plots = 8;
@@ -1236,31 +1286,31 @@ void initialization_order() {
           "reset clears unit grids before per-plot counts and properties");
     check(!w.View(3).GetFeatureLayout() && !w.View(4).GetFeatureLayout(),
           "reset releases the layout before reinitializing the plots");
-    check(!w.cities.initialized && !w.features.m_bInitialized && f.harvest.layouts.empty() &&
+    check(!w.GetCityPlots().initialized && !w.EditFeaturePlots().m_bInitialized && f.harvest.layouts.empty() &&
           !f.cities.plots[0].HasCityAttributes() && !w.GetRegions().GetCount() &&
-          w.terrain.continents.empty() && w.GetOwnedPlotCount() == 0 && !w.GetResourceCount(0) &&
+          w.EditContinents().empty() && w.GetOwnedPlotCount() == 0 && !w.GetResourceCount(0) &&
           !w.GetNaturalWonderCount() && !w.GetLandPlotCount(), "reset counts and old containers");
-    check(f.map.GetPlot(0) == first && w.area_builder.GetPathfinder() == finder && finder->force_reset &&
+    check(f.map.GetPlot(0) == first && w.GetAreaBuilder().GetPathfinder() == finder && finder->force_reset &&
           f.map.GetTopLatitude() == -90 && f.map.GetBottomLatitude() == 90 &&
           f.map.GetMapSize() == 21 && f.sight.GetPlayerCount() == 1, "same shape, independent clamp");
     w.InitPlots();
     check(!w.View(0).IsUnit() && !w.View(0).GetImprovement().GetDirections() &&
           !f.yields.plots[0].properties && w.GetUnits().FindLayer(0) == surface,
           "plot initialization clears counts and typed properties without reallocating the surface");
-    check(w.cities.initialized && w.features.m_bInitialized && f.map.GetPlot(0) == first &&
+    check(w.GetCityPlots().initialized && w.EditFeaturePlots().m_bInitialized && f.map.GetPlot(0) == first &&
           f.sight.GetVisibility(7).IsRevealedToGroup(Visibility::own, 4), "retained visibility");
     for (int i : {6, 7}) f.terrain.ApplyTerrainType(f.map.GetPlot(i), 0);
     check(f.terrain.SetMultiTiledFeatureType(std::vector<Id>{6, 7}, {0, 3}) &&
           w.View(6).GetFeatureLayout() && w.View(6).GetFeatureLayout() == w.View(7).GetFeatureLayout() &&
-          w.View(6).GetFeatureLayout() == w.features.GetLayoutIndex(1) &&
+          w.View(6).GetFeatureLayout() == w.EditFeaturePlots().GetLayoutIndex(1) &&
           !w.View(3).GetFeatureLayout() && !w.View(4).GetFeatureLayout() &&
           w.GetFeatureCount(71) == 1 && w.GetNaturalWonderCount() == 1,
           "reusing the layout slot after same-size reset leaves old plots detached");
-    w.cities.Uninitialize();
-    w.features.Uninitialize();
-    w.cities.Uninitialize();
-    w.features.Uninitialize();
-    check(!w.cities.initialized && !w.features.m_bInitialized, "repeat teardown");
+    w.GetCityPlots().Uninitialize();
+    w.EditFeaturePlots().Uninitialize();
+    w.GetCityPlots().Uninitialize();
+    w.EditFeaturePlots().Uninitialize();
+    check(!w.GetCityPlots().initialized && !w.EditFeaturePlots().m_bInitialized, "repeat teardown");
     log.clear();
     w.Initialize({4, 3, 87, -88, true, false, 123});
     check(w.TerritoryBuilder().finder->GetWidth() == 4 && w.TerritoryBuilder().finder->GetHeight() == 3,
@@ -1268,7 +1318,7 @@ void initialization_order() {
     check(log == std::vector<Id>{4, 5, 1, 2, 6} && f.map.GetPlotCount() == 12 &&
           f.map.GetPlot(11)->location == PlotCoord{3, 2} && f.map.GetPlot(-1, 2)->index == 11 &&
           !f.map.GetPlot(12) && w.GetUnits().FindLayer(0)->GetWidth() == 4 && w.GetUnits().FindLayer(0)->GetHeight() == 3 &&
-          f.build.tiles.size() == 12 && w.regions.owners.size() == 12 &&
+          f.build.tiles.size() == 12 && w.GetRegionBuilder().owners.size() == 12 &&
           f.cities.plots.size() == 12 && f.yields.plots.size() == 12 &&
           !f.sight.GetVisibility(7).IsRevealedToGroup(Visibility::own, 4), "new dimensions");
     f.sight.Destroy();
@@ -1277,10 +1327,10 @@ void initialization_order() {
           "destroy drops allocated players, cached all-visible instance remains");
     w.Reset({2, 6, 87, -88, false, true, 11});
     w.InitPlots();
-    check(f.map.GetPlot(11)->location == PlotCoord{1, 5} && w.area_builder.finder->GetHeight() == 6,
+    check(f.map.GetPlot(11)->location == PlotCoord{1, 5} && w.GetAreaBuilder().finder->GetHeight() == 6,
           "same area reshaped");
     w.Reset({7, 2, 85, -85, false, false, 12});
-    check(f.map.GetPlotCount() == 14 && !f.map.GetPlot(0) && !w.features.m_bInitialized,
+    check(f.map.GetPlotCount() == 14 && !f.map.GetPlot(0) && !w.EditFeaturePlots().m_bInitialized,
           "new geometry precedes allocation");
     w.InitPlots();
     check(f.map.GetPlot(13)->location == PlotCoord{6, 1}, "row-major coordinates");
@@ -1369,11 +1419,11 @@ void script_terrain() {
     check(f.yields.plots[6].terrain == 2 && f.cities.plots[6].terrain == 2 &&
           f.world.GetLandPlotCount() == 20, "terrain hash reaches live views");
     script.CalculateAreas();
-    check(f.world.areas.GetCount() == 1 && f.cities.plots[6].landmass == -1,
+    check(f.world.EditAreas().GetCount() == 1 && f.cities.plots[6].landmass == -1,
           "calculate builds only areas");
     script.SetTerrainType({p, 3});
     script.RecalculateAreas();
-    check(f.world.areas.GetCount() == 2 && f.cities.plots[6].landmass != -1 &&
+    check(f.world.EditAreas().GetCount() == 2 && f.cities.plots[6].landmass != -1 &&
           f.cities.plots[6].water && script.GetLandPlotCount() == 19 &&
           !f.gameplay.calls && !f.map_rng.calls, "recalculate replaces areas and landmasses");
 }
@@ -1450,7 +1500,7 @@ void script_resources() {
           "missing quantity rejected before writing");
     script.SetResourceType(p, 0xabcd, -2);
     check(!resource_allowed(script, p, 0) && tile.resource_count == 65534 &&
-          f.world.GetResourceCount(1) == 1 && f.world.areas.Get(tile.area)->GetResourceCount(1) == 1,
+          f.world.GetResourceCount(1) == 1 && f.world.EditAreas().Get(tile.area)->GetResourceCount(1) == 1,
           "type setter narrows negative count and publishes one deposit");
     script.SetResourceCount(p, -1);
     check(!tile.resource_count && f.yields.plots[6].resource == 1, "count setter clamps negative");
@@ -1870,34 +1920,34 @@ void fill() {
           !area.AreaValid(&coast, peak) && area.AreaValid(&coast, plain) &&
           land.LandmassValid(nullptr, sea) && !land.LandmassValid(&sea, coast) &&
           land.LandmassValid(&coast, peak), "impassability only splits areas");
-    area.current = w.areas.Add();
+    area.current = w.EditAreas().Add();
     area.current->Initialize(area.current->id, false);
     check(area.JoinArea(coast, 2) && !area.current->plots && area.JoinArea(coast, 3) &&
           area.current->plots == 1 && area.current->GetResourceCount(1) == 8 &&
           !area.current->GetImprovementCount(1) && area.current->GetRiverEdgeCount() == 1 &&
           area.current->GetTotalNaturalWonders() == 1, "closed node resource and river quirks");
-    land.current = w.landmasses.Add();
+    land.current = w.EditLandmasses().Add();
     land.current->Initialize(land.current->id, false);
     check(land.JoinLandmass(coast, 1) && !land.current->plots && land.JoinLandmass(coast, 3) &&
           land.JoinLandmass(coast, 3) && land.current->plots == 1, "landmass avoids duplicate seed");
     land.Recalculate();
     land.Calculate();
-    check(w.landmasses.slots.entries.size() == 2 && w.landmasses.Get(1)->plots == 18 &&
-          w.landmasses.Get(1)->centroid == PlotCoord{2, 3}, "one pass over assigned landmasses");
+    check(w.EditLandmasses().slots.entries.size() == 2 && w.EditLandmasses().Get(1)->plots == 18 &&
+          w.EditLandmasses().Get(1)->centroid == PlotCoord{2, 3}, "one pass over assigned landmasses");
     area.Recalculate();
     area.Calculate();
-    auto* middle = w.areas.Get(1);
-    check(w.areas.GetCount() == 3 && w.areas.Get(0)->water && w.areas.Get(0)->plots == 12 &&
+    auto* middle = w.EditAreas().Get(1);
+    check(w.EditAreas().GetCount() == 3 && w.EditAreas().Get(0)->water && w.EditAreas().Get(0)->plots == 12 &&
           middle->plots == 17 && middle->GetCoastalPlotCount() == 6 &&
           middle->GetCoastalHillMountainCount() == 1 && middle->GetTotalNaturalWonders() == 1 &&
           middle->GetRiverEdgeCount() == 1 && middle->GetResourceCount(1) == 8 &&
-          w.areas.Get(2)->IsMountains() && w.areas.Get(2)->plots == 1, "area partition");
+          w.EditAreas().Get(2)->IsMountains() && w.EditAreas().Get(2)->plots == 1, "area partition");
     check(w.View(12).GetAreaID() == middle->id && w.View(19).GetLandmass()->GetPlotCount() == 18 &&
           w.View(19).GetLandmass() == w.View(12).GetLandmass() &&
-          w.starts.landmasses.size() == 2 && f.terrain.landmass_centroids.at(0x20001) == PlotCoord{2, 3} &&
-          w.regions.areas.size() == 3 && w.regions.areas[2].mountains &&
+          w.GetStartPositioner().landmasses.size() == 2 && f.terrain.landmass_centroids.at(0x20001) == PlotCoord{2, 3} &&
+          w.GetRegionBuilder().areas.size() == 3 && w.GetRegionBuilder().areas[2].mountains &&
           f.terrain.areas.GetCountOfSize(2, true) == 1, "plot, start and terrain bindings");
-    w.regions.analyze_whole_map = [](GameCore::Map::MapAnalysis&) {};
+    w.GetRegionBuilder().analyze_whole_map = [](GameCore::Map::MapAnalysis&) {};
     f.terrain.AnalyzeChokepoints();
     check(w.View(12).GetRegion()->GetArea() == Hash(middle->id) && !w.View(19).GetRegion() &&
           !f.gameplay.calls && !f.map_rng.calls, "area into region pass without RNG");
@@ -1908,13 +1958,13 @@ void seam() {
     auto& w = f.world;
     w.Initialize();
     for (Id i = 0; i < 15; ++i) f.terrain.ApplyTerrainType(f.map.GetPlot(i), i % 5 == 2 ? 3 : 0);
-    w.area_builder.Recalculate();
-    check(w.areas.GetCount() == 2 && w.landmasses.slots.entries.size() == 2 &&
+    w.GetAreaBuilder().Recalculate();
+    check(w.EditAreas().GetCount() == 2 && w.EditLandmasses().slots.entries.size() == 2 &&
           w.View(0).GetAreaID() == w.View(4).GetAreaID(), "horizontal seam");
     w.Initialize({5, 3, 90, -90, false, false, 1});
     for (Id i = 0; i < 15; ++i) f.terrain.ApplyTerrainType(f.map.GetPlot(i), i % 5 == 2 ? 3 : 0);
-    w.area_builder.Recalculate();
-    check(w.areas.GetCount() == 3 && w.landmasses.slots.entries.size() == 3 &&
+    w.GetAreaBuilder().Recalculate();
+    check(w.EditAreas().GetCount() == 3 && w.EditLandmasses().slots.entries.size() == 3 &&
           w.View(0).GetAreaID() != w.View(4).GetAreaID(), "reused finder changes wrap flags");
 }
 
@@ -2026,7 +2076,7 @@ void archive(bool inferred) {
         // Restore the saved flag after the terrain setter resolves its own rules.
         f.cities.plots[i].impassable = plot.impassable = impassable;
     }
-    w.area_builder.Recalculate();
+    w.GetAreaBuilder().Recalculate();
     Id areas = 0, lands = 0, bounds = 0, sums = 0;
     for (Id i = 0; i < 6996; ++i) {
         areas += area[i] == f.build.tiles[i].area;
@@ -2037,7 +2087,7 @@ void archive(bool inferred) {
         Boundaries b;
         bool water, mountain, canyon;
         std::cin >> id >> size >> b.east >> b.north >> b.south >> b.west >> water >> mountain >> canyon;
-        auto* a = w.areas.Get(id);
+        auto* a = w.EditAreas().Get(id);
         bounds += a && a->id == id && a->plots == size && a->boundaries == b &&
                   a->water == water && a->mountains == mountain && a->canyons == canyon;
     }
@@ -2046,22 +2096,22 @@ void archive(bool inferred) {
         bool water;
         PlotCoord sum;
         std::cin >> id >> size >> water >> sum.x >> sum.y;
-        auto* a = w.landmasses.Get(id);
+        auto* a = w.EditLandmasses().Get(id);
         sums += a && a->id == id && a->plots == size && a->sum == sum && a->water == water;
     }
     if (inferred) {
-        check(w.GetLandPlotCount() == 5750 && w.areas.GetCount() == 126 &&
-              w.landmasses.slots.entries.size() == 7 && areas == 6996 && lands == 6996 &&
+        check(w.GetLandPlotCount() == 5750 && w.EditAreas().GetCount() == 126 &&
+              w.EditLandmasses().slots.entries.size() == 7 && areas == 6996 && lands == 6996 &&
               bounds == 126 && sums == 7, "inferred geography differs from save");
     } else {
-        check(w.GetLandPlotCount() == 5749 && w.areas.GetCount() == 130 &&
-              w.landmasses.slots.entries.size() == 8 && areas == 5361 && lands == 6995 &&
+        check(w.GetLandPlotCount() == 5749 && w.EditAreas().GetCount() == 130 &&
+              w.EditLandmasses().slots.entries.size() == 8 && areas == 5361 && lands == 6995 &&
               bounds == 17 && sums == 6, "saved-input diagnostic changed");
     }
     check(!f.gameplay.calls && !f.map_rng.calls, "archived inputs consume no RNG");
     std::cout << (inferred ? "Inferred input. " : "Saved input. ") << w.GetLandPlotCount()
-              << " land plots, " << w.areas.GetCount() << " areas and "
-              << w.landmasses.slots.entries.size() << " landmasses. Saved plot links matched "
+              << " land plots, " << w.EditAreas().GetCount() << " areas and "
+              << w.EditLandmasses().slots.entries.size() << " landmasses. Saved plot links matched "
               << areas << "/6996 areas and " << lands << "/6996 landmasses. Matching records "
               << bounds << "/126 areas and " << sums << "/7 landmasses.\n";
 }
@@ -2077,6 +2127,7 @@ int main(int argc, char** argv) try {
     map_children();
     access();
     restore_yields();
+    value_lifetime();
     teardown();
     city_manager();
     improvement_properties();
@@ -2114,12 +2165,6 @@ int main(int argc, char** argv) try {
 // XP2 test 0x286e680 CManager::GetOwnerName
 // XP2 test 0x286e6c0 CManager::GetOwnerName
 
-// XP2 test 0x2cebd50 Builder::~Builder
-
-// XP2 test 0x2cec5b0 Container::~Container
-
-// XP2 test 0x2d01420 Instance::~Instance
-
 // XP2 test 0x2a427c0 FeaturePlots::Write
 // XP2 test 0x2a42810 FeaturePlots::Read
 
@@ -2129,5 +2174,3 @@ int main(int argc, char** argv) try {
 // XP2 test 0x2a48970 Instance::GetParent
 // XP2 test 0x2a496d0 Instance::IsKindOf
 // XP2 test 0x2a496e0 Instance::IsFinalKindOf
-
-// XP2 test 0x2a49220 InstanceValues::~InstanceValues

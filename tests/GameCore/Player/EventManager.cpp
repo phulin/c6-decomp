@@ -119,10 +119,7 @@ void game_access() {
     game.game_effects = &system;
     check(read.GetGameEffects() == &system && game.GetGameEffects() == &system, "modifier state");
     check(!game.GetVictoryManager() && !read.GetVictoryManager() && !game.EditVictoryManager(), "missing victory");
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World land{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{land, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
     game.map_instance = &map;
     check(game.GetMap() == &map && read.GetMap() == &map && game.EditMap() == &map, "map");
 }

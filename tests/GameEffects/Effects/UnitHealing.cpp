@@ -138,10 +138,8 @@ void stock(Test::ConstructionFixture& f) {
     medic.type = 1;
     ship.operations.location = medic.operations.location = f.p->location;
     ship.health.naval_domain = true;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& terrain = map.GetTerrainBuilder();
     f.game.map_instance = &map;
     DistrictConstruction::Placed district{f.yields, *f.p, 0};
     district.work.id = 19;

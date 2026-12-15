@@ -23,10 +23,7 @@ void check(bool ok, const char* what) {
 
 void test_lifecycle() {
     Test::ConstructionFixture f;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance initialized{f.map, terrain};
+    GameCore::Map::Instance initialized{f.map, f.world};
     auto& signal = f.game.GetSignals().map_initialized;
     const auto draws = f.gameplay.GetCallCount();
     Components::Context context;

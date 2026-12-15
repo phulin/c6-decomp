@@ -174,7 +174,10 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects,
     using Id = RangedOperations::Id;
     GameCore::Map::IInstance grid{44, 26, true, false};
     GameCore::Map::Improvement::Yields tiles{grid, defs};
-    GameCore::Map::Player::Visibility::Manager vision{game};
+    GameCore::Map::Improvement::Builder arenaBuilder{cities, tiles};
+    Wonders::World arenaLand{arenaBuilder};
+    GameCore::Map::Instance arena;
+    GameCore::Map::Player::Visibility::Manager& vision = arena.EditPlayerVisibility();
     GameCore::Unit::Sight::Manager sight{grants, tiles, vision};
     PromotionUnitType promoted_types[1]{};
     PlayerPromotions promotions{gameplay, 5, promoted_types, {}};
@@ -201,8 +204,12 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects,
     std::vector<std::pair<Id, Id>> awards;
     Id kills = 0;
 
-    Fixture() {
+    GameCore::Map::IInstance& bindGrid() {
         game.map = &grid;
+        return grid;
+    }
+
+    Fixture() : arena(bindGrid(), arenaLand) {
         game.visibility = &vision;
         game.local_observer = 0;
         game.allocation = game.lists.alive = game.lists.ever_alive = {0, barbarian};
@@ -1185,13 +1192,9 @@ void naval_superiority() {
     targets.relations = &f.placement.relations;
     owner.external_targets = &targets;
     f.cities.plots.resize(f.grid.GetPlotCount());
-    GameCore::Map::Improvement::Builder builder{f.cities, f.tiles};
-    Wonders::World world{builder};
-    Harvest::World harvest{builder, f.vision};
-    GameCore::Map::Terrain::Builder terrain{harvest, world};
-    GameCore::Map::Instance map{f.grid, terrain};
+    auto& map = f.arena;
     game.map_instance = &map;
-    DistrictConstruction::World sites{world, {}};
+    DistrictConstruction::World sites{f.arenaLand, {}};
     CityRangeAttack::DistrictStrength strength{f.grants, f.placement};
     targets.UpdateKnowledgeBase({}, owner, sites, strength);
     AI::Military military;
@@ -1594,11 +1597,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     control.players = game.player_view.storage;
     control.initialized = true;
     f.cities.plots.resize(f.grid.GetPlotCount());
-    GameCore::Map::Improvement::Builder builder{f.cities, f.tiles};
-    Wonders::World world{builder};
-    Harvest::World harvest{builder, f.vision};
-    GameCore::Map::Terrain::Builder terrain{harvest, world};
-    GameCore::Map::Instance map{f.grid, terrain};
+    auto& map = f.arena;
     game.map_instance = &map;
     AI::InfluenceMap influence;
     influence.bindMap(f.grid).resize(f.grid.GetPlotCount());

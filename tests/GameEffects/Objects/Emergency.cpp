@@ -4,7 +4,7 @@
 
 int main() {
     OwnerFixture f;
-    GameCore::Map::Instance world(f.map, f.b);
+    auto& world = f.mapInstance;
     Congress::EmergencyStore store;
     using Key = Congress::EmergencyStore::Key;
     const Key key{0, 8, 13};

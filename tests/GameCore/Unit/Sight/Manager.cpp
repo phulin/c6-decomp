@@ -43,7 +43,12 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     init::StartingGrants units{game, techs, culture, policies, faith, *this, *this};
     GameCore::AI::ValueManager defs{};
     GameCore::Map::Improvement::Yields tiles{map, defs};
-    GameCore::Map::Player::Visibility::Manager visibility{game};
+    GameCore::Game::Religion religion{map, *this};
+    GameCore::City::Placement cities{units, religion};
+    GameCore::Map::Improvement::Builder build{cities, tiles};
+    Wonders::World land{build};
+    GameCore::Map::Instance world{map, land};
+    GameCore::Map::Player::Visibility::Manager& visibility = world.EditPlayerVisibility();
     Visibility::Discovery discovery{units, tiles, 2};
     GameCore::Unit::Sight::Manager sight{units, tiles, visibility};
 
@@ -159,13 +164,7 @@ void displaced() {
     using Manager = GameCore::Unit::Sight::Manager;
     using Player = GameCore::PlayerTypes;
     Fixture f;
-    GameCore::Game::Religion religion{f.map, f};
-    GameCore::City::Placement cities{f.units, religion};
-    GameCore::Map::Improvement::Builder build{cities, f.tiles};
-    Wonders::World land{build};
-    Harvest::World harvest{build, f.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance map{f.map, terrain};
+    auto& map = f.world;
     f.game.map_instance = &map;
     auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
     auto context = std::make_unique<Test::DefinitionContext>(f.game);
@@ -458,13 +457,9 @@ void scout_discovery() {
     f.sight.visibility_changed = [&](const auto&, auto...) { trace += 'V'; };
     auto reveal = f.game.GetSignals().plot_revealed.SubscribeHandle(
         [&](const Unit* u, const auto* p) { m.UnitSawPlot(*u, *p); });
-    GameCore::Game::Religion religion{f.map, f};
-    GameCore::City::Placement cities{f.units, religion};
-    auto& target = cities.players[1].cities.try_emplace(21, WorkerCityID{1, 21}, state.religion).first->second;
-    GameCore::Map::Improvement::Builder build{cities, f.tiles};
-    Wonders::World land{build};
-    Harvest::World harvest{build, f.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    auto& target = f.cities.players[1].cities.try_emplace(21, WorkerCityID{1, 21}, state.religion).first->second;
+    auto& build = f.build;
+    auto& terrain = f.world.GetTerrainBuilder();
     const GameCore::Map::Plot::Instance camp{terrain, *f.map.GetPlot(tribe.camp)};
     m.build = &build;
     m.campPlots = {&camp, 1};

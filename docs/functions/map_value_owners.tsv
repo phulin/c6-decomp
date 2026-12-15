@@ -1,6 +1,16 @@
 rva	implementation	test	status	limits
 0x2817900	GameCore::Map::Terrain::CoastalLowlandDataModel::~CoastalLowlandDataModel	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Artificial destructor tears down auto-variable then building vector. The simulator explicitly releases a bound registration before member destruction.
-0x2a47330	GameCore::Map::InstanceValues::InstanceValues	tests/GameCore/Map/Instance.cpp restore_yields	implemented	Borrows existing visibility, terrain, continent and city managers.
+0x2a47330	GameCore::Map::InstanceValues::InstanceValues	tests/GameCore/Map/Instance.cpp restore_yields	implemented	Owns visibility, harvest and terrain, area, landmass and region managers, start positioner, continent vector, plot managers and city container. Improvement state and route services are supplied.
+0x2a49220	GameCore::Map::InstanceValues::~InstanceValues	tests/GameCore/Map/Instance.cpp value_lifetime	implemented	Reverse member destruction. Host harvest and terrain own the supplied simulation callbacks. Separate grid and archive teardown remains pending.
+0x2cebd50	GameCore::Map::Area::Builder::~Builder	tests/GameCore/Map/Instance.cpp value_lifetime	implemented	Unique ownership of the pathfinder.
+0x2cec5b0	GameCore::Map::Area::Container::~Container	tests/GameCore/Map/Instance.cpp value_lifetime	implemented	Host recycled slots release the remaining area instances.
+0x2d01420	GameCore::Map::Area::Instance::~Instance	tests/GameCore/Map/Instance.cpp area_copies	implemented	Default destruction of the two local count vectors and per-player yield vectors. Live pool rows reference world counts.
+0x2d01810	GameCore::Map::Continent::Instance::Instance	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	Default type, counters and boundaries. Host initializes the unused id to -1 where XP2 leaves it unspecified.
+0x2d01830	GameCore::Map::Continent::Instance::~Instance	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	Return only.
+0x2d029e0	GameCore::Map::Region::Instance::~Instance	tests/GameCore/Map/Region/RegionSplitter.cpp records	implemented	Host vector releases region links.
+0x2d02bd0	GameCore::Map::Region::Chokepoint::~Chokepoint	tests/GameCore/Map/Instance.cpp value_lifetime	implemented	Host vectors release region IDs, interior points and endpoints in reverse order.
+0x2d04570	GameCore::Map::Region::Builder::~Builder	tests/GameCore/Map/Instance.cpp value_lifetime	implemented	Destroys map analysis. Host finder and callbacks are owned. The region container is separate.
+0x2d09920	GameCore::Map::Region::Container::~Container	tests/GameCore/Map/Instance.cpp value_lifetime	implemented	Host slots release chokepoints before regions.
 0x2dedbd0	GameCore::Map::Terrain::CoastalLowlandDataModel::CoastalLowlandDataModel(parent)	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Cache constructor. Default auto-variable has no archive. Uses the same ordered protection scan as the game constructor.
 0x2dedcd0	GameCore::Map::Terrain::CoastalLowlandDataModel::CoastalLowlandDataModel(parent, archive)	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Registers m_aCoastalLowlands before scanning the supplied definitions. Unwind releases the borrowed field. No binary sync.
 0x2df1ec0	GameCore::Map::Terrain::CoastalLowlandDataModel::GetParent	tests/GameCore/Map/Terrain/Builder.cpp flood_protection	implemented	Returns the borrowed map geometry. Requires a bound map.

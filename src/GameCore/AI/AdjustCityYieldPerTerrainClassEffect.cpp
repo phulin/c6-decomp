@@ -34,7 +34,7 @@ bool AdjustCityYieldPerTerrainClassEffect::Analyze(
     if (!analysis.Player) return true;
     const auto* map = Context::Globals::GetMap();
     if (!map) return false;
-    const auto& rules = map->terrain.world.build.yields;
+    const auto& rules = map->GetImprovementYields();
     int bonus = rules.GetNumDifferentTerrainTypesForCities(int(analysis.Player->GetID()));
     // At zero discount XP2 adds the count directly, before multiplying by Amount.
     if (analysis.DiscountRate != 0.0f) {

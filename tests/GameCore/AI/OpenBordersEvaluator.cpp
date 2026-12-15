@@ -94,10 +94,7 @@ void TestDiplomaticAccessEvaluators() {
     auto otherStats = GameCore::Player::Stats::Construct(theirs.grants, voter);
     ours.grants.statistics = &ownStats;
     theirs.grants.statistics = &otherStats;
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Simulation::Harvest::World harvest{world->builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world->world};
-    GameCore::Map::Instance map{world->map, terrain};
+    GameCore::Map::Instance map{world->map, world->world};
     game.map_instance = &map;
     Targets targets;
     owner.external_targets = &targets;

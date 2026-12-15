@@ -562,6 +562,8 @@ Manager::Manager(Simulation::Initialization::Initializer& game) : game_(game) {
 
 // Linux XP2 RVA 0x2bc1510
 Manager::~Manager() {
+    if (game_.visibility == this) game_.visibility = nullptr;
+    if (Simulation::Visibility::ms_pkInstance == this) Simulation::Visibility::ms_pkInstance = nullptr;
     all_.reset();
     none_.reset();
     while (!players_.empty()) players_.pop_back();
@@ -848,7 +850,7 @@ void Manager::PropagateVisibilityChanges(Simulation::Visibility::Id player, Simu
     if ((mask & 0x10) && tile.GetDistrictType() != -1)
         send(0x28d6ebbe, state, map->GetCityAttributes(location).GetDistrict());
     if (mask & 0x20) {
-        const Simulation::Combat::HealingWorld cities{rules, map->GetCities()};
+        const Simulation::Combat::HealingWorld cities{rules, map->GetImprovementBuilder().game};
         if (const auto* city = cities.GetPurchasedByCity(location)) {
             std::vector<Simulation::Visibility::Id> buildings;
             city->GetBuildings().GetBuildingsAtLocation(index, buildings);

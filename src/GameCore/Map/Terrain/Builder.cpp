@@ -819,16 +819,16 @@ namespace GameCore::Map::Continent {
 // Linux XP2 RVA 0x2d01840
 void Instance::Initialize(Simulation::Terrain::Id value, bool) {
     id = value;
-    type = -1;
+    type = GameCore::ContinentTypes{-1};
     plots = 0;
     fertility = 0;
 }
 
 // Linux XP2 RVA 0x2d01860
-Simulation::Terrain::Id Instance::GetContinentType() const { return type; }
+GameCore::ContinentTypes Instance::GetContinentType() const { return type; }
 
 // Linux XP2 RVA 0x2d01870
-void Instance::SetContinentType(Simulation::Terrain::Id value) { type = value; }
+void Instance::SetContinentType(GameCore::ContinentTypes value) { type = value; }
 
 // Linux XP2 RVA 0x2d01880
 void Instance::ChangePlotCount(Simulation::Terrain::Id delta) {
@@ -848,21 +848,6 @@ void Instance::SetBoundaries(const Simulation::Terrain::Boundaries& value) { bou
 
 namespace GameCore::Map::Terrain {
 
-// Linux XP2 RVA 0x2a48370
-GameCore::Map::Continent::Instance* Builder::GetContinentInUse(Simulation::Terrain::Id type) {
-    if (type == -1) return nullptr;
-    const auto it = std::ranges::find(continents, type, &GameCore::Map::Continent::Instance::GetContinentType);
-    return it == continents.end() ? nullptr : &*it;
-}
-
-// Linux XP2 RVA 0x2a483e0
-GameCore::Map::Continent::Instance* Builder::AddContinentInUse(Simulation::Terrain::Id type) {
-    if (type == -1) return nullptr;
-    if (auto* previous = GetContinentInUse(type)) return previous;
-    continents.emplace_back().SetContinentType(type);
-    return &continents.back();
-}
-
 // Linux XP2 RVA 0x2d159f0
 void Builder::SetContinentType(const Simulation::Terrain::Plot& p, Simulation::Terrain::Id type) {
     auto& rules = world.build.yields;
@@ -870,7 +855,9 @@ void Builder::SetContinentType(const Simulation::Terrain::Plot& p, Simulation::T
     if (plot.IsWater(rules.defs) && !land.IsLake(p)) type = -1;
     plot.continent = type;
     world.build.game.plots.at(p.index).continent = type;
-    auto* continent = AddContinentInUse(type);
+    if (type == -1) return;
+    if (!parent) throw std::logic_error("continent stamping requires a live map");
+    auto* continent = parent->AddContinentInUse(GameCore::ContinentTypes{type});
     if (!continent) return;
     auto bounds = continent->GetBoundaries();
     const auto [x, y] = p.location;
@@ -1893,25 +1880,11 @@ bool Builder::SetFeatureType(Simulation::Terrain::Id x, Simulation::Terrain::Id 
 
 namespace GameCore::Map::Continent {
 
-// XP2 pending 0x2d01810
-void Instance::Construct() {
-    /* XP2 assembly
-    0x2d01810: mov    eax,0xffffffff
-    0x2d01815: mov    QWORD PTR [rdi+0x4],rax
-    0x2d01819: mov    DWORD PTR [rdi+0xc],0x0
-    0x2d01820: add    rdi,0x10
-    0x2d01824: jmp    1e6af70 <GameCore::Map::Area::Boundaries::Boundaries()@plt>
-    */
-    ::xp2::unimplemented(0x2d01810);
-}
+// Linux XP2 RVA 0x2d01810
+Instance::Instance() = default;
 
-// XP2 pending 0x2d01830
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2d01830: ret
-    */
-    ::xp2::unimplemented(0x2d01830);
-}
+// Linux XP2 RVA 0x2d01830
+Instance::~Instance() = default;
 
 } // namespace GameCore::Map::Continent
 

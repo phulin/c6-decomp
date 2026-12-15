@@ -291,10 +291,7 @@ void world_registry() {
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
     empty.CreateComponents();
     check(empty.GetComponentCount() == 1 && !empty.EditComponentByIndex(0), "null map slot retains its index");
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance tiles{f.map, terrain};
+    GameCore::Map::Instance tiles{f.map, f.world};
     game.map = &f.map;
     game.map_instance = &tiles;
     f.game.components = &owner;

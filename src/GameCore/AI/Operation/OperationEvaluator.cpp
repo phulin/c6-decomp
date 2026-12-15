@@ -132,8 +132,8 @@ void OperationEvaluator::Execute(const uint32_t threadId) {
             const auto* origin = map->grid.GetPlot(rally);
             if (!origin) continue;
             if (!scripted) {
-                const Map::Plot::Instance from{map->terrain, *origin, map->regions.owners};
-                const Map::Plot::Instance to{map->terrain, *target, map->regions.owners};
+                const auto from = map->View(origin->index);
+                const auto to = map->View(target->index);
                 const int limit = from.GetArea() != to.GetArea() ? m_operation->MaxDistInWorld :
                     from.GetRegion() != to.GetRegion() ? m_operation->MaxDistInArea : m_operation->MaxDistInRegion;
                 if (limit >= 0 && distance > limit) continue;
@@ -291,7 +291,7 @@ bool OperationEvaluator::GetNextPotentialTarget(int & i, GameCore::PlotCoord & l
                 // XP2 callback 0x21715e0 keeps the first non-lake water plot.
                 map.grid.IterateNeighbors(map.grid.GetPlot(city.GetLocation()), 4, [&](const Map::IInstance::Plot* tile) {
                     if (!sea.IsValid() && map.build.yields.plots.at(tile->index).IsWater(map.build.yields.defs) &&
-                        !map.terrain.land.IsLake(*tile)) sea = tile->GetLocation();
+                        !map.GetTerrainBuilder().land.IsLake(*tile)) sea = tile->GetLocation();
                 });
                 if (!sea.IsValid()) continue;
                 population = city.city.GetPopulation();

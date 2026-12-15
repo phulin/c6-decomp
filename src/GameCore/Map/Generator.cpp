@@ -348,7 +348,7 @@ Id ScriptMap::CanHaveResource(const Plot& p, Hash key, const std::function<void(
         if (it == rows.end()) return 1; // The existing Lua stack top becomes the result.
         type = Id(it - rows.begin());
     }
-    push_boolean(world.GetResourceBuilder().reveal.CanHaveResource(
+    push_boolean(world.GetResourceBuilder().CanHaveResource(
         &p, type, false, world.GetTerrainBuilder().land));
     return 1;
 }
@@ -357,17 +357,17 @@ Id ScriptMap::CanHaveResource(const Plot& p, Hash key, const std::function<void(
 void ScriptMap::SetResourceType(const Plot& p, Hash key, std::optional<Id> quantity) {
     const Id type = TradeOperations::Resources{world.build.yields.defs}.GetIndex(key);
     if (type != -1 && !quantity) throw std::invalid_argument("expected resource quantity");
-    world.GetResourceBuilder().SetResourceType(p, type, type == -1 ? 0 : *quantity);
+    world.GetTerrainBuilder().world.SetResourceType(p, type, type == -1 ? 0 : *quantity);
 }
 
 // Linux XP2 RVA 0x2ccaca0
 void ScriptMap::SetResourceCount(const Plot& p, Id quantity) {
-    world.GetResourceBuilder().SetResourceCount(p, std::max(quantity, 0));
+    world.GetTerrainBuilder().world.SetResourceCount(p, std::max(quantity, 0));
 }
 
 // Linux XP2 RVA 0x2ccada0
 void ScriptMap::ChangeResourceCount(const Plot& p, Id delta) {
-    world.GetResourceBuilder().ChangeResourceCount(p, delta);
+    world.GetTerrainBuilder().world.ChangeResourceCount(p, delta);
 }
 
 // Linux XP2 RVA 0x2ccad10

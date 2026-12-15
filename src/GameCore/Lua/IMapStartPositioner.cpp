@@ -5,7 +5,7 @@ namespace GameCore::Lua {
 
 // Linux XP2 RVA 0x2ccca40
 GameCore::Map::StartPositioner* IMapStartPositioner::GetInstance(lua_State* L, int) {
-    return &ScriptMapBindings::Get(L).map.world.starts;
+    return &ScriptMapBindings::Get(L).map.world.GetStartPositioner();
 }
 
 // Linux XP2 RVA 0x2ccca50

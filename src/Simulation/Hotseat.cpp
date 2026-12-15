@@ -27,6 +27,7 @@
 #include "GameCore/Definition/PlotEvalConditionCollectionBuilder.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/PseudoYieldCollectionBuilder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Definition/RouteCollectionBuilder.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
@@ -275,9 +276,10 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         [this](const auto& message) { context.BroadcastMessage(message); }};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields terrain{map, defs};
-    std::optional<GameCore::Map::Player::Visibility::Manager> sight;
     GameCore::Map::Improvement::Builder improvements{cities, terrain};
     Wonders::World land{improvements};
+    std::optional<GameCore::Map::Instance> liveMap;
+    GameCore::Map::Player::Visibility::Manager* sight = nullptr;
     const ZoningDefinition districts[1]{{.type = "DISTRICT_CITY_CENTER", .hash = py::city_center,
         .requires_placement = false, .internal = true, .hit_points = 200, .city_center = true}};
     DistrictConstruction::World sites{land, districts};
@@ -714,7 +716,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     };
     registry.Initialize();
     if (camps) {
-        game.visibility = &sight.emplace(game);
+        game.visibility = sight = &liveMap.emplace(map, land).EditPlayerVisibility();
         sight->Initialize(map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());
         if (camps->units) prepare_camp_units(*camps->units);
     }
@@ -776,7 +778,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             if (auto it = capitals.find(order.owner); it != capitals.end()) order.Execute(it->second.cache);
         });
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
-    if (barbarian_end) scouts.emplace(definitions, context, map, sites, *barbarian_end);
+    if (barbarian_end) scouts.emplace(definitions, context, *liveMap, sites, *barbarian_end);
     source.global_ai = &global_ai;
     source.components = &components;
     try {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -36,10 +37,11 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields yields{map, defs};
     GameCore::Map::Improvement::Builder build{cities, yields};
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World harvest{build, sight};
     Wonders::World land{build};
-    GameCore::Map::Terrain::Builder b{harvest, land};
+    GameCore::Map::Instance mapInstance{map, land};
+    GameCore::Map::Player::Visibility::Manager& sight = mapInstance.EditPlayerVisibility();
+    GameCore::Map::Terrain::Builder& b = mapInstance.GetTerrainBuilder();
+    Harvest::World& harvest = b.world;
     const Plot& p = *map.GetPlot(0, 6);
     py::Plot& tile = yields.plots.at(p.index);
 

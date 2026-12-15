@@ -58,10 +58,11 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Map::Improvement::Yields yields{map, defs};
     py::Player viewer;
     GameCore::Map::Improvement::Builder build{cities, yields};
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World harvest{build, sight};
     Wonders::World land{build};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance mapInstance{map, land};
+    GameCore::Map::Player::Visibility::Manager& sight = mapInstance.EditPlayerVisibility();
+    GameCore::Map::Terrain::Builder& terrain = mapInstance.GetTerrainBuilder();
+    Harvest::World& harvest = terrain.world;
     Planting planting{terrain};
     UnitPillage::World pillage{build, *this};
     ResourceClimate climate;
@@ -620,7 +621,7 @@ void radius_routes() {
 
 void trade_movement() {
     Fixture f;
-    GameCore::Map::Instance world{f.map, f.terrain};
+    auto& world = f.mapInstance;
     f.game.map_instance = &world;
     f.harvest.routes = &f.routes;
     f.game.visibility = &f.sight;

@@ -339,7 +339,7 @@ void live_owners() {
     owner(improvement);
     owner(team);
 
-    GameCore::Map::Instance terrain(f.map, f.b);
+    auto& terrain = f.mapInstance;
     check(!unit.GetPlot(), "geometry alone has no terrain instance");
     f.game.map_instance = &terrain;
     auto plot = [&](auto& subject, const GameCore::Map::IInstance::Plot* expected) {

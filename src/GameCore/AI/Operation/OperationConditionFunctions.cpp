@@ -35,7 +35,7 @@ bool OperationConditionFunctions::IsCoastalTarget(const Operation* op) {
     const auto target = Simulation::PlotCoord::Copy(op->GetTargetPoint());
     if (const auto* map = Context::Globals::GetMap()) {
         const auto* plot = map->grid.GetPlot(target);
-        return plot && map->GetCities().IsCoastalLand(*plot, -1);
+        return plot && map->GetImprovementBuilder().game.IsCoastalLand(*plot, -1);
     }
     // The standalone turn driver can bind the same grid and placement
     // through the player roster without constructing a Map::Instance.

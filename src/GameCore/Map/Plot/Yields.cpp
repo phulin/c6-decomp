@@ -3519,7 +3519,7 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
         if (!map) return invalid;
         const auto* site = map->grid.GetPlot(plot.IsValid() ? plot : city.GetLocation());
         if (!site) return invalid;
-        const Map::Plot::Instance origin{map->terrain, *site};
+        const auto origin = map->View(site->index);
         const auto bonus = CultureBombValue(discountRate, startTurn, endTurn, &origin, city);
         if (bonus == invalid) return invalid;
         value += bonus;
@@ -3532,14 +3532,11 @@ FixedPointT<8> ValueManager::Value(GameCore::BuildingTypes building, FixedPointT
     analysis.CityId = city.GetComponentID();
     analysis.Player = &player;
     analysis.DiscountRate = discountRate.raw / 256.0f;
-    std::optional<Map::Plot::Instance> placement;
     if (plot.IsValid() && lists[index].size()) {
         const auto* map = Context::Globals::GetMap();
         if (!map) return invalid;
-        if (const auto* site = map->grid.GetPlot(plot)) {
-            placement.emplace(map->terrain, *site);
-            analysis.Plot = &*placement;
-        }
+        if (const auto* site = map->grid.GetPlot(plot))
+            analysis.Plot = map->BorrowPlot(site->index);
     }
     const auto modifiers = ModifierValue(analysis, lists[index], changes);
     if (modifiers == invalid) return invalid;
@@ -4048,7 +4045,7 @@ bool canValueNavalUnit(const Definition::Unit& row, const City::Instance& city, 
     const auto* harbor = districts->GetDistrict(static_cast<int>(0xcbecc739u), true);
     if (harbor) {
         const auto* terrain = world.terrain_builder;
-        if (!terrain && game.map_instance) terrain = &game.map_instance->terrain;
+        if (!terrain && game.map_instance) terrain = &game.map_instance->GetTerrainBuilder();
         const auto* plot = harbor->GetPlot(*game.map);
         if (!terrain || !plot) return false;
         if (!terrain->land.IsLake(*plot)) return true;
@@ -5467,7 +5464,7 @@ FixedPointT<8> ValueManager::AdjacenciesWithChanges(const GameCore::PlotCoord & 
     if (!player.roster) return invalid;
     const auto& world = player.roster->player.world.cities;
     auto* terrain = world.terrain_builder;
-    if (!terrain && world.grants.game.map_instance) terrain = &world.grants.game.map_instance->terrain;
+    if (!terrain && world.grants.game.map_instance) terrain = &world.grants.game.map_instance->GetTerrainBuilder();
     if (!terrain) return invalid;
     const auto& map = terrain->world.build.yields.map;
     FixedPointT<8> total{};
@@ -5518,7 +5515,7 @@ FixedPointT<8> ValueManager::NetValue(GameCore::BuildingTypes building, FixedPoi
         if (!player.roster) return invalid;
         const auto& world = player.roster->player.world.cities;
         auto* terrain = world.terrain_builder;
-        if (!terrain && world.grants.game.map_instance) terrain = &world.grants.game.map_instance->terrain;
+        if (!terrain && world.grants.game.map_instance) terrain = &world.grants.game.map_instance->GetTerrainBuilder();
         if (!terrain) return invalid;
         const auto& rules = terrain->world.build.yields;
         const auto& owner = world.grants.game.players.at(city.GetOwner());

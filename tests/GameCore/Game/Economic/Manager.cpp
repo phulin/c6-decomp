@@ -234,10 +234,8 @@ void TestRestore() {
     f.active = true;
     check(m.RestoreVisualState(0) && !m.GetNumResourceType(0), "other sequence skips map");
     Wonders::World land{f.world};
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.world, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance instance{f.map, terrain};
+    GameCore::Map::Instance instance{f.map, land};
+    auto& harvest = instance.GetTerrainBuilder().world;
     f.game.map_instance = &instance;
     harvest.resource_count = {3, 0, 5, 2};
     check(m.InitializeVisualState(1) && m.map_resources == harvest.resource_count,

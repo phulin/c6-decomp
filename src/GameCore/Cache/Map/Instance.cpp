@@ -150,7 +150,7 @@ void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflec
 
 // Linux XP2 RVA 0x27c34a0
 void Instance::Fill(const GameCore::Map::Instance * pkMap, GameCore::Map::Reflection::Resources1 * pkData, bool bOnlyChanged) {
-    const auto& resources = pkMap->resources;
+    const auto& resources = pkMap->GetTerrainBuilder().world;
     pkData->m_aiResourceCount.assign(resources.resource_count.data(), resources.resource_count.data() + resources.resource_count.size());
     pkData->m_aiLandResourceCount.assign(resources.land_resource_count.data(), resources.land_resource_count.data() + resources.land_resource_count.size());
 }
@@ -279,12 +279,12 @@ GameCore::Map::Area::Container & Instance::EditAreas() {
 }
 
 // Linux XP2 RVA 0x27c3b60
-const GameCore::Map::Continent::ContVector & Instance::GetContinents() const {
+const eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator> & Instance::GetContinents() const {
     return Simulation::Map::Get(*game_).GetContinents();
 }
 
 // Linux XP2 RVA 0x27c3b80
-GameCore::Map::Continent::ContVector & Instance::EditContinents() {
+eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator> & Instance::EditContinents() {
     return Simulation::Map::EditInstance(*game_).EditContinents();
 }
 

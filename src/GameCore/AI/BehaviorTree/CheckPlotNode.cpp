@@ -99,7 +99,7 @@ ACTION_STATE CheckPlotNode::Update(NodeData& data, ACTION_STATE, bool, const Pla
     if (building != -1) {
         const auto* row = Definitions::GetBuildingDefinitions().At(building);
         if (row->IsRequiresPlacement()) {
-            if (map.terrain.land.CanHaveWonder(site, building, player, {.skip_district = true}, nullptr))
+            if (map.GetTerrainBuilder().land.CanHaveWonder(site, building, player, {.skip_district = true}, nullptr))
                 return BT_SUCCESS;
         } else if (const auto* required = row->GetPrereqDistrictReference()) {
             const int type = int(required->GetCollectionIndex());

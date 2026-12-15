@@ -602,7 +602,7 @@ int main() {
     auto alliance = ev::MakeObject(objects, pair);
     check(ev::MakeObject(objects, {2, 1, 6}) == alliance && groups.alliance_object(pair) == alliance &&
           groups.AllianceFor(alliance) == pair && !groups.AllianceFor(game), "canonical alliance owner");
-    GameCore::Map::Instance world(f.map, f.b);
+    auto& world = f.mapInstance;
     auto reference = ev::MakeEmergencyReference(1, 7, -1);
     auto event = ev::MakeObject(objects, store, {world}, reference);
     check(reference == Congress::EmergencyStore::Key{1, 7, -1} && groups.EmergencyFor(event) == reference &&

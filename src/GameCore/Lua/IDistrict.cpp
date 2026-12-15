@@ -149,7 +149,7 @@ int32_t IDistrict::lSetProperty(lua_State* L) {
     unsigned key;
     const auto result = Utility::SetProperty(L, 2, owner->EditDynamicProperties(), &key);
     if (result == Utility::PropertyResult::Updated || result == Utility::PropertyResult::Removed) {
-        const auto& rules = ScriptMapBindings::Get(L).map.world.terrain.world.build.yields;
+        const auto& rules = ScriptMapBindings::Get(L).map.world.GetImprovementYields();
         Reporting::Event::Send(Reporting::Event::Type(0x9ef8f3e7), owner->GetComponentID(rules), int(key));
     }
     return 0;

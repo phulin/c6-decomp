@@ -2231,10 +2231,10 @@ void Targets::CollectTargets() {
     const int release = GetReleaseTurn();
     if (m_mapVisibility.empty()) {
         if (const auto* map = game.map_instance) {
-            for (const auto& region : map->regions.container.instances.entries)
+            for (const auto& region : map->GetRegions().instances.entries)
                 if (region) m_mapVisibility.insert_or_assign(region->GetID(), ExplorationInfo(region->GetPlotCount()));
             int cursor = 0;
-            for (auto* area = map->areas.First(cursor); area; area = map->areas.Next(cursor))
+            for (auto* area = map->GetAreas().First(cursor); area; area = map->GetAreas().Next(cursor))
                 m_mapAreaVisibility.insert_or_assign(area->GetID(), ExplorationInfo(area->GetPlotCount()));
         }
     } else {
@@ -2283,7 +2283,7 @@ void Targets::CollectTargets() {
         if (!visible && !visibility.IsRevealed(i)) continue;
         const auto& plot = *game.map->GetPlot(i);
         if (const auto* map = game.map_instance) {
-            const Map::Plot::Instance live{map->terrain, plot, map->regions.owners};
+            const auto live = map->View(plot.index);
             if (const auto* region = live.GetRegion()) {
                 auto& counts = m_mapVisibility.try_emplace(region->GetID(), 0u).first->second;
                 ++counts.CellsRevealed;
@@ -2295,7 +2295,7 @@ void Targets::CollectTargets() {
             if (visible) {
                 // Plot storage may hold the slot alone. XP2 counts by the
                 // ID of the live area, including its generation.
-                if (const auto* area = map->areas.Get(builder.tiles.at(i).area)) {
+                if (const auto* area = map->GetAreas().Get(builder.tiles.at(i).area)) {
                     auto& counts = m_mapAreaVisibility.try_emplace(area->GetID(), 0u).first->second;
                     ++counts.CellsRevealed;
                     ++counts.CellsVisible;
@@ -2523,7 +2523,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
         }
         const int improvement = builder.yields.plots.at(i).GetImprovementType();
         if ((!visible || improvement != -1) && improvement == camp && game.map_instance)
-            EditKnowledgeBase().UpdateBarbarianCamp({game.map_instance->terrain, plot});
+            EditKnowledgeBase().UpdateBarbarianCamp({game.map_instance->GetTerrainBuilder(), plot});
     }
 
     m_syncArchive.variables.at(1).dirty = true;

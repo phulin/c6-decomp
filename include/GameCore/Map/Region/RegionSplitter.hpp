@@ -46,8 +46,7 @@ public:
     // DWARF: GameCore::Map::Region::Instance::const_iterator end() const;
     const_iterator end() const;
     void Reset();
-    // XP2 declaration 0x2d029e0
-    void Destruct();
+    ~Instance();
     // XP2 declaration 0x2d0a2f0
     static void Construct(const GameCore::Map::Region::Instance &);
 };
@@ -83,9 +82,7 @@ struct Chokepoint {
     [[nodiscard]] bool Contains(Simulation::PlotCoord) const;
     bool JoinRegion(Simulation::Regions::Id);
 
-public:
-    // XP2 declaration 0x2d02bd0
-    void Destruct();
+    ~Chokepoint();
 };
 
 } // namespace GameCore::Map::Region
@@ -166,8 +163,7 @@ public:
     // XP2 declaration 0x2d06480
     // DWARF: GameCore::Map::Region::Container::iterator end();
     iterator end();
-    // XP2 declaration 0x2d09920
-    void Destruct();
+    ~Container();
 };
 
 } // namespace GameCore::Map::Region
@@ -185,7 +181,7 @@ struct Area {
 namespace GameCore::Map::Region {
 
 struct Builder : Simulation::Movement::PathCallbacks {
-    explicit Builder(const Simulation::Wonders::World&);
+    Builder(const Simulation::Wonders::World&, Container&);
     // Install synchronous hooks and copy the current area sizes to terrain.
     void Bind(GameCore::Map::Terrain::Builder&);
     Builder(const Builder&) = delete;
@@ -193,7 +189,7 @@ struct Builder : Simulation::Movement::PathCallbacks {
 
     const Simulation::Wonders::World& land;
     const GameCore::Map::IInstance& map;
-    Container container;
+    Container& container;
     std::vector<Instance*> owners;
     std::vector<Simulation::Regions::Area> areas{}; // Area container order, including water
     Instance* current = nullptr;
@@ -219,9 +215,7 @@ struct Builder : Simulation::Movement::PathCallbacks {
     [[nodiscard]] bool impassable(Simulation::Regions::Int i) const;
     [[nodiscard]] Simulation::Regions::Int continent(Simulation::Regions::Int i) const;
 
-public:
-    // XP2 declaration 0x2d04570
-    void Destruct();
+    ~Builder();
 };
 
 } // namespace GameCore::Map::Region

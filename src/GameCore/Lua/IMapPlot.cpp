@@ -18,7 +18,7 @@
 namespace GameCore::Lua {
 namespace {
 GameCore::Map::Area::Instance* scriptArea(lua_State* L, const Simulation::PlotViews::Area* area) {
-    return area ? ScriptMapBindings::Get(L).map.world.areas.Get(area->first) : nullptr;
+    return area ? ScriptMapBindings::Get(L).map.world.EditAreas().Get(area->first) : nullptr;
 }
 } // namespace
 

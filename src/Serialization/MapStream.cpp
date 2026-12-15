@@ -10,6 +10,7 @@
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 
+#include <EASTL/vector.h>
 #include <algorithm>
 #include <stdexcept>
 
@@ -113,7 +114,7 @@ bool ReadResourceCounts(std::istream& in, const TradeOperations::Resources& tabl
 std::ostream& Stream::WriteContinent(std::ostream& out, const GameCore::Map::Continent::Instance& row) const {
     wire::Write(out, Id{1});
     wire::Write(out, row.id);
-    WriteContinentType(out, row.type);
+    WriteContinentType(out, static_cast<Id>(row.type));
     wire::Write(out, row.plots);
     return wire::Write(out, row.fertility);
 }
@@ -122,7 +123,7 @@ std::ostream& Stream::WriteContinent(std::ostream& out, const GameCore::Map::Con
 std::istream& Stream::ReadContinent(std::istream& in, GameCore::Map::Continent::Instance& row) const {
     read<Id>(in);
     wire::Read(in, row.id);
-    row.type = ReadContinentType(in);
+    row.type = GameCore::ContinentTypes{ReadContinentType(in)};
     wire::Read(in, row.plots);
     return wire::Read(in, row.fertility);
 }
@@ -190,8 +191,8 @@ bool Stream::WritePlot(std::ostream& out, Id index) const {
     const auto& tile = map.build.tiles.at(index);
     const auto& city = map.build.game.plots.at(index);
     const auto& live = map.build.yields.plots.at(index);
-    const auto& feature = find_or_default(map.resources.feature_plots, index);
-    const auto& edges = find_or_default(map.terrain.edges, index);
+    const auto& feature = find_or_default(map.GetTerrainBuilder().world.feature_plots, index);
+    const auto& edges = find_or_default(map.GetTerrainBuilder().edges, index);
     const auto view = map.View(index);
     const auto* area = map.GetAreas().Get(tile.area);
     if (!area) throw std::logic_error("missing plot area");
@@ -259,14 +260,14 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     const auto* land = map.GetLandmasses().Get(read<Id>(in));
     city.landmass = land ? land->GetID() : -1;
     const auto region = read<Id>(in);
-    map.regions.owners.at(index) = region == -1 ? nullptr : map.EditRegions().Get(region);
+    map.GetRegionBuilder().owners.at(index) = region == -1 ? nullptr : map.EditRegions().Get(region);
 
     live.terrain = std::int16_t(ReadTerrain(in));
     city.terrain = live.terrain;
     city.water = live.IsWater(map.build.yields.defs);
     live.feature = std::int16_t(ReadFeature(in));
     city.feature = live.feature;
-    auto& feature = map.resources.feature_plots[index];
+    auto& feature = map.GetTerrainBuilder().world.feature_plots[index];
     feature.layout = version >= 2 ? read<std::uint16_t>(in) : 0;
     live.continent = city.continent = ReadContinentType(in);
     map.build.game.grants.layer_zero_counts[index] = read<std::uint8_t>(in);
@@ -287,7 +288,7 @@ bool Stream::ReadPlot(std::istream& in, Id index, Id version) const {
     if (routes) routes->route_era[index] = era;
     else if (route.type != -1 || era != -1) throw std::logic_error("missing map route builder");
     live.appeal = version >= 4 ? read<std::int16_t>(in) : 0;
-    auto& edges = map.terrain.edges[index];
+    auto& edges = map.GetTerrainBuilder().edges[index];
     for (auto& flow : edges.flow) wire::Read(in, flow);
     wire::Read(in, edges.river_count);
     live.river = edges.river_count > 0;
@@ -354,6 +355,9 @@ void Instance::ResizePlotStorage(Simulation::Map::Hash count) {
     build.tiles.resize(count);
     build.yields.plots.resize(count);
     build.game.plots.resize(count);
+    auto& terrain = GetTerrainBuilder();
+    auto& resources = terrain.world;
+    auto& regions = GetRegionBuilder();
     regions.owners.resize(count);
     if (resources.routes) resources.routes->map.routes.resize(count);
     if (count < old) {
@@ -406,8 +410,8 @@ bool Stream::Write(std::ostream& out) const {
     wire::Write(out, map.GetOwnedPlotCount());
     wire::Write(out, map.GetNaturalWonderCount());
     const TradeOperations::Resources table{map.build.yields.defs};
-    WriteResourceCounts(out, table, map.resources.resource_count);
-    WriteResourceCounts(out, table, map.resources.land_resource_count);
+    WriteResourceCounts(out, table, map.GetTerrainBuilder().world.resource_count);
+    WriteResourceCounts(out, table, map.GetTerrainBuilder().world.land_resource_count);
     write_section(Section::visibility, map, out);
     write_section(Section::areas, map, out);
     write_section(Section::landmasses, map, out);
@@ -442,12 +446,12 @@ bool Stream::Read(std::istream& in) const {
         read<Id>(in);
     }
     map.RestoreMapSize(ReadSize(in));
-    wire::Read(in, map.terrain.land_plots);
+    wire::Read(in, map.GetTerrainBuilder().land_plots);
     wire::Read(in, map.owned_plots);
-    wire::Read(in, map.resources.natural_wonders);
+    wire::Read(in, map.GetTerrainBuilder().world.natural_wonders);
     const TradeOperations::Resources table{map.build.yields.defs};
-    ReadResourceCounts(in, table, map.resources.resource_count);
-    ReadResourceCounts(in, table, map.resources.land_resource_count);
+    ReadResourceCounts(in, table, map.GetTerrainBuilder().world.resource_count);
+    ReadResourceCounts(in, table, map.GetTerrainBuilder().world.land_resource_count);
     read_section(Section::visibility, map, in);
     read_section(Section::areas, map, in);
     read_section(Section::landmasses, map, in);

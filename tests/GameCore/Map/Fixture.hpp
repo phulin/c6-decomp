@@ -83,10 +83,10 @@ struct MapFixture : init::Effects, Faith, Simulation::Religion::Effects, Combat:
     GameCore::Map::Improvement::Yields yields{map, defs};
     GameCore::Map::Improvement::Builder build{cities, yields};
     Wonders::World land{build};
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World harvest{build, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::Instance world{map, terrain};
+    GameCore::Map::Instance world{map, land};
+    GameCore::Map::Player::Visibility::Manager& sight = world.EditPlayerVisibility();
+    GameCore::Map::Terrain::Builder& terrain = world.GetTerrainBuilder();
+    Harvest::World& harvest = terrain.world;
 
     MapFixture(Id width = 5, Id height = 4, bool wrap = false) : map(width, height, wrap, false) {
         game.map_instance = &world;

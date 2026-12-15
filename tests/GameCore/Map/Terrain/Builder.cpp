@@ -15,7 +15,7 @@
 namespace {
 void manager_access() {
     Fixture f;
-    GameCore::Map::Instance world{f.map, f.b};
+    auto& world = f.mapInstance;
     f.game.map_instance = &world;
     check(&GameCore::Map::Territory::Container::Get(f.game) == &world.EditTerritories(), "current map territory container");
     ResourceClimate resources;
@@ -435,7 +435,7 @@ void combined_terrain() {
     check(f.tile.continent == 6 && order == std::vector<Id>{1, 2}, "unchanged terrain skips continent");
     f.game.visibility_disabled = true;
     f.b.SetTerrainType(&f.p, 15, 9);
-    check(f.tile.continent == -1 && !f.b.GetContinentInUse(9) && order.size() == 2,
+    check(f.tile.continent == -1 && !f.mapInstance.GetContinentInUse(GameCore::ContinentTypes{9}) && order.size() == 2,
           "use new water terrain before visibility gate");
 }
 
@@ -929,34 +929,37 @@ void continents() {
     Boundaries unset;
     check(unset.north == -1 && unset.south == -1 && unset.east == -1 && unset.west == -1,
           "empty bounds");
-    check(!b.AddContinentInUse(-1) && !b.GetContinentInUse(-1) && !b.GetContinentInUse(7),
+    check(!f.mapInstance.AddContinentInUse(GameCore::ContinentTypes{-1}) && !f.mapInstance.GetContinentInUse(GameCore::ContinentTypes{-1}) && !f.mapInstance.GetContinentInUse(GameCore::ContinentTypes{7}),
           "missing continent");
     GameCore::Map::Continent::Instance local;
-    local.SetContinentType(7);
+    static_assert(sizeof(local) == 32);
+    check(local.GetContinentType() == GameCore::ContinentTypes{-1} && !local.plots &&
+          !local.fertility && local.GetBoundaries() == unset, "empty continent record");
+    local.SetContinentType(GameCore::ContinentTypes{7});
     local.ChangePlotCount(INT32_MAX);
     local.ChangePlotCount(0);
     local.ChangePlotCount(1);
     local.ChangeFertility(UINT32_MAX);
     local.ChangeFertility(2);
-    check(local.GetContinentType() == 7 && local.plots == INT32_MIN && local.fertility == 1,
+    check(local.GetContinentType() == GameCore::ContinentTypes{7} && local.plots == INT32_MIN && local.fertility == 1,
           "signed counts and unsigned fertility wrap independently");
     local.ChangePlotCount(-1);
-    local.SetContinentType(-1);
-    check(local.GetContinentType() == -1 && local.plots == INT32_MAX, "type change keeps counters");
+    local.SetContinentType(GameCore::ContinentTypes{-1});
+    check(local.GetContinentType() == GameCore::ContinentTypes{-1} && local.plots == INT32_MAX, "type change keeps counters");
     Boundaries kept;
     kept.west = 13;
     local.SetBoundaries(kept);
     for (bool water : {false, true}) {
-        local.SetContinentType(3);
+        local.SetContinentType(GameCore::ContinentTypes{3});
         local.ChangePlotCount(8);
         local.ChangeFertility(42);
         const Id id = water ? INT32_MIN : INT32_MAX;
         local.Initialize(id, water);
-        check(local.id == id && local.GetContinentType() == -1 && !local.plots &&
+        check(local.id == id && local.GetContinentType() == GameCore::ContinentTypes{-1} && !local.plots &&
               !local.fertility && local.GetBoundaries() == kept, "initialize preserves boundaries");
     }
-    auto* row = b.AddContinentInUse(7);
-    check(row == b.AddContinentInUse(7) && row == b.GetContinentInUse(7) &&
+    auto* row = f.mapInstance.AddContinentInUse(GameCore::ContinentTypes{7});
+    check(row == f.mapInstance.AddContinentInUse(GameCore::ContinentTypes{7}) && row == f.mapInstance.GetContinentInUse(GameCore::ContinentTypes{7}) &&
           row->GetBoundaries() == unset, "stable existing continent");
     unset.north = 4;
     row->SetBoundaries(unset);
@@ -966,7 +969,7 @@ void continents() {
     const auto& west = *f.map.GetPlot(f.neighbor(4));
     f.terrain_at(west.index, 15);
     b.SetContinentType(west, 8);
-    check(!b.GetContinentInUse(8) && f.yields.plots[west.index].continent == -1, "open sea");
+    check(!f.mapInstance.GetContinentInUse(GameCore::ContinentTypes{8}) && f.yields.plots[west.index].continent == -1, "open sea");
     f.cities.landmass_sizes[4] = 1;
     f.cities.plots[west.index].landmass = 4;
     b.SetContinentType(west, 7);
@@ -1619,9 +1622,6 @@ int main() {
     eruption_cities();
     volcano_sites();
 }
-
-// XP2 test 0x2d01810 Instance::Instance
-// XP2 test 0x2d01830 Instance::~Instance
 
 // XP2 test 0x2d45630 FeatureParam::FeatureParam
 // XP2 test 0x2cce670 CheckMultiTiled::operator=

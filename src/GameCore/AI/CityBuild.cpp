@@ -1097,7 +1097,7 @@ void startPlotTree(CityBuild& build, unsigned slot, const Map::IInstance::Plot& 
     auto& player = game.players.at(record.GetOwner());
     if (!game.GetConfiguration(record.GetOwner()).IsMinor() || !player.behavior_trees || !game.map_instance) return;
     trigger.City = &record;
-    auto view = std::make_unique<Map::Plot::Instance>(game.map_instance->terrain, plot);
+    auto view = std::make_unique<Map::Plot::Instance>(game.map_instance->GetTerrainBuilder(), plot);
     trigger.Plot = view.get();
     auto& trees = player.GetBehaviorTreeManager();
     if (auto* tree = trees.CreateOneUseBehaviorTree(build.eventHandles()[slot].c_str(), "City " + record.name)) {
@@ -2969,7 +2969,7 @@ const Map::Plot::Instance* CityBuild::GetBestLocationFor(BuildingTypes building,
     if (currentValue) *currentValue = bestValue;
     auto& world = manager().roster.player.world.cities;
     auto& game = world.grants.game;
-    auto* terrain = game.map_instance ? &game.map_instance->terrain : world.terrain_builder;
+    auto* terrain = game.map_instance ? &game.map_instance->GetTerrainBuilder() : world.terrain_builder;
     const auto* site = game.map->GetPlot(best->GetEvaluation().Location);
     if (!site || !terrain) return nullptr;
     auto& view = best->plot_view;

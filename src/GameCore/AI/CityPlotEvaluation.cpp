@@ -2281,7 +2281,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
         const auto& owner = game.players.at(player);
         const auto* planner = build ? build->GetCityPlanner() : nullptr;
         const auto* active = Context::Globals::GetGame();
-        auto* terrain = game.map_instance ? &game.map_instance->terrain : world->terrain_builder;
+        auto* terrain = game.map_instance ? &game.map_instance->GetTerrainBuilder() : world->terrain_builder;
         const auto* rates = build ? build->yields : nullptr;
         if (!rates && city->yields) rates = &*city->yields;
         for (const auto& row : districts) {
@@ -2345,7 +2345,7 @@ void CityPlotEvaluation::Execute(const uint32_t) {
             info.CanBuildImprovement = true;
             const auto* active = Context::Globals::GetGame();
             const auto& owner = game.players.at(player);
-            auto* terrain = game.map_instance ? &game.map_instance->terrain : world->terrain_builder;
+            auto* terrain = game.map_instance ? &game.map_instance->GetTerrainBuilder() : world->terrain_builder;
             if (!terrain || &terrain->world.build != builder || !owner.grand_strategic_ai ||
                 !active || !active->global_ai || active->global_ai->m_valueHorizons.size() < 2) continue;
             // XP2 waits for the later of the technology and civic estimates.

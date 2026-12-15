@@ -6,6 +6,7 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "TerrainFixture.hpp"
 
+#include <EASTL/vector.h>
 #include <sstream>
 
 namespace {
@@ -24,7 +25,7 @@ struct State : Fixture, Combat::HealthEffects {
     UnitPillage::World pillage{build, *this};
     ResourceClimate climate;
     GameCore::Map::Route::Builder routes{pillage, climate};
-    GameCore::Map::Instance world{map, b};
+    GameCore::Map::Instance& world = mapInstance;
     std::vector<Hash> sizes{0x11223344}, continents{0x88776655}, buildings{0x12345678};
     Stream stream{world, sizes, continents, {buildings}};
 
@@ -44,14 +45,14 @@ struct State : Fixture, Combat::HealthEffects {
 
     void prepare() {
         world.Initialize({2, 1, 60, -70, true, false, 0});
-        auto* area = world.areas.Add();
-        auto* landmass = world.landmasses.Add();
+        auto* area = world.EditAreas().Add();
+        auto* landmass = world.EditLandmasses().Add();
         auto* region = world.EditRegions().Add();
         for (Id index : {0, 1}) {
             build.tiles.at(index).area = area->GetID();
             cities.plots.at(index).landmass = landmass->GetID();
         }
-        world.regions.owners.at(0) = region;
+        world.GetRegionBuilder().owners.at(0) = region;
         auto& live = yields.plots[0];
         live.terrain = live.feature = live.improvement = live.continent = 0;
         live.resource = 1;
@@ -101,14 +102,14 @@ void definitions() {
           "enum remapping");
     data.str({});
     GameCore::Map::Continent::Instance c;
-    c.type = 0;
+    c.type = GameCore::ContinentTypes{0};
     c.id = -255;
     c.fertility = UINT32_MAX;
     c.plots = 400;
     GameCore::Map::Continent::Instance copy;
     copy.boundaries.north = 3;
     check(&s.WriteContinent(data, c) == &data && data.str().size() == 20 &&
-          &s.ReadContinent(data, copy) == &data && copy.id == -255 && copy.type == 0 &&
+          &s.ReadContinent(data, copy) == &data && copy.id == -255 && copy.type == GameCore::ContinentTypes{0} &&
           copy.plots == 400 && copy.fertility == UINT32_MAX && copy.boundaries.north == 3, "continent");
     data.str({});
     const TradeOperations::Resources table{f.defs};
@@ -190,7 +191,7 @@ void plots() {
         check(input.get() == '!' && f.world.StoredPlotCount() == count &&
               f.map.GetPlotCount() == 2 && f.build.tiles.size() == count &&
               f.cities.plots.size() == count && f.yields.plots.size() == count &&
-              f.world.regions.owners.size() == count && f.pillage.routes.size() == count,
+              f.world.GetRegionBuilder().owners.size() == count && f.pillage.routes.size() == count,
               "serialized vector size is independent of map dimensions");
         std::ostringstream output;
         s.WritePlots(output);
@@ -316,7 +317,7 @@ void map_body() {
     f.harvest.natural_wonders = 5;
     f.harvest.resource_count = {1, 9};
     f.harvest.land_resource_count = {0, 4};
-    f.b.continents.emplace_back().type = 0;
+    f.world.EditContinents().emplace_back().type = GameCore::ContinentTypes{0};
     std::vector<Section> calls;
     auto& s = f.stream;
     s.write_section = [&](Section section, const GameCore::Map::Instance&, std::ostream& out) {
@@ -347,11 +348,11 @@ void map_body() {
             check(world.grid.GetMapSize() == 0 && world.GetLandPlotCount() == 14 &&
                   world.GetOwnedPlotCount() == 3 && world.GetNaturalWonderCount() == 5 &&
                   world.GetResourceCount(1) == 9 && world.GetLandResourceCount(1) == 4, "header fields");
-        if (section == Section::areas) world.areas.Add();
-        if (section == Section::landmasses) world.landmasses.Add();
+        if (section == Section::areas) world.EditAreas().Add();
+        if (section == Section::landmasses) world.EditLandmasses().Add();
         if (section == Section::regions) world.EditRegions().Add();
         if (section == Section::feature_layouts)
-            check(world.GetContinents().at(0).type == 0 && !world.build.game.plots.at(0).attributes,
+            check(world.GetContinents().at(0).type == GameCore::ContinentTypes{0} && !world.build.game.plots.at(0).attributes,
                   "continents before layouts and plots");
         if (section == Section::units)
             check(world.build.game.plots.at(0).GetPlayer() == 7 && world.View(0).GetRegion(),
@@ -412,11 +413,11 @@ void archive() {
     stream.read_section = [&](Section section, auto& world, std::istream& in) {
         in.ignore(lengths[std::size_t(section)]);
         if (section == Section::areas) {
-            for (auto id : areas) world.areas.Add()->id = Id(id);
+            for (auto id : areas) world.EditAreas().Add()->id = Id(id);
         }
         if (section == Section::landmasses) {
-            for (auto id : landmasses) world.landmasses.Add()->id = Id(id);
-            world.landmasses.Publish();
+            for (auto id : landmasses) world.EditLandmasses().Add()->id = Id(id);
+            world.EditLandmasses().Publish();
         }
         if (section == Section::regions) {
             for (auto id : regions) world.EditRegions().Add()->id = id;

@@ -281,7 +281,7 @@ void generation() {
         assert(not pcall(S.GetOceanStartTile, -1))
         assert(S.PlaceOceanStartCivs(false, 1) == 0)
     )");
-    check(!f.cities.plots[6].purchased && f.world.starts.ocean.empty(), "owner cleared and no ocean");
+    check(!f.cities.plots[6].purchased && f.world.GetStartPositioner().ocean.empty(), "owner cleared and no ocean");
     for (auto& plot : f.yields.plots) plot.terrain = 16;
     run(L, R"(
         assert(S.GetTotalOceanStartCandidates(false) == 14 and S.GetTotalOceanStartCandidates(0) == 16)
@@ -293,7 +293,7 @@ void generation() {
         assert(not pcall(Fractal.Create, 0, 4, 2, {}, 5, 4))
         assert(not pcall(Fractal.CreateRifts, 5, 4, 2, {}, nil, {}, 4))
     )");
-    check(f.world.starts.ocean.size() == 2 && !f.map_rng.calls && !f.gameplay.calls,
+    check(f.world.GetStartPositioner().ocean.size() == 2 && !f.map_rng.calls && !f.gameplay.calls,
           "start appends and invalid calls draw nothing");
     run(L, R"(
         local seen = {}
@@ -427,8 +427,8 @@ void builders() {
         assert(not pcall(T.GenerateFloodplains,true,1,{}))
     )");
     check(f.terrain.edges.at(6).cliffs == 4 && f.yields.plots[6].continent == 7 &&
-          f.cities.plots[6].continent == 7 && f.terrain.GetContinentInUse(7) &&
-          f.terrain.GetContinentInUse(7)->GetBoundaries().west == 1,
+          f.cities.plots[6].continent == 7 && f.world.GetContinentInUse(GameCore::ContinentTypes{7}) &&
+          f.world.GetContinentInUse(GameCore::ContinentTypes{7})->GetBoundaries().west == 1,
           "northwest cliff and continent on live plot");
     check(f.yields.plots[6].improvement == 1 && f.cities.plots[6].improvement_owner == 0 &&
           f.build.players.at(0).improved == std::vector<int>{6} && !site.GetImprovement().GetDirections(),
@@ -516,7 +516,7 @@ void exercise() {
         assert(Map.GetLandPlotCount() == 20)
         AreaBuilder.Calculate()
     )");
-    check(f.world.areas.GetCount() == 1 && f.cities.plots[6].landmass == -1, "area only");
+    check(f.world.GetAreas().GetCount() == 1 && f.cities.plots[6].landmass == -1, "area only");
     const GameCore::Map::Plot::Instance* read = nullptr;
     GameCore::Map::Plot::Instance* edit = nullptr;
     int next = -1;

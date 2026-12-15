@@ -127,7 +127,7 @@ void catalogs() {
     check(belief->GetBelief() == GameEffects::BeliefReference{GameCore::BeliefTypes(0), {GameCore::PlayerTypes(2), GameCore::ReligionTypes(0)}}, "belief and founder");
     f.write(belief, faith, beliefs, religions);
 
-    GameCore::Map::Instance world(f.map, f.b);
+    auto& world = f.mapInstance;
     Congress::EmergencyStore store;
     std::shared_ptr<GameEffects::Objects::Emergency> emergency;
     const auto event = words({1, 9, 0xb1234567, 85});

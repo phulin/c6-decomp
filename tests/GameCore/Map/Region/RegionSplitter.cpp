@@ -1,3 +1,4 @@
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Region/RegionSplitter.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -152,7 +153,8 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::Map::Improvement::Yields yields{map, defs};
     GameCore::Map::Improvement::Builder build{cities, yields};
     Wonders::World land{build};
-    GameCore::Map::Region::Builder b{land};
+    GameCore::Map::Region::Container regions{map};
+    GameCore::Map::Region::Builder b{land, regions};
     std::vector<std::pair<Int, Int>> writes{};
 
     Fixture(int width, int height, bool wrap = false) : map(width, height, wrap, false) {
@@ -647,10 +649,9 @@ void continents() {
 
 void terrain_binding() {
     Fixture f(9, 5);
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.build, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.land};
-    auto& b = f.b;
+    GameCore::Map::Instance world{f.map, f.land};
+    auto& terrain = world.GetTerrainBuilder();
+    auto& b = world.GetRegionBuilder();
     for (Int i = 0; i < 9; ++i) {
         f.build.tiles[i].area = 10;
         f.yields.plots[i].terrain = 1;
@@ -670,7 +671,7 @@ void terrain_binding() {
         check(f.yields.plots[i].continent == 54 && f.cities.plots[i].continent == 54,
               "region splitter writes both plot views");
     }
-    auto* continent = terrain.GetContinentInUse(54);
+    auto* continent = world.GetContinentInUse(GameCore::ContinentTypes{54});
     check(b.continent(0) == -1 && continent && continent->boundaries.west == 0 &&
           continent->boundaries.east == 8 && continent->boundaries.south == 1 &&
           continent->boundaries.north == 4, "land-only continent bounds");
@@ -775,17 +776,11 @@ int main(int argc, char** argv) try {
     return 1;
 }
 
-// XP2 test 0x2d04570 Builder::~Builder
-
-// XP2 test 0x2d02bd0 Chokepoint::~Chokepoint
-
 // XP2 test 0x2127a30 Container::begin
 // XP2 test 0x2127a40 Container::end
 // XP2 test 0x2d06470 Container::begin
 // XP2 test 0x2d06480 Container::end
-// XP2 test 0x2d09920 Container::~Container
 
-// XP2 test 0x2d029e0 Instance::~Instance
 // XP2 test 0x2d0a2f0 Instance::Instance
 
 // XP2 test 0x2d07cd0 ContinentData::ContinentData

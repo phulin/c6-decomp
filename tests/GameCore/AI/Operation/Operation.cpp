@@ -330,10 +330,7 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
     active.global_ai = &ai;
     auto* prior = std::exchange(Globals::ms_pkCurrentGame, &active);
     auto& game = world.game;
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Simulation::Harvest::World harvest{world.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
-    GameCore::Map::Instance map{world.map, terrain};
+    GameCore::Map::Instance map{world.map, world.world};
     auto& context = Globals::GetContext()->stream.game;
     auto* priorMap = std::exchange(context.map_instance, &map);
     const auto draws = world.gameplay.GetCallCount();
@@ -467,10 +464,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     using CampTest = GameCore::AI::BarbarianKnowledgeTest;
     static_assert(sizeof(Army) == 24 && sizeof(Camp) == 16 && sizeof(GameCore::AI::UnitInfo) == 32);
     using Globals = GameCore::Context::Globals;
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Simulation::Harvest::World harvest{world.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
-    GameCore::Map::Instance map{world.map, terrain};
+    GameCore::Map::Instance map{world.map, world.world};
+    auto& sight = map.EditPlayerVisibility();
+    auto& terrain = map.GetTerrainBuilder();
     game.map_instance = &map;
     auto& contextGame = Globals::GetContext()->stream.game;
     contextGame.map_instance = &map;
@@ -490,8 +486,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     const Coord far{12, 4};
     GameCore::Map::Region::Instance region;
     region.Initialize(0x2000a);
-    map.regions.owners.resize(world.map.GetPlotCount());
-    map.regions.owners[world.map.GetPlotIndex(west)] = &region;
+    map.GetRegionBuilder().owners.resize(world.map.GetPlotCount());
+    map.GetRegionBuilder().owners[world.map.GetPlotIndex(west)] = &region;
     for (auto location : {target, west, far}) {
         const int area = location == west ? 9 : 4;
         world.builder.tiles.at(world.map.GetPlotIndex(location)).area = area;
@@ -865,7 +861,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 1);
         relations.war_types[2] = 0;
     }
-    auto* area = map.areas.Add();
+    auto* area = map.EditAreas().Add();
     area->plots = 5;
     world.builder.tiles.at(visible).area = area->GetID();
     world.builder.areas.try_emplace(area->GetID());
@@ -878,9 +874,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     unknown->ChangePlotCount(1);
     const auto eastIndex = world.map.GetPlotIndex(1, 4);
     const auto wrapIndex = world.map.GetPlotIndex(15, 4);
-    map.regions.owners[visible] = map.regions.owners[eastIndex] = home;
-    map.regions.owners[revealed] = map.regions.owners[wrapIndex] = frontier;
-    map.regions.owners[world.map.GetPlotIndex(far)] = unknown;
+    map.GetRegionBuilder().owners[visible] = map.GetRegionBuilder().owners[eastIndex] = home;
+    map.GetRegionBuilder().owners[revealed] = map.GetRegionBuilder().owners[wrapIndex] = frontier;
+    map.GetRegionBuilder().owners[world.map.GetPlotIndex(far)] = unknown;
     const unsigned a = home->GetID(), b = frontier->GetID();
     GameCore::AI::GrandStrategic strategy;
     strategy.bind(player);
@@ -1234,10 +1230,10 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     check(!Explorer::Closest(scout, tertiary));
     grants.layer_zero_counts.erase(eastIndex);
     check(Explorer::Closest(scout, tertiary) == east);
-    map.regions.owners[eastIndex] = nullptr;
+    map.GetRegionBuilder().owners[eastIndex] = nullptr;
     scout.operations.location = east->plot.GetLocation();
     check(!east->GetRegion() && Explorer::Closest(scout, IDs{UINT32_MAX}) == east);
-    map.regions.owners[eastIndex] = home;
+    map.GetRegionBuilder().owners[eastIndex] = home;
     world.yields.plots.at(wrapIndex).impassable = false;
     grants.plot = {};
     grants.State(0).movement.units.erase(scout.GetID());
@@ -1341,14 +1337,12 @@ void OpeningKnowledge() {
     }
     auto& player = game.players[0];
     player.player_signals = std::make_unique<GameCore::Player::Signals>();
-    GameCore::Map::Player::Visibility::Manager sight{game};
+    GameCore::Map::Instance map{world.map, world.world};
+    auto& sight = map.EditPlayerVisibility();
     sight.Initialize(world.map.GetGridWidth(), world.map.GetGridHeight(), true, false);
     sight.InitializePlayer(0);
     game.visibility = &sight;
     auto& view = sight.EditVisibility(0);
-    Simulation::Harvest::World harvest{world.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
-    GameCore::Map::Instance map{world.map, terrain};
     auto& contextGame = GameCore::Context::Globals::GetContext()->stream.game;
     contextGame.map_instance = game.map_instance = &map;
     Simulation::DistrictConstruction::World sites{world.world, {}};

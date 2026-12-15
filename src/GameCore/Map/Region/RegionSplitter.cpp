@@ -310,8 +310,8 @@ bool MapAnalysis::intersects(Simulation::PlotCoord a, Simulation::PlotCoord b, S
 namespace GameCore::Map::Region {
 
 // Linux XP2 RVA 0x2d04550
-Builder::Builder(const Simulation::Wonders::World& land)
-    : land(land), map(land.builder.yields.map), container(map), owners(map.GetPlotCount()) {}
+Builder::Builder(const Simulation::Wonders::World& land, Container& regions)
+    : land(land), map(land.builder.yields.map), container(regions), owners(map.GetPlotCount()) {}
 
 void Builder::Bind(GameCore::Map::Terrain::Builder& terrain) {
     if (&terrain.land.builder != &land.builder || &terrain.world.build != &land.builder)
@@ -822,31 +822,11 @@ Simulation::Regions::Int Builder::BuildContinents(Simulation::Regions::Int count
     return count;
 }
 
-// XP2 pending 0x2d04570
-void Builder::Destruct() {
-    /* XP2 assembly
-    0x2d04570: add    rdi,0x20
-    0x2d04574: jmp    1f1cbc0 <GameCore::Map::MapAnalysis::~MapAnalysis()@plt>
-    */
-    ::xp2::unimplemented(0x2d04570);
-}
+// Linux XP2 RVA 0x2d04570
+Builder::~Builder() = default;
 
-// XP2 pending 0x2d02bd0
-void Chokepoint::Destruct() {
-    /* XP2 assembly
-    0x2d02bd0: push   rbx
-    0x2d02bd1: mov    rbx,rdi
-    0x2d02bd4: lea    rdi,[rbx+0x58]
-    0x2d02bd8: call   1ee0510 <Types::Vector<unsigned int, Types::LinearAlloc::DefaultInline<unsigned int, 2u, 1u, 0u> >::~Vector()@plt>
-    0x2d02bdd: lea    rdi,[rbx+0x40]
-    0x2d02be1: call   1f47f30 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2d02be6: add    rbx,0x8
-    0x2d02bea: mov    rdi,rbx
-    0x2d02bed: pop    rbx
-    0x2d02bee: jmp    1eab7f0 <Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::DefaultInline<GameCore::PlotCoord, 2u, 1u, 0u> >::~Vector()@plt>
-    */
-    ::xp2::unimplemented(0x2d02bd0);
-}
+// Linux XP2 RVA 0x2d02bd0
+Chokepoint::~Chokepoint() = default;
 
 // XP2 pending 0x2127a30
 Container::const_iterator Container::begin() const {
@@ -884,20 +864,8 @@ Container::iterator Container::end() {
     ::xp2::unimplemented(0x2d06480);
 }
 
-// XP2 pending 0x2d09920
-void Container::Destruct() {
-    /* XP2 assembly
-    0x2d09920: push   rbx
-    0x2d09921: mov    rbx,rdi
-    0x2d09924: lea    rdi,[rbx+0x50]
-    0x2d09928: call   1e56ae0 <RecycledIDContainer<GameCore::Map::Region::Chokepoint, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x2d0992d: add    rbx,0x8
-    0x2d09931: mov    rdi,rbx
-    0x2d09934: pop    rbx
-    0x2d09935: jmp    1eafe30 <RecycledIDContainer<GameCore::Map::Region::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    */
-    ::xp2::unimplemented(0x2d09920);
-}
+// Linux XP2 RVA 0x2d09920
+Container::~Container() = default;
 
 // Linux XP2 RVA 0x2127e90
 Instance::const_iterator Instance::begin() const {
@@ -912,14 +880,8 @@ Instance::const_iterator Instance::end() const {
 // Linux XP2 RVA 0x2d02890
 void Instance::Reset() {}
 
-// XP2 pending 0x2d029e0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2d029e0: add    rdi,0x10
-    0x2d029e4: jmp    1fb87b8 <Types::Vector<unsigned int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    ::xp2::unimplemented(0x2d029e0);
-}
+// Linux XP2 RVA 0x2d029e0
+Instance::~Instance() = default;
 
 // XP2 pending 0x2d0a2f0
 void Instance::Construct(const GameCore::Map::Region::Instance &) {

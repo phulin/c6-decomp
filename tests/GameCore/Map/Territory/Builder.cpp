@@ -9,7 +9,7 @@ namespace {
 
 void container() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     auto& sites = GameCore::Map::Territory::Container::Edit(w);
     const auto& read = GameCore::Map::Territory::Container::Get(&w);
     check(&sites == &read && &sites == &GameCore::Map::Territory::Container::Edit(&w) && &sites == &GameCore::Map::Territory::Container::Get(w) &&
@@ -63,7 +63,7 @@ void registry_lifetime() {
     Fixture f;
     Components::Context context;
     GameCore::XP2::Game::Instance owner(context, {}, f.config, f.map_rng, f);
-    GameCore::Map::Instance world{f.map, f.b};
+    auto& world = f.mapInstance;
     auto& sites = world.EditTerritories();
     auto& builder = Builder::Edit(world);
     auto* first = sites.Add();
@@ -99,7 +99,7 @@ void registry_lifetime() {
 
 void lifecycle() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     f.game.map_instance = &w;
     auto& b = GameCore::Map::Territory::Builder::Edit(f.game);
     check(&b == &GameCore::Map::Territory::Builder::Get(f.game) && &b == &GameCore::Map::Territory::Builder::Edit(w),
@@ -147,7 +147,7 @@ void lifecycle() {
 
 void plots() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     auto& sites = w.EditTerritories();
     auto& b = w.TerritoryBuilder();
     w.InitializeComponents();
@@ -187,9 +187,9 @@ void plots() {
 
 void marks() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     w.InitializeComponents();
-    auto* mass = w.landmasses.Add();
+    auto* mass = w.EditLandmasses().Add();
     mass->Initialize(mass->GetID(), true);
     for (Id i : {32, 63, 68}) f.cities.plots[i].landmass = mass->GetID();
     f.yields.plots[32].impassable = f.yields.plots[33].impassable = true;
@@ -223,7 +223,7 @@ void marks() {
 
 void flood() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     Map::OceanSplitter s(w.TerritoryBuilder());
     auto& g = s.temp_a;
     s.SetFloodfillSeedLocation(0, {0, 0}, g, 9);
@@ -252,9 +252,9 @@ void flood() {
 
 void oceans() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     w.InitializeComponents();
-    auto* mass = w.landmasses.Add();
+    auto* mass = w.EditLandmasses().Add();
     mass->Initialize(mass->GetID(), true);
     mass->ChangePlotCount(384);
     for (Id i = 64; i < 448; ++i) {
@@ -295,11 +295,11 @@ void oceans() {
 
 void water_order() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     w.InitializeComponents();
     const auto start = [](Id i) { return 32 * (i / 3) + 10 * (i % 3); };
     for (Id i = 0; i < 29; ++i) {
-        auto* m = w.landmasses.Add();
+        auto* m = w.EditLandmasses().Add();
         m->Initialize(m->GetID(), true);
         m->ChangePlotCount(10);
         for (Id j = start(i); j < start(i) + 10; ++j) {
@@ -316,13 +316,13 @@ void water_order() {
 
 void water() {
     Fixture f;
-    GameCore::Map::Instance w(f.map, f.b);
+    auto& w = f.mapInstance;
     w.InitializeComponents();
     w.terrain_classes = {0};
     auto& sites = w.EditTerritories();
     auto& b = w.TerritoryBuilder();
     auto mass = [&](Id start, Id count) {
-        auto* m = w.landmasses.Add();
+        auto* m = w.EditLandmasses().Add();
         m->Initialize(m->GetID(), true);
         m->ChangePlotCount(count);
         for (Id i = start; i < start + count; ++i) {
@@ -333,7 +333,7 @@ void water() {
     mass(1, 10);
     mass(15, 2);
     mass(32, 12);
-    w.landmasses.Publish();
+    w.EditLandmasses().Publish();
     b.BuildBodiesOfWater();
     check(sites.GetCount() == 5 && sites.Get(0)->IsLake() && sites.Get(0)->plots == 2 &&
           sites.Get(1)->IsSea() && sites.Get(1)->plots == 12 && sites.Get(2)->IsSea() &&

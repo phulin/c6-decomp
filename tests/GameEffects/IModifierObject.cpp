@@ -57,7 +57,7 @@ Interface* query(Owner& owner) {
 
 void live_queries() {
     OwnerFixture f;
-    GameCore::Map::Instance map(f.map, f.b);
+    auto& map = f.mapInstance;
     f.game.map_instance = &map;
     GameEffects::Objects::Alliance alliance(f.objects, {8, 2, 4});
     const auto [a, b, type] = query<GameEffects::IAllianceInterface, true>(alliance)->GetAlliance();

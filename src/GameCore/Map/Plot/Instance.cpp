@@ -336,7 +336,7 @@ const Harvest::FeaturePlot& feature_plot(const Harvest::World& world, const Game
 
 const GameCore::Map::FeatureLayout* feature_layout(const Harvest::World& world, unsigned slot) {
     const auto* parent = world.build.game.grants.game.map_instance;
-    if (parent && &parent->resources == &world)
+    if (parent && &parent->GetTerrainBuilder().world == &world)
         return parent->GetFeaturePlots().GetLayoutIndex(slot);
     return slot ? GameCore::Map::FeaturePlots::GetLayout(world.layouts, slot) : nullptr;
 }

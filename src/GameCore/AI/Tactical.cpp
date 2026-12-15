@@ -1131,7 +1131,7 @@ void Tactical::PlotCoastalRaids() {
         if (target.TargetType != improvement && target.TargetType != district) continue;
         const auto& map = *m_pPlayer->game->map_instance;
         const auto* plot = map.BorrowPlot(map.grid.GetPlotIndex(target.Location));
-        if (!plot || !map.GetCities().IsCoastalLand(plot->plot, -1)) continue;
+        if (!plot || !map.GetImprovementBuilder().game.IsCoastalLand(plot->plot, -1)) continue;
         auto& roster = *m_pPlayer->EditUnits();
         for (const auto id : m_CurrentTurnUnits) {
             auto* unit = roster.FindByID(id);

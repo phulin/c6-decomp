@@ -29,7 +29,7 @@ rva	implementation	test	status	limits
 0x2a474e0	Simulation::Map::Get	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47570	Simulation::Map::EditInstance	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
 0x2a47580	Simulation::Map::Edit	tests/GameCore/Map/Instance.cpp access	implemented	Explicit game context with a bound map.
-0x2a47590	GameCore::Map::Instance::Instance	tests/GameCore/Map/Instance.cpp access	implemented	The supplied grid, builders and unit container hold the map state. No synchronization archive or allocator metadata.
+0x2a47590	GameCore::Map::Instance::Instance	tests/GameCore/Map/Instance.cpp access	implemented	Owns InstanceValues. Geometry, improvement state and unit storage are supplied. Native synchronization archive and concrete teardown remain pending.
 0x2a47b40	GameCore::Map::Instance::Initialize()	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Registers Feature in the shared default typed manager and reports to the host.
 0x2a47c00	GameCore::Map::Instance::Initialize(const MapParameters&)	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Movement and signal subscribers are supplied. Requires a configured positive grid.
 0x2a47ca0	GameCore::Map::Instance::Reset	tests/GameCore/Map/Instance.cpp initialization_order	implemented	Positive pathfinder dimensions up to 32768 per axis. The host supplies formation and trade movement.
@@ -49,15 +49,15 @@ rva	implementation	test	status	limits
 0x2a48270	GameCore::Map::Instance::ChangeOwnedPlots	tests/GameCore/Map/Instance.cpp counts	implemented	Explicit delta. No ownership recount.
 0x2a48290	GameCore::Map::Instance::ChangeNaturalWonderCount	tests/GameCore/Map/Instance.cpp counts	implemented	-
 0x2a482b0	GameCore::Map::Instance::GetFeatureCount	tests/GameCore/Map/Instance.cpp counts	implemented	Requires live plot views with populated layouts.
-0x2a484f0	GameCore::Map::Instance::GetResourceBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	Resource edits use Simulation::Harvest::World and its reveal builder.
+0x2a484f0	GameCore::Map::Instance::GetResourceBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	Returns the Resource::Builder in the owned harvest world.
 0x2a48500	GameCore::Map::Instance::GetImprovementBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48510	GameCore::Map::Instance::GetRouteBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	Optional route manager must be bound for route work.
 0x2a485f0	GameCore::Map::Instance::GetPlayerVisibility()	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48730	GameCore::Map::Instance::GetPlayerVisibility() const	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48740	GameCore::Map::Instance::GetPlayerVisibility(Id) const	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48750	GameCore::Map::Instance::GetUnits() const	tests/GameCore/Map/Instance.cpp access	implemented	-
-0x2a48760	GameCore::Map::Instance::GetCities() const	tests/GameCore/Map/Instance.cpp access	implemented	The city roster is exposed through GameCore::City::Placement.
-0x2a48770	GameCore::Map::Instance::EditCities()	tests/GameCore/Map/Instance.cpp access	implemented	The city roster is exposed through GameCore::City::Placement.
+0x2a48760	GameCore::Map::Instance::GetCities() const	tests/GameCore/Map/Instance.cpp access	implemented	The owned CityContainer reads live plot identity through the yield rules.
+0x2a48770	GameCore::Map::Instance::EditCities()	tests/GameCore/Map/Instance.cpp access	implemented	The owned CityContainer reads live plot identity through the yield rules.
 0x2a48780	GameCore::Map::Instance::GetAreas() const	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48790	GameCore::Map::Instance::EditAreas()	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a487a0	GameCore::Map::Instance::GetContinents() const	tests/GameCore/Map/Instance.cpp access	implemented	-
@@ -69,7 +69,7 @@ rva	implementation	test	status	limits
 0x2a48800	GameCore::Map::Instance::GetTerrainBuilder()	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48810	GameCore::Map::Instance::GetTerrainBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48820	GameCore::Map::Instance::GetImprovementBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
-0x2a48830	GameCore::Map::Instance::GetResourceBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	Resource edits use Simulation::Harvest::World and its reveal builder.
+0x2a48830	GameCore::Map::Instance::GetResourceBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	Returns the Resource::Builder in the owned harvest world.
 0x2a48840	GameCore::Map::Instance::GetRouteBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	Optional route manager must be bound for route work.
 0x2a48850	GameCore::Map::Instance::GetAreaBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-
 0x2a48860	GameCore::Map::Instance::GetLandmassBuilder() const	tests/GameCore/Map/Instance.cpp access	implemented	-

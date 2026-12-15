@@ -379,7 +379,7 @@ void village_references() {
           UnitGoodyHutReference{} < unit && unit == UnitGoodyHutReference(&f.unit, a) && unit != next &&
           unit < next && !(next < unit) && !(unit < UnitGoodyHutReference(&f.unit, b)) &&
           !(unit < UnitGoodyHutReference(&second, a)), "unit identity and strict component and subtype comparisons");
-    GameCore::Map::Instance world{f.map, f.b};
+    auto& world = f.mapInstance;
     const auto* first = world.BorrowPlot(0);
     const auto* last = world.BorrowPlot(1);
     auto plot = PlotGoodyHutReference::Create(first, a);
@@ -398,7 +398,7 @@ void registration() {
     gold->SetYieldType("YIELD_GOLD");
     gold->SetCollectionIndex(f.defs.types.gold);
     const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(gold));
-    GameCore::Map::Instance world{f.map, f.b};
+    auto& world = f.mapInstance;
     f.game.map_instance = &world;
     f.game.grants = &f.grants;
     f.game.players[0].game = &f.game;

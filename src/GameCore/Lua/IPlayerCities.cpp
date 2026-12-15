@@ -81,7 +81,7 @@ int32_t IPlayerCities::lFindClosest(lua_State* L) {
     auto& map = ScriptMapBindings::Get(L).map;
     const auto* plot = map.GetPlot(x, y);
     if (!plot) return 0;
-    ICity::Push(L, map.world.resources.FindClosest(owner, *plot, prefer != -1, prefer));
+    ICity::Push(L, map.world.GetTerrainBuilder().world.FindClosest(owner, *plot, prefer != -1, prefer));
     return 1;
 }
 

@@ -126,7 +126,7 @@ void ArmyKnowledge::AddUnit(GameCore::UnitTypes unit, const GameCore::PlotCoord 
     const auto* map = Context::Globals::GetMap();
     const auto* tile = map ? map->grid.GetPlot(location) : nullptr;
     if (!tile) throw std::logic_error("army observation requires a mapped location");
-    const Map::Plot::Instance plot{map->terrain, *tile, map->regions.owners};
+    const auto plot = map->View(tile->index);
     const unsigned area = plot.GetAreaID();
     const auto* region = plot.GetRegion();
     const unsigned regionId = region ? region->GetID() : UINT32_MAX;

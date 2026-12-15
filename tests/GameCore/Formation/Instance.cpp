@@ -510,13 +510,11 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     roster.manager.SetProcessedTurn(id, false);
     f.events.clear();
     f.cities.plots.at(f.p->index).owner = -1;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& sight = map.EditPlayerVisibility();
     sight.Initialize(16, 12, true, false);
     sight.InitializePlayer(0);
     f.game.visibility = &sight;
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
     auto* previousMap = std::exchange(definitions.game.map_instance, &map);
     f.game.map_instance = &map;
     auto& yieldRows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
@@ -537,7 +535,7 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     definitions.global_ai.InitializeFromStartPositions();
     targets.EditKnowledgeBase().Initialize(&player);
     auto* region = map.EditRegions().Add();
-    map.regions.owners.at(f.map.GetPlotIndex(destination)) = region;
+    map.GetRegionBuilder().owners.at(f.map.GetPlotIndex(destination)) = region;
     region->ChangePlotCount(1);
     AI::CityManager cityManager{roster};
     cityManager.Initialize(control);
@@ -605,15 +603,13 @@ void influenceGeneration() {
     auto& unit = actor.unit;
     auto& moving = actor.operations.unit;
     auto& group = actor.operations.formation->formation;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& sight = map.EditPlayerVisibility();
     sight.Initialize(16, 12, true, false);
     sight.InitializePlayer(0);
     sight.InitializePlayer(1);
     f.game.visibility = &sight;
     auto& view = sight.EditVisibility(1);
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
     f.game.map_instance = &map;
     GameCore::Rules::Players::Shared::Instance rules{f.map, group, f.roster.units, 0, 0};
     rules.players[0].player = &f.roster;
@@ -1213,10 +1209,7 @@ void operationMoveNode() {
         const_cast<UnitCollection&>(repo.GetUnitDefinitions()).push_back(std::move(settler));
         Test::BehaviorTreeGame game(&definitions->global_ai);
         definitions->global_ai.Initialize();
-        GameCore::Map::Player::Visibility::Manager sight{f.game};
-        Harvest::World harvest{f.builder, sight};
-        GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-        GameCore::Map::Instance map{f.map, terrain};
+        GameCore::Map::Instance map{f.map, f.world};
         definitions->game.map_instance = f.game.map_instance = &map;
         f.builder.tiles.at(f.p->index).area = 7;
         f.builder.areas.try_emplace(7);
@@ -1418,16 +1411,15 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
     f.commands.RegisterDisperseClan();
     manager.barbarians = &barbarians;
 
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& sight = map.EditPlayerVisibility();
+    auto& terrain = map.GetTerrainBuilder();
     NpcUnit controlled{.record = &unit};
     control.units.push_back(&controlled);
     BT::BehaviorTree* tree;
     AI::GrandStrategic strategy;
     AI::Tactical tactical;
     Initialization::UnitManager unitManager{f.player, f.training, f.pool};
-    GameCore::Map::Instance map{f.map, terrain};
     DistrictConstruction::World sites{f.world, {}};
     CityRangeAttack::DistrictStrength strength{f.grants, rules};
     GameCore::Game::GlobalParameters parameters;
@@ -1588,10 +1580,8 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
     f.yields.plots.at(f.map.GetPlotIndex(target)).owner = 1;
     f.yields.plots.at(f.map.GetPlotIndex(target)).city_id = 0x10002;
     f.cities.BindPlotYields(f.yields);
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& sight = map.EditPlayerVisibility();
     definitions.game.map_instance = f.game.map_instance = &map;
     f.game.visibility = &sight;
     sight.Initialize(16, 12, true, false);
@@ -2918,14 +2908,13 @@ void explorerMoves(Test::DefinitionContext& definitions) {
     MovementOrders orders{f, a, rules, influence};
     control.trackUpgrade(unit);
 
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& sight = map.EditPlayerVisibility();
+    auto& harvest = map.GetTerrainBuilder().world;
     sight.Initialize(16, 12, true, false);
     sight.InitializePlayer(0);
     f.game.visibility = &sight;
     auto& view = sight.EditVisibility(0);
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
     auto* previousMap = definitions.game.map_instance;
     definitions.game.map_instance = f.game.map_instance = &map;
     settlementScores(map);
@@ -3075,7 +3064,7 @@ void explorerMoves(Test::DefinitionContext& definitions) {
         primary->JoinTo(edge->GetID());
         secondary->JoinTo(edge->GetID());
         const auto assign = [&](const auto* tile, auto* region) {
-            map.regions.owners.at(tile->index) = region;
+            map.GetRegionBuilder().owners.at(tile->index) = region;
             region->ChangePlotCount(1);
         };
         const auto oldCity = std::exchange(f.city.identity.location, PlotCoord{2, 6});
@@ -3219,14 +3208,14 @@ void explorerMoves(Test::DefinitionContext& definitions) {
               regional.GetPrimaryRegions() == IDs{center->GetID(), primary->GetID(), tertiary->GetID(),
                   current->GetID(), secondary->GetID()} && regional.GetSecondaryRegions() == IDs{primary->GetID()},
               "a second center resets the score by definition index and promotes adjacent regions once");
-        map.regions.owners.at(second.GetPlot(f.map)->index) = nullptr;
+        map.GetRegionBuilder().owners.at(second.GetPlot(f.map)->index) = nullptr;
         assign(f.map.GetPlot(4, 6), regions.Add());
         regional.OnFoundCity(&second);
         check(regional.GetPrimaryRegions().size() == 6 && regional.GetPrimaryRegions().back() == UINT32_MAX,
               "regionless center adds only the sentinel and skips nearby regions");
         cities.erase(43);
         f.city.identity.location = oldCity;
-        std::fill(map.regions.owners.begin(), map.regions.owners.end(), nullptr);
+        std::fill(map.GetRegionBuilder().owners.begin(), map.GetRegionBuilder().owners.end(), nullptr);
         player.external_targets = &targets;
         player.grand_strategic_ai = &strategy;
         preferences.clear();
@@ -3273,10 +3262,9 @@ struct TacticalScenario {
     GameCore::AI::Control::Manager control;
     GameCore::AI::Targets targets;
     GameCore::AI::InfluenceMap influence;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
+    GameCore::Map::Player::Visibility::Manager& sight = map.EditPlayerVisibility();
+    Harvest::World& harvest = map.GetTerrainBuilder().world;
     Actor a;
     Unit& unit;
     PlotCoord origin;
@@ -5345,10 +5333,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     a.operations.moves = &movement;
     auto& context = f.contexts.at(id);
     context.player_human = context.unit_human = false;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
 
     sqlite3* raw{};
     check(!sqlite3_open(":memory:", &raw), "promotion database");
@@ -6713,18 +6698,16 @@ void cityStateOpening(int monumentCulture) {
     components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(f.lifetime, f.training, f.live,
         f.climate, f, f, [&](auto& u) -> GameCore::Unit::Experience& { return f.xp(u); }), "UnitUpgrade");
     f.game.components = &components;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
+    GameCore::Map::Instance map{f.map, f.world};
+    auto& sight = map.EditPlayerVisibility();
     sight.Initialize(16, 12, true, false);
     sight.InitializePlayer(0);
     f.game.visibility = &sight;
     sight.RevealAllPlots(0);
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
     f.game.map_instance = &map;
     auto* region = map.EditRegions().Add();
-    region->SetArea(map.areas.Add()->GetID());
-    for (auto& plot : map.regions.owners) {
+    region->SetArea(map.EditAreas().Add()->GetID());
+    for (auto& plot : map.GetRegionBuilder().owners) {
         plot = region;
         region->ChangePlotCount(1);
     }
@@ -7044,10 +7027,7 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
     AI::InfluenceMap influence;
     player.influence_map = &influence;
     influence.bindMap(f.map).resize(f.map.GetPlotCount());
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance map{f.map, terrain};
+    GameCore::Map::Instance map{f.map, f.world};
     f.game.map_instance = &map;
 
     f.grants.types[1].hash = MakeHash("UNIT_BUILDER");

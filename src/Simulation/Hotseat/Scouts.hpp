@@ -5,7 +5,7 @@
 namespace GameCore {
 namespace Context { struct Instance; }
 namespace Exports { struct Context; }
-namespace Map { struct IInstance; }
+namespace Map { struct Instance; }
 }
 
 namespace Simulation {
@@ -20,7 +20,7 @@ class HotseatScouts {
     std::unique_ptr<World> world;
 public:
     HotseatScouts(GameCore::Context::Instance&, GameCore::Exports::Context&,
-                  GameCore::Map::IInstance&, DistrictConstruction::World&, BarbarianUnitEnd&);
+                  GameCore::Map::Instance&, DistrictConstruction::World&, BarbarianUnitEnd&);
     ~HotseatScouts();
     void initialize();
 };

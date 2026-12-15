@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x2a41810	GameCore::Map::CityContainer::RemoveCity	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret. City identity stays on the plot.
 0x2a41820	GameCore::Map::CityContainer::Clear	tests/GameCore/Map/Instance.cpp storage	implemented	Single ret. City identity stays on the plot.
 0x2a41830	GameCore::Map::CityPlots::CityPlots	tests/GameCore/City/Founding.cpp test_city_plots	implemented	Existing world-backed sparse allocator reserves 256 recycled handles. Empty city is a shared immutable WorkerCityID.
-0x2a41870	GameCore::Map::CityPlots::~CityPlots	tests/GameCore/City/Founding.cpp test_city_plots	implemented	Releases sparse handle storage. Plot data is embedded in the world and live effects are removed at Uninitialize.
+0x2a41870	GameCore::Map::CityPlots::~CityPlots	tests/GameCore/City/Founding.cpp test_city_plots	implemented	Releases empty sparse handle storage. Supplied placement retains live handles and effects until Uninitialize.
 0x2a41890	GameCore::Map::CityPlots::GetPlotYieldData	tests/GameCore/Map/Instance.cpp storage	implemented	BindPlotYields supplies the game effects store.
 0x2a41ce0	GameCore::Map::CityPlots::SetWorkingCity	tests/GameCore/City/Founding.cpp test_city_plots	implemented	Only the city ID changes. Ownership supplies the player.
 0x2a41da0	GameCore::Map::CityPlots::EditWorkingCity	tests/GameCore/City/Founding.cpp test_city_plots	implemented	Borrow mutable founding record by owner and recycled slot. Missing roster returns null.

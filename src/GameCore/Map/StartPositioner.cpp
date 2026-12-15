@@ -1,3 +1,4 @@
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Map/Generator.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -5,6 +6,7 @@
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Map/Generator/Sort.hpp"
 
+#include <EASTL/vector.h>
 #include <algorithm>
 #include <cstdlib>
 #include <limits>
@@ -319,7 +321,7 @@ void StartPositioner::AddAreaInfo(const Plot& plot, std::uint32_t fertility) {
 
 // Linux XP2 RVA 0x2d113b0
 bool StartPositioner::MatchesContinent(const GameCore::Map::Continent::Instance& row, Simulation::Initialization::Id continent) {
-    return row.GetContinentType() == continent;
+    return row.GetContinentType() == GameCore::ContinentTypes{continent};
 }
 
 // Linux XP2 RVA 0x2d11850
@@ -335,7 +337,7 @@ void StartPositioner::ComputeTileFertilityValues() {
         if (continent == -1) continue;
         const auto fertility = GetPlotFertility(plot, -1, false);
         // XP2 copies the vector per plot. Only AddAreaInfo persists.
-        auto continents = terrain.continents;
+        auto continents = terrain.parent->GetContinents();
         auto match = std::ranges::find_if(continents, [&](const auto& row) {
             return MatchesContinent(row, continent);
         });

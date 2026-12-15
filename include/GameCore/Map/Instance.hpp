@@ -11,6 +11,7 @@
 
 namespace GameCore::Game::Fallout { struct Manager; }
 namespace GameCore::Game { struct NationalParks; }
+namespace Simulation { struct AutoplayEffects; }
 
 namespace Simulation::Map {
 
@@ -102,7 +103,7 @@ struct FeaturePlots {
     bool m_bInitialized;
     Instance* m_pkParent;
 
-    explicit FeaturePlots(Instance* pkParent);
+    FeaturePlots(Instance* pkParent, Simulation::Harvest::World&);
     ~FeaturePlots();
     bool Initialize();
     void Uninitialize();
@@ -132,6 +133,7 @@ namespace Simulation::Map {
 
 void InitializeUtilities(const GameCore::AI::ValueManager&, std::vector<Id>& classes);
 
+
 }
 
 namespace GameCore::Map::Area {
@@ -139,6 +141,7 @@ namespace GameCore::Map::Area {
 struct Instance {
     Instance();
     Instance(const Instance&);
+    ~Instance();
     Instance& operator=(const Instance&) = default;
     // Resources, improvements, rivers and wonders live on the existing world
     // tables, which are also updated by harvest and construction.
@@ -194,10 +197,6 @@ private:
     Simulation::Map::Id& natural_wonders();
     std::vector<Simulation::Map::Id>& resources();
     std::vector<Simulation::Map::Id>& improvements();
-
-public:
-    // XP2 declaration 0x2d01420
-    void Destruct();
 };
 
 struct Container {
@@ -221,9 +220,7 @@ struct Container {
     void Clear();
     void Publish();
 
-public:
-    // XP2 declaration 0x2cec5b0
-    void Destruct();
+    ~Container();
 };
 
 } // namespace GameCore::Map::Area
@@ -304,39 +301,20 @@ struct Builder : Simulation::Movement::PathCallbacks {
     bool PathValid(GameCore::Pathfinder::WorkingNode*, GameCore::Pathfinder::WorkingNode&) override;
     bool PathNodeAdd(GameCore::Pathfinder::WorkingNode&, Simulation::Map::Id event) override;
 
-public:
-    // XP2 declaration 0x2cebd50
-    void Destruct();
+    ~Builder();
 };
 
 } // namespace GameCore::Map::Area
 
 namespace GameCore::Map {
 
-// Bind to the same mutable geometry used by all of the plot views. The
-// initializer and referenced managers outlive this instance.
-struct InstanceValues {
-    InstanceValues(Instance&, IInstance&, GameCore::Map::Terrain::Builder&);
+struct Instance {
     IInstance& grid;
-    GameCore::Map::Terrain::Builder& terrain;
-    Simulation::Harvest::World& resources;
-    GameCore::Map::Improvement::Builder& build;
+    Improvement::Builder& build;
     Simulation::Initialization::Initializer& game;
-    GameCore::Map::Area::Container areas;
-    GameCore::Map::Area::Builder area_builder;
-    GameCore::Map::Landmass::Container landmasses;
-    Simulation::Map::LandmassBuilder landmass_builder;
-    GameCore::Map::Region::Builder regions;
-    StartPositioner starts;
-    CityPlots cities;
-    FeaturePlots features;
-
+private:
+    std::unique_ptr<InstanceValues> m_pkValues;
 public:
-    // XP2 declaration 0x2a49220
-    void Destruct();
-};
-
-struct Instance : InstanceValues {
     // Standalone worlds own their components until the XP2 registry takes them.
     mutable std::unique_ptr<Territory::Container> standalone_territories;
     mutable std::unique_ptr<Territory::Builder> standalone_builder;
@@ -350,7 +328,7 @@ struct Instance : InstanceValues {
     std::vector<Simulation::Map::Id> terrain_classes{};
     std::function<void(std::string_view)> register_key{};
     std::function<void(Instance&)> formation_movement{}, trade_movement{}, initialized{};
-    Instance(IInstance&, GameCore::Map::Terrain::Builder&);
+    Instance(IInstance&, const Simulation::Wonders::World&);
     ~Instance();
     Instance(const Instance&) = delete;
     Instance& operator=(const Instance&) = delete;
@@ -394,16 +372,18 @@ struct Instance : InstanceValues {
     [[nodiscard]] const GameCore::Map::Player::Visibility::Instance& GetPlayerVisibility(Simulation::Map::Id player) const;
     [[nodiscard]] UnitContainer& EditUnits();
     [[nodiscard]] const UnitContainer& GetUnits() const;
-    [[nodiscard]] GameCore::City::Placement& EditCities();
-    [[nodiscard]] const GameCore::City::Placement& GetCities() const;
+    [[nodiscard]] CityContainer& EditCities();
+    [[nodiscard]] const CityContainer& GetCities() const;
     [[nodiscard]] GameCore::Map::Area::Container& EditAreas();
     [[nodiscard]] const GameCore::Map::Area::Container& GetAreas() const;
     [[nodiscard]] GameCore::Map::Landmass::Container& EditLandmasses();
     [[nodiscard]] const GameCore::Map::Landmass::Container& GetLandmasses() const;
     [[nodiscard]] GameCore::Map::Region::Container& EditRegions();
     [[nodiscard]] const GameCore::Map::Region::Container& GetRegions() const;
-    [[nodiscard]] std::vector<GameCore::Map::Continent::Instance>& EditContinents();
-    [[nodiscard]] const std::vector<GameCore::Map::Continent::Instance>& GetContinents() const;
+    [[nodiscard]] Continent::Instance* GetContinentInUse(GameCore::ContinentTypes);
+    Continent::Instance* AddContinentInUse(GameCore::ContinentTypes);
+    [[nodiscard]] eastl::vector<Continent::Instance, eastl::allocator>& EditContinents();
+    [[nodiscard]] const eastl::vector<Continent::Instance, eastl::allocator>& GetContinents() const;
     [[nodiscard]] GameCore::Map::Area::Builder& GetAreaBuilder();
     [[nodiscard]] const GameCore::Map::Area::Builder& GetAreaBuilder() const;
     [[nodiscard]] Simulation::Map::LandmassBuilder& GetLandmassBuilder();
@@ -416,8 +396,8 @@ struct Instance : InstanceValues {
     [[nodiscard]] const GameCore::Map::Terrain::Builder& GetTerrainBuilder() const;
     [[nodiscard]] GameCore::Map::Improvement::Builder& GetImprovementBuilder();
     [[nodiscard]] const GameCore::Map::Improvement::Builder& GetImprovementBuilder() const;
-    [[nodiscard]] Simulation::Harvest::World& GetResourceBuilder();
-    [[nodiscard]] const Simulation::Harvest::World& GetResourceBuilder() const;
+    [[nodiscard]] Resource::Builder& GetResourceBuilder();
+    [[nodiscard]] const Resource::Builder& GetResourceBuilder() const;
     [[nodiscard]] GameCore::Map::Route::Builder* GetRouteBuilder();
     [[nodiscard]] const GameCore::Map::Route::Builder* GetRouteBuilder() const;
     [[nodiscard]] Simulation::Map::Id GetResourceCount(Simulation::Map::Hash) const;

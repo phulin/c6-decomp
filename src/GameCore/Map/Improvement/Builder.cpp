@@ -1058,9 +1058,9 @@ void Instance::SetDirection(DirectionTypes eDirection, bool bExclusive) {
 void Builder::SetImprovementType(const Simulation::Builder::Plot* p, const GameCore::ImprovementInitializationParameters& params) {
     if (!p) return;
     auto& plot = yields.plots.at(p->index);
-    const auto* map = game.grants.game.GetMap();
+    auto* map = game.grants.game.GetMap();
     std::optional<Plot::Instance> owner;
-    if (map) owner.emplace(map->terrain, *p, map->regions.owners);
+    if (map) owner.emplace(map->GetTerrainBuilder(), *p, map->GetRegionBuilder().owners);
     auto improvement = owner ? owner->EditImprovement() : Instance(nullptr);
     const auto old = improvement.IsValid() ? int(improvement.GetType()) : plot.GetImprovementType();
     if (old == params.type) return;

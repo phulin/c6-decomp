@@ -68,7 +68,7 @@ rva	implementation	test	status	limits
 0x2bc1180	GameCore::Map::Player::Visibility::Manager::InitializeCachedValues	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	-
 0x2bc13d0	GameCore::Map::Player::Visibility::Manager::Validate	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	Single ret in XP2.
 0x2bc14d0	GameCore::Map::Player::Visibility::Manager::Manager	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	The simulator supplies the roster and message switch through the initializer.
-0x2bc1510	GameCore::Map::Player::Visibility::Manager::~Manager	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	The native singleton is only valid during the registered manager lifetime.
+0x2bc1510	GameCore::Map::Player::Visibility::Manager::~Manager	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	The simulator clears matching game and singleton bindings on release. Native singleton use requires a live manager.
 0x2bc1570	GameCore::Map::Player::Visibility::Manager::Initialize	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	Requires matching dimensions and initialized roster
 0x2bc1650	GameCore::Map::Player::Visibility::Manager::InitializePlayer	tests/GameCore/Map/Player/Visibility/Instance.cpp setup	implemented	Allocation and ever-alive lists from Initializer
 0x2bc1880	GameCore::Map::Player::Visibility::Manager::GetRevealedImprovementType	tests/GameCore/Map/Player/Visibility/Instance.cpp contents	implemented	-

@@ -144,7 +144,7 @@ void Rules::HandleImprovementVisUpdates(const Plot* plot, Id change) {
     if (!current) return;
     auto& tile = build.yields.plots.at(current->index);
     std::optional<GameCore::Map::Plot::Instance> view;
-    if (const auto* map = build.game.grants.game.GetMap()) view.emplace(map->terrain, *current);
+    if (auto* map = build.game.grants.game.GetMap()) view.emplace(map->GetTerrainBuilder(), *current);
     constexpr auto key = static_cast<Data::VariantKey>(GameCore::Map::Improvement::Properties::Types::VisibilityState);
     const auto* state = view ? view->GetImprovement().GetProperties().FindVariant(key)
                              : tile.GetDynamicProperties(PlotYield::improvement_properties).FindVariant(key);

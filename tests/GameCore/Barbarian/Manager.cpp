@@ -1795,10 +1795,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     defenders.grants.statistics = &minorStats;
     raiders.grants.max_melee = rebels.grants.max_melee = defenders.grants.max_melee = 20;
 
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World harvest{world.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
-    GameCore::Map::Instance map{world.map, terrain};
+    GameCore::Map::Instance map{world.map, world.world};
+    auto& sight = map.EditPlayerVisibility();
     game.map_instance = &map;
     game.visibility = &sight;
     game.allocation = {0, 1, 2};
@@ -2276,9 +2274,9 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         check(pass->JoinRegion(inland->GetID()) && pass->JoinRegion(coast->GetID()), "shared pass");
         inland->JoinTo(pass->GetID());
         coast->JoinTo(pass->GetID());
-        map.regions.owners.resize(world.map.GetPlotCount());
-        map.regions.owners[world.map.GetPlotIndex(home)] = inland;
-        map.regions.owners[world.map.GetPlotIndex(near)] = coast;
+        map.GetRegionBuilder().owners.resize(world.map.GetPlotCount());
+        map.GetRegionBuilder().owners[world.map.GetPlotIndex(home)] = inland;
+        map.GetRegionBuilder().owners[world.map.GetPlotIndex(near)] = coast;
         GameCore::AI::GrandStrategicTest::Promote(strategies[2], inland->GetID());
         GameCore::AI::GrandStrategicTest::Promote(strategies[2], coast->GetID());
         const auto report = [&](int player, unsigned id, PlotCoord plot) {

@@ -1286,7 +1286,7 @@ auto city_roster(const Initialization::GrantPlayer& owner, const Initialization:
     const auto* roster = instance.GetCities();
     // Before turn activation Lua can create cities in the map's shared store.
     if (!roster && game.GetMap()) {
-        const auto& players = game.GetMap()->GetCities().players;
+        const auto& players = game.GetMap()->GetImprovementBuilder().game.players;
         if (const auto it = players.find(instance.GetID()); it != players.end()) roster = &it->second;
     }
     return roster;

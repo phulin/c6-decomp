@@ -5,8 +5,8 @@ rva	implementation	test	status	limits
 0x293b3e0	Simulation::Harvest::FeaturePlot::SetDirection	tests/GameCore/Map/Terrain/Builder.cpp features	implemented	Optional direction property.
 0x2974540	GameCore::Map::Terrain::Manager::FloodCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
 0x2974560	GameCore::Map::Terrain::Manager::SubmergeCoast	tests/GameCore/Game/Climate/Manager.cpp terrain_lowlands	implemented	Forwards type and event. The handler omits presentation.
-0x2a48370	GameCore::Map::Terrain::Builder::GetContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
-0x2a483e0	GameCore::Map::Terrain::Builder::AddContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2a48370	GameCore::Map::Instance::GetContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
+0x2a483e0	GameCore::Map::Instance::AddContinentInUse	tests/GameCore/Map/Terrain/Builder.cpp continents	implemented	-
 0x2bc9c10	GameCore::Map::Terrain::Builder::UpdateRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	Directional overload with supplied masks and signed count.
 0x2bc9d40	GameCore::Map::Terrain::Builder::UpdateRiverCrossing	tests/GameCore/Map/Terrain/Builder.cpp crossings	implemented	All directions.
 0x2bc9e80	GameCore::Map::Terrain::Builder::IsRiverSide	tests/GameCore/Map/Terrain/Builder.cpp placement	implemented	Initialized crossing masks.

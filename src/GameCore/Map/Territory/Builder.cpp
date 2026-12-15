@@ -198,7 +198,7 @@ void Builder::BuildBodiesOfWater() {
     std::vector<WaterRegion> seas;
     for (const auto& mass : map.GetLandmasses().GetLandmasses().entries) {
         if (!mass || !mass->IsWater()) continue;
-        if (map.terrain.land.LandmassIsLake(true, mass->GetPlotCount())) build(mass->GetID(), true);
+        if (map.GetTerrainBuilder().land.LandmassIsLake(true, mass->GetPlotCount())) build(mass->GetID(), true);
         else seas.push_back({mass->GetID(), mass->GetPlotCount()});
     }
     Simulation::MapGeneration::sort_map_rows(seas, [](const WaterRegion& a, const WaterRegion& b) {

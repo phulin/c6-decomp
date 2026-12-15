@@ -4371,8 +4371,8 @@ int Homeland::ExpectedNumRevealedTiles(const GameCore::Map::Plot::Instance * plo
     int count = 0;
     for (const auto& entry : visiblePlots) {
         if (!visibility.IsRevealed(entry.plot)) ++count;
-        else if (!hasRoad && map.resources.routes)
-            hasRoad = map.resources.routes->map.routes.at(entry.plot).IsRoute();
+        else if (!hasRoad && map.GetRouteBuilder())
+            hasRoad = map.GetRouteBuilder()->map.routes.at(entry.plot).IsRoute();
     }
     return count;
 }

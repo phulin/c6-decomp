@@ -182,7 +182,7 @@ bool CityPlanner::EvaluateSettleLocation(const GameCore::Map::Plot::Instance * p
     const auto& visibility = Context::Globals::GetPlayerVisibility(PlayerTypes{owner});
     if (!visibility.IsRevealed(evaluation.Location)) return false;
     const auto& map = *Context::Globals::GetMap();
-    const auto& placement = map.GetCities();
+    const auto& placement = map.GetImprovementBuilder().game;
     if (!placement.IsValidFoundLocation(owner, evaluation.Location)) return false;
 
     scratchpad.Continent = ContinentTypes{plot->tile().GetContinentType()};

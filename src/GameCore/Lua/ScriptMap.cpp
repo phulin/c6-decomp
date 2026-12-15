@@ -362,7 +362,7 @@ namespace GameCore::Lua {
 
 GameCore::Map::Plot::Instance* ScriptMapBindings::PlotView(const GameCore::Map::IInstance::Plot* plot) {
     if (!plot) return nullptr;
-    auto it = plots.try_emplace(plot->index, map.world.GetTerrainBuilder(), *plot, map.world.regions.owners);
+    auto it = plots.try_emplace(plot->index, map.world.GetTerrainBuilder(), *plot, map.world.GetRegionBuilder().owners);
     return &it.first->second;
 }
 

@@ -1,8 +1,10 @@
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/StartPositioner.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
+#include <EASTL/vector.h>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
@@ -32,11 +34,12 @@ struct Fixture : Effects, Simulation::Religion::FaithEffects, Simulation::Religi
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields yields{map, defs};
     GameCore::Map::Improvement::Builder build{cities, yields};
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World harvest{build, sight};
     Wonders::World land{build};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
-    GameCore::Map::StartPositioner starts{terrain};
+    GameCore::Map::Instance mapInstance{map, land};
+    GameCore::Map::Player::Visibility::Manager& sight = mapInstance.EditPlayerVisibility();
+    GameCore::Map::Terrain::Builder& terrain = mapInstance.GetTerrainBuilder();
+    Harvest::World& harvest = terrain.world;
+    GameCore::Map::StartPositioner& starts = mapInstance.GetStartPositioner();
     std::vector<Id> visited;
     Id fresh = -1;
 
@@ -284,16 +287,16 @@ void areas() {
     check(a.plots == 2 && a.fertility == 1 && a.bounds.west == 1 && a.bounds.east == 2 &&
           a.bounds.north == 0 && a.bounds.south == 0, "unsigned addition and one edge per visit");
     check(s.SameArea(a, 10, 3) && !s.SameArea(a, 20, 3) && !s.SameArea(a, 10, 4) &&
-          s.MatchesContinent(f.terrain.continents.front(), 3) &&
-          !s.MatchesContinent(f.terrain.continents.front(), 4), "key predicates");
+          s.MatchesContinent(f.mapInstance.GetContinents().front(), 3) &&
+          !s.MatchesContinent(f.mapInstance.GetContinents().front(), 4), "key predicates");
     s.Initialize();
     s.ComputeTileFertilityValues();
-    check(!f.terrain.continents.front().plots && !f.terrain.continents.front().fertility,
+    check(!f.mapInstance.GetContinents().front().plots && !f.mapInstance.GetContinents().front().fertility,
           "per-plot continent increments are discarded");
     check(f.visited == std::vector<Id>{1, 12, 13, 14} && s.areas.size() == 3 &&
           s.areas[0].fertility == 20 && s.areas[1].landmass == 20 && s.areas[2].continent == 4 &&
           s.MoreFertileArea(s.areas[0], s.areas[1]) && !s.MoreFertileArea(s.areas[2], s.areas[1]) &&
-          s.GetTotalMapFertility() == 40 && f.terrain.continents.front().boundaries.north == 1,
+          s.GetTotalMapFertility() == 40 && f.mapInstance.GetContinents().front().boundaries.north == 1,
           "ordered scan skips unstamped tiles and leaves map continent bounds alone");
     s.landmasses = {{10, 0, false}, {20, 300, true}};
     check(s.FindLargestLandmass() == -1, "ignore zero and water");

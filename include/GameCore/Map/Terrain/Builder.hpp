@@ -337,24 +337,21 @@ struct Boundaries {
 namespace GameCore::Map::Continent {
 
 struct Instance {
-    Simulation::Terrain::Id type = -1;
+    int id = -1;
+    GameCore::ContinentTypes type{-1};
+    int plots = 0;
+    unsigned int fertility = 0;
     Simulation::Terrain::Boundaries boundaries{};
-    Simulation::Terrain::Id plots = 0;
-    Simulation::Terrain::Hash fertility = 0;
-    Simulation::Terrain::Id id = -1;
+
+    Instance();
+    ~Instance();
     void Initialize(Simulation::Terrain::Id id, bool water);
-    [[nodiscard]] Simulation::Terrain::Id GetContinentType() const;
-    void SetContinentType(Simulation::Terrain::Id);
+    [[nodiscard]] GameCore::ContinentTypes GetContinentType() const;
+    void SetContinentType(GameCore::ContinentTypes);
     void ChangePlotCount(Simulation::Terrain::Id);
     void ChangeFertility(Simulation::Terrain::Hash);
     [[nodiscard]] const Simulation::Terrain::Boundaries& GetBoundaries() const;
     void SetBoundaries(const Simulation::Terrain::Boundaries&);
-
-public:
-    // XP2 declaration 0x2d01810
-    static void Construct();
-    // XP2 declaration 0x2d01830
-    void Destruct();
 };
 
 } // namespace GameCore::Map::Continent
@@ -400,13 +397,11 @@ struct Builder {
     std::map<Simulation::Terrain::Id, std::pair<bool, Simulation::Terrain::Hash>> volcano_by_plot{}; // Wonder flag and vector index.
     std::function<void(GameCore::Map::Feature::Volcano&)> store_volcano_data{};
 
-    std::vector<GameCore::Map::Continent::Instance> continents{};
+    GameCore::Map::Instance* parent = nullptr;
     Simulation::Terrain::Areas areas{};
     std::map<Simulation::Terrain::Id, Simulation::PlotCoord> landmass_centroids{};
     std::function<void()> recalculate_regions{};
     std::function<void(Simulation::Terrain::Id, Simulation::Terrain::Id, std::span<Simulation::Terrain::Id>)> build_continents{};
-    [[nodiscard]] GameCore::Map::Continent::Instance* GetContinentInUse(Simulation::Terrain::Id type);
-    GameCore::Map::Continent::Instance* AddContinentInUse(Simulation::Terrain::Id type);
     void SetContinentType(const Simulation::Terrain::Plot&, Simulation::Terrain::Id type);
     void VisitContinent(const Simulation::Terrain::Plot&, Simulation::Terrain::Id& result) const;
     [[nodiscard]] Simulation::Terrain::Id FindClosestPrimaryContinent(Simulation::PlotCoord centroid,

@@ -48,8 +48,8 @@ public:
     virtual int GetFeatureCount(GameCore::FeatureTypes eFeature) const;
     virtual const GameCore::Map::Area::Container & GetAreas() const;
     virtual GameCore::Map::Area::Container & EditAreas();
-    virtual const GameCore::Map::Continent::ContVector & GetContinents() const;
-    virtual GameCore::Map::Continent::ContVector & EditContinents();
+    virtual const eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator> & GetContinents() const;
+    virtual eastl::vector<GameCore::Map::Continent::Instance, eastl::allocator> & EditContinents();
     virtual const GameCore::Map::Landmass::Container & GetLandmasses() const;
     virtual GameCore::Map::Landmass::Container & EditLandmasses();
     virtual const GameCore::Map::Region::Container & GetRegions() const;

@@ -45,10 +45,11 @@ struct Fixture : init::Effects, Simulation::Religion::FaithEffects, Simulation::
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields yields{map, defs};
     GameCore::Map::Improvement::Builder build{cities, yields};
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Harvest::World harvest{build, sight};
     Wonders::World land{build};
-    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance mapInstance{map, land};
+    GameCore::Map::Player::Visibility::Manager& sight = mapInstance.EditPlayerVisibility();
+    GameCore::Map::Terrain::Builder& terrain = mapInstance.GetTerrainBuilder();
+    Harvest::World& harvest = terrain.world;
     const GameCore::Map::IInstance::Plot& p = *map.GetPlot(0, 2);
     py::Plot& live = yields.plots.at(p.index);
     GameCore::Map::Plot::Instance view{terrain, p};
@@ -256,7 +257,7 @@ void features() {
     auto& layout = storage.layouts[2];
     layout.Add(16);
     layout.Add(12);
-    GameCore::Map::Instance owner(f.map, f.terrain);
+    auto& owner = f.mapInstance;
     f.game.map_instance = &owner;
     const auto& features = owner.GetFeaturePlots();
     check(!p.feature_volatile && data.GetFeatureLayoutIndex() == 2 &&
@@ -326,7 +327,7 @@ void boundaries() {
     owners[f.p.index] = region;
     check(v.GetRegion() == region && c.GetRegion() == region, "live region owners");
     auto& city = f.cities.plots[f.p.index];
-    GameCore::Map::Instance world(f.map, f.terrain);
+    auto& world = f.mapInstance;
     f.game.map_instance = &world;
     auto* mass = world.EditLandmasses().Add();
     city.landmass = mass->GetID();
@@ -576,7 +577,7 @@ void adjacency_yield() {
     auto& manager = GameCore::Rules::Manager::Get(components);
     manager.Register("YIELDS", {});
     manager.CreateRules();
-    GameCore::Map::Instance owner{f.map, f.terrain};
+    auto& owner = f.mapInstance;
     f.game.map_instance = &owner;
     py::Player player;
     constexpr Id campus = 2, science = 3;
@@ -740,9 +741,9 @@ void route_properties() {
 
 void initialize() {
     Fixture f;
-    GameCore::Map::Instance owner{f.map, f.terrain};
+    auto& owner = f.mapInstance;
     f.game.map_instance = &owner;
-    f.view.regions = owner.regions.owners;
+    f.view.regions = owner.GetRegionBuilder().owners;
     GameCore::Map::Plot::Instance copy{f.view};
     check(&copy.EditMap() == &owner && &copy.terrain == &f.terrain && &copy.plot == &f.p &&
           copy.regions.data() == f.view.regions.data(), "copy retains live component views");

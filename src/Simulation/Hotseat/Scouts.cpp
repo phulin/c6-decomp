@@ -189,7 +189,8 @@ struct Catalog {
 struct HotseatScouts::World final : ops::Effects {
     Catalog catalog;
     GameCore::Exports::Context& messages;
-    GameCore::Map::IInstance& grid;
+    GameCore::Map::Instance& map;
+    GameCore::Map::IInstance& grid = map.grid;
     DistrictConstruction::World& sites;
     GameCore::Map::Improvement::Builder& build = sites.terrain.builder;
     BarbarianUnitEnd& end;
@@ -198,9 +199,6 @@ struct HotseatScouts::World final : ops::Effects {
     GameCore::Player::Instance& player = game.players.at(end.player.id);
     CityTransfer::Roster& roster = *player.roster;
     AI::Control::Manager& control = player.GetAiControlManager();
-    Harvest::World harvest{build, *game.visibility};
-    GameCore::Map::Terrain::Builder terrain{harvest, sites.terrain};
-    GameCore::Map::Instance map{grid, terrain};
     ResourceClimate climate;
     GameCore::Game::Climate::Manager atmosphere{climate, &build.yields};
     RandomEvents::Manager events{atmosphere};
@@ -265,7 +263,7 @@ struct HotseatScouts::World final : ops::Effects {
     };
     std::map<Hash, Actor> actors;
 
-    World(GameCore::Context::Instance&, GameCore::Exports::Context&, GameCore::Map::IInstance&,
+    World(GameCore::Context::Instance&, GameCore::Exports::Context&, GameCore::Map::Instance&,
           DistrictConstruction::World&, BarbarianUnitEnd&);
     ~World();
     void initialize();
@@ -278,19 +276,19 @@ struct HotseatScouts::World final : ops::Effects {
 };
 
 HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Exports::Context& messages,
-                           GameCore::Map::IInstance& grid, DistrictConstruction::World& sites,
+                           GameCore::Map::Instance& map, DistrictConstruction::World& sites,
                            BarbarianUnitEnd& end)
-    : catalog(context, end.player), messages(messages), grid(grid), sites(sites), end(end), plots(grid.GetPlotCount()) {
+    : catalog(context, end.player), messages(messages), map(map), sites(sites), end(end), plots(grid.GetPlotCount()) {
     game.map_instance = &map;
     atmosphere.Initialize(&weather);
     atmosphere.BindTerrain(terrainManager);
     map.terrain_manager = &terrainManager;
-    auto* area = map.areas.Add();
+    auto* area = map.EditAreas().Add();
     area->plots = grid.GetPlotCount();
     auto* region = map.EditRegions().Add();
     region->ChangePlotCount(grid.GetPlotCount());
     region->SetArea(area->GetID());
-    map.regions.owners.assign(grid.GetPlotCount(), region);
+    map.GetRegionBuilder().owners.assign(grid.GetPlotCount(), region);
     pool.Initialize(grid);
 
     // Set the scenario's initial wars. No declaration event or treaty takes place.
@@ -425,6 +423,7 @@ HotseatScouts::World::~World() {
     if (auto* binding = messages.effects.notifications.at(player.id)) binding->decisions.unit_start = nullptr;
     grants.experience = {};
     grants.operation_definitions = nullptr;
+    map.terrain_manager = nullptr;
     game.map_instance = nullptr;
     game.GetSignals().pillage = sites.terrain.pillage = nullptr;
     game.operation_worlds = nullptr;
@@ -528,9 +527,9 @@ GameCore::Unit::Operations::Manager& HotseatScouts::World::operations(Unit& unit
 }
 
 HotseatScouts::HotseatScouts(GameCore::Context::Instance& context, GameCore::Exports::Context& messages,
-                             GameCore::Map::IInstance& grid, DistrictConstruction::World& sites,
+                             GameCore::Map::Instance& map, DistrictConstruction::World& sites,
                              BarbarianUnitEnd& end)
-    : world(std::make_unique<World>(context, messages, grid, sites, end)) {}
+    : world(std::make_unique<World>(context, messages, map, sites, end)) {}
 HotseatScouts::~HotseatScouts() = default;
 void HotseatScouts::initialize() { world->initialize(); }
 

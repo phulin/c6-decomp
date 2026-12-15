@@ -224,7 +224,7 @@ void restore_plots(GameStream& stream) {
         stream.run(RestoreStep::district_domains);
         return;
     }
-    auto& cities = map ? map->EditCities() : land->builder.game;
+    auto& cities = map ? map->GetImprovementBuilder().game : land->builder.game;
     if (map) map->GetCityPlots().RestorePlotYieldData();
     else GameCore::Map::CityPlots{cities}.RestorePlotYieldData();
     cities.RestoreValidDomainData();

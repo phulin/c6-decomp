@@ -536,10 +536,7 @@ void application() {
     f.config.slots[0].SetAsAI();
     hut.ApplyGoodyHut(&u, nullptr, 9);
     expect(f.xp.points == 13, "AI gets only the modifier");
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance world{f.map, terrain};
+    GameCore::Map::Instance world{f.map, f.world};
     f.game.map_instance = &world;
     f.game.GetSignals().plot_hut_effect.Subscribe([&](const GameCore::Map::Plot::Instance* plot, GameCore::GoodyHutTypes type) {
         expect(plot == world.BorrowPlot(f.p->index) && int(type) == 12, "plot and selected subtype");
