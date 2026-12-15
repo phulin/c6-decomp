@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "Simulation/TurnEffects.hpp"
@@ -916,6 +917,7 @@ void test_congress() {
         rules->speed.cost_percent = 50;
         return rules;
     });
+    components.resolve_map = Simulation::Test::MapFactory;
     components.CreateComponents();
     GameCore::Diplomacy::Manager sessions;
     Simulation::Diplomacy::MessageRegistry registry;

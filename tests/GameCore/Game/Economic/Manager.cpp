@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -155,6 +156,7 @@ void TestComponent() {
             result->allowance = f.manager.allowance;
             return result;
         });
+        game.resolve_map = Simulation::Test::MapFactory;
         game.CreateComponents();
         auto* m = GameCore::Game::Economic::Manager::Edit(game);
         check(m && m == GameCore::Game::Economic::Manager::Get(game) && m->archive_id == 0x56ffff &&

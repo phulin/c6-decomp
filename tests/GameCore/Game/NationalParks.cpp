@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
@@ -39,6 +40,7 @@ struct Fixture : Test::ConstructionFixture {
     Fixture() {
         registry.RegisterComponents();
         check(!GameCore::Game::NationalParks::Get(registry) && !GameCore::Game::NationalParks::Edit(registry), "no manager before creation");
+        registry.resolve_map = Simulation::Test::MapFactory;
         registry.CreateComponents();
         game.components = &registry;
         unit.operations.location = {6, 5};

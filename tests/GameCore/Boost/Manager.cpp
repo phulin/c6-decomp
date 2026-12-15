@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -103,6 +104,7 @@ void tech_component() {
            !GameCore::Game::Techs::Get(game) && !GameCore::Game::Techs::Edit(game), "typed access before creation");
     GameCore::Game::Techs::RegisterComponent(game, "Techs", [&] { return GameCore::Game::Techs::CreateComponent(&stream); });
     expect(game.techs_index == 25 && game.factories.size() == 34, "replace factory in place");
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* t = GameCore::Game::Techs::Edit(game);
     expect(t && GameCore::Game::Techs::Get(game) == t && game.GetComponentByIndex(25) == t &&
@@ -166,6 +168,7 @@ void culture_component() {
         };
         return component;
     });
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* live = GameCore::Game::Culture::Edit(game);
     expect(live && live == game.GetComponentByIndex(9) && GameCore::Game::Culture::Get(game) == live
@@ -537,6 +540,7 @@ void boost_component() {
     expect(game.boost_index == 33 && game.boost_hash == GameCore::Utilities::MakeHash("BoostManager")
            && !GameCore::Boost::Manager::Get(game) && !GameCore::Boost::Manager::Edit(game), "boost registration");
     GameCore::Boost::Manager::RegisterComponent(game, "BoostManager", [] { return std::make_unique<GameCore::Boost::Manager>(); });
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* live = GameCore::Boost::Manager::Edit(game);
     expect(live && live == GameCore::Boost::Manager::Get(game) && game.GetComponentByIndex(33) == live

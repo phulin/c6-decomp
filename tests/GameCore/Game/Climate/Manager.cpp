@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -144,6 +145,7 @@ void lifecycle() {
     GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
         return GameCore::Game::Climate::Manager::CreateComponent(game, resources);
     });
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* c = GameCore::Game::Climate::Manager::Edit(game);
     check(c && c == GameCore::Game::Climate::Manager::Get(game) && c == game.GetComponentByIndex(27) &&

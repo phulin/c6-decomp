@@ -428,16 +428,16 @@ void Instance::InitializeComponents() {
     territory_builder.Initialize(*this);
     auto* registry = game.components ? game.components->map.get() : nullptr;
     if (!registry) return;
-    for (Simulation::Map::Hash i = 0; i < registry->entries.size(); ++i)
-        registry->entries.at(i).instance->Initialize();
+    for (Simulation::Map::Hash i = 0; i < registry->GetComponentCount(); ++i)
+        registry->EditComponentByIndex(i)->Initialize();
 }
 
 // Linux XP2 RVA 0x2a445e0
 void Instance::UninitializeComponents() {
     auto* registry = game.components ? game.components->map.get() : nullptr;
     if (registry) {
-        for (auto i = registry->entries.size(); i != 0; --i)
-            registry->entries.at(i - 1).instance->Uninitialize();
+        for (auto i = registry->GetComponentCount(); i != 0; --i)
+            registry->EditComponentByIndex(i - 1)->Uninitialize();
     }
     territory_builder.Uninitialize();
     EditTerritories().Uninitialize();

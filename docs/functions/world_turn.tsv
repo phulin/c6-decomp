@@ -3,9 +3,9 @@ rva	implementation	test	status	limits
 0x2654ba0	Simulation::Components::HeroesComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
 0x26a6e70	Simulation::Components::QuestsComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x26a6e90	Simulation::Components::QuestsComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x27c4170	Simulation::Components::Map::GetComponentCount	tests/Serialization/GameStream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
-0x27c4190	Simulation::Components::Map::EditComponentByIndex	tests/Serialization/GameStream.cpp world_registry	implemented	Map retains factories and live instances in a shared table.
-0x2815000	Simulation::Components::Map::GetComponentByIndex	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Live entries share storage with map factories.
+0x27c4170	CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentCount	tests/Serialization/GameStream.cpp world_registry	implemented	Counts live entries including nulls, independently of registered factories.
+0x27c4190	CoreComponentContainer<GameCore::Map::Component::IInstance>::EditComponentByIndex	tests/Serialization/GameStream.cpp world_registry	implemented	Unsigned bounds check on live entries.
+0x2815000	CoreComponentContainer<GameCore::Map::Component::IInstance>::GetComponentByIndex	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Unsigned bounds check on live entries.
 0x292a3b0	Simulation::Components::EmergencyComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x292a3d0	Simulation::Components::EmergencyComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
 0x29948f0	Simulation::Components::ErasComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.

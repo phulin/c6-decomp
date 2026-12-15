@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -1117,6 +1118,7 @@ void test_component_startup() {
         };
     });
     game.RegisterComponents();
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     f.game.components = &game;
     expect(!f.game.IsInitialized(), "no implicit game initialization in component creation");

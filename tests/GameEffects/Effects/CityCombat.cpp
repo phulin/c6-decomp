@@ -141,7 +141,7 @@ void siege() {
     GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
         return GameCore::Unit::Manager::CreateComponent(f.cities);
     });
-    game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories.front().create()});
+    game.AddComponent(game.factories.front().create(), "UnitManager");
     f.game.components = &game;
     f.city.EditDistricts().Initialize(f.city, f.cities);
     auto& manager = *GameCore::Unit::Manager::Edit(game);

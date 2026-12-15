@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -51,29 +52,29 @@ void feature_slot() {
     check(!GameCore::Map::Feature::Manager::Get(game) && !GameCore::Map::Feature::Manager::Edit(game), "missing game map");
     game.map = game.CreateMap();
     auto& map = *game.map;
-    map.RegisterComponent("first", [](auto&) { return std::make_unique<GameCore::Map::Component::IInstance>(); });
-    map.RegisterComponent("null", [](auto&) { return std::unique_ptr<Components::Component>{}; });
-    GameCore::Map::Feature::Manager::RegisterComponent(map, "test feature", [&](auto& owner) {
-        check(&owner == &map, "feature factory receives the live map");
-        return std::make_unique<Components::FeatureComponent>(f.features);
+    map.RegisterComponent("first", Test::MapFactory("first"));
+    map.RegisterComponent("null", [](auto*) { return std::unique_ptr<GameCore::Map::Component::IInstance>{}; });
+    GameCore::Map::Feature::Manager::RegisterComponent(map, "test feature", [&](auto* owner) {
+        check(owner == &map, "feature factory receives the live map");
+        return std::make_unique<Components::FeatureComponent>(owner, f.features);
     });
     check(map.feature_index == 2 && !map.GetComponentByIndex(2) &&
           !GameCore::Map::Feature::Manager::Get(game) && !GameCore::Map::Feature::Manager::Edit(game), "uncreated feature slot");
     map.CreateComponents();
-    auto* base = dynamic_cast<GameCore::Map::Component::IInstance*>(map.EditComponentByIndex(0));
+    auto* base = map.EditComponentByIndex(0);
     check(base != nullptr, "map component factory");
     base->Update();
     check(map.GetComponentByIndex(0) == base && map.GetComponentCount() == 3,
           "default update leaves the map component table intact");
     Components::Map::ComponentEntry copy{map.entries[2]};
     check(copy.hash == map.entries[2].hash && copy.name == "test feature" &&
-          !copy.instance && map.entries[2].instance, "copy registration without live component");
+          map.GetComponentByIndex(2), "copy registration without live component");
     copy.name.clear();
-    auto fresh = copy.create(map);
-    check(map.entries[2].name == "test feature" && fresh.get() != map.entries[2].instance.get() &&
+    auto fresh = copy.create(&map);
+    check(map.entries[2].name == "test feature" && fresh.get() != map.GetComponentByIndex(2) &&
           &dynamic_cast<Components::FeatureComponent&>(*fresh).manager == &f.features,
           "independent name and callable create another binding to the same manager");
-    check(map.GetComponentByIndex(0) == map.entries[0].instance.get() &&
+    check(map.GetComponentByIndex(0) == map.live[0].instance.get() &&
           !map.GetComponentByIndex(1) && !map.GetComponentByIndex(3) &&
           !map.GetComponentByIndex(UINT32_MAX), "map component const lookup bounds");
     check(GameCore::Map::Feature::Manager::Get(game) == &f.features && GameCore::Map::Feature::Manager::Edit(game) == &f.features,

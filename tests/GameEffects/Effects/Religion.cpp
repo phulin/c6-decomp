@@ -200,8 +200,7 @@ void game_component() {
     Fixture f;
     Components::Context context;
     Components::Game host{context, {}};
-    host.live.push_back({GameCore::Utilities::MakeHash("GameReligion"), "GameReligion", {},
-                         std::make_unique<rel::GameReligionComponent>(f.religions, f.faith)});
+    host.AddComponent(std::make_unique<rel::GameReligionComponent>(f.religions, f.faith), "GameReligion");
     f.game.components = &host;
     f.faith.pantheon_player = 1;
     f.religions.rules.speed_percent = 50;

@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -726,6 +727,7 @@ void component_and_state() {
     auto fresh = GameCore::Barbarian::Manager::CreateComponent();
     check(fresh && !fresh->player && fresh->control_priority == 4 && !fresh->desired_camps &&
           !fresh->total_camps_placed && fresh->improvement == -1, "empty component defaults");
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto& manager = *GameCore::Barbarian::Manager::Edit(game);
     check(&manager == GameCore::Barbarian::Manager::Get(game) && !manager.GetClansManager(), "live component lookup");

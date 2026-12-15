@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -123,6 +124,7 @@ void component() {
             manager->parent = &f.game;
             return manager;
         });
+        registry.resolve_map = Simulation::Test::MapFactory;
         registry.CreateComponents();
         auto* manager = GameCore::Game::SecretSocietyManager::Edit(registry);
         check(manager && GameCore::Game::SecretSocietyManager::Get(registry) == manager && manager->EditParent() == &f.game &&

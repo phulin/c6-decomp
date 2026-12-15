@@ -9,16 +9,11 @@ namespace GameCore::Emergency { struct Manager; }
 
 namespace GameCore::Map::Component {
 
-struct IInstance : Simulation::Components::Component {
+struct IInstance : Simulation::Components::CoreComponent<GameCore::Map::IInstance> {
+    explicit IInstance(GameCore::Map::IInstance*);
+    ~IInstance() override = 0;
     void DoTurn() override;
     void Update() override;
-
-public:
-    // XP2 declaration 0x2a42660
-    static void Construct(GameCore::Map::IInstance * pkParent);
-    // XP2 declaration 0x2a42680
-    // XP2 declaration 0x2a42690
-    void Destruct();
     // XP2 declaration 0x2a426c0
     bool RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence);
     // XP2 declaration 0x2a426d0
@@ -40,8 +35,15 @@ template<class T> struct ManagerBinding : Component {
     explicit ManagerBinding(T& manager) : manager(manager) {}
 };
 
-using FeatureComponent = ManagerBinding<GameCore::Map::Feature::Manager>;
-using RiverComponent = ManagerBinding<GameCore::Map::River::Manager>;
+template<class T>
+struct MapManagerBinding final : GameCore::Map::Component::IInstance {
+    T& manager;
+    MapManagerBinding(GameCore::Map::IInstance* parent, T& manager)
+        : IInstance(parent), manager(manager) {}
+};
+
+using FeatureComponent = MapManagerBinding<GameCore::Map::Feature::Manager>;
+using RiverComponent = MapManagerBinding<GameCore::Map::River::Manager>;
 
 struct TradeComponent final : ManagerBinding<GameCore::Trade::Manager> {
     using ManagerBinding::ManagerBinding;

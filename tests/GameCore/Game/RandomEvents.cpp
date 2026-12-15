@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Definition/RealismSetting.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -68,6 +69,7 @@ void lifecycle() {
     check(!Component::Get(game) && !Component::Edit(game) && game.events_index == 28 &&
           game.events_hash == GameCore::Utilities::MakeHash("RandomEvents"), "event component identity");
     Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(world, events); });
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* c = Component::Edit(game);
     check(c && Component::Get(game) == c && c->archive_id == 0x50ffff && game.factories.size() == 34,

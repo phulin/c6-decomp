@@ -3,7 +3,7 @@
 namespace GameCore::Cache::Map::Component {
 
 // XP2 pending 0x27bbce0
-IInstance::IInstance(GameCore::Map::IInstance * pkParent) {
+IInstance::IInstance(GameCore::Map::IInstance * pkParent) : GameCore::Map::Component::IInstance(pkParent) {
     /* XP2 assembly
     0x27bbce0: push   rbx
     0x27bbce1: mov    rbx,rdi

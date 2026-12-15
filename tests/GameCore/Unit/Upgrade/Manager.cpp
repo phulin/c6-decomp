@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -739,6 +740,7 @@ void registered_managers() {
     game.RegisterComponents();
     check(!GameCore::ObjectPairing::Manager::Get(game) && !Commands::Edit(game) && !Operations::Get(game) &&
           !GameCore::Unit::Upgrade::Manager::Edit(game), "registration alone creates no live managers");
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* pairs = GameCore::ObjectPairing::Manager::Edit(game);
     auto* commands = Commands::Edit(game);

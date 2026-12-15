@@ -43,19 +43,6 @@ void IInstance::Update() {}
 
 namespace Simulation::Components {
 
-// Linux XP2 RVA 0x27c4170
-Hash Map::GetComponentCount() const { return live_count; }
-
-// Linux XP2 RVA 0x2815000
-const Component* Map::GetComponentByIndex(Hash index) const {
-    return CoreComponentContainer<ComponentEntry>::At(entries, GetComponentCount(), index);
-}
-
-// Linux XP2 RVA 0x27c4190
-Component* Map::EditComponentByIndex(Hash index) {
-    return CoreComponentContainer<ComponentEntry>::At(entries, GetComponentCount(), index);
-}
-
 // Linux XP2 RVA 0x2c051f0
 GameCore::Trade::Manager* TradeComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<TradeComponent*>(game.EditComponentByIndex(game.trade_index));
@@ -233,32 +220,12 @@ bool WorldEffects::HasDiscussions() const { return host && host->HasDiscussions(
 
 namespace GameCore::Map::Component {
 
-// XP2 pending 0x2a42660
-void IInstance::Construct(GameCore::Map::IInstance * pkParent) {
-    /* XP2 assembly
-    0x2a42660: push   rbx
-    0x2a42661: mov    rbx,rdi
-    0x2a42664: call   1ec4670 <CoreComponent<GameCore::Map::IInstance>::CoreComponent(GameCore::Map::IInstance*)@plt>
-    0x2a42669: mov    rax,QWORD PTR [rip+0x10d4f80]        # 3b175f0 <vtable for GameCore::Map::Component::IInstance+0x425a0>
-    0x2a42670: add    rax,0x10
-    0x2a42674: mov    QWORD PTR [rbx],rax
-    0x2a42677: pop    rbx
-    0x2a42678: ret
-    */
-    ::xp2::unimplemented(0x2a42660);
-}
+// Linux XP2 RVA 0x2a42660
+IInstance::IInstance(GameCore::Map::IInstance* parent) : CoreComponent(parent) {}
 
-// XP2 pending 0x2a42680
-// XP2 pending 0x2a42690
-void IInstance::Destruct() {
-    /* XP2 assembly
-    0x2a42680: jmp    1ed2820 <CoreComponent<GameCore::Map::IInstance>::~CoreComponent()@plt>
-    */
-    /* XP2 assembly
-    0x2a42690: ud2
-    */
-    ::xp2::unimplemented(0x2a42680);
-}
+// Linux XP2 RVA 0x2a42680
+// Linux XP2 RVA 0x2a42690
+IInstance::~IInstance() = default;
 
 // XP2 pending 0x2a426c0
 bool IInstance::RestoreVisualState(GameCore::Map::Component::VisualStateSequence eSequence) {

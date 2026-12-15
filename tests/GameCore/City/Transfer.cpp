@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -1933,6 +1934,7 @@ void registered_parks() {
             return [] { return std::make_unique<Components::Component>(); };
         }};
         registry.RegisterComponent("GameNationalParks", [&] { return GameCore::Game::NationalParks::CreateComponent(builder); });
+        registry.resolve_map = Simulation::Test::MapFactory;
         registry.CreateComponents();
         f.game.components = &registry;
         auto* parks = GameCore::Game::NationalParks::Edit(registry);

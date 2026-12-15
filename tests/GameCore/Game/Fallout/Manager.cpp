@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 
 #include "GameCore/Map/Instance.hpp"
@@ -37,6 +38,7 @@ void test_lifecycle() {
     GameCore::Game::Fallout::Manager::RegisterComponent(registry, "FalloutManager", [&] {
         return GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game);
     });
+    registry.resolve_map = Simulation::Test::MapFactory;
     registry.CreateComponents();
     auto* m = GameCore::Game::Fallout::Manager::Edit(registry);
     check(m && GameCore::Game::Fallout::Manager::Get(registry) == m && GameCore::Game::Fallout::Manager::GetInstance(registry) == m &&

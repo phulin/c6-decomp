@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Game/Culture.hpp"
@@ -416,6 +417,7 @@ void components_setup() {
     People::RegisterComponent(game, "GreatPeople", [&] {
         return People::CreateComponent(f.game, people);
     });
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     check(game.archaeology_index == sites && Sites::Get(game) == &f.w && Sites::Edit(game) == &f.w,
           "replaced archaeology factory exposes the existing world");
@@ -634,6 +636,7 @@ void registered_history() {
     GameCore::Game::History::Manager::RegisterComponent(game, "HistoryManager", [&] {
         return GameCore::Game::History::Manager::CreateComponent(eras, lookup, queries, keys);
     });
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* manager = GameCore::Game::History::Manager::Edit(game);
     check(manager, "registered history owner");

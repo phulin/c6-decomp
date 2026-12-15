@@ -25,7 +25,7 @@ namespace GameCore::Map::Terrain {
 
 // Linux XP2 RVA 0x2defea0
 Manager::Manager(GameCore::Map::IInstance* map)
-    : parent(map), m_syncArchive(*this, "Terrain::Manager"),
+    : GameCore::Map::Component::IInstance(map), m_syncArchive(*this, "Terrain::Manager"),
       m_kCoastalLowlandData(map, m_syncArchive),
       m_aDeserts("m_aDeserts", m_syncArchive),
       m_aMountainRanges("m_aMountainRanges", m_syncArchive),

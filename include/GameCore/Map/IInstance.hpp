@@ -7,6 +7,8 @@
 #include <cstdint>
 #include <functional>
 #include <iosfwd>
+#include <memory>
+#include <string>
 #include <vector>
 
 namespace GameCore::Map { struct Instance; }
@@ -207,16 +209,19 @@ namespace GameCore::Map {
 
 class IInstance::ComponentEntry {
 public:
-    // XP2 declaration 0x2a45bd0
-    ComponentEntry();
-    // XP2 declaration 0x2a45bf0
-    ~ComponentEntry();
-    // XP2 declaration 0x2a46620
-    ComponentEntry(IInstance::ComponentEntry &&);
-private:
-    unsigned int m_uiID;  // 0x0
-    String::BasicA m_szID;  // 0x8
-    GameCore::Map::CreateComponentFunc m_kCreator;  // 0x10
+    using Factory = std::function<std::unique_ptr<Component::IInstance>(IInstance*)>;
+    unsigned int hash;
+    std::string name;
+    Factory create;
+
+    // Linux XP2 RVA 0x2a45bd0
+    ComponentEntry() = default;
+    // Linux XP2 RVA 0x2a46850
+    ComponentEntry(const ComponentEntry&) = default;
+    // Linux XP2 RVA 0x2a46620
+    ComponentEntry(ComponentEntry&&) noexcept = default;
+    // Linux XP2 RVA 0x2a45bf0
+    ~ComponentEntry() = default;
 };
 
 } // namespace GameCore::Map

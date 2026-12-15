@@ -117,8 +117,8 @@ void test_component() {
           !GameCore::Unit::Manager::Get(game), "register captures hash and actual component index");
     auto created = GameCore::Unit::Manager::CreateComponent(f.cities);
     check(created && !created->game && &created->world == &f.cities, "factory binds world");
-    game.live.push_back({0, "Other", {}, {}});
-    game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories[1].create()});
+    game.AddComponent(nullptr, "Other");
+    game.AddComponent(game.factories[1].create(), "UnitManager");
     auto* manager = GameCore::Unit::Manager::Edit(game);
     check(manager && GameCore::Unit::Manager::Get(game) == manager, "both lookups resolve the same object");
     manager->Initialize(&game);

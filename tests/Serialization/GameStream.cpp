@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "ConstructionFixture.hpp"
@@ -276,25 +277,26 @@ void world_registry() {
     });
 
     cc::Map empty{owner};
-    empty.RegisterComponent("absent", [](cc::Map&) { return std::unique_ptr<cc::Component>{}; });
+    empty.RegisterComponent("absent", [](auto*) { return std::unique_ptr<GameCore::Map::Component::IInstance>{}; });
     check(!empty.GetComponentCount() && !empty.EditComponentByIndex(0), "map factory is not a live slot");
     empty.CreateComponents();
     check(empty.GetComponentCount() == 1 && !empty.EditComponentByIndex(0), "null map slot retains its index");
     GameCore::Map::Feature::Manager features{f.yields};
     GameCore::Map::River::Manager rivers{f.yields};
     owner.resolve_map = [&](std::string_view name) -> cc::MapFactory {
-        if (name == "Feature") return [&](cc::Map&) { return std::make_unique<cc::FeatureComponent>(features); };
-        if (name == "River") return [&](cc::Map&) { return std::make_unique<cc::RiverComponent>(rivers); };
-        return [](cc::Map&) { return std::make_unique<GameCore::Map::Component::IInstance>(); };
+        if (name == "Feature") return [&](auto* parent) { return std::make_unique<cc::FeatureComponent>(parent, features); };
+        if (name == "River") return [&](auto* parent) { return std::make_unique<cc::RiverComponent>(parent, rivers); };
+        return Test::MapFactory(name);
     };
     owner.CreateComponents();
     check(owner.map->feature_index == 1 && GameCore::Map::Feature::Manager::Get(owner) == &features &&
           GameCore::Map::Feature::Manager::Edit(owner) == &features, "XP2 feature slot follows route");
     check(owner.map->GetComponentCount() == 6 && owner.map->EditComponentByIndex(1) ==
-          owner.map->entries[1].instance.get() && !owner.map->EditComponentByIndex(6) &&
+          owner.map->live[1].instance.get() && !owner.map->EditComponentByIndex(6) &&
           !owner.map->EditComponentByIndex(UINT32_MAX), "exact map count and unsigned bounds");
-    auto* route = dynamic_cast<GameCore::Map::Component::IInstance*>(owner.map->EditComponentByIndex(0));
-    check(route && route == owner.map->entries[0].instance.get(), "base map turn receiver");
+    auto* route = owner.map->EditComponentByIndex(0);
+    check(route && route->parent == owner.map.get() && route->active &&
+          route == owner.map->live[0].instance.get(), "base map turn receiver");
     route->DoTurn();
     check(owner.map->GetComponentCount() == 6 && rng(state.gameplay) == untouched, "inert base map turn");
     check(cc::TradeComponent::Get(owner) == &routes && cc::TradeComponent::Edit(owner) == &routes &&
@@ -518,6 +520,7 @@ void instance_lifetime() {
     stream.Uninitialize();
     check(f.steps.empty() && !game.signals && !state.map_initialized.get(), "no shutdown before startup");
     owner.RegisterComponents();
+    owner.resolve_map = Test::MapFactory;
     owner.CreateComponents();
     check(&owner.EditAnalysisManager() == owner.analysis.get(), "owned analysis service");
     state.gameplay_changed = false;
@@ -587,6 +590,7 @@ void owned_parameters() {
         return [] { return std::make_unique<Components::Component>(); };
     };
     Components::Game owner(parent, factory, f.config, f.map_rng, f);
+    owner.resolve_map = Test::MapFactory;
     owner.CreateComponents();
     auto& state = *owner.state;
     f.Attach(state);
@@ -643,6 +647,14 @@ void instance_destruction() {
             auto held = std::make_shared<Release>(log, std::string("factory ") + name);
             owner.RegisterComponent(name, [&, name, held] { return std::make_unique<Release>(log, name); });
         }
+        struct Route final : GameCore::Map::Component::IInstance {
+            Release release;
+            Route(GameCore::Map::IInstance* map, Log& log) : IInstance(map), release(log, "Route") {}
+        };
+        owner.resolve_map = [&](std::string_view name) {
+            check(name == "Route", "base map service");
+            return [&](auto* map) { return std::make_unique<Route>(map, log); };
+        };
         owner.CreateComponents();
         auto& game = owner.state->game;
         f.Attach(*owner.state);
@@ -972,7 +984,7 @@ void terrain_climate_roundtrip() {
         return ClimateManager::CreateComponent(registry, fuel);
     });
     auto& entry = registry.factories.front();
-    registry.live.push_back({entry.hash, entry.name, {}, entry.create()});
+    registry.AddComponent(entry.create(), entry.name.c_str());
     f.game.components = &registry;
     f.start();
     auto& climate = *ClimateManager::Edit(registry);
@@ -1044,7 +1056,7 @@ void manager_history() {
         return GameCore::Game::History::Manager::CreateComponent(ages, lookup, queries, keys);
     });
     auto& entry = registry.factories.front();
-    registry.live.push_back({entry.hash, entry.name, {}, entry.create()});
+    registry.AddComponent(entry.create(), entry.name.c_str());
     f.game.components = &registry;
     f.config.eras = {{111, 1}, {222, 2}};
     f.start();

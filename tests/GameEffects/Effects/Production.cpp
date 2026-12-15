@@ -531,7 +531,7 @@ void CheckUnitFilters() {
     GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
         return GameCore::Unit::Manager::CreateComponent(live.cities);
     });
-    game.live.push_back({game.unit_manager_hash, "UnitManager", {}, game.factories.front().create()});
+    game.AddComponent(game.factories.front().create(), "UnitManager");
     live.game.components = &game;
     using namespace GameCore::Definition;
     auto& rows = const_cast<UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());

@@ -200,7 +200,6 @@ struct Manager final : GameCore::Map::Component::IInstance {
 
 private:
     friend struct GameCore::Game::Climate::Manager;
-    GameCore::Map::IInstance* parent;
     GameCore::Game::Climate::Manager* climate = nullptr;
 
 public:

@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
@@ -1046,10 +1047,10 @@ void access() {
           "mutable and read-only containers");
 }
 
-struct Listener : Components::Component {
+struct Listener : GameCore::Map::Component::IInstance {
     Id id;
     std::vector<Id>& log;
-    Listener(Id i, std::vector<Id>& out) : id(i), log(out) {}
+    Listener(GameCore::Map::IInstance* parent, Id i, std::vector<Id>& out) : IInstance(parent), id(i), log(out) {}
     void Initialize() override { log.push_back(id); }
     void Uninitialize() override { log.push_back(-id); }
 };
@@ -1063,11 +1064,11 @@ void route_component() {
     auto& registry = *components.map;
     check(!Routes::Get(f.game) && !Routes::Edit(f.game), "standalone game has no registry");
     f.game.components = &components;
-    registry.RegisterComponent("Other", [](auto&) { return std::make_unique<Components::Component>(); });
+    registry.RegisterComponent("Other", Test::MapFactory("Other"));
     components.resolve_map = [&](std::string_view name) -> Components::MapFactory {
         check(name == "Route", "map requested route factory");
-        return [&](Components::Map& owner) {
-            check(&owner == &registry, "route factory parent");
+        return [&](GameCore::Map::IInstance* owner) {
+            check(owner == &registry, "route factory parent");
             return Routes::CreateComponent(&f.world);
         };
     };
@@ -1157,7 +1158,8 @@ void initialization_order() {
     Components::Game components(context, {});
     components.map = std::make_unique<Components::Map>(components);
     for (Hash i : {1, 2})
-        components.map->entries.push_back({i, "", {}, std::make_unique<Listener>(i, log)});
+        components.map->AddComponent(std::make_unique<Listener>(components.map.get(), i, log), "Listener");
+    components.map->RegisterComponent("uncreated", {});
     f.game.components = &components;
     w.InitializeComponents();
     w.UninitializeComponents();

@@ -27,6 +27,7 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "ConstructionFixture.hpp"
@@ -54,6 +55,12 @@ struct Recorder final : Component {
     void Initialize() override { log.push_back("init " + name); }
     void InitializePostLoad() override { log.push_back("load " + name); }
     void Uninitialize() override { log.push_back("end " + name); }
+};
+
+struct MapRecorder final : GameCore::Map::Component::IInstance {
+    Recorder record;
+    MapRecorder(GameCore::Map::IInstance* map, Log& log, std::string name)
+        : IInstance(map), record(log, std::move(name)) {}
 };
 
 struct Parent : GameCore::XP2::Context::Instance {
@@ -458,7 +465,7 @@ void game_container() {
         log.clear();
     }
     {
-        GameComponents components;
+        CoreComponentContainer<Component> components;
         check(components.live.empty() && !components.GetComponentByName("missing"), "empty container");
         auto add = [&](const char* name, const char* tag) {
             components.AddComponent(std::make_unique<Recorder>(log, tag), name);
@@ -471,7 +478,7 @@ void game_container() {
         components.AddComponent(nullptr, "absent");
         add("absent", "shadowed");
         const auto& live = components.live;
-        check(live.size() == 6 && !live[0].hash && live[0].name == "Unknown" &&
+        check(live.size() == 6 && !live[0].hash && std::string_view(live[0].name.data()) == "Unknown" &&
               components.GetComponentByName("Unknown") == live[0].instance.get() &&
               components.GetComponentByName("A") == live[1].instance.get() &&
               live[2].hash == MakeHash("A"), "append duplicates and find the first");
@@ -479,7 +486,7 @@ void game_container() {
               !components.GetComponentByName("absent") && !components.GetComponentByName(full.c_str()) &&
               components.GetComponentByName(prefix.c_str()) == live[3].instance.get() &&
               live[3].hash == MakeHash(full.c_str()), "nulls, exact name and untruncated hash");
-        components.live[1].name = std::string("A\0suffix", 8);
+        components.live[1].name[2] = 'x';
         check(components.GetComponentByName("A") == live[1].instance.get(),
               "native component name stops at the first NUL");
         log.clear();
@@ -679,6 +686,65 @@ void player_lifetime() {
           "factory registries release in reverse order before owned player components");
 }
 
+void map_storage() {
+    using Base = GameCore::Map::Component::IInstance;
+    using Container = CoreComponentContainer<Base>;
+    static_assert(std::is_abstract_v<Base>);
+    static_assert(!std::is_copy_constructible_v<Container::ComponentEntry>);
+    static_assert(std::is_copy_constructible_v<Map::ComponentEntry>);
+    Fixture f;
+    Game game(f.parent, f.resolve);
+    {
+        auto owner = std::make_unique<GameCore::XP2::Map::Instance>(game);
+        Map& map = *owner;
+        Container::ComponentEntry source;
+        check(!source.instance && !source.name[0], "fresh map live entry");
+        source.instance = std::make_unique<MapRecorder>(&map, f.log, "direct");
+        source.name[0] = 'a';
+        source.hash = 9;
+        auto* direct = source.instance.get();
+        Container::ComponentEntry moved(std::move(source));
+        check(!source.instance && moved.instance.get() == direct && source.name == moved.name &&
+              moved.hash == 9 && direct->active && direct->parent == &map, "move transfers only ownership");
+        map.AddComponent(std::move(moved.instance), nullptr);
+        check(!map.live.front().hash && std::string_view(map.live.front().name.data()) == "Unknown",
+              "unnamed map component");
+        const std::string long_name(300, 'x');
+        auto held = std::make_shared<Recorder>(f.log, "first factory");
+        map.RegisterComponent(long_name.c_str(), [&, held](auto* parent) {
+            return std::make_unique<MapRecorder>(parent, f.log, "first");
+        });
+        held.reset();
+        map.RegisterComponent("empty", [](auto*) -> std::unique_ptr<Base> { return {}; });
+        map.RegisterComponent("fail", {});
+        try {
+            map.CreateComponents();
+            throw std::runtime_error("missing map factory accepted");
+        } catch (const std::bad_function_call&) {}
+        auto* first = map.EditComponentByIndex(1);
+        check(map.GetComponentCount() == 3 && map.GetComponentByIndex(0) == direct && first &&
+              !map.GetComponentByIndex(2) && map.live[1].hash == MakeHash(long_name.c_str()) &&
+              std::string_view(map.live[1].name.data()) == long_name.substr(0, 255),
+              "failure preserves completed slots, full hash and bounded name");
+        f.log.clear();
+        check(map.RegisterComponent(long_name.c_str(), [&](auto* parent) {
+                  return std::make_unique<MapRecorder>(parent, f.log, "replacement");
+              }) == 0 && f.log == Log{"-first factory"} && map.GetComponentByIndex(1) == first,
+              "replacing a factory releases its capture independently");
+        map.RegisterComponent("fail", [&](auto* parent) {
+            return std::make_unique<MapRecorder>(parent, f.log, "last");
+        });
+        map.CreateComponents();
+        check(map.GetComponentCount() == 6 && map.entries.size() == 3 && map.GetComponentByIndex(1) == first &&
+              map.GetComponentByIndex(3) && !map.GetComponentByIndex(4) && map.GetComponentByIndex(5),
+              "a second creation pass appends to existing live entries");
+        f.log.clear();
+        std::unique_ptr<GameCore::Map::IInstance> base = std::move(owner);
+        base.reset();
+    }
+    check(f.log == Log{"-last", "-replacement", "-first", "-direct"}, "XP2 reverse live destruction");
+}
+
 void base() {
     Fixture f;
     Game game(f.parent,f.resolve);
@@ -711,12 +777,12 @@ void base() {
               !grid.IsPlot(0u), "interface defaults before a grid exists");
         registry.RegisterBaseComponents();
         check(&registry.parent == &game && registry.entries.empty(), "interface has no stock bindings");
-        registry.RegisterComponent("test", [&](Map&) { return std::make_unique<Recorder>(f.log,"test"); });
+        registry.RegisterComponent("test", [&](auto* map) { return std::make_unique<MapRecorder>(map, f.log, "test"); });
         registry.CreateComponents();
         std::stringstream buffer;
         registry.WriteComponents(buffer, [&](const Map& map, std::ostream& out) {
             check(&registry == &map, "writer receives live registry");
-            out << map.entries[0].name;
+            out << map.live[0].name.data();
         });
         registry.ReadComponents(buffer, [&](Map& map, std::istream& in) {
             std::string name;
@@ -729,8 +795,8 @@ void base() {
         Map registry(game);
         for (const auto* name : {"X", "Y"}) {
             auto held = std::make_shared<Recorder>(f.log, std::string("factory ") + name);
-            registry.RegisterComponent(name, [&, held, name](Map&) {
-                return std::make_unique<Recorder>(f.log, name);
+            registry.RegisterComponent(name, [&, held, name](auto* map) {
+                return std::make_unique<MapRecorder>(map, f.log, name);
             });
         }
         registry.CreateComponents();
@@ -738,13 +804,18 @@ void base() {
     }
     check(f.log == Log{"-factory Y", "-factory X", "-Y", "-X"}, "map factories precede live entries");
     f.log.clear();
+    game.resolve_map = [&](std::string_view name) {
+        return [&, name = std::string(name)](auto* parent) {
+            return std::make_unique<MapRecorder>(parent, f.log, name);
+        };
+    };
     auto map = game.CreateMap();
     map->RegisterComponents();
     check(&map->parent == &game && f.parent.groups == std::vector<Hash>{0xbd0269dd,0x9946ba81} &&
           map->entries.size() == 1 && map->entries[0].name == "Route", "base map registration");
-    check(map->RegisterComponent("Route",[&](Map& receiver) {
-              check(&receiver == map.get(), "map factory receiver");
-              return std::make_unique<Recorder>(f.log,"new route");
+    check(map->RegisterComponent("Route",[&](auto* receiver) {
+              check(receiver == map.get(), "map factory receiver");
+              return std::make_unique<MapRecorder>(receiver, f.log, "new route");
           }) == 0 &&
           map->RegisterComponent(nullptr,{}) == -1, "replace map binding");
     map->CreateComponents();
@@ -785,9 +856,9 @@ void expansion() {
           players.entries[2].name == "Congress" && players.ai_entries.size() == 1 &&
           players.ai_entries[0].name == "AIGovernors", "player registrations");
     game.resolve_map = [&](std::string_view name) {
-        return [&, text = std::string(name)](Map& receiver) {
-            check(&receiver.parent == &game, "map factory bound to game");
-            return std::make_unique<Recorder>(f.log,text);
+        return [&, text = std::string(name)](auto* receiver) {
+            check(&static_cast<Map*>(receiver)->parent == &game, "map factory bound to game");
+            return std::make_unique<MapRecorder>(receiver, f.log, text);
         };
     };
     auto map = game.CreateMap();
@@ -812,6 +883,7 @@ int main() {
         rules();
         core_lifetime();
         game_container();
+        map_storage();
         archive_lifetime();
         manager_storage();
         player_lifetime();
@@ -851,5 +923,3 @@ int main() {
 // XP2 test 0x2d76b50 Instance::~Instance
 
 // XP2 test 0x2d787c0 Instance::~Instance
-
-// XP2 test 0x2d7b7c0 Instance::~Instance

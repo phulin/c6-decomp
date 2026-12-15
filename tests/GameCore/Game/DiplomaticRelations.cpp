@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "ResearchFixture.hpp"
 #include "GovernorEffectFixture.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -67,6 +68,7 @@ void TestRelationComponent() {
           "XP2 registers the relations position and hash before creation");
     GameCore::Game::DiplomaticRelations::RegisterComponent(world, "DiplomaticRelations", GameCore::Game::DiplomaticRelations::CreateComponent);
     check(world.relations_index == 14 && world.factories.size() == 34, "replace relation factory in place");
+    world.resolve_map = Simulation::Test::MapFactory;
     world.CreateComponents();
     auto* live = GameCore::Game::DiplomaticRelations::Edit(world);
     check(live && GameCore::Game::DiplomaticRelations::Get(world) == live && world.GetComponentByIndex(14) == live &&

@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
 #include "GameCore/Game/RandomEvents.hpp"
@@ -46,15 +47,15 @@ void river_slot() {
     game.map = game.CreateMap();
     auto& map = *game.map;
     game.resolve_map = [&](std::string_view name) -> Components::MapFactory {
-        if (name == "River") return [&](auto&) { return std::make_unique<Components::RiverComponent>(f.manager); };
-        return [](auto&) { return std::make_unique<Components::Component>(); };
+        if (name == "River") return [&](auto* parent) { return std::make_unique<Components::RiverComponent>(parent, f.manager); };
+        return Test::MapFactory(name);
     };
     map.RegisterComponents();
     check(map.route_index == 0 && map.feature_index == 1 && map.river_index == 2 &&
           !GameCore::Map::River::Manager::Get(game) && !GameCore::Map::River::Manager::Edit(game), "registration precedes creation");
-    GameCore::Map::River::Manager::RegisterComponent(map, "River", [&](auto& owner) {
-        check(&owner == &map, "river factory receives live owner");
-        return std::make_unique<Components::RiverComponent>(f.manager);
+    GameCore::Map::River::Manager::RegisterComponent(map, "River", [&](auto* owner) {
+        check(owner == &map, "river factory receives live owner");
+        return std::make_unique<Components::RiverComponent>(owner, f.manager);
     });
     check(map.river_index == 2 && map.entries.size() == 6, "registration keeps the existing slot");
     map.CreateComponents();

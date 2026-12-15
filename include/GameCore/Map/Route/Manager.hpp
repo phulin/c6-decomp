@@ -216,7 +216,7 @@ public:
     ~Manager() override;
     void Initialize() override;
     [[nodiscard]] std::uint32_t GetPortalCount() const;
-    Manager(const GameCore::Map::IInstance&, const Simulation::Routes::Layers&);
+    Manager(GameCore::Map::IInstance&, const Simulation::Routes::Layers&);
     void Initialize(const GameCore::Map::IInstance&, const std::function<void(std::string_view)>& register_key);
     void Reset();
     void Uninitialize() override;

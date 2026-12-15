@@ -10,6 +10,7 @@
 #include "GameCore/Rules/Units/Shared/Instance.hpp"
 #include "GameCore/Rules/Yields/Shared/Instance.hpp"
 #include "GameCore/Game/IInstance.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 #include <array>
 #include <cstdint>
@@ -156,7 +157,7 @@ struct Instance final : Shared::Instance, IInstance {
 namespace Simulation::Components {
 
 using Factory = std::function<std::unique_ptr<Component>()>;
-enum class Group { game, rule, map, player, player_ai, service };
+enum class Group { game, rule, player, player_ai, service };
 using Resolve = std::function<Factory(Group, std::string_view)>;
 
 // The three factory tables copy the identifier and callable, independently of
@@ -185,13 +186,6 @@ struct AIPlayerComponentEntry : Entry {
     // Linux XP2 RVA 0x2b54e60
     AIPlayerComponentEntry(const AIPlayerComponentEntry&) = default;
     AIPlayerComponentEntry(AIPlayerComponentEntry&&) noexcept = default;
-};
-
-struct LiveEntry {
-    Hash hash;
-    std::string name;
-    Factory create;
-    std::unique_ptr<Component> instance{};
 };
 
 }
@@ -251,8 +245,9 @@ struct CoreComponent : Component {
     bool active;
 
     // Linux XP2 RVA 0x2a653a0
-    CoreComponent() : parent(nullptr), active(true) {}
-    // Linux XP2 RVA 0x2a653c0
+    // Linux XP2 RVA 0x2a42700
+    explicit CoreComponent(Parent* owner = nullptr) : parent(owner), active(true) {}
+    // Linux XP2 RVA 0x2a653c0, 0x2a42720
     ~CoreComponent() override = default;
 };
 struct PlayerManager;
@@ -343,29 +338,14 @@ public:
 
 struct Game;
 struct Map;
-using MapFactory = std::function<std::unique_ptr<Component>(Map&)>;
+using MapFactory = GameCore::Map::IInstance::ComponentEntry::Factory;
 
-struct Map {
-    struct ComponentEntry {
-        Hash hash;
-        std::string name;
-        MapFactory create;
-        std::unique_ptr<Component> instance{};
-
-        ComponentEntry(Hash id, std::string key, MapFactory factory,
-                       std::unique_ptr<Component> live = {})
-            : hash(id), name(std::move(key)), create(std::move(factory)), instance(std::move(live)) {}
-        // The factory table is copied independently of the live components.
-        // Linux XP2 RVA 0x2a46850
-        ComponentEntry(const ComponentEntry& other)
-            : hash(other.hash), name(other.name), create(other.create) {}
-        ComponentEntry(ComponentEntry&&) noexcept = default;
-        ComponentEntry& operator=(ComponentEntry&&) noexcept = default;
-    };
+struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Component::IInstance> {
+    using GameCore::Map::IInstance::ComponentEntry;
 
     explicit Map(Game&);
     [[nodiscard]] const GameCore::Map::IInstance& Geometry() const;
-    virtual ~Map();
+    ~Map() override;
     void RegisterBaseComponents();
     using Reader = std::function<void(Map&, std::istream&)>;
     using Writer = std::function<void(const Map&, std::ostream&)>;
@@ -377,10 +357,6 @@ struct Map {
     Id RegisterComponent(const char*, MapFactory);
     Hash feature_index = UINT32_MAX;
     Hash river_index = UINT32_MAX;
-    Hash live_count = 0;
-    [[nodiscard]] const Component* GetComponentByIndex(Hash) const;
-    [[nodiscard]] Hash GetComponentCount() const;
-    [[nodiscard]] Component* EditComponentByIndex(Hash);
     virtual void RegisterComponents();
     void CreateComponents();
 };
@@ -393,9 +369,8 @@ struct Instance final : Simulation::Components::Map {
     explicit Instance(Simulation::Components::Game&);
     void RegisterComponents() override;
 
-public:
-    // XP2 declaration 0x2d7b7c0
-    void Destruct();
+    // Linux XP2 RVA 0x2d7b7c0
+    ~Instance() override = default;
 };
 
 } // namespace GameCore::XP2::Map
@@ -436,28 +411,6 @@ public:
 } // namespace GameCore::XP2::Context
 
 namespace Simulation::Components {
-
-// Map registers factories before their instances exist. Only the live prefix is addressable.
-template<class Entry>
-struct CoreComponentContainer {
-    static Component* At(const std::vector<Entry>& entries, Hash count, Hash index) {
-        return index < count ? entries[index].instance.get() : nullptr;
-    }
-    static const Component* Find(const std::vector<Entry>& entries, const char* name) {
-        if (name)
-            for (const auto& entry : entries)
-                if (std::string_view(entry.name.c_str()) == name) return entry.instance.get();
-        return nullptr;
-    }
-    static void Add(std::vector<Entry>& entries, std::unique_ptr<Component> instance,
-                    const char* name, Hash hash) {
-        const auto text = std::string_view{name ? name : "Unknown"}.substr(0, 255);
-        entries.push_back({hash, std::string(text), {}, std::move(instance)});
-    }
-    static void Clear(std::vector<Entry>& entries) {
-        while (!entries.empty()) entries.pop_back();
-    }
-};
 
 struct Game : GameCore::Game::IInstance {
     // The two-argument form supports registries with externally managed gameplay.
@@ -520,9 +473,6 @@ struct Game : GameCore::Game::IInstance {
     [[nodiscard]] PlayerManager* ActiveManager() const;
     virtual std::unique_ptr<Map> CreateMap();
     void CreateComponents();
-    [[nodiscard]] Hash GetComponentCount() const;
-    [[nodiscard]] const Component* GetComponentByIndex(Hash) const;
-    [[nodiscard]] Component* EditComponentByIndex(Hash);
     void UninitializeComponents();
 };
 

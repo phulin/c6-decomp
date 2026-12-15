@@ -1177,14 +1177,14 @@ void WorldTurnManager::MapDoTurn(std::int32_t turn) {
     for (std::uint32_t i = 0; i < effects.MapComponentCount(); ++i) {
         if (game) {
             auto* slot = game->components->map->EditComponentByIndex(i);
-            if (auto* component = dynamic_cast<GameCore::Map::Component::IInstance*>(slot)) {
-                component->DoTurn();
+            if (auto* feature = dynamic_cast<Components::FeatureComponent*>(slot))
+                features = {i, &feature->manager};
+            else if (auto* river = dynamic_cast<Components::RiverComponent*>(slot))
+                rivers = {i, &river->manager};
+            else if (slot) {
+                slot->DoTurn();
                 continue;
             }
-            if (i == game->components->map->feature_index)
-                features = {i, GameCore::Map::Feature::Manager::Edit(*game->components)};
-            if (auto* river = dynamic_cast<Components::RiverComponent*>(slot))
-                rivers = {i, &river->manager};
         }
         if (features.manager && i == features.index) {
             auto* events = game ? Simulation::RandomEvents::Component::Get(*game->components) : nullptr;

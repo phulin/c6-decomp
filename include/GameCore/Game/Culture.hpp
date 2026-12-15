@@ -30,8 +30,8 @@ struct GreatPeopleComponent final : Component {
         : game(game), people(people) {}
     void Initialize() override {
         const bool has_game_eras = Game::IsInstanced(game) &&
-            std::ranges::any_of(Game::Get(game).live, [](const LiveEntry& entry) {
-                return entry.name == "GameEras" && entry.instance;
+            std::ranges::any_of(Game::Get(game).live, [](const auto& entry) {
+                return std::string_view(entry.name.data()) == "GameEras" && entry.instance;
             });
         people.Initialize(&game, has_game_eras);
     }

@@ -16,7 +16,7 @@ rva	implementation	test	status	limits
 0x23ae0b0	GameEffects::Effects::GrantBoostWithGreatPerson::Remove	tests/GameEffects/Effects/Research.cpp earned_boosts	implemented	Resolved class and options. Earned boosts use registered player listeners.
 0x2431780	GameEffects::Effects::AdjustCivicBoost::SupportsRemove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x2432a20	GameEffects::Effects::AdjustTechnologyBoost::SupportsRemove	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
-0x264c060	Simulation::Components::Game::GetComponentByIndex	tests/GameCore/Boost/Manager.cpp tech_component	implemented	-
+0x264c060	CoreComponentContainer<Simulation::Components::Component>::GetComponentByIndex	tests/GameCore/Boost/Manager.cpp tech_component	implemented	-
 0x276a270	GameCore::Game::TechNode::GetType	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x276a280	GameCore::Game::TechNode::GetCost	tests/GameCore/Boost/Manager.cpp nodes	implemented	-
 0x276a2a0	GameCore::Game::TechNode::GetPrereqs	tests/GameCore/Boost/Manager.cpp nodes	implemented	-

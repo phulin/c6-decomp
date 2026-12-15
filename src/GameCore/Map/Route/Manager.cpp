@@ -338,7 +338,8 @@ void Manager::Initialize() {
 }
 
 // Linux XP2 RVA 0x2bcff90
-Manager::Manager(const GameCore::Map::IInstance& map, const Simulation::Routes::Layers& layers) : map_(&map), layers_(layers) {}
+Manager::Manager(GameCore::Map::IInstance& map, const Simulation::Routes::Layers& layers)
+    : GameCore::Map::Component::IInstance(&map), map_(&map), layers_(layers) {}
 
 // Linux XP2 RVA 0x2bd0020
 void Manager::Initialize(const GameCore::Map::IInstance& map, const std::function<void(std::string_view)>& register_key) {

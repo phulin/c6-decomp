@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "GameCore/Game/History/Stream.hpp"
 
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -82,6 +83,7 @@ void lifecycle() {
         return GameCore::Game::History::Manager::CreateComponent(f.ages, f.lookup, f.queries, f.keys);
     });
     check(registry.history_index == 22, "factory replacement moved component");
+    registry.resolve_map = Simulation::Test::MapFactory;
     registry.CreateComponents();
     auto* manager = GameCore::Game::History::Manager::Edit(registry);
     check(manager && GameCore::Game::History::Manager::Get(registry) == manager && manager->GetParent() == &f.game &&

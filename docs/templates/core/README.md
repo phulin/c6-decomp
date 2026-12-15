@@ -18,7 +18,8 @@ addition and compound multiplication bring it to 7,987. The governor list
 constructor and destructor bring the total to 7,989. Ten feature layout pool
 methods bring the total to 7,999. Q8 compound subtraction brings it to 8,000.
 The six Q8 methods used in displaced sight bring the total to 8,006.
-The remaining 17 Q8 entry points bring it to 8,023.
+The remaining 17 Q8 entry points bring it to 8,023. The map component base,
+map container and shared live entries add 11 addresses, bringing the total to 8,034.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -28,9 +29,9 @@ The remaining 17 Q8 entry points bring it to 8,023.
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 265
+* `target/templates/assembly.txt` gives a parameterized example for each of the 267
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 532 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 536 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -108,8 +109,8 @@ in the variant index. No class needed an explicit specialization in this set.
 | TPlotCoord2 | 12 | 8 | Q8 uses member construction, assignment and comparisons where integer coordinates use scalar instructions. Pointer conversions return the first component address. |
 | DiplomaticRelationship | 6 | 1 | All constructors set the turn to -1. The value belongs to subsequent manager initialization. Optional storage records that distinction. |
 | FactoryRepository | 4 | 4 | Lookup copies shared ownership or returns empty. Registration rejects null and preserves the first entry. |
-| CoreComponent | 2 | 2 | Existing parent attachment and destruction paths retain their own markers. |
-| CoreComponentContainer | 10 | 7 | Count, index lookup and editing differ by owner type. Registration and name lookup use the existing component adapters. |
+| CoreComponent | 4 | 2 | The player constructor starts without a parent. The map constructor borrows the supplied parent. Both enable the component. |
+| CoreComponentContainer | 19 | 9 | Game and map share a typed live array. Entry moves transfer ownership and copy the fixed name. Append hashes the full input. Destruction releases entries in reverse. |
 | FAutoVariable | 14 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
 | FixedPointT | 37 | 30 | Copy and scalar conversion, signed comparisons, arithmetic, rounding, sign tests and percentage scaling with optional overflow reporting. |
 | RecycledIDContainer | 60 | 20 | Governor and feature layout blocks own eight in-place objects each. Live links follow slot order. Feature placement takes the free head and removal returns a slot to the head. Raw layout lookup checks the full index before selecting a slot. |

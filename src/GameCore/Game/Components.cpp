@@ -483,8 +483,6 @@ const GameCore::Map::IInstance& Map::Geometry() const {
 
 // Linux XP2 RVA 0x2a443c0
 Map::~Map() {
-    // The native factory array is separate from the base live component array.
-    for (auto it = entries.rbegin(); it != entries.rend(); ++it) it->create = {};
     while (!entries.empty()) entries.pop_back();
 }
 
@@ -503,13 +501,38 @@ void Map::WriteComponents(std::ostream& stream, const Writer& write) const {
 
 // Linux XP2 RVA 0x2a44400
 Id Map::RegisterComponent(const char* name, MapFactory create) {
-    return Install(entries, name, std::move(create));
+    if (!name) return -1;
+    const auto hash = GameCore::Utilities::MakeHash(name);
+    for (std::size_t i = 0; i < entries.size(); ++i) {
+        auto& entry = entries[i];
+        if (entry.hash != hash) continue;
+        entry.name = name;
+        entry.create = create;
+        return static_cast<Id>(i);
+    }
+    ComponentEntry entry;
+    entry.hash = hash;
+    entry.name = name;
+    entry.create = create;
+    entries.push_back(std::move(entry));
+    return static_cast<Id>(entries.size() - 1);
 }
 
 namespace {
-MapFactory ResolveMap(Game& game, const char* name) {
+MapFactory ResolveMap(Game& game, std::string_view name) {
     if (game.resolve_map) return game.resolve_map(name);
-    return [make = game.resolve(Group::map, name)](Map&) { return make(); };
+    if (name == "Route" && game.state && game.state->game.map_instance) {
+        return [&game](GameCore::Map::IInstance*) {
+            return GameCore::Map::Route::Manager::CreateComponent(game.state->game.map_instance);
+        };
+    }
+    if (name == "Terrain") {
+        return [](GameCore::Map::IInstance* owner) {
+            return std::unique_ptr<GameCore::Map::Terrain::Manager>(
+                GameCore::Map::Terrain::Manager::CreateComponent(owner));
+        };
+    }
+    return {};
 }
 } // namespace
 
@@ -541,30 +564,10 @@ namespace Simulation::Components {
 
 // Linux XP2 RVA 0x2a44520
 void Map::CreateComponents() {
-    live_count = 0;
-    for (auto& entry : entries) {
-        entry.instance = entry.create(*this);
-        ++live_count;
+    for (const auto& entry : entries) {
+        auto instance = entry.create(this);
+        AddComponent(std::move(instance), entry.name.c_str());
     }
-}
-
-// Linux XP2 RVA 0x29f5300
-GameComponents::GameComponents() = default;
-
-// Linux XP2 RVA 0x29f5310
-GameComponents::~GameComponents() {
-    CoreComponentContainer<LiveEntry>::Clear(live);
-}
-
-// Linux XP2 RVA 0x2662330
-void GameComponents::AddComponent(std::unique_ptr<Component> instance, const char* name) {
-    CoreComponentContainer<LiveEntry>::Add(live, std::move(instance), name,
-                                            name ? GameCore::Utilities::MakeHash(name) : 0);
-}
-
-// Linux XP2 RVA 0x26a8de0
-const Component* GameComponents::GetComponentByName(const char* name) const {
-    return CoreComponentContainer<LiveEntry>::Find(live, name);
 }
 
 // Linux XP2 RVA 0x2660620
@@ -778,19 +781,6 @@ void Game::CreateComponents() {
     analysis = resolve(Group::service, "Analysis")();
     summary = resolve(Group::service, "GameSummary")();
     manager.CreateComponents();
-}
-
-// Linux XP2 RVA 0x2667810
-Hash Game::GetComponentCount() const { return static_cast<Hash>(live.size()); }
-
-// Linux XP2 RVA 0x264c060
-const Component* Game::GetComponentByIndex(Hash index) const {
-    return CoreComponentContainer<LiveEntry>::At(live, GetComponentCount(), index);
-}
-
-// Linux XP2 RVA 0x264c090
-Component* Game::EditComponentByIndex(Hash index) {
-    return CoreComponentContainer<LiveEntry>::At(live, GetComponentCount(), index);
 }
 
 // Linux XP2 RVA 0x2661540
@@ -1274,20 +1264,3 @@ void Instance::Destruct() {
 }
 
 } // namespace GameCore::XP2::Game
-
-namespace GameCore::XP2::Map {
-
-// XP2 pending 0x2d7b7c0
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x2d7b7c0: push   rbx
-    0x2d7b7c1: mov    rbx,rdi
-    0x2d7b7c4: call   1e02a30 <GameCore::Map::Instance::~Instance()@plt>
-    0x2d7b7c9: mov    rdi,rbx
-    0x2d7b7cc: pop    rbx
-    0x2d7b7cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d7b7c0);
-}
-
-} // namespace GameCore::XP2::Map

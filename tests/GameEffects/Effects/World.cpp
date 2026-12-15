@@ -74,8 +74,7 @@ struct WorldFixture : Fixture {
         processor.players[0].valid = true;
         game.player_to_index[0] = game.player_to_id[0] = 0;
         component_registry.archaeology_index = 0;
-        component_registry.live.push_back({GameCore::Utilities::MakeHash("GameArchaeology"), "GameArchaeology", {},
-            comp::GameArchaeologyComponent::CreateComponent(sites)});
+        component_registry.AddComponent(comp::GameArchaeologyComponent::CreateComponent(sites), "GameArchaeology");
         game.components = &component_registry;
         player = objects.MakeObject(&game.players[0]);
         GameEffects::ImprovementReference reference;
@@ -238,8 +237,7 @@ void apocalypse_settings() {
     check(f.bindings.Factory(1, realism.GetTypeName()) && f.bindings.Factory(2, activate.GetTypeName()) &&
           realism.Initialize(definition()) && !realism.Apply(f.world), "missing event component");
     f.component_registry.events_index = 1;
-    f.component_registry.live.push_back({GameCore::Utilities::MakeHash("RandomEvents"), "RandomEvents", {},
-        Simulation::RandomEvents::Component::CreateComponent(world, events)});
+    f.component_registry.AddComponent(Simulation::RandomEvents::Component::CreateComponent(world, events), "RandomEvents");
     events.triggerable.push_back({99});
     check(realism.Apply(f.world) && events.triggerable.size() == 1, "unknown setting keeps candidates");
     check(realism.Initialize(definition({{"RealismSettingType", "REALISM_SETTING_APOCALYPSE"}})) &&

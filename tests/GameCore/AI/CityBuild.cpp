@@ -2741,7 +2741,7 @@ void traderValues() {
         GameCore::Map::Instance map{f.map, terrain};
         definitions.catalog.game.map_instance = f.game.map_instance = &map;
         registry.map = registry.CreateMap();
-        Routes::RegisterComponent(*registry.map, "Route", [&](auto&) { return Routes::CreateComponent(&map); });
+        Routes::RegisterComponent(*registry.map, "Route", [&](auto*) { return Routes::CreateComponent(&map); });
         registry.map->CreateComponents();
         auto& portals = *Routes::Edit(f.game);
         portals.Initialize(f.map, [](std::string_view) {});
@@ -5865,7 +5865,7 @@ void strategicUnitPolicies() {
     GameCore::Unit::Manager::RegisterComponent(components, "UnitManager", [&] {
         return GameCore::Unit::Manager::CreateComponent(f.cities);
     });
-    components.live.push_back({components.unit_manager_hash, "UnitManager", {}, components.factories.front().create()});
+    components.AddComponent(components.factories.front().create(), "UnitManager");
     f.game.components = &components;
     f.unit_defs[0].domain = 2;
     f.unit_defs[1].domain = 0;

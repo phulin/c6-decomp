@@ -1,8 +1,18 @@
 rva	operation	archetype
+0x2a42700		CoreComponent.CoreComponent
 0x2a653a0		CoreComponent.CoreComponent
+0x2a42720		CoreComponent.~CoreComponent
 0x2a653c0		CoreComponent.~CoreComponent
 0x2662330		CoreComponentContainer.AddComponent
+0x2a45c70		CoreComponentContainer.AddComponent
+0x26947c0		CoreComponentContainer.ComponentEntry.ComponentEntry
+0x26949b0		CoreComponentContainer.ComponentEntry.ComponentEntry
+0x2a468a0		CoreComponentContainer.ComponentEntry.ComponentEntry
+0x2a469c0		CoreComponentContainer.ComponentEntry.ComponentEntry
+0x2694810		CoreComponentContainer.ComponentEntry.~ComponentEntry
+0x2a463b0		CoreComponentContainer.ComponentEntry.~ComponentEntry
 0x29f5300		CoreComponentContainer.CoreComponentContainer
+0x2a45b00		CoreComponentContainer.CoreComponentContainer
 0x264c090		CoreComponentContainer.EditComponentByIndex
 0x27c4190		CoreComponentContainer.EditComponentByIndex
 0x264c060		CoreComponentContainer.GetComponentByIndex
@@ -11,6 +21,7 @@ rva	operation	archetype
 0x2667810		CoreComponentContainer.GetComponentCount
 0x27c4170		CoreComponentContainer.GetComponentCount
 0x29f5310		CoreComponentContainer.~CoreComponentContainer
+0x2a45b80		CoreComponentContainer.~CoreComponentContainer
 0x2096a70		DefinitionCollection.At
 0x2702bc0		DefinitionCollection.At
 0x2974f70		DefinitionCollection.At

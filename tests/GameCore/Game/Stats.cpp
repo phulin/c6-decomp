@@ -1,3 +1,4 @@
+#include "MapComponentFixture.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/Stats.hpp"
@@ -31,6 +32,7 @@ void game_components() {
     GameCore::XP2::Game::Instance game(context, resolve, fixture.config, fixture.map_rng, fixture);
     game.RegisterComponents();
     check(!GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "no records before construction");
+    game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* stats = GameCore::Game::Stats::Edit(game);
     auto& state = *game.state;
