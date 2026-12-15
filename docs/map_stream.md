@@ -6,7 +6,7 @@ Map version 4 writes dimensions, latitude limits and wrap flags, followed by the
 
 ## Visibility
 
-[Visibility records](functions/visibility.tsv) store the explicit sight layers, revealed plots, outgoing grants and blockers in allocated player order. Supply the player allocation before map initialization. Reading rebuilds the indexed player views. Call RecalculateOutgoingVisibility after loading to rebuild the combined counts. The archive check compares the 3,470,967 visibility bytes and independently derives the visible counts from each player's sight, grants and blockers.
+[Visibility records](functions/visibility.tsv) store the explicit sight layers, revealed plots, outgoing grants and blockers in allocated player order. A standalone map needs the player allocation before initialization. The [Game reader](game_stream.md) loads indexed visibility views before allocating players. Allocation binds the saved slots to the live roster. After the player records, Game calls `RecalculateOutgoingVisibility` once to rebuild combined counts before global AI. The archive check compares the 3,470,967 visibility bytes and independently derives the visible counts from each player's sight, grants and blockers.
 
 ## Geography
 
@@ -20,7 +20,7 @@ UnitContainer v1 stores dimensions and layers in insertion order. The reader use
 
 The component envelope dispatches each name to a live owner in the XP2 map registry. Initialize the registry before loading a populated map. Standalone maps without a registry emit an empty envelope. The six stock names are Route, Feature, River, Terrain, Territories and TerritoryBuilder. The builder inherits the empty base payload. Unregistered names advance by the recorded size, as in the Linux reader. The host checks known blocks for exact consumption. Supply the ordered hashes of volcanoes, rivers, events, lowlands, deserts, mountains and terrain classes through the map stream.
 
-Feature reads restore plot yields, eruption histories, sparse volcano data and ice. The manager rebuilds the terrain lookup, marks volatile ice and recomputes susceptible plots. An installed climate manager owns its ice records. Terrain holds the volcano sites when a random-event world has not supplied them. Yield entries need one plot per allocated value. River reads append owned rows in saved order and restore both sparse lookup tables. Reset the model before loading an independent world into a reused registry. Terrain reads all six vectors. Territories use the recycled pool and restore every plot link.
+Feature reads restore plot yields, eruption histories, sparse volcano data and ice. The manager rebuilds the terrain lookup, marks volatile ice and recomputes susceptible plots. An installed climate manager owns its ice records. When RandomEvents is registered, map initialization binds its volcano collections before Feature resets the archive fields. Shutdown detaches them. Otherwise terrain can own the sites. Yield entries need one plot per allocated value. River reads append owned rows in saved order and restore both sparse lookup tables. Reset the model before loading an independent world into a reused registry. Terrain reads all six vectors. Territories use the recycled pool and restore every plot link.
 
 ## Plot restoration
 
@@ -37,14 +37,14 @@ Short fields raise local exceptions. Completed fields remain applied in order. R
 The pinned Linux XP2 instructions and DWARF established widths, field order and version branches. The host variant layout uses the supplied Linux Civ6 executable at 0x395ef70, 0x3961e50 and 0x3967da0. The supplied research includes `docs/linux-map-state.md`, `evidence/linux/plot-versions.json` and the independent `tools/linux/map_state_audit.py` reader. The research credits cru121's reference findings under CC BY 4.0.
 
 ```sh
-cmake --build target/cpp --target check_map_stream
-cargo nextest run --locked -E 'test(=map_stream)'
-python3 -B tests/map_stream.py /home/phulin/c6-re
+cmake --build target/cpp --target check_map_stream check_game_stream
+cargo nextest run --locked -E 'test(=map_stream) or test(=game_stream)'
+python3 -B tests/map_stream.py /home/phulin/c6-re --game-check target/cpp/check_game_stream
 ```
 
 The [archive check](../tests/map_stream.py) verifies the source checksums, supplies definition hashes and player order and compares each map byte for byte. This includes every unit layer and all six component blocks. For each plot it also checks the rebuilt visibility counts, total occupants, volcano lookup, river count, territory ID, signed owner byte and both city IDs. Resource, improvement and yield ordering comes from the captured tables, as does feature ordering when territories are present. Other definition ordering is synthetic. The [direct tests](../tests/Serialization/MapStream.cpp) cover earlier versions, truncation, manager order and stream continuation. No original engine runs are involved.
 
-Separate comparisons across the four archived maps matched 1,960,612 bytes outside visibility, including 695,998 plot-vector bytes, and 3,470,967 bytes of visibility. The integrated comparison of all 5,431,579 bytes is pending. Each row is a separate saved state. In the purchase sequence the eighth plot is index 591, with player 0's city 65536 as both owning and working city.
+All four maps matched byte for byte across 5,431,579 bytes, including 695,998 plot-vector bytes and 3,470,967 visibility bytes. The optional Game check also matched the placement capture from Context byte zero through Map at offset 4,695,864. It stopped before Religion and player allocation. Each row is a separate saved state. In the purchase sequence the eighth plot is index 591, with player 0's city 65536 as both owning and working city.
 
 | Archived state | Plots | Plots with city attributes | Plot-vector bytes | Unit bytes | Component bytes | Visibility bytes | Map bytes |
 |---|---:|---:|---:|---:|---:|---:|---:|

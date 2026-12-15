@@ -9,7 +9,7 @@ import struct
 import subprocess
 
 
-def compare(check, reader, data, label):
+def compare(check, reader, data, label, game_check=None):
     start = reader.pos
     state = reader.map()
     assert reader.pos == reader.end
@@ -58,6 +58,13 @@ def compare(check, reader, data, label):
     hashes(r["type_hash"] for r in terrain["deserts"])
     hashes(r["type_hash"] for r in terrain["mountain_ranges"])
     hashes(row["terrain_class_hash"] for _, row in sites)
+    if game_check:
+        prefix = data[:reader.end]
+        result = subprocess.run([game_check, "--map-prefix"], input=metadata + prefix + b"!",
+                                stdout=subprocess.PIPE, check=True)
+        if result.stdout != prefix:
+            raise ValueError(f"{label} Context through Map differs")
+        print(f"{label} matched {reader.end} bytes from Context through Map")
     expected = bytearray(data[start:reader.end])
     counts = [0] * len(plots)
     for layer in state["units"]["layers"]:
@@ -107,6 +114,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through Map")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]
@@ -114,7 +122,7 @@ def main():
     placement = (root / "artifacts/linux-placement-metadata/native-1/save.bin").read_bytes()
     if hashlib.sha256(placement).hexdigest() != "ff31f4c543e073e13080f456eb9698467c06a13509570558fb3ba5b31e89d884":
         raise ValueError("unexpected placement save")
-    compare(args.check, reader(placement, trace["start"], trace["end"]), placement, "placement")
+    compare(args.check, reader(placement, trace["start"], trace["end"]), placement, "placement", args.game_check)
     folder = root / "artifacts/linux-small-city-plot-purchase/native-small-city-plot-purchase-2/action"
     for name, digest in [
         ("before", "e686c42dcaa7f9140ddcbe50375af3715f94e270aaa894bb0620580a394cd61c"),

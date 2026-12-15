@@ -10,6 +10,8 @@
 #include "Serialization/GamePeopleReligionStream.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Religion.hpp"
+#include "Serialization/MapStream.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "Serialization/NpcStream.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Rules/Manager.hpp"
@@ -107,11 +109,22 @@ void GameStream::Uninitialize() {
 // Linux XP2 RVA 0x2660fb0
 void GameStream::Reset() {
     if (game.initialized) Uninitialize();
+    // The simulator reuses the registry. River::Manager::Read appends
+    // instances and its Initialize only binds the parent (0x2de6420).
+    if (game.map_instance && game.components)
+        if (auto* rivers = GameCore::Map::River::Manager::Edit(*game.components)) rivers->Reset();
     rules.placement_version = 0;
     game.InitializeGame();
 }
 
 namespace {
+
+const Map::Stream* live_map(const GameStream& stream, const GameCore::Map::Instance* world) {
+    if (!world && !stream.map_stream) return nullptr;
+    if (!stream.map_stream || &stream.map_stream->map != world)
+        throw std::logic_error("map stream must bind the active game map");
+    return stream.map_stream;
+}
 
 // Migrations only change the presence of these records. Earlier games
 // additionally store Religion after Quests instead of before the players.
@@ -253,7 +266,8 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         const auto& parameters = state->keyed_parameters;
         MessageStream::WriteAttributes(out, parameters.scalars, parameters.arrays);
     } else save(keyed_parameters);
-    save(map);
+    if (const auto* world = live_map(stream, game.GetMap())) out << *world;
+    else save(map);
     save(religion);
     game.WritePlayerManager(out, stream.write_player);
     save(global_ai);
@@ -472,7 +486,8 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         auto& parameters = state->keyed_parameters;
         MessageStream::ReadAttributes(in, parameters.scalars, parameters.arrays);
     } else load(keyed_parameters);
-    load(map);
+    if (const auto* world = live_map(stream, game.EditMap())) in >> *world;
+    else load(map);
     if (version >= 9) load(religion);
     game.ReadPlayerManager(in, stream.read_player);
     if (auto* live = game.EditMap()) live->EditPlayerVisibility().RecalculateOutgoingVisibility();

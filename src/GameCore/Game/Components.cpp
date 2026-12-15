@@ -31,6 +31,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
+#include "../Map/Registry.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
@@ -507,6 +508,7 @@ GameCore::Map::Instance* Map::World() const {
 
 // Linux XP2 RVA 0x2a443c0
 Map::~Map() {
+    DetachEventVolcanoes(*this);
     if (initializedWorld) initializedWorld->initializedRegistry = nullptr;
     while (!entries.empty()) entries.pop_back();
 }

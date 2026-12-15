@@ -1,4 +1,4 @@
-#include "Serialization/MapStream.hpp"
+#include "MapStreamCatalog.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -722,46 +722,10 @@ void map_body() {
 void archive() {
     State f;
     Registry registry(f);
-    auto word = [] {
-        Hash value;
-        wire::Read(std::cin, value);
-        return value;
-    };
-    auto rows = [&](auto& list) {
-        list.resize(word());
-        for (auto& row : list) {
-            if constexpr (std::is_same_v<decltype(row), Hash&>) row = word();
-            else row.hash = word();
-        }
-    };
-    rows(f.sizes);
-    rows(f.continents);
-    rows(f.buildings);
-    rows(f.defs.terrains);
-    rows(f.defs.features);
-    rows(f.defs.resources);
-    rows(f.defs.improvements);
-    rows(f.defs.yields);
-    f.build.definitions.resize(f.defs.improvements.size());
-    Stream stream{f.world, f.sizes, f.continents, {f.buildings}};
-    f.game.allocation.resize(word());
-    for (auto& id : f.game.allocation) id = Id(word());
-    f.game.lists.ever_alive = f.game.allocation;
-    std::vector<Hash> volcanoes, rivers, events, lowlands, deserts, mountains, classes;
-    rows(volcanoes);
-    rows(rivers);
-    rows(events);
-    rows(lowlands);
-    rows(deserts);
-    rows(mountains);
-    rows(classes);
-    stream.volcanoes = volcanoes;
-    stream.rivers = rivers;
-    stream.events = events;
-    stream.lowlands = lowlands;
-    stream.deserts = deserts;
-    stream.mountains = mountains;
-    stream.terrain_classes = classes;
+    Test::MapStreamCatalog rows;
+    auto stream = rows.Read(std::cin, f.world, f.defs);
+    f.game.allocation = rows.players;
+    f.game.lists.ever_alive = rows.players;
     std::cin >> stream;
     check(std::cin.get() == '!' && std::cin.get() == EOF, "archive continuation");
     std::cout << stream;

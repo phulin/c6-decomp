@@ -33,7 +33,7 @@ rva	implementation	test	status	limits
 0x29f5300	CoreComponentContainer<GameCore::Game::Component::IInstance>::CoreComponentContainer	tests/GameCore/Game/Components.cpp game_container	implemented	Empty live array.
 0x29f5310	CoreComponentContainer<GameCore::Game::Component::IInstance>::~CoreComponentContainer	tests/GameCore/Game/Components.cpp game_container	implemented	Releases owned components in reverse order.
 0x2a44360	Simulation::Components::Map::Map	tests/GameCore/Game/Components.cpp base, tests/Serialization/GameStream.cpp instance_lifetime	implemented	The interface exposes immutable empty geometry until the owning game binds its grid.
-0x2a443c0	Simulation::Components::Map::~Map	tests/GameCore/Game/Components.cpp base	implemented	Reverse factory release precedes destruction of the base live container.
+0x2a443c0	Simulation::Components::Map::~Map	tests/GameCore/Game/Components.cpp base, tests/Serialization/GameStream.cpp world_registry	implemented	Reverse factory release precedes destruction of the base live container. Releases borrowed volcano sites if the live map outlasts the registry.
 0x2a44400	Simulation::Components::Map::RegisterComponent	tests/GameCore/Game/Components.cpp base	implemented	Hash match replaces registration metadata and callable only. Host uses std::string and a typed owning return.
 0x2a44510	Simulation::Components::Map::RegisterBaseComponents	tests/GameCore/Game/Components.cpp base	implemented	Interface no-op. Concrete registration remains separate.
 0x2a44520	Simulation::Components::Map::CreateComponents	tests/GameCore/Game/Components.cpp base	implemented	Each pass appends results, including nulls. A throwing factory leaves previously added entries intact.

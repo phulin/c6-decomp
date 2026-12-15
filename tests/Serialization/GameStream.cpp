@@ -21,6 +21,9 @@
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "MapComponentFixture.hpp"
+#include "MapStreamCatalog.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
@@ -666,6 +669,28 @@ void world_registry() {
     GameCore::Map::River::Instance river{7, {3}, {{7, 1, 2, true}}};
     rivers.rivers = {&river};
     event_state.volcanoes.normal = {{2, 6, 5, {1}, {{6, 2, 1}}}};
+    {
+        auto& terrain = tiles.GetTerrainBuilder();
+        check(terrain.volcanoes == &event_state.volcanoes && !terrain.owned_volcanoes &&
+              features.m_syncArchive.variables[1].value == &event_state.volcanoes.normal &&
+              features.m_syncArchive.variables[2].value == &event_state.volcanoes.wonders,
+              "map features and random events share the archived volcano collections");
+        const Hash names[]{1000, 2000, 3000};
+        Map::Stream catalog{tiles};
+        catalog.volcanoes = catalog.events = names;
+        climate.ice = {{4, 1}};
+        std::stringstream bytes;
+        Serialization::OStream out{bytes, f.defs, {}, &catalog};
+        Serialization::IStream in{bytes, f.defs, {}, nullptr, &catalog};
+        check(features.Write(out), "write active event sites");
+        event_state.volcanoes.normal.clear();
+        climate.ice.clear();
+        check(features.Read(in, unsigned(bytes.view().size())) && bytes.peek() == EOF &&
+              terrain.IsVolcano(6) && event_state.volcanoes.GetVolcano(2) && event_state.volcanoes.GetVolcano(2)->plot == 6 &&
+              climate.ice.size() == 1 && climate.ice.front().event == 1 && climate.ice.front().plot == 4,
+              "feature read restores the active climate and event sites before turn processing");
+        climate.ice.clear();
+    }
     event_state.configured_realism = 3;
     event_state.choices.events = {{17}};
     std::vector<std::string> log;
@@ -789,6 +814,8 @@ void world_registry() {
     fallout.plots.resize(1);
     graphs.techs.iteration.push_back(GameCore::TechTypes{0});
     stream.Uninitialize();
+    check(!tiles.GetTerrainBuilder().volcanoes && !tiles.GetTerrainBuilder().IsVolcano(6),
+          "shutdown releases borrowed event sites and plot links");
     check(!sites.land_generated && fallout.plots.empty() && graphs.techs.iteration.empty() &&
           boosts.handles.empty() && boosts.requirements.empty() && signals->building_constructed.Empty(),
           "reverse shutdown clears gameplay managers");
@@ -802,6 +829,10 @@ void world_registry() {
           signals->player_new_turn_phase_started.Empty() && !world.congress.manager &&
           !session.emergency_manager && !emergencies.congress && religion.GetMinimumFaithNextPantheon() == INT32_MAX &&
           stats.archive_id == UINT32_MAX, "world shutdown releases subscriptions and resets the live records");
+    tiles.InitializeComponents();
+    check(tiles.GetTerrainBuilder().volcanoes == &event_state.volcanoes, "rebind registered event sites");
+    owner.map.reset();
+    check(!tiles.GetTerrainBuilder().volcanoes, "registry deletion detaches borrowed sites from a surviving map");
 }
 
 template<class T>
@@ -1624,6 +1655,148 @@ void instance_lifetime() {
     check(game.signals != previous && game.GetSignals().map_initialized.count == 1 &&
           state.effects && rng(game.gameplay) == before, "restart installs fresh service objects");
     stream.Uninitialize();
+}
+
+struct MapHost : InstanceHost {
+    GameCore::XP2::Context::Instance parent;
+    GameCore::XP2::Game::Instance owner{parent, world_factory, config, map_rng, *this};
+    Initializer& live = owner.state->game;
+    StartingGrants starting{live, techs, culture, policies, faith, *this, *this};
+    GameCore::City::Placement placement{starting, religions};
+    GameCore::Map::Improvement::Builder improvements{placement, yields};
+    Wonders::World land{improvements};
+    healing_tests::Log health;
+    ResourceClimate climate;
+    UnitPillage::World pillage{improvements, health};
+    GameCore::Map::Route::Builder routes{pillage, climate};
+    std::optional<GameCore::Map::Instance> tiles;
+    CityTransfer::World cities_world{placement};
+    std::map<Id, CityTransfer::Player> city_owners;
+    std::map<Id, CityTransfer::Roster> live_rosters;
+    GameStream body{live, *this, owner.state->pause, deals};
+    GameCore::Context::Instance session{body};
+
+    MapHost() {
+        Attach(*owner.state);
+        live.map = &map;
+        live.grants = &starting;
+        live.map_instance = &tiles.emplace(map, land);
+        tiles->GetTerrainBuilder().world.routes = &routes;
+        placement.BindPlotYields(yields);
+        owner.CreateComponents();
+        body.run = stream.run;
+        body.write = stream.write;
+        body.read = stream.read;
+        body.leader_type = stream.leader_type;
+        body.write_player = stream.write_player;
+        body.read_player = [&](std::istream& in, GameCore::Player::Instance& player) {
+            check(players.ReadPrefix(in, player) == 47, "mapped player prefix");
+            auto& target = city_owners.try_emplace(player.id, cities_world, player.id).first->second;
+            live_rosters.erase(player.id);
+            live_rosters.try_emplace(player.id, target);
+        };
+    }
+};
+
+void map_reload() {
+    MapHost f;
+    auto& game = f.live;
+    auto& map = *f.tiles;
+    const Hash sizes[]{0xbadcafe}, continents[]{0x1234abcd}, rivers[]{0xabcd1234};
+    Map::Stream catalog{map, sizes, continents};
+    catalog.rivers = rivers;
+    f.body.map_stream = &catalog;
+    game.InitializeGame();
+    for (Id id : {1, 0}) game.ManagerInitializePlayer(id, -1);
+    game.InitializeLocalPlayer();
+    game.SetCurrentGameTurn(53);
+    f.state->keyed_parameters.scalars[12].Set(101);
+    map.Initialize({2, 1, 60, -70, true, false, 0});
+    auto* area = map.EditAreas().Add();
+    area->Initialize(area->GetID(), false);
+    auto* land = map.EditLandmasses().Add();
+    for (int i : {0, 1}) {
+        f.improvements.tiles.at(i).area = area->GetID();
+        f.placement.plots.at(i).landmass = land->GetID();
+        f.yields.plots.at(i).terrain = 0;
+    }
+    f.yields.plots.at(1).continent = 0;
+    auto& water = *GameCore::Map::River::Manager::Edit(f.owner);
+    water.AddRiver(17)->type = 0;
+    water.next_id = 20;
+    using ID = GameCore::Player::ComponentID;
+    const ID unit{GameCore::PlayerTypes{1}, 123, ID::UNIT};
+    map.EditUnits().AddUnit(unit, 1, 0, 0u);
+    f.starting.layer_zero_counts[1] = 1;
+    auto& sight = map.EditPlayerVisibility().EditVisibility(1);
+    sight.SetGroupRevealed(Visibility::own, 1, true);
+    sight.SetGroupVisibilityCount(Visibility::own, 1, 4);
+    sight.AddOutgoingVisibility(0);
+    f.owner.EditSyncRandom().Initialize(3579);
+    game.GetRandNum(19);
+    const auto before = rng(f.owner.GetSyncRandom()), generator = rng(f.map_rng);
+    std::ostringstream archive;
+    check(!f.session.Write(archive) && f.records.front() == R::religion &&
+          std::ranges::find(f.records, R::map) == f.records.end(), "owned map precedes delegated religion");
+    const auto expected = game.GetRandNum(57);
+    const auto next = rng(game.gameplay);
+    const auto read = f.body.read;
+    f.body.read = [&](R record, std::istream& in) {
+        read(record, in);
+        if (record == R::religion)
+            check(game.GetCurrentGameTurn() == 53 && game.allocation.empty() &&
+                  f.state->keyed_parameters.scalars.at(12).AsInt() == 101 &&
+                  map.GetUnits().IsUnitAt(unit, 1, 0, 0u) && map.GetPlayerVisibility().GetPlayerCount() == 2,
+                  "map and keyed parameters precede the player allocation");
+        if (record == R::global_ai)
+            check(map.GetPlayerVisibility(0).GetVisibilityCount(1) == 4, "shared sight precedes global AI");
+    };
+    for (int pass = 0; pass < 2; ++pass) {
+        f.records.clear();
+        std::istringstream input(archive.str() + "!");
+        check(!f.session.Read(input) && input.get() == '!' && !f.session.IsLoading() &&
+              std::ranges::find(f.records, R::map) == f.records.end(), "context reload continuation");
+        check(game.GetMap() == &map && map.GetMapSize() == 0 && f.yields.plots.at(1).continent == 0 &&
+              map.View(1).IsUnit() && map.GetUnits().IsUnitAt(unit, 1, 0, 0u) &&
+              water.GetNumRivers() == 1 && water.EditRiverByID(17) && water.EditRiverByID(17)->type == 0 && water.next_id == 20,
+              "one restored river, shared geography and live occupant");
+        check(map.GetPlayerVisibility(1).IsRevealed(1) && map.GetPlayerVisibility(0).GetVisibilityCount(1) == 4 &&
+              map.GetPlayerVisibility(1).GetVisibilityCount(1) == 4, "visibility indexed by restored player order");
+        check(rng(game.gameplay) == before && rng(f.map_rng) == generator &&
+              game.GetRandNum(57) == expected && rng(game.gameplay) == next, "next gameplay draw after reload");
+        map.EditUnits().RemoveUnit(unit, 1, 0, 0u);
+        water.AddRiver(32);
+    }
+    f.body.Uninitialize();
+}
+
+void map_prefix() {
+    MapHost f;
+    Test::MapStreamCatalog rows;
+    auto catalog = rows.Read(std::cin, *f.tiles, f.defs);
+    f.body.map_stream = &catalog;
+    auto& segments = f.state->processor.segments;
+    for (Hash hash : {0xf980657bu, 0x4c376b13u, 0x7bcc921du, 0x8ac162adu, 0xb52a667bu, 0x2c2337c1u, 0xd74f83e5u})
+        segments.indices.emplace(hash, segments.indices.size());
+    struct EndMap {};
+    auto stop = [](R record, auto&) {
+        check(record == R::religion, "unexpected owner in Context through Map");
+        throw EndMap{};
+    };
+    f.body.read = stop;
+    f.body.write = stop;
+    try {
+        f.session.Read(std::cin);
+        throw std::runtime_error("missing map boundary");
+    } catch (EndMap) {}
+    check(f.session.IsLoading() && std::cin.get() == '!' && std::cin.get() == EOF &&
+          f.tiles->GetPlayerVisibility().GetPlayerCount() == rows.players.size() &&
+          !f.live.gameplay.calls && !f.map_rng.calls, "archived map cursor, visibility and random counters");
+    try {
+        f.session.Write(std::cout);
+        throw std::runtime_error("missing religion boundary");
+    } catch (EndMap) {}
+    f.body.Uninitialize();
 }
 
 void owned_parameters() {
@@ -2618,6 +2791,10 @@ void archive(const char* path, bool current) {
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc == 2 && std::string_view(argv[1]) == "--map-prefix") {
+        map_prefix();
+        return 0;
+    }
     if (argc == 3) {
         archive(argv[1], true);
         archive(argv[2], false);
@@ -2630,6 +2807,7 @@ int main(int argc, char** argv) try {
     people_religion();
     world_reload();
     instance_lifetime();
+    map_reload();
     owned_parameters();
     instance_destruction();
     lifecycle();

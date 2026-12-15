@@ -1,4 +1,6 @@
 #include "GameCore/Map/CityContainer.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
+#include "Registry.hpp"
 #include "GameCore/Pathfinder/Instance.hpp"
 #include "Simulation/AutoplayEffects.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -20,6 +22,16 @@
 #include <bit>
 #include <numeric>
 #include <stdexcept>
+
+void Simulation::Components::DetachEventVolcanoes(Map& registry) {
+    if (!registry.initializedWorld) return;
+    auto* events = GameCore::Game::RandomEvents::Edit(registry.parent);
+    auto& terrain = registry.initializedWorld->GetTerrainBuilder();
+    if (events && terrain.volcanoes == &events->world.volcanoes) {
+        terrain.volcanoes = nullptr;
+        terrain.volcano_by_plot.clear();
+    }
+}
 
 // Linux XP2 RVA 0x2a416a0
 GameCore::Player::ComponentID GameCore::Map::CityContainer::GetCity(const Simulation::PlotCoord& location) const {
@@ -500,10 +512,22 @@ void Instance::InitializeComponents() {
     if (standalone_territories) sites.Initialize();
     if (standalone_builder) builder.Initialize(*this);
     if (!registry) return;
-    if (initializedRegistry) initializedRegistry->initializedWorld = nullptr;
-    if (registry->initializedWorld) registry->initializedWorld->initializedRegistry = nullptr;
+    if (initializedRegistry) {
+        DetachEventVolcanoes(*initializedRegistry);
+        initializedRegistry->initializedWorld = nullptr;
+    }
+    if (registry->initializedWorld) {
+        DetachEventVolcanoes(*registry);
+        registry->initializedWorld->initializedRegistry = nullptr;
+    }
     initializedRegistry = registry;
     registry->initializedWorld = this;
+    // Feature::Reset registers the two live collections with its archive.
+    if (auto* events = GameCore::Game::RandomEvents::Edit(registry->parent)) {
+        auto& terrain = GetTerrainBuilder();
+        terrain.owned_volcanoes.reset();
+        terrain.volcanoes = &events->world.volcanoes;
+    }
     for (Simulation::Map::Hash i = 0; i < registry->GetComponentCount(); ++i)
         registry->EditComponentByIndex(i)->Initialize();
 }
@@ -511,6 +535,7 @@ void Instance::InitializeComponents() {
 // Linux XP2 RVA 0x2a445e0
 void Instance::UninitializeComponents() {
     if (auto* registry = std::exchange(initializedRegistry, nullptr)) {
+        DetachEventVolcanoes(*registry);
         registry->initializedWorld = nullptr;
         for (auto i = registry->GetComponentCount(); i != 0; --i)
             registry->EditComponentByIndex(i - 1)->Uninitialize();

@@ -1146,7 +1146,8 @@ GameCore::Player::Instance* Initializer::ManagerInitializePlayer(const PlayerPar
     if (player) {
         InitializePlayerInstance(parameters);
         InitializeLists();
-        if (visibility) visibility->InitializePlayer(id);
+        if (auto* world = EditMap()) world->EditPlayerVisibility().InitializePlayer(id);
+        else if (visibility) visibility->InitializePlayer(id);
         else effects.Run(Step::visibility_player, id);
         effects.Run(Step::player_report, id);
     }

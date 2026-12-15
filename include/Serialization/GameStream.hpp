@@ -11,6 +11,7 @@
 
 namespace GameCore::Diplomacy::Deal { class Manager; }
 namespace Simulation::Elimination { struct World; }
+namespace Simulation::Map { struct Stream; }
 namespace Simulation::Messages { struct PauseState; }
 namespace Simulation::Wonders { struct World; }
 namespace Simulation::YieldMonitor { struct Context; }
@@ -68,6 +69,9 @@ struct GameStream {
     std::span<const ZoningDefinition> districts{};
     RuleStream rules{};
     YieldMonitor::Context* monitor = nullptr;
+
+    // A live map borrows its ordered type catalogs for both directions.
+    const Map::Stream* map_stream = nullptr;
 
     void Uninitialize();
     void Reset();
