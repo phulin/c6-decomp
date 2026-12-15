@@ -60,6 +60,10 @@
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/Barbarian/Instance.hpp"
+#include "GameCore/Game/Capabilities/Manager.hpp"
+#include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Unit/Manager.hpp"
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -5873,6 +5877,180 @@ void economicContracts() {
     player.military_ai = nullptr;
 }
 
+void economicTribes() {
+    namespace ops = Simulation::PlayerOperations;
+    namespace control = GameCore::AI::Control;
+    Fixture f;
+    UnitDefinitions definitions;
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.id = 0;
+    player.ai_control = &f.control;
+    f.game.player_to_index[0] = 0;
+    f.game.grants = &f.grants;
+    f.control.initialized = true;
+    f.config.slots[0].level = Religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& city = f.ai();
+    auto& economy = f.manager.economy;
+    auto& units = f.roster.grants;
+    auto& treasury = units.treasury;
+    GameCore::Game::GreatPeople people;
+    people.classes.resize(1);
+    people.individuals.push_back({0, 0});
+    people.present.push_back({0, -1, 0, 0, 0});
+    GreatPeople::Player minor{0, true, false, false};
+    int spawns = 0;
+    minor.has_spawn_location = [&](int type) { ++spawns; return type == 0; };
+    GameCore::Player::GreatPeoplePoints points{people, &minor};
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, treasury, f.culture, units.culture, influence, resources};
+    upkeep.great_people.emplace(points, f.defs.types);
+    f.roster.manager.upkeep = &upkeep;
+    economy.bindSavings({3, 4, 1, 1}, GameCore::YieldTypes{2}, people);
+    check(economy.Initialize(&player), "minor economic receiver");
+    economy.PurchaseGreatPeople();
+    check(spawns == 2 && !points.CanEarnPoints() && people.present.front().player == -1 &&
+          treasury.GetGoldBalance() == 600 * gold, "both eligibility checks reject even a free Great Person");
+
+    auto& actor = f.game.players[63];
+    actor.id = 63;
+    actor.game = &f.game;
+    f.config.slots[63].level = init::barbarian;
+    control::Manager ai;
+    ai.initialized = true;
+    actor.ai_control = &ai;
+    actor.player_signals = std::make_unique<GameCore::Player::Signals>();
+    GameCore::AI::BehaviorTree::Manager trees;
+    actor.behavior_trees = &trees;
+    trees.Initialize(&actor);
+    const control::ControlPriority priority{3};
+    auto& raid = trees.install(0x10001, "Raid", 0, priority);
+    auto& attack = trees.install(0x20002, "Attack", 0, priority);
+    GameCore::AI::GameModifierAnalysis trigger;
+    trigger.CityId.SetOwner(0);
+    raid.AssignTrigger(trigger);
+    trigger.CityId.SetOwner(1);
+    trigger.City = &f.record;
+    attack.AssignTrigger(trigger);
+
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    f.game.GetSignals().build = &builder;
+    std::vector<NpcUnitDefinition> unitTypes;
+    NpcPlayer npc{63, f.rules, unitTypes};
+    GameCore::Barbarian::ClansManager clans{100, 1, 0};
+    GameCore::Barbarian::Manager manager;
+    manager.player = &npc;
+    manager.clans = &clans;
+    manager.BindCamps(builder);
+    f.grants.barbarians = &manager;
+    manager.names = {{0}, {1}};
+    manager.types = {{.bribe_cost = 1, .bribe_interval = 2},
+                     {.bribe_cost = 480, .bribe_interval = 5, .bribe_points = -2}};
+    manager.tribes.resize(2);
+    for (int i = 0; i < 2; ++i) {
+        auto& tribe = manager.tribes[i];
+        tribe.index = tribe.name = i;
+        tribe.camp = f.map.GetPlot(2 + i, 2)->location;
+        tribe.alive = true;
+        tribe.stats.resize(64);
+        tribe.bribes.resize(64);
+    }
+    auto& raider = manager.tribes[0];
+    auto& attacker = manager.tribes[1];
+    attacker.conversion = 7;
+    raider.raiding_tree = raid.GetTreeId();
+    attacker.attack_tree = attack.GetTreeId();
+    check(manager.GetAttackingTribe(0) == &attacker && manager.GetRaidingTribe(0) == &raider,
+          "city pointer overrides component owner, raid falls back to component owner");
+
+    ClanOperations rules{manager, builder};
+    GameCore::Unit::Manager lifetime{f.cities};
+    TribeLifecycle lifecycle{rules, lifetime};
+    lifecycle.Bind();
+    GameCore::Player::Operations::Manager registry;
+    registry.Initialize({.bribe = [&] { return GameCore::Player::Operations::BribeClan::Create(rules); }});
+    struct Effects : ops::Effects {
+        std::string events;
+        void ReportOperation(int owner, unsigned hash) override {
+            check(owner == 0 && hash == ClanOperations::bribe, "minor paid the clan");
+            events += 'R';
+        }
+        void UpdateEndTurnBlockingState(int owner) override {
+            check(owner == 0, "minor command tail");
+            events += 'B';
+        }
+    } effects;
+    ops::Manager orders{registry, effects, 0, false, false, false, false};
+    Messages::Manager messages;
+    messages.Initialize();
+    int attempts = 0;
+    messages.BindPlayerOperations([&](int owner) {
+        ++attempts;
+        orders.turn_active = f.turns.players.at(owner).IsTurnActive();
+        orders.strategic_commands = f.turns.IsAllowStrategicCommands(owner);
+        return &orders;
+    });
+    f.game.messages = &messages;
+    GameCore::Game::Capabilities::Manager capabilities;
+    f.game.capability_manager = &capabilities;
+    auto activate = [&] { player.GetSignals().turn_activate.Emit(3, true); };
+    activate();
+    check(!attempts && spawns == 4, "unthreatened city skips both targets");
+    city.setThreatState(control::ControlPriority{0}, false);
+    f.turns.players[0].active = false;
+    economy.PayOffTribes();
+    check(attempts == 2 && effects.events.empty(), "inactive request falls through to raid");
+    f.turns.players[0].active = true;
+    activate();
+    check(attempts == 3 && effects.events.empty() && treasury.GetGoldBalance() == 600 * gold,
+          "disabled clans reject after dispatch without a second attempt");
+    capabilities.Initialize(Capabilities::Rules{{0x6e293fcc}});
+    treasury.SetGoldBalance(480 * gold - 1);
+    economy.PayOffTribes();
+    check(attempts == 4 && !raider.bribes[0] && effects.events.empty() &&
+          treasury.GetGoldBalance() == 480 * gold - 1, "unaffordable attack does not buy the cheaper raid");
+
+    auto& row = definitions.append(GameCore::Definitions::GetBuildingDefinitions());
+    row.SetPurchaseYield("YIELD_GOLD");
+    row.SetCost(30);
+    f.completion.definition_cost = f.building_defs[0].rules.cost = 30;
+    scores(city.buildingValues(), {15 * gold});
+    control::Factory factory;
+    auto raw = factory.CreateContract(control::ContractType::CreateUnit);
+    auto contract = raw.As<control::UnitRequestContract>()->Initialize(
+        GameCore::BuildingTypes{0}, center, player, 17, control::ControlPriority{1}, 0, first);
+    f.control.SubmitContract(contract);
+    treasury.SetGoldBalance(600 * gold);
+    economy.balance() = 600;
+    economy.setSavings({241, 0, 0, 359});
+    spawns = 0;
+    clans.bribed = [&](auto& tribe, int owner) {
+        check(&tribe == &attacker && !owner && spawns == 2 && f.record.buildings.HasBuilding(0) &&
+              !treasury.GetGoldBalance() && economy.balance() == 480, "contract and eligibility before bribe");
+        effects.events += 'A';
+    };
+    activate();
+    check(effects.events == "ARB" && attempts == 5 && attacker.bribes[0] == 5 && attacker.conversion == 5 &&
+          attacker.GetStats(0).counts[2] == 1 && !raider.bribes[0] && attacker.attack_tree == UINT32_MAX &&
+          economy.savings()[0] == 121 && economy.savings()[3] == 359 && economy.balance() == 480,
+          "attack wins over earlier raid, only the contract debits savings");
+    check(attack.CheckForDestroy(priority) && !raid.CheckForDestroy(priority), "only attacker tree marked");
+    clans.bribed = {};
+    treasury.SetGoldBalance(gold);
+    economy.PayOffTribes();
+    check(!treasury.GetGoldBalance() && raider.bribes[0] == 2 && raid.CheckForDestroy(priority) &&
+          effects.events == "ARBRB", "no attacker, pay the raid");
+    activate();
+    check(economy.balance() == 0 && economy.savings()[3] == 0 && !f.gameplay.calls && !f.map_random.calls,
+          "next activation reconciles clan debits without RNG");
+    economy.Uninitialize();
+    f.roster.manager.upkeep = nullptr;
+    messages.Uninitialize();
+    check(!messages.FindPlayerOperations(0), "uninitialization detaches the operation receiver");
+}
+
 void purchases() {
     Fixture f;
     auto& a = f.ai();
@@ -8072,6 +8250,7 @@ int main() {
     decisions();
     trees();
     economicContracts();
+    economicTribes();
     purchases();
     captureValues();
     threats();
@@ -8116,5 +8295,3 @@ int main() {
 // XP2 test 0x20a3f70 Economic::InitArchive
 // XP2 test 0x20a4280 Economic::InitializePostLoad
 // XP2 test 0x20a42d0 Economic::AddPlayerAgenda
-// XP2 test 0x20a6470 Economic::PurchaseGreatPeople
-// XP2 test 0x20a6d80 Economic::PayOffTribes

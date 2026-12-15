@@ -1656,6 +1656,7 @@ void Manager::BindCamps(GameCore::Map::Improvement::Builder& world) {
     auto& signals = instance.GetSignals();
     if (signals.build != &world) throw std::invalid_argument("missing improvement signal producer");
     build = &world;
+    if (auto* actor = Simulation::barbarianPlayer(*this)) player->BindTrees(actor->GetBehaviorTreeManager());
     Simulation::disconnect(handles[4]);
     handles[4] = signals.improvement_constructed.Subscribe(
         [this, &instance](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {

@@ -425,6 +425,7 @@ void Manager::Initialize() {
 // Linux XP2 RVA 0x2d23c80
 void Manager::Uninitialize() {
     while (!handlers.empty()) handlers.erase(handlers.begin());
+    playerOperations = {};
     empty_deals.reset();
     executing = false;
     pending.clear();
@@ -644,10 +645,10 @@ void Manager::BindCityCommands(const CityCommandRequests::World& world) {
         [&world](const auto& command) { command.Execute(world); });
 }
 void Manager::BindPlayerOperations(std::function<const PlayerOperations::Manager*(Id)> find) {
-    BindMessage<GameCore::Messages::PlayerOperation>(GameCore::Messages::PlayerOperation::type, Codec{}, [find = std::move(find)](const auto& command) {
-        if (Hash(command.owner) >= 64) return;
-        if (auto* player = find(command.owner)) command.Execute(*player);
+    BindMessage<GameCore::Messages::PlayerOperation>(GameCore::Messages::PlayerOperation::type, Codec{}, [this](const auto& command) {
+        if (auto* player = FindPlayerOperations(command.owner)) command.Execute(*player);
     });
+    playerOperations = std::move(find);
 }
 
 void Manager::BindSession(Session& session) {

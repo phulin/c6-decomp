@@ -20,6 +20,7 @@
 #include <variant>
 #include <vector>
 
+namespace GameCore::AI::BehaviorTree { class Manager; }
 namespace GameCore::Game::Capabilities { class Manager; }
 namespace GameCore::Game { struct DiplomaticRelations; }
 namespace Simulation::AICities { struct ContractOwner; }
@@ -255,6 +256,8 @@ struct NpcPlayer {
     std::function<std::optional<TreeTarget>(std::uint32_t)> tree_target{};
     std::function<void(std::uint32_t)> remove_tree{};
     bool initialized = true;
+    // The actor's tree manager must outlive these bindings.
+    void BindTrees(GameCore::AI::BehaviorTree::Manager&);
     // Keep one stable view per allocated unit until the host completes delayed cleanup.
     void BindUnits(GameCore::Unit::Manager&, std::map<std::uint32_t, NpcUnit>& views);
 };

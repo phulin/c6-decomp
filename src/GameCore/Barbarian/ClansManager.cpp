@@ -1,4 +1,5 @@
 #include "GameCore/Barbarian/ClansManager.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Gold.hpp"
@@ -264,6 +265,20 @@ void Instance::ChangeConversionPoints(Manager& manager, Simulation::Id delta) {
 } // namespace GameCore::Barbarian
 
 namespace Simulation {
+
+void NpcPlayer::BindTrees(GameCore::AI::BehaviorTree::Manager& trees) {
+    tree_exists = [&trees](Hash id) { return trees.FindById(id) != nullptr; };
+    tree_target = [&trees](Hash id) -> std::optional<TreeTarget> {
+        const auto* tree = std::as_const(trees).FindById(id);
+        if (!tree) return {};
+        const auto& trigger = tree->GetTrigger();
+        TreeTarget target{trigger.CityId.GetOwner()};
+        if (trigger.City) target.city_owner = trigger.City->GetOwner();
+        return target;
+    };
+    remove_tree = [&trees](Hash id) { trees.RemoveTree(id); };
+    destroy_tree = [&trees](Hash id, Hash operation) { trees.DestroyTree(id, operation); };
+}
 
 namespace {
 Id target_owner(const NpcPlayer& player, Hash tree) {

@@ -24,9 +24,9 @@ rva	implementation	test	status	limits
 0x28282d0	GameCore::Barbarian::Instance::EditStats	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Valid player index.
 0x2828420	GameCore::Barbarian::Instance::SetConversionPoints	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Signal callback supplied.
 0x2828470	GameCore::Barbarian::Instance::ChangeConversionPoints	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	-
-0x2828500	GameCore::Barbarian::Instance::SetPlayerBribeTurnsRemaining	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Tree removal supplied.
-0x28285b0	GameCore::Barbarian::Instance::GetRaidingTarget	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Host resolves tree trigger.
-0x2828630	GameCore::Barbarian::Instance::GetAttackTarget	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Host resolves tree trigger.
+0x2828500	GameCore::Barbarian::Instance::SetPlayerBribeTurnsRemaining	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	Bound trees use Manager::RemoveTree to mark matching IDs for destruction. See tests/GameCore/AI/CityBuild.cpp economicTribes.
+0x28285b0	GameCore::Barbarian::Instance::GetRaidingTarget	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	NpcPlayer::BindTrees uses the actor manager at camp binding. FindById checks generation, then GetTrigger uses City at +0x70 before CityId at +0x10. Detached fixtures can supply a lookup. See tests/GameCore/AI/CityBuild.cpp economicTribes.
+0x2828630	GameCore::Barbarian::Instance::GetAttackTarget	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	NpcPlayer::BindTrees uses the actor manager at camp binding. FindById checks generation, then GetTrigger uses City at +0x70 before CityId at +0x10. Detached fixtures can supply a lookup. See tests/GameCore/AI/CityBuild.cpp economicTribes.
 0x28286b0	GameCore::Barbarian::Instance::ChangePlayerBribeTurnsRemaining	tests/GameCore/Barbarian/ClansManager.cpp state	implemented	-
 0x2d800c0	Simulation::ClanEntry::MakeDisperseRequest	tests/GameCore/Barbarian/ClansManager.cpp entry	implemented	Host command index lookup.
 0x2d905d0	Simulation::ClanOperations::CanStartRaid	tests/GameCore/Barbarian/ClansManager.cpp raid	implemented	Stable camp definition. Omits localized help and failure strings.

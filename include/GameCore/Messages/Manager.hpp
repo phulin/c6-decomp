@@ -304,6 +304,9 @@ public:
     void BindCityOperations(const CityOperations::Codec&, const CityOperations::Cache&);
     void BindCityCommands(const CityCommandRequests::World&);
     void BindPlayerOperations(std::function<const PlayerOperations::Manager*(Id)>);
+    const PlayerOperations::Manager* FindPlayerOperations(Id owner) const {
+        return Hash(owner) < 64 && playerOperations ? playerOperations(owner) : nullptr;
+    }
     void BindSession(Session&);
     void BindPause(PauseState&);
     void BindRetirement(GameCore::Game::VictoryManager&);
@@ -320,6 +323,7 @@ private:
         Receiver receiver;
     };
     std::shared_ptr<Deals::Context> empty_deals;
+    std::function<const PlayerOperations::Manager*(Id)> playerOperations;
     std::map<Hash, Slot> handlers;
     std::deque<GameCore::Messages::MessageEntry> pending, recorded;
     bool executing = false, recording = false, playback = false;

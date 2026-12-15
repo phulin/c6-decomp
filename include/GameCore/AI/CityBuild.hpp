@@ -542,10 +542,8 @@ public:
     GameCore::PlayerTypes GetOwner() const;
     void UnlockNewTradeRoute(GameCore::RouteTypes route);
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x20a6470
     void PurchaseGreatPeople();
     void PurchasePlots();
-    // XP2 declaration 0x20a6d80
     void PayOffTribes();
     void DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded);
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
