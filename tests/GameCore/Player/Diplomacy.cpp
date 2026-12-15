@@ -5,6 +5,7 @@
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
+#include "GameEffects/Effects/Diplomacy.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -684,11 +685,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2572160 AddDiploCombatModifier::AddDiploCombatModifier
-
-// XP2 test 0x25726c0 AddDiploMovementModifier::AddDiploMovementModifier
-
-// XP2 test 0x2469550 AddDiploVisibility::AddDiploVisibility
-
-// XP2 test 0x2572c10 AddDiploYieldModifier::AddDiploYieldModifier

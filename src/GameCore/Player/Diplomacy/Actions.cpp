@@ -276,29 +276,7 @@ bool Diplomacy::GetDiploActionPrereqOverride(Simulation::Diplomacy::Int action, 
 
 } // namespace GameCore::Player
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23a0a10
-bool AddDiploActionOverride::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civic_index, Simulation::Diplomacy::Int tech_index) {
-    action = action_index;
-    civic = civic_index;
-    tech = tech_index;
-    return true;
-}
-
-// Linux XP2 RVA 0x23a0af0
-bool AddDiploActionOverride::Apply(GameCore::Player::Diplomacy& owner) const {
-    owner.AddDiploActionPrereqOverride(action, civic, tech);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a0b20
-bool AddDiploActionOverride::Remove(GameCore::Player::Diplomacy&) const { return false; }
-
-// Linux XP2 RVA 0x23a0b30
-bool AddDiploActionOverride::SupportsRemove() const { return false; }
-
-} // namespace GameEffects::Effects
 
 namespace Simulation::Diplomacy {
 
@@ -310,28 +288,7 @@ void WarPlayer::ChangeBannedDiploActions(Int action, Int delta) {
 
 }
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23cde50
-bool AdjustBannedDiplomaticActions::Initialize(Simulation::Diplomacy::Int action_index, bool value) {
-    action = action_index;
-    banned = value;
-    return true;
-}
-
-// Linux XP2 RVA 0x23cdef0
-bool AdjustBannedDiplomaticActions::Apply(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.ChangeBannedDiploActions(action, banned ? 1 : -1);
-    return true;
-}
-
-// Linux XP2 RVA 0x23cdf30
-bool AdjustBannedDiplomaticActions::Remove(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.ChangeBannedDiploActions(action, banned ? -1 : 1);
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation::Diplomacy {
 
@@ -347,28 +304,7 @@ void WarPlayer::RemoveBannedDiploActionsSpecificCivilizations(Int action, Int ci
 
 }
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23cdf90
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civilization_index) {
-    action = action_index;
-    civilization = civilization_index;
-    return true;
-}
-
-// Linux XP2 RVA 0x23ce040
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.AddBannedDiploActionsSpecificCivilizations(action, civilization);
-    return true;
-}
-
-// Linux XP2 RVA 0x23ce060
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.RemoveBannedDiploActionsSpecificCivilizations(action, civilization);
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation::Diplomacy {
 
@@ -585,70 +521,3 @@ bool Diplomacy::IsDiplomaticActionValid(Simulation::Diplomacy::Id action, Simula
 }
 
 } // namespace GameCore::Player
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x23a09f0
-const char* AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_ACTION_OVERRIDE"; }
-
-// Linux XP2 RVA 0x23a0a00
-void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2571c00
-void AddDiploActionOverride::Construct() {
-    /* XP2 assembly
-    0x2571c00: push   rbx
-    0x2571c01: mov    rbx,rdi
-    0x2571c04: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2571c09: mov    rax,QWORD PTR [rip+0x15a0328]        # 3b11f38 <vtable for GameEffects::Effects::AddDiploActionOverride+0xc2480>
-    0x2571c10: add    rax,0x10
-    0x2571c14: mov    QWORD PTR [rbx],rax
-    0x2571c17: pop    rbx
-    0x2571c18: ret
-    */
-    ::xp2::unimplemented(0x2571c00);
-}
-
-// Linux XP2 RVA 0x23cde30
-const char* AdjustBannedDiplomaticActions::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS"; }
-
-// Linux XP2 RVA 0x23cde40
-void AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e69b0
-void AdjustBannedDiplomaticActions::Construct() {
-    /* XP2 assembly
-    0x25e69b0: push   rbx
-    0x25e69b1: mov    rbx,rdi
-    0x25e69b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e69b9: mov    rax,QWORD PTR [rip+0x151fe28]        # 3b067e8 <vtable for GameEffects::Effects::AdjustBannedDiplomaticActions+0xae440>
-    0x25e69c0: add    rax,0x10
-    0x25e69c4: mov    QWORD PTR [rbx],rax
-    0x25e69c7: pop    rbx
-    0x25e69c8: ret
-    */
-    ::xp2::unimplemented(0x25e69b0);
-}
-
-// Linux XP2 RVA 0x23cdf70
-const char* AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS_SPECIFIC_CIVILIZATION"; }
-
-// Linux XP2 RVA 0x23cdf80
-void AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e6f10
-void AdjustBannedDiplomaticActionsSpecificCivilization::Construct() {
-    /* XP2 assembly
-    0x25e6f10: push   rbx
-    0x25e6f11: mov    rbx,rdi
-    0x25e6f14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e6f19: mov    rax,QWORD PTR [rip+0x1524288]        # 3b0b1a8 <vtable for GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization+0xb2d60>
-    0x25e6f20: add    rax,0x10
-    0x25e6f24: mov    QWORD PTR [rbx],rax
-    0x25e6f27: pop    rbx
-    0x25e6f28: ret
-    */
-    ::xp2::unimplemented(0x25e6f10);
-}
-
-} // namespace GameEffects::Effects

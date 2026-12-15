@@ -1,4 +1,5 @@
 #include "GameCore/Player/Diplomacy/Actions.hpp"
+#include "GameEffects/Effects/Diplomacy.hpp"
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -597,9 +598,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2571c00 AddDiploActionOverride::AddDiploActionOverride
-
-// XP2 test 0x25e69b0 AdjustBannedDiplomaticActions::AdjustBannedDiplomaticActions
-
-// XP2 test 0x25e6f10 AdjustBannedDiplomaticActionsSpecificCivilization::AdjustBannedDiplomaticActionsSpecificCivilization

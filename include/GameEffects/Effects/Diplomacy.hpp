@@ -3,12 +3,15 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Diplomacy/Manager.hpp"
+
+#include <string_view>
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/IModifierEffect.hpp"
 #include "GameEffects/EffectParameters.hpp"
 
-namespace GameCore::Player { struct Culture; }
+namespace GameCore::Player { struct Culture; struct Diplomacy; }
 namespace Simulation::Policies { struct PlayerPolicies; struct Rules; }
+namespace Simulation::Diplomacy { struct WarPlayer; }
 
 namespace Simulation::Diplomacy {
 
@@ -441,6 +444,121 @@ public:
     // XP2 declaration 0x23dc6c0
     void PushTextArguments(LocalizedString&, int, ModifierObjectReference) const override;
     const char* GetEffectNameTextKey(GameCore::PlayerTypes other) const override;
+};
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2430e70
+struct AddDiploVisibility {
+    Simulation::Diplomacy::Int amount = 0, source = -1, origin = -1;
+    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0, Simulation::Diplomacy::Int source_index = -1, const char* source_type = "");
+    bool Apply(GameCore::Player::Diplomacy&, const Simulation::Contact::Manager&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2469550
+    static void Construct();
+};
+
+// Linux XP2 RVA 0x2435770
+struct AddDiploCombatModifier {
+    Simulation::Diplomacy::Int source = 0, turns = 0, amount = 0;
+    bool religious = false;
+    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int turns_q8 = 0, Simulation::Diplomacy::Int amount_q8 = 0, bool only = false);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2572160
+    static void Construct();
+};
+
+// Linux XP2 RVA 0x2435790
+struct AddDiploMovementModifier {
+    Simulation::Diplomacy::Int source = 0, turns = 0, amount = 0;
+    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int turns_q8 = 0, Simulation::Diplomacy::Int amount_q8 = 0);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x25726c0
+    static void Construct();
+};
+
+// Linux XP2 RVA 0x24357b0
+struct AddDiploYieldModifier {
+    Simulation::Diplomacy::Int source = 0, turns = 0, yield = -1, amount = 0;
+    bool stack = false;
+    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int yield_index = -1, Simulation::Diplomacy::Int turns_q8 = 0,
+                    Simulation::Diplomacy::Int amount_q8 = 0, bool stacking = false);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2572c10
+    static void Construct();
+};
+
+} // namespace GameEffects::Effects
+
+namespace GameEffects::Effects {
+
+// Linux XP2 RVA 0x2435750
+struct AddDiploActionOverride {
+    Simulation::Diplomacy::Int action = 0, civic = -1, tech = -1;
+    bool Initialize(Simulation::Diplomacy::Int action_index = 0, Simulation::Diplomacy::Int civic_index = -1, Simulation::Diplomacy::Int tech_index = -1);
+    bool Apply(GameCore::Player::Diplomacy&) const;
+    bool Remove(GameCore::Player::Diplomacy&) const;
+    [[nodiscard]] bool SupportsRemove() const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x2571c00
+    static void Construct();
+};
+
+// Linux XP2 RVA 0x24374b0
+struct AdjustBannedDiplomaticActions {
+    Simulation::Diplomacy::Int action = -1;
+    bool banned = false;
+    bool Initialize(Simulation::Diplomacy::Int action_index = -1, bool value = false);
+    bool Apply(Simulation::Diplomacy::WarPlayer&) const;
+    bool Remove(Simulation::Diplomacy::WarPlayer&) const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x25e69b0
+    static void Construct();
+};
+
+// Linux XP2 RVA 0x24374d0
+struct AdjustBannedDiplomaticActionsSpecificCivilization {
+    Simulation::Diplomacy::Int action = -1, civilization = -1;
+    bool Initialize(Simulation::Diplomacy::Int action_index = -1, Simulation::Diplomacy::Int civilization_index = -1);
+    bool Apply(Simulation::Diplomacy::WarPlayer&) const;
+    bool Remove(Simulation::Diplomacy::WarPlayer&) const;
+
+public:
+    static const char * GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    // XP2 declaration 0x25e6f10
+    static void Construct();
 };
 
 } // namespace GameEffects::Effects
