@@ -1,4 +1,5 @@
 #include "MapComponentFixture.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Cache/Map/Instance.hpp"
 #include "GameCore/Cache/District/EventStream/Entry.hpp"
 #include "GameCore/Cache/City/EventStream/Entry.hpp"
@@ -1059,6 +1060,17 @@ void route_component() {
     using Routes = GameCore::Map::Route::Manager;
     Fixture f(8, 4);
     Components::Context context;
+    {
+        Components::Game game(context, {}, f.config, f.map_rng, f);
+        game.state->game.map = &f.map;
+        game.state->game.map_instance = &f.world;
+        game.map = game.CreateMap();
+        game.map->RegisterComponents();
+        game.map->CreateComponents();
+        auto* routes = Routes::Edit(*game.map);
+        check(routes && routes->parent == &f.map && routes->active &&
+              game.map->GetComponentByIndex(0) == routes, "default route factory binds the concrete grid");
+    }
     Components::Game components(context, {});
     components.map = components.CreateMap();
     auto& registry = *components.map;
