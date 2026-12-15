@@ -1,3 +1,6 @@
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Requirements/CityEvent.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -11,8 +14,6 @@
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
 
 namespace Simulation::Requirements {
-
-CityHistoryRequirement::CityHistoryRequirement(CityEventSignals& events) : events_(events) {}
 
 CityEventRequirement::CityEventRequirement(CityEventSignals& events)
     : RelationRequirement(events.players, events.world), events_(events) {}
@@ -44,10 +45,12 @@ void CityEventSignals::SetHasCityConvertedBy(Int owner, Int responsible, bool va
     }
 }
 
-const GameCore::City::Instance* CityHistoryRequirement::City() const {
-    auto city = events_.city(GetSubject());
-    if (!city) city = events_.city(GetContext());
-    return city.value_or(nullptr);
+namespace {
+const GameCore::City::Instance* HistoryCity(const GameEffects::RequirementParameters& params) {
+    const auto* view = params.Subject ? params.Subject->QueryInterface<GameEffects::ICityInterface>() : nullptr;
+    if (!view && params.Context) view = params.Context->QueryInterface<GameEffects::ICityInterface>();
+    return view ? view->GetCity() : nullptr;
+}
 }
 
 }
@@ -78,11 +81,17 @@ CityOwnerAllyIsAtWar::CityOwnerAllyIsAtWar(Simulation::Requirements::CityEventSi
 CityRazed::CityRazed(Simulation::Requirements::CityEventSignals& events)
     : Simulation::Requirements::CityEventRequirement(events) {}
 
+// Linux XP2 RVA 0x2505180
+CityOriginalOwner::CityOriginalOwner() = default;
+
+// Linux XP2 RVA 0x2505970
+CityTransferTypeMatches::CityTransferTypeMatches() = default;
+
 // Linux XP2 RVA 0x23778d0
-std::string_view CityOriginalOwner::GetTypeName() { return "REQUIREMENT_CITY_IS_ORIGINAL_OWNER"; }
+const char* CityOriginalOwner::GetTypeName() { return "REQUIREMENT_CITY_IS_ORIGINAL_OWNER"; }
 
 // Linux XP2 RVA 0x23779b0
-std::string_view CityTransferTypeMatches::GetTypeName() { return "REQUIREMENT_CITY_TRANSFER_TYPE_MATCHES"; }
+const char* CityTransferTypeMatches::GetTypeName() { return "REQUIREMENT_CITY_TRANSFER_TYPE_MATCHES"; }
 
 // Linux XP2 RVA 0x2379dc0
 std::string_view FriendlyCityOccupied::GetTypeName() { return "REQUIREMENT_CITY_OCCUPIED_FRIEND"; }
@@ -106,28 +115,23 @@ std::string_view CityRazed::GetTypeName() { return "REQUIREMENT_CITY_RAZED"; }
 
 namespace Simulation::Requirements {
 
+using CityHistoryRequirements = NativeRequirements<
+    GameEffects::Requirements::CityOriginalOwner,
+    GameEffects::Requirements::CityTransferTypeMatches>;
+
+void RegisterCityHistoryRequirements(GameEffects::RequirementLibrary& library) {
+    CityHistoryRequirements::Register(library);
+}
+
 bool CityEventSignals::Register(GameEffects::RequirementSystem& system, std::uint32_t type,
                                 std::string_view name) {
-    GameEffects::RequirementSystem::Factory factory;
-    if (name == GameEffects::Requirements::CityOriginalOwner::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityOriginalOwner>(*this); };
-    else if (name == GameEffects::Requirements::CityTransferTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityTransferTypeMatches>(*this); };
-    else if (name == GameEffects::Requirements::FriendlyCityOccupied::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::FriendlyCityOccupied>(*this); };
-    else if (name == GameEffects::Requirements::CityConverted::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityConverted>(*this); };
-    else if (name == GameEffects::Requirements::CityLiberated::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityLiberated>(*this); };
-    else if (name == GameEffects::Requirements::CityOccupied::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityOccupied>(*this); };
-    else if (name == GameEffects::Requirements::CityOwnerAllyIsAtWar::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityOwnerAllyIsAtWar>(*this); };
-    else if (name == GameEffects::Requirements::CityRazed::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CityRazed>(*this); };
-    else return false;
-    system.leaf_types[type] = std::move(factory);
-    return true;
+    using namespace GameEffects::Requirements;
+    if (CityHistoryRequirements::Contains(type, name)) {
+        RegisterCityHistoryRequirements(system.library);
+        return true;
+    }
+    return RegisterLeaf<FriendlyCityOccupied, CityConverted, CityLiberated,
+        CityOccupied, CityOwnerAllyIsAtWar, CityRazed>(system, type, name, *this);
 }
 
 }
@@ -135,18 +139,18 @@ bool CityEventSignals::Register(GameEffects::RequirementSystem& system, std::uin
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x23778f0
-bool CityOriginalOwner::OnInitialize(const Simulation::Requirements::Parameters&) {
-    const auto* city = City();
+bool CityOriginalOwner::OnInitialize(const RequirementParameters& params) {
+    const auto* city = Simulation::Requirements::HistoryCity(params);
     SetState(city && city->key.owner != -1 && city->key.owner == Simulation::CityTransfer::GetOriginalOwner(*city)
         ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2377a20
-bool CityTransferTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& params) {
-    const auto name = events_.transfer_type ? events_.transfer_type(params) : "";
+bool CityTransferTypeMatches::OnInitialize(const RequirementParameters& params) {
+    const auto name = ArgumentProcessor(params).GetStringValue("TransferType", "");
     const auto type = GameCore::Utilities::MakeHash(name.c_str());
-    const auto* city = City();
+    const auto* city = Simulation::Requirements::HistoryCity(params);
     SetState(city && city->key.owner != -1 && Simulation::CityTransfer::GetLastTransferType(*city) == type
         ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
@@ -367,21 +371,6 @@ void CityOccupied::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23778e0
 void CityOriginalOwner::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2505180
-void CityOriginalOwner::Construct() {
-    /* XP2 assembly
-    0x2505180: push   rbx
-    0x2505181: mov    rbx,rdi
-    0x2505184: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2505189: mov    rax,QWORD PTR [rip+0x1610e00]        # 3b15f90 <vtable for GameEffects::Requirements::CityOriginalOwner+0xcadf8>
-    0x2505190: add    rax,0x10
-    0x2505194: mov    QWORD PTR [rbx],rax
-    0x2505197: pop    rbx
-    0x2505198: ret
-    */
-    ::xp2::unimplemented(0x2505180);
-}
-
 // Linux XP2 RVA 0x23b3f80
 void CityOwnerAllyIsAtWar::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -396,21 +385,6 @@ void CityTransferTypeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("TransferType")
         .Description("BY_COMBAT, BY_GIFT, BY_LIBERATION, BY_CULTURAL_IDENTITY, BY_SETTLER")
         .ArgumentType("text");
-}
-
-// XP2 pending 0x2505970
-void CityTransferTypeMatches::Construct() {
-    /* XP2 assembly
-    0x2505970: push   rbx
-    0x2505971: mov    rbx,rdi
-    0x2505974: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2505979: mov    rax,QWORD PTR [rip+0x1608430]        # 3b0ddb0 <vtable for GameEffects::Requirements::CityTransferTypeMatches+0xc2b38>
-    0x2505980: add    rax,0x10
-    0x2505984: mov    QWORD PTR [rbx],rax
-    0x2505987: pop    rbx
-    0x2505988: ret
-    */
-    ::xp2::unimplemented(0x2505970);
 }
 
 // Linux XP2 RVA 0x2379dd0

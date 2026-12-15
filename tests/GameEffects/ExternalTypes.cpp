@@ -1,5 +1,7 @@
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ExternalTypes.hpp"
@@ -409,16 +411,16 @@ void major_teams() {
     roster.player_destroyed.Emit(f.minor);
     check(changes == 1, "only major events invalidate teams");
 
-    GameEffects::RequirementSystem system;
-    Requirements::CollectionRules rules{system};
+    Modifiers::EffectBindings bindings;
     const auto type = GameCore::Utilities::MakeHash("COLLECTION_MAJOR_TEAMS");
-    rules.factories.push_back(roster.Factory(type, "COLLECTION_MAJOR_TEAMS").value());
-    rules.arguments = [](const auto&) {
-        return Requirements::CollectionArguments{"COLLECTION_MAJOR_TEAMS", {}, 0, 256};
-    };
-    rules.object = [&](const auto&) { return f.home; };
-    GameEffects::Requirements::CollectionCountEquals last_team(rules);
-    check(last_team.Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), f.home, f.home}) &&
+    bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(
+        roster.Factory(type, "COLLECTION_MAJOR_TEAMS").value()));
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool, std::move(bindings)};
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    def->arguments = {{"CollectionType", "COLLECTION_MAJOR_TEAMS"}, {"Count", "1"}};
+    GameEffects::Requirements::CollectionCountEquals last_team;
+    check(last_team.Initialize({effects, def, f.home, f.home}) &&
           !last_team.IsMet(), "two major teams");
     f.first.alive = false;
     roster.player_destroyed.Emit(f.first);
@@ -439,30 +441,29 @@ void nested_victory_collections() {
     f.roster.alive = {&f.first, &f.rival};
     f.roster.majors = f.roster.alive;
 
-    GameEffects::RequirementSystem system;
-    Requirements::CollectionRules rules{system};
+    Modifiers::EffectBindings bindings;
     for (const auto* name : {"COLLECTION_TEAM_PLAYERS", "COLLECTION_MAJOR_OPPOSING_PLAYERS"})
-        rules.factories.push_back(f.roster.Factory(GameCore::Utilities::MakeHash(name), name).value());
-    rules.object = [&](const auto& object) { return object == f.home ? f.home : f.player_owner; };
-    rules.arguments = [](const Requirements::Parameters& p) {
-        return p.subject == p.context
-            ? Requirements::CollectionArguments{"COLLECTION_TEAM_PLAYERS", "MEMBER"}
-            : Requirements::CollectionArguments{"COLLECTION_MAJOR_OPPOSING_PLAYERS", "OPPONENT"};
-    };
-    system.set_types[1] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
-    auto add_set = [&](const char* name, unsigned type, const char* requirement) {
-        check(rules.Register(type, requirement), "register nested requirement");
-        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>();
-        leaf->id = requirement;
-        leaf->type = type;
+        bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(
+            f.roster.Factory(GameCore::Utilities::MakeHash(name), name).value()));
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool, std::move(bindings)};
+    auto& system = effects.GetRequirementSystem();
+    auto add_set = [&](const char* name, const char* requirement, GameEffects::ArgumentList args) {
+        const auto type = GameCore::Utilities::MakeHash(requirement);
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(requirement, type);
+        leaf->arguments = std::move(args);
         system.AddRequirementDefinition(leaf);
         system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
-            GameEffects::SimpleRequirementSetDefinition{{requirement}, name, 1}));
+            GameEffects::SimpleRequirementSetDefinition{{requirement}, name,
+                GameCore::Utilities::MakeHash(GameEffects::RequirementSets::TestAll::GetTypeName())}));
     };
-    add_set("MEMBER", 2, "REQUIREMENT_COLLECTION_ALL_MET");
-    add_set("OPPONENT", 3, "REQUIREMENT_NEVER_MET");
-    auto team = std::make_shared<GameEffects::Requirements::CollectionAnyMet>(rules);
-    check(team->Initialize({std::make_shared<GameEffects::SimpleRequirementDefinition>(), f.home, f.home}) &&
+    add_set("MEMBER", "REQUIREMENT_COLLECTION_ALL_MET",
+            {{"CollectionType", "COLLECTION_MAJOR_OPPOSING_PLAYERS"}, {"RequirementSetId", "OPPONENT"}});
+    add_set("OPPONENT", "REQUIREMENT_NEVER_MET", {});
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    def->arguments = {{"CollectionType", "COLLECTION_TEAM_PLAYERS"}, {"RequirementSetId", "MEMBER"}};
+    auto team = std::make_shared<GameEffects::Requirements::CollectionAnyMet>();
+    check(team->Initialize({effects, def, f.home, f.home}) &&
           team->GetRequirements().size() == 1 && !team->IsMet(), "unmet opposing player requirement");
     f.rival.alive = false;
     f.roster.player_destroyed.Emit(f.rival);

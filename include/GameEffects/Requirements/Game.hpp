@@ -7,24 +7,17 @@
 #include "GameEffects/Requirements/GameTurnAtLeast.hpp"
 #include "GameEffects/Requirements/GameEraAtLeast.hpp"
 
-#include <map>
-
 namespace GameEffects { class RequirementSystem; }
-namespace GameCore::Map::Improvement { struct Yields; }
 
 namespace Simulation::Requirements {
 
 struct GameArguments {
     std::int32_t era = -1;
-    std::string owner_level{}, opponent_level{}, trait{};
 };
 
 struct GameConditions {
     PlayerQueries players;
     const GameCore::Game::Eras& eras;
-    const GameCore::Map::Improvement::Yields& plots;
-    std::map<std::uint32_t, std::int32_t> trait_indices{};
-    std::map<std::uint32_t, std::string> leader_sex{};
     Signal<std::int32_t, std::int32_t> era_changed{};
     std::function<GameArguments(const Parameters&)> arguments{};
 
@@ -34,7 +27,6 @@ struct GameConditions {
 
     GameArguments Arguments(const Parameters&) const;
     std::optional<std::int32_t> Chronology(std::int32_t era) const;
-    bool HasTrait(std::int32_t player, const std::string& trait, bool stop_on_match) const;
     bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name);
 };
 
@@ -51,18 +43,16 @@ protected:
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2435020
-struct CivilizationLevel final : Simulation::Requirements::GameRequirement {
-    using Simulation::Requirements::GameRequirement::GameRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct CivilizationLevel final : SimpleRequirement {
+    CivilizationLevel();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 private:
-    std::uint32_t owner_ = UINT32_MAX, opponent_ = UINT32_MAX;
+    int m_OwnerCivLevelHash, m_OpponentCivLevelHash;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2506140
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24350e0
@@ -74,18 +64,16 @@ struct MapHasFeature final : ConstRequirement {
 };
 
 // Linux XP2 RVA 0x2380320
-struct PlayerHasCivilizationOrLeaderTrait final : Simulation::Requirements::GameRequirement {
-    using Simulation::Requirements::GameRequirement::GameRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct PlayerHasCivilizationOrLeaderTrait final : SimpleRequirement {
+    PlayerHasCivilizationOrLeaderTrait();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 private:
-    std::string trait_{};
+    const char* m_szTrait;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25210d0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x23b4f30
@@ -134,33 +122,29 @@ public:
 };
 
 // Linux XP2 RVA 0x23b5610
-struct GameHasCivilizationOrLeaderTrait final : Simulation::Requirements::GameRequirement {
-    using Simulation::Requirements::GameRequirement::GameRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct GameHasCivilizationOrLeaderTrait final : SimpleRequirement {
+    GameHasCivilizationOrLeaderTrait();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 private:
-    std::string trait_{};
+    const char* m_szTrait;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
     // XP2 declaration 0x23b5570
     void PushTextArguments(GameEffects::LocalizedString & str) const;
-    // XP2 declaration 0x25b3d50
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2437170
-struct PlayerIsSameSex final : Simulation::Requirements::GameRequirement {
-    using Simulation::Requirements::GameRequirement::GameRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct PlayerIsSameSex final : SimpleRequirement {
+    PlayerIsSameSex();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25cb650
-    static void Construct();
 };
 
 } // namespace GameEffects::Requirements

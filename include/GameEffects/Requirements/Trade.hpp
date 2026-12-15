@@ -6,7 +6,6 @@
 #include "GameCore/Player/Trade.hpp"
 
 namespace GameEffects { class RequirementSystem; }
-namespace GameCore::Emergency { struct Instance; }
 
 namespace Simulation::Trade {
 
@@ -22,8 +21,6 @@ struct RouteQueries {
     const GameCore::Trade::Manager& game;
     RouteSignals& signals;
     std::function<std::optional<Alliance>(const Object&)> alliance{};
-    std::function<const GameCore::Emergency::Instance*(const Object&)> emergency{};
-    std::function<const GameCore::Trade::Route*(const Object&)> route{};
     std::function<const GameCore::City::Trade*(const Object&)> city{};
 
     bool Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) const;
@@ -53,71 +50,48 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-} // namespace GameEffects::Requirements
-
-namespace Simulation::Trade {
-
-class RouteCondition : public GameEffects::Requirements::ConstRequirement {
-public:
-    explicit RouteCondition(RouteQueries queries);
-protected:
-    RouteQueries queries_;
-};
-
-}
-
-namespace GameEffects::Requirements {
-
 // Linux XP2 RVA 0x24371d0
-class TradeRouteBetweenAllianceMembers final : public Simulation::Trade::RouteCondition {
+class TradeRouteBetweenAllianceMembers final : public ConstRequirement {
 public:
-    using Simulation::Trade::RouteCondition::RouteCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    TradeRouteBetweenAllianceMembers();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25dc2b0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24371f0
-class TradeRouteBetweenEmergencyMemberAndTarget final : public Simulation::Trade::RouteCondition {
+class TradeRouteBetweenEmergencyMemberAndTarget final : public ConstRequirement {
 public:
-    using Simulation::Trade::RouteCondition::RouteCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    TradeRouteBetweenEmergencyMemberAndTarget();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25dca90
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2437210
-class TradeRouteBetweenEmergencyMembers final : public Simulation::Trade::RouteCondition {
+class TradeRouteBetweenEmergencyMembers final : public ConstRequirement {
 public:
-    using Simulation::Trade::RouteCondition::RouteCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    TradeRouteBetweenEmergencyMembers();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25dd270
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2437230
-class TradeRouteDestinationIsCityState final : public Simulation::Trade::RouteCondition {
+class TradeRouteDestinationIsCityState final : public ConstRequirement {
 public:
-    using Simulation::Trade::RouteCondition::RouteCondition;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    TradeRouteDestinationIsCityState();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25dda50
-    static void Construct();
 };
 
 } // namespace GameEffects::Requirements

@@ -22,6 +22,7 @@ struct Emergency final : ModifierObject, IEmergencyInterface, IGameInterface, IP
     const GameCore::Game::Instance* GetGame() const override;
     Simulation::Initialization::Initializer* GetInitializer() const override;
     const GameEffects::EmergencyReference GetEmergency() const override;
+    const Simulation::Congress::EmergencyStore& emergencies() const;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
     GameCore::PlayerTypes GetPlayerId() const override;

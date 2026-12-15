@@ -1,3 +1,4 @@
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Requirements/Collection.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
@@ -6,13 +7,30 @@
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameEffects/Effects/Player.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 
 #include <bit>
 
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2451050
-CollectionRequirement::CollectionRequirement(Simulation::Requirements::CollectionRules& rules) : rules_(rules) {}
+CollectionRequirement::CollectionRequirement() = default;
+
+// Linux XP2 RVA 0x2451030
+CollectionAllMet::CollectionAllMet() = default;
+
+// Linux XP2 RVA 0x24518d0
+CollectionAnyMet::CollectionAnyMet() = default;
+
+// Linux XP2 RVA 0x24520d0
+CollectionCountAtLeast::CollectionCountAtLeast() = default;
+
+// Linux XP2 RVA 0x24528d0
+CollectionCountEquals::CollectionCountEquals() = default;
+
+// Linux XP2 RVA 0x24530d0
+CollectionCountGreaterThan::CollectionCountGreaterThan() = default;
 
 // Linux XP2 RVA 0x2338cc0
 bool AlwaysMet::OnInitialize(const Simulation::Requirements::Parameters&) {
@@ -62,18 +80,21 @@ bool CollectionRequirement::References(const Object& object) const {
 }
 
 // Linux XP2 RVA 0x23397d0
-bool CollectionRequirement::CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
+bool CollectionRequirement::CollectionRequirement_OnInitialize(const RequirementParameters&) { return true; }
 
 // Linux XP2 RVA 0x23397e0
-bool CollectionRequirement::OnInitialize(const Simulation::Requirements::Parameters& params) {
+bool CollectionRequirement::OnInitialize(const RequirementParameters& params) {
     Disconnect();
-    args_ = rules_.arguments ? rules_.arguments(params) : Simulation::Requirements::CollectionArguments{};
-    const auto type = GameCore::Utilities::MakeHash(args_.collection_type.c_str());
-    const auto factory = std::ranges::find_if(rules_.factories,
+    m_GameEffects = &params.GameEffects;
+    ArgumentProcessor args(params);
+    m_CollectionId = GameCore::Utilities::MakeHash(args.GetStringValue("CollectionType", "").c_str());
+    m_RequirementSetId = args.GetStringValue("RequirementSetId", "");
+    const auto& factories = m_GameEffects->collectionFactories();
+    const auto factory = std::ranges::find_if(factories,
         // Linux XP2 RVA 0x23f99b0
-        [type](const Simulation::Modifiers::CollectionFactory& f) { return f.type == type; });
-    if (factory == rules_.factories.end() || !factory->create || !rules_.object) return false;
-    collection_ = factory->create(rules_.object(GetSubject()));
+        [this](const auto& f) { return f && f->type == m_CollectionId; });
+    if (factory == factories.end() || !(*factory)->create) return false;
+    collection_ = (*factory)->create(std::dynamic_pointer_cast<Objects::ModifierObject>(params.Subject));
     if (!collection_) return false;
     changed_ = collection_->GetOnChanged().SubscribeHandle(
         // Linux XP2 RVA 0x23f9aa0
@@ -107,13 +128,14 @@ void CollectionRequirement::UpdateRequirements() {
     std::vector<Item> additions;
     additions.reserve(pending.size());
     const auto weak = weak_from_this();
-    const auto subject = rules_.object(GetSubject());
+    const auto subject = std::dynamic_pointer_cast<Objects::ModifierObject>(
+        std::const_pointer_cast<IModifierObject>(GetSubject()));
     for (const auto& object : pending) {
-        if (args_.requirement_set.empty()) {
+        if (m_RequirementSetId.empty()) {
             additions.push_back({object, {}, {}});
             continue;
         }
-        auto set = rules_.system.GetRequirementSet(subject, object, args_.requirement_set);
+        auto set = m_GameEffects->GetRequirementSystem().GetRequirementSet(subject, object, m_RequirementSetId);
         if (!set) continue;
         auto handle = set->GetOnStateChanged().SubscribeHandle(
             // Linux XP2 RVA 0x23f9cf0
@@ -136,8 +158,8 @@ void CollectionRequirement::OnCollectionUpdated() {
 void CollectionRequirement::OnRequirementStateChanged() { Invalidate(); }
 
 // Linux XP2 RVA 0x2338e50
-bool CollectionAllMet::CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
-    minimum_ = static_cast<std::uint32_t>(Simulation::PlayerEffects::AsInt(args_.minimum_count_q8));
+bool CollectionAllMet::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_MinimumCount = static_cast<unsigned>(GameCore::FixedPoint::AsInt(ArgumentProcessor(params).GetNumericValue("MinimumCount", 0)));
     return true;
 }
 
@@ -150,7 +172,7 @@ GameEffects::RequirementState CollectionAllMet::Test() {
         if (state == GameEffects::RequirementState::NotMet || state == GameEffects::RequirementState::NeverMet) return GameEffects::RequirementState::NotMet;
         ++count;
     }
-    return count >= minimum_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    return count >= m_MinimumCount ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 
 } // namespace GameEffects::Requirements
@@ -235,55 +257,55 @@ std::int32_t CollectionRequirement::CountMet() const {
 }
 
 // Linux XP2 RVA 0x2339130
-bool CollectionCountAtLeast::CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
-    count_ = Simulation::PlayerEffects::AsInt(args_.count_q8);
+bool CollectionCountAtLeast::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_Count = GameCore::FixedPoint::AsInt(ArgumentProcessor(params).GetNumericValue("Count", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23391c0
-GameEffects::RequirementState CollectionCountAtLeast::Test() { return CountMet() >= count_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet; }
+GameEffects::RequirementState CollectionCountAtLeast::Test() { return CountMet() >= m_Count ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet; }
 
 // Linux XP2 RVA 0x2339290
-bool CollectionCountEquals::CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
-    count_ = Simulation::PlayerEffects::AsInt(args_.count_q8);
+bool CollectionCountEquals::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_Count = GameCore::FixedPoint::AsInt(ArgumentProcessor(params).GetNumericValue("Count", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2339320
-GameEffects::RequirementState CollectionCountEquals::Test() { return CountMet() == count_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet; }
+GameEffects::RequirementState CollectionCountEquals::Test() { return CountMet() == m_Count ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet; }
 
 // Linux XP2 RVA 0x23393d0
 bool CollectionCountEquals::GetProgress(Int&, Int&) const { return false; }
 
 // Linux XP2 RVA 0x2339400
-bool CollectionCountGreaterThan::CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
-    count_ = Simulation::PlayerEffects::AsInt(args_.count_q8);
+bool CollectionCountGreaterThan::CollectionRequirement_OnInitialize(const RequirementParameters& params) {
+    m_Count = GameCore::FixedPoint::AsInt(ArgumentProcessor(params).GetNumericValue("Count", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2339490
-GameEffects::RequirementState CollectionCountGreaterThan::Test() { return CountMet() > count_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet; }
+GameEffects::RequirementState CollectionCountGreaterThan::Test() { return CountMet() > m_Count ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet; }
 
 // Linux XP2 RVA 0x2338c90
-std::string_view AlwaysMet::GetTypeName() { return "REQUIREMENT_ALWAYS_MET"; }
+const char* AlwaysMet::GetTypeName() { return "REQUIREMENT_ALWAYS_MET"; }
 
 // Linux XP2 RVA 0x233aa60
-std::string_view NeverMet::GetTypeName() { return "REQUIREMENT_NEVER_MET"; }
+const char* NeverMet::GetTypeName() { return "REQUIREMENT_NEVER_MET"; }
 
 // Linux XP2 RVA 0x2338d00
-std::string_view CollectionAllMet::GetTypeName() { return "REQUIREMENT_COLLECTION_ALL_MET"; }
+const char* CollectionAllMet::GetTypeName() { return "REQUIREMENT_COLLECTION_ALL_MET"; }
 
 // Linux XP2 RVA 0x2338f50
-std::string_view CollectionAnyMet::GetTypeName() { return "REQUIREMENT_COLLECTION_ANY_MET"; }
+const char* CollectionAnyMet::GetTypeName() { return "REQUIREMENT_COLLECTION_ANY_MET"; }
 
 // Linux XP2 RVA 0x2339110
-std::string_view CollectionCountAtLeast::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_ATLEAST"; }
+const char* CollectionCountAtLeast::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_ATLEAST"; }
 
 // Linux XP2 RVA 0x2339270
-std::string_view CollectionCountEquals::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_EQUALS"; }
+const char* CollectionCountEquals::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_EQUALS"; }
 
 // Linux XP2 RVA 0x23393e0
-std::string_view CollectionCountGreaterThan::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_GREATERTHAN"; }
+const char* CollectionCountGreaterThan::GetTypeName() { return "REQUIREMENT_COLLECTION_COUNT_GREATERTHAN"; }
 
 // Linux XP2 RVA 0x23911d0
 const char* RequirementSetIsMet::GetTypeName() { return "REQUIREMENT_REQUIREMENTSET_IS_MET"; }
@@ -324,24 +346,21 @@ bool RequirementSetIsMet::References(const Object& object) const {
 
 namespace Simulation::Requirements {
 
+using CollectionRequirements = NativeRequirements<
+    GameEffects::Requirements::AlwaysMet, GameEffects::Requirements::NeverMet,
+    GameEffects::Requirements::CollectionAllMet,
+    GameEffects::Requirements::CollectionAnyMet,
+    GameEffects::Requirements::CollectionCountAtLeast,
+    GameEffects::Requirements::CollectionCountEquals,
+    GameEffects::Requirements::CollectionCountGreaterThan>;
+
+void RegisterCollectionRequirements(GameEffects::RequirementLibrary& library) {
+    CollectionRequirements::Register(library);
+}
+
 bool CollectionRules::Register(std::uint32_t type, std::string_view name) {
-    GameEffects::RequirementSystem::Factory factory;
-    if (name == GameEffects::Requirements::AlwaysMet::GetTypeName())
-        factory.create = [] { return std::make_shared<GameEffects::Requirements::AlwaysMet>(); };
-    else if (name == GameEffects::Requirements::NeverMet::GetTypeName())
-        factory.create = [] { return std::make_shared<GameEffects::Requirements::NeverMet>(); };
-    else if (name == GameEffects::Requirements::CollectionAllMet::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CollectionAllMet>(*this); };
-    else if (name == GameEffects::Requirements::CollectionAnyMet::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CollectionAnyMet>(*this); };
-    else if (name == GameEffects::Requirements::CollectionCountAtLeast::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CollectionCountAtLeast>(*this); };
-    else if (name == GameEffects::Requirements::CollectionCountEquals::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CollectionCountEquals>(*this); };
-    else if (name == GameEffects::Requirements::CollectionCountGreaterThan::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::CollectionCountGreaterThan>(*this); };
-    else return false;
-    system.leaf_types[type] = std::move(factory);
+    if (!CollectionRequirements::Contains(type, name)) return false;
+    RegisterCollectionRequirements(system.library);
     return true;
 }
 
@@ -367,41 +386,11 @@ void CollectionAllMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x2430b00
 CollectionAllMet::~CollectionAllMet() = default;
 
-// XP2 pending 0x2451030
-void CollectionAllMet::Construct() {
-    /* XP2 assembly
-    0x2451030: push   rbx
-    0x2451031: mov    rbx,rdi
-    0x2451034: call   1f67b60 <GameEffects::Requirements::CollectionRequirement::CollectionRequirement()@plt>
-    0x2451039: mov    rax,QWORD PTR [rip+0x16c75e8]        # 3b18628 <vtable for GameEffects::Requirements::CollectionAllMet+0xdfb30>
-    0x2451040: add    rax,0x10
-    0x2451044: mov    QWORD PTR [rbx],rax
-    0x2451047: pop    rbx
-    0x2451048: ret
-    */
-    ::xp2::unimplemented(0x2451030);
-}
-
 // Linux XP2 RVA 0x2338f60
 void CollectionAnyMet::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2430b20
 CollectionAnyMet::~CollectionAnyMet() = default;
-
-// XP2 pending 0x24518d0
-void CollectionAnyMet::Construct() {
-    /* XP2 assembly
-    0x24518d0: push   rbx
-    0x24518d1: mov    rbx,rdi
-    0x24518d4: call   1f67b60 <GameEffects::Requirements::CollectionRequirement::CollectionRequirement()@plt>
-    0x24518d9: mov    rax,QWORD PTR [rip+0x16be5c8]        # 3b0fea8 <vtable for GameEffects::Requirements::CollectionAnyMet+0xd7280>
-    0x24518e0: add    rax,0x10
-    0x24518e4: mov    QWORD PTR [rbx],rax
-    0x24518e7: pop    rbx
-    0x24518e8: ret
-    */
-    ::xp2::unimplemented(0x24518d0);
-}
 
 // Linux XP2 RVA 0x2339120
 void CollectionCountAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -409,62 +398,17 @@ void CollectionCountAtLeast::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x2430b40
 CollectionCountAtLeast::~CollectionCountAtLeast() = default;
 
-// XP2 pending 0x24520d0
-void CollectionCountAtLeast::Construct() {
-    /* XP2 assembly
-    0x24520d0: push   rbx
-    0x24520d1: mov    rbx,rdi
-    0x24520d4: call   1f67b60 <GameEffects::Requirements::CollectionRequirement::CollectionRequirement()@plt>
-    0x24520d9: mov    rax,QWORD PTR [rip+0x16bd220]        # 3b0f300 <vtable for GameEffects::Requirements::CollectionCountAtLeast+0xd65e8>
-    0x24520e0: add    rax,0x10
-    0x24520e4: mov    QWORD PTR [rbx],rax
-    0x24520e7: pop    rbx
-    0x24520e8: ret
-    */
-    ::xp2::unimplemented(0x24520d0);
-}
-
 // Linux XP2 RVA 0x2339280
 void CollectionCountEquals::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2430b60
 CollectionCountEquals::~CollectionCountEquals() = default;
 
-// XP2 pending 0x24528d0
-void CollectionCountEquals::Construct() {
-    /* XP2 assembly
-    0x24528d0: push   rbx
-    0x24528d1: mov    rbx,rdi
-    0x24528d4: call   1f67b60 <GameEffects::Requirements::CollectionRequirement::CollectionRequirement()@plt>
-    0x24528d9: mov    rax,QWORD PTR [rip+0x16b6988]        # 3b09268 <vtable for GameEffects::Requirements::CollectionCountEquals+0xd0460>
-    0x24528e0: add    rax,0x10
-    0x24528e4: mov    QWORD PTR [rbx],rax
-    0x24528e7: pop    rbx
-    0x24528e8: ret
-    */
-    ::xp2::unimplemented(0x24528d0);
-}
-
 // Linux XP2 RVA 0x23393f0
 void CollectionCountGreaterThan::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x2430b80
 CollectionCountGreaterThan::~CollectionCountGreaterThan() = default;
-
-// XP2 pending 0x24530d0
-void CollectionCountGreaterThan::Construct() {
-    /* XP2 assembly
-    0x24530d0: push   rbx
-    0x24530d1: mov    rbx,rdi
-    0x24530d4: call   1f67b60 <GameEffects::Requirements::CollectionRequirement::CollectionRequirement()@plt>
-    0x24530d9: mov    rax,QWORD PTR [rip+0x16b6f98]        # 3b0a078 <vtable for GameEffects::Requirements::CollectionCountGreaterThan+0xd1180>
-    0x24530e0: add    rax,0x10
-    0x24530e4: mov    QWORD PTR [rbx],rax
-    0x24530e7: pop    rbx
-    0x24530e8: ret
-    */
-    ::xp2::unimplemented(0x24530d0);
-}
 
 // Linux XP2 RVA 0x2339540
 // Linux XP2 RVA 0x23f8980

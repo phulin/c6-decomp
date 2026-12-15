@@ -188,6 +188,7 @@ public:
     void Initialize();
     Simulation::Modifiers::UnitServices* units() const;
     ObjectPool& pool();
+    const std::vector<std::shared_ptr<Simulation::Modifiers::CollectionFactory>>& collectionFactories() const;
     const std::vector<Simulation::Modifiers::DynamicModifierType>& dynamicModifierTypes() const;
     Simulation::Diplomacy::DiplomacyEffectContext* diplomacy() const;
 

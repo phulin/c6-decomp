@@ -4,7 +4,7 @@ rva	implementation	test	status	limits
 0x2325c80	GameEffects::ArgumentFunction::Remove	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
 0x2325ce0	GameEffects::ArgumentFunction::GetFunctions	tests/GameEffects/ArgumentProcessor.cpp	implemented	Registration lifetime supplied by caller.
 0x2326200	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Reads arguments from RequirementParameters. Host functions require a concrete modifier object.
-0x2451050	GameEffects::Requirements::CollectionRequirement::CollectionRequirement	tests/GameEffects/Requirements/Collection.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
+0x2451050	GameEffects::Requirements::CollectionRequirement::CollectionRequirement	tests/GameEffects/Requirements/Collection.cpp	implemented	SimpleRequirement, two empty handles, empty set id, collection and items. Instance and collection id bind during initialization.
 0x2522d50	GameEffects::Requirements::PlayerHasCompletedProject::PlayerHasCompletedProject	tests/GameEffects/Requirements/Player.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x2543620	GameEffects::Requirements::PlotHasFallout::PlotHasFallout	tests/GameCore/Player/CleanupOrders.cpp	implemented	Query and event adapters are supplied. Subscriptions begin empty.
 0x254eea0	GameEffects::Requirements::RequirementSetIsMet::RequirementSetIsMet	tests/GameEffects/Requirements/Collection.cpp	implemented	Default construction leaves the nested set and state-change handle empty.

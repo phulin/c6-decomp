@@ -20,7 +20,6 @@ struct CityEventSignals {
     // A present interface may have lost its city. Only an absent interface allows fallback.
     std::function<std::optional<const GameCore::City::Instance*>(const Object&)> city;
     std::function<std::optional<std::pair<Int, Int>>(const Object&)> alliance{};
-    std::function<std::string(const Parameters&)> transfer_type{};
     std::function<bool(const Parameters&)> only_owners_city{};
 
     Signal<Int, const WorkerCityID*> liberated{}, razed{}, loyalty{};
@@ -28,13 +27,6 @@ struct CityEventSignals {
     void Forward(CityTransfer::Step, const GameCore::City::Instance&, Int player);
     void SetHasCityConvertedBy(Int owner, Int responsible, bool value, const WorkerCityID&);
     bool Register(GameEffects::RequirementSystem&, std::uint32_t, std::string_view);
-};
-
-struct CityHistoryRequirement : GameEffects::Requirements::ConstRequirement {
-    explicit CityHistoryRequirement(CityEventSignals& events);
-protected:
-    CityEventSignals& events_;
-    const GameCore::City::Instance* City() const;
 };
 
 struct CityEventRequirement : RelationRequirement {
@@ -48,27 +40,23 @@ protected:
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2434fe0
-struct CityOriginalOwner final : Simulation::Requirements::CityHistoryRequirement {
-    using Simulation::Requirements::CityHistoryRequirement::CityHistoryRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct CityOriginalOwner final : ConstRequirement {
+    CityOriginalOwner();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2505180
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2435000
-struct CityTransferTypeMatches final : Simulation::Requirements::CityHistoryRequirement {
-    using Simulation::Requirements::CityHistoryRequirement::CityHistoryRequirement;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+struct CityTransferTypeMatches final : ConstRequirement {
+    CityTransferTypeMatches();
+    static const char* GetTypeName();
+    bool OnInitialize(const RequirementParameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2505970
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x2379e90

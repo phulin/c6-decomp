@@ -8,6 +8,10 @@
 
 namespace GameEffects::Objects {
 
+const Simulation::Congress::EmergencyStore& Emergency::emergencies() const {
+    return store;
+}
+
 // Linux XP2 RVA 0x23eaba0
 Emergency::Emergency(Simulation::Modifiers::Events::Objects& objects, const Simulation::Congress::EmergencyStore& store,
                     GameCore::City::CManager cities, Simulation::Congress::EmergencyStore::Key key)

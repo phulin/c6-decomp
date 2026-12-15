@@ -9,7 +9,7 @@ namespace GameEffects::Requirements {
 struct AlwaysMet final : ConstRequirement {
     AlwaysMet();
     ~AlwaysMet() override;
-    static std::string_view GetTypeName();
+    static const char* GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
@@ -19,7 +19,7 @@ public:
 struct NeverMet final : ConstRequirement {
     NeverMet();
     ~NeverMet() override;
-    static std::string_view GetTypeName();
+    static const char* GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
@@ -30,16 +30,8 @@ public:
 
 namespace Simulation::Requirements {
 
-struct CollectionArguments {
-    std::string collection_type{}, requirement_set{};
-    std::int32_t minimum_count_q8 = 0, count_q8 = 0;
-};
-
 struct CollectionRules {
     GameEffects::RequirementSystem& system;
-    std::vector<Modifiers::CollectionFactory> factories{};
-    std::function<CollectionArguments(const Parameters&)> arguments{};
-    std::function<Modifiers::Object(const Object&)> object{};
     bool Register(std::uint32_t type, std::string_view name);
 };
 
@@ -70,10 +62,10 @@ public:
         Simulation::Modifiers::Set set;
         GameCore::Message::Handle handle;
     };
-    explicit CollectionRequirement(Simulation::Requirements::CollectionRules& rules);
+    CollectionRequirement();
     ~CollectionRequirement() override;
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-    virtual bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&);
+    bool OnInitialize(const RequirementParameters&) override;
+    virtual bool CollectionRequirement_OnInitialize(const RequirementParameters&);
     void UpdateRequirements();
     void OnCollectionUpdated();
     void OnRequirementStateChanged();
@@ -82,10 +74,11 @@ public:
     bool References(const Object&) const override;
 private:
     GameCore::Message::Handle changed_, membership_;
-    Simulation::Requirements::CollectionRules& rules_;
+    GameEffects::Instance* m_GameEffects;
+    CollectionTypeId m_CollectionId;
+    RequirementSetId m_RequirementSetId;
 protected:
     using Int = std::int32_t;
-    Simulation::Requirements::CollectionArguments args_{};
     Int CountMet() const;
 private:
     std::shared_ptr<GameEffects::Collections::SimpleCollection> collection_{};
@@ -94,78 +87,68 @@ private:
 };
 
 struct CollectionAllMet final : CollectionRequirement {
-    using CollectionRequirement::CollectionRequirement;
+    CollectionAllMet();
     ~CollectionAllMet() override;
-    static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    static const char* GetTypeName();
+    bool CollectionRequirement_OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
     bool GetProgress(Int&, Int&) const override;
 private:
-    std::uint32_t minimum_ = 0;
+    unsigned int m_MinimumCount;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2451030
-    static void Construct();
 };
 
 struct CollectionAnyMet final : CollectionRequirement {
-    using CollectionRequirement::CollectionRequirement;
+    CollectionAnyMet();
     ~CollectionAnyMet() override;
-    static std::string_view GetTypeName();
+    static const char* GetTypeName();
     GameEffects::RequirementState Test() override;
     bool GetProgress(Int&, Int&) const override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24518d0
-    static void Construct();
 };
 
 struct CollectionCountAtLeast final : CollectionRequirement {
-    using CollectionRequirement::CollectionRequirement;
+    CollectionCountAtLeast();
     ~CollectionCountAtLeast() override;
-    static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    static const char* GetTypeName();
+    bool CollectionRequirement_OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 private:
-    Int count_ = 0;
+    int m_Count;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24520d0
-    static void Construct();
 };
 
 struct CollectionCountEquals final : CollectionRequirement {
-    using CollectionRequirement::CollectionRequirement;
+    CollectionCountEquals();
     ~CollectionCountEquals() override;
-    static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    static const char* GetTypeName();
+    bool CollectionRequirement_OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
     bool GetProgress(Int&, Int&) const override;
 private:
-    Int count_ = 0;
+    int m_Count;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24528d0
-    static void Construct();
 };
 
 struct CollectionCountGreaterThan final : CollectionRequirement {
-    using CollectionRequirement::CollectionRequirement;
+    CollectionCountGreaterThan();
     ~CollectionCountGreaterThan() override;
-    static std::string_view GetTypeName();
-    bool CollectionRequirement_OnInitialize(const Simulation::Requirements::Parameters&) override;
+    static const char* GetTypeName();
+    bool CollectionRequirement_OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
 private:
-    Int count_ = 0;
+    int m_Count;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24530d0
-    static void Construct();
 };
 
 } // namespace GameEffects::Requirements

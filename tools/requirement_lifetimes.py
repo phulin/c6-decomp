@@ -171,7 +171,7 @@ def check_collection(body, owner, code, target):
             "1f040a0 1e8e0d0 1f26280 1fb9748 1fb9748 1efe340".split(), "collection cleanup")
     calls = [l.split("PLT32 ")[1] for _, l in code[symbol(target, "D2")] if "PLT32 " in l]
     require(len(calls) >= 7 and all(key in call for key, call in zip(
-        ["Disconnect", "Item", "SimpleCollection", "CollectionArguments", "HandleD1", "HandleD1",
+        ["Disconnect", "Item", "SimpleCollection", "basic_string", "HandleD1", "HandleD1",
          "SimpleRequirementD2"], calls)), str(calls))
     disconnect = code[symbol(target, "D2")[:-4] + "10DisconnectEv"]
     calls = [l.split("PLT32 ")[1] for _, l in disconnect if "PLT32 " in l]

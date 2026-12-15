@@ -1,5 +1,9 @@
 #include "RequirementFixture.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "ConstructionFixture.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Requirements/CityEvent.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -67,10 +71,24 @@ struct Fixture {
     }
 
     template<class T> void registration(std::string_view name) {
-        GameEffects::RequirementSystem system;
-        check(name == T::GetTypeName() && events.Register(system, 9, name), "leaf name");
-        auto leaf = system.leaf_types.at(9).create();
-        check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "registered leaf type");
+        GameEffects::ObjectPool pool;
+        GameEffects::Instance effects{pool};
+        auto& system = effects.GetRequirementSystem();
+        const auto type = GameCore::Utilities::MakeHash(std::string(name).c_str());
+        check(name == T::GetTypeName() && events.Register(system, type, name), "leaf name");
+        if constexpr (std::is_default_constructible_v<T>) {
+            Test::CheckFreshRequirement(T{});
+            auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(std::string(name), type);
+            system.AddRequirementDefinition(def);
+            auto context = std::make_shared<GameEffects::Objects::ModifierObject>(0);
+            auto subject = std::make_shared<GameEffects::Objects::ModifierObject>(1);
+            auto leaf = system.GetRequirement(context, subject, def->id);
+            check(std::dynamic_pointer_cast<T>(leaf) && leaf->GetState() == GameEffects::NeverMet &&
+                  leaf == system.GetRequirement(context, subject, def->id), "cached city history");
+        } else {
+            auto leaf = system.leaf_types.at(type).create();
+            check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "registered event type");
+        }
     }
 };
 
@@ -93,27 +111,34 @@ void registration() {
 }
 
 void test_history() {
-    Fixture f;
-    GameEffects::Requirements::CityOriginalOwner original(f.events);
-    GameEffects::Requirements::CityTransferTypeMatches matches(f.events);
-    f.events.transfer_type = [](const Parameters&) { return "TRANSFER_TEST"; };
-    f.home.identity.original_owner = 0;
-    f.abroad.identity.original_owner = 0;
-    f.home.transfer = GameCore::Utilities::MakeHash("TRANSFER_TEST");
-    check(original.Initialize(f.params) && matches.Initialize(f.params) &&
+    Test::ConstructionFixture f;
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    def->arguments.emplace_back("TransferType", "TRANSFER_TEST");
+    f.game.player_to_index[0] = f.game.players[0].id = 0;
+    f.game.turn_state(0).valid = true;
+    auto& abroad = f.cities.players[0].cities.try_emplace(43, WorkerCityID{0, 43}, f.grants.State(0).religion).first->second;
+    abroad.identity.original_owner = 1;
+    f.city.identity.original_owner = 0;
+    f.city.transfer = GameCore::Utilities::MakeHash("TRANSFER_TEST");
+    GameEffects::RequirementParameters params{effects, def, objects.MakeObject(&f.city), objects.MakeObject(&abroad)};
+    GameEffects::Requirements::CityOriginalOwner original;
+    GameEffects::Requirements::CityTransferTypeMatches matches;
+    check(original.Initialize(params) && matches.Initialize(params) &&
           original.Test() == GameEffects::RequirementState::NeverMet && matches.Test() == GameEffects::RequirementState::NeverMet, "subject takes precedence");
-    f.params.subject = std::make_shared<ModifierObject>(2);
-    check(original.Initialize(f.params) && matches.Initialize(f.params) &&
+    f.cities.players[0].cities.erase(43);
+    check(original.Initialize(params) && matches.Initialize(params) &&
           !original.IsMet() && !matches.IsMet(), "stale city blocks fallback");
-    f.params.subject.reset();
-    check(original.Initialize(f.params) && matches.Initialize(f.params) &&
+    params.Subject = std::make_shared<GameEffects::Objects::ModifierObject>(3);
+    check(original.Initialize(params) && matches.Initialize(params) &&
           original.Test() == GameEffects::RequirementState::AlwaysMet && matches.Test() == GameEffects::RequirementState::AlwaysMet, "context fallback");
-    f.home.key.owner = -1;
+    f.city.key.owner = -1;
     check(original.IsMet() && matches.IsMet(), "frozen state");
-    check(original.Initialize(f.params) && matches.Initialize(f.params) &&
+    check(original.Initialize(params) && matches.Initialize(params) &&
           !original.IsMet() && !matches.IsMet(), "invalid owner");
-    f.params.context.reset();
-    check(original.Initialize(f.params) && !original.IsMet(), "missing interfaces");
+    params.Context.reset();
+    check(original.Initialize(params) && !original.IsMet(), "missing interfaces");
 }
 
 void occupation() {
@@ -304,7 +329,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2505180 CityOriginalOwner::CityOriginalOwner
-
-// XP2 test 0x2505970 CityTransferTypeMatches::CityTransferTypeMatches

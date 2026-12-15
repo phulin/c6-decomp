@@ -1,5 +1,9 @@
 #include "GameEffects/Requirements/PlayerEraAtLeast.hpp"
-#include "RequirementFixture.hpp"
+#include "RegisteredRequirement.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Leader.hpp"
+#include "GameCore/Definition/Trait.hpp"
+#include "GameCore/Definition/Repository.hpp"
 #include "GameEffects/Requirements/Game.hpp"
 
 #include "GameCore/Game/Eras.hpp"
@@ -39,15 +43,25 @@ struct Fixture : Test::ConstructionFixture {
         &techs, &culture, &config, [&](const Object& o) {
             return (o == params.context ? context_game : subject_game) ? &eras : nullptr;
         }};
-    GameConditions data{queries, eras, yields};
-    PlotYield::Player other_player;
+    GameConditions data{queries, eras};
+    Modifiers::Events::Objects objects{cities, yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> definition =
+        std::make_shared<GameEffects::SimpleRequirementDefinition>();
+
+    GameEffects::RequirementParameters native() {
+        return {effects, definition, objects.MakeObject(&game.players[0]), objects.MakeObject(&game.players[1])};
+    }
 
     Fixture() {
         data.climate_level = [] { return 0; };
         game.players[0].id = 0;
         game.players[1].id = 1;
         game.lists.majors = {0, 1};
-        yields.players.slots[1] = {1, &other_player};
+        for (int id : {0, 1}) {
+            game.player_to_index[id] = id;
+            game.turn_state(id).valid = true;
+        }
         people.eras = {{1, 0}, {0, 0}, {2, 0}, {1, 0}};
         config.eras = {{100, 1}, {101, 0}, {102, 2}, {103, 1}};
         data.arguments = [&](const Parameters&) { return args; };
@@ -55,10 +69,7 @@ struct Fixture : Test::ConstructionFixture {
     }
 
     template<class T> void registration(std::string_view name) {
-        GameEffects::RequirementSystem system;
-        check(name == T::GetTypeName() && data.Register(system, 17, name), "registered name");
-        auto leaf = system.leaf_types.at(17).create();
-        check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "typed factory");
+        Test::CheckRegistration<T>(*this, name);
     }
 };
 
@@ -158,60 +169,96 @@ void era_thresholds() {
     check(most.IsMet() && equal.IsMet() && least.IsMet(), "signal rechecks live era");
 }
 
+struct Catalog {
+    GameCore::Context::Instance* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    std::unique_ptr<Test::DefinitionContext> context;
+    explicit Catalog(Fixture& f) : context(std::make_unique<Test::DefinitionContext>(f.game)) {
+        context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    }
+    ~Catalog() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+
+    GameCore::Definition::Leader& leader(const char* name, const char* sex) {
+        auto row = std::make_unique<GameCore::Definition::Leader>();
+        row->SetLeaderType(name);
+        row->SetSex(sex);
+        auto& result = *row;
+        const_cast<GameCore::Definition::LeaderCollection&>(GameCore::Definitions::GetLeaderDefinitions())
+            .push_back(std::move(row));
+        return result;
+    }
+};
+
 void levels() {
     Fixture f;
-    GameEffects::Requirements::CivilizationLevel level(f.data);
-    GameEffects::Requirements::PlayerIsSameSex same(f.data);
+    Catalog catalog(f);
+    GameEffects::Requirements::CivilizationLevel level;
+    GameEffects::Requirements::PlayerIsSameSex same;
+    auto params = f.native();
     f.config.slots[0].level = GameCore::Utilities::MakeHash("ONE");
     f.config.slots[1].level = GameCore::Utilities::MakeHash("TWO");
-    check(level.Initialize(f.params) && level.Test() == GameEffects::RequirementState::AlwaysMet, "empty hashes are wildcards");
-    f.args.owner_level = "ONE";
-    f.args.opponent_level = "TWO";
-    check(level.Initialize(f.params) && level.IsMet(), "ordered levels");
-    f.args.owner_level = "TWO";
-    check(level.Initialize(f.params) && level.GetState() == GameEffects::RequirementState::NeverMet, "owner mismatch");
-    f.args.owner_level.clear();
-    f.args.opponent_level = "ONE";
-    check(level.Initialize(f.params) && level.GetState() == GameEffects::RequirementState::NeverMet, "opponent mismatch");
-    f.config.slots[0].leader = 100;
-    f.config.slots[1].leader = 200;
-    f.data.leader_sex[100] = "Female";
-    check(same.Initialize(f.params) && same.Test() == GameEffects::RequirementState::NeverMet, "missing leader");
-    f.data.leader_sex[200] = "female";
-    check(same.Test() == GameEffects::RequirementState::NeverMet, "case-sensitive sex string");
-    f.data.leader_sex[200] = "Female";
-    check(same.Test() == GameEffects::RequirementState::AlwaysMet, "same leader field");
-    f.params.context.reset();
-    check(same.Initialize(f.params) && same.Test() == GameEffects::RequirementState::NeverMet, "missing player");
+    check(level.Initialize(params) && level.Test() == GameEffects::AlwaysMet, "empty hashes are wildcards");
+    f.definition->arguments = {{"OwnerCivLevel", "ONE"}, {"OpponentCivLevel", "TWO"}};
+    check(level.Initialize(params) && level.IsMet(), "ordered levels");
+    Test::Argument(*f.definition, "OwnerCivLevel") = "TWO";
+    check(level.Initialize(params) && level.GetState() == GameEffects::NeverMet, "owner mismatch");
+    Test::Argument(*f.definition, "OwnerCivLevel").clear();
+    Test::Argument(*f.definition, "OpponentCivLevel") = "ONE";
+    check(level.Initialize(params) && level.GetState() == GameEffects::NeverMet, "opponent mismatch");
+    f.config.slots[0].leader = catalog.leader("LEADER_A", "Female").GetTypeHash();
+    f.config.slots[1].leader = GameCore::Utilities::MakeHash("LEADER_B");
+    check(same.Initialize(params) && same.Test() == GameEffects::NeverMet, "missing leader");
+    auto& second = catalog.leader("LEADER_B", "female");
+    check(same.Test() == GameEffects::NeverMet, "case-sensitive sex string");
+    second.SetSex("Female");
+    check(same.Test() == GameEffects::AlwaysMet, "same leader field");
+    params.Context.reset();
+    check(same.Initialize(params) && same.Test() == GameEffects::NeverMet, "missing player");
 }
 
 void traits() {
     Fixture f;
-    GameEffects::Requirements::GameHasCivilizationOrLeaderTrait game(f.data);
-    GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait player(f.data);
-    f.args.trait = "TRAIT_FOUNDER";
-    f.data.trait_indices[GameCore::Utilities::MakeHash(f.args.trait.c_str())] = 7;
-    f.other_player.civilization_traits = std::vector<int>{7};
-    check(game.Initialize(f.params) && player.Initialize(f.params) && game.Test() == GameEffects::RequirementState::Met &&
-          player.Test() == GameEffects::RequirementState::NotMet, "player path discards a positive civilization lookup");
-    f.other_player.civilization_traits.reset();
-    f.other_player.leader_traits = std::vector<int>{2, 7};
-    check(game.Test() == GameEffects::RequirementState::Met && player.Test() == GameEffects::RequirementState::NotMet, "leader-only match");
+    Catalog catalog(f);
+    using namespace GameCore::Definition;
+    GameEffects::Requirements::GameHasCivilizationOrLeaderTrait game;
+    GameEffects::Requirements::PlayerHasCivilizationOrLeaderTrait player;
+    f.definition->arguments.emplace_back("TraitType", "TRAIT_CIVILIZATION_FOUNDER");
+    auto row = std::make_unique<Trait>();
+    row->SetTraitType("TRAIT_CIVILIZATION_FOUNDER");
+    const auto* trait = row.get();
+    auto& traits = const_cast<TraitCollection&>(GameCore::Definitions::GetTraitDefinitions());
+    traits.push_back(std::move(row));
+    auto civ = std::make_unique<Civilization>();
+    civ->SetCivilizationType("CIV_TWO");
+    auto& second = *civ;
+    f.config.slots[1].civilization = civ->GetTypeHash();
+    f.config.slots[0].civilization = GameCore::Utilities::MakeHash("CIV_ONE");
+    f.config.slots[0].leader = GameCore::Utilities::MakeHash("LEADER_A");
+    auto& leader = catalog.leader("LEADER_B", "Female");
+    f.config.slots[1].leader = leader.GetTypeHash();
+    second.m_TraitCollection.push_back(trait);
+    const_cast<CivilizationCollection&>(GameCore::Definitions::GetCivilizationDefinitions()).push_back(std::move(civ));
+    check(game.Initialize(f.native()) && player.Initialize(f.native()) && game.Test() == GameEffects::Met &&
+          player.Test() == GameEffects::NotMet, "player path discards a positive civilization lookup");
+    std::weak_ptr<GameEffects::SimpleRequirementDefinition> retained = f.definition;
+    f.definition.reset();
+    second.SetTraitCollection({});
+    leader.m_TraitCollection.push_back(trait);
+    check(!retained.expired() && game.Test() == GameEffects::Met && player.Test() == GameEffects::NotMet,
+          "retained trait argument and leader-only match");
     f.game.lists.majors = {0};
-    check(game.Test() == GameEffects::RequirementState::NotMet, "only living majors");
-    f.viewer.civilization_traits = std::vector<int>{7};
-    f.subject_game = false;
-    check(game.Test() == GameEffects::RequirementState::NotMet, "missing game interface");
-    f.subject_game = true;
-    f.data.trait_indices.clear();
-    check(game.Test() == GameEffects::RequirementState::NotMet, "unknown trait definition");
+    check(game.Test() == GameEffects::NotMet, "only living majors");
+    f.game.lists.majors = {1};
+    leader.SetTraitCollection({});
+    traits.clear();
+    check(game.Test() == GameEffects::NotMet, "unknown trait definition");
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    check(game.Initialize({f.effects, def, {}, {}}) && game.Test() == GameEffects::NotMet, "missing game interface");
+    check(player.Initialize({f.effects, def, {}, {}}) && retained.expired(), "rebind releases old trait text");
 }
 
 void feature() {
     Fixture f;
-    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
-    auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
-    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Catalog catalog(f);
     auto feature = std::make_unique<GameCore::Definition::Feature>();
     feature->SetFeatureType("FEATURE_DEAD_SEA");
     feature->SetCollectionIndex(1);
@@ -222,15 +269,13 @@ void feature() {
     GameCore::Map::Terrain::Builder terrain{harvest, f.world};
     GameCore::Map::Instance map{f.map, terrain};
     f.game.map_instance = &map;
-    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
-    GameEffects::Instance effects{objects.pool};
-    auto subject = std::make_shared<GameEffects::Objects::Game>(objects, 0, 0);
+    auto subject = std::make_shared<GameEffects::Objects::Game>(f.objects, 0, 0);
     using Leaf = GameEffects::Requirements::MapHasFeature;
     const auto type = GameCore::Utilities::MakeHash("REQUIREMENT_MAP_HAS_FEATURE");
     auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>("has sea", type);
     def->arguments = {{"FeatureType", "FEATURE_DEAD_SEA"}};
-    GameEffects::RequirementParameters params{effects, def, subject, subject};
-    auto* factory = effects.GetRequirementSystem().library.GetRequirementFactoryByType(type);
+    GameEffects::RequirementParameters params{f.effects, def, subject, subject};
+    auto* factory = f.effects.GetRequirementSystem().library.GetRequirementFactoryByType(type);
     check(factory != nullptr, "map feature factory");
     auto leaf = std::dynamic_pointer_cast<Leaf>(factory->Create(params));
     check(leaf && leaf->GetState() == GameEffects::RequirementState::NeverMet, "feature missing");
@@ -242,7 +287,6 @@ void feature() {
     params.Subject = subject;
     def->arguments.clear();
     check(leaf->Initialize(params) && !leaf->IsMet(), "missing definition cannot match empty plot");
-    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void player_era() {
@@ -304,11 +348,5 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2506140 CivilizationLevel::CivilizationLevel
 
 // XP2 test 0x23b5570 GameHasCivilizationOrLeaderTrait::PushTextArguments
-// XP2 test 0x25b3d50 GameHasCivilizationOrLeaderTrait::GameHasCivilizationOrLeaderTrait
-
-// XP2 test 0x25210d0 PlayerHasCivilizationOrLeaderTrait::PlayerHasCivilizationOrLeaderTrait
-
-// XP2 test 0x25cb650 PlayerIsSameSex::PlayerIsSameSex

@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
 0x23778d0	GameEffects::Requirements::CityOriginalOwner::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
-0x23778f0	GameEffects::Requirements::CityOriginalOwner::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp history	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x23778f0	GameEffects::Requirements::CityOriginalOwner::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp history	implemented	Subject city interface takes precedence. Only a missing interface permits context fallback.
 0x23779b0	GameEffects::Requirements::CityTransferTypeMatches::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
-0x2377a20	GameEffects::Requirements::CityTransferTypeMatches::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp history	implemented	Caller supplies interfaces, arguments and event dispatch.
+0x2377a20	GameEffects::Requirements::CityTransferTypeMatches::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp history	implemented	TransferType from the retained definition. Stale subject city blocks fallback.
 0x2379dc0	GameEffects::Requirements::FriendlyCityOccupied::GetTypeName	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	-
 0x2379de0	GameEffects::Requirements::FriendlyCityOccupied::OnInitialize	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	Caller supplies interfaces, arguments and event dispatch.
 0x2379f10	GameEffects::Requirements::FriendlyCityOccupied::Test	tests/GameEffects/Requirements/CityEvent.cpp occupation	implemented	-
@@ -40,4 +40,6 @@ rva	implementation	test	status	limits
 0x2410f80	GameEffects::Requirements::CityOwnerAllyIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	-
 0x2411060	GameEffects::Requirements::CityOwnerAllyIsAtWar::OnInitialize lambda OnWar	tests/GameEffects/Requirements/CityEvent.cpp alliances	implemented	-
 0x2411140	GameEffects::Requirements::CityRazed::OnInitialize lambda OnCityRazed	tests/GameEffects/Requirements/CityEvent.cpp decisions	implemented	-
+0x2505180	GameEffects::Requirements::CityOriginalOwner::CityOriginalOwner	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	Factory 0x2504c00 calls allocate_shared at 0x2504eb0 (zeroed 136-byte XP2 object at +0x18), then ConstRequirement::Initialize. Default constructor calls ConstRequirement and installs leaf vtable +16 only. Host layout differs.
+0x2505970	GameEffects::Requirements::CityTransferTypeMatches::CityTransferTypeMatches	tests/GameEffects/Requirements/CityEvent.cpp registration	implemented	Factory 0x25053e0 calls allocate_shared at 0x2505690 (zeroed 136-byte XP2 object at +0x18), then ConstRequirement::Initialize. Default constructor calls ConstRequirement and installs leaf vtable +16 only. Host layout differs.
 0x2aabe60	Simulation::Requirements::CityEventSignals::SetHasCityConvertedBy	tests/GameEffects/Requirements/CityEvent.cpp conversion	implemented	Caller supplies the live city and both players.

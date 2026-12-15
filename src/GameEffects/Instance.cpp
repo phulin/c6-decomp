@@ -133,6 +133,10 @@ PlotYields& Instance::GetPlotYields() { return *plots_; }
 // Linux XP2 RVA 0x23292d0
 const PlotYields& Instance::GetPlotYields() const { return *plots_; }
 
+const std::vector<std::shared_ptr<Simulation::Modifiers::CollectionFactory>>& Instance::collectionFactories() const {
+    return bindings_.modifiers.collections;
+}
+
 // Linux XP2 RVA 0x2328d60
 void DatabaseUtility::Initialize() {
     auto* db = Simulation::Modifiers::GameplayDatabase();
@@ -207,6 +211,10 @@ void Instance::Initialize() {
     registerRequirement.operator()<Requirements::PlayerIsSameSecretSociety>();
     Simulation::Requirements::RegisterCombatRequirements(requirements_.library);
     Simulation::Requirements::RegisterUnitRequirements(requirements_.library);
+    Simulation::Requirements::RegisterCityHistoryRequirements(requirements_.library);
+    Simulation::Requirements::RegisterCollectionRequirements(requirements_.library);
+    Simulation::Requirements::RegisterGameRequirements(requirements_.library);
+    Simulation::Requirements::RegisterTradeRequirements(requirements_.library);
     Simulation::Requirements::NativeRequirements<Requirements::MapHasFeature>::Register(requirements_.library);
     Simulation::Requirements::NativeRequirements<Requirements::RequirementSetIsMet,
         Requirements::PlayerHasAtLeastNumMilitaryUnits,

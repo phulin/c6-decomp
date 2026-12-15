@@ -9,6 +9,10 @@ namespace Simulation::Requirements {
 
 void RegisterCombatRequirements(GameEffects::RequirementLibrary&);
 void RegisterUnitRequirements(GameEffects::RequirementLibrary&);
+void RegisterCityHistoryRequirements(GameEffects::RequirementLibrary&);
+void RegisterCollectionRequirements(GameEffects::RequirementLibrary&);
+void RegisterGameRequirements(GameEffects::RequirementLibrary&);
+void RegisterTradeRequirements(GameEffects::RequirementLibrary&);
 
 template<class... Leaves>
 struct NativeRequirements {

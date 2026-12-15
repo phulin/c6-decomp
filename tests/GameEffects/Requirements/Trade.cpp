@@ -1,3 +1,11 @@
+#include "ConstructionFixture.hpp"
+#include "RequirementFixture.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Objects/Alliance.hpp"
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameEffects/Objects/PotentialTradeRoute.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/Requirements/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -22,15 +30,12 @@ struct Fixture {
     GameCore::Trade::Manager game{map};
     RouteSignals signals;
     GameCore::Trade::Route route{};
-    GameCore::Emergency::Instance emergency{};
     std::optional<RouteQueries::Alliance> pair{{1, 0}};
     mods::Object context = std::make_shared<GameEffects::Objects::ModifierObject>(1);
     mods::Object subject = std::make_shared<GameEffects::Objects::ModifierObject>(2);
     req::Parameters args{std::make_shared<GameEffects::SimpleRequirementDefinition>(), context, subject};
     RouteQueries query{game, signals,
         [&](auto obj) { return obj == context ? pair : std::nullopt; },
-        [&](auto obj) { return obj == context ? &emergency : nullptr; },
-        [&](auto obj) { return obj == subject ? &route : nullptr; },
         [&](auto obj) { return obj == subject ? &game.cities.front() : nullptr; }};
 
     Fixture() {
@@ -46,47 +51,77 @@ struct Fixture {
         game.base_range = 4;
         route.origin = home;
         route.destination = other;
-        emergency.target = 1;
-        emergency.members = {0, 2};
+    }
+};
+
+struct RouteFixture : Fixture {
+    Simulation::Test::ConstructionFixture world;
+    GameCore::Map::Player::Visibility::Manager sight{world.game};
+    Simulation::Harvest::World harvest{world.builder, sight};
+    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
+    GameCore::Map::Instance live{world.map, terrain};
+    mods::Events::Objects objects{world.cities, world.yields, {}};
+    Simulation::Congress::EmergencyStore store;
+    GameEffects::Instance effects{objects.pool};
+    mods::Object alliance = std::make_shared<GameEffects::Objects::Alliance>(
+        objects, mods::Collections::AllianceReference{1, 0, 4});
+    mods::Object event = std::make_shared<GameEffects::Objects::Emergency>(
+        objects, store, GameCore::City::CManager{live}, Simulation::Congress::EmergencyStore::Key{1, 7, 5});
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> def =
+        std::make_shared<GameEffects::SimpleRequirementDefinition>();
+
+    RouteFixture() {
+        for (int id : {0, 1}) {
+            world.game.player_to_index[id] = world.game.players[id].id = id;
+            world.game.turn_state(id).valid = true;
+        }
+        world.config.slots[1].level = Simulation::Religion::minor_level;
+        store.entries.emplace_back(1, 7, 5).members = {0, 2};
+    }
+    mods::Object preview(CityID from, CityID to) {
+        return std::make_shared<GameEffects::Objects::PotentialTradeRoute>(objects, game, from, to);
     }
 };
 
 void constants() {
-    Fixture f;
-    GameEffects::Requirements::TradeRouteBetweenAllianceMembers alliance{f.query};
-    GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget target{f.query};
-    GameEffects::Requirements::TradeRouteBetweenEmergencyMembers members{f.query};
-    GameEffects::Requirements::TradeRouteDestinationIsCityState minor{f.query};
-    check(alliance.OnInitialize(f.args) && alliance.Test() == GameEffects::RequirementState::AlwaysMet &&
-          target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::AlwaysMet &&
-          members.OnInitialize(f.args) && members.Test() == GameEffects::RequirementState::NeverMet &&
-          minor.OnInitialize(f.args) && minor.Test() == GameEffects::RequirementState::AlwaysMet, "member and target");
+    RouteFixture f;
+    GameEffects::Requirements::TradeRouteBetweenAllianceMembers alliance;
+    GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget target;
+    GameEffects::Requirements::TradeRouteBetweenEmergencyMembers members;
+    GameEffects::Requirements::TradeRouteDestinationIsCityState minor;
+    GameEffects::RequirementParameters args{f.effects, f.def, f.event, f.preview(home, other)};
+    auto evaluate = [&](bool allies, bool involves_target, bool both_members, bool city_state) {
+        args.Context = f.alliance;
+        check(alliance.Initialize(args) && alliance.IsMet() == allies, "alliance endpoints");
+        args.Context = f.event;
+        check(target.Initialize(args) && target.IsMet() == involves_target, "target endpoint");
+        check(members.Initialize(args) && members.IsMet() == both_members, "non-target members");
+        check(minor.Initialize(args) && minor.IsMet() == city_state, "minor destination");
+    };
+    evaluate(true, true, false, true);
     auto inverse = std::make_shared<GameEffects::SimpleRequirementDefinition>();
     inverse->inverse = true;
-    req::Leaf captured = std::make_shared<GameEffects::Requirements::TradeRouteDestinationIsCityState>(f.query);
-    check(captured->Initialize({inverse, f.context, f.subject}) && !captured->IsActive() &&
-          captured->GetState() == GameEffects::RequirementState::NeverMet, "constant route evaluated with inversion");
-    std::swap(f.route.origin, f.route.destination);
-    check(captured->GetState() == GameEffects::RequirementState::NeverMet && captured->Initialize({inverse, f.context, f.subject}) &&
-          captured->GetState() == GameEffects::RequirementState::AlwaysMet, "registry holds result until reinitialized");
-    check(minor.Test() == GameEffects::RequirementState::AlwaysMet && minor.OnInitialize(f.args) && minor.Test() == GameEffects::RequirementState::NeverMet,
-          "destination snapshot only taken on initialization");
-    check(alliance.OnInitialize(f.args) && alliance.Test() == GameEffects::RequirementState::AlwaysMet &&
-          target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::AlwaysMet, "reverse direction");
-    f.route.origin = third;
-    check(members.OnInitialize(f.args) && members.Test() == GameEffects::RequirementState::AlwaysMet &&
-          target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::NeverMet &&
-          alliance.OnInitialize(f.args) && alliance.Test() == GameEffects::RequirementState::NeverMet, "members excluding target");
-    f.route.destination = {2, 6};
-    check(members.OnInitialize(f.args) && members.Test() == GameEffects::RequirementState::NeverMet &&
-          minor.OnInitialize(f.args) && minor.Test() == GameEffects::RequirementState::NeverMet, "domestic and missing player");
-    f.route.origin = {3, 7};
-    f.route.destination = other;
-    check(target.OnInitialize(f.args) && target.Test() == GameEffects::RequirementState::NeverMet, "nonparticipant");
-    check(alliance.OnInitialize({}) && alliance.Test() == GameEffects::RequirementState::NeverMet &&
-          members.OnInitialize({}) && members.Test() == GameEffects::RequirementState::NeverMet &&
-          target.OnInitialize({}) && target.Test() == GameEffects::RequirementState::NeverMet &&
-          minor.OnInitialize({}) && minor.Test() == GameEffects::RequirementState::NeverMet, "missing interfaces");
+    req::Leaf captured = std::make_shared<GameEffects::Requirements::TradeRouteDestinationIsCityState>();
+    check(captured->Initialize({f.effects, inverse, f.event, args.Subject}) && !captured->IsActive() &&
+          captured->GetState() == GameEffects::NeverMet, "constant route evaluated with inversion");
+    args.Subject = f.preview(other, home);
+    check(captured->GetState() == GameEffects::NeverMet &&
+          captured->Initialize({f.effects, inverse, f.event, args.Subject}) &&
+          captured->GetState() == GameEffects::AlwaysMet, "snapshot changes only on reinitialization");
+    evaluate(true, true, false, false);
+    args.Subject = f.preview(third, home);
+    evaluate(false, false, true, false);
+    args.Subject = f.preview(third, {2, 6});
+    evaluate(false, false, false, false);
+    args.Subject = f.preview({3, 7}, other);
+    evaluate(false, false, false, true);
+    f.store.entries.clear();
+    args.Subject = f.preview(home, other);
+    evaluate(true, false, false, true);
+    args.Context.reset();
+    args.Subject.reset();
+    check(alliance.Initialize(args) && !alliance.IsMet() && members.Initialize(args) && !members.IsMet() &&
+          target.Initialize(args) && !target.IsMet() && minor.Initialize(args) && !minor.IsMet(), "missing interfaces");
 }
 
 void alliance_city() {
@@ -124,24 +159,38 @@ void alliance_city() {
 }
 
 void registration() {
-    Fixture f;
-    GameEffects::RequirementSystem registry;
-    std::uint32_t type = 1;
-    for (const auto name : {GameEffects::Requirements::AllianceCityHasRouteBetweenAllies::GetTypeName(),
-                            GameEffects::Requirements::TradeRouteBetweenAllianceMembers::GetTypeName(),
-                            GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName(),
-                            GameEffects::Requirements::TradeRouteBetweenEmergencyMembers::GetTypeName(),
-                            GameEffects::Requirements::TradeRouteDestinationIsCityState::GetTypeName()}) {
+    RouteFixture f;
+    auto& registry = f.effects.GetRequirementSystem();
+    using namespace GameEffects::Requirements;
+    const auto register_leaf = [&]<class T>(mods::Object context, mods::Object subject, bool met) {
+        const std::string name(T::GetTypeName());
+        const auto type = GameCore::Utilities::MakeHash(name.c_str());
         check(f.query.Register(registry, type, name), "register stock type");
-        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>();
-        definition->type = type;
-        definition->id = name;
+        if constexpr (std::is_default_constructible_v<T>) {
+            Simulation::Test::CheckFreshRequirement(T{});
+            check(registry.library.GetRequirementFactoryByType(type) && !registry.leaf_types.contains(type),
+                  "native route factory");
+        } else {
+            check(registry.leaf_types.contains(type), "event route factory");
+        }
+        auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>(name, type);
         registry.AddRequirementDefinition(definition);
-        auto leaf = registry.GetRequirement(f.context, f.subject, definition->id);
-        check(leaf && leaf->IsMet() == (type == 2 || type == 3 || type == 5), "registry leaf evaluation");
-        ++type;
-    }
-    check(!f.query.Register(registry, 9, "unknown") && registry.leaf_types.size() == 5, "unknown registration");
+        auto leaf = registry.GetRequirement(context, subject, name);
+        check(std::dynamic_pointer_cast<T>(leaf) && leaf->IsMet() == met &&
+              registry.GetRequirement(context, subject, name) == leaf, "registry leaf evaluation");
+        std::weak_ptr<GameEffects::IRequirement> weak = leaf;
+        leaf.reset();
+        check(weak.expired() && f.signals.started.Empty() && f.signals.ended.Empty(), "no retained route subscribers");
+    };
+    const auto preview = f.preview(home, other);
+    register_leaf.operator()<AllianceCityHasRouteBetweenAllies>(f.context, f.subject, false);
+    register_leaf.operator()<TradeRouteBetweenAllianceMembers>(f.alliance, preview, true);
+    register_leaf.operator()<TradeRouteBetweenEmergencyMemberAndTarget>(f.event, preview, true);
+    register_leaf.operator()<TradeRouteBetweenEmergencyMembers>(f.event, preview, false);
+    register_leaf.operator()<TradeRouteDestinationIsCityState>(f.event, preview, true);
+    const auto size = registry.leaf_types.size();
+    check(!f.query.Register(registry, 9, "unknown") && registry.leaf_types.size() == size &&
+          !registry.leaf_types.contains(9) && !registry.library.GetRequirementFactoryByType(9), "unknown registration");
 }
 } // namespace
 
@@ -155,11 +204,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x25dc2b0 TradeRouteBetweenAllianceMembers::TradeRouteBetweenAllianceMembers
-
-// XP2 test 0x25dca90 TradeRouteBetweenEmergencyMemberAndTarget::TradeRouteBetweenEmergencyMemberAndTarget
-
-// XP2 test 0x25dd270 TradeRouteBetweenEmergencyMembers::TradeRouteBetweenEmergencyMembers
-
-// XP2 test 0x25dda50 TradeRouteDestinationIsCityState::TradeRouteDestinationIsCityState

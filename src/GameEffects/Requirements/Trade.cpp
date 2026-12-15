@@ -1,28 +1,46 @@
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Requirements/Trade.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 
-namespace Simulation::Trade {
+#include "GameEffects/Objects/Emergency.hpp"
 
-RouteCondition::RouteCondition(RouteQueries queries) : queries_(std::move(queries)) {}
+namespace Simulation::Requirements {
+using TradeRequirements = NativeRequirements<
+    GameEffects::Requirements::TradeRouteBetweenAllianceMembers,
+    GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget,
+    GameEffects::Requirements::TradeRouteBetweenEmergencyMembers,
+    GameEffects::Requirements::TradeRouteDestinationIsCityState>;
 
-namespace req = Requirements;
-
-bool RouteQueries::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) const {
-    const auto install = [&]<typename Leaf>() {
-        if (Leaf::GetTypeName() != name) return false;
-        system.leaf_types[type].create = [q = *this] { return std::make_shared<Leaf>(q); };
-        return true;
-    };
-    return install.operator()<GameEffects::Requirements::AllianceCityHasRouteBetweenAllies>() ||
-           install.operator()<GameEffects::Requirements::TradeRouteBetweenAllianceMembers>() ||
-           install.operator()<GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget>() ||
-           install.operator()<GameEffects::Requirements::TradeRouteBetweenEmergencyMembers>() ||
-           install.operator()<GameEffects::Requirements::TradeRouteDestinationIsCityState>();
+void RegisterTradeRequirements(GameEffects::RequirementLibrary& library) {
+    TradeRequirements::Register(library);
+}
 }
 
+namespace Simulation::Trade {
+
+bool RouteQueries::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) const {
+    if (Requirements::TradeRequirements::Contains(type, name)) {
+        Requirements::RegisterTradeRequirements(system.library);
+        return true;
+    }
+    using Leaf = GameEffects::Requirements::AllianceCityHasRouteBetweenAllies;
+    if (name != Leaf::GetTypeName()) return false;
+    system.leaf_types[type].create = [q = *this] { return std::make_shared<Leaf>(q); };
+    return true;
+}
+
+namespace {
+const GameCore::Emergency::Instance* FindEmergency(const GameEffects::ModifierObjectReference& context) {
+    const auto* view = context ? context->QueryInterface<GameEffects::IEmergencyInterface>() : nullptr;
+    const auto* event = dynamic_cast<const GameEffects::Objects::Emergency*>(view);
+    if (!event) return nullptr;
+    const auto [target, type, start] = view->GetEmergency();
+    return event->emergencies().GetEmergency(int(target), int(type), start);
+}
+}
 }
 
 namespace GameEffects::Requirements {
@@ -30,6 +48,18 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x25a4fe0
 AllianceCityHasRouteBetweenAllies::AllianceCityHasRouteBetweenAllies(Simulation::Trade::RouteQueries queries)
     : queries_(std::move(queries)) {}
+
+// Linux XP2 RVA 0x25dc2b0
+TradeRouteBetweenAllianceMembers::TradeRouteBetweenAllianceMembers() = default;
+
+// Linux XP2 RVA 0x25dca90
+TradeRouteBetweenEmergencyMemberAndTarget::TradeRouteBetweenEmergencyMemberAndTarget() = default;
+
+// Linux XP2 RVA 0x25dd270
+TradeRouteBetweenEmergencyMembers::TradeRouteBetweenEmergencyMembers() = default;
+
+// Linux XP2 RVA 0x25dda50
+TradeRouteDestinationIsCityState::TradeRouteDestinationIsCityState() = default;
 
 // Linux XP2 RVA 0x23af9d0
 std::string_view AllianceCityHasRouteBetweenAllies::GetTypeName() {
@@ -92,69 +122,79 @@ GameEffects::RequirementState AllianceCityHasRouteBetweenAllies::Test() {
 }
 
 // Linux XP2 RVA 0x23c9870
-std::string_view TradeRouteBetweenAllianceMembers::GetTypeName() {
+const char* TradeRouteBetweenAllianceMembers::GetTypeName() {
     return "REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS";
 }
 
 // Linux XP2 RVA 0x23c9890
-bool TradeRouteBetweenAllianceMembers::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto pair = queries_.alliance(parameters.context);
-    const auto* route = pair ? queries_.route(parameters.subject) : nullptr;
-    SetState(route && ((route->origin.owner == pair->first && route->destination.owner == pair->second) ||
-                       (route->origin.owner == pair->second && route->destination.owner == pair->first))
-        ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+bool TradeRouteBetweenAllianceMembers::OnInitialize(const RequirementParameters& parameters) {
+    const auto* alliance = parameters.Context ? parameters.Context->QueryInterface<IAllianceInterface>() : nullptr;
+    const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
+    bool matched = false;
+    if (alliance && route) {
+        const auto [first, second, type] = alliance->GetAlliance();
+        const auto from = route->GetOriginCity().GetOwner();
+        const auto to = route->GetDestinationCity().GetOwner();
+        matched = (from == int(first) && to == int(second)) || (from == int(second) && to == int(first));
+    }
+    SetState(matched ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23c99a0
-std::string_view TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName() {
+const char* TradeRouteBetweenEmergencyMemberAndTarget::GetTypeName() {
     return "REQUIREMENT_TRADE_ROUTE_BETWEEN_EMERGENCY_MEMBER_AND_TARGET";
 }
 
 // Linux XP2 RVA 0x23c99c0
-bool TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto* emergency = queries_.emergency(parameters.context);
-    const auto* route = queries_.route(parameters.subject);
-    SetState(GameEffects::RequirementState::NeverMet);
+bool TradeRouteBetweenEmergencyMemberAndTarget::OnInitialize(const RequirementParameters& parameters) {
+    const auto* emergency = Simulation::Trade::FindEmergency(parameters.Context);
+    const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
+    bool matched = false;
     if (emergency && route) {
-        const auto a = route->origin.owner, b = route->destination.owner;
-        if (a != b && emergency->ContainsPlayerID(a) && emergency->ContainsPlayerID(b) &&
-            (emergency->target == a || emergency->target == b)) SetState(GameEffects::RequirementState::AlwaysMet);
+        const auto from = route->GetOriginCity().GetOwner();
+        const auto to = route->GetDestinationCity().GetOwner();
+        matched = from != to && emergency->ContainsPlayerID(from) && emergency->ContainsPlayerID(to) &&
+                  (emergency->GetTarget() == from || emergency->GetTarget() == to);
     }
+    SetState(matched ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23c9ac0
-std::string_view TradeRouteBetweenEmergencyMembers::GetTypeName() {
+const char* TradeRouteBetweenEmergencyMembers::GetTypeName() {
     return "REQUIREMENT_TRADE_ROUTE_BETWEEN_EMERGENCY_MEMBERS";
 }
 
 // Linux XP2 RVA 0x23c9ae0
-bool TradeRouteBetweenEmergencyMembers::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    const auto* emergency = queries_.emergency(parameters.context);
-    const auto* route = queries_.route(parameters.subject);
-    SetState(GameEffects::RequirementState::NeverMet);
+bool TradeRouteBetweenEmergencyMembers::OnInitialize(const RequirementParameters& parameters) {
+    const auto* emergency = Simulation::Trade::FindEmergency(parameters.Context);
+    const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
+    bool matched = false;
     if (emergency && route) {
-        const auto a = route->origin.owner, b = route->destination.owner;
-        if (a != b && emergency->target != a && emergency->target != b &&
-            emergency->ContainsPlayerID(a) && emergency->ContainsPlayerID(b)) SetState(GameEffects::RequirementState::AlwaysMet);
+        const auto from = route->GetOriginCity().GetOwner();
+        const auto to = route->GetDestinationCity().GetOwner();
+        matched = from != to && emergency->ContainsPlayerID(from) && emergency->ContainsPlayerID(to) &&
+                  emergency->GetTarget() != from && emergency->GetTarget() != to;
     }
+    SetState(matched ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23c9be0
-std::string_view TradeRouteDestinationIsCityState::GetTypeName() {
+const char* TradeRouteDestinationIsCityState::GetTypeName() {
     return "REQUIREMENT_TRADE_ROUTE_DESTINATION_IS_CITY_STATE";
 }
 
 // Linux XP2 RVA 0x23c9c00
-bool TradeRouteDestinationIsCityState::OnInitialize(const Simulation::Requirements::Parameters& parameters) {
-    SetState(GameEffects::RequirementState::NeverMet);
-    if (const auto* route = queries_.route(parameters.subject)) {
-        const auto& players = queries_.game.players;
-        const auto it = players.find(route->destination.owner);
-        if (it != players.end() && it->second.city_state) SetState(GameEffects::RequirementState::AlwaysMet);
-    }
+bool TradeRouteDestinationIsCityState::OnInitialize(const RequirementParameters& parameters) {
+    const auto* route = parameters.Subject ? parameters.Subject->QueryInterface<ITradeRouteInterface>() : nullptr;
+    const auto* world = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(route);
+    const auto* game = world ? world->GetInitializer() : nullptr;
+    const auto owner = route ? route->GetDestinationCity().GetOwner() : -1;
+    const bool minor = game && unsigned(owner) <= Simulation::Initialization::Initializer::scratch_id &&
+        game->GetPlayerToIndex()[owner] != -1 && game->IsMinor(owner);
+    SetState(minor ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
@@ -164,73 +204,13 @@ void AllianceCityHasRouteBetweenAllies::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23c9880
 void TradeRouteBetweenAllianceMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25dc2b0
-void TradeRouteBetweenAllianceMembers::Construct() {
-    /* XP2 assembly
-    0x25dc2b0: push   rbx
-    0x25dc2b1: mov    rbx,rdi
-    0x25dc2b4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25dc2b9: mov    rax,QWORD PTR [rip+0x1537bd0]        # 3b13e90 <vtable for GameEffects::Requirements::TradeRouteBetweenAllianceMembers+0xbc888>
-    0x25dc2c0: add    rax,0x10
-    0x25dc2c4: mov    QWORD PTR [rbx],rax
-    0x25dc2c7: pop    rbx
-    0x25dc2c8: ret
-    */
-    ::xp2::unimplemented(0x25dc2b0);
-}
-
 // Linux XP2 RVA 0x23c99b0
 void TradeRouteBetweenEmergencyMemberAndTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25dca90
-void TradeRouteBetweenEmergencyMemberAndTarget::Construct() {
-    /* XP2 assembly
-    0x25dca90: push   rbx
-    0x25dca91: mov    rbx,rdi
-    0x25dca94: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25dca99: mov    rax,QWORD PTR [rip+0x1542ed8]        # 3b1f978 <vtable for GameEffects::Requirements::TradeRouteBetweenEmergencyMemberAndTarget+0xc8290>
-    0x25dcaa0: add    rax,0x10
-    0x25dcaa4: mov    QWORD PTR [rbx],rax
-    0x25dcaa7: pop    rbx
-    0x25dcaa8: ret
-    */
-    ::xp2::unimplemented(0x25dca90);
-}
 
 // Linux XP2 RVA 0x23c9ad0
 void TradeRouteBetweenEmergencyMembers::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25dd270
-void TradeRouteBetweenEmergencyMembers::Construct() {
-    /* XP2 assembly
-    0x25dd270: push   rbx
-    0x25dd271: mov    rbx,rdi
-    0x25dd274: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25dd279: mov    rax,QWORD PTR [rip+0x153bfa8]        # 3b19228 <vtable for GameEffects::Requirements::TradeRouteBetweenEmergencyMembers+0xc1a60>
-    0x25dd280: add    rax,0x10
-    0x25dd284: mov    QWORD PTR [rbx],rax
-    0x25dd287: pop    rbx
-    0x25dd288: ret
-    */
-    ::xp2::unimplemented(0x25dd270);
-}
-
 // Linux XP2 RVA 0x23c9bf0
 void TradeRouteDestinationIsCityState::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25dda50
-void TradeRouteDestinationIsCityState::Construct() {
-    /* XP2 assembly
-    0x25dda50: push   rbx
-    0x25dda51: mov    rbx,rdi
-    0x25dda54: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25dda59: mov    rax,QWORD PTR [rip+0x1535268]        # 3b12cc8 <vtable for GameEffects::Requirements::TradeRouteDestinationIsCityState+0xbb420>
-    0x25dda60: add    rax,0x10
-    0x25dda64: mov    QWORD PTR [rbx],rax
-    0x25dda67: pop    rbx
-    0x25dda68: ret
-    */
-    ::xp2::unimplemented(0x25dda50);
-}
 
 } // namespace GameEffects::Requirements
