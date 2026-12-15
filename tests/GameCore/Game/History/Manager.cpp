@@ -314,7 +314,7 @@ void recording() {
         log += 'S';
     };
     h.HandleMoment(m);
-    check(log == "MRS" && f.scores.current[0].points.at(0) == 5 && m.GetID() == 0 &&
+    check(log == "MRS" && f.scores.current[0].vEraScores.at(0) == 5 && m.GetID() == 0 &&
           m.GetCityName() == "North" && m.GetTurn() == 12 && m.GetGameEra() == 0, "recording order");
     m.SetCityName("Elsewhere");
     check(h.GetMomentList().size() == 1 && h.GetMomentByID(0)->GetCityName() == "North",
@@ -329,7 +329,7 @@ void recording() {
           dispatcher.HasMomentWithActionPlot(42, f.city.GetLocation(), -1) &&
           !dispatcher.HasMomentWithActionPlot(42, f.city.GetLocation(), 1) &&
           !dispatcher.HasMomentWithActionPlot(42, {5, 5}, 0), "dispatcher queries");
-    f.ages.choices[1].compliments = {0};
+    f.ages.choices[1].vComplimentOptions = {0};
     f.ages.effects.complimented = [&](Id id, Id type, Id player, Id actor) {
         check(!id && type == 42 && player == 1 && !actor, "live compliment");
         log += 'C';
@@ -930,7 +930,7 @@ void ages_and_governments() {
     f.define({0x2dd14aa9, 0xad90e893, 0xd63056d1, 0x4c7db4e5});
     f.game.lists.majors = {1, 0, 3, 2};
     f.ages.golden[1] = f.ages.golden[0] = f.ages.dark[3] = true;
-    f.ages.choices[1].remaining = 2;
+    f.ages.choices[1].iNumAllowedCommemorations = 2;
     GameCore::Game::History::GameEraChangedMomentDispatcher eraChanges{f.history};
     GameCore::Game::History::GovernmentEnactedMomentDispatcher e{f.history};
     check(eraChanges.Initialize(), "register era changes");

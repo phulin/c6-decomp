@@ -19,9 +19,6 @@ namespace {
 
 constexpr Int maximum = std::numeric_limits<Int>::max();
 constexpr Hash age_report = 0x2c333ac8;
-// PlayerScores stores modifier words starting at 0x20, with spy missions at 0x64.
-constexpr Int spy_modifier = 17;
-
 bool valid(const auto& rows, Int i) {
     return i >= 0 && static_cast<std::size_t>(i) < rows.size();
 }
@@ -81,62 +78,6 @@ Int Speed::AdjustForGameSpeed(Int value, Hash type) const {
     return ScaleByPercentageClamped(value, cost_percent.value_or(100));
 }
 
-// Linux XP2 RVA 0x29946a0
-PlayerThresholds::PlayerThresholds(const Rules& rules) {
-    Reset(rules);
-}
-
-// Linux XP2 RVA 0x29946e0
-void PlayerThresholds::Reset(const Rules& rules) {
-    SetBaseline(0, rules);
-    shifts.assign(11, 0);
-}
-
-// Linux XP2 RVA 0x2994720
-void PlayerThresholds::SetBaseline(Int score, const Rules& rules) {
-    baseline = score;
-    golden = add(score, rules.speed.AdjustForGameSpeed(rules.golden, 0x50b150fa));
-    dark = add(score, rules.speed.AdjustForGameSpeed(rules.dark, 0x50b150fa));
-}
-
-// Linux XP2 RVA 0x2994830
-Int PlayerThresholds::GetBaseline() const {
-    return baseline;
-}
-
-// Linux XP2 RVA 0x2994790
-Int PlayerThresholds::GetGoldenAgeThreshold() const {
-    Int result = golden;
-    for (Int shift : shifts) result = add(result, shift);
-    return std::max(0, result);
-}
-
-// Linux XP2 RVA 0x29947e0
-Int PlayerThresholds::GetDarkAgeThreshold() const {
-    Int result = dark;
-    for (Int shift : shifts) result = add(result, shift);
-    return std::max(0, result);
-}
-
-// Linux XP2 RVA 0x2994540
-PlayerChoices::PlayerChoices() {
-    Reset();
-}
-
-// Linux XP2 RVA 0x299efc0
-PlayerChoices::PlayerChoices(const PlayerChoices&) = default;
-
-// Linux XP2 RVA 0x299f390
-PlayerChoices::PlayerChoices(PlayerChoices&&) noexcept = default;
-
-// Linux XP2 RVA 0x2994590
-void PlayerChoices::Reset() {
-    available.clear();
-    compliments.clear();
-    active.clear();
-    remaining = 0;
-}
-
 void EraListeners::Clear() {
     for (auto& remove : handles) remove();
     handles.clear();
@@ -145,6 +86,97 @@ void EraListeners::Clear() {
 }
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29941d0
+Eras::PlayerScores::PlayerScores() {
+    Reset();
+}
+
+// Linux XP2 RVA 0x2994200
+void Eras::PlayerScores::Reset() {
+    vEraScores.clear();
+    vEraScores.resize(22, 0);
+    iEraScorePerTechBoost = 0;
+    iEraScorePerCivicBoost = 0;
+    iEraScorePerCurrentTech = 0;
+    iEraScorePerCurrentCivic = 0;
+    iEraScorePerCityReligionConversion = 0;
+    iEraScorePerDistrictConstructed = 0;
+    iEraScorePerNonBarbarianUnitKilled = 0;
+    iEraScorePerCorpsKilled = 0;
+    iEraScorePerArmyKilled = 0;
+    iEraScorePerTradeRouteCompleted = 0;
+    iEraScorePerContinentDiscovered = 0;
+    iEraScorePerNaturalWonderDiscovered = 0;
+    iEraScorePerNonBarbarianUnitSeaKilled = 0;
+    iEraScorePerScienceBuildingConstructed = 0;
+    iEraScorePerCultureBuildingConstructed = 0;
+    iEraScorePerAerodromeBuildingConstructed = 0;
+    iEraScorePerIndustrialBuildingConstructed = 0;
+    iEraScorePerSpySuccessfulMission = 0;
+    iEraScorePerArtifactExtracted = 0;
+    iEraScorePerGreatPersonEarned = 0;
+    iEraScorePerNonBarbarianUnitKilledByGDR = 0;
+    iEraScorePerUnitPromotionEarned = 0;
+}
+
+// Linux XP2 RVA 0x2994250
+int Eras::PlayerScores::GetTotalScore() const {
+    int total = 0;
+    for (int value : vEraScores) total = Simulation::Eras::add(total, value);
+    return total;
+}
+
+// Linux XP2 RVA 0x29946a0
+Eras::PlayerThresholds::PlayerThresholds(const Simulation::Eras::Rules& rules) {
+    Reset(rules);
+}
+
+// Linux XP2 RVA 0x29946e0
+void Eras::PlayerThresholds::Reset(const Simulation::Eras::Rules& rules) {
+    SetBaseline(0, rules);
+    vThresholdShifts.clear();
+    vThresholdShifts.resize(11, 0);
+}
+
+// Linux XP2 RVA 0x2994720
+void Eras::PlayerThresholds::SetBaseline(int score, const Simulation::Eras::Rules& rules) {
+    iBaseline = score;
+    iGoldenAgeBaseThreshold = Simulation::Eras::add(score, rules.speed.AdjustForGameSpeed(rules.golden, 0x50b150fa));
+    iDarkAgeBaseThreshold = Simulation::Eras::add(score, rules.speed.AdjustForGameSpeed(rules.dark, 0x50b150fa));
+}
+
+// Linux XP2 RVA 0x2994830
+int Eras::PlayerThresholds::GetBaseline() const {
+    return iBaseline;
+}
+
+// Linux XP2 RVA 0x2994790
+int Eras::PlayerThresholds::GetGoldenAgeThreshold() const {
+    int result = iGoldenAgeBaseThreshold;
+    for (int shift : vThresholdShifts) result = Simulation::Eras::add(result, shift);
+    return std::max(0, result);
+}
+
+// Linux XP2 RVA 0x29947e0
+int Eras::PlayerThresholds::GetDarkAgeThreshold() const {
+    int result = iDarkAgeBaseThreshold;
+    for (int shift : vThresholdShifts) result = Simulation::Eras::add(result, shift);
+    return std::max(0, result);
+}
+
+// Linux XP2 RVA 0x2994540
+Eras::PlayerChoices::PlayerChoices() {
+    Reset();
+}
+
+// Linux XP2 RVA 0x2994590
+void Eras::PlayerChoices::Reset() {
+    vCommemorateOptions.clear();
+    vComplimentOptions.clear();
+    vActiveCommemorations.clear();
+    iNumAllowedCommemorations = 0;
+}
 
 // Linux XP2 RVA 0x29949e0
 Eras Eras::Construct(Simulation::Initialization::Initializer& parent, GreatPeople& people,
@@ -186,6 +218,12 @@ void Eras::Initialize(Simulation::Eras::EraSignals& signals) {
 
 void Eras::Award(Simulation::Eras::Int player, Simulation::Eras::Int amount, Simulation::Eras::Int type) {
     if (amount) scores.ChangeEraScore(player, amount, type);
+}
+
+// Linux XP2 RVA 0x29962c0
+void Eras::Uninitialize() {
+    Reset();
+    UnsubscribeFromSignals();
 }
 
 // Linux XP2 RVA 0x29962e0
@@ -283,9 +321,11 @@ void Eras::OnBuildingConstructed(Simulation::Eras::Int player, const Simulation:
     if (!Simulation::Eras::valid(scores.current, player) || building.wonder) return;
     // The listener uses the writer offsets. The named getters read the opposite slots.
     for (const auto& yield : building.yield_changes) {
-        if (yield && *yield == building.science) Award(player, Modifier(player, 13), 11);
+        if (yield && *yield == building.science)
+            Award(player, Modifier(player, &PlayerScores::iEraScorePerScienceBuildingConstructed), 11);
     }
-    if (building.work_collections) Award(player, Modifier(player, 14), 12);
+    if (building.work_collections)
+        Award(player, Modifier(player, &PlayerScores::iEraScorePerCultureBuildingConstructed), 12);
     if (building.district_domain == 1) Award(player, GetPlayerEraScorePerAerodromeBuildingConstructed(player), 13);
     if (std::max(building.civic_chronology, building.tech_chronology) >= 5)
         Award(player, GetPlayerEraScorePerIndustrialBuildingConstructed(player), 14);
@@ -314,12 +354,18 @@ void Eras::Reset() {
     always_allowed.assign(64, 0);
     scores.extra_per_pride_moment.assign(64, 0);
     scores.minimum_for_extra.assign(64, 1);
-    scores.current.assign(64, Simulation::Score::PlayerScores{});
-    scores.previous.assign(64, Simulation::Score::PlayerScores{});
-    older_scores.assign(64, Simulation::Score::PlayerScores{});
-    choices.assign(64, Simulation::Eras::PlayerChoices{});
-    thresholds.assign(64, Simulation::Eras::PlayerThresholds{rules});
-    previous_thresholds.assign(64, Simulation::Eras::PlayerThresholds{rules});
+    scores.current.clear();
+    scores.current.resize(64, PlayerScores{});
+    scores.previous.clear();
+    scores.previous.resize(64, PlayerScores{});
+    older_scores.clear();
+    older_scores.resize(64, PlayerScores{});
+    choices.clear();
+    choices.resize(64, PlayerChoices{});
+    thresholds.clear();
+    thresholds.resize(64, PlayerThresholds{rules});
+    previous_thresholds.clear();
+    previous_thresholds.resize(64, PlayerThresholds{rules});
 }
 
 // Linux XP2 RVA 0x26adc20
@@ -413,7 +459,7 @@ bool Eras::HasDarkAge(Simulation::Eras::Int player) const {
 bool Eras::HasHeroicGoldenAge(Simulation::Eras::Int player) const {
     if (!Simulation::Eras::valid(choices, player) || !HasGoldenAge(player)) return false;
     const auto& row = choices[player];
-    return Simulation::Eras::add(static_cast<Simulation::Eras::Int>(row.active.size()), row.remaining) > 1;
+    return Simulation::Eras::add(static_cast<Simulation::Eras::Int>(row.vActiveCommemorations.size()), row.iNumAllowedCommemorations) > 1;
 }
 
 // Linux XP2 RVA 0x299a2a0
@@ -459,8 +505,8 @@ Simulation::Eras::Int Eras::GetThresholdShiftFromGovernment(Simulation::Eras::In
 
 // Linux XP2 RVA 0x29972b0
 void Eras::RecalculateThresholdShifts(Simulation::Eras::Int player, Simulation::Eras::Int era) {
-    if (!Simulation::Eras::valid(thresholds, player) || thresholds[player].shifts.size() != 11) return;
-    auto& shifts = thresholds[player].shifts;
+    if (!Simulation::Eras::valid(thresholds, player) || thresholds[player].vThresholdShifts.size() != 11) return;
+    auto& shifts = thresholds[player].vThresholdShifts;
     const auto& p = players.at(player);
     const auto& order = game.players[player].city_order;
     shifts[0] = Simulation::Eras::multiply(std::max(0, static_cast<Simulation::Eras::Int>(order.size()) - 1), rules.per_city);
@@ -494,33 +540,33 @@ void Eras::RecalculateThresholdShifts(Simulation::Eras::Int player, Simulation::
 }
 
 // Linux XP2 RVA 0x29967e0
-void Eras::GetPlayerCommemorateChoices(Simulation::Eras::Int player, std::vector<Simulation::Eras::Int>& result) const {
+void Eras::GetPlayerCommemorateChoices(GameCore::PlayerTypes player, CommemorateOptions& result) const {
     result.clear();
-    if (Simulation::Eras::valid(choices, player)) result = choices[player].available;
+    if (Simulation::Eras::valid(choices, int(player))) result = choices[int(player)].vCommemorateOptions;
 }
 
 // Linux XP2 RVA 0x2996830
-void Eras::GetPlayerComplimentChoices(Simulation::Eras::Int player, std::vector<Simulation::Eras::Int>& result) const {
+void Eras::GetPlayerComplimentChoices(GameCore::PlayerTypes player, ComplimentOptions& result) const {
     result.clear();
-    if (Simulation::Eras::valid(choices, player)) result = choices[player].compliments;
+    if (Simulation::Eras::valid(choices, int(player))) result = choices[int(player)].vComplimentOptions;
 }
 
 // Linux XP2 RVA 0x29969a0
-void Eras::GetPlayerActiveCommemorations(Simulation::Eras::Int player, std::vector<Simulation::Eras::Int>& result) const {
+void Eras::GetPlayerActiveCommemorations(GameCore::PlayerTypes player, ActiveCommemorations& result) const {
     result.clear();
-    if (Simulation::Eras::valid(choices, player)) result = choices[player].active;
+    if (Simulation::Eras::valid(choices, int(player))) result = choices[int(player)].vActiveCommemorations;
 }
 
 // Linux XP2 RVA 0x29969f0
 Simulation::Eras::Int Eras::GetPlayerNumAllowedCommemorations(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(choices, player) ? choices[player].remaining : 0;
+    return Simulation::Eras::valid(choices, player) ? choices[player].iNumAllowedCommemorations : 0;
 }
 
 // Linux XP2 RVA 0x2996920
 bool Eras::HasActiveCommemoration(Simulation::Eras::Int player, Simulation::Eras::Int choice) const {
     if (choice == -1 || !Simulation::Eras::valid(choices, player)) return false;
-    const auto& active = choices[player].active;
-    return std::ranges::find(active, choice) != active.end();
+    const auto& active = choices[player].vActiveCommemorations;
+    return std::ranges::find(active, CommemorationTypes(choice)) != active.end();
 }
 
 // Linux XP2 RVA 0x2996b70
@@ -533,355 +579,226 @@ void Eras::ChangePlayerAlwaysAllowedCommemorationQuestCount(Simulation::Eras::In
     if (Simulation::Eras::valid(always_allowed, player)) always_allowed[player] = Simulation::Eras::add(always_allowed[player], delta);
 }
 
-void Eras::ChangeModifier(Simulation::Eras::Int player, std::size_t slot, Simulation::Eras::Int delta) {
+void Eras::ChangeModifier(Simulation::Eras::Int player, int PlayerScores::*member, Simulation::Eras::Int delta) {
     if (!Simulation::Eras::valid(scores.current, player)) return;
-    auto& value = scores.current[player].modifiers.at(slot);
+    auto& value = scores.current[player].*member;
     value = Simulation::Eras::add(value, delta);
     if (scores.report) scores.report(player, delta);
 }
 
-Simulation::Eras::Int Eras::Modifier(Simulation::Eras::Int player, std::size_t slot) const {
-    return Simulation::Eras::valid(scores.current, player) ? scores.current[player].modifiers.at(slot) : 0;
+Simulation::Eras::Int Eras::Modifier(Simulation::Eras::Int player, int PlayerScores::*member) const {
+    return Simulation::Eras::valid(scores.current, player) ? scores.current[player].*member : 0;
 }
 
 // Linux XP2 RVA 0x2998cd0
 void Eras::ChangePlayerEraScorePerTechBoost(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 0, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerTechBoost, delta);
 }
 
 // Linux XP2 RVA 0x2999600
 Simulation::Eras::Int Eras::GetPlayerEraScorePerTechBoost(Simulation::Eras::Int player) const {
-    return Modifier(player, 0);
+    return Modifier(player, &PlayerScores::iEraScorePerTechBoost);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998d40
 void Eras::ChangePlayerEraScorePerCivicBoost(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 1, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerCivicBoost, delta);
 }
 
 // Linux XP2 RVA 0x2999640
 Simulation::Eras::Int Eras::GetPlayerEraScorePerCivicBoost(Simulation::Eras::Int player) const {
-    return Modifier(player, 1);
+    return Modifier(player, &PlayerScores::iEraScorePerCivicBoost);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998db0
 void Eras::ChangePlayerEraScorePerCurrentTech(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 2, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerCurrentTech, delta);
 }
 
 // Linux XP2 RVA 0x2999680
 Simulation::Eras::Int Eras::GetPlayerEraScorePerCurrentTech(Simulation::Eras::Int player) const {
-    return Modifier(player, 2);
+    return Modifier(player, &PlayerScores::iEraScorePerCurrentTech);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998e20
 void Eras::ChangePlayerEraScorePerCurrentCivic(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 3, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerCurrentCivic, delta);
 }
 
 // Linux XP2 RVA 0x29996c0
 Simulation::Eras::Int Eras::GetPlayerEraScorePerCurrentCivic(Simulation::Eras::Int player) const {
-    return Modifier(player, 3);
+    return Modifier(player, &PlayerScores::iEraScorePerCurrentCivic);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998e90
 void Eras::ChangePlayerEraScorePerCityReligionConversion(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 4, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerCityReligionConversion, delta);
 }
 
 // Linux XP2 RVA 0x2999700
 Simulation::Eras::Int Eras::GetPlayerEraScorePerCityReligionConversion(Simulation::Eras::Int player) const {
-    return Modifier(player, 4);
+    return Modifier(player, &PlayerScores::iEraScorePerCityReligionConversion);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998f00
 void Eras::ChangePlayerEraScorePerDistrictConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 5, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerDistrictConstructed, delta);
 }
 
 // Linux XP2 RVA 0x2999740
 Simulation::Eras::Int Eras::GetPlayerEraScorePerDistrictConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, 5);
+    return Modifier(player, &PlayerScores::iEraScorePerDistrictConstructed);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998f70
 void Eras::ChangePlayerEraScorePerCorpsKilled(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 7, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerCorpsKilled, delta);
 }
 
 // Linux XP2 RVA 0x2999780
 Simulation::Eras::Int Eras::GetPlayerEraScorePerCorpsKilled(Simulation::Eras::Int player) const {
-    return Modifier(player, 7);
+    return Modifier(player, &PlayerScores::iEraScorePerCorpsKilled);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2998fe0
 void Eras::ChangePlayerEraScorePerArmyKilled(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 8, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerArmyKilled, delta);
 }
 
 // Linux XP2 RVA 0x29997c0
 Simulation::Eras::Int Eras::GetPlayerEraScorePerArmyKilled(Simulation::Eras::Int player) const {
-    return Modifier(player, 8);
+    return Modifier(player, &PlayerScores::iEraScorePerArmyKilled);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29990c0
 void Eras::ChangePlayerEraScorePerTradeRouteCompleted(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 9, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerTradeRouteCompleted, delta);
 }
 
 // Linux XP2 RVA 0x2999840
 Simulation::Eras::Int Eras::GetPlayerEraScorePerTradeRouteCompleted(Simulation::Eras::Int player) const {
-    return Modifier(player, 9);
+    return Modifier(player, &PlayerScores::iEraScorePerTradeRouteCompleted);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999130
 void Eras::ChangePlayerEraScorePerContinentDiscovered(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 10, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerContinentDiscovered, delta);
 }
 
 // Linux XP2 RVA 0x2999880
 Simulation::Eras::Int Eras::GetPlayerEraScorePerContinentDiscovered(Simulation::Eras::Int player) const {
-    return Modifier(player, 10);
+    return Modifier(player, &PlayerScores::iEraScorePerContinentDiscovered);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29991a0
 void Eras::ChangePlayerEraScorePerNaturalWonderDiscovered(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 11, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerNaturalWonderDiscovered, delta);
 }
 
 // Linux XP2 RVA 0x29998c0
 Simulation::Eras::Int Eras::GetPlayerEraScorePerNaturalWonderDiscovered(Simulation::Eras::Int player) const {
-    return Modifier(player, 11);
+    return Modifier(player, &PlayerScores::iEraScorePerNaturalWonderDiscovered);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999050
 void Eras::ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 12, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitSeaKilled, delta);
 }
 
 // Linux XP2 RVA 0x2999800
 Simulation::Eras::Int Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled(Simulation::Eras::Int player) const {
-    return Modifier(player, 12);
+    return Modifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitSeaKilled);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999210
 void Eras::ChangePlayerEraScorePerScienceBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 13, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerScienceBuildingConstructed, delta);
 }
 
 // Linux XP2 RVA 0x2999900
 Simulation::Eras::Int Eras::GetPlayerEraScorePerScienceBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, 14);
+    return Modifier(player, &PlayerScores::iEraScorePerCultureBuildingConstructed);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999280
 void Eras::ChangePlayerEraScorePerCultureBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 14, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerCultureBuildingConstructed, delta);
 }
 
 // Linux XP2 RVA 0x2999940
 Simulation::Eras::Int Eras::GetPlayerEraScorePerCultureBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, 13);
+    return Modifier(player, &PlayerScores::iEraScorePerScienceBuildingConstructed);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29992f0
 void Eras::ChangePlayerEraScorePerAerodromeBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 15, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerAerodromeBuildingConstructed, delta);
 }
 
 // Linux XP2 RVA 0x2999980
 Simulation::Eras::Int Eras::GetPlayerEraScorePerAerodromeBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, 15);
+    return Modifier(player, &PlayerScores::iEraScorePerAerodromeBuildingConstructed);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999360
 void Eras::ChangePlayerEraScorePerIndustrialBuildingConstructed(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 16, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerIndustrialBuildingConstructed, delta);
 }
 
 // Linux XP2 RVA 0x29999c0
 Simulation::Eras::Int Eras::GetPlayerEraScorePerIndustrialBuildingConstructed(Simulation::Eras::Int player) const {
-    return Modifier(player, 16);
+    return Modifier(player, &PlayerScores::iEraScorePerIndustrialBuildingConstructed);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999440
 void Eras::ChangePlayerEraScorePerArtifactExtracted(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 18, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerArtifactExtracted, delta);
 }
 
 // Linux XP2 RVA 0x2999a40
 Simulation::Eras::Int Eras::GetPlayerEraScorePerArtifactExtracted(Simulation::Eras::Int player) const {
-    return Modifier(player, 18);
+    return Modifier(player, &PlayerScores::iEraScorePerArtifactExtracted);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29994b0
 void Eras::ChangePlayerEraScorePerGreatPersonEarned(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 19, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerGreatPersonEarned, delta);
 }
 
 // Linux XP2 RVA 0x2999a80
 Simulation::Eras::Int Eras::GetPlayerEraScorePerGreatPersonEarned(Simulation::Eras::Int player) const {
-    return Modifier(player, 19);
+    return Modifier(player, &PlayerScores::iEraScorePerGreatPersonEarned);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999520
 void Eras::ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 20, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitKilledByGDR, delta);
 }
 
 // Linux XP2 RVA 0x2999ac0
 Simulation::Eras::Int Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(Simulation::Eras::Int player) const {
-    return Modifier(player, 20);
+    return Modifier(player, &PlayerScores::iEraScorePerNonBarbarianUnitKilledByGDR);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2999590
 void Eras::ChangePlayerEraScorePerUnitPromotionEarned(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    ChangeModifier(player, 21, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerUnitPromotionEarned, delta);
 }
 
 // Linux XP2 RVA 0x2999b00
 Simulation::Eras::Int Eras::GetPlayerEraScorePerUnitPromotionEarned(Simulation::Eras::Int player) const {
-    return Modifier(player, 21);
+    return Modifier(player, &PlayerScores::iEraScorePerUnitPromotionEarned);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x29993d0
 void Eras::ChangePlayerEraScorePerSpySuccessfulMission(Simulation::Eras::Int player, Simulation::Eras::Int delta) {
-    if (!Simulation::Eras::valid(scores.current, player)) return;
-    auto& value = scores.current[player].modifiers[Simulation::Eras::spy_modifier];
-    value = Simulation::Eras::add(value, delta);
-    if (scores.report) scores.report(player, delta);
+    ChangeModifier(player, &PlayerScores::iEraScorePerSpySuccessfulMission, delta);
 }
 
 // Linux XP2 RVA 0x2999a00
 Simulation::Eras::Int Eras::GetPlayerEraScorePerSpySuccessfulMission(Simulation::Eras::Int player) const {
-    return Simulation::Eras::valid(scores.current, player) ? scores.current[player].modifiers[Simulation::Eras::spy_modifier] : 0;
+    return Modifier(player, &PlayerScores::iEraScorePerSpySuccessfulMission);
 }
-
-} // namespace GameCore::Game
-
-
-
-namespace GameCore::Game {
 
 // Linux XP2 RVA 0x299cd40
 void Eras::OnSpySuccessfulMission(Simulation::Eras::Int player, const Simulation::City* city, bool /*detected*/) {
@@ -892,10 +809,11 @@ void Eras::OnSpySuccessfulMission(Simulation::Eras::Int player, const Simulation
 
 // Linux XP2 RVA 0x2999b40
 void Eras::Commemorate(Simulation::Eras::Int player, Simulation::Eras::Int choice) {
-    if (!Simulation::Eras::valid(choices, player) || !Simulation::Eras::valid(commemorations, choice) || choices[player].remaining <= 0)
+    if (!Simulation::Eras::valid(choices, player) || !Simulation::Eras::valid(commemorations, choice)
+        || choices[player].iNumAllowedCommemorations <= 0)
         return;
-    --choices[player].remaining;
-    choices[player].active.push_back(choice);
+    --choices[player].iNumAllowedCommemorations;
+    choices[player].vActiveCommemorations.push_back(CommemorationTypes(choice));
     if (!game.game_attached) return;
     if (effects.commemorated) effects.commemorated(choice, player);
     Simulation::Eras::report(effects, Simulation::Eras::age_report, player);
@@ -904,10 +822,10 @@ void Eras::Commemorate(Simulation::Eras::Int player, Simulation::Eras::Int choic
 // Linux XP2 RVA 0x2997ad0
 void Eras::UncommemorateAll(Simulation::Eras::Int player) {
     if (!game.game_attached || !Simulation::Eras::valid(choices, player)) return;
-    auto& active = choices[player].active;
+    auto& active = choices[player].vActiveCommemorations;
     for (std::size_t i = 0; i < active.size(); ++i) {
-        if (active[i] == -1) continue;
-        const Simulation::Eras::Int choice = std::exchange(active[i], -1);
+        if (active[i] == CommemorationTypes(-1)) continue;
+        const int choice = int(std::exchange(active[i], CommemorationTypes(-1)));
         if (effects.uncommemorated) effects.uncommemorated(choice, player);
     }
     active.clear();
@@ -916,7 +834,7 @@ void Eras::UncommemorateAll(Simulation::Eras::Int player) {
 // Linux XP2 RVA 0x2999d50
 void Eras::ComplimentPrideMoment(Simulation::Eras::Int player, Simulation::Eras::Int moment) {
     if (!Simulation::Eras::valid(choices, player)) return;
-    auto& offered = choices[player].compliments;
+    auto& offered = choices[player].vComplimentOptions;
     if (std::ranges::find(offered, moment) == offered.end()) return;
     offered.clear();
     if (!game.game_attached) return;
@@ -1037,7 +955,7 @@ void Eras::DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::E
             if (was_dark) {
                 if (!Simulation::Eras::valid(choices, id)) continue;
                 auto& row = choices[id];
-                row.remaining = std::min(static_cast<Simulation::Eras::Int>(row.available.size()), rules.maximum_choices);
+                row.iNumAllowedCommemorations = std::min(int(row.vCommemorateOptions.size()), rules.maximum_choices);
             }
             const auto excess = Simulation::Eras::subtract(score, GetPlayerGoldenAgeThreshold(id));
             players.at(id).excess_score = excess;
@@ -1048,13 +966,13 @@ void Eras::DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::E
             Simulation::Eras::report(effects, Simulation::Eras::age_report, id);
             HandleDarkAgeCityLoss(id);
         }
-        if (!Simulation::Eras::valid(thresholds, id) || thresholds[id].shifts.size() != 11) continue;
+        if (!Simulation::Eras::valid(thresholds, id) || thresholds[id].vThresholdShifts.size() != 11) continue;
         auto& row = thresholds[id];
-        row.shifts[9] = 0;
+        row.vThresholdShifts[9] = 0;
         row.SetBaseline(score, rules);
         RecalculateThresholdShifts(id, next);
-        if (HasGoldenAge(id)) row.shifts[7] = Simulation::Eras::add(row.shifts[7], rules.past_golden);
-        else if (HasDarkAge(id)) row.shifts[8] = Simulation::Eras::add(row.shifts[8], rules.past_dark);
+        if (HasGoldenAge(id)) row.vThresholdShifts[7] = Simulation::Eras::add(row.vThresholdShifts[7], rules.past_golden);
+        else if (HasDarkAge(id)) row.vThresholdShifts[8] = Simulation::Eras::add(row.vThresholdShifts[8], rules.past_dark);
         Simulation::Eras::report(effects, Simulation::Eras::age_report, id);
     }
 }
@@ -1091,17 +1009,17 @@ void Eras::DoTurn(Simulation::Eras::Int turn) {
     for (Simulation::Eras::Int id : game.lists.majors) {
         if (!Simulation::Eras::valid(choices, id)) continue;
         UncommemorateAll(id);
-        Simulation::Eras::PlayerChoices row;
+        PlayerChoices row;
         for (Simulation::Eras::Int i = 0; Simulation::Eras::valid(commemorations, i); ++i) {
             const auto [minimum, maximum] = commemorations[i];
             if (minimum != -1 && minimum != next
                 && Simulation::GreatPeople::GetMaxEra(people.eras, minimum, next) == minimum) continue;
             if (maximum != -1 && maximum != next
                 && Simulation::GreatPeople::GetMaxEra(people.eras, maximum, next) == next) continue;
-            row.available.push_back(i);
+            row.vCommemorateOptions.push_back(CommemorationTypes(i));
         }
-        row.remaining = std::min(static_cast<Simulation::Eras::Int>(row.available.size()), rules.base_choices);
-        choices[id] = std::move(row);
+        row.iNumAllowedCommemorations = std::min(int(row.vCommemorateOptions.size()), rules.base_choices);
+        choices[id] = row;
         if (game.processor.players[id].human && effects.notify) {
             effects.notify(id, 0x403ba153);
             effects.notify(id, 0x23ec7eff);
@@ -1285,20 +1203,6 @@ void Eras::InitializeLogging() {
     0x29961c7: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2996140);
-}
-
-// XP2 pending 0x29962c0
-void Eras::Uninitialize() {
-    /* XP2 assembly
-    0x29962c0: push   rbx
-    0x29962c1: mov    rbx,rdi
-    0x29962c4: mov    rax,QWORD PTR [rbx]
-    0x29962c7: call   QWORD PTR [rax+0x20]
-    0x29962ca: mov    rdi,rbx
-    0x29962cd: pop    rbx
-    0x29962ce: jmp    1f4f120 <GameCore::Game::Eras::UnsubscribeFromSignals()@plt>
-    */
-    ::xp2::unimplemented(0x29962c0);
 }
 
 // XP2 pending 0x2997910
@@ -2007,12 +1911,8 @@ void Eras::Destruct() {
     ::xp2::unimplemented(0x299e4d0);
 }
 
-} // namespace GameCore::Game
-
-namespace Simulation::Eras {
-
 // XP2 pending 0x29945c0
-AutoVariableString PlayerChoices::toString() const {
+AutoVariableString Eras::PlayerChoices::toString() const {
     /* XP2 assembly
     0x29945c0: push   r14
     0x29945c2: push   rbx
@@ -2072,78 +1972,6 @@ AutoVariableString PlayerChoices::toString() const {
     */
     ::xp2::unimplemented(0x29945c0);
 }
-
-// XP2 pending 0x299def0
-PlayerChoices & PlayerChoices::Assign(const PlayerChoices &) {
-    /* XP2 assembly
-    0x299def0: push   r14
-    0x299def2: push   rbx
-    0x299def3: push   rax
-    0x299def4: mov    r14,rsi
-    0x299def7: mov    rbx,rdi
-    0x299defa: call   1ef39d0 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CommemorationTypes, eastl::allocator> const&)@plt>
-    0x299deff: lea    rdi,[rbx+0x20]
-    0x299df03: lea    rsi,[r14+0x20]
-    0x299df07: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x299df0c: lea    rdi,[rbx+0x40]
-    0x299df10: lea    rsi,[r14+0x40]
-    0x299df14: call   1ef39d0 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CommemorationTypes, eastl::allocator> const&)@plt>
-    0x299df19: mov    eax,DWORD PTR [r14+0x60]
-    0x299df1d: mov    DWORD PTR [rbx+0x60],eax
-    0x299df20: mov    rax,rbx
-    0x299df23: add    rsp,0x8
-    0x299df27: pop    rbx
-    0x299df28: pop    r14
-    0x299df2a: ret
-    */
-    ::xp2::unimplemented(0x299def0);
-}
-
-// XP2 pending 0x299df30
-void PlayerChoices::Destruct() {
-    /* XP2 assembly
-    0x299df30: push   rbx
-    0x299df31: mov    rbx,rdi
-    0x299df34: lea    rdi,[rbx+0x40]
-    0x299df38: call   1e87fd0 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::~vector()@plt>
-    0x299df3d: lea    rdi,[rbx+0x20]
-    0x299df41: call   1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    0x299df46: mov    rdi,rbx
-    0x299df49: pop    rbx
-    0x299df4a: jmp    1e87fd0 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x299df30);
-}
-
-// XP2 pending 0x299f730
-PlayerChoices & PlayerChoices::Assign(PlayerChoices &&) {
-    /* XP2 assembly
-    0x299f730: push   r14
-    0x299f732: push   rbx
-    0x299f733: push   rax
-    0x299f734: mov    r14,rsi
-    0x299f737: mov    rbx,rdi
-    0x299f73a: call   1f3b900 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CommemorationTypes, eastl::allocator>&&)@plt>
-    0x299f73f: lea    rdi,[rbx+0x20]
-    0x299f743: lea    rsi,[r14+0x20]
-    0x299f747: call   1e57ce0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator>&&)@plt>
-    0x299f74c: lea    rdi,[rbx+0x40]
-    0x299f750: lea    rsi,[r14+0x40]
-    0x299f754: call   1f3b900 <eastl::vector<GameCore::CommemorationTypes, eastl::allocator>::operator=(eastl::vector<GameCore::CommemorationTypes, eastl::allocator>&&)@plt>
-    0x299f759: mov    eax,DWORD PTR [r14+0x60]
-    0x299f75d: mov    DWORD PTR [rbx+0x60],eax
-    0x299f760: mov    rax,rbx
-    0x299f763: add    rsp,0x8
-    0x299f767: pop    rbx
-    0x299f768: pop    r14
-    0x299f76a: ret
-    */
-    ::xp2::unimplemented(0x299f730);
-}
-
-}
-
-namespace GameCore::Game {
 
 // XP2 pending 0x2994290
 String::Basic Eras::PlayerScores::GetLogString() const {
@@ -2339,20 +2167,8 @@ AutoVariableString Eras::PlayerScores::toString() const {
     ::xp2::unimplemented(0x29943c0);
 }
 
-// XP2 pending 0x299e170
-Eras::PlayerScores::~PlayerScores() {
-    /* XP2 assembly
-    0x299e170: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x299e170);
-}
-
-} // namespace GameCore::Game
-
-namespace Simulation::Eras {
-
 // XP2 pending 0x2994840
-AutoVariableString PlayerThresholds::toString() const {
+AutoVariableString Eras::PlayerThresholds::toString() const {
     /* XP2 assembly
     0x2994840: push   r14
     0x2994842: push   rbx
@@ -2390,82 +2206,7 @@ AutoVariableString PlayerThresholds::toString() const {
     ::xp2::unimplemented(0x2994840);
 }
 
-// XP2 pending 0x299e250
-void PlayerThresholds::Destruct() {
-    /* XP2 assembly
-    0x299e250: add    rdi,0x10
-    0x299e254: jmp    1fb9710 <eastl::vector<int, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x299e250);
-}
-
-// XP2 pending 0x29a0430
-PlayerThresholds & PlayerThresholds::Assign(const PlayerThresholds &) {
-    /* XP2 assembly
-    0x29a0430: push   rbx
-    0x29a0431: mov    rbx,rdi
-    0x29a0434: mov    eax,DWORD PTR [rsi+0x8]
-    0x29a0437: mov    DWORD PTR [rbx+0x8],eax
-    0x29a043a: mov    rax,QWORD PTR [rsi]
-    0x29a043d: mov    QWORD PTR [rbx],rax
-    0x29a0440: lea    rdi,[rbx+0x10]
-    0x29a0444: add    rsi,0x10
-    0x29a0448: call   1ea69b0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator> const&)@plt>
-    0x29a044d: mov    rax,rbx
-    0x29a0450: pop    rbx
-    0x29a0451: ret
-    */
-    ::xp2::unimplemented(0x29a0430);
-}
-
-// XP2 pending 0x29a0550
-void PlayerThresholds::Construct(const PlayerThresholds &) {
-    /* XP2 assembly
-    0x29a0550: mov    eax,DWORD PTR [rsi+0x8]
-    0x29a0553: mov    DWORD PTR [rdi+0x8],eax
-    0x29a0556: mov    rax,QWORD PTR [rsi]
-    0x29a0559: mov    QWORD PTR [rdi],rax
-    0x29a055c: add    rdi,0x10
-    0x29a0560: add    rsi,0x10
-    0x29a0564: jmp    1ed5530 <eastl::vector<int, eastl::allocator>::vector(eastl::vector<int, eastl::allocator> const&)@plt>
-    */
-    ::xp2::unimplemented(0x29a0550);
-}
-
-// XP2 pending 0x29a0850
-void PlayerThresholds::Construct(PlayerThresholds &&) {
-    /* XP2 assembly
-    0x29a0850: mov    eax,DWORD PTR [rsi+0x8]
-    0x29a0853: mov    DWORD PTR [rdi+0x8],eax
-    0x29a0856: mov    rax,QWORD PTR [rsi]
-    0x29a0859: mov    QWORD PTR [rdi],rax
-    0x29a085c: add    rdi,0x10
-    0x29a0860: add    rsi,0x10
-    0x29a0864: jmp    1e87820 <eastl::vector<int, eastl::allocator>::vector(eastl::vector<int, eastl::allocator>&&)@plt>
-    */
-    ::xp2::unimplemented(0x29a0850);
-}
-
-// XP2 pending 0x29a09a0
-PlayerThresholds & PlayerThresholds::Assign(PlayerThresholds &&) {
-    /* XP2 assembly
-    0x29a09a0: push   rbx
-    0x29a09a1: mov    rbx,rdi
-    0x29a09a4: mov    eax,DWORD PTR [rsi+0x8]
-    0x29a09a7: mov    DWORD PTR [rbx+0x8],eax
-    0x29a09aa: mov    rax,QWORD PTR [rsi]
-    0x29a09ad: mov    QWORD PTR [rbx],rax
-    0x29a09b0: lea    rdi,[rbx+0x10]
-    0x29a09b4: add    rsi,0x10
-    0x29a09b8: call   1e57ce0 <eastl::vector<int, eastl::allocator>::operator=(eastl::vector<int, eastl::allocator>&&)@plt>
-    0x29a09bd: mov    rax,rbx
-    0x29a09c0: pop    rbx
-    0x29a09c1: ret
-    */
-    ::xp2::unimplemented(0x29a09a0);
-}
-
-} // namespace Simulation::Eras
+} // namespace GameCore::Game
 
 namespace GameCore::Player {
 

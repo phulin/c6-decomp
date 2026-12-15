@@ -1,5 +1,6 @@
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 
 #include <algorithm>
@@ -337,36 +338,6 @@ void Player::ChangeScoringScenario3(Int delta) {
     scenario3 = Add(scenario3, delta);
 }
 
-// Linux XP2 RVA 0x299fbe0
-PlayerScores::PlayerScores(const PlayerScores&) = default;
-
-// Linux XP2 RVA 0x299ff10
-PlayerScores::PlayerScores(PlayerScores&&) noexcept = default;
-
-// Linux XP2 RVA 0x299faa0
-PlayerScores& PlayerScores::operator=(const PlayerScores&) = default;
-
-// Linux XP2 RVA 0x29a0090
-PlayerScores& PlayerScores::operator=(PlayerScores&&) noexcept = default;
-
-// Linux XP2 RVA 0x29941d0
-PlayerScores::PlayerScores() {
-    Reset();
-}
-
-// Linux XP2 RVA 0x2994200
-void PlayerScores::Reset() {
-    points.assign(22, 0);
-    modifiers.fill(0);
-}
-
-// Linux XP2 RVA 0x2994250
-Int PlayerScores::GetTotalScore() const {
-    Int total = 0;
-    for (Int value : points) total = Add(total, value);
-    return total;
-}
-
 // Linux XP2 RVA 0x2996880
 Int Eras::GetPlayerCurrentScore(Int player) const {
     return Valid(current, player) ? current[player].GetTotalScore() : 0;
@@ -379,8 +350,8 @@ Int Eras::GetPlayerPreviousScore(Int player) const {
 
 // Linux XP2 RVA 0x2998080
 void Eras::ChangeEraScore(Int player, Int delta, Int score_type) {
-    if (!Valid(current, player) || !Valid(current[player].points, score_type)) return;
-    auto& value = current[player].points[score_type];
+    if (!Valid(current, player) || !Valid(current[player].vEraScores, score_type)) return;
+    auto& value = current[player].vEraScores[score_type];
     value = Add(value, delta);
     if (report) report(player, delta);
     if (delta <= 0 || !is_human || !is_human(player)) return;

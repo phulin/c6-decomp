@@ -89,20 +89,21 @@ rva	implementation	test	status	limits
 0x25feab0	GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR	tests/GameEffects/Effects/Eras.cpp TestScoreModifiers, tools/era_effects.py	implemented	Implicit PlayerEffect construction and derived vptr. Factory value-initializes m_Amount, default construction leaves it untouched.
 0x26adc20	GameCore::Game::Eras::GetFirstEra	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Dense era definitions in collection order
 0x274c3c0	GameCore::Game::Eras::GetCurrentEraStartTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Initialized era and game contexts
-0x2994540	Simulation::Eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Fresh choice vectors
-0x2994590	Simulation::Eras::PlayerChoices::Reset	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Fresh choice vectors
-0x29946a0	Simulation::Eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x29946e0	Simulation::Eras::PlayerThresholds::Reset	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2994720	Simulation::Eras::PlayerThresholds::SetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2994790	Simulation::Eras::PlayerThresholds::GetGoldenAgeThreshold	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x29947e0	Simulation::Eras::PlayerThresholds::GetDarkAgeThreshold	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
-0x2994830	Simulation::Eras::PlayerThresholds::GetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994540	GameCore::Game::Eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Fresh choice vectors
+0x2994590	GameCore::Game::Eras::PlayerChoices::Reset	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Fresh choice vectors
+0x29946a0	GameCore::Game::Eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29946e0	GameCore::Game::Eras::PlayerThresholds::Reset	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994720	GameCore::Game::Eras::PlayerThresholds::SetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994790	GameCore::Game::Eras::PlayerThresholds::GetGoldenAgeThreshold	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x29947e0	GameCore::Game::Eras::PlayerThresholds::GetDarkAgeThreshold	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
+0x2994830	GameCore::Game::Eras::PlayerThresholds::GetBaseline	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Resolved speed and scaling rows
 0x29948b0	GameCore::Game::Eras::Get	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Explicit game registry, absent or incompatible slot returns null
 0x29948d0	GameCore::Game::Eras::Edit	tests/GameEffects/Effects/Eras.cpp TestScoreModifiers, tests/Serialization/GameStream.cpp world_registry	implemented	Game::GetInstance and indexed component lookup. Missing or mistyped simulator binding throws.
 0x29949e0	GameCore::Game::Eras::Construct	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Shared era and score storage supplied, no native sync bookkeeping
 0x2995540	GameCore::Game::Eras::Initialize	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host supplies the parent and configuration. Diagnostic logging omitted.
 0x2995590	GameCore::Game::Eras::SubscribeToSignals	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Live Great Person and team victory signals plus isolated host inputs. Logging-only subscriber omitted.
 0x29961d0	GameCore::Game::Eras::SetCurrentEra	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Game turn supplied, listeners external
+0x29962c0	GameCore::Game::Eras::Uninitialize	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Vtable slot +0x20 resolves to Reset before unsubscribing. Uses the bound game and rules.
 0x2996430	GameCore::Game::Eras::GetCurrentEraMinimumEndTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Resolved durations, ordinary supported speeds
 0x29964f0	GameCore::Game::Eras::GetCurrentEraMaximumEndTurn	tests/GameCore/Game/Eras.cpp TestTiming	implemented	Bound game supplies fallback end turn, ordinary supported speeds
 0x2996600	GameCore::Game::Eras::GetParent	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Game instance represented by bound initializer
@@ -171,7 +172,7 @@ rva	implementation	test	status	limits
 0x2999b40	GameCore::Game::Eras::Commemorate	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Command legality external, excludes logging
 0x2999d50	GameCore::Game::Eras::ComplimentPrideMoment	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Uses live history when bound. Otherwise supply moment IDs, types and actors.
 0x2999e70	GameCore::Game::Eras::ChangePlayerAlwaysAllowedCommemorationQuestCount	tests/GameCore/Game/Eras.cpp TestChoices	implemented	Decision inputs and listeners supplied
-0x2999ec0	GameCore::Game::Eras::Reset	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Initializes all 64 player slots for a fresh game
+0x2999ec0	GameCore::Game::Eras::Reset	tests/GameCore/Game/Eras.cpp TestShifts	implemented	Clears and rebuilds all six 64-player EASTL lists using the supplied rules. Sync bookkeeping omitted.
 0x299a2a0	GameCore::Game::Eras::SetGoldenAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a320	GameCore::Game::Eras::SetDarkAge	tests/GameCore/Game/Eras.cpp TestAges	implemented	Bound world, signals supplied
 0x299a3a0	GameCore::Game::Eras::HandleDarkAgeCityLoss	tests/GameCore/Game/Eras.cpp TestCityLoss	implemented	Identity context and transfer effects supplied
@@ -194,8 +195,16 @@ rva	implementation	test	status	limits
 0x299cf90	GameCore::Game::Eras::SubscribeToSignals lambda 15	tests/GameCore/Game/Eras.cpp TestScoreSignals, tests/GameCore/Game/GreatPeople/Grants.cpp creation	implemented	Live Great Person unit or isolated owner ID.
 0x299d0c0	GameCore::Game::Eras::OnTeamVictorious	tests/GameCore/Game/Eras.cpp TestScoreSignals, tests/GameCore/Player/Elimination.cpp test_score_turns	implemented	Requires the live major roster and era collection.
 0x299d270	GameCore::Game::Eras::SubscribeToSignals lambda 0	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Host dispatches the resolved signal.
-0x299efc0	Simulation::Eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Value copy of all three ordered lists and remaining count
-0x299f390	Simulation::Eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Standard vector move, source scalar unchanged
+0x299def0	GameCore::Game::Eras::PlayerChoices::operator=	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Implicit copy of three EASTL vectors in order, then the count. DoTurn assigns the completed local row.
+0x299df30	GameCore::Game::Eras::PlayerChoices::~PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Implicit EASTL teardown in reverse field order at +64, +32 and +0.
+0x299e250	GameCore::Game::Eras::PlayerThresholds::~PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit destructor releases the EASTL vector at +16.
+0x299efc0	GameCore::Game::Eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Value copy of all three ordered lists and remaining count
+0x299f390	GameCore::Game::Eras::PlayerChoices::PlayerChoices	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	EASTL vector moves, source scalar unchanged
+0x299f730	GameCore::Game::Eras::PlayerChoices::operator=	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Implicit move of all three EASTL vectors followed by a scalar copy.
+0x29a0430	GameCore::Game::Eras::PlayerThresholds::operator=	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit copy of the three base values then EASTL shift vector.
+0x29a0550	GameCore::Game::Eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit copy constructor copies the three integers before the EASTL vector at +16.
+0x29a0850	GameCore::Game::Eras::PlayerThresholds::PlayerThresholds	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit move constructor copies the three integers and moves the EASTL vector.
+0x29a09a0	GameCore::Game::Eras::PlayerThresholds::operator=	tests/GameCore/Game/Eras.cpp TestThresholds	implemented	Implicit move assignment copies the three integers and moves the EASTL vector.
 0x2aee4c0	GameCore::Player::Eras::Construct	tests/GameCore/Game/Eras.cpp TestConstruction	implemented	Parent resolved by player ID including scratch, era fields live on initializer player
 0x2aee750	GameCore::Player::Eras::Reset	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields
 0x2aee980	GameCore::Player::Eras::HasGoldenAge	tests/GameCore/Game/Eras.cpp TestPlayer	implemented	Initializer owns the player era fields

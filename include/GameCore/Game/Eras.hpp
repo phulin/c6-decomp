@@ -57,56 +57,6 @@ struct Rules {
     Int countdown = 10, base_choices = 1, maximum_choices = 3;
 };
 
-struct PlayerThresholds {
-    Int golden, dark, baseline;
-    std::vector<Int> shifts;
-
-    explicit PlayerThresholds(const Rules& rules);
-    void Reset(const Rules& rules);
-    void SetBaseline(Int score, const Rules& rules);
-    [[nodiscard]] Int GetBaseline() const;
-    [[nodiscard]] Int GetGoldenAgeThreshold() const;
-    [[nodiscard]] Int GetDarkAgeThreshold() const;
-
-    public:
-        // XP2 declaration 0x2994840
-        // DWARF: AutoVariableString toString() const;
-        AutoVariableString toString() const;
-        // XP2 declaration 0x299e250
-        void Destruct();
-        // XP2 declaration 0x29a0430
-        PlayerThresholds & Assign(const PlayerThresholds &);
-        // XP2 declaration 0x29a0550
-        static void Construct(const PlayerThresholds &);
-        // XP2 declaration 0x29a0850
-        static void Construct(PlayerThresholds &&);
-        // XP2 declaration 0x29a09a0
-        PlayerThresholds & Assign(PlayerThresholds &&);
-    };
-
-struct PlayerChoices {
-    std::vector<Int> available, compliments, active;
-    Int remaining;
-
-    PlayerChoices();
-    PlayerChoices(const PlayerChoices&);
-    PlayerChoices(PlayerChoices&&) noexcept;
-    PlayerChoices& operator=(const PlayerChoices&) = default;
-    PlayerChoices& operator=(PlayerChoices&&) = default;
-    void Reset();
-
-    public:
-        // XP2 declaration 0x29945c0
-        // DWARF: AutoVariableString toString() const;
-        AutoVariableString toString() const;
-        // XP2 declaration 0x299def0
-        PlayerChoices & Assign(const PlayerChoices &);
-        // XP2 declaration 0x299df30
-        void Destruct();
-        // XP2 declaration 0x299f730
-        PlayerChoices & Assign(PlayerChoices &&);
-    };
-
 struct Duration {
     std::optional<Int> minimum{}, maximum{};
     Int threshold_shift = 0;
@@ -205,6 +155,87 @@ struct Eras {
     enum class EraScoreTypes : int;
     enum class ThresholdShiftTypes : int;
     using EraScores = eastl::vector<int>;
+    using CommemorateOptions = eastl::vector<CommemorationTypes>;
+    using ComplimentOptions = eastl::vector<int>;
+    using ActiveCommemorations = eastl::vector<CommemorationTypes>;
+    using ThresholdShifts = eastl::vector<int>;
+
+    // Linux XP2 RVA 0x299e170 (implicit destructor)
+    // Linux XP2 RVA 0x299faa0 (implicit copy assignment)
+    // Linux XP2 RVA 0x299fbe0 (implicit copy constructor)
+    // Linux XP2 RVA 0x299ff10 (implicit move constructor)
+    // Linux XP2 RVA 0x29a0090 (implicit move assignment)
+    struct PlayerScores {
+        PlayerScores();
+        void Reset();
+        [[nodiscard]] int GetTotalScore() const;
+        // XP2 declaration 0x2994290
+        String::Basic GetLogString() const;
+        // XP2 declaration 0x29943c0
+        AutoVariableString toString() const;
+
+        EraScores vEraScores;  // 0x0
+        int iEraScorePerTechBoost;  // 0x20
+        int iEraScorePerCivicBoost;  // 0x24
+        int iEraScorePerCurrentTech;  // 0x28
+        int iEraScorePerCurrentCivic;  // 0x2c
+        int iEraScorePerCityReligionConversion;  // 0x30
+        int iEraScorePerDistrictConstructed;  // 0x34
+        int iEraScorePerNonBarbarianUnitKilled;  // 0x38
+        int iEraScorePerCorpsKilled;  // 0x3c
+        int iEraScorePerArmyKilled;  // 0x40
+        int iEraScorePerTradeRouteCompleted;  // 0x44
+        int iEraScorePerContinentDiscovered;  // 0x48
+        int iEraScorePerNaturalWonderDiscovered;  // 0x4c
+        int iEraScorePerNonBarbarianUnitSeaKilled;  // 0x50
+        int iEraScorePerScienceBuildingConstructed;  // 0x54
+        int iEraScorePerCultureBuildingConstructed;  // 0x58
+        int iEraScorePerAerodromeBuildingConstructed;  // 0x5c
+        int iEraScorePerIndustrialBuildingConstructed;  // 0x60
+        int iEraScorePerSpySuccessfulMission;  // 0x64
+        int iEraScorePerArtifactExtracted;  // 0x68
+        int iEraScorePerGreatPersonEarned;  // 0x6c
+        int iEraScorePerNonBarbarianUnitKilledByGDR;  // 0x70
+        int iEraScorePerUnitPromotionEarned;  // 0x74
+    };
+
+    // Linux XP2 RVA 0x299def0 (implicit copy assignment)
+    // Linux XP2 RVA 0x299df30 (implicit destructor)
+    // Linux XP2 RVA 0x299efc0 (implicit copy constructor)
+    // Linux XP2 RVA 0x299f390 (implicit move constructor)
+    // Linux XP2 RVA 0x299f730 (implicit move assignment)
+    struct PlayerChoices {
+        PlayerChoices();
+        void Reset();
+        // XP2 declaration 0x29945c0
+        AutoVariableString toString() const;
+
+        CommemorateOptions vCommemorateOptions;
+        ComplimentOptions vComplimentOptions;
+        ActiveCommemorations vActiveCommemorations;
+        int iNumAllowedCommemorations;
+    };
+
+    // Linux XP2 RVA 0x299e250 (implicit destructor)
+    // Linux XP2 RVA 0x29a0430 (implicit copy assignment)
+    // Linux XP2 RVA 0x29a0550 (implicit copy constructor)
+    // Linux XP2 RVA 0x29a0850 (implicit move constructor)
+    // Linux XP2 RVA 0x29a09a0 (implicit move assignment)
+    struct PlayerThresholds {
+        explicit PlayerThresholds(const Simulation::Eras::Rules& rules);
+        void Reset(const Simulation::Eras::Rules& rules);
+        void SetBaseline(int score, const Simulation::Eras::Rules& rules);
+        [[nodiscard]] int GetBaseline() const;
+        [[nodiscard]] int GetGoldenAgeThreshold() const;
+        [[nodiscard]] int GetDarkAgeThreshold() const;
+        // XP2 declaration 0x2994840
+        AutoVariableString toString() const;
+
+        int iGoldenAgeBaseThreshold;
+        int iDarkAgeBaseThreshold;
+        int iBaseline;
+        ThresholdShifts vThresholdShifts;
+    };
 
     Simulation::Initialization::Initializer& game;
     GreatPeople& people;
@@ -226,9 +257,9 @@ struct Eras {
     bool player_eras_changed = false, thresholds_calculated = false;
     std::vector<bool> golden{}, dark{};
     std::vector<Simulation::Eras::Int> credits{}, always_allowed{};
-    std::vector<Simulation::Score::PlayerScores> older_scores{};
-    std::vector<Simulation::Eras::PlayerChoices> choices{};
-    std::vector<Simulation::Eras::PlayerThresholds> thresholds{}, previous_thresholds{};
+    eastl::vector<PlayerScores> older_scores{};
+    eastl::vector<PlayerChoices> choices{};
+    eastl::vector<PlayerThresholds> thresholds{}, previous_thresholds{};
 
     Simulation::Eras::EraListeners listeners{};
     [[nodiscard]] static Eras Construct(Simulation::Initialization::Initializer&, GreatPeople&,
@@ -238,6 +269,7 @@ struct Eras {
     [[nodiscard]] Simulation::Initialization::Initializer* EditParent();
     [[nodiscard]] const Simulation::Initialization::Initializer* GetParent() const;
     void Initialize(Simulation::Eras::EraSignals&);
+    void Uninitialize();
     void SubscribeToSignals(Simulation::Eras::EraSignals&);
     void UnsubscribeFromSignals();
     void Award(Simulation::Eras::Int player, Simulation::Eras::Int amount, Simulation::Eras::Int type);
@@ -267,15 +299,15 @@ struct Eras {
     [[nodiscard]] Simulation::Eras::Int GetPlayerPreviousDarkAgeThreshold(Simulation::Eras::Int player) const;
     [[nodiscard]] static Simulation::Eras::Int GetThresholdShiftFromGovernment(Simulation::Eras::Int government);
     void RecalculateThresholdShifts(Simulation::Eras::Int player, Simulation::Eras::Int era);
-    void GetPlayerCommemorateChoices(Simulation::Eras::Int player, std::vector<Simulation::Eras::Int>& result) const;
-    void GetPlayerComplimentChoices(Simulation::Eras::Int player, std::vector<Simulation::Eras::Int>& result) const;
-    void GetPlayerActiveCommemorations(Simulation::Eras::Int player, std::vector<Simulation::Eras::Int>& result) const;
+    void GetPlayerCommemorateChoices(GameCore::PlayerTypes player, CommemorateOptions& result) const;
+    void GetPlayerComplimentChoices(GameCore::PlayerTypes player, ComplimentOptions& result) const;
+    void GetPlayerActiveCommemorations(GameCore::PlayerTypes player, ActiveCommemorations& result) const;
     [[nodiscard]] Simulation::Eras::Int GetPlayerNumAllowedCommemorations(Simulation::Eras::Int player) const;
     [[nodiscard]] bool HasActiveCommemoration(Simulation::Eras::Int player, Simulation::Eras::Int choice) const;
     [[nodiscard]] bool IsPlayerAlwaysAllowedCommemorationQuest(Simulation::Eras::Int player) const;
     void ChangePlayerAlwaysAllowedCommemorationQuestCount(Simulation::Eras::Int player, Simulation::Eras::Int delta);
-    void ChangeModifier(Simulation::Eras::Int player, std::size_t slot, Simulation::Eras::Int delta);
-    [[nodiscard]] Simulation::Eras::Int Modifier(Simulation::Eras::Int player, std::size_t slot) const;
+    void ChangeModifier(Simulation::Eras::Int player, int PlayerScores::*member, Simulation::Eras::Int delta);
+    [[nodiscard]] Simulation::Eras::Int Modifier(Simulation::Eras::Int player, int PlayerScores::*member) const;
     void ChangePlayerEraScorePerTechBoost(Simulation::Eras::Int player, Simulation::Eras::Int delta);
     [[nodiscard]] Simulation::Eras::Int GetPlayerEraScorePerTechBoost(Simulation::Eras::Int player) const;
     void ChangePlayerEraScorePerCivicBoost(Simulation::Eras::Int player, Simulation::Eras::Int delta);
@@ -329,13 +361,10 @@ struct Eras {
     void DoTurn(Simulation::Eras::Int turn);
 
 public:
-    class PlayerScores;
     // XP2 declaration 0x2994970
     static GameCore::Game::Eras * CreateComponent();
     // XP2 declaration 0x2996140
     void InitializeLogging();
-    // XP2 declaration 0x29962c0
-    void Uninitialize();
     // XP2 declaration 0x2997910
     void LogTopGlobalMoments(GameCore::EraTypes eEra, const GameCore::Game::History::MomentList & vMoments);
     // XP2 declaration 0x2998b70
@@ -380,41 +409,22 @@ public:
 
 } // namespace GameCore::Player
 
-namespace GameCore::Game {
+namespace Simulation::Score {
 
-class Eras::PlayerScores {
-public:
-    // XP2 declaration 0x2994290
-    String::Basic GetLogString() const;
-    // XP2 declaration 0x29943c0
-    // DWARF: AutoVariableString toString() const;
-    AutoVariableString toString() const;
-    // XP2 declaration 0x299e170
-    ~PlayerScores();
-private:
-    GameCore::Game::Eras::EraScores vEraScores;  // 0x0
-    int iEraScorePerTechBoost;  // 0x20
-    int iEraScorePerCivicBoost;  // 0x24
-    int iEraScorePerCurrentTech;  // 0x28
-    int iEraScorePerCurrentCivic;  // 0x2c
-    int iEraScorePerCityReligionConversion;  // 0x30
-    int iEraScorePerDistrictConstructed;  // 0x34
-    int iEraScorePerNonBarbarianUnitKilled;  // 0x38
-    int iEraScorePerCorpsKilled;  // 0x3c
-    int iEraScorePerArmyKilled;  // 0x40
-    int iEraScorePerTradeRouteCompleted;  // 0x44
-    int iEraScorePerContinentDiscovered;  // 0x48
-    int iEraScorePerNaturalWonderDiscovered;  // 0x4c
-    int iEraScorePerNonBarbarianUnitSeaKilled;  // 0x50
-    int iEraScorePerScienceBuildingConstructed;  // 0x54
-    int iEraScorePerCultureBuildingConstructed;  // 0x58
-    int iEraScorePerAerodromeBuildingConstructed;  // 0x5c
-    int iEraScorePerIndustrialBuildingConstructed;  // 0x60
-    int iEraScorePerSpySuccessfulMission;  // 0x64
-    int iEraScorePerArtifactExtracted;  // 0x68
-    int iEraScorePerGreatPersonEarned;  // 0x6c
-    int iEraScorePerNonBarbarianUnitKilledByGDR;  // 0x70
-    int iEraScorePerUnitPromotionEarned;  // 0x74
+struct Eras {
+    eastl::vector<GameCore::Game::Eras::PlayerScores> current{}, previous{};
+    std::vector<Int> extra_per_pride_moment{}, minimum_for_extra{};
+    std::function<void(Int player, Int delta)> report{}; // 0x788b7534
+    std::function<bool(Int player)> is_human{};
+    std::function<void(Int player, Int score_type)> quest_recorded{};
+
+    [[nodiscard]] Int GetPlayerCurrentScore(Int player) const;
+    [[nodiscard]] Int GetPlayerPreviousScore(Int player) const;
+    void ChangeEraScore(Int player, Int delta, Int score_type);
+    void ChangeExtraScorePerPrideMoment(Int player, Int delta);
+    [[nodiscard]] Int GetExtraScorePerPrideMoment(Int player) const;
+    void SetMinScoreForExtraEraScore(Int player, Int minimum);
+    [[nodiscard]] Int GetMinScoreForExtraEraScore(Int player) const;
 };
 
-} // namespace GameCore::Game
+} // namespace Simulation::Score

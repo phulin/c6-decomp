@@ -1,3 +1,4 @@
+#include "ResearchFixture.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/Unit/Operations/SpyZombify.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -717,7 +718,7 @@ struct DistrictFixture : Fixture, Combat::HealthEffects, CityEndEffects {
         player.treasury.SetGoldBalance(3 * 256);
         auto& other = grants.State(0);
         techs.definitions = {{100}, {100}, {100}, {100, -1, true}};
-        techs.nodes = {{0}, {1}, {2}, {3}};
+        Simulation::Test::SetResearchNodes(techs, {{0}, {1}, {2}, {3}});
         techs.iteration = {GameCore::TechTypes{2}, GameCore::TechTypes{1}, GameCore::TechTypes{0}, GameCore::TechTypes{3}};
         techs.boosts = {{0, 50}, {1, 50}, {2, 50}};
         player.techs.Reset(techs);
@@ -2314,7 +2315,7 @@ struct DamFixture : DistrictFixture {
         era.Reset();
         era.ChangePlayerEraScorePerSpySuccessfulMission(1, 1);
         scores.report = [&](Id owner, Id delta) {
-            check(owner == 1 && delta == 1 && scores.current[1].points[15] == 1 &&
+            check(owner == 1 && delta == 1 && scores.current[1].vEraScores[15] == 1 &&
                   !live.can_promote && operations.location == away && spies.history.empty(),
                   "success award before promotion, movement and history");
             changes.push_back(-1);

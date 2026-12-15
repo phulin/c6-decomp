@@ -204,9 +204,9 @@ void creation() {
     game.classes[0].has_unit = true;
     check(!game.CreatePerson(0, key, east) && trace == "ISD" && !f.gameplay.calls &&
           player.units.empty() && player.movement.units.empty() && player.movement.formations.empty() &&
-          player.GetPeakUnits() == 1 && !scores.current[0].points[17], "rejected tile immediately destroys unit");
+          player.GetPeakUnits() == 1 && !scores.current[0].vEraScores[17], "rejected tile immediately destroys unit");
     units.plot = [](const Unit&, const GameCore::Map::IInstance::Plot&) { return init::PlacementPlot{}; };
-    check(game.CreatePerson(0, key, east) && trace == "ISDISUGAR" && scores.current[0].points[17] == 5 &&
+    check(game.CreatePerson(0, key, east) && trace == "ISDISUGAR" && scores.current[0].vEraScores[17] == 5 &&
           units.occupants.GetUnits(east).size() == 1 && game.past.timeline.empty() &&
           game.present[0].player == 1 && game.present[0].turn == none && game.guarantees.size() == 1 &&
           game.rejections.size() == 1 && !f.gameplay.calls && f.gameplay.seed == 3,

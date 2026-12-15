@@ -12,6 +12,33 @@ namespace Simulation::Test {
 using ErasInt = Simulation::Eras::Int;
 using ErasHash = Simulation::Eras::Hash;
 
+// Score words at offsets 0x20 through 0x74 in XP2 order.
+using EraScoreRow = GameCore::Game::Eras::PlayerScores;
+inline constexpr std::array EraModifiers{
+    &EraScoreRow::iEraScorePerTechBoost,
+    &EraScoreRow::iEraScorePerCivicBoost,
+    &EraScoreRow::iEraScorePerCurrentTech,
+    &EraScoreRow::iEraScorePerCurrentCivic,
+    &EraScoreRow::iEraScorePerCityReligionConversion,
+    &EraScoreRow::iEraScorePerDistrictConstructed,
+    &EraScoreRow::iEraScorePerNonBarbarianUnitKilled,
+    &EraScoreRow::iEraScorePerCorpsKilled,
+    &EraScoreRow::iEraScorePerArmyKilled,
+    &EraScoreRow::iEraScorePerTradeRouteCompleted,
+    &EraScoreRow::iEraScorePerContinentDiscovered,
+    &EraScoreRow::iEraScorePerNaturalWonderDiscovered,
+    &EraScoreRow::iEraScorePerNonBarbarianUnitSeaKilled,
+    &EraScoreRow::iEraScorePerScienceBuildingConstructed,
+    &EraScoreRow::iEraScorePerCultureBuildingConstructed,
+    &EraScoreRow::iEraScorePerAerodromeBuildingConstructed,
+    &EraScoreRow::iEraScorePerIndustrialBuildingConstructed,
+    &EraScoreRow::iEraScorePerSpySuccessfulMission,
+    &EraScoreRow::iEraScorePerArtifactExtracted,
+    &EraScoreRow::iEraScorePerGreatPersonEarned,
+    &EraScoreRow::iEraScorePerNonBarbarianUnitKilledByGDR,
+    &EraScoreRow::iEraScorePerUnitPromotionEarned,
+};
+
 inline void CheckErasFixture(bool ok, const char* reason) {
     if (!ok) throw std::runtime_error(reason);
 }

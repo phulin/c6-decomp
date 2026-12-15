@@ -57,35 +57,7 @@ struct Category {
 
 [[nodiscard]] std::span<const Category> StandardCategories();
 
-struct PlayerScores {
-    std::vector<Int> points;
-    std::array<Int, 22> modifiers;
-
-    PlayerScores();
-    PlayerScores(const PlayerScores&);
-    PlayerScores(PlayerScores&&) noexcept;
-    PlayerScores& operator=(const PlayerScores&);
-    PlayerScores& operator=(PlayerScores&&) noexcept;
-    void Reset();
-    [[nodiscard]] Int GetTotalScore() const;
-
-};
-
-struct Eras {
-    std::vector<PlayerScores> current{}, previous{};
-    std::vector<Int> extra_per_pride_moment{}, minimum_for_extra{};
-    std::function<void(Int player, Int delta)> report{}; // 0x788b7534
-    std::function<bool(Int player)> is_human{};
-    std::function<void(Int player, Int score_type)> quest_recorded{};
-
-    [[nodiscard]] Int GetPlayerCurrentScore(Int player) const;
-    [[nodiscard]] Int GetPlayerPreviousScore(Int player) const;
-    void ChangeEraScore(Int player, Int delta, Int score_type);
-    void ChangeExtraScorePerPrideMoment(Int player, Int delta);
-    [[nodiscard]] Int GetExtraScorePerPrideMoment(Int player) const;
-    void SetMinScoreForExtraEraScore(Int player, Int minimum);
-    [[nodiscard]] Int GetMinScoreForExtraEraScore(Int player) const;
-};
+struct Eras;
 
 [[nodiscard]] Int GetNumPeopleReceived(const PlotYield::GreatPeople& people, Int player);
 

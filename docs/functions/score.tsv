@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
 0x24274d0	Simulation::Score::Player::GetNumtTilesPillaged	tests/GameCore/Player/Stats/Score.cpp TestScenario	implemented	Player supplies cumulative tile count
-0x29941d0	Simulation::Score::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Normal initialization
-0x2994200	Simulation::Score::PlayerScores::Reset	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Restores points and modifiers
-0x2994250	Simulation::Score::PlayerScores::GetTotalScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Sums the current vector length
+0x29941d0	GameCore::Game::Eras::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Normal initialization
+0x2994200	GameCore::Game::Eras::PlayerScores::Reset	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Restores points and modifiers
+0x2994250	GameCore::Game::Eras::PlayerScores::GetTotalScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Sums the current vector length
 0x2996880	Simulation::Score::Eras::GetPlayerCurrentScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized current era rows
 0x29968d0	Simulation::Score::Eras::GetPlayerPreviousScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Previous era rows supplied
 0x2996bb0	Simulation::Score::Eras::ChangeExtraScorePerPrideMoment	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized bonus vector
@@ -10,10 +10,11 @@ rva	implementation	test	status	limits
 0x2996c40	Simulation::Score::Eras::SetMinScoreForExtraEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized minimum vector
 0x2996c90	Simulation::Score::Eras::GetMinScoreForExtraEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Initialized minimum vector
 0x2998080	Simulation::Score::Eras::ChangeEraScore	tests/GameCore/Player/Stats/Score.cpp TestEraState	implemented	Human check, event subscriber and quest notification supplied, omits logging and localized text
-0x299faa0	Simulation::Score::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
-0x299fbe0	Simulation::Score::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
-0x299ff10	Simulation::Score::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
-0x29a0090	Simulation::Score::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestLineItems	implemented	-
+0x299e170	GameCore::Game::Eras::PlayerScores::~PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	Implicit destructor releases only the EASTL vector at +0.
+0x299faa0	GameCore::Game::Eras::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	-
+0x299fbe0	GameCore::Game::Eras::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	-
+0x299ff10	GameCore::Game::Eras::PlayerScores::PlayerScores	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	-
+0x29a0090	GameCore::Game::Eras::PlayerScores::operator=	tests/GameCore/Player/Stats/Score.cpp TestScoreCopies	implemented	-
 0x29cec40	Simulation::Score::GetNumPeopleReceived	tests/GameCore/Player/Stats/Score.cpp TestKnowledge	implemented	Uses shared Great People timeline
 0x2a5b4b0	Simulation::Score::Player::GetNumBuildings	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Borrowed owned city list
 0x2ae2660	Simulation::Score::Player::GetBuildDistrict	tests/GameCore/Player/Stats/Score.cpp TestEmpire	implemented	Resolved district indices and player replacement table

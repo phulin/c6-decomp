@@ -116,7 +116,7 @@ GameCore::Game::Eras* ErasComponent::Edit(Game& game) {
     return slot ? &slot->manager : nullptr;
 }
 
-void ErasComponent::Uninitialize() { manager.UnsubscribeFromSignals(); }
+void ErasComponent::Uninitialize() { manager.Uninitialize(); }
 
 // Linux XP2 RVA 0x29948f0
 void ErasComponent::RegisterComponent(Game& game, const char* name, Factory factory) {

@@ -676,7 +676,7 @@ struct VictoryTurns : Fixture {
         people.current_era = 0;
         ages.SubscribeToSignals(era_events);
         ages.golden[0] = ages.dark[1] = true;
-        ages.choices[2].active = {0};
+        ages.choices[2].vActiveCommemorations = {GameCore::CommemorationTypes(0)};
         config.turn_limit = 0xdef9f0af;
         game.max_turns = limit;
         host.victories = {{GameCore::Utilities::MakeHash("VICTORY_SCORE"), true, false},
@@ -698,7 +698,7 @@ struct VictoryTurns : Fixture {
         signals.team_victorious.Subscribe([&](Id team, Id type) {
             check(victory.GetWinningTeam() == team && victory.GetWinningVictoryType() == type &&
                   victory.GetVictoryRequirements().empty() && !ages.golden[0] && !ages.dark[1] &&
-                  ages.choices[2].active.empty(), "winner and final-era cleanup visible on the same signal");
+                  ages.choices[2].vActiveCommemorations.empty(), "winner and final-era cleanup visible on the same signal");
             winners.emplace_back(team, type);
         });
         host.report = [&](Victory::Event event, Id team, Id type) {

@@ -439,7 +439,7 @@ struct EraGame : Simulation::Test::ConstructionFixture {
     EraGame() {
         eras.Reset();
         eras.commemorations.resize(2);
-        eras.choices[2].remaining = 1;
+        eras.choices[2].iNumAllowedCommemorations = 1;
         game.players[2].id = 2;
     }
 };

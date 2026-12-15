@@ -33,7 +33,7 @@ using Fixture = Simulation::Test::ErasFixture;
 void TestScoreModifiers() {
     Fixture f;
     auto& w = f.world;
-    auto& words = f.scores.current[1].modifiers;
+    auto& score = f.scores.current[1];
     auto players = std::make_unique<Test::ConstructionFixture>();
     auto& player = players->game.players[1];
     player.id = 1;
@@ -61,7 +61,7 @@ void TestScoreModifiers() {
     const auto count = factories.size();
     const auto verify = [&]<class Effect>(Effect fresh, Int write, Int read, auto change, auto get) {
         static_assert(sizeof(Effect) == 16 && std::is_base_of_v<GameEffects::Effects::PlayerEffect, Effect>);
-        words.fill(0);
+        score.Reset();
         Ids deltas;
         f.scores.report = [&](Int id, Int delta) {
             check(id == 1, "only the valid player reports");
@@ -87,18 +87,18 @@ void TestScoreModifiers() {
         player.id = -1;
         check(fresh.Remove(&player) && !(w.*get)(-1) && deltas == Ids{0}, "negative player bound");
         player.id = 1;
-        check(effect->Apply(subject, 1) && words[write] == -2 && (w.*get)(1) == words[read],
+        check(effect->Apply(subject, 1) && score.*Test::EraModifiers[write] == -2 && (w.*get)(1) == score.*Test::EraModifiers[read],
               "signed Q8 and native modifier slots");
-        check(effect->Remove(subject, 1) && words[write] == 0, "effect removal");
+        check(effect->Remove(subject, 1) && score.*Test::EraModifiers[write] == 0, "effect removal");
         definition->arguments.clear();
-        check(effect->Initialize(params) && effect->Apply(subject, 2) && words[write] == 0 &&
+        check(effect->Initialize(params) && effect->Apply(subject, 2) && score.*Test::EraModifiers[write] == 0 &&
               deltas == Ids{0, -2, 2, 0}, "missing Amount resets a reused product");
-        words[read] = 17;
+        score.*Test::EraModifiers[read] = 17;
         check((w.*get)(1) == 17, "live getter");
-        words[write] = std::numeric_limits<Int>::max();
+        score.*Test::EraModifiers[write] = std::numeric_limits<Int>::max();
         (w.*change)(1, 1);
         (w.*change)(1, 0);
-        check(words[write] == std::numeric_limits<Int>::min() &&
+        check(score.*Test::EraModifiers[write] == std::numeric_limits<Int>::min() &&
               deltas == Ids{0, -2, 2, 0, 1, 0} && f.scores.GetPlayerCurrentScore(1) == 0,
               "wrapping modifier and zero report independent of points");
         f.scores.report = {};
@@ -167,7 +167,7 @@ void TestScoreModifiers() {
            &GameCore::Game::Eras::ChangePlayerEraScorePerUnitPromotionEarned,
            &GameCore::Game::Eras::GetPlayerEraScorePerUnitPromotionEarned);
     check(factories.size() == count + 21, "all era score factories registered");
-    words.fill(0);
+    score.Reset();
     definition->arguments = {{"Amount", "1.99609375"}};
     using Spy = GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission;
     const auto spy_factory = std::ranges::find_if(factories, [](const auto& factory) {
@@ -176,9 +176,9 @@ void TestScoreModifiers() {
     check(spy_factory != factories.end(), "registered spy dedication");
     auto spy = (*spy_factory)->Create(params);
     City city{1, 0};
-    check(spy && spy->Apply(subject, 3) && words[17] == 1, "positive spy dedication");
+    check(spy && spy->Apply(subject, 3) && score.*Test::EraModifiers[17] == 1, "positive spy dedication");
     w.OnSpySuccessfulMission(1, &city, false);
-    check(spy->Remove(subject, 3) && words[17] == 0 && f.scores.GetPlayerCurrentScore(1) == 1,
+    check(spy->Remove(subject, 3) && score.*Test::EraModifiers[17] == 0 && f.scores.GetPlayerCurrentScore(1) == 1,
           "removing the modifier preserves earned score");
     factories.resize(count);
     active = previous;

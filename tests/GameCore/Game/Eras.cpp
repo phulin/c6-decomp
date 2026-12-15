@@ -19,6 +19,10 @@ using namespace Simulation;
 using namespace Simulation::Eras;
 namespace init = Simulation::Initialization;
 using Ids = std::vector<Int>;
+using Choice = GameCore::CommemorationTypes;
+using World = GameCore::Game::Eras;
+using PlayerChoices = World::PlayerChoices;
+using PlayerThresholds = World::PlayerThresholds;
 using Reports = std::vector<std::tuple<Hash, Int, std::optional<Int>>>;
 constexpr Hash ancient = 0x3000, classical = 0x4000, medieval = 0x5000;
 
@@ -31,7 +35,6 @@ using Fixture = Simulation::Test::ErasFixture;
 void TestEraCache() {
     using Cache = GameCore::Cache::Game::Eras;
     using Player = GameCore::PlayerTypes;
-    using Choice = GameCore::CommemorationTypes;
     constexpr auto last = Player(63);
     Fixture f;
     auto& world = f.world;
@@ -42,29 +45,29 @@ void TestEraCache() {
     world.always_allowed[0] = -2;
     world.always_allowed[63] = 2;
     auto& choices = world.choices[63];
-    choices.available = {8, 1, 8};
-    choices.compliments = {21, 5};
-    choices.active = {4};
-    choices.remaining = 1;
+    choices.vCommemorateOptions = {Choice(8), Choice(1), Choice(8)};
+    choices.vComplimentOptions = {21, 5};
+    choices.vActiveCommemorations = {Choice(4)};
+    choices.iNumAllowedCommemorations = 1;
     auto& current = f.scores.current[63];
     auto& previous = f.scores.previous[63];
-    current.points = {9, -3, 1};
-    previous.points = {std::numeric_limits<int>::max(), 1};
-    world.older_scores[63].points = {-5, 2};
+    current.vEraScores = {9, -3, 1};
+    previous.vEraScores = {std::numeric_limits<int>::max(), 1};
+    world.older_scores[63].vEraScores = {-5, 2};
     for (int i = 0; i < 22; ++i) {
-        current.modifiers[i] = 100 + i;
-        previous.modifiers[i] = -100 - i;
-        world.older_scores[63].modifiers[i] = 300 + i;
+        current.*Test::EraModifiers[i] = 100 + i;
+        previous.*Test::EraModifiers[i] = -100 - i;
+        world.older_scores[63].*Test::EraModifiers[i] = 300 + i;
     }
     auto& thresholds = world.thresholds[63];
-    thresholds.baseline = 17;
-    thresholds.golden = 53;
-    thresholds.dark = 32;
-    thresholds.shifts = {4, -6};
+    thresholds.iBaseline = 17;
+    thresholds.iGoldenAgeBaseThreshold = 53;
+    thresholds.iDarkAgeBaseThreshold = 32;
+    thresholds.vThresholdShifts = {4, -6};
     auto& prior = world.previous_thresholds[63];
-    prior.golden = 31;
-    prior.dark = 8;
-    prior.shifts = {-10};
+    prior.iGoldenAgeBaseThreshold = 31;
+    prior.iDarkAgeBaseThreshold = 8;
+    prior.vThresholdShifts = {-10};
 
     Cache cache;
     cache.Initialize(&world, true);
@@ -194,7 +197,7 @@ void TestEraCache() {
           "independent threshold histories");
     v = original;
     Cache::Fill(nullptr, event.m_kValues, false);
-    current.points = {2};
+    current.vEraScores = {2};
     world.golden.clear();
     world.dark.clear();
     world.always_allowed.clear();
@@ -234,7 +237,22 @@ void TestConstruction() {
     check(GameCore::Game::Eras::Get(registry) == &ages, "registered game era manager");
     EraSignals signals;
     ages.SubscribeToSignals(signals);
+    ages.Reset();
+    ages.choices[63].iNumAllowedCommemorations = 3;
+    ages.thresholds[63].vThresholdShifts[2] = -7;
+    ages.previous_thresholds[63].SetBaseline(6, ages.rules);
+    f.scores.current[63].iEraScorePerTechBoost = 7;
+    f.scores.previous[63].vEraScores[21] = 9;
+    ages.older_scores[63].vEraScores[21] = 8;
+    bool reset_before_detach = false;
+    ages.listeners.handles.emplace_back([&] {
+        reset_before_detach = ages.GetPlayerNumAllowedCommemorations(63) == 0 &&
+            ages.GetPlayerGoldenAgeThreshold(63) == 28 && ages.GetPlayerPreviousDarkAgeThreshold(63) == 14 &&
+            ages.GetPlayerEraScorePerTechBoost(63) == 0 && f.scores.GetPlayerPreviousScore(63) == 0 &&
+            ages.older_scores[63].GetTotalScore() == 0;
+    });
     registry.UninitializeComponents();
+    check(reset_before_detach, "registry teardown resets all six player lists before removing listeners");
     check(signals.tech_boost.Empty() && ages.listeners.handles.empty(), "game teardown releases era signals");
 
     f.game.players[1].game_era = 3;
@@ -246,18 +264,37 @@ void TestConstruction() {
     check(GameCore::Player::Eras::Construct(ages, f.game.scratch_id).GetEra() == -1, "scratch player parent");
 
     PlayerChoices original;
-    original.available = {2, 1};
-    original.compliments = {3, 3};
-    original.active = {7};
-    original.remaining = -2;
+    original.vCommemorateOptions = {Choice(2), Choice(1)};
+    original.vComplimentOptions = {3, 3};
+    original.vActiveCommemorations = {Choice(7)};
+    original.iNumAllowedCommemorations = -2;
+    const auto same_choices = [](const PlayerChoices& value) {
+        return value.vCommemorateOptions == World::CommemorateOptions{Choice(2), Choice(1)} &&
+               value.vComplimentOptions == World::ComplimentOptions{3, 3} &&
+               value.vActiveCommemorations == World::ActiveCommemorations{Choice(7)} &&
+               value.iNumAllowedCommemorations == -2;
+    };
     PlayerChoices copy(original);
     original.Reset();
-    check(copy.available == Ids{2, 1} && copy.compliments == Ids{3, 3} &&
-          copy.active == Ids{7} && copy.remaining == -2, "independent copied choices");
+    check(same_choices(copy), "independent copied choices");
     PlayerChoices moved(std::move(copy));
-    check(moved.available == Ids{2, 1} && moved.compliments == Ids{3, 3} &&
-          moved.active == Ids{7} && moved.remaining == -2 && copy.remaining == -2,
+    check(same_choices(moved) && copy.iNumAllowedCommemorations == -2,
           "move transfers each list and copies remaining count");
+
+    PlayerChoices assigned;
+    assigned.vCommemorateOptions = {Choice(4)};
+    assigned.vComplimentOptions = {8};
+    assigned.vActiveCommemorations = {Choice(9), Choice(10)};
+    check(&(assigned = moved) == &assigned && same_choices(assigned),
+          "copy assignment replaces every populated choice list");
+    moved.Reset();
+    const auto* options = assigned.vCommemorateOptions.data();
+    const auto* offers = assigned.vComplimentOptions.data();
+    const auto* active = assigned.vActiveCommemorations.data();
+    check(&(original = std::move(assigned)) == &original && original.vCommemorateOptions.data() == options &&
+          original.vComplimentOptions.data() == offers && original.vActiveCommemorations.data() == active &&
+          same_choices(original) && assigned.iNumAllowedCommemorations == -2,
+          "move assignment transfers independent storage and preserves the source count");
 }
 
 void TestEmergencyGold() {
@@ -281,7 +318,7 @@ void TestScoreSignals() {
     EraSignals signals;
     Fixture f;
     auto& w = f.world;
-    f.scores.current[0].points[4] = 12;
+    f.scores.current[0].vEraScores[4] = 12;
     w.Initialize(signals);
     check(w.listeners.handles.size() == 26 && w.GetCurrentEra() == 1 &&
           w.GetCurrentEraStartTurn() == 4 && f.scores.GetPlayerCurrentScore(0) == 0,
@@ -296,15 +333,15 @@ void TestScoreSignals() {
           signals.spy.back().Empty() && f.game.GetSignals().team_victorious.Empty() &&
           f.game.GetSignals().great_person_created.Empty(), "detach all era listeners once");
     w.SubscribeToSignals(signals);
-    auto& words = f.scores.current[0].modifiers;
-    auto& points = f.scores.current[0].points;
+    auto& score = f.scores.current[0];
+    auto& points = f.scores.current[0].vEraScores;
     Ids deltas;
     f.scores.report = [&](Int, Int delta) { deltas.push_back(delta); };
     signals.tech_boost.Emit(-1);
     signals.tech_boost.Emit(0);
     signals.civic.Emit(64);
     check(deltas.empty(), "missing players and zero modifiers do not report");
-    for (Int i = 0; i < 22; ++i) words[i] = i + 1;
+    for (Int i = 0; i < 22; ++i) score.*Test::EraModifiers[i] = i + 1;
     signals.tech_boost.Emit(0);
     signals.civic_boost.Emit(0);
     signals.technology.Emit(0);
@@ -346,11 +383,11 @@ void TestScoreSignals() {
     check(points[6] == 9 && points[20] == 42, "defending district gets attacker's type bonus");
     signals.combat.Emit({nullptr, &defeated, 0, -1});
     check(points[6] == 18 && points[20] == 42, "attacking district lacks an attacker unit");
-    f.scores.current[1].modifiers[8] = 1;
+    f.scores.current[1].iEraScorePerArmyKilled = 1;
     attacker.dead = true;
     attacker.formation = 2;
     signals.combat.Emit({&attacker, &defeated});
-    check(points[6] == 27 && f.scores.current[1].points[6] == 1, "both sides evaluated on mutual death");
+    check(points[6] == 27 && f.scores.current[1].vEraScores[6] == 1, "both sides evaluated on mutual death");
 
     signals.trade_ended.Emit(0, false);
     signals.trade_ended.Emit(0, true);
@@ -382,13 +419,13 @@ void TestScoreSignals() {
           "mission, artifact, great person and combat promotion channels");
 
     w.golden[0] = w.dark[1] = true;
-    w.choices[0].active = {1};
+    w.choices[0].vActiveCommemorations = {Choice(1)};
     w.OnTeamVictorious();
     check(w.golden[0] && w.dark[1], "early victory leaves age state alone");
     w.SetCurrentEra(2, 17);
     f.reports.clear();
     f.game.GetSignals().team_victorious.Emit(1, 2);
-    check(!w.golden[0] && !w.dark[1] && w.choices[0].active.empty() &&
+    check(!w.golden[0] && !w.dark[1] && w.choices[0].vActiveCommemorations.empty() &&
           f.reports == Reports{{0x2c333ac8, 1, {}}, {0x2c333ac8, 0, {}}},
           "last era clears age and dedication state in living-major order");
 
@@ -421,7 +458,7 @@ void TestSpyMission() {
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, 0);
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, 1);
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, 2);
-    check(f.scores.current[1].modifiers[17] == 3 && f.scores.GetPlayerCurrentScore(1) == 0 &&
+    check(f.scores.current[1].iEraScorePerSpySuccessfulMission == 3 && f.scores.GetPlayerCurrentScore(1) == 0 &&
           deltas == Ids{0, 1, 2} && modifiers == Ids{0, 1, 3}, "modifier changed before report");
     w.OnSpySuccessfulMission(1, nullptr, true);
     w.OnSpySuccessfulMission(0, &city, false);
@@ -431,7 +468,7 @@ void TestSpyMission() {
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, -3);
     w.OnSpySuccessfulMission(1, &city, false);
     check(deltas == Ids{0, 1, 2, 3, -1, 2, -3, -1} && quests == Ids{15, 15} &&
-          f.scores.current[1].points[15] == 4 && f.scores.GetPlayerCurrentScore(1) == 4 &&
+          f.scores.current[1].vEraScores[15] == 4 && f.scores.GetPlayerCurrentScore(1) == 4 &&
           !f.scores.GetPlayerPreviousScore(1), "detected and undetected signals and signed adjustments");
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, std::numeric_limits<Int>::min());
     check(w.GetPlayerEraScorePerSpySuccessfulMission(1) == std::numeric_limits<Int>::max(),
@@ -524,16 +561,31 @@ void TestThresholds() {
           r.speed.AdjustForGameSpeed(4, 99) == 6, "zero override falls through");
     PlayerThresholds row{r};
     check(row.GetGoldenAgeThreshold() == 22 && row.GetDarkAgeThreshold() == 10 &&
-          row.GetBaseline() == 0 && row.shifts == Ids(11), "threshold construction");
-    row.shifts[2] = -4;
-    row.shifts[7] = -15;
+          row.GetBaseline() == 0 && row.vThresholdShifts == World::ThresholdShifts(11), "threshold construction");
+    row.vThresholdShifts[2] = -4;
+    row.vThresholdShifts[7] = -15;
     row.SetBaseline(4, r);
     check(row.GetBaseline() == 4 && row.GetGoldenAgeThreshold() == 7 &&
           row.GetDarkAgeThreshold() == 0, "baseline keeps shifts, clamp after summing");
+    PlayerThresholds copy(row), assigned(r);
+    check(&(assigned = row) == &assigned && assigned.vThresholdShifts.data() != row.vThresholdShifts.data(),
+          "copy assignment owns its shifts");
+    row.vThresholdShifts.clear();
+    const auto* copied = copy.vThresholdShifts.data();
+    const auto* assigned_shifts = assigned.vThresholdShifts.data();
+    PlayerThresholds moved(std::move(copy));
+    check(&(row = std::move(assigned)) == &row && row.vThresholdShifts.data() == assigned_shifts &&
+          moved.vThresholdShifts.data() == copied && moved.vThresholdShifts.data() != row.vThresholdShifts.data() &&
+          row.vThresholdShifts == moved.vThresholdShifts && moved.vThresholdShifts.size() == 11 &&
+          moved.vThresholdShifts[2] == -4 && moved.vThresholdShifts[7] == -15,
+          "threshold moves retain independent ordered shifts");
+    for (const auto* value : {&row, &copy, &assigned, &moved})
+        check(value->iGoldenAgeBaseThreshold == 26 && value->iDarkAgeBaseThreshold == 14 &&
+              value->GetBaseline() == 4, "both moves preserve all three source and destination scalars");
     r.speed.cost_percent.reset();
     check(r.speed.AdjustForGameSpeed(28, 0x50b150fa) == 28, "no speed");
     row.Reset(r);
-    check(row.GetBaseline() == 0 && row.shifts == Ids(11) && row.GetGoldenAgeThreshold() == 28,
+    check(row.GetBaseline() == 0 && row.vThresholdShifts == World::ThresholdShifts(11) && row.GetGoldenAgeThreshold() == 28,
           "threshold reset");
     r.speed = {67, {{0x50b150fa, 90}}};
     row.Reset(r);
@@ -580,12 +632,12 @@ void TestShifts() {
     f.game.players[0].city_order = {5, 9};
     check(GameCore::Game::Eras::GetThresholdShiftFromGovernment(9) == 0, "government stub");
     auto& row = w.thresholds[0];
-    row.shifts[7] = 5;
-    row.shifts[8] = -5;
-    row.shifts[9] = 1;
+    row.vThresholdShifts[7] = 5;
+    row.vThresholdShifts[8] = -5;
+    row.vThresholdShifts[9] = 1;
     w.durations[0].threshold_shift = 9;
     w.RecalculateThresholdShifts(0, 0);
-    check(row.shifts == Ids{2, 6, 0, -1, -2, -3, -8, 5, -5, 1, 9} &&
+    check(row.vThresholdShifts == World::ThresholdShifts{2, 6, 0, -1, -2, -3, -8, 5, -5, 1, 9} &&
           f.reports == Reports{{0x788b7534, 0, {}}}, "shift columns including tied old civic");
     check(w.GetPlayerGoldenAgeThreshold(0) == 18 && w.GetPlayerDarkAgeThreshold(0) == 11 &&
           w.GetPlayerPreviousGoldenAgeThreshold(0) == 14 && w.GetPlayerPreviousDarkAgeThreshold(0) == 7,
@@ -595,11 +647,11 @@ void TestShifts() {
           "invalid players use unscaled parameters");
     culture.acquired[3] = true;
     w.RecalculateThresholdShifts(0, 0);
-    check(row.shifts[6] == -4 && row.shifts[1] == 6, "recalculation from live sources");
-    row.shifts.pop_back();
+    check(row.vThresholdShifts[6] == -4 && row.vThresholdShifts[1] == 6, "recalculation from live sources");
+    row.vThresholdShifts.pop_back();
     w.RecalculateThresholdShifts(0, 1);
     w.RecalculateThresholdShifts(-1, 1);
-    check(f.reports.size() == 2 && row.shifts[6] == -4, "invalid row untouched");
+    check(f.reports.size() == 2 && row.vThresholdShifts[6] == -4, "invalid row untouched");
 }
 
 void TestTiming() {
@@ -636,70 +688,75 @@ void TestChoices() {
     Fixture f;
     auto& w = f.world;
     PlayerChoices row;
-    check(row.available.empty() && row.active.empty() && row.compliments.empty() && row.remaining == 0,
+    check(row.vCommemorateOptions.empty() && row.vActiveCommemorations.empty() && row.vComplimentOptions.empty() &&
+          row.iNumAllowedCommemorations == 0,
           "choice construction");
-    row.available = {1};
-    row.active = {2};
-    row.compliments = {3};
-    row.remaining = 2;
+    row.vCommemorateOptions = {Choice(1)};
+    row.vActiveCommemorations = {Choice(2)};
+    row.vComplimentOptions = {3};
+    row.iNumAllowedCommemorations = 2;
     row.Reset();
-    check(row.available.empty() && row.active.empty() && row.compliments.empty() && row.remaining == 0,
+    check(row.vCommemorateOptions.empty() && row.vActiveCommemorations.empty() && row.vComplimentOptions.empty() &&
+          row.iNumAllowedCommemorations == 0,
           "choice reset");
     w.commemorations.resize(3);
     auto& choices = w.choices[0];
-    choices.available = {0, 1};
-    choices.compliments = {8, 9};
-    choices.remaining = 2;
-    Ids out{10}, signals;
-    w.GetPlayerCommemorateChoices(0, out);
-    check(out == Ids{0, 1} && w.GetPlayerNumAllowedCommemorations(0) == 2, "available and remaining");
-    w.GetPlayerCommemorateChoices(-1, out);
+    choices.vCommemorateOptions = {Choice(0), Choice(1)};
+    choices.vComplimentOptions = {8, 9};
+    choices.iNumAllowedCommemorations = 2;
+    using Player = GameCore::PlayerTypes;
+    World::CommemorateOptions out{Choice(10)};
+    Ids signals;
+    w.GetPlayerCommemorateChoices(Player(0), out);
+    check(out == World::CommemorateOptions{Choice(0), Choice(1)} && w.GetPlayerNumAllowedCommemorations(0) == 2, "available and remaining");
+    w.GetPlayerCommemorateChoices(Player(-1), out);
     check(out.empty() && w.GetPlayerNumAllowedCommemorations(64) == 0, "invalid owner");
     w.effects.commemorated = [&](Int id, Int owner) {
-        check(w.HasActiveCommemoration(owner, id) && choices.remaining == 1 - Int(signals.size()),
+        check(w.HasActiveCommemoration(owner, id) && choices.iNumAllowedCommemorations == 1 - Int(signals.size()),
               "commit before signal");
         signals.push_back(id);
     };
     w.Commemorate(64, 0);
     w.Commemorate(0, -1);
-    check(choices.remaining == 2 && signals.empty(), "bad dedication rejected");
+    check(choices.iNumAllowedCommemorations == 2 && signals.empty(), "bad dedication rejected");
     w.Commemorate(0, 2);
     w.Commemorate(0, 2);
     w.Commemorate(0, 0);
-    w.GetPlayerActiveCommemorations(0, out);
-    check(out == Ids{2, 2} && signals == out && !w.HasActiveCommemoration(0, -1) &&
+    w.GetPlayerActiveCommemorations(Player(0), out);
+    check(out == World::ActiveCommemorations{Choice(2), Choice(2)} && signals == Ids{2, 2} && !w.HasActiveCommemoration(0, -1) &&
           !w.HasActiveCommemoration(-1, 2) && !w.HasActiveCommemoration(0, 0) &&
           f.reports.size() == 2, "low-level commit checks definition and count only");
-    w.GetPlayerActiveCommemorations(64, out);
+    w.GetPlayerActiveCommemorations(Player(64), out);
     check(out.empty(), "invalid active list");
-    choices.active.insert(choices.active.begin() + 1, -1);
+    choices.vActiveCommemorations.insert(choices.vActiveCommemorations.begin() + 1, Choice(-1));
     w.effects.uncommemorated = [&](Int id, Int owner) {
-        check(owner == 0 && choices.active[0] == -1 && choices.active.size() == 3,
+        check(owner == 0 && choices.vActiveCommemorations[0] == Choice(-1) && choices.vActiveCommemorations.size() == 3,
               "clear each item before dispatch");
         signals.push_back(-id);
     };
     f.game.game_attached = false;
     w.UncommemorateAll(0);
-    check(choices.active.size() == 3, "no game leaves choices intact");
+    check(choices.vActiveCommemorations.size() == 3, "no game leaves choices intact");
     f.game.game_attached = true;
     w.UncommemorateAll(0);
-    check(choices.active.empty() && signals == Ids{2, 2, -2, -2}, "clear after dispatch, skip holes");
-    w.GetPlayerComplimentChoices(0, out);
-    check(out == Ids{8, 9}, "compliment list");
-    w.GetPlayerComplimentChoices(-1, out);
-    check(out.empty(), "invalid compliment list");
+    check(choices.vActiveCommemorations.empty() && signals == Ids{2, 2, -2, -2}, "clear after dispatch, skip holes");
+    World::ComplimentOptions offers;
+    w.GetPlayerComplimentChoices(Player(0), offers);
+    check(offers == World::ComplimentOptions{8, 9}, "compliment list");
+    w.GetPlayerComplimentChoices(Player(-1), offers);
+    check(offers.empty(), "invalid compliment list");
     w.moments.emplace(9, Moment{32, 1});
     w.effects.complimented = [&](Int id, Int type, Int player, Int actor) {
-        check(choices.compliments.empty(), "compliment clears before signal");
-        out = {id, type, player, actor};
+        check(choices.vComplimentOptions.empty(), "compliment clears before signal");
+        offers = {id, type, player, actor};
     };
     w.ComplimentPrideMoment(0, 10);
-    check(choices.compliments.size() == 2, "missing compliment ignored");
+    check(choices.vComplimentOptions.size() == 2, "missing compliment ignored");
     w.ComplimentPrideMoment(0, 9);
-    check(out == Ids{9, 32, 0, 1}, "accepted compliment");
-    choices.compliments = {11};
+    check(offers == World::ComplimentOptions{9, 32, 0, 1}, "accepted compliment");
+    choices.vComplimentOptions = {11};
     w.ComplimentPrideMoment(0, 11);
-    check(choices.compliments.empty() && out[0] == 9, "missing history consumes offer");
+    check(choices.vComplimentOptions.empty() && offers[0] == 9, "missing history consumes offer");
     w.ChangePlayerAlwaysAllowedCommemorationQuestCount(0, 2);
     check(w.IsPlayerAlwaysAllowedCommemorationQuest(0), "allow quest");
     w.ChangePlayerAlwaysAllowedCommemorationQuestCount(0, -3);
@@ -729,8 +786,8 @@ void TestAges() {
     check(signals == Ids{20, 1} && !w.HasGoldenAge(64) && !w.HasDarkAge(-1), "change-only signals");
     w.DoGoldenAgesAndDarkAges(1, -1);
     check(signals.size() == 2 && f.reports.empty(), "missing next era");
-    w.choices[0].available = {1, 2, 3, 4};
-    w.thresholds[0].shifts[9] = 1;
+    w.choices[0].vCommemorateOptions = {Choice(1), Choice(2), Choice(3), Choice(4)};
+    w.thresholds[0].vThresholdShifts[9] = 1;
     f.scores.ChangeEraScore(0, 33, 0);
     f.scores.ChangeEraScore(1, 13, 2);
     GameCore::Player::CulturalIdentity owner{.id = 0};
@@ -740,11 +797,11 @@ void TestAges() {
     check(w.HasHeroicGoldenAge(0) && w.GetPlayerNumAllowedCommemorations(0) == 3 &&
           w.players[0].excess_score == 4 && owner.excess_score == 4 && w.HasDarkAge(1),
           "heroic recovery and dark age");
-    w.choices[0].active = {1, 2};
-    w.choices[0].remaining = 0;
+    w.choices[0].vActiveCommemorations = {Choice(1), Choice(2)};
+    w.choices[0].iNumAllowedCommemorations = 0;
     check(w.HasHeroicGoldenAge(0) && !w.HasHeroicGoldenAge(1) && !w.HasHeroicGoldenAge(-1),
           "active choices preserve heroic status");
-    check(w.thresholds[0].GetBaseline() == 33 && w.thresholds[0].shifts[9] == 0 &&
+    check(w.thresholds[0].GetBaseline() == 33 && w.thresholds[0].vThresholdShifts[9] == 0 &&
           w.GetPlayerGoldenAgeThreshold(0) == 66 && w.GetPlayerDarkAgeThreshold(1) == 22,
           "carry baseline and history");
     check(f.reports == Reports{{0xa7e78c7a, 1, {}}, {0x2c333ac8, 1, {}}, {0x788b7534, 1, {}},
@@ -754,8 +811,8 @@ void TestAges() {
     f.scores.ChangeEraScore(0, 33, 0);
     w.DoGoldenAgesAndDarkAges(0, 2);
     check(!w.HasDarkAge(1) && !w.HasGoldenAge(1) && w.HasGoldenAge(0) &&
-          w.players[0].excess_score == 0 && w.thresholds[0].shifts[7] == 10 &&
-          w.thresholds[1].shifts[8] == -5, "inclusive normal and golden boundaries");
+          w.players[0].excess_score == 0 && w.thresholds[0].vThresholdShifts[7] == 10 &&
+          w.thresholds[1].vThresholdShifts[8] == -5, "inclusive normal and golden boundaries");
 }
 
 struct Transfers : ActivationEffects {
@@ -849,11 +906,15 @@ void TestTransition() {
     for (Int turn = 35; turn <= 43; ++turn) w.DoTurn(turn);
     check(w.countdown == 0 && w.GetCurrentEra() == 1 && f.gameplay.calls == 0, "zero waits one turn");
     f.config.random_agendas = {{0, 1, {1}, 0}, {2, 1, {1}, 0}};
-    f.scores.previous[0].points[0] = 10;
+    f.scores.previous[0].vEraScores[0] = 10;
     f.scores.ChangeEraScore(0, 25, 0);
     w.SetDarkAge(0, true);
     w.commemorations = {{}, {0, 0}, {1, 0}, {2, -1}, {-1, 1}, {3, -1}, {-1, 3}};
-    w.choices[1].active = {4};
+    w.choices[1].vActiveCommemorations = {Choice(4)};
+    w.choices[0].vCommemorateOptions.reserve(16);
+    const auto* options = w.choices[0].vCommemorateOptions.data();
+    w.choices[0].vComplimentOptions = {11, 21};
+    f.scores.current[0].iEraScorePerTechBoost = 4;
     Ids order;
     w.effects.uncommemorated = [&](Int choice, Int who) {
         check(choice == 4 && who == 1 && f.scores.GetPlayerPreviousScore(0) == 25,
@@ -861,6 +922,9 @@ void TestTransition() {
         order.push_back(1);
     };
     w.effects.notify = [&](Int id, Hash type) {
+        check(w.choices[0].vCommemorateOptions.data() == options && w.choices[0].vComplimentOptions.empty() &&
+              w.choices[1].vActiveCommemorations.empty() && w.choices[1].vCommemorateOptions == w.choices[0].vCommemorateOptions &&
+              w.choices[1].vCommemorateOptions.data() != options, "copied choices replace old offers before notification");
         check(id == 0 && w.GetPlayerNumAllowedCommemorations(id) == 1 && w.HasDarkAge(id),
               "human notified before heroic change");
         order.push_back(type == 0x403ba153 ? 2 : type == 0x23ec7eff ? 3 : -1);
@@ -871,9 +935,14 @@ void TestTransition() {
         order.push_back(4);
     };
     w.DoTurn(44);
-    check(order == Ids{1, 2, 3, 4} && w.countdown == -1 && w.choices[0].available == Ids{0, 1, 2, 6} &&
+    check(order == Ids{1, 2, 3, 4} && w.countdown == -1 &&
+          w.choices[0].vCommemorateOptions == World::CommemorateOptions{Choice(0), Choice(1), Choice(2), Choice(6)} &&
           w.GetPlayerNumAllowedCommemorations(0) == 3 && w.GetPlayerNumAllowedCommemorations(1) == 1,
           "chronological range filtering with tied boundaries");
+    w.ChangePlayerEraScorePerTechBoost(0, 2);
+    check(f.scores.previous[0].iEraScorePerTechBoost == 4 && w.GetPlayerEraScorePerTechBoost(0) == 6 &&
+          w.previous_thresholds[0].vThresholdShifts.data() != w.thresholds[0].vThresholdShifts.data(),
+          "current modifiers and threshold shifts are independent of the previous era");
     f.scores.ChangeEraScore(0, 5, 2);
     check(f.scores.GetPlayerCurrentScore(0) == 30 && f.scores.GetPlayerPreviousScore(0) == 25 &&
           w.older_scores[0].GetTotalScore() == 10 && w.GetPlayerPreviousGoldenAgeThreshold(0) == 25 &&
@@ -883,7 +952,7 @@ void TestTransition() {
     w.ages_enabled = false;
     w.countdown = 0;
     w.DoTurn(84);
-    check(w.GetCurrentEra() == 2 && w.HasGoldenAge(0) && w.choices[0].remaining == 1 &&
+    check(w.GetCurrentEra() == 2 && w.HasGoldenAge(0) && w.choices[0].iNumAllowedCommemorations == 1 &&
           f.agendas == Ids{0} && w.older_scores[0].GetTotalScore() == 25,
           "age capability gates ages and agendas only");
     w.DoTurn(999);
@@ -920,7 +989,6 @@ int main() {
 
 // XP2 test 0x2994970 Eras::CreateComponent
 // XP2 test 0x2996140 Eras::InitializeLogging
-// XP2 test 0x29962c0 Eras::Uninitialize
 // XP2 test 0x2997910 Eras::LogTopGlobalMoments
 // XP2 test 0x2998b70 Eras::SendQuestRecordedNotification
 // XP2 test 0x299a620 Eras::LogGoldenAgesAndDarkAges
@@ -928,17 +996,8 @@ int main() {
 // XP2 test 0x299e4d0 Eras::~Eras
 // XP2 test 0x299e700 Eras::~Eras
 // XP2 test 0x29945c0 PlayerChoices::toString
-// XP2 test 0x299def0 PlayerChoices::operator=
-// XP2 test 0x299df30 PlayerChoices::~PlayerChoices
-// XP2 test 0x299f730 PlayerChoices::operator=
 // XP2 test 0x2994290 PlayerScores::GetLogString
 // XP2 test 0x29943c0 PlayerScores::toString
-// XP2 test 0x299e170 PlayerScores::~PlayerScores
 // XP2 test 0x2994840 PlayerThresholds::toString
-// XP2 test 0x299e250 PlayerThresholds::~PlayerThresholds
-// XP2 test 0x29a0430 PlayerThresholds::operator=
-// XP2 test 0x29a0550 PlayerThresholds::PlayerThresholds
-// XP2 test 0x29a0850 PlayerThresholds::PlayerThresholds
-// XP2 test 0x29a09a0 PlayerThresholds::operator=
 
 // XP2 test 0x2aee600 Eras::~Eras

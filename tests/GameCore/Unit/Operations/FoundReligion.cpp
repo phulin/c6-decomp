@@ -416,15 +416,16 @@ void live_operations() {
     Score::Eras scores;
     GameCore::Game::Eras eras{f.setup, people, f.techs, f.civics, scores};
     eras.choices.resize(1);
-    eras.choices[0].remaining = 1;
-    eras.choices[0].compliments = {4};
+    eras.choices[0].iNumAllowedCommemorations = 1;
+    eras.choices[0].vComplimentOptions = {4};
     eras.commemorations.resize(1);
     commands.eras = &eras;
     check(commands.MakeRequest(Operation::commemorate, {{po::Key::commemoration, 0u}}, q), "commemorate");
     commands.Process(q);
     check(commands.MakeRequest(Operation::compliment_pride_moment, {{po::Key::moment, 4u}}, q), "compliment");
     commands.Process(q);
-    check(eras.choices[0].active == std::vector<Id>{0} && eras.choices[0].compliments.empty(), "era choices");
+    check(eras.HasActiveCommemoration(0, 0) && eras.choices[0].vActiveCommemorations.size() == 1 &&
+          eras.choices[0].vComplimentOptions.empty(), "era choices");
 
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GreatPeople::GreatGrants grants{f.grants, eras, defs};

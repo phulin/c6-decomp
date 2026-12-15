@@ -1,5 +1,6 @@
 #include "ResearchFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
+#include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "ConstructionFixture.hpp"
@@ -10,6 +11,7 @@
 
 namespace {
 using namespace Simulation::Score;
+using PlayerScores = GameCore::Game::Eras::PlayerScores;
 
 void Check(bool condition, const char* message) {
     if (!condition) throw std::runtime_error(message);
@@ -38,19 +40,25 @@ void TestLineItems() {
         Check(item.IsTrade() == (mask == trade), "IsTrade");
         Check(item.IsWonders() == (mask == wonders), "IsWonders");
     }
+}
+
+void TestScoreCopies() {
     PlayerScores original;
-    original.points = {-1, 0, 6};
-    original.modifiers.front() = 19;
-    original.modifiers.back() = -42;
+    original.vEraScores = {-1, 0, 6};
+    original.iEraScorePerTechBoost = 19;
+    original.iEraScorePerUnitPromotionEarned = -42;
     PlayerScores copy(original), assigned;
     assigned = original;
-    const auto* storage = copy.points.data();
+    const auto* storage = copy.vEraScores.data();
     PlayerScores moved(std::move(copy)), received;
+    const auto* assigned_storage = assigned.vEraScores.data();
     received = std::move(assigned);
-    Check(moved.points.data() == storage && moved.points.data() != original.points.data() &&
-        moved.points == original.points && moved.modifiers == original.modifiers, "score copy and move");
-    Check(received.points == original.points && received.points.data() != original.points.data() &&
-        received.modifiers == original.modifiers, "score assignment");
+    Check(moved.vEraScores.data() == storage && moved.vEraScores.data() != original.vEraScores.data() &&
+        moved.vEraScores == original.vEraScores && moved.iEraScorePerTechBoost == 19 &&
+        moved.iEraScorePerUnitPromotionEarned == -42, "score copy and move");
+    Check(received.vEraScores == original.vEraScores && received.vEraScores.data() != original.vEraScores.data() &&
+        received.vEraScores.data() == assigned_storage && received.iEraScorePerTechBoost == 19 &&
+        received.iEraScorePerUnitPromotionEarned == -42, "score assignment");
 }
 
 struct Fixture {
@@ -325,18 +333,18 @@ void TestScenario() {
 
 void TestEraState() {
     PlayerScores row;
-    Check(row.points.size() == 22 && row.GetTotalScore() == 0 && row.modifiers[21] == 0,
+    Check(row.vEraScores.size() == 22 && row.GetTotalScore() == 0 && row.iEraScorePerUnitPromotionEarned == 0,
           "initial era arrays");
-    row.points = {std::numeric_limits<Int>::max(), 2};
-    row.modifiers[0] = 5;
+    row.vEraScores = {std::numeric_limits<Int>::max(), 2};
+    row.iEraScorePerTechBoost = 5;
     Check(row.GetTotalScore() == std::numeric_limits<Int>::min() + 1, "sum actual points only");
     row.Reset();
-    Check(row.points == std::vector<Int>(22) && row.modifiers == std::array<Int, 22>{},
+    Check(row.vEraScores == eastl::vector<int>(22, 0) && row.iEraScorePerTechBoost == 0,
           "reset points and modifiers");
     Fixture f;
     auto& e = f.eras;
     e.previous.resize(3);
-    e.previous[2].points[3] = 88;
+    e.previous[2].vEraScores[3] = 88;
     e.extra_per_pride_moment.resize(3);
     e.minimum_for_extra.resize(3);
     e.ChangeExtraScorePerPrideMoment(2, 5);
@@ -376,7 +384,7 @@ void TestEraState() {
     Check(quests == std::vector<Int>({1,2,3,4,5,6,8,9,10,11,12,13,14,15,16,17,20}) &&
           reports == 25 && human_queries == 23, "notification cases, no quest for AI");
     Check(e.GetPlayerCurrentScore(2) == 21 && e.GetPlayerPreviousScore(2) == 88 &&
-          e.current[2].points[0] == -2 && e.current[2].points[1] == 3, "era isolation");
+          e.current[2].vEraScores[0] == -2 && e.current[2].vEraScores[1] == 3, "era isolation");
     Check(f.scoring.GetRawScore({era_score | buildings}) == 21, "major uses current points");
     f.player.major = false;
     Simulation::City city{1, 0};
@@ -394,6 +402,7 @@ void TestEraState() {
 int main() {
     try {
         TestLineItems();
+        TestScoreCopies();
         TestOpening();
         TestWeights();
         TestEmpire();

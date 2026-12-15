@@ -668,7 +668,7 @@ void BoundManagers() {
     eras.golden = {true};
     eras.choices.resize(1);
     check(!g.p[0].CanDeclareWarOn(1, War::golden, true, false, -1, w), "missing commemoration");
-    eras.choices[0].active = {7};
+    eras.choices[0].vActiveCommemorations = {GameCore::CommemorationTypes(7)};
     check(w.HasGoldenAgeWithCommemorationType(0, 7) &&
           g.p[0].CanDeclareWarOn(1, War::golden, true, false, -1, w), "active golden commemoration");
     Simulation::Influence::EnvoyOrders envoys{g.relations};

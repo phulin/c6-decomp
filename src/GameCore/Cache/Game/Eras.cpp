@@ -26,60 +26,54 @@ int score_total(const Reflection::PlayerScores1* row) {
     return static_cast<int>(total);
 }
 
-template<class T>
-void copy_era_list(eastl::vector<T>& out, const std::vector<int>& values) {
-    out.reserve(values.size());
-    for (int value : values) out.push_back(static_cast<T>(value));
-}
-
 void fill_scores(std::array<Reflection::PlayerScores1, 64>& rows,
-                 const std::vector<Simulation::Score::PlayerScores>& scores, bool current) {
+                 const eastl::vector<GameCore::Game::Eras::PlayerScores>& scores, bool current) {
     for (std::size_t i = 0; i < rows.size(); ++i) {
         Reflection::PlayerScores1 row{};
         if (i < scores.size()) {
             const auto& source = scores[i];
-            copy_era_list(row.vEraScores, source.points);
-            const auto& modifiers = source.modifiers;
-            row.iEraScorePerTechBoost = modifiers[0];
-            row.iEraScorePerCivicBoost = modifiers[1];
-            row.iEraScorePerCurrentTech = modifiers[2];
-            row.iEraScorePerCurrentCivic = modifiers[3];
-            row.iEraScorePerCityReligionConversion = modifiers[4];
-            row.iEraScorePerDistrictConstructed = modifiers[5];
+            row.vEraScores = source.vEraScores;
+            row.iEraScorePerTechBoost = source.iEraScorePerTechBoost;
+            row.iEraScorePerCivicBoost = source.iEraScorePerCivicBoost;
+            row.iEraScorePerCurrentTech = source.iEraScorePerCurrentTech;
+            row.iEraScorePerCurrentCivic = source.iEraScorePerCurrentCivic;
+            row.iEraScorePerCityReligionConversion = source.iEraScorePerCityReligionConversion;
+            row.iEraScorePerDistrictConstructed = source.iEraScorePerDistrictConstructed;
             // The reflection record skips the ordinary non-barbarian kill modifier.
-            row.iEraScorePerCorpsKilled = modifiers[7];
-            row.iEraScorePerArmyKilled = modifiers[8];
-            row.iEraScorePerTradeRouteCompleted = modifiers[9];
-            row.iEraScorePerContinentDiscovered = modifiers[10];
-            row.iEraScorePerNaturalWonderDiscovered = modifiers[11];
-            row.iEraScorePerNonBarbarianUnitSeaKilled = modifiers[12];
-            row.iEraScorePerScienceBuildingConstructed = modifiers[13];
-            row.iEraScorePerCultureBuildingConstructed = modifiers[14];
+            row.iEraScorePerCorpsKilled = source.iEraScorePerCorpsKilled;
+            row.iEraScorePerArmyKilled = source.iEraScorePerArmyKilled;
+            row.iEraScorePerTradeRouteCompleted = source.iEraScorePerTradeRouteCompleted;
+            row.iEraScorePerContinentDiscovered = source.iEraScorePerContinentDiscovered;
+            row.iEraScorePerNaturalWonderDiscovered = source.iEraScorePerNaturalWonderDiscovered;
+            row.iEraScorePerNonBarbarianUnitSeaKilled = source.iEraScorePerNonBarbarianUnitSeaKilled;
+            row.iEraScorePerScienceBuildingConstructed = source.iEraScorePerScienceBuildingConstructed;
+            row.iEraScorePerCultureBuildingConstructed = source.iEraScorePerCultureBuildingConstructed;
             // Only the current snapshot reads science again for aerodromes (0x274a49b).
-            row.iEraScorePerAerodromeBuildingConstructed = modifiers[current ? 13 : 15];
-            row.iEraScorePerIndustrialBuildingConstructed = modifiers[16];
-            row.iEraScorePerSpySuccessfulMission = modifiers[17];
-            row.iEraScorePerArtifactExtracted = modifiers[18];
-            row.iEraScorePerGreatPersonEarned = modifiers[19];
-            row.iEraScorePerNonBarbarianUnitKilledByGDR = modifiers[20];
-            row.iEraScorePerUnitPromotionEarned = modifiers[21];
+            row.iEraScorePerAerodromeBuildingConstructed = current
+                ? source.iEraScorePerScienceBuildingConstructed : source.iEraScorePerAerodromeBuildingConstructed;
+            row.iEraScorePerIndustrialBuildingConstructed = source.iEraScorePerIndustrialBuildingConstructed;
+            row.iEraScorePerSpySuccessfulMission = source.iEraScorePerSpySuccessfulMission;
+            row.iEraScorePerArtifactExtracted = source.iEraScorePerArtifactExtracted;
+            row.iEraScorePerGreatPersonEarned = source.iEraScorePerGreatPersonEarned;
+            row.iEraScorePerNonBarbarianUnitKilledByGDR = source.iEraScorePerNonBarbarianUnitKilledByGDR;
+            row.iEraScorePerUnitPromotionEarned = source.iEraScorePerUnitPromotionEarned;
         }
         rows[i] = row;
     }
 }
 
 void fill_thresholds(std::array<Reflection::PlayerThresholds1, 64>& rows,
-                     const std::vector<Simulation::Eras::PlayerThresholds>& thresholds) {
+                     const eastl::vector<GameCore::Game::Eras::PlayerThresholds>& thresholds) {
     for (std::size_t i = 0; i < rows.size(); ++i) {
         Reflection::PlayerThresholds1 row{};
         if (i < thresholds.size()) {
             const auto& source = thresholds[i];
             row.iGoldenAgeThreshold = source.GetGoldenAgeThreshold();
             row.iDarkAgeThreshold = source.GetDarkAgeThreshold();
-            row.iGoldenAgeBaseThreshold = source.golden;
-            row.iDarkAgeBaseThreshold = source.dark;
+            row.iGoldenAgeBaseThreshold = source.iGoldenAgeBaseThreshold;
+            row.iDarkAgeBaseThreshold = source.iDarkAgeBaseThreshold;
             row.iBaseline = source.GetBaseline();
-            copy_era_list(row.vThresholdShifts, source.shifts);
+            row.vThresholdShifts = source.vThresholdShifts;
         }
         rows[i] = row;
     }
@@ -124,10 +118,10 @@ void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdat
         Reflection::PlayerChoices1 row{};
         if (i < pkEras->choices.size()) {
             const auto& source = pkEras->choices[i];
-            copy_era_list(row.vCommemorateOptions, source.available);
-            copy_era_list(row.vComplimentOptions, source.compliments);
-            copy_era_list(row.vActiveCommemorations, source.active);
-            row.iNumAllowedCommemorations = source.remaining;
+            row.vCommemorateOptions = source.vCommemorateOptions;
+            row.vComplimentOptions = source.vComplimentOptions;
+            row.vActiveCommemorations = source.vActiveCommemorations;
+            row.iNumAllowedCommemorations = source.iNumAllowedCommemorations;
         }
         v.m_akCurrentPlayerChoices[i] = row;
     }
