@@ -31,3 +31,4 @@ rva	implementation	test	status	limits	assembly
 0x21140f0	GameCore::AI::Lists::Handler<int>::Initialize AiOperationType modify	tests/GameCore/Utilities/Templates.cpp HandlerTest::moveQueries	implemented	Add or remove integer with wrap.	-
 0x2114210	GameCore::AI::Lists::Handler<int>::Initialize AiOperationType count	tests/GameCore/Barbarian/Manager.cpp military_lists	implemented	Borrow collection for the query lifetime.	-
 0x2114330	GameCore::AI::Lists::Handler<int>::Initialize AiOperationType index	tests/GameCore/Barbarian/Manager.cpp military_lists	implemented	AtRow followed by GetCollectionIndex.	-
+0x214d660	GameCore::AI::Military::InitializeLists player destruction callback	tests/GameCore/Barbarian/Manager.cpp diplomatic_operations	implemented	GetID at 0x214d667 and tail call to EndOperationsAgainst at 0x214d672. The simulator signal supplies the destroyed ID after player list refresh.	-
