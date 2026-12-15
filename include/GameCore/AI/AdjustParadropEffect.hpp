@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustParadropEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustParadropEffect : public GameEffectAnalysis {
 public:
     class ParadropData;
-    // XP2 declaration 0x20cec00
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cecc0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustParadropEffect::ParadropData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustParadropEffect::ParadropData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20df1b0
     ParadropData();
-    // XP2 declaration 0x20e1ac0
-    virtual ~ParadropData();
+    ~ParadropData() override;
 private:
+    friend class AdjustParadropEffect;
     bool m_paradrop;  // 0x8
 };
 

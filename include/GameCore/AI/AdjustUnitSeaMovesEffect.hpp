@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustUnitSeaMovesEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustUnitSeaMovesEffect : public GameEffectAnalysis {
 public:
     class MoveData;
-    // XP2 declaration 0x20d0020
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d0110
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitSeaMovesEffect::MoveData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustUnitSeaMovesEffect::MoveData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20df3c0
     MoveData();
-    // XP2 declaration 0x20e1bc0
-    virtual ~MoveData();
+    ~MoveData() override;
 private:
+    friend class AdjustUnitSeaMovesEffect;
     int m_amount;  // 0x8
 };
 

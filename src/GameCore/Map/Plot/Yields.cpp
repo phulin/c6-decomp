@@ -9,6 +9,15 @@
 #include "GameCore/AI/Targets.hpp"
 #include "Hex/GridPolicy_Base.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
+#include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/AI/UnitCombatAnalyzer.hpp"
+#include "GameCore/AI/PlayerUnitStrengthEffect.hpp"
+#include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
+#include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
+#include "GameCore/AI/AdjustParadropEffect.hpp"
+#include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
+#include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
+#include "GameCore/AI/AdjustSeeThroughEffect.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
@@ -3824,6 +3833,20 @@ bool canValueNavalUnit(const Definition::Unit& row, const City::Instance& city, 
     }
     return row.GetRangedCombat() != 0;
 }
+
+bool SupportsUnitAbility(const ModifierAnalyzer& mod, const Player::Instance& player) {
+    if (dynamic_cast<const UnitCombatAnalyzer*>(mod.CollectionAnalyzer))
+        return player.external_targets && dynamic_cast<const PlayerUnitStrengthEffect*>(mod.EffectAnalyzer);
+    if (!dynamic_cast<const OwnerAnalyzer*>(mod.CollectionAnalyzer)) return false;
+    // A stock ability can have no corresponding AI effect, e.g. see hidden.
+    if (!mod.EffectAnalyzer) return !mod.EffectAnalyzerData;
+    return dynamic_cast<const AdjustIgnoreZocEffect*>(mod.EffectAnalyzer) ||
+           dynamic_cast<const AdjustUnitExtraMovesEffect*>(mod.EffectAnalyzer) ||
+           dynamic_cast<const AdjustParadropEffect*>(mod.EffectAnalyzer) ||
+           dynamic_cast<const AdjustUnitTerrainEffect*>(mod.EffectAnalyzer) ||
+           dynamic_cast<const AdjustMoveAndAttackEffect*>(mod.EffectAnalyzer) ||
+           dynamic_cast<const AdjustSeeThroughEffect*>(mod.EffectAnalyzer);
+}
 } // namespace
 
 // Linux XP2 RVA 0x21c5840
@@ -5009,7 +5032,9 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     if (!rates || !active || !active->global_ai || !active->global_ai->m_unitAbilityModifiers ||
         !player.grand_strategic_ai || !player.military_ai) return invalid;
     const auto& lists = active->global_ai->GetUnitAbilityModifierAnalyzers();
-    if (index >= lists.size() || lists[index].size()) return invalid;
+    if (index >= lists.size()) return invalid;
+    for (const auto& mod : lists[index])
+        if (!SupportsUnitAbility(mod, player)) return invalid;
 
     const auto* row = Definitions::GetUnitDefinitions().At(index);
     const auto& training = work->definitions[index];

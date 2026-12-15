@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustUnitUpgradeDiscountEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustUnitUpgradeDiscountEffect : public GameEffectAnalysis {
 public:
     class DiscountData;
-    // XP2 declaration 0x20ce640
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20ce770
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitUpgradeDiscountEffect::DiscountData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustUnitUpgradeDiscountEffect::DiscountData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20df140
     DiscountData();
-    // XP2 declaration 0x20e1a80
-    virtual ~DiscountData();
+    ~DiscountData() override;
 private:
+    friend class AdjustUnitUpgradeDiscountEffect;
     GameCore::FixedPoint m_amount;  // 0x8
 };
 

@@ -3031,102 +3031,18 @@ GameCore::FixedPoint CityBuild::OddsOfBuilding(GameCore::BuildingTypes building,
     ::xp2::unimplemented(0x1fdead0);
 }
 
-// XP2 pending 0x1fdebb0
-GameCore::FixedPoint CityBuild::OddsOfBuilding(GameCore::UnitTypes unit, int numTurns) const {
-    /* XP2 assembly
-    0x1fdebb0: push   rbp
-    0x1fdebb1: push   r15
-    0x1fdebb3: push   r14
-    0x1fdebb5: push   r12
-    0x1fdebb7: push   rbx
-    0x1fdebb8: sub    rsp,0x10
-    0x1fdebbc: mov    r12d,edx
-    0x1fdebbf: mov    rbp,rsi
-    0x1fdebc2: mov    r14,rdi
-    0x1fdebc5: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fdebcc: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x1fdebd1: mov    rdi,rax
-    0x1fdebd4: mov    esi,r12d
-    0x1fdebd7: call   1f6e7b0 <GameCore::City::BuildQueue::HasProductionProgress(GameCore::UnitTypes) const@plt>
-    0x1fdebdc: test   al,al
-    0x1fdebde: je     1fdebea
-    0x1fdebe0: mov    esi,0x1
-    0x1fdebe5: jmp    1fdecda
-    0x1fdebea: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fdebf1: call   1e894b0 <GameCore::City::Instance::GetBuildQueue() const@plt>
-    0x1fdebf6: mov    DWORD PTR [rsp],0x0
-    0x1fdebfd: xor    r15d,r15d
-    0x1fdec00: xor    edx,edx
-    0x1fdec02: xor    ecx,ecx
-    0x1fdec04: xor    r8d,r8d
-    0x1fdec07: xor    r9d,r9d
-    0x1fdec0a: mov    rdi,rax
-    0x1fdec0d: mov    esi,r12d
-    0x1fdec10: call   1e3b2a0 <GameCore::City::BuildQueue::CanTrain(GameCore::UnitTypes, bool, Data::TypedVariantMap*, GameCore::MilitaryFormationTypes, bool, bool) const@plt>
-    0x1fdec15: test   al,al
-    0x1fdec17: je     1fdecd8
-    0x1fdec1d: mov    rdi,QWORD PTR [rbp+0x98]
-    0x1fdec24: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x1fdec29: mov    edi,eax
-    0x1fdec2b: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x1fdec30: mov    rdi,rax
-    0x1fdec33: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x1fdec38: add    rbp,0x178
-    0x1fdec3f: mov    rdi,rbp
-    0x1fdec42: call   1e9d170 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x1fdec47: mov    rbx,rax
-    0x1fdec4a: mov    rdi,rbp
-    0x1fdec4d: call   1e36600 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x1fdec52: mov    rbp,rax
-    0x1fdec55: cmp    rbx,rbp
-    0x1fdec58: je     1fdecb9
-    0x1fdec5a: xor    r15d,r15d
-    0x1fdec5d: nop    DWORD PTR [rax]
-    0x1fdec60: xor    esi,esi
-    0x1fdec62: mov    rdi,rbx
-    0x1fdec65: call   1e859f0 <GameCore::AI::Control::Handle::operator!=(GameCore::AI::Control::Contract const*) const@plt>
-    0x1fdec6a: test   al,al
-    0x1fdec6c: je     1fdecb0
-    0x1fdec6e: mov    rdi,rbx
-    0x1fdec71: call   1f47b80 <GameCore::AI::Control::UnitRequestContract const* GameCore::AI::Control::Handle::As<GameCore::AI::Control::UnitRequestContract>() const@plt>
-    0x1fdec76: mov    rdi,rax
-    0x1fdec79: call   1e5bb00 <GameCore::AI::Control::UnitRequestContract::GetUnit() const@plt>
-    0x1fdec7e: cmp    eax,r12d
-    0x1fdec81: jne    1fdecb0
-    0x1fdec83: mov    rdi,rbx
-    0x1fdec86: call   1f11440 <GameCore::AI::Control::Handle::operator->() const@plt>
-    0x1fdec8b: mov    rdi,rax
-    0x1fdec8e: call   1f353a0 <GameCore::AI::Control::Contract::GetPriority() const@plt>
-    0x1fdec93: cmp    r15d,eax
-    0x1fdec96: jg     1fdecb0
-    0x1fdec98: mov    rdi,rbx
-    0x1fdec9b: call   1f11440 <GameCore::AI::Control::Handle::operator->() const@plt>
-    0x1fdeca0: mov    rdi,rax
-    0x1fdeca3: call   1f353a0 <GameCore::AI::Control::Contract::GetPriority() const@plt>
-    0x1fdeca8: mov    r15d,eax
-    0x1fdecab: nop    DWORD PTR [rax+rax*1+0x0]
-    0x1fdecb0: add    rbx,0x10
-    0x1fdecb4: cmp    rbp,rbx
-    0x1fdecb7: jne    1fdec60
-    0x1fdecb9: cvtsi2ss xmm0,r15d
-    0x1fdecbe: mulss  xmm0,DWORD PTR [rip+0xe1d696]        # 2dfc35c <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xac>
-    0x1fdecc6: addss  xmm0,DWORD PTR [rip+0xe1d686]        # 2dfc354 <typeinfo name for GameCore::Message::Slot<GameCore::AI::CityManager, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::CityManager*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::CityManager::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))::{lambda(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)#1}+0xa4>
-    0x1fdecce: mov    rdi,r14
-    0x1fdecd1: call   1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>
-    0x1fdecd6: jmp    1fdece2
-    0x1fdecd8: xor    esi,esi
-    0x1fdecda: mov    rdi,r14
-    0x1fdecdd: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x1fdece2: mov    rax,r14
-    0x1fdece5: add    rsp,0x10
-    0x1fdece9: pop    rbx
-    0x1fdecea: pop    r12
-    0x1fdecec: pop    r14
-    0x1fdecee: pop    r15
-    0x1fdecf0: pop    rbp
-    0x1fdecf1: ret
-    */
-    ::xp2::unimplemented(0x1fdebb0);
+// Linux XP2 RVA 0x1fdebb0
+FixedPoint CityBuild::OddsOfBuilding(UnitTypes unit, int) const {
+    const auto& queue = city().queue;
+    if (queue.HasProductionProgress({Simulation::ProductionKind::unit, int(unit)})) return FixedPoint{1};
+    if (!queue.CanTrain(int(unit), 0, false)) return FixedPoint{};
+    int priority = 0;
+    for (const auto& handle : m_managedContracts.m_value) {
+        if (!handle) continue;
+        const auto* request = handle.As<Control::UnitRequestContract>();
+        if (request && request->GetUnit() == unit) priority = std::max(priority, handle->GetPriority());
+    }
+    return FixedPoint{float(priority) * 0.2f + 0.5f};
 }
 
 // XP2 pending 0x1fded00

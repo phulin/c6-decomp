@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustIgnoreZocEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustIgnoreZocEffect : public GameEffectAnalysis {
 public:
     class IgnoreData;
-    // XP2 declaration 0x20cea20
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20ceae0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustIgnoreZocEffect::IgnoreData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustIgnoreZocEffect::IgnoreData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20df170
     IgnoreData();
-    // XP2 declaration 0x20e1aa0
-    virtual ~IgnoreData();
+    ~IgnoreData() override;
 private:
+    friend class AdjustIgnoreZocEffect;
     bool m_ignore;  // 0x8
 };
 

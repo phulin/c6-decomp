@@ -83,6 +83,19 @@
 #include "GameCore/AI/ModifierAnalyzer.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
 #include "GameCore/AI/UnitCombatAnalyzer.hpp"
+#include "GameCore/AI/AllUnitsAnalyzer.hpp"
+#include "GameCore/AI/CityTrainedUnitsAnalyzer.hpp"
+#include "GameCore/AI/GrantAbilityEffect.hpp"
+#include "GameCore/AI/AdjustUnitXpEffect.hpp"
+#include "GameCore/AI/AdjustUnitProductionEffect.hpp"
+#include "GameCore/AI/Control/Factory.hpp"
+#include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/AdjustUnitSeaMovesEffect.hpp"
+#include "GameCore/AI/AdjustUnitUpgradeDiscountEffect.hpp"
+#include "GameCore/AI/UnitTypeRequirement.hpp"
+#include "GameCore/AI/UnitTagRequirement.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
+#include "GameCore/Definition/UnitAbilityModifier.hpp"
 #include "GameCore/AI/PlayerUnitStrengthEffect.hpp"
 #include "GameCore/AI/CombatTypeMatchesRequirement.hpp"
 #include "GameCore/AI/OpponentUnitDomainRequirement.hpp"
@@ -4792,6 +4805,235 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     leaders.clear();
 }
 
+void unitModifierValues(Fixture& f, Test::DefinitionContext& definitions, GameEffects::Instance& effects,
+                        GameCore::AI::GlobalAi& global, Unit& unit, Unit& scout, GameCore::AI::Targets& targets) {
+    namespace AI = GameCore::AI;
+    namespace Def = GameCore::Definition;
+    using GameCore::Utilities::MakeHash;
+    AI::GameModifierAnalysis analysis;
+    AI::AiMapChanges changes;
+    auto& analyzer = global.GetEffectAnalyzer();
+    const auto initialize = [&](const char* id, AI::ModifierAnalyzer& entry) {
+        const auto mod = effects.GetModifierSystem().GetModifierDefinition(id);
+        check(mod && analyzer.InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(mod), entry),
+              "initialize unit analysis from stock modifier");
+    };
+    auto& yields = const_cast<Def::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto gold = std::make_unique<Def::Yield>();
+    gold->SetYieldType("YIELD_GOLD");
+    gold->SetDefaultValue(2.0f);
+    gold->SetCollectionIndex(yields.size());
+    yields.push_back(std::move(gold));
+    auto& abilities = const_cast<Def::UnitAbilityCollection&>(GameCore::Definitions::GetUnitAbilityDefinitions());
+    check(!abilities.size(), "temporary ability collection");
+    Def::UnitAbilityModifier xp;
+    xp.SetModifierId("BARRACKS_TRAINED_UNIT_XP");
+    Def::UnitAbilityModifier missing;
+    missing.SetModifierId("MISSING");
+    auto ability = std::make_unique<Def::UnitAbility>();
+    ability->SetUnitAbilityType("ABILITY_BARRACKS_TRAINED_UNIT_XP");
+    ability->SetCollectionIndex(0);
+    auto& links = ability->m_UnitAbilityModifierCollection;
+    links.push_back(&xp);
+    abilities.push_back(std::move(ability));
+    auto& db = effects.GetDatabaseUtility();
+    const auto rows = db.GetModifierDefinitions(db.GetBuildingModifiersSql(), "BUILDING_BARRACKS");
+    AI::ValueManager::ModList modifiers;
+    auto& barracks = modifiers.emplace_back();
+    check(rows.size() == 1 && analyzer.InitializeModifierAnalysis(
+              std::make_shared<Modifiers::DefinitionRef>(rows.front()), barracks) &&
+          AI::GameEffectAnalyzer::SupportsBuildingModifier(barracks) &&
+          dynamic_cast<AI::CityTrainedUnitsAnalyzer*>(barracks.CollectionAnalyzer) &&
+          dynamic_cast<AI::GrantAbilityEffect*>(barracks.EffectAnalyzer), "Barracks grants a training ability");
+    auto& training = *barracks.CollectionAnalyzer;
+    analysis.CollectionIndex.IteratorIndex = 9;
+    analysis.CollectionIndex.IteratorIndex2 = 7;
+    training.Reset(analysis);
+    check(!training.GetNext(analysis) && !analysis.CollectionIndex.IteratorIndex &&
+          analysis.CollectionIndex.IteratorIndex2 == 7, "training cursor needs a city");
+    auto& rates = f.city.yields.emplace(f.city.city, f.city.citizens, f.queue, f.yields, f.city.plot_state);
+    rates.locked = true;
+    rates.cache.resize(6);
+    rates.cache.at(yields.FindIndex("YIELD_PRODUCTION")) = 12 * 256 + 128;
+    analysis.City = &f.city;
+    analysis.Player = &f.game.players[0];
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 4;
+    check(training.GetNext(analysis) && !training.GetNext(analysis), "one visit per training city");
+    training.ClearCollection(analysis);
+    check(analysis.City == &f.city && analysis.CollectionIndex.FoundItem &&
+          AI::ValueManager::ModifierValue(analysis, modifiers, changes) == Q8{18} && !changes.size(),
+          "Barracks uses fractional production and normalized gold before discounting");
+    links.push_back(nullptr);
+    links.push_back(&missing);
+    links.push_back(&xp);
+    AI::ModifierAnalyzer twice;
+    initialize("BARRACKS_TRAINED_UNIT_XP_MODIFIER", twice);
+    analysis.ExpectedBonusValue = 1;
+    check(twice.EffectAnalyzer->Analyze(analysis, twice.EffectAnalyzerData, changes) &&
+          analysis.ExpectedBonusValue == 37 && !analysis.AnalysisDepth,
+          "ability links accumulate independently, skipping absent definitions");
+    analysis.AnalysisDepth = 3;
+    check(twice.EffectAnalyzer->Analyze(analysis, twice.EffectAnalyzerData, changes) &&
+          analysis.ExpectedBonusValue == 37 && analysis.AnalysisDepth == 3, "nested depth rejection stays local");
+    analysis.AnalysisDepth = 0;
+    analysis.Unit = &unit;
+    AI::ModifierAnalyzer experience;
+    initialize("BARRACKS_TRAINED_UNIT_XP", experience);
+    check(!experience.EffectAnalyzer->InitializeData({}) && !twice.EffectAnalyzer->InitializeData({}) &&
+          !twice.EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+          analyzer.AnalyzeModifier(analysis, experience, changes) &&
+          analysis.ExpectedBonusValue == f.xp(unit).GetLevel() * 2,
+          "combat unit level takes precedence over city income and ignores start turn");
+    analysis.City = nullptr;
+    {
+        AI::ModifierAnalyzer production;
+        initialize("MINOR_CIV_PRODUCTION_BUILDERS", production);
+        check(!production.EffectAnalyzer->InitializeData({}) &&
+              !production.EffectAnalyzer->Analyze(analysis, nullptr, changes), "builder production needs data");
+        AI::Military military;
+        auto& player = f.game.players[0];
+        player.military_ai = &military;
+        player.GetGrandStrategicAI().unitPriorityBoosts().resize(5);
+        AI::CityManager manager{*player.roster};
+        auto& build = manager.state(f.city.GetID());
+        const GameCore::UnitTypes builder{4};
+        check(build.OddsOfBuilding(builder, 4) == Q8{}, "no odds without trainability");
+        f.queue.effects.units = &f.training;
+        f.queue.units_q8.resize(5);
+        f.queue.unit_modifiers.resize(5);
+        f.costs.entries.resize(5);
+        f.costs.entries[4].cost = 60;
+        f.training.major = false;
+        check(build.OddsOfBuilding(builder, 4) == Q8{0.5f}, "base odds for a trainable unit");
+        AI::Control::Factory factory;
+        for (const auto& [type, priority] : {std::pair{0, 5}, std::pair{4, 3}, std::pair{4, 1}}) {
+            auto raw = factory.CreateContract(AI::Control::ContractType::CreateUnit);
+            build.contracts().push_back(raw.As<AI::Control::UnitRequestContract>()->Initialize(
+                GameCore::UnitTypes{type}, player, 19, AI::Control::ControlPriority{priority}, 0, 42, false));
+        }
+        check(build.OddsOfBuilding(builder, 1) == Q8{1.1f}, "best matching priority can lift odds above one");
+        f.queue.units_q8[4] = 256;
+        check(build.OddsOfBuilding(builder, 4) == Q8{1}, "stored progress overrides requests");
+        f.defs.yields = {{PlotYield::food}, {PlotYield::production}, {PlotYield::gold},
+                         {PlotYield::science}, {PlotYield::culture}, {PlotYield::faith}};
+        rates.effects[1].change = 10;
+        build.yields = &rates;
+        build.CalculateYields();
+        analysis.Unit = nullptr;
+        analysis.City = &f.city;
+        check(analyzer.AnalyzeModifier(analysis, production, changes) && analysis.ExpectedBonusValue == 40,
+              "200 percent builder modifier earns two turns of production before completion");
+        analysis.TimeHorizon = 2;
+        analysis.City = nullptr;
+        check(analyzer.AnalyzeModifier(analysis, production, changes) && analysis.ExpectedBonusValue == 20,
+              "empire-wide production caps income at the remaining horizon");
+        player.military_ai = nullptr;
+        f.queue.effects.units = nullptr;
+    }
+    f.city.yields.reset();
+    abilities.clear();
+
+    analysis.Unit = &unit;
+    using Data = AI::GameRequirementAnalysis::AnalysisData;
+    AI::UnitTypeRequirement type;
+    AI::UnitTagRequirement tag;
+    std::unique_ptr<const Data> warrior(type.InitializeData({{"UnitType", "UNIT_WARRIOR"}}, {}));
+    std::unique_ptr<const Data> wrongCase(type.InitializeData({{"UnitType", "unit_warrior"}}, {}));
+    std::unique_ptr<const Data> melee(tag.InitializeData({{"Tag", "CLASS_MELEE"}}, {}));
+    std::unique_ptr<const Data> typeCopy(type.clone(warrior.get())), tagCopy(tag.clone(melee.get()));
+    warrior.reset();
+    melee.reset();
+    auto previousTags = std::move(definitions.context.m_pkTags);
+    using Tags = GameCore::Tag::Repository;
+    definitions.context.m_pkTags = std::make_unique<Tags>(Tags{{"UNIT_WARRIOR"}, {"CLASS_MELEE"},
+        {{MakeHash("UNIT_WARRIOR"), 0}}, {{0, 0}}});
+    check(!type.InitializeData({}, {}) && !tag.InitializeData({}, {}) && wrongCase &&
+          !type.MeetsRequirement(analysis, wrongCase.get(), changes) &&
+          type.MeetsRequirement(analysis, typeCopy.get(), changes) &&
+          tag.MeetsRequirement(analysis, tagCopy.get(), changes), "unit type and tag clones outlive sources");
+    analysis.Unit = &scout;
+    check(!type.MeetsRequirement(analysis, typeCopy.get(), changes) &&
+          !tag.MeetsRequirement(analysis, tagCopy.get(), changes), "another unit fails both filters");
+    definitions.context.m_pkTags = std::move(previousTags);
+
+    auto& armies = targets.EditKnowledgeBase().m_playerArmies;
+    auto& army = armies[63].m_armySize;
+    army.resize(2);
+    army[0].emplace_back().UnitId = unit.GetID();
+    army[1].emplace_back().UnitId = unit.GetID();
+    army[1].emplace_back().UnitId = UINT32_MAX;
+    army[1].emplace_back().UnitId = scout.GetID();
+    army[1].emplace_back().UnitId = unit.GetID();
+    scout.operations.delayed_death = true;
+    AI::AllUnitsAnalyzer all;
+    all.Reset(analysis);
+    check(!analysis.Unit && all.GetNext(analysis) && analysis.Unit == &unit &&
+          analysis.CollectionIndex.IteratorIndex3 == 3 && !all.GetNext(analysis) &&
+          analysis.CollectionIndex.IteratorIndex == 64, "known armies preincrement per type and skip stale and dying IDs");
+    all.ClearCollection(analysis);
+    check(!analysis.Unit && !type.MeetsRequirement(analysis, typeCopy.get(), changes) &&
+          !tag.MeetsRequirement(analysis, tagCopy.get(), changes), "cleared unit subject");
+    scout.operations.delayed_death = false;
+    army.clear();
+
+    AI::ModifierAnalyzer sea;
+    initialize("MATHEMATICS_ADJUST_SEA_MOVEMENT", sea);
+    auto& moving = f.roster.units.at(scout.GetID());
+    const auto domain = moving.domain;
+    analysis.StartTurn = 0;
+    check(!sea.EffectAnalyzer->InitializeData({}) && analyzer.AnalyzeModifier(analysis, sea, changes) &&
+          !analysis.ExpectedBonusValue, "no sea movement value for land units");
+    moving.domain = 0;
+    check(analyzer.AnalyzeModifier(analysis, sea, changes) && analysis.ExpectedBonusValue == 5,
+          "naval movement uses half production cost divided by maximum moves");
+    moving.domain = domain;
+    AI::ModifierAnalyzer extra, zoc, paradrop;
+    initialize("HEAVYCHARIOT_FASTER_CLEAR_TERRAIN", extra);
+    initialize("IGNOREZOC_IGNORE_ZOC", zoc);
+    initialize("SPEC_OPS_PARADROP_ABILITY", paradrop);
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 4;
+    check(analyzer.AnalyzeModifier(analysis, extra, changes) && !analysis.ExpectedBonusValue &&
+          analyzer.AnalyzeModifier(analysis, zoc, changes) && !analysis.ExpectedBonusValue,
+          "no prospective movement value until a live subject is bound");
+    analysis.Unit = &unit;
+    check(!extra.EffectAnalyzer->InitializeData({}) && analyzer.AnalyzeModifier(analysis, extra, changes) &&
+          analysis.ExpectedBonusValue == 12, "additional movement scales efficiency over the timed interval");
+    analysis.Unit = &scout;
+    check(analyzer.AnalyzeModifier(analysis, zoc, changes) && analysis.ExpectedBonusValue == 3,
+          "zone of control discount uses unit cost");
+    moving.ignores_zoc = true;
+    check(analyzer.AnalyzeModifier(analysis, zoc, changes) && !analysis.ExpectedBonusValue &&
+          analyzer.AnalyzeModifier(analysis, paradrop, changes) && !analysis.ExpectedBonusValue,
+          "existing movement immunity and missing paradrop comparison type");
+    moving.ignores_zoc = false;
+    analysis.Unit1 = GameCore::UnitTypes{0};
+    check(analyzer.AnalyzeModifier(analysis, paradrop, changes) && analysis.ExpectedBonusValue == 69,
+          "paradrop uses comparison base moves and current subject cost");
+    analysis.Unit = nullptr;
+    analysis.Unit1 = GameCore::UnitTypes{-1};
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    components.unit_upgrade_index = components.GetComponentCount();
+    components.AddComponent(std::make_unique<GameCore::Unit::Upgrade::Manager>(f.lifetime, f.training, f.live,
+        f.climate, f, f, f.military.experience), "UnitUpgrade");
+    f.game.components = &components;
+    AI::ModifierAnalyzer discount;
+    initialize("MINOR_CIV_GOLD_MILITARY_UPGRADE", discount);
+    check(analyzer.AnalyzeModifier(analysis, discount, changes) && !analysis.ExpectedBonusValue,
+          "no value without a visible upgrade");
+    auto previousBuildUnits = std::move(f.player.build_units);
+    f.player.build_units = {0, 1};
+    f.grants.types[0].upgrades = {1};
+    f.costs.entries[0].cost = 20;
+    check(f.military.GetUpgradeCost(&unit) == 30 && analyzer.AnalyzeModifier(analysis, discount, changes) &&
+          analysis.ExpectedBonusValue == 45, "visible upgrades use normalized gold at three quarters despite empty treasury");
+    f.grants.types[0].upgrades.clear();
+    f.player.build_units = std::move(previousBuildUnits);
+    f.game.components = nullptr;
+}
+
 void promotionMoves(Test::DefinitionContext& definitions) {
     namespace AI = GameCore::AI;
     using GameCore::Context::Globals;
@@ -4847,7 +5089,17 @@ void promotionMoves(Test::DefinitionContext& definitions) {
                                OwnerRequirementSetId, SubjectRequirementSetId, OwnerStackLimit, SubjectStackLimit);
         CREATE TABLE ModifierArguments(ModifierId, Name, Value, Type, Extra, SecondExtra);
         CREATE TABLE UnitPromotionModifiers(UnitPromotionType, ModifierId);
+        CREATE TABLE BuildingModifiers(BuildingType, ModifierId);
+        INSERT INTO BuildingModifiers VALUES ('BUILDING_BARRACKS','BARRACKS_TRAINED_UNIT_XP_MODIFIER');
         INSERT INTO DynamicModifiers VALUES
+            ('MODIFIER_PLAYER_UNIT_ADJUST_CLEAR_TERRAIN_START_MOVEMENT','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_CLEAR_TERRAIN_START_MOVEMENT'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_ZOC','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_ZOC'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_PARADROP_ABILITY','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_PARADROP_ABILITY'),
+            ('MODIFIER_PLAYER_UNITS_ADJUST_UNIT_PRODUCTION','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_PRODUCTION'),
+            ('MODIFIER_SINGLE_CITY_GRANT_ABILITY_FOR_TRAINED_UNITS','COLLECTION_CITY_TRAINED_UNITS','EFFECT_GRANT_ABILITY'),
+            ('MODIFIER_PLAYER_UNIT_ADJUST_UNIT_EXPERIENCE_MODIFIER','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER'),
+            ('MODIFIER_PLAYER_UNITS_ADJUST_SEA_MOVEMENT','COLLECTION_PLAYER_UNITS','EFFECT_ADJUST_UNIT_SEA_MOVEMENT'),
+            ('MODIFIER_PLAYER_ADJUST_UNIT_UPGRADE_DISCOUNT_PERCENT','COLLECTION_OWNER','EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_DISCOUNT_PERCENT'),
             ('MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH','COLLECTION_UNIT_COMBAT','EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER'),
             ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST'),
             ('MODIFIER_PLAYER_UNIT_ADJUST_SEE_THROUGH_FEATURES','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES'),
@@ -4858,6 +5110,14 @@ void promotionMoves(Test::DefinitionContext& definitions) {
             ('MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_CLIFF_WALLS','COLLECTION_OWNER','EFFECT_ADJUST_UNIT_IGNORE_CLIFF_WALLS'),
             ('MODIFIER_PLAYER_UNITS_ATTACH_MODIFIER','COLLECTION_PLAYER_UNITS','EFFECT_ATTACH_MODIFIER');
         INSERT INTO Modifiers VALUES
+            ('HEAVYCHARIOT_FASTER_CLEAR_TERRAIN','MODIFIER_PLAYER_UNIT_ADJUST_CLEAR_TERRAIN_START_MOVEMENT',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('IGNOREZOC_IGNORE_ZOC','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_ZOC',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('SPEC_OPS_PARADROP_ABILITY','MODIFIER_PLAYER_UNIT_ADJUST_PARADROP_ABILITY',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('MINOR_CIV_PRODUCTION_BUILDERS','MODIFIER_PLAYER_UNITS_ADJUST_UNIT_PRODUCTION',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('BARRACKS_TRAINED_UNIT_XP_MODIFIER','MODIFIER_SINGLE_CITY_GRANT_ABILITY_FOR_TRAINED_UNITS',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('BARRACKS_TRAINED_UNIT_XP','MODIFIER_PLAYER_UNIT_ADJUST_UNIT_EXPERIENCE_MODIFIER',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('MATHEMATICS_ADJUST_SEA_MOVEMENT','MODIFIER_PLAYER_UNITS_ADJUST_SEA_MOVEMENT',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('MINOR_CIV_GOLD_MILITARY_UPGRADE','MODIFIER_PLAYER_ADJUST_UNIT_UPGRADE_DISCOUNT_PERCENT',0,0,0,0,NULL,NULL,NULL,NULL),
             ('HOLD_THE_LINE_COMBAT_BONUS','MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH',0,0,0,0,NULL,'ANTI_CAVALRY_OPPONENT_REQUIREMENTS',NULL,NULL),
             ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,NULL,NULL),
             ('ALPINE_IGNORE_HILLS_MOVEMENT_PENALTY','MODIFIER_PLAYER_UNIT_ADJUST_IGNORE_TERRAIN_COST',0,0,0,0,NULL,NULL,NULL,NULL),
@@ -4873,6 +5133,15 @@ void promotionMoves(Test::DefinitionContext& definitions) {
             ('EXPERT_CREW_BONUS_ATTACK_AFTER_MOVING','MODIFIER_PLAYER_UNIT_ADJUST_MOVE_AND_ATTACK',0,0,0,0,NULL,NULL,NULL,NULL),
             ('FLIGHT_DECK_BONUS_AIRCRAFT_SLOT','MODIFIER_PLAYER_UNIT_GRANT_AIR_SLOTS',0,0,0,0,NULL,NULL,NULL,NULL);
         INSERT INTO ModifierArguments VALUES
+            ('HEAVYCHARIOT_FASTER_CLEAR_TERRAIN','Amount','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('IGNOREZOC_IGNORE_ZOC','Ignore','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('SPEC_OPS_PARADROP_ABILITY','CanDrop','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('MINOR_CIV_PRODUCTION_BUILDERS','UnitType','UNIT_BUILDER','ARGTYPE_IDENTITY',NULL,NULL),
+            ('MINOR_CIV_PRODUCTION_BUILDERS','Amount','200','ARGTYPE_IDENTITY',NULL,NULL),
+            ('BARRACKS_TRAINED_UNIT_XP_MODIFIER','AbilityType','ABILITY_BARRACKS_TRAINED_UNIT_XP','ARGTYPE_IDENTITY',NULL,NULL),
+            ('BARRACKS_TRAINED_UNIT_XP','Amount','25','ARGTYPE_IDENTITY',NULL,NULL),
+            ('MATHEMATICS_ADJUST_SEA_MOVEMENT','Amount','1','ARGTYPE_IDENTITY',NULL,NULL),
+            ('MINOR_CIV_GOLD_MILITARY_UPGRADE','Amount','100','ARGTYPE_IDENTITY',NULL,NULL),
             ('HOLD_THE_LINE_COMBAT_BONUS','Amount','10','ARGTYPE_IDENTITY',NULL,NULL),
             ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Ignore','1','ARGTYPE_IDENTITY',NULL,NULL),
             ('RANGER_IGNORE_FOREST_MOVEMENT_PENALTY','Type','FOREST','ARGTYPE_IDENTITY',NULL,NULL),
@@ -4963,7 +5232,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     types.reset();
     GameEffects::ObjectPool objects;
     Modifiers::EffectBindings bindings;
-    for (auto name : {"COLLECTION_UNIT_COMBAT", "COLLECTION_PLAYER_UNITS"}) {
+    for (auto name : {"COLLECTION_UNIT_COMBAT", "COLLECTION_PLAYER_UNITS", "COLLECTION_CITY_TRAINED_UNITS"}) {
         auto collection = std::make_shared<Modifiers::CollectionFactory>();
         collection->type = MakeHash(name);
         bindings.modifiers.collections.push_back(collection);
@@ -5054,6 +5323,10 @@ void promotionMoves(Test::DefinitionContext& definitions) {
           "higher level beats earlier legal row with no random tie break");
 
     auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto food = std::make_unique<GameCore::Definition::Yield>();
+    food->SetYieldType("YIELD_FOOD");
+    food->SetCollectionIndex(yields.size());
+    yields.push_back(std::move(food));
     auto yield = std::make_unique<GameCore::Definition::Yield>();
     yield->SetYieldType("YIELD_PRODUCTION");
     yield->SetDefaultValue(1.0f);
@@ -5109,6 +5382,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
         row->SetCollectionIndex(catalog.size());
         row->SetUnitType(name);
         row->SetPromotionClass(promotionClass);
+        row->SetBaseMoves(2);
         row->SetDomain(domain);
         row->SetCombat(strength);
         row->SetRangedCombat(ranged);
@@ -5118,6 +5392,8 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     addEnemy("UNIT_SCOUT", "PROMOTION_CLASS_RECON", "DOMAIN_LAND", 10, 0);
     addEnemy("UNIT_ARCHER", "PROMOTION_CLASS_RANGED", "DOMAIN_LAND", 15, 25);
     addEnemy("UNIT_SPEARMAN", "PROMOTION_CLASS_ANTI_CAVALRY", "DOMAIN_LAND", 25, 0);
+    addEnemy("UNIT_BUILDER", "", "DOMAIN_LAND", 0, 0);
+    unitModifierValues(f, definitions, effects, *global, unit, scout.unit, targets);
     auto& hostile = const_cast<AI::CivKnowledge&>(targets.GetKnowledgeBase()).m_totalHostileArmiesOfType;
     hostile.Reset(0);
     auto load = [&](const char* promotion, AI::ValueManager::ModList& list) {

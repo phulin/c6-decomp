@@ -5,27 +5,22 @@
 
 namespace GameCore::AI {
 
-class AdjustUnitProductionEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustUnitProductionEffect : public GameEffectAnalysis {
 public:
     class UnitProductionData;
-    // XP2 declaration 0x20cf3a0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cf560
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitProductionEffect::UnitProductionData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustUnitProductionEffect::UnitProductionData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20df330
     UnitProductionData();
-    // XP2 declaration 0x20e1b40
-    virtual ~UnitProductionData();
+    ~UnitProductionData() override;
 private:
-    GameCore::UnitTypes m_unit;  // 0x8
-    GameCore::TechTypes m_requiredTech;  // 0xc
-    GameCore::FixedPoint m_multiplier;  // 0x10
+    friend class AdjustUnitProductionEffect;
+    UnitTypes m_unit;  // 0x8
+    TechTypes m_requiredTech;  // 0xc
+    FixedPoint m_multiplier;  // 0x10
 };
 
 } // namespace GameCore::AI

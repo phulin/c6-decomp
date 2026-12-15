@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustUnitXpEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustUnitXpEffect : public GameEffectAnalysis {
 public:
     class XpData;
-    // XP2 declaration 0x20ccd60
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20ccec0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitXpEffect::XpData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustUnitXpEffect::XpData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20dee60
     XpData();
-    // XP2 declaration 0x20e1950
-    virtual ~XpData();
+    ~XpData() override;
 private:
+    friend class AdjustUnitXpEffect;
     GameCore::FixedPoint m_amount;  // 0x8
 };
 

@@ -3,6 +3,18 @@
 #include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
 #include "GameCore/AI/AdjustSeeThroughEffect.hpp"
 #include "GameCore/AI/AdjustUnitMovement.hpp"
+#include "GameCore/AI/AdjustParadropEffect.hpp"
+#include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
+#include "GameCore/AI/AdjustUnitExtraMovesEffect.hpp"
+#include "GameCore/AI/AdjustUnitProductionEffect.hpp"
+#include "GameCore/AI/AdjustUnitUpgradeDiscountEffect.hpp"
+#include "GameCore/AI/AdjustUnitSeaMovesEffect.hpp"
+#include "GameCore/AI/AdjustUnitXpEffect.hpp"
+#include "GameCore/AI/GrantAbilityEffect.hpp"
+#include "GameCore/AI/UnitTagRequirement.hpp"
+#include "GameCore/AI/UnitTypeRequirement.hpp"
+#include "GameCore/AI/AllUnitsAnalyzer.hpp"
+#include "GameCore/AI/CityTrainedUnitsAnalyzer.hpp"
 #include "GameCore/AI/AdjustUnitSightEffect.hpp"
 #include "GameCore/AI/CombatTypeMatchesRequirement.hpp"
 #include "GameCore/AI/DistrictMatchesRequirement.hpp"
@@ -3147,11 +3159,13 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"), nullptr);
+    static AdjustUnitXpEffect adjustUnitXp;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"), &adjustUnitXp);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BUILD_CHARGES"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BYPASS_WALLS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_CANNOT_ATTACK"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_CLEAR_TERRAIN_START_MOVEMENT"), nullptr);
+    static AdjustUnitExtraMovesEffect unitExtraMoves;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_CLEAR_TERRAIN_START_MOVEMENT"), &unitExtraMoves);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DIRECT_LOYALTY_DAMAGE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_WHOLE_GAME_PROMOTION_CLASS"), nullptr);
@@ -3161,23 +3175,28 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_TERRAIN_COST"), &ignoreTerrain);
     static AdjustUnitMovement unitMovement;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MOVEMENT"), &unitMovement);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_DISCOUNT_PERCENT"), nullptr);
+    static AdjustUnitUpgradeDiscountEffect adjustUnitUpgradeDiscount;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_DISCOUNT_PERCENT"), &adjustUnitUpgradeDiscount);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER"), nullptr);
     static AdjustSeeThroughEffect unitSeeThrough;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES"), &unitSeeThrough);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_STRENGTH_REDUCTION_FOR_DAMAGE_MODIFIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_TAG_ERA_PRODUCTION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_ZOC"), nullptr);
+    static AdjustIgnoreZocEffect ignoreZoc;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_ZOC"), &ignoreZoc);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MAINTENANCE_DISCOUNT"), nullptr);
     static AdjustMoveAndAttackEffect unitMoveAndAttack;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MOVE_AND_ATTACK"), &unitMoveAndAttack);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PARADROP_ABILITY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PRODUCTION"), nullptr);
+    static AdjustParadropEffect paradrop;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PARADROP_ABILITY"), &paradrop);
+    static AdjustUnitProductionEffect unitProduction;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PRODUCTION"), &unitProduction);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SEA_MOVEMENT"), nullptr);
+    static AdjustUnitSeaMovesEffect adjustUnitSeaMoves;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SEA_MOVEMENT"), &adjustUnitSeaMoves);
     static AdjustUnitSightEffect unitSight;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SIGHT"), &unitSight);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_WMD_COUNT"), nullptr);
@@ -3205,7 +3224,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_COPY_STRATEGICS_FOR_IMPORT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED_MODIFIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ABILITY"), nullptr);
+    static GrantAbilityEffect grantAbility;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ABILITY"), &grantAbility);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_BUILDING_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_CITY_OWNER_INFLUENCE_TOKEN_WONDER"), nullptr);
@@ -3230,7 +3250,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CITIES"), nullptr);
     static AllPlayersAnalyzer players;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_PLAYERS"), &players);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_UNITS"), nullptr);
+    static AllUnitsAnalyzer allUnits;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_UNITS"), &allUnits);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_CITIES"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_COMBATS"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_PLAYERS"), nullptr);
@@ -3240,7 +3261,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static CityDistrictsAnalyzer cityDistricts;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_DISTRICTS"), &cityDistricts);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_PLOT_YIELDS"), nullptr);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_TRAINED_UNITS"), nullptr);
+    static CityTrainedUnitsAnalyzer cityTrainedUnits;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_TRAINED_UNITS"), &cityTrainedUnits);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MAJOR_MINOR_PLAYERS"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MAJOR_PLAYERS"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MINOR_PLAYERS"), nullptr);
@@ -3342,8 +3364,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS"), nullptr);
     static UnitPromotionClassMatchesRequirement unitPromotionClass;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES"), &unitPromotionClass);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_TAG_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_TYPE_MATCHES"), nullptr);
+    static UnitTagRequirement unitTag;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_TAG_MATCHES"), &unitTag);
+    static UnitTypeRequirement unitType;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_UNIT_TYPE_MATCHES"), &unitType);
 }
 
 // Linux XP2 RVA 0x20e7c20
@@ -3575,6 +3599,8 @@ bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyz
 
 static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
     const bool owner = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer);
+    if (dynamic_cast<const CityTrainedUnitsAnalyzer*>(analyzer.CollectionAnalyzer))
+        return dynamic_cast<const GrantAbilityEffect*>(analyzer.EffectAnalyzer);
     if (dynamic_cast<const CityDistrictsAnalyzer*>(analyzer.CollectionAnalyzer))
         return GameEffectAnalyzer::SupportsDistrictModifier(analyzer);
     if (!owner && !dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer)) return false;

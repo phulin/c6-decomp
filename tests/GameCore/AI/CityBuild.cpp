@@ -93,6 +93,7 @@
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/CityHasPopulationRequirement.hpp"
@@ -2655,6 +2656,17 @@ void unitValues() {
     const auto value = [&](int start) { return ValueManager::Value(type, {}, start, 21, owner, f.record).raw; };
     // (257 + 128 for a new strength record) * 1.5 truncates to 577 Q8 per turn.
     check(value(6) == 577 * 15 && value(21) == invalid_value, "combat stream and exclusive horizon");
+    {
+        OwnerAnalyzer ownerCollection;
+        AdjustIgnoreZocEffect ignoreZoc;
+        auto& ability = modifiers[0].emplace_back();
+        check(value(6) == invalid_value, "a missing ability collection remains unsupported");
+        ability.CollectionAnalyzer = &ownerCollection;
+        ability.EffectAnalyzer = &ignoreZoc;
+        ability.EffectAnalyzerData = ignoreZoc.InitializeData({});
+        check(value(6) == 577 * 15, "a unit candidate supplies its type but no live unit to ignore ZOC");
+        modifiers[0].clear();
+    }
     evaluator.Execute(0);
     const auto* bids = static_cast<const CityBuild::Values*>(ai.GetAutoArchive().variables[32].value);
     check(bids->data() == evaluator.GetEvaluation().UnitPresentValue && bids->size() == 1,
@@ -9288,7 +9300,6 @@ int main() {
 // XP2 test 0x1fd9060 CityBuild::LogAnalyzedPlots
 // XP2 test 0x1fda8f0 CityBuild::PostAutoArchiveCreate
 // XP2 test 0x1fdead0 CityBuild::OddsOfBuilding
-// XP2 test 0x1fdebb0 CityBuild::OddsOfBuilding
 // XP2 test 0x1fded00 CityBuild::CachedPresentValueOf
 // XP2 test 0x1fdeda0 CityBuild::HasFeature
 // XP2 test 0x1fdee30 CityBuild::CanBuildUnit
