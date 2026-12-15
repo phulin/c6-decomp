@@ -26,6 +26,9 @@
 #include "GameEffects/Effects/CulturalIdentity.hpp"
 #include "GameEffects/Effects/Culture.hpp"
 #include "GameEffects/Effects/Diplomacy.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaBushido.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaExploitative.hpp"
+#include "GameEffects/Effects/DiplomacyAgendaWithShieldOrOnIt.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"
@@ -386,6 +389,9 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::CityGrantRandomResourceProduct>(registry, game);
     RegisterEffect<GameEffects::Effects::CityLevyUnitsInTerritory>(registry, game);
     if (game.diplomacy()) {
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaBushido>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaExploitative>(registry, game);
+        RegisterEffect<GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyArchaeology>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyBrokenPromise>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyConvertCity>(registry, game);

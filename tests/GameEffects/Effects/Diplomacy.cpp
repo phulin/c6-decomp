@@ -1,4 +1,10 @@
 #include "ConstructionFixture.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Congress/Manager.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -95,6 +101,9 @@ struct Game {
         };
         bindings.modifiers.collections.push_back(collection);
         bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash("EFFECT_DIPLOMACY_SIMPLE_EFFECT"), 91});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaBushido::GetTypeName()), 92});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaExploitative::GetTypeName()), 93});
+        bindings.modifiers.rows.push_back({44, GameCore::Utilities::MakeHash(GameEffects::Effects::DiplomacyAgendaWithShieldOrOnIt::GetTypeName()), 94});
         return bindings;
     }
     GameEffects::Instance effects{objects.pool, Bindings()};
@@ -155,6 +164,149 @@ void AgendaLifetime() {
           Product::GetTypeName());
     retained.reset();
     Check(observation.expired(), Product::GetTypeName());
+}
+
+struct AgendaPlayer {
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats;
+    Simulation::PlayerUpkeep upkeep;
+
+    AgendaPlayer(Simulation::Test::ConstructionFixture& world, int id)
+        : stats{world.grants.State(id).treasury, congress},
+          upkeep{world.techs, world.grants.State(id).techs, world.grants.State(id).treasury,
+                 world.culture, world.grants.State(id).culture, influence, resources} {
+        upkeep.stats = &stats;
+        upkeep.faith.emplace(world.grants.State(id).religion, world.religions,
+                             Simulation::Religion::FaithInputs{world.faith}, world);
+        world.game.players[id].upkeep = &upkeep;
+        world.config.slots[id].level = Simulation::Initialization::major;
+    }
+};
+
+void AgendaValues() {
+    using namespace GameEffects::Effects;
+    Game f;
+    auto& w = f.world;
+    struct Health : Simulation::Combat::HealthEffects {
+        using Unit = Simulation::Combat::MeleeUnit;
+        void DamageChanged(const Unit&, int, int, int) override {}
+        void Kill(Unit&, bool, int) override {}
+        bool HealOperationAtFront(const Unit&) override { return false; }
+        void ClearOperations(Unit&) override {}
+        void UnitHealed(const Unit&, int, int) override {}
+    } health;
+    Simulation::ImprovementEntry::Rules entry{w.builder, f.relations, health};
+    w.game.grants = &w.grants;
+    w.grants.entry = &entry;
+    w.defs.yields = {{Simulation::PlotYield::food}, {Simulation::PlotYield::production},
+                     {Simulation::PlotYield::gold}, {Simulation::PlotYield::science},
+                     {Simulation::PlotYield::culture}, {Simulation::PlotYield::faith}};
+    AgendaPlayer owner(w, 0), subject(w, 1);
+    w.game.lists.majors = {1, 0};
+    DiplomacyAgendaBushido bushido;
+    DiplomacyBaseEffect& base = bushido;
+    bushido.BeforeUpdate(51);
+    owner.upkeep.culture_turn.yield.tokens_q8 = 256;
+    subject.upkeep.faith->inputs.tokens = 255;
+    subject.upkeep.culture_turn.yield.tokens_q8 = 255;
+    Check(bushido.Initialize(f.Parameters()) && base.Apply(f.subject, 51) &&
+          bushido.GetCurrentValue(other_player) == 8 && f.board.trackers[1][51].IsActive(),
+          "Bushido ties and minimum strength");
+    Check(bushido.Remove(f.other, 51) && f.board.trackers[1][51].IsActive(),
+          "Bushido retains the modifier");
+    owner.upkeep.culture_turn.yield.tokens_q8 = 512;
+    Check(bushido.Apply(f.other, 51) && bushido.GetCurrentValue(other_player) == -6,
+          "Bushido converts yields separately");
+    owner.stats.history.military = 1;
+    Check(bushido.Apply(f.other, 51) && !bushido.GetCurrentValue(other_player),
+          "Bushido military cutoff");
+    w.config.slots[1].level = Simulation::Initialization::barbarian;
+    owner.stats.history.military = 0;
+    Check(bushido.Apply(f.other, 51) && !bushido.GetCurrentValue(other_player),
+          "Bushido excludes non-major subjects");
+
+    Simulation::CityTransfer::World transfers{w.cities};
+    w.cities.transfers = &transfers;
+    auto& city = w.cities.players[1].cities.try_emplace(12, Simulation::WorkerCityID{1, 12},
+        w.grants.State(1).religion).first->second;
+    w.cities.plots.at(w.p->index).purchased = city.key;
+    w.plot.improvement = 0;
+    DiplomacyAgendaExploitative exploitation;
+    exploitation.BeforeUpdate(52);
+    auto& observations = owner.stats.history.observations;
+    observations.removed[1] = 11;
+    Check(exploitation.Initialize(f.Parameters()) && exploitation.Apply(f.other, 52) &&
+          exploitation.GetCurrentValue(other_player) == 10 && f.board.trackers[1][52].IsActive(),
+          "improved plot plus removals exactly at upper threshold before clamping");
+    observations.parks[1] = 1;
+    Check(exploitation.Apply(f.other, 52) && !exploitation.GetCurrentValue(other_player),
+          "park lowers score into neutral band");
+    w.plot.improvement = -1;
+    observations.parks[1] = 26;
+    Check(exploitation.Apply(f.other, 52) && exploitation.GetCurrentValue(other_player) == -10 &&
+          exploitation.Remove(f.other, 52) && !f.board.trackers[1][52].IsActive() &&
+          !exploitation.GetCurrentValue(other_player), "negative threshold and explicit removal");
+    auto& system = f.effects.GetModifierSystem();
+    system.SetNextModifierId(100);
+    w.config.slots[1].level = Simulation::Initialization::major;
+    for (int type : {92, 93, 94}) {
+        auto definition = f.Definition({{"ReductionTurns", "2"}, {"HighThreshold", "0"}, {"LowThreshold", "0"}});
+        definition->type = type;
+        const auto id = system.GetNextModifierId();
+        const auto attached = system.AttachModifier(f.owner, definition, true);
+        const int expected = type == 92 ? -6 : type == 93 ? -10 : -4;
+        Check(attached.modifier && f.board.GetDiplomaticModifierFrom(1, -1, id) == expected * 256 &&
+              f.board.trackers[1][id].IsActive() == (type != 94), "registered agenda dispatch");
+        attached.modifier->Deactivate();
+        Check(f.board.trackers[1][id].IsActive() == (type == 92), "registered agenda removal");
+        Check(system.ClearModifier(id), "release agenda modifier");
+    }
+    Check(!f.gameplay.calls, "agenda values consume no gameplay RNG");
+}
+
+void ShieldAgenda() {
+    using namespace GameEffects::Effects;
+    Game f;
+    f.game.turn = 20;
+    f.world.game.lists.ever_majors = {1, 2, 0};
+    const auto war = [&](int id, int start, bool active) {
+        f.relations.war_types[f.relations.index(1, id)] = active ? 1 : -1;
+        f.relations.EditWarChangedTurn(1, id) = start;
+    };
+    war(2, 10, true);
+    war(0, 1, true);
+    constexpr unsigned wentToWar = 0x84c5abf2, paidForPeace = 0xc704ab6b;
+    DiplomacyAgendaWithShieldOrOnIt shield;
+    DiplomacyBaseEffect& base = shield;
+    shield.BeforeUpdate(53);
+    Check(shield.Initialize(f.Parameters({{"ReductionTurns", "2"}})) && shield.Apply(f.other, 53) &&
+          !shield.GetCurrentValue(other_player) && !f.p[0].GetIncursionsSince(1, wentToWar, -1),
+          "first current war too short");
+    ++f.game.turn;
+    Check(shield.Apply(f.other, 53) && shield.GetCurrentValue(other_player) == 6 &&
+          !f.board.trackers[1][53].IsActive() && shield.Apply(f.other, 53) &&
+          f.p[0].GetIncursionsSince(1, wentToWar, -1) == 1,
+          "qualifying war stamped once and immediately deactivated with residual value");
+    Check(std::string_view(base.GetEffectNameTextKey(other_player)).ends_with("_POSITIVE"),
+          "shield positive score label");
+    war(2, 20, false);
+    war(0, 1, false);
+    Check(shield.Apply(f.other, 53) && !shield.GetCurrentValue(other_player),
+          "one turn of peace rounds bonus and penalty outward to threshold");
+    f.game.turn = 35;
+    f.p[0].AddIncursionData(1, paidForPeace, 20);
+    Check(shield.Apply(f.other, 53) && shield.GetCurrentValue(other_player) == -8 &&
+          !f.p[0].GetIncursionsSince(1, wentToWar, -1), "expired bonus and half payment penalty");
+    f.p[0].AddIncursionData(1, paidForPeace, 35);
+    Check(shield.Apply(f.other, 53) && shield.GetCurrentValue(other_player) == -10 &&
+          std::string_view(base.GetEffectNameTextKey(other_player)).ends_with("_NEGATIVE"),
+          "payments stack up to cap");
+    shield.SetModifierValue(3);
+    Check(shield.DiplomacySimpleEffect::Apply(f.other, 53) && f.board.trackers[1][53].IsActive() &&
+          shield.Remove(f.other, 53) && !f.board.trackers[1][53].IsActive() && !f.gameplay.calls,
+          "shield explicit removal");
 }
 
 void Agendas() {
@@ -902,6 +1054,8 @@ void Grievances() {
 int main() {
     try {
         Agendas();
+        AgendaValues();
+        ShieldAgenda();
         Labels();
         Base();
         FactoryLifetime();

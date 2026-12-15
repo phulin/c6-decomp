@@ -11,13 +11,10 @@ public:
     static const char * GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 private:
-    // XP2 declaration 0x23610e0
     virtual bool DiplomacySimpleEffect_Initialize(const GameEffects::EffectParameters & parameters);
 public:
-    // XP2 declaration 0x2361270
     virtual bool Apply(const GameEffects::PlayerReference & object, int modifierId);
 private:
-    // XP2 declaration 0x2361440
     int GetFaithCultureStrength(GameCore::PlayerTypes ePlayer);
 public:
     virtual bool Remove(const GameEffects::PlayerReference & object, int modifierId);
@@ -25,7 +22,6 @@ public:
     // XP2 declaration 0x23614d0
     virtual void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
 protected:
-    // XP2 declaration 0x2433d30
     virtual const char * GetEffectNameTextKey(GameCore::PlayerTypes other) const;
 private:
     float m_TopMilitaryPercentage;  // 0x78
