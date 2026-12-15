@@ -261,7 +261,7 @@ void evaluateProjects(CityPlotInfo& info, const City::Instance& city, const City
     const auto& owner = world.grants.game.players.at(city.GetOwner());
     if (!owner.grand_strategic_ai || !game || !game->global_ai) return;
     const auto& global = game->GetGlobalAi();
-    if (!global.m_projectModifiers || global.m_valueHorizons.size() < 2) return;
+    if (global.m_valueHorizons.size() < 2) return;
     const auto& strategy = owner.GetGrandStrategicAI();
     const auto discount = strategy.GetPlayerDiscount();
     const int horizon = global.GetHorizon(ValueHorizon::STANDARD);
@@ -273,8 +273,9 @@ void evaluateProjects(CityPlotInfo& info, const City::Instance& city, const City
         if (index >= modifiers.size() || index >= work.definitions.size() ||
             index >= queue.projects_q8.size() || index >= queue.project_multipliers_q8.size()) continue;
         const auto& production = work.definitions[index];
-        if (!row->IsOuterDefenseRepair() || !work.repair || !production.IsOuterDefenseRepair() ||
+        if ((row->IsOuterDefenseRepair() && !work.repair) ||
             production.GetProjectTypeHash() != row->GetProjectTypeHash() ||
+            production.IsOuterDefenseRepair() != row->IsOuterDefenseRepair() ||
             !meetsProjectPrerequisites(*row, city, owner, world)) continue;
         const auto type = static_cast<ProjectTypes>(index);
         const auto turns = queue.GetTurnsLeft({Simulation::ProductionKind::project, static_cast<int>(index)},

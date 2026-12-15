@@ -110,6 +110,12 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GameCollectionAnalysis.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
+#include "GameCore/Definition/Adjacency_YieldChange.hpp"
+#include "GameCore/Definition/District_Adjacency.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Project_GreatPersonPoint.hpp"
+#include "GameCore/Definition/District_XP2.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
 #include "GameCore/AI/PlotFeatureRequirement.hpp"
 #include "GameCore/AI/PlotAdjacentToCoastRequirement.hpp"
@@ -872,9 +878,8 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     active.global_ai = &global;
     global.m_defaultAiDiscount = 2;
     global.m_valueHorizons = {50, 100, 200, 50};
-    GlobalAi::ProjectModifiers modifiers;
-    modifiers.push_back(GlobalAi::ModList{});
-    global.m_projectModifiers = &modifiers;
+    auto& modifiers = global.m_projectModifiers;
+    modifiers.emplace_back();
     GrandStrategic strategy;
     auto& owner = f.game.players[0];
     owner.grand_strategic_ai = &strategy;
@@ -940,7 +945,7 @@ void repairProjectValues(Fixture& f, DistrictWork& centerDistrict, GameCore::AI:
     damage = 0;
     evaluator.Execute(3);
     check(city.ProjectValue(0) == 0 && !f.gameplay.calls, "intact defenses produce a real zero without RNG");
-    global.m_projectModifiers = nullptr;
+    global.m_projectModifiers.clear();
     owner.grand_strategic_ai = nullptr;
     centerDistrict.combat = nullptr;
     f.projects.repair = nullptr;
@@ -8926,11 +8931,77 @@ void stockModifierCatalog(const char* path) {
         count(buildings, 109, 163);
         count(districts, 28, 15);
         count(improvements, 42, 38);
+        count(global.GetProjectModifierAnalyzers(), 34, 15);
         const auto index = [](const auto& definitions, const char* type) {
             const auto* row = definitions.Find(type);
             check(row != nullptr, type);
             return row->GetCollectionIndex();
         };
+        const auto campus = index(GetDistrictDefinitions(), "DISTRICT_CAMPUS");
+        const auto research = index(GetProjectDefinitions(), "PROJECT_ENHANCE_DISTRICT_CAMPUS");
+        const auto& links = GetDistrictDefinitions().At(campus)->GetProjectCollection();
+        check(links.GetCount() == 1 && *links.begin() == GetProjectDefinitions().At(research) &&
+              global.GetProjectModifierAnalyzers()[research].empty(), "stock Campus research link");
+        {
+            Fixture f;
+            MinorCityCenter center(f);
+            const auto& owner = f.game.players.at(0);
+            const auto project = static_cast<GameCore::ProjectTypes>(research);
+            check(ValueManager::Value(project, 2, 2, 20, owner, f.record, nullptr).raw == 160 * 248,
+                  "stock research grants 80 scientist points at full progress, weighted by half then four");
+
+            // Project the loaded Campus adjacency selectors onto a synthetic
+            // all-grass ring with a single neighboring grass mountain.
+            const auto& district = *GetDistrictDefinitions().At(campus);
+            f.defs.districts.resize(GetDistrictDefinitions().GetCount());
+            auto& projected = f.defs.districts[campus];
+            projected.hash = district.GetTypeHash();
+            const auto selector = [](const auto* ref) { return ref ? int(ref->GetCollectionIndex()) : -1; };
+            for (const auto* link : district.GetAdjacencyYieldChanges()) {
+                const auto& row = *link->GetYieldChangeReference();
+                projected.adjacency.push_back(f.defs.adjacency.size());
+                auto& adjacency = f.defs.adjacency.emplace_back();
+                adjacency.id = row.GetID();
+                adjacency.change = {selector(row.GetYieldTypeReference()), row.GetYieldChange()};
+                adjacency.tiles_required = row.GetTilesRequired();
+                adjacency.other_district = row.IsOtherDistrictAdjacent();
+                adjacency.district = selector(row.GetDistrictReference());
+                adjacency.terrain = selector(row.GetTerrainReference());
+                adjacency.feature = selector(row.GetFeatureReference());
+            }
+            check(projected.adjacency.size() == 12, "loaded Campus adjacencies");
+            Wonders::World land{center.builder};
+            Harvest::World harvest{center.builder, center.visibility};
+            GameCore::Map::Terrain::Builder terrain{harvest, land};
+            f.cities.terrain_builder = &terrain;
+            std::vector<ZoningDefinition> zones(GetDistrictDefinitions().GetCount());
+            std::vector<int> available(zones.size(), -1);
+            for (const auto& row : GetDistrictDefinitions()) {
+                auto& zone = zones[row->GetCollectionIndex()];
+                zone.hash = row->GetTypeHash();
+                zone.internal = row->IsInternalOnly();
+                zone.requires_population = row->IsRequiresPopulation();
+                zone.military_domain = row->GetMilitaryDomain();
+            }
+            available[0] = 0;
+            available[campus] = campus;
+            f.zone_player.definitions = zones;
+            f.zone_player.build_districts = available;
+            DistrictConstruction::World placement{land, zones};
+            DistrictConstruction::Construction sites{placement, f.record};
+            f.zoning.sites = &sites;
+            const auto* site = f.map.GetPlot(13, 8);
+            const GameCore::Map::Plot::Instance plot{terrain, *site};
+            auto& tile = f.rules.plots.at(site->index);
+            tile.owner = 0;
+            tile.city_id = first;
+            const auto type = static_cast<GameCore::DistrictTypes>(campus);
+            check(ValueManager::NetValue(type, {}, 2, 12, &plot, f.record).raw == 60 * 256,
+                  "stock Campus at era one offsets gold maintenance with scientist points");
+            f.rules.plots.at(f.map.GetPlotIndex(14, 8)).terrain = index(GetTerrainDefinitions(), "TERRAIN_GRASS_MOUNTAIN");
+            check(ValueManager::NetValue(type, {}, 2, 12, &plot, f.record).raw == 80 * 256 &&
+                  !f.gameplay.calls && !tile.district, "stock Campus adds direct and linked mountain science");
+        }
         const auto& monument = buildings.at(index(GetBuildingDefinitions(), "BUILDING_MONUMENT"));
         const auto& ruhr = buildings.at(index(GetBuildingDefinitions(), "BUILDING_RUHR_VALLEY"));
         const auto& mbanza = districts.at(index(GetDistrictDefinitions(), "DISTRICT_MBANZA"));
@@ -8953,6 +9024,235 @@ void stockModifierCatalog(const char* path) {
     }
     context.ShutdownGame();
     context.Uninitialize();
+}
+
+void districtIncome() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions defs;
+    auto& global = defs.catalog.global_ai;
+    global.m_defaultAiDiscount = 0;
+    auto& district = defs.append(GetDistrictDefinitions(), [](auto& row) {
+        row.SetDistrictType("DISTRICT_CAMPUS");
+        row.SetHitPoints(0);
+        row.SetMilitaryDomain("NO_DOMAIN");
+    });
+    auto& extra = defs.append(GetDistrict_XP2Definitions(), [](auto& row) { row.SetDistrictType("DISTRICT_CAMPUS"); });
+    defs.append(GetEraDefinitions()).SetChronologyIndex(0);
+    defs.addWeight("PSEUDOYIELD_DISTRICT", 2);
+    defs.addWeight("PSEUDOYIELD_CITY_DEFENSES", 200);
+    defs.addWeight("PSEUDOYIELD_UNIT_AIR_COMBAT", 3);
+    defs.addWeight("PSEUDOYIELD_SPACE_RACE", 20);
+    auto& weight = defs.addWeight("PSEUDOYIELD_GPP_SCIENTIST", 0.5f);
+    auto& scientist = defs.append(GetGreatPersonClassDefinitions());
+    scientist.SetPseudoYieldReference(&weight);
+    GameCore::Definition::Project_GreatPersonPoint points;
+    points.SetGreatPersonClassReference(&scientist);
+    points.SetPoints(10);
+    points.SetPointProgressionParam1(800);
+    auto& research = defs.append(GetProjectDefinitions(), [&](auto& row) {
+        row.SetProjectType("PROJECT_ENHANCE_DISTRICT_CAMPUS");
+        row.SetCost(25);
+        row.SetPrereqDistrictReference(&district);
+        row.great_person_points.push_back(&points);
+    });
+    district.m_ProjectCollection.push_back(&research);
+    auto& launch = defs.append(GetProjectDefinitions(), [](auto& row) {
+        row.SetProjectType("PROJECT_LAUNCH_EARTH_SATELLITE");
+        row.SetIsSpaceRace(true);
+    });
+    auto& building = defs.append(GetBuildingDefinitions());
+    district.m_BuildingCollectionReference.push_back(&building);
+    defs.append(GetUnitDefinitions()).SetDomain("DOMAIN_AIR");
+    defs.append(GetUnitDefinitions()).SetDomain("DOMAIN_AIR");
+    defs.append(GetUnitDefinitions()).SetDomain("DOMAIN_SEA");
+    global.InitializeAnalyzers();
+    Fixture f;
+    MinorCityCenter center(f);
+    auto& owner = f.game.players.at(0);
+    f.defs.districts.push_back({301});
+    f.cities.players.at(0).slot_capacity = 8;
+    f.project_defs[0] = research;
+    f.queue.project_multipliers_q8 = {256, 256};
+    f.rates.locked = true;
+    f.rates.cache.at(1) = 5 * 256;
+    f.queue.districts_q8 = {0, 0};
+    f.queue.district_multipliers_q8 = {256, 256};
+    f.queue.zoning_plots = {-1, -1};
+    PlayerBuildingProduction replacements;
+    replacements.build_buildings = {0};
+    f.buildings.player = &replacements;
+    Wonders::World land{center.builder};
+    Harvest::World harvest{center.builder, center.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    DistrictConstruction::World placement{land, f.zones};
+    placement.players[0] = &f.zone_player;
+    DistrictConstruction::Construction sites{placement, f.record};
+    f.zoning.sites = &sites;
+    const auto* site = f.map.GetPlot(13, 8);
+    const GameCore::Map::Plot::Instance plot{terrain, *site};
+    auto& tile = f.rules.plots.at(site->index);
+    tile.owner = 0;
+    tile.city_id = first;
+    center.visibility.EditVisibility(0).SetGroupRevealed(Visibility::combined, site->index, true);
+    center.strategy.GetCityPlanner().EditDistrictPreferences().resize(2);
+    center.strategy.EditFavoredProjects() = {1};
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    const auto bid = [&] { return ValueManager::NetValue(GameCore::DistrictTypes{1}, {}, 2, 12, &plot, f.record).raw; };
+    check(bid() == 20 * 256 && ValueManager::Value(GameCore::ProjectTypes{0}, 2, 2, 12, owner, f.record, nullptr).raw == 160 * 248,
+          "non-space project is valued but does not boost its prerequisite district");
+    auto& evaluator = ai.evaluators.front();
+    evaluator.Execute(0);
+    check(ai.ProjectValue(0) == invalid_value, "research requires a completed campus");
+    DistrictConstruction::Placed campus{f.rules, *site, 0};
+    campus.work.SetLocation(f.map, 13, 8);
+    campus.work.SetType(1);
+    campus.state.complete = true;
+    f.zoning.districts.push_back(&campus.work);
+    evaluator.Execute(0);
+    int score{};
+    check(ai.GetBestProject(score) == 0 && score == 240 * 256 && ai.ProjectValue(0) == score,
+          "completed district unlocks the favored project in the production evaluation");
+    f.zoning.districts.pop_back();
+
+    district.m_ProjectCollection.push_back(&launch);
+    f.stats.counts[1] = 1;
+    check(bid() == 20 * 256 + (3 * 160 + 40) * 25,
+          "one positive space project enables the aggregate, including the tripled research contribution");
+    f.stats.counts[1] = 0;
+    GameCore::Definition::ProjectPrereq prerequisite;
+    prerequisite.SetPrereqProjectReference(&research);
+    prerequisite.SetProjectReference(&launch);
+    launch.prereq_projects.push_back(&prerequisite);
+    research.antecedant_project_collection_reference.push_back(&prerequisite);
+    f.project_defs[1] = launch;
+    f.project_defs[1].SetCost(50);
+    check(ValueManager::Value(GameCore::ProjectTypes{1}, {}, 2, 12, owner, f.record, nullptr).raw == 80 * 256 &&
+          ValueManager::Value(GameCore::ProjectTypes{0}, {}, 2, 12, owner, f.record, nullptr).raw == 360 * 256,
+          "space project scores squared prerequisite depth and an expired dependent still contributes 200");
+    launch.prereq_projects.m_Items.clear();
+    research.antecedant_project_collection_reference.m_Items.clear();
+    district.m_ProjectCollection.m_Items.pop_back();
+    district.SetHitPoints(100);
+    center.strategy.pseudoYieldAdjustments().resize(GetPseudoYieldDefinitions().GetCount());
+    center.strategy.pseudoYieldAdjustments()[1] = 0.25f;
+    check(bid() == 35 * 256, "defense income scales by the signed difference from the unweighted pseudo yield");
+    building.SetRegionalRange(6);
+    check(bid() == 35 * 128, "regional building halves income for an isolated city");
+    replacements.build_buildings[0] = -1;
+    check(bid() == 35 * 256, "unavailable regional building does not scale district income");
+    replacements.build_buildings[0] = 0;
+    f.add(first + 1, {18, 8});
+    f.add(first + 2, {6, 8});
+    check(bid() == 35 * 384, "regional range uses city centers even when the proposed site is seven tiles away");
+    f.zone_player.districts.emplace(first, &campus.work);
+    check(bid() == 35 * 256, "existing district removes coverage of just the nearer city");
+    f.zone_player.districts.clear();
+    building.SetRegionalRange(0);
+    district.SetHitPoints(0);
+    district.SetAppeal(-1);
+    check(bid() == 20 * 256, "appeal requires housing on an existing district");
+    auto& attributes = f.cities.plots.at(f.local.center);
+    attributes.attributes = f.cities.next_attribute++;
+    attributes.district = 0;
+    const_cast<GameCore::Definition::District*>(GetDistrictDefinitions().At(0))->SetHousing(1);
+    check(bid() == 15 * 256, "negative appeal costs half food per turn beside housing");
+    district.SetAppeal(1);
+    check(bid() == 25 * 256, "positive appeal earns half food per turn beside housing");
+    district.SetAppeal(0);
+
+    district.SetMilitaryDomain("DOMAIN_AIR");
+    ai.unitValues()[0].raw = 513;
+    ai.unitValues()[1].raw = -9;
+    ai.unitValues()[2].raw = 5000;
+    check(bid() == 320 * 256 + 513, "first air domain doubles normalized income and adds positive air unit PV once");
+    center.cityCenter.military_domain = 1;
+    check(bid() == 20 * 256, "a completed district already permits air units");
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    auto& resource = defs.append(GetResourceDefinitions());
+    resource.strategic_unit_collection.push_back(GetUnitDefinitions().At(2));
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence source;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, source, stock};
+    f.roster.manager.upkeep = &upkeep;
+    stock.ChangeFreeResources(0, 1);
+    check(bid() == 20 * 256 + 5000, "scarce strategic resource applies the linked unit bid without a domain filter");
+    stock.ChangeFreeResources(0, 1);
+    check(bid() == 20 * 256, "stock at the production threshold adds no extra bid");
+    center.cityCenter.military_domain = -1;
+    district.SetMilitaryDomain("NO_DOMAIN");
+
+    const auto protectedPlot = f.map.GetPlotIndex(16, 8);
+    GameCore::Map::River::Instance river{7, {site->index, protectedPlot}};
+    river.id = 3;
+    river.periods_q8 = {256, 8 * 256};
+    GameCore::Map::River::Manager rivers{f.rules, {&river}};
+    rivers.plot_river_ids.resize(f.map.GetPlotCount());
+    rivers.floodplain_river_ids.resize(f.map.GetPlotCount());
+    rivers.plot_river_ids[site->index] = rivers.floodplain_river_ids[site->index] = {3};
+    placement.rivers = &rivers;
+    check(bid() == 12 * 256, "flood period excludes severity zero and shortens the income horizon");
+    World::Volcanoes volcanoes;
+    auto& volcano = volcanoes.normal.emplace_back();
+    volcano.type = 2;
+    volcano.affected_plots = {site->index};
+    volcano.periods_q8 = {5 * 256 + 128};
+    terrain.volcanoes = &volcanoes;
+    check(bid() == 6 * 256, "affected site uses truncated volcanic period after flood timing");
+    volcano.periods_q8 = {2 * 256};
+    AiMapChanges changes;
+    check(ValueManager::Value(GameCore::DistrictTypes{1}, {}, 2, 12, &plot, f.record, changes).raw == 0 &&
+          changes.empty(), "hazard at completion returns zero before proposing the district");
+    terrain.volcanoes = nullptr;
+    extra.SetIsPreventsFloods(true);
+    auto& protectedTile = f.rules.plots.at(protectedPlot);
+    protectedTile.owner = 0;
+    protectedTile.improvement = 0;
+    check(bid() == 120 * 256, "dam ignores flood clipping and values owned floodplain improvements");
+    protectedTile.improvement = -1;
+    protectedTile.district = &campus.state;
+    check(bid() == 320 * 256, "dam protects a non-internal district on the same river");
+    protectedTile.district = nullptr;
+    extra.SetIsPreventsFloods(false);
+    placement.rivers = nullptr;
+    GameCore::Trade::Manager routes{f.map};
+    routes.players[0].Initialize(0, true, {3, 2, 1});
+    routes.players[0].capacity = 3;
+    upkeep.trade.emplace(routes, 0);
+    extra.SetIsCanal(true);
+    check(bid() == 320 * 256, "canal adds a single hundred for each outgoing route slot");
+    extra.SetIsCanal(false);
+    f.roster.manager.upkeep = nullptr;
+
+    GrandStrategic recipient;
+    auto& minor = f.game.players[1];
+    minor.id = 1;
+    minor.grand_strategic_ai = &recipient;
+    auto& preferences = recipient.GetCityPlanner().EditDistrictPreferences();
+    preferences.resize(2);
+    preferences[1] = 1;
+    GameCore::Game::DiplomaticRelations relations{2};
+    Influence::EnvoyOrders orders{relations};
+    DismissalCommands::Player levy;
+    levy.level = Influence::CivilizationLevel{false, true};
+    GameCore::Player::Influence influence;
+    orders.players.emplace(1, Influence::EnvoyPlayer{influence, levy, Influence::Kind::minor});
+    f.game.GetSignals().envoys = &orders;
+    f.game.lists.minors = {1};
+    f.defs.adjacency.push_back({"test", {0, 1}});
+    f.defs.adjacency.back().self = true;
+    f.defs.districts[1].adjacency = {0};
+    orders.players.at(1).received[0] = 5;
+    check(bid() == 30 * 256, "five envoys do not add district income");
+    orders.players.at(1).received[0] = 6;
+    check(bid() == 50 * 256, "six envoys earn two units of the positive yield");
+    levy.suzerain = 0;
+    check(bid() == 90 * 256 && !f.gameplay.calls && !tile.district, "suzerain income stacks without gameplay draws");
+    f.game.GetSignals().envoys = nullptr;
 }
 
 void districtScoreModifiers() {
@@ -9297,9 +9597,7 @@ void archivedOpeningProduction() {
         row.SetProjectType("PROJECT_REPAIR_OUTER_DEFENSES");
         row.SetIsOuterDefenseRepair(true);
     });
-    GlobalAi::ProjectModifiers projectModifiers;
-    projectModifiers.emplace_back();
-    global.m_projectModifiers = &projectModifiers;
+    global.m_projectModifiers.emplace_back();
     RepairEffects repairEffects;
     for (const auto& row : openings) {
         GameCore::Definition::Building_XP2 growthRows[2]{};
@@ -9558,7 +9856,7 @@ void archivedOpeningProduction() {
         f.game.components = nullptr;
         owner.external_targets = nullptr;
     }
-    global.m_projectModifiers = nullptr;
+    global.m_projectModifiers.clear();
     defs.active.effects = nullptr;
 }
 
@@ -12452,6 +12750,7 @@ int main(int argc, char** argv) {
     adjacentImprovementBids();
     powerPlotValuation();
     plotYieldRequirements();
+    districtIncome();
     districtScoreModifiers();
     archivedOpeningProduction();
     decisions();

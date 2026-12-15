@@ -73,7 +73,6 @@ public:
     using UnitAbilityModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
     const UnitAbilityModifiers* m_unitAbilityModifiers{};
     using DistrictModifiers = ::Types::Vector<ModList, ::Types::LinearAlloc::Default<1, 0>>;
-    const ProjectModifiers* m_projectModifiers{}; // Borrowed from the analyzer owner.
 
 private:
     friend struct Lists::HandlerTest;
@@ -117,6 +116,7 @@ public:
     BuildingModifiers m_buildingModifiers; // 0x2cc0
     DistrictModifiers m_districtModifiers; // 0x2d20
     ImprovementModifiers m_improvementModifiers; // 0x2d68
+    ProjectModifiers m_projectModifiers; // 0x2db0
 
     // Join outstanding workers before tearing down their shared AI state.
     Platform::JobSet m_aiJobs;

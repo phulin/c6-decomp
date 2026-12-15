@@ -31,6 +31,12 @@
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Definition/ProjectPrereq.hpp"
+#include "GameCore/Definition/Project_GreatPersonPoint.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Player/Trade.hpp"
 #include "GameCore/Definition/Project_XP1.hpp"
 #include "GameCore/Definition/Project_XP2.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -10098,22 +10104,27 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
     const auto& defs = rules.defs;
-    const auto& game = builder.game.grants.game;
+    auto& game = builder.game.grants.game;
     const auto& player = game.players.at(city.GetOwner());
     const auto* extra = Definitions::GetDistrict_XP2Definitions().Find(row->GetDistrictTypeHash());
     if (!player.grand_strategic_ai || !player.GetCulture() ||
-        (row->IsCoast() && plot->terrain.land.IsLake(plot->plot)) ||
-        plot->tile().floodplain_river || plot->terrain.volcano_by_plot.contains(plot->plot.index) ||
-        (extra && (extra->IsPreventsFloods() || extra->IsCanal())) || row->GetHitPoints() ||
-        row->m_Appeal || row->GetProjectCollection().GetCount()) return invalid;
-    if (!row->m_MilitaryDomain.empty()) {
-        // A completed city center satisfies NO_DOMAIN. XP2 then skips both
-        // the first-domain income and the military unit/resource valuation.
-        const int domain = Simulation::NameToDomainType(row->GetMilitaryDomainHash());
-        if (domain != -1 || !work->HasDistrictOfMilitaryDomain(domain)) return invalid;
+        (row->IsCoast() && plot->terrain.land.IsLake(plot->plot))) return invalid;
+
+    const auto* rivers = game.components ? Map::River::Manager::Get(*game.components) : nullptr;
+    if (!rivers && work->sites) rivers = work->sites->world.rivers;
+    const int site = plot->plot.index;
+    const auto shorten = [&](FixedPoint period) {
+        if (period < FixedPoint{endTurn}) endTurn = period.AsInt();
+        return endTurn <= startTurn;
+    };
+    if (!extra || !extra->IsPreventsFloods()) {
+        if (!rivers && plot->tile().floodplain_river) return invalid;
+        if (rivers && rivers->IsPlotFloodable(site) && shorten(rivers->GetFloodPeriod(site, 1))) return {};
     }
-    for (const auto* building : row->GetBuildingCollectionReference())
-        if (building && building->GetRegionalRange() > 0) return invalid;
+    if (const auto* volcanoes = plot->terrain.volcanoes) {
+        if (!volcanoes->GetVolcanosEffecting(site).empty() &&
+            shorten(FixedPoint::FromRaw(volcanoes->GetVolcanicPeriod(site, 0)))) return {};
+    } else if (plot->terrain.volcano_by_plot.contains(site)) return invalid;
 
     const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_DISTRICT");
     if (pseudo == -1) return invalid;
@@ -10165,13 +10176,16 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
             increase(normalized(existing->yields->GetYieldChange(yield), yield));
             increase(normalized(existing->yields->GetBaseYieldChange(yield), yield));
         } else if (value > 0) {
-            // The influence component has no bound recipient ledger here.
             for (int id : game.GetAliveMinors()) {
-                const auto& minor = game.players.at(id);
+                auto& minor = game.players.at(id);
                 if (!minor.grand_strategic_ai) return invalid;
                 const auto& planner = minor.GetGrandStrategicAI().GetCityPlanner();
-                if (!planner.hasDistrictPreference(type) || planner.GetDistrictPreference(district) == BuildingPreference{1})
-                    return invalid;
+                if (!planner.hasDistrictPreference(type)) return invalid;
+                if (planner.GetDistrictPreference(district) != BuildingPreference{1}) continue;
+                const auto* envoys = game.GetSignals().envoys;
+                if (!envoys || !envoys->players.contains(id)) return invalid;
+                if (envoys->GetTokensReceived(id, player.GetID()) >= 6) increase(normalized(2, yield));
+                if (envoys->GetSuzerain(id) == player.GetID()) increase(normalized(4, yield));
             }
         }
     }
@@ -10189,6 +10203,13 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     increase(adjacency[type]);
     const int best = *std::max_element(adjacency.begin(), adjacency.end());
     if (best > adjacency[type] && !row->IsAqueduct()) increase(multiply(best, -1));
+    if (const auto hp = row->GetHitPoints()) {
+        const auto defenses = PseudoYieldTypes{defs.PseudoYieldIndex("PSEUDOYIELD_CITY_DEFENSES")};
+        const auto standard = defs.NormalizePseudoYields(1, defenses, nullptr, PlayerTypes{-1});
+        const auto adjusted = defs.NormalizePseudoYields(1, defenses, &player, PlayerTypes{-1});
+        if (!standard.raw) return invalid;
+        income += FixedPoint{*hp * 0.02f} * ((standard - adjusted) / standard + FixedPoint{1});
+    }
     const auto* era = Definitions::GetEraDefinitions().At(player.GetEra());
     if (!era || (row->IsRequiresPopulation() && !work->sites)) return invalid;
     const int eraValue = multiply_q8(base.GetRaw(), q8(era->GetChronologyIndex()));
@@ -10197,6 +10218,101 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         work->GetNumDistricts(true, false, true, false, false))
         increase(multiply_q8(eraValue, 128));
     if (plot->tile().GetDistrictType() == static_cast<int>(district)) increase(eraValue);
+
+    int range = 0;
+    const auto* buildings = city.queue.effects.buildings;
+    for (const auto* building : row->GetBuildingCollectionReference()) {
+        if (!building || building->GetRegionalRange() <= range) continue;
+        if (!buildings || !buildings->player) return invalid;
+        const int index = building->GetCollectionIndex();
+        if (buildings->player->GetBuildBuilding(index) == index) range = building->GetRegionalRange();
+    }
+    const auto& cities = builder.game.players.at(city.GetOwner()).GetList();
+    if (range > 0) {
+        int uncovered = 0;
+        for (const auto& [id, target] : cities) {
+            if (&target == &city || rules.map.GetPlotDistance(target.GetLocation(), city.GetLocation()) > range) continue;
+            const auto covered = std::ranges::any_of(work->player.GetList(), [&](const auto& entry) {
+                const auto* placed = entry.second;
+                return placed && placed->GetType() == static_cast<int>(district) &&
+                    rules.map.GetPlotDistance(placed->GetLocation(rules.map), target.GetLocation()) <= range;
+            });
+            if (!covered) ++uncovered;
+        }
+        income *= FixedPoint{(uncovered + 1) * 0.5f};
+    }
+    if (row->m_Appeal) {
+        bool housingNearby = false;
+        // Linux XP2 RVA 0x21d3ce0
+        rules.map.IterateNeighbors(&plot->plot, 1, [&](const Map::IInstance::Plot* neighbor) {
+            const int index = builder.game.GetCityAttributes(*neighbor).district;
+            if (index == -1) return;
+            const auto* nearby = definitions.At(index);
+            if (nearby && nearby->GetHousing() > 0) housingNearby = true;
+        });
+        if (housingNearby) {
+            if (!Definitions::GetYieldDefinitions().At(defs.types.food)) return invalid;
+            income += NormalizeYields(FixedPoint{row->m_Appeal * 0.5f}, YieldTypes{defs.types.food}, &player);
+        }
+    }
+    FixedPoint unitValue;
+    if (!row->m_MilitaryDomain.empty()) {
+        const int domain = Simulation::NameToDomainType(row->GetMilitaryDomainHash());
+        const auto canBuild = [&](const City::Instance& target) {
+            const auto& queue = target.queue.effects;
+            const auto* units = queue.units;
+            if (units && units->creation)
+                return units->creation->CanBuildUnitsOfDomain(queue.districts, domain, units->sea_domain_valid);
+            return domain == 2 || (queue.districts && queue.districts->HasDistrictOfMilitaryDomain(domain)) ||
+                   (domain == 0 && units && units->sea_domain_valid);
+        };
+        bool available = canBuild(city);
+        if (!available) {
+            FixedPoint bonus{5};
+            if (domain == 0 || domain == 1) {
+                const auto yield = defs.PseudoYieldIndex(domain == 0 ? "PSEUDOYIELD_UNIT_NAVAL_COMBAT"
+                                                                     : "PSEUDOYIELD_UNIT_AIR_COMBAT");
+                if (yield == -1) return invalid;
+                bonus = defs.NormalizePseudoYields(bonus, PseudoYieldTypes{yield}, &player, PlayerTypes{-1});
+            }
+            for (const auto& [id, target] : cities) available |= canBuild(target);
+            if (!available) bonus *= FixedPoint{2};
+            income += bonus;
+        }
+        const auto accumulateUnit = [&](const Definition::Unit& unit) {
+            const int bid = city.GetCityBuildAI().UnitValue(unit.GetCollectionIndex());
+            unitValue += FixedPoint::FromRaw(std::max(0, bid));
+        };
+        if (domain != -1 && !available) {
+            const auto hash = domain == 1 ? Utilities::MakeHash("DOMAIN_AIR") : Utilities::MakeHash("DOMAIN_SEA");
+            for (const auto& unit : Definitions::GetUnitDefinitions()) {
+                if (unit->GetDomainHash() != hash) continue;
+                if (!city.m_pCityBuildAI) return invalid;
+                accumulateUnit(*unit);
+            }
+        } else if (domain != -1) {
+            const auto* resources = player.GetResources();
+            const auto* parameters = Context::Globals::GetParameters();
+            if (!resources && Definitions::GetResourceDefinitions().GetCount()) return invalid;
+            if (resources) {
+                const auto stock = resources->GetAvailableResourceAmounts();
+                for (const auto& resource : Definitions::GetResourceDefinitions()) {
+                    const auto& units = resource->GetStrategicUnitCollection();
+                    if (!units.GetCount()) continue;
+                    const auto index = resource->GetCollectionIndex();
+                    if (index >= stock.size()) return invalid;
+                    if (!stock[index]) continue;
+                    if (!parameters) return invalid;
+                    if (stock[index] >= parameters->STRATEGIC_RESOURCE_MINIMUM_FOR_PRODUCTION_ANYWHERE()) continue;
+                    for (const auto* unit : units) {
+                        if (!unit) continue;
+                        if (!city.m_pCityBuildAI) return invalid;
+                        accumulateUnit(*unit);
+                    }
+                }
+            }
+        }
+    }
     if (row->GetMaintenance()) {
         if (!Definitions::GetYieldDefinitions().At(defs.types.gold)) return invalid;
         increase(multiply(normalized(row->GetMaintenance(), defs.types.gold), -1));
@@ -10212,6 +10328,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
     FixedPointT<8> value;
     value.SetRaw(add(end.GetRaw(), multiply(start.GetRaw(), -1)));
+    value += unitValue;
     int housing = row->GetHousing();
     if (row->IsAqueduct()) {
         const auto* parameters = Context::Globals::GetParameters();
@@ -10235,6 +10352,53 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         const auto bonus = CultureBombValue(discountRate, startTurn, endTurn, plot, city);
         if (bonus == invalid) return invalid;
         value.raw = add(value.raw, bonus.raw);
+    }
+    if (extra && extra->IsPreventsFloods()) {
+        if (!rivers) return invalid;
+        for (const auto riverType : rivers->GetRiverTypes(site)) {
+            const auto* river = rivers->GetRiver(riverType);
+            if (!river) continue;
+            for (int index : river->GetRiverFloodplains()) {
+                if (!rules.map.GetPlot(index)) continue;
+                const auto& tile = rules.plots.at(index);
+                if (tile.GetOwner() != city.GetOwner()) continue;
+                if (tile.GetImprovementType() != -1) value += FixedPoint{100};
+                else if (tile.GetDistrictType() != -1) {
+                    const auto* protectedDistrict = definitions.At(tile.GetDistrictType());
+                    if (!protectedDistrict) return invalid;
+                    if (!protectedDistrict->IsInternalOnly()) value += FixedPoint{300};
+                }
+            }
+        }
+    } else if (extra && extra->IsCanal()) {
+        const auto* trade = player.GetTrade();
+        if (!trade) return invalid;
+        value += FixedPoint{multiply(100, trade->GetOutgoingRouteCapacity())};
+    }
+
+    // XP2 accumulates all project bids, but only uses the sum when there
+    // are positive space projects and this is a new district.
+    FixedPoint projects;
+    int spaceProjects = -1;
+    const auto& projectMods = active->global_ai->GetProjectModifierAnalyzers();
+    for (const auto* project : row->GetProjectCollection()) {
+        if (!project) continue;
+        const auto index = project->GetCollectionIndex();
+        if (index >= projectMods.size()) return invalid;
+        const auto kind = static_cast<ProjectTypes>(index);
+        const auto bid = Value(kind, discountRate, startTurn, endTurn, player, city, &projectMods[index]);
+        if (project->IsSpaceRace() && bid == invalid) return invalid;
+        auto contribution = bid * FixedPoint{0.1f};
+        if (project->IsSpaceRace() && contribution.raw > 0) spaceProjects = std::max(1, spaceProjects + 1);
+        if (player.GetGrandStrategicAI().IsProjectFavored(kind)) contribution *= FixedPoint{3};
+        projects += std::max(FixedPoint{}, contribution);
+    }
+    const int limit = static_cast<int>(std::ceil(spaceProjects * 0.5f));
+    if (limit > 0 && plot->tile().GetDistrictType() != static_cast<int>(district)) {
+        if (!work->sites) return invalid;
+        const auto& world = work->sites->world;
+        if (world.GetNumDistrictsOfType(city.GetOwner(), type, true, true) > limit) value = 0;
+        else value += projects / FixedPoint{1 + world.GetNumDistrictsOfType(city.GetOwner(), type, false, false)};
     }
     GameModifierAnalysis analysis;
     analysis.StartTurn = startTurn;
@@ -11027,11 +11191,8 @@ FixedPointT<8> ValueManager::Value(GameCore::ProjectTypes project, FixedPointT<8
         if ((stats ? stats->projects : work->stats).GetNumProjectsAdvanced(index) >= *limit) return invalid;
     }
 
-    // Restrict this partial to repair projects whose complete value is the
-    // discounted wall repair. Other contributions must not be silently lost.
-    if (!row.IsOuterDefenseRepair() || !work || !work->repair || !city.queue.effects.districts ||
-        !row.GetAntecedantProjectCollectionReference().m_Items.empty() || row.IsSpaceRace() ||
-        !row.GetGreatPersonPointsReference().m_Items.empty() || row.IsUnlocksFromEffect() ||
+    if ((row.IsOuterDefenseRepair() && (!work || !work->repair || !city.queue.effects.districts)) ||
+        row.IsUnlocksFromEffect() ||
         row.xp2_unlocks_from_effect || row.create_building != -1 || !row.consumed_buildings.empty())
         return invalid;
     const auto hash = row.GetProjectTypeHash();
@@ -11042,19 +11203,91 @@ FixedPointT<8> ValueManager::Value(GameCore::ProjectTypes project, FixedPointT<8
         xp1 && xp1->GetIdentityPerCitizenChange() != 0.0f) return invalid;
     if (!mods) {
         auto* game = Context::Globals::GetGame();
-        if (!game || !game->global_ai || !game->global_ai->m_projectModifiers) return invalid;
+        if (!game || !game->global_ai) return invalid;
         const auto& lists = game->GetGlobalAi().GetProjectModifierAnalyzers();
         if (index >= lists.size()) return invalid;
         mods = &lists[index];
     }
-    if (mods->size()) return invalid;
-    FixedPointT<8> amount{};
-    const auto damage = work->repair->GetHighestOuterDefenseDamage();
-    if (damage > 0) {
-        const auto districts = city.queue.effects.districts->GetNumDistricts(false, true, false, false, false);
-        amount = multiply(multiply(damage, city.city.GetPopulation()), multiply(districts, 10));
+    FixedPoint amount;
+    for (const auto* link : row.GetAntecedantProjectCollectionReference()) {
+        if (!link) continue;
+        const auto* dependent = link->GetProjectReference();
+        if (!dependent || dependent->GetPrereqResourceReference() || !work) return invalid;
+        const auto next = dependent->GetCollectionIndex();
+        if (next >= work->definitions.size() || next >= city.queue.projects_q8.size() ||
+            next >= city.queue.project_multipliers_q8.size() ||
+            work->definitions[next].GetProjectTypeHash() != dependent->GetProjectTypeHash()) return invalid;
+        const auto* rates = city.m_pCityBuildAI ? city.GetCityBuildAI().yields : nullptr;
+        if (!rates && city.yields) rates = &*city.yields;
+        if (!rates) return invalid;
+        const int turns = city.queue.GetTurnsLeft({Simulation::ProductionKind::project, static_cast<int>(next)},
+                                                   {}, rates->GetProductionYield());
+        const auto bid = Value(static_cast<ProjectTypes>(next), discountRate, add(startTurn, turns),
+                               endTurn, player, city, nullptr);
+        amount += std::max(FixedPoint{200}, bid);
     }
-    return DiscountFixedAmount(amount, discountRate, startTurn);
+    if (row.IsSpaceRace()) {
+        const auto* stats = player.GetStats();
+        if (!stats && !work) return invalid;
+        const auto& completed = stats ? stats->projects : work->stats;
+        const auto space = PseudoYieldTypes{PseudoYieldIndex("PSEUDOYIELD_SPACE_RACE")};
+        if (space == PseudoYieldTypes{-1}) return invalid;
+        // Each sibling starts from the previous maximum, not the parent depth.
+        // Linux XP2 RVA 0x21d3e40
+        const auto depth = [&](const auto& self, int level, const Definition::Project& current) -> int {
+            level = add(level, 1);
+            for (const auto* link : current.GetPrereqProjectCollectionReference()) {
+                if (!link) continue;
+                const auto* prerequisite = link->GetPrereqProjectReference();
+                if (!prerequisite) return -1;
+                const int branch = self(self, level, *prerequisite);
+                if (branch < 0) return -1;
+                level = std::max(level, branch);
+            }
+            return level;
+        };
+        const int level = depth(depth, 0, row);
+        if (level < 0) return invalid;
+        amount += NormalizePseudoYields(multiply(level, level), space, &player, PlayerTypes{-1});
+        for (const auto& candidate : Definitions::GetProjectDefinitions())
+            if (candidate->IsSpaceRace() && completed.GetNumProjectsAdvanced(candidate->GetCollectionIndex()) > 0)
+                amount += NormalizePseudoYields(1, space, &player, PlayerTypes{-1});
+    }
+    for (const auto* link : row.GetGreatPersonPointsReference()) {
+        if (!link) continue;
+        const auto* person = link->GetGreatPersonClassReference();
+        if (!person || !person->GetPseudoYieldReference() || !player.GetTechs() || !player.GetCulture()) return invalid;
+        const auto* grants = player.game ? player.game->grants : nullptr;
+        if (!grants && player.roster) grants = &player.roster->player.world.cities.grants;
+        if (!grants) return invalid;
+        const int tech = player.GetTechs()->GetPercentCompleteAllTechs(grants->techs);
+        const int civic = player.GetCulture()->GetPercentCompleteAllCivics(grants->civics);
+        const int points = Simulation::ProductionCosts{}.ComputeCostEscalation(
+            1, link->GetPoints(), link->GetPointProgressionParam1(), std::max(tech, civic));
+        const auto yield = static_cast<PseudoYieldTypes>(person->GetPseudoYieldReference()->GetCollectionIndex());
+        amount += NormalizePseudoYields(points, yield, &player, PlayerTypes{-1}) * FixedPoint{4};
+    }
+    if (row.IsOuterDefenseRepair()) {
+        const auto damage = work->repair->GetHighestOuterDefenseDamage();
+        if (damage > 0) {
+            const auto districts = city.queue.effects.districts->GetNumDistricts(false, true, false, false, false);
+            amount += FixedPoint{multiply(multiply(damage, city.city.GetPopulation()), multiply(districts, 10))};
+        }
+    }
+    auto result = DiscountFixedAmount(amount, discountRate, startTurn);
+    if (!mods->empty()) {
+        GameModifierAnalysis analysis;
+        analysis.City = &city;
+        analysis.Player = &player;
+        analysis.StartTurn = startTurn;
+        analysis.TimeHorizon = endTurn;
+        analysis.DiscountRate = discountRate.AsFloat();
+        AiMapChanges changes;
+        const auto bonus = ModifierValue(analysis, *mods, changes);
+        if (bonus == invalid) return invalid;
+        result += bonus;
+    }
+    return result;
 }
 
 // Linux XP2 RVA 0x21ccc80

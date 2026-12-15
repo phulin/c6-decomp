@@ -67,7 +67,7 @@ int GlobalAi::GetHorizon(GameCore::AI::ValueHorizon horizon) const {
 
 // Linux XP2 RVA 0x1fe2740
 const GlobalAi::ProjectModifiers& GlobalAi::GetProjectModifierAnalyzers() const {
-    return *m_projectModifiers;
+    return m_projectModifiers;
 }
 
 // Linux XP2 RVA 0x1fe4270
@@ -3493,7 +3493,10 @@ void GlobalAi::InitializeModifierAnalyzers() {
     // Governors and promotions are pending.
     initialize(m_improvementModifiers, Definitions::GetImprovementDefinitions(),
                Database::GetImprovementModifiersSql, &Definition::Improvement::GetImprovementType);
-    // Leader, project, policy and unit ability catalogs are pending.
+    // Leader and policy catalogs are pending.
+    initialize(m_projectModifiers, Definitions::GetProjectDefinitions(),
+               Database::GetProjectModifiersSql, &Definition::Project::GetProjectType);
+    // Unit ability catalog pending.
 }
 
 // Linux XP2 RVA 0x20fa820
