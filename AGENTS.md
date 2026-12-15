@@ -40,4 +40,7 @@ this worktree. Use `--since <Unix-seconds>` for a different start.
 Ninja records successful steps by output mtime. Failed steps and log
 compaction can leave work uncounted. Summed elapsed compile time includes
 overlapping jobs and measures neither CPU time nor build duration.
-Touched headers with many recorded dependents are leads only.
+By default, touched headers that differ from the checkout commit (including
+uncommitted and new files) rank separately from those with matching content.
+Rebases can introduce differences too. With `--since` or no comparison,
+all touched headers rank together. Dependency counts are leads only.

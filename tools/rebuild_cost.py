@@ -13,10 +13,10 @@ BUILD = ROOT / "target/cpp"
 
 def last_checkout():
     entry = subprocess.check_output(
-        ["git", "reflog", "-1", "--grep-reflog=^checkout:", "--date=unix", "--format=%gD", "HEAD"],
+        ["git", "reflog", "-1", "--grep-reflog=^checkout:", "--date=unix", "--format=%gD %H", "HEAD"],
         cwd=ROOT, text=True)
-    match = re.search(r"@\{(\d+)\}", entry)
-    return int(match[1]) if match else None
+    match = re.search(r"@\{(\d+)\} ([0-9a-f]+)", entry)
+    return (int(match[1]), match[2]) if match else (None, None)
 
 
 def compilations(lines, since):
@@ -64,13 +64,36 @@ def touched_headers(objects, since):
     return counts
 
 
+def changed_headers(checkout):
+    if not checkout:
+        return None
+    changed = set()
+    for args in (["diff", "--name-only", checkout], ["ls-files", "--others", "--exclude-standard"]):
+        result = subprocess.run(["git", *args, "-z", "--", "*.hpp", "*.h"],
+                                cwd=ROOT, text=True, capture_output=True)
+        if result.returncode:
+            return None
+        changed.update(str(ROOT / p) for p in result.stdout.split("\0") if p)
+    return changed
+
+
+def leads(counts, changed):
+    if changed is None:
+        yield "touched", counts.most_common(3)
+        return
+    for differs, label in ((True, "differs from checkout or new"), (False, "touched, matches checkout")):
+        group_counts = Counter({p: n for p, n in counts.items() if (p in changed) == differs})
+        yield label, group_counts.most_common(2)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--since", type=int, help="Unix seconds (default: last Git checkout)")
     since = parser.parse_args().since
+    checkout = None
     try:
         if since is None:
-            since = last_checkout()
+            since, checkout = last_checkout()
         if since is None:
             parser.error("no checkout found in HEAD reflog, pass --since")
         with (BUILD / ".ninja_log").open() as log:
@@ -84,8 +107,10 @@ def main():
         for ms, obj in sorted(steps, reverse=True)[:3]:
             print(f"  {ms / 1000:.1f}s  {obj.removeprefix('CMakeFiles/')}")
         if objects:
-            for path, count in touched_headers(objects, since).most_common(3):
-                print(f"  {count} compiled dependents  {Path(path).relative_to(ROOT)} (touched)")
+            headers = touched_headers(objects, since)
+            for label, entries in leads(headers, changed_headers(checkout)):
+                for path, count in entries:
+                    print(f"  {count} compiled dependents  {Path(path).relative_to(ROOT)} ({label})")
     except (OSError, subprocess.CalledProcessError, ValueError, OverflowError) as error:
         parser.error(str(error))
 

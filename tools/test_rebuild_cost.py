@@ -1,7 +1,8 @@
 """Run with python3 -B tools/test_rebuild_cost.py."""
+from collections import Counter
 import unittest
 
-from rebuild_cost import compilations, fanout, group
+from rebuild_cost import compilations, fanout, group, leads
 
 
 class RebuildCost(unittest.TestCase):
@@ -19,6 +20,13 @@ class RebuildCost(unittest.TestCase):
         steps = list(compilations(log, 10))
         self.assertEqual(steps, [(25, lib), (9, lib), (40, test)])
         self.assertEqual([group(obj) for _, obj in steps], ["library", "library", "tests"])
+
+    def test_widely_refreshed_headers_do_not_hide_changes(self):
+        counts = Counter({"a": 418, "b": 391, "c": 380, "edited": 28, "new": 5})
+        different, refreshed = leads(counts, {"edited", "new"})
+        self.assertEqual(different[1], [("edited", 28), ("new", 5)])
+        self.assertEqual(refreshed[1], [("a", 418), ("b", 391)])
+        self.assertEqual(list(leads(counts, None)), [("touched", counts.most_common(3))])
 
     def test_only_touched_headers_of_selected_objects(self):
         deps = """a.o: #deps 2, deps mtime 100 (VALID)
