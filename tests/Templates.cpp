@@ -168,6 +168,61 @@ void queues() {
     check(fallback == "missing" && names.front() == "b", "writable fallback");
 }
 
+void fixedPointArithmetic() {
+    using Q8 = FixedPointT<8>;
+    constexpr auto low = Q8::FromRaw(INT32_MIN);
+    constexpr auto high = Q8::FromRaw(INT32_MAX);
+    constexpr auto negative = Q8::FromRaw(-257);
+    constexpr auto tick = Q8::FromRaw(1);
+
+    Q8 value{negative};
+    const Q8 copy{value};
+    value.SetRaw(1);
+    check(copy == negative && value != copy && &(value = copy) == &value && value == negative,
+          "copies preserve the signed raw word independently");
+    check(low <= high && high >= low && copy <= value && copy >= value && !(tick <= negative) && !(low >= tick),
+          "signed inclusive raw comparisons");
+    check(Q8{}.IsZero() && Q8{}.IsPositive() && !tick.IsZero() && !negative.IsPositive() &&
+          negative.IsPositive(0) && !tick.IsPositive(INT32_MIN), "both sign tests include zero");
+    check(negative.Floor() == -2 && negative.Ceil() == -1 && Q8{-1}.Ceil() == -1 &&
+          tick.Floor() == 0 && tick.Ceil() == 1 && low.Ceil() == -8388608 && high.Ceil() == 8388608,
+          "ceiling increments the signed whole part only for fractional values");
+    check(negative.AsFloat() == -1.00390625f && tick.AsFloat() == 0.00390625f &&
+          high.AsFloat() == 8388608.0f, "add the unsigned fractional byte at float precision");
+
+    check((negative * tick).raw == -2 && (high * Q8{2}).raw == -2 && (low * Q8{-1}) == low,
+          "multiply shifts before narrowing and rounds negative fractions down");
+    check(&(value /= Q8{2}) == &value && value.raw == -128 && (value /= value) == Q8{1},
+          "division truncates toward zero and accepts an aliased divisor");
+    value = high;
+    check((value /= tick).raw == -256, "division keeps the low quotient word");
+
+    bool overflow = false;
+    check(negative.ScaleByPercentage(Q8{50}, &overflow).raw == -128 &&
+          Q8{100}.ScaleByPercentageClamped(tick, &overflow) == tick &&
+          low.ScaleByPercentage(Q8{100}, &overflow) == low &&
+          high.ScaleByPercentageClamped(Q8{100}, &overflow) == high && !overflow,
+          "divide by exactly 25600 before narrowing and accept both limits");
+    check(low.ScaleByPercentage(Q8{-100}, &overflow) == low && overflow &&
+          tick.ScaleByPercentage(Q8{}, &overflow).IsZero() && overflow,
+          "unclamped positive overflow wraps and remains reported");
+    overflow = false;
+    check(low.ScaleByPercentage(Q8{200}, &overflow).IsZero() && overflow &&
+          high.ScaleByPercentage(Q8{200}, nullptr).raw == -2, "negative overflow and optional reporting");
+    overflow = false;
+    check(low.ScaleByPercentageClamped(Q8{200}, &overflow) == low && overflow &&
+          tick.ScaleByPercentageClamped(Q8{100}, &overflow) == tick && overflow &&
+          low.ScaleByPercentageClamped(Q8{-100}, nullptr) == high, "clamp both signs with sticky reporting");
+    overflow = false;
+    check(negative.ScaleByPercentageInvertedClamped({}, &overflow) == negative &&
+          negative.ScaleByPercentageInvertedClamped(Q8{-200}, &overflow).raw == 128 &&
+          tick.ScaleByPercentageInvertedClamped(tick, &overflow) == Q8{100} && !overflow,
+          "inverse scaling copies on zero and divides by the signed raw percentage");
+    check(high.ScaleByPercentageInvertedClamped(tick, &overflow) == high && overflow &&
+          negative.ScaleByPercentageInvertedClamped({}, &overflow) == negative && overflow &&
+          low.ScaleByPercentageInvertedClamped(tick, nullptr) == low, "inverse saturation and sticky zero path");
+}
+
 void numeric() {
     using Q8 = FixedPointT<8>;
     static_assert(Q8{}.GetRaw() == 0);
@@ -265,6 +320,7 @@ int main() {
     regions();
     queues();
     numeric();
+    fixedPointArithmetic();
     slots();
     draws();
     callbacks();

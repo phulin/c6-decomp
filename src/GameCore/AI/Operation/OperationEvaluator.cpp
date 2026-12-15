@@ -154,12 +154,9 @@ void OperationEvaluator::Execute(const uint32_t threadId) {
                 if (own < enemy) odds = std::min(odds, float(enemy - own) * -0.75f / 25.0f + 1.0f);
                 else odds = std::max(odds, std::min(float(own - enemy) * 0.75f / 25.0f, 1.0f));
             }
-            // 0x1fceb20 multiplies the two Q8 words before narrowing the shifted product.
-            const auto score = [](FixedPoint value, float rate) {
-                return int((std::int64_t(value.raw) * FixedPoint(rate).raw) >> 8);
-            };
             if ((m_operation->MinOddsOfSuccess <= 0 || odds > m_operation->MinOddsOfSuccess) &&
-                (!m_target.IsValid() || score(targetValue, odds) >= score(m_presentValue, m_successRate))) {
+                (!m_target.IsValid() ||
+                 targetValue * FixedPoint{odds} >= m_presentValue * FixedPoint{m_successRate})) {
                 m_isValid = true;
                 m_successRate = odds;
                 m_target = location;

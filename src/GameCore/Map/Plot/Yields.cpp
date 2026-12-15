@@ -3369,31 +3369,22 @@ FixedPointT<8> ValueManager::NormalizePseudoYields(FixedPointT<8> initial, Pseud
 FixedPointT<8> ValueManager::DiscountIncomeStream(FixedPointT<8> initial, FixedPointT<8> discount, int time) {
     if (time == 0) return initial;
     if (time < 0) return {};
-    if (!discount.raw) return FixedPointT<8>::FromRaw(multiply_q8(initial.raw, q8(time)));
+    if (discount == FixedPoint{0}) return initial * FixedPoint{time};
 
-    const auto percent = FixedPointT<8>::FromFloat(0.01f);
-    if (discount.raw >= q8(50) ||
-        multiply_q8(multiply_q8(discount.raw, q8(time)), percent) >= q8(10)) {
-        return FixedPointT<8>::FromRaw(
-            static_cast<Index>(std::int64_t{initial.raw} * 256 / multiply_q8(discount.raw, percent)));
-    }
+    // The threshold and perpetuity use the Q8 approximation of 0.01.
+    // Each term of the finite series instead divides by exactly 100.
+    const FixedPoint percent{0.01f};
+    if (discount >= FixedPoint{50} || discount * FixedPoint{time} * percent >= FixedPoint{10})
+        return initial / (discount * percent);
 
-    // ScaleByPercentage divides by 100 in Q8 before narrowing. This differs
-    // from multiplying by the Q8 approximation of 0.01 above.
-    const auto scale = [discount](Index value) {
-        return static_cast<Index>(std::int64_t{value} * discount.raw / q8(100));
-    };
     const auto n = std::min(time, 400);
-    const auto first = scale(q8(n));
-    const auto second = multiply_q8(scale(first), q8(n - 1));
-    const auto third = multiply_q8(scale(second), q8(n - 2));
-    const auto growth = add(add(multiply_q8(third, FixedPointT<8>::FromFloat(0.16667f)),
-        multiply_q8(second, 128)), first);
-    const auto factor = add(growth, q8(1));
-    if (factor < q8(1)) return {};
-    const auto numerator = multiply_q8(initial.raw, growth);
-    return FixedPointT<8>::FromRaw(
-        static_cast<Index>(std::int64_t{numerator} * 256 / std::max(scale(factor), percent)));
+    const auto first = FixedPoint{n}.ScaleByPercentage(discount, nullptr);
+    const auto second = first.ScaleByPercentage(discount, nullptr) * FixedPoint{n - 1};
+    const auto third = second.ScaleByPercentage(discount, nullptr) * FixedPoint{n - 2};
+    const auto factor = third * FixedPoint{0.16667f} + second * FixedPoint{0.5f} + first + FixedPoint{1};
+    if (factor < FixedPoint{1}) return {};
+    const auto numerator = initial * (factor - FixedPoint{1});
+    return numerator / std::max(factor.ScaleByPercentage(discount, nullptr), percent);
 }
 
 // Linux XP2 RVA 0x21c4f40

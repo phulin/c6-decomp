@@ -1,7 +1,10 @@
 rva	implementation	test	status	limits
 0x1fcc8b0	FixedPointT<8>::FixedPointT(int)	tests/Templates.cpp numeric	implemented	Tail call to integer assignment at 0x1fcdc10 shifts the 32-bit input left eight bits, wrapping. Computed checks only.
+0x1fcc8c0	FixedPointT<8>::FixedPointT(const FixedPointT&)	tests/Templates.cpp fixedPointArithmetic	implemented	Tail jump to copy assignment. Defaulted C++ copy preserves the same single word. No native ABI claim.
 0x1fcca10	GameCore::Definition::DefinitionReferenceCollection::At	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x1fcda00	GameCore::TPlotCoord2::TPlotCoord2	tests/Templates.cpp numeric	implemented	Scalar layout.
+0x1fcdc00	FixedPointT<8>::operator=(const FixedPointT&)	tests/Templates.cpp fixedPointArithmetic	implemented	Copies four bytes and returns the destination reference. Defaulted in C++.
+0x1fceb20	FixedPointT<8>::operator*	tests/Templates.cpp fixedPointArithmetic	implemented	GNU imul on sign-extended words, logical shift by eight, then low word. OperationEvaluator::Execute compares two such products at 0x217044c.
 0x1fceb50	FixedPointT<8>::FixedPointT(float)	tests/Templates.cpp numeric	implemented	Tail call to float assignment at 0x1fceb70. Computed checks only.
 0x1fceb60	FixedPointT<8>::FixedPointT()	tests/Templates.cpp numeric	implemented	Zeroes the raw word. Computed checks only.
 0x1fd02b0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -49,6 +52,7 @@ rva	implementation	test	status	limits
 0x1fd2460	Simulation::Initialization::ProtoSignal::SignalLink::Dec_Ref	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fd2490	Simulation::Initialization::ProtoSignal::SignalLink::Unlink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fd24d0	Simulation::Initialization::ProtoSignal::SignalLink::~SignalLink	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x1fe2170	FixedPointT<8>::AsFloat	tests/Templates.cpp fixedPointArithmetic	implemented	Signed whole plus unsigned low byte times the float at 0x2dfc344 (1/256), rounded at single precision.
 0x1fe24d0	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x1fe24e0	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x1fe2600	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -63,6 +67,7 @@ rva	implementation	test	status	limits
 0x1fe2910	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x1fe2970	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x1fe2980	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
+0x1fe2b20	FixedPointT<8>::operator>=	tests/Templates.cpp fixedPointArithmetic	implemented	Signed setge on the two raw words.
 0x1fe3880	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fe38c0	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fe3910	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -75,8 +80,10 @@ rva	implementation	test	status	limits
 0x1fe4110	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fe41b0	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x1fe4210	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x1fe5230	FixedPointT<8>::operator==	tests/Templates.cpp fixedPointArithmetic	implemented	Raw four-byte equality. Defaulted in C++.
 0x1fe5300	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x1fe5310	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
+0x1fe5360	FixedPointT<8>::operator!=	tests/Templates.cpp fixedPointArithmetic	implemented	Raw four-byte inequality.
 0x1fe5420	GameCore::IndexList::operator[]	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x1fe5810	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x1fe5820	GameCore::Utilities::WeightedVector::reserve	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
@@ -87,6 +94,7 @@ rva	implementation	test	status	limits
 0x1fe6b90	GameCore::Utilities::Queue::IsEmpty	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x1fe6ef0	GameCore::Utilities::Queue::Front	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x1fe71d0	GameCore::Utilities::Queue::Front	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
+0x1fe7310	FixedPointT<8>::ScaleByPercentage	tests/Templates.cpp fixedPointArithmetic	implemented	Signed 64-bit product divided by the Q8 word for 100. Report out-of-range quotient before keeping its low word. In-range leaves the flag untouched.
 0x1ff6650	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x1ff7150	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x1ff7200	GameCore::IndexList::edit	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
@@ -148,6 +156,7 @@ rva	implementation	test	status	limits
 0x2002bf0	GameCore::IndexList::edit	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2002de0	GameCore::IndexList::begin	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x2002df0	GameCore::IndexList::end	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
+0x20037b0	FixedPointT<8>::IsPositive()	tests/Templates.cpp fixedPointArithmetic	implemented	Nonnegative raw word, including zero.
 0x2003a20	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2003a30	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2003b40	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
@@ -226,6 +235,7 @@ rva	implementation	test	status	limits
 0x20364b0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x20364c0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2036540	GameCore::Utilities::Queue::Front	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
+0x2036900	FixedPointT<8>::operator<=	tests/Templates.cpp fixedPointArithmetic	implemented	Signed setle on the two raw words.
 0x20377f0	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2038e50	GameCore::Definition::DefinitionCollectionWithTypeIndex::Find	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x203a540	Simulation::Initialization::ProtoSignal::Subscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
@@ -304,6 +314,7 @@ rva	implementation	test	status	limits
 0x206d700	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x206d740	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x206d780	Simulation::Initialization::ProtoSignal::Unsubscribe	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x206dc10	FixedPointT<8>::IsZero	tests/Templates.cpp fixedPointArithmetic	implemented	Tests all four bytes including the fraction.
 0x206ddf0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x206de00	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x206de40	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -499,8 +510,11 @@ rva	implementation	test	status	limits
 0x20dd940	GameCore::Definition::DefinitionReferenceCollection::At	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x20dd990	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x20dd9a0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
+0x20de330	FixedPointT<8>::Ceil	tests/Templates.cpp fixedPointArithmetic	implemented	Arithmetic right shift plus one for any nonzero low byte, including negative inputs.
+0x20de360	FixedPointT<8>::Floor	tests/Templates.cpp fixedPointArithmetic	implemented	Arithmetic right shift by eight.
 0x20de430	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x20de440	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
+0x20dece0	FixedPointT<8>::operator/=	tests/Templates.cpp fixedPointArithmetic	implemented	Signed widened numerator shifted by eight, signed division, store low word and return this. Requires nonzero divisor.
 0x20ded20	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x20ded30	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x20df520	GameCore::Definition::DefinitionCollectionWithTypeIndex::At	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
@@ -6169,6 +6183,7 @@ rva	implementation	test	status	limits
 0x2939420	GameCore::Definition::DefinitionCollectionWithTypeIndex::begin	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x2939430	GameCore::Definition::DefinitionCollectionWithTypeIndex::end	tests/Templates.cpp collections	implemented	Logical owning sequence with non-owning hash index.
 0x293a5b0	Simulation::Initialization::ProtoSignal::SignalLink::AddBefore	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
+0x294b900	FixedPointT<8>::IsPositive(int)	tests/Templates.cpp fixedPointArithmetic	implemented	Tests the supplied signed integer for nonnegative sign independently of this.
 0x294d0a0	GameCore::IndexList::Reset	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d130	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
 0x294d140	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
@@ -6708,6 +6723,7 @@ rva	implementation	test	status	limits
 0x2b8f880	GameCore::Utilities::Queue::operator=	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2b925d0	GameCore::Utilities::Queue::Find	tests/Templates.cpp ordering	implemented	Logical storage. Caller supplies node formatting.
 0x2b98270	GameCore::IndexList::IndexList	tests/Templates.cpp indexes	implemented	Template supplies the catalog getter.
+0x2b9c990	FixedPointT<8>::ScaleByPercentageClamped	tests/Templates.cpp fixedPointArithmetic	implemented	Same signed division as 0x1fe7310. Clamp quotient to both signed 32-bit limits, setting optional flag only on overflow.
 0x2baabb0	GameCore::Utilities::WeightedVector::WeightedVector	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2baabc0	GameCore::Utilities::WeightedVector::push_back	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
 0x2baac20	GameCore::Utilities::WeightedVector::size	tests/Templates.cpp ordering	implemented	Logical storage. External roll and stream operations.
@@ -6729,6 +6745,7 @@ rva	implementation	test	status	limits
 0x2be59b0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2be59e0	GameCore::Definition::DefinitionReferenceCollection::begin	tests/Templates.cpp collections	implemented	Non-owning pointers.
 0x2be59f0	GameCore::Definition::DefinitionReferenceCollection::end	tests/Templates.cpp collections	implemented	Non-owning pointers.
+0x2be5a30	FixedPointT<8>::ScaleByPercentageInvertedClamped	tests/Templates.cpp fixedPointArithmetic	implemented	Zero divisor copies this and preserves flag. Otherwise multiply raw by 25600 and divide by signed percentage word before saturation and optional sticky flag.
 0x2be5b80	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2bea180	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.
 0x2bec0f0	Simulation::Initialization::ProtoSignal::Dispatch	tests/Templates.cpp dispatch	implemented	External collectors and callbacks. Signal outlives handles.

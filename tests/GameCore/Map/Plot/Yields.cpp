@@ -149,6 +149,10 @@ void CheckResourceValues() {
           defs.DiscountIncomeStream(one, {}, 3).raw == 768 &&
           defs.DiscountIncomeStream(one, Q8{50}, 1).raw == 655 &&
           defs.DiscountIncomeStream(one, rate, 640).raw == 16384, "income boundaries and perpetuity");
+    Check(defs.DiscountIncomeStream(Q8::FromRaw(-257), Q8::FromRaw(2579), 17).raw == -2027 &&
+          defs.DiscountIncomeStream(one, Q8::FromRaw(100), 400).raw == 56661 &&
+          defs.DiscountIncomeStream(one, Q8::FromRaw(100), 401).raw == 56661,
+          "fractional percentage terms, signed income and finite series cap");
     Check(defs.DiscountFixedAmount(one, rate, -1).raw == 0 &&
           defs.DiscountFixedAmount(one, rate, 0) == one &&
           defs.DiscountFixedAmount(one, Q8{10}, 3).raw == 200 &&
