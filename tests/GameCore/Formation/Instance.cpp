@@ -2110,6 +2110,8 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
         record.identity.location = f.map.GetPlotXY(plot);
         record.EditTrade().plot = plot;
     }
+    f.processor.players[1].valid = true;
+    f.game.player_to_index[1] = 1;
     f.grants.types[2].layer = 1;
     f.grants.types[2].trader = true;
     f.grants.unit_sight = nullptr;

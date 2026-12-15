@@ -387,6 +387,11 @@ namespace Simulation {
 // A finish signal at -1 is separate from completion of a numbered priority.
 static void poll_priority(GameCore::AI::Control::Manager& ai) {
     bool done = true;
+    // InitializePostLoad puts Targets first, before city and behavior tree polls (0x201e177).
+    if (auto storage = ai.players.lock(); storage && storage->view && ai.owner) {
+        if (auto* targets = ai.owner->EditTargets(); targets && targets->boundTo(*ai.owner))
+            done &= targets->DoTurn(GameCore::AI::Control::ControlPriority{ai.priority});
+    }
     for (auto& poll : ai.update) done &= poll(ai.priority);
     if (done && ai.priority >= 0) {
         for (auto& finish : ai.finish) finish(ai.priority);

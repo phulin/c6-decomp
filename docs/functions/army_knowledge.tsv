@@ -16,7 +16,7 @@ rva	implementation	test	status	limits	assembly
 0x1fff470	GameCore::AI::BarbarianKnowledge::BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Invalid location, zero age and absent guard.	-
 0x1fff490	GameCore::AI::BarbarianKnowledge::BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy coordinates without sampling defenders.	-
 0x1fff4b0	GameCore::AI::BarbarianKnowledge::IncrementTurn	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Wrapping 32-bit age.	-
-0x1fff4c0	GameCore::AI::BarbarianKnowledge::UpdateCamp	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Existing defender selection at 0x28c9e70 uses the live layer zero roster and movement records, no attacker, unrestricted owner, flags 1. Retains stored location. Requires synchronized movement records.	-
+0x1fff4c0	GameCore::AI::BarbarianKnowledge::UpdateCamp	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	At 0x1fff4f9 share the layer-zero selection with CollectTargets (0x28c9e70), unrestricted owner and flags 1. No attacking player, so no war or visibility filter. Resolve recycled IDs, skip delayed deaths and retain the first strongest live combat unit. Retains stored location.	-
 0x20043a0	GameCore::AI::BarbarianKnowledge::~BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	No owned resources.	-
 0x2008550	GameCore::AI::BarbarianKnowledge::BarbarianKnowledge	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Copy coordinates, age and guard.	-
 0x2167540	GameCore::AI::BarbarianKnowledge::GetLocation	tests/GameCore/AI/Operation/Operation.cpp Knowledge	implemented	Reference to stored coordinates.	-

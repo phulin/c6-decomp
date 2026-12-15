@@ -57,7 +57,6 @@ public:
     bool IsInitialized() const;
     bool boundTo(const Player::Instance& player) const { return m_Initialized && m_player == &player; }
     void Uninitialize();
-    // XP2 declaration 0x21a9150
     void InitializePostLoad();
     void CollectTargets();
     const GameCore::AI::CivKnowledge & GetKnowledgeBase() const;
@@ -67,7 +66,6 @@ public:
     void UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority priority, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     // DWARF: void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
-    // XP2 declaration 0x21aaf20
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
     // XP2 declaration 0x21aaf90
@@ -78,7 +76,6 @@ private:
     void UnitKilled(const GameCore::Combat::Results & results);
     // XP2 declaration 0x21ab510
     void UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId);
-    // XP2 declaration 0x21ab5a0
     void WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b, GameCore::WarTypes war, bool bIsJointWar);
     void RevealedPlot(const GameCore::Unit::Instance * unit, const GameCore::Map::Plot::Instance * plot);
     // XP2 declaration 0x21ab6b0

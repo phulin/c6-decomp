@@ -6207,7 +6207,7 @@ void freeCityTargets() {
     moving.type = 0;
     moving.base_moves = 2;
     moving.domain = 2;
-    moving.combat = 20;
+    moving.combat = unit.health.combat = 20;
     f.grants.occupants.AddUnit({1, 1, id}, at, 0, f.map);
     auto& view = city.visibility.EditVisibility(0);
     view.SetGroupVisibilityCount(Visibility::combined, f.map.GetPlotIndex(at), 1);

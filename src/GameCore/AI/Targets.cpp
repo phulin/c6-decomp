@@ -17,16 +17,19 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Types/Functions.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
+#include "Simulation/TargetObservation.hpp"
 
 namespace Simulation {
 
 // The initializer can replace both signal tables on reset. Keep their weak
 // disconnectors behind the native handles so either side can be torn down first.
 struct TargetSignals final : GameCore::Message::ISignal {
-    std::array<Requirements::Unsubscribe, 3> slots;
+    std::array<Requirements::Unsubscribe, 4> slots;
     GameCore::Message::Handle bind(std::size_t index, Requirements::Unsubscribe disconnect) {
         slots.at(index) = std::move(disconnect);
         return {index + 1, this};
@@ -50,10 +53,12 @@ bool npcTargets(const Configuration::Player::Instance& slot) {
            slot.level == Simulation::Initialization::free_cities;
 }
 
-Unit::Instance* findUnit(StartingGrants& grants, int owner, unsigned id) {
-    auto player = grants.players.find(owner);
-    if (player == grants.players.end()) return nullptr;
-    return player->second.FindByID(id);
+Unit::Instance* findUnit(StartingGrants& grants, const Player::ComponentID& key) {
+    // CManager::GetUnit and EditUnit validate the participant before resolving
+    // the recycled unit slot (0x2c15817, 0x2c15895).
+    if (!key.IsValid() || !grants.game.EditValidPlayer(key.GetPlayer())) return nullptr;
+    auto player = grants.players.find(key.GetPlayer());
+    return player == grants.players.end() ? nullptr : player->second.FindByID(key.GetID());
 }
 
 Simulation::Movement::Unit& movement(StartingGrants& grants, const Unit::Instance& unit) {
@@ -67,27 +72,53 @@ bool visibleUnit(StartingGrants& grants, const Map::Player::Visibility::Instance
     return visibility.IsVisible(&view);
 }
 
-// The no-attacker, layer-zero, war-only call to GetBestDefender (0x28c9e70).
-// Resolve directly against the starting-grant roster in map occupant order.
-Unit::Instance* bestDefender(StartingGrants& grants, Simulation::PlotCoord location, int owner,
-                             const Simulation::Movement::Relations& relations,
-                             const Map::Player::Visibility::Instance& visibility) {
-    Unit::Instance* best = nullptr;
-    for (const auto key : grants.occupants.GetUnits(location)) {
-        auto* unit = findUnit(grants, key.owner, key.id);
-        if (!unit || unit->operations.IsDelayedDeath() || unit->GetOwner() == owner ||
-            !relations.IsAtWar(unit->GetOwner(), owner)) continue;
-        auto& moving = movement(grants, *unit);
-        if (!Simulation::Fortify::IsCombat(moving)) continue;
-        const auto* definition = unit->GetDefinition(grants);
-        if (!definition || definition->team_visibility || !visibility.IsVisible(unit->GetLocation()) ||
-            !visibleUnit(grants, visibility, *unit)) continue;
-        if (Simulation::Movement::IsBetterDefenderThan(&moving, best ? &movement(grants, *best) : nullptr))
-            best = unit;
+// 0x20dee90 checks GetCombat(false) before the ranged and bombard values.
+bool hasRangedStrength(const StartingGrants& grants, const Unit::Instance& unit) {
+    const auto* row = unit.GetDefinition(grants);
+    if (!row) return false;
+    const Simulation::Stats::Unit stats{unit.health, unit.GetType(), row->domain, row->ranged, row->bombard,
+                                        unit.hero_ranged_modifier, unit.health.GetBombardStrengthModifier()};
+    return stats.GetRangedCombat() > 0 || stats.GetBombardCombat() > 0;
+}
+
+bool combatUnit(const StartingGrants& grants, const Unit::Instance& unit) {
+    return unit.health.GetCombat(false) > 0 || hasRangedStrength(grants, unit);
+}
+} // namespace
+} // namespace GameCore::AI
+
+namespace Simulation::TargetObservation {
+
+// GetBestDefender(-1, observer, nullptr, 1) at 0x28c9e70. IsDead is
+// deliberately tested by CollectTargets only after the winner is selected.
+GameCore::Unit::Instance* BestDefender(Initialization::StartingGrants& grants, const PlotCoord& location,
+                                        const Observer* observer) {
+    GameCore::Unit::Instance* best = nullptr;
+    for (const auto key : grants.occupants.GetUnits(location, 0u)) {
+        auto* unit = GameCore::AI::findUnit(grants, key);
+        if (!unit || unit->operations.IsDelayedDeath()) continue;
+        if (observer && (unit->GetOwner() == int(observer->owner) ||
+            !observer->relations.IsAtWar(unit->GetOwner(), int(observer->owner)))) continue;
+        if (!GameCore::AI::combatUnit(grants, *unit)) continue;
+        if (observer) {
+            // Combat::Manager::IsUnitVisible (0x28cecc0), options 1.
+            const auto position = unit->GetLocation();
+            const auto& view = observer->visibility;
+            if (!position.IsValid() || !view.IsVisible(position)) continue;
+            if (GameCore::AI::movement(grants, *unit).hidden_visibility && !unit->hidden_visibility_forfeited &&
+                !view.IsLayerVisible(position, view.GetParent().GetHiddenVisibilityLayerID(0))) continue;
+            const auto* row = unit->GetDefinition(grants);
+            if (!row || row->team_visibility) continue;
+        }
+        // IsBetterDefenderThan (0x2bdfdb0) preserves the first occupant on a tie.
+        if (!best || unit->health.GetCombat(false) > best->health.GetCombat(false)) best = unit;
     }
     return best;
 }
-} // namespace
+
+} // namespace Simulation::TargetObservation
+
+namespace GameCore::AI {
 
 AiTargetType Targets::resolve(const char* name) const {
     const auto key = AiTargetType(Utilities::MakeHash(name));
@@ -148,11 +179,10 @@ void Targets::PrioritizeUnitsNearCamps() {
         m_syncArchive.variables.at(4).dirty = true;
         for (auto& target : m_targets) {
             if (target.TargetType != low && target.TargetType != medium) continue;
-            const auto* unit = findUnit(*game.grants, target.TargetId.owner, target.TargetId.id);
+            const auto* unit = findUnit(*game.grants, target.TargetId);
             if (!unit) continue;
             const int distance = game.map->GetPlotDistance(unit->GetLocation(), anchor.Location);
-            const auto& moving = movement(*game.grants, *unit);
-            if (distance <= all || ((moving.ranged_combat > 0 || moving.bombard_combat > 0) &&
+            if (distance <= all || (hasRangedStrength(*game.grants, *unit) &&
                 distance <= int(unsigned(unit->range) + unsigned(ranged))))
                 target.TargetType = high;
         }
@@ -172,11 +202,11 @@ void Targets::PrioritizeUnitsNearMyCities() {
         m_syncArchive.variables.at(4).dirty = true;
         for (auto& target : m_targets) {
             if (target.TargetType != low && target.TargetType != medium) continue;
-            const auto* unit = findUnit(*game.grants, target.TargetId.owner, target.TargetId.id);
+            const auto* unit = findUnit(*game.grants, target.TargetId);
             if (!unit) continue;
             const int distance = game.map->GetPlotDistance(unit->GetLocation(), anchor.Location);
             const auto& moving = movement(*game.grants, *unit);
-            if (moving.ranged_combat > 0 || moving.bombard_combat > 0) {
+            if (hasRangedStrength(*game.grants, *unit)) {
                 if (distance > unit->range) continue;
             } else if (distance > int(2u * moving.GetMaxMoves()) ||
                        distance >= int(2u * moving.GetMaxMoves())) continue;
@@ -566,10 +596,16 @@ void Targets::InitializeSignals() {
         const auto plot = map->View(tile->index);
         RevealedPlot(unit, &plot);
     }));
+    auto war = signals->bind(3, game.war_declared.Subscribe([this](int a, int b, unsigned type, bool joint) {
+        auto& players = m_player->game->players;
+        if (unsigned(a) >= players.size() || unsigned(b) >= players.size()) return;
+        WarStarted(&players.at(a), &players.at(b), WarTypes(type), joint);
+    }));
     signals_ = std::move(signals);
     m_turnActivatedSignal = std::move(activate);
     m_turnDeactivatedSignal = std::move(deactivate);
     m_plotVisibilitySignal = std::move(revealed);
+    m_warStartedSignal = std::move(war);
 }
 
 // Linux XP2 RVA 0x21a8570
@@ -1154,6 +1190,7 @@ void Targets::Uninitialize() {
     m_turnActivatedSignal.Unsubscribe();
     m_turnDeactivatedSignal.Unsubscribe();
     m_plotVisibilitySignal.Unsubscribe();
+    m_warStartedSignal.Unsubscribe();
     signals_.reset();
     // A simulator host can reuse this instance with a different map and player.
     m_mapVisibility.clear();
@@ -1165,13 +1202,8 @@ void Targets::Uninitialize() {
     strength_ = nullptr;
 }
 
-// XP2 pending 0x21a9150
-void Targets::InitializePostLoad() {
-    /* XP2 assembly
-    0x21a9150: ret
-    */
-    xp2::unimplemented(0x21a9150);
-}
+// Linux XP2 RVA 0x21a9150
+void Targets::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x21a9160
 void Targets::CollectTargets() {
@@ -2715,8 +2747,9 @@ void Targets::CollectTargets() {
                 if (defensible && desired(combat)) {
                     auto* city = district->EditCity(*sites_);
                     auto* defenses = district->GetCombat();
-                    if (!city || !defenses) continue;
-                    const auto values = sites_->city_defenses ? sites_->city_defenses(*city) : Simulation::CityDefenses{};
+                    if (!city || !defenses || !sites_->city_defenses)
+                        throw std::logic_error("missing target district defenses");
+                    const auto values = sites_->city_defenses(*city);
                     std::optional<int> range;
                     if (def && Context::Globals::GetContext()) {
                         const auto* xp2 = Definitions::GetDistrict_XP2Definitions().Find(def->hash);
@@ -2741,7 +2774,8 @@ void Targets::CollectTargets() {
         }
         if (!visible) continue;
         if (!relations) throw std::logic_error("missing defender relations");
-        auto* defender = bestDefender(grants, target.Location, owner, *relations, visibility);
+        const Simulation::TargetObservation::Observer observer{PlayerTypes(owner), *relations, visibility};
+        auto* defender = Simulation::TargetObservation::BestDefender(grants, target.Location, &observer);
         if (defender && !defender->health.IsDead() && !defender->operations.IsDelayedDeath() &&
             visibleUnit(grants, visibility, *defender)) {
             const auto kind = movement(grants, *defender).GetDomain() == 1 ? resolve("TARGET_AIR_UNIT") : low;
@@ -2763,7 +2797,7 @@ void Targets::CollectTargets() {
         if (!trade.empty()) {
             if (!desired(civilian)) continue;
             for (auto key : trade) {
-                auto* unit = findUnit(grants, key.owner, key.id);
+                auto* unit = findUnit(grants, key);
                 if (!unit || unit->GetOwner() == owner || Simulation::Harvest::GetFormationClass(grants, *unit) != 2) continue;
                 const auto* active = m_player->active_upkeep();
                 const auto* routes = active && active->trade ? &active->trade->manager : nullptr;
@@ -2776,11 +2810,11 @@ void Targets::CollectTargets() {
         const auto& units = grants.occupants.GetUnits(target.Location, ground);
         if (units.size() == 1 && units.front().owner != owner) {
             if (!desired(civilian)) continue;
-            auto* unit = findUnit(grants, units.front().owner, units.front().id);
+            auto* unit = findUnit(grants, units.front());
             if (!unit || unit->operations.IsDelayedDeath() || unit->GetOwner() == owner) continue;
             const auto* definition = unit->GetDefinition(grants);
             if (!definition || definition->spy || !visibleUnit(grants, visibility, *unit)) continue;
-            const int formation = movement(grants, *unit).formation_class;
+            const int formation = Simulation::Harvest::GetFormationClass(grants, *unit);
             if (formation == 2)
                 mobile(war(unit->GetOwner()) ? civilian : resolve("TARGET_NEUTRAL_CIVILIAN_UNIT"), *unit, false);
             else if (formation == 1 && war(unit->GetOwner())) mobile(low, *unit, true);
@@ -2788,10 +2822,11 @@ void Targets::CollectTargets() {
         }
         const auto& faith = grants.occupants.GetUnits(target.Location, religious);
         if (faith.size() == 1 && faith.front().owner != owner) {
-            const auto* active = m_player->active_upkeep();
-            if (!desired(civilian) || !active || !active->faith) continue;
-            auto* unit = findUnit(grants, faith.front().owner, faith.front().id);
-            const auto created = active->faith->player.GetReligionTypeCreated(active->faith->game);
+            const auto* religion = m_player->GetReligion();
+            if (!religion) throw std::logic_error("missing target religion");
+            const auto created = religion->GetReligionTypeCreated(builder.game.religions);
+            if (!desired(civilian)) continue;
+            auto* unit = findUnit(grants, faith.front());
             if (unit && unit->GetOwner() != owner && Unit::Religion::GetReligionType(movement(grants, *unit)) != created)
                 mobile(resolve("TARGET_RELIGIOUS_CIVILIAN"), *unit, false);
             continue;
@@ -2835,8 +2870,8 @@ void Targets::PrioritizeCivilianEscorts() {
         const auto& occupants = grants.occupants.GetUnits(target.Location);
         if (occupants.size() < 2) continue;
         for (const auto key : occupants) {
-            const auto* unit = findUnit(grants, key.owner, key.id);
-            if (unit && !Simulation::Fortify::IsCombat(movement(grants, *unit))) {
+            const auto* unit = findUnit(grants, key);
+            if (unit && !combatUnit(grants, *unit)) {
                 target.TargetType = medium;
                 break;
             }
@@ -2882,8 +2917,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
             for (const auto key : grants.occupants.GetUnits(plot.GetLocation(), layer)) {
                 // CManager::GetUnit resolves the recycled slot (0x2baa661).
                 // Record the live unit's full ID, even if the grid key is older.
-                if (!key.IsValid()) continue;
-                auto* unit = findUnit(grants, key.GetPlayer(), key.GetID());
+                auto* unit = findUnit(grants, key);
                 if (!unit || !visibleUnit(grants, visibility, *unit)) continue;
                 EditKnowledgeBase().UpdateUnit(PlayerTypes{unit->GetOwner()}, UnitTypes{unit->GetType()},
                     unit->GetLocation(), unit->health.damage, MilitaryFormationTypes{unit->military_formation}, unit->GetID());
@@ -2927,35 +2961,18 @@ void Targets::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bo
     CollectTargets();
 }
 
-// XP2 pending 0x21aaf20
-bool Targets::DoTurn(GameCore::AI::Control::ControlPriority priority) {
-    /* XP2 assembly
-    0x21aaf20: push   rbx
-    0x21aaf21: sub    rsp,0x10
-    0x21aaf25: mov    rbx,rdi
-    0x21aaf28: cmp    BYTE PTR [rbx+0x100],0x0
-    0x21aaf2f: je     21aaf7a
-    0x21aaf31: mov    rdi,rbx
-    0x21aaf34: call   1ec0450 <GameCore::AI::Targets::CollectTargets()@plt>
-    0x21aaf39: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21aaf40: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x21aaf45: mov    rdi,rax
-    0x21aaf48: call   1f6b380 <GameCore::AI::Military::WarUpdateOps()@plt>
-    0x21aaf4d: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x21aaf54: lea    rbx,[rbx+0xf0]
-    0x21aaf5b: call   1ec35a0 <GameCore::Player::Instance::EditUnitPlanning()@plt>
-    0x21aaf60: mov    rdi,rax
-    0x21aaf63: call   1e40b80 <GameCore::AI::Planning::Manager::OnWarDeclared()@plt>
-    0x21aaf68: mov    BYTE PTR [rsp+0xf],0x0
-    0x21aaf6d: lea    rsi,[rsp+0xf]
-    0x21aaf72: mov    rdi,rbx
-    0x21aaf75: call   1eb9da0 <FAutoVariable<bool, GameCore::AI::Targets>::operator=(bool&&)@plt>
-    0x21aaf7a: mov    al,0x1
-    0x21aaf7c: add    rsp,0x10
-    0x21aaf80: pop    rbx
-    0x21aaf81: ret
-    */
-    xp2::unimplemented(0x21aaf20);
+// Linux XP2 RVA 0x21aaf20
+bool Targets::DoTurn(GameCore::AI::Control::ControlPriority) {
+    if (!m_newWarStarted) return true;
+    CollectTargets();
+    if (!m_player->military_ai) throw std::logic_error("war refresh requires military AI");
+    m_player->GetMilitaryAI().WarUpdateOps();
+    if (!m_player->unit_planning || !m_player->unit_planning->IsInitialized())
+        throw std::logic_error("war refresh requires initialized unit planning");
+    m_player->EditUnitPlanning().OnWarDeclared();
+    m_syncArchive.variables.at(2).dirty = true;
+    m_newWarStarted = false;
+    return true;
 }
 
 // XP2 pending 0x21aaf90
@@ -3421,55 +3438,14 @@ void Targets::UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType city
     xp2::unimplemented(0x21ab510);
 }
 
-// XP2 pending 0x21ab5a0
-void Targets::WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b, GameCore::WarTypes war, bool bIsJointWar) {
-    /* XP2 assembly
-    0x21ab5a0: push   rbp
-    0x21ab5a1: push   r15
-    0x21ab5a3: push   r14
-    0x21ab5a5: push   r12
-    0x21ab5a7: push   rbx
-    0x21ab5a8: sub    rsp,0x10
-    0x21ab5ac: mov    r14d,ecx
-    0x21ab5af: mov    rbx,rdi
-    0x21ab5b2: mov    rax,QWORD PTR [rbx+0xa0]
-    0x21ab5b9: cmp    rax,rsi
-    0x21ab5bc: je     21ab5c5
-    0x21ab5be: cmp    rax,rdx
-    0x21ab5c1: jne    21ab61e
-    0x21ab5c3: jmp    21ab5c8
-    0x21ab5c5: mov    rsi,rdx
-    0x21ab5c8: mov    rdi,rsi
-    0x21ab5cb: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab5d0: mov    ebp,eax
-    0x21ab5d2: cmp    ebp,0xffffffff
-    0x21ab5d5: je     21ab61e
-    0x21ab5d7: lea    rdi,[rbx+0x270]
-    0x21ab5de: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab5e3: mov    r15,rax
-    0x21ab5e6: lea    r12,[rsp+0x8]
-    0x21ab5eb: xor    esi,esi
-    0x21ab5ed: mov    rdi,r12
-    0x21ab5f0: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x21ab5f5: mov    rdi,r15
-    0x21ab5f8: mov    esi,ebp
-    0x21ab5fa: mov    edx,r14d
-    0x21ab5fd: mov    rcx,r12
-    0x21ab600: call   1ed6100 <GameCore::AI::CivKnowledge::StartWar(GameCore::PlayerTypes, GameCore::WarTypes, FixedPointT<8u>)@plt>
-    0x21ab605: mov    BYTE PTR [rsp+0x7],0x1
-    0x21ab60a: add    rbx,0xf0
-    0x21ab611: lea    rsi,[rsp+0x7]
-    0x21ab616: mov    rdi,rbx
-    0x21ab619: call   1eb9da0 <FAutoVariable<bool, GameCore::AI::Targets>::operator=(bool&&)@plt>
-    0x21ab61e: add    rsp,0x10
-    0x21ab622: pop    rbx
-    0x21ab623: pop    r12
-    0x21ab625: pop    r14
-    0x21ab627: pop    r15
-    0x21ab629: pop    rbp
-    0x21ab62a: ret
-    */
-    xp2::unimplemented(0x21ab5a0);
+// Linux XP2 RVA 0x21ab5a0
+void Targets::WarStarted(GameCore::Player::Instance* a, GameCore::Player::Instance* b, GameCore::WarTypes war, bool) {
+    if (m_player != a && m_player != b) return;
+    const auto opponent = (m_player == a ? b : a)->GetID();
+    if (opponent == -1) return;
+    EditKnowledgeBase().StartWar(PlayerTypes(opponent), war, FixedPointT<8>{0});
+    m_syncArchive.variables.at(2).dirty = true;
+    m_newWarStarted = true;
 }
 
 // Linux XP2 RVA 0x21ab630

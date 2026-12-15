@@ -15,6 +15,7 @@
 #include "GameCore/Barbarian/Manager.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/Military.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -444,6 +445,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     Simulation::Movement::Relations relations{3, {0, -1, 0}};
     targets.relations = &relations;
     game.turn_state(1).valid = true;
+    game.player_to_index[1] = 1;
     world.config.slots[1].level = Simulation::Initialization::major;
     Simulation::CityTransfer::World transfers{world.cities};
     Simulation::CityTransfer::Player enemy{transfers, 1};
@@ -550,7 +552,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         auto& moving = player.movement.units[id];
         moving.owner = 1;
         moving.type = type;
-        moving.combat = combat;
+        moving.combat = unit.health.combat = combat;
         grants.occupants.AddUnit({1, 1, id}, target, layer, world.map);
         return unit;
     };
@@ -805,7 +807,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     for (const auto* name : {"TARGET_LOW_PRIORITY_UNIT", "TARGET_MEDIUM_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT",
                              "TARGET_BARBARIAN_CAMP", "TARGET_FRIENDLY_CITY", "TARGET_ALLY_SUPPORT", "TARGET_CIVILIAN_UNIT",
                              "TARGET_AIR_UNIT", "TARGET_NEUTRAL_CIVILIAN_UNIT", "TARGET_ENEMY_IMPROVEMENT",
-                             "TARGET_SETTLE_LOCATION", "TARGET_ENEMY_COMBAT_DISTRICT"}) {
+                             "TARGET_SETTLE_LOCATION", "TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_RELIGIOUS_CIVILIAN"}) {
         auto row = std::make_unique<GameCore::Definition::TargetType>();
         row->SetTargetType(name);
         row->SetCollectionIndex(types.GetCount());
@@ -926,6 +928,42 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
           !collected.begin()[1].RefreshPriority && !collected.begin()[1].IsCurrentlyVisible);
     check(targets.NumNotVisibleTiles() == 4 && targets.NumUnrevealedTiles() == 3);
 
+    // A stale roster and grid entry cannot make an unallocated player a defender.
+    game.player_to_index[1] = -1;
+    targets.CollectTargets();
+    check(collected.size() == 2 && collected.begin()->TargetType == Target{3});
+    game.player_to_index[1] = 1;
+
+    // The stronger hidden unit wins only after detection. Ties preserve grid order.
+    hidden.health.combat_modifier = 4;
+    check(sight.ChangeGroupHiddenVisibilityCount(Simulation::Visibility::combined, 0, visible, 0, 1));
+    targets.CollectTargets();
+    check(collected.begin()->TargetId.GetID() == seen.GetID());
+    hidden.health.combat_modifier = 5;
+    hidden.range = 2;
+    hidden.health.damage = 19;
+    targets.CollectTargets();
+    check(collected.begin()->TargetId.GetID() == hidden.GetID() && collected.begin()->TargetPriority == 19 &&
+          collected.begin()->TargetRange == 2 && collected.begin()[1].TargetRange == 2);
+    grants.types[1].team_visibility = true;
+    targets.CollectTargets();
+    check(collected.begin()->TargetId.GetID() == seen.GetID());
+    grants.types[1].team_visibility = false;
+    check(sight.ChangeGroupHiddenVisibilityCount(Simulation::Visibility::combined, 0, visible, 0, -1));
+    targets.CollectTargets();
+    check(collected.begin()->TargetId.GetID() == seen.GetID());
+    hidden.hidden_visibility_forfeited = true;
+    targets.CollectTargets();
+    check(collected.begin()->TargetId.GetID() == hidden.GetID());
+    hidden.health.damage = hidden.health.max_damage;
+    targets.CollectTargets();
+    check(collected.size() == 2 && collected.begin()->TargetType == Target{3});
+    hidden.operations.delayed_death = true;
+    targets.CollectTargets();
+    check(collected.begin()->TargetId.GetID() == seen.GetID());
+    hidden.operations.delayed_death = hidden.hidden_visibility_forfeited = false;
+    hidden.health.combat_modifier = hidden.health.damage = 0;
+
     // A fresh observation at deactivation never performs the collection pass.
     check(knowledge.GetKnownCity(0u).TimeSinceSeen() == 2);
     world.builder.tiles.at(eastIndex).area = 0;
@@ -961,11 +999,12 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     collected.begin()[1].Location = {5, 4};
     TargetChecks::Camps(targets);
     check(collected.begin()[0].TargetType == Target{1});
-    moving.bombard_combat = 1;
+    grants.types[0].ranged = 0;
+    seen.health.ChangeBombardStrengthModifier(1);
     seen.range = 4;
     TargetChecks::Camps(targets);
     check(collected.begin()[0].TargetType == Target{2} && collected.begin()[0].TargetPriority == 28);
-    moving.bombard_combat = 0;
+    seen.health.ChangeBombardStrengthModifier(-1);
     moving.base_moves = 2;
     collected.begin()[0].TargetType = Target{0};
     collected.begin()[1].TargetType = Target{5};
@@ -976,14 +1015,14 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     TargetChecks::Cities(targets);
     check(collected.begin()[0].TargetType == Target{1});
     collected.begin()[1].TargetType = Target{4};
-    moving.ranged_combat = 8;
+    seen.hero_ranged_modifier = 8;
     seen.range = 2;
     TargetChecks::Cities(targets);
     check(collected.begin()[0].TargetType == Target{1});
     seen.range = 3;
     TargetChecks::Cities(targets);
     check(collected.begin()[0].TargetType == Target{2});
-    moving.ranged_combat = 0;
+    seen.hero_ranged_modifier = 0;
 
     // A one-turn-old observation resolves the current location and retains the observed ID.
     auto& absent = grants.State(1).units.try_emplace(0x1000a, 1, 1, 0x1000a).first->second;
@@ -1027,6 +1066,59 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     world.processor.turn = savedTurn;
     owner = savedOwner;
 
+    // An unescorted builder blocks the religious layer. Recycled slots resolve
+    // to the current ID even when the grid still contains the old generation.
+    {
+        auto& enemyUnits = grants.State(1);
+        const auto east = world.map.GetPlot(eastIndex)->GetLocation();
+        view.SetGroupVisibilityCount(Simulation::Visibility::combined, eastIndex, 1);
+        auto& builder = enemyUnits.units.try_emplace(0x2000b, 1, 1, 0x2000b).first->second;
+        builder.operations.location = east;
+        auto& civilian = enemyUnits.movement.units[builder.GetID()];
+        civilian.owner = 1;
+        civilian.type = 1;
+        const auto saved = grants.types[1];
+        grants.types[1] = {.formation_class = 0xc2510aa7};
+        const GameCore::Player::ComponentID old{1, 1, 0x1000b};
+        grants.occupants.AddUnit(old, east, 0, world.map);
+        auto& missionary = enemyUnits.units.try_emplace(0x1000c, 1, 1, 0x1000c).first->second;
+        missionary.operations.location = east;
+        auto& religious = enemyUnits.movement.units[missionary.GetID()];
+        religious.owner = 1;
+        religious.religion = 2;
+        const GameCore::Player::ComponentID priest{1, 1, missionary.GetID()};
+        grants.occupants.AddUnit(priest, east, 3, world.map);
+        targets.CollectTargets();
+        check(collected.size() == 3 && collected.begin()[1].TargetType == Target{6} &&
+              collected.begin()[1].TargetId.GetID() == builder.GetID() && !collected.begin()[1].RefreshPriority);
+        relations.war_types[2] = -1;
+        targets.CollectTargets();
+        check(collected.begin()[1].TargetType == Target{8});
+        relations.war_types[2] = 0;
+        grants.types[1].formation_class = 0xf1c32241;
+        targets.CollectTargets();
+        check(collected.begin()[1].TargetType == Target{2} && collected.begin()[1].RefreshPriority);
+        grants.types[1].spy = true;
+        targets.CollectTargets();
+        check(collected.size() == 2);
+        grants.occupants.RemoveUnit(old, east, 0);
+        auto& religions = world.cities.religions.religions.Edit();
+        religions.push_back({.type = 2, .founder = player.GetReligion()->id});
+        targets.CollectTargets();
+        check(collected.size() == 2);
+        religious.religion = 3;
+        targets.CollectTargets();
+        check(collected.size() == 3 && collected.begin()[1].TargetType == Target{12} &&
+              collected.begin()[1].TargetId == priest && !collected.begin()[1].RefreshPriority);
+        religions.pop_back();
+        grants.occupants.RemoveUnit(priest, east, 3);
+        for (unsigned id : {0x2000bu, 0x1000cu}) {
+            enemyUnits.movement.units.erase(id);
+            enemyUnits.units.erase(id);
+        }
+        grants.types[1] = saved;
+        view.SetGroupVisibilityCount(Simulation::Visibility::combined, eastIndex, 0);
+    }
     // A minor uses the city policy and the signed influence on its actual district.
     world.config.slots[0].level = Simulation::Religion::minor_level;
     GameCore::AI::Targets minor;
@@ -1126,11 +1218,64 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     view.SetGroupVisibilityCount(Simulation::Visibility::combined, center, 0);
     player.influence_map = nullptr;
     world.config.slots[0].level = Simulation::Initialization::barbarian;
+    // Control polls Targets before the first city/tree command, including
+    // repeated polls of the same priority. A mid-turn war does not age knowledge.
+    {
+        GameCore::AI::Control::Manager control;
+        auto* oldControl = std::exchange(player.ai_control, &control);
+        control.Initialize(&player);
+        GameCore::AI::Military military;
+        auto* oldMilitary = std::exchange(player.military_ai, &military);
+        GameCore::AI::Planning::Manager planning;
+        check(planning.Initialize(&player));
+        auto& assault = military.install(0x1000a, player);
+        assault.m_target.Enemy = Enemy{1};
+        assault.m_target.Location = target;
+        assault.m_treeControlId = 17;
+        control.controllers.push_back({17});
+        assault.m_opStrength = 71;
+        const int priorId = std::exchange(game.players[1].id, 1);
+        targets.InitializePostLoad();
+        game.GetSignals().war_declared.Emit(1, 2, 0, false);
+        check(targets.DoTurn({}) && assault.m_opStrength == 71);
+        const auto oldAge = army.m_armySize[0][0].TurnsSinceObservation;
+        seen.health.damage = 33;
+        game.GetSignals().war_declared.Emit(1, 0, 1, true);
+        check(active.Opponent() == Enemy{1} && !active.Goal().raw && !active.CurrentWarScore().raw &&
+              assault.m_opStrength == 71);
+        int polls = 0;
+        control.priority = 0;
+        control.update.emplace_back([&](int priority) {
+            check(priority == 0 && collected.begin()->TargetPriority == 33 &&
+                  assault.GetTargetStrength() > 0 && !assault.m_knownEnemies.empty());
+            if (!polls++) {
+                check(!assault.m_opStrength);
+                assault.m_opStrength = 79;
+                seen.health.damage = 35;
+                return false;
+            }
+            check(assault.m_opStrength == 79);
+            return true;
+        });
+        control.DoTurn(true, world.gameplay);
+        check(polls == 2 && control.IsDoneTurn() && army.m_armySize[0][0].TurnsSinceObservation == oldAge);
+        game.GetSignals().war_declared.Emit(0, 1, 1, false);
+        control.priority = 0;
+        control.update.clear();
+        control.DoTurnDeactivate(true);
+        check(!assault.m_opStrength && collected.begin()->TargetPriority == 35);
+        game.players[1].id = priorId;
+        planning.Uninitialize();
+        military.Uninitialize();
+        player.military_ai = oldMilitary;
+        player.ai_control = oldControl;
+        seen.health.damage = 28;
+    }
     Simulation::Test::CheckLiveTrade(world, targets, sites, strength);
     targets.Uninitialize();
     targets.Uninitialize();
     check(!targets.IsInitialized() && TargetChecks::Archive(targets) == UINT32_MAX &&
-          game.GetSignals().plot_revealed.Empty() &&
+          game.GetSignals().plot_revealed.Empty() && game.GetSignals().war_declared.Empty() &&
           !targets.NumUnrevealedTiles() && !targets.NumNotVisibleTiles() && targets.GetOperationStartPoints().empty() &&
           !targets.GetTargetList().size() && !knowledge.NumKnownCamps());
     check(!knowledge.m_playerKnowledge.size() && !knowledge.m_warKnowledge.size());
@@ -1158,6 +1303,7 @@ void OpeningKnowledge() {
     game.config.slots[1].level = Simulation::Initialization::major;
     for (int id : {0, 1}) {
         game.turn_state(id).valid = game.turn_state(id).alive = true;
+        game.player_to_index[id] = id;
         game.players[id].id = id;
         game.players[id].game = &game;
         game.players[id].ever_alive = true;

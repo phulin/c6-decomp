@@ -1,42 +1,9 @@
 #include "GameCore/AI/BarbarianKnowledge.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 
-#include <map>
-#include <vector>
+#include "Simulation/TargetObservation.hpp"
 
 namespace GameCore::AI {
-
-namespace {
-// Bind the existing defender query to the plot's ordered occupants. The
-// attacker is absent, so there is no attacking formation or owner roster.
-const Unit::Instance* CampDefender(const Map::Plot::Instance& plot) {
-    const auto& grants = plot.terrain.world.build.game.grants;
-    const Formation::Instance formation;
-    const Simulation::Movement::Units attackers;
-    Rules::Players::Shared::Instance rules{plot.GetMap(), formation, attackers, -1, 0};
-    using Moving = Simulation::Movement::Unit;
-    std::vector<const Moving*> occupants;
-    std::map<const Moving*, const Unit::Instance*> roster;
-    rules.occupants = [&](PlotCoord location, int layer) -> Simulation::Movement::Occupants {
-        for (auto key : grants.occupants.GetUnits(location, layer)) {
-            const auto player = grants.players.find(key.owner);
-            if (player == grants.players.end()) continue;
-            const auto& units = player->second.units;
-            const auto found = units.find(key.id);
-            if (found == units.end() || found->second.GetID() != key.id) continue;
-            const auto* movement = &player->second.movement.units.at(key.id);
-            occupants.push_back(movement);
-            roster.emplace(movement, &found->second);
-        }
-        return occupants;
-    };
-    rules.delayed_death = [&](const Moving& unit) {
-        return roster.at(&unit)->operations.IsDelayedDeath();
-    };
-    const auto* best = rules.GetBestDefender(plot.plot.GetLocation(), -1, -1, nullptr, 1);
-    return best ? roster.at(best) : nullptr;
-}
-} // namespace
 
 // XP2 pending 0x1ffd930
 AutoVariableString BarbarianKnowledge::toString() const {
@@ -85,7 +52,8 @@ void BarbarianKnowledge::IncrementTurn() {
 // Linux XP2 RVA 0x1fff4c0
 void BarbarianKnowledge::UpdateCamp(const GameCore::Map::Plot::Instance & plot) {
     m_turnsSinceObservation = 0;
-    const auto* guard = CampDefender(plot);
+    const auto* guard = Simulation::TargetObservation::BestDefender(
+        plot.terrain.world.build.game.grants, plot.plot.GetLocation(), nullptr);
     m_guard = guard ? UnitTypes{guard->GetType()} : UnitTypes{-1};
 }
 
