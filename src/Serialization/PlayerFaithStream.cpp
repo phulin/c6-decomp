@@ -1,4 +1,5 @@
 #include "Serialization/PlayerFaithStream.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "Serialization/PlayerID.hpp"
 
@@ -120,7 +121,7 @@ Out& PlayerReligionStream::WriteBeliefYield(Out& out, const Simulation::Religion
     WriteYieldType(out, row.yield);
     Write(out, row.amount);
     Write(out, row.divisor);
-    districts.Write(out, row.district);
+    Serialization::WriteIndexToHash(out, row.district, districts);
     return out;
 }
 
@@ -131,7 +132,7 @@ In& PlayerReligionStream::ReadBeliefYield(In& in, Simulation::Religion::BeliefYi
     ReadYieldType(in, row.yield);
     Read(in, row.amount);
     Read(in, row.divisor);
-    row.district = version >= 5 ? districts.Read(in) : -1;
+    row.district = version >= 5 ? Serialization::ReadHashToIndex(in, districts) : -1;
     return in;
 }
 

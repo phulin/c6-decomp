@@ -3138,7 +3138,7 @@ void player_prefix() {
             hero_stream.emplace(owner, History::Archive{history}, hero_classes);
             account.congress = slots.envoys.players.at(0).congress = &congress;
             state.stats[0] = account.stats = grant.statistics = congress.statistics = &live;
-            statistics.emplace(live, CityOperations::Types<ProductionKind::unit>{units}, f.players.projects,
+            statistics.emplace(live, CityOperations::ProductionHashes{units}, f.players.projects,
                                MessageStream::YieldArrayStream{yields});
         }
         if (kind == PlayerManagerKind::districts) zoning.Initialize(player, {}, features.size());

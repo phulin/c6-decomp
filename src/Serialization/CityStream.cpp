@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "FAutoVariable.hpp"
 #include "Serialization/CityStream.hpp"
@@ -129,7 +130,7 @@ In& CityStream::Read(In& in, std::string& text) const {
 // Linux XP2 RVA 0x2890910
 Out& CityStream::Write(Out& out, const GameCore::City::DynamicAdjacencyBonus& row) const {
     put(out, city_version);
-    production.districts.WriteIndexToHash(out, int(row.m_eDistrict));
+    Serialization::WriteIndexToHash(out, int(row.m_eDistrict), production.districts);
     put(out, hash(production.features, int(row.m_eFeatureType)), hash(terrains, int(row.m_eTerrainType)),
         hash(improvements, int(row.m_eImprovementType)), row.m_bRiver, row.m_bAdjacentDistrict, row.m_iAppeal,
         hash(yields, int(row.m_eYield)), row.m_iTilesRequired, row.m_iAmount);
@@ -139,7 +140,7 @@ Out& CityStream::Write(Out& out, const GameCore::City::DynamicAdjacencyBonus& ro
 // Linux XP2 RVA 0x28909f0
 In& CityStream::Read(In& in, GameCore::City::DynamicAdjacencyBonus& row) const {
     Version v(in);
-    row.m_eDistrict = GameCore::DistrictTypes(production.districts.Read(in));
+    row.m_eDistrict = GameCore::DistrictTypes(Serialization::ReadHashToIndex(in, production.districts));
     row.m_eFeatureType = GameCore::FeatureTypes(index(in, production.features));
     row.m_eTerrainType = GameCore::TerrainTypes(index(in, terrains));
     row.m_eImprovementType = GameCore::ImprovementTypes(v.number >= 51 ? index(in, improvements) : -1);
@@ -237,7 +238,7 @@ In& CityStream::Read(In& in, FoundCity::CityDistricts& districts) const {
     if (v.number == 3) {
         std::vector<bool> pillaged(production.districts.rows.size());
         for (auto n = take<Hash>(in); n; --n) {
-            const auto type = production.districts.Read(in);
+            const auto type = Serialization::ReadHashToIndex(in, production.districts);
             auto flag = take<bool>(in);
             if (type >= 0) pillaged[type] = flag;
         }
@@ -674,14 +675,14 @@ In& CityStream::Read(In& in, SavedText& text, unsigned depth) const {
 // Linux XP2 RVA 0x28627e0
 Out& CityStream::Write(Out& out, const BuildingName& row) const {
     put(out, 10);
-    production.buildings.Write(out, row.building);
+    Serialization::WriteIndexToHash(out, row.building, production.buildings);
     return Write(out, row.text);
 }
 
 // Linux XP2 RVA 0x2862820
 In& CityStream::Read(In& in, BuildingName& row) const {
     take(in);
-    row.building = production.buildings.Read(in);
+    row.building = Serialization::ReadHashToIndex(in, production.buildings);
     return Read(in, row.text);
 }
 
@@ -710,7 +711,7 @@ Out& CityStream::WriteBuildings(Out& out, const State& state) const {
     write_array(out, types.rows, b.entries, &CityBuilding::units_supported);
     for (const auto* rows : {&y.modifiers, &y.adjustments, &y.city_states}) {
         write_list(out, *rows, [&](const BuildingAdjustment& row) {
-            types.Write(out, row.building);
+            Serialization::WriteIndexToHash(out, row.building, types);
             put(out, hash(yields, row.yield), row.amount);
         });
     }
@@ -718,11 +719,11 @@ Out& CityStream::WriteBuildings(Out& out, const State& state) const {
         put(out, hash(yields, row.yield), row.amount);
     });
     write_list(out, state.works.works, [&](const GameCore::City::GreatWorkBuilding& row) {
-        types.Write(out, row.building);
+        Serialization::WriteIndexToHash(out, row.building, types);
         write_rows(out, *this, row.slots);
     });
     write_list(out, state.works.extra, [&](const Relics::Extra& row) {
-        types.Write(out, row.building);
+        Serialization::WriteIndexToHash(out, row.building, types);
         put(out, row.slot, row.count);
     });
     write_rows(out, *this, y.features);
@@ -745,7 +746,7 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
     for (auto* rows : {&y.modifiers, &y.adjustments, &y.city_states}) {
         if (rows == &y.city_states && version < 8) break;
         for (auto n = take<Hash>(in); n; --n) {
-            BuildingAdjustment row{types.Read(in), index(in, yields), take(in)};
+            BuildingAdjustment row{Serialization::ReadHashToIndex(in, types), index(in, yields), take(in)};
             if (row.building != -1 && row.yield != -1) rows->push_back(row);
         }
     }
@@ -754,7 +755,7 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
     });
     if (version >= 2) {
         for (auto n = take<Hash>(in); n; --n) {
-            GameCore::City::GreatWorkBuilding row{types.Read(in)};
+            GameCore::City::GreatWorkBuilding row{Serialization::ReadHashToIndex(in, types)};
             read_rows(in, *this, row.slots);
             if (row.building == -1) continue;
             for (const auto& slot : row.slots) slots.city.great_works += slot.work != -1;
@@ -764,7 +765,7 @@ In& CityStream::ReadBuildings(In& in, State& state) const {
     if (version >= 5) {
         slots.extra.clear();
         for (auto n = take<Hash>(in); n; --n) {
-            Relics::Extra row{types.Read(in), take(in), take(in)};
+            Relics::Extra row{Serialization::ReadHashToIndex(in, types), take(in), take(in)};
             if (row.building != -1) slots.extra.push_back(row);
         }
     }
@@ -920,8 +921,8 @@ In& CityStream::Read(In& in, GameCore::City::TemporaryPowerSource& r) const {
 // Linux XP2 RVA 0x28be120
 Out& CityStream::Write(Out& out, const GameCore::City::RequiredPowerSource& r) const {
     put(out, 10, r.amount_q8);
-    production.buildings.Write(out, r.building);
-    production.projects.Write(out, r.project);
+    Serialization::WriteIndexToHash(out, r.building, production.buildings);
+    Serialization::WriteIndexToHash(out, r.project, production.projects);
     return out;
 }
 
@@ -929,8 +930,8 @@ Out& CityStream::Write(Out& out, const GameCore::City::RequiredPowerSource& r) c
 In& CityStream::Read(In& in, GameCore::City::RequiredPowerSource& r) const {
     take(in);
     get(in, r.amount_q8);
-    r.building = production.buildings.Read(in);
-    r.project = production.projects.Read(in);
+    r.building = Serialization::ReadHashToIndex(in, production.buildings);
+    r.project = Serialization::ReadHashToIndex(in, production.projects);
     return in;
 }
 

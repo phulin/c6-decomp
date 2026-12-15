@@ -1,4 +1,5 @@
 #include "GameCore/Player/WMDs.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -788,8 +789,8 @@ std::ostream& PlayerStream::WritePrefix(std::ostream& out, const GameCore::Playe
     Write(out, player.circumnavigated);
     Write(out, player.military_combat_adjacency);
     WriteDifficulty(out, player.difficulty);
-    districts.WriteIndexToHash(out, player.move_capital_district);
-    projects.WriteIndexToHash(out, player.move_capital_project);
+    Serialization::WriteIndexToHash(out, player.move_capital_district, districts);
+    Serialization::WriteIndexToHash(out, player.move_capital_project, projects);
     return Write(out, m.tiles);
 }
 
@@ -826,8 +827,8 @@ Id PlayerStream::ReadPrefix(std::istream& in, GameCore::Player::Instance& player
     Read(in, player.circumnavigated);
     Read(in, player.military_combat_adjacency);
     ReadDifficulty(in, player.difficulty);
-    player.move_capital_district = districts.Read(in);
-    player.move_capital_project = projects.Read(in);
+    player.move_capital_district = Serialization::ReadHashToIndex(in, districts);
+    player.move_capital_project = Serialization::ReadHashToIndex(in, projects);
     Read(in, m.tiles);
     player.game->InitializeLists();
     return version;

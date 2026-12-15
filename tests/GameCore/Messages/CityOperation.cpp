@@ -1,5 +1,6 @@
 #include "GameCore/Messages/Factory.hpp"
 #include "GameCore/City/BuildQueue.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
@@ -63,20 +64,25 @@ void streams() {
     Codec codec{manager, map, {buildings}, {units}, {districts}, {projects}};
     Codec reverse{manager, map, {rb}, {ru}, {rd}, {rp}};
     const auto indices = [](const auto& table, Hash hash) {
-        check(table.IndexToHash(0) == hash && table.IndexToHash(static_cast<Id>(hash)) == hash &&
-              table.IndexToHash(4) == UINT32_MAX && table.IndexToHash(-1) == UINT32_MAX &&
-              table.HashToIndex(hash + 1) == 1 && table.HashToIndex(1) == 1 &&
-              table.HashToIndex(123456) == -1, "definition lookup and sentinel");
+        check(Serialization::IndexToHash(0, table) == hash && Serialization::IndexToHash(hash, table) == hash &&
+              Serialization::IndexToHash(4, table) == UINT32_MAX && Serialization::IndexToHash(-1, table) == UINT32_MAX &&
+              Serialization::HashToIndex(hash + 1, table) == 1 && Serialization::HashToIndex(1, table) == 1 &&
+              Serialization::HashToIndex(123456, table) == -1, "definition lookup and sentinel");
         std::stringstream stream;
-        table.WriteIndexToHash(stream, 0);
-        table.Write(stream, 1);
-        check(stream.str() == words({hash, hash + 1}) && table.Read(stream) == 0 &&
-              table.Read(stream) == 1, "typed hash stream");
+        Serialization::WriteIndexToHash(stream, 0, table);
+        Serialization::WriteIndexToHash(stream, 1, table);
+        check(stream.str() == words({hash, hash + 1}) && Serialization::ReadHashToIndex(stream, table) == 0 &&
+              Serialization::ReadHashToIndex(stream, table) == 1, "typed hash stream");
     };
     indices(codec.buildings, b);
     indices(codec.units, u);
     indices(codec.districts, d);
     indices(codec.projects, p);
+    const Hash sparse[]{UINT32_MAX, d, d};
+    const ProductionHashes borrowed{sparse};
+    check(Serialization::HashToIndex(d, borrowed) == 1 &&
+          Serialization::HashToIndex(UINT32_MAX, borrowed) == -1 &&
+          Serialization::IndexToHash(0, borrowed) == UINT32_MAX, "borrowed missing and duplicate rows");
     BuildRequest request;
     manager.build.MakeUnit(0, 2, request);
     request.mode = BuildInsertMode::insert_at;

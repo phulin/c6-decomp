@@ -381,11 +381,11 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::U
                          Units units, Districts districts) const {
     wire::Write(out, 1u);
     wire::Write(out, object->unique_id);
-    units.Write(out, object->victim_unit);
+    Serialization::WriteIndexToHash(out, object->victim_unit, units);
     WritePlayerID(out, object->victim_player);
     WritePlayerID(out, object->killer_player);
-    units.Write(out, object->killer_unit);
-    districts.Write(out, object->killer_district);
+    Serialization::WriteIndexToHash(out, object->killer_unit, units);
+    Serialization::WriteIndexToHash(out, object->killer_district, districts);
     wire::Write(out, object->location);
     return wire::Write(out, object->turn);
 }
@@ -396,11 +396,11 @@ In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::UnitDeath>&
     take<Hash>(in);
     // The factory publishes the pooled identity before the snapshot is filled.
     object = std::static_pointer_cast<GameEffects::Objects::UnitDeath>(MakeObject(objects, nullptr, take(in)));
-    object->victim_unit = units.Read(in);
+    object->victim_unit = Serialization::ReadHashToIndex(in, units);
     ReadPlayerID(in, object->victim_player);
     ReadPlayerID(in, object->killer_player);
-    object->killer_unit = units.Read(in);
-    object->killer_district = districts.Read(in);
+    object->killer_unit = Serialization::ReadHashToIndex(in, units);
+    object->killer_district = Serialization::ReadHashToIndex(in, districts);
     wire::Read(in, object->location);
     return wire::Read(in, object->turn);
 }

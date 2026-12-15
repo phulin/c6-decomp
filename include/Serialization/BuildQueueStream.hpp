@@ -8,10 +8,10 @@ namespace Simulation {
 // Type hashes in current collection order. All bindings are borrowed.
 struct ProductionStream {
     const GameCore::Map::IInstance& map;
-    CityOperations::Types<ProductionKind::building> buildings{};
-    CityOperations::Types<ProductionKind::unit> units{};
-    CityOperations::Types<ProductionKind::district> districts{};
-    CityOperations::Types<ProductionKind::project> projects{};
+    CityOperations::ProductionHashes buildings{};
+    CityOperations::ProductionHashes units{};
+    CityOperations::ProductionHashes districts{};
+    CityOperations::ProductionHashes projects{};
     std::span<const std::uint32_t> features{};
 
     std::ostream& Write(std::ostream&, const GameCore::City::BuildQueue::FeatureOverride&) const;

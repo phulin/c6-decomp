@@ -11,6 +11,7 @@
 
 #include <functional>
 #include <iosfwd>
+#include <optional>
 #include <span>
 #include <string>
 #include <string_view>
@@ -171,47 +172,29 @@ namespace Simulation {
 
 namespace CityOperations {
 
-template<ProductionKind Kind>
-struct Types {
+// Separately supplied production rules store hashes in collection order.
+struct ProductionHashes {
     std::span<const Hash> rows{};
-    [[nodiscard]] Hash IndexToHash(Id) const;
-    [[nodiscard]] Id HashToIndex(Hash) const;
-    void WriteIndexToHash(std::ostream&, Id) const;
-    void Write(std::ostream&, Id) const;
-    [[nodiscard]] Id Read(std::istream&) const;
+
+    struct Row {
+        Hash index;
+        Hash hash;
+        [[nodiscard]] Hash GetCollectionIndex() const;
+        [[nodiscard]] Hash GetTypeHash() const;
+    };
+
+    [[nodiscard]] std::size_t GetCount() const;
+    [[nodiscard]] std::optional<Row> At(Hash index) const;
+    [[nodiscard]] std::optional<Row> Find(Hash key) const;
 };
-
-template<> Hash Types<ProductionKind::unit>::IndexToHash(Id) const;
-template<> Id Types<ProductionKind::unit>::HashToIndex(Hash) const;
-template<> void Types<ProductionKind::unit>::WriteIndexToHash(std::ostream&, Id) const;
-template<> void Types<ProductionKind::unit>::Write(std::ostream&, Id) const;
-template<> Id Types<ProductionKind::unit>::Read(std::istream&) const;
-
-template<> Hash Types<ProductionKind::building>::IndexToHash(Id) const;
-template<> Id Types<ProductionKind::building>::HashToIndex(Hash) const;
-template<> void Types<ProductionKind::building>::WriteIndexToHash(std::ostream&, Id) const;
-template<> void Types<ProductionKind::building>::Write(std::ostream&, Id) const;
-template<> Id Types<ProductionKind::building>::Read(std::istream&) const;
-
-template<> Hash Types<ProductionKind::district>::IndexToHash(Id) const;
-template<> Id Types<ProductionKind::district>::HashToIndex(Hash) const;
-template<> void Types<ProductionKind::district>::WriteIndexToHash(std::ostream&, Id) const;
-template<> void Types<ProductionKind::district>::Write(std::ostream&, Id) const;
-template<> Id Types<ProductionKind::district>::Read(std::istream&) const;
-
-template<> Hash Types<ProductionKind::project>::IndexToHash(Id) const;
-template<> Id Types<ProductionKind::project>::HashToIndex(Hash) const;
-template<> void Types<ProductionKind::project>::WriteIndexToHash(std::ostream&, Id) const;
-template<> void Types<ProductionKind::project>::Write(std::ostream&, Id) const;
-template<> Id Types<ProductionKind::project>::Read(std::istream&) const;
 
 struct Codec {
     const GameCore::City::Operations::Manager& manager;
     const GameCore::Map::IInstance& map;
-    Types<ProductionKind::building> buildings{};
-    Types<ProductionKind::unit> units{};
-    Types<ProductionKind::district> districts{};
-    Types<ProductionKind::project> projects{};
+    ProductionHashes buildings{};
+    ProductionHashes units{};
+    ProductionHashes districts{};
+    ProductionHashes projects{};
 
     static void WriteOperation(std::ostream&, Id);
     static Id ReadOperation(std::istream&);

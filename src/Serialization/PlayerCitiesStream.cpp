@@ -1,4 +1,5 @@
 #include "GameCore/Player/Districts/Production.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -145,26 +146,26 @@ Id continent_index(CityStream::Hashes rows, Hash key) {
 
 void write_types(std::ostream& out, const auto& types, const std::vector<Id>& values) {
     write_count(out, values.size());
-    for (Id index : values) types.Write(out, index);
+    for (Id index : values) Serialization::WriteIndexToHash(out, index, types);
 }
 
 void read_types(std::istream& in, const auto& types, std::vector<Id>& values) {
     values.clear();
-    for (auto n = take<Hash>(in); n; --n) values.push_back(types.Read(in));
+    for (auto n = take<Hash>(in); n; --n) values.push_back(Serialization::ReadHashToIndex(in, types));
 }
 } // namespace
 
 // Linux XP2 RVA 0x2a60200
 std::ostream& PlayerCitiesStream::WritePair(std::ostream& out, const Pair& row) const {
-    city.production.buildings.Write(out, row.first);
-    city.production.buildings.Write(out, row.second);
+    Serialization::WriteIndexToHash(out, row.first, city.production.buildings);
+    Serialization::WriteIndexToHash(out, row.second, city.production.buildings);
     return out;
 }
 
 // Linux XP2 RVA 0x2a5ff90
 std::istream& PlayerCitiesStream::ReadPair(std::istream& in, Pair& row) const {
-    row.first = city.production.buildings.Read(in);
-    row.second = city.production.buildings.Read(in);
+    row.first = Serialization::ReadHashToIndex(in, city.production.buildings);
+    row.second = Serialization::ReadHashToIndex(in, city.production.buildings);
     return in;
 }
 

@@ -13,7 +13,7 @@ struct DistrictStream {
     using Storage = std::map<Id, DistrictConstruction::Placed>;
     GameCore::Player::Districts& manager;
     DistrictConstruction::World& world;
-    CityOperations::Types<ProductionKind::district> districts;
+    CityOperations::ProductionHashes districts;
     Hashes yields, person_classes, features;
     Hashes improvements{}, abilities{}, promotion_classes{}, techs{}, civics{};
 

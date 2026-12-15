@@ -1,4 +1,5 @@
 #include "Serialization/CityBuildStream.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "Serialization/BehaviorTreeStream.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -470,7 +471,7 @@ std::istream& PlayerStream::ReadChop(std::istream& in, GameCore::Player::Instanc
 std::ostream& PlayerStream::WritePillage(std::ostream& out, const GameCore::Player::Instance::Pillage& entry) const {
     Write(out, entry.plunder);
     Write(out, hash_of(improvements, entry.improvement));
-    districts.Write(out, entry.district);
+    Serialization::WriteIndexToHash(out, entry.district, districts);
     return Write(out, entry.amount);
 }
 
@@ -478,7 +479,7 @@ std::ostream& PlayerStream::WritePillage(std::ostream& out, const GameCore::Play
 std::istream& PlayerStream::ReadPillage(std::istream& in, GameCore::Player::Instance::Pillage& entry) const {
     Read(in, entry.plunder);
     entry.improvement = index_of(improvements, read<Hash>(in));
-    entry.district = districts.Read(in);
+    entry.district = Serialization::ReadHashToIndex(in, districts);
     return Read(in, entry.amount);
 }
 

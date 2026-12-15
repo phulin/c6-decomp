@@ -11,8 +11,8 @@ struct PlayerStatsStream {
     using Hash = Stats::Hash;
 
     GameCore::Player::Stats& state;
-    CityOperations::Types<ProductionKind::unit> units;
-    CityOperations::Types<ProductionKind::project> projects;
+    CityOperations::ProductionHashes units;
+    CityOperations::ProductionHashes projects;
     MessageStream::YieldArrayStream yield_array;
 
     bool WriteUnits(std::ostream&) const;

@@ -1,6 +1,7 @@
 """Verify the XP2 scalar definition hash templates and their native call targets."""
 import argparse
 from collections import defaultdict
+import json
 import re
 
 from class_assembly import read_tsv
@@ -23,9 +24,30 @@ FUNCTION = re.compile(r'Serialization::(' + '|'.join(SIGNATURES) +
 
 def group(folder, listings):
     members = {(r['owner'], r['method']) for r in read_tsv(folder / 'methods.tsv') if r['rva']}
+    enums = {r['name'] for r in map(json.loads, (folder / 'enums.jsonl').read_text().splitlines())
+             if r['size'] == 4}
+    operators = {}
+    for row in ('Building', 'District', 'Project', 'Unit'):
+        enum = f'GameCore::{row}Types'
+        require(enum in enums, enum)
+        operators[f'Serialization::operator<<(Serialization::OStream&, {enum} const&)'] = row, 'WriteDefinition'
+        operators[f'Serialization::operator>>(Serialization::IStream&, {enum}&)'] = row, 'ReadDefinition'
     groups = defaultdict(dict)
     for r in read_tsv(folder.parent / 'graph/symbols.tsv'):
         symbol = r['symbol']
+        if symbol in operators:
+            row, method = operators.pop(symbol)
+            address = r['rva']
+            start, size = listings.index[address]
+            body = listings.data[start:start+size].decode()
+            getter = f'GameCore::Definitions::Get{row}Definitions()'
+            owner = f'GameCore::Definition::{row}'
+            collection = f'GameCore::Definition::DefinitionCollectionWithTypeIndex<{owner}>'
+            helper = 'WriteIndexToHash' if method == 'WriteDefinition' else 'HashToIndex'
+            require(getter in body and f'Serialization::{helper}<{collection} >' in body, symbol)
+            normalized = normalize(body, lambda name: name.replace(getter, '$Getter').replace(owner, '$Row'))
+            groups['Serialization', method, normalized][address] = symbol
+            continue
         match = FUNCTION.search(symbol)
         if not match:
             continue
@@ -46,6 +68,7 @@ def group(folder, listings):
             require(f'Serialization::{helper}<{collection} >' in body, symbol)
         normalized = normalize(body, lambda name: name.replace(row, '$Row'))
         groups['Serialization', method, normalized][address] = symbol
+    require(not operators, f"missing production stream operators: {operators}")
     return groups
 
 

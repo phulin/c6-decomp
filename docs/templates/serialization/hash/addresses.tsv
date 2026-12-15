@@ -3,11 +3,11 @@ rva	operation	archetype
 0x1fe8220	-	Serialization.HashToIndex
 0x1ff7260	-	Serialization.HashToIndex
 0x1ff81f0		Serialization.HashToIndex
-0x1ffb930	-	Serialization.HashToIndex
-0x1ffbbd0	-	Serialization.HashToIndex
+0x1ffb930		Serialization.HashToIndex
+0x1ffbbd0		Serialization.HashToIndex
 0x1ffbe70	-	Serialization.HashToIndex
-0x1ffc120	-	Serialization.HashToIndex
-0x1ffc3c0	-	Serialization.HashToIndex
+0x1ffc120		Serialization.HashToIndex
+0x1ffc3c0		Serialization.HashToIndex
 0x2016480	-	Serialization.HashToIndex
 0x2017150	-	Serialization.HashToIndex
 0x2017f10		Serialization.HashToIndex
@@ -72,9 +72,9 @@ rva	operation	archetype
 0x2d51440		Serialization.HashToIndex
 0x1fe7d20		Serialization.IndexToHash
 0x1fe7f50		Serialization.IndexToHash
-0x20054a0	-	Serialization.IndexToHash
-0x2005d70	-	Serialization.IndexToHash
-0x2015830	-	Serialization.IndexToHash
+0x20054a0		Serialization.IndexToHash
+0x2005d70		Serialization.IndexToHash
+0x2015830		Serialization.IndexToHash
 0x20166e0	-	Serialization.IndexToHash
 0x20173b0	-	Serialization.IndexToHash
 0x2018180		Serialization.IndexToHash
@@ -90,7 +90,7 @@ rva	operation	archetype
 0x20e97a0		Serialization.IndexToHash
 0x20e97f0	-	Serialization.IndexToHash
 0x20e9a60		Serialization.IndexToHash
-0x20e9ab0	-	Serialization.IndexToHash
+0x20e9ab0		Serialization.IndexToHash
 0x20e9b00		Serialization.IndexToHash
 0x20e9b70	-	Serialization.IndexToHash
 0x20e9be0		Serialization.IndexToHash
@@ -134,6 +134,10 @@ rva	operation	archetype
 0x2d51aa0		Serialization.IndexToHash
 0x2d51af0	-	Serialization.IndexToHash
 0x2d51b40	-	Serialization.IndexToHash
+0x2d4ec10		Serialization.ReadDefinition
+0x2d4ec80		Serialization.ReadDefinition
+0x2d4ed60		Serialization.ReadDefinition
+0x2d4f530		Serialization.ReadDefinition
 0x1fe2010		Serialization.ReadHashToIndex
 0x1fe2040		Serialization.ReadHashToIndex
 0x20024f0		Serialization.ReadHashToIndex
@@ -185,11 +189,15 @@ rva	operation	archetype
 0x297a410		Serialization.ReadHashToIndexVersioned
 0x29c3a50		Serialization.ReadHashToIndexVersioned
 0x2ba9690		Serialization.ReadHashToIndexVersioned
+0x2d4ebe0		Serialization.WriteDefinition
+0x2d4ec50		Serialization.WriteDefinition
+0x2d4ed30		Serialization.WriteDefinition
+0x2d4f500		Serialization.WriteDefinition
 0x1fe1fa0		Serialization.WriteIndexToHash
 0x1fe1fd0		Serialization.WriteIndexToHash
-0x20024c0	-	Serialization.WriteIndexToHash
-0x2002750	-	Serialization.WriteIndexToHash
-0x200dea0	-	Serialization.WriteIndexToHash
+0x20024c0		Serialization.WriteIndexToHash
+0x2002750		Serialization.WriteIndexToHash
+0x200dea0		Serialization.WriteIndexToHash
 0x200e200	-	Serialization.WriteIndexToHash
 0x200e340		Serialization.WriteIndexToHash
 0x200e590		Serialization.WriteIndexToHash
@@ -205,7 +213,7 @@ rva	operation	archetype
 0x20e8160		Serialization.WriteIndexToHash
 0x20e8190	-	Serialization.WriteIndexToHash
 0x20e81c0		Serialization.WriteIndexToHash
-0x20e81f0	-	Serialization.WriteIndexToHash
+0x20e81f0		Serialization.WriteIndexToHash
 0x20e8220		Serialization.WriteIndexToHash
 0x20e8250	-	Serialization.WriteIndexToHash
 0x20e8280		Serialization.WriteIndexToHash

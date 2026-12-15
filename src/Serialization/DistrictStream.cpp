@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "Serialization/Hash.hpp"
 #include "Serialization/DistrictStream.hpp"
 #include "GameCore/Game/Initialization.hpp"
 
@@ -112,7 +113,7 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
     Write(out, d.id);
     Write(out, d.GetLocation(world.terrain.builder.yields.map));
     Write(out, d.city_id);
-    districts.Write(out, d.GetType());
+    Serialization::WriteIndexToHash(out, d.GetType(), districts);
     Write(out, site.damage.garrison_damage);
     Write(out, site.damage.outer_damage);
     Write(out, site.damage.last_turn_damaged);
@@ -190,7 +191,7 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     if (pending) *pending = pos;
     else set_position(d, rules, pos);
     Read(in, d.city_id);
-    d.SetType(districts.Read(in));
+    d.SetType(Serialization::ReadHashToIndex(in, districts));
     Read(in, site.damage.garrison_damage);
     Read(in, site.damage.outer_damage);
     Read(in, site.damage.last_turn_damaged);
@@ -402,7 +403,7 @@ In& DistrictStream::ReadContainer(In& in, GameCore::Player::Districts& roster, S
 // Linux XP2 RVA 0x2adfc90
 Out& DistrictStream::WriteYield(Out& out, const GameCore::Player::DistrictCreateYield& row) const {
     Write(out, Id{1});
-    districts.Write(out, int(row.m_eDistrict));
+    Serialization::WriteIndexToHash(out, int(row.m_eDistrict), districts);
     Write(out, hash(yields, int(row.m_eYield)));
     Write(out, row.m_iAmount);
     Write(out, row.m_bYieldBasedOnAppeal);
@@ -413,7 +414,7 @@ Out& DistrictStream::WriteYield(Out& out, const GameCore::Player::DistrictCreate
 // Linux XP2 RVA 0x2adfd00
 In& DistrictStream::ReadYield(In& in, GameCore::Player::DistrictCreateYield& row) const {
     take(in);
-    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eDistrict = GameCore::DistrictTypes(Serialization::ReadHashToIndex(in, districts));
     row.m_eYield = GameCore::YieldTypes(index(yields, take<Hash>(in)));
     Read(in, row.m_iAmount);
     Read(in, row.m_bYieldBasedOnAppeal);
@@ -425,14 +426,14 @@ In& DistrictStream::ReadYield(In& in, GameCore::Player::DistrictCreateYield& row
 // Linux XP2 RVA 0x2adfd70
 Out& DistrictStream::WriteUnit(Out& out, const GameCore::Player::DistrictCreateUnit& row) const {
     Write(out, Id{1});
-    districts.Write(out, int(row.m_eDistrict));
+    Serialization::WriteIndexToHash(out, int(row.m_eDistrict), districts);
     return Write(out, row.m_eUnitTypeHash);
 }
 
 // Linux XP2 RVA 0x2adfdb0
 In& DistrictStream::ReadUnit(In& in, GameCore::Player::DistrictCreateUnit& row) const {
     take(in);
-    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eDistrict = GameCore::DistrictTypes(Serialization::ReadHashToIndex(in, districts));
     return Read(in, row.m_eUnitTypeHash);
 }
 
@@ -441,7 +442,7 @@ Out& DistrictStream::WriteAbility(Out& out,
     const GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass& row) const {
     Write(out, Id{1});
     Write(out, hash(abilities, int(row.m_eAbility)));
-    districts.Write(out, int(row.m_eDistrict));
+    Serialization::WriteIndexToHash(out, int(row.m_eDistrict), districts);
     return Write(out, hash(promotion_classes, int(row.m_ePromotionClass)));
 }
 
@@ -450,7 +451,7 @@ In& DistrictStream::ReadAbility(In& in,
     GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass& row) const {
     take(in);
     row.m_eAbility = GameCore::UnitAbilityTypes(index(abilities, take<Hash>(in)));
-    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eDistrict = GameCore::DistrictTypes(Serialization::ReadHashToIndex(in, districts));
     row.m_ePromotionClass = GameCore::UnitPromotionClassTypes(index(promotion_classes, take<Hash>(in)));
     return in;
 }
@@ -458,14 +459,14 @@ In& DistrictStream::ReadAbility(In& in,
 // Linux XP2 RVA 0x2adfe90
 Out& DistrictStream::WriteTech(Out& out, const GameCore::Player::DistrictUnlockTech& row) const {
     Write(out, Id{1});
-    districts.Write(out, int(row.m_eDistrict));
+    Serialization::WriteIndexToHash(out, int(row.m_eDistrict), districts);
     return Write(out, hash(techs, int(row.m_eTechnology)));
 }
 
 // Linux XP2 RVA 0x2adfed0
 In& DistrictStream::ReadTech(In& in, GameCore::Player::DistrictUnlockTech& row) const {
     take(in);
-    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eDistrict = GameCore::DistrictTypes(Serialization::ReadHashToIndex(in, districts));
     row.m_eTechnology = GameCore::TechTypes(index(techs, take<Hash>(in)));
     return in;
 }
@@ -473,14 +474,14 @@ In& DistrictStream::ReadTech(In& in, GameCore::Player::DistrictUnlockTech& row) 
 // Linux XP2 RVA 0x2adff10
 Out& DistrictStream::WriteCivic(Out& out, const GameCore::Player::DistrictUnlockCivic& row) const {
     Write(out, Id{1});
-    districts.Write(out, int(row.m_eDistrict));
+    Serialization::WriteIndexToHash(out, int(row.m_eDistrict), districts);
     return Write(out, hash(civics, int(row.m_eCivic)));
 }
 
 // Linux XP2 RVA 0x2adff50
 In& DistrictStream::ReadCivic(In& in, GameCore::Player::DistrictUnlockCivic& row) const {
     take(in);
-    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eDistrict = GameCore::DistrictTypes(Serialization::ReadHashToIndex(in, districts));
     row.m_eCivic = GameCore::CivicTypes(index(civics, take<Hash>(in)));
     return in;
 }
@@ -641,7 +642,7 @@ FAutoArchive* DistrictStream::LoadArchive(GameCore::Player::Districts& roster, G
     // the versioned district save. Point values form a raw Q8 vector.
     auto& instance = site.instance;
     Read(in, d.city_id);
-    d.SetType(stream.districts.Read(in));
+    d.SetType(Serialization::ReadHashToIndex(in, stream.districts));
     instance.ResetYieldLists(stream.yields.size());
     auto array = [&](auto& field) { read_array(in, stream.yields, instance.StreamValue(field).values); };
     array(instance.m_aYieldChanges);

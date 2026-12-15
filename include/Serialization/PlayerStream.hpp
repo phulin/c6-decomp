@@ -89,8 +89,8 @@ struct PlayerRecords {
 
 struct PlayerStream {
     const GameCore::Configuration::Game::Instance& config;
-    CityOperations::Types<ProductionKind::district> districts{};
-    CityOperations::Types<ProductionKind::project> projects{};
+    CityOperations::ProductionHashes districts{};
+    CityOperations::ProductionHashes projects{};
     std::function<void(GameCore::Player::Instance&)> initialize_influence_map{};
 
     using Definitions = std::span<const Hash>;

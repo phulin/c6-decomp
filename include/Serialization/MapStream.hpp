@@ -11,7 +11,7 @@ namespace Simulation::Map {
 struct Stream {
     GameCore::Map::Instance& map;
     std::span<const Hash> sizes{}, continents{};
-    CityOperations::Types<ProductionKind::building> buildings{};
+    CityOperations::ProductionHashes buildings{};
     std::span<const Hash> volcanoes{}, rivers{}, events{}, lowlands{}, deserts{}, mountains{}, terrain_classes{};
 
     bool WriteComponents(Serialization::OStream&) const;

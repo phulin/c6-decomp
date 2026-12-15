@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "Serialization/Hash.hpp"
 #include "Serialization/MapStream.hpp"
 #include "Serialization/CityStream.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -137,7 +138,7 @@ bool Stream::WriteAttributes(std::ostream& out, const GameCore::Map::Plot::CityA
     wire::Write(out, city.purchased ? city.purchased->id : UINT32_MAX);
     wire::Write(out, city.district_id);
     wire::Write(out, std::int8_t(city.GetPlayer()));
-    buildings.Write(out, live.wonder);
+    Serialization::WriteIndexToHash(out, live.wonder, buildings);
     return true;
 }
 
@@ -157,7 +158,7 @@ bool Stream::ReadAttributes(std::istream& in, GameCore::Map::Plot::CityAttribute
     wire::Read(in, live.owner);
     city.SetPlayer(live.owner);
     if (int(prior.GetOwner()) != live.owner) invalidate_district();
-    live.wonder = std::int16_t(buildings.Read(in));
+    live.wonder = std::int16_t(Serialization::ReadHashToIndex(in, buildings));
     return true;
 }
 

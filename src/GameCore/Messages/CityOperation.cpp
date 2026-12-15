@@ -1,4 +1,5 @@
 #include "GameCore/City/Operations/Manager.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
@@ -145,18 +146,6 @@ namespace {
 using Kind = ProductionKind;
 namespace wire = MessageStream;
 
-Id lookup(std::span<const Hash> rows, Hash key) {
-    if (key < rows.size()) return static_cast<Id>(key);
-    if (key == UINT32_MAX) return -1;
-    const auto it = std::ranges::find(rows, key);
-    return it == rows.end() ? -1 : static_cast<Id>(it - rows.begin());
-}
-
-Hash encode(std::span<const Hash> rows, Id index) {
-    if (Hash(index) < rows.size()) return rows[index];
-    return lookup(rows, Hash(index)) == -1 ? UINT32_MAX : Hash(index);
-}
-
 template<class T>
 T read(std::istream& input) {
     T value;
@@ -171,104 +160,21 @@ PlotCoord location(const BuildParameters& params, const GameCore::Map::IInstance
 }
 } // namespace
 
-// Linux XP2 RVA 0x2015830
-template<> Hash Types<Kind::building>::IndexToHash(Id index) const {
-    return encode(rows, index);
+Hash ProductionHashes::Row::GetCollectionIndex() const { return index; }
+Hash ProductionHashes::Row::GetTypeHash() const { return hash; }
+
+std::size_t ProductionHashes::GetCount() const { return rows.size(); }
+
+std::optional<ProductionHashes::Row> ProductionHashes::At(Hash index) const {
+    return Row{index, rows[index]};
 }
 
-// Linux XP2 RVA 0x1ffb930
-template<> Id Types<Kind::building>::HashToIndex(Hash hash) const {
-    return lookup(rows, hash);
-}
-
-// Linux XP2 RVA 0x200dea0
-template<> void Types<Kind::building>::WriteIndexToHash(std::ostream& out, Id index) const {
-    wire::Write(out, IndexToHash(index));
-}
-
-// Linux XP2 RVA 0x2d4ed30
-template<> void Types<Kind::building>::Write(std::ostream& out, Id index) const {
-    WriteIndexToHash(out, index);
-}
-
-// Linux XP2 RVA 0x2d4ed60
-template<> Id Types<Kind::building>::Read(std::istream& in) const {
-    return HashToIndex(read<Hash>(in));
-}
-
-// Linux XP2 RVA 0x2005d70
-template<> Hash Types<Kind::unit>::IndexToHash(Id index) const {
-    return encode(rows, index);
-}
-
-// Linux XP2 RVA 0x1ffc120
-template<> Id Types<Kind::unit>::HashToIndex(Hash hash) const {
-    return lookup(rows, hash);
-}
-
-// Linux XP2 RVA 0x2002750
-template<> void Types<Kind::unit>::WriteIndexToHash(std::ostream& out, Id index) const {
-    wire::Write(out, IndexToHash(index));
-}
-
-// Linux XP2 RVA 0x2d4ec50
-template<> void Types<Kind::unit>::Write(std::ostream& out, Id index) const {
-    WriteIndexToHash(out, index);
-}
-
-// Linux XP2 RVA 0x2d4ec80
-template<> Id Types<Kind::unit>::Read(std::istream& in) const {
-    return HashToIndex(read<Hash>(in));
-}
-
-// Linux XP2 RVA 0x20054a0
-template<> Hash Types<Kind::district>::IndexToHash(Id index) const {
-    return encode(rows, index);
-}
-
-// Linux XP2 RVA 0x1ffbbd0
-template<> Id Types<Kind::district>::HashToIndex(Hash hash) const {
-    return lookup(rows, hash);
-}
-
-// Linux XP2 RVA 0x20024c0
-template<> void Types<Kind::district>::WriteIndexToHash(std::ostream& out, Id index) const {
-    wire::Write(out, IndexToHash(index));
-}
-
-// Linux XP2 RVA 0x2d4ebe0
-template<> void Types<Kind::district>::Write(std::ostream& out, Id index) const {
-    WriteIndexToHash(out, index);
-}
-
-// Linux XP2 RVA 0x2d4ec10
-template<> Id Types<Kind::district>::Read(std::istream& in) const {
-    return HashToIndex(read<Hash>(in));
-}
-
-// Linux XP2 RVA 0x20e9ab0
-template<> Hash Types<Kind::project>::IndexToHash(Id index) const {
-    return encode(rows, index);
-}
-
-// Linux XP2 RVA 0x1ffc3c0
-template<> Id Types<Kind::project>::HashToIndex(Hash hash) const {
-    return lookup(rows, hash);
-}
-
-// Linux XP2 RVA 0x20e81f0
-template<> void Types<Kind::project>::WriteIndexToHash(std::ostream& out, Id index) const {
-    wire::Write(out, IndexToHash(index));
-}
-
-// Linux XP2 RVA 0x2d4f500
-template<> void Types<Kind::project>::Write(std::ostream& out, Id index) const {
-    WriteIndexToHash(out, index);
-}
-
-// Linux XP2 RVA 0x2d4f530
-template<> Id Types<Kind::project>::Read(std::istream& in) const {
-    return HashToIndex(read<Hash>(in));
+std::optional<ProductionHashes::Row> ProductionHashes::Find(Hash key) const {
+    if (key < rows.size()) return At(key);
+    if (key == UINT32_MAX) return std::nullopt;
+    const auto it = std::ranges::find(rows, key);
+    if (it == rows.end()) return std::nullopt;
+    return At(static_cast<Hash>(it - rows.begin()));
 }
 
 // Linux XP2 RVA 0x2d50050
@@ -304,11 +210,11 @@ BuildInsertMode Codec::ReadMode(std::istream& in) {
 // Linux XP2 RVA 0x2821770
 void Codec::WriteParameters(std::ostream& out, const BuildParameters& params) const {
     wire::Write(out, Hash{1});
-    buildings.Write(out, params.Type(Kind::building));
-    units.Write(out, params.Type(Kind::unit));
+    Serialization::WriteIndexToHash(out, params.Type(Kind::building), buildings);
+    Serialization::WriteIndexToHash(out, params.Type(Kind::unit), units);
     WriteFormation(out, params.formation);
-    districts.Write(out, params.Type(Kind::district));
-    projects.Write(out, params.Type(Kind::project));
+    Serialization::WriteIndexToHash(out, params.Type(Kind::district), districts);
+    Serialization::WriteIndexToHash(out, params.Type(Kind::project), projects);
     wire::Write(out, params.modifiers);
     wire::Write(out, location(params, map));
 }
@@ -316,11 +222,11 @@ void Codec::WriteParameters(std::ostream& out, const BuildParameters& params) co
 // Linux XP2 RVA 0x28216f0
 void Codec::ReadParameters(std::istream& in, BuildParameters& params) const {
     read<Hash>(in);
-    params.SetBuildingType(buildings.Read(in));
-    params.SetUnitType(units.Read(in));
+    params.SetBuildingType(Serialization::ReadHashToIndex(in, buildings));
+    params.SetUnitType(Serialization::ReadHashToIndex(in, units));
     params.SetMilitaryFormationType(ReadFormation(in));
-    params.SetDistrictType(districts.Read(in));
-    params.SetProjectType(projects.Read(in));
+    params.SetDistrictType(Serialization::ReadHashToIndex(in, districts));
+    params.SetProjectType(Serialization::ReadHashToIndex(in, projects));
     params.SetModifiers(read<Hash>(in));
     params.SetLocation(read<PlotCoord>(in), map);
 }
@@ -375,12 +281,12 @@ void Codec::WriteBuild(std::ostream& out, const GameCore::City::Operations::Oper
     wire::Write(out, order.flags);
     switch (params.item.kind) {
     case Kind::unit:
-        units.Write(out, params.GetUnitType());
+        Serialization::WriteIndexToHash(out, params.GetUnitType(), units);
         WriteFormation(out, params.GetMilitaryFormationType());
         break;
-    case Kind::building: buildings.Write(out, params.GetBuildingType()); break;
-    case Kind::district: districts.Write(out, params.GetDistrictType()); break;
-    case Kind::project: projects.Write(out, params.GetProjectType()); break;
+    case Kind::building: Serialization::WriteIndexToHash(out, params.GetBuildingType(), buildings); break;
+    case Kind::district: Serialization::WriteIndexToHash(out, params.GetDistrictType(), districts); break;
+    case Kind::project: Serialization::WriteIndexToHash(out, params.GetProjectType(), projects); break;
     default: break;
     }
     wire::Write(out, params.modifiers);
@@ -398,12 +304,12 @@ void Codec::ReadBuild(std::istream& in, GameCore::City::Operations::Operation& o
     params.item.kind = kind;
     switch (kind) {
     case Kind::unit:
-        params.SetUnitType(units.Read(in));
+        params.SetUnitType(Serialization::ReadHashToIndex(in, units));
         params.SetMilitaryFormationType(ReadFormation(in));
         break;
-    case Kind::building: params.SetBuildingType(buildings.Read(in)); break;
-    case Kind::district: params.SetDistrictType(districts.Read(in)); break;
-    case Kind::project: params.SetProjectType(projects.Read(in)); break;
+    case Kind::building: params.SetBuildingType(Serialization::ReadHashToIndex(in, buildings)); break;
+    case Kind::district: params.SetDistrictType(Serialization::ReadHashToIndex(in, districts)); break;
+    case Kind::project: params.SetProjectType(Serialization::ReadHashToIndex(in, projects)); break;
     default: break;
     }
     params.SetModifiers(read<Hash>(in));

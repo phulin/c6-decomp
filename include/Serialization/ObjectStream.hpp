@@ -29,8 +29,8 @@ namespace Simulation::Modifiers::Events {
 // Each overload takes the catalogs or live managers used by its native operator.
 struct ObjectStream {
     Objects& objects;
-    using Units = CityOperations::Types<ProductionKind::unit>;
-    using Districts = CityOperations::Types<ProductionKind::district>;
+    using Units = CityOperations::ProductionHashes;
+    using Districts = CityOperations::ProductionHashes;
     template<class T> using Catalog = GameCore::Definition::DefinitionCollectionWithTypeIndex<T>;
     using Alliances = Catalog<GameCore::Definition::Alliance>;
     using Emergencies = Catalog<GameCore::Definition::EmergencyAlliance>;

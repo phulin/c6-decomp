@@ -1,4 +1,5 @@
 #include "Serialization/PlayerStatsStream.hpp"
+#include "Serialization/Hash.hpp"
 
 #include "Serialization/ArrayStream.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -64,7 +65,7 @@ bool PlayerStatsStream::WriteUnits(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2008df0
 bool PlayerStatsStream::ReadUnits(std::istream& in) const {
-    return read_pairs(in, units.rows.size(), state.constructed, [&](Hash key) { return units.HashToIndex(key); });
+    return read_pairs(in, units.rows.size(), state.constructed, [&](Hash key) { return Serialization::HashToIndex(key, units); });
 }
 
 // Linux XP2 RVA 0x2b4a870
@@ -75,7 +76,7 @@ bool PlayerStatsStream::WriteProjects(std::ostream& out) const {
 // Linux XP2 RVA 0x2b4a770
 bool PlayerStatsStream::ReadProjects(std::istream& in) const {
     return read_pairs(in, projects.rows.size(), state.projects.counts,
-                      [&](Hash key) { return projects.HashToIndex(key); });
+                      [&](Hash key) { return Serialization::HashToIndex(key, projects); });
 }
 
 // Linux XP2 RVA 0x2b84dc0

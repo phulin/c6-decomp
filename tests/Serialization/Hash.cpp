@@ -271,6 +271,10 @@ struct RepositoryTest {
             &DeforestationEffect::SetDeforestationEffectType);
         typed<GameCore::MinorCivBonusTypes>(repo.m_MinorCivBonusDefinitions,
             &MinorCivBonus::SetMinorCivBonusType);
+        typed<GameCore::BuildingTypes>(repo.m_BuildingDefinitions, &Building::SetBuildingType);
+        typed<GameCore::UnitTypes>(repo.m_UnitDefinitions, &Unit::SetUnitType);
+        typed<GameCore::DistrictTypes>(repo.m_DistrictDefinitions, &District::SetDistrictType);
+        typed<GameCore::ProjectTypes>(repo.m_ProjectDefinitions, &Project::SetProjectType);
         typed<GameCore::AgendaTypes>(repo.m_AgendaDefinitions,
             &Agenda::SetAgendaType);
         typed<GameCore::GovernmentTypes>(repo.m_GovernmentDefinitions,

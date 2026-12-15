@@ -1,6 +1,10 @@
 #include "Serialization/Hash.hpp"
 
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/Definition/Civilization.hpp"
 #include "GameCore/Definition/CoastalLowland.hpp"
@@ -190,6 +194,46 @@ OStream& operator<<(OStream& out, const GameCore::MinorCivBonusTypes& value) {
 // Linux XP2 RVA 0x2bf7800
 IStream& operator>>(IStream& in, GameCore::MinorCivBonusTypes& value) {
     return ReadDefinition(in, value, GameCore::Definitions::GetMinorCivBonusDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4ed30
+OStream& operator<<(OStream& out, const GameCore::BuildingTypes& value) {
+    return WriteDefinition(out, value, GameCore::Definitions::GetBuildingDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4ed60
+IStream& operator>>(IStream& in, GameCore::BuildingTypes& value) {
+    return ReadDefinition(in, value, GameCore::Definitions::GetBuildingDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4ec50
+OStream& operator<<(OStream& out, const GameCore::UnitTypes& value) {
+    return WriteDefinition(out, value, GameCore::Definitions::GetUnitDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4ec80
+IStream& operator>>(IStream& in, GameCore::UnitTypes& value) {
+    return ReadDefinition(in, value, GameCore::Definitions::GetUnitDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4ebe0
+OStream& operator<<(OStream& out, const GameCore::DistrictTypes& value) {
+    return WriteDefinition(out, value, GameCore::Definitions::GetDistrictDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4ec10
+IStream& operator>>(IStream& in, GameCore::DistrictTypes& value) {
+    return ReadDefinition(in, value, GameCore::Definitions::GetDistrictDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4f500
+OStream& operator<<(OStream& out, const GameCore::ProjectTypes& value) {
+    return WriteDefinition(out, value, GameCore::Definitions::GetProjectDefinitions);
+}
+
+// Linux XP2 RVA 0x2d4f530
+IStream& operator>>(IStream& in, GameCore::ProjectTypes& value) {
+    return ReadDefinition(in, value, GameCore::Definitions::GetProjectDefinitions);
 }
 
 // Linux XP2 RVA 0x2d4eb00

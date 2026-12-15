@@ -2,7 +2,7 @@
 
 [Serialization/Hash.hpp](../../../../include/Serialization/Hash.hpp) implements the
 five scalar templates in the XP2 namespace. The [function records](../../../functions/serialization_hash.tsv)
-map 200 entries to these templates. The other 50 entries in [addresses.tsv](addresses.tsv)
+map 212 entries to these templates. The other 38 scalar entries in [addresses.tsv](addresses.tsv)
 have existing, separately tagged simulator adapters marked with a dash.
 
 Run `python3 -B tools/hash_assembly.py` to verify the indexes and emit normalized
@@ -10,7 +10,7 @@ GNU listings and full signatures under `target/templates/serialization/hash`.
 After review, `--write` regenerates both indexes. The inline assembly audit
 also checks them. Each digest covers the concrete symbols and addresses plus
 the normalized instructions, including conditional branches and PLT calls.
-Only the row type and relocation of code addresses vary within each operation.
+Only the row type, corresponding getter and relocation of code addresses vary within each operation.
 The audit checks row and collection member ownership against the DWARF index.
 
 ## Native evidence
@@ -20,9 +20,9 @@ reader identify these declarations in `Serialization_Helpers.h`.
 
 | Operation | Example | Line | Shared template entries | Existing adapters |
 | --- | --- | ---: | ---: | ---: |
-| IndexToHash | 0x1fe7d20 | 216 | 49 | 15 |
-| WriteIndexToHash | 0x1fe1fa0 | 241 | 51 | 13 |
-| HashToIndex | 0x1fe81f0 | 254 | 50 | 21 |
+| IndexToHash | 0x1fe7d20 | 216 | 53 | 11 |
+| WriteIndexToHash | 0x1fe1fa0 | 241 | 55 | 9 |
+| HashToIndex | 0x1fe81f0 | 254 | 54 | 17 |
 | ReadHashToIndex | 0x1fe2010 | 293 | 28 | 0 |
 | ReadHashToIndexVersioned | 0x200e180 | 440 | 22 | 1 |
 
@@ -39,6 +39,24 @@ reader identify these declarations in `Serialization_Helpers.h`.
   2 and fallback -1. The signed comparison skips the read below threshold
   and returns the supplied fallback. At or above threshold the native body
   reads the hash and calls HashToIndex directly.
+
+## Production enum streams
+
+Eight more entries in the indexes are ordinary overloads with individual RVA
+markers and [function records](../../../functions/definition_streams.tsv).
+DWARF places the District, Unit, Building and Project pairs at lines 444, 445,
+447 and 465 of `Serialization_Helpers.cpp`. Each writer loads its four-byte
+enum before resolving the repository and calling WriteIndexToHash. Each reader
+reads the unsigned hash first, resolves the corresponding collection, then
+stores the result of HashToIndex. Both return the original stream by reference.
+The verifier checks the concrete stream signatures, enum widths and called
+getters and includes the full normalized instructions in both digests.
+
+The simulator also supplies production rules as borrowed arrays of hashes.
+Its ProductionHashes view treats array positions as collection indices,
+resolves duplicates in array order and skips missing slots marked with all
+ones during hash lookup. These local rules share the scalar templates.
+They do not bind or replace the active repository.
 
 ## Checks and limits
 

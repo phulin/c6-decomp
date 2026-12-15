@@ -1,4 +1,5 @@
 #include "GameCore/City/BuildQueue.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "Serialization/BuildQueueStream.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -46,12 +47,12 @@ bool BuildQueue::Write(std::ostream& out, const BuildQueueNode& node, const Simu
     Simulation::MessageStream::Write(out, node.flags);
     switch (node.item.kind) {
     case Simulation::Kind::unit:
-        types.units.Write(out, node.GetUnitType());
+        Serialization::WriteIndexToHash(out, node.GetUnitType(), types.units);
         Simulation::CityOperations::Codec::WriteFormation(out, node.GetMilitaryFormationType());
         break;
-    case Simulation::Kind::building: types.buildings.Write(out, node.GetBuildingType()); break;
-    case Simulation::Kind::district: types.districts.Write(out, node.GetDistrictType()); break;
-    case Simulation::Kind::project: types.projects.Write(out, node.GetProjectType()); break;
+    case Simulation::Kind::building: Serialization::WriteIndexToHash(out, node.GetBuildingType(), types.buildings); break;
+    case Simulation::Kind::district: Serialization::WriteIndexToHash(out, node.GetDistrictType(), types.districts); break;
+    case Simulation::Kind::project: Serialization::WriteIndexToHash(out, node.GetProjectType(), types.projects); break;
     }
     Simulation::MessageStream::Write(out, node.modifiers);
     const auto* plot = types.map.GetPlot(node.plot);
@@ -67,12 +68,12 @@ bool BuildQueue::Read(std::istream& in, BuildQueueNode& node, const Simulation::
     Simulation::MessageStream::Read(in, node.flags);
     switch (node.item.kind) {
     case Simulation::Kind::unit:
-        node.item.index = types.units.Read(in);
+        node.item.index = Serialization::ReadHashToIndex(in, types.units);
         if (version >= 2) node.formation = Simulation::CityOperations::Codec::ReadFormation(in);
         break;
-    case Simulation::Kind::building: node.item.index = types.buildings.Read(in); break;
-    case Simulation::Kind::district: node.item.index = types.districts.Read(in); break;
-    case Simulation::Kind::project: node.item.index = types.projects.Read(in); break;
+    case Simulation::Kind::building: node.item.index = Serialization::ReadHashToIndex(in, types.buildings); break;
+    case Simulation::Kind::district: node.item.index = Serialization::ReadHashToIndex(in, types.districts); break;
+    case Simulation::Kind::project: node.item.index = Serialization::ReadHashToIndex(in, types.projects); break;
     }
     Simulation::MessageStream::Read(in, node.modifiers);
     node.raw_location = Simulation::read<Simulation::PlotCoord>(in);
@@ -89,17 +90,17 @@ bool BuildQueueNode::Write(std::ostream&) const { return true; }
 
 // Linux XP2 RVA 0x28217f0
 bool BuildQueueNode::ReadParameters(const Data::TypedVariantMap& fields, const Simulation::ProductionStream& types) {
-    const auto load = [&]<Simulation::Kind kind>(Simulation::Hash field, const Simulation::CityOperations::Types<kind>& catalog) {
+    const auto load = [&](Simulation::Hash field, Simulation::Kind kind, const Simulation::CityOperations::ProductionHashes& catalog) {
         const auto* entry = Utilities::FindVariant(fields, field);
         if (!entry) return;
         const auto value = static_cast<Simulation::Hash>(entry->AsInt());
         auto& slot = kind == item.kind ? item.index : other_types[static_cast<unsigned>(kind)];
-        slot = value < catalog.rows.size() || Simulation::IsHash(value) ? catalog.HashToIndex(value) : -1;
+        slot = value < catalog.rows.size() || Simulation::IsHash(value) ? Serialization::HashToIndex(value, catalog) : -1;
     };
-    load(0x8ec26d13, types.units);
-    load(0x5fae19ef, types.districts);
-    load(0xb5361112, types.buildings);
-    load(0xa803a54b, types.projects);
+    load(0x8ec26d13, Simulation::Kind::unit, types.units);
+    load(0x5fae19ef, Simulation::Kind::district, types.districts);
+    load(0xb5361112, Simulation::Kind::building, types.buildings);
+    load(0xa803a54b, Simulation::Kind::project, types.projects);
     if (const auto* value = Utilities::FindVariant(fields, 0x7ec3eadf)) formation = value->AsInt();
     return true;
 }
@@ -133,7 +134,7 @@ Id feature_index(std::span<const Hash> rows, Hash hash) {
 // Linux XP2 RVA 0x284c120
 std::ostream& ProductionStream::Write(std::ostream& out, const GameCore::City::BuildQueue::FeatureOverride& row) const {
     wire::Write(out, queue_version);
-    districts.Write(out, row.first);
+    Serialization::WriteIndexToHash(out, row.first, districts);
     const auto index = feature_index(features, static_cast<Hash>(row.second));
     return wire::Write(out, index == -1 ? UINT32_MAX : features[index]);
 }
@@ -141,7 +142,7 @@ std::ostream& ProductionStream::Write(std::ostream& out, const GameCore::City::B
 // Linux XP2 RVA 0x284c160
 std::istream& ProductionStream::Read(std::istream& in, GameCore::City::BuildQueue::FeatureOverride& row) const {
     read<Id>(in);
-    row.first = districts.Read(in);
+    row.first = Serialization::ReadHashToIndex(in, districts);
     row.second = feature_index(features, read<Hash>(in));
     return in;
 }
@@ -149,14 +150,14 @@ std::istream& ProductionStream::Read(std::istream& in, GameCore::City::BuildQueu
 // Linux XP2 RVA 0x284c1a0
 std::ostream& ProductionStream::Write(std::ostream& out, const DistrictBuildingModifier& row) const {
     wire::Write(out, queue_version);
-    districts.Write(out, row.district);
+    Serialization::WriteIndexToHash(out, row.district, districts);
     return wire::Write(out, row.percent);
 }
 
 // Linux XP2 RVA 0x284c1e0
 std::istream& ProductionStream::Read(std::istream& in, DistrictBuildingModifier& row) const {
     read<Id>(in);
-    row.district = districts.Read(in);
+    row.district = Serialization::ReadHashToIndex(in, districts);
     return wire::Read(in, row.percent);
 }
 
@@ -179,7 +180,7 @@ void read_array(std::istream& in, const Catalog& catalog, Rows& rows, Project pr
         const auto key = read<Hash>(in);
         Id index;
         if constexpr (std::is_same_v<Catalog, std::span<const Hash>>) index = feature_index(catalog, key);
-        else index = catalog.HashToIndex(key);
+        else index = Serialization::HashToIndex(key, catalog);
         const auto value = read<Value>(in);
         if (index < 0) continue;
         if constexpr (std::is_same_v<Project, std::identity>) rows[index] = value;
@@ -361,18 +362,18 @@ Hash GetCurrentProductionTypeHash(const GameCore::City::BuildQueue& q, const Pro
 
 // Linux XP2 RVA 0x285df80
 bool HasBeenPlaced(const GameCore::City::BuildQueue& q, Hash key, const ProductionStream& types) {
-    const auto building = types.buildings.HashToIndex(key);
+    const auto building = Serialization::HashToIndex(key, types.buildings);
     if (building != -1) return q.HasBuildingBeenPlaced(building);
-    const auto district = types.districts.HashToIndex(key);
+    const auto district = Serialization::HashToIndex(key, types.districts);
     return district != -1 && q.HasDistrictBeenPlaced(district);
 }
 
 // Linux XP2 RVA 0x285e000
 Id GetConstructionPlot(const GameCore::City::BuildQueue& q, Hash key, const ProductionStream& types) {
     if (!IsHash(key)) return q.GetConstructionPlot(static_cast<Id>(key));
-    const auto building = types.buildings.HashToIndex(key);
+    const auto building = Serialization::HashToIndex(key, types.buildings);
     if (building != -1) return q.GetConstructionPlot(building);
-    const auto district = types.districts.HashToIndex(key);
+    const auto district = Serialization::HashToIndex(key, types.districts);
     return district != -1 ? q.GetZoningPlot(district) : -1;
 }
 

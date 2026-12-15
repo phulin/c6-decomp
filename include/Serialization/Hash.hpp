@@ -10,7 +10,7 @@ namespace Serialization {
 // Linux XP2 template Serialization.HashToIndex
 template<class Collection>
 [[nodiscard]] std::int32_t HashToIndex(std::uint32_t hash, const Collection& definitions) {
-    const auto* row = definitions.Find(hash);
+    const auto row = definitions.Find(hash);
     return row ? static_cast<std::int32_t>(row->GetCollectionIndex()) : -1;
 }
 
@@ -76,6 +76,14 @@ OStream& operator<<(OStream&, const GameCore::DeforestationEffectTypes&);
 IStream& operator>>(IStream&, GameCore::DeforestationEffectTypes&);
 OStream& operator<<(OStream&, const GameCore::MinorCivBonusTypes&);
 IStream& operator>>(IStream&, GameCore::MinorCivBonusTypes&);
+OStream& operator<<(OStream&, const GameCore::BuildingTypes&);
+IStream& operator>>(IStream&, GameCore::BuildingTypes&);
+OStream& operator<<(OStream&, const GameCore::UnitTypes&);
+IStream& operator>>(IStream&, GameCore::UnitTypes&);
+OStream& operator<<(OStream&, const GameCore::DistrictTypes&);
+IStream& operator>>(IStream&, GameCore::DistrictTypes&);
+OStream& operator<<(OStream&, const GameCore::ProjectTypes&);
+IStream& operator>>(IStream&, GameCore::ProjectTypes&);
 OStream& operator<<(OStream&, const GameCore::AgendaTypes&);
 IStream& operator>>(IStream&, GameCore::AgendaTypes&);
 OStream& operator<<(OStream&, const GameCore::GovernmentTypes&);

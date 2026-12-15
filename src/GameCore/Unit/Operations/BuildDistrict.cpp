@@ -1,4 +1,5 @@
 #include "GameCore/Player/Districts/Production.hpp"
+#include "Serialization/Hash.hpp"
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -120,7 +121,7 @@ const BuildDistrict::ClassParameters* BuildDistrict::GetParameters(const ops::Pa
 }
 
 namespace {
-using DistrictCodec = Simulation::CityOperations::Types<Simulation::ProductionKind::district>;
+using DistrictCodec = Simulation::CityOperations::ProductionHashes;
 
 std::vector<Hash> district_hashes(const Simulation::DistrictConstruction::World& sites) {
     std::vector<Hash> hashes;
@@ -134,7 +135,7 @@ std::vector<Hash> district_hashes(const Simulation::DistrictConstruction::World&
 void BuildDistrict::ClassParameters::WriteStream(std::ostream& out) const {
     wire::Write(out, Id{1});
     wire::Write(out, modifiers);
-    DistrictCodec{district_hashes(sites)}.Write(out, district);
+    Serialization::WriteIndexToHash(out, district, DistrictCodec{district_hashes(sites)});
 }
 
 // Linux XP2 RVA 0x2d96980
@@ -142,7 +143,7 @@ void BuildDistrict::ClassParameters::ReadStream(std::istream& in) {
     Id version;
     wire::Read(in, version);
     wire::Read(in, modifiers);
-    district = DistrictCodec{district_hashes(sites)}.Read(in);
+    district = Serialization::ReadHashToIndex(in, DistrictCodec{district_hashes(sites)});
 }
 
 // Linux XP2 RVA 0x2d969c0

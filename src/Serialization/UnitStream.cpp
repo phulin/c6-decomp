@@ -165,7 +165,7 @@ void UnitStream::WriteCombat(std::ostream& out, const Unit& u, const Moving& m) 
         h.advanced_pillaging, h.plunder_percent, m.bypass_combat, h.no_reduction_for_damage,
         h.raid.capture_combat);
     const auto hashes = unit_hashes(grants);
-    CityOperations::Types<ProductionKind::unit>{hashes}.Write(out, h.captured_combat_unit_type);
+    Serialization::WriteIndexToHash(out, h.captured_combat_unit_type, CityOperations::ProductionHashes{hashes});
     put(out, h.bonus_attacks, h.raid.conduct, h.raid.bonus, h.reduction_percent, h.post_combat_heal,
         h.force_retreat, h.higher_visibility, h.each_visibility, h.per_adjacent_levy, h.per_ally,
         h.fuel_reduction, h.per_unused_move, h.raid.advanced, h.attack_district, h.ignore_district_penalty,
@@ -189,7 +189,7 @@ void UnitStream::ReadCombat(std::istream& in, Unit& u, Moving& m) const {
     versioned(in, version, 5, h.raid.capture_combat);
     if (version >= 5) {
         const auto hashes = unit_hashes(grants);
-        h.captured_combat_unit_type = CityOperations::Types<ProductionKind::unit>{hashes}.Read(in);
+        h.captured_combat_unit_type = Serialization::ReadHashToIndex(in, CityOperations::ProductionHashes{hashes});
     } else h.captured_combat_unit_type = -1;
     versioned(in, version, 8, h.bonus_attacks);
     versioned(in, version, 9, h.raid.conduct);
@@ -444,7 +444,7 @@ void UnitStream::ReadTrade(std::istream& in, GameCore::Unit::Trade& t) {
 void UnitStream::WriteArchaeology(std::ostream& out, const Unit& u) const {
     const auto& a = u.archaeology;
     put(out, Id{4}, a.home_city);
-    CityOperations::Types<ProductionKind::building>{types.buildings}.Write(out, a.home_building);
+    Serialization::WriteIndexToHash(out, a.home_building, CityOperations::ProductionHashes{types.buildings});
     put(out, a.artifact, a.work, a.can_extract_sea, a.choosing);
 }
 
@@ -453,7 +453,7 @@ void UnitStream::ReadArchaeology(std::istream& in, Unit& u) const {
     auto& a = u.archaeology;
     const auto version = take<Id>(in);
     get(in, a.home_city);
-    a.home_building = CityOperations::Types<ProductionKind::building>{types.buildings}.Read(in);
+    a.home_building = Serialization::ReadHashToIndex(in, CityOperations::ProductionHashes{types.buildings});
     get(in, a.artifact);
     if (version == 3) (void)take<Id>(in);
     versioned(in, version, 2, a.work, Id{-1});
@@ -508,7 +508,7 @@ void UnitStream::WriteEspionage(std::ostream& out, const Espionage& spy) const {
     Serialization::WriteIndexToHash(out, Hash(spy.m_eOperation), definitions);
     put(out, spy.end_turn, spy.destination, spy.establish_reduction, spy.escape_boost, spy.boost_all,
         spy.nerf_all_enemies, spy.visibility_reduction, spy.counterspy_entire_city, spy.adjacent_level_boost);
-    CityOperations::Types<ProductionKind::district>{types.districts}.Write(out, spy.escape_route);
+    Serialization::WriteIndexToHash(out, spy.escape_route, CityOperations::ProductionHashes{types.districts});
     put(out, spy.escaping, hash_of(types.technologies, spy.stolen_boost), spy.gold, spy.great_work);
 }
 
@@ -529,7 +529,7 @@ void UnitStream::ReadEspionage(std::istream& in, Espionage& spy) const {
     versioned(in, version, 2, spy.visibility_reduction);
     versioned(in, version, 2, spy.counterspy_entire_city);
     versioned(in, version, 7, spy.adjacent_level_boost);
-    spy.escape_route = version >= 4 ? CityOperations::Types<ProductionKind::district>{types.districts}.Read(in) : -1;
+    spy.escape_route = version >= 4 ? Serialization::ReadHashToIndex(in, CityOperations::ProductionHashes{types.districts}) : -1;
     versioned(in, version, 5, spy.escaping);
     spy.stolen_boost = version >= 2 ? index_of(types.technologies, take<Hash>(in)) : -1;
     versioned(in, version, 2, spy.gold);
@@ -647,7 +647,7 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
     const auto& ops = u.operations;
     put(out, Id{28}, u.id);
     const auto hashes = unit_hashes(grants);
-    CityOperations::Types<ProductionKind::unit>{hashes}.Write(out, u.type);
+    Serialization::WriteIndexToHash(out, u.type, CityOperations::ProductionHashes{hashes});
     put(out, u.ai_type, u.controller, u.goal, ops.location, u.direction, u.owner, m.original_owner,
         u.levied, u.unresolved_formation.value_or(m.formation.value_or(none)), u.military_formation,
         ops.automation, m.activity, u.health.damage, ops.fortify_turns, u.veteran.discount,
@@ -731,7 +731,7 @@ void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot,
 std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Moving& m) const {
     auto& ops = u.operations;
     const auto hashes = unit_hashes(grants);
-    u.type = CityOperations::Types<ProductionKind::unit>{hashes}.Read(in);
+    u.type = Serialization::ReadHashToIndex(in, CityOperations::ProductionHashes{hashes});
     const auto* def = u.GetDefinition(grants);
     get(in, u.ai_type, u.controller, u.goal, ops.location, u.direction);
     if (take<Id>(in) != u.owner) throw std::invalid_argument("unit owner differs from roster");

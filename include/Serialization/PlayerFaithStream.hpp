@@ -16,7 +16,7 @@ struct PlayerReligionStream {
     GameCore::Player::Religion& player;
     World::Religion& world;
     const GameCore::Game::Techs& techs;
-    CityOperations::Types<ProductionKind::district> districts{};
+    CityOperations::ProductionHashes districts{};
     std::span<const Hash> beliefs{}, individuals{}, promotion_classes{};
 
     std::ostream& WriteBelief(std::ostream&, Id) const;
