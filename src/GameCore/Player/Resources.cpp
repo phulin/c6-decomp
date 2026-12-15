@@ -1,5 +1,8 @@
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Player/Resources.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Techs.hpp"
@@ -8,6 +11,7 @@
 #include "GameCore/City/Founding.hpp"
 
 #include "GameCore/City/Power.hpp"
+#include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/RockBand.hpp"
 
@@ -431,14 +435,14 @@ void Resources::ChangeReservedResourceAmount(Simulation::Int id, Simulation::Int
 // Linux XP2 RVA 0x2b6d200
 Simulation::Int Resources::GetResourceStockpileCap(Simulation::Int id) const {
     if (!HasDefinition(id) || !consumption_[id]) return 0;
-    const Simulation::Int adjusted = economic_.AdjustForGameSpeed(Simulation::ToQ8(consumption_[id]->GetStockpileCap())) >> 8;
+    const Simulation::Int adjusted = Simulation::AdjustWholeForGameSpeed(economic_, consumption_[id]->GetStockpileCap());
     return Simulation::Add(adjusted, accounts_[id].cap_modifier);
 }
 
 // Linux XP2 RVA 0x2b71210
 void Resources::ChangeResourceStockpileCapModifier(Simulation::Int id, Simulation::Int delta) {
-    if (!Valid(id)) return;
-    const Simulation::Int adjusted = economic_.AdjustForGameSpeed(Simulation::ToQ8(delta)) >> 8;
+    if (!HasDefinition(id)) return;
+    const Simulation::Int adjusted = Simulation::AdjustWholeForGameSpeed(economic_, delta);
     accounts_[id].cap_modifier = Simulation::Add(accounts_[id].cap_modifier, adjusted);
 }
 
@@ -459,6 +463,9 @@ Simulation::Int Resources::GetResourceImportedExtracted(Simulation::Int id) cons
 
 // Linux XP2 RVA 0x2b6dae0
 void Resources::ChangeImportResourceExtracted(Simulation::Int id, Simulation::Int delta) {
+    if (id == -1) return;
+    if (player_ && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        id = Definitions::GetResourceDefinitions().FindIndex(unsigned(id));
     if (Valid(id)) accounts_[id].imported = Simulation::Add(accounts_[id].imported, delta);
 }
 
@@ -469,6 +476,9 @@ Simulation::Int Resources::GetFreeResourcesExtracted(Simulation::Int id) const {
 
 // Linux XP2 RVA 0x2b6db30
 void Resources::ChangeFreeResourcesExtracted(Simulation::Int id, Simulation::Int delta) {
+    if (id == -1) return;
+    if (player_ && Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        id = Definitions::GetResourceDefinitions().FindIndex(unsigned(id));
     if (Valid(id)) accounts_[id].free = Simulation::Add(accounts_[id].free, delta);
 }
 

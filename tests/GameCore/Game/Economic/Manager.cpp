@@ -1,4 +1,7 @@
 #include "ResearchFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "GameEffects/Effects/Economic.hpp"
 
@@ -497,17 +500,21 @@ void TestProducts() {
 
     GameEffects::Effects::CityGrantRandomResourceProduct effect{m};
     auto defn = std::make_shared<GameEffects::SimpleModifierDefinition>();
-    f.defs.resources[0].name = "RESOURCE_A";
-    f.defs.resources[1].name = "RESOURCE_A";
+    auto catalog = std::make_unique<Test::DefinitionContext>(f.game);
+    catalog->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& resources = const_cast<GameCore::Definition::ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    for (unsigned i : {0u, 1u}) {
+        auto row = std::make_unique<GameCore::Definition::Resource>();
+        row->SetResourceType("RESOURCE_A");
+        row->collection_index = i;
+        resources.push_back(std::move(row));
+    }
     defn->arguments = {{"ResourceType", "resource_a"}};
     check(effect.GetTypeName() == "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT" &&
           effect.Initialize(defn) && effect.resource == -1 && !effect.Apply(&first),
           "resource names are case sensitive");
     defn->arguments[0].value = "RESOURCE_A";
-    const GameEffects::ArgumentProcessor args(defn, {});
-    check(effect.GetDefinitionIndex(args, "missing", -7) == -7 &&
-          effect.GetDefinitionIndex(args, "ResourceType", -7) == 0 &&
-          effect.Initialize(defn) && effect.resource == 0 && !effect.Apply(nullptr) &&
+    check(effect.Initialize(defn) && effect.resource == 0 && !effect.Apply(nullptr) &&
           f.gameplay.calls == before + 3, "first matching resource and null city");
     m.product_resources[5] = 100;
     local.works.push_back({4, {{9}}});

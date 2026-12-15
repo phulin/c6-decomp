@@ -2,12 +2,12 @@
 
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
-#include "GameCore/Map/Improvement/Builder.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/TypeInfo.hpp"
-
-#include <iterator>
 
 namespace GameEffects::Effects {
 
@@ -16,20 +16,10 @@ std::string_view CityGrantRandomResourceProduct::GetTypeName() {
     return "EFFECT_CITY_GRANT_RANDOM_RESOURCE_PRODUCT";
 }
 
-// Linux XP2 RVA 0x20dfe20
-Simulation::Monopolies::Int CityGrantRandomResourceProduct::GetDefinitionIndex(const GameEffects::ArgumentProcessor& args,
-                                                        std::string_view key, Simulation::Monopolies::Int fallback) const {
-    std::string type;
-    if (!args.TryGetValue(key, type)) return fallback;
-    const auto& resources = manager.world->yields.defs.resources;
-    for (Simulation::Monopolies::Int i = 0; i < std::ssize(resources); ++i)
-        if (resources[i].name == type) return i;
-    return fallback;
-}
-
 // Linux XP2 RVA 0x235edf0
 bool CityGrantRandomResourceProduct::Initialize(const Simulation::Modifiers::Definition& definition) {
-    resource = GetDefinitionIndex(GameEffects::ArgumentProcessor(definition, context), "ResourceType", -1);
+    const ArgumentProcessor args(definition, context);
+    resource = int(args.GetDefinitionIndex("ResourceType", GameCore::Definitions::GetResourceDefinitions(), UINT32_MAX));
     return true;
 }
 

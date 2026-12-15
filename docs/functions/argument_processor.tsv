@@ -11,6 +11,7 @@ rva	implementation	test	status	limits
 0x20df410	GameEffects::ArgumentProcessor::GetDefinitionIndex (WMD)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20df860	GameEffects::ArgumentProcessor::GetDefinitionIndex (HeroClass)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20dfa60	GameEffects::ArgumentProcessor::GetDefinitionIndex (UnitAbility)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
+0x20dfe20	GameEffects::ArgumentProcessor::GetDefinitionIndex (Resource)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20e09b0	GameEffects::ArgumentProcessor::GetDefinitionIndex (UnitOperation)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.
 0x20e0c60	GameEffects::ArgumentProcessor::~ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp processor_lifetime	implemented	Deleting entry calls 0x20dd310 then operator delete. Exercised through a base unique_ptr.
 0x241f7b0	GameEffects::ArgumentProcessor::GetDefinitionIndex (DiplomaticVisibilitySource)	tests/GameEffects/ArgumentProcessor.cpp index_lookup	implemented	Supplied definition collection.

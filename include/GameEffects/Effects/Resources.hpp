@@ -74,18 +74,20 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x24375f0
-struct AdjustCityExtraAccumulateSpecificResource {
-    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x24375f0 0x25e9f80
+struct AdjustCityExtraAccumulateSpecificResource : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e9f80
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::ResourceTypes m_ResourceType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437610 0x25ea4e0
@@ -132,46 +134,52 @@ private:
     bool m_bEnable;
 };
 
-// Linux XP2 RVA 0x2437f60
-struct AdjustPlayerResourceAccumulationModifier {
-    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources& player) const;
-    bool Remove(GameCore::Player::Resources& player) const;
+// Linux XP2 RVA 0x2437f60 0x2602b60
+struct AdjustPlayerResourceAccumulationModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2602b60
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::ResourceTypes m_eResourceType;
+    int m_iDelta;
 };
 
-// Linux XP2 RVA 0x2437f80
-struct AdjustPlayerResourceStockpileCap {
-    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
-    bool Remove(GameCore::Player::Resources& player, const Simulation::ResourceEffects& effects = {}) const;
+// Linux XP2 RVA 0x2437f80 0x26030c0
+struct AdjustPlayerResourceStockpileCap : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26030c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::ResourceTypes m_eResource;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437e40
-struct AdjustPlayerFreeResourceImportExtraction {
-    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources& player) const;
-    bool Remove(GameCore::Player::Resources& player) const;
+// Linux XP2 RVA 0x2437e40 0x25ffad0
+struct AdjustPlayerFreeResourceImportExtraction : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ffad0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::ResourceTypes m_ResourceType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24320a0
@@ -305,33 +313,36 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2438ba0
-struct GrantPlayerFreeResourceExtracted {
-    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::Player::Resources&) const;
-    bool Remove(GameCore::Player::Resources&) const;
+// Linux XP2 RVA 0x2438ba0 0x261f520
+struct GrantPlayerFreeResourceExtracted : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x261f520
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::ResourceTypes m_ResourceType;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438b60
-struct GrantFreeResourceExtracted {
-    using Resolve = std::function<GameCore::Player::Resources&(Simulation::ResourceModifiers::Id)>;
-    Simulation::ResourceModifiers::Id amount = 0, resource = -1;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(const GameCore::City::Instance&, const Resolve&) const;
-    bool Remove(const GameCore::City::Instance&, const Resolve&) const;
+// Linux XP2 RVA 0x2438b60 0x261ea60
+struct GrantFreeResourceExtracted : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x261ea60
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::ResourceTypes m_ResourceType;
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

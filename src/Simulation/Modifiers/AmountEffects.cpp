@@ -354,6 +354,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulate>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityFreePower>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityFriendlyCombatBonus>(registry, game);
@@ -382,10 +383,13 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustNoGreatPersonPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOverallTourismReduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerPreventHarvestResource>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRandomEventsAvoided>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerResourceAccumulationModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerResourceStockpileCap>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure>(registry, game);
@@ -416,6 +420,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacyThirdPartyWarmonger>(registry, game);
     }
     RegisterEffect<GameEffects::Effects::DisableGrievanceDecay>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantFreeResourceExtracted>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantPlayerFreeResourceExtracted>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromDelegations>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromEmbassies>(registry, game);
 }

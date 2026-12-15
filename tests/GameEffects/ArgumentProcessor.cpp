@@ -269,6 +269,7 @@ void definition_lookups() {
     index_lookup(&RandomEvent::m_RandomEventType, &RandomEvent::m_CollectionIndex);
     index_lookup(&Religion::m_ReligionType, &Religion::m_CollectionIndex);
     index_lookup(&Resolution::type, &Resolution::id);
+    index_lookup(&Resource::name, &Resource::collection_index);
     index_lookup(&Route::type, &Route::collection_index);
     index_lookup(&Technology::type_name, &Technology::collection_index);
     index_lookup(&Terrain::name, &Terrain::collection_index);

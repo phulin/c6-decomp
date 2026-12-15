@@ -14,7 +14,6 @@ struct CityGrantRandomResourceProduct final : Simulation::Modifiers::ObjectEffec
     GameCore::Game::Economic::Manager& manager;
     Simulation::Monopolies::Int resource = -1;
     static std::string_view GetTypeName();
-    [[nodiscard]] Simulation::Monopolies::Int GetDefinitionIndex(const GameEffects::ArgumentProcessor&, std::string_view, Simulation::Monopolies::Int fallback) const;
     bool Initialize(const Simulation::Modifiers::Definition&) override;
     bool Apply(const Simulation::Modifiers::Object&) override;
     bool Apply(GameCore::City::Instance*);

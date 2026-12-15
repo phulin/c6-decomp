@@ -7,12 +7,12 @@ rva	implementation	test	status	limits
 0x2b6d030	GameCore::Player::Resources::GetAvailableResourceAmount	tests/GameCore/Player/Resources/Luxury.cpp:CheckQueries	implemented	-
 0x2b6d090	GameCore::Player::Resources::ChangeAccumulatedResourcesPerTurn	tests/GameCore/Player/Resources.cpp:Accounts	implemented	-
 0x2b6d0f0	GameCore::Player::Resources::GetAvailableResourceAmounts	tests/GameCore/Player/Resources.cpp:SparseAmounts	implemented	Resource indices are collection positions, including null slots.
-0x2b6d200	GameCore::Player::Resources::GetResourceStockpileCap	tests/GameCore/Player/Resources.cpp:Caps	implemented	-
+0x2b6d200	GameCore::Player::Resources::GetResourceStockpileCap	tests/GameCore/Player/Resources.cpp:Caps	implemented	Uses indexed consumption from the account and separately speed-scaled adjustments. See tests/GameEffects/Instance.cpp stockOwnerEffects.
 0x2b6d560	GameCore::Player::Resources::GetResourceImportedExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
 0x2b6d820	GameCore::Player::Resources::ChangeResourceAmount	tests/GameCore/Player/Resources.cpp:Lifecycle	implemented	Player-bound signal and reporting subscribers are external.
 0x2b6da40	GameCore::Player::Resources::ChangeFreeResources	tests/GameCore/Player/Resources.cpp:Lifecycle	implemented	-
-0x2b6dae0	GameCore::Player::Resources::ChangeImportResourceExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
-0x2b6db30	GameCore::Player::Resources::ChangeFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
+0x2b6dae0	GameCore::Player::Resources::ChangeImportResourceExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	Definition FindIndex for active catalogs. Standalone accounts use resolved indices. See tests/GameEffects/Effects/Resources.cpp imports.
+0x2b6db30	GameCore::Player::Resources::ChangeFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	Definition FindIndex resolves wildcard grant hashes and named indices. Standalone accounts use resolved indices. See tests/GameEffects/Effects/Resources.cpp grants.
 0x2b6db80	GameCore::Player::Resources::GetFreeResourcesExtracted	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
 0x2b6e2d0	GameCore::Player::Resources::DoTurnActivate	tests/GameCore/Player/Resources.cpp:Extraction, tests/GameCore/Game/NationalParks.cpp park_tourism	implemented	GNU 0x2b6e2e4..0x2b6e308 resolves NationalParks after luxury allocation and passes the resource owner ID. Initialized stock uses its game registry. Isolated accounts retain the callback fallback.
 0x2b6e310	GameCore::Player::Resources::IncrementAccumulatedResources	tests/GameCore/Player/Resources.cpp:TerrainAndDiversity	implemented	Caller supplies purchased plots, visible resources, improvement compatibility, district and owning-city views.
@@ -31,7 +31,7 @@ rva	implementation	test	status	limits
 0x2b71140	GameCore::Player::Resources::ChangeBannedResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
 0x2b71190	GameCore::Player::Resources::ChangeNoCapResource	tests/GameCore/Player/Resources/Luxury.cpp:CheckEvents	implemented	-
 0x2b711e0	GameCore::Player::Resources::ChangeExtraAccumulationModifier	tests/GameCore/Player/Resources.cpp:Extraction	implemented	-
-0x2b71210	GameCore::Player::Resources::ChangeResourceStockpileCapModifier	tests/GameCore/Player/Resources.cpp:Caps	implemented	-
+0x2b71210	GameCore::Player::Resources::ChangeResourceStockpileCapModifier	tests/GameCore/Player/Resources.cpp:Caps	implemented	Requires a present definition. Each signed adjustment scales independently. See tests/GameEffects/Effects/Resources.cpp caps.
 0x2b71e70	Simulation::Luxury::SortCities	tests/GameCore/Player/Resources/Luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.
 0x2b723a0	Simulation::Luxury::LowerSurplus	tests/GameCore/Player/Resources/Luxury.cpp:CheckRanking	implemented	-
 0x2b729d0	Simulation::Luxury::SortSupply	tests/GameCore/Player/Resources/Luxury.cpp:CheckHeapFallback	implemented	Synthetic partition and exhausted-budget tests. No native large-range comparison.

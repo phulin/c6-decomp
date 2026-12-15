@@ -22,7 +22,42 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : Test::CityProductionFixture {
+using Rule = GameCore::Definition::Resource_Consumption;
+
+void resourceRows(std::initializer_list<std::pair<const char*, std::optional<Rule>>> rows) {
+    using namespace GameCore::Definition;
+    auto& resources = const_cast<ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    auto& rules = const_cast<Resource_ConsumptionCollection&>(GameCore::Definitions::GetResource_ConsumptionDefinitions());
+    for (const auto& [name, rule] : rows) {
+        auto resource = std::make_unique<Resource>();
+        resource->SetResourceType(name);
+        resource->collection_index = resources.size();
+        resources.push_back(std::move(resource));
+    }
+    // Consumption order deliberately differs from resource order.
+    for (auto it = rows.end(); it != rows.begin();) {
+        const auto& [name, rule] = *--it;
+        if (!rule) continue;
+        auto consumption = std::make_unique<Rule>(*rule);
+        consumption->SetResourceType(name);
+        consumption->SetCollectionIndex(rules.size());
+        rules.push_back(std::move(consumption));
+    }
+}
+
+template<class Effect>
+GameEffects::ModifierEffectReference product(Test::PlayerAmountFixture& f, const char* amount, const char* type = nullptr) {
+    f.definition->arguments.clear();
+    if (amount) f.definition->arguments.push_back({"Amount", amount});
+    if (type) f.definition->arguments.push_back({"ResourceType", type});
+    GameEffects::Factories::EffectFactory<Effect> factory;
+    auto result = factory.Create(f.params);
+    check(result && result->SupportsRemove() && !result->Apply(f.owner, 0) && !result->Remove(f.owner, 0),
+          "resource factory requires a compatible subject");
+    return result;
+}
+
+struct Fixture : Test::PlayerAmountFixture {
     Fixture() {
         defs.resources = {{400, bonus, "bonus"}, {401, strategic, "strategic"}, {402, luxury, "luxury"},
                           {403, py::artifact_class, "artifact"}, {404, 99, "other"}};
@@ -176,22 +211,29 @@ void extraction() {
     auto& tile = f.place(1, 1, 2);
     auto common = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityExtraAccumulate>(f, "1");
     auto diversity = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity>(f, "2");
-    GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource specific;
+    resourceRows({{"RESOURCE_WHEAT", {}}, {"RESOURCE_IRON", mine}, {"RESOURCE_SILVER", Rule{false, 0, 2, 5}},
+                  {"RESOURCE_COAL", mine}, {"RESOURCE_OIL", mine}});
+    auto specific = product<GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource>(f, "3", "RESOURCE_IRON");
     GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier terrain;
     check(common->Apply(f.subject, 0) &&
           diversity->Apply(f.subject, 0) &&
-          specific.Initialize({.amount_q8 = 768, .resource_type = 1}) && specific.Apply(c) &&
+          specific->Apply(f.subject, 0) &&
           terrain.Initialize({.amount_q8 = 50 * 256, .terrain_type = 2}) && terrain.Apply(c),
           "install general, diversity, specific and terrain amounts");
     const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
-    GameCore::Player::Resources player{Economic{100}, {std::nullopt, mine, GameCore::Definition::Resource_Consumption{false, 0, 2, 5}, mine, mine}, defs};
-    GameEffects::Effects::AdjustPlayerResourceAccumulationModifier all, one;
-    check(all.Initialize({.amount_q8 = 256}) && all.Apply(player) &&
+    auto& player = f.resources;
+    player = GameCore::Player::Resources{Economic{100}, {std::nullopt, mine, Rule{false, 0, 2, 5}, mine, mine}, defs};
+    using Policy = GameEffects::Effects::AdjustPlayerResourceAccumulationModifier;
+    auto one = product<Policy>(f, "2", "RESOURCE_SILVER");
+    auto all = product<Policy>(f, "1");
+    auto& resources = const_cast<GameCore::Definition::ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    auto absent = std::move(resources.m_Definitions[3]);
+    check(all->Apply(f.recipient, 0) &&
           !player.GetExtraAccumulationModifier(0) && player.GetExtraAccumulationModifier(1) == 1 &&
           !player.GetExtraAccumulationModifier(2) && !player.GetExtraAccumulationModifier(3) &&
           player.GetExtraAccumulationModifier(4) == 1, "all filters null, missing and nonaccumulating rows");
-    check(one.Initialize({.amount_q8 = 512, .resource_type = 2}) && one.Apply(player) &&
-          player.GetExtraAccumulationModifier(2) == 2 && one.Remove(player) &&
+    check(one->Apply(f.recipient, 0) &&
+          player.GetExtraAccumulationModifier(2) == 2 && one->Remove(f.recipient, 0) &&
           !player.GetExtraAccumulationModifier(2), "specific row bypasses accumulation filter");
     ResourcePlot deposit{.visible_resource = 1, .compatible_improvement = true, .specific_bonus = 100};
     const ResourceCity view{.purchased_plots = {&deposit, 1}, .live = &c.GetResources()};
@@ -201,7 +243,7 @@ void extraction() {
     tile.pillaged = true;
     player.DoTurnActivate({&view, 1});
     check(player.GetResourceAccumulationPerTurn(1) == 11 * 256, "second activation uses updated diversity");
-    check(all.Remove(player) && common->Remove(f.subject, 0) && specific.Remove(c) && terrain.Remove(c) &&
+    check(all->Remove(f.recipient, 0) && common->Remove(f.subject, 0) && specific->Remove(f.subject, 0) && terrain.Remove(c) &&
           diversity->Remove(f.subject, 0) && !view.GetExtraAccumulationForStrategicDiversityModifier() &&
           !player.GetExtraAccumulationModifier(4), "undo all modifiers");
     player.DoTurnActivate({&view, 1});
@@ -213,27 +255,33 @@ void caps() {
     const GameCore::Definition::Resource defs[]{{}, {}, {}, {.present = false}, {}};
     GameCore::Player::Resources player{Economic{67}, {mine, GameCore::Definition::Resource_Consumption{false, 0, 0, 10},
         GameCore::Definition::Resource_Consumption{true, 0, 0, 0}, mine, std::nullopt}, defs};
-    ResourceEffects events{};
+    Test::PlayerAmountFixture f{nullptr, &player};
+    resourceRows({{"RESOURCE_IRON", mine}, {"RESOURCE_COAL", Rule{false, 0, 0, 10}},
+                  {"RESOURCE_OIL", Rule{true, 0, 0, 0}}, {"RESOURCE_NITER", mine}, {"RESOURCE_WHEAT", {}}});
     std::vector<std::array<Id, 3>> reports;
-    events.report_change = [&](Id type) {
+    f.upkeep.resource_effects.report_change = [&](Id type) {
         reports.push_back({type, player.GetResourceStockpileCap(0), player.GetResourceStockpileCap(1)});
     };
-    GameEffects::Effects::AdjustPlayerResourceStockpileCap cap;
-    check(cap.Initialize({.amount_q8 = 255}) && !cap.Apply(player, events) && !cap.Remove(player, events),
-          "zero amount rejects both paths");
-    for (Id type : {2, 3, 4}) {
-        check(cap.Initialize({.amount_q8 = 512, .resource_type = type}) &&
-              cap.Apply(player, events) && cap.Remove(player, events), "unavailable cap succeeds without reporting");
-    }
+    using Cap = GameEffects::Effects::AdjustPlayerResourceStockpileCap;
+    auto zero = product<Cap>(f, "0.99609375");
+    check(!zero->Apply(f.recipient, 0) && !zero->Remove(f.recipient, 0), "zero amount rejects both paths");
+    auto all = product<Cap>(f, "5");
+    auto coal = product<Cap>(f, "5", "RESOURCE_COAL");
+    auto oil = product<Cap>(f, "2", "RESOURCE_OIL");
+    auto missing = product<Cap>(f, "2", "RESOURCE_NITER");
+    auto wheat = product<Cap>(f, "2", "RESOURCE_WHEAT");
+    auto& resources = const_cast<GameCore::Definition::ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    auto absent = std::move(resources.m_Definitions[3]);
+    for (const auto& cap : {oil, missing, wheat})
+        check(cap->Apply(f.recipient, 0) && cap->Remove(f.recipient, 0), "unavailable cap succeeds without reporting");
     check(reports.empty() && !player.GetResourceStockpileCap(2), "empty and zero caps unchanged");
-    check(cap.Initialize({.amount_q8 = 5 * 256}) && cap.Apply(player, events) && cap.Remove(player, events) &&
-          cap.Initialize({.amount_q8 = 5 * 256, .resource_type = 1}) &&
-          cap.Apply(player, events) && cap.Remove(player, events), "all and specific modifiers");
+    check(all->Apply(f.recipient, 0) && all->Remove(f.recipient, 0) &&
+          coal->Apply(f.recipient, 0) && coal->Remove(f.recipient, 0), "all and specific modifiers");
     check(reports == std::vector<std::array<Id, 3>>{{-1, 36, 9}, {-1, 32, 5}, {1, 32, 8}, {1, 32, 4}},
           "one post-update report per effect, each signed change scales separately");
-    GameCore::Player::Resources empty{Economic{100}, {}};
-    check(cap.Initialize({.amount_q8 = 256}) && cap.Apply(empty, events) && reports.size() == 5 &&
-          reports.back()[0] == -1, "empty all-resources path still reports");
+    resources.clear();
+    check(all->Apply(f.recipient, 0) && reports.size() == 5 && reports.back()[0] == -1,
+          "empty all-resources path still reports");
 }
 
 void imports() {
@@ -250,13 +298,18 @@ void imports() {
     check(imported.Initialize({.amount_q8 = 767, .resource_type = 1}) && imported.Apply(owner) &&
           player.GetAvailableResourceAmount(1) == 2 && imported.Remove(owner) &&
           !player.GetAvailableResourceAmount(1) && starts == 1, "import changes available luxury immediately");
-    GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction rate;
-    check(rate.Initialize({.amount_q8 = 513, .resource_type = 0}) && rate.Apply(player) &&
+    Test::PlayerAmountFixture live{nullptr, &player};
+    resourceRows({{"RESOURCE_IRON", mine}, {"RESOURCE_SILVER", {}}});
+    using Hattusa = GameEffects::Effects::AdjustPlayerFreeResourceImportExtraction;
+    auto rate = product<Hattusa>(live, "2", "RESOURCE_IRON");
+    auto missing = product<Hattusa>(live, "4");
+    check(missing->Apply(live.recipient, 0) && !player.GetResourceImportedExtracted(0) &&
+          missing->Remove(live.recipient, 0), "unspecified imported extraction skips the sentinel");
+    check(rate->Apply(live.recipient, 0) &&
           player.GetResourceImportedExtracted(0) == 2 && !player.GetAvailableResourceAmount(0), "deferred extraction");
     player.DoTurnActivate({});
-    check(rate.Remove(player) && !player.GetResourceImportedExtracted(0) && player.GetAvailableResourceAmount(0) == 2,
+    check(rate->Remove(live.recipient, 0) && !player.GetResourceImportedExtracted(0) && player.GetAvailableResourceAmount(0) == 2,
           "rate reversal preserves extracted stock");
-    Test::PlayerAmountFixture live{nullptr, &player};
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustPlayerFullAccessOneStrategic>(
         live, live.recipient, "Access", false, [&] { return player.IsFullAccessOneStrategic(); });
 }
@@ -339,26 +392,29 @@ void immediate_grants() {
 }
 
 void grants() {
-    Fixture f;
-    GameCore::Player::Resources player{Economic{100}, {mine, std::nullopt, GameCore::Definition::Resource_Consumption{false, 0, 1, 3}, mine}};
-    GameEffects::Effects::GrantPlayerFreeResourceExtracted all;
-    GameEffects::Effects::GrantFreeResourceExtracted city;
-    std::vector<Id> owners;
-    auto resolve = [&](Id owner) -> GameCore::Player::Resources& { owners.push_back(owner); return player; };
-    check(all.Initialize({.amount_q8 = 513}) && all.Apply(player) && player.GetFreeResourcesExtracted(0) == 2 &&
+    GameCore::Player::Resources player{Economic{100}, {mine, std::nullopt, Rule{false, 0, 1, 3}, mine}};
+    Test::PlayerAmountFixture f{nullptr, &player};
+    resourceRows({{"RESOURCE_OIL", mine}, {"RESOURCE_SILVER", {}}, {"RESOURCE_WHEAT", Rule{false, 0, 1, 3}},
+                  {"RESOURCE_COAL", mine}});
+    using Grant = GameEffects::Effects::GrantPlayerFreeResourceExtracted;
+    using CityGrant = GameEffects::Effects::GrantFreeResourceExtracted;
+    auto all = product<Grant>(f, "2.00390625");
+    auto city = product<CityGrant>(f, "1", "RESOURCE_OIL");
+    check(all->Apply(f.recipient, 0) && player.GetFreeResourcesExtracted(0) == 2 &&
           player.GetFreeResourcesExtracted(3) == 2 && !player.GetFreeResourcesExtracted(1) &&
           !player.GetFreeResourcesExtracted(2), "player grant filters by consumption");
-    check(city.Initialize({.amount_q8 = 256, .resource_type = 0}) && city.Apply(f.city, resolve) &&
-          player.GetFreeResourcesExtracted(0) == 3, "city grant stacks on the current owner");
+    check(city->Apply(f.subject, 0) && player.GetFreeResourcesExtracted(0) == 3,
+          "city grant stacks on the current owner");
     player.DoTurnActivate({});
-    check(city.Remove(f.city, resolve) && all.Remove(player) && !player.GetFreeResourcesExtracted(0) &&
+    check(city->Remove(f.subject, 0) && all->Remove(f.recipient, 0) && !player.GetFreeResourcesExtracted(0) &&
           player.GetAvailableResourceAmount(0) == 3 && player.GetAvailableResourceAmount(3) == 2,
           "both grant reversals preserve stock");
-    check(all.Initialize({.amount_q8 = 256, .resource_type = 1}) && all.Apply(player) &&
-          player.GetFreeResourcesExtracted(1) == 1 && all.Remove(player) &&
-          city.Initialize({.amount_q8 = 256}) && city.Apply(f.city, resolve) &&
-          player.GetFreeResourcesExtracted(3) == 1 && city.Remove(f.city, resolve) &&
-          owners == std::vector{0, 0, 0, 0}, "explicit player grants and owner-resolved city wildcard");
+    auto silver = product<Grant>(f, "1", "RESOURCE_SILVER");
+    auto cityAll = product<CityGrant>(f, "1");
+    check(silver->Apply(f.recipient, 0) && player.GetFreeResourcesExtracted(1) == 1 &&
+          silver->Remove(f.recipient, 0) && cityAll->Apply(f.subject, 0) &&
+          player.GetFreeResourcesExtracted(3) == 1 && cityAll->Remove(f.subject, 0) &&
+          !player.GetFreeResourcesExtracted(3), "explicit player grants and owner-resolved city wildcard");
 }
 
 } // namespace
@@ -380,28 +436,16 @@ int main() {
     }
 }
 
-// XP2 test 0x25e9f80 AdjustCityExtraAccumulateSpecificResource::AdjustCityExtraAccumulateSpecificResource
-
 // XP2 test 0x25f1ae0 AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier
 
 // XP2 test 0x25fbef0 AdjustPlayerBanResource::AdjustPlayerBanResource
 
 // XP2 test 0x2495700 AdjustPlayerFreeResourceImport::AdjustPlayerFreeResourceImport
 
-// XP2 test 0x25ffad0 AdjustPlayerFreeResourceImportExtraction::AdjustPlayerFreeResourceImportExtraction
-
 // XP2 test 0x2601050 AdjustPlayerNoCapResource::AdjustPlayerNoCapResource
-
-// XP2 test 0x2602b60 AdjustPlayerResourceAccumulationModifier::AdjustPlayerResourceAccumulationModifier
-
-// XP2 test 0x26030c0 AdjustPlayerResourceStockpileCap::AdjustPlayerResourceStockpileCap
-
-// XP2 test 0x261ea60 GrantFreeResourceExtracted::GrantFreeResourceExtracted
 
 // XP2 test 0x24e6590 GrantFreeResourceFromUnitPlot::GrantFreeResourceFromUnitPlot
 
 // XP2 test 0x24e6af0 GrantFreeResourceInCity::GrantFreeResourceInCity
 
 // XP2 test 0x24e7050 GrantFreeResourceVisibility::GrantFreeResourceVisibility
-
-// XP2 test 0x261f520 GrantPlayerFreeResourceExtracted::GrantPlayerFreeResourceExtracted

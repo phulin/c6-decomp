@@ -96,6 +96,27 @@ void stockOwnerEffects(sqlite3* db) {
         INSERT INTO ModifierArguments VALUES ('COTHON_NAVAL_UNIT_PRODUCTION','Domain','DOMAIN_SEA','ARGTYPE_IDENTITY',NULL,NULL),
                                              ('COTHON_NAVAL_UNIT_PRODUCTION','Amount','50','ARGTYPE_IDENTITY',NULL,NULL),
                                              ('EDUCATOR_FASTER_SPACE_RACE_PRODUCTION','Amount','30','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO Types VALUES ('MODIFIER_PLAYER_ADJUST_RESOURCE_STOCKPILE_CAP', -1665003242),
+                                 ('EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP', -1855206409),
+                                 ('MODIFIER_PLAYER_ADJUST_RESOURCE_ACCUMULATION_MODIFIER', -1564656789),
+                                 ('EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER', 620217864);
+        INSERT INTO DynamicModifiers VALUES ('MODIFIER_PLAYER_ADJUST_RESOURCE_STOCKPILE_CAP',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP'),
+                                            ('MODIFIER_PLAYER_ADJUST_RESOURCE_ACCUMULATION_MODIFIER',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER');
+        INSERT INTO Modifiers VALUES ('BARRACKS_ADJUST_RESOURCE_STOCKPILE_CAP',
+                      'MODIFIER_PLAYER_ADJUST_RESOURCE_STOCKPILE_CAP',0,0,0,0,NULL,NULL,NULL,NULL),
+                     ('EQUESTRIAN_ORDERS_ADDITIONAL_IRON_EXTRACTION',
+                      'MODIFIER_PLAYER_ADJUST_RESOURCE_ACCUMULATION_MODIFIER',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES ('BARRACKS_ADJUST_RESOURCE_STOCKPILE_CAP',
+                                              'Amount','10','ARGTYPE_IDENTITY',NULL,NULL),
+                                             ('EQUESTRIAN_ORDERS_ADDITIONAL_IRON_EXTRACTION',
+                                              'ResourceType','RESOURCE_IRON','ARGTYPE_IDENTITY',NULL,NULL),
+                                             ('EQUESTRIAN_ORDERS_ADDITIONAL_IRON_EXTRACTION',
+                                              'Amount','1','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO BuildingModifiers VALUES ('BUILDING_BARRACKS','BARRACKS_ADJUST_RESOURCE_STOCKPILE_CAP');
+        CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
+        INSERT INTO PolicyModifiers VALUES ('POLICY_EQUESTRIAN_ORDERS','EQUESTRIAN_ORDERS_ADDITIONAL_IRON_EXTRACTION');
     )", nullptr, nullptr, nullptr), "stock owner effect rows");
     auto fixture = std::make_unique<Simulation::Test::PlayerAmountFixture>();
     fixture->catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db);
@@ -186,6 +207,47 @@ void stockOwnerEffects(sqlite3* db) {
     harvest.modifier.reset();
     check(!fixture->resources.IsPreventHarvestResource() && player->GetOwnedModifiers().empty(),
           "last release lifts the harvest ban");
+
+    using namespace GameCore::Definition;
+    auto& resources = const_cast<ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    auto& rules = const_cast<Resource_ConsumptionCollection&>(GameCore::Definitions::GetResource_ConsumptionDefinitions());
+    const Resource_Consumption mine{true, 0, 2, 50};
+    auto& stock = fixture->resources;
+    stock = GameCore::Player::Resources{Simulation::Economic{100}, {mine, std::nullopt, mine}};
+    for (const auto* name : {"RESOURCE_COAL", "RESOURCE_WHEAT", "RESOURCE_IRON"}) {
+        auto row = std::make_unique<Resource>();
+        row->SetResourceType(name);
+        row->collection_index = resources.size();
+        resources.push_back(std::move(row));
+        if (std::string_view(name) == "RESOURCE_WHEAT") continue;
+        auto rule = std::make_unique<Resource_Consumption>(mine);
+        rule->SetResourceType(name);
+        rule->SetCollectionIndex(rules.size());
+        rules.push_back(std::move(rule));
+    }
+    auto& utility = game.GetDatabaseUtility();
+    const auto buildings = utility.GetModifierDefinitions(utility.GetBuildingModifiersSql(), "BUILDING_BARRACKS");
+    const auto policies = utility.GetModifierDefinitions(utility.GetPolicyModifiersSql(), "POLICY_EQUESTRIAN_ORDERS");
+    check(buildings.size() == 1 && policies.size() == 1, "Barracks and Equestrian Orders catalog links");
+    std::vector<int> reports;
+    fixture->upkeep.resource_effects.report_change = [&](int resource) { reports.push_back(resource); };
+    auto barracks = system.AttachModifier(city, buildings.front()->GetId(), true);
+    auto policy = system.AttachModifier(player, policies.front()->GetId(), true);
+    check(!barracks.code && barracks.modifier && !policy.code && policy.modifier &&
+          stock.GetResourceStockpileCaps() == std::vector{60, 0, 60} && reports == std::vector{-1} &&
+          stock.GetExtraAccumulationModifier(2) == 1 && !stock.GetExtraAccumulationModifier(0),
+          "Barracks adds ten to eligible caps via its city and Equestrian Orders adds one to Iron");
+    system.ClearModifier(barracks.modifier);
+    system.ClearModifier(policy.modifier);
+    check(stock.GetResourceStockpileCap(2) == 60 && stock.GetExtraAccumulationModifier(2) == 1,
+          "retained products preserve cap and extraction");
+    policy.modifier.reset();
+    check(stock.GetResourceStockpileCap(2) == 60 && !stock.GetExtraAccumulationModifier(2),
+          "policy removal only reverses Iron extraction");
+    barracks.modifier.reset();
+    check(stock.GetResourceStockpileCaps() == std::vector{50, 0, 50} && reports == std::vector{-1, -1},
+          "last Barracks release restores eligible caps and reports once");
+    fixture->upkeep.resource_effects.report_change = {};
 }
 
 void catalog() {
