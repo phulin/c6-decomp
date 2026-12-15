@@ -520,6 +520,17 @@ Simulation::FoundCity::Id Placement::GetNumTiles() const {
     return row ? row->GetTiles() : 0;
 }
 
+// Linux XP2 RVA 0x2428560
+void Instance::ChangeGreatPersonPointBonusPercent(int delta) {
+    MarkEdited(&great_person_bonus_percent);
+    great_person_bonus_percent = Simulation::FoundCity::add(great_person_bonus_percent, delta);
+}
+
+// Linux XP2 RVA 0x2b146b0
+int Instance::GetGreatPersonPointBonusPercent() const {
+    return great_person_bonus_percent;
+}
+
 // Linux XP2 RVA 0x28bdec0
 void Instance::ChangeHousingFromStartingEraModifier(Simulation::FoundCity::Id delta) {
     auto& amount = growth.housing.starting_era;

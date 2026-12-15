@@ -94,8 +94,8 @@ struct Fixture : Test::ConstructionFixture {
         d->native->ChangeExtraEntertainment(9);
         d->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(0), GameCore::FixedPoint::FromRaw(257));
         d->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(1), GameCore::FixedPoint::FromRaw(-1));
-        d->person_multiplier = 11;
-        d->person_adjuster = -4;
+        d->native->ChangeGreatPersonPointMultiplier(GameCore::FixedPoint(11));
+        d->native->ChangeGreatPersonPointAdjuster(GameCore::FixedPoint(-4));
         d->native->ChangeAirSlotsModifier(2);
         d->native->ChangeWithinOneHexEspionageDefenseBonus(3);
         d->marked_for_delete = true;
@@ -217,7 +217,7 @@ void district_archive() {
           instance.GetAdjacencyYieldModifier(Yield(2)) == 10 && d->yields->mirrors.at(0).count == 7 &&
           appeal.yield == 2 && appeal.minimum == -1 && appeal.amount == 17 &&
           instance.PointChanges().at(0).GetRaw() == -513 && instance.PointChanges().at(1).GetRaw() == 257 &&
-          d->person_multiplier == 11 && d->person_adjuster == -4 && instance.GetTourismChange() == 20 &&
+          d->native->GetGreatPersonPointMultiplier() == 11 && d->native->GetGreatPersonPointAdjuster() == -4 && instance.GetTourismChange() == 20 &&
           instance.GetExtraRegionalRange() == 3 && instance.GetExtraRegionalEntertainment() == -2 &&
           instance.GetExtraEntertainment() == 9 && instance.GetExtraRegionalYield(Yield(4)) == -8 &&
           instance.GetTourismAdjacencyYieldModifier(Yield(5)) == 39 && instance.GetAirSlotsModifier() == 2 &&
@@ -279,8 +279,8 @@ void instance() {
           work.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(5)) == 39 && work.yields->mirrors.at(0).count == 3 &&
           work.native->GetTourismChange() == -20 && work.native->GetExtraRegionalRange() == 3 && work.native->GetExtraRegionalEntertainment() == -2 &&
           work.native->GetExtraEntertainment() == 9 && work.native->PointChanges()[0].GetRaw() == 257 &&
-          work.native->PointChanges()[1].GetRaw() == -1 && work.person_multiplier == 11 &&
-          work.person_adjuster == -4 && work.native->GetAirSlotsModifier() == 2 && work.native->GetWithinOneHexEspionageDefenseBonus() == 3,
+          work.native->PointChanges()[1].GetRaw() == -1 && work.native->GetGreatPersonPointMultiplier() == 11 &&
+          work.native->GetGreatPersonPointAdjuster() == -4 && work.native->GetAirSlotsModifier() == 2 && work.native->GetWithinOneHexEspionageDefenseBonus() == 3,
           "yield, person and district modifiers");
     check(work.GetDynamicProperties().at(505).AsInt() == -17 && !work.marked_for_delete &&
           work.yields->appeal.empty(), "property map and omitted transient fields");
@@ -322,8 +322,8 @@ void instance_versions() {
               d.native->GetExtraRegionalEntertainment() == (v >= 2 ? 4 : 0) && d.native->GetExtraEntertainment() == (v >= 10 ? 10 : 0) &&
               d.native->GetExtraRegionalYield(GameCore::YieldTypes(0)) == (v >= 2 ? 12 : 0) && d.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(0)) == (v >= 14 ? 14 : 0) &&
               d.native->GetTourismChange() == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
-              d.native->PointChanges()[1].GetRaw() == (v >= 5 ? -515 : 0) && d.person_multiplier == (v >= 11 ? 11 : 0) &&
-              d.person_adjuster == (v >= 12 ? -12 : 0) && d.native->GetAirSlotsModifier() == (v >= 6 ? -6 : 0) &&
+              d.native->PointChanges()[1].GetRaw() == (v >= 5 ? -515 : 0) && d.native->GetGreatPersonPointMultiplier() == (v >= 11 ? 11 : 0) &&
+              d.native->GetGreatPersonPointAdjuster() == (v >= 12 ? -12 : 0) && d.native->GetAirSlotsModifier() == (v >= 6 ? -6 : 0) &&
               d.native->GetWithinOneHexEspionageDefenseBonus() == (v >= 15 ? 15 : 0) && d.combat->besieged == (v >= 7) &&
               d.IsPillaged() == (v >= 13), "district instance version gates");
     }

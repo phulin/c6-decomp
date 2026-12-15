@@ -1139,7 +1139,6 @@ struct DistrictWork {
     std::optional<PlotCoord> location{}; // Legacy plot-only rows resolve through the map.
     DistrictYields* yields = nullptr;
     GameCore::District::Combat* defenses = nullptr;
-    std::int32_t person_multiplier = 0, person_adjuster = 0;
     GameCore::District::Instance* native = nullptr; // Owned by the stable placement.
 
     ::Data::TypedVariantMap properties{};

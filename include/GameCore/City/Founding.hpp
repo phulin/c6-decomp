@@ -430,6 +430,8 @@ public:
     void GetCityYields(std::vector<Simulation::GameAttribute>&) const;
     void GetCityBuildingYields(std::vector<Simulation::FoundCity::BuildingYieldRow>&) const;
     void GetCityBuildingPotentialYields(std::vector<Simulation::FoundCity::BuildingYieldRow>&, bool powered) const;
+    void ChangeGreatPersonPointBonusPercent(int delta);
+    int GetGreatPersonPointBonusPercent() const;
     void ChangeHousingFromStartingEraModifier(Simulation::FoundCity::Id delta);
     void ChangeAmenitiesFromStartingEra(Simulation::FoundCity::Id delta);
 

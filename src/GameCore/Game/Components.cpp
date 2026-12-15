@@ -558,7 +558,6 @@ const GameCore::Game::GreatPeople* GreatPeopleComponent::Get(const Game& game) {
     return component ? &component->people : nullptr;
 }
 
-// Linux XP2 RVA 0x29ce160
 GameCore::Game::GreatPeople* GreatPeopleComponent::Edit(Game& game) {
     auto* component = dynamic_cast<GreatPeopleComponent*>(game.EditComponentByIndex(game.great_people_index));
     return component ? &component->people : nullptr;

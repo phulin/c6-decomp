@@ -96,11 +96,8 @@ struct District {
     DistrictWork* instance = nullptr; // Live construction and point state, when bound.
 
     [[nodiscard]] Q8 GetGreatPersonPointChange(Int type) const;
-    void ChangeGreatPersonPointChange(Int type, Q8 delta);
     [[nodiscard]] Int GetGreatPersonPointMultiplier() const;
-    void ChangeGreatPersonPointMultiplier(Q8 delta);
     [[nodiscard]] Int GetGreatPersonPointAdjuster() const;
-    void ChangeGreatPersonPointAdjuster(Q8 delta);
 };
 
 struct HappinessBonus {
@@ -120,7 +117,6 @@ struct CityView {
     GameCore::City::Instance* record = nullptr; // Live bonus percent and happiness entries.
 
     [[nodiscard]] Int GetGreatPersonPointBonusPercent() const;
-    void ChangeGreatPersonPointBonusPercent(Int delta);
     [[nodiscard]] Q8 GetCityHappinessGreatPersonModifier(Happiness state, Int type) const;
 };
 
@@ -280,6 +276,7 @@ struct Timeline {
 namespace GameCore::Game {
 
 struct GreatPeople : Simulation::GreatPeople::Timeline {
+    static GreatPeople& Edit();
     void LoadIndividuals(const Simulation::GreatPeople::Individuals&, std::function<bool(Simulation::GreatPeople::Int)> has_birth_modifiers = {});
     // Class, individual and era definitions in collection order.
     std::vector<Simulation::GreatPeople::PersonClass> classes{};

@@ -65,6 +65,12 @@ public:
     ::FAutoArchive & GetAutoArchive();
     ~Instance();
     bool IsBarbarian() const;
+    void ChangeGreatPersonPointChange(GreatPersonClassTypes type, FixedPoint delta);
+    FixedPoint GetGreatPersonPointChange(GreatPersonClassTypes type) const;
+    void ChangeGreatPersonPointMultiplier(FixedPoint delta);
+    int GetGreatPersonPointMultiplier() const;
+    void ChangeGreatPersonPointAdjuster(FixedPoint delta);
+    int GetGreatPersonPointAdjuster() const;
     void SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue);
     int GetAirUnitCount() const;
     // DWARF: bool GetAirUnits(GameCore::District::Instance::ComponentIDArray & kUnitList) const;
@@ -88,8 +94,8 @@ private:
     ::FAutoVariable<eastl::vector<GameCore::District::AdjacencyBonusMirror>, GameCore::District::Instance> m_aYieldAdjacencyMirrors;  // 0x190
     ::FAutoVariable<eastl::vector<GameCore::District::AppealYieldChange>, GameCore::District::Instance> m_aAppealYieldChanges;  // 0x1c0
     ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges{"m_aGreatPersonPointChanges", m_syncArchive};  // 0x1f0
-    ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointMultiplier;  // 0x220
-    ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointAdder;  // 0x238
+    ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointMultiplier{"m_iGreatPersonPointMultiplier", m_syncArchive};  // 0x220
+    ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointAdder{"m_iGreatPersonPointAdder", m_syncArchive};  // 0x238
     ::FAutoVariable<int, GameCore::District::Instance> m_iTourismChange{"m_iTourismChange", m_syncArchive};  // 0x250
     ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalRange{"m_iExtraRegionalRange", m_syncArchive};  // 0x268
     ::FAutoVariable<int, GameCore::District::Instance> m_iExtraRegionalEntertainment{"m_iExtraRegionalEntertainment", m_syncArchive};  // 0x280

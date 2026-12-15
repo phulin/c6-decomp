@@ -135,8 +135,8 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
         Write(out, person_classes[i]);
         Write(out, points[i].GetRaw());
     }
-    Write(out, d.person_multiplier);
-    Write(out, d.person_adjuster);
+    Write(out, site.instance.GetGreatPersonPointMultiplier());
+    Write(out, site.instance.GetGreatPersonPointAdjuster());
     Write(out, site.instance.GetAirSlotsModifier());
     Write(out, site.instance.GetWithinOneHexEspionageDefenseBonus());
     Write(out, site.damage.besieged);
@@ -213,8 +213,8 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
                                                     GameCore::FixedPoint::FromRaw(take(in)));
         }
     }
-    if (version >= 11) Read(in, d.person_multiplier);
-    if (version >= 12) Read(in, d.person_adjuster);
+    if (version >= 11) Read(in, site.instance.StreamValue(site.instance.m_iGreatPersonPointMultiplier));
+    if (version >= 12) Read(in, site.instance.StreamValue(site.instance.m_iGreatPersonPointAdder));
     if (version >= 6) Read(in, site.instance.StreamValue(site.instance.m_iAirSlotsModifier));
     if (version >= 15) Read(in, site.instance.StreamValue(site.instance.m_iWithinOneHexEspionageDefenseBonus));
     if (version >= 7) Read(in, site.damage.besieged);
@@ -638,8 +638,8 @@ FAutoArchive* DistrictStream::LoadArchive(GameCore::Player::Districts& roster, G
     read_list(in, site.yields.appeal, [&](auto& row) { stream.ReadAppeal(in, row); });
     read_list(in, instance.StreamValue(instance.m_aGreatPersonPointChanges),
               [&](auto& value) { value = GameCore::FixedPoint::FromRaw(take(in)); });
-    Read(in, d.person_multiplier);
-    Read(in, d.person_adjuster);
+    Read(in, instance.StreamValue(instance.m_iGreatPersonPointMultiplier));
+    Read(in, instance.StreamValue(instance.m_iGreatPersonPointAdder));
     Read(in, instance.StreamValue(instance.m_iTourismChange));
     Read(in, instance.StreamValue(instance.m_iExtraRegionalRange));
     Read(in, instance.StreamValue(instance.m_iExtraRegionalEntertainment));

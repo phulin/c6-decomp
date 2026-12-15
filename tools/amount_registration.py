@@ -95,6 +95,9 @@ def check_registrations(native):
         "AdjustDistrictYieldModifier", "AdjustPlayerYieldChange", "AdjustPlotYield",
         "GrantCityYieldUnitCreated",
         "AdjustUnitProperty", "AssignUnitProperty", "GrantFreeUnitByDomain", "GrantPlayerYieldUnitCost", "UnitTeleport",
+        "AdjustGreatPersonGuarantee", "AdjustGreatPersonPatronageDiscountPercent", "AdjustGreatPersonPointPercent",
+        "AdjustGreatPersonPoints", "AdjustGreatPersonPointsRefundPercent", "AdjustCityGreatPersonPointsModifier",
+        "AdjustDistrictGreatPersonPoints", "AdjustNoGreatPersonPoints",
     })
     # Agenda initialization and application are still pending.
     products.update(n for n in order if n.startswith("Diplomacy") and not n.startswith("DiplomacyAgenda"))

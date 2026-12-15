@@ -140,6 +140,8 @@ int Instance::GetTourismAdjacencyYieldModifier(GameCore::YieldTypes yield) const
 }
 
 void Instance::ResetModifiers() {
+    m_iGreatPersonPointMultiplier.m_value = 0;
+    m_iGreatPersonPointAdder.m_value = 0;
     m_iAirSlotsModifier.m_value = 0;
     m_iExtraEntertainment.m_value = 0;
     m_iExtraRegionalEntertainment.m_value = 0;
@@ -246,7 +248,6 @@ void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classe
     }
     if (native) native->ResetYieldLists(yield_count);
     if (native) native->ResetPointChanges(person_classes);
-    person_multiplier = person_adjuster = 0;
     if (combat) {
         combat->besieged = false;
         combat->city_center = false;

@@ -3,15 +3,15 @@ rva	implementation	test	status	limits
 0x205b740	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatPersonIndividual>::size	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Includes null definition slots.
 0x20a10a0	GameCore::Player::GreatPeoplePoints::GetPointsEarnedThisTurn	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
 0x24220a0	GameCore::Player::GreatPeoplePoints::ChangeYieldModifierPerEarnedGreatPerson	tests/GameCore/Game/GreatPeople.cpp yields	implemented	-
-0x2428560	Simulation::GreatPeople::CityView::ChangeGreatPersonPointBonusPercent	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2428860	Simulation::GreatPeople::District::ChangeGreatPersonPointMultiplier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x24288a0	Simulation::GreatPeople::District::ChangeGreatPersonPointAdjuster	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2428560	GameCore::City::Instance::ChangeGreatPersonPointBonusPercent	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
+0x2428860	GameCore::District::Instance::ChangeGreatPersonPointMultiplier	tests/GameCore/District/State.cpp district_archive	implemented	-
+0x24288a0	GameCore::District::Instance::ChangeGreatPersonPointAdjuster	tests/GameCore/District/State.cpp district_archive	implemented	-
 0x26adcb0	GameCore::Game::GreatPeople::GetLastEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Era definition order
 0x26add40	GameCore::Game::GreatPeople::GetNextEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era indexes
 0x26ade70	Simulation::GreatPeople::GetMaxEra	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Resolved era indexes, ties return first
 0x2897f00	Simulation::GreatPeople::CityView::GetCityHappinessGreatPersonModifier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x291f320	Simulation::GreatPeople::District::ChangeGreatPersonPointChange	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x291f370	Simulation::GreatPeople::District::GetGreatPersonPointChange	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x291f320	GameCore::District::Instance::ChangeGreatPersonPointChange	tests/GameCore/District/State.cpp district_archive	implemented	-
+0x291f370	GameCore::District::Instance::GetGreatPersonPointChange	tests/GameCore/District/State.cpp district_archive	implemented	-
 0x29ce2b0	Simulation::PlotYield::TimelineEntry::IsValid	tests/GameCore/Game/GreatPeople.cpp eligibility	implemented	-
 0x29ce530	Simulation::GreatPeople::Timeline::Timeline	tests/GameCore/Game/GreatPeople.cpp catalog	implemented	Game timeline, handles and packed archive ID. Archive synchronization is external.
 0x29ce8c0	GameCore::Game::GreatPeople::Initialize	tests/GameCore/Game/GreatPeople/Grants.cpp game_lifecycle, tests/GameCore/Game/Archaeology.cpp components_setup	implemented	Logging supplied. Resolved class definitions and signals.
@@ -84,7 +84,7 @@ rva	implementation	test	status	limits
 0x2b137e0	GameCore::Player::GreatPeoplePoints::SetGreatPersonClassNoPoints	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
 0x2b13940	GameCore::Player::GreatPeoplePoints::GetPlayer	tests/GameCore/Game/GreatPeople.cpp balances	implemented	Borrowed parent
 0x2b145d0	GameCore::Player::GreatPeoplePoints::EditPlayer	tests/GameCore/Game/GreatPeople/Grants.cpp lifecycle	implemented	Borrowed parent.
-0x2b14610	Simulation::GreatPeople::District::GetGreatPersonPointAdjuster	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2b14620	Simulation::GreatPeople::District::GetGreatPersonPointMultiplier	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
-0x2b146b0	Simulation::GreatPeople::CityView::GetGreatPersonPointBonusPercent	tests/GameCore/Game/GreatPeople.cpp generation	implemented	-
+0x2b14610	GameCore::District::Instance::GetGreatPersonPointAdjuster	tests/GameCore/District/State.cpp district_archive	implemented	-
+0x2b14620	GameCore::District::Instance::GetGreatPersonPointMultiplier	tests/GameCore/District/State.cpp district_archive	implemented	-
+0x2b146b0	GameCore::City::Instance::GetGreatPersonPointBonusPercent	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
 0x2be38b0	GameCore::Game::GreatPeople::AdjustForGameSpeed	tests/GameCore/Game/GreatPeople.cpp costs	implemented	Whole cost overload delegates to Economic

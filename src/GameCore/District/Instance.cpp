@@ -178,6 +178,40 @@ bool Instance::IsBarbarian() const {
     return builder.game.grants.game.IsBarbarian(work.GetOwner(builder.yields));
 }
 
+// Linux XP2 RVA 0x291f320
+void Instance::ChangeGreatPersonPointChange(GreatPersonClassTypes type, FixedPoint delta) {
+    const int index = static_cast<int>(type);
+    if (index < 0 || index >= static_cast<int>(PointChanges().size())) return;
+    m_aGreatPersonPointChanges.edit()[index] += delta;
+}
+
+// Linux XP2 RVA 0x291f370
+FixedPoint Instance::GetGreatPersonPointChange(GreatPersonClassTypes type) const {
+    const int index = static_cast<int>(type);
+    if (index < 0 || index >= static_cast<int>(PointChanges().size())) return FixedPoint(0);
+    return PointChanges()[index];
+}
+
+// Linux XP2 RVA 0x2428860
+void Instance::ChangeGreatPersonPointMultiplier(FixedPoint delta) {
+    m_iGreatPersonPointMultiplier.edit() = static_cast<int>(static_cast<unsigned>(m_iGreatPersonPointMultiplier.m_value) + delta.AsInt());
+}
+
+// Linux XP2 RVA 0x2b14620
+int Instance::GetGreatPersonPointMultiplier() const {
+    return m_iGreatPersonPointMultiplier.m_value;
+}
+
+// Linux XP2 RVA 0x24288a0
+void Instance::ChangeGreatPersonPointAdjuster(FixedPoint delta) {
+    m_iGreatPersonPointAdder.edit() = static_cast<int>(static_cast<unsigned>(m_iGreatPersonPointAdder.m_value) + delta.AsInt());
+}
+
+// Linux XP2 RVA 0x2b14610
+int Instance::GetGreatPersonPointAdjuster() const {
+    return m_iGreatPersonPointAdder.m_value;
+}
+
 // Linux XP2 RVA 0x291f2d0
 void Instance::SetGreatPersonPointChange(GameCore::GreatPersonClassTypes eClass, GameCore::FixedPoint xValue) {
     const int index = static_cast<int>(eClass);

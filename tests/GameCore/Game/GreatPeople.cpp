@@ -120,21 +120,16 @@ void generation() {
     game.building_rules = {{0, 0, 1}, {1, 0, 77}, {2, 0, 77}, {none, 0, 77}};
     District districts[]{{3, true, false, 1, {0, 35}}, {3, false}, {3, true, true}};
     auto& d = districts[0];
-    d.ChangeGreatPersonPointAdjuster(511);
-    d.ChangeGreatPersonPointMultiplier(51 * 256);
-    d.ChangeGreatPersonPointMultiplier(-1);
-    d.ChangeGreatPersonPointChange(0, 127);
-    d.ChangeGreatPersonPointChange(2, 99);
-    check(d.GetGreatPersonPointAdjuster() == 1 && d.GetGreatPersonPointMultiplier() == 50 &&
-          d.GetGreatPersonPointChange(0) == 127 && d.GetGreatPersonPointChange(-1) == 0,
-          "whole adjuster and multiplier, fractional class change");
+    d.adjuster = 1;
+    d.multiplier = 50;
+    d.changes[0] = 127;
     GameCore::City::Citizens citizens{{{}, {1, 1}}};
     GameCore::City::Buildings buildings{{{3}, {3, 0, true}, {}}};
     HappinessBonus happiness[]{{Happiness::Happy, 0, 3}, {Happiness::Happy, 0, -1},
                                {Happiness::Ecstatic, 0, 77}};
     std::vector<Q8> cache(2);
     CityView city{districts, &citizens, &buildings, 0, Happiness::Happy, happiness, &cache};
-    city.ChangeGreatPersonPointBonusPercent(33);
+    city.bonus_percent = 33;
     check(city.GetGreatPersonPointBonusPercent() == 33 &&
           city.GetCityHappinessGreatPersonModifier(Happiness::Happy, 0) == 512,
           "city percent and happiness");
@@ -178,7 +173,7 @@ void generation() {
     check(p.GetCachedPointsPerTurn(0) == 768, "no AI still adds happiness and player bonuses");
     d.pillaged = false;
     d.plot_index = none;
-    d.ChangeGreatPersonPointChange(1, -80);
+    d.changes[1] -= 80;
     p.DoTurn();
     check(p.GetPointsEarnedThisTurn(1) == -59 && p.GetPointsTotal(1) == 0,
           "negative city rate truncates toward zero, activation can spend points");

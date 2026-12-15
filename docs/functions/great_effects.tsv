@@ -2,22 +2,22 @@ rva	implementation	test	status	limits
 0x2346cf0	GameEffects::Effects::AdjustCityHappinessGreatPerson::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
 0x2346de0	GameEffects::Effects::AdjustCityHappinessGreatPerson::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
 0x2346e10	GameEffects::Effects::AdjustCityHappinessGreatPerson::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
-0x234cf90	GameEffects::Effects::AdjustGreatPersonGuarantee::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x234d040	GameEffects::Effects::AdjustGreatPersonGuarantee::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234cf90	GameEffects::Effects::AdjustGreatPersonGuarantee::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	GreatPersonClassType then EraType. Unknown or absent names resolve to -1.
+0x234d040	GameEffects::Effects::AdjustGreatPersonGuarantee::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Requires the active game GreatPeople component.
 0x234d080	GameEffects::Effects::AdjustGreatPersonGuarantee::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
 0x234d090	GameEffects::Effects::AdjustGreatPersonGuarantee::SupportsRemove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d0c0	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x234d180	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d1a0	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d1e0	GameEffects::Effects::AdjustGreatPersonPointPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x234d2a0	GameEffects::Effects::AdjustGreatPersonPointPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d2c0	GameEffects::Effects::AdjustGreatPersonPointPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d300	GameEffects::Effects::AdjustGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x234d3c0	GameEffects::Effects::AdjustGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d410	GameEffects::Effects::AdjustGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d480	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x234d500	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x234d520	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x234d0c0	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Whole signed Amount then YieldType with -1 fallback.
+0x234d180	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d1a0	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d1e0	GameEffects::Effects::AdjustGreatPersonPointPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Whole signed Amount then GreatPersonClassType with -1 fallback.
+0x234d2a0	GameEffects::Effects::AdjustGreatPersonPointPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d2c0	GameEffects::Effects::AdjustGreatPersonPointPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d300	GameEffects::Effects::AdjustGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	AsInt floors Amount before assignment back to FixedPoint. GreatPersonClassType defaults to -1. Optional stock check uses selected subjects outside requirement evaluation.
+0x234d3c0	GameEffects::Effects::AdjustGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects, dispatch and stock	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d410	GameEffects::Effects::AdjustGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects, dispatch and stock	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d480	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Signed Q8 Amount floors to whole percent, default zero.
+0x234d500	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
+0x234d520	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator. Returns false even after mutation.
 0x234e7c0	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234e840	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints receives Amount.
 0x234e860	GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	EditGreatPeoplePoints()->ChangeFreeGreatPersonPoints receives the 32-bit negation of Amount.
@@ -37,13 +37,21 @@ rva	implementation	test	status	limits
 0x236ac20	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Apply	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	Live owner and grant manager. Spawn and placement use the grant bindings.
 0x236ac80	GameEffects::Effects::GrantFreeGreatPersonClassInCity::Remove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
 0x236ac90	GameEffects::Effects::GrantFreeGreatPersonClassInCity::SupportsRemove	tests/GameCore/Game/GreatPeople/Grants.cpp city_grant	implemented	-
-0x23a2e50	GameEffects::Effects::AdjustCityGreatPersonPointsModifier::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
+0x23a2e50	GameEffects::Effects::AdjustCityGreatPersonPointsModifier::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Signed Q8 Amount floors to whole percent, default zero.
 0x23a2ed0	GameEffects::Effects::AdjustCityGreatPersonPointsModifier::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
 0x23a2ef0	GameEffects::Effects::AdjustCityGreatPersonPointsModifier::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
-0x23a4a30	GameEffects::Effects::AdjustDistrictGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Resolved argument processor values.
+0x23a4a30	GameEffects::Effects::AdjustDistrictGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	Multiplicative defaults false. Amount retains raw Q8. A resolved GreatPersonClassType takes priority.
 0x23a4b20	GameEffects::Effects::AdjustDistrictGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
 0x23a4ba0	GameEffects::Effects::AdjustDistrictGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	-
-0x23d22b0	GameEffects::Effects::AdjustNoGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Resolved argument processor values.
-0x23d2320	GameEffects::Effects::AdjustNoGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
-0x23d2340	GameEffects::Effects::AdjustNoGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	-
+0x23d22b0	GameEffects::Effects::AdjustNoGreatPersonPoints::Initialize	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	GreatPersonClassType defaults to -1, an ignored exclusion.
+0x23d2320	GameEffects::Effects::AdjustNoGreatPersonPoints::Apply	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator.
+0x23d2340	GameEffects::Effects::AdjustNoGreatPersonPoints::Remove	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	Missing player points component returns false in the simulator.
+0x248e040	GameEffects::Effects::AdjustGreatPersonGuarantee::AdjustGreatPersonGuarantee	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
+0x248e5a0	GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent::AdjustGreatPersonPatronageDiscountPercent	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
+0x248eb00	GameEffects::Effects::AdjustGreatPersonPointPercent::AdjustGreatPersonPointPercent	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
+0x248f090	GameEffects::Effects::AdjustGreatPersonPoints::AdjustGreatPersonPoints	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
+0x248f600	GameEffects::Effects::AdjustGreatPersonPointsRefundPercent::AdjustGreatPersonPointsRefundPercent	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
+0x2579cf0	GameEffects::Effects::AdjustCityGreatPersonPointsModifier::AdjustCityGreatPersonPointsModifier	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	CityEffect base and native member construction via EffectFactory.
+0x2581ed0	GameEffects::Effects::AdjustDistrictGreatPersonPoints::AdjustDistrictGreatPersonPoints	tests/GameEffects/Effects/GreatPeople.cpp cities	implemented	DistrictEffect base and native member construction via EffectFactory.
+0x25f9410	GameEffects::Effects::AdjustNoGreatPersonPoints::AdjustNoGreatPersonPoints	tests/GameEffects/Effects/GreatPeople.cpp player_effects	implemented	PlayerEffect base and native member construction via EffectFactory.
 0x2c29160	Simulation::RangedOperations::Actor::ChangeBonusPointsPerKillStrength	tests/GameCore/Unit/CombatModifiers.cpp kill_bonuses	implemented	Caller sizes the indexed counters.

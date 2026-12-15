@@ -192,6 +192,10 @@ void district_archive() {
     const auto fractional = GameCore::FixedPoint::FromRaw(-513);
     instance.SetGreatPersonPointChange(Class(-1), fractional);
     instance.SetGreatPersonPointChange(Class(3), fractional);
+    instance.ChangeGreatPersonPointChange(Class(-1), fractional);
+    instance.ChangeGreatPersonPointChange(Class(3), fractional);
+    check(instance.GetGreatPersonPointChange(Class(-1)).GetRaw() == 0 &&
+          instance.GetGreatPersonPointChange(Class(3)).GetRaw() == 0, "out-of-range point reads");
     check(!field.dirty && points.size() == 3 && !points[0].GetRaw() && !points[2].GetRaw(),
           "invalid classes do not edit the archive");
     instance.SetGreatPersonPointChange(Class(2), GameCore::FixedPoint(7));
@@ -200,6 +204,14 @@ void district_archive() {
     field.dirty = false;
     instance.SetGreatPersonPointChange(Class(2), fractional);
     check(field.dirty && &instance.GetAutoArchive() == &archive, "same value still requests an edit");
+    field.dirty = false;
+    instance.ChangeGreatPersonPointChange(Class(2), GameCore::FixedPoint::FromRaw(1));
+    check(field.dirty && instance.GetGreatPersonPointChange(Class(2)).GetRaw() == -512, "fractional class delta");
+    instance.ChangeGreatPersonPointAdjuster(GameCore::FixedPoint::FromRaw(511));
+    instance.ChangeGreatPersonPointMultiplier(GameCore::FixedPoint(51));
+    instance.ChangeGreatPersonPointMultiplier(GameCore::FixedPoint::FromRaw(-1));
+    check(instance.GetGreatPersonPointAdjuster() == 1 && instance.GetGreatPersonPointMultiplier() == 50,
+          "each district delta floors before addition");
 
     f.processor.players[0].valid = f.processor.players[1].valid = true;
     f.config.slots[1].level = Initialization::barbarian;
@@ -310,7 +322,8 @@ void reset() {
     d.native->ChangeExtraRegionalEntertainment(3);
     d.native->ChangeExtraRegionalRange(3);
     d.native->ChangeTourismChange(3);
-    d.person_multiplier = d.person_adjuster = 12;
+    d.native->ChangeGreatPersonPointMultiplier(GameCore::FixedPoint(12));
+    d.native->ChangeGreatPersonPointAdjuster(GameCore::FixedPoint(12));
     d.native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(0), GameCore::FixedPoint::FromRaw(12));
     d.Initialize(4, 2);
     check(d.GetID() == UINT32_MAX && d.GetCityID() == UINT32_MAX && d.GetType() == -1 &&
@@ -323,7 +336,8 @@ void reset() {
           d.native->YieldCount() == 4 && !y.GetYieldChange(1) && !y.GetBaseYieldChange(2) &&
           !y.GetAdjacencyYieldModifier(1) && !d.GetExtraRegionalYield(1) &&
           !d.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(1)), "selective reset");
-    check(d.native->PointChanges() == eastl::vector<GameCore::FixedPoint>(2) && !d.person_adjuster && !d.person_multiplier &&
+    check(d.native->PointChanges() == eastl::vector<GameCore::FixedPoint>(2) &&
+          !d.native->GetGreatPersonPointAdjuster() && !d.native->GetGreatPersonPointMultiplier() &&
           !d.native->GetAirSlotsModifier() && !d.native->GetWithinOneHexEspionageDefenseBonus() && !d.native->GetExtraRegionalRange() && !d.native->GetExtraEntertainment() &&
           !d.native->GetExtraRegionalEntertainment() && !d.native->GetTourismChange(), "reset modifier state");
 }

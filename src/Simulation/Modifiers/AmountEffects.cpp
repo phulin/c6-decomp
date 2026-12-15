@@ -121,6 +121,11 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostFirstTradingPostEachCiv>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostWonderEra>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGainsFounderBeliefMajorityReligion>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGreatPersonGuarantee>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGreatPersonPatronageDiscountPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGreatPersonPointPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGreatPersonPoints>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGreatPersonPointsRefundPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustHealCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustImprovementHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNoFreshWaterHousing>(registry, game);
@@ -247,6 +252,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityCanPurchaseDistricts>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityGoldFromCitizens>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityGreatPersonPointsModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityHousingPerDistrict>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionIgnoreCombat>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionIgnorePressure>(registry, game);
@@ -258,6 +264,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustDefenderStrengthModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDisableInfluence>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDisableSettling>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictGreatPersonPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustImprovementAmenity>(registry, game);
@@ -343,6 +350,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustModifiedFreePowerInCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNaturalWonderAmenity>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustNoGreatPersonPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);

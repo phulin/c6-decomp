@@ -1,5 +1,8 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
+#include "GameCore/Game/Culture.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -30,6 +33,14 @@ Timeline::Timeline() : archive_id(GameCore::Player::ComponentID{-1, 7, 0}.GetBit
 }
 
 namespace GameCore::Game {
+
+// Linux XP2 RVA 0x29ce160
+GreatPeople& GreatPeople::Edit() {
+    auto* registry = GetInstance().components;
+    auto* people = registry ? Simulation::Components::GreatPeopleComponent::Edit(*registry) : nullptr;
+    if (!people) throw std::logic_error("missing game great people component");
+    return *people;
+}
 
 void GreatPeople::LoadIndividuals(const Simulation::GreatPeople::Individuals& definitions, std::function<bool(Simulation::GreatPeople::Int)> has_birth_modifiers) {
     individuals.clear();
@@ -118,55 +129,21 @@ GameCore::Player::GreatPeoplePoints* best_claimant(const GameCore::Game::GreatPe
 
 } // namespace
 
-// Linux XP2 RVA 0x291f370
 Q8 District::GetGreatPersonPointChange(Int type) const {
     if (!instance) return valid(changes, type) ? changes[type] : 0;
-    if (!instance->native) return 0;
-    const auto& points = instance->native->PointChanges();
-    return static_cast<unsigned>(type) < points.size() ? points[type].GetRaw() : 0;
+    return instance->native ? instance->native->GetGreatPersonPointChange(GameCore::GreatPersonClassTypes(type)).GetRaw() : 0;
 }
 
-// Linux XP2 RVA 0x291f320
-void District::ChangeGreatPersonPointChange(Int type, Q8 delta) {
-    if (!instance) {
-        if (valid(changes, type)) changes[type] = add(changes[type], delta);
-    } else if (instance->native) {
-        instance->native->SetGreatPersonPointChange(GameCore::GreatPersonClassTypes(type),
-            GameCore::FixedPoint::FromRaw(add(GetGreatPersonPointChange(type), delta)));
-    }
-}
-
-// Linux XP2 RVA 0x2b14620
 Int District::GetGreatPersonPointMultiplier() const {
-    return instance ? instance->person_multiplier : multiplier;
+    return instance && instance->native ? instance->native->GetGreatPersonPointMultiplier() : multiplier;
 }
 
-// Linux XP2 RVA 0x2428860
-void District::ChangeGreatPersonPointMultiplier(Q8 delta) {
-    auto& value = instance ? instance->person_multiplier : multiplier;
-    value = add(value, delta >> 8);
-}
-
-// Linux XP2 RVA 0x2b14610
 Int District::GetGreatPersonPointAdjuster() const {
-    return instance ? instance->person_adjuster : adjuster;
+    return instance && instance->native ? instance->native->GetGreatPersonPointAdjuster() : adjuster;
 }
 
-// Linux XP2 RVA 0x24288a0
-void District::ChangeGreatPersonPointAdjuster(Q8 delta) {
-    auto& value = instance ? instance->person_adjuster : adjuster;
-    value = add(value, delta >> 8);
-}
-
-// Linux XP2 RVA 0x2b146b0
 Int CityView::GetGreatPersonPointBonusPercent() const {
-    return record ? record->great_person_bonus_percent : bonus_percent;
-}
-
-// Linux XP2 RVA 0x2428560
-void CityView::ChangeGreatPersonPointBonusPercent(Int delta) {
-    auto& value = record ? record->great_person_bonus_percent : bonus_percent;
-    value = add(value, delta);
+    return record ? record->GetGreatPersonPointBonusPercent() : bonus_percent;
 }
 
 // Linux XP2 RVA 0x2897f00
