@@ -3885,6 +3885,13 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.ProtectOutsideRange.Release();
         break;
     }
+    case NT_OPERATION_ATTACK: {
+        // Operation Attack uses only the first two handles of this arm.
+        auto& data = get<OperationAttackUnitsData>();
+        data.LineOfMarch.Release();
+        data.NearbyUnits.Release();
+        break;
+    }
     case NT_OPERATION_MOVE_ATTACK: {
         auto& data = get<OperationAttackUnitsData>();
         data.NearbyUnits.Release();

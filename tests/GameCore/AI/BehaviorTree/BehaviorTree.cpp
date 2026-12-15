@@ -1,6 +1,7 @@
 #include "BehaviorTreeGame.hpp"
 #include "AssaultRules.hpp"
 #include "CampAttackRules.hpp"
+#include "GameCore/City/Transfer.hpp"
 #include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/Definition/TargetType.hpp"
@@ -667,9 +668,126 @@ void CampAttack(World& w) {
     DecisionState decision{};
     check(ContractManagerDecorator::Update(decision, emptyContract, w.player, *tree) == BT_ERROR);
     check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
+    // Stock Operation Attack has no TreeData. Bind its two optional handles
+    // after dispatch to observe the reversed release order on the free list.
+    auto& attack = nodes[21].Data.get<OperationAttackUnitsData>();
+    check(!nodes[21].NumSharedData && !attack.NearbyUnits.Get() && !attack.LineOfMarch.Get());
+    w.bind(attack.NearbyUnits, BOOL_DATA, true);
+    w.bind(attack.LineOfMarch, BOOL_DATA, false);
+    const int nearby = attack.NearbyUnits.Index(), line = attack.LineOfMarch.Index();
+    auto* flags = w.trees.EditBlackboard().GetList<bool>(BOOL_DATA);
     w.trees.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+    check(flags->emplace(false) == nearby && flags->emplace(true) == line);
     w.player.influence_map = nullptr;
     w.player.external_targets = nullptr;
+}
+
+void BarbarianCityAttack() {
+    using namespace GameCore::AI;
+    std::array<Simulation::NpcUnit, 7> units;
+    auto world = std::make_unique<World>();
+    auto& w = *world;
+    auto& slot = w.config.slots[0];
+    slot.status = 1;
+    slot.level = Simulation::Initialization::barbarian;
+    w.game.grants = &w.grants;
+    Simulation::CityTransfer::World transfers{w.cities};
+    Simulation::CityTransfer::Player owner{transfers, 0};
+    Simulation::CityTransfer::Roster roster{owner};
+    InfluenceMap influence;
+    w.player.influence_map = &influence;
+    Targets targets;
+    GameCore::Definition::TargetTypeCollection types;
+    auto district = std::make_unique<GameCore::Definition::TargetType>();
+    district->SetTargetType("TARGET_ENEMY_COMBAT_DISTRICT");
+    district->SetCollectionIndex(0);
+    types.push_back(std::move(district));
+    targets.targetTypes = &types;
+    w.player.external_targets = &targets;
+    const std::vector<Simulation::NpcUnitDefinition> definitions{
+        {"UNIT_WARRIOR", {"CLASS_MELEE"}, 20}, {"UNIT_ARCHER", {"CLASS_RANGED"}, 15},
+        {"UNIT_CATAPULT", {"CLASS_SIEGE"}, 25}, {"UNIT_BATTERING_RAM", {"CLASS_SUPPORT"}, 0}
+    };
+    Simulation::NpcPlayer player{0, w.yields, definitions};
+    w.barbarians.player = &player;
+    w.barbarians.names = {{0}};
+    auto& type = w.barbarians.types.emplace_back();
+    type.melee = "CLASS_MELEE";
+    type.ranged = "CLASS_RANGED";
+    type.siege = "CLASS_SIEGE";
+    type.support = "CLASS_SUPPORT";
+    w.barbarians.tribes.front().name = 0;
+    constexpr std::array roles{0, 0, 0, 1, 1, 2, 3};
+    for (unsigned i = 0; i < units.size(); ++i) {
+        const unsigned id = 30 + i;
+        auto& view = units[i];
+        view.record = &roster.grants.units.try_emplace(id, 0, roles[i], id).first->second;
+        view.record->operations.location = i ? w.neighbor(i - 1)->location : w.p->location;
+        view.SetBarbarianTribeIndex(0);
+        roster.grants.movement.units[id].formation = id;
+        roster.grants.movement.formations[id].members = {id};
+        w.control.units.push_back(&view);
+    }
+    auto* tree = w.trees.CreateOneUseBehaviorTree("Barbarian City Attack", "Operation");
+    check(tree && tree->m_numNodes == 26);
+    const auto id = tree->GetTreeId();
+    const Priority priority{4};
+    tree->AddToAiControl(w.player, priority);
+    tree->SetRecruitPriority(priority);
+    auto& operation = w.military.install(0x10003, w.player);
+    operation.m_treeControlId = tree->GetControlId();
+    operation.m_treeManagerId = id;
+    operation.m_target.TargetType = AiTargetType{0};
+    operation.m_teams.resize(1);
+    operation.m_teams.front().Initialize(&w.player, operation.m_opDefinition.Teams.emplace_back());
+    operation.SetTargetAndRallyPoints(w.p->location, w.neighbor(0)->location);
+    tree->AssignOperation(&operation);
+    GameModifierAnalysis trigger;
+    trigger.City = &w.city;
+    tree->AssignTrigger(trigger);
+    auto& nodes = tree->m_definitions;
+    auto& states = tree->m_decisionStates;
+    auto& results = tree->m_actionStates;
+    check(*nodes[1].Data.get<OperationProtectUnitsData>().ProtectPercent.Get() == 66);
+    check(nodes[3].Data.get<DecodeTriggerData>().OutputPresentValue.Get() ==
+          nodes[25].Data.get<NotifyOwnerData>().ExtraData.Get());
+    std::vector<int> strings;
+    for (unsigned i : {12, 16, 22}) {
+        check(nodes[i].NodeType == NT_MAKE_FORMATION && nodes[i].NumSharedData == 2);
+        const auto& f = nodes[i].Data.get<MakeFormationData>();
+        check(*f.CombatUnitTag.Get() == "UNITTYPE_MELEE" && *f.SupportUnitTag.Get() == "UNITTYPE_SIEGE_SUPPORT" &&
+              !f.DestroyFormation.Get() && !f.CivilianUnitTag.Get() && !f.NavalUnitTag.Get());
+        strings.push_back(f.CombatUnitTag.Index());
+        strings.push_back(f.SupportUnitTag.Index());
+    }
+    // Walk the decision pass with the force already at its objective. The
+    // target has left city knowledge, so siege and city attack both finish.
+    check(operation.IsFinished());
+    unsigned next = 0;
+    for (unsigned i = 0; i < nodes.size(); ++i) {
+        if (i == 9) continue; // Priority skips the fallback after recruitment.
+        check(next == i);
+        results[i] = tree->UpdateNode(i, w.player, nodes[i], states[i]);
+        check(results[i] == (nodes[i].NodeShape == NS_PARENT || nodes[i].NodeShape == NS_DECORATOR
+                             ? BT_READY : BT_SUCCESS));
+        next = tree->Next(i);
+    }
+    check(next == 26 && results[9] == BT_READY && tree->GetActionState() == BT_SUCCESS);
+    check(operation.m_teams.front().size() == units.size());
+    for (unsigned i : {13, 17, 24}) {
+        const auto& move = nodes[i].Data.get<OperationMoveData>();
+        check(move.GoodPosition && move.RequestId == move.VerifyRequestId + 1);
+    }
+    operation.Uninitialize();
+    w.trees.DestroyTree(id, UINT32_MAX);
+    check(!w.trees.FindById(id) && w.control.controllers.empty() && !w.signals.request_units.count);
+    auto* slots = w.trees.EditBlackboard().GetList<std::string>(STRING_DATA);
+    for (auto i = strings.rbegin(); i != strings.rend(); ++i) check(slots->emplace("") == *i);
+    check(!w.gameplay.GetCallCount() && w.gameplay.GetSeed() == 321);
+    w.control.units.clear();
+    w.barbarians.player = nullptr;
+    w.player.external_targets = nullptr;
+    w.player.influence_map = nullptr;
 }
 
 void RaidCity(World& w) {
@@ -687,6 +805,7 @@ void RaidCity(World& w) {
     BehaviorTree::InitializeUpdateFunctions();
     auto& factory = Factory::Edit();
     factory.Initialize();
+    BarbarianCityAttack();
     check(String::Basic("Tribe").Hash() == 0x7a2cd3e3u && String::Basic("tribe").Hash() == 0xd46fcf43u);
     check(String::Basic("\xc3\xa9").Hash() == 0x3cfa68c1u);
 

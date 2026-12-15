@@ -136,6 +136,80 @@ struct AssaultRules {
                 (0, 24, 'Raid City', NULL, '0'), (1, 24, 'Raid City', NULL, '1'), (3, 24, 'Raid City', NULL, '4'),
                 (0, 25, 'Raid City', 'Tribe', NULL);
         )");
+        // Barbarian City Assault uses the stock 26-node attack tree.
+        execute(R"(
+            INSERT INTO BehaviorTrees VALUES ('Barbarian City Attack');
+            INSERT INTO NodeDefinitions(NodeType,NodeId,ShapeId) VALUES ('Make Formation',32,1);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Operation Defend Units',0,'int'), ('Operation Defend Units',1,'int'),
+                ('Make Formation',0,'bool'), ('Make Formation',1,'string'), ('Make Formation',2,'string'),
+                ('Make Formation',3,'string'), ('Make Formation',4,'string');
+            INSERT INTO BehaviorTreeNodes(TreeName,NodeId,JumpTo,NodeType) VALUES
+                ('Barbarian City Attack', 0, 26, 'Concurrent'),
+                ('Barbarian City Attack', 1, 0, 'Operation Defend Units'),
+                ('Barbarian City Attack', 2, 26, 'Sequence'),
+                ('Barbarian City Attack', 3, 0, 'Decode Trigger'),
+                ('Barbarian City Attack', 4, 11, 'Sequence'),
+                ('Barbarian City Attack', 5, 0, 'Barbarian Spawn Change'),
+                ('Barbarian City Attack', 6, 10, 'Priority'),
+                ('Barbarian City Attack', 7, 9, 'Turn Limiter'),
+                ('Barbarian City Attack', 8, 0, 'Barbarian Recruit'),
+                ('Barbarian City Attack', 9, 0, 'Barbarian Spawn Change'),
+                ('Barbarian City Attack', 10, 0, 'Barbarian Spawn Change'),
+                ('Barbarian City Attack', 11, 14, 'Concurrent'),
+                ('Barbarian City Attack', 12, 0, 'Make Formation'),
+                ('Barbarian City Attack', 13, 0, 'Operation Move'),
+                ('Barbarian City Attack', 14, 18, 'Concurrent'),
+                ('Barbarian City Attack', 15, 0, 'Operation Attack Units'),
+                ('Barbarian City Attack', 16, 0, 'Make Formation'),
+                ('Barbarian City Attack', 17, 0, 'Operation Move'),
+                ('Barbarian City Attack', 18, 25, 'Concurrent'),
+                ('Barbarian City Attack', 19, 0, 'Operation Siege City'),
+                ('Barbarian City Attack', 20, 0, 'Operation Attack City'),
+                ('Barbarian City Attack', 21, 0, 'Operation Attack Units'),
+                ('Barbarian City Attack', 22, 0, 'Make Formation'),
+                ('Barbarian City Attack', 23, 0, 'Operation Pillage'),
+                ('Barbarian City Attack', 24, 0, 'Operation Move'),
+                ('Barbarian City Attack', 25, 0, 'Notify Owner');
+            INSERT INTO TreeData(DefnId,NodeId,TreeName,Tag,DefaultData) VALUES
+                (0, 1, 'Barbarian City Attack', NULL, '66'), (0, 3, 'Barbarian City Attack', NULL, NULL),
+                (1, 3, 'Barbarian City Attack', NULL, NULL), (2, 3, 'Barbarian City Attack', NULL, NULL),
+                (3, 3, 'Barbarian City Attack', NULL, NULL),
+                (4, 3, 'Barbarian City Attack', 'Target City', NULL),
+                (5, 3, 'Barbarian City Attack', 'Target City Plot', NULL),
+                (6, 3, 'Barbarian City Attack', NULL, NULL), (7, 3, 'Barbarian City Attack', NULL, NULL),
+                (8, 3, 'Barbarian City Attack', 'Tribe', NULL),
+                (0, 5, 'Barbarian City Attack', 'Tribe', NULL),
+                (1, 5, 'Barbarian City Attack', NULL, '2'), (2, 5, 'Barbarian City Attack', NULL, '0'),
+                (0, 7, 'Barbarian City Attack', NULL, '15'),
+                (0, 8, 'Barbarian City Attack', 'Tribe', NULL),
+                (1, 8, 'Barbarian City Attack', NULL, '3'), (2, 8, 'Barbarian City Attack', NULL, '2'),
+                (3, 8, 'Barbarian City Attack', NULL, '1'), (4, 8, 'Barbarian City Attack', NULL, '1'),
+                (5, 8, 'Barbarian City Attack', NULL, '0'),
+                (0, 9, 'Barbarian City Attack', 'Tribe', NULL),
+                (0, 10, 'Barbarian City Attack', 'Tribe', NULL),
+                (1, 12, 'Barbarian City Attack', NULL, 'UNITTYPE_MELEE'),
+                (2, 12, 'Barbarian City Attack', NULL, NULL),
+                (3, 12, 'Barbarian City Attack', NULL, 'UNITTYPE_SIEGE_SUPPORT'),
+                (4, 12, 'Barbarian City Attack', NULL, NULL), (0, 13, 'Barbarian City Attack', NULL, '0'),
+                (1, 13, 'Barbarian City Attack', NULL, '2'), (2, 13, 'Barbarian City Attack', NULL, '1'),
+                (3, 13, 'Barbarian City Attack', NULL, '2'), (0, 15, 'Barbarian City Attack', NULL, '1'),
+                (1, 15, 'Barbarian City Attack', NULL, '1'),
+                (1, 16, 'Barbarian City Attack', NULL, 'UNITTYPE_MELEE'),
+                (2, 16, 'Barbarian City Attack', NULL, NULL),
+                (3, 16, 'Barbarian City Attack', NULL, 'UNITTYPE_SIEGE_SUPPORT'),
+                (4, 16, 'Barbarian City Attack', NULL, NULL), (0, 17, 'Barbarian City Attack', NULL, '1'),
+                (1, 17, 'Barbarian City Attack', NULL, '2'), (2, 17, 'Barbarian City Attack', NULL, '0'),
+                (3, 17, 'Barbarian City Attack', NULL, '2'), (0, 21, 'Barbarian City Attack', NULL, '1'),
+                (1, 21, 'Barbarian City Attack', NULL, '0'),
+                (1, 22, 'Barbarian City Attack', NULL, 'UNITTYPE_MELEE'),
+                (2, 22, 'Barbarian City Attack', NULL, NULL),
+                (3, 22, 'Barbarian City Attack', NULL, 'UNITTYPE_SIEGE_SUPPORT'),
+                (4, 22, 'Barbarian City Attack', NULL, NULL), (0, 24, 'Barbarian City Attack', NULL, '1'),
+                (1, 24, 'Barbarian City Attack', NULL, '0'), (2, 24, 'Barbarian City Attack', NULL, '0'),
+                (3, 24, 'Barbarian City Attack', NULL, '2'),
+                (0, 25, 'Barbarian City Attack', 'Tribe', NULL);
+        )");
         context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         DefinitionCollectionBuilder builder(context.GetGameplayDatabase());
         auto& repo = *context.m_pkDefinitions;

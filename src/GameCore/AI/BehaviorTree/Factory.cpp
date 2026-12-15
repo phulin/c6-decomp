@@ -730,10 +730,12 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_OPERATION_PROTECT: def.Data.value.emplace<OperationProtectUnitsData>(); break;
         case NT_CONTRACT_DECORATOR: def.Data.value.emplace<ContractData>(); break;
         case NT_OPERATION_CHANGE_TARGET: def.Data.value.emplace<OperationChangeTargetData>(); break;
-        case NT_OPERATION_IS_READY: case NT_OPERATION_ATTACK: break;
+        case NT_OPERATION_IS_READY: break;
+        case NT_MAKE_FORMATION: def.Data.value.emplace<MakeFormationData>(); break;
         case NT_TURNLIMIT_DECORATOR: def.Data.value.emplace<TurnLimitData>(); break;
         case NT_RECRUIT_UNITS: def.Data.value.emplace<RecruitUnitsData>(); break;
         case NT_OPERATION_MOVE: def.Data.value.emplace<OperationMoveData>(); break;
+        case NT_OPERATION_ATTACK:
         case NT_OPERATION_MOVE_ATTACK: def.Data.value.emplace<OperationAttackUnitsData>(); break;
         case NT_OPERATION_PILLAGE: def.Data.value.emplace<OperationPillageData>(); break;
         case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED:
