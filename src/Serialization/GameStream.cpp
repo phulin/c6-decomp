@@ -281,7 +281,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     stream.deals.Write(out);
     save(notifications);
     save(summary);
-    save(victory);
+    if (game.victory) {
+        Serialization::OStream bytes{out, {}, {}};
+        bytes << *game.victory;
+    } else save(victory);
     return out;
 }
 
@@ -513,7 +516,12 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     if (version >= 5) stream.deals.Read(in);
     load(notifications);
     if (version >= 10) load(summary);
-    if (version >= 11) load(victory);
+    if (version >= 11) {
+        if (game.victory) {
+            Serialization::IStream bytes{in, {}, {}};
+            bytes >> *game.victory;
+        } else load(victory);
+    }
     post_load(stream);
     return in;
 }

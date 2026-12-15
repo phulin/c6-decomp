@@ -14,7 +14,7 @@ void PlayerKnowledge::Update(const Simulation::Initialization::Initializer& game
     m_victoryProgress = 0;
     if (!game.victory) return;
     for (const auto& requirement : game.victory->GetVictoryRequirements()) {
-        if (requirement.owner != game.GetTeam(int(m_playerId)) || !requirement.set) continue;
+        if (requirement.owner != TeamTypes(game.GetTeam(int(m_playerId))) || !requirement.set) continue;
         int current, total;
         if (!requirement.set->GetProgress(current, total) || total <= 0) continue;
         FixedPointT<8> numerator, denominator;

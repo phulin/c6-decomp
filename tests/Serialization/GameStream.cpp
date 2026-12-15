@@ -34,6 +34,9 @@
 #include "Simulation/TurnEffects.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/Stats.hpp"
+#include "GameCore/Definition/Victory.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Stream.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
@@ -1950,6 +1953,58 @@ void lifecycle() {
           !f.deal_context.registered, "release game-owned state");
 }
 
+void victory_manager() {
+    Fixture f;
+    stream_definitions(f);
+    auto& rows = const_cast<GameCore::Definition::VictoryCollection&>(GameCore::Definitions::GetVictoryDefinitions());
+    const auto diplomatic = MakeHash("VICTORY_DIPLOMATIC");
+    add_definition(rows, &GameCore::Definition::Victory::m_VictoryTypeHash, diplomatic);
+    Elimination::World host{f.transfers, f};
+    host.victories = {{diplomatic, true, false}};
+    host.defeats = {{MakeHash("DEFEAT_DEFAULT"), true, false}};
+    GameCore::Game::VictoryManager manager(host);
+    f.game.victory = &manager;
+    f.config.slots[0].team = 7;
+    f.config.slots[1].team = 3;
+    f.start();
+    auto snapshot = rng(f.gameplay);
+    std::stringstream pending;
+    pending << f.stream;
+    check(!std::ranges::count(f.records, R::victory), "bound manager owns Game v22 tail");
+    GameCore::Congress::Manager congress;
+    GameCore::Player::Stats first{f.grants.State(0).treasury, congress.players[0]};
+    GameCore::Player::Stats second{f.grants.State(1).treasury, congress.players[1]};
+    auto read = f.stream.read_player;
+    f.stream.read_player = [&](std::istream& in, GameCore::Player::Instance& player) {
+        read(in, player);
+        if (player.id != 4) f.rosters.at(player.id).grants.statistics = player.id ? &second : &first;
+    };
+    int wins = 0;
+    host.team_won = [&](int team, int type) {
+        check(team == 7 && type == 0, "restored diplomatic signal winner");
+        ++wins;
+    };
+    pending >> f.stream;
+    check(pending.peek() == EOF && manager.GetVictoryRequirements().size() == 2 &&
+          manager.GetDefeatRequirements(0, 1), "post-load binds requirements for living teams and players");
+    first.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(20 * 256));
+    f.game.GetSignals().player_turn_start.Emit(0);
+    check(wins == 1 && manager.GetWinningTeam() == 7, "post-load begin signal records a win");
+    std::stringstream won;
+    won << f.stream;
+    won.put('!');
+    won >> f.stream;
+    int current, total;
+    check(won.get() == '!' && manager.GetWinningTeam() == 7 && manager.GetWinningVictoryType() == 0 &&
+          manager.GetVictoryRequirements().empty() && manager.GetDefeatRequirements(0, 0) &&
+          manager.GetVictoryProgress(3, 0, current, total) && current == 0 && total == 20 &&
+          manager.GetVictoryProgress(7, 0, current, total) && current == 1 && total == 1,
+          "Game v22 restores both teams' progress before registering defeats");
+    f.game.GetSignals().player_turn_start.Emit(1);
+    check(wins == 1 && !std::ranges::count(f.records, R::victory) && rng(f.gameplay) == snapshot,
+          "restored winner suppresses repeat victories without drawing gameplay random");
+}
+
 void handoff() {
     Fixture source, loaded;
     source.start();
@@ -2742,6 +2797,26 @@ void archive_trailers(std::istream& in) {
     std::cout << "Matched " << raw.size() << " tutorial and achievement bytes.\n";
 }
 
+void archived_victory(std::istream& in, Fixture& f, std::streamoff offset) {
+    stream_definitions(f);
+    Elimination::World host{f.transfers, f};
+    GameCore::Game::VictoryManager manager(host);
+    in.clear();
+    in.seekg(offset);
+    Serialization::IStream input{in, f.defs, {}};
+    input >> manager;
+    check(in.tellg() == offset + 16 && manager.GetWinningTeam() == -1 &&
+          manager.GetWinningVictoryType() == -1, "archived victory v3 boundary and absent winner");
+    std::ostringstream out;
+    Serialization::OStream output{out, f.defs, {}};
+    output << manager;
+    std::string raw(16, 0);
+    in.seekg(offset);
+    in.read(raw.data(), raw.size());
+    check(raw == out.str(), "archived victory record re-encoding");
+    std::cout << "Matched 16 VictoryManager bytes at " << offset << ".\n";
+}
+
 void archive(const char* path, bool current) {
     std::ifstream in(path, std::ios::binary);
     check(bool(in), "missing archive");
@@ -2785,6 +2860,7 @@ void archive(const char* path, bool current) {
         archived_stats_eras(in, f);
     }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
+    archived_victory(in, f, current ? 80653714 : 76554507);
     std::cout << "Read " << size << " archive bytes and matched " << (current ? size : size - 12)
               << " re-encoded bytes.\n";
 }
@@ -2812,6 +2888,7 @@ int main(int argc, char** argv) try {
     instance_destruction();
     lifecycle();
     rules();
+    victory_manager();
     handoff();
     index_initialization();
     metadata();

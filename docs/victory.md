@@ -38,6 +38,26 @@ implementation assumes dense definitions with unique hashes. The handlers
 use index-only `At` at `0x295c6c0` and `0x295c8e0`. The enablement flags
 gate registration. Direct handlers do not recheck those flags.
 
+## Game v22 victory record
+
+At `0x2a31790` the manager writes version 3, winning team, victory hash and
+the unsigned saved row count. Each row contains the team, victory hash,
+current progress and total. All fields occupy four bytes. The definition
+repository and host must agree on victory order. Live requirements and
+enablement flags stay out of this record.
+
+The reader at `0x2a31870` clears saved progress after reading the winner.
+The instruction at `0x2a319a6` reloads the **winner** hash for each lookup
+from stack offset `0xc`. The row hash consumed at `0x2a31983` occupies
+offset `0x2c`. This can produce duplicate keys, and the first matching row
+supplies progress. A winning team other than −1 disconnects every live
+victory in order before reverse destruction. Defeats survive this step.
+Post-load can bind defeats but skips new victories after a win.
+
+The [game stream checks](game_stream.md) cover two archived empty records.
+Nonempty progress, the different-hash case, truncation and a diplomatic
+win after reload use synthetic inputs. The simulator accepts version 3 only.
+
 ## Defeat notifications
 
 For a player who was ever alive, `HandlePlayerDefeat` starts with the capital.
@@ -134,8 +154,7 @@ There is no live or archived outcome comparison for these functions.
 The host supplies converted configuration, definition hashes, additional
 requirement sets, unbound signals and diplomacy. Game scope uses owner −1.
 The host resolves the same context and subject for each set. Supply team-map
-iteration order to `Fill`. Saved-game serialization and full match shutdown
-remain external. No direct random draw was found in the manager or the
+iteration order to `Fill`. Full match shutdown remains external. No direct random draw was found in the manager or the
 conditions above. Effects may consume RNG.
 
 ## Team score and domination

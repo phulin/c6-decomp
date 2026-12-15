@@ -19,8 +19,12 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameEffects/Effects/Stats.hpp"
 
+#include "Serialization/Stream.hpp"
+#include "Serialization/MessageStream.hpp"
+
 #include <array>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -180,8 +184,8 @@ void CheckSetup() {
     auto global = AsSet(m.GetDefeatRequirements(124, none));
     auto victory = AsSet(m.GetVictoryRequirements(42, 7));
     const auto& live = m.GetVictoryRequirements();
-    Check(live.size() == 2 && live.front().owner == 7 && live.front().type == 0 &&
-          live.back().type == 1 && live.back().set == victory, "ordered live victory bindings");
+    Check(live.size() == 2 && int(live.front().owner) == 7 && int(live.front().type) == 0 &&
+          int(live.back().type) == 1 && live.back().set == victory, "ordered live victory bindings");
     Check(!m.GetVictoryRequirements(42, 0) && !m.GetDefeatRequirements(99, 0), "no match");
     global->state = victory->state = 3;
     global->reads = victory->reads = 0;
@@ -265,6 +269,97 @@ void CheckVictoryEnabled() {
           "registered constant applies definition inversion");
     manager.Uninitialize();
     Check(enabled.IsMet() && !leaf->IsMet(), "enablement fixed at initialization");
+}
+
+void CheckVictoryStream() {
+    Simulation::Test::ConstructionFixture world;
+    Simulation::Test::DefinitionContext catalog(world.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::VictoryCollection&>(GameCore::Definitions::GetVictoryDefinitions());
+    Host host;
+    host.victories.clear();
+    for (auto name : {"VICTORY_SCORE", "VICTORY_CULTURE"}) {
+        auto row = std::make_unique<GameCore::Definition::Victory>();
+        row->SetVictoryType(name);
+        row->SetCollectionIndex(rows.GetCount());
+        host.victories.push_back({row->GetTypeHash(), true, false});
+        rows.push_back(std::move(row));
+    }
+    GameCore::Game::VictoryManager manager(host);
+    manager.Initialize();
+    auto save = [&] {
+        std::ostringstream out;
+        Serialization::OStream stream{out, world.defs, {}};
+        Check(&(stream << manager) == &stream, "victory writer chaining");
+        return out.str();
+    };
+    auto load = [&](std::string bytes) {
+        std::istringstream in(bytes);
+        Serialization::IStream stream{in, world.defs, {}};
+        Check(&(stream >> manager) == &stream && in.peek() == EOF, "victory reader boundary");
+    };
+    const auto empty = save();
+    host.add(host.a);
+    host.add(host.c);
+    auto losing = AsSet(manager.GetVictoryRequirements(0, 3));
+    losing->value = -9;
+    AsSet(manager.GetVictoryRequirements(1, 3))->value = 88;
+    load(empty);
+    Check(losing->callback && manager.GetVictoryRequirements().size() == 4, "unfinished load keeps live sets");
+    manager.SetWinningTeam(7, 1);
+    const auto won = save();
+    std::ostringstream wire;
+    using Simulation::MessageStream::Write;
+    Write(wire, 3);
+    Write(wire, 7);
+    Write(wire, rows.At(1)->GetTypeHash());
+    Write(wire, 4u);
+    for (int team : {7, 3}) {
+        for (int type : {0, 1}) {
+            Write(wire, team);
+            Write(wire, rows.At(type)->GetTypeHash());
+            Write(wire, team == 7 ? 0 : type == 0 ? -9 : 88);
+            Write(wire, 100);
+        }
+    }
+    Check(won == wire.str(), "winner and ordered rows use individual victory hashes");
+
+    manager.Uninitialize();
+    manager.Initialize();
+    host.add(host.a);
+    host.add(host.c);
+    losing = AsSet(manager.GetVictoryRequirements(0, 3));
+    auto defeat = AsSet(manager.GetDefeatRequirements(0, 2));
+    host.log.clear();
+    try {
+        load(won.substr(0, won.size() - 1));
+        Check(false, "accepted truncated progress row");
+    } catch (const std::runtime_error& e) {
+        Check(std::string_view(e.what()) == "short message body", "truncation fails on missing field");
+    }
+    Check(losing->callback && manager.GetWinningTeam() == 7 && host.log.empty(),
+          "winner assigned before progress, live requirements retained on short read");
+    load(won);
+    int current, total;
+    Check(manager.GetWinningTeam() == 7 && manager.GetWinningVictoryType() == 1 &&
+          manager.GetVictoryRequirements().empty() && !losing->callback && defeat->callback &&
+          host.log == Log{"drop t7/0", "drop t7/1", "drop t3/0", "drop t3/1"},
+          "restore detaches both teams in order without dispatching a win or dropping defeats");
+    Check(!manager.GetVictoryProgress(3, 0, current, total) &&
+          manager.GetVictoryProgress(3, 1, current, total) && current == -9 && total == 100,
+          "XP2 reuses winning hash for every row and first match wins");
+    auto unknown = won;
+    unknown.replace(8, 4, std::string(4, '\xff'));
+    load(unknown);
+    Check(manager.GetWinningTeam() == 7 && manager.GetWinningVictoryType() == none,
+          "unresolved victory hash retains winning team");
+    load(empty);
+    Check(manager.GetWinningTeam() == none && manager.GetWinningVictoryType() == none &&
+          !manager.GetVictoryProgress(3, 1, current, total), "empty record replaces prior progress");
+    try {
+        load(std::string(4, 0));
+        Check(false, "accepted unknown victory record version");
+    } catch (const std::invalid_argument&) {}
 }
 
 void CheckPlayerKnowledge() {
@@ -547,26 +642,39 @@ void CheckRequirementConstruction() {
     }
     Check(log.empty(), "unused leaf has no cleanup effects");
 
-    auto set = std::make_shared<Set>(log, "moved");
     auto exercise = [&]<class Record>() {
+        Simulation::Requirements::Signal<> signal;
+        int calls = 0;
         Record source;
-        source.owner = 9;
-        source.type = 4;
+        Check(!source.set && !source.handle.get(), "new requirement has empty set and handle");
+        source.owner = decltype(source.owner)(9);
+        source.type = decltype(source.type)(4);
         if constexpr (requires { source.requires_multiple_teams; }) source.requires_multiple_teams = true;
-        source.set = set;
-        source.unsubscribe = set->Subscribe([](auto*) {});
-        Record target(std::move(source));
-        Check(target.owner == 9 && target.type == 4 && source.owner == 9 && source.type == 4 &&
-              !source.set && !source.unsubscribe && target.set == set && set.use_count() == 2 &&
-              target.unsubscribe && set->callback, "shared set and handle move without disconnection");
-        if constexpr (requires { target.requires_multiple_teams; })
-            Check(target.requires_multiple_teams && source.requires_multiple_teams, "team condition copied");
-        target.unsubscribe();
-        Check(!set->callback, "moved handle disconnects original subscription");
+        source.set = std::make_shared<Set>(log, "moved");
+        std::weak_ptr set = source.set;
+        source.handle = signal.SubscribeHandle([&] { ++calls; });
+        const auto key = source.handle.get();
+        {
+            Record target(std::move(source));
+            Check(!source.set && !source.handle.get() && target.set == set.lock() &&
+                  target.handle.get() == key, "move construction transfers set and handle");
+            Record assigned;
+            assigned.set = std::make_shared<Set>(log, "replaced");
+            std::weak_ptr old = assigned.set;
+            Check(&(assigned = std::move(target)) == &assigned && old.expired() &&
+                  !target.set && !target.handle.get() && assigned.set == set.lock() &&
+                  assigned.handle.get() == key, "move assignment releases old set and transfers handle");
+            Check(int(assigned.owner) == 9 && int(assigned.type) == 4 &&
+                  source.owner == assigned.owner && target.type == assigned.type, "scalar fields copied");
+            if constexpr (requires { assigned.requires_multiple_teams; })
+                Check(assigned.requires_multiple_teams && target.requires_multiple_teams &&
+                      source.requires_multiple_teams, "team condition copied");
+            signal.Emit();
+        }
+        Check(calls == 1 && signal.Empty() && set.expired(), "destruction drops the transferred registration");
     };
     exercise.operator()<GameCore::Game::VictoryManager::DefeatRequirement>();
     exercise.operator()<GameCore::Game::VictoryManager::VictoryRequirement>();
-    Check(log == Log{"drop moved", "drop moved"}, "one removal per handle");
 }
 
 void CheckDefaultDefeat() {
@@ -919,6 +1027,7 @@ int main() {
         CheckSetup();
         CheckDestruction();
         CheckVictoryEnabled();
+        CheckVictoryStream();
         CheckPlayerKnowledge();
         CheckVictory();
         CheckDefeat();
@@ -933,13 +1042,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2a34a20 DefeatRequirement::DefeatRequirement
-// XP2 test 0x2a34a60 DefeatRequirement::~DefeatRequirement
-// XP2 test 0x2a358d0 DefeatRequirement::operator=
-// XP2 test 0x2a34a90 VictoryRequirement::VictoryRequirement
-// XP2 test 0x2a34ae0 VictoryRequirement::~VictoryRequirement
-// XP2 test 0x2a35940 VictoryRequirement::operator=
 
 // XP2 test 0x237a740 GameTurnMaxReached::PushTextArguments
 

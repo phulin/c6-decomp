@@ -71,9 +71,20 @@ PlotCoord DefeatLocation(const DefeatRoster* roster) {
     return location;
 }
 
+// The simulator's requirement-set interface returns a disconnect callback.
+// Give each callback a stable signal endpoint across vector moves.
+struct RequirementSignal final : GameCore::Message::ISignal {
+    Simulation::Victory::Unsubscribe disconnect;
+    bool Unsubscribe(GameCore::Message::Handle& handle) override {
+        if (!handle.clear()) return false;
+        if (auto drop = std::exchange(disconnect, {})) drop();
+        return true;
+    }
+};
+
 void DetachAll(auto& entries) {
-    for (const auto& entry : entries) {
-        entry.unsubscribe();
+    for (auto& entry : entries) {
+        entry.handle.Unsubscribe();
     }
     while (!entries.empty()) {
         entries.pop_back();
@@ -81,9 +92,9 @@ void DetachAll(auto& entries) {
 }
 
 void DetachIf(auto& entries, auto predicate) {
-    for (const auto& entry : entries) {
+    for (auto& entry : entries) {
         if (predicate(entry)) {
-            entry.unsubscribe();
+            entry.handle.Unsubscribe();
         }
     }
     // Native remove_if reevaluates the predicate after the unsubscribe pass.
@@ -221,15 +232,29 @@ std::shared_ptr<Simulation::Requirements::RequirementSet> PlayerDefaultDefeat::B
 
 namespace GameCore::Game {
 
+// Linux XP2 RVA 0x2a34a20
+VictoryManager::DefeatRequirement::DefeatRequirement() = default;
+
+// Linux XP2 RVA 0x2a34a60
+VictoryManager::DefeatRequirement::~DefeatRequirement() = default;
+
 // Linux XP2 RVA 0x2a35400
-VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&& other) noexcept
-    : owner(other.owner), type(other.type), set(std::move(other.set)),
-      unsubscribe(std::exchange(other.unsubscribe, {})) {}
+VictoryManager::DefeatRequirement::DefeatRequirement(DefeatRequirement&&) noexcept = default;
+
+// Linux XP2 RVA 0x2a358d0
+VictoryManager::DefeatRequirement& VictoryManager::DefeatRequirement::operator=(DefeatRequirement&&) noexcept = default;
+
+// Linux XP2 RVA 0x2a34a90
+VictoryManager::VictoryRequirement::VictoryRequirement() = default;
+
+// Linux XP2 RVA 0x2a34ae0
+VictoryManager::VictoryRequirement::~VictoryRequirement() = default;
 
 // Linux XP2 RVA 0x2a356d0
-VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&& other) noexcept
-    : owner(other.owner), type(other.type), requires_multiple_teams(other.requires_multiple_teams),
-      set(std::move(other.set)), unsubscribe(std::exchange(other.unsubscribe, {})) {}
+VictoryManager::VictoryRequirement::VictoryRequirement(VictoryRequirement&&) noexcept = default;
+
+// Linux XP2 RVA 0x2a35940
+VictoryManager::VictoryRequirement& VictoryManager::VictoryRequirement::operator=(VictoryRequirement&&) noexcept = default;
 
 // Linux XP2 RVA 0x2a31aa0
 VictoryManager::VictoryManager(Simulation::Victory::VictoryEffects& effects) : effects_(effects) {}
@@ -240,7 +265,6 @@ VictoryManager::~VictoryManager() {
     // shared set together, in reverse order, before the player signal.
     const auto release = [](auto& entries) {
         while (!entries.empty()) {
-            entries.back().unsubscribe();
             entries.pop_back();
         }
     };
@@ -261,7 +285,8 @@ bool VictoryManager::Initialize() {
     unsubscribe_player_ = effects_.SubscribePlayer([this](const Simulation::Victory::Player& player) {
         InitializePlayer(player);
     });
-    winning_team_ = winning_victory_ = Simulation::Victory::none;
+    winning_team_ = TeamTypes{-1};
+    winning_victory_ = VictoryTypes{-1};
     for (const auto& d : effects_.defeats) {
         enabled_defeats_.push_back(d.configured.value_or(d.enabled_by_default));
     }
@@ -291,6 +316,10 @@ void VictoryManager::Uninitialize() {
     enabled_victories_.clear();
     saved_.clear();
     Simulation::Victory::DetachAll(defeats_);
+    DetachVictories();
+}
+
+void VictoryManager::DetachVictories() {
     Simulation::Victory::DetachAll(victories_);
 }
 
@@ -299,32 +328,33 @@ void VictoryManager::Bind(Simulation::Victory::Scope scope, Simulation::Victory:
     if (!set) {
         return;
     }
-    Simulation::Victory::Unsubscribe unsubscribe;
+    auto endpoint = std::make_shared<Simulation::Victory::RequirementSignal>();
     switch (scope) {
     case Simulation::Victory::Scope::Game:
         // Linux XP2 RVA 0x2a34420
-        unsubscribe = set->Subscribe([this, type](const Simulation::Requirements::RequirementSet* changed) {
+        endpoint->disconnect = set->Subscribe([this, type](const Simulation::Requirements::RequirementSet* changed) {
             if (changed && changed->IsMet()) HandleGlobalDefeat(type);
         });
         break;
     case Simulation::Victory::Scope::Player:
         // Linux XP2 RVA 0x2a34650
-        unsubscribe = set->Subscribe([this, owner, type](const Simulation::Requirements::RequirementSet* changed) {
+        endpoint->disconnect = set->Subscribe([this, owner, type](const Simulation::Requirements::RequirementSet* changed) {
             if (changed && changed->IsMet()) HandlePlayerDefeat(owner, type);
         });
         break;
     case Simulation::Victory::Scope::Team:
         // Linux XP2 RVA 0x2a34540
-        unsubscribe = set->Subscribe([this, owner, type](const Simulation::Requirements::RequirementSet* changed) {
+        endpoint->disconnect = set->Subscribe([this, owner, type](const Simulation::Requirements::RequirementSet* changed) {
             if (changed && changed->IsMet()) HandleTeamVictory(owner, type);
         });
         break;
     }
     const auto bind = [&](auto& entry) {
-        entry.owner = owner;
-        entry.type = type;
+        entry.owner = decltype(entry.owner)(owner);
+        entry.type = decltype(entry.type)(type);
         entry.set = std::move(set);
-        entry.unsubscribe = std::move(unsubscribe);
+        entry.endpoint = std::move(endpoint);
+        entry.handle = Message::Handle(1, entry.endpoint.get());
     };
     if (scope == Simulation::Victory::Scope::Team) {
         VictoryRequirement entry;
@@ -358,8 +388,8 @@ bool VictoryManager::InitializePlayer(const Simulation::Victory::Player& player)
         return false;
     }
 
-    if (player.major && winning_team_ == Simulation::Victory::none &&
-        std::ranges::find(victories_, player.team, &VictoryRequirement::owner) == victories_.end()) {
+    if (player.major && winning_team_ == TeamTypes{-1} &&
+        std::ranges::find(victories_, TeamTypes(player.team), &VictoryRequirement::owner) == victories_.end()) {
         for (std::size_t i = 0; i < enabled_victories_.size(); ++i) {
             if (enabled_victories_[i]) {
                 Bind(Simulation::Victory::Scope::Team, player.team, static_cast<Simulation::Victory::Id>(i));
@@ -399,12 +429,12 @@ bool VictoryManager::IsVictoryEnabled(Simulation::Victory::Id type) const {
 
 // Linux XP2 RVA 0x2a33790
 Simulation::Victory::Id VictoryManager::GetWinningTeam() const {
-    return winning_team_;
+    return int(winning_team_);
 }
 
 // Linux XP2 RVA 0x2a33ac0
 Simulation::Victory::Id VictoryManager::GetWinningVictoryType() const {
-    return winning_victory_;
+    return int(winning_victory_);
 }
 
 // Linux XP2 RVA 0x2a34690 (defeat) and 0x2a346b0 (victory)
@@ -412,7 +442,7 @@ template<class Binding>
 std::shared_ptr<Simulation::Requirements::RequirementSet> VictoryManager::Lookup(
     const std::vector<Binding>& entries, Simulation::Victory::Id owner, Simulation::Victory::Id type) {
     for (const auto& entry : entries) {
-        if (entry.owner == owner && entry.type == type) {
+        if (int(entry.owner) == owner && int(entry.type) == type) {
             return entry.set;
         }
     }
@@ -442,10 +472,10 @@ bool VictoryManager::GetVictoryProgress(Simulation::Victory::Id team, Simulation
         Simulation::Victory::ReadProgress(*set, current, total);
         return true;
     }
-    for (const auto& row : saved_) {
-        if (row.team == team && row.victory == index) {
-            current = row.current;
-            total = row.total;
+    for (const auto& [saved_team, victory, value, maximum] : saved_) {
+        if (saved_team == TeamTypes(team) && victory == VictoryTypes(index)) {
+            current = value;
+            total = maximum;
             return true;
         }
     }
@@ -483,7 +513,7 @@ bool VictoryManager::MultipleTeams(std::optional<Simulation::Victory::Id> defeat
 
 // Linux XP2 RVA 0x2a337a0
 bool VictoryManager::SetWinningTeam(Simulation::Victory::Id team, Simulation::Victory::Id victory) {
-    if (team == Simulation::Victory::none || victory == Simulation::Victory::none || winning_team_ != Simulation::Victory::none) {
+    if (team == Simulation::Victory::none || victory == Simulation::Victory::none || winning_team_ != TeamTypes{-1}) {
         return false;
     }
     HandleTeamVictory(team, victory);
@@ -496,17 +526,17 @@ void VictoryManager::HandleTeamVictory(Simulation::Victory::Id team, Simulation:
         (effects_.victories[victory].requires_multiple_teams && !MultipleTeams(std::nullopt))) {
         return;
     }
-    for (const auto& entry : victories_) {
-        Simulation::Victory::Progress row{entry.owner, entry.type, 0, 0};
-        Simulation::Victory::ReadProgress(*entry.set, row.current, row.total);
-        saved_.push_back(row);
-        entry.unsubscribe();
+    for (auto& entry : victories_) {
+        int current = 0, total = 0;
+        Simulation::Victory::ReadProgress(*entry.set, current, total);
+        saved_.emplace_back(entry.owner, entry.type, current, total);
+        entry.handle.Unsubscribe();
     }
     while (!victories_.empty()) {
         victories_.pop_back();
     }
-    winning_team_ = team;
-    winning_victory_ = victory;
+    winning_team_ = TeamTypes(team);
+    winning_victory_ = VictoryTypes(victory);
     effects_.TeamWon(GetWinningTeam(), victory);
     effects_.Report(Simulation::Victory::Event::TeamWon, GetWinningTeam(), victory);
 }
@@ -540,9 +570,9 @@ void VictoryManager::HandlePlayerDefeat(Simulation::Victory::Id player, Simulati
 
     // Defeat subscriptions go first, but their records remain visible until
     // after the last teammate's victory requirements have been removed.
-    for (const auto& entry : defeats_) {
-        if (entry.owner == player) {
-            entry.unsubscribe();
+    for (auto& entry : defeats_) {
+        if (entry.owner == PlayerTypes(player)) {
+            entry.handle.Unsubscribe();
         }
     }
     const Simulation::Victory::Id team = subject->team;
@@ -550,9 +580,9 @@ void VictoryManager::HandlePlayerDefeat(Simulation::Victory::Id player, Simulati
         return other->team == team && other->id != player;
     });
     if (!teammate) {
-        Simulation::Victory::DetachIf(victories_, [team](const auto& entry) { return entry.owner == team; });
+        Simulation::Victory::DetachIf(victories_, [team](const auto& entry) { return entry.owner == TeamTypes(team); });
     }
-    std::erase_if(defeats_, [player](const auto& entry) { return entry.owner == player; });
+    std::erase_if(defeats_, [player](const auto& entry) { return entry.owner == PlayerTypes(player); });
     if (!MultipleTeams(player)) {
         Simulation::Victory::DetachIf(victories_, [](const auto& entry) { return entry.requires_multiple_teams; });
     }
@@ -572,7 +602,7 @@ void VictoryManager::RetirePlayer(Simulation::Victory::Id player) {
 
 // Linux XP2 RVA 0x2a33e00
 void VictoryManager::HandleGlobalDefeat(Simulation::Victory::Id defeat) {
-    Simulation::Victory::DetachAll(victories_);
+    DetachVictories();
     const auto majors = effects_.GetAliveMajors();
     const std::vector<const Simulation::Victory::Player*> snapshot(majors.begin(), majors.end());
     for (const auto* player : snapshot) {
@@ -698,160 +728,6 @@ void TeamDiplomaticVictory::OnDiplomaticVPEarned(Simulation::Victory::Id player)
 }
 
 } // namespace GameEffects::Requirements
-
-namespace GameCore::Game {
-
-// XP2 pending 0x2a34a20
-void VictoryManager::DefeatRequirement::Construct() {
-    /* XP2 assembly
-    0x2a34a20: push   r14
-    0x2a34a22: push   rbx
-    0x2a34a23: push   rax
-    0x2a34a24: xorps  xmm0,xmm0
-    0x2a34a27: movups XMMWORD PTR [rdi+0x8],xmm0
-    0x2a34a2b: lea    rbx,[rdi+0x8]
-    0x2a34a2f: add    rdi,0x18
-    0x2a34a33: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2a34a38: add    rsp,0x8
-    0x2a34a3c: pop    rbx
-    0x2a34a3d: pop    r14
-    0x2a34a3f: ret
-    0x2a34a40: mov    r14,rax
-    0x2a34a43: mov    rdi,rbx
-    0x2a34a46: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
-    0x2a34a4b: mov    rdi,r14
-    0x2a34a4e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a34a20);
-}
-
-// XP2 pending 0x2a34a60
-void VictoryManager::DefeatRequirement::Destruct() {
-    /* XP2 assembly
-    0x2a34a60: push   rbx
-    0x2a34a61: mov    rbx,rdi
-    0x2a34a64: lea    rdi,[rbx+0x18]
-    0x2a34a68: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2a34a6d: add    rbx,0x8
-    0x2a34a71: mov    rdi,rbx
-    0x2a34a74: pop    rbx
-    0x2a34a75: jmp    1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
-    */
-    ::xp2::unimplemented(0x2a34a60);
-}
-
-// XP2 pending 0x2a358d0
-VictoryManager::DefeatRequirement & VictoryManager::DefeatRequirement::Assign(VictoryManager::DefeatRequirement &&) {
-    /* XP2 assembly
-    0x2a358d0: push   r14
-    0x2a358d2: push   rbx
-    0x2a358d3: sub    rsp,0x18
-    0x2a358d7: mov    rbx,rsi
-    0x2a358da: mov    r14,rdi
-    0x2a358dd: mov    rax,QWORD PTR [rbx]
-    0x2a358e0: mov    QWORD PTR [r14],rax
-    0x2a358e3: mov    rax,QWORD PTR [rbx+0x8]
-    0x2a358e7: mov    rcx,QWORD PTR [rbx+0x10]
-    0x2a358eb: xorps  xmm0,xmm0
-    0x2a358ee: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x2a358f2: mov    rdx,QWORD PTR [r14+0x8]
-    0x2a358f6: mov    QWORD PTR [rsp+0x8],rdx
-    0x2a358fb: mov    QWORD PTR [r14+0x8],rax
-    0x2a358ff: mov    rax,QWORD PTR [r14+0x10]
-    0x2a35903: mov    QWORD PTR [rsp+0x10],rax
-    0x2a35908: mov    QWORD PTR [r14+0x10],rcx
-    0x2a3590c: lea    rdi,[rsp+0x8]
-    0x2a35911: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
-    0x2a35916: lea    rdi,[r14+0x18]
-    0x2a3591a: add    rbx,0x18
-    0x2a3591e: mov    rsi,rbx
-    0x2a35921: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2a35926: mov    rax,r14
-    0x2a35929: add    rsp,0x18
-    0x2a3592d: pop    rbx
-    0x2a3592e: pop    r14
-    0x2a35930: ret
-    */
-    ::xp2::unimplemented(0x2a358d0);
-}
-
-// XP2 pending 0x2a34a90
-void VictoryManager::VictoryRequirement::Construct() {
-    /* XP2 assembly
-    0x2a34a90: push   r14
-    0x2a34a92: push   rbx
-    0x2a34a93: push   rax
-    0x2a34a94: xorps  xmm0,xmm0
-    0x2a34a97: movups XMMWORD PTR [rdi+0x10],xmm0
-    0x2a34a9b: lea    rbx,[rdi+0x10]
-    0x2a34a9f: add    rdi,0x20
-    0x2a34aa3: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2a34aa8: add    rsp,0x8
-    0x2a34aac: pop    rbx
-    0x2a34aad: pop    r14
-    0x2a34aaf: ret
-    0x2a34ab0: mov    r14,rax
-    0x2a34ab3: mov    rdi,rbx
-    0x2a34ab6: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
-    0x2a34abb: mov    rdi,r14
-    0x2a34abe: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x2a34a90);
-}
-
-// XP2 pending 0x2a34ae0
-void VictoryManager::VictoryRequirement::Destruct() {
-    /* XP2 assembly
-    0x2a34ae0: push   rbx
-    0x2a34ae1: mov    rbx,rdi
-    0x2a34ae4: lea    rdi,[rbx+0x20]
-    0x2a34ae8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2a34aed: add    rbx,0x10
-    0x2a34af1: mov    rdi,rbx
-    0x2a34af4: pop    rbx
-    0x2a34af5: jmp    1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
-    */
-    ::xp2::unimplemented(0x2a34ae0);
-}
-
-// XP2 pending 0x2a35940
-VictoryManager::VictoryRequirement & VictoryManager::VictoryRequirement::Assign(VictoryManager::VictoryRequirement &&) {
-    /* XP2 assembly
-    0x2a35940: push   r14
-    0x2a35942: push   rbx
-    0x2a35943: sub    rsp,0x18
-    0x2a35947: mov    rbx,rsi
-    0x2a3594a: mov    r14,rdi
-    0x2a3594d: mov    al,BYTE PTR [rbx+0x8]
-    0x2a35950: mov    BYTE PTR [r14+0x8],al
-    0x2a35954: mov    rax,QWORD PTR [rbx]
-    0x2a35957: mov    QWORD PTR [r14],rax
-    0x2a3595a: mov    rax,QWORD PTR [rbx+0x10]
-    0x2a3595e: mov    rcx,QWORD PTR [rbx+0x18]
-    0x2a35962: xorps  xmm0,xmm0
-    0x2a35965: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x2a35969: mov    rdx,QWORD PTR [r14+0x10]
-    0x2a3596d: mov    QWORD PTR [rsp+0x8],rdx
-    0x2a35972: mov    QWORD PTR [r14+0x10],rax
-    0x2a35976: mov    rax,QWORD PTR [r14+0x18]
-    0x2a3597a: mov    QWORD PTR [rsp+0x10],rax
-    0x2a3597f: mov    QWORD PTR [r14+0x18],rcx
-    0x2a35983: lea    rdi,[rsp+0x8]
-    0x2a35988: call   1eca9b0 <std::__1::shared_ptr<GameEffects::IRequirementSet>::~shared_ptr()@plt>
-    0x2a3598d: lea    rdi,[r14+0x20]
-    0x2a35991: add    rbx,0x20
-    0x2a35995: mov    rsi,rbx
-    0x2a35998: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2a3599d: mov    rax,r14
-    0x2a359a0: add    rsp,0x18
-    0x2a359a4: pop    rbx
-    0x2a359a5: pop    r14
-    0x2a359a7: ret
-    */
-    ::xp2::unimplemented(0x2a35940);
-}
-
-} // namespace GameCore::Game
 
 namespace GameEffects::Requirements {
 

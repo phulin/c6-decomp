@@ -12,6 +12,7 @@
 #include <optional>
 #include <span>
 #include <string_view>
+#include <tuple>
 #include <vector>
 
 namespace Simulation::Initialization { struct Initializer; }
@@ -186,6 +187,13 @@ public:
 
 }
 
+namespace GameCore::Game { class VictoryManager; }
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::Game::VictoryManager&);
+IStream& operator>>(IStream&, GameCore::Game::VictoryManager&);
+}
+
 namespace GameCore::Game {
 
 class VictoryManager {
@@ -222,38 +230,30 @@ public:
     void RetirePlayer(Simulation::Victory::Id player);
 
     struct DefeatRequirement {
-        Simulation::Victory::Id owner = Simulation::Victory::none, type = Simulation::Victory::none;
+        PlayerTypes owner;
+        DefeatTypes type;
         std::shared_ptr<Simulation::Requirements::RequirementSet> set;
-        Simulation::Victory::Unsubscribe unsubscribe;
-        DefeatRequirement() = default;
-        DefeatRequirement(DefeatRequirement&&) noexcept;
-        DefeatRequirement& operator=(DefeatRequirement&&) = default;
+        std::shared_ptr<Message::ISignal> endpoint;
+        Message::Handle handle;
 
-    public:
-        // XP2 declaration 0x2a34a20
-        static void Construct();
-        // XP2 declaration 0x2a34a60
-        void Destruct();
-        // XP2 declaration 0x2a358d0
-        VictoryManager::DefeatRequirement & Assign(VictoryManager::DefeatRequirement &&);
+        DefeatRequirement();
+        ~DefeatRequirement();
+        DefeatRequirement(DefeatRequirement&&) noexcept;
+        DefeatRequirement& operator=(DefeatRequirement&&) noexcept;
     };
 
     struct VictoryRequirement {
-        Simulation::Victory::Id owner = Simulation::Victory::none, type = Simulation::Victory::none;
-        bool requires_multiple_teams = false;
+        TeamTypes owner;
+        VictoryTypes type;
+        bool requires_multiple_teams;
         std::shared_ptr<Simulation::Requirements::RequirementSet> set;
-        Simulation::Victory::Unsubscribe unsubscribe;
-        VictoryRequirement() = default;
-        VictoryRequirement(VictoryRequirement&&) noexcept;
-        VictoryRequirement& operator=(VictoryRequirement&&) = default;
+        std::shared_ptr<Message::ISignal> endpoint;
+        Message::Handle handle;
 
-    public:
-        // XP2 declaration 0x2a34a90
-        static void Construct();
-        // XP2 declaration 0x2a34ae0
-        void Destruct();
-        // XP2 declaration 0x2a35940
-        VictoryManager::VictoryRequirement & Assign(VictoryManager::VictoryRequirement &&);
+        VictoryRequirement();
+        ~VictoryRequirement();
+        VictoryRequirement(VictoryRequirement&&) noexcept;
+        VictoryRequirement& operator=(VictoryRequirement&&) noexcept;
     };
 
     [[nodiscard]] const std::vector<VictoryRequirement>& GetVictoryRequirements() const;
@@ -261,23 +261,24 @@ public:
 private:
     Simulation::Victory::VictoryEffects& effects_;
     bool initialized_ = false;
-    Simulation::Victory::Id winning_team_ = Simulation::Victory::none;
-    Simulation::Victory::Id winning_victory_ = Simulation::Victory::none;
+    TeamTypes winning_team_{-1};
+    VictoryTypes winning_victory_{-1};
     Simulation::Victory::Unsubscribe unsubscribe_player_;
     std::vector<bool> enabled_defeats_;
     std::vector<bool> enabled_victories_;
-    std::vector<Simulation::Victory::Progress> saved_;
+    std::vector<std::tuple<TeamTypes, VictoryTypes, int, int>> saved_;
     std::vector<DefeatRequirement> defeats_;
     std::vector<VictoryRequirement> victories_;
 
+    void DetachVictories();
     void Bind(Simulation::Victory::Scope scope, Simulation::Victory::Id owner, Simulation::Victory::Id type);
     bool MultipleTeams(std::optional<Simulation::Victory::Id> defeated) const;
     template<class Binding>
     static std::shared_ptr<Simulation::Requirements::RequirementSet> Lookup(
         const std::vector<Binding>& entries, Simulation::Victory::Id owner, Simulation::Victory::Id type);
 
-public:
-
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const VictoryManager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, VictoryManager&);
 };
 
 } // namespace GameCore::Game

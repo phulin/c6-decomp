@@ -12,6 +12,10 @@ Registered Great People v5 follows trade and precedes quests. The past timeline 
 
 GameStream serializes each registered Stats, [History](history_stream.md) and Eras component in that order. Absent components delegate their records to the host. Stats v4 uses unit and building type hashes from the current definition repository. Eras v30 uses configured era hashes and repository commemoration hashes. Its 64 player slots hold choices, three score generations, two threshold generations and per-player counters. Reload restores the era views in Great People, Techs and Culture without broadcasting a transition. These records require the current nested versions. Invalid player counts and truncated input throw and can leave partial state. The host implements `read` and `write` for each delegated `GameRecord`, using the supplied stream. These callbacks have no added length or framing. They include the campaign managers, global AI data, typed dynamic properties, effects and notifications. An owned game reads and writes its keyed parameters using the ordinary scalar and array variant maps. Standalone initializers delegate this record. The separate dynamic properties call uses option 1 for writing and 0 for reading.
 
+A bound [VictoryManager](victory.md#game-v22-victory-record) reads and writes
+the final Game v22 record after Summary. Supply matching victory definitions
+in the current context. Without a bound manager the host owns that record.
+
 Supply `read_player` and `write_player` for the contents of individual players. Reading must bind the city and unit roster of each historical player before post-load. The manager handles allocation order and player IDs. Supply a shared `Step::deals` initialization hook and bind message receivers after message initialization. The game stream handles active deal records itself. The host owns script startup and the remaining lifecycle hooks in `RestoreStep`. Bind the external leader lookup for each living player and an elimination world if a leader can be missing.
 
 ## Climate and random events
@@ -59,5 +63,7 @@ The [Religion and Great People checks](functions/game_people_religion_stream.tsv
 The current capture also checks the 1,840 Stats bytes at offset 71,573,526 and 46,358 Eras bytes at offset 72,439,167 on either side of History. The fixture takes unit and building definition order from the archived keys and supplies the observed era and commemoration hashes. It checks selected building counts, scores and thresholds independently of re-encoding. See the [function records](functions/game_stats_eras_stream.tsv).
 
 The [Secret Societies and Heroes checks](functions/game_heroes_societies_stream.tsv) compare 8 and 12 bytes respectively at offset 73,282,899 in the current archive. Both managers have empty collections in that capture. Synthetic checks cover populated rows, shifted definition indices, repeated loads, truncated payloads, claim tracking and the next society discovery roll.
+
+Both archives contain a 16-byte VictoryManager v3 record with no winner and no saved progress. The offline check reads and re-encodes these bytes at offsets 80,653,714 and 76,554,507 respectively.
 
 The remaining checks are synthetic. They exercise Context versions 1 through 5 and Game version gates 1 through 23 with one-byte markers for external sections and the player prefix for each player. They check pause rejection, the next hotseat handoff and subsequent draw, graph rebuilding, city destruction, domain repair, teardown and partial reads. This evidence does not establish a full archived load, live engine agreement or compatibility of historical subsystem records.
