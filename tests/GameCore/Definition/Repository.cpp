@@ -1,4 +1,5 @@
 #include "Database/Sqlite.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Agenda.hpp"
@@ -152,6 +153,11 @@ struct RepositoryTest {
             check(&context.GetConfiguration() == &fixture.config && &context.EditConfiguration() == &fixture.config &&
                   Globals::GetConfiguration() == &fixture.config && Globals::EditConfiguration() == &fixture.config,
                   "shared configuration");
+            check(AI::IsActive(), "simulation runs outside the editor");
+            fixture.config.world_builder = true;
+            check(!AI::IsActive(), "World Builder suppresses AI");
+            fixture.config.world_builder = false;
+            check(AI::IsActive(), "AI reads the current configuration");
             check(Globals::GetConfigurationDatabase() == config_db && Globals::GetGameplayDatabase() == game_db &&
                   !GameCore::Game::Capabilities::Manager::HasInstance() && !Globals::GetTags(), "game not started");
             context.indices.SetNoVersion();
@@ -197,6 +203,7 @@ struct RepositoryTest {
         }
         check(!Globals::GetContext() && !Globals::GetConfiguration() && fixture.game.capability_manager == &previous,
               "owner lifetime");
+        check(AI::IsActive(), "missing configuration leaves World Builder inactive");
         check(sqlite3_close(db) == 0, "all statements finalized");
     }
 

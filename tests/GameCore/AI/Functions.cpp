@@ -1,6 +1,5 @@
 #include "GameCore/AI/Functions.hpp"
 
-// XP2 test 0x1fc9480 IsActive
 // XP2 test 0x2037b10 TryToSubmitChoiceAndOption
 // XP2 test 0x2037c20 TryToSubmitChoiceAndOption
 // XP2 test 0x2037d30 TryToSubmitChoiceAndOption

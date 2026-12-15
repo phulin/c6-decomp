@@ -10,6 +10,7 @@
 #include "GameCore/Player/WMDs.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -179,18 +180,9 @@ void InitializeIndices() {
     resolve(indices.ROUTE_RAILROAD, "ROUTE_RAILROAD");
 }
 
-// XP2 pending 0x1fc9480
+// Linux XP2 RVA 0x1fc9480
 bool IsActive() {
-    /* XP2 assembly
-    0x1fc9480: push   rax
-    0x1fc9481: call   1ebc1b0 <GameCore::WorldBuilder::Manager::GetInstance()@plt>
-    0x1fc9486: mov    rdi,rax
-    0x1fc9489: call   1fb9328 <GameCore::WorldBuilder::Manager::IsActive() const@plt>
-    0x1fc948e: xor    al,0x1
-    0x1fc9490: pop    rcx
-    0x1fc9491: ret
-    */
-    xp2::unimplemented(0x1fc9480);
+    return !Simulation::Messages::IsWorldBuilderActive(Context::Globals::GetConfiguration());
 }
 
 // XP2 pending 0x2037b10

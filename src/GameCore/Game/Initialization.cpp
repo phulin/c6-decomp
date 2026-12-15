@@ -1,5 +1,6 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Research.hpp"
@@ -1000,7 +1001,8 @@ bool Initializer::InitializeGame() {
     effects.Run(Step::formation_movement);
     effects.Run(Step::trade_movement);
     effects.Run(Step::uninitialize_global_ai);
-    if (effects.AIActive()) effects.Run(Step::initialize_global_ai);
+    if (GameCore::Context::Globals::GetConfiguration() == &config ? GameCore::AI::IsActive() : effects.AIActive())
+        effects.Run(Step::initialize_global_ai);
     if (map_instance) map_instance->Initialize();
     else effects.Run(Step::initialize_map_manager);
     InitializeProcessor();
@@ -1043,7 +1045,7 @@ void Initializer::InitializeGameInstance() {
         else effects.Run(Step::game_component, static_cast<Id>(i));
     }
     effects.Run(Step::analysis);
-    if (effects.AIActive()) {
+    if (GameCore::Context::Globals::GetConfiguration() == &config ? GameCore::AI::IsActive() : effects.AIActive()) {
         const auto* context = GameCore::Context::Globals::GetContext();
         if (context && &context->stream.game == this && context->GetDefinitions() &&
             GameCore::AI::GlobalAi::IsInstanced())

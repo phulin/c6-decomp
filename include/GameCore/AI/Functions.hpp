@@ -5,7 +5,6 @@
 namespace GameCore::AI {
 
 void InitializeIndices();
-// XP2 declaration 0x1fc9480
 bool IsActive();
 
 template<class Choice> bool TryToSubmitChoiceAndOption(GameCore::Congress::Manager & congress, GameCore::PlayerTypes player, GameCore::ResolutionTypes res, int option, Choice preferredChoice);

@@ -2,6 +2,8 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/AI/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -1709,7 +1711,9 @@ bool Placement::Set(Instance& city, Simulation::FoundCity::Id x, Simulation::Fou
     else Signal(Simulation::FoundCity::Step::activate_improvement, &city, nullptr, center);
     if (districts) RecomputeAllCosts(districts->player);
     Signal(Simulation::FoundCity::Step::district_costs, &city);
-    if (grants.game.effects.AIActive() && city.has_city_build_ai) {
+    const bool aiActive = Context::Globals::GetConfiguration() == &grants.game.config
+        ? AI::IsActive() : grants.game.effects.AIActive();
+    if (aiActive && city.has_city_build_ai) {
         if (city.HasCityBuildAI()) city.EditCityBuildAI().DoFoundCity();
         Signal(Simulation::FoundCity::Step::city_ai, &city);
     }
