@@ -122,6 +122,17 @@ another entry in the six indirect-use tables above. A war poll calls
 active operations without rerunning force analysis. Keep the shared
 force weights, Homeland destination search and naval patrol orders.
 
+`major-emergency` covers only `Military::StartEmergencyOperation` at
+`0x2147e70` and its two calls to `Operation::SetIsEmergency` at
+`0x2148134` and `0x2148249`. The activation path gathers the player's
+emergencies through `ContainsPlayerID` at `0x292ec57`. The diplomatic
+listener checks membership at `0x20626d9`. Both exclude the target
+(`0x2149dcb`, `0x2062713`) before the only starts at `0x2149eee` and
+`0x20627cd`. Both invitation loops in `StartEmergency` and the one in
+`ExpandEmergencyInvitees` iterate living majors (`0x292f7e1`, `0x292fa95`,
+`0x2933681`). Neither callee appears in the six indirect-use tables.
+Keep the shared activation, diplomacy and ordinary operation paths.
+
 `lua-presentation` covers registered-only notification summary, expiry sum,
 group, coordinate validity, visibility and icon queries, the grievance and
 adjacency text builders, and visual replay at `0x2d312b0`. Check the

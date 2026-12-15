@@ -141,6 +141,20 @@ class RuntimeWorklist(unittest.TestCase):
         self.assertIsNone(exclusion(target, policy, [], None, [], [dict(category="behavior-review")]))
         self.assertIsNone(exclusion("0x214a360", policy, [], None, [], []))
 
+    def test_emergency_operation_requires_only_reviewed_member_paths(self):
+        for tail in ("0x2147e70", "0x2147e70 0x214ee60"):
+            target = tail.split()[-1]
+            policy = [dict(path=caller + " " + tail) for caller in ("0x2149d00", "0x2062670")]
+            self.assertEqual(exclusion(target, policy, [], None, [], []), "major-emergency")
+            self.assertIsNone(exclusion(target, policy + [dict(path="other " + tail)], [], None, [], []))
+            self.assertIsNone(exclusion(target, policy, [dict(path=tail, confidence="conditional")], None, [], []))
+            self.assertIsNone(exclusion(target, policy, [dict(**policy[0], confidence="stock-path")], None, [], []))
+            self.assertIsNone(exclusion(target, policy, [], dict(mode="all"), [], []))
+            self.assertIsNone(exclusion(target, policy, [], None, [dict(candidate="1")], []))
+            self.assertIsNone(exclusion(target, policy, [], None, [], [dict(category="behavior-review")]))
+        self.assertIsNone(exclusion("0x214ee60", [dict(path="0x2149d00 0x214ee60")], [], None, [], []))
+        self.assertIsNone(exclusion("0x2149d00", policy, [], None, [], []))
+
     def test_move_filter_retains_audit_and_stronger_witnesses(self):
         a, b = "0x2138010", "0x213c570"
         name = "GameCore::AI::Homeland::PlotReligiousCombatMoves()"

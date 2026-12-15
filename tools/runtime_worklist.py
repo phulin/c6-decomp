@@ -240,6 +240,12 @@ def exclusion(a, policy, paths, script, draws, review):
     elif a == "0x214bcd0":
         routes = [("0x214a360", a)]
         reason = "major-explorers"
+    # Both emergency starts require a non-target member. Invitations go
+    # only to living majors. Keep the shared activation and operation code.
+    elif a in {"0x2147e70", "0x214ee60"}:
+        tail = ("0x2147e70",) if a == "0x2147e70" else ("0x2147e70", a)
+        routes = [(caller, *tail) for caller in ("0x2149d00", "0x2062670")]
+        reason = "major-emergency"
     elif a in MOVE_AGENDA:
         routes = [("0x29f7180", "0x2b318a0", "0x2b30de0")]
         reason = "major-agenda"
