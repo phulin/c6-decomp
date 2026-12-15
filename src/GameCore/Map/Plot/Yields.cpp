@@ -3777,6 +3777,55 @@ GameCore::FixedPoint ValueManager::PowerValue(const GameCore::Player::Instance &
     return value.raw < alternative.raw ? alternative : value;
 }
 
+namespace {
+// 0x21c5bf1..0x21c5cb0. An empty base takes the fixed bonus at 0x21c60d6
+// without querying capacity. Immediate training still checks the slot limit.
+std::optional<FixedPoint> airUnitBonus(const Definition::Unit& row, const City::Instance& city,
+                                       const Simulation::UnitTraining& work) {
+    const auto* prerequisite = row.GetPrereqDistrictReference();
+    if (!prerequisite) {
+        if (row.m_PrereqDistrict || work.definitions[row.GetCollectionIndex()].prerequisite_district != -1)
+            return std::nullopt;
+        return FixedPoint{};
+    }
+    const auto* districts = city.GetDistricts().production;
+    if (!districts) return std::nullopt;
+    const auto* base = districts->GetDistrict(prerequisite->GetCollectionIndex(), false);
+    if (!base) return FixedPoint{};
+    const auto* creation = work.creation;
+    if (!creation || !creation->pairing || !base->GetPlot(districts->world.map)) return std::nullopt;
+    const auto key = base->GetComponentID(districts->world);
+    if (!key.IsValid() || key.owner != city.GetOwner()) return std::nullopt;
+    const auto occupied = static_cast<int>(creation->pairing->GetChildren(key).size());
+    if (!occupied) return FixedPoint{30};
+    const auto* sites = creation->district_map;
+    const auto* site = sites ? sites->GetDistrict(key.owner, key.id) : nullptr;
+    if (!site || site->key != key) return std::nullopt;
+    const int slots = site->GetAirSlots();
+    if (occupied >= slots) return FixedPoint{};
+    return FixedPoint{float(slots - occupied) * 5.0f};
+}
+
+// 0x21c5ea1..0x21c5f31 applies a second test after queue domain eligibility.
+bool canValueNavalUnit(const Definition::Unit& row, const City::Instance& city, const City::Placement& world) {
+    const auto& game = world.grants.game;
+    const auto* center = game.map ? city.GetPlot(*game.map) : nullptr;
+    if (!center) return false;
+    if (world.IsCoastalLand(*center, -1)) return true;
+    const auto* districts = city.GetDistricts().production;
+    if (!districts) return false;
+    const auto* harbor = districts->GetDistrict(static_cast<int>(0xcbecc739u), true);
+    if (harbor) {
+        const auto* terrain = world.terrain_builder;
+        if (!terrain && game.map_instance) terrain = &game.map_instance->terrain;
+        const auto* plot = harbor->GetPlot(*game.map);
+        if (!terrain || !plot) return false;
+        if (!terrain->land.IsLake(*plot)) return true;
+    }
+    return row.GetRangedCombat() != 0;
+}
+} // namespace
+
 // Linux XP2 RVA 0x21c5840
 GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::FixedPoint discountRate, int startTurn, int endTurn, const GameCore::Player::Instance & player, const GameCore::City::Instance & city) {
     /* XP2 assembly
@@ -4964,9 +5013,8 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
 
     const auto* row = Definitions::GetUnitDefinitions().At(index);
     const auto& training = work->definitions[index];
-    constexpr int land = 2;
-    if (!row || row->GetUnitTypeHash() != training.hash || training.domain != land ||
-        row->m_Spy || row->IsFoundCity() || row->IsWMDCapable() || row->GetParkCharges() ||
+    if (!row || row->GetCollectionIndex() != index || row->GetUnitTypeHash() != training.hash ||
+        row->m_Spy || row->IsFoundCity() || row->GetParkCharges() ||
         (row->m_PromotionClass && !row->GetPromotionClassReference())) return invalid;
     const auto* strategic = row->GetStrategicResourceReference();
     if (!strategic && (row->m_StrategicResource || training.strategic_resource != -1)) return invalid;
@@ -4978,9 +5026,13 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     const int categoryYield = pseudo ? int(pseudo->GetCollectionIndex()) : combat;
     if (categoryYield < 0) return invalid;
     FixedPoint income;
-    if (categoryYield == combat) {
+    const int naval = PseudoYieldIndex("PSEUDOYIELD_UNIT_NAVAL_COMBAT");
+    const int air = PseudoYieldIndex("PSEUDOYIELD_UNIT_AIR_COMBAT");
+    // XP2 dispatches by pseudo-yield. Even a zero-strength support unit
+    // with no explicit reference uses the combat efficiency calculation.
+    if (categoryYield == combat || categoryYield == naval || categoryYield == air) {
         const auto* stats = player.GetStats();
-        if (row->GetCombat() <= 0 || !stats || stats->player != units) return invalid;
+        if (!stats || stats->player != units) return invalid;
         const auto& production = player.GetGrandStrategicAI().GetUnitProduction();
         if (production.calculationIncomplete()) return invalid;
         income = production.GetUnitEfficiency(unit);
@@ -4989,6 +5041,13 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
             const auto* cities = player.GetCities();
             if (!cities) return invalid;
             income.raw = add(income.raw, FixedPoint::FromFloat(cities->Size() * 0.5f));
+        }
+        if (categoryYield == air) {
+            const auto bonus = airUnitBonus(*row, city, *work);
+            if (!bonus) return invalid;
+            income += *bonus;
+        } else if (categoryYield == naval && !canValueNavalUnit(*row, city, player.roster->player.world.cities)) {
+            return invalid;
         }
     } else if (categoryYield == PseudoYieldIndex("PSEUDOYIELD_UNIT_EXPLORER")) {
         const auto* eras = game.components ? Game::Eras::Get(*game.components) : nullptr;
@@ -5008,6 +5067,15 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
         income = NormalizePseudoYields(income, PseudoYieldTypes{categoryYield}, &player, PlayerTypes{-1});
     } else {
         return invalid;
+    }
+    if (row->IsWMDCapable()) {
+        const int nuclear = PseudoYieldIndex("PSEUDOYIELD_NUCLEAR_WEAPON");
+        if (nuclear >= 0) {
+            const FixedPoint base{Definitions::GetPseudoYieldDefinitions().At(nuclear)->GetDefaultValue()};
+            if (!base.raw) return invalid;
+            const auto weight = NormalizePseudoYields(1, PseudoYieldTypes{nuclear}, &player, PlayerTypes{-1});
+            income += (weight / base) * FixedPoint{2};
+        }
     }
     income.raw = multiply_q8(income.raw, q8(add(1, city.queue.GetExtraUnitCopy(type))));
     const auto* promotion = row->GetPromotionClassReference();

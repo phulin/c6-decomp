@@ -2370,6 +2370,170 @@ void traderValues() {
     check(scoutValue() == invalid_value, "missing era component invalidates the explorer estimate");
 }
 
+void minorCombatValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    UnitDefinitions defs;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    defs.append(GetCivilizationLevelDefinitions(), [](auto& row) {
+        row.m_CivilizationLevelTypeHash = init::free_cities;
+    });
+    defs.catalog.global_ai.m_valueHorizons[unsigned(ValueHorizon::STANDARD)] = 30;
+    defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1);
+    auto& naval = defs.addWeight("PSEUDOYIELD_UNIT_NAVAL_COMBAT", 1);
+    auto& air = defs.addWeight("PSEUDOYIELD_UNIT_AIR_COMBAT", 3);
+    defs.addWeight("PSEUDOYIELD_NUCLEAR_WEAPON", 25);
+    auto& aerodrome = defs.append(GetDistrictDefinitions(), [](auto& row) {
+        row.SetDistrictType("DISTRICT_AERODROME");
+        row.SetIsInternalOnly(true);
+    });
+    const auto add = [&](const char* name, const char* domain, const char* promotion, int cost,
+                         int strength, int ranged, int maintenance, const GameCore::Definition::PseudoYield* weight)
+                         -> GameCore::Definition::Unit& {
+        return defs.append(GetUnitDefinitions(), [&](auto& row) {
+            row.SetUnitType(name);
+            row.SetDomain(domain);
+            row.SetIsCanTrain(true);
+            row.SetCombat(strength);
+            row.SetRangedCombat(ranged);
+            row.SetCost(cost);
+            row.SetMaintenance(maintenance);
+            row.SetPseudoYieldReference(weight);
+            row.SetPromotionClassReference(&defs.append(GetUnitPromotionClassDefinitions(),
+                [&](auto& category) { category.SetPromotionClassType(promotion); }));
+        });
+    };
+    add("UNIT_GALLEY", "DOMAIN_SEA", "PROMOTION_CLASS_NAVAL_MELEE", 65, 30, 0, 1, &naval);
+    add("UNIT_QUADRIREME", "DOMAIN_SEA", "PROMOTION_CLASS_NAVAL_RANGED", 120, 20, 25, 2, &naval);
+    add("UNIT_BATTERING_RAM", "DOMAIN_LAND", "PROMOTION_CLASS_SUPPORT", 65, 0, 0, 1, nullptr);
+    add("UNIT_BIPLANE", "DOMAIN_AIR", "PROMOTION_CLASS_AIR_FIGHTER", 430, 80, 75, 6, &air)
+        .SetPrereqDistrictReference(&aerodrome);
+    add("UNIT_NUCLEAR_SUBMARINE", "DOMAIN_SEA", "PROMOTION_CLASS_NAVAL_RAIDER", 680, 80, 85, 8, &naval)
+        .SetIsWMDCapable(true);
+    defs.modifiers.resize(5);
+
+    Fixture f;
+    MinorCityCenter city(f);
+    f.turns.players[0].valid = true;
+    auto& owner = f.game.players[0];
+    Military military;
+    Targets targets;
+    targets.EditKnowledgeBase().game = &f.game;
+    owner.external_targets = &targets;
+    owner.military_ai = &military;
+    owner.difficulty = 3;
+    auto& units = f.roster.grants;
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{units.treasury, congress};
+    stats.player = &units;
+    units.statistics = &stats;
+    units.max_melee = 25;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    CityTraining creation{f.grants, stats, 0, first, center, &f.cities};
+    f.training.creation = &creation;
+    f.training.major = false;
+    units.build_units = {0, 1, 2, 3, 4};
+    for (const auto& row : GetUnitDefinitions()) {
+        const auto i = row->GetCollectionIndex();
+        auto& def = f.unit_defs[i];
+        def.hash = row->GetUnitTypeHash();
+        def.combat = row->GetCombat();
+        def.ranged = row->GetRangedCombat();
+        def.domain = NameToDomainType(row->GetDomainHash());
+        f.costs.entries[i].cost = row->GetCost();
+    }
+    f.unit_defs[3].prerequisite_district = 1;
+    auto& production = city.strategy.GetUnitProduction();
+    production.Initialize(&owner);
+    production.CalculateBestUnits();
+    check(production.IsReady() && production.GetUnitEfficiency(GameCore::UnitTypes{0}).raw == 256,
+          "unobserved opponents give a neutral naval efficiency");
+    auto& ai = f.ai();
+    const auto evaluate = [&] { ai.evaluators.front().Execute(0); };
+    int best = 0;
+    evaluate();
+    check(ai.UnitValue(0) == invalid_value && ai.UnitValue(1) == invalid_value &&
+          ai.GetBestUnit(best, true, false) == 2 && best == 17 * 256 &&
+          ai.GetBestUnit(best, true, true) == -1, "inland support bid is excluded from defense");
+    auto& tile = f.cities.plots[f.local.center];
+    tile.city = true;
+    tile.valid_domains = 1;
+    auto& neighbor = f.cities.plots[f.map.GetPlotIndex({13, 8})];
+    neighbor.water = true;
+    neighbor.landmass = 4;
+    f.cities.landmass_sizes[4] = 9;
+    evaluate();
+    check(f.queue.CanTrain(0, 0, false) && ai.UnitValue(0) == invalid_value &&
+          ai.GetBestUnit(best, true, true) == 1 && best == 6 * 256,
+          "lake domain permits training but only the ranged ship earns a bid");
+    f.cities.landmass_sizes[4] = 10;
+    evaluate();
+    check(ai.GetBestUnit(best, true, false) == 0 && best == 17 * 384,
+          "ocean Galley sets a strength record before the thirteen-turn delay");
+    units.max_melee = 30;
+    f.queue.units_q8[1] = 55 * 256;
+    evaluate();
+    check(ai.GetBestUnit(best, true, false) == 0 && best == 17 * 256 &&
+          ai.UnitValue(1) == best && ai.UnitValue(2) == best, "equal bids retain the first definition");
+
+    f.config.slots[0].level = init::free_cities;
+    f.costs.free_cities = true;
+    ai.InitializePlotAnalyzers();
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    neighbor.water = false;
+    tile.valid_domains = 0;
+    py::DistrictState state{1, true};
+    DistrictWork district{state, f.map.GetPlotIndex({14, 8})};
+    f.zoning.districts.push_back(&district);
+    f.zones[1].hash = MakeHash("DISTRICT_HARBOR");
+    f.zones[1].military_domain = "DOMAIN_SEA";
+    f.rules.plots[district.plot].terrain = 15;
+    f.cities.plots[district.plot].landmass = 4;
+    f.cities.landmass_sizes[4] = land.lake_max_size;
+    evaluate();
+    check(ai.UnitValue(0) == invalid_value && ai.UnitValue(1) == 17 * 256,
+          "inland Harbor on a lake keeps the ranged exception");
+    ++f.cities.landmass_sizes[4];
+    evaluate();
+    check(ai.GetBestUnit(best, true, true) == 0 && best == 17 * 256, "ocean Harbor restores the Galley");
+    f.queue.unit_modifiers[4].extra_copies = 1;
+    const auto oneTurn = [&](int i) { return ValueManager::Value(GameCore::UnitTypes{i}, {}, 29, 30, owner, f.record).raw; };
+    check(oneTurn(4) == (256 + 128 + 512) * 2, "normalized nuclear bonus precedes extra copies");
+
+    f.zones[1].hash = MakeHash("DISTRICT_AERODROME");
+    f.zones[1].military_domain = "DOMAIN_AIR";
+    f.rules.plots[district.plot].terrain = 0;
+    f.rules.plots[district.plot].owner = 0;
+    district.id = 65537;
+    GameCore::ObjectPairing::Manager pairs;
+    CaptureDistrict base{district.GetComponentID(f.rules), district.plot, 2};
+    base.district = &district;
+    std::vector<GameCore::Player::ComponentID> keys(f.map.GetPlotCount());
+    keys[base.plot] = base.key;
+    TrainingDistricts sites{f.map, keys};
+    sites.players[0] = {&base, 1};
+    creation.district_map = &sites;
+    f.queue.units_q8[3] = 365 * 256;
+    check(oneTurn(3) == invalid_value, "unbound pairing manager cannot imply an empty base");
+    creation.pairing = &pairs;
+    evaluate();
+    check(ai.GetBestUnit(best, true, true) == 3 && best == 17 * (384 + 30 * 256) * 3,
+          "first aircraft earns thirty before air normalization");
+    check(pairs.AddChild(base.key, {0, 2, 65538}) && oneTurn(3) == (384 + 5 * 256) * 3,
+          "occupied base adds five per remaining slot");
+    check(pairs.AddChild(base.key, {0, 2, 65539}), "occupy final slot");
+    evaluate();
+    check(ai.UnitValue(3) == 17 * 384 * 3 && ai.GetBestUnit(best, true, true) == -1 &&
+          !f.gameplay.calls, "full base keeps the forecast but blocks immediate production without gameplay rolls");
+}
+
 void unitValues() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -8518,6 +8682,7 @@ int main() {
     plotEvaluations();
     traderValues();
     unitValues();
+    minorCombatValues();
     treeJobs();
     cultureTurns();
     harvestValues();
