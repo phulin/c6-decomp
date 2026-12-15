@@ -111,68 +111,26 @@ void Governors::InitializeLists() {
     m_governorAnalyzer.Initialize(governors, promotions, m_player->game->config.GetPlayerConfiguration(m_player->GetID()).IsMajor());
 }
 
-// XP2 pending 0x2116bb0
-const GameCore::AI::Governors & Governors::Get(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2116bb0: push   rbx
-    0x2116bb1: mov    ebx,edi
-    0x2116bb3: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2116bb8: mov    rdi,rax
-    0x2116bbb: mov    esi,ebx
-    0x2116bbd: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2116bc2: mov    rcx,QWORD PTR [rip+0x1a02c87]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116bc9: mov    esi,DWORD PTR [rcx]
-    0x2116bcb: mov    rdi,rax
-    0x2116bce: call   1e191c0 <GameCore::Player::IInstance::GetAIComponentByIndex(unsigned int) const@plt>
-    0x2116bd3: pop    rbx
-    0x2116bd4: ret
-    */
-    xp2::unimplemented(0x2116bb0);
+// Linux XP2 RVA 0x2116bb0
+const Governors& Governors::Get(GameCore::PlayerTypes id) {
+    auto& manager = *Context::Globals::GetGame()->components->ActiveManager();
+    return Get(manager.roster.at(static_cast<unsigned int>(id)));
 }
 
-// XP2 pending 0x2116be0
-const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance * pkPlayer) {
-    /* XP2 assembly
-    0x2116be0: push   rax
-    0x2116be1: mov    rax,QWORD PTR [rip+0x1a02c68]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116be8: mov    esi,DWORD PTR [rax]
-    0x2116bea: call   1e191c0 <GameCore::Player::IInstance::GetAIComponentByIndex(unsigned int) const@plt>
-    0x2116bef: pop    rcx
-    0x2116bf0: ret
-    */
-    xp2::unimplemented(0x2116be0);
+// Linux XP2 RVA 0x2116be0
+const Governors& Governors::Get(const GameCore::Player::IInstance* player) {
+    return dynamic_cast<const Governors&>(*player->GetAIComponentByIndex(player->registry->ai_governors_index));
 }
 
-// XP2 pending 0x2116c00
-const GameCore::AI::Governors & Governors::Get(const GameCore::Player::IInstance & kPlayer) {
-    /* XP2 assembly
-    0x2116c00: push   rax
-    0x2116c01: mov    rax,QWORD PTR [rip+0x1a02c48]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116c08: mov    esi,DWORD PTR [rax]
-    0x2116c0a: call   1e191c0 <GameCore::Player::IInstance::GetAIComponentByIndex(unsigned int) const@plt>
-    0x2116c0f: pop    rcx
-    0x2116c10: ret
-    */
-    xp2::unimplemented(0x2116c00);
+// Linux XP2 RVA 0x2116c00
+const Governors& Governors::Get(const GameCore::Player::IInstance& player) {
+    return Get(&player);
 }
 
-// XP2 pending 0x2116c20
-GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x2116c20: push   rbx
-    0x2116c21: mov    ebx,edi
-    0x2116c23: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2116c28: mov    rdi,rax
-    0x2116c2b: mov    esi,ebx
-    0x2116c2d: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2116c32: mov    rcx,QWORD PTR [rip+0x1a02c17]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116c39: mov    esi,DWORD PTR [rcx]
-    0x2116c3b: mov    rdi,rax
-    0x2116c3e: call   1e8eb20 <GameCore::Player::IInstance::EditAIComponentByIndex(unsigned int)@plt>
-    0x2116c43: pop    rbx
-    0x2116c44: ret
-    */
-    xp2::unimplemented(0x2116c20);
+// Linux XP2 RVA 0x2116c20
+Governors& Governors::Edit(GameCore::PlayerTypes id) {
+    auto& manager = *Context::Globals::GetGame()->components->ActiveManager();
+    return Edit(manager.roster.at(static_cast<unsigned int>(id)));
 }
 
 // Linux XP2 RVA 0x2116c50
@@ -180,21 +138,13 @@ GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance * pkPlayer
     return dynamic_cast<Governors&>(*pkPlayer->EditAIComponentByIndex(pkPlayer->registry->ai_governors_index));
 }
 
-// XP2 pending 0x2116c70
-GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance & kPlayer) {
-    /* XP2 assembly
-    0x2116c70: push   rax
-    0x2116c71: mov    rax,QWORD PTR [rip+0x1a02bd8]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116c78: mov    esi,DWORD PTR [rax]
-    0x2116c7a: call   1e8eb20 <GameCore::Player::IInstance::EditAIComponentByIndex(unsigned int)@plt>
-    0x2116c7f: pop    rcx
-    0x2116c80: ret
-    */
-    xp2::unimplemented(0x2116c70);
+// Linux XP2 RVA 0x2116c70
+Governors& Governors::Edit(GameCore::Player::IInstance& player) {
+    return Edit(&player);
 }
 
 // Linux XP2 RVA 0x2116c90
-void Governors::Register(Simulation::Components::PlayerManager& manager, const char* id, Simulation::Components::Factory create) {
+void Governors::Register(Simulation::Components::PlayerManager& manager, const char* id, GameCore::Player::CreateAIComponentFunc create) {
     manager.ai_governors_index = manager.RegisterAIComponent(id, std::move(create));
 }
 

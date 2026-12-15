@@ -501,7 +501,7 @@ struct Roster : World {
     init::PlayerUnitStream list{codec, manager, traits, civics, technologies, resources};
     GameCore::Player::Instance& parent = game.players[1];
     init::PlayerStream player_stream{config};
-    PlayerEffects::Bonuses bonuses{parent};
+    GameCore::Player::Bonuses bonuses{parent};
     std::vector<Id> goodies;
     init::PlayerRecords records{owner.movement.formations, goodies, bonuses};
 

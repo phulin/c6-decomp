@@ -239,7 +239,7 @@ void player_body() {
     auto& p = f.game.players[0];
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     Counts goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.heroes_stream = &f.stream;

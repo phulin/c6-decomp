@@ -1,12 +1,16 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-
+#include "FAutoArchive.hpp"
 #include "GameCore/Player/Component/IInstance.hpp"
-#include <span>
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Player/Stats.hpp"
+
+#include <EASTL/vector.h>
+#include <optional>
+#include <span>
+#include <vector>
 
 namespace Simulation::Policies { struct PlayerPolicies; }
 namespace Simulation::FoundCity { struct Player; }
@@ -23,25 +27,6 @@ struct DistrictSite {
     PlotCoord location;
 };
 
-struct Bonuses {
-    GameCore::Player::Instance& player;
-    // Government bonus definitions in collection order, with their signed flat amounts.
-    struct FlatBonus { Hash hash; Id amount = 0; };
-    std::vector<FlatBonus> flat{};
-    const Policies::PlayerPolicies* policies = nullptr;
-    std::uint64_t archive_id = UINT32_MAX;
-    void Initialize(std::span<const Hash> definitions);
-    void Reset(std::span<const Hash> definitions);
-    void Uninitialize();
-    Id GetTypeIndex(Hash type) const;
-    Id GetIndex(Hash type) const;
-    Id GetFlatBonus(Hash type) const;
-    Id GetTotalBonus(Hash type) const;
-    void ChangeFlatBonus(Hash type, Id delta);
-    std::vector<Id> GetDistrictAddNavalUnitsArray() const;
-    bool GetDistrictAddNavalUnits(Id district) const;
-};
-
 }
 
 namespace GameCore::Player {
@@ -49,14 +34,20 @@ namespace GameCore::Player {
 // Factories run before XP2 assigns the owning player. Bind its existing
 // gameplay state when the player starts, retaining the loaded definition order.
 struct Bonuses final : GameCore::Player::Component::IInstance {
-    Simulation::Initialization::Initializer& game;
-    std::span<const Simulation::PlayerEffects::Hash> definitions;
-    std::optional<Simulation::PlayerEffects::Bonuses> state{};
-    std::vector<Simulation::PlayerEffects::Bonuses::FlatBonus> initial_flat{};
-    Bonuses(Simulation::Initialization::Initializer&, std::span<const Simulation::PlayerEffects::Hash>);
-    static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
-    static std::unique_ptr<Bonuses> Create(Simulation::Initialization::Initializer&, std::span<const Simulation::PlayerEffects::Hash>);
-    void InitializePlayer(Simulation::PlayerEffects::Id id) override;
+    FAutoArchiveClassContainer<Bonuses> m_syncArchive;
+    FAutoVariable<eastl::vector<int>, Bonuses> m_iFlatBonuses{"m_iFlatBonuses", m_syncArchive};
+    const Instance* m_pPlayer = nullptr;
+
+    Bonuses();
+    explicit Bonuses(Instance& owner);
+    explicit Bonuses(std::span<const unsigned int> definitions, Simulation::ArchiveSync* sync = nullptr);
+    ~Bonuses() override;
+    Bonuses& operator=(const Bonuses&);
+    static void Register(Simulation::Components::PlayerManager&, const char*, GameCore::Player::CreateComponentFunc);
+    static Bonuses* Create();
+    using GameCore::Player::Component::IInstance::Initialize;
+    void Initialize(Instance& owner);
+    void Reset();
     void ResetPlayer() override;
     void Uninitialize() override;
 
@@ -67,12 +58,19 @@ struct Bonuses final : GameCore::Player::Component::IInstance {
     static Bonuses* Edit(Simulation::Components::PlayerManager&, GameCore::Player::IInstance*);
     static Bonuses* Edit(Simulation::Components::PlayerManager&, GameCore::Player::IInstance&);
 
-public:
-    // XP2 declaration 0x2a56710
-    // XP2 declaration 0x2a56780
-    void Destruct();
-    // XP2 declaration 0x2a567a0
-    GameCore::Player::Bonuses & Assign(const GameCore::Player::Bonuses & rhs);
+    int GetFlatBonus(GovernmentBonusTypes) const;
+    int GetTotalBonus(GovernmentBonusTypes) const;
+    void ChangeFlatBonus(GovernmentBonusTypes, int delta);
+    int GetTypeIndex(unsigned int type) const;
+
+    // Synthetic scenarios can supply hash order without a global definition catalog.
+    void Reset(std::span<const unsigned int> definitions);
+    unsigned int GetTypeHash(unsigned int index) const;
+    const eastl::vector<int>& FlatBonuses() const;
+    eastl::vector<int>& EditFlatBonuses();
+    const Simulation::Policies::PlayerPolicies* policies = nullptr;
+private:
+    std::optional<std::vector<unsigned int>> suppliedDefinitions;
 };
 
 } // namespace GameCore::Player
@@ -81,7 +79,7 @@ namespace Simulation::PlayerEffects {
 
 // The host owns the city creation, influence and reporting services.
 struct PlayerEvents {
-    Bonuses& bonuses;
+    GameCore::Player::Instance& player;
     const FoundCity::Player& cities;
     GameCore::Player::Trade& trade;
     GameCore::Player::Stats& stats;

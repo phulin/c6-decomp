@@ -46,7 +46,7 @@ struct Fixture : Test::ConstructionFixture {
     PlayerPropertyStream codec{player};
     init::PlayerStream stream{config};
     GameCore::Player::Instance::Formations groups{0};
-    PlayerEffects::Bonuses bonuses{player};
+    GameCore::Player::Bonuses bonuses{player};
     std::vector<Id> goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     unsigned listeners = 0;

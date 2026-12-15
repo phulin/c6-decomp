@@ -4,7 +4,7 @@
 #include <EASTL/fixed_vector.h>
 #include <EASTL/hash_map.h>
 #include "Data/TypedVariant.hpp"
-#include "GameCore/Player/Instance.hpp"
+#include "String/Basic.hpp"
 #include <memory>
 #include <vector>
 
@@ -12,8 +12,8 @@ namespace GameCore::Player {
 
 class Manager {
 public:
-    class AIPlayerComponentEntry;
-    class PlayerComponentEntry;
+    struct AIPlayerComponentEntry;
+    struct PlayerComponentEntry;
     // XP2 declaration 0x2667930
     GameCore::PlayerTypes GetLocalObserver() const;
     // XP2 declaration 0x2667940
@@ -60,32 +60,26 @@ private:
     ::Data::TypedVariantMap m_kDefaultProperties;  // 0x1ca0
 };
 
-class Manager::AIPlayerComponentEntry {
-public:
-    // XP2 declaration 0x2b53860
-    AIPlayerComponentEntry();
-    // XP2 declaration 0x2b53880
-    ~AIPlayerComponentEntry();
-    // XP2 declaration 0x2b54c30
-    AIPlayerComponentEntry(Manager::AIPlayerComponentEntry &&);
-private:
+struct Manager::PlayerComponentEntry {
+    PlayerComponentEntry();
+    ~PlayerComponentEntry();
+    PlayerComponentEntry(PlayerComponentEntry&&) noexcept;
+    PlayerComponentEntry(const PlayerComponentEntry&);
+
     unsigned int m_uiID;  // 0x0
     String::BasicA m_szID;  // 0x8
-    GameCore::Player::CreateAIComponentFunc m_kCreator;  // 0x10
+    CreateComponentFunc m_kCreator;  // 0x10
 };
 
-class Manager::PlayerComponentEntry {
-public:
-    // XP2 declaration 0x2b537e0
-    PlayerComponentEntry();
-    // XP2 declaration 0x2b53800
-    ~PlayerComponentEntry();
-    // XP2 declaration 0x2b54770
-    PlayerComponentEntry(Manager::PlayerComponentEntry &&);
-private:
+struct Manager::AIPlayerComponentEntry {
+    AIPlayerComponentEntry();
+    ~AIPlayerComponentEntry();
+    AIPlayerComponentEntry(AIPlayerComponentEntry&&) noexcept;
+    AIPlayerComponentEntry(const AIPlayerComponentEntry&);
+
     unsigned int m_uiID;  // 0x0
     String::BasicA m_szID;  // 0x8
-    GameCore::Player::CreateComponentFunc m_kCreator;  // 0x10
+    CreateAIComponentFunc m_kCreator;  // 0x10
 };
 
 } // namespace GameCore::Player

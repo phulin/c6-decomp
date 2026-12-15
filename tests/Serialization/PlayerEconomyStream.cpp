@@ -285,7 +285,7 @@ void stockpile(Fixture& f) {
 void player_body(Fixture& f) {
     using Part = init::PlayerPart;
     init::PlayerStream stream{f.config};
-    PlayerEffects::Bonuses bonuses{f.player};
+    GameCore::Player::Bonuses bonuses{f.player};
     std::vector<Id> goodies;
     init::PlayerRecords records{f.grant.movement.formations, goodies, bonuses};
     records.resources_stream = &f.stock;

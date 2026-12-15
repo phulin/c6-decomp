@@ -8,8 +8,13 @@ rva	implementation	test	status	limits	assembly
 0x2116ad0	GameCore::AI::GovernorAnalyzer::GovernorAnalyzer	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Platform::Job base. Unbound, enabled, not updated.	-
 0x2116b00	GameCore::AI::GovernorAnalyzer::Initialize	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Borrow both ordered lists and cache player IsMajor at 0x2116046.	-
 0x2116b10	GameCore::AI::GovernorAnalyzer::Execute	tests/GameCore/AI/Governors.cpp GovernorsTest::Run, tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Null analyses or disabled governors skip both loops and publish updated at 0x2116ba1. Major Evaluate callees remain pending. No major decisions are scheduled.	-
+0x2116bb0	GameCore::AI::Governors::Get	tests/GameCore/Game/Components.cpp player_default_factories	implemented	The active game supplies the singleton manager. Requires an allocated player and registered Governors slot.	-
+0x2116be0	GameCore::AI::Governors::Get	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Borrow the registered AI component at the per-game index. Requires a live Governors slot.	-
+0x2116c00	GameCore::AI::Governors::Get	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Borrow the registered AI component at the per-game index. Requires a live Governors slot.	-
+0x2116c20	GameCore::AI::Governors::Edit	tests/GameCore/Game/Components.cpp player_default_factories	implemented	The active game supplies the singleton manager. Requires an allocated player and registered Governors slot.	-
 0x2116c50	GameCore::AI::Governors::Edit	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	XP2 registers one player AI component at slot zero. Caller supplies the concrete component.	-
-0x2116c90	GameCore::AI::Governors::Register	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Store the registered player AI index per game using the simulator factory convention.	-
+0x2116c70	GameCore::AI::Governors::Edit	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Borrow the registered AI component at the per-game index. Requires a live Governors slot.	-
+0x2116c90	GameCore::AI::Governors::Register	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Store the registered AI index per game and retain the typed creator in the manager.	-
 0x2116d00	GameCore::AI::Governors::Create	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Host new and unique ownership in place of the XP2 memory block tag.	-
 0x2116d70	GameCore::AI::Governors::Governors	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Logical archive registers done, governors and promotions in order. No host synchronization backend.	-
 0x2116fb0	GameCore::AI::Governors::~Governors	tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Reverse RAII member release. Scheduler joins outstanding jobs before destruction.	-

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/IInstance.hpp"
+#include "Simulation/Components/Entry.hpp"
 #include "Simulation/Components/Map.hpp"
 #include "Simulation/Components/PlayerManager.hpp"
 

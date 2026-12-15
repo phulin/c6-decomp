@@ -11,11 +11,6 @@
 #include "GameCore/Definition/GovernorPromotion.hpp"
 #include "GameCore/Player/Governors.hpp"
 
-// XP2 test 0x2116bb0 Governors::Get
-// XP2 test 0x2116be0 Governors::Get
-// XP2 test 0x2116c00 Governors::Get
-// XP2 test 0x2116c20 Governors::Edit
-// XP2 test 0x2116c70 Governors::Edit
 // XP2 test 0x2117660 Governors::LogGovernorAnalysis
 // XP2 test 0x21178e0 Governors::DoKnapsackAssignments
 // XP2 test 0x2117eb0 Governors::BestGovernorValue
@@ -39,11 +34,7 @@ struct GovernorsTest {
 
         Simulation::Components::Context context;
         using namespace Simulation::Components;
-        GameCore::XP2::Game::Instance components{context, [](Group, std::string_view name) -> Factory {
-            if (name == "AIGovernors") return {};
-            if (name == "Governors") return [] { return std::make_unique<GameCore::Player::Governors>(); };
-            return [] { return std::make_unique<Component>(); };
-        }};
+        GameCore::XP2::Game::Instance components{context, {}};
         auto& registry = components.CreatePlayerManager();
         const auto id = minor.GetID();
         auto config = minor.game->config;
@@ -70,6 +61,8 @@ struct GovernorsTest {
         owner.InitializeAiSystems();
         owner.InitializeAiSystems();
         auto& governors = Governors::Edit(&slot);
+        check(&Governors::Get(slot) == &governors && &Governors::Get(&slot) == &governors &&
+              &Governors::Edit(slot) == &governors, "all AI accessors share the registered instance");
         auto& job = governors.m_governorAnalyzer;
         auto& signals = owner.GetSignals();
         check(governors.boundTo(owner) && governors.m_syncArchive.GetID() == (0x340000u | unsigned(owner.GetID())) &&

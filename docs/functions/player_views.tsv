@@ -43,8 +43,9 @@ rva	implementation	test	status	limits
 0x27ffd10	GameCore::Player::Instance::GetFormations	tests/GameCore/City/Transfer.cpp player_views	implemented	Movement formation table of the same roster.
 0x2907230	GameCore::Player::Instance::EditScoring	tests/GameCore/City/Transfer.cpp player_views	implemented	Live player upkeep binding.
 0x299e450	GameCore::Player::Instance::EditTurnManager	tests/GameCore/City/Transfer.cpp player_views	implemented	Borrowed from the active roster.
-0x2b1c5e0	GameCore::Player::IInstance::IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
-0x2b1c600	GameCore::Player::IInstance::~IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Registered component arrays, without native vtable or deleting destructor.
+0x2b1c5e0	GameCore::Player::IInstance::IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Empty typed arrays. The simulator keeps a borrowed per-game registry link.
+0x2b1c600	GameCore::Player::IInstance::~IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Release AI components first, then ordinary components, each in reverse order.
+0x2b1c630	GameCore::Player::IInstance::~IInstance	tests/GameCore/Game/Initialization.cpp test_component_ownership	implemented	Virtual deletion releases both arrays and frees the heap object through host delete.
 0x2b2f450	GameCore::Player::Instance::SetModifierObject	tests/GameCore/Game/Initialization.cpp test_player_ownership	implemented	-
 0x2b315a0	GameCore::Player::Instance::GetLevel	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Decoded live configuration.
 0x2b315b0	GameCore::Player::Instance::IsFreeCities	tests/GameCore/Game/Initialization.cpp test_player_identity	implemented	Decoded live configuration.

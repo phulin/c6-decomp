@@ -543,8 +543,8 @@ struct PurchaseView {
         const auto owner = gold && gold->record ? gold->record->GetOwner() : command->owner.id;
         if (manager && Valid(manager->roster, owner)) {
             const auto* bonuses = GameCore::Player::Bonuses::Get(*manager, owner);
-            if (bonuses && bonuses->state)
-                return bonuses->state->GetTotalBonus(yield == Yield::gold ? 0x7530bd65u : 0xc25143f9u);
+            if (bonuses && bonuses->m_pPlayer)
+                return bonuses->GetTotalBonus(GameCore::GovernmentBonusTypes(yield == Yield::gold ? 0x7530bd65u : 0xc25143f9u));
         }
         return command ? (yield == Yield::gold ? command->gold_bonus : command->faith_bonus) : 0;
     }

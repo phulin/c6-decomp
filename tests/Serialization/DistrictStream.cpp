@@ -592,7 +592,7 @@ void player_body() {
     auto& p = *f.game.GetPlayer(0);
     init::PlayerStream stream{f.config, {types}};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     Ids goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.district_stream = &f.stream;

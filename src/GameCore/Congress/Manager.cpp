@@ -93,7 +93,7 @@ Congress::Congress(Simulation::ArchiveSync* sync) : m_syncArchive(*this, "Player
 Congress::~Congress() = default;
 
 // Linux XP2 RVA 0x2a65a70
-void Congress::Register(Simulation::Components::PlayerManager& manager, const char* name, Simulation::Components::Factory factory) {
+void Congress::Register(Simulation::Components::PlayerManager& manager, const char* name, GameCore::Player::CreateComponentFunc factory) {
     manager.congress_index = manager.RegisterComponent(name, std::move(factory));
 }
 

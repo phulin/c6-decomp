@@ -1127,10 +1127,10 @@ GameCore::Player::Instance* Initializer::AllocateInstance(Id id) {
     if (auto* manager = components ? components->ActiveManager() : nullptr) {
         auto& attached = manager->roster.at(id);
         if (!attached.GetComponentCount()) {
-            for (const auto& row : manager->entries) attached.AddComponent(row.create());
+            for (const auto& row : manager->entries) attached.AddComponent(row.m_kCreator());
         }
         if (!attached.GetAIComponentCount()) {
-            for (const auto& row : manager->ai_entries) attached.AddAIComponent(row.create());
+            for (const auto& row : manager->ai_entries) attached.AddComponent(row.m_kCreator());
         }
     } else {
         effects.Run(Step::create_player_components, id);

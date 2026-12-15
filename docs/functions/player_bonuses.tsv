@@ -82,11 +82,11 @@ rva	implementation	test	status	limits
 0x2b30340	Simulation::PlayerEffects::PlayerEvents::OnDistrictConstructed	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Live stats and training eligibility. Caller supplies city unit creation.
 0x2b30400	Simulation::PlayerEffects::PlayerEvents::OnGreatPersonCreated	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Supplied unit owner. Live Congress and supported game speeds.
 0x2b31280	Simulation::PlayerEffects::PlayerEvents::GetCapitalContinent	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x2b31290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x2b31290	GameCore::Player::Instance::GetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x2b32640	GameCore::Player::Instance::RemoveFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
 0x2b326b0	GameCore::Player::Instance::RemoveDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
 0x2b35270	GameCore::Player::Instance::GetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	DWARF Player_Instance.h:450 and GNU listing copy Types::Vector<UnitPromotionClassTypes> at +0x4e0. Simulator keeps the payload without FAutoVariable delta tracking.
-0x2b35290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnitsArray	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x2b35290	GameCore::Player::Instance::GetDistrictAddNavalUnitsArray	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x2b352b0	GameCore::Player::Congress::GetGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x2bf1450	Simulation::PlayerEffects::PlayerEvents::CityDestroyed	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Host supplies the World Builder query.
 0x2c49690	GameCore::Player::Instance::GetIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-

@@ -374,7 +374,7 @@ void player_body() {
     const auto seed = host.gameplay.seed, calls = host.gameplay.calls, resets = host.gameplay.resets;
     init::PlayerStream stream{host.config};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     Ids goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.religion_stream = &f.religion;

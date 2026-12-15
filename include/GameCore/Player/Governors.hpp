@@ -387,7 +387,7 @@ struct Governors : Component::IInstance {
     Simulation::Influence::EnvoyOrders* envoys = nullptr;
     GameCore::Game::SecretSocietyManager* societies = nullptr;
     const GameCore::Game::Eras* game_eras = nullptr;
-    static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
+    static void Register(Simulation::Components::PlayerManager&, const char*, GameCore::Player::CreateComponentFunc);
     static const Governors* Get(const Simulation::Components::PlayerManager&, Simulation::Governors::Int);
     static const Governors* Get(const Simulation::Components::PlayerManager&, const Player::IInstance*);
     static const Governors* Get(const Simulation::Components::PlayerManager&, const Player::IInstance&);

@@ -294,7 +294,7 @@ void player_body() {
     Fixture f;
     init::PlayerStream player{f.config};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses bonuses{f.owner};
+    GameCore::Player::Bonuses bonuses{f.owner};
     std::vector<Id> goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.trade_stream = &f.stream;

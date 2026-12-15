@@ -19,24 +19,65 @@ void check(bool ok, const char* why) {
     if (!ok) throw std::runtime_error(why);
 }
 
+using GameCore::Player::Bonuses;
+using GameCore::GovernmentBonusTypes;
+
 void lifecycle() {
+    struct Sync final : ArchiveSync {
+        std::vector<std::string> events;
+        void Attach(FAutoArchive& archive) override {
+            events.push_back(archive.header.m_typeName.c_str());
+        }
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            events.emplace_back(field.name);
+        }
+        void SetID(FAutoArchive& archive) override {
+            events.push_back(archive.GetID() == UINT32_MAX ? "disabled" : "enabled");
+        }
+        void Release(FAutoArchive& archive, const FAutoArchive::Variable& field) noexcept override {
+            events.push_back(archive.GetID() == UINT32_MAX && field.name == "m_iFlatBonuses" ?
+                             "release" : "wrong release");
+        }
+        void Detach(FAutoArchive&) noexcept override { events.push_back("detach"); }
+    } sync;
     GameCore::Player::Instance owner;
     owner.id = 6;
-    Bonuses b{owner};
     const Hash keys[]{0x10001, 0x20002, 0x10001};
-    b.flat = {{33, 123}};
-    b.Initialize(keys);
-    check(b.archive_id == 0x130006 && b.flat.size() == 3 && b.GetIndex(keys[0]) == 0 &&
-          b.flat.back().hash == keys[0] && !b.GetFlatBonus(0),
-          "nonscratch nonparticipant keeps a component ID and every definition row");
-    b.ChangeFlatBonus(1, 4);
+    Bonuses b(keys);
+    b.Initialize(owner);
+    check(b.m_syncArchive.GetID() == 0x130006 && b.FlatBonuses().size() == 3 &&
+          b.GetTypeIndex(keys[0]) == 0 && b.GetTypeHash(2) == keys[0] &&
+          !b.GetFlatBonus(GovernmentBonusTypes{0}), "nonparticipant keeps ID and every definition row");
+    b.ChangeFlatBonus(GovernmentBonusTypes{1}, 4);
     b.Uninitialize();
-    check(b.archive_id == UINT32_MAX && b.GetFlatBonus(1) == 4, "teardown only clears archive id");
+    check(b.m_syncArchive.GetID() == UINT32_MAX && b.GetFlatBonus(GovernmentBonusTypes{1}) == 4,
+          "teardown only clears archive ID");
+    {
+        GameCore::Player::Instance other;
+        other.id = 7;
+        GameCore::Player::IInstance slot;
+        auto* copy = new Bonuses(keys, &sync);
+        slot.AddComponent(copy);
+        copy->Initialize(other);
+        auto& field = copy->m_syncArchive.variables.at(0);
+        field.dirty = false;
+        *copy = *copy;
+        check(!field.dirty, "self-assignment skips the tracked edit");
+        *copy = b;
+        b.ChangeFlatBonus(GovernmentBonusTypes{1}, 3);
+        check(field.dirty && field.value == &copy->FlatBonuses() && copy->FlatBonuses()[1] == 4 &&
+              copy->m_syncArchive.GetID() == 0x130007 && copy->m_pPlayer == &other,
+              "assignment only copies amounts and retains the destination archive and owner");
+    }
+    check(sync.events == std::vector<std::string>{"PlayerBonuses", "m_iFlatBonuses", "enabled",
+          "disabled", "release", "detach"}, "deletion disables the archive before releasing the vector");
     b.Reset(std::span(keys).first(2));
-    check(b.flat.size() == 2 && b.GetIndex(keys[1]) == 1 && !b.GetFlatBonus(1), "reset amounts");
+    check(b.FlatBonuses().size() == 2 && b.GetTypeIndex(keys[1]) == 1 &&
+          !b.GetFlatBonus(GovernmentBonusTypes{1}), "reset amounts");
     owner.scratch = true;
-    b.Initialize({});
-    check(b.archive_id == UINT32_MAX && b.flat.empty(), "scratch bonus reset");
+    b.Reset({});
+    b.Initialize(owner);
+    check(b.m_syncArchive.GetID() == UINT32_MAX && b.FlatBonuses().empty(), "scratch bonus reset");
 }
 
 void flat_bonus() {
@@ -48,38 +89,38 @@ void flat_bonus() {
     live.game.players[0].game = &live.game;
     const auto key = GameCore::Utilities::MakeHash("BONUS_TEST");
     const Hash keys[]{0x7000, key, 7};
-    auto component = GameCore::Player::Bonuses::Create(live.game, keys);
-    component->InitializePlayer(0);
-    auto& b = *component->state;
+    auto component = std::make_unique<GameCore::Player::Bonuses>(keys);
+    component->Initialize(live.game.players[0]);
+    auto& b = *component;
     manager.bonuses_index = 0;
-    manager.roster[0].regular.push_back(std::move(component));
+    manager.roster[0].AddComponent(component.release());
     Policies::Rules rules;
     Policies::PlayerPolicies policies{rules};
     b.policies = &policies;
-    b.flat[0].amount = 9;
-    b.flat[2].amount = 4;
+    b.ChangeFlatBonus(GovernmentBonusTypes{0}, 9);
+    b.ChangeFlatBonus(GovernmentBonusTypes{2}, 4);
     check(b.GetTypeIndex(0) == 0 && b.GetTypeIndex(key) == 1 &&
-          b.GetIndex(7) == -1 && b.GetIndex(0x8000) == -1, "direct and hashed bonus lookup");
+          b.GetTypeIndex(7) == -1 && b.GetTypeIndex(0x8000) == -1, "direct and hashed bonus lookup");
     GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustFlatBonus> factory;
     auto effect = factory.Create(live.params);
-    check(effect && effect->Apply(live.recipient, 0) && !b.GetFlatBonus(key), "empty bonus defaults");
+    check(effect && effect->Apply(live.recipient, 0) && !b.GetFlatBonus(GovernmentBonusTypes(key)), "empty bonus defaults");
     live.definition->arguments = {{"Amount", "-1.00390625"}, {"BonusType", "BONUS_TEST"}};
     effect = factory.Create(live.params);
-    check(effect && effect->Apply(live.recipient, 0) && b.GetFlatBonus(1) == -2 && b.GetTotalBonus(key) == -2,
+    check(effect && effect->Apply(live.recipient, 0) && b.GetFlatBonus(GovernmentBonusTypes(1)) == -2 && b.GetTotalBonus(GovernmentBonusTypes(key)) == -2,
           "negative flat bonus");
     policies.anarchy_end = 0;
-    check(!b.GetFlatBonus(0) && !b.GetTotalBonus(key) && effect->Remove(live.recipient, 0) && effect->Apply(live.recipient, 0),
+    check(!b.GetFlatBonus(GovernmentBonusTypes(0)) && !b.GetTotalBonus(GovernmentBonusTypes(key)) && effect->Remove(live.recipient, 0) && effect->Apply(live.recipient, 0),
           "anarchy suppresses reads and allows changes");
-    b.ChangeFlatBonus(1, 3);
+    b.ChangeFlatBonus(GovernmentBonusTypes(1), 3);
     policies.anarchy_end = -1;
-    check(b.GetTotalBonus(key) == 1 && effect->Remove(live.recipient, 0) && b.GetFlatBonus(key) == 3,
+    check(b.GetTotalBonus(GovernmentBonusTypes(key)) == 1 && effect->Remove(live.recipient, 0) && b.GetFlatBonus(GovernmentBonusTypes(key)) == 3,
           "flat bonus survives anarchy");
-    b.ChangeFlatBonus(2, INT32_MAX);
+    b.ChangeFlatBonus(GovernmentBonusTypes(2), INT32_MAX);
     live.definition->arguments = {{"Amount", "2"}, {"BonusType", "MISSING"}};
     effect = factory.Create(live.params);
-    check(b.GetFlatBonus(2) == INT32_MIN + 3 && effect &&
-          effect->Apply(live.recipient, 0) && effect->Remove(live.recipient, 0) && !b.GetFlatBonus(GameCore::Utilities::MakeHash("MISSING")) &&
-          b.GetFlatBonus(0) == 9, "wrap and missing bonus");
+    check(b.GetFlatBonus(GovernmentBonusTypes(2)) == INT32_MIN + 3 && effect &&
+          effect->Apply(live.recipient, 0) && effect->Remove(live.recipient, 0) && !b.GetFlatBonus(GovernmentBonusTypes(GameCore::Utilities::MakeHash("MISSING"))) &&
+          b.GetFlatBonus(GovernmentBonusTypes(0)) == 9, "wrap and missing bonus");
 }
 
 void handlers() {
@@ -93,7 +134,6 @@ void handlers() {
     p.id = live.game.player_to_index[8] = live.game.player_to_id[8] = 8;
     live.processor.players[8].valid = true;
     auto subject = live.objects.MakeObject(&p);
-    Bonuses b{p};
     FoundCity::Player cities;
     cities.home_continent = 2;
     GameCore::Map::IInstance map{8, 1, false, false};
@@ -103,7 +143,7 @@ void handlers() {
     trade.manager = &routes;
     GameCore::Player::Treasury treasury{p.id};
     manager.congress_index = 0;
-    manager.roster[p.id].regular.push_back(std::make_unique<GameCore::Player::Congress>());
+    manager.roster[p.id].AddComponent(GameCore::Player::Congress::Create());
     auto& congress = *GameCore::Player::Congress::Edit(manager, p.id);
     congress.id = p.id;
     GameCore::Player::Stats stats{treasury, congress};
@@ -114,7 +154,7 @@ void handlers() {
     GameCore::Game::Techs techs;
     GameCore::Game::Culture culture;
     Stats::Training training{techs, culture, [](Id) { return true; }};
-    PlayerEvents events{b, cities, trade, stats, training, Economic{150}};
+    PlayerEvents events{p, cities, trade, stats, training, Economic{150}};
     List trace;
     CitySite city{8, 17, {3,4}};
     events.world_builder_active = [&] {
@@ -211,7 +251,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x2a56710 Bonuses::~Bonuses
-// XP2 test 0x2a56780 Bonuses::~Bonuses
-// XP2 test 0x2a567a0 Bonuses::operator=

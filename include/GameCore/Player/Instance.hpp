@@ -80,7 +80,7 @@ struct Instance : Simulation::Initialization::StartingValues {
     int allowed_project_fallback = 0;
     std::vector<Simulation::Initialization::Id> allowed_improvements, avoided_events;
     ::Types::Vector<UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0>> foreign_continent_units;
-    std::vector<Simulation::Initialization::Id> naval_districts;
+    ::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>> naval_districts;
     std::array<Simulation::Initialization::Id, 4> co2_reductions{};
     struct Chop { Simulation::Initialization::Id feature; bool ban; Simulation::Initialization::Id yield, amount; };
     struct Pillage { Simulation::Initialization::Id plunder, improvement, district, amount; };
@@ -237,6 +237,9 @@ struct Instance : Simulation::Initialization::StartingValues {
         GetFoundForeignContinentCityAddUnitClasses() const;
     void SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes);
     void RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes);
+    [[nodiscard]] ::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>>
+        GetDistrictAddNavalUnitsArray() const;
+    [[nodiscard]] bool GetDistrictAddNavalUnits(DistrictTypes) const;
     void SetDistrictAddNavalUnits(DistrictTypes);
     void RemoveDistrictAddNavalUnits(DistrictTypes);
     // Accept both raw event hashes and already resolved indices.

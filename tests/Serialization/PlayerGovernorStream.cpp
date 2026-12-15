@@ -414,7 +414,7 @@ void player_body() {
     game.city.identity.outgoing_destinations = {0, 1, 0};
     init::PlayerStream stream{game.config};
     auto& formations = owner.movement.formations;
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     std::vector<Id> goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.governor_stream = &f.codec;

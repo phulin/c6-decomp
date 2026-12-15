@@ -5,7 +5,6 @@
 
 namespace Simulation { struct PlayerCitiesStream; }
 namespace Simulation::Research::Stream { struct CultureCatalog; }
-namespace Simulation::PlayerEffects { struct Bonuses; }
 
 namespace Simulation::Initialization {
 
@@ -48,7 +47,7 @@ struct PlayerPropertyStream;
 struct PlayerRecords {
     GameCore::Player::Instance::Formations& formations;
     std::vector<Id>& player_goodies;
-    PlayerEffects::Bonuses& bonuses;
+    GameCore::Player::Bonuses& bonuses;
     const PlayerCitiesStream* cities = nullptr; // Otherwise delegated at PlayerPart::cities.
     const DistrictStream* district_stream = nullptr;
     const PlayerUnitStream* unit_stream = nullptr;
@@ -104,8 +103,8 @@ struct PlayerStream {
     static std::istream& ReadFormations(std::istream&, GameCore::Player::Instance::Formations&);
     std::ostream& WriteGoodies(std::ostream&, const std::vector<Id>&) const;
     std::istream& ReadGoodies(std::istream&, std::vector<Id>&) const;
-    static std::ostream& WriteBonuses(std::ostream&, const PlayerEffects::Bonuses&);
-    static std::istream& ReadBonuses(std::istream&, PlayerEffects::Bonuses&);
+    static std::ostream& WriteBonuses(std::ostream&, const GameCore::Player::Bonuses&);
+    static std::istream& ReadBonuses(std::istream&, GameCore::Player::Bonuses&);
     std::ostream& WriteEras(std::ostream&, const GameCore::Player::Instance&) const;
     std::istream& ReadEras(std::istream&, GameCore::Player::Instance&) const;
     static std::ostream& WriteChop(std::ostream&, const GameCore::Player::Instance::Chop&);

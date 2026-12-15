@@ -355,68 +355,6 @@ IInstance::~IInstance() = default;
 
 } // namespace GameCore::Player::Component
 
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2b1c5e0
-IInstance::IInstance() = default;
-
-// Linux XP2 RVA 0x2b1c600
-IInstance::~IInstance() { Clear(); }
-
-// Release the two arrays in XP2 order, including reverse element destruction
-// within each array. Reused simulator slots remain constructed after release.
-void IInstance::Clear() {
-    while (!ai.empty()) ai.pop_back();
-    while (!regular.empty()) regular.pop_back();
-}
-
-IInstance& IInstance::operator=(IInstance&& source) noexcept {
-    if (this != &source) {
-        Clear();
-        regular = std::move(source.regular);
-        ai = std::move(source.ai);
-    }
-    return *this;
-}
-
-// Linux XP2 RVA 0x2b1c650
-const Simulation::Components::Component* IInstance::GetComponentByIndex(Simulation::Components::Hash index) const {
-    return index < regular.size() ? regular[index].get() : nullptr;
-}
-
-// Linux XP2 RVA 0x2b1c670
-Simulation::Components::Component* IInstance::EditComponentByIndex(Simulation::Components::Hash index) {
-    return index < regular.size() ? regular[index].get() : nullptr;
-}
-
-// Linux XP2 RVA 0x2b1c690
-Simulation::Components::Hash IInstance::GetComponentCount() const { return static_cast<Simulation::Components::Hash>(regular.size()); }
-
-// Linux XP2 RVA 0x2b1c6a0
-void IInstance::AddComponent(std::unique_ptr<Simulation::Components::Component> entry) {
-    regular.push_back(std::move(entry));
-}
-
-// Linux XP2 RVA 0x2b1c720
-const Simulation::Components::Component* IInstance::GetAIComponentByIndex(Simulation::Components::Hash index) const {
-    return index < ai.size() ? ai[index].get() : nullptr;
-}
-
-// Linux XP2 RVA 0x2b1c740
-Simulation::Components::Component* IInstance::EditAIComponentByIndex(Simulation::Components::Hash index) {
-    return index < ai.size() ? ai[index].get() : nullptr;
-}
-
-// Linux XP2 RVA 0x2b1c760
-Simulation::Components::Hash IInstance::GetAIComponentCount() const { return static_cast<Simulation::Components::Hash>(ai.size()); }
-
-// Linux XP2 RVA 0x2b1c770
-void IInstance::AddAIComponent(std::unique_ptr<Simulation::Components::Component> entry) {
-    ai.push_back(std::move(entry));
-}
-
-} // namespace GameCore::Player
-
 namespace Simulation::Components {
 
 PlayerManager* Game::ActiveManager() const {
@@ -468,14 +406,35 @@ PlayerManager::~PlayerManager() {
 
 PlayerSlot::~PlayerSlot() { SetInstance(nullptr); }
 
+namespace {
+template<class Entry, class Creator>
+Hash RegisterPlayerComponent(std::vector<Entry>& registry, const char* name, const Creator& create) {
+    if (!name) return UINT32_MAX;
+    const auto hash = GameCore::Utilities::MakeHash(name);
+    for (Hash i = 0; i < registry.size(); ++i) {
+        auto& entry = registry[i];
+        if (entry.m_uiID != hash) continue;
+        entry.m_szID = name;
+        entry.m_kCreator = create;
+        return i;
+    }
+    Entry entry;
+    entry.m_uiID = hash;
+    entry.m_szID = name;
+    entry.m_kCreator = create;
+    registry.push_back(std::move(entry));
+    return static_cast<Hash>(registry.size() - 1);
+}
+} // namespace
+
 // Linux XP2 RVA 0x2b52ff0
-Id PlayerManager::RegisterComponent(const char* name, Factory create) {
-    return Install(entries, name, std::move(create));
+Hash PlayerManager::RegisterComponent(const char* name, GameCore::Player::CreateComponentFunc create) {
+    return RegisterPlayerComponent(entries, name, create);
 }
 
 // Linux XP2 RVA 0x2b53120
-Id PlayerManager::RegisterAIComponent(const char* name, Factory create) {
-    return Install(ai_entries, name, std::move(create));
+Hash PlayerManager::RegisterAIComponent(const char* name, GameCore::Player::CreateAIComponentFunc create) {
+    return RegisterPlayerComponent(ai_entries, name, create);
 }
 
 // Linux XP2 RVA 0x2b53250
@@ -879,12 +838,10 @@ Simulation::Components::PlayerManager& Instance::CreatePlayerManager() {
     players.SetInstance(new Simulation::Components::PlayerManager);
     auto& manager = *players.GetInstance();
     if (state) manager.Bind(state->game);
-    GameCore::Player::Bonuses::Register(manager, "Bonuses", resolve(Simulation::Components::Group::player, "Bonuses"));
-    GameCore::Player::Governors::Register(manager, "Governors", resolve(Simulation::Components::Group::player, "Governors"));
-    GameCore::Player::Congress::Register(manager, "Congress", resolve(Simulation::Components::Group::player, "Congress"));
-    auto create = resolve(Simulation::Components::Group::player_ai, "AIGovernors");
-    if (!create) create = [] { return std::unique_ptr<GameCore::AI::Governors>(GameCore::AI::Governors::Create()); };
-    GameCore::AI::Governors::Register(manager, "AIGovernors", std::move(create));
+    GameCore::Player::Bonuses::Register(manager, "Bonuses", GameCore::Player::Bonuses::Create);
+    GameCore::Player::Governors::Register(manager, "Governors", GameCore::Player::Governors::Create);
+    GameCore::Player::Congress::Register(manager, "Congress", GameCore::Player::Congress::Create);
+    GameCore::AI::Governors::Register(manager, "AIGovernors", GameCore::AI::Governors::Create);
     return manager;
 }
 

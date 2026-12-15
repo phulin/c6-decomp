@@ -219,9 +219,9 @@ void TestGovernorComponent() {
     Simulation::Components::PlayerManager manager;
     auto& owner = manager.roster[0];
     check(!GameCore::Player::Governors::Get(manager, 0) && !GameCore::Player::Governors::Edit(manager, 0), "unregistered manager");
-    GameCore::Player::Governors::Register(manager, "Governors", [&] { return std::make_unique<GovernorComponent>(f.m); });
-    check(manager.governors_index == 0 && manager.entries[0].name == "Governors", "registered index");
-    owner.AddComponent(manager.entries[0].create());
+    GameCore::Player::Governors::Register(manager, "Governors", [&] { return new GovernorComponent(f.m); });
+    check(manager.governors_index == 0 && manager.entries[0].m_szID == "Governors", "registered index");
+    owner.AddComponent(manager.entries[0].m_kCreator());
     check(GameCore::Player::Governors::Get(manager, 0) == &f.m && GameCore::Player::Governors::Get(manager, owner) == &f.m &&
           GameCore::Player::Governors::Get(manager, &owner) == &f.m && !GameCore::Player::Governors::Get(manager, 1), "read live governor slot");
     check(GameCore::Player::Governors::Edit(manager, 0) == &f.m && GameCore::Player::Governors::Edit(manager, owner) == &f.m &&
@@ -249,9 +249,9 @@ void TestGovernorLifetime() {
     GameCore::Player::Instance player;
     player.id = 3;
     Simulation::Components::PlayerManager roster;
-    Governors::Register(roster, "Governors", [] { return std::unique_ptr<Governors>(Governors::Create()); });
+    Governors::Register(roster, "Governors", Governors::Create);
     auto& slot = roster.roster[3];
-    slot.AddComponent(roster.entries.at(0).create());
+    slot.AddComponent(roster.entries.at(0).m_kCreator());
     auto* g = Governors::Edit(roster, slot);
     check(g && Governors::Get(roster, 3) == g && !g->iStartingGovernorCount && !g->GetNumGovernors() &&
           g->m_pPlayer.IsNULL() && g->GetTargetGovernor() == -1 && !g->instances.Capacity(), "unbound factory state");

@@ -40,10 +40,10 @@ rva	implementation	test	status	limits
 0x23dda50	GameEffects::Effects::TradeRouteDisable::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
 0x2489fa0	GameEffects::Effects::AdjustFlatBonus::AdjustFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
 0x27e84a0	GameCore::Player::Resources::GetCityResourceAllocation	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Uses stock definitions and current city assignments.
-0x2958a70	Simulation::PlayerEffects::Bonuses::GetTypeIndex	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2a568b0	Simulation::PlayerEffects::Bonuses::GetFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2a56900	Simulation::PlayerEffects::Bonuses::GetTotalBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
-0x2a56910	Simulation::PlayerEffects::Bonuses::ChangeFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus rows in collection order. Bind policies for live anarchy.
+0x2958a70	GameCore::Player::Bonuses::GetTypeIndex	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
+0x2a568b0	GameCore::Player::Bonuses::GetFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
+0x2a56900	GameCore::Player::Bonuses::GetTotalBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
+0x2a56910	GameCore::Player::Bonuses::ChangeFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Government bonus collection order or synthetic hashes. Host policies supply anarchy state.
 0x2b6b890	GameCore::Player::Resources::Reset	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
 0x2b6c640	GameCore::Player::Resources::Uninitialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.
 0x2b6c650	GameCore::Player::Resources::Initialize	tests/GameCore/Player/Resources.cpp ResourceOwner	implemented	Bound player and visibility viewer. Archive identity only, no serialization.

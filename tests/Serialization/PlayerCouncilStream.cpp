@@ -329,7 +329,7 @@ void player_body() {
     f.points.points_earned_q8 = 1025;
     init::PlayerStream stream{host.config};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses effects{player};
+    GameCore::Player::Bonuses effects{player};
     f.council.ChangGreatPersonFavorModifier(23);
     Ids goodies;
     init::PlayerRecords records{groups, goodies, effects};

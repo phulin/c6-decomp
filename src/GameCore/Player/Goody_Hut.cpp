@@ -105,7 +105,7 @@ bool Experience::CanEarnExperience() const {
 }
 
 Int Experience::GetExperienceModifier(bool attacking) const {
-    return state.GetExperienceModifier(attacking, bonuses ? bonuses->GetTotalBonus(0xc819e0a3) : government_bonus);
+    return state.GetExperienceModifier(attacking, bonuses ? bonuses->GetTotalBonus(GameCore::GovernmentBonusTypes(0xc819e0a3u)) : government_bonus);
 }
 
 }

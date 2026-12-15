@@ -189,7 +189,7 @@ void player_body() {
     f.state.Initialize(f.owner, true);
     check(p.GetQuests() == &f.state && p.EditQuests() == &f.state, "shared quest view");
     init::PlayerStream stream{f.config};
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     Values goodies;
     init::PlayerRecords records{grants.movement.formations, goodies, bonuses};
     records.quests_stream = &f.quest;

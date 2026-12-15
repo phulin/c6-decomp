@@ -13,7 +13,7 @@
 
 namespace GameCore::AI {
 
-class Governors : public PlayerComponent, public Simulation::Components::Component {
+class Governors : public PlayerComponent {
     friend struct GovernorsTest;
     friend class GovernorPromotionAnalysis;
     static const Player::Governors* Titles(const Player::Instance&);
@@ -21,18 +21,13 @@ class Governors : public PlayerComponent, public Simulation::Components::Compone
     void InitArchive();
     void InitializeLists();
 public:
-    // XP2 declaration 0x2116bb0
     static const GameCore::AI::Governors & Get(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2116be0
     static const GameCore::AI::Governors & Get(const GameCore::Player::IInstance * pkPlayer);
-    // XP2 declaration 0x2116c00
     static const GameCore::AI::Governors & Get(const GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2116c20
     static GameCore::AI::Governors & Edit(GameCore::PlayerTypes ePlayer);
     static GameCore::AI::Governors & Edit(GameCore::Player::IInstance * pkPlayer);
-    // XP2 declaration 0x2116c70
     static GameCore::AI::Governors & Edit(GameCore::Player::IInstance & kPlayer);
-    static void Register(Simulation::Components::PlayerManager&, const char* id, Simulation::Components::Factory create);
+    static void Register(Simulation::Components::PlayerManager&, const char* id, GameCore::Player::CreateAIComponentFunc create);
     static GameCore::AI::Governors * Create();
     Governors();
     ~Governors() override;

@@ -150,13 +150,23 @@ An existing player returns immediately. New allocations fill the ordinary
 component array first and the AI component array second. Each pass skips
 an already populated array independently. The scratch player at ID 64
 receives components without increasing the ordinary player count. Removal
-releases both arrays before reuse. The host supplies component bodies. The player
-instance calls Bonuses for every player and calls Governors and Congress
+releases the AI array and then the ordinary array, both from back to front.
+Each registry stores the native hash, ASCII name and typed function. XP2
+registers the four default creators. A host can replace any creator by
+registering the same hash again without changing an allocated slot.
+The player instance calls Bonuses for every player and calls Governors and Congress
 only for ordinary players and observers. Scratch setup skips the final
 four calls. Shutdown visits the registered AI Governors, Governors and
 Bonuses components. It calls the event manager twice and omits Congress.
 These call sites follow the Linux XP2 player routines at `0x2b2f4c0` and
 `0x2b305f0`. Strategy state remains external.
+
+The Bonuses factory registers one tracked vector, `m_iFlatBonuses`, on
+the `PlayerBonuses` archive. Reset sizes it in government bonus definition
+order. Synthetic fixtures can supply hashes directly. Effects and player
+streams use this same vector. Assignment copies only the amounts. The
+destructor at `0x2a56710` clears the ID before releasing the field, even
+when the player skipped explicit shutdown.
 
 `PlayerParameters` carries the initial alive bit, scratch, observer,
 candidate and serialization flags. Observers and scratch players bypass

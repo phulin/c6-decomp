@@ -34,6 +34,7 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameCore/Player/Bonuses.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -996,7 +997,7 @@ bool with_culture(GameCore::Player::Instance& player, F visit) {
     return true;
 }
 
-Components::Component* attached_component(Components::Game* game, Id id, Kind kind) {
+GameCore::Player::Component::IInstance* attached_component(Components::Game* game, Id id, Kind kind) {
     auto* manager = game ? game->ActiveManager() : nullptr;
     if (!manager) return nullptr;
     auto& player = manager->roster.at(id);
@@ -1004,7 +1005,6 @@ Components::Component* attached_component(Components::Game* game, Id id, Kind ki
     case Kind::bonuses: return player.EditComponentByIndex(manager->bonuses_index);
     case Kind::governors: return player.EditComponentByIndex(manager->governors_index);
     case Kind::congress: return player.EditComponentByIndex(manager->congress_index);
-    case Kind::ai_governors: return player.EditAIComponentByIndex(manager->ai_governors_index);
     default: return nullptr;
     }
 }
@@ -1215,7 +1215,12 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
         default: break;
         }
         if (auto* component = attached_component(components, id, kind)) {
-            if (auto* governors = dynamic_cast<GameCore::Player::Governors*>(component))
+            if (auto* bonuses = dynamic_cast<GameCore::Player::Bonuses*>(component)) {
+                bonuses->Initialize(player);
+                bonuses->policies = nullptr;
+                if (auto* active = player.active_upkeep()) bonuses->policies = active->culture_turn.policies;
+                else if (auto* state = grant_state(player)) bonuses->policies = &state->policies;
+            } else if (auto* governors = dynamic_cast<GameCore::Player::Governors*>(component))
                 governors->Initialize(player);
             else if (auto* congress = dynamic_cast<GameCore::Player::Congress*>(component))
                 congress->Initialize(player);
@@ -1335,7 +1340,10 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
     if (player.GetCityManager()) player.GetEconomicAI().Uninitialize();
     if (player.owned_governors_ai) player.owned_governors_ai->Uninitialize();
-    uninitialize(Kind::ai_governors);
+    auto* manager = components ? components->ActiveManager() : nullptr;
+    auto* ai = manager ? manager->roster.at(id).EditAIComponentByIndex(manager->ai_governors_index) : nullptr;
+    if (ai) ai->Uninitialize();
+    else uninitialize(Kind::ai_governors);
     if (player.m_pkHomelandAI && player.m_pkHomelandAI->IsInitialized()) player.GetHomelandAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
     if (player.m_pkTacticalAI && player.m_pkTacticalAI->IsInitialized()) player.GetTacticalAI().Uninitialize();

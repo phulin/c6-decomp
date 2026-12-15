@@ -173,7 +173,7 @@ struct Congress : Component::IInstance {
 
     Stats* statistics = nullptr; // Borrowed, backed by this player.
 
-    static void Register(Simulation::Components::PlayerManager&, const char*, Simulation::Components::Factory);
+    static void Register(Simulation::Components::PlayerManager&, const char*, GameCore::Player::CreateComponentFunc);
     static const Congress* Get(const Simulation::Components::PlayerManager&, const Player::IInstance&);
     static Congress* Edit(Simulation::Components::PlayerManager&, Player::IInstance&);
     static const Congress* Get(const Simulation::Components::PlayerManager&, Simulation::Congress::Int);

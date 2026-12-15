@@ -23,7 +23,6 @@ namespace GameCore::Player { struct Congress; }
 namespace GameCore::City { struct Instance; }
 namespace Simulation::Harvest { struct World; }
 namespace GameCore::Map::Improvement { struct Yields; }
-namespace Simulation::PlayerEffects { struct Bonuses; }
 namespace Simulation::Relics { struct Player; }
 namespace GameCore::Trade { struct Manager; }
 namespace GameCore::Unit { struct Manager; }
@@ -41,7 +40,7 @@ struct Experience {
     Int& general_q8 = state.general_q8;
     Int& attacking_percent_q8 = state.attacking_q8;
     Int government_bonus = 0;
-    const PlayerEffects::Bonuses* bonuses = nullptr;
+    const GameCore::Player::Bonuses* bonuses = nullptr;
 
     [[nodiscard]] bool CanEarnExperience() const;
     [[nodiscard]] Int GetExperienceModifier(bool attacking) const;

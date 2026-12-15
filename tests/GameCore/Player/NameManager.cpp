@@ -127,7 +127,7 @@ void player_body() {
     auto& owner = *f.game.ManagerInitializePlayer(0, -1);
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses bonuses{owner};
+    GameCore::Player::Bonuses bonuses{owner};
     std::vector<Id> goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.name_manager = &f.names;

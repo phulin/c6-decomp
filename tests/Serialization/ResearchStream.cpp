@@ -427,7 +427,7 @@ void player_body() {
     policies.enacted[0] = true;
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations groups(1);
-    PlayerEffects::Bonuses bonuses{player};
+    GameCore::Player::Bonuses bonuses{player};
     IDs goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.tech_rules = &f.techs;

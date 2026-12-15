@@ -365,25 +365,27 @@ std::istream& PlayerStream::ReadGoodies(std::istream& in, std::vector<Id>& count
 }
 
 // Linux XP2 RVA 0x2a562e0
-std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const PlayerEffects::Bonuses& bonuses) {
+std::ostream& PlayerStream::WriteBonuses(std::ostream& out, const GameCore::Player::Bonuses& bonuses) {
     Write(out, Id{4});
-    write_count(out, bonuses.flat.size());
-    for (const auto& entry : bonuses.flat) {
-        Write(out, entry.hash);
-        Write(out, entry.amount);
+    const auto& amounts = bonuses.FlatBonuses();
+    write_count(out, amounts.size());
+    for (Hash index = 0; index < amounts.size(); ++index) {
+        Write(out, bonuses.GetTypeHash(index));
+        Write(out, amounts[index]);
     }
     return out;
 }
 
 // Linux XP2 RVA 0x2a56330
-std::istream& PlayerStream::ReadBonuses(std::istream& in, PlayerEffects::Bonuses& bonuses) {
+std::istream& PlayerStream::ReadBonuses(std::istream& in, GameCore::Player::Bonuses& bonuses) {
     if (read<Id>(in) != 4) throw std::invalid_argument("unsupported player bonuses version");
-    for (auto& entry : bonuses.flat) entry.amount = 0;
+    auto& amounts = bonuses.EditFlatBonuses();
+    std::fill(amounts.begin(), amounts.end(), 0);
     const auto count = read<Hash>(in);
     for (Hash i = 0; i < count; ++i) {
         const auto index = bonuses.GetTypeIndex(read<Hash>(in));
         const auto value = read<Id>(in);
-        if (index >= 0) bonuses.flat.at(index).amount = value;
+        if (index >= 0) amounts.at(index) = value;
     }
     return in;
 }
@@ -600,7 +602,7 @@ void check_bindings(const GameCore::Player::Instance& player, const PlayerRecord
     }
     if (records.property_stream && &records.property_stream->player != &player)
         throw std::invalid_argument("property map belongs to another player");
-    if (&records.bonuses.player != &player || records.formations.owner != player.id ||
+    if (records.bonuses.m_pPlayer != &player || records.formations.owner != player.id ||
         (player.GetFormations() && player.GetFormations() != &records.formations))
         throw std::invalid_argument("player record bindings differ from player");
 }

@@ -494,7 +494,7 @@ void player_body() {
     auto& p = *f.game.GetPlayer(0);
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations formations(0);
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     std::vector<Int> goodies;
     init::PlayerRecords records{formations, goodies, bonuses};
     records.diplomacy_stream = &f.stream;

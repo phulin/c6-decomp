@@ -1,4 +1,9 @@
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GovernmentBonusName.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/PlayerManager.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -15,11 +20,6 @@ void change(Id& counter, Id delta) {
     counter = static_cast<Id>(static_cast<Hash>(counter) + delta);
 }
 
-void reset_flat(std::vector<Bonuses::FlatBonus>& flat, std::span<const Hash> definitions) {
-    flat.clear();
-    flat.reserve(definitions.size());
-    for (Hash hash : definitions) flat.push_back({hash, 0});
-}
 } // namespace
 
 }
@@ -37,21 +37,34 @@ bool Instance::GetIgnoreStrategicResourceLevied() const {
 }
 
 // Linux XP2 RVA 0x2a56620
-Bonuses::Bonuses(Simulation::Initialization::Initializer& owner, std::span<const Simulation::PlayerEffects::Hash> rows)
-    : game(owner), definitions(rows) {
-    ResetPlayer();
+Bonuses::Bonuses() : m_syncArchive(*this, "PlayerBonuses") {
+    Reset();
+}
+
+Bonuses::Bonuses(Instance& owner) : Bonuses() { Initialize(owner); }
+
+Bonuses::Bonuses(std::span<const unsigned int> definitions, Simulation::ArchiveSync* sync)
+    : m_syncArchive(*this, "PlayerBonuses", sync) {
+    Reset(definitions);
+}
+
+// Linux XP2 RVA 0x2a56710
+// Linux XP2 RVA 0x2a56780
+Bonuses::~Bonuses() { Uninitialize(); }
+
+// Linux XP2 RVA 0x2a567a0
+Bonuses& Bonuses::operator=(const Bonuses& rhs) {
+    if (this != &rhs) m_iFlatBonuses.edit() = rhs.m_iFlatBonuses.m_value;
+    return *this;
 }
 
 // Linux XP2 RVA 0x2a56540
-void Bonuses::Register(Simulation::Components::PlayerManager& manager, const char* name, Simulation::Components::Factory make) {
+void Bonuses::Register(Simulation::Components::PlayerManager& manager, const char* name, GameCore::Player::CreateComponentFunc make) {
     manager.bonuses_index = manager.RegisterComponent(name, std::move(make));
 }
 
 // Linux XP2 RVA 0x2a565b0
-std::unique_ptr<Bonuses> Bonuses::Create(Simulation::Initialization::Initializer& game,
-                                                        std::span<const Simulation::PlayerEffects::Hash> definitions) {
-    return std::make_unique<Bonuses>(game, definitions);
-}
+Bonuses* Bonuses::Create() { return new Bonuses; }
 
 // Linux XP2 RVA 0x2a56460
 const Bonuses* Bonuses::Get(const Simulation::Components::PlayerManager& manager, Simulation::PlayerEffects::Id id) {
@@ -85,72 +98,69 @@ Bonuses* Bonuses::Edit(Simulation::Components::PlayerManager& manager, GameCore:
     return dynamic_cast<Bonuses*>(player.EditComponentByIndex(manager.bonuses_index));
 }
 
-void Bonuses::InitializePlayer(Simulation::PlayerEffects::Id id) {
-    auto& owner = *game.GetPlayer(id);
-    if (!state || &state->player != &owner) {
-        state.emplace(owner);
-        state->flat = std::move(initial_flat);
-    }
-    state->Initialize(definitions);
-}
-
-void Bonuses::ResetPlayer() {
-    if (state) return state->Reset(definitions);
-    Simulation::PlayerEffects::reset_flat(initial_flat, definitions);
-}
-
-void Bonuses::Uninitialize() {
-    if (state) state->Uninitialize();
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation::PlayerEffects {
-
 // Linux XP2 RVA 0x2a567c0
-void Bonuses::Initialize(std::span<const Hash> definitions) {
-    archive_id = player.IsScratch() ? UINT32_MAX
-        : GameCore::Player::ComponentID{static_cast<std::int16_t>(player.GetID()), 0x13, 0}.GetBits();
-    Reset(definitions);
+void Bonuses::Initialize(Instance& owner) {
+    m_pPlayer = &owner;
+    m_syncArchive.SetID(owner.IsScratch() ? UINT32_MAX
+        : ComponentID{static_cast<std::int16_t>(owner.GetID()), 0x13, 0}.GetBits());
+    Reset();
 }
 
 // Linux XP2 RVA 0x2a56840
-void Bonuses::Uninitialize() { archive_id = UINT32_MAX; }
+void Bonuses::Uninitialize() { m_syncArchive.SetID(UINT32_MAX); }
 
 // Linux XP2 RVA 0x2a56850
-void Bonuses::Reset(std::span<const Hash> definitions) {
-    reset_flat(flat, definitions);
+void Bonuses::Reset() {
+    m_iFlatBonuses.edit().clear();
+    auto& amounts = m_iFlatBonuses.edit();
+    if (suppliedDefinitions) amounts.resize(suppliedDefinitions->size(), 0);
+    else if (Context::Globals::GetContext() && Context::Globals::GetDefinitions())
+        amounts.resize(Definitions::GetGovernmentBonusNameDefinitions().size(), 0);
+}
+
+void Bonuses::ResetPlayer() { Reset(); }
+
+void Bonuses::Reset(std::span<const unsigned int> definitions) {
+    suppliedDefinitions.emplace(definitions.begin(), definitions.end());
+    Reset();
+}
+
+const eastl::vector<int>& Bonuses::FlatBonuses() const { return m_iFlatBonuses.m_value; }
+eastl::vector<int>& Bonuses::EditFlatBonuses() { return m_iFlatBonuses.edit(); }
+
+unsigned int Bonuses::GetTypeHash(unsigned int index) const {
+    if (suppliedDefinitions) return suppliedDefinitions->at(index);
+    return Types::GetHash(GovernmentBonusTypes(index));
 }
 
 // Linux XP2 RVA 0x2958a70
-Id Bonuses::GetTypeIndex(Hash type) const {
-    if (type < flat.size()) return static_cast<Id>(type);
-    if (!IsHash(type)) return -1;
-    const auto row = std::ranges::find(flat, type, &FlatBonus::hash);
-    return row == flat.end() ? -1 : static_cast<Id>(row - flat.begin());
+int Bonuses::GetTypeIndex(unsigned int type) const {
+    if (!suppliedDefinitions) {
+        if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return -1;
+        return int(Types::GetIndex(GovernmentBonusTypes(type)));
+    }
+    const auto& rows = *suppliedDefinitions;
+    if (type < rows.size()) return int(type);
+    if (!Simulation::IsHash(type)) return -1;
+    const auto row = std::ranges::find(rows, type);
+    return row == rows.end() ? -1 : int(row - rows.begin());
 }
 
-Id Bonuses::GetIndex(Hash type) const { return GetTypeIndex(type); }
-
 // Linux XP2 RVA 0x2a568b0
-Id Bonuses::GetFlatBonus(Hash type) const {
-    const Id index = GetIndex(type);
-    if (index == -1 || (policies && GameCore::Player::Culture::IsInAnarchy(*policies))) return 0;
-    return flat[index].amount;
+int Bonuses::GetFlatBonus(GovernmentBonusTypes type) const {
+    const int index = GetTypeIndex(static_cast<unsigned int>(type));
+    if (index == -1 || (policies && Culture::IsInAnarchy(*policies))) return 0;
+    return m_iFlatBonuses.m_value[index];
 }
 
 // Linux XP2 RVA 0x2a56900
-Id Bonuses::GetTotalBonus(Hash type) const { return GetFlatBonus(type); }
+int Bonuses::GetTotalBonus(GovernmentBonusTypes type) const { return GetFlatBonus(type); }
 
 // Linux XP2 RVA 0x2a56910
-void Bonuses::ChangeFlatBonus(Hash type, Id delta) {
-    const Id index = GetIndex(type);
-    if (index != -1) change(flat[index].amount, delta);
+void Bonuses::ChangeFlatBonus(GovernmentBonusTypes type, int delta) {
+    const int index = GetTypeIndex(static_cast<unsigned int>(type));
+    if (index != -1) Simulation::PlayerEffects::change(m_iFlatBonuses.edit()[index], delta);
 }
-
-} // namespace Simulation::PlayerEffects
-
-namespace GameCore::Player {
 
 // Linux XP2 RVA 0x24215a0
 void Instance::ChangeNumberOfModifiedCityTiles(int amount) {
@@ -245,29 +255,27 @@ void Instance::RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassT
 
 // Linux XP2 RVA 0x242b600
 void Instance::SetDistrictAddNavalUnits(DistrictTypes type) {
-    naval_districts.push_back(int(type));
+    naval_districts.push_back(type);
 }
 
 // Linux XP2 RVA 0x2b326b0
 void Instance::RemoveDistrictAddNavalUnits(DistrictTypes type) {
-    if (std::ranges::find(naval_districts, int(type)) != naval_districts.end())
-        naval_districts.pop_back();
+    if (GetDistrictAddNavalUnits(type)) naval_districts.resize(naval_districts.size() - 1);
+}
+
+// Linux XP2 RVA 0x2b35290
+::Types::Vector<DistrictTypes, ::Types::LinearAlloc::Default<1, 0>> Instance::GetDistrictAddNavalUnitsArray() const {
+    return naval_districts;
+}
+
+// Linux XP2 RVA 0x2b31290
+bool Instance::GetDistrictAddNavalUnits(DistrictTypes district) const {
+    return std::ranges::find(naval_districts, district) != naval_districts.end();
 }
 
 } // namespace GameCore::Player
 
 namespace Simulation::PlayerEffects {
-
-// Linux XP2 RVA 0x2b35290
-std::vector<Id> Bonuses::GetDistrictAddNavalUnitsArray() const {
-    return player.naval_districts;
-}
-
-// Linux XP2 RVA 0x2b31290
-bool Bonuses::GetDistrictAddNavalUnits(Id district) const {
-    const auto& list = player.naval_districts;
-    return std::ranges::find(list, district) != list.end();
-}
 
 // Linux XP2 RVA 0x212a220
 Id PlayerEvents::GetHomeContinent() const { return cities.home_continent; }
@@ -283,28 +291,28 @@ void PlayerEvents::CityDestroyed(Id, const CitySite*) const {
 
 // Linux XP2 RVA 0x2b30110
 void PlayerEvents::OnCityDestroyed(const CitySite* city) const {
-    CityDestroyed(bonuses.player.id, city);
+    CityDestroyed(player.id, city);
 }
 
 // Linux XP2 RVA 0x2b301a0
 void PlayerEvents::OnPlayerLevyMilitary(Id sender, Id target) const {
-    if (sender != bonuses.player.id) return;
-    for (Id i = 0; i < bonuses.player.modifiers.levy_tokens; ++i) give_token(target);
+    if (sender != player.id) return;
+    for (Id i = 0; i < player.modifiers.levy_tokens; ++i) give_token(target);
 }
 
 // Linux XP2 RVA 0x2b301f0
 void PlayerEvents::OnPlayerGoldenAgeChanged(Id owner, bool started) const {
-    const auto amount = bonuses.player.modifiers.golden_age_routes;
-    if (amount > 0 && started && owner == bonuses.player.id)
+    const auto amount = player.modifiers.golden_age_routes;
+    if (amount > 0 && started && owner == player.id)
         trade.ChangeOutgoingRouteCapacity(amount);
 }
 
 // Linux XP2 RVA 0x2b30220
 void PlayerEvents::OnCityFoundedNewContinent(const CitySite* site, Id continent) const {
-    if (!site || GetCapitalContinent() == continent || site->owner != bonuses.player.id) return;
-    const auto amount = bonuses.player.modifiers.foreign_continent_routes;
+    if (!site || GetCapitalContinent() == continent || site->owner != player.id) return;
+    const auto amount = player.modifiers.foreign_continent_routes;
     if (amount > 0) trade.ChangeOutgoingRouteCapacity(amount);
-    const auto classes = bonuses.player.GetFoundForeignContinentCityAddUnitClasses();
+    const auto classes = player.GetFoundForeignContinentCityAddUnitClasses();
     for (auto promotion : classes) {
         const auto type = stats.GetBestUnitOfPromotionClass(static_cast<Id>(promotion), training);
         create_unit(site->city, type, site->location, 0, false);
@@ -313,81 +321,18 @@ void PlayerEvents::OnCityFoundedNewContinent(const CitySite* site, Id continent)
 
 // Linux XP2 RVA 0x2b30340
 void PlayerEvents::OnDistrictConstructed(const DistrictSite* site, bool constructed) const {
-    if (!site || site->owner != bonuses.player.id || !constructed) return;
-    if (bonuses.GetDistrictAddNavalUnitsArray().empty() ||
-        !bonuses.GetDistrictAddNavalUnits(site->district)) return;
+    if (!site || site->owner != player.id || !constructed) return;
+    if (player.GetDistrictAddNavalUnitsArray().empty() ||
+        !player.GetDistrictAddNavalUnits(GameCore::DistrictTypes(site->district))) return;
     const auto type = stats.GetBestUnitOfDomain(0, training);
     create_unit(site->city, type, site->location, 0, false);
 }
 
 // Linux XP2 RVA 0x2b30400
 void PlayerEvents::OnGreatPersonCreated(const Id* owner) const {
-    if (!owner || *owner != bonuses.player.id || stats.congress.GetGreatPersonFavorModifier() <= 0) return;
+    if (!owner || *owner != player.id || stats.congress.GetGreatPersonFavorModifier() <= 0) return;
     const Id raw = static_cast<Id>(static_cast<Hash>(stats.congress.GetGreatPersonFavorModifier()) << 8);
     stats.congress.ChangeDiplomaticFavor(speed.AdjustForGameSpeed(raw) >> 8, 8);
 }
 
-}
-
-
-
-namespace GameCore::Player {
-
-// XP2 pending 0x2a56710
-// XP2 pending 0x2a56780
-void Bonuses::Destruct() {
-    /* XP2 assembly
-    0x2a56710: push   r14
-    0x2a56712: push   rbx
-    0x2a56713: push   rax
-    0x2a56714: mov    rbx,rdi
-    0x2a56717: mov    rax,QWORD PTR [rip+0x10c8932]        # 3b1f050 <vtable for GameCore::Player::Bonuses+0x49620>
-    0x2a5671e: add    rax,0x10
-    0x2a56722: mov    QWORD PTR [rbx],rax
-    0x2a56725: call   1f0ae60 <GameCore::Player::Bonuses::Uninitialize()@plt>
-    0x2a5672a: lea    rdi,[rbx+0xb0]
-    0x2a56731: call   1f66c20 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Bonuses>::~FAutoVariable()@plt>
-    0x2a56736: lea    rdi,[rbx+0x18]
-    0x2a5673a: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2a5673f: mov    rdi,rbx
-    0x2a56742: add    rsp,0x8
-    0x2a56746: pop    rbx
-    0x2a56747: pop    r14
-    0x2a56749: jmp    1e51380 <GameCore::Player::Component::IInstance::~IInstance()@plt>
-    0x2a5674e: mov    r14,rax
-    0x2a56751: lea    rdi,[rbx+0xb0]
-    0x2a56758: call   1f66c20 <FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Bonuses>::~FAutoVariable()@plt>
-    0x2a5675d: lea    rdi,[rbx+0x18]
-    0x2a56761: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2a56766: mov    rdi,rbx
-    0x2a56769: call   1e51380 <GameCore::Player::Component::IInstance::~IInstance()@plt>
-    0x2a5676e: mov    rdi,r14
-    0x2a56771: call   1fcd1f0 <__clang_call_terminate>
-    */
-    /* XP2 assembly
-    0x2a56780: push   rbx
-    0x2a56781: mov    rbx,rdi
-    0x2a56784: call   1f81690 <GameCore::Player::Bonuses::~Bonuses()@plt>
-    0x2a56789: mov    rdi,rbx
-    0x2a5678c: pop    rbx
-    0x2a5678d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2a56710);
-}
-
-// XP2 pending 0x2a567a0
-GameCore::Player::Bonuses & Bonuses::Assign(const GameCore::Player::Bonuses & rhs) {
-    /* XP2 assembly
-    0x2a567a0: push   rbx
-    0x2a567a1: mov    rbx,rdi
-    0x2a567a4: lea    rdi,[rbx+0xb0]
-    0x2a567ab: add    rsi,0xc0
-    0x2a567b2: call   1f563c0 <void CopyAssignment<eastl::vector<int, eastl::allocator>, FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Bonuses> >(FAutoVariable<eastl::vector<int, eastl::allocator>, GameCore::Player::Bonuses>&, eastl::vector<int, eastl::allocator> const&)@plt>
-    0x2a567b7: mov    rax,rbx
-    0x2a567ba: pop    rbx
-    0x2a567bb: ret
-    */
-    ::xp2::unimplemented(0x2a567a0);
-}
-
-} // namespace GameCore::Player
+} // namespace Simulation::PlayerEffects

@@ -57,7 +57,7 @@ Governors::Governors(CulturalIdentity& identity, const Simulation::Identity::Con
 Governors::~Governors() = default;
 
 // Linux XP2 RVA 0x2b094f0
-void Governors::Register(Simulation::Components::PlayerManager& manager, const char* name, Simulation::Components::Factory create) {
+void Governors::Register(Simulation::Components::PlayerManager& manager, const char* name, GameCore::Player::CreateComponentFunc create) {
     manager.governors_index = manager.RegisterComponent(name, std::move(create));
 }
 

@@ -1,3 +1,4 @@
+#include "GameCore/AI/Governors.hpp"
 #include "MapComponentFixture.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -698,7 +699,7 @@ void test_player_lifecycle() {
     using S = PlayerSignal;
     std::vector<K> started, ended;
     std::vector<S> connected, disconnected;
-    struct Listener final : Components::Component {
+    struct Listener final : GameCore::Player::Component::IInstance {
         K kind;
         std::vector<K>& start;
         std::vector<K>& end;
@@ -710,13 +711,19 @@ void test_player_lifecycle() {
         }
         void Uninitialize() override { end.push_back(kind); }
     };
+    struct AIListener final : GameCore::AI::PlayerComponent {
+        std::vector<K>& end;
+        explicit AIListener(std::vector<K>& end) : end(end) {}
+        void Initialize(GameCore::Player::IInstance*) override {}
+        void Uninitialize() override { end.push_back(K::ai_governors); }
+    };
     GameCore::XP2::Context::Instance parent;
-    GameCore::XP2::Game::Instance game(parent, [&](Components::Group, std::string_view name) {
-        auto kind = name == "Bonuses" ? K::bonuses : name == "Governors" ? K::governors :
-                    name == "Congress" ? K::congress : K::ai_governors;
-        return [&, kind] { return std::make_unique<Listener>(kind, started, ended); };
-    });
-    game.CreatePlayerManager();
+    GameCore::XP2::Game::Instance game(parent, {});
+    auto& manager = game.CreatePlayerManager();
+    manager.RegisterComponent("Bonuses", [&] { return new Listener(K::bonuses, started, ended); });
+    manager.RegisterComponent("Governors", [&] { return new Listener(K::governors, started, ended); });
+    manager.RegisterComponent("Congress", [&] { return new Listener(K::congress, started, ended); });
+    manager.RegisterAIComponent("AIGovernors", [&] { return new AIListener(ended); });
     Fixture f;
     auto& g = f.game;
     g.components = &game;
@@ -780,7 +787,8 @@ void test_player_lifecycle() {
                K::congress}, "startup and subscriptions once");
     p.hut_replacements[2] = 9;
     p.allowed_projects[0] = 42;
-    p.allowed_improvements = p.avoided_events = p.naval_districts = {7};
+    p.allowed_improvements = p.avoided_events = {7};
+    p.naval_districts.assign(1, GameCore::DistrictTypes{7});
     p.foreign_continent_units.assign(1, UnitPromotionClassTypes{7});
     p.chop_behaviors.push_back({1, true, 0, 4});
     p.additional_pillage.push_back({5, 4, 3, 9});
@@ -933,7 +941,8 @@ void test_player_reset() {
     p.agendas[0] = p.agenda_visibility[0] = p.random_event_no_unit_damage[0] = 3;
     p.opposing_damage[0] = p.co2_reductions[1] = p.terrain_work_impassable[0] = 7;
     p.allowed_projects[0] = p.hut_replacements[0] = 5;
-    p.allowed_improvements = p.avoided_events = p.naval_districts = {9};
+    p.allowed_improvements = p.avoided_events = {9};
+    p.naval_districts.assign(1, GameCore::DistrictTypes{9});
     p.foreign_continent_units.assign(1, UnitPromotionClassTypes{9});
     p.chop_behaviors.push_back({2, true, 0, 4});
     p.additional_pillage.push_back({5, 4, 3, 9});
@@ -1024,20 +1033,16 @@ void test_bonus_components() {
     using B = GameCore::Player::Bonuses;
     Fixture f;
     const Hash keys[]{0x8001, 0x9002};
-    B unbound(f.game, keys);
-    expect(!unbound.parent && unbound.active && !unbound.state && unbound.initial_flat.size() == 2 &&
-           unbound.initial_flat[1].hash == keys[1] && !unbound.initial_flat[1].amount,
+    B unbound(keys);
+    expect(!unbound.m_pPlayer && unbound.active && unbound.FlatBonuses().size() == 2 &&
+           unbound.GetTypeHash(1) == keys[1] && !unbound.FlatBonuses()[1],
            "bonus constructor resets flat entries before binding a player");
     GameCore::XP2::Context::Instance parent;
-    GameCore::XP2::Game::Instance components(parent, [](auto, auto) {
-        return [] { return std::make_unique<Simulation::Components::Component>(); };
-    });
+    GameCore::XP2::Game::Instance components(parent, {});
     auto& manager = components.CreatePlayerManager();
-    B::Register(manager, "Bonuses", [&] { return B::Create(f.game, keys); });
+    B::Register(manager, "Bonuses", [&] { return new B(keys); });
     using Governors = GameCore::Player::Governors;
     using Congress = GameCore::Player::Congress;
-    Governors::Register(manager, "Governors", [] { return std::unique_ptr<Governors>(Governors::Create()); });
-    Congress::Register(manager, "Congress", [] { return std::unique_ptr<Congress>(Congress::Create()); });
     f.game.components = &components;
     f.game.InitializePlayerManager();
     expect(!B::Get(manager, 3) && manager.entries.size() == 3, "empty bonus slot and factory replacement");
@@ -1052,31 +1057,36 @@ void test_bonus_components() {
     auto* component = B::Edit(manager, 3);
     expect(component && component == B::Get(manager, 3) && component == B::Get(manager, &row) &&
            component == B::Get(manager, row) && component == B::Edit(manager, row) &&
-           component == B::Edit(manager, &row) && component->state &&
-           &component->state->player == player && component->state->archive_id == 0x130003 &&
-           component->state->GetIndex(keys[1]) == 1, "registered bonus component binds the live player");
-    component->state->player.ChangeNumberOfModifiedCityTiles(4);
+           component == B::Edit(manager, &row) &&
+           component->m_pPlayer == player && component->m_syncArchive.GetID() == 0x130003 &&
+           component->GetTypeIndex(keys[1]) == 1, "registered bonus component binds the live player");
+    player->ChangeNumberOfModifiedCityTiles(4);
     expect(player->modifiers.tiles == 4, "component modifies player state");
-    component->state->ChangeFlatBonus(keys[0], 9);
-    expect(component->state->GetFlatBonus(keys[0]) == 9 && player->Reset() &&
-           !player->modifiers.tiles && !component->state->GetFlatBonus(keys[0]) &&
-           component->state->archive_id == 0x130003, "bound bonus reset retains its archive");
+    component->ChangeFlatBonus(GameCore::GovernmentBonusTypes(keys[0]), 9);
+    expect(component->GetFlatBonus(GameCore::GovernmentBonusTypes(keys[0])) == 9 && player->Reset() &&
+           !player->modifiers.tiles && !component->GetFlatBonus(GameCore::GovernmentBonusTypes(keys[0])) &&
+           component->m_syncArchive.GetID() == 0x130003, "bound bonus reset retains its archive");
     expect(governors->GetTargetGovernor() == -1 && congress->favor == 7, "reset skips Congress");
     f.game.UninitializePlayerInstance(3);
-    expect(component->state->archive_id == UINT32_MAX, "component teardown");
+    expect(component->m_syncArchive.GetID() == UINT32_MAX, "component teardown");
 }
 
 void test_player_components() {
     Fixture f;
     std::vector<std::string> created;
     GameCore::XP2::Context::Instance parent;
-    GameCore::XP2::Game::Instance game(parent, [&](Components::Group, std::string_view name) {
-        return [&, text = std::string(name)] {
-            created.push_back(text);
-            return std::make_unique<Components::Component>();
-        };
-    });
+    GameCore::XP2::Game::Instance game(parent, {});
     auto& manager = game.CreatePlayerManager();
+    for (const auto* name : {"Bonuses", "Governors", "Congress"}) {
+        manager.RegisterComponent(name, [&, name] {
+            created.push_back(name);
+            return new GameCore::Player::Component::IInstance;
+        });
+    }
+    manager.RegisterAIComponent("AIGovernors", [&] {
+        created.push_back("AIGovernors");
+        return GameCore::AI::Governors::Create();
+    });
     auto& g = f.game;
     g.components = &game;
     g.InitializePlayerManager();
@@ -1095,7 +1105,7 @@ void test_player_components() {
            "player component bounds");
     created.clear();
     expect(g.AllocateInstance(3) == first && created.empty(), "duplicate allocation returns immediately");
-    roster[64].AddComponent(std::make_unique<Components::Component>());
+    roster[64].AddComponent(new GameCore::Player::Component::IInstance);
     g.AllocateInstance(64);
     expect(manager.allocated == 1 && roster[64].GetComponentCount() == 1 &&
            created == std::vector<std::string>{"AIGovernors"}, "scratch skips ordinary count");
@@ -1103,14 +1113,24 @@ void test_player_components() {
     expect(!manager.allocated && !attached.GetComponentCount() && !attached.GetAIComponentCount(),
            "slot release clears both component arrays");
     created.clear();
-    roster[2].AddAIComponent(nullptr);
+    roster[2].AddComponent(static_cast<GameCore::AI::PlayerComponent*>(nullptr));
     g.AllocateInstance(2);
     expect(manager.allocated == 1 && g.allocation.front() == 2 && roster[2].GetAIComponentCount() == 1 &&
            !roster[2].GetAIComponentByIndex(0) &&
            created == std::vector<std::string>{"Bonuses","Governors","Congress"},
            "reused slot skips existing AI entries even when null");
+    manager.RegisterComponent("Governors", [] { return nullptr; });
+    manager.RegisterAIComponent("AIGovernors", [] { return nullptr; });
+    expect(roster[2].GetComponentByIndex(1), "replacing a factory preserves live products");
+    created.clear();
+    g.AllocateInstance(3);
+    expect(attached.GetComponentCount() == 3 && attached.GetAIComponentCount() == 1 &&
+           !attached.GetComponentByIndex(1) && !attached.GetAIComponentByIndex(0) &&
+           created == std::vector<std::string>{"Bonuses","Congress"},
+           "reallocation uses the current factories and preserves null slots in both arrays");
     g.UninitializePlayerManager();
-    expect(!manager.allocated && !roster[64].GetAIComponentCount() && !roster[2].GetComponentCount(),
+    expect(!manager.allocated && !attached.GetComponentCount() && !attached.GetAIComponentCount() &&
+           !roster[64].GetAIComponentCount() && !roster[2].GetComponentCount(),
            "teardown releases scratch and normal storage");
 }
 
@@ -1424,20 +1444,29 @@ void test_player_ownership() {
 
 void test_component_ownership() {
     Ids order;
-    struct Owned final : Components::Component {
+    struct Owned final : GameCore::Player::Component::IInstance {
         Ids& order;
         Id index;
         Owned(Ids& order, Id index) : order(order), index(index) {}
         ~Owned() override { order.push_back(index); }
     };
+    struct AI final : GameCore::AI::PlayerComponent {
+        Ids& order;
+        Id index;
+        AI(Ids& order, Id index) : order(order), index(index) {}
+        ~AI() override { order.push_back(index); }
+        void Initialize(GameCore::Player::IInstance*) override {}
+        void Uninitialize() override {}
+    };
     {
-        GameCore::Player::IInstance components;
-        expect(!components.GetComponentCount() && !components.GetAIComponentCount(),
+        static_assert(std::has_virtual_destructor_v<GameCore::Player::IInstance>);
+        auto components = std::make_unique<GameCore::Player::IInstance>();
+        expect(!components->GetComponentCount() && !components->GetAIComponentCount(),
                "both owned vectors start empty");
-        components.AddComponent(std::make_unique<Owned>(order, 1));
-        components.AddComponent(std::make_unique<Owned>(order, 2));
-        components.AddAIComponent(std::make_unique<Owned>(order, 3));
-        components.AddAIComponent(std::make_unique<Owned>(order, 4));
+        components->AddComponent(new Owned(order, 1));
+        components->AddComponent(new Owned(order, 2));
+        components->AddComponent(new AI(order, 3));
+        components->AddComponent(new AI(order, 4));
     }
     expect(order == Ids{4, 3, 2, 1}, "release second vector first and entries from back to front");
 }
@@ -1817,9 +1846,9 @@ void test_player_fields() {
     codec.WriteGoodies(input, {9, -2});
     GameCore::Player::Instance player;
     player.game = &f.game;
-    PlayerEffects::Bonuses bonuses{player};
+    GameCore::Player::Bonuses bonuses{player};
     bonuses.Reset(huts);
-    bonuses.flat[0].amount = 42;
+    bonuses.EditFlatBonuses()[0] = 42;
     codec.WriteBonuses(input, bonuses);
     player.era = 1;
     player.game_era = 2;
@@ -1830,12 +1859,12 @@ void test_player_fields() {
     constexpr Hash changed[]{0x10003, 0x10001};
     codec.goodies = changed;
     bonuses.Reset(changed);
-    bonuses.flat[0].amount = 777;
+    bonuses.EditFlatBonuses()[0] = 777;
     Ids counts{3, 4};
     codec.ReadGoodies(input, counts);
     codec.ReadBonuses(input, bonuses);
     codec.ReadEras(input, player);
-    expect(counts == Ids{3, 9} && bonuses.flat[0].amount == 0 && bonuses.flat[1].amount == 42 &&
+    expect(counts == Ids{3, 9} && bonuses.FlatBonuses()[0] == 0 && bonuses.FlatBonuses()[1] == 42 &&
            player.era == 1 && player.game_era == 2, "unknown hashes consumed and component defaults retained");
     for (Id version : {1, 2, 3, 5}) {
         std::stringstream bad;
@@ -1843,7 +1872,7 @@ void test_player_fields() {
         bool rejected = false;
         try { codec.ReadBonuses(bad, bonuses); }
         catch (const std::invalid_argument&) { rejected = true; }
-        expect(rejected && bad.tellg() == 4 && bonuses.flat[1].amount == 42,
+        expect(rejected && bad.tellg() == 4 && bonuses.FlatBonuses()[1] == 42,
                "unsupported bonus version stops before reset");
     }
     for (Id version : {1, 3}) {
@@ -1882,7 +1911,7 @@ void test_player_body() {
     codec.agendas = codec.promotion_classes = codec.improvements = codec.random_events = rows;
     GameCore::Player::Instance::Formations groups(5);
     Ids goodies;
-    PlayerEffects::Bonuses bonuses{p};
+    GameCore::Player::Bonuses bonuses{p};
     bonuses.Reset(rows);
     PlayerRecords records{groups, goodies, bonuses};
     for (bool historical : {true, false}) {
@@ -1898,7 +1927,7 @@ void test_player_body() {
         formation->members = {0x60007};
         groups.slots.serial = 0x30000;
         goodies = {8, 9};
-        bonuses.flat[1].amount = -11;
+        bonuses.EditFlatBonuses()[1] = -11;
         p.encountered_units = {true, false};
         p.revealed_features = {false, true};
         p.found_continents = {true, true};
@@ -1908,7 +1937,7 @@ void test_player_body() {
         p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes{0});
         p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes{rows[1]});
         p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes::NO_PROMOTION_CLASS);
-        p.naval_districts = {1};
+        p.naval_districts.assign(1, GameCore::DistrictTypes{1});
         p.allowed_improvements = {0, -1};
         p.allowed_projects = {-28, 9};
         p.chop_behaviors = {{1, false, 2, 33}};
@@ -1939,7 +1968,7 @@ void test_player_body() {
         archive.put('!');
         groups.Reset();
         goodies.clear();
-        bonuses.flat[1].amount = 7;
+        bonuses.EditFlatBonuses()[1] = 7;
         p.era = p.game_era = p.score = 0;
         p.ever_alive = !historical;
         p.encountered_units.clear();
@@ -1991,7 +2020,7 @@ void test_player_body() {
         codec.initialize_influence_map = {};
         expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&
                !f.gameplay.calls && groups.at(0x30002).members.at(0) == 0x60007 &&
-               goodies == Ids{8, 9} && bonuses.flat[1].amount == -11 && p.score == -8 &&
+               goodies == Ids{8, 9} && bonuses.FlatBonuses()[1] == -11 && p.score == -8 &&
                p.era == 1 && p.game_era == 2 && p.properties.at(123).AsInt() == 512 &&
                p.hut_replacements == Ids{1, -1} && p.avoided_events == Ids{1} &&
                p.terrain_work_impassable == Ids{2, 3, 4} && p.random_event_no_unit_damage == Ids{9, -11} &&
@@ -2002,7 +2031,7 @@ void test_player_body() {
                    p.foreign_continent_units.size() == 3 && p.foreign_continent_units[0] == UnitPromotionClassTypes{0} &&
                    p.foreign_continent_units[1] == UnitPromotionClassTypes{1} &&
                    p.foreign_continent_units[2] == UnitPromotionClassTypes::NO_PROMOTION_CLASS &&
-                   p.naval_districts == Ids{1} &&
+                   p.naval_districts.size() == 1 && p.naval_districts[0] == GameCore::DistrictTypes{1} &&
                    p.allowed_improvements == Ids{0, -1} && p.allowed_projects == Ids{-28, 9} &&
                    p.chop_behaviors.at(0).amount == 33 && p.additional_pillage.at(0).amount == -5 &&
                    p.co2_reductions[3] == 7, "defeated participant keeps discovery and modifier state");

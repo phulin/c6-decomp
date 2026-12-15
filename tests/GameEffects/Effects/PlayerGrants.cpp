@@ -159,7 +159,7 @@ void index_products() {
         {"EFFECT_GRANT_ABILITY", "AbilityType", u, [&] { return unit.GetAbilityCount(live->grants, 1); }},
         {"EFFECT_ADJUST_CITY_ALLOWED_IMPROVEMENT", "ImprovementType", live->objects.MakeObject(&live->city),
             [&] { return std::ranges::count(live->city.plot_state.allowed_improvements, 1); }},
-        {"EFFECT_DISTRICT_ADD_NAVAL_UNIT", "DistrictType", p, [&] { return std::ranges::count(player.naval_districts, 1); }},
+        {"EFFECT_DISTRICT_ADD_NAVAL_UNIT", "DistrictType", p, [&] { return std::ranges::count(player.naval_districts, GameCore::DistrictTypes{1}); }},
         {"EFFECT_ADJUST_PLAYER_RANDOM_EVENT_AVOID", "RandomEventType", p, [&] { return std::ranges::count(player.avoided_events, 1); }},
         {"EFFECT_SETTLED_FOREIGN_CONTINENT_UNIT_CLASS", "UnitPromotionClassType", p,
             [&] { return std::ranges::count(player.foreign_continent_units, GameCore::UnitPromotionClassTypes{1}); }},
@@ -185,7 +185,8 @@ void index_products() {
                   effect->apply(subject, 1) && read() == 0, name);
             check(player.allowed_project_fallback == (i == 0) &&
                   live->city.plot_state.allowed_improvements == (i == 2 ? List{-1} : List{}) &&
-                  player.naval_districts == (i == 3 ? List{-1} : List{}) && player.avoided_events.empty() &&
+                  (i == 3 ? player.naval_districts.size() == 1 && player.naval_districts[0] == GameCore::DistrictTypes{-1}
+                          : player.naval_districts.empty()) && player.avoided_events.empty() &&
                   (i == 5 ? player.foreign_continent_units.size() == 1 &&
                             player.foreign_continent_units[0] == GameCore::UnitPromotionClassTypes::NO_PROMOTION_CLASS
                           : player.foreign_continent_units.empty()), "invalid definition fallback");

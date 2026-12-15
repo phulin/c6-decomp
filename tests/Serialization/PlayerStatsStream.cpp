@@ -372,7 +372,7 @@ void player_body() {
     player.upkeep = &upkeep;
     init::PlayerStream stream{f.config};
     GameCore::Player::Instance::Formations groups(0);
-    PlayerEffects::Bonuses bonuses{player};
+    GameCore::Player::Bonuses bonuses{player};
     Values goodies;
     init::PlayerRecords records{groups, goodies, bonuses};
     records.stats_stream = &f.codec;

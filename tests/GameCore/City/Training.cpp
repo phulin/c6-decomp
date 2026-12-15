@@ -251,12 +251,12 @@ void CheckLiveFaithPurchase() {
     GameCore::Player::Instance owner;
     owner.id = 0;
     const Hash keys[]{0x7530bd65u, 0xc25143f9u};
-    auto component = GameCore::Player::Bonuses::Create(f.game, keys);
-    auto& bonuses = component->state.emplace(owner);
-    bonuses.Initialize(keys);
+    auto component = std::make_unique<GameCore::Player::Bonuses>(keys);
+    auto& bonuses = *component;
+    bonuses.Initialize(owner);
     bonuses.policies = &f.player.policies;
     manager.bonuses_index = 0;
-    manager.roster[0].regular.push_back(std::move(component));
+    manager.roster[0].AddComponent(component.release());
     GameCore::City::Placement world{f.grants, f.religions};
     GameCore::City::Instance city{{0, 65536}, f.player.religion,
         FoundCity::CityConstruction{.world = &world, .production = {1, count, 2, 0, 0}}};
@@ -274,8 +274,8 @@ void CheckLiveFaithPurchase() {
     const auto single = static_cast<GameCore::MilitaryFormationTypes>(0);
     auto& gold = city.gold;
     gold.ChangeUnitCostModifier(scout, 10);
-    bonuses.ChangeFlatBonus(keys[0], 15);
-    bonuses.ChangeFlatBonus(keys[1], 25);
+    bonuses.ChangeFlatBonus(GameCore::GovernmentBonusTypes(keys[0]), 15);
+    bonuses.ChangeFlatBonus(GameCore::GovernmentBonusTypes(keys[1]), 25);
     Check(gold.GetPurchaseCostByHash(coins, scout_hash, single) == 90 &&
           gold.GetPurchaseCostByHash(faith, scout_hash, single) == 35 &&
           purchase.GetUnitPurchaseCost(PurchaseYield::faith, scout, 0) == 35,

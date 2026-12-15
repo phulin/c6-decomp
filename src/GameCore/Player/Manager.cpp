@@ -129,112 +129,28 @@ const char * Manager::GetCivilizationName(GameCore::PlayerTypes ePlayer) const {
     xp2::unimplemented(0x2b52e00);
 }
 
-// XP2 pending 0x2b53860
-Manager::AIPlayerComponentEntry::AIPlayerComponentEntry() {
-    /* XP2 assembly
-    0x2b53860: push   rbx
-    0x2b53861: mov    rbx,rdi
-    0x2b53864: lea    rdi,[rbx+0x8]
-    0x2b53868: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2b5386d: mov    QWORD PTR [rbx+0x30],0x0
-    0x2b53875: pop    rbx
-    0x2b53876: ret
-    */
-    xp2::unimplemented(0x2b53860);
-}
+// Linux XP2 RVA 0x2b537e0
+Manager::PlayerComponentEntry::PlayerComponentEntry() = default;
 
-// XP2 pending 0x2b53880
-Manager::AIPlayerComponentEntry::~AIPlayerComponentEntry() {
-    /* XP2 assembly
-    0x2b53880: push   rbx
-    0x2b53881: mov    rbx,rdi
-    0x2b53884: lea    rdi,[rbx+0x10]
-    0x2b53888: call   1e98640 <std::__1::function<GameCore::AI::PlayerComponent* ()>::~function()@plt>
-    0x2b5388d: add    rbx,0x8
-    0x2b53891: mov    rdi,rbx
-    0x2b53894: pop    rbx
-    0x2b53895: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x2b53880);
-}
+// Linux XP2 RVA 0x2b53800
+Manager::PlayerComponentEntry::~PlayerComponentEntry() = default;
 
-// XP2 pending 0x2b54c30
-Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(Manager::AIPlayerComponentEntry &&) {
-    /* XP2 assembly
-    0x2b54c30: push   r14
-    0x2b54c32: push   rbx
-    0x2b54c33: push   rax
-    0x2b54c34: mov    r14,rsi
-    0x2b54c37: mov    rbx,rdi
-    0x2b54c3a: mov    eax,DWORD PTR [r14]
-    0x2b54c3d: mov    DWORD PTR [rbx],eax
-    0x2b54c3f: lea    rdi,[rbx+0x8]
-    0x2b54c43: lea    rsi,[r14+0x8]
-    0x2b54c47: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2b54c4c: add    rbx,0x10
-    0x2b54c50: add    r14,0x10
-    0x2b54c54: mov    rdi,rbx
-    0x2b54c57: mov    rsi,r14
-    0x2b54c5a: add    rsp,0x8
-    0x2b54c5e: pop    rbx
-    0x2b54c5f: pop    r14
-    0x2b54c61: jmp    1e5b310 <std::__1::function<GameCore::AI::PlayerComponent* ()>::function(std::__1::function<GameCore::AI::PlayerComponent* ()>&&)@plt>
-    */
-    xp2::unimplemented(0x2b54c30);
-}
+// Linux XP2 RVA 0x2b54770
+Manager::PlayerComponentEntry::PlayerComponentEntry(PlayerComponentEntry&&) noexcept = default;
 
-// XP2 pending 0x2b537e0
-Manager::PlayerComponentEntry::PlayerComponentEntry() {
-    /* XP2 assembly
-    0x2b537e0: push   rbx
-    0x2b537e1: mov    rbx,rdi
-    0x2b537e4: lea    rdi,[rbx+0x8]
-    0x2b537e8: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x2b537ed: mov    QWORD PTR [rbx+0x30],0x0
-    0x2b537f5: pop    rbx
-    0x2b537f6: ret
-    */
-    xp2::unimplemented(0x2b537e0);
-}
+// Linux XP2 RVA 0x2b549a0
+Manager::PlayerComponentEntry::PlayerComponentEntry(const PlayerComponentEntry&) = default;
 
-// XP2 pending 0x2b53800
-Manager::PlayerComponentEntry::~PlayerComponentEntry() {
-    /* XP2 assembly
-    0x2b53800: push   rbx
-    0x2b53801: mov    rbx,rdi
-    0x2b53804: lea    rdi,[rbx+0x10]
-    0x2b53808: call   1e90f30 <std::__1::function<GameCore::Player::Component::IInstance* ()>::~function()@plt>
-    0x2b5380d: add    rbx,0x8
-    0x2b53811: mov    rdi,rbx
-    0x2b53814: pop    rbx
-    0x2b53815: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    xp2::unimplemented(0x2b53800);
-}
+// Linux XP2 RVA 0x2b53860
+Manager::AIPlayerComponentEntry::AIPlayerComponentEntry() = default;
 
-// XP2 pending 0x2b54770
-Manager::PlayerComponentEntry::PlayerComponentEntry(Manager::PlayerComponentEntry &&) {
-    /* XP2 assembly
-    0x2b54770: push   r14
-    0x2b54772: push   rbx
-    0x2b54773: push   rax
-    0x2b54774: mov    r14,rsi
-    0x2b54777: mov    rbx,rdi
-    0x2b5477a: mov    eax,DWORD PTR [r14]
-    0x2b5477d: mov    DWORD PTR [rbx],eax
-    0x2b5477f: lea    rdi,[rbx+0x8]
-    0x2b54783: lea    rsi,[r14+0x8]
-    0x2b54787: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2b5478c: add    rbx,0x10
-    0x2b54790: add    r14,0x10
-    0x2b54794: mov    rdi,rbx
-    0x2b54797: mov    rsi,r14
-    0x2b5479a: add    rsp,0x8
-    0x2b5479e: pop    rbx
-    0x2b5479f: pop    r14
-    0x2b547a1: jmp    1f0c9b0 <std::__1::function<GameCore::Player::Component::IInstance* ()>::function(std::__1::function<GameCore::Player::Component::IInstance* ()>&&)@plt>
-    */
-    xp2::unimplemented(0x2b54770);
-}
+// Linux XP2 RVA 0x2b53880
+Manager::AIPlayerComponentEntry::~AIPlayerComponentEntry() = default;
+
+// Linux XP2 RVA 0x2b54c30
+Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(AIPlayerComponentEntry&&) noexcept = default;
+
+// Linux XP2 RVA 0x2b54e60
+Manager::AIPlayerComponentEntry::AIPlayerComponentEntry(const AIPlayerComponentEntry&) = default;
 
 } // namespace GameCore::Player

@@ -206,9 +206,11 @@ void experience_modifiers() {
     f.xp.Reset();
     expect(e.GetExperienceModifier(true) == 281 && e.CanEarnExperience(),
            "reset reaches village and combat view, retaining government bonus");
-    PlayerEffects::Bonuses bonuses{f.game.players[0]};
+    GameCore::Player::Bonuses bonuses{f.game.players[0]};
     bonuses.policies = &f.grants.State(0).policies;
-    bonuses.flat = {{0xc819e0a3, 50}};
+    const unsigned int definitions[]{0xc819e0a3u};
+    bonuses.Reset(definitions);
+    bonuses.ChangeFlatBonus(GameCore::GovernmentBonusTypes{0}, 50);
     e.bonuses = &bonuses;
     expect(e.GetExperienceModifier(false) == 384, "live government experience bonus");
     f.grants.State(0).policies.anarchy_end = 1;

@@ -941,7 +941,7 @@ void instance_destruction() {
     Components::Context parent;
     using Log = std::vector<std::string>;
     Log log;
-    struct Release final : Components::Component {
+    struct Release final : GameCore::Player::Component::IInstance {
         Log& log;
         std::string name;
         Release(Log& trace, std::string name) : log(trace), name(std::move(name)) {}
@@ -971,7 +971,7 @@ void instance_destruction() {
         auto& game = owner.state->game;
         f.Attach(*owner.state);
         game.InitializeGame();
-        owner.ActiveManager()->roster[0].AddComponent(std::make_unique<Release>(log, "player"));
+        owner.ActiveManager()->roster[0].AddComponent(new Release(log, "player"));
         signals = game.signals;
         game.properties[1].entries = std::shared_ptr<PlotYield::PropertyMap>(
             new PlotYield::PropertyMap, [&](auto* values) { delete values; log.push_back("properties"); });

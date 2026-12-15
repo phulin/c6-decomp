@@ -64,10 +64,7 @@ void test_registered_congress() {
           session.resolutions_for_injection.empty() && !session.GetParent(), "initial congress state");
 
     cc::Context context;
-    GameCore::XP2::Game::Instance game(context, [&](cc::Group, std::string_view name) -> cc::Factory {
-        if (name == "Congress") return [&] { return std::make_unique<PlayerBinding>(session); };
-        return [] { return std::make_unique<cc::Component>(); };
-    });
+    GameCore::XP2::Game::Instance game(context, {});
     check(!GameCore::Congress::Manager::Get(game), "missing game slot");
     game.congress_index = 1;
     game.AddComponent(std::make_unique<cc::Component>(), "Other");
@@ -76,11 +73,11 @@ void test_registered_congress() {
 
     auto& roster = game.CreatePlayerManager();
     check(roster.congress_index == 2, "XP2 Congress registration order");
-    GameCore::Player::Congress::Register(roster, "Congress", [&] { return std::make_unique<PlayerBinding>(session); });
+    GameCore::Player::Congress::Register(roster, "Congress", [&] { return new PlayerBinding(session); });
     check(roster.entries.size() == 3 && roster.congress_index == 2, "registration replaces same slot");
     auto& owner = roster.roster[3];
     check(!GameCore::Player::Congress::Get(roster, 3) && !GameCore::Player::Congress::Edit(roster, &owner), "missing player slot");
-    for (const auto& row : roster.entries) owner.AddComponent(row.create());
+    for (const auto& row : roster.entries) owner.AddComponent(row.m_kCreator());
     owner.EditComponentByIndex(roster.congress_index)->InitializePlayer(3);
     auto& ballot = session.players.at(3);
     check(GameCore::Player::Congress::Get(roster, &owner) == &ballot && GameCore::Player::Congress::Edit(roster, 3) == &ballot &&
@@ -456,9 +453,9 @@ void test_player_archive() {
     }
     check(failed.count == 16 && failed.detached, "registration failure stops construction");
     Simulation::Components::PlayerManager roster;
-    Player::Register(roster, "Congress", [] { return std::unique_ptr<Player>(Player::Create()); });
+    Player::Register(roster, "Congress", Player::Create);
     auto& slot = roster.roster[0];
-    slot.AddComponent(roster.entries.at(0).create());
+    slot.AddComponent(roster.entries.at(0).m_kCreator());
     auto* player = Player::Edit(roster, slot);
     check(player && Player::Get(roster, 0) == player && !player->favor, "factory supplies the owned player component");
     slot.Clear();

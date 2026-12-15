@@ -27,7 +27,7 @@ bool AdjustFlatBonus::Initialize(const EffectParameters& parameters) {
 bool AdjustFlatBonus::Apply(PlayerReference player) {
     auto& manager = *player->game->components->ActiveManager();
     auto* component = GameCore::Player::Bonuses::Edit(manager, &manager.roster.at(player->GetID()));
-    component->state->ChangeFlatBonus(static_cast<unsigned>(m_eBonus), m_iAmount);
+    component->ChangeFlatBonus(m_eBonus, m_iAmount);
     return true;
 }
 
@@ -35,7 +35,7 @@ bool AdjustFlatBonus::Apply(PlayerReference player) {
 bool AdjustFlatBonus::Remove(PlayerReference player) {
     auto& manager = *player->game->components->ActiveManager();
     auto* component = GameCore::Player::Bonuses::Edit(manager, &manager.roster.at(player->GetID()));
-    component->state->ChangeFlatBonus(static_cast<unsigned>(m_eBonus), static_cast<int>(0u - m_iAmount));
+    component->ChangeFlatBonus(m_eBonus, static_cast<int>(0u - m_iAmount));
     return true;
 }
 

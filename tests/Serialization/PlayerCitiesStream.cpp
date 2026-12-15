@@ -963,7 +963,7 @@ void player_body() {
     init::PlayerStream codec{a.config};
     GameCore::Player::Instance::Formations src(0), dst(0);
     Ids goodies;
-    PlayerEffects::Bonuses from{a.player}, to{b.player};
+    GameCore::Player::Bonuses from{a.player}, to{b.player};
     init::PlayerRecords source{src, goodies, from, &a.codec}, target{dst, goodies, to, &b.codec};
     std::stringstream archive;
     std::vector<Part> parts;

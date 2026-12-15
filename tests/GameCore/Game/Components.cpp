@@ -14,6 +14,11 @@
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
 #include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/GovernmentBonusName.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Governors.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -60,7 +65,7 @@ void check(bool value, const char* why) {
     if (!value) throw std::runtime_error(why);
 }
 
-struct Recorder final : Component {
+struct Recorder final : GameCore::Player::Component::IInstance {
     Log& log;
     std::string name;
     Recorder(Log& log, std::string name) : log(log), name(name) { log.push_back("+" + name); }
@@ -189,10 +194,10 @@ void emergency_favor() {
     game.players.SetInstance(new PlayerManager);
     auto& roster = *game.players.Edit();
     GameCore::Player::Congress::Register(roster, "Congress", [&] {
-        return std::make_unique<Simulation::Congress::PlayerBinding>(session);
+        return new Simulation::Congress::PlayerBinding(session);
     });
     auto& owner = roster.roster[3];
-    owner.AddComponent(roster.entries.at(roster.congress_index).create());
+    owner.AddComponent(roster.entries.at(roster.congress_index).m_kCreator());
     owner.EditComponentByIndex(roster.congress_index)->InitializePlayer(3);
     auto& ballot = session.players.at(3);
     ballot.ChangeEmergencyMemberFavorModifier(15);
@@ -209,14 +214,102 @@ void emergency_favor() {
     context.game.components = nullptr;
 }
 
+void player_registry_entries() {
+    using Manager = GameCore::Player::Manager;
+    auto verify = []<class Entry>() {
+        Entry entry;
+        check(entry.m_szID.IsEmpty() && !entry.m_kCreator, "empty name and factory before registration");
+        entry.m_uiID = MakeHash("original");
+        entry.m_szID = "original";
+        int calls = 0;
+        std::weak_ptr<int> capture;
+        {
+            auto held = std::make_shared<int>(1);
+            capture = held;
+            entry.m_kCreator = [held, &calls] { calls += *held; return nullptr; };
+        }
+        {
+            const Entry copy(entry);
+            const auto* buffer = entry.m_szID.c_str();
+            Entry moved(std::move(entry));
+            check(!calls && moved.m_uiID == MakeHash("original") && moved.m_szID.c_str() == buffer &&
+                  entry.m_szID.IsEmpty() && copy.m_szID.c_str() != buffer && copy.m_szID == "original",
+                  "move transfers the name buffer and copy owns separate storage");
+            check(!copy.m_kCreator() && !moved.m_kCreator() && calls == 2,
+                  "copy and move preserve callable state and null products");
+        }
+        check(capture.expired(), "registration destruction releases the last capture");
+    };
+    verify.operator()<Manager::PlayerComponentEntry>();
+    verify.operator()<Manager::AIPlayerComponentEntry>();
+
+    PlayerManager manager;
+    std::weak_ptr<int> old;
+    {
+        auto held = std::make_shared<int>();
+        old = held;
+        manager.RegisterComponent("ordinary", [held] { return nullptr; });
+        manager.RegisterAIComponent("ai", [held] { return nullptr; });
+    }
+    check(manager.RegisterComponent(nullptr, {}) == UINT32_MAX &&
+          manager.RegisterAIComponent(nullptr, {}) == UINT32_MAX &&
+          manager.RegisterComponent("ordinary", {}) == 0 && !old.expired() &&
+          manager.RegisterAIComponent("ai", {}) == 0 && old.expired() &&
+          manager.entries.size() == 1 && manager.ai_entries.size() == 1,
+          "null IDs leave both registries alone and replacements release captures independently");
+}
+
+void player_default_factories() {
+    Simulation::Test::DefinitionContext fixture;
+    fixture.context.Initialize({}, {});
+    fixture.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::GovernmentBonusNameCollection&>(
+        GameCore::Definitions::GetGovernmentBonusNameDefinitions());
+    for (auto* name : {"BONUS_B", "BONUS_A"}) {
+        auto row = std::make_unique<GameCore::Definition::GovernmentBonusName>();
+        row->SetGovernmentBonusType(name);
+        row->SetCollectionIndex(rows.GetCount());
+        rows.push_back(std::move(row));
+    }
+    Context parent;
+    GameCore::XP2::Game::Instance game(parent, {});
+    auto& manager = game.CreatePlayerManager();
+    auto& init = fixture.game;
+    init.components = &game;
+    init.InitializePlayerManager();
+    auto* first = init.AllocateInstance(3);
+    const auto& slot = manager.roster[3];
+    auto* bonuses = GameCore::Player::Bonuses::Get(manager, slot);
+    check(bonuses && !bonuses->m_pPlayer && bonuses->FlatBonuses().size() == 2 &&
+          bonuses->GetTypeHash(0) == MakeHash("BONUS_B") &&
+          bonuses->GetTypeHash(1) == MakeHash("BONUS_A") &&
+          bonuses->GetTypeIndex(MakeHash("BONUS_A")) == 1 &&
+          GameCore::Player::Governors::Get(manager, slot) && GameCore::Player::Congress::Get(manager, slot) &&
+          &GameCore::AI::Governors::Get(slot) == slot.GetAIComponentByIndex(0),
+          "XP2 defaults create all four products before initialization and preserve bonus definition order");
+    GameCore::Game::Instance live;
+    live.components = &game;
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &live);
+    const auto id = GameCore::PlayerTypes{3};
+    const auto* byId = &GameCore::AI::Governors::Get(id);
+    auto* edit = &GameCore::AI::Governors::Edit(id);
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
+    check(byId == edit && edit == slot.GetAIComponentByIndex(0), "active game resolves both player ID overloads");
+    init.DeallocateInstance(3, first);
+    check(!slot.GetComponentCount() && !slot.GetAIComponentCount(), "default products released on removal");
+    init.AllocateInstance(3);
+    check(slot.GetComponentCount() == 3 && slot.GetAIComponentCount() == 1 &&
+          GameCore::Player::Bonuses::Get(manager, slot)->FlatBonuses().size() == 2,
+          "all default products recreated from retained factories");
+    init.UninitializePlayerManager();
+    init.components = nullptr;
+}
+
 void registry_copies() {
     Fixture f;
     Game game(f.parent, f.resolve);
-    auto& players = game.CreatePlayerManager();
     const auto make = f.resolve(Group::game, "copy");
     game.RegisterComponent("original", make);
-    players.RegisterComponent("original", make);
-    players.RegisterAIComponent("original", make);
     auto& rules = GameCore::Rules::Manager::Get(game);
     rules.Register("original", make);
     rules.CreateRules();
@@ -233,8 +326,6 @@ void registry_copies() {
         check(f.log.back() == "+copy", "default turn and update leave the component alone");
     };
     verify(game.factories.front());
-    verify(players.entries.front());
-    verify(players.ai_entries.front());
     auto& source = rules.entries.front();
     const RuleEntry copy = source;
     source.name.clear();
@@ -617,7 +708,7 @@ void manager_storage() {
           manager->storage->to_id.data() == game.GetPlayerToID(), "initializer views manager storage");
     for (Id id : {5, 6, 64, 2}) {
         game.AllocateInstance(id);
-        manager->roster[id].AddComponent(std::make_unique<Recorder>(log, std::to_string(id)));
+        manager->roster[id].AddComponent(new Recorder(log, std::to_string(id)));
     }
     game.DeallocateInstance(6, game.GetPlayer(6));
     game.lists.alive = game.processor.alive_order = {5, 2};
@@ -634,7 +725,7 @@ void manager_storage() {
             log.push_back(owner.players.HasInstance() ? "installed" : "defaults");
         });
     manager->RegisterComponent("A", [hold = std::make_shared<Recorder>(log, "factory")] {
-        return std::unique_ptr<Component>{};
+        return nullptr;
     });
     log.clear();
     delete manager;
@@ -688,12 +779,12 @@ void player_lifetime() {
           "read and edit views share the installed manager");
     auto bind = [&](const char* name) {
         auto record = std::make_shared<Recorder>(log, name);
-        return [record] { return std::unique_ptr<Component>{}; };
+        return [record] { return nullptr; };
     };
     manager->RegisterComponent("A", bind("A"));
     manager->RegisterComponent("B", bind("B"));
     manager->RegisterAIComponent("C", bind("C"));
-    manager->roster[0].AddComponent(std::make_unique<Recorder>(log, "live"));
+    manager->roster[0].AddComponent(new Recorder(log, "live"));
     log.clear();
     slot.SetInstance(nullptr);
     check(!slot.Get() && log == Log{"-C", "-B", "-A", "-live"},
@@ -768,7 +859,7 @@ void base() {
     check(manager.entries.empty() && manager.ai_entries.empty(), "base player manager");
     check(manager.RegisterComponent("a",{}) == 0 && manager.RegisterComponent("b",{}) == 1 &&
           manager.RegisterComponent("b",{}) == 1 && manager.RegisterAIComponent("a",{}) == 0 &&
-          manager.RegisterAIComponent(nullptr,{}) == -1, "independent player tables");
+          manager.RegisterAIComponent(nullptr,{}) == UINT32_MAX, "independent player tables");
     manager.CreateComponents();
     check(!manager.roster[0].GetComponentCount(), "player creation deferred");
     check(!game.players.HasInstance() && !game.players.GetInstance(), "base factory does not set the singleton");
@@ -866,9 +957,9 @@ void expansion() {
           "game registrations precede rules");
     auto& players = game.CreatePlayerManager();
     check(game.players.GetInstance() == &players && players.entries.size() == 3 &&
-          players.entries[0].name == "Bonuses" && players.entries[1].name == "Governors" &&
-          players.entries[2].name == "Congress" && players.ai_entries.size() == 1 &&
-          players.ai_entries[0].name == "AIGovernors", "player registrations");
+          players.entries[0].m_szID == "Bonuses" && players.entries[1].m_szID == "Governors" &&
+          players.entries[2].m_szID == "Congress" && players.ai_entries.size() == 1 &&
+          players.ai_entries[0].m_szID == "AIGovernors", "player registrations");
     game.resolve_map = [&](std::string_view name) {
         return [&, text = std::string(name)](auto* receiver) {
             check(&static_cast<Map*>(receiver)->parent == &game, "map factory bound to game");
@@ -899,6 +990,8 @@ int main() {
         economic_rules();
         emergency_favor();
         registry_copies();
+        player_registry_entries();
+        player_default_factories();
         rules();
         core_lifetime();
         game_container();

@@ -73,7 +73,6 @@ void assignments() {
     using GameCore::ProjectTypes;
     Test::PlayerAmountFixture live;
     auto& p = live.game.players[0];
-    Bonuses b{p};
     auto& projects = const_cast<GameCore::Definition::ProjectCollection&>(GameCore::Definitions::GetProjectDefinitions());
     auto project = std::make_unique<GameCore::Definition::Project>();
     project->SetProjectType("PROJECT_COTHON_CAPITAL_MOVE");
@@ -102,9 +101,12 @@ void assignments() {
     p.SetDistrictAddNavalUnits(DistrictTypes(4));
     p.SetDistrictAddNavalUnits(DistrictTypes(5));
     p.RemoveDistrictAddNavalUnits(DistrictTypes(6));
-    check(b.GetDistrictAddNavalUnitsArray() == List{4,5}, "unknown district");
+    const auto naval = p.GetDistrictAddNavalUnitsArray();
+    check(naval.size() == 2 && naval[0] == DistrictTypes{4} && naval[1] == DistrictTypes{5},
+          "unknown district");
     p.RemoveDistrictAddNavalUnits(DistrictTypes(4));
-    check(b.GetDistrictAddNavalUnits(4) && !b.GetDistrictAddNavalUnits(5), "naval removal pops tail");
+    check(p.GetDistrictAddNavalUnits(DistrictTypes{4}) && !p.GetDistrictAddNavalUnits(DistrictTypes{5}) &&
+          naval.size() == 2, "naval removal pops tail and preserves earlier copy");
     p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(3));
     p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(7));
     p.RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(9));
