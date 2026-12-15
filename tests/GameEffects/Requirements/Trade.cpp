@@ -5,7 +5,6 @@
 #include "GameEffects/Objects/Alliance.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/Objects/PotentialTradeRoute.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/Requirements/Trade.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -56,10 +55,7 @@ struct Fixture {
 
 struct RouteFixture : Fixture {
     Simulation::Test::ConstructionFixture world;
-    GameCore::Map::Player::Visibility::Manager sight{world.game};
-    Simulation::Harvest::World harvest{world.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world.world};
-    GameCore::Map::Instance live{world.map, terrain};
+    GameCore::Map::Instance live{world.map, world.world};
     mods::Events::Objects objects{world.cities, world.yields, {}};
     Simulation::Congress::EmergencyStore store;
     GameEffects::Instance effects{objects.pool};
