@@ -2146,8 +2146,20 @@ void transfer_gold() {
     f.cities.dispatch = [&](FoundCity::Step step, GameCore::City::Instance* city, auto*, Int) {
         if (step != FoundCity::Step::initialized) return;
         fresh(*city);
+        auto* previous = GameCore::Context::Globals::GetContext();
+        Test::YieldEffectFixture effects({});
+        auto& buildings = const_cast<GameCore::Definition::BuildingCollection&>(
+            GameCore::Definitions::GetBuildingDefinitions());
+        for (auto name : {"BUILDING_MONUMENT", "BUILDING_PALACE"}) {
+            auto row = std::make_unique<GameCore::Definition::Building>();
+            row->SetCollectionIndex(buildings.GetCount());
+            row->SetBuildingType(name);
+            buildings.push_back(std::move(row));
+        }
+        effects.definition->arguments = {{"Amount", "23"}};
         GameEffects::Effects::AdjustAllBuildingsPurchaseCost discount;
-        check(discount.Initialize(23 * 256) && discount.Apply(city->EditGold()), "recipient building discount");
+        check(discount.Initialize(effects.params) && discount.Apply(city), "recipient building discount");
+        GameCore::Context::Globals::ms_pkCurrentContext = previous;
         city->EditGold().ChangeGoldFromCitizens(3);
     };
     auto* result = f.world.Transfer(old, 1, cultural);
