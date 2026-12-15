@@ -3,11 +3,11 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/Diplomacy/Manager.hpp"
-
-#include <string_view>
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/IModifierEffect.hpp"
 #include "GameEffects/EffectParameters.hpp"
+
+#include <string_view>
 
 namespace GameCore::Player { struct Culture; struct Diplomacy; }
 namespace Simulation::Policies { struct PlayerPolicies; struct Rules; }
@@ -446,10 +446,6 @@ public:
     const char* GetEffectNameTextKey(GameCore::PlayerTypes other) const override;
 };
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2430e70
 struct AddDiploVisibility {
     Simulation::Diplomacy::Int amount = 0, source = -1, origin = -1;
@@ -512,10 +508,6 @@ public:
     // XP2 declaration 0x2572c10
     static void Construct();
 };
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2435750
 struct AddDiploActionOverride {

@@ -217,10 +217,6 @@ bool AdjustPlayerGovernorPoints::Remove(GameCore::Player::Governors& m) const {
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23a3ee0
 bool AdjustCityYieldModifierPerGovernorTitle::Initialize(std::optional<Simulation::Governors::Int> yield_type,
                                                          std::optional<Simulation::Governors::Int> amount) {
@@ -259,10 +255,6 @@ bool AdjustCityAmenitiesFromGovernors::Remove(CityReference city) {
     city->EditGrowth().sources.amenities.ChangeAmenitiesFromGovernors(Simulation::Governors::negate(m_Amount));
     return true;
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23adb00
 bool GovernorAdjustCityTokensGranted::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
@@ -337,10 +329,6 @@ bool GovernorAdjustCityCopyStrategicsForImport::Remove(GameCore::Player::Governo
         m.envoys->DecrementCopyStrategicsCount(*city, g.GetOwner());
     return true;
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ce440
 const char* AdjustCanFaithPurchaseDistricts::GetTypeName() { return "EFFECT_ADJUST_CAN_FAITH_PURCHASE_DISTRICTS"; }
@@ -727,10 +715,6 @@ void GovernorAdjustIdentityPerTitle::Construct() {
     ::xp2::unimplemented(0x25a0450);
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23d0300
 bool AdjustExtraHealGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
@@ -749,10 +733,6 @@ bool AdjustExtraHealGovernor::Remove(GameCore::Player::Governors&, GameCore::Gov
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23ce540
 bool AdjustChangeResourcePowerProvidedGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
     amount = amount_q8.value_or(0) >> 8;
@@ -770,10 +750,6 @@ bool AdjustChangeResourcePowerProvidedGovernor::Remove(GameCore::Player::Governo
     governor.ChangeResourcePowerProvidedChange(Simulation::subtract(0, amount));
     return true;
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a2bc0
 bool AdjustCityCanPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
@@ -794,10 +770,6 @@ bool AdjustCityCanPurchaseDistricts::Remove(GameCore::Player::Governors&, Simula
     site.purchase->SetCanPurchaseDistricts(!enabled);
     return true;
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23ce460
 bool AdjustCanFaithPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {

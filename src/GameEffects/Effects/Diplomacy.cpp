@@ -1911,10 +1911,6 @@ bool AddDiploYieldModifier::Remove(GameCore::Player::Diplomacy& p) const {
 // Linux XP2 RVA 0x23a1490
 bool AddDiploYieldModifier::SupportsRemove() const { return true; }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23a0b40
 const char* AddDiploCombatModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_COMBAT_MODIFIER"; }
 
@@ -1999,10 +1995,6 @@ void AddDiploYieldModifier::Construct() {
     ::xp2::unimplemented(0x2572c10);
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23a0a10
 bool AddDiploActionOverride::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civic_index, Simulation::Diplomacy::Int tech_index) {
     action = action_index;
@@ -2023,10 +2015,6 @@ bool AddDiploActionOverride::Remove(GameCore::Player::Diplomacy&) const { return
 // Linux XP2 RVA 0x23a0b30
 bool AddDiploActionOverride::SupportsRemove() const { return false; }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23cde50
 bool AdjustBannedDiplomaticActions::Initialize(Simulation::Diplomacy::Int action_index, bool value) {
     action = action_index;
@@ -2046,10 +2034,6 @@ bool AdjustBannedDiplomaticActions::Remove(Simulation::Diplomacy::WarPlayer& own
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x23cdf90
 bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civilization_index) {
     action = action_index;
@@ -2068,10 +2052,6 @@ bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(Simulation::Diplo
     owner.RemoveBannedDiploActionsSpecificCivilizations(action, civilization);
     return true;
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a09f0
 const char* AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_ACTION_OVERRIDE"; }
