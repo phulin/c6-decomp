@@ -1,4 +1,5 @@
 #include "GameCore/Game/Economic/Manager.hpp"
+#include "GameEffects/Effects/Economic.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -826,5 +827,3 @@ int main() {
 // XP2 test 0x264d0c0 PlayerIndustry::toString
 
 // XP2 test 0x264d060 ResourceMonopolySummary::toString
-
-// XP2 test 0x24d2510 CityGrantRandomResourceProduct::CityGrantRandomResourceProduct

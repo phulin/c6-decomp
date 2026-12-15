@@ -221,6 +221,7 @@ set_source_files_properties(
     src/GameEffects/Collections/Trade.cpp
     src/GameEffects/DatabaseWriter.cpp
     src/GameEffects/Effects/Appeal.cpp
+    src/GameEffects/Effects/Archaeology.cpp
     src/GameEffects/Effects/Attachment.cpp
     src/GameEffects/Effects/Bonuses.cpp
     src/GameEffects/Effects/BuildingOverrides.cpp
@@ -231,7 +232,10 @@ set_source_files_properties(
     src/GameEffects/Effects/CulturalIdentity.cpp
     src/GameEffects/Effects/Culture.cpp
     src/GameEffects/Effects/Diplomacy.cpp
+    src/GameEffects/Effects/DiplomaticRelations.cpp
+    src/GameEffects/Effects/Economic.cpp
     src/GameEffects/Effects/EnvoyOrders.cpp
+    src/GameEffects/Effects/Eras.cpp
     src/GameEffects/Effects/Espionage.cpp
     src/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp
     src/GameEffects/Effects/GrantYieldPerExcessLuxuries.cpp

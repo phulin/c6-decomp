@@ -1,6 +1,6 @@
 # Archaeological sites and artifact extraction
 
-The [site and extraction records](functions/archaeology.tsv) and [unit records](functions/archaeology_home.tsv) cover 76 implemented addresses. Evidence comes from the pinned Linux XP2 build 15296837 disassembly and local inventory. The Linux research in `c6-re/docs/linux-unit-wire-contracts.md` identifies unit archaeology version 4. I found no matching action capture. The [checks](../tests/GameCore/Game/Archaeology.cpp) use synthetic inputs and include no live engine comparison.
+The [site and extraction records](functions/archaeology.tsv) and [unit records](functions/archaeology_home.tsv) cover 76 implemented addresses. Evidence comes from the pinned Linux XP2 build 15296837 disassembly and local inventory. The Linux research in `c6-re/docs/linux-unit-wire-contracts.md` identifies unit archaeology version 4. I found no matching action capture. The [manager checks](../tests/GameCore/Game/Archaeology.cpp) and [effect check](../tests/GameEffects/Effects/Archaeology.cpp) use synthetic inputs and include no live engine comparison.
 
 ## Site placement
 

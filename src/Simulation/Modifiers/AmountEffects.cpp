@@ -1,8 +1,6 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 
-#include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
@@ -12,7 +10,9 @@
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"
+#include "GameEffects/Effects/DiplomaticRelations.hpp"
 #include "GameEffects/Effects/EnvoyOrders.hpp"
+#include "GameEffects/Effects/Eras.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
 #include "GameEffects/Effects/GreatPeople.hpp"
 #include "GameEffects/Effects/Growth.hpp"

@@ -221,11 +221,6 @@ void unit_state() {
     state.SetCanExtractSeaArtifacts(true);
     check(state.GetArtifactIndex() == 12 && state.GetGreatWorkIndex() == 101 &&
           state.IsChoosingArtifact() && state.IsCanExtractSeaArtifacts(), "independent unit fields");
-    GameEffects::Effects::AdjustUnitExtractSeaArtifacts effect;
-    check(effect.Initialize(true) && effect.Apply(state) && state.IsCanExtractSeaArtifacts() &&
-          effect.Remove(state) && !state.IsCanExtractSeaArtifacts(), "remove writes inverse");
-    check(effect.Initialize({}) && effect.Apply(state) && !state.IsCanExtractSeaArtifacts() &&
-          effect.Remove(state) && state.IsCanExtractSeaArtifacts(), "missing Extract defaults false");
 }
 
 void home_lifecycle() {
@@ -992,5 +987,3 @@ int main() {
 
 // XP2 test 0x29614c0 Archaeology::~Archaeology
 // XP2 test 0x2961520 Archaeology::~Archaeology
-
-// XP2 test 0x24b8d10 AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts

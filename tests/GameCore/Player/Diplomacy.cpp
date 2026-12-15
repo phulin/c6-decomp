@@ -1,5 +1,6 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Effects/DiplomaticRelations.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
 #include "GameEffects/Effects/DiplomacyCulturalId.hpp"
 #include "GameEffects/Effects/DiplomacyTension.hpp"

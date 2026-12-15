@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
-0x234dfe0	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234e060	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234e080	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f1a0	GameEffects::Effects::AdjustPlayerJointWarExperience::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234f220	GameEffects::Effects::AdjustPlayerJointWarExperience::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f240	GameEffects::Effects::AdjustPlayerJointWarExperience::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f280	GameEffects::Effects::AdjustPlayerJointWarPlunder::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234f300	GameEffects::Effects::AdjustPlayerJointWarPlunder::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f320	GameEffects::Effects::AdjustPlayerJointWarPlunder::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f440	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x234f4c0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f4e0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x235c460	GameEffects::Effects::AdjustWarWeariness::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved effect arguments
-0x235c560	GameEffects::Effects::AdjustWarWeariness::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x235c5c0	GameEffects::Effects::AdjustWarWeariness::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234dfe0	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x234e060	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234e080	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f1a0	GameEffects::Effects::AdjustPlayerJointWarExperience::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x234f220	GameEffects::Effects::AdjustPlayerJointWarExperience::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f240	GameEffects::Effects::AdjustPlayerJointWarExperience::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f280	GameEffects::Effects::AdjustPlayerJointWarPlunder::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x234f300	GameEffects::Effects::AdjustPlayerJointWarPlunder::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f320	GameEffects::Effects::AdjustPlayerJointWarPlunder::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f440	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x234f4c0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f4e0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x235c460	GameEffects::Effects::AdjustWarWeariness::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x235c560	GameEffects::Effects::AdjustWarWeariness::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x235c5c0	GameEffects::Effects::AdjustWarWeariness::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x23a5720	GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a57a0	GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
 0x23a57c0	GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
@@ -62,14 +62,14 @@ rva	implementation	test	status	limits
 0x23dd5e0	GameEffects::Effects::PlayerAdjustFavorFromEmbassies::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23dd660	GameEffects::Effects::PlayerAdjustFavorFromEmbassies::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
 0x23dd680	GameEffects::Effects::PlayerAdjustFavorFromEmbassies::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
-0x2421510	GameCore::Player::Diplomacy::ChangeAlliedWarWarmongerDiscount	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x24216e0	GameCore::Player::Diplomacy::ChangeJointWarExperienceRange	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2421710	GameCore::Player::Diplomacy::ChangeJointWarPlunderMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2421750	GameCore::Player::Diplomacy::SetMaxWarmongerPercent	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2423240	GameCore::Player::Diplomacy::ChangeEnemyWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2423260	GameCore::Player::Diplomacy::ChangeDomesticWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2423280	GameCore::Player::Diplomacy::ChangeOverallWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2425080	GameCore::Player::Diplomacy::GetNumTilesCultureBombed	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Valid player slot in the 64-entry counter array
+0x2421510	GameCore::Player::Diplomacy::ChangeAlliedWarWarmongerDiscount	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x24216e0	GameCore::Player::Diplomacy::ChangeJointWarExperienceRange	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2421710	GameCore::Player::Diplomacy::ChangeJointWarPlunderMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2421750	GameCore::Player::Diplomacy::SetMaxWarmongerPercent	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2423240	GameCore::Player::Diplomacy::ChangeEnemyWarWearinessMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2423260	GameCore::Player::Diplomacy::ChangeDomesticWarWearinessMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2423280	GameCore::Player::Diplomacy::ChangeOverallWarWearinessMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2425080	GameCore::Player::Diplomacy::GetNumTilesCultureBombed	tests/GameCore/Game/DiplomaticRelations.cpp TestCultureBombCounts	implemented	Valid player slot in the 64-entry counter array
 0x2426310	GameCore::Player::Diplomacy::GetWarmongerModifierWith	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Directed grievance score
 0x24289f0	GameCore::Player::Diplomacy::ChangeAlliancePointsForCommonEnemyModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
 0x2428a20	GameCore::Player::Diplomacy::ChangeAlliancePointsModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
@@ -86,9 +86,9 @@ rva	implementation	test	status	limits
 0x242d3e0	GameCore::Player::Diplomacy::SetGrievanceDecayDisabled	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x242d6e0	GameCore::Player::Diplomacy::ChangeFavorPerDelegation	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
 0x242d710	GameCore::Player::Diplomacy::ChangeFavorPerEmbassy	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
-0x28e1290	GameCore::Player::Diplomacy::GetOverallWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x28e12a0	GameCore::Player::Diplomacy::GetEnemyWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x28e12b0	GameCore::Player::Diplomacy::GetDomesticWarWearinessMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x28e1290	GameCore::Player::Diplomacy::GetOverallWarWearinessMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x28e12a0	GameCore::Player::Diplomacy::GetEnemyWarWearinessMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x28e12b0	GameCore::Player::Diplomacy::GetDomesticWarWearinessMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x29826a0	GameCore::Game::DiplomaticRelations::DoTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestTurn	implemented	Ordered living and ever-alive rosters. Notification delivery external. Research in TestResearch
 0x2983190	GameCore::Game::DiplomaticRelations::GetAlliancePointsPerTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Gameplay path. Supplied society query. Live governor bonus in TestOccupation
 0x29838a0	GameCore::Game::DiplomaticRelations::HasDeclaredFriendship	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Self returns false
@@ -153,13 +153,13 @@ rva	implementation	test	status	limits
 0x2ab0e90	GameCore::Player::Diplomacy::CalculateFavorPerDelegation	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
 0x2ab0f50	GameCore::Player::Diplomacy::CalculateFavorPerEmbassy	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Living major IDs supplied.
 0x2ab7400	GameCore::Player::Diplomacy::GetGrievanceGenerationModifier	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
-0x2ab7420	GameCore::Player::Diplomacy::GetMaxWarmongerPercent	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2ab8a90	GameCore::Player::Diplomacy::GetJointWarExperienceRange	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x2ab8aa0	GameCore::Player::Diplomacy::GetJointWarPlunderMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x2ab7420	GameCore::Player::Diplomacy::GetMaxWarmongerPercent	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2ab8a90	GameCore::Player::Diplomacy::GetJointWarExperienceRange	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x2ab8aa0	GameCore::Player::Diplomacy::GetJointWarPlunderMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x2ab8ad0	GameCore::Player::Diplomacy::GetFavorPerDelegation	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
 0x2ab8ae0	GameCore::Player::Diplomacy::GetFavorPerEmbassy	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
 0x2b8d710	GameCore::Game::DiplomaticRelations::FindBestTechtoStealFromPlayer	tests/GameCore/Game/DiplomaticRelations.cpp TestResearch	implemented	Initialized graph iteration and critical technology flags
-0x2be5b50	GameCore::Player::Diplomacy::ChangeNumTilesCultureBombed	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Caller supplies counter changes for valid slots
+0x2be5b50	GameCore::Player::Diplomacy::ChangeNumTilesCultureBombed	tests/GameCore/Game/DiplomaticRelations.cpp TestCultureBombCounts	implemented	Caller supplies counter changes for valid slots
 0x2c0b740	Simulation::Diplomacy::CountOutgoingRoutesTo	tests/GameCore/Game/DiplomaticRelations.cpp TestPoints	implemented	Bound trade graph with initialized city list
 0x2992700	GameCore::Game::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Initializes the two strings. Caller populates numeric fields before use.
 0x298a490	GameCore::Game::GrievanceLogItem::GrievanceLogItem	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	Copies both string keys.

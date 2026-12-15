@@ -61,7 +61,7 @@ def check():
     with native.image.open("rb") as image:
         check_plt(native, image, imports)
     print("Verified 42 XP2 player slots, game guards, score changes and return paths")
-    verify_amounts(native, layouts, ["GameCore/Game/Eras.hpp"])
+    verify_amounts(native, layouts, ["GameEffects/Effects/Eras.hpp"])
 
 
 if __name__ == "__main__":
