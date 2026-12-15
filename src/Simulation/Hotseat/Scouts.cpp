@@ -10,6 +10,7 @@
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/AllowedMoveCollectionBuilder.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -30,12 +31,16 @@
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Messages/Manager.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Rules/Movement/Definitions.hpp"
 #include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
 #include "Serialization/GameStream.hpp"
@@ -52,7 +57,7 @@ namespace AI = GameCore::AI;
 namespace mv = Movement;
 namespace ops = SkipTurn;
 using Unit = GameCore::Unit::Instance;
-using Rules = GameCore::Rules::Players::Shared::Instance;
+using PlacementRules = GameCore::Rules::Players::Shared::Instance;
 using Hash = std::uint32_t;
 using Id = std::int32_t;
 constexpr mv::Parameters costs{1, 2, 2, 2};
@@ -195,7 +200,7 @@ struct HotseatScouts::World final : ops::Effects {
     GameCore::Map::Terrain::Manager terrainManager{&grid};
     GameCore::Game::DiplomaticRelations diplomacy;
     GameCore::Formation::Instance empty;
-    Rules shared{grid, empty, roster.grants.movement.units, player.id, 0};
+    PlacementRules shared{grid, empty, roster.grants.movement.units, player.id, 0};
     // The scenario has no district bonuses to city strength.
     const std::vector<Id> city_strength = std::vector<Id>(sites.definitions.size());
     CityRangeAttack::DistrictStrength strength{grants, shared, {}, city_strength};
@@ -209,7 +214,14 @@ struct HotseatScouts::World final : ops::Effects {
     GameCore::Formation::Movement pool{{false, true}};
     UnitStart start;
     RestRepair::Rules rest{start};
-    UnitOperations::Definitions rows{{{ops::move_to_hash}, {ops::skip_hash}, {Fortify::fortify_hash}}};
+    UnitPillage::World pillage{build, end};
+    ImprovementEntry::Rules entry{build, diplomacy, end};
+    CoastalRaid::Capture capture{end.lifetime, end, *this};
+    CoastalRaid::World coastal{pillage, entry, capture};
+    UnitOperations::Worlds worlds{.rest = &rest, .pillage = &pillage, .coastal_raid = &coastal};
+    UnitOperations::Definitions rows{{{ops::move_to_hash}, {ops::skip_hash}, {Fortify::fortify_hash},
+        {GameCore::Unit::Operations::Pillage::GetOperationHash()},
+        {GameCore::Unit::Operations::CoastalRaid::GetOperationHash()}}};
     UnitOperations::Registry handlers{rows};
     FormationCommands::State state{end.lifetime, {}, [this](Unit& unit) -> auto& { return operations(unit); }, {}};
     GameCore::XP2::Unit::Commands::Manager commands;
@@ -230,7 +242,7 @@ struct HotseatScouts::World final : ops::Effects {
         GameCore::Formation::Instance& group;
         ops::Context context;
         ops::FormationState formation;
-        Rules placement;
+        PlacementRules placement;
         GameCore::Formation::Movement paths{{false, true}};
         ops::MoveServices services;
         GameCore::Unit::Operations::Manager manager;
@@ -270,6 +282,10 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
     // Set the scenario's initial wars. No declaration event or treaty takes place.
     for (auto id : game.lists.alive) {
         if (id != player.id) diplomacy.war_types.at(diplomacy.index(player.id, id)) = 0;
+        auto& owner = game.players.at(id);
+        auto& view = pillage.players[id];
+        view.live = &owner;
+        view.stats = entry.stats.at(id) = owner.EditStats();
         auto& slot = shared.players[id];
         slot.player = &grants.players.at(id).movement;
         slot.valid = slot.alive = slot.visibility = slot.enforces_borders = true;
@@ -282,11 +298,16 @@ HotseatScouts::World::World(GameCore::Context::Instance& context, GameCore::Expo
         shared.definitions[i] = {end.player.definitions.at(i).name, GameCore::Utilities::MakeHash("DOMAIN_LAND"),
                                  grants.types[i].formation_class};
     shared.visible = [this](Id id, PlotCoord pos) { return game.visibility->GetVisibility(id).IsVisible(pos); };
+    const auto& parameters = *GameCore::Context::Globals::GetParameters();
+    pillage.movement_cost = parameters.PILLAGE_MOVEMENT_COST();
+    pillage.advanced_cost = parameters.PILLAGE_ADVANCED_MOVEMENT_COST();
+    coastal.advanced_cost = parameters.COASTAL_RAID_ADVANCED_MOVEMENT_COST();
+    pillage.at_war = [this](Id a, Id b) { return diplomacy.IsAtWar(a, b); };
+    // Base improvements.xml, in the order of the scenario's improvement rows.
+    pillage.improvements[0] = {GameCore::Utilities::MakeHash("PLUNDER_HEAL"), 50};
+    pillage.improvements[1] = {GameCore::Utilities::MakeHash("PLUNDER_GOLD"), 50};
+    capture.operations = state.operations;
     handlers.Initialize();
-    if (!GameCore::Unit::Operations::MoveTo::Register(handlers) ||
-        !GameCore::Unit::Operations::SkipTurn::Register(handlers) ||
-        !GameCore::Unit::Operations::Fortify::Register(handlers, rest))
-        throw std::logic_error("missing camp movement operations");
     commands.worlds.formation = &state;
     commands.Initialize();
 }
@@ -296,7 +317,14 @@ void HotseatScouts::World::initialize() {
     if (game.config.participants.empty()) game.config.participants = game.lists.ever_alive;
     game.commands = &commands;
     game.operations = &handlers;
+    game.operation_worlds = &worlds;
     grants.operation_definitions = &rows;
+    game.GetSignals().pillage = sites.terrain.pillage = &pillage;
+    // InitializeComponents (0x2d77d80) installs the base handlers, then
+    // replaces CoastalRaid and Pillage before any unit binds its context.
+    game.InitializeComponents();
+    for (unsigned i = 0; i < rows.size(); ++i)
+        if (!handlers.GetHandler(i)) throw std::logic_error("missing camp unit operation");
     grants.experience = [this](Unit& unit) -> auto& {
         return experience.try_emplace(unit.id, unit, game.gameplay).first->second.state;
     };
@@ -306,6 +334,8 @@ void HotseatScouts::World::initialize() {
         std::erase(control.units, &end.views.at(id));
         actors.erase(id);
         experience.erase(id);
+        pillage.players.at(player.id).units.erase(id);
+        capture.modifiers.erase({player.id, id});
     };
     influence.Initialize(&player);
     influence.bindGeneration(sites, diplomacy, &strength);
@@ -354,9 +384,15 @@ HotseatScouts::World::~World() {
     grants.experience = {};
     grants.operation_definitions = nullptr;
     game.map_instance = nullptr;
+    game.GetSignals().pillage = sites.terrain.pillage = nullptr;
+    game.operation_worlds = nullptr;
     game.operations = nullptr;
     game.commands = nullptr;
     commands.Uninitialize();
+    start.actors.clear();
+    actors.clear();
+    for (auto& [id, unit] : roster.grants.units) unit.disabled_operations.reset();
+    handlers.Uninitialize();
 }
 
 const mv::Plot& HotseatScouts::World::tile(PlotCoord pos) {
@@ -392,6 +428,8 @@ HotseatScouts::World::Actor::Actor(World& w, Unit& unit)
       placement{w.grid, group, owner.units, unit.owner, unit.layer},
       services{owner, w.roster}, manager{moving, unit.operations, &group.cache, context, w, &formation, &services},
       turn{moving, unit.health, unit.operations, {}, nullptr, unit.GetLocation(), unit.type, -1, true} {
+    w.pillage.players.at(unit.owner).units.try_emplace(unit.id);
+    w.capture.modifiers.try_emplace({unit.owner, unit.id});
     w.handlers.Bind(context);
     context.map = &w.grid;
     context.disabled_operations = &*unit.disabled_operations;
@@ -436,6 +474,7 @@ HotseatScouts::World::Actor::Actor(World& w, Unit& unit)
 
 GameCore::Unit::Operations::Manager& HotseatScouts::World::operations(Unit& unit) {
     auto& actor = actors.at(unit.id);
+    if (&actor.unit != &unit) throw std::logic_error("camp operation requires the live barbarian unit");
     auto& context = actor.context;
     auto& turns = messages.turns;
     context.turn = turns.turn;

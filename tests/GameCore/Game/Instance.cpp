@@ -13,6 +13,10 @@
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Formation/Instance.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameCore/Unit/Operations/XP2/Pillage.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
@@ -523,6 +527,79 @@ void test_hotseat_camps() {
               manager.regions.size() == 1 && !manager.regions.front().complete && run(session, "camps") == "0\n",
               "camp evaluation waits for barbarian activation");
     };
+    {
+        namespace orders = GameCore::Unit::Operations;
+        Simulation::GameSession session;
+        const auto* command = "hotseat-camps 9 6 1 3 units -1 1";
+        start(session, command);
+        auto& game = session.units().game;
+        const auto* worlds = game.operation_worlds;
+        auto& owner = game.players.at(63);
+        auto& build = *session.barbarians().build;
+        check(worlds && game.operations && game.commands && game.commands->worlds.formation &&
+              worlds->pillage && worlds->coastal_raid, "camp operation services before first activation");
+        const auto* pillage = dynamic_cast<const orders::XP2::Pillage*>(
+            game.operations->GetHandlerFromHash(orders::Pillage::GetOperationHash()));
+        const auto* raid = dynamic_cast<const orders::XP2::CoastalRaid*>(
+            game.operations->GetHandlerFromHash(orders::CoastalRaid::GetOperationHash()));
+        const auto* stats = owner.GetStats();
+        check(pillage && raid && &pillage->world == worlds->pillage && &raid->world == worlds->coastal_raid &&
+              &raid->world.pillage == &pillage->world && game.GetSignals().pillage == &pillage->world &&
+              &raid->world.entry.build == &build && &pillage->world.build == &build &&
+              &raid->world.capture.lifetime == &game.commands->worlds.formation->lifetime &&
+              stats && stats->score && !stats->score->tiles_pillaged &&
+              stats == pillage->world.players.at(63).stats && stats == raid->world.entry.stats.at(63),
+              "XP2 replacements share the game builder, unit manager and player statistics");
+        run(session, "step");
+        auto& patrol = *session.barbarians().player->units.at(2)->record;
+        const auto location = patrol.GetLocation();
+        const auto* plot = game.map->GetPlot(location);
+        const auto& tile = build.yields.plots.at(plot->index);
+        const auto before = session.game.gameplay;
+        const auto map_rng = session.game.map;
+        {
+            Simulation::GameSession other;
+            start(other, command);
+            const auto& second = other.units().game;
+            check(second.operation_worlds != worlds && second.operation_worlds->pillage != worlds->pillage &&
+                  second.operation_worlds->coastal_raid != worlds->coastal_raid &&
+                  second.players.at(63).GetStats() != stats, "concurrent camp worlds are disjoint");
+        }
+        // Supply a hostile farm under the existing patrol. Target collection and
+        // Tactical choose the order from the next activation's live sight.
+        build.game.SetPurchasedByCity(location, 0, session.capital(0).key.id);
+        build.SetImprovementType(plot, 0, 0, -1, false);
+        patrol.health.damage = 30;
+        check(tile.owner == 0 && !tile.pillaged && tile.improvement == 0 && same_random(before, session.game.gameplay),
+              "farm placement and separate game teardown consume no gameplay draws");
+        bool ready = false, fired = false;
+        auto tactical_rng = before;
+        auto activation = owner.GetSignals().turn_activate.SubscribeHandle([&](int priority, bool first) {
+            if (priority != 1 || !first) return;
+            auto& actor = game.commands->worlds.formation->operations(patrol);
+            Simulation::SkipTurn::Request request;
+            check(actor.context.registry == game.operations && &actor.operations == &patrol.operations &&
+                  actor.CanStart(orders::Pillage::MakeRequest(actor.context)) &&
+                  orders::CoastalRaid::MakeRequest(*game.operations, location, request) &&
+                  &raid->world.capture.Effects(patrol) == &raid->world.capture.modifiers.at({63, patrol.id}) &&
+                  !raid->world.capture.Effects(patrol).CanConductRaid() && !actor.CanStart(request),
+                  "restored land patrol can pillage and cannot conduct a coastal raid");
+            tactical_rng = session.game.gameplay;
+            ready = true;
+        });
+        auto observer = game.GetSignals().improvement_pillaged.SubscribeHandle([&](const auto* site, int type) {
+            check(ready && !fired && site == plot && type == 0 && tile.pillaged && stats->score->tiles_pillaged == 1 &&
+                  same_random(tactical_rng, session.game.gameplay), "Tactical pillage signal follows score without a draw");
+            fired = true;
+        });
+        for (auto line : {"step", "step", "step", "end 0", "step", "end 1", "step", "step"})
+            run(session, line);
+        check(fired && !patrol.health.damage && patrol.GetLocation() == location && patrol.HasProcessedTurn() &&
+              !session.units().players.at(63).movement.units.at(patrol.id).CanMove() &&
+              patrol.GetAiController() == UINT32_MAX && !patrol.GetAiPlanner() &&
+              stats->score->tiles_pillaged == 1 && same_random(map_rng, session.game.map),
+              "autonomous farm pillage heals the patrol, spends movement and releases its controller");
+    }
     // Use the same terrain, sight and seed with and without a trainable defender.
     unsigned scoutReveals = 0;
     const auto spawn = [&](const char* command, bool defender, int interval) {

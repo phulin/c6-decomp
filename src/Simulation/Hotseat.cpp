@@ -45,6 +45,7 @@
 #include "GameCore/City/Gold.hpp"
 #include "GameEffects/Collections/Roster.hpp"
 #include "GameCore/Definition/ResearchCatalog.hpp"
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/Effects/Yields.hpp"
@@ -295,6 +296,24 @@ struct GameSession::Hotseat final : Services, orders::Effects {
         Score::Player empire{.id = view.owner, .major = completion.owner.major,
                              .game_culture = &upkeep.civic_rules, .culture = &state.culture, .techs = &state.techs};
         GameCore::Player::Scoring scoring{empire};
+
+        struct Statistics {
+            GameCore::Player::Congress congress;
+            GameCore::Player::Stats stats;
+            Statistics(GameCore::Player::Instance& owner, init::GrantPlayer& state, Score::Player& score)
+                : stats(GameCore::Player::Stats::Construct(state, congress)) {
+                congress.Initialize(owner);
+                stats.score = &score;
+                stats.Initialize(state, false);
+                state.statistics = &stats;
+            }
+            ~Statistics() {
+                stats.player->statistics = nullptr;
+                stats.Uninitialize();
+                congress.Uninitialize();
+            }
+        };
+        std::optional<Statistics> statistics;
 
         Player(Hotseat& h, Id id)
             : view{h.owners, id},
@@ -637,7 +656,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
                             {113, {py::food, 2}}, {113, {py::production, 1}}};
     cities.center_district = 0;
-    defs.districts = {{districts[cities.center_district].hash}};
+    defs.districts = {{districts[cities.center_district].hash, districts[cities.center_district].internal}};
     defs.improvements = {{GameCore::Utilities::MakeHash("IMPROVEMENT_FARM"), {{defs.types.food, 1}}},
                          {GameCore::Utilities::MakeHash("IMPROVEMENT_MINE"), {{defs.types.production, 1}}}};
     if (camps) {
@@ -693,6 +712,7 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
             sight->InitializePlayer(id);
         }
         auto& owner = players.try_emplace(id, *this, id).first->second;
+        if (!npc_units.empty()) owner.statistics.emplace(instance, owner.state, owner.empire);
         if (human) {
             const auto key = id ? second : first;
             instance.city_order.push_back(static_cast<Id>(key));

@@ -223,7 +223,26 @@ and unit sight. Completed priorities release control and deactivation
 clears planners. Fortification and exploration consume no draws. The
 single land region uses serial planning without behavior trees. There
 are no hostile units, trade routes, coastal raids, destroyed camps or
-promotions in these checks. They do not exercise combat or pillage.
+promotions in the ordinary patrol checks.
+
+The camp unit driver registers Move To, Skip Turn, Fortify, Pillage and
+Coastal Raid through [InitializeComponents](functions/initialization.tsv).
+The XP2 calls at 0x2d77eee and 0x2d77ef3 replace the two base raid handlers.
+The session owns the operation definitions, map builder, diplomacy, unit
+lifetime manager and player statistics. Pillage and Coastal Raid share
+these services. Farms heal 50 and mines have a base gold reward of 50,
+from Base `improvements.xml`. The only district is the internal city center.
+
+A separate case in `test_hotseat_camps` puts a hostile farm under a wounded
+patrol between activations. The next target scan and [Tactical turn](functions/tactical_raids.tsv)
+use the live plot and unit. The check covers XP2 registration, rejection
+of a land unit's raid, the pillage signal and score, healing, movement,
+controller release and unchanged gameplay RNG from priority 1 activation
+to the signal. It also tears down another active session before the order.
+The driver has no sea units, water, civilian capture targets, clan mode or
+city raid behavior trees. Positive naval orders remain covered separately
+by `tacticalCoastalRaids` in `tests/GameCore/Formation/Instance.cpp`.
+These are computed checks without an engine comparison.
 
 `test_hotseat_camps` in `tests/GameCore/Game/Instance.cpp` checks the
 scheduler boundary, unavailable terrain, changes in sight and handicap,
