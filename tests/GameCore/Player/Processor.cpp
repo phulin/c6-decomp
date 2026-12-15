@@ -3384,7 +3384,7 @@ void test_live_diplomacy() {
     GameCore::Diplomacy::Manager diplomacy;
     diplomacy.ever_alive = {0, 1, 62, 63};
     f.diplomacy = &diplomacy;
-    const GameCore::Diplomacy::Action::Instance pending_action{62, 0, 77};
+    const Simulation::Diplomacy::ActionValue pending_action{62, 0, 77};
     diplomacy.actions.push_back(pending_action);
     s.Update(f);
     check(s.ActivePlayer() == 62 && s.players[62].turn_updates == 1 &&

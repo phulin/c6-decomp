@@ -1,6 +1,32 @@
-#include "GameCore/Diplomacy/Statement/Delegation.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x29194e0
+Delegation::Delegation(Simulation::Diplomacy::Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x2919500
+Delegation::Delegation(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = Action::SetDelegation::CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x2919590
+void Delegation::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = Action::SetDelegation::CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x29195e0
+std::unique_ptr<Instance> Delegation::Create(Simulation::Diplomacy::Id id) { return std::make_unique<Delegation>(id); }
+
+// Linux XP2 RVA 0x2919650
+Instance Delegation::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return Delegation{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x29196e0
+void Delegation::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
+}
 
 // XP2 pending 0x2919570
 bool Delegation::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -17,17 +43,7 @@ bool Delegation::GetNotificationText(Localization::String & kMessage, Localizati
     xp2::unimplemented(0x2919570);
 }
 
-// XP2 pending 0x2919700
-Delegation::~Delegation() {
-    /* XP2 assembly
-    0x2919700: push   rbx
-    0x2919701: mov    rbx,rdi
-    0x2919704: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
-    0x2919709: mov    rdi,rbx
-    0x291970c: pop    rbx
-    0x291970d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2919700);
-}
+// Linux XP2 RVA 0x2919700
+Delegation::~Delegation() = default;
 
 } // namespace GameCore::Diplomacy::Statement

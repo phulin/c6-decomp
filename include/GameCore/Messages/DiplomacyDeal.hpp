@@ -69,8 +69,11 @@ inline bool IsDeal(Id type) { return type == make_deal || type == make_demand; }
 namespace GameCore::Diplomacy::Statement {
 
 struct MakeDeal : Instance {
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) override {
+        DealFromVariants(fields);
+    }
     explicit MakeDeal(Simulation::DealMessages::Id);
-    static Instance Create(Simulation::DealMessages::Id);
+    static std::unique_ptr<Instance> Create(Simulation::DealMessages::Id);
     static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
     static Simulation::DealMessages::Id GetActionType();
     static bool IsValid();
@@ -87,14 +90,11 @@ public:
 };
 
 struct MakeDemand : MakeDeal {
+    ~MakeDemand() override;
     explicit MakeDemand(Simulation::DealMessages::Id);
-    static Instance Create(Simulation::DealMessages::Id);
+    static std::unique_ptr<Instance> Create(Simulation::DealMessages::Id);
     static Instance Create(Simulation::DealMessages::Id, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to);
     static void Register(Simulation::Diplomacy::StatementRegistry&);
-
-public:
-    // XP2 declaration 0x291b460
-    void Destruct();
 };
 
 } // namespace GameCore::Diplomacy::Statement

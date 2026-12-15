@@ -174,14 +174,14 @@ void CombatBindings() {
 
 void Statements() {
     auto empty = GameCore::Diplomacy::Statement::DeclareWar::Create(0xeabd49ad);
-    check(empty.from == -1 && empty.to == -1 && empty.session == UINT32_MAX &&
-          empty.initiator == -1 && GameCore::Diplomacy::Statement::DeclareWar::IsValid() && !GameCore::Diplomacy::Statement::DeclareWar::ActionRequiresResponse() &&
+    check(empty->from == -1 && empty->to == -1 && empty->session == UINT32_MAX &&
+          empty->initiator == -1 && GameCore::Diplomacy::Statement::DeclareWar::IsValid() && !GameCore::Diplomacy::Statement::DeclareWar::ActionRequiresResponse() &&
           GameCore::Diplomacy::Statement::DeclareWar::GetActionType() == 0x44001a67, "declaration defaults and notification metadata");
     Game g;
     auto& m = g.sessions;
     m.players[1].ai = true;
-    std::vector<GameCore::Diplomacy::Action::Instance> sent;
-    m.broadcast_action = [&](const GameCore::Diplomacy::Action::Instance& action, Id flags) {
+    std::vector<Simulation::Diplomacy::ActionValue> sent;
+    m.broadcast_action = [&](const Simulation::Diplomacy::ActionValue& action, Id flags) {
         check(flags == 1 && action.flags == 1 && !action.alternate, "declaration action flags");
         sent.push_back(action);
     };
@@ -228,7 +228,7 @@ void Statements() {
 void PeaceFactories() {
     constexpr Id type = 0x19a71b70;
     const auto [key, create] = GameCore::Diplomacy::Statement::MakePeace::Register();
-    check(key == type && IsValidStatementType(key) && create(13).type == 13,
+    check(key == type && IsValidStatementType(key) && create(13)->type == 13,
           "peace registration supplies the type-only factory");
     GameCore::Diplomacy::Statement::ProposeAction proposal{type};
     check(proposal.from == -1 && proposal.to == -1 && proposal.session == UINT32_MAX &&
@@ -242,8 +242,8 @@ void PeaceFactories() {
     check(participants.GetInitiator() == 2 && participants.from == 4, "initiator is independent");
     GameCore::Diplomacy::Statement::MakePeace blank{type};
     auto empty = GameCore::Diplomacy::Statement::MakePeace::Create(type);
-    check(!blank.proposed_action && blank.initiator == -1 && !empty.proposed_action &&
-          empty.type == type && !CreateStatement(key, 4, 2)->proposed_action,
+    check(!blank.proposed_action && blank.initiator == -1 && !empty->proposed_action &&
+          empty->type == type && !CreateStatement(key, 4, 2)->proposed_action,
           "type-only creation leaves action empty, even after generic player setters");
     GameCore::Diplomacy::Statement::MakePeace direct{type, 4, 2};
     auto peace = GameCore::Diplomacy::Statement::MakePeace::Create(4, 2);
@@ -258,7 +258,7 @@ void PeaceFactories() {
           !GameCore::Diplomacy::Statement::ProposeAction::ActionRequiresResponse(peace), "proposal validity delegates to its action");
     peace.response = initial;
     check(GameCore::Diplomacy::Statement::ProposeAction::ActionRequiresResponse(peace), "only the initial statement requires a reply");
-    peace.proposed_action = GameCore::Diplomacy::Action::Instance{4, 2, 0xc08d3473};
+    peace.proposed_action = Simulation::Diplomacy::ActionValue{4, 2, 0xc08d3473};
     check(!GameCore::Diplomacy::Statement::ProposeAction::IsValid(peace, game), "other action validity uses supplied predicate");
 }
 
@@ -273,7 +273,7 @@ void PeaceVariants() {
     check(fields.size() == 14 && fields.back() == Fields::value_type{0x88916b23, action} &&
           CreateAction(action) == peace.proposed_action && !CreateAction(ActionFields{{0xecdf8382, 7u}}),
           "ordered embedded map after report metadata and registered action reconstruction");
-    auto copy = GameCore::Diplomacy::Statement::MakePeace::Create(peace.type);
+    GameCore::Diplomacy::Statement::MakePeace copy{peace.type};
     GameCore::Diplomacy::Statement::ProposeAction::FromVariants(copy, fields);
     check(copy.proposed_action == peace.proposed_action && copy.session == peace.session &&
           copy.response == initial && !copy.second_action, "base proposal decodes primary action");
@@ -334,12 +334,12 @@ void PeaceResponses() {
         auto& session = m.open.front();
         proposal = session.pending.front();
         session.pending.clear();
-        std::vector<GameCore::Diplomacy::Action::Instance> sent;
-        m.broadcast_action = [&](GameCore::Diplomacy::Action::Instance action, Id flags) {
+        std::vector<Simulation::Diplomacy::ActionValue> sent;
+        m.broadcast_action = [&](Simulation::Diplomacy::ActionValue action, Id flags) {
             check(flags == 1 && session.pending.empty(), "action before positive reply");
             sent.push_back(action);
         };
-        g.world.peace_response = [&](const GameCore::Diplomacy::Action::Instance& a, Int sender) {
+        g.world.peace_response = [&](const Simulation::Diplomacy::ActionValue& a, Int sender) {
             check(sender == 0 && a == proposal.proposed_action, "external choice receives the proposal");
             return choice;
         };
@@ -361,7 +361,7 @@ void PeaceResponses() {
         s.response = reply;
         s.proposed_action = GameCore::Diplomacy::Action::SetWarState::Create(1, 0, War::peace, false);
         Int count = 0;
-        m.broadcast_action = [&](GameCore::Diplomacy::Action::Instance a, Id flags) {
+        m.broadcast_action = [&](Simulation::Diplomacy::ActionValue a, Id flags) {
             check(a.from == 1 && a.to == 0 && flags == 3 &&
                   session.pending.size() == Id(reply != positive),
                   "external initiator receives acknowledgement before rejection send, after acceptance send");
@@ -386,7 +386,7 @@ void PeaceResponses() {
         ++closes;
     };
     g.world.report_statement = [&](Id, const Fields&) { ++reports; };
-    m.broadcast_action = [](GameCore::Diplomacy::Action::Instance, Id) { throw std::runtime_error("unexpected action"); };
+    m.broadcast_action = [](Simulation::Diplomacy::ActionValue, Id) { throw std::runtime_error("unexpected action"); };
     GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
     s.initiator = 0;
     GameCore::Diplomacy::Statement::ProposeAction::Process(s, &session, m, g.world);
@@ -401,7 +401,7 @@ void PeaceResponses() {
 void Actions() {
     Game g;
     auto& m = g.sessions;
-    auto peace = GameCore::Diplomacy::Action::SetWarState::Create(GameCore::Diplomacy::Action::SetWarState::type);
+    auto peace = CreateAction(GameCore::Diplomacy::Action::SetWarState::type).value();
     check(peace.parameter == -1 && !peace.alternate && peace.from == -1 && peace.to == -1 &&
           GameCore::Diplomacy::Action::SetWarState::IsValid() && GameCore::Diplomacy::Action::SetWarState::ShowUI(peace), "default action");
     auto a = GameCore::Diplomacy::Action::SetWarState::Create(0, 1, War::holy, true);
@@ -427,11 +427,11 @@ void Actions() {
     g.context.turn += 10;
     m.players[0].ai = m.players[1].ai = true;
     Int answer = 2, result = -1;
-    g.world.peace_response = [&](const GameCore::Diplomacy::Action::Instance& action, Int sender) {
+    g.world.peace_response = [&](const Simulation::Diplomacy::ActionValue& action, Int sender) {
         check(sender == 0 && action == peace, "external decision arguments");
         return answer;
     };
-    g.world.peace_result = [&](const GameCore::Diplomacy::Action::Instance&, Int other, Int reply) {
+    g.world.peace_result = [&](const Simulation::Diplomacy::ActionValue&, Int other, Int reply) {
         check(other == 1, "response target");
         result = reply;
     };
@@ -755,15 +755,9 @@ int main() {
     }
 }
 
-// XP2 test 0x29105a0 SetWarState::SetWarState
-// XP2 test 0x2910c00 SetWarState::~SetWarState
-
-// XP2 test 0x2918e80 DeclareWar::DeclareWar
 // XP2 test 0x2919040 DeclareWar::GetNotificationText
-// XP2 test 0x2919260 DeclareWar::~DeclareWar
 
 // XP2 test 0x291b510 MakePeace::GetNotificationText
-// XP2 test 0x291b6a0 MakePeace::~MakePeace
 
 // XP2 test 0x291b980 ProposeAction::~ProposeAction
 // XP2 test 0x291b9c0 ProposeAction::~ProposeAction

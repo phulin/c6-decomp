@@ -89,8 +89,8 @@ struct WarContext {
     std::function<void(Int actor, Int other, Id war, bool joint)> declared{};
     std::function<void(Id type, Int recipient, Int actor, Int other)> notify{};
     std::function<void(Id event, const Fields&)> report_statement{};
-    std::function<Int(const GameCore::Diplomacy::Action::Instance&, Int sender)> peace_response{};
-    std::function<void(const GameCore::Diplomacy::Action::Instance&, Int other, Int result)> peace_result{};
+    std::function<Int(const Simulation::Diplomacy::ActionValue&, Int sender)> peace_response{};
+    std::function<void(const Simulation::Diplomacy::ActionValue&, Int other, Int result)> peace_result{};
 
     std::function<void(Id notice, Int recipient, Int other, Id promise)> promise_notice{};
     std::function<void(Int owner, Int other, Id promise)> promise_broken{}, promise_kept{};
@@ -116,10 +116,12 @@ struct WarContext {
 
 namespace GameCore::Diplomacy::Statement {
 
-struct DeclareWar {
+struct DeclareWar : Instance {
+    explicit DeclareWar(Types::Type);
+    ~DeclareWar() override;
     static void Register(Simulation::Diplomacy::StatementRegistry&);
     [[nodiscard]] static bool Registered(Simulation::Diplomacy::Id type);
-    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type);
+    [[nodiscard]] static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
     [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     [[nodiscard]] static Simulation::Diplomacy::Id GetActionType();
     [[nodiscard]] static bool ActionRequiresResponse();
@@ -127,13 +129,9 @@ struct DeclareWar {
     static void Process(const Instance&, const GameCore::Diplomacy::Session::Instance*, GameCore::Diplomacy::Manager&, const Simulation::Diplomacy::WarContext&);
 
 public:
-    // XP2 declaration 0x2918e80
-    static void Construct(GameCore::Diplomacy::Statement::Types::Type eType);
     // XP2 declaration 0x2919040
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    // XP2 declaration 0x2919260
-    void Destruct();
 };
 
 // Sessions store statement values. The native subclasses add no state beyond
@@ -155,11 +153,15 @@ public:
 };
 
 struct MakePeace : ProposeAction {
+    ~MakePeace() override;
+    void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) override {
+        FromVariants(*this, fields, wars);
+    }
     static constexpr Simulation::Diplomacy::Id statement_type = 0x19a71b70;
-    using Registration = std::pair<Simulation::Diplomacy::Id, Instance (*)(Simulation::Diplomacy::Id)>;
+    using Registration = std::pair<Simulation::Diplomacy::Id, Simulation::Diplomacy::StatementFactory>;
     explicit MakePeace(Simulation::Diplomacy::Id);
     MakePeace(Simulation::Diplomacy::Id, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
-    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type);
+    [[nodiscard]] static std::unique_ptr<Instance> Create(Simulation::Diplomacy::Id);
     [[nodiscard]] static Instance Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to);
     [[nodiscard]] static Registration Register();
     static void FromVariants(Instance&, const Simulation::Diplomacy::Fields&, std::span<const Simulation::Diplomacy::Id> wars = {});
@@ -168,28 +170,26 @@ public:
     // XP2 declaration 0x291b510
     // DWARF: virtual bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
     bool GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const;
-    // XP2 declaration 0x291b6a0
-    void Destruct();
 };
 
 } // namespace GameCore::Diplomacy::Statement
 
 namespace GameCore::Diplomacy::Action {
 
-struct SetWarState {
-    static constexpr Simulation::Diplomacy::Id type = 0x44001a67;
-    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Id type);
-    [[nodiscard]] static Instance Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id war, bool joint);
-    [[nodiscard]] static bool IsValid();
-    [[nodiscard]] static bool ShowUI(const Instance&);
-    [[nodiscard]] static bool TestProcess(const Instance&, std::vector<Simulation::Diplomacy::Id>* report_keys);
-    static void Process(const Instance&, GameCore::Diplomacy::Manager&, Simulation::Diplomacy::WarContext&);
+struct SetWarState : Instance {
+    GameCore::WarTypes m_eWarType = static_cast<GameCore::WarTypes>(-1);
+    bool m_bIsJointWar = false;
 
-public:
-    // XP2 declaration 0x29105a0
-    static void Construct(GameCore::Diplomacy::Action::Types::Type eType);
-    // XP2 declaration 0x2910c00
-    void Destruct();
+    explicit SetWarState(Types::Type);
+    ~SetWarState() override;
+    Simulation::Diplomacy::ActionValue Snapshot() const override;
+    static constexpr Simulation::Diplomacy::Id type = 0x44001a67;
+    [[nodiscard]] static std::unique_ptr<Instance> Create(Types::Type);
+    [[nodiscard]] static Simulation::Diplomacy::ActionValue Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id war, bool joint);
+    [[nodiscard]] static bool IsValid();
+    [[nodiscard]] static bool ShowUI(const Simulation::Diplomacy::ActionValue&);
+    [[nodiscard]] static bool TestProcess(const Simulation::Diplomacy::ActionValue&, std::vector<Simulation::Diplomacy::Id>* report_keys);
+    static void Process(const Simulation::Diplomacy::ActionValue&, GameCore::Diplomacy::Manager&, Simulation::Diplomacy::WarContext&);
 };
 
 } // namespace GameCore::Diplomacy::Action

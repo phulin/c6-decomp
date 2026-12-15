@@ -1,18 +1,18 @@
 rva	implementation	test	status	limits
 0x290e1f0	GameCore::Diplomacy::Action::Instance::ToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
 0x290e2a0	GameCore::Diplomacy::Action::Instance::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
-0x290eb20	GameCore::Diplomacy::Action::Instance::DelegationToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Also used for five equivalent toggle payloads
-0x290eb50	GameCore::Diplomacy::Action::Instance::DelegationFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Also used for five equivalent toggle payloads
-0x290f820	GameCore::Diplomacy::Action::Instance::FriendToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
-0x290f870	GameCore::Diplomacy::Action::Instance::FriendFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
-0x2910180	GameCore::Diplomacy::Action::Instance::PromiseToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
-0x29101e0	GameCore::Diplomacy::Action::Instance::PromiseFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
-0x29105d0	GameCore::Diplomacy::Action::Instance::WarToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Signed war type field
-0x2910620	GameCore::Diplomacy::Action::Instance::WarFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Loaded war definitions supplied
-0x2910c60	GameCore::Diplomacy::Action::Instance::ResultToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Owned nested map, allocation succeeds
-0x2910cf0	GameCore::Diplomacy::Action::Instance::ResultFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Retain previous result if missing or wrong type
+0x290eb20	Simulation::Diplomacy::ActionValue::DelegationToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Also used for five equivalent toggle payloads
+0x290eb50	Simulation::Diplomacy::ActionValue::DelegationFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Also used for five equivalent toggle payloads
+0x290f820	Simulation::Diplomacy::ActionValue::FriendToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
+0x290f870	Simulation::Diplomacy::ActionValue::FriendFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
+0x2910180	Simulation::Diplomacy::ActionValue::PromiseToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
+0x29101e0	Simulation::Diplomacy::ActionValue::PromiseFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	-
+0x29105d0	Simulation::Diplomacy::ActionValue::WarToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Signed war type field
+0x2910620	Simulation::Diplomacy::ActionValue::WarFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Loaded war definitions supplied
+0x2910c60	Simulation::Diplomacy::ActionValue::ResultToVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Owned nested map, allocation succeeds
+0x2910cf0	Simulation::Diplomacy::ActionValue::ResultFromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Retain previous result if missing or wrong type
 0x2910d40	Simulation::Diplomacy::MeetingEffects::ProcessResult	tests/GameCore/Diplomacy/Statement/Instance.cpp TestMeetings	implemented	Meeting override, empty base result and optional host observer
-0x2910e80	GameCore::Diplomacy::Action::Instance::CreateResult	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Supported statement variants
+0x2910e80	Simulation::Diplomacy::ActionValue::CreateResult	tests/GameCore/Diplomacy/Statement/Instance.cpp TestActionFields	implemented	Supported statement variants
 0x29124f0	GameCore::Diplomacy::Manager::RestoreSession	tests/GameCore/Diplomacy/Statement/Instance.cpp TestRestore	implemented	Valid players supplied, sender checked twice
 0x29126f0	GameCore::Diplomacy::Manager::RequestSession	tests/GameCore/Diplomacy/Statement/Instance.cpp TestRequests	implemented	Valid sender, supported statement factories
 0x29128e0	Simulation::Diplomacy::IsValidStatementType	tests/GameCore/Diplomacy/Statement/Instance.cpp TestRegistry	implemented	Stock registrations and caller-supplied tables
@@ -109,47 +109,47 @@ rva	implementation	test	status	limits
 0x2918160	GameCore::Diplomacy::Statement::Instance::GetInitiatorType	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	-
 0x291ac50	GameCore::Diplomacy::Statement::Instance::DealToVariants	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
 0x291ad10	GameCore::Diplomacy::Statement::Instance::DealFromVariants	tests/GameCore/Messages/DiplomacyDeal.cpp TestOfferFields	implemented	Supported proposal stream and numeric statement fields. External choices and event subscribers.
-0x2918c10	GameCore::Diplomacy::Action::SetFriend::SetFriend	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
-0x2918c30	GameCore::Diplomacy::Action::SetFriend::SetFriend	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
-0x2918cc0	GameCore::Diplomacy::Action::SetFriend::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
-0x2918d40	GameCore::Diplomacy::Action::SetFriend::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
-0x2918db0	GameCore::Diplomacy::Action::SetFriend::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
-0x2918e40	GameCore::Diplomacy::Action::SetFriend::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
+0x2918c10	GameCore::Diplomacy::Statement::DeclareFriend::DeclareFriend	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
+0x2918c30	GameCore::Diplomacy::Statement::DeclareFriend::DeclareFriend	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
+0x2918cc0	GameCore::Diplomacy::Statement::DeclareFriend::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x2918d40	GameCore::Diplomacy::Statement::DeclareFriend::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
+0x2918db0	GameCore::Diplomacy::Statement::DeclareFriend::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x2918e40	GameCore::Diplomacy::Statement::DeclareFriend::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
 0x290fba0	GameCore::Diplomacy::Action::SetFriend::CreateAction	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	SetFriend participant factory
-0x29194e0	GameCore::Diplomacy::Action::SetDelegation::SetDelegation	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
-0x2919500	GameCore::Diplomacy::Action::SetDelegation::SetDelegation	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
-0x2919590	GameCore::Diplomacy::Action::SetDelegation::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
-0x29195e0	GameCore::Diplomacy::Action::SetDelegation::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
-0x2919650	GameCore::Diplomacy::Action::SetDelegation::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
-0x29196e0	GameCore::Diplomacy::Action::SetDelegation::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
+0x29194e0	GameCore::Diplomacy::Statement::Delegation::Delegation	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
+0x2919500	GameCore::Diplomacy::Statement::Delegation::Delegation	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
+0x2919590	GameCore::Diplomacy::Statement::Delegation::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x29195e0	GameCore::Diplomacy::Statement::Delegation::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
+0x2919650	GameCore::Diplomacy::Statement::Delegation::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x29196e0	GameCore::Diplomacy::Statement::Delegation::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
 0x290ef10	GameCore::Diplomacy::Action::SetDelegation::CreateAction	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	SetDelegation participant factory
-0x29199e0	GameCore::Diplomacy::Action::SetEmbassy::SetEmbassy	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
-0x2919a00	GameCore::Diplomacy::Action::SetEmbassy::SetEmbassy	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
-0x2919a90	GameCore::Diplomacy::Action::SetEmbassy::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
-0x2919ae0	GameCore::Diplomacy::Action::SetEmbassy::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
-0x2919b50	GameCore::Diplomacy::Action::SetEmbassy::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
-0x2919be0	GameCore::Diplomacy::Action::SetEmbassy::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
+0x29199e0	GameCore::Diplomacy::Statement::Embassy::Embassy	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
+0x2919a00	GameCore::Diplomacy::Statement::Embassy::Embassy	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
+0x2919a90	GameCore::Diplomacy::Statement::Embassy::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x2919ae0	GameCore::Diplomacy::Statement::Embassy::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
+0x2919b50	GameCore::Diplomacy::Statement::Embassy::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x2919be0	GameCore::Diplomacy::Statement::Embassy::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
 0x290f720	GameCore::Diplomacy::Action::SetEmbassy::CreateAction	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	SetEmbassy participant factory
-0x291a6f0	GameCore::Diplomacy::Action::SetAllied::SetAllied	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
-0x291a710	GameCore::Diplomacy::Action::SetAllied::SetAllied	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
-0x291a7a0	GameCore::Diplomacy::Action::SetAllied::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
-0x291a7f0	GameCore::Diplomacy::Action::SetAllied::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
-0x291a860	GameCore::Diplomacy::Action::SetAllied::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
-0x291a8f0	GameCore::Diplomacy::Action::SetAllied::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
+0x291a6f0	GameCore::Diplomacy::Statement::MakeAlliance::MakeAlliance	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
+0x291a710	GameCore::Diplomacy::Statement::MakeAlliance::MakeAlliance	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
+0x291a7a0	GameCore::Diplomacy::Statement::MakeAlliance::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x291a7f0	GameCore::Diplomacy::Statement::MakeAlliance::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
+0x291a860	GameCore::Diplomacy::Statement::MakeAlliance::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x291a8f0	GameCore::Diplomacy::Statement::MakeAlliance::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
 0x290ea20	GameCore::Diplomacy::Action::SetAllied::CreateAction	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	SetAllied participant factory
-0x291b6c0	GameCore::Diplomacy::Action::SetOpenBorders::SetOpenBorders	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
-0x291b6e0	GameCore::Diplomacy::Action::SetOpenBorders::SetOpenBorders	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
-0x291b770	GameCore::Diplomacy::Action::SetOpenBorders::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
-0x291b7c0	GameCore::Diplomacy::Action::SetOpenBorders::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
-0x291b830	GameCore::Diplomacy::Action::SetOpenBorders::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
-0x291b8c0	GameCore::Diplomacy::Action::SetOpenBorders::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
+0x291b6c0	GameCore::Diplomacy::Statement::OpenBorders::OpenBorders	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
+0x291b6e0	GameCore::Diplomacy::Statement::OpenBorders::OpenBorders	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
+0x291b770	GameCore::Diplomacy::Statement::OpenBorders::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x291b7c0	GameCore::Diplomacy::Statement::OpenBorders::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
+0x291b830	GameCore::Diplomacy::Statement::OpenBorders::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x291b8c0	GameCore::Diplomacy::Statement::OpenBorders::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
 0x2910070	GameCore::Diplomacy::Action::SetOpenBorders::CreateAction	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	SetOpenBorders participant factory
-0x291be00	GameCore::Diplomacy::Action::RenewAlliance::RenewAlliance	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
-0x291be20	GameCore::Diplomacy::Action::RenewAlliance::RenewAlliance	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
-0x291beb0	GameCore::Diplomacy::Action::RenewAlliance::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
-0x291bf00	GameCore::Diplomacy::Action::RenewAlliance::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
-0x291bf70	GameCore::Diplomacy::Action::RenewAlliance::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
-0x291c000	GameCore::Diplomacy::Action::RenewAlliance::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
+0x291be00	GameCore::Diplomacy::Statement::RenewAlliance::RenewAlliance	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Empty primary and secondary slots
+0x291be20	GameCore::Diplomacy::Statement::RenewAlliance::RenewAlliance	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Own directed action
+0x291beb0	GameCore::Diplomacy::Statement::RenewAlliance::FromVariants	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Use embedded action or reconstruct from initiator and response
+0x291bf00	GameCore::Diplomacy::Statement::RenewAlliance::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Type-only factory
+0x291bf70	GameCore::Diplomacy::Statement::RenewAlliance::Create	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Fixed type and supplied endpoints
+0x291c000	GameCore::Diplomacy::Statement::RenewAlliance::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	Register type-only factory
 0x290e7e0	GameCore::Diplomacy::Action::RenewAlliance::CreateAction	tests/GameCore/Diplomacy/Statement/Instance.cpp TestProposal	implemented	RenewAlliance participant factory
 0x29135d0	Simulation::Diplomacy::RegisterStatement	tests/GameCore/Diplomacy/Statement/Instance.cpp TestRegistry	implemented	Insert without replacing an existing key
 0x2919130	GameCore::Diplomacy::Statement::DeclareWar::Register	tests/GameCore/Diplomacy/Statement/Instance.cpp TestRegistry	implemented	All 22 declaration hashes

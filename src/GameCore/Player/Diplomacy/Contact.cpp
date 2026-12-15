@@ -173,7 +173,7 @@ bool HasTradingPostInOpponentCity(const GameCore::Trade::Manager& trade, Int pla
 
 // Linux XP2 RVA 0x2919e10
 GameCore::Diplomacy::Statement::Instance FirstMeeting::Create(Id type, Int from, Int to) {
-    return {.from = from, .to = to, .type = type, .session = UINT32_MAX, .ai_state = -1};
+    return {from, to, type, UINT32_MAX};
 }
 
 // Linux XP2 RVA 0x291a340

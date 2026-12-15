@@ -1,6 +1,32 @@
-#include "GameCore/Diplomacy/Statement/Embassy.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x29199e0
+Embassy::Embassy(Simulation::Diplomacy::Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x2919a00
+Embassy::Embassy(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = Action::SetEmbassy::CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x2919a90
+void Embassy::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = Action::SetEmbassy::CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x2919ae0
+std::unique_ptr<Instance> Embassy::Create(Simulation::Diplomacy::Id id) { return std::make_unique<Embassy>(id); }
+
+// Linux XP2 RVA 0x2919b50
+Instance Embassy::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return Embassy{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x2919be0
+void Embassy::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
+}
 
 // XP2 pending 0x2919a70
 bool Embassy::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -17,17 +43,7 @@ bool Embassy::GetNotificationText(Localization::String & kMessage, Localization:
     xp2::unimplemented(0x2919a70);
 }
 
-// XP2 pending 0x2919c00
-Embassy::~Embassy() {
-    /* XP2 assembly
-    0x2919c00: push   rbx
-    0x2919c01: mov    rbx,rdi
-    0x2919c04: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
-    0x2919c09: mov    rdi,rbx
-    0x2919c0c: pop    rbx
-    0x2919c0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2919c00);
-}
+// Linux XP2 RVA 0x2919c00
+Embassy::~Embassy() = default;
 
 } // namespace GameCore::Diplomacy::Statement

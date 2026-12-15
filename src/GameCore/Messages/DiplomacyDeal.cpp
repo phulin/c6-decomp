@@ -390,7 +390,7 @@ void SetRespondingToDealAction(GameCore::Diplomacy::Statement::Instance& stateme
 namespace GameCore::Diplomacy::Statement {
 
 // Linux XP2 RVA 0x291a930
-MakeDeal::MakeDeal(Simulation::DealMessages::Id kind) : Instance(Instance::Construct(kind)) {}
+MakeDeal::MakeDeal(Simulation::DealMessages::Id kind) : Instance(kind) {}
 
 // Linux XP2 RVA 0x291af10
 Simulation::DealMessages::Id MakeDeal::GetActionType() { return Simulation::DealMessages::make_deal; }
@@ -406,28 +406,28 @@ void MakeDeal::SendNotification(const Instance& s, const GameCore::Diplomacy::Se
 }
 
 // Linux XP2 RVA 0x291b120
-Instance MakeDeal::Create(Simulation::DealMessages::Id kind) { return MakeDeal{kind}; }
+std::unique_ptr<Instance> MakeDeal::Create(Simulation::DealMessages::Id kind) { return std::make_unique<MakeDeal>(kind); }
 
 // Linux XP2 RVA 0x291b200
 Instance MakeDeal::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
     auto statement = Create(kind);
-    statement.SetFromPlayer(sender);
-    statement.SetToPlayer(recipient);
-    return statement;
+    statement->SetFromPlayer(sender);
+    statement->SetToPlayer(recipient);
+    return std::move(*statement);
 }
 
 // Linux XP2 RVA 0x291b310
 MakeDemand::MakeDemand(Simulation::DealMessages::Id kind) : MakeDeal(kind) {}
 
 // Linux XP2 RVA 0x291b330
-Instance MakeDemand::Create(Simulation::DealMessages::Id kind) { return MakeDemand{kind}; }
+std::unique_ptr<Instance> MakeDemand::Create(Simulation::DealMessages::Id kind) { return std::make_unique<MakeDemand>(kind); }
 
 // Linux XP2 RVA 0x291b410
 Instance MakeDemand::Create(Simulation::DealMessages::Id kind, Simulation::DealMessages::Int sender, Simulation::DealMessages::Int recipient) {
     auto statement = Create(kind);
-    statement.SetFromPlayer(sender);
-    statement.SetToPlayer(recipient);
-    return statement;
+    statement->SetFromPlayer(sender);
+    statement->SetToPlayer(recipient);
+    return std::move(*statement);
 }
 
 // Linux XP2 RVA 0x291b440
@@ -442,7 +442,8 @@ namespace Simulation::DealMessages {
 namespace {
 GameCore::Diplomacy::Statement::Instance offer(Id type, Int from, Int to, const GameCore::Diplomacy::Deal::Instance& proposal,
                            Action action, Action previous) {
-    auto statement = Diplomacy::CreateStatement(type).value();
+    auto owner = Diplomacy::CreateStatement(type);
+    auto& statement = *owner;
     statement.SetFromPlayer(from);
     statement.SetToPlayer(to);
     SetDeal(statement, proposal);
@@ -1077,18 +1078,8 @@ void MakeDeal::Destruct() {
     ::xp2::unimplemented(0x291b2b0);
 }
 
-// XP2 pending 0x291b460
-void MakeDemand::Destruct() {
-    /* XP2 assembly
-    0x291b460: push   rbx
-    0x291b461: mov    rbx,rdi
-    0x291b464: call   1e45450 <GameCore::Diplomacy::Statement::MakeDeal::~MakeDeal()@plt>
-    0x291b469: mov    rdi,rbx
-    0x291b46c: pop    rbx
-    0x291b46d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x291b460);
-}
+// Linux XP2 RVA 0x291b460
+MakeDemand::~MakeDemand() = default;
 
 } // namespace GameCore::Diplomacy::Statement
 

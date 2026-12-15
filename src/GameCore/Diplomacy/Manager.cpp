@@ -77,13 +77,13 @@ AiStateInformation::AiStateInformation() = default;
 namespace GameCore::Diplomacy::Action {
 
 // Linux XP2 RVA 0x290e120
-Instance::Instance() : from(-1), to(-1), type(UINT32_MAX) {}
+Instance::Instance() : type(UINT32_MAX), from(-1), to(-1) {}
 
 // Linux XP2 RVA 0x290e150
-Instance::Instance(Simulation::Diplomacy::Id kind) : from(-1), to(-1), type(kind) {}
+Instance::Instance(Simulation::Diplomacy::Id kind) : type(kind), from(-1), to(-1) {}
 
 // Linux XP2 RVA 0x290e180
-Instance::Instance(Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Id sub) : from(-1), to(-1), type(kind), subtype(sub) {}
+Instance::Instance(Simulation::Diplomacy::Id kind, Simulation::Diplomacy::Id sub) : type(kind), subtype(sub), from(-1), to(-1) {}
 
 // Linux XP2 RVA 0x290e1d0
 void Instance::Process() const {}
@@ -106,10 +106,10 @@ void Instance::SetAiState(const Simulation::Diplomacy::AiStateInformation& info)
 namespace GameCore::Diplomacy::Statement {
 
 // Linux XP2 RVA 0x2918080
-Instance Instance::Construct() { return {-1, -1, UINT32_MAX, UINT32_MAX}; }
+Instance::Instance() : Instance(-1, -1, UINT32_MAX, UINT32_MAX) {}
 
 // Linux XP2 RVA 0x29180d0
-Instance Instance::Construct(Simulation::Diplomacy::Id kind) { return {-1, -1, kind, UINT32_MAX}; }
+Instance::Instance(Simulation::Diplomacy::Id kind) : Instance(-1, -1, kind, UINT32_MAX) {}
 
 // Linux XP2 RVA 0x2918620
 void Instance::ProcessResultAction() const {}
@@ -668,7 +668,7 @@ void Manager::RemovePendingAction(Simulation::Diplomacy::PendingAction action) {
     if (it != actions.end()) actions.erase(it);
 }
 
-bool Manager::ProcessAction(std::optional<GameCore::Diplomacy::Action::Instance> decoded) {
+bool Manager::ProcessAction(std::optional<Simulation::Diplomacy::ActionValue> decoded) {
     if (!decoded) return false;
     RemovePendingAction(*decoded);
     Dispatch(*decoded);
@@ -676,7 +676,7 @@ bool Manager::ProcessAction(std::optional<GameCore::Diplomacy::Action::Instance>
 }
 
 // Linux XP2 RVA 0x2913b70
-bool Manager::SendAction(std::optional<GameCore::Diplomacy::Action::Instance> action) {
+bool Manager::SendAction(std::optional<Simulation::Diplomacy::ActionValue> action) {
     if (!action || !IsActionAllowed(action->type, 0)) return false;
     const Simulation::Diplomacy::Id flags = action->GetFlags();
     const Simulation::Diplomacy::Int sender = (flags & 2) ? action->to : action->from;

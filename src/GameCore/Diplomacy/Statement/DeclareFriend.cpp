@@ -1,6 +1,33 @@
-#include "GameCore/Diplomacy/Statement/DeclareFriend.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x2918c10
+DeclareFriend::DeclareFriend(Simulation::Diplomacy::Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x2918c30
+DeclareFriend::DeclareFriend(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = Action::SetFriend::CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true, false);
+}
+
+// Linux XP2 RVA 0x2918cc0
+void DeclareFriend::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = Action::SetFriend::CreateAction(s.initiator, s.GetOtherPlayer(s.initiator),
+                                         s.response != 0x164480cd, s.response == 0x8fb405fd);
+}
+
+// Linux XP2 RVA 0x2918d40
+std::unique_ptr<Instance> DeclareFriend::Create(Simulation::Diplomacy::Id id) { return std::make_unique<DeclareFriend>(id); }
+
+// Linux XP2 RVA 0x2918db0
+Instance DeclareFriend::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return DeclareFriend{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x2918e40
+void DeclareFriend::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
+}
 
 // XP2 pending 0x2918ca0
 bool DeclareFriend::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -17,17 +44,7 @@ bool DeclareFriend::GetNotificationText(Localization::String & kMessage, Localiz
     xp2::unimplemented(0x2918ca0);
 }
 
-// XP2 pending 0x2918e60
-DeclareFriend::~DeclareFriend() {
-    /* XP2 assembly
-    0x2918e60: push   rbx
-    0x2918e61: mov    rbx,rdi
-    0x2918e64: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
-    0x2918e69: mov    rdi,rbx
-    0x2918e6c: pop    rbx
-    0x2918e6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2918e60);
-}
+// Linux XP2 RVA 0x2918e60
+DeclareFriend::~DeclareFriend() = default;
 
 } // namespace GameCore::Diplomacy::Statement

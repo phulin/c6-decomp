@@ -104,8 +104,8 @@ rva	implementation	test	status	limits
 0x2917490	GameCore::Diplomacy::Session::Instance::HasQueuedStatement	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
 0x29175a0	GameCore::Diplomacy::Session::Instance::GetQueuedStatementCount	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
 0x2917d00	GameCore::Diplomacy::Statement::Instance::SetSessionID	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x2918080	GameCore::Diplomacy::Statement::Instance::Construct	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
-0x29180d0	GameCore::Diplomacy::Statement::Instance::Construct	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x2918080	GameCore::Diplomacy::Statement::Instance::Instance	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
+0x29180d0	GameCore::Diplomacy::Statement::Instance::Instance	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
 0x2918620	GameCore::Diplomacy::Statement::Instance::ProcessResultAction	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	Empty base method. First meetings have a separate result override.
 0x2c760b0	Simulation::Diplomacy::PendingDeal::GetFromPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-
 0x2c760c0	Simulation::Diplomacy::PendingDeal::GetToPlayer	tests/GameCore/Diplomacy/Manager.cpp TestRecords	implemented	-

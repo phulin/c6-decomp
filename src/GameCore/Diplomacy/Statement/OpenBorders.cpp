@@ -1,6 +1,32 @@
-#include "GameCore/Diplomacy/Statement/OpenBorders.hpp"
+#include "GameCore/Diplomacy/Statement/Instance.hpp"
 
 namespace GameCore::Diplomacy::Statement {
+
+// Linux XP2 RVA 0x291b6c0
+OpenBorders::OpenBorders(Simulation::Diplomacy::Id id) : ProposeAction(id) {}
+
+// Linux XP2 RVA 0x291b6e0
+OpenBorders::OpenBorders(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : ProposeAction(id, sender, recipient) {
+    proposed_action = Action::SetOpenBorders::CreateAction(GetInitiator(), GetOtherPlayer(GetInitiator()), true);
+}
+
+// Linux XP2 RVA 0x291b770
+void OpenBorders::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id> wars) {
+    ProposeAction::FromVariants(s, fields, wars);
+    if (!s.proposed_action)
+        s.proposed_action = Action::SetOpenBorders::CreateAction(s.initiator, s.GetOtherPlayer(s.initiator), true);
+}
+
+// Linux XP2 RVA 0x291b7c0
+std::unique_ptr<Instance> OpenBorders::Create(Simulation::Diplomacy::Id id) { return std::make_unique<OpenBorders>(id); }
+
+// Linux XP2 RVA 0x291b830
+Instance OpenBorders::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) { return OpenBorders{statement_type, from, to}; }
+
+// Linux XP2 RVA 0x291b8c0
+void OpenBorders::Register(Simulation::Diplomacy::StatementRegistry& registry) {
+    Simulation::Diplomacy::RegisterStatement(registry, statement_type, &Create);
+}
 
 // XP2 pending 0x291b750
 bool OpenBorders::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -17,17 +43,7 @@ bool OpenBorders::GetNotificationText(Localization::String & kMessage, Localizat
     xp2::unimplemented(0x291b750);
 }
 
-// XP2 pending 0x291b8e0
-OpenBorders::~OpenBorders() {
-    /* XP2 assembly
-    0x291b8e0: push   rbx
-    0x291b8e1: mov    rbx,rdi
-    0x291b8e4: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
-    0x291b8e9: mov    rdi,rbx
-    0x291b8ec: pop    rbx
-    0x291b8ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x291b8e0);
-}
+// Linux XP2 RVA 0x291b8e0
+OpenBorders::~OpenBorders() = default;
 
 } // namespace GameCore::Diplomacy::Statement

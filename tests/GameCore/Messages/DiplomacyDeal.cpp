@@ -301,10 +301,10 @@ void TestOfferFactories() {
     GameCore::Diplomacy::Statement::MakeDemand demand{demand_type};
     Simulation::Diplomacy::StatementRegistry registry;
     GameCore::Diplomacy::Statement::MakeDemand::Register(registry);
-    Check(registry.at(demand_type)(41).type == 41 && GameCore::Diplomacy::Statement::MakeDeal::GetActionType() == deal_type &&
+    Check(registry.at(demand_type)(41)->type == 41 && GameCore::Diplomacy::Statement::MakeDeal::GetActionType() == deal_type &&
           GameCore::Diplomacy::Statement::MakeDeal::IsValid() && deal.terms.empty() && demand.terms.empty() &&
-          !deal.deal_action && !demand.responding_to && GameCore::Diplomacy::Statement::MakeDeal::Create(5).type == 5 &&
-          GameCore::Diplomacy::Statement::MakeDemand::Create(7).type == 7, "empty offer defaults and demand registration");
+          !deal.deal_action && !demand.responding_to && GameCore::Diplomacy::Statement::MakeDeal::Create(5)->type == 5 &&
+          GameCore::Diplomacy::Statement::MakeDemand::Create(7)->type == 7, "empty offer defaults and demand registration");
     const auto& fields = GetDealData(deal);
     deal.terms.emplace_back(iron, Int{-7});
     Check(&fields == &deal.terms && std::get<Int>(fields.at(0).second) == -7 &&
@@ -744,8 +744,6 @@ int main() {
 // XP2 test 0x291afc0 MakeDeal::GetNotificationText
 // XP2 test 0x291b2b0 MakeDeal::~MakeDeal
 // XP2 test 0x291b2e0 MakeDeal::~MakeDeal
-
-// XP2 test 0x291b460 MakeDemand::~MakeDemand
 
 // XP2 test 0x2c76110 DiplomacyDeal::~DiplomacyDeal
 // XP2 test 0x2d227b0 DiplomacyDeal::~DiplomacyDeal

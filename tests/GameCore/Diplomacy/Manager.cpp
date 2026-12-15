@@ -35,7 +35,7 @@ void TestRecords() {
     s.SetToPlayer(-1);
     Check(s.GetID() == 0x87654321 && s.GetFromPlayer() == 15 && s.GetToPlayer() == -1,
           "session fields independent of packed ID");
-    auto empty_statement = GameCore::Diplomacy::Statement::Instance::Construct();
+    GameCore::Diplomacy::Statement::Instance empty_statement;
     Check(empty_statement.GetType() == UINT32_MAX && empty_statement.GetSessionID() == UINT32_MAX &&
           empty_statement.GetSubType() == 0xb6fa1284 && empty_statement.to == -1, "blank statement");
     Check(!s.HasQueuedStatement(1, either) && !s.GetQueuedStatementCount(1, either), "empty queue");
@@ -49,7 +49,7 @@ void TestRecords() {
           !s.HasQueuedStatement(1, incoming) && s.GetQueuedStatementCount(1, outgoing) == 2 &&
           s.GetQueuedStatementCount(0, incoming) == 2 && !s.GetQueuedStatementCount(2, incoming) &&
           s.GetQueuedStatementCount(8, either) == 2, "queue directions independent of pending");
-    auto st = GameCore::Diplomacy::Statement::Instance::Construct(0x80000000u);
+    GameCore::Diplomacy::Statement::Instance st{0x80000000u};
     Check(st.GetType() == 0x80000000 && st.GetSubType() == 0xb6fa1284 &&
           st.GetFromPlayer() == -1 && st.GetToPlayer() == -1 && st.GetSessionID() == UINT32_MAX &&
           st.GetInitiator() == -1 && !st.GetResponseType(), "unset statement fields");
@@ -57,7 +57,7 @@ void TestRecords() {
     st.ProcessResultAction();
     Check(st.GetSessionID() == s.GetID() && st.GetFromPlayer() == -1, "inert base result");
 
-    GameCore::Diplomacy::Action::Instance a, b(9), c(8, 7);
+    Simulation::Diplomacy::ActionValue a, b(9), c(8, 7);
     AiStateInformation empty;
     Check(a.GetType() == UINT32_MAX && b.GetType() == 9 && b.GetSubType() == UINT32_MAX &&
           c.GetType() == 8 && c.GetSubType() == 7 && !c.GetFlags() && b.GetFromPlayer() == -1 &&
@@ -289,7 +289,7 @@ void TestMultiplayer() {
 
 void TestActions() {
     GameCore::Diplomacy::Manager m = Game();
-    GameCore::Diplomacy::Action::Instance a{0, 1, 111}, b{1, 0, 111}, c{0, 1, 222};
+    Simulation::Diplomacy::ActionValue a{0, 1, 111}, b{1, 0, 111}, c{0, 1, 222};
     Check(!m.HasPendingActions(), "empty actions");
     m.actions = {a, c, a};
     Check(m.HasPendingActions() && m.HasPendingAction(1, incoming) &&
@@ -300,26 +300,26 @@ void TestActions() {
     m.RemovePendingAction(a);
     Check(m.actions == std::vector<PendingAction>{c, a}, "remove first exact action only");
     std::vector<Id> processed, sent;
-    m.process_action = [&](GameCore::Diplomacy::Action::Instance action) {
+    m.process_action = [&](Simulation::Diplomacy::ActionValue action) {
         Check(m.actions.size() == 1, "remove action before dispatch");
         processed.push_back(action.type);
     };
-    m.broadcast_action = [&](GameCore::Diplomacy::Action::Instance, Id flags) { sent.push_back(flags); };
+    m.broadcast_action = [&](Simulation::Diplomacy::ActionValue, Id flags) { sent.push_back(flags); };
     Check(!m.ProcessAction({}) && m.ProcessAction(a) && processed == std::vector<Id>{111},
           "failed decode leaves pending untouched");
     m.deals_enabled = false;
     Check(m.IsActionAllowed(0x44001a67, 4) && !m.IsActionAllowed(111, 4) &&
           m.IsActionAllowed(0x84e9dc8a, 2) && !m.IsActionAllowed(0x84e9dc8a, 6) &&
-          !m.SendAction(GameCore::Diplomacy::Action::Instance{0, 1, 0x84e9dc8a}) && !m.SendAction({}), "allow masks");
+          !m.SendAction(Simulation::Diplomacy::ActionValue{0, 1, 0x84e9dc8a}) && !m.SendAction({}), "allow masks");
     m.network = true;
     Check(m.IsActionAllowed(0x84e9dc8a, 0), "network mode");
     m.hotseat = true;
     Check(!m.IsActionAllowed(0x84e9dc8a, 0), "hotseat takes precedence");
     Check(m.SendAction(a) && m.SendAction(b) && m.SendAction(b, 2) &&
-          m.SendAction(GameCore::Diplomacy::Action::Instance{1, 2, 333}) && m.SendAction(GameCore::Diplomacy::Action::Instance{3, 1, 444}) &&
-          m.SendAction(GameCore::Diplomacy::Action::Instance{3, 0, 555}), "message routing");
+          m.SendAction(Simulation::Diplomacy::ActionValue{1, 2, 333}) && m.SendAction(Simulation::Diplomacy::ActionValue{3, 1, 444}) &&
+          m.SendAction(Simulation::Diplomacy::ActionValue{3, 0, 555}), "message routing");
     m.synchronous = true;
-    Check(m.SendAction(GameCore::Diplomacy::Action::Instance{3, 1, 666}) && sent == std::vector<Id>{0, 2, 0, 0} &&
+    Check(m.SendAction(Simulation::Diplomacy::ActionValue{3, 1, 666}) && sent == std::vector<Id>{0, 2, 0, 0} &&
           processed == std::vector<Id>{111, 111, 333} && m.actions.front() == c,
           "reverse flag changes routing, synchronous permits remote human broadcasts");
 }

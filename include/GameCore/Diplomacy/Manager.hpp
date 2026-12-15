@@ -15,6 +15,7 @@
 #include <functional>
 #include <list>
 #include <map>
+#include <memory>
 #include <optional>
 #include <span>
 #include <string>
@@ -85,6 +86,7 @@ struct AiStateInformation {
         : state(value), reason(why), auxiliary(extra) {}
     bool operator==(const AiStateInformation&) const = default;
 };
+struct ActionValue;
 struct WarContext;
 struct DiplomaticActions;
 struct WarFailure;
@@ -95,15 +97,14 @@ namespace GameCore::Diplomacy { struct Manager; }
 namespace GameCore::Diplomacy::Action {
 
 struct Instance {
+    Simulation::Diplomacy::Id type, subtype = UINT32_MAX;
     Simulation::Diplomacy::Int from, to;
-    Simulation::Diplomacy::Id type;
-    Simulation::Diplomacy::Id subtype = UINT32_MAX, flags = 0;
+    Simulation::Diplomacy::Id flags = 0;
     Simulation::Diplomacy::Int ai_state = -1;
-    Simulation::Diplomacy::Id reason = UINT32_MAX;
-    bool enabled = false, alternate = false;
-    Simulation::Diplomacy::Int parameter = -1, duration = -1;
-    Simulation::Diplomacy::Fields result{};
-    Simulation::Diplomacy::Id ai_auxiliary = UINT32_MAX;
+    Simulation::Diplomacy::Id reason = UINT32_MAX, ai_auxiliary = UINT32_MAX;
+
+    virtual ~Instance() = default;
+    [[nodiscard]] virtual Simulation::Diplomacy::ActionValue Snapshot() const = 0;
     Instance();
     explicit Instance(Simulation::Diplomacy::Id type);
     Instance(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Id subtype);
@@ -126,6 +127,30 @@ struct Instance {
 
     void ToVariants(Simulation::Diplomacy::ActionFields&) const;
     void FromVariants(const Simulation::Diplomacy::ActionFields&);
+
+public:
+    // XP2 declaration 0x290e1b0
+    // XP2 declaration 0x290e1c0
+    void Destruct();
+};
+
+} // namespace GameCore::Diplomacy::Action
+
+namespace Simulation::Diplomacy {
+
+// Session queues and external callbacks retain a copy after the registered
+// action is released. Only the active payload is copied by each subclass.
+struct ActionValue final : GameCore::Diplomacy::Action::Instance {
+    using Instance::Instance;
+    ActionValue() = default;
+    explicit ActionValue(const Instance& base) : Instance(base) {}
+    bool enabled = false, alternate = false;
+    Int parameter = -1, duration = -1;
+    Fields result{};
+
+    ActionValue Snapshot() const override { return *this; }
+    bool operator==(const ActionValue&) const = default;
+
     void DelegationToVariants(Simulation::Diplomacy::ActionFields&) const;
     void DelegationFromVariants(const Simulation::Diplomacy::ActionFields&);
     void FriendToVariants(Simulation::Diplomacy::ActionFields&) const;
@@ -136,15 +161,10 @@ struct Instance {
     void WarFromVariants(const Simulation::Diplomacy::ActionFields&, std::span<const Simulation::Diplomacy::Id> wars);
     void ResultToVariants(Simulation::Diplomacy::ActionFields&) const;
     void ResultFromVariants(const Simulation::Diplomacy::ActionFields&);
-    static Instance CreateResult(const GameCore::Diplomacy::Statement::Instance&);
-
-public:
-    // XP2 declaration 0x290e1b0
-    // XP2 declaration 0x290e1c0
-    void Destruct();
+    static ActionValue CreateResult(const GameCore::Diplomacy::Statement::Instance&);
 };
 
-} // namespace GameCore::Diplomacy::Action
+} // namespace Simulation::Diplomacy
 
 namespace GameCore::Diplomacy::Statement {
 
@@ -162,8 +182,8 @@ struct Instance {
 
     Simulation::Diplomacy::DealFields terms{};
     Simulation::Diplomacy::Id deal_action = 0, responding_to = 0;
-    // ProposeAction owns both slots. Sending the primary action consumes it.
-    std::optional<GameCore::Diplomacy::Action::Instance> proposed_action{}, second_action{};
+    // Destroy the primary before the counter action, as ProposeAction does.
+    std::optional<Simulation::Diplomacy::ActionValue> second_action{}, proposed_action{};
 
     Simulation::Diplomacy::Id ai_auxiliary = UINT32_MAX; // Third word is absent from the variant map.
 
@@ -171,8 +191,23 @@ struct Instance {
     // survives in memory, then the receiving factory selects by key again.
     bool meeting_instance = false;
 
-    static Instance Construct();
-    static Instance Construct(Simulation::Diplomacy::Id type);
+    virtual ~Instance() = default;
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind)
+        : from(sender), to(recipient), type(kind) {}
+    Instance(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind,
+             Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int actor = -1)
+        : from(sender), to(recipient), type(kind), session(id), initiator(actor) {}
+    Instance(const Instance&) = default;
+    Instance(Instance&&) noexcept = default;
+    Instance& operator=(const Instance&) = default;
+    Instance& operator=(Instance&&) noexcept = default;
+
+    virtual void ReadFields(const Simulation::Diplomacy::Fields& fields, std::span<const Simulation::Diplomacy::Id>) {
+        FromVariants(fields);
+    }
+
+    Instance();
+    explicit Instance(Simulation::Diplomacy::Id type);
     Simulation::Diplomacy::Id GetType() const;
     Simulation::Diplomacy::Id GetSubType() const;
     Simulation::Diplomacy::Int GetFromPlayer() const;
@@ -219,7 +254,7 @@ public:
 
 namespace Simulation::Diplomacy {
 
-using StatementFactory = GameCore::Diplomacy::Statement::Instance (*)(Id);
+using StatementFactory = std::unique_ptr<GameCore::Diplomacy::Statement::Instance> (*)(Id);
 using StatementRegistry = std::map<Id, StatementFactory>;
 
 }
@@ -277,13 +312,12 @@ struct PendingAction {
     Id type;
     Int from, to;
     PendingAction(Id type, Int from, Int to);
-    PendingAction(const GameCore::Diplomacy::Action::Instance& action)
+    PendingAction(const Simulation::Diplomacy::ActionValue& action)
         : PendingAction(action.GetType(), action.GetFromPlayer(), action.GetToPlayer()) {}
     Id GetType() const;
     Int GetFromPlayer() const;
     Int GetToPlayer() const;
     bool operator==(const PendingAction&) const = default;
-
 };
 
 struct PendingDeal {
@@ -292,7 +326,6 @@ struct PendingDeal {
     Int GetFromPlayer() const;
     Int GetToPlayer() const;
     bool operator==(const PendingDeal&) const = default;
-
 };
 
 struct MessageRegistry;
@@ -325,8 +358,8 @@ struct Manager {
     std::function<void(Simulation::Diplomacy::Int recipient, Simulation::Diplomacy::Id kind, const Simulation::Diplomacy::Fields&)> send_notice{};
     std::function<void(Simulation::Diplomacy::Int recipient)> after_notice{};
     std::function<void(Simulation::Diplomacy::Id)> report_closed;
-    std::function<void(GameCore::Diplomacy::Action::Instance, Simulation::Diplomacy::Id)> broadcast_action;
-    std::function<void(GameCore::Diplomacy::Action::Instance)> process_action;
+    std::function<void(Simulation::Diplomacy::ActionValue, Simulation::Diplomacy::Id)> broadcast_action;
+    std::function<void(Simulation::Diplomacy::ActionValue)> process_action;
     std::function<void(Simulation::Diplomacy::Id, Simulation::Diplomacy::Id, Simulation::Diplomacy::Int)> broadcast_command;
     Simulation::Diplomacy::MeetingEffects* meetings = nullptr;
     Simulation::Diplomacy::WarContext* wars = nullptr;
@@ -380,16 +413,16 @@ struct Manager {
     [[nodiscard]] bool HasPendingActions() const;
     [[nodiscard]] bool HasPendingAction(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
     void RemovePendingAction(Simulation::Diplomacy::PendingAction action);
-    bool TestAction(const GameCore::Diplomacy::Action::Instance*, std::vector<Simulation::Diplomacy::Id>* report_keys) const;
+    bool TestAction(const Simulation::Diplomacy::ActionValue*, std::vector<Simulation::Diplomacy::Id>* report_keys) const;
     bool TestAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ActionFields*, std::vector<Simulation::Diplomacy::Id>* report_keys) const;
-    bool ProcessAction(std::optional<GameCore::Diplomacy::Action::Instance> decoded);
+    bool ProcessAction(std::optional<Simulation::Diplomacy::ActionValue> decoded);
     bool ProcessAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, const Simulation::Diplomacy::ActionFields&);
     bool SendAction(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id type, const Simulation::Diplomacy::ActionFields* fields = nullptr);
-    bool SendAction(std::optional<GameCore::Diplomacy::Action::Instance> action);
-    bool SendAction(std::optional<GameCore::Diplomacy::Action::Instance> action, Simulation::Diplomacy::Id flags);
-    bool SendActionFrom(Simulation::Diplomacy::Int sender, GameCore::Diplomacy::Action::Instance action, Simulation::Diplomacy::Id flags);
+    bool SendAction(std::optional<Simulation::Diplomacy::ActionValue> action);
+    bool SendAction(std::optional<Simulation::Diplomacy::ActionValue> action, Simulation::Diplomacy::Id flags);
+    bool SendActionFrom(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::ActionValue action, Simulation::Diplomacy::Id flags);
     void Dispatch(GameCore::Diplomacy::Statement::Instance&, GameCore::Diplomacy::Session::Instance*);
-    void Dispatch(const GameCore::Diplomacy::Action::Instance&);
+    void Dispatch(const Simulation::Diplomacy::ActionValue&);
 
     [[nodiscard]] bool HasPendingDeal(Simulation::Diplomacy::Int player, Simulation::Diplomacy::Int direction) const;
     [[nodiscard]] bool HasPendingDealBetween(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) const;

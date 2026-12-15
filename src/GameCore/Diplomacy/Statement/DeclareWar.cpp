@@ -137,16 +137,16 @@ void WarContext::Bind(GameCore::Diplomacy::Manager& sessions) {
 namespace GameCore::Diplomacy::Statement {
 
 // Linux XP2 RVA 0x2919090
-Instance DeclareWar::Create(Simulation::Diplomacy::Id type) {
-    return {-1, -1, type, UINT32_MAX};
+std::unique_ptr<Instance> DeclareWar::Create(Simulation::Diplomacy::Id type) {
+    return std::make_unique<DeclareWar>(static_cast<Types::Type>(type));
 }
 
 // Linux XP2 RVA 0x2919100
 Instance DeclareWar::Create(Simulation::Diplomacy::Id type, Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to) {
     auto statement = Create(type);
-    statement.SetFromPlayer(from);
-    statement.SetToPlayer(to);
-    return statement;
+    statement->SetFromPlayer(from);
+    statement->SetToPlayer(to);
+    return std::move(*statement);
 }
 
 // Linux XP2 RVA 0x2919130
@@ -188,10 +188,10 @@ void DeclareWar::Process(const Instance& s, const GameCore::Diplomacy::Session::
 }
 
 // Linux XP2 RVA 0x291b900
-ProposeAction::ProposeAction(Simulation::Diplomacy::Id id) : Instance{-1, -1, id, UINT32_MAX} {}
+ProposeAction::ProposeAction(Simulation::Diplomacy::Id id) : Instance(id) {}
 
 // Linux XP2 RVA 0x291b930
-ProposeAction::ProposeAction(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : Instance{-1, -1, id, UINT32_MAX} {
+ProposeAction::ProposeAction(Simulation::Diplomacy::Id id, Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) : Instance(id) {
     SetFromPlayer(sender);
     SetToPlayer(recipient);
     SetInitiator(sender);
@@ -273,7 +273,7 @@ void ProposeAction::Process(Instance& s, const GameCore::Diplomacy::Session::Ins
 namespace Simulation::Diplomacy {
 
 namespace {
-GameCore::Diplomacy::Action::Instance peace_action(const GameCore::Diplomacy::Statement::Instance& s) {
+Simulation::Diplomacy::ActionValue peace_action(const GameCore::Diplomacy::Statement::Instance& s) {
     const Int sender = s.GetInitiator();
     return GameCore::Diplomacy::Action::SetWarState::Create(sender, s.GetOtherPlayer(sender), War::peace, false);
 }
@@ -298,7 +298,7 @@ void MakePeace::FromVariants(Instance& s, const Simulation::Diplomacy::Fields& f
 }
 
 // Linux XP2 RVA 0x291b580
-Instance MakePeace::Create(Simulation::Diplomacy::Id id) { return MakePeace{id}; }
+std::unique_ptr<Instance> MakePeace::Create(Simulation::Diplomacy::Id id) { return std::make_unique<MakePeace>(id); }
 
 // Linux XP2 RVA 0x291b5f0
 Instance MakePeace::Create(Simulation::Diplomacy::Int sender, Simulation::Diplomacy::Int recipient) {
@@ -307,7 +307,7 @@ Instance MakePeace::Create(Simulation::Diplomacy::Int sender, Simulation::Diplom
 
 // Linux XP2 RVA 0x291b680
 MakePeace::Registration MakePeace::Register() {
-    return {statement_type, static_cast<Instance (*)(Simulation::Diplomacy::Id)>(&MakePeace::Create)};
+    return {statement_type, static_cast<Simulation::Diplomacy::StatementFactory>(&MakePeace::Create)};
 }
 
 } // namespace GameCore::Diplomacy::Statement
@@ -315,24 +315,33 @@ MakePeace::Registration MakePeace::Register() {
 namespace GameCore::Diplomacy::Action {
 
 // Linux XP2 RVA 0x2910aa0
-Instance SetWarState::Create(Simulation::Diplomacy::Id type) { return {-1, -1, type}; }
+std::unique_ptr<Instance> SetWarState::Create(Types::Type kind) { return std::make_unique<SetWarState>(kind); }
 
 // Linux XP2 RVA 0x2910b10
-Instance SetWarState::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id war, bool joint) {
-    Instance action{from, to, type};
-    action.parameter = Simulation::Diplomacy::Int(war);
-    action.alternate = joint;
-    return action;
+Simulation::Diplomacy::ActionValue SetWarState::Create(Simulation::Diplomacy::Int from, Simulation::Diplomacy::Int to, Simulation::Diplomacy::Id war, bool joint) {
+    SetWarState action{static_cast<Types::Type>(type)};
+    action.SetFromPlayer(from);
+    action.SetToPlayer(to);
+    action.m_eWarType = static_cast<GameCore::WarTypes>(war);
+    action.m_bIsJointWar = joint;
+    return action.Snapshot();
+}
+
+Simulation::Diplomacy::ActionValue SetWarState::Snapshot() const {
+    Simulation::Diplomacy::ActionValue value{*this};
+    value.parameter = static_cast<int>(m_eWarType);
+    value.alternate = m_bIsJointWar;
+    return value;
 }
 
 // Linux XP2 RVA 0x29109f0
 bool SetWarState::IsValid() { return true; }
 
 // Linux XP2 RVA 0x290e8b0
-bool SetWarState::ShowUI(const Instance& action) { return !(action.flags & 1); }
+bool SetWarState::ShowUI(const Simulation::Diplomacy::ActionValue& action) { return !(action.flags & 1); }
 
 // Linux XP2 RVA 0x2910a00
-bool SetWarState::TestProcess(const Instance& action, std::vector<Simulation::Diplomacy::Id>* report_keys) {
+bool SetWarState::TestProcess(const Simulation::Diplomacy::ActionValue& action, std::vector<Simulation::Diplomacy::Id>* report_keys) {
     if (!report_keys) return false;
     if (action.parameter != -1) {
         report_keys->push_back(0x9e3cae9f);
@@ -342,7 +351,7 @@ bool SetWarState::TestProcess(const Instance& action, std::vector<Simulation::Di
 }
 
 // Linux XP2 RVA 0x2910680
-void SetWarState::Process(const Instance& a, GameCore::Diplomacy::Manager& sessions, Simulation::Diplomacy::WarContext& world) {
+void SetWarState::Process(const Simulation::Diplomacy::ActionValue& a, GameCore::Diplomacy::Manager& sessions, Simulation::Diplomacy::WarContext& world) {
     if (a.from == a.to) return;
     auto& terms = world.treaties();
     auto& actor = terms.relations.player(a.from);
@@ -757,54 +766,18 @@ void Diplomacy::IndividualDeclareWarOn(Simulation::Diplomacy::Int other, Simulat
 
 namespace GameCore::Diplomacy::Action {
 
-// XP2 pending 0x29105a0
-void SetWarState::Construct(GameCore::Diplomacy::Action::Types::Type eType) {
-    /* XP2 assembly
-    0x29105a0: push   rbx
-    0x29105a1: mov    rbx,rdi
-    0x29105a4: call   1f061d0 <GameCore::Diplomacy::Action::Instance::Instance(GameCore::Diplomacy::Action::Types::Type)@plt>
-    0x29105a9: mov    rax,QWORD PTR [rip+0x11fd590]        # 3b0db40 <vtable for GameCore::Diplomacy::Action::SetWarState+0x49a10>
-    0x29105b0: add    rax,0x10
-    0x29105b4: mov    QWORD PTR [rbx],rax
-    0x29105b7: mov    DWORD PTR [rbx+0x28],0xffffffff
-    0x29105be: mov    BYTE PTR [rbx+0x2c],0x0
-    0x29105c2: pop    rbx
-    0x29105c3: ret
-    */
-    ::xp2::unimplemented(0x29105a0);
-}
+// Linux XP2 RVA 0x29105a0
+SetWarState::SetWarState(Types::Type kind) : Instance(static_cast<Simulation::Diplomacy::Id>(kind)) {}
 
-// XP2 pending 0x2910c00
-void SetWarState::Destruct() {
-    /* XP2 assembly
-    0x2910c00: push   rbx
-    0x2910c01: mov    rbx,rdi
-    0x2910c04: call   1e37bc0 <GameCore::Diplomacy::Action::Instance::~Instance()@plt>
-    0x2910c09: mov    rdi,rbx
-    0x2910c0c: pop    rbx
-    0x2910c0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2910c00);
-}
+// Linux XP2 RVA 0x2910c00
+SetWarState::~SetWarState() = default;
 
 } // namespace GameCore::Diplomacy::Action
 
 namespace GameCore::Diplomacy::Statement {
 
-// XP2 pending 0x2918e80
-void DeclareWar::Construct(GameCore::Diplomacy::Statement::Types::Type eType) {
-    /* XP2 assembly
-    0x2918e80: push   rbx
-    0x2918e81: mov    rbx,rdi
-    0x2918e84: call   1e7ba50 <GameCore::Diplomacy::Statement::Instance::Instance(GameCore::Diplomacy::Statement::Types::Type)@plt>
-    0x2918e89: mov    rax,QWORD PTR [rip+0x1200838]        # 3b196c8 <vtable for GameCore::Diplomacy::Statement::DeclareWar+0x552e8>
-    0x2918e90: add    rax,0x10
-    0x2918e94: mov    QWORD PTR [rbx],rax
-    0x2918e97: pop    rbx
-    0x2918e98: ret
-    */
-    ::xp2::unimplemented(0x2918e80);
-}
+// Linux XP2 RVA 0x2918e80
+DeclareWar::DeclareWar(Types::Type kind) : Instance(static_cast<Simulation::Diplomacy::Id>(kind)) {}
 
 // XP2 pending 0x2919040
 bool DeclareWar::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -821,18 +794,8 @@ bool DeclareWar::GetNotificationText(Localization::String & kMessage, Localizati
     ::xp2::unimplemented(0x2919040);
 }
 
-// XP2 pending 0x2919260
-void DeclareWar::Destruct() {
-    /* XP2 assembly
-    0x2919260: push   rbx
-    0x2919261: mov    rbx,rdi
-    0x2919264: call   1facf10 <GameCore::Diplomacy::Statement::Instance::~Instance()@plt>
-    0x2919269: mov    rdi,rbx
-    0x291926c: pop    rbx
-    0x291926d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2919260);
-}
+// Linux XP2 RVA 0x2919260
+DeclareWar::~DeclareWar() = default;
 
 // XP2 pending 0x291b510
 bool MakePeace::GetNotificationText(Localization::String & kMessage, Localization::String & kSummary) const {
@@ -849,18 +812,8 @@ bool MakePeace::GetNotificationText(Localization::String & kMessage, Localizatio
     ::xp2::unimplemented(0x291b510);
 }
 
-// XP2 pending 0x291b6a0
-void MakePeace::Destruct() {
-    /* XP2 assembly
-    0x291b6a0: push   rbx
-    0x291b6a1: mov    rbx,rdi
-    0x291b6a4: call   1f25320 <GameCore::Diplomacy::Statement::ProposeAction::~ProposeAction()@plt>
-    0x291b6a9: mov    rdi,rbx
-    0x291b6ac: pop    rbx
-    0x291b6ad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x291b6a0);
-}
+// Linux XP2 RVA 0x291b6a0
+MakePeace::~MakePeace() = default;
 
 // XP2 pending 0x291b980
 // XP2 pending 0x291b9c0
