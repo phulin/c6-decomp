@@ -51,6 +51,8 @@ int sqlite3_close(sqlite3*);
 }
 
 namespace GameCore::AI {
+bool GovernorJobUpdated(Player::Instance&);
+void TestGovernorScheduler(Player::Instance&, GlobalAi&);
 struct GrandStrategicTest {
     static bool Promote(GrandStrategic& strategy, unsigned id) { return strategy.AddPrimaryRegion(id); }
 };
@@ -1990,6 +1992,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         row.EditBlackboard().Initialize(row, world.gameplay, true, false);
         game.players[id].GetDiplomaticAI().Initialize(&game.players[id]);
     }
+    using GameCore::AI::GovernorJobUpdated;
     auto& freeDiplomacy = game.players[1].GetDiplomaticAI();
     auto& cityDiplomacy = game.players[2].GetDiplomaticAI();
     auto& board = relationsByPlayer[2].EditBlackboard();
@@ -2015,6 +2018,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     check(!game.players[0].GetDiplomaticAI().HasAnalyzedDiplomaticRelations() &&
           freeDiplomacy.HasAnalyzedDiplomaticRelations() && !cityDiplomacy.HasAnalyzedDiplomaticRelations(),
           "Free Cities retry diplomacy after military while barbarians skip the listener");
+    check(!GovernorJobUpdated(game.players[0]) && GovernorJobUpdated(game.players[1]) &&
+          !GovernorJobUpdated(game.players[2]), "Free Cities retry Governors after diplomacy while barbarian policy is idle");
     check(!controllers[0].GetAllOperations().size() && !controllers[1].GetAllOperations().size() &&
           controls[0].controllers.empty() && controls[1].controllers.empty(),
           "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
@@ -2064,19 +2069,24 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
               "base and signed Q8 modifiers are recomputed separately for each visibility");
         check(cityDiplomacy.DoOffTurn(stop) == Status::NOT_PROCESSED && polls == 1,
               "completed diplomacy does not consume another continuation");
+        check(!GovernorJobUpdated(game.players[2]), "military and diplomacy do not complete Governors");
+        GameCore::AI::TestGovernorScheduler(game.players[2], ai);
+        control.DoTurn(false, world.gameplay);
+        check(control.HasOutOfTurnProcessing() && !tail && GovernorJobUpdated(game.players[2]) && !ai.AreJobsRunning(),
+              "inactive Governor submission consumes one poll before the tail and joins at the barrier");
         control.DoTurn(false, world.gameplay);
         check(!control.HasOutOfTurnProcessing() && tail == 1, "completed off-turn work is not repeated");
         control.DoTurnActivate(false, world.gameplay);
         check(!defense.GetAllOperations().size(), "repeat activation skips operation selection");
         control.BeginTurn();
-        check(!defense.HasAnalyzedForces() && !cityDiplomacy.HasAnalyzedDiplomaticRelations(),
-              "next turn reopens military and diplomatic evaluation");
+        check(!defense.HasAnalyzedForces() && !cityDiplomacy.HasAnalyzedDiplomaticRelations() &&
+              !GovernorJobUpdated(game.players[2]), "next turn reopens military, diplomacy and Governors");
         board.Activate(1, 2, 1024, 1024, 0, 0, 0, 0, "secret", 4);
         const int before = tail;
         std::vector<int> order;
         auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool first) {
             order.push_back(priority);
-            check(first && defense.HasAnalyzedForces() && !ai.AreJobsRunning() &&
+            check(first && defense.HasAnalyzedForces() && GovernorJobUpdated(game.players[2]) && !ai.AreJobsRunning() &&
                   defense.GetAllOperations().size() == unsigned(priority <= 2),
                   "only priority two starts the operation after the job barrier");
         });
@@ -2085,7 +2095,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
               cityDiplomacy.GetDiplomaticScore(PlayerTypes{1}) == 5 &&
               cityDiplomacy.GetKnownDiplomaticScore(PlayerTypes{1}, Access{4}) == 2,
               "activation retry recomputes from the previous base and latest blackboard");
-        check(tail == before + 2 && order == std::vector<int>{4, 3, 2, 1, 0} &&
+        check(tail == before + 3 && order == std::vector<int>{4, 3, 2, 1, 0} &&
               !world.gameplay.GetCallCount() && world.gameplay.GetSeed() == seed,
               "player activation drains the continue and idle passes before priorities without gameplay RNG");
         observer.Unsubscribe();
@@ -2169,8 +2179,17 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         // consumes the backup slot, then starts the stock naval operation.
         world.config.slots[1].level = Initialization::major;
         game.lists.majors = {1};
-        control.BeginTurn();
-        control.DoTurn(false, world.gameplay);
+        // This fixture detached the diplomatic reset signal after completing its
+        // analysis. Governors can now run before the military subscriber.
+        const auto pollForces = [&] {
+            control.BeginTurn();
+            control.DoTurn(false, world.gameplay);
+            check(cityDiplomacy.HasAnalyzedDiplomaticRelations() && GovernorJobUpdated(game.players[2]) &&
+                  !defense.HasAnalyzedForces() && !ai.AreJobsRunning(),
+                  "ready Governors consume the first inactive poll before Military");
+            control.DoTurn(false, world.gameplay);
+        };
+        pollForces();
         const auto& batch = MilitaryTest::Jobs(defense);
         const auto nuclear = GameCore::PseudoYieldTypes{
             GameCore::Definitions::GetPseudoYieldDefinitions().FindIndex("PSEUDOYIELD_NUCLEAR_WEAPON")};
@@ -2226,8 +2245,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         report(2, 21, home);
         for (unsigned id = 22; id <= 25; ++id) report(0, id, near);
         const auto refresh = [&] {
-            control.BeginTurn();
-            control.DoTurn(false, world.gameplay);
+            pollForces();
             check(defense.HasAnalyzedForces() && !ai.AreJobsRunning() && !defense.GetAllOperations().size(),
                   "force refresh waits for evaluation without starting a new operation");
         };
@@ -2680,8 +2698,8 @@ void military_lists() {
     fixture->global_ai.Initialize();
     for (auto* player : {&barb, &free, &minor, &child, &missing, &inactive}) player->InitializeAiSystems();
 
-    check(inactive.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
-          inactive.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
+    check(inactive.GetSignals().start_new_turn.GetSubscriptionCount() == 2 &&
+          inactive.GetSignals().off_turn_processing.GetSubscriptionCount() == 2 &&
           !inactive.GetSignals().turn_activate.Empty(), "turn subscriptions do not require a personality");
     const auto& raids = controllers[0].allowedOperations();
     check(raids.size() == 3 && raids[0].OpName == "Barbarian Builder Capture" && int(raids[0].Priority) == 3 &&
@@ -2725,9 +2743,9 @@ void military_lists() {
     military.Uninitialize();
     conquest.Emit(1, &world->city);
     check(MilitaryTest::Losses(military).empty(), "detached military ignores conquest");
-    check(!free.GetSignals().start_new_turn.GetSubscriptionCount() &&
-          !free.GetSignals().off_turn_processing.GetSubscriptionCount() && free.GetSignals().turn_activate.Empty(),
-          "military teardown removes all turn callbacks");
+    check(free.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
+          free.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 && free.GetSignals().turn_activate.Empty(),
+          "military teardown preserves the independent player AI component");
     military.Initialize(&free);
     MilitaryTest::ClearLossDirty(military);
     conquest.Emit(2, &world->city);

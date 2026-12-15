@@ -1,4 +1,5 @@
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/AI/Governors.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Types/Functions.hpp"
@@ -696,7 +697,9 @@ Simulation::Components::PlayerManager& Instance::CreatePlayerManager() {
     GameCore::Player::Bonuses::Register(manager, "Bonuses", resolve(Simulation::Components::Group::player, "Bonuses"));
     GameCore::Player::Governors::Register(manager, "Governors", resolve(Simulation::Components::Group::player, "Governors"));
     GameCore::Player::Congress::Register(manager, "Congress", resolve(Simulation::Components::Group::player, "Congress"));
-    manager.RegisterAIComponent("AIGovernors", resolve(Simulation::Components::Group::player_ai, "AIGovernors"));
+    auto create = resolve(Simulation::Components::Group::player_ai, "AIGovernors");
+    if (!create) create = [] { return std::unique_ptr<GameCore::AI::Governors>(GameCore::AI::Governors::Create()); };
+    GameCore::AI::Governors::Register(manager, "AIGovernors", std::move(create));
     return manager;
 }
 

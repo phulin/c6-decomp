@@ -1,8 +1,19 @@
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/AI/CultureAi.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GovernorPromotion.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Message/Functions.hpp"
+#include "GameCore/Player/Governors.hpp"
 
 namespace GameCore::AI {
 
-// XP2 pending 0x2115d40
+// Linux XP2 RVA 0x2115d40
 void Governors::InitArchive() {
     /* XP2 assembly
     0x2115d40: push   r14
@@ -61,197 +72,41 @@ void Governors::InitArchive() {
     0x2115dff: pop    r14
     0x2115e01: ret
     */
-    xp2::unimplemented(0x2115d40);
+    if (m_player->IsParticipant()) {
+        Player::ComponentID id;
+        id.Set(m_player->GetID(), 0, 0x34);
+        m_syncArchive.SetID(id.GetBits());
+    } else {
+        m_syncArchive.SetID(UINT32_MAX);
+    }
 }
 
-// XP2 pending 0x2115e10
+// Linux XP2 RVA 0x2115e10
 void Governors::InitializeLists() {
-    /* XP2 assembly
-    0x2115e10: push   rbp
-    0x2115e11: push   r15
-    0x2115e13: push   r14
-    0x2115e15: push   r13
-    0x2115e17: push   r12
-    0x2115e19: push   rbx
-    0x2115e1a: sub    rsp,0xa8
-    0x2115e21: mov    r14,rdi
-    0x2115e24: lea    r15,[r14+0xa0]
-    0x2115e2b: mov    rdi,r15
-    0x2115e2e: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2115e33: mov    rdi,rax
-    0x2115e36: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2115e3b: lea    rbx,[rax+0x258]
-    0x2115e42: mov    rdx,QWORD PTR [rip+0x19f9c97]        # 3b0fae0 <GameCore::AI::Governors::DoOffTurn(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)+0x19f7a60>
-    0x2115e49: lea    rbp,[rsp+0x70]
-    0x2115e4e: xor    ecx,ecx
-    0x2115e50: mov    rdi,rbp
-    0x2115e53: mov    rsi,r14
-    0x2115e56: call   1f510e0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)> GameCore::Message::Slot<GameCore::AI::Governors, GameCore::AI::OffTurnProcessingStatus, std::__1::function<GameCore::AI::OffTurnProcessingStatus ()> >(GameCore::AI::Governors*, GameCore::AI::OffTurnProcessingStatus (GameCore::AI::Governors::*)(std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>))@plt>
-    0x2115e5b: mov    rdi,rsp
-    0x2115e5e: mov    rsi,rbx
-    0x2115e61: mov    rdx,rbp
-    0x2115e64: call   1e1e000 <GameCore::Message::SignalBase::ProtoSignal<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>), GameCore::Player::Signals::CollectorOne>::Subscribe(std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>)@plt>
-    0x2115e69: lea    rdi,[r14+0xa8]
-    0x2115e70: mov    rsi,rsp
-    0x2115e73: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2115e78: mov    rdi,rsp
-    0x2115e7b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2115e80: lea    rdi,[rsp+0x70]
-    0x2115e85: call   1e862c0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>::~function()@plt>
-    0x2115e8a: mov    rdi,r15
-    0x2115e8d: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2115e92: mov    rdi,rax
-    0x2115e95: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2115e9a: lea    rbx,[rax+0x270]
-    0x2115ea1: mov    rdx,QWORD PTR [rip+0x19f13b0]        # 3b07258 <GameCore::AI::Governors::ReceiveContract(GameCore::AI::Control::Handle&)+0x19ef0e8>
-    0x2115ea8: lea    rbp,[rsp+0x40]
-    0x2115ead: xor    ecx,ecx
-    0x2115eaf: mov    rdi,rbp
-    0x2115eb2: mov    rsi,r14
-    0x2115eb5: call   1eb4210 <std::__1::function<bool (GameCore::AI::Control::Handle&)> GameCore::Message::Slot<GameCore::AI::Governors, bool, GameCore::AI::Control::Handle&>(GameCore::AI::Governors*, bool (GameCore::AI::Governors::*)(GameCore::AI::Control::Handle&))@plt>
-    0x2115eba: mov    rdi,rsp
-    0x2115ebd: mov    rsi,rbx
-    0x2115ec0: mov    rdx,rbp
-    0x2115ec3: call   1e33b80 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::Handle&), GameCore::Message::CollectorOr<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::Handle&)>)@plt>
-    0x2115ec8: lea    rdi,[r14+0xb8]
-    0x2115ecf: mov    rsi,rsp
-    0x2115ed2: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2115ed7: mov    rdi,rsp
-    0x2115eda: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2115edf: lea    rdi,[rsp+0x40]
-    0x2115ee4: call   1f332e0 <std::__1::function<bool (GameCore::AI::Control::Handle&)>::~function()@plt>
-    0x2115ee9: mov    rdi,r15
-    0x2115eec: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2115ef1: mov    rdi,rax
-    0x2115ef4: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2115ef9: lea    rbx,[rax+0x1e0]
-    0x2115f00: lea    rbp,[rsp+0x10]
-    0x2115f05: mov    rdi,rbp
-    0x2115f08: mov    rsi,r14
-    0x2115f0b: call   2118180 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::function<GameCore::AI::Governors::InitializeLists()::$_0, void>(GameCore::AI::Governors::InitializeLists()::$_0)>
-    0x2115f10: mov    rdi,rsp
-    0x2115f13: mov    rsi,rbx
-    0x2115f16: mov    rdx,rbp
-    0x2115f19: call   1e488c0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorOr<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x2115f1e: lea    rdi,[r14+0xc8]
-    0x2115f25: mov    rsi,rsp
-    0x2115f28: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2115f2d: mov    rdi,rsp
-    0x2115f30: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2115f35: lea    rdi,[rsp+0x10]
-    0x2115f3a: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2115f3f: lea    r12,[r14+0x130]
-    0x2115f46: mov    rdi,r12
-    0x2115f49: call   1e05000 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>::edit()@plt>
-    0x2115f4e: mov    rdi,rax
-    0x2115f51: call   1edce80 <GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>::Reset()@plt>
-    0x2115f56: lea    r13,[r14+0x198]
-    0x2115f5d: mov    rdi,r13
-    0x2115f60: call   1ee8990 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>::edit()@plt>
-    0x2115f65: mov    rdi,rax
-    0x2115f68: call   1f5d320 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::Reset()@plt>
-    0x2115f6d: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2115f72: mov    rdi,rax
-    0x2115f75: call   1e7a190 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::GetCount() const@plt>
-    0x2115f7a: test   eax,eax
-    0x2115f7c: je     2115fbe
-    0x2115f7e: xor    ebp,ebp
-    0x2115f80: mov    rdi,r12
-    0x2115f83: call   1e05000 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>::edit()@plt>
-    0x2115f88: mov    rdi,rax
-    0x2115f8b: mov    esi,ebp
-    0x2115f8d: call   1e7bff0 <GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>::operator[](int)@plt>
-    0x2115f92: mov    rbx,rax
-    0x2115f95: mov    rdi,r15
-    0x2115f98: call   1e3da60 <GameCore::ParentPtr<GameCore::Player::Instance>::get() const@plt>
-    0x2115f9d: mov    rdi,rbx
-    0x2115fa0: mov    esi,ebp
-    0x2115fa2: mov    rdx,rax
-    0x2115fa5: call   1e94010 <GameCore::AI::GovernorAnalysis::Initialize(GameCore::GovernorTypes, GameCore::Player::Instance const*)@plt>
-    0x2115faa: add    ebp,0x1
-    0x2115fad: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x2115fb2: mov    rdi,rax
-    0x2115fb5: call   1e7a190 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::GetCount() const@plt>
-    0x2115fba: cmp    ebp,eax
-    0x2115fbc: jb     2115f80
-    0x2115fbe: call   1e47910 <GameCore::Definitions::GetGovernorPromotionDefinitions()@plt>
-    0x2115fc3: mov    rdi,rax
-    0x2115fc6: call   1fb5180 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::GetCount() const@plt>
-    0x2115fcb: test   eax,eax
-    0x2115fcd: je     211601e
-    0x2115fcf: xor    ebp,ebp
-    0x2115fd1: data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x2115fe0: mov    rdi,r13
-    0x2115fe3: call   1ee8990 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>::edit()@plt>
-    0x2115fe8: mov    rdi,rax
-    0x2115feb: mov    esi,ebp
-    0x2115fed: call   1ecf340 <GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>::operator[](int)@plt>
-    0x2115ff2: mov    rbx,rax
-    0x2115ff5: mov    rdi,r15
-    0x2115ff8: call   1e3da60 <GameCore::ParentPtr<GameCore::Player::Instance>::get() const@plt>
-    0x2115ffd: mov    rdi,rbx
-    0x2116000: mov    esi,ebp
-    0x2116002: mov    rdx,rax
-    0x2116005: call   1f876c0 <GameCore::AI::GovernorPromotionAnalysis::Initialize(GameCore::GovernorPromotionTypes, GameCore::Player::Instance const*)@plt>
-    0x211600a: add    ebp,0x1
-    0x211600d: call   1e47910 <GameCore::Definitions::GetGovernorPromotionDefinitions()@plt>
-    0x2116012: mov    rdi,rax
-    0x2116015: call   1fb5180 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>::GetCount() const@plt>
-    0x211601a: cmp    ebp,eax
-    0x211601c: jb     2115fe0
-    0x211601e: add    r14,0xd8
-    0x2116025: mov    rdi,r12
-    0x2116028: call   1e05000 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>::edit()@plt>
-    0x211602d: mov    rbx,rax
-    0x2116030: mov    rdi,r13
-    0x2116033: call   1ee8990 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>::edit()@plt>
-    0x2116038: mov    rbp,rax
-    0x211603b: mov    rdi,r15
-    0x211603e: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x2116043: mov    rdi,rax
-    0x2116046: call   1e9f910 <GameCore::Player::Instance::IsMajor() const@plt>
-    0x211604b: movzx  ecx,al
-    0x211604e: mov    rdi,r14
-    0x2116051: mov    rsi,rbx
-    0x2116054: mov    rdx,rbp
-    0x2116057: call   1ef1b40 <GameCore::AI::GovernorAnalyzer::Initialize(GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>&, GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>&, bool)@plt>
-    0x211605c: add    rsp,0xa8
-    0x2116063: pop    rbx
-    0x2116064: pop    r12
-    0x2116066: pop    r13
-    0x2116068: pop    r14
-    0x211606a: pop    r15
-    0x211606c: pop    rbp
-    0x211606d: ret
-    0x211606e: mov    rbx,rax
-    0x2116071: mov    rdi,rsp
-    0x2116074: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2116079: jmp    211607e
-    0x211607b: mov    rbx,rax
-    0x211607e: lea    rdi,[rsp+0x10]
-    0x2116083: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2116088: mov    rdi,rbx
-    0x211608b: call   1f76d40 <_Unwind_Resume@plt>
-    0x2116090: mov    rbx,rax
-    0x2116093: mov    rdi,rsp
-    0x2116096: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x211609b: jmp    21160a0
-    0x211609d: mov    rbx,rax
-    0x21160a0: lea    rdi,[rsp+0x40]
-    0x21160a5: call   1f332e0 <std::__1::function<bool (GameCore::AI::Control::Handle&)>::~function()@plt>
-    0x21160aa: mov    rdi,rbx
-    0x21160ad: call   1f76d40 <_Unwind_Resume@plt>
-    0x21160b2: mov    rbx,rax
-    0x21160b5: mov    rdi,rsp
-    0x21160b8: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21160bd: jmp    21160c2
-    0x21160bf: mov    rbx,rax
-    0x21160c2: lea    rdi,[rsp+0x70]
-    0x21160c7: call   1e862c0 <std::__1::function<GameCore::AI::OffTurnProcessingStatus (std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>)>::~function()@plt>
-    0x21160cc: mov    rdi,rbx
-    0x21160cf: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2115e10);
+    auto& signals = m_player->GetSignals();
+    m_offTurnSignal = signals.off_turn_processing.Subscribe(Message::Slot(this, &Governors::DoOffTurn));
+    m_receivedContractSignal = signals.received_new_contract.Subscribe(Message::Slot(this, &Governors::ReceiveContract));
+    m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority) {
+        // The lambda at 0x2118320 clears both flags. Its wrapper returns true at 0x21182da.
+        m_doneOffTurn.edit() = false;
+        m_governorAnalyzer.ResetTurn();
+        return true;
+    });
+
+    auto& governors = m_governorAnalyzers.edit();
+    auto& promotions = m_governorPromotionAnalyzers.edit();
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        governors.Reset();
+        promotions.Reset();
+        for (int i = 0; i < int(Definitions::GetGovernorDefinitions().GetCount()); ++i)
+            governors[i].Initialize(GovernorTypes{i}, m_player.get());
+        for (int i = 0; i < int(Definitions::GetGovernorPromotionDefinitions().GetCount()); ++i)
+            promotions[i].Initialize(GovernorPromotionTypes{i}, m_player.get());
+    } else {
+        governors.edit().clear();
+        promotions.edit().clear();
+    }
+    m_governorAnalyzer.Initialize(governors, promotions, m_player->game->config.GetPlayerConfiguration(m_player->GetID()).IsMajor());
 }
 
 // XP2 pending 0x2116bb0
@@ -318,17 +173,9 @@ GameCore::AI::Governors & Governors::Edit(GameCore::PlayerTypes ePlayer) {
     xp2::unimplemented(0x2116c20);
 }
 
-// XP2 pending 0x2116c50
+// Linux XP2 RVA 0x2116c50
 GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance * pkPlayer) {
-    /* XP2 assembly
-    0x2116c50: push   rax
-    0x2116c51: mov    rax,QWORD PTR [rip+0x1a02bf8]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116c58: mov    esi,DWORD PTR [rax]
-    0x2116c5a: call   1e8eb20 <GameCore::Player::IInstance::EditAIComponentByIndex(unsigned int)@plt>
-    0x2116c5f: pop    rcx
-    0x2116c60: ret
-    */
-    xp2::unimplemented(0x2116c50);
+    return dynamic_cast<Governors&>(*pkPlayer->EditAIComponentByIndex(pkPlayer->registry->ai_governors_index));
 }
 
 // XP2 pending 0x2116c70
@@ -344,325 +191,93 @@ GameCore::AI::Governors & Governors::Edit(GameCore::Player::IInstance & kPlayer)
     xp2::unimplemented(0x2116c70);
 }
 
-// XP2 pending 0x2116c90
-void Governors::Register(const char * pszComponentID, GameCore::Player::CreateAIComponentFunc kFunc) {
-    /* XP2 assembly
-    0x2116c90: push   r15
-    0x2116c92: push   r14
-    0x2116c94: push   r12
-    0x2116c96: push   rbx
-    0x2116c97: sub    rsp,0x38
-    0x2116c9b: mov    rbx,rsi
-    0x2116c9e: mov    r14,rdi
-    0x2116ca1: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2116ca6: mov    r15,rax
-    0x2116ca9: mov    r12,rsp
-    0x2116cac: mov    rdi,r12
-    0x2116caf: mov    rsi,rbx
-    0x2116cb2: call   1e86040 <std::__1::function<GameCore::AI::PlayerComponent* ()>::function(std::__1::function<GameCore::AI::PlayerComponent* ()> const&)@plt>
-    0x2116cb7: mov    rdi,r15
-    0x2116cba: mov    rsi,r14
-    0x2116cbd: mov    rdx,r12
-    0x2116cc0: call   1f532d0 <GameCore::Player::Manager::RegisterAIComponent(char const*, std::__1::function<GameCore::AI::PlayerComponent* ()>)@plt>
-    0x2116cc5: mov    rcx,QWORD PTR [rip+0x1a02b84]        # 3b19850 <GameCore::AI::Governors::ms_uiComponentIndex-0xe640c>
-    0x2116ccc: mov    DWORD PTR [rcx],eax
-    0x2116cce: mov    rdi,rsp
-    0x2116cd1: call   1e98640 <std::__1::function<GameCore::AI::PlayerComponent* ()>::~function()@plt>
-    0x2116cd6: add    rsp,0x38
-    0x2116cda: pop    rbx
-    0x2116cdb: pop    r12
-    0x2116cdd: pop    r14
-    0x2116cdf: pop    r15
-    0x2116ce1: ret
-    0x2116ce2: mov    rbx,rax
-    0x2116ce5: mov    rdi,rsp
-    0x2116ce8: call   1e98640 <std::__1::function<GameCore::AI::PlayerComponent* ()>::~function()@plt>
-    0x2116ced: mov    rdi,rbx
-    0x2116cf0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2116c90);
+// Linux XP2 RVA 0x2116c90
+void Governors::Register(Simulation::Components::PlayerManager& manager, const char* id, Simulation::Components::Factory create) {
+    manager.ai_governors_index = manager.RegisterAIComponent(id, std::move(create));
 }
 
-// XP2 pending 0x2116d00
+// Linux XP2 RVA 0x2116d00
 GameCore::AI::Governors * Governors::Create() {
-    /* XP2 assembly
-    0x2116d00: push   rbp
-    0x2116d01: push   r14
-    0x2116d03: push   rbx
-    0x2116d04: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x2116d09: mov    ebp,eax
-    0x2116d0b: lea    rdx,[rip+0xd10b8e]        # 2e278a0 <typeinfo name for GameCore::AI::Governors::DoKnapsackAssignments()::$_6+0x90>
-    0x2116d12: mov    edi,0x1f8
-    0x2116d17: mov    ecx,0x186
-    0x2116d1c: mov    r8d,0x33
-    0x2116d22: xor    r9d,r9d
-    0x2116d25: mov    esi,ebp
-    0x2116d27: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x2116d2c: mov    rbx,rax
-    0x2116d2f: mov    rdi,rbx
-    0x2116d32: call   1e42e90 <GameCore::AI::Governors::Governors()@plt>
-    0x2116d37: mov    rax,rbx
-    0x2116d3a: pop    rbx
-    0x2116d3b: pop    r14
-    0x2116d3d: pop    rbp
-    0x2116d3e: ret
-    0x2116d3f: mov    r14,rax
-    0x2116d42: lea    rdx,[rip+0xd10b57]        # 2e278a0 <typeinfo name for GameCore::AI::Governors::DoKnapsackAssignments()::$_6+0x90>
-    0x2116d49: mov    ecx,0x186
-    0x2116d4e: mov    r8d,0x33
-    0x2116d54: xor    r9d,r9d
-    0x2116d57: mov    rdi,rbx
-    0x2116d5a: mov    esi,ebp
-    0x2116d5c: call   1e29870 <operator delete(void*, int, char const*, int, int, int)@plt>
-    0x2116d61: mov    rdi,r14
-    0x2116d64: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2116d00);
+    return new Governors;
 }
 
-// XP2 pending 0x2116d70
-Governors::Governors() {
-    /* XP2 assembly
-    0x2116d70: push   rbp
-    0x2116d71: push   r15
-    0x2116d73: push   r14
-    0x2116d75: push   r13
-    0x2116d77: push   r12
-    0x2116d79: push   rbx
-    0x2116d7a: sub    rsp,0x48
-    0x2116d7e: mov    r15,rdi
-    0x2116d81: call   1eb2da0 <GameCore::AI::PlayerComponent::PlayerComponent()@plt>
-    0x2116d86: mov    rax,QWORD PTR [rip+0x1a0aa4b]        # 3b217d8 <vtable for GameCore::AI::Governors+0x1060d0>
-    0x2116d8d: add    rax,0x10
-    0x2116d91: mov    QWORD PTR [r15],rax
-    0x2116d94: lea    rsi,[rip+0xd10b4d]        # 2e278e8 <typeinfo name for GameCore::AI::Governors::DoKnapsackAssignments()::$_6+0xd8>
-    0x2116d9b: lea    rdi,[rsp+0x10]
-    0x2116da0: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2116da5: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x2116daa: lea    r14,[r15+0x8]
-    0x2116dae: lea    rdx,[rsp+0x10]
-    0x2116db3: mov    rdi,r14
-    0x2116db6: mov    rsi,r15
-    0x2116db9: mov    rcx,rax
-    0x2116dbc: call   1edfb60 <FAutoArchiveClassContainer<GameCore::AI::Governors>::FAutoArchiveClassContainer(GameCore::AI::Governors&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x2116dc1: lea    rdi,[rsp+0x10]
-    0x2116dc6: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116dcb: lea    rdi,[r15+0xa0]
-    0x2116dd2: mov    QWORD PTR [rsp+0x40],rdi
-    0x2116dd7: call   1efd710 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr()@plt>
-    0x2116ddc: lea    rbp,[r15+0xa8]
-    0x2116de3: mov    rdi,rbp
-    0x2116de6: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2116deb: lea    rbx,[r15+0xb8]
-    0x2116df2: mov    rdi,rbx
-    0x2116df5: mov    QWORD PTR [rsp+0x38],rbp
-    0x2116dfa: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2116dff: mov    QWORD PTR [rsp+0x30],rbx
-    0x2116e04: lea    rbp,[r15+0xc8]
-    0x2116e0b: mov    rdi,rbp
-    0x2116e0e: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x2116e13: lea    rbx,[r15+0xd8]
-    0x2116e1a: mov    rdi,rbx
-    0x2116e1d: call   1f324c0 <GameCore::AI::GovernorAnalyzer::GovernorAnalyzer()@plt>
-    0x2116e22: lea    rsi,[rip+0xce5a9e]        # 2dfc8c7 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xf7>
-    0x2116e29: lea    rdi,[rsp+0x10]
-    0x2116e2e: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2116e33: lea    r12,[r15+0x118]
-    0x2116e3a: mov    BYTE PTR [rsp+0x7],0x0
-    0x2116e3f: lea    rsi,[rsp+0x10]
-    0x2116e44: lea    rcx,[rsp+0x7]
-    0x2116e49: xor    r8d,r8d
-    0x2116e4c: mov    rdi,r12
-    0x2116e4f: mov    rdx,r14
-    0x2116e52: call   1efe7b0 <FAutoVariable<bool, GameCore::AI::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x2116e57: lea    rdi,[rsp+0x10]
-    0x2116e5c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116e61: lea    rsi,[rip+0xd10a8e]        # 2e278f6 <typeinfo name for GameCore::AI::Governors::DoKnapsackAssignments()::$_6+0xe6>
-    0x2116e68: lea    rdi,[rsp+0x10]
-    0x2116e6d: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2116e72: lea    r13,[r15+0x130]
-    0x2116e79: lea    rsi,[rsp+0x10]
-    0x2116e7e: mov    rdi,r13
-    0x2116e81: mov    rdx,r14
-    0x2116e84: call   1e57380 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x2116e89: lea    rdi,[rsp+0x10]
-    0x2116e8e: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116e93: lea    rsi,[rip+0xd10a70]        # 2e2790a <typeinfo name for GameCore::AI::Governors::DoKnapsackAssignments()::$_6+0xfa>
-    0x2116e9a: lea    rdi,[rsp+0x10]
-    0x2116e9f: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2116ea4: lea    rdi,[r15+0x198]
-    0x2116eab: lea    rsi,[rsp+0x10]
-    0x2116eb0: mov    rdx,r14
-    0x2116eb3: call   1e5b440 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>::FAutoVariable(AutoVariableString const&, FAutoArchive&)@plt>
-    0x2116eb8: lea    rdi,[rsp+0x10]
-    0x2116ebd: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116ec2: add    rsp,0x48
-    0x2116ec6: pop    rbx
-    0x2116ec7: pop    r12
-    0x2116ec9: pop    r13
-    0x2116ecb: pop    r14
-    0x2116ecd: pop    r15
-    0x2116ecf: pop    rbp
-    0x2116ed0: ret
-    0x2116ed1: mov    QWORD PTR [rsp+0x8],rax
-    0x2116ed6: lea    rdi,[rsp+0x10]
-    0x2116edb: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116ee0: jmp    2116ee7
-    0x2116ee2: mov    QWORD PTR [rsp+0x8],rax
-    0x2116ee7: mov    rdi,r13
-    0x2116eea: call   1f08b20 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>::~FAutoVariable()@plt>
-    0x2116eef: jmp    2116f07
-    0x2116ef1: mov    QWORD PTR [rsp+0x8],rax
-    0x2116ef6: lea    rdi,[rsp+0x10]
-    0x2116efb: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116f00: jmp    2116f07
-    0x2116f02: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f07: mov    rdi,r12
-    0x2116f0a: call   1f729b0 <FAutoVariable<bool, GameCore::AI::Governors>::~FAutoVariable()@plt>
-    0x2116f0f: jmp    2116f27
-    0x2116f11: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f16: lea    rdi,[rsp+0x10]
-    0x2116f1b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116f20: jmp    2116f27
-    0x2116f22: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f27: mov    rdi,rbx
-    0x2116f2a: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x2116f2f: mov    rdi,rbp
-    0x2116f32: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2116f37: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2116f3c: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2116f41: mov    rdi,QWORD PTR [rsp+0x38]
-    0x2116f46: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2116f4b: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2116f50: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2116f55: mov    rdi,r14
-    0x2116f58: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2116f5d: mov    rdi,r15
-    0x2116f60: call   1eb8b40 <GameCore::AI::PlayerComponent::~PlayerComponent()@plt>
-    0x2116f65: mov    rdi,QWORD PTR [rsp+0x8]
-    0x2116f6a: call   1f76d40 <_Unwind_Resume@plt>
-    0x2116f6f: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f74: jmp    2116f2f
-    0x2116f76: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f7b: jmp    2116f37
-    0x2116f7d: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f82: jmp    2116f41
-    0x2116f84: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f89: jmp    2116f4b
-    0x2116f8b: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f90: jmp    2116f5d
-    0x2116f92: mov    QWORD PTR [rsp+0x8],rax
-    0x2116f97: lea    rdi,[rsp+0x10]
-    0x2116f9c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2116fa1: jmp    2116f5d
-    */
-    xp2::unimplemented(0x2116d70);
+// Linux XP2 RVA 0x2116d70
+Governors::Governors()
+    : m_doneOffTurn("m_doneOffTurn", m_syncArchive, false),
+      m_governorAnalyzers("m_governorAnalyzers", m_syncArchive),
+      m_governorPromotionAnalyzers("m_governorPromotionAnalyzers", m_syncArchive) {}
+
+// Linux XP2 RVA 0x2116fb0
+// Linux XP2 RVA 0x2117040
+Governors::~Governors() = default;
+
+const Player::Governors* Governors::Titles(const Player::Instance& player) {
+    if (auto* components = player.game->components)
+        if (auto* registry = components->ActiveManager())
+            if (auto* titles = Player::Governors::Get(*registry, player.GetID())) return titles;
+    const auto* upkeep = player.active_upkeep();
+    return upkeep ? upkeep->governors : nullptr;
 }
 
-// XP2 pending 0x2116fb0
-// XP2 pending 0x2117040
-Governors::~Governors() {
-    /* XP2 assembly
-    0x2116fb0: push   rbx
-    0x2116fb1: mov    rbx,rdi
-    0x2116fb4: mov    rax,QWORD PTR [rip+0x1a0a81d]        # 3b217d8 <vtable for GameCore::AI::Governors+0x1060d0>
-    0x2116fbb: add    rax,0x10
-    0x2116fbf: mov    QWORD PTR [rbx],rax
-    0x2116fc2: lea    rdi,[rbx+0x198]
-    0x2116fc9: call   1e9ca70 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorPromotionAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GovernorPromotion>, &GameCore::Definitions::GetGovernorPromotionDefinitions, void>, GameCore::AI::Governors>::~FAutoVariable()@plt>
-    0x2116fce: lea    rdi,[rbx+0x130]
-    0x2116fd5: call   1f08b20 <FAutoVariable<GameCore::IndexList<GameCore::AI::GovernorAnalysis, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>, &GameCore::Definitions::GetGovernorDefinitions, void>, GameCore::AI::Governors>::~FAutoVariable()@plt>
-    0x2116fda: lea    rdi,[rbx+0x118]
-    0x2116fe1: call   1f729b0 <FAutoVariable<bool, GameCore::AI::Governors>::~FAutoVariable()@plt>
-    0x2116fe6: lea    rdi,[rbx+0xd8]
-    0x2116fed: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x2116ff2: lea    rdi,[rbx+0xc8]
-    0x2116ff9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2116ffe: lea    rdi,[rbx+0xb8]
-    0x2117005: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x211700a: lea    rdi,[rbx+0xa8]
-    0x2117011: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2117016: lea    rdi,[rbx+0xa0]
-    0x211701d: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2117022: lea    rdi,[rbx+0x8]
-    0x2117026: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x211702b: mov    rdi,rbx
-    0x211702e: pop    rbx
-    0x211702f: jmp    1eb8b40 <GameCore::AI::PlayerComponent::~PlayerComponent()@plt>
-    */
-    /* XP2 assembly
-    0x2117040: push   rbx
-    0x2117041: mov    rbx,rdi
-    0x2117044: call   1e2cbf0 <GameCore::AI::Governors::~Governors()@plt>
-    0x2117049: mov    rdi,rbx
-    0x211704c: pop    rbx
-    0x211704d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x2116fb0);
+Governors* Governors::Find(Player::Instance& player) {
+    if (player.game && player.game->components && unsigned(player.GetID()) < 64) {
+        if (auto* registry = player.game->components->ActiveManager()) {
+            auto& entry = registry->roster.at(player.GetID());
+            if (auto* component = dynamic_cast<Governors*>(entry.EditAIComponentByIndex(registry->ai_governors_index)))
+                return component;
+        }
+    }
+    return dynamic_cast<Governors*>(player.owned_governors_ai.get());
 }
 
-// XP2 pending 0x2117060
+void Governors::Attach(Player::Instance& player) {
+    const auto& slot = player.game->config.GetPlayerConfiguration(player.GetID());
+    auto* component = Find(player);
+    if (component && component != player.owned_governors_ai.get())
+        player.owned_governors_ai.reset();
+    if (!slot.IsMinor() && slot.level != Simulation::Initialization::barbarian &&
+        !player.IsFreeCities(player.game->config)) {
+        if (component && component->boundTo(player)) component->Uninitialize();
+        return;
+    }
+    if (component && component->boundTo(player)) return;
+    if (!component) {
+        component = Create();
+        player.owned_governors_ai.reset(component);
+    }
+    if (component == player.owned_governors_ai.get()) {
+        component->Bind(player);
+    } else {
+        auto& owner = player.game->components->ActiveManager()->roster.at(player.GetID());
+        Edit(&owner).Initialize(&owner);
+    }
+}
+
+void Governors::Bind(Player::Instance& player) {
+    if (!m_player.IsNULL()) Uninitialize();
+    if (!player.player_signals) player.player_signals = std::make_unique<Player::Signals>();
+    m_player = &player;
+    InitArchive();
+    InitializeLists();
+}
+
+// Linux XP2 RVA 0x2117060
 void Governors::Initialize(GameCore::Player::IInstance * player) {
-    /* XP2 assembly
-    0x2117060: push   r14
-    0x2117062: push   rbx
-    0x2117063: push   rax
-    0x2117064: mov    rbx,rdi
-    0x2117067: mov    r14,rsp
-    0x211706a: mov    rdi,r14
-    0x211706d: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x2117072: lea    rdi,[rbx+0xa0]
-    0x2117079: mov    rsi,r14
-    0x211707c: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x2117081: mov    rdi,r14
-    0x2117084: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2117089: mov    rdi,rbx
-    0x211708c: call   1e54680 <GameCore::AI::Governors::InitArchive()@plt>
-    0x2117091: mov    rdi,rbx
-    0x2117094: call   1f30f70 <GameCore::AI::Governors::InitializeLists()@plt>
-    0x2117099: add    rsp,0x8
-    0x211709d: pop    rbx
-    0x211709e: pop    r14
-    0x21170a0: ret
-    */
-    xp2::unimplemented(0x2117060);
+    auto& registry = *player->registry;
+    const auto slot = player - registry.roster.data();
+    Bind(registry.storage->players.at(slot));
 }
 
-// XP2 pending 0x21170b0
+// Linux XP2 RVA 0x21170b0
 void Governors::Uninitialize() {
-    /* XP2 assembly
-    0x21170b0: push   r14
-    0x21170b2: push   rbx
-    0x21170b3: push   rax
-    0x21170b4: mov    rbx,rdi
-    0x21170b7: lea    rdi,[rbx+0x8]
-    0x21170bb: mov    esi,0xffffffff
-    0x21170c0: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x21170c5: lea    rdi,[rbx+0xa8]
-    0x21170cc: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x21170d1: lea    rdi,[rbx+0xb8]
-    0x21170d8: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x21170dd: lea    rdi,[rbx+0xc8]
-    0x21170e4: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x21170e9: mov    r14,rsp
-    0x21170ec: xor    esi,esi
-    0x21170ee: mov    rdi,r14
-    0x21170f1: call   1f18c60 <GameCore::ParentPtr<GameCore::Player::Instance>::ParentPtr(GameCore::Player::Instance*)@plt>
-    0x21170f6: add    rbx,0xa0
-    0x21170fd: mov    rdi,rbx
-    0x2117100: mov    rsi,r14
-    0x2117103: call   1efe620 <GameCore::ParentPtr<GameCore::Player::Instance>::operator=(GameCore::ParentPtr<GameCore::Player::Instance> const&)@plt>
-    0x2117108: mov    rdi,r14
-    0x211710b: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2117110: add    rsp,0x8
-    0x2117114: pop    rbx
-    0x2117115: pop    r14
-    0x2117117: ret
-    */
-    xp2::unimplemented(0x21170b0);
+    m_syncArchive.SetID(UINT32_MAX);
+    m_offTurnSignal.Unsubscribe();
+    m_receivedContractSignal.Unsubscribe();
+    m_startTurnSignal.Unsubscribe();
+    m_player = nullptr;
 }
 
-// XP2 pending 0x2117120
+// Linux XP2 RVA 0x2117120
 void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x2117120: push   rbp
@@ -983,7 +598,11 @@ void Governors::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     0x211764e: mov    rdi,rbx
     0x2117651: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x2117120);
+    if (priority != Control::ControlPriority{2} || m_player->game->config.GetPlayerConfiguration(m_player->GetID()).IsHuman()) return;
+    const auto* titles = Titles(*m_player);
+    if (!titles || (!titles->CanAppoint() && !titles->CanPromote())) return;
+    // Only the priority and eligibility checks are modeled. Appointment,
+    // promotion and the final knapsack assignment pass remain external.
 }
 
 // XP2 pending 0x2117660
@@ -1612,83 +1231,28 @@ GameCore::FixedPoint Governors::BestGovernorValue() const {
     xp2::unimplemented(0x2117eb0);
 }
 
-// XP2 pending 0x2118080
+// Linux XP2 RVA 0x2118080
 GameCore::AI::OffTurnProcessingStatus Governors::DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue) {
-    /* XP2 assembly
-    0x2118080: push   rbp
-    0x2118081: push   r15
-    0x2118083: push   r14
-    0x2118085: push   rbx
-    0x2118086: push   rax
-    0x2118087: mov    r14,rsi
-    0x211808a: mov    rbx,rdi
-    0x211808d: xor    ebp,ebp
-    0x211808f: cmp    BYTE PTR [rbx+0x128],0x0
-    0x2118096: jne    2118157
-    0x211809c: lea    r15,[rbx+0xa0]
-    0x21180a3: mov    rdi,r15
-    0x21180a6: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21180ab: mov    rdi,rax
-    0x21180ae: call   1f267a0 <GameCore::Player::Instance::GetGrandStrategicAI()@plt>
-    0x21180b3: mov    rdi,rax
-    0x21180b6: call   1ee9f70 <GameCore::AI::GrandStrategic::GetUnitProduction()@plt>
-    0x21180bb: mov    rdi,rax
-    0x21180be: call   1e12130 <GameCore::AI::UnitProduction::IsReady() const@plt>
-    0x21180c3: test   al,al
-    0x21180c5: je     2118157
-    0x21180cb: mov    rdi,r15
-    0x21180ce: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21180d3: mov    rdi,rax
-    0x21180d6: call   1f0a220 <GameCore::Player::Instance::GetCultureAI()@plt>
-    0x21180db: mov    rdi,rax
-    0x21180de: call   1e22ff0 <GameCore::AI::CultureAi::HasAnalyzedPolicyTree() const@plt>
-    0x21180e3: test   al,al
-    0x21180e5: je     2118157
-    0x21180e7: mov    rdi,r15
-    0x21180ea: call   1ea31f0 <GameCore::ParentPtr<GameCore::Player::Instance>::operator->()@plt>
-    0x21180ef: mov    rdi,rax
-    0x21180f2: call   1e2c620 <GameCore::Player::Instance::GetDiplomaticAI()@plt>
-    0x21180f7: mov    rdi,rax
-    0x21180fa: call   1f66310 <GameCore::AI::Diplomatic::HasAnalyzedDiplomaticRelations() const@plt>
-    0x21180ff: test   al,al
-    0x2118101: je     2118157
-    0x2118103: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2118108: mov    rdi,rax
-    0x211810b: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2118110: mov    rbp,rax
-    0x2118113: lea    r15,[rbx+0x118]
-    0x211811a: add    rbx,0xd8
-    0x2118121: lea    rdx,[rip+0xd0f842]        # 2e2796a <typeinfo name for GameCore::AI::Governors::DoKnapsackAssignments()::$_6+0x15a>
-    0x2118128: mov    rdi,rbp
-    0x211812b: mov    rsi,rbx
-    0x211812e: call   1f5f3f0 <GameCore::AI::GlobalAi::SubmitJob(Platform::Job&, char const*)@plt>
-    0x2118133: mov    rdi,rbp
-    0x2118136: call   1f564d0 <GameCore::AI::GlobalAi::RunJobs()@plt>
-    0x211813b: mov    BYTE PTR [rsp+0x7],0x1
-    0x2118140: lea    rsi,[rsp+0x7]
-    0x2118145: mov    rdi,r15
-    0x2118148: call   1e98f20 <FAutoVariable<bool, GameCore::AI::Governors>::operator=(bool&&)@plt>
-    0x211814d: mov    rdi,r14
-    0x2118150: call   1ec3120 <std::__1::function<GameCore::AI::OffTurnProcessingStatus ()>::operator()() const@plt>
-    0x2118155: mov    ebp,eax
-    0x2118157: mov    eax,ebp
-    0x2118159: add    rsp,0x8
-    0x211815d: pop    rbx
-    0x211815e: pop    r14
-    0x2118160: pop    r15
-    0x2118162: pop    rbp
-    0x2118163: ret
-    */
-    xp2::unimplemented(0x2118080);
+    using Status = OffTurnProcessingStatus;
+    if (m_doneOffTurn.m_value) return Status::NOT_PROCESSED;
+    if (!m_player->grand_strategic_ai || !m_player->GetGrandStrategicAI().GetUnitProduction().IsReady())
+        return Status::NOT_PROCESSED;
+    if (!m_player->culture_ai || !m_player->GetCultureAI().HasAnalyzedPolicyTree())
+        return Status::NOT_PROCESSED;
+    if (!m_player->m_pkDiplomaticAi || !m_player->GetDiplomaticAI().HasAnalyzedDiplomaticRelations())
+        return Status::NOT_PROCESSED;
+
+    auto& ai = Context::Globals::GetGame()->GetGlobalAi();
+    Simulation::JobSubmission submission(ai.m_aiJobList);
+    ai.SubmitJob(m_governorAnalyzer, "Governor Analyzer");
+    ai.RunJobs();
+    m_doneOffTurn.edit() = true;
+    return shouldContinue();
 }
 
-// XP2 pending 0x2118170
+// Linux XP2 RVA 0x2118170
 bool Governors::ReceiveContract(GameCore::AI::Control::Handle & contract) {
-    /* XP2 assembly
-    0x2118170: xor    eax,eax
-    0x2118172: ret
-    */
-    xp2::unimplemented(0x2118170);
+    return false;
 }
 
 } // namespace GameCore::AI

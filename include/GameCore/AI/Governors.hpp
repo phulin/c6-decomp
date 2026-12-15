@@ -1,4 +1,5 @@
 #pragma once
+#include "GameCore/Game/Components.hpp"
 
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
@@ -12,10 +13,12 @@
 
 namespace GameCore::AI {
 
-class Governors : public GameCore::AI::PlayerComponent {
-    // XP2 declaration 0x2115d40
+class Governors : public PlayerComponent, public Simulation::Components::Component {
+    friend struct GovernorsTest;
+    friend class GovernorPromotionAnalysis;
+    static const Player::Governors* Titles(const Player::Instance&);
+    void Bind(Player::Instance& player);
     void InitArchive();
-    // XP2 declaration 0x2115e10
     void InitializeLists();
 public:
     // XP2 declaration 0x2116bb0
@@ -26,24 +29,18 @@ public:
     static const GameCore::AI::Governors & Get(const GameCore::Player::IInstance & kPlayer);
     // XP2 declaration 0x2116c20
     static GameCore::AI::Governors & Edit(GameCore::PlayerTypes ePlayer);
-    // XP2 declaration 0x2116c50
     static GameCore::AI::Governors & Edit(GameCore::Player::IInstance * pkPlayer);
     // XP2 declaration 0x2116c70
     static GameCore::AI::Governors & Edit(GameCore::Player::IInstance & kPlayer);
-    // XP2 declaration 0x2116c90
-    static void Register(const char * pszComponentID, GameCore::Player::CreateAIComponentFunc kFunc);
-    // XP2 declaration 0x2116d00
+    static void Register(Simulation::Components::PlayerManager&, const char* id, Simulation::Components::Factory create);
     static GameCore::AI::Governors * Create();
-    // XP2 declaration 0x2116d70
     Governors();
-    // XP2 declaration 0x2116fb0
-    // XP2 declaration 0x2117040
-    virtual ~Governors();
-    // XP2 declaration 0x2117060
-    virtual void Initialize(GameCore::Player::IInstance * player);
-    // XP2 declaration 0x21170b0
-    virtual void Uninitialize();
-    // XP2 declaration 0x2117120
+    ~Governors() override;
+    void Initialize(Player::IInstance* player) override;
+    static void Attach(Player::Instance& player);
+    static Governors* Find(Player::Instance& player);
+    bool boundTo(const Player::Instance& player) const { return m_player.get() == &player; }
+    void Uninitialize() override;
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
 private:
     // XP2 declaration 0x2117660
@@ -54,11 +51,8 @@ public:
     // XP2 declaration 0x2117eb0
     GameCore::FixedPoint BestGovernorValue() const;
 private:
-    // XP2 declaration 0x2118080
     GameCore::AI::OffTurnProcessingStatus DoOffTurn(GameCore::AI::ShouldContinueFunction shouldContinue);
-    // XP2 declaration 0x2118170
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
-    unsigned int ms_uiComponentIndex;
     static const unsigned int AI_GOVERNOR_LOGGING = 3225979038U;
     ::FAutoArchiveClassContainer<GameCore::AI::Governors> m_syncArchive{*this, "AI::Governors"};  // 0x8
     GameCore::ParentPtr<GameCore::Player::Instance> m_player;  // 0xa0

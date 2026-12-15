@@ -1,4 +1,5 @@
 #include "GameCore/Game/Initialization.hpp"
+#include "GameCore/AI/Governors.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
@@ -979,7 +980,7 @@ Components::Component* attached_component(Components::Game* game, Id id, Kind ki
     case Kind::bonuses: return player.EditComponentByIndex(manager->bonuses_index);
     case Kind::governors: return player.EditComponentByIndex(manager->governors_index);
     case Kind::congress: return player.EditComponentByIndex(manager->congress_index);
-    case Kind::ai_governors: return player.EditAIComponentByIndex(0);
+    case Kind::ai_governors: return player.EditAIComponentByIndex(manager->ai_governors_index);
     default: return nullptr;
     }
 }
@@ -995,6 +996,7 @@ namespace GameCore::Player {
 void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulation::Initialization::Id slot) {
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
+    if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
     if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
     if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
@@ -1032,6 +1034,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
 void Instance::Destroy() {
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
+    if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
     if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
     if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
@@ -1092,6 +1095,7 @@ bool Initializer::InitializePlayerInstance(const PlayerParameters& params) {
     player.archive_id = player.IsParticipant() && !player.IsScratch()
         ? GameCore::Player::ComponentID{static_cast<std::int16_t>(id), 0x12, 0}.GetBits() : none;
     reset_discovery(player);
+    if (auto* ai = GameCore::AI::Governors::Find(player); ai && ai->boundTo(player)) ai->Uninitialize();
     player.player_signals = std::make_unique<GameCore::Player::Signals>();
     auto initialize = [&](Kind kind) {
         switch (kind) {
@@ -1293,6 +1297,8 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (player.culture_ai && player.culture_ai->boundTo(player)) player.GetCultureAI().Uninitialize();
     if (player.m_pkDiplomaticAi) player.GetDiplomaticAI().Uninitialize();
     if (player.GetCityManager()) player.GetEconomicAI().Uninitialize();
+    if (player.owned_governors_ai) player.owned_governors_ai->Uninitialize();
+    uninitialize(Kind::ai_governors);
     if (player.m_pkHomelandAI && player.m_pkHomelandAI->IsInitialized()) player.GetHomelandAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
     if (player.m_pkTacticalAI && player.m_pkTacticalAI->IsInitialized()) player.GetTacticalAI().Uninitialize();
@@ -1301,7 +1307,6 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())
         player.GetAiControlManager().Uninitialize();
     if (auto* manager = player.GetCityManager()) manager->Uninitialize();
-    uninitialize(Kind::ai_governors);
     player.encountered_units.clear();
     player.revealed_features.clear();
     player.found_continents.clear();

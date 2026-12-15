@@ -80,7 +80,7 @@ rva	implementation	test	status	limits
 0x2d520e0	GameCore::Message::Handle::clear	tests/GameCore/Message/Handle.cpp message_handles	implemented	Returns the 64-bit ID.
 0x2d76ac0	GameCore::XP2::Context::Instance::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	-
 0x2d76b70	GameCore::XP2::Game::Instance::Instance (owned state)	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Delegates to the owned base game constructor.
-0x2d76b90	GameCore::XP2::Game::Instance::CreatePlayerManager	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
+0x2d76b90	GameCore::XP2::Game::Instance::CreatePlayerManager	tests/GameCore/Game/Components.cpp expansion, tests/GameCore/AI/Governors.cpp GovernorsTest::Run	implemented	Host factories with default AIGovernors creation and registration at 0x2d76c63 and 0x2d76c7f. Component storage uses C++ ownership.
 0x2d76d20	GameCore::XP2::Game::Instance::RegisterComponents	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d77f20	GameCore::XP2::Game::Instance::CreateMap	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.
 0x2d7b570	GameCore::XP2::Map::Instance::Instance	tests/GameCore/Game/Components.cpp expansion	implemented	Factories supplied by the host. Component storage uses C++ ownership.

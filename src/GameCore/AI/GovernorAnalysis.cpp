@@ -47,49 +47,15 @@ AutoVariableString GovernorAnalysis::toString() const {
     xp2::unimplemented(0x2116130);
 }
 
-// XP2 pending 0x2116270
-GovernorAnalysis::GovernorAnalysis() {
-    /* XP2 assembly
-    0x2116270: push   r14
-    0x2116272: push   rbx
-    0x2116273: push   rax
-    0x2116274: mov    rbx,rdi
-    0x2116277: mov    QWORD PTR [rbx],0x0
-    0x211627e: mov    DWORD PTR [rbx+0x8],0xffffffff
-    0x2116285: lea    r14,[rbx+0x10]
-    0x2116289: mov    rdi,r14
-    0x211628c: call   1e0b7e0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x2116291: add    rbx,0x28
-    0x2116295: mov    rdi,rbx
-    0x2116298: call   1eb6ee0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x211629d: add    rsp,0x8
-    0x21162a1: pop    rbx
-    0x21162a2: pop    r14
-    0x21162a4: ret
-    0x21162a5: mov    rbx,rax
-    0x21162a8: mov    rdi,r14
-    0x21162ab: call   1f6ae50 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x21162b0: mov    rdi,rbx
-    0x21162b3: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2116270);
-}
+// Linux XP2 RVA 0x2116270
+GovernorAnalysis::GovernorAnalysis() = default;
 
-// XP2 pending 0x21162c0
+// Linux XP2 RVA 0x21162c0
 void GovernorAnalysis::Initialize(GameCore::GovernorTypes governor, const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x21162c0: push   rbx
-    0x21162c1: mov    rbx,rdi
-    0x21162c4: mov    QWORD PTR [rbx],rdx
-    0x21162c7: mov    DWORD PTR [rbx+0x8],esi
-    0x21162ca: lea    rdi,[rbx+0x10]
-    0x21162ce: call   1fb4560 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x21162d3: add    rbx,0x28
-    0x21162d7: mov    rdi,rbx
-    0x21162da: pop    rbx
-    0x21162db: jmp    1f5e730 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    */
-    xp2::unimplemented(0x21162c0);
+    m_player = player;
+    m_governor = governor;
+    m_cityIds.clear();
+    m_values.clear();
 }
 
 // XP2 pending 0x21162e0
@@ -534,143 +500,19 @@ GameCore::FixedPoint GovernorAnalysis::Value(GameCore::Player::CityID cityId) co
     xp2::unimplemented(0x2116850);
 }
 
-// XP2 pending 0x211c280
-GovernorAnalysis::~GovernorAnalysis() {
-    /* XP2 assembly
-    0x211c280: push   rbx
-    0x211c281: mov    rbx,rdi
-    0x211c284: lea    rdi,[rbx+0x28]
-    0x211c288: call   1e5dea0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211c28d: add    rbx,0x10
-    0x211c291: mov    rdi,rbx
-    0x211c294: pop    rbx
-    0x211c295: jmp    1f6ae50 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x211c280);
-}
+// Linux XP2 RVA 0x211c280
+GovernorAnalysis::~GovernorAnalysis() = default;
 
-// XP2 pending 0x211c6f0
-GameCore::AI::GovernorAnalysis & GovernorAnalysis::operator=(GameCore::AI::GovernorAnalysis &&) {
-    /* XP2 assembly
-    0x211c6f0: push   r14
-    0x211c6f2: push   rbx
-    0x211c6f3: push   rax
-    0x211c6f4: mov    rbx,rsi
-    0x211c6f7: mov    r14,rdi
-    0x211c6fa: mov    eax,DWORD PTR [rbx+0x8]
-    0x211c6fd: mov    DWORD PTR [r14+0x8],eax
-    0x211c701: mov    rax,QWORD PTR [rbx]
-    0x211c704: mov    QWORD PTR [r14],rax
-    0x211c707: lea    rdi,[r14+0x10]
-    0x211c70b: lea    rsi,[rbx+0x10]
-    0x211c70f: call   1e21330 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x211c714: lea    rdi,[r14+0x28]
-    0x211c718: add    rbx,0x28
-    0x211c71c: mov    rsi,rbx
-    0x211c71f: call   1fb4650 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x211c724: mov    rax,r14
-    0x211c727: add    rsp,0x8
-    0x211c72b: pop    rbx
-    0x211c72c: pop    r14
-    0x211c72e: ret
-    */
-    xp2::unimplemented(0x211c6f0);
-}
+// Linux XP2 RVA 0x211c6f0
+GameCore::AI::GovernorAnalysis & GovernorAnalysis::operator=(GameCore::AI::GovernorAnalysis &&) = default;
 
-// XP2 pending 0x211c8e0
-GovernorAnalysis::GovernorAnalysis(GameCore::AI::GovernorAnalysis &&) {
-    /* XP2 assembly
-    0x211c8e0: push   r15
-    0x211c8e2: push   r14
-    0x211c8e4: push   rbx
-    0x211c8e5: mov    r15,rsi
-    0x211c8e8: mov    rbx,rdi
-    0x211c8eb: mov    eax,DWORD PTR [r15+0x8]
-    0x211c8ef: mov    DWORD PTR [rbx+0x8],eax
-    0x211c8f2: mov    rax,QWORD PTR [r15]
-    0x211c8f5: mov    QWORD PTR [rbx],rax
-    0x211c8f8: lea    r14,[rbx+0x10]
-    0x211c8fc: lea    rsi,[r15+0x10]
-    0x211c900: mov    rdi,r14
-    0x211c903: call   1f6db80 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x211c908: add    rbx,0x28
-    0x211c90c: add    r15,0x28
-    0x211c910: mov    rdi,rbx
-    0x211c913: mov    rsi,r15
-    0x211c916: call   1e332d0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x211c91b: pop    rbx
-    0x211c91c: pop    r14
-    0x211c91e: pop    r15
-    0x211c920: ret
-    0x211c921: mov    rbx,rax
-    0x211c924: mov    rdi,r14
-    0x211c927: call   1f6ae50 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211c92c: mov    rdi,rbx
-    0x211c92f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211c8e0);
-}
+// Linux XP2 RVA 0x211c8e0
+GovernorAnalysis::GovernorAnalysis(GameCore::AI::GovernorAnalysis &&) = default;
 
-// XP2 pending 0x211def0
-GameCore::AI::GovernorAnalysis & GovernorAnalysis::operator=(const GameCore::AI::GovernorAnalysis &) {
-    /* XP2 assembly
-    0x211def0: push   r14
-    0x211def2: push   rbx
-    0x211def3: push   rax
-    0x211def4: mov    rbx,rsi
-    0x211def7: mov    r14,rdi
-    0x211defa: mov    eax,DWORD PTR [rbx+0x8]
-    0x211defd: mov    DWORD PTR [r14+0x8],eax
-    0x211df01: mov    rax,QWORD PTR [rbx]
-    0x211df04: mov    QWORD PTR [r14],rax
-    0x211df07: lea    rdi,[r14+0x10]
-    0x211df0b: lea    rsi,[rbx+0x10]
-    0x211df0f: call   1eab500 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x211df14: lea    rdi,[r14+0x28]
-    0x211df18: add    rbx,0x28
-    0x211df1c: mov    rsi,rbx
-    0x211df1f: call   1f80c80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x211df24: mov    rax,r14
-    0x211df27: add    rsp,0x8
-    0x211df2b: pop    rbx
-    0x211df2c: pop    r14
-    0x211df2e: ret
-    */
-    xp2::unimplemented(0x211def0);
-}
+// Linux XP2 RVA 0x211def0
+GameCore::AI::GovernorAnalysis & GovernorAnalysis::operator=(const GameCore::AI::GovernorAnalysis &) = default;
 
-// XP2 pending 0x211df30
-GovernorAnalysis::GovernorAnalysis(const GameCore::AI::GovernorAnalysis &) {
-    /* XP2 assembly
-    0x211df30: push   r15
-    0x211df32: push   r14
-    0x211df34: push   rbx
-    0x211df35: mov    r15,rsi
-    0x211df38: mov    rbx,rdi
-    0x211df3b: mov    eax,DWORD PTR [r15+0x8]
-    0x211df3f: mov    DWORD PTR [rbx+0x8],eax
-    0x211df42: mov    rax,QWORD PTR [r15]
-    0x211df45: mov    QWORD PTR [rbx],rax
-    0x211df48: lea    r14,[rbx+0x10]
-    0x211df4c: lea    rsi,[r15+0x10]
-    0x211df50: mov    rdi,r14
-    0x211df53: call   1f5fee0 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x211df58: add    rbx,0x28
-    0x211df5c: add    r15,0x28
-    0x211df60: mov    rdi,rbx
-    0x211df63: mov    rsi,r15
-    0x211df66: call   1e2a0f0 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x211df6b: pop    rbx
-    0x211df6c: pop    r14
-    0x211df6e: pop    r15
-    0x211df70: ret
-    0x211df71: mov    rbx,rax
-    0x211df74: mov    rdi,r14
-    0x211df77: call   1f6ae50 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x211df7c: mov    rdi,rbx
-    0x211df7f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211df30);
-}
+// Linux XP2 RVA 0x211df30
+GovernorAnalysis::GovernorAnalysis(const GameCore::AI::GovernorAnalysis &) = default;
 
 } // namespace GameCore::AI

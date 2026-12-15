@@ -1,4 +1,7 @@
 #include "GameCore/AI/GovernorPromotionAnalysis.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Player/Governors.hpp"
 
 namespace GameCore::AI {
 
@@ -38,95 +41,22 @@ AutoVariableString GovernorPromotionAnalysis::toString() const {
     xp2::unimplemented(0x2116210);
 }
 
-// XP2 pending 0x21168f0
-GovernorPromotionAnalysis::GovernorPromotionAnalysis() {
-    /* XP2 assembly
-    0x21168f0: push   r14
-    0x21168f2: push   rbx
-    0x21168f3: push   rax
-    0x21168f4: mov    rbx,rdi
-    0x21168f7: mov    QWORD PTR [rbx],0x0
-    0x21168fe: mov    DWORD PTR [rbx+0x8],0xffffffff
-    0x2116905: lea    r14,[rbx+0x10]
-    0x2116909: mov    rdi,r14
-    0x211690c: call   1e5f580 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::vector()@plt>
-    0x2116911: add    rbx,0x30
-    0x2116915: xor    esi,esi
-    0x2116917: mov    rdi,rbx
-    0x211691a: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x211691f: add    rsp,0x8
-    0x2116923: pop    rbx
-    0x2116924: pop    r14
-    0x2116926: ret
-    0x2116927: mov    rbx,rax
-    0x211692a: mov    rdi,r14
-    0x211692d: call   1e8b640 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::~vector()@plt>
-    0x2116932: mov    rdi,rbx
-    0x2116935: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x21168f0);
-}
+// Linux XP2 RVA 0x21168f0
+GovernorPromotionAnalysis::GovernorPromotionAnalysis() = default;
 
-// XP2 pending 0x2116940
+// Linux XP2 RVA 0x2116940
 void GovernorPromotionAnalysis::Initialize(GameCore::GovernorPromotionTypes promotion, const GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x2116940: push   rbp
-    0x2116941: push   r15
-    0x2116943: push   r14
-    0x2116945: push   r13
-    0x2116947: push   r12
-    0x2116949: push   rbx
-    0x211694a: push   rax
-    0x211694b: mov    rbp,rdx
-    0x211694e: mov    r14,rdi
-    0x2116951: mov    QWORD PTR [r14],rbp
-    0x2116954: mov    r15d,esi
-    0x2116957: mov    DWORD PTR [r14+0x8],r15d
-    0x211695b: add    r14,0x10
-    0x211695f: mov    rdi,r14
-    0x2116962: call   1e976a0 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::clear()@plt>
-    0x2116967: call   1f56560 <GameCore::Definitions::GetGovernorDefinitions()@plt>
-    0x211696c: mov    rbx,rax
-    0x211696f: mov    rdi,rbp
-    0x2116972: call   1e0edc0 <GameCore::Player::Governors::Get(GameCore::Player::IInstance const*)@plt>
-    0x2116977: mov    r12,rax
-    0x211697a: mov    rdi,rbx
-    0x211697d: call   1e22e40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::begin() const@plt>
-    0x2116982: mov    rbp,rax
-    0x2116985: mov    rdi,rbx
-    0x2116988: call   1e50360 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Governor>::end() const@plt>
-    0x211698d: mov    rbx,rax
-    0x2116990: cmp    rbp,rbx
-    0x2116993: je     21169df
-    0x2116995: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21169a0: mov    r13,QWORD PTR [rbp+0x0]
-    0x21169a4: mov    rdi,r13
-    0x21169a7: call   1f3e4f0 <GameCore::Definition::Governor::GetCollectionIndex() const@plt>
-    0x21169ac: mov    rdi,r12
-    0x21169af: mov    esi,eax
-    0x21169b1: mov    edx,r15d
-    0x21169b4: call   1f66e50 <GameCore::Player::Governors::CanEverEarnPromotion(GameCore::GovernorTypes, GameCore::GovernorPromotionTypes) const@plt>
-    0x21169b9: test   al,al
-    0x21169bb: je     21169d6
-    0x21169bd: mov    rdi,r13
-    0x21169c0: call   1f3e4f0 <GameCore::Definition::Governor::GetCollectionIndex() const@plt>
-    0x21169c5: mov    DWORD PTR [rsp+0x4],eax
-    0x21169c9: mov    rdi,r14
-    0x21169cc: lea    rsi,[rsp+0x4]
-    0x21169d1: call   1f84d80 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::push_back(GameCore::GovernorTypes&&)@plt>
-    0x21169d6: add    rbp,0x8
-    0x21169da: cmp    rbx,rbp
-    0x21169dd: jne    21169a0
-    0x21169df: add    rsp,0x8
-    0x21169e3: pop    rbx
-    0x21169e4: pop    r12
-    0x21169e6: pop    r13
-    0x21169e8: pop    r14
-    0x21169ea: pop    r15
-    0x21169ec: pop    rbp
-    0x21169ed: ret
-    */
-    xp2::unimplemented(0x2116940);
+    m_player = player;
+    m_promotion = promotion;
+    m_forGovernors.clear();
+    const auto& definitions = Definitions::GetGovernorDefinitions();
+    const auto* governors = Governors::Titles(*player);
+    if (!governors) return;
+    for (const auto& definition : definitions) {
+        const auto index = definition->GetCollectionIndex();
+        if (governors->CanEverEarnPromotion(int(index), int(promotion)))
+            m_forGovernors.push_back(GovernorTypes{int(index)});
+    }
 }
 
 // XP2 pending 0x21169f0
@@ -244,137 +174,19 @@ GameCore::FixedPoint GovernorPromotionAnalysis::Value() const {
     xp2::unimplemented(0x2119370);
 }
 
-// XP2 pending 0x211a090
-GameCore::AI::GovernorPromotionAnalysis & GovernorPromotionAnalysis::operator=(GameCore::AI::GovernorPromotionAnalysis &&) {
-    /* XP2 assembly
-    0x211a090: push   r14
-    0x211a092: push   rbx
-    0x211a093: push   rax
-    0x211a094: mov    rbx,rsi
-    0x211a097: mov    r14,rdi
-    0x211a09a: mov    eax,DWORD PTR [rbx+0x8]
-    0x211a09d: mov    DWORD PTR [r14+0x8],eax
-    0x211a0a1: mov    rax,QWORD PTR [rbx]
-    0x211a0a4: mov    QWORD PTR [r14],rax
-    0x211a0a7: lea    rdi,[r14+0x10]
-    0x211a0ab: lea    rsi,[rbx+0x10]
-    0x211a0af: call   1e9f650 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::operator=(eastl::vector<GameCore::GovernorTypes, eastl::allocator>&&)@plt>
-    0x211a0b4: lea    rdi,[r14+0x30]
-    0x211a0b8: add    rbx,0x30
-    0x211a0bc: mov    rsi,rbx
-    0x211a0bf: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x211a0c4: mov    rax,r14
-    0x211a0c7: add    rsp,0x8
-    0x211a0cb: pop    rbx
-    0x211a0cc: pop    r14
-    0x211a0ce: ret
-    */
-    xp2::unimplemented(0x211a090);
-}
+// Linux XP2 RVA 0x211a090
+GameCore::AI::GovernorPromotionAnalysis & GovernorPromotionAnalysis::operator=(GameCore::AI::GovernorPromotionAnalysis &&) = default;
 
-// XP2 pending 0x211a0d0
-GovernorPromotionAnalysis::~GovernorPromotionAnalysis() {
-    /* XP2 assembly
-    0x211a0d0: add    rdi,0x10
-    0x211a0d4: jmp    1e8b640 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::~vector()@plt>
-    */
-    xp2::unimplemented(0x211a0d0);
-}
+// Linux XP2 RVA 0x211a0d0
+GovernorPromotionAnalysis::~GovernorPromotionAnalysis() = default;
 
-// XP2 pending 0x211a520
-GovernorPromotionAnalysis::GovernorPromotionAnalysis(GameCore::AI::GovernorPromotionAnalysis &&) {
-    /* XP2 assembly
-    0x211a520: push   r15
-    0x211a522: push   r14
-    0x211a524: push   rbx
-    0x211a525: mov    r15,rsi
-    0x211a528: mov    rbx,rdi
-    0x211a52b: mov    eax,DWORD PTR [r15+0x8]
-    0x211a52f: mov    DWORD PTR [rbx+0x8],eax
-    0x211a532: mov    rax,QWORD PTR [r15]
-    0x211a535: mov    QWORD PTR [rbx],rax
-    0x211a538: lea    r14,[rbx+0x10]
-    0x211a53c: lea    rsi,[r15+0x10]
-    0x211a540: mov    rdi,r14
-    0x211a543: call   1e65780 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::vector(eastl::vector<GameCore::GovernorTypes, eastl::allocator>&&)@plt>
-    0x211a548: add    rbx,0x30
-    0x211a54c: add    r15,0x30
-    0x211a550: mov    rdi,rbx
-    0x211a553: mov    rsi,r15
-    0x211a556: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x211a55b: pop    rbx
-    0x211a55c: pop    r14
-    0x211a55e: pop    r15
-    0x211a560: ret
-    0x211a561: mov    rbx,rax
-    0x211a564: mov    rdi,r14
-    0x211a567: call   1e8b640 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::~vector()@plt>
-    0x211a56c: mov    rdi,rbx
-    0x211a56f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211a520);
-}
+// Linux XP2 RVA 0x211a520
+GovernorPromotionAnalysis::GovernorPromotionAnalysis(GameCore::AI::GovernorPromotionAnalysis &&) = default;
 
-// XP2 pending 0x211a690
-GameCore::AI::GovernorPromotionAnalysis & GovernorPromotionAnalysis::operator=(const GameCore::AI::GovernorPromotionAnalysis &) {
-    /* XP2 assembly
-    0x211a690: push   r14
-    0x211a692: push   rbx
-    0x211a693: push   rax
-    0x211a694: mov    rbx,rsi
-    0x211a697: mov    r14,rdi
-    0x211a69a: mov    eax,DWORD PTR [rbx+0x8]
-    0x211a69d: mov    DWORD PTR [r14+0x8],eax
-    0x211a6a1: mov    rax,QWORD PTR [rbx]
-    0x211a6a4: mov    QWORD PTR [r14],rax
-    0x211a6a7: lea    rdi,[r14+0x10]
-    0x211a6ab: lea    rsi,[rbx+0x10]
-    0x211a6af: call   1e4adf0 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::operator=(eastl::vector<GameCore::GovernorTypes, eastl::allocator> const&)@plt>
-    0x211a6b4: lea    rdi,[r14+0x30]
-    0x211a6b8: add    rbx,0x30
-    0x211a6bc: mov    rsi,rbx
-    0x211a6bf: call   1e2efc0 <FixedPointT<8u>::operator=(FixedPointT<8u> const&)@plt>
-    0x211a6c4: mov    rax,r14
-    0x211a6c7: add    rsp,0x8
-    0x211a6cb: pop    rbx
-    0x211a6cc: pop    r14
-    0x211a6ce: ret
-    */
-    xp2::unimplemented(0x211a690);
-}
+// Linux XP2 RVA 0x211a690
+GameCore::AI::GovernorPromotionAnalysis & GovernorPromotionAnalysis::operator=(const GameCore::AI::GovernorPromotionAnalysis &) = default;
 
-// XP2 pending 0x211a6d0
-GovernorPromotionAnalysis::GovernorPromotionAnalysis(const GameCore::AI::GovernorPromotionAnalysis &) {
-    /* XP2 assembly
-    0x211a6d0: push   r15
-    0x211a6d2: push   r14
-    0x211a6d4: push   rbx
-    0x211a6d5: mov    r15,rsi
-    0x211a6d8: mov    rbx,rdi
-    0x211a6db: mov    eax,DWORD PTR [r15+0x8]
-    0x211a6df: mov    DWORD PTR [rbx+0x8],eax
-    0x211a6e2: mov    rax,QWORD PTR [r15]
-    0x211a6e5: mov    QWORD PTR [rbx],rax
-    0x211a6e8: lea    r14,[rbx+0x10]
-    0x211a6ec: lea    rsi,[r15+0x10]
-    0x211a6f0: mov    rdi,r14
-    0x211a6f3: call   1e418b0 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::vector(eastl::vector<GameCore::GovernorTypes, eastl::allocator> const&)@plt>
-    0x211a6f8: add    rbx,0x30
-    0x211a6fc: add    r15,0x30
-    0x211a700: mov    rdi,rbx
-    0x211a703: mov    rsi,r15
-    0x211a706: call   1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    0x211a70b: pop    rbx
-    0x211a70c: pop    r14
-    0x211a70e: pop    r15
-    0x211a710: ret
-    0x211a711: mov    rbx,rax
-    0x211a714: mov    rdi,r14
-    0x211a717: call   1e8b640 <eastl::vector<GameCore::GovernorTypes, eastl::allocator>::~vector()@plt>
-    0x211a71c: mov    rdi,rbx
-    0x211a71f: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x211a6d0);
-}
+// Linux XP2 RVA 0x211a6d0
+GovernorPromotionAnalysis::GovernorPromotionAnalysis(const GameCore::AI::GovernorPromotionAnalysis &) = default;
 
 } // namespace GameCore::AI

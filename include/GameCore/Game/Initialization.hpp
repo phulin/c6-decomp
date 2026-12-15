@@ -5,6 +5,7 @@
 #include "XP2/Types.hpp"
 #include "Types/Vector.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
+#include "GameCore/AI/PlayerComponent.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include <memory>
@@ -656,6 +657,8 @@ struct Instance : Simulation::Initialization::StartingValues {
     // When no activation roster exists yet, the host may attach upkeep directly.
     Simulation::PlayerUpkeep* upkeep = nullptr;
     std::unique_ptr<GameCore::Player::Signals> player_signals{};
+    // Owned only outside the registered XP2 player AI array. Release before signals.
+    std::unique_ptr<GameCore::AI::PlayerComponent> owned_governors_ai{};
     GameCore::AI::Control::Manager* ai_control = nullptr;
     GameCore::AI::Planning::Manager* unit_planning = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;

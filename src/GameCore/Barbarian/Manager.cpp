@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
+#include "GameCore/AI/Governors.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -515,8 +516,13 @@ void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
                 }
             }, listener);
         }
-        if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
+        if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals) {
+            // InitializePostLoad caches Governors after GrandStrategic and before Research
+            // at 0x201dfe8. Resolve the live slot here so component replacement is safe.
+            if (auto* governors = Governors::Find(*owner); governors && governors->boundTo(*owner))
+                governors->DoTurnActivate(ControlPriority{priority}, first);
             owner->GetSignals().turn_activate.Emit(priority, first);
+        }
     }
     priority = 4;
     step(Step::report);

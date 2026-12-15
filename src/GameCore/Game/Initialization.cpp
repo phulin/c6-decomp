@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/AI/Governors.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Functions.hpp"
@@ -1284,7 +1285,8 @@ void Initializer::InitializePlayer(Id id) {
     effects.Run(Step::player_ai, id);
     auto& player = players[id];
     if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
-        player.culture_ai || player.research_ai || player.behavior_trees || player.GetCityManager())
+        player.culture_ai || player.research_ai || player.behavior_trees || player.GetCityManager() ||
+        GameCore::AI::Governors::Find(player))
         player.InitializeAiSystems();
     players[id].InitializeCivilization();
     if (config.world_builder) return;
@@ -3425,6 +3427,8 @@ void Instance::InitializeAiSystems() {
     }
     if (GetCityManager() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())
         GetEconomicAI().Initialize(this);
+    // 0x2b30d62 accesses the AI component after Economic, before GrandStrategic.
+    if (game) AI::Governors::Attach(*this);
     if (unitAI && m_pkHomelandAI) GetHomelandAI().Initialize(this);
     if (military_ai) GetMilitaryAI().Initialize(this);
     if (research_ai && game) {

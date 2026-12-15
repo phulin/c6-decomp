@@ -738,9 +738,9 @@ void diplomaticValues() {
           f.game.GetSignals().peace_declared.Empty() && f.game.GetSignals().player_denounced.Empty() &&
           f.game.GetSignals().denounce_ended.Empty() && f.game.GetSignals().player_revived.Empty() &&
           owner.GetSignals().changed_diplomatic_state.Empty() && owner.GetSignals().turn_activate.Empty() &&
-          !owner.GetSignals().start_new_turn.GetSubscriptionCount() &&
-          !owner.GetSignals().off_turn_processing.GetSubscriptionCount(),
-          "teardown releases signals, player and opponent states");
+          owner.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
+          owner.GetSignals().off_turn_processing.GetSubscriptionCount() == 1,
+          "roster teardown releases diplomacy while player Governors remain subscribed");
     {
         Roster roster{f.source};
         owner.InitializeAiSystems();
@@ -763,12 +763,12 @@ void diplomaticValues() {
         owner.ever_alive = false;
         Roster roster{f.source};
         owner.InitializeAiSystems();
-        check(!owner.GetSignals().off_turn_processing.GetSubscriptionCount(), "inactive Free Cities skip analysis");
+        check(owner.GetSignals().off_turn_processing.GetSubscriptionCount() == 1, "inactive Free Cities register Governors without diplomacy");
         owner.ever_alive = true;
         owner.InitializeAiSystems();
         owner.InitializeAiSystems();
-        check(owner.GetSignals().off_turn_processing.GetSubscriptionCount() == 1 &&
-              owner.GetSignals().start_new_turn.GetSubscriptionCount() == 1 &&
+        check(owner.GetSignals().off_turn_processing.GetSubscriptionCount() == 2 &&
+              owner.GetSignals().start_new_turn.GetSubscriptionCount() == 2 &&
               owner.GetSignals().start_new_turn.Dispatch(GameCore::AI::Control::ControlPriority{-1}) &&
               !ai.HasAnalyzedDiplomaticRelations(), "Free Cities subscribe once and request work on reset");
 

@@ -1830,7 +1830,7 @@ void cultureTurns() {
     auto& signals = player.GetSignals();
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
-    check(signals.off_turn_processing.GetSubscriptionCount() == 3 && scheduler.HasOutOfTurnProcessing() &&
+    check(signals.off_turn_processing.GetSubscriptionCount() == 4 && scheduler.HasOutOfTurnProcessing() &&
           !culture.HasAnalyzedCivicTree() && budget.incomeBreakdown()[1] == 7 && !science.HasAnalyzedTechTree(),
           "culture waits for production so the economic listener consumes the first inactive pass");
     production.CalculateBestUnits();
@@ -1974,7 +1974,7 @@ void cultureTurns() {
     science.Uninitialize();
     player.research_ai = nullptr;
     budget.Uninitialize();
-    check(!signals.off_turn_processing.GetSubscriptionCount(), "all three NPC listeners detach after the barrier");
+    check(signals.off_turn_processing.GetSubscriptionCount() == 1, "only the player Governor listener remains");
     production.Reset();
     civics.queue.clear();
     auto& slot = f.config.slots[0];
@@ -1984,7 +1984,7 @@ void cultureTurns() {
     scheduler.BeginTurn();
     scheduler.DoTurn(false, f.gameplay);
     check(scheduler.HasOutOfTurnProcessing() && !culture.HasAnalyzedCivicTree() &&
-          signals.off_turn_processing.GetSubscriptionCount() == 1, "barbarian acknowledges exactly one listener");
+          signals.off_turn_processing.GetSubscriptionCount() == 2, "barbarian culture acknowledges while Governors wait");
     scheduler.DoTurn(false, f.gameplay);
     check(!scheduler.HasOutOfTurnProcessing(), "barbarian second poll is idle");
     scheduler.DoTurnActivate(true, f.gameplay);
@@ -2152,7 +2152,7 @@ void treeJobs() {
     owner.InitializeAiSystems();
     auto& signals = owner.GetSignals();
     check(science.IsInitialized() && science.GetOwner() == GameCore::PlayerTypes{0} &&
-          scheduler.owner == &owner && budget.IsInitialized() && signals.off_turn_processing.GetSubscriptionCount() == 2 &&
+          scheduler.owner == &owner && budget.IsInitialized() && signals.off_turn_processing.GetSubscriptionCount() == 3 &&
           !science.HasAnalyzedTechTree() && science.HasTech(GameCore::TechTypes{3}) &&
           science.HasTechBoostFor(GameCore::TechTypes{2}), "research binds one owner and its live technology state");
     scheduler.BeginTurn();
@@ -2259,12 +2259,12 @@ void treeJobs() {
           "owned technology loses its unit duration after reevaluation");
     science.Uninitialize();
     science.Uninitialize();
-    check(signals.off_turn_processing.GetSubscriptionCount() == 1 && budget.IsInitialized(),
-          "research teardown preserves the economic listener");
+    check(signals.off_turn_processing.GetSubscriptionCount() == 2 && budget.IsInitialized(),
+          "research teardown preserves Economic and Governors");
     budget.Uninitialize();
     budget.bindSavings({0, 1, 0, 0}, GameCore::YieldTypes{2}, people);
-    check(!science.IsInitialized() && !signals.off_turn_processing.GetSubscriptionCount() &&
-          signals.received_new_contract.GetSubscriptionCount() == previousReceivers && signals.tech_added.Empty(),
+    check(!science.IsInitialized() && signals.off_turn_processing.GetSubscriptionCount() == 1 &&
+          signals.received_new_contract.GetSubscriptionCount() == previousReceivers + 1 && signals.tech_added.Empty(),
           "research teardown removes its own subscriptions once");
 
     f.config.slots[0].level = init::barbarian;

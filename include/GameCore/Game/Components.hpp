@@ -376,6 +376,7 @@ struct PlayerManager {
     std::vector<PlayerComponentEntry> entries;
     std::vector<AIPlayerComponentEntry> ai_entries;
     Hash bonuses_index = UINT32_MAX, governors_index = UINT32_MAX, congress_index = UINT32_MAX;
+    Hash ai_governors_index = 0; // XP2 registers this as the first player AI component.
     Hash allocated = 0; // Ordinary players only.
     Id RegisterComponent(const char*, Factory);
     Id RegisterAIComponent(const char*, Factory);
