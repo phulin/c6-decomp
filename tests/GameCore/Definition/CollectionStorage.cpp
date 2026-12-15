@@ -1,3 +1,4 @@
+#include "GameCore/Definition/TurnPhase.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Player/Influence.hpp"
