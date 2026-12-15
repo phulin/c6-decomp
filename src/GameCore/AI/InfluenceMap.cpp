@@ -7,6 +7,7 @@
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -43,6 +44,7 @@ void InfluenceMap::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
     m_influence.m_value.clear();
     if (m_player) m_unitDiedHandle.Unsubscribe();
+    deathEndpoint_.reset();
     m_player = nullptr;
     sites_ = nullptr;
     relations_ = nullptr;
@@ -53,67 +55,16 @@ void InfluenceMap::Uninitialize() {
 
 // Linux XP2 RVA 0x21410c0
 void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x21410c0: push   r15
-    0x21410c2: push   r14
-    0x21410c4: push   rbx
-    0x21410c5: sub    rsp,0x40
-    0x21410c9: mov    r14,rsi
-    0x21410cc: mov    rbx,rdi
-    0x21410cf: call   1f714a0 <GameCore::AI::InfluenceMap::Uninitialize()@plt>
-    0x21410d4: mov    rdi,r14
-    0x21410d7: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21410dc: mov    r15,rsp
-    0x21410df: xor    edx,edx
-    0x21410e1: mov    ecx,0x41
-    0x21410e6: mov    rdi,r15
-    0x21410e9: mov    esi,eax
-    0x21410eb: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x21410f0: mov    rdi,r15
-    0x21410f3: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x21410f8: mov    rdi,rbx
-    0x21410fb: mov    rsi,rax
-    0x21410fe: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x2141103: mov    QWORD PTR [rbx+0x98],r14
-    0x214110a: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x214110f: mov    rdi,rax
-    0x2141112: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x2141117: lea    r14,[rax+0x1470]
-    0x214111e: lea    r15,[rsp+0x10]
-    0x2141123: mov    rdi,r15
-    0x2141126: mov    rsi,rbx
-    0x2141129: call   2141190 <std::__1::function<void (GameCore::Unit::Instance*)>::function<GameCore::AI::InfluenceMap::Initialize(GameCore::Player::Instance*)::$_0, void>(GameCore::AI::InfluenceMap::Initialize(GameCore::Player::Instance*)::$_0)>
-    0x214112e: mov    rdi,rsp
-    0x2141131: mov    rsi,r14
-    0x2141134: mov    rdx,r15
-    0x2141137: call   1ea2e20 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*)>)@plt>
-    0x214113c: add    rbx,0xa0
-    0x2141143: mov    rsi,rsp
-    0x2141146: mov    rdi,rbx
-    0x2141149: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x214114e: mov    rdi,rsp
-    0x2141151: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2141156: lea    rdi,[rsp+0x10]
-    0x214115b: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x2141160: add    rsp,0x40
-    0x2141164: pop    rbx
-    0x2141165: pop    r14
-    0x2141167: pop    r15
-    0x2141169: ret
-    0x214116a: mov    rbx,rax
-    0x214116d: mov    rdi,rsp
-    0x2141170: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2141175: jmp    214117a
-    0x2141177: mov    rbx,rax
-    0x214117a: lea    rdi,[rsp+0x10]
-    0x214117f: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x2141184: mov    rdi,rbx
-    0x2141187: call   1f76d40 <_Unwind_Resume@plt>
-    */
     Uninitialize();
     m_syncArchive.SetID(Player::ComponentID{static_cast<short>(player->GetID()), 0x41, 0}.GetBits());
     m_player = player;
-    // The pending unit-death subscription refreshes active humans only (0x21425b0).
+    // Linux XP2 callback 0x21425b0. The destroyed unit need not belong to this player.
+    m_unitDiedHandle = player->game->GetSignals().unit_destroyed.SubscribeHandle([this](const Unit::Instance*) {
+        const int owner = m_player->GetID();
+        const auto& game = *m_player->game;
+        if (game.GetConfiguration(owner).IsHuman() && game.turn_state(owner).IsTurnActive())
+            UpdateInfluenceMap();
+    }, &deathEndpoint_);
 }
 
 void InfluenceMap::bindGeneration(Simulation::DistrictConstruction::World& sites,

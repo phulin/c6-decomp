@@ -6,6 +6,7 @@
 #include "Types/Vector.hpp"
 #include "FAutoVariable.hpp"
 #include "FixedPointT.hpp"
+#include <memory>
 #include <span>
 #include <vector>
 
@@ -76,6 +77,8 @@ private:
     const Map::IInstance* map_{};
     std::span<const Map::Plot::Instance> plots_{};
     const Game::Fallout::Manager* fallout_{};
+    // A game reset can replace the signal table before this map is detached.
+    std::shared_ptr<GameCore::Message::ISignal> deathEndpoint_;
 };
 
 } // namespace GameCore::AI

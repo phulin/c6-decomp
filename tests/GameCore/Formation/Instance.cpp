@@ -657,7 +657,17 @@ void influenceGeneration() {
     const auto* data = influence.front();
     f.plot.feature = -1;
     unit.operations.delayed_death = true;
-    check(influence.GetInfluence(near) == 29, "NPC influence held until the next update");
+    auto& destroyed = f.game.GetSignals().unit_destroyed;
+    check(!destroyed.Empty(), "influence listens for unit destruction");
+    f.game.turn_state(1).active = true;
+    destroyed.Emit(&unit);
+    check(influence.GetInfluence(near) == 29, "active NPC influence held until the next update");
+    const auto status = f.config.slots[1].status;
+    f.config.slots[1].status = 3;
+    f.game.turn_state(1).active = false;
+    destroyed.Emit(&unit);
+    check(influence.GetInfluence(near) == 29, "inactive human also waits for activation");
+    f.config.slots[1].status = status;
     roster.manager.DoTurnActivate(true);
     check(influence.front() == data && !influence.GetInfluence(near) && !influence.GetInfluence(here) &&
           locks.size() == 2, "reuse drops delayed death and removed feature without dispatch");
@@ -875,6 +885,15 @@ void influenceGeneration() {
     check(influence.GetInfluence(next) == 51 && !global.AreJobsRunning() &&
           f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
           "mixed air and formation jobs recover without consuming gameplay randomness");
+    f.config.slots[1].status = 3;
+    f.game.turn_state(1).active = true;
+    f.cities.DelayedDestroy(&other.unit);
+    check(other.unit.operations.IsDelayedDeath() && influence.GetInfluence(next) == 20 &&
+          !f.game.game_state_locks && !global.AreJobsRunning() &&
+          f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == calls,
+          "active human sees surviving formation influence on enemy death before removal");
+    f.game.turn_state(1).active = false;
+    f.config.slots[1].status = status;
     Globals::ms_pkParameters = previousParameters;
     rules.relations.war_types.front() = -1;
     influence.UpdateInfluenceMap();
@@ -882,7 +901,8 @@ void influenceGeneration() {
           "peace removes danger without gameplay RNG");
     unit.SetAiPlanner(nullptr);
     influence.Uninitialize();
-    check(!influence.NumCells() && !influence.generatesFor(observer), "detached generation");
+    check(!influence.NumCells() && !influence.generatesFor(observer) && destroyed.Empty(),
+          "detached generation releases unit destruction listener");
 }
 
 void moveUnitNode() {
