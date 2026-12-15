@@ -152,13 +152,20 @@ void freeCityPlacement() {
     auto& build = city->EditCityBuildAI();
     const auto slot = city->city_build_ai_id;
     build.CalculateYields();
-    check(build.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 256 &&
-          build.GetCityYield(GameCore::YieldTypes{1}).raw == 231,
-          "one worked Production receives the live one-amenity deficit");
+    // AcquirePlots visits the full first ring even at a zero starting count.
+    // DoFoundCity works the center without spending the population worker.
+    check(city->city.GetPopulation() == 1 && city->turn.culture.plots_acquired == 6 &&
+          city->citizens.GetPlotIndexWorkers(0) == 1 && city->citizens.GetPlotIndexWorkers(1) == 1 &&
+          !city->citizens.GetNumUnassignedCitizens() && city->yields->GetYieldFromTiles(1) == 512,
+          "the center and first ring each contribute one Production");
+    check(build.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 512 &&
+          build.GetCityYield(GameCore::YieldTypes{1}).raw == 461,
+          "two worked Production receive the live one-amenity deficit");
     city->ChangeAmenitiesFromStartingEra(1);
     roster.ActivateCity(city->GetID());
     build.CalculateYields();
-    check(city->yields->happiness == Happiness::Content && build.GetCityYield(GameCore::YieldTypes{1}).raw == 256 &&
+    check(city->yields->happiness == Happiness::Content && build.GetCityBaseYield(GameCore::YieldTypes{1}).raw == 512 &&
+          build.GetCityYield(GameCore::YieldTypes{1}).raw == 512 &&
           city->queue.IsEmpty(), "a fresh amenity changes activation and AI rates without a production order");
     world.Destroy(city, true);
     check(!roster.city_manager->Find(slot) && wonders.GetSubscriptionCount() == initial &&

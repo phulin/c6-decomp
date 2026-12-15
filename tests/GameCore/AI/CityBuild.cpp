@@ -5426,6 +5426,8 @@ void archivedOpeningProduction() {
         PlayerBuildingProduction buildings;
         buildings.build_buildings = {0};
         f.buildings.player = &buildings;
+        f.buildings.game = &f.cities;
+        f.buildings.city = &f.record;
         // Use the city's own rates instead of the detached fixture bonuses.
         f.manager.configure = {};
         f.record.plot_state.center = f.local.center;

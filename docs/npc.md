@@ -422,10 +422,11 @@ turn and completion of the order remain outside the check.
 
 The [Free Cities placement check](../tests/Simulation/Hotseat/Units.cpp)
 uses the recipient half of placement in a Hotseat session. The two
-human capitals stay with their original owners. The new city initially
-works one Production with a one-amenity deficit. Its AI reads 231 Q8.
-Adding one starting amenity and activating the city raises the rate to
-256 Q8. Removal releases its build slot and wonder subscription. This
+human capitals stay with their original owners. Placement annexes all six
+neighbors even with a zero starting count. The center and one assigned
+citizen each produce one Production. The one-amenity deficit reduces
+512 Q8 to 461 Q8. Adding one starting amenity and activating the city
+restores the full 512 Q8. Removal releases its build slot and wonder subscription. This
 case uses the simple center flag and no district roster for the new city.
 It covers neither a rebellion nor autonomous production by Free Cities.
 Hotseat still starts without a minor player.
