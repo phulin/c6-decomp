@@ -1,3 +1,7 @@
+#include "GameCore/AI/PlotAdjacentToDistrictRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToImprovementRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToWonderRequirement.hpp"
+#include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 
 #include "GameCore/AI/AdjustCityGrowthEffect.hpp"
@@ -3140,7 +3144,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_DISTRICT"), &cityDistrictYield);
     static AdjustCityPopulationYieldEffect cityPopulationYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_POPULATION"), &cityPopulationYield);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT"), nullptr);
+    static AdjustCityYieldPerTerrainClassEffect adjustCityYieldPerTerrainClass;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT"), &adjustCityYieldPerTerrainClass);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CIVIC_BOOST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TECHNOLOGY_BOOST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DIPLOMATIC_SCORE"), nullptr);
@@ -3445,18 +3450,21 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GIVEN_MOST_INFLUENCE_TOKENS"), &most);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GOLDEN_AGE"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_PANTHEON"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES"), nullptr);
+    static PlotAdjacentToDistrictRequirement plotAdjacentToDistrict;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES"), &plotAdjacentToDistrict);
     static PlotAdjacentToCoastRequirement plotAdjacentToCoast;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_COAST"), &plotAdjacentToCoast);
     static PlotAdjacentToLakeRequirement plotAdjacentToLake;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_LAKE"), &plotAdjacentToLake);
     static PlotAdjacentToFeatureRequirement adjacentFeature;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES"), &adjacentFeature);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES"), nullptr);
+    static PlotAdjacentToImprovementRequirement plotAdjacentToImprovement;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES"), &plotAdjacentToImprovement);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
     static PlotAdjacentToOwnerRequirement adjacentOwner;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_OWNER"), &adjacentOwner);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_WONDER"), nullptr);
+    static PlotAdjacentToWonderRequirement plotAdjacentToWonder;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_WONDER"), &plotAdjacentToWonder);
     static PlotAdjacentToRiverRequirement plotAdjacentToRiver;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_RIVER"), &plotAdjacentToRiver);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_DISTRICT_TAG_MATCHES"), nullptr);
@@ -3729,7 +3737,8 @@ static bool IsOwnerImprovement(const ModifierAnalyzer& analyzer) {
     if (!dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
     if (dynamic_cast<const MountainTunnelEffect*>(analyzer.EffectAnalyzer))
         return !analyzer.EffectAnalyzerData;
-    if (dynamic_cast<const AdjustCityFreePowerEffect*>(analyzer.EffectAnalyzer) ||
+    if (dynamic_cast<const AdjustCityYieldPerTerrainClassEffect*>(analyzer.EffectAnalyzer) ||
+        dynamic_cast<const AdjustCityFreePowerEffect*>(analyzer.EffectAnalyzer) ||
         dynamic_cast<const AdjustImprovementHousingEffect*>(analyzer.EffectAnalyzer))
         return analyzer.EffectAnalyzerData != nullptr;
     return !analyzer.EffectAnalyzerData && dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);

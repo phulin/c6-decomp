@@ -1,3 +1,8 @@
+#include "GameCore/AI/PlotAdjacentToDistrictRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToImprovementRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToWonderRequirement.hpp"
+#include "GameCore/AI/AdjustCityYieldPerTerrainClassEffect.hpp"
+#include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "CombatParticipants.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
@@ -8217,6 +8222,204 @@ void districtYieldModifiers() {
     rules.defs.catalog.game.map_instance = nullptr;
 }
 
+void adjacentImprovementBids() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    using GameCore::ImprovementTypes;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto single = "MODIFIER_SINGLE_PLOT_ADJUST_PLOT_YIELDS";
+    constexpr auto museum = "MODIFIER_SINGLE_CITY_ADJUST_YIELD_FOR_TERRAIN_CLASS_CITIES_IMPROVEMENT";
+    YieldModifierRules rules({
+        {"COLLECTION_SINGLE_PLOT_YIELDS", "EFFECT_ADJUST_PLOT_YIELD", single},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT", museum},
+    });
+    auto& defs = rules.defs;
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
+    defs.addWeight("PSEUDOYIELD_TOURISM", 2);
+    for (auto name : {"DISTRICT_HOLY_SITE", "DISTRICT_AQUEDUCT"})
+        defs.append(GetDistrictDefinitions(), [&](auto& row) { row.SetDistrictType(name); });
+    GameCore::Definition::Improvement_ValidBuildUnit valid;
+    valid.SetUnitReference(&defs.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_BUILDER"); }));
+    valid.SetIsConsumesCharge(true);
+    GameCore::Definition::Improvement_YieldChange food, production;
+    food.SetYieldReference(GetYieldDefinitions().At(0));
+    food.SetYieldChange(1);
+    production.SetYieldReference(GetYieldDefinitions().At(1));
+    production.SetYieldChange(1);
+    GameCore::Definition::Improvement_Tourism tourism;
+    tourism.SetTourismSource("TOURISMSOURCE_CULTURE");
+    tourism.SetScalingFactor(100);
+    auto& global = defs.catalog.global_ai;
+    auto& improvements = global.m_improvementModifiers;
+    improvements.reserve(6);
+    Fixture f;
+    MinorCityCenter city(f);
+    for (auto name : {"IMPROVEMENT_FARM", "IMPROVEMENT_PASTURE", "IMPROVEMENT_STEPWELL",
+                      "IMPROVEMENT_TERRACE_FARM", "IMPROVEMENT_SPHINX", "IMPROVEMENT_OPEN_AIR_MUSEUM"}) {
+        auto& row = defs.append(GetImprovementDefinitions(), [&](auto& def) { def.SetImprovementType(name); });
+        const auto index = row.GetCollectionIndex();
+        if (index < 4) {
+            row.SetHousing(index < 2 ? 1 : 2);
+            row.SetTilesRequired(2);
+            row.m_YieldChanges.push_back(index == 1 ? &production : &food);
+            if (index < 2) row.m_ValidBuildUnits.push_back(&valid);
+        } else {
+            row.m_TourismCollection.push_back(&tourism);
+        }
+        improvements.emplace_back();
+        f.defs.improvements.push_back({MakeHash(name)});
+    }
+    auto& system = rules.effects->GetRequirementSystem();
+    const auto bind = [&](int index, const char* id, const char* subject, const char* requirement,
+                          const char* key, const char* arg, bool inverse, const char* amount, const char* yield) {
+        auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(requirement));
+        if (key) leaf->arguments.emplace_back(key, arg);
+        leaf->inverse = inverse;
+        system.AddRequirementDefinition(leaf);
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::vector<std::string>{id}, subject, MakeHash("REQUIREMENTSET_TEST_ALL")));
+        check(rules.initialize(improvements[index].emplace_back(), id, single, amount, yield, subject),
+              "stock single-plot adjacency registration");
+    };
+    improvements[2].reserve(2);
+    bind(2, "STEPWELL_FARMADJACENCY_FOOD", "PLOT_ADJACENT_TO_FARM_REQUIREMENTS",
+         "REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES", "ImprovementType", "IMPROVEMENT_FARM", false, "1", "YIELD_FOOD");
+    bind(2, "STEPWELL_HOLYSITEADJACENCY_FAITH", "PLOT_ADJACENT_TO_HOLYSITE_REQUIREMENTS",
+         "REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES", "DistrictType", "DISTRICT_HOLY_SITE", false, "1", "YIELD_FAITH");
+    bind(3, "TERRACE_FARM_PRODUCTION_FRESH_WATER_NO_AQUEDUCT", "PLOT_IS_ADJACENT_TO_FRESH_WATER_NOT_AQUEDUCT",
+         "REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES", "DistrictType", "DISTRICT_AQUEDUCT", true, "1", "YIELD_PRODUCTION");
+    bind(4, "SPHINX_WONDERADJACENCY_FAITH", "PLOT_ADJACENT_TO_WONDER_REQUIREMENTS",
+         "REQUIREMENT_PLOT_ADJACENT_TO_WONDER", nullptr, nullptr, false, "2", "YIELD_FAITH");
+
+    auto& owner = f.game.players[0];
+    owner.roster = &f.roster;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{f.roster.grants, f.training, promotions};
+    f.roster.grants.unit_manager = &manager;
+    f.cities.players[0].Reserve(1);
+    f.record.growth.amenities.civics = 1;
+    f.record.growth.housing.coastal_land = true;
+    f.rates.effects[0].change = 9;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    ai.CalculateFoodCurve();
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    defs.catalog.game.map_instance = f.game.map_instance = &map;
+    f.cities.terrain_builder = &terrain;
+    const auto* site = map.BorrowPlot(f.map.GetPlotIndex(13, 8));
+    auto& tile = f.rules.plots.at(site->plot.index);
+    tile.owner = 0;
+    tile.city_id = first;
+    const int neighbor = f.map.GetAdjacentPlot(site->plot.location, 0)->index;
+    auto& live = f.rules.plots.at(neighbor);
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    PlotAdjacentToDistrictRequirement district;
+    PlotAdjacentToImprovementRequirement improvement;
+    PlotAdjacentToWonderRequirement wonder;
+    using Data = std::unique_ptr<const GameRequirementAnalysis::AnalysisData>;
+    const Data holy(district.InitializeData({{"DistrictType", "DISTRICT_HOLY_SITE"}, {"MinRange", "0"}}, {}));
+    const Data farm(improvement.InitializeData({{"ImprovementType", "IMPROVEMENT_FARM"}}, {}));
+    const Data unknown(district.InitializeData({{"DistrictType", "UNKNOWN"}}, {}));
+    check(holy && farm && unknown && !district.InitializeData({}, {}) && !improvement.InitializeData({}, {}) &&
+          !improvement.InitializeData({{"ImprovementType", "UNKNOWN"}}, {}) && !wonder.InitializeData({}, {}) &&
+          !district.MeetsRequirement(analysis, holy.get(), changes) &&
+          !improvement.MeetsRequirement(analysis, farm.get(), changes) &&
+          !wonder.MeetsRequirement(analysis, nullptr, changes), "adjacency argument and missing plot gates");
+    const Data holyCopy(district.clone(holy.get())), farmCopy(improvement.clone(farm.get()));
+    analysis.Plot = site;
+    auto matches = [&] {
+        return district.MeetsRequirement(analysis, holyCopy.get(), changes) &&
+               improvement.MeetsRequirement(analysis, farmCopy.get(), changes) &&
+               wonder.MeetsRequirement(analysis, nullptr, changes);
+    };
+    check(holyCopy != holy && farmCopy != farm && !district.MeetsRequirement(analysis, unknown.get(), changes) &&
+          !district.MeetsRequirement(analysis, nullptr, changes) &&
+          !improvement.MeetsRequirement(analysis, nullptr, changes), "independent copies and unknown district");
+    changes.emplace_back().PlotIndex = neighbor;
+    auto& proposal = changes.emplace_back();
+    proposal.PlotIndex = neighbor;
+    proposal.AddedWonder = GameCore::BuildingTypes{0};
+    proposal.AddedImprovement = ImprovementTypes{0};
+    proposal.AddedDistrict = GameCore::DistrictTypes{1};
+    const auto gross = [&](int type) {
+        return ValueManager::Value(ImprovementTypes{type}, {}, 2, 12, site, f.record, changes);
+    };
+    const auto housing = [&](int amount) {
+        return ValueManager::HousingModifierValue(ai, f.record.GetGrowth(), {}, 1, amount, 2, 12) / FixedPoint{2};
+    };
+    const auto basic = FixedPoint{20} + housing(1);
+    const auto unique = FixedPoint{20} + housing(2);
+    check(housing(1).raw > 0 && gross(0) == basic && gross(1) == basic &&
+          gross(2) == unique && gross(3) == unique + FixedPoint{5} && gross(4) == FixedPoint{10},
+          "Farm and Pasture use half the housing benefit, duplicate proposals ignored");
+    changes[0].PlotIndex = site->plot.index;
+    check(matches() && gross(2) == unique + FixedPoint{10} && gross(4) == FixedPoint{20},
+          "first neighbor proposal activates both Stepwell yields and Sphinx faith");
+    proposal.AddedDistrict = GameCore::DistrictTypes{2};
+    proposal.AddedImprovement = ImprovementTypes{1};
+    proposal.AddedWonder = GameCore::BuildingTypes{-1};
+    py::DistrictState existing{1, false, true};
+    live.district = &existing;
+    live.improvement = 0;
+    live.pillaged = true;
+    live.wonder = 0;
+    check(matches() && gross(3) == unique && gross(2) == unique + FixedPoint{10},
+          "live types remain visible alongside differing proposals, including pillaged and unfinished rows");
+    live.district = nullptr;
+    live.improvement = -1;
+    live.pillaged = false;
+    live.wonder = -1;
+    changes.clear();
+
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->type = MakeHash(museum);
+    definition->id = "OPEN_AIR_MUSEUM_CULTURE_FOR_TERRAIN_CLASS_CITIES";
+    definition->arguments = {{"Amount", "2"}, {"YieldType", "YIELD_CULTURE"}, {"ImprovementType", "IMPROVEMENT_OPEN_AIR_MUSEUM"}};
+    auto& mod = improvements[5].emplace_back();
+    check(global.GetEffectAnalyzer().InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(definition), mod),
+          "museum terrain class effect initialization");
+    const auto& effect = *mod.EffectAnalyzer;
+    check(!effect.InitializeData({{"Amount", "2"}, {"YieldType", "YIELD_CULTURE"}}) &&
+          !effect.Analyze(analysis, nullptr, changes) && effect.Analyze(analysis, mod.EffectAnalyzerData, changes) &&
+          !analysis.ExpectedBonusValue, "museum needs data and tolerates a missing player");
+    f.rules.cities.push_back(f.local);
+    f.defs.terrain_class_count = 3;
+    f.defs.terrains[0].classes = {0, 1, 1};
+    analysis.Player = &owner;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    analysis.DiscountRate = 2;
+    const auto discounted = ValueManager::DiscountIncomeStream(FixedPoint{4}, FixedPoint{2}, 12) -
+                            ValueManager::DiscountIncomeStream(FixedPoint{4}, FixedPoint{2}, 2);
+    check(effect.Analyze(analysis, mod.EffectAnalyzerData, changes) &&
+          analysis.ExpectedBonusValue == discounted.AsInt(), "terrain classes counted once before discounting");
+    tile.improvement = 5;
+    f.defs.improvements[5].changes = {{4, 2}};
+    f.record.EditCulture().ChangeImprovementTourismModifier(50);
+    check(gross(5) == FixedPoint{42}, "zero rate adds raw terrain count, ancient tourism receives half weight");
+    owner.era = 6;
+    check(gross(5) == FixedPoint{72}, "tourism era weight caps at one");
+
+    tile.improvement = 2;
+    const auto net = [&] { return ValueManager::NetValue(ImprovementTypes{0}, {}, 2, 12, site, f.record); };
+    const auto replacement = net();
+    check(replacement.raw != invalid_value && replacement == basic - unique -
+          ValueManager::DiscountFixedAmount(FixedPoint{10}, {}, 2), "city-state replacement subtracts acquired Stepwell");
+    tile.improvement = -1;
+    live.improvement = 2;
+    const auto neighborBid = net();
+    live.improvement = -1;
+    check(neighborBid == net() + FixedPoint{5} && !f.gameplay.calls,
+          "new Farm adds adjacent Stepwell food without mutating the map or drawing RNG");
+    defs.catalog.game.map_instance = f.game.map_instance = nullptr;
+    f.cities.terrain_builder = nullptr;
+}
+
 void powerPlotValuation() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -12138,6 +12341,7 @@ int main(int argc, char** argv) {
     cityOwnerEffects();
     cityYieldModifiers();
     districtYieldModifiers();
+    adjacentImprovementBids();
     powerPlotValuation();
     plotYieldRequirements();
     districtScoreModifiers();

@@ -8,24 +8,18 @@ namespace GameCore::AI {
 class PlotAdjacentToDistrictRequirement : public GameCore::AI::GameRequirementAnalysis {
 public:
     class AdjacentDistrictData;
-    // XP2 declaration 0x20ed790
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const;
-    // XP2 declaration 0x20ed8e0
+    DataPtr InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList& newArguments) const override;
     // DWARF: virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20ed9d0
+    bool MeetsRequirement(GameModifierAnalysis& analysis, DataPtr data, AiMapChanges& changes) const override;
     // DWARF: virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
-    virtual GameCore::AI::GameRequirementAnalysis::DataPtr clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const;
+    DataPtr clone(DataPtr data) const override;
 };
 
 class PlotAdjacentToDistrictRequirement::AdjacentDistrictData : public GameCore::AI::GameRequirementAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20f3170
     AdjacentDistrictData();
-    // XP2 declaration 0x20f38c0
-    virtual ~AdjacentDistrictData();
-private:
+    ~AdjacentDistrictData() override;
     GameCore::DistrictTypes m_district;  // 0x8
 };
 

@@ -1,9 +1,16 @@
 #include "GameCore/AI/PlotAdjacentToDistrictRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Simulation/PlotRequirements.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20ed790
-GameCore::AI::GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
+// Linux XP2 RVA 0x20ed790
+GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::InitializeData(const GameEffects::Arguments& arguments, const GameEffects::ArgumentList&) const {
     /* XP2 assembly
     0x20ed790: push   rbp
     0x20ed791: push   r15
@@ -94,122 +101,41 @@ GameCore::AI::GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement
     0x20ed8cd: mov    rdi,rbx
     0x20ed8d0: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20ed790);
+    const auto found = arguments.find("DistrictType");
+    if (found == arguments.end()) return nullptr;
+    auto data = std::make_unique<AdjacentDistrictData>();
+    for (const auto& row : Definitions::GetDistrictDefinitions()) {
+        if (found->second != row->GetDistrictType()) continue;
+        data->m_district = DistrictTypes(row->GetCollectionIndex());
+        return data.release();
+    }
+    // XP2 leaves the field unwritten on an unknown type. Fail closed.
+    data->m_district = DistrictTypes{-1};
+    return data.release();
 }
 
-// XP2 pending 0x20ed8e0
-bool PlotAdjacentToDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20ed8e0: push   r15
-    0x20ed8e2: push   r14
-    0x20ed8e4: push   r12
-    0x20ed8e6: push   rbx
-    0x20ed8e7: sub    rsp,0x78
-    0x20ed8eb: mov    r14,rcx
-    0x20ed8ee: mov    rbx,rdx
-    0x20ed8f1: mov    r15,rsi
-    0x20ed8f4: test   rbx,rbx
-    0x20ed8f7: je     20ed975
-    0x20ed8f9: mov    rax,QWORD PTR [r15+0x88]
-    0x20ed900: test   rax,rax
-    0x20ed903: je     20ed975
-    0x20ed905: call   1e77230 <GameCore::Context::Globals::GetMap()@plt>
-    0x20ed90a: mov    r12,rax
-    0x20ed90d: mov    eax,DWORD PTR [rbx+0x8]
-    0x20ed910: mov    BYTE PTR [rsp+0x27],0x0
-    0x20ed915: mov    rbx,QWORD PTR [r15+0x88]
-    0x20ed91c: lea    rcx,[rsp+0x27]
-    0x20ed921: mov    QWORD PTR [rsp+0x28],rcx
-    0x20ed926: mov    DWORD PTR [rsp+0x30],eax
-    0x20ed92a: mov    QWORD PTR [rsp+0x38],r14
-    0x20ed92f: mov    rax,QWORD PTR [rsp+0x38]
-    0x20ed934: mov    QWORD PTR [rsp+0x10],rax
-    0x20ed939: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x20ed93e: movups XMMWORD PTR [rsp],xmm0
-    0x20ed942: lea    r14,[rsp+0x40]
-    0x20ed947: mov    rdi,r14
-    0x20ed94a: call   20ed9a0 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::function<GameCore::AI::PlotAdjacentToDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis&, GameCore::AI::GameRequirementAnalysis::AnalysisData const*, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&) const::$_1, void>(GameCore::AI::PlotAdjacentToDistrictRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis&, GameCore::AI::GameRequirementAnalysis::AnalysisData const*, Types::Vector<GameCore::AI::AiMapChange, Types::LinearAlloc::Default<1u, 0u> >&) const::$_1)>
-    0x20ed94f: mov    edx,0x1
-    0x20ed954: mov    rdi,r12
-    0x20ed957: mov    rsi,rbx
-    0x20ed95a: mov    rcx,r14
-    0x20ed95d: call   1e8b0a0 <GameCore::Map::IInstance::IterateRing(GameCore::Map::Plot::Instance const*, unsigned int, std::__1::function<void (GameCore::Map::Plot::Instance const*)>) const@plt>
-    0x20ed962: lea    rdi,[rsp+0x40]
-    0x20ed967: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x20ed96c: cmp    BYTE PTR [rsp+0x27],0x0
-    0x20ed971: mov    al,0x1
-    0x20ed973: jne    20ed977
-    0x20ed975: xor    eax,eax
-    0x20ed977: add    rsp,0x78
-    0x20ed97b: pop    rbx
-    0x20ed97c: pop    r12
-    0x20ed97e: pop    r14
-    0x20ed980: pop    r15
-    0x20ed982: ret
-    0x20ed983: mov    rbx,rax
-    0x20ed986: lea    rdi,[rsp+0x40]
-    0x20ed98b: call   1f04790 <std::__1::function<void (GameCore::Map::Plot::Instance const*)>::~function()@plt>
-    0x20ed990: mov    rdi,rbx
-    0x20ed993: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20ed8e0);
+// Linux XP2 RVA 0x20ed8e0
+bool PlotAdjacentToDistrictRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr baseData, AiMapChanges& changes) const {
+    const auto* data = static_cast<const AdjacentDistrictData*>(baseData);
+    if (!data || data->m_district == DistrictTypes{-1}) return false;
+    return Simulation::PlotRequirements::Adjacent(analysis.Plot, changes,
+        [&](const auto& plot, const AiMapChange* proposal) {
+            return (proposal && proposal->AddedDistrict == data->m_district) ||
+                   plot.GetDistrictType() == int(data->m_district);
+        });
 }
 
-// XP2 pending 0x20ed9d0
-GameCore::AI::GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::clone(GameCore::AI::GameRequirementAnalysis::DataPtr data) const {
-    /* XP2 assembly
-    0x20ed9d0: push   r14
-    0x20ed9d2: push   rbx
-    0x20ed9d3: push   rax
-    0x20ed9d4: mov    r14,rsi
-    0x20ed9d7: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x20ed9dc: lea    rdx,[rip+0xd26db3]        # 2e14796 <std::__1::piecewise_construct+0x1>
-    0x20ed9e3: mov    edi,0x10
-    0x20ed9e8: mov    ecx,0xa9
-    0x20ed9ed: mov    r8d,0x33
-    0x20ed9f3: xor    r9d,r9d
-    0x20ed9f6: mov    esi,eax
-    0x20ed9f8: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x20ed9fd: mov    rbx,rax
-    0x20eda00: mov    rdi,rbx
-    0x20eda03: call   1ec9e80 <GameCore::AI::PlotAdjacentToDistrictRequirement::AdjacentDistrictData::AdjacentDistrictData()@plt>
-    0x20eda08: mov    eax,DWORD PTR [r14+0x8]
-    0x20eda0c: mov    DWORD PTR [rbx+0x8],eax
-    0x20eda0f: mov    rax,rbx
-    0x20eda12: add    rsp,0x8
-    0x20eda16: pop    rbx
-    0x20eda17: pop    r14
-    0x20eda19: ret
-    */
-    xp2::unimplemented(0x20ed9d0);
+// Linux XP2 RVA 0x20ed9d0
+GameRequirementAnalysis::DataPtr PlotAdjacentToDistrictRequirement::clone(DataPtr data) const {
+    auto copy = std::make_unique<AdjacentDistrictData>();
+    copy->m_district = static_cast<const AdjacentDistrictData*>(data)->m_district;
+    return copy.release();
 }
 
-// XP2 pending 0x20f3170
-PlotAdjacentToDistrictRequirement::AdjacentDistrictData::AdjacentDistrictData() {
-    /* XP2 assembly
-    0x20f3170: push   rbx
-    0x20f3171: mov    rbx,rdi
-    0x20f3174: call   1e48480 <GameCore::AI::GameRequirementAnalysis::AnalysisData::AnalysisData()@plt>
-    0x20f3179: mov    rax,QWORD PTR [rip+0x1a223b0]        # 3b15530 <vtable for GameCore::AI::PlotAdjacentToDistrictRequirement::AdjacentDistrictData+0xfff38>
-    0x20f3180: add    rax,0x10
-    0x20f3184: mov    QWORD PTR [rbx],rax
-    0x20f3187: pop    rbx
-    0x20f3188: ret
-    */
-    xp2::unimplemented(0x20f3170);
-}
+// Linux XP2 RVA 0x20f3170
+PlotAdjacentToDistrictRequirement::AdjacentDistrictData::AdjacentDistrictData() = default;
 
-// XP2 pending 0x20f38c0
-PlotAdjacentToDistrictRequirement::AdjacentDistrictData::~AdjacentDistrictData() {
-    /* XP2 assembly
-    0x20f38c0: push   rbx
-    0x20f38c1: mov    rbx,rdi
-    0x20f38c4: call   1e244e0 <GameCore::AI::GameRequirementAnalysis::AnalysisData::~AnalysisData()@plt>
-    0x20f38c9: mov    rdi,rbx
-    0x20f38cc: pop    rbx
-    0x20f38cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x20f38c0);
-}
+// Linux XP2 RVA 0x20f38c0
+PlotAdjacentToDistrictRequirement::AdjacentDistrictData::~AdjacentDistrictData() = default;
 
 } // namespace GameCore::AI

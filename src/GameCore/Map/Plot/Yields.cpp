@@ -23,6 +23,9 @@
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/AiMapChange.hpp"
 #include "GameCore/Definition/Improvement_ValidBuildUnit.hpp"
+#include "GameCore/City/Culture.hpp"
+#include "RecycledIDContainer.hpp"
+#include "GameCore/Definition/Improvement_Tourism.hpp"
 #include "GameCore/Definition/Improvement_YieldChange.hpp"
 #include "GameCore/Definition/Improvement_Adjacency.hpp"
 #include "GameCore/Definition/Adjacency_YieldChange.hpp"
@@ -6575,7 +6578,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     const auto& player = builder.game.grants.game.players.at(city.GetOwner());
     const auto* culture = player.GetCulture();
     if (!player.grand_strategic_ai || !culture || culture->IsImprovementCultureBombTrigger(index) ||
-        row->m_Housing > 0 || row->GetTourismCollection().GetCount() || row->GetYieldFromAppealReference() ||
+        row->GetYieldFromAppealReference() ||
         row->GetDefenseModifier() || row->GetGrantFortification() || row->FindProperty(0x7d27db83)) return invalid;
 
     const auto pseudo = defs.PseudoYieldIndex("PSEUDOYIELD_IMPROVEMENT");
@@ -6602,6 +6605,30 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
             income.raw = add(income.raw, NormalizeYields(FixedPointT<8>{amount}, YieldTypes{yield}, &player).raw);
         }
     }
+    if (row->GetTourismCollection().GetCount()) {
+        const int tourism = defs.PseudoYieldIndex("PSEUDOYIELD_TOURISM");
+        if (tourism == -1) return invalid;
+        // Tourism uses the live plot's owner and existing yield, even for a replacement bid.
+        const auto& tile = plot->tile();
+        if (tile.improvement != -1 && unsigned(tile.improvement) >= defs.improvements.size()) return invalid;
+        const Simulation::Tourism::Rules tourismRules{builder.game};
+        std::optional<Simulation::Tourism::City> owningCity;
+        if (auto owner = builder.game.players.find(tile.owner); owner != builder.game.players.end()) {
+            auto& cities = owner->second.cities;
+            if (auto* found = RecycledIDContainer<City::Instance>::Find(cities, tile.city_id))
+                owningCity.emplace(*found, tourismRules);
+        }
+        for (const auto* link : row->GetTourismCollection()) {
+            if (!link) return invalid;
+            const FixedPoint weight{1.0f - 0.1f * std::max(0, 5 - player.GetEra())};
+            const int source = Simulation::Tourism::NameToTourismSourceType(link->GetTourismSourceHash());
+            if (source == -1) return invalid;
+            const int amount = Simulation::Tourism::City::GetTourismFromImprovementOnPlot(
+                source, rules, plot->plot, link->GetScalingFactor(), owningCity ? &*owningCity : nullptr);
+            income += defs.NormalizePseudoYields(FixedPoint{amount}, PseudoYieldTypes{tourism},
+                                                 &player, PlayerTypes{-1}) * weight;
+        }
+    }
     for (const auto* unit : row->GetValidBuildUnits()) {
         if (!unit) return invalid;
         if (!unit->IsConsumesCharge()) {
@@ -6612,6 +6639,13 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     const auto end = DiscountIncomeStream(income, discountRate, endTurn);
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
     auto value = FixedPointT<8>::FromRaw(add(end.raw, multiply(start.raw, -1)));
+    const Simulation::ImprovementHousingRule housing{row->m_Housing, row->m_TilesRequired};
+    if (housing.GetHousing() > 0) {
+        if (!city.m_pCityBuildAI || housing.GetTilesRequired() <= 0) return invalid;
+        const auto benefit = HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(), discountRate,
+            city.city.GetPopulation(), housing.GetHousing(), startTurn, endTurn);
+        value += benefit / FixedPoint{housing.GetTilesRequired()};
+    }
     if (lists[index].size()) {
         GameModifierAnalysis analysis;
         analysis.StartTurn = startTurn;
