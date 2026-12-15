@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameCore/Player/CityID.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -589,7 +590,7 @@ Simulation::PlotCoord City::GetPlotLocation() const {
 // Linux XP2 RVA 0x23ea0d0
 Simulation::Modifiers::Events::ObjectInterface* District::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::CityInterface*>(this);
-    if (type == GameEffects::IDistrictInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::DistrictInterface*>(this);
+    if (type == GameEffects::IDistrictInterface::GetInterfaceTypeId()) return static_cast<IDistrictInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
     if (type == GameEffects::IPlotInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlotInterface*>(this);
     if (type == GameEffects::ITeamInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::TeamInterface*>(this);
@@ -1480,18 +1481,8 @@ bool City::operator<(const GameEffects::IModifierObject & rhs) const {
     ::xp2::unimplemented(0x23e9310);
 }
 
-// XP2 pending 0x23e9f80
-void District::Destruct() {
-    /* XP2 assembly
-    0x23e9f80: push   rbx
-    0x23e9f81: mov    rbx,rdi
-    0x23e9f84: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23e9f89: mov    rdi,rbx
-    0x23e9f8c: pop    rbx
-    0x23e9f8d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23e9f80);
-}
+// Linux XP2 RVA 0x23e9f80
+District::~District() = default;
 
 // XP2 pending 0x23ea030
 std::string District::GetTypeName() const {

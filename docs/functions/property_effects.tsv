@@ -4,8 +4,8 @@ rva	implementation	test	status	limits
 0x235d1d0	GameEffects::Effects::AssignCityProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Live city property map and archive.
 0x235d2a0	GameEffects::Effects::AssignCityProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Live city property map and archive.
 0x235d3b0	GameEffects::Effects::AssignDistrictProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Existing modifier definition and context supply arguments.
-0x235d5c0	GameEffects::Effects::AssignDistrictProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Live DistrictWork map shared with the stream. No district delta archive.
-0x235d690	GameEffects::Effects::AssignDistrictProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Live DistrictWork map shared with the stream. No district delta archive.
+0x235d5c0	GameEffects::Effects::AssignDistrictProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	DistrictReference edits the archived variant map shared with the stream.
+0x235d690	GameEffects::Effects::AssignDistrictProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	DistrictReference edits the archived variant map shared with the stream.
 0x235d7a0	GameEffects::Effects::AssignGameProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Existing modifier definition and context supply arguments.
 0x235d9b0	GameEffects::Effects::AssignGameProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Resolves the game owner directly. No game archive tracking.
 0x235da80	GameEffects::Effects::AssignGameProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Resolves the game owner directly. No game archive tracking.
@@ -15,7 +15,7 @@ rva	implementation	test	status	limits
 0x235dfa0	GameEffects::Effects::AssignUnitProperty::Initialize	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Existing modifier definition and context supply arguments.
 0x235e1b0	GameEffects::Effects::AssignUnitProperty::Apply	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Requires a live unit in the bound grant roster. No unit archive tracking.
 0x235e280	GameEffects::Effects::AssignUnitProperty::Remove	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	Requires a live unit in the bound grant roster. No unit archive tracking.
-0x2420e20	Simulation::DistrictWork::EditDynamicProperties	tests/GameEffects/Effects/Owner.cpp properties, tests/Serialization/DistrictStream.cpp	implemented	The live map is also used by DistrictStream. District delta archive tracking is absent.
+0x2420e20	GameCore::District::Instance::EditDynamicProperties	tests/GameEffects/Effects/Owner.cpp properties, tests/Serialization/DistrictStream.cpp	implemented	DistrictStream uses the same m_kProperties. Mutable access marks it dirty. Detached simulation rows retain independent properties.
 0x2433960	GameEffects::Effects::AssignCityProperty::~AssignCityProperty	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	C++ object lifetime and virtual deletion. No binary layout claim.
 0x2433990	GameEffects::Effects::AssignCityProperty::~AssignCityProperty	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	C++ object lifetime and virtual deletion. No binary layout claim.
 0x24339b0	GameEffects::Effects::AssignDistrictProperty::~AssignDistrictProperty	tests/GameEffects/Effects/Owner.cpp property_effects	implemented	C++ object lifetime and virtual deletion. No binary layout claim.
@@ -38,4 +38,4 @@ rva	implementation	test	status	limits
 0x2b52fa0	Simulation::CleanupOrders::World::GetDefaultProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Player manager view uses live players and supplied defaults. Both keyed section types use ordered storage.
 0x2b52fc0	Simulation::CleanupOrders::World::GetDefaultProperty	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Player manager view uses live players and supplied defaults. Both keyed section types use ordered storage.
 0x2b52fe0	Simulation::CleanupOrders::World::EditDefaultProperties	tests/GameCore/Player/CleanupOrders.cpp properties	implemented	Player manager view uses live players and supplied defaults. Both keyed section types use ordered storage.
-0x2cac010	Simulation::DistrictWork::GetDynamicProperties	tests/GameEffects/Effects/Owner.cpp properties, tests/Serialization/DistrictStream.cpp	implemented	The live map is also used by DistrictStream. District delta archive tracking is absent.
+0x2cac010	GameCore::District::Instance::GetDynamicProperties	tests/GameEffects/Effects/Owner.cpp properties, tests/Serialization/DistrictStream.cpp	implemented	DistrictStream uses the same m_kProperties. Mutable access marks it dirty. Detached simulation rows retain independent properties.

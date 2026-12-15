@@ -45,10 +45,12 @@ struct ICombatResultsInterface {
     static void Construct();
 };
 
-struct IDistrictInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fcb0
-    static void Construct();
+struct IDistrictInterface : IModifierObjectInterface {
+    IDistrictInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::District::Instance* EditDistrict() = 0;
+    virtual const GameCore::District::Instance* GetDistrict() const = 0;
+    virtual GameCore::Player::ComponentID GetDistrictComponentId() const = 0;
 };
 
 struct IEmergencyInterface {

@@ -37,7 +37,6 @@ public:
 
 template<> ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>();
 
-// XP2 declaration 0x241ee70
 template<> IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInterface>();
 
 template<> IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface>();
@@ -92,7 +91,6 @@ template<> IGameInterface* IModifierObject::QueryInterface<IGameInterface>();
 // XP2 declaration 0x2423440
 template<> IBeliefInterface* IModifierObject::QueryInterface<IBeliefInterface>();
 
-// XP2 declaration 0x2423a20
 template<> IDistrictInterface* IModifierObject::QueryInterface<IDistrictInterface>();
 
 // XP2 declaration 0x2424fb0

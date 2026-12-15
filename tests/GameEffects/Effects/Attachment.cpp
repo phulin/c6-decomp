@@ -544,7 +544,6 @@ int main() {
 
 // XP2 test 0x246b030 BeliefEffect::BeliefEffect
 
-// XP2 test 0x2480e50 DistrictEffect::DistrictEffect
 
 // XP2 test 0x243fdf0 DoNothing::DoNothing
 

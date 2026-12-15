@@ -11,3 +11,9 @@ rva	implementation	test	status	limits
 0x23adf50	GameEffects::Effects::GovernorEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23af6c0	GameEffects::Effects::TradeRouteEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23af700	GameEffects::Effects::TradeRouteEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x2480e50	GameEffects::Effects::DistrictEffect::DistrictEffect	tests/GameEffects/Effects/Owner.cpp main, tools/effect_lifetimes.py	implemented	DWARF size 8, BaseEffect constructor and DistrictEffect vptr. Slots 0x68 and 0x70 dispatch to DistrictReference.
+0x242fcb0	GameEffects::IDistrictInterface::IDistrictInterface	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	DWARF size 8. Interface vptr followed by EditDistrict, GetDistrict and GetDistrictComponentId slots.
+0x241ee70	GameEffects::IModifierObject::TryQueryInterface<GameEffects::IDistrictInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	District GUID via slot 0x18 without reporting.
+0x2423a20	GameEffects::IModifierObject::QueryInterface<GameEffects::IDistrictInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries, tools/amount_registration.py	implemented	District GUID via slot 0x18 with unsupported interface reporting.
+0x242ec10	GameEffects::MakeDistrictReference	tests/GameEffects/Effects/Owner.cpp main	implemented	Borrowed pointer identity.
+0x23e9f80	GameEffects::Objects::District::~District	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	C++ deletion through the modifier object. The district remains owned by its placement.

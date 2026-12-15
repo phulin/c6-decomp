@@ -75,7 +75,7 @@ void component_streams() {
     f.read(district, words({2, 0, 77, 7, hash}));
     check(player == f.objects.MakeObject(&f.game.players[0], 3, hash) &&
           unit == f.objects.MakeObject(&f.unit, 5, hash) &&
-          district == f.objects.MakeObject(&f.district, 7, hash), "component identity and subvalues");
+          district == f.objects.MakeObject(f.district.native, 7, hash), "component identity and subvalues");
     f.write(player, words({2, 0, 3, hash}));
     f.write(unit, words({2, 0, 42, 5, hash}));
     f.write(district, words({2, 0, 77, 7, hash}));

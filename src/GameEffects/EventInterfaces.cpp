@@ -36,7 +36,7 @@ Simulation::Modifiers::ObjectTypeId ICombatResultsInterface::GetInterfaceTypeId(
 }
 
 // Linux XP2 RVA 0x24569e0
-Simulation::Modifiers::ObjectTypeId IDistrictInterface::GetInterfaceTypeId() {
+ModifierObjectInterfaceTypeId IDistrictInterface::GetInterfaceTypeId() {
     return std::bit_cast<Simulation::Modifiers::ObjectTypeId>(std::array{0x461ea2693572089eULL, 0x4b04cdf63e801bbdULL});
 }
 
@@ -131,16 +131,8 @@ void ICombatResultsInterface::Construct() {
     ::xp2::unimplemented(0x2424a70);
 }
 
-// XP2 pending 0x242fcb0
-void IDistrictInterface::Construct() {
-    /* XP2 assembly
-    0x242fcb0: mov    rax,QWORD PTR [rip+0x16da239]        # 3b09ef0 <vtable for GameEffects::IDistrictInterface+0x99330>
-    0x242fcb7: add    rax,0x10
-    0x242fcbb: mov    QWORD PTR [rdi],rax
-    0x242fcbe: ret
-    */
-    ::xp2::unimplemented(0x242fcb0);
-}
+// Linux XP2 RVA 0x242fcb0
+IDistrictInterface::IDistrictInterface() = default;
 
 // XP2 pending 0x242fd10
 void IEmergencyInterface::Construct() {

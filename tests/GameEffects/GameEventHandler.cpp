@@ -188,7 +188,7 @@ void unit_events() {
 void buildings() {
     EventFixture f;
     auto& e = f.events;
-    auto building = f.objects.MakeBuilding(&f.district, 0);
+    auto building = f.objects.MakeBuilding(f.district.native, 0);
     Id notices = 0;
     building->GetOnDestroyed().Subscribe([&](const Object&) { ++notices; });
     e.OnBuildingConstructed_AttachGameEffects(&f.city, 0, 77, true);
@@ -202,7 +202,7 @@ void buildings() {
     e.OnBuildingConstructed_AttachGameEffects(&f.city, 0, -1, false);
     check(f.count(building) == 1 && f.applications == "ACAA", "reconstruction skips run-once");
     f.plot_events.district_constructed.Emit(f.district);
-    auto district = f.objects.MakeObject(&f.district);
+    auto district = f.objects.MakeObject(f.district.native);
     check(f.count(district) == 1, "district constructed");
     f.plot_events.district_pillaged.Emit(f.district);
     check(!f.count(district) && f.count(building) == 1, "district pillage clears only direct modifiers");

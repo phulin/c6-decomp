@@ -35,6 +35,8 @@
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
 #include "GameEffects/Effects/AdjustHealCharges.hpp"
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
+#include "GameEffects/Effects/AdjustDistrictProperty.hpp"
+#include "GameEffects/Effects/AssignDistrictProperty.hpp"
 #include "GameEffects/Effects/AdjustUnitProperty.hpp"
 #include "GameEffects/Effects/AssignUnitProperty.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
@@ -70,6 +72,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityRangedStrike>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionExtraPromotions>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitySpyBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustDistrictProperty>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustEmbarkedUnitMovement>(registry, game);
@@ -128,6 +131,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdoptAllyFoundedReligions>(registry, game);
+    RegisterEffect<GameEffects::Effects::AssignDistrictProperty>(registry, game);
     RegisterEffect<GameEffects::Effects::AssignUnitProperty>(registry, game);
     if (game.diplomacy()) {
         RegisterEffect<GameEffects::Effects::DiplomacyArchaeology>(registry, game);

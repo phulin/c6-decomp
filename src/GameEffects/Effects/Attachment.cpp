@@ -4,7 +4,6 @@
 #include "GameEffects/Effects/AttachUnitModifier.hpp"
 #include "GameEffects/Effects/AssignCityProperty.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
-#include "GameEffects/Effects/AssignDistrictProperty.hpp"
 #include "GameEffects/Effects/AttachModifierToAdjacentPlotUnits.hpp"
 #include "GameEffects/Effects/AttachModifierPlotUnitsEffect.hpp"
 #include "GameEffects/TypeInfo.hpp"
@@ -153,8 +152,6 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
         return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AdjustCityIgnoreStrategicResourceRequirements>(); });
     else if (name == GameEffects::Effects::AssignCityProperty::GetTypeName())
         return MakeEffectFactory(type, [] { return std::make_shared<GameEffects::Effects::AssignCityProperty>(); });
-    else if (name == GameEffects::Effects::AssignDistrictProperty::GetTypeName())
-        make = [] { return std::make_shared<GameEffects::Effects::AssignDistrictProperty>(); };
     else return {};
     return MakeEffectFactory(type, std::move(make));
 }
@@ -198,21 +195,21 @@ bool BeliefEffect::Remove(const Simulation::Modifiers::Object& object) {
 bool BeliefEffect::Remove(Reference) { return false; }
 
 // Linux XP2 RVA 0x2369460
-bool DistrictEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::DistrictInterface*>(object.get());
-    auto* target = owner ? owner->EditDistrict() : nullptr;
-    return target && Apply(*target);
+bool DistrictEffect::Apply(const ModifierObjectReference& object, int) {
+    auto* subject = object ? object->QueryInterface<IDistrictInterface>() : nullptr;
+    auto* district = subject ? subject->EditDistrict() : nullptr;
+    return district && Apply(district);
 }
 
 // Linux XP2 RVA 0x23694a0
-bool DistrictEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<Simulation::Modifiers::Events::DistrictInterface*>(object.get());
-    auto* target = owner ? owner->EditDistrict() : nullptr;
-    return target && Remove(*target);
+bool DistrictEffect::Remove(const ModifierObjectReference& object, int) {
+    auto* subject = object ? object->QueryInterface<IDistrictInterface>() : nullptr;
+    auto* district = subject ? subject->EditDistrict() : nullptr;
+    return district && Remove(district);
 }
 
 // Linux XP2 RVA 0x23694e0
-bool DistrictEffect::Remove(Simulation::DistrictWork&) { return false; }
+bool DistrictEffect::Remove(DistrictReference) { return false; }
 
 // Linux XP2 RVA 0x23adf10
 bool GovernorEffect::Apply(const Simulation::Modifiers::Object& object) {
@@ -675,20 +672,8 @@ void BeliefEffect::Construct() {
 // Linux XP2 RVA 0x2468510
 CityEffect::CityEffect() = default;
 
-// XP2 pending 0x2480e50
-void DistrictEffect::Construct() {
-    /* XP2 assembly
-    0x2480e50: push   rbx
-    0x2480e51: mov    rbx,rdi
-    0x2480e54: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2480e59: mov    rax,QWORD PTR [rip+0x1689110]        # 3b09f70 <vtable for GameEffects::Effects::DistrictEffect+0xc2818>
-    0x2480e60: add    rax,0x10
-    0x2480e64: mov    QWORD PTR [rbx],rax
-    0x2480e67: pop    rbx
-    0x2480e68: ret
-    */
-    ::xp2::unimplemented(0x2480e50);
-}
+// Linux XP2 RVA 0x2480e50
+DistrictEffect::DistrictEffect() = default;
 
 // Linux XP2 RVA 0x2327d80
 void DoNothing::GetTypeInfo(GameEffects::TypeInfo&) {}

@@ -1,5 +1,6 @@
 #include "GameEffects/Effects/Tourism.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/City/Districts.hpp"
 
 #include "GameCore/Unit/RockBand.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -111,12 +112,15 @@ void green_energy_effect() {
           "missing Amount defaults to zero");
 
     f.definition->arguments = {{"Amount", "150.75"}};
-    PlotYield::DistrictState state{1, true};
-    DistrictWork district{state, f.p->index};
+    DistrictConstruction::Placed placement{f.yields, *f.p, 0};
+    auto& district = placement.work;
+    district.SetType(1);
+    district.SetLocation(f.yields.map, f.p->location.x, f.p->location.y);
+    district.state.complete = true;
     district.id = 77;
     district.city_id = f.city.GetID();
     Modifiers::Events::Objects objects{f.cities, f.yields, [&](GameCore::Player::ComponentID key) {
-        return key == district.GetComponentID(f.yields) ? &district : nullptr;
+        return key == district.GetComponentID(f.yields) ? district.native : nullptr;
     }};
     const auto city = objects.MakeObject(&f.city);
     const auto wrong = std::make_shared<GameEffects::Objects::ModifierObject>(5);
@@ -127,7 +131,7 @@ void green_energy_effect() {
           "missing city interface and unavailable owner reject without changes");
     f.processor.players[0].valid = true;
     f.game.players[0].id = 0;
-    const auto subject = objects.MakeObject(&district);
+    const auto subject = objects.MakeObject(district.native);
     check(base.Apply(city, 0) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
           !base.CityEffect::Remove(&f.city) && culture.GetTourismFromGreenEnergyModifier() == 150 &&
           base.Remove(city, 0) && !culture.GetTourismFromGreenEnergyModifier(),

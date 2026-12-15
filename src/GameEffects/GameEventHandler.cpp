@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 
 #include "GameEffects/Requirements/Plot.hpp"
@@ -10,7 +11,8 @@ namespace {
 const District* Location(const City& city, Id building) {
     const auto* districts = city.GetDistricts().production;
     const auto plot = city.buildings.GetBuildingLocation(building);
-    return districts ? districts->GetDistrictAt(plot) : nullptr;
+    const auto* row = districts ? districts->GetDistrictAt(plot) : nullptr;
+    return row ? row->native : nullptr;
 }
 
 template<class Make>
@@ -199,12 +201,12 @@ void GameplayEvents::OnProjectCompleted_AttachGameEffects(const City* city, Id t
 
 // Linux XP2 RVA 0x23e2080
 void GameplayEvents::OnDistrictConstructed_AttachGameEffects(const District& district, bool) {
-    Attach(*this, Source::district, district.state.type, [&] { return objects.MakeObject(&district); });
+    Attach(*this, Source::district, district.GetType(), [&] { return objects.MakeObject(&district); });
 }
 
 // Linux XP2 RVA 0x23e27d0
 void GameplayEvents::OnDistrictRepaired_AttachGameEffects(const District& district) {
-    Attach(*this, Source::district, district.state.type, [&] { return objects.MakeObject(&district); });
+    Attach(*this, Source::district, district.GetType(), [&] { return objects.MakeObject(&district); });
 }
 
 // Linux XP2 RVA 0x23e25e0
@@ -287,17 +289,17 @@ void GameplayEvents::BindPlots(Requirements::PlotConditions& plots) {
     Listen(plots.repaired.Subscribe([this](const GameCore::Map::IInstance::Plot* plot, Id type) {
         OnImprovementRepaired_AttachGameEffects(plot, type);
     }));
-    Listen(plots.district_constructed.Subscribe([this](const District& d) {
-        OnDistrictConstructed_AttachGameEffects(d, true);
+    Listen(plots.district_constructed.Subscribe([this](const DistrictWork& d) {
+        if (d.native) OnDistrictConstructed_AttachGameEffects(*d.native, true);
     }));
-    Listen(plots.district_destroyed.Subscribe([this](const District& d) {
-        OnDistrictDestroyed_DetachGameEffects(&d);
+    Listen(plots.district_destroyed.Subscribe([this](const DistrictWork& d) {
+        OnDistrictDestroyed_DetachGameEffects(d.native);
     }));
-    Listen(plots.district_pillaged.Subscribe([this](const District& d) {
-        OnDistrictPillaged_DetachGameEffects(&d);
+    Listen(plots.district_pillaged.Subscribe([this](const DistrictWork& d) {
+        OnDistrictPillaged_DetachGameEffects(d.native);
     }));
-    Listen(plots.district_repaired.Subscribe([this](const District& d) {
-        OnDistrictRepaired_AttachGameEffects(d);
+    Listen(plots.district_repaired.Subscribe([this](const DistrictWork& d) {
+        if (d.native) OnDistrictRepaired_AttachGameEffects(*d.native);
     }));
 }
 

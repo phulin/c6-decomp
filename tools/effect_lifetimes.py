@@ -167,21 +167,28 @@ def verify_native(native, records):
                 base = NS + "PlayerEffect"
             require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and
                     layout["size"] == offset + 24 and members == fields, name)
-        if name == "UnitEffect":
+        dispatch = {
+            "UnitEffect": ("0x2424860", "0x2371be0", "0x2371c20", "0x2371c60", 0x3b16490),
+            "DistrictEffect": ("0x2480e50", "0x2369460", "0x23694a0", "0x23694e0", 0x3b09f70),
+        }
+        if name in dispatch:
+            ctor, apply, remove, fallback, vtable = dispatch[name]
+            interface = "I" + name.removesuffix("Effect") + "Interface"
             table = tables[name]
-            constructor = native.body("0x2424860")
+            constructor = native.body(ctor)
             require(layout["size"] == 8 and layout["bases"][0]["name"] == NS + BASE and
-                    table["0x28"] == "0x2371be0" and table["0x30"] == "0x2371c20" and
-                    table["0x68"] == "__cxa_pure_virtual" and table["0x70"] == "0x2371c60" and
+                    table["0x28"] == apply and table["0x30"] == remove and
+                    table["0x68"] == "__cxa_pure_virtual" and table["0x70"] == fallback and
                     native.body(table["0x70"]) == ("xor eax,eax", "ret") and
                     constructor == SAVE + ("call 1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>",
-                                           "mov rax,QWORD PTR [rip+0x16f1c20] # 3b16490 <vtable for GameEffects::Effects::UnitEffect+0xcba18>",
-                                           "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret") and
-                    got[0x3b16490] == "_ZTVN11GameEffects7Effects10UnitEffectE", name)
+                                           constructor[3], "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret") and
+                    constructor[3].startswith("mov rax,QWORD PTR [rip+") and
+                    f"# {vtable:x} <vtable for {NS}{name}+" in constructor[3] and
+                    got[vtable] == f"_ZTVN11GameEffects7Effects{len(name)}{name}E", name)
             imports[0x1f92e60] = symbol(NS + BASE, "C2")
             for slot, typed in (("0x28", "0x68"), ("0x30", "0x70")):
                 body = native.body(table[slot])
-                require("QueryInterface<GameEffects::IUnitInterface>()@plt" in body[3] and
+                require(f"QueryInterface<GameEffects::{interface}>()@plt" in body[3] and
                         body[8] == "call QWORD PTR [rcx]" and body[12] == f"mov rcx,QWORD PTR [rcx+{typed}]" and
                         body[-4:] == ("jmp rcx", "xor eax,eax", "pop rbx", "ret"), name)
         cleanup[name] = complete_body(native, entries["D2"], layout, got) if "D2" in entries else []
@@ -280,7 +287,7 @@ def verify_host(records, cleanup, abstract):
     inherited = set()
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
-        if not cleanup[owner] and re.search(r"struct " + owner + r" : (City|Player|Unit)Effect \{",
+        if not cleanup[owner] and re.search(r"struct " + owner + r" : (City|District|Player|Unit)Effect \{",
                                            source[record["header"]]):
             inherited.add(owner)
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
@@ -361,9 +368,10 @@ def verify_host(records, cleanup, abstract):
     for module in ("GameEffects/Effects/Attachment", "GameEffects/Effects/World"):
         adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
     adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
-    require(adapters[symbol(NS + "UnitEffect", "C2")] == SAVE + (
-        "call " + symbol(NS + BASE, "C2"), "mov _ZTVN11GameEffects7Effects10UnitEffectE",
-        "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret"), "unit base construction")
+    for name in ("UnitEffect", "DistrictEffect"):
+        require(adapters[symbol(NS + name, "C2")] == SAVE + (
+            "call " + symbol(NS + BASE, "C2"), f"mov _ZTVN11GameEffects7Effects{len(name)}{name}E",
+            "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret"), name)
     for name in abstract:
         require(adapters[symbol(NS + name, "D0")] == ("ud2",), name)
     require(adapters[symbol("GameEffects::Effects::DoNothing", "D0")] ==

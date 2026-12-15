@@ -27,6 +27,13 @@ public:
     const auto& PointChanges() const { return m_aGreatPersonPointChanges.m_value; }
     void ResetPointChanges(unsigned count) { m_aGreatPersonPointChanges.m_value.assign(count, FixedPoint{}); }
 
+    GameCore::Player::ComponentID GetComponentID(const GameCore::Map::Improvement::Yields& plots) const { return work.GetComponentID(plots); }
+    unsigned GetCityID() const { return work.GetCityID(); }
+    int GetType() const { return work.GetType(); }
+    int GetOwner(const GameCore::Map::Improvement::Yields& plots) const { return work.GetOwner(plots); }
+    const GameCore::Map::IInstance::Plot* GetPlot(const GameCore::Map::IInstance& map) const { return work.GetPlot(map); }
+    ::Data::TypedVariantMap& EditDynamicProperties();
+    const ::Data::TypedVariantMap& GetDynamicProperties() const;
     ::FAutoArchive & GetAutoArchive();
     ~Instance();
     bool IsBarbarian() const;
@@ -65,7 +72,7 @@ private:
     ::FAutoVariable<int, GameCore::District::Instance> m_iOuterDefensesDamage;  // 0x328
     ::FAutoVariable<int, GameCore::District::Instance> m_iLastTurnDamaged;  // 0x340
     ::FAutoVariable<int, GameCore::District::Instance> m_iRemainingAttacks;  // 0x358
-    ::FAutoVariable<::Data::TypedVariantMap, GameCore::District::Instance> m_kProperties;  // 0x370
+    ::FAutoVariable<::Data::TypedVariantMap, GameCore::District::Instance> m_kProperties{"m_kProperties", m_syncArchive};  // 0x370
     ::FAutoVariable<int, GameCore::District::Instance> m_iCost;  // 0x3d8
     ::FAutoVariable<bool, GameCore::District::Instance> m_bIsComplete;  // 0x3f0
     ::FAutoVariable<int, GameCore::District::Instance> m_iAirSlotsModifier;  // 0x408

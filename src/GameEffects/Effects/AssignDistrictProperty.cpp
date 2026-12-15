@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
+#include "GameCore/District/Instance.hpp"
 
 #include "GameEffects/Effects/Property.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -19,8 +20,8 @@ AssignDistrictProperty::AssignDistrictProperty() = default;
 AssignDistrictProperty::~AssignDistrictProperty() = default;
 
 // Linux XP2 RVA 0x235d3b0
-bool AssignDistrictProperty::Initialize(const Simulation::Modifiers::Definition& definition) {
-    GameEffects::ArgumentProcessor arguments(definition, context);
+bool AssignDistrictProperty::Initialize(const EffectParameters& parameters) {
+    GameEffects::ArgumentProcessor arguments(parameters);
     m_Value = arguments.GetStringValue("Value", "");
     m_RemoveValue = arguments.GetStringValue("RemoveValue", "");
     m_Key = GameCore::Utilities::MakeHash(arguments.GetStringValue("Key", "").c_str());
@@ -28,14 +29,16 @@ bool AssignDistrictProperty::Initialize(const Simulation::Modifiers::Definition&
 }
 
 // Linux XP2 RVA 0x235d5c0
-bool AssignDistrictProperty::Apply(Simulation::DistrictWork& object) {
-    auto& properties = object.EditDynamicProperties();
+bool AssignDistrictProperty::Apply(DistrictReference district) {
+    if (!district) return false;
+    auto& properties = district->EditDynamicProperties();
     return Simulation::Modifiers::Property::write(properties, m_Key, m_Value, m_Value);
 }
 
 // Linux XP2 RVA 0x235d690
-bool AssignDistrictProperty::Remove(Simulation::DistrictWork& object) {
-    auto& properties = object.EditDynamicProperties();
+bool AssignDistrictProperty::Remove(DistrictReference district) {
+    if (!district) return false;
+    auto& properties = district->EditDynamicProperties();
     if (m_RemoveValue.empty()) {
         properties.RemoveVariant(m_Key);
         return true;

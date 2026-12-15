@@ -1,13 +1,11 @@
 #include "GameEffects/IModifierObject.hpp"
 
-// XP2 test 0x241ee70 IModifierObject::TryQueryInterface
 // XP2 test 0x241f270 IModifierObject::QueryInterface
 // XP2 test 0x241f4a0 IModifierObject::QueryInterface
 // XP2 test 0x241f640 IModifierObject::QueryInterface
 // XP2 test 0x241f680 IModifierObject::QueryInterface
 // XP2 test 0x2421a20 IModifierObject::QueryInterface
 // XP2 test 0x2423440 IModifierObject::QueryInterface
-// XP2 test 0x2423a20 IModifierObject::QueryInterface
 // XP2 test 0x2424af0 IModifierObject::TryQueryInterface
 // XP2 test 0x2424c50 IModifierObject::TryQueryInterface
 // XP2 test 0x2424fb0 IModifierObject::QueryInterface

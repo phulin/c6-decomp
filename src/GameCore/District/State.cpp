@@ -65,6 +65,12 @@ DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& r
 
 namespace GameCore::District {
 
+// Linux XP2 RVA 0x2420e20
+::Data::TypedVariantMap& Instance::EditDynamicProperties() { return m_kProperties.edit(); }
+
+// Linux XP2 RVA 0x2cac010
+const ::Data::TypedVariantMap& Instance::GetDynamicProperties() const { return m_kProperties.m_value; }
+
 // Linux XP2 RVA 0x291cb30
 void Combat::Initialize(Simulation::DistrictWork* district) {
     parent = district;
@@ -74,11 +80,13 @@ void Combat::Initialize(Simulation::DistrictWork* district) {
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2420e20
-::Data::TypedVariantMap& DistrictWork::EditDynamicProperties() { return properties; }
+::Data::TypedVariantMap& DistrictWork::EditDynamicProperties() {
+    return native ? native->EditDynamicProperties() : properties;
+}
 
-// Linux XP2 RVA 0x2cac010
-const ::Data::TypedVariantMap& DistrictWork::GetDynamicProperties() const { return properties; }
+const ::Data::TypedVariantMap& DistrictWork::GetDynamicProperties() const {
+    return native ? native->GetDynamicProperties() : properties;
+}
 
 // Linux XP2 RVA 0x291e020
 void DistrictWork::Initialize(std::size_t yield_count, std::size_t person_classes) {

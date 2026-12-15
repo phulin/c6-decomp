@@ -14,7 +14,7 @@ namespace Simulation::Modifiers::Events {
 using Player = GameCore::Player::Instance;
 using Unit = GameCore::Unit::Instance;
 using City = GameCore::City::Instance;
-using District = DistrictWork;
+using District = GameCore::District::Instance;
 using Hash = std::uint32_t;
 using Component = GameCore::Player::ComponentID;
 
@@ -92,10 +92,6 @@ struct ImprovementInterface : ObjectInterface {
     virtual Id GetImprovement() const = 0;
 };
 
-struct DistrictInterface : ObjectInterface {
-    virtual District* EditDistrict() = 0;
-    virtual const District* GetDistrict() const = 0;
-};
 
 }
 
@@ -240,11 +236,11 @@ public:
 };
 
 struct District final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
-        Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::DistrictInterface, Simulation::Modifiers::Events::CityInterface {
+        Simulation::Modifiers::Events::PlotInterface, IDistrictInterface, Simulation::Modifiers::Events::CityInterface {
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetDistrictSubType() const;
     Simulation::Modifiers::Id GetDistrictSubValue() const;
-    Simulation::Modifiers::Events::Component GetDistrictComponentId() const;
+    Simulation::Modifiers::Events::Component GetDistrictComponentId() const override;
     bool IsFixedLocation() const;
     District(Simulation::Modifiers::Events::Objects&, const Simulation::Modifiers::Events::District*, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Events::Hash hash);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -273,8 +269,7 @@ struct District final : ModifierObject, Simulation::Modifiers::Events::GameInter
     Simulation::Modifiers::Events::Hash hash;
 
 public:
-    // XP2 declaration 0x23e9f80
-    void Destruct();
+    ~District() override;
     // XP2 declaration 0x23ea030
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

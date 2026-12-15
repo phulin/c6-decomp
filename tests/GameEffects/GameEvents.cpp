@@ -259,7 +259,7 @@ void activation() {
     check(f.trace.empty() && !unit.GetModifierObject(), "invalid activation");
     e.OnGreatPersonActivated_AttachGameEffects(f.rules, state, &unit, 0);
     auto& foreign = f.grants.State(1).units;
-    check(f.trace == "ACDEFG" && f.count(f.objects.MakeObject(&f.district)) == 2 &&
+    check(f.trace == "ACDEFG" && f.count(f.objects.MakeObject(f.district.native)) == 2 &&
           f.count(unit.GetModifierObject()) == 1 && f.count(f.city.GetModifierObject()) == 1 &&
           f.count(f.game.players[0].GetModifierObject()) == 1 && f.count(foreign.at(45).GetModifierObject()) == 1 &&
           !foreign.at(43).GetModifierObject() && !foreign.at(44).GetModifierObject() &&

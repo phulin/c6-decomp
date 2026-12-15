@@ -1,7 +1,6 @@
 #include "GameEffects/Effects/AdjustAccumulatingBonus.hpp"
 #include "GameEffects/Effects/AdjustActiveBuildingProduction.hpp"
 #include "GameEffects/Effects/AdjustBonusRate.hpp"
-#include "GameEffects/Effects/AdjustDistrictProperty.hpp"
 #include "GameEffects/Effects/AdjustValidFeaturesWonders.hpp"
 #include "GameEffects/Effects/CityRemoveOtherReligions.hpp"
 #include "GameEffects/Effects/AdjustAnyonePlunderFavor.hpp"
@@ -82,8 +81,6 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustActiveBuildingProduction>(*this); });
     if (name == GameEffects::Effects::AdjustBonusRate::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustBonusRate>(*this); });
-    if (name == GameEffects::Effects::AdjustDistrictProperty::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustDistrictProperty>(*this); });
     if (name == GameEffects::Effects::AdjustValidFeaturesWonders::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustValidFeaturesWonders>(*this); });
     if (name == GameEffects::Effects::CityRemoveOtherReligions::GetTypeName())

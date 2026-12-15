@@ -15,7 +15,6 @@ std::shared_ptr<Objects::ModifierObject> GetModifierObject(Instance& game, int i
 GameEffects::BeliefReference MakeBeliefReference(GameCore::PlayerTypes p, GameCore::ReligionTypes r, GameCore::BeliefTypes b);
 // XP2 declaration 0x242eb00
 GameEffects::CityReference MakeCityReference(GameCore::City::Instance * c);
-// XP2 declaration 0x242ec10
 GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instance * d);
 
 template<class T, class... Args>

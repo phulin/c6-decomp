@@ -11,28 +11,9 @@ template<> ICityInterface* IModifierObject::TryQueryInterface<ICityInterface>() 
     return static_cast<ICityInterface*>(QueryInterface(ICityInterface::GetInterfaceTypeId(), false));
 }
 
-// XP2 pending 0x241ee70
+// Linux XP2 RVA 0x241ee70
 template<> IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInterface>() {
-    /* XP2 assembly
-    0x241ee70: push   r14
-    0x241ee72: push   rbx
-    0x241ee73: sub    rsp,0x18
-    0x241ee77: mov    rbx,rdi
-    0x241ee7a: mov    rax,QWORD PTR [rbx]
-    0x241ee7d: mov    r14,QWORD PTR [rax+0x18]
-    0x241ee81: call   1e04060 <GameEffects::IDistrictInterface::GetInterfaceTypeId()@plt>
-    0x241ee86: mov    QWORD PTR [rsp+0x8],rax
-    0x241ee8b: mov    QWORD PTR [rsp+0x10],rdx
-    0x241ee90: lea    rsi,[rsp+0x8]
-    0x241ee95: xor    edx,edx
-    0x241ee97: mov    rdi,rbx
-    0x241ee9a: call   r14
-    0x241ee9d: add    rsp,0x18
-    0x241eea1: pop    rbx
-    0x241eea2: pop    r14
-    0x241eea4: ret
-    */
-    xp2::unimplemented(0x241ee70);
+    return static_cast<IDistrictInterface*>(QueryInterface(IDistrictInterface::GetInterfaceTypeId(), false));
 }
 
 // Linux XP2 RVA 0x241eeb0
@@ -204,28 +185,9 @@ template<> IBeliefInterface* IModifierObject::QueryInterface<IBeliefInterface>()
     xp2::unimplemented(0x2423440);
 }
 
-// XP2 pending 0x2423a20
+// Linux XP2 RVA 0x2423a20
 template<> IDistrictInterface* IModifierObject::QueryInterface<IDistrictInterface>() {
-    /* XP2 assembly
-    0x2423a20: push   r14
-    0x2423a22: push   rbx
-    0x2423a23: sub    rsp,0x18
-    0x2423a27: mov    rbx,rdi
-    0x2423a2a: mov    rax,QWORD PTR [rbx]
-    0x2423a2d: mov    r14,QWORD PTR [rax+0x18]
-    0x2423a31: call   1e04060 <GameEffects::IDistrictInterface::GetInterfaceTypeId()@plt>
-    0x2423a36: mov    QWORD PTR [rsp+0x8],rax
-    0x2423a3b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2423a40: lea    rsi,[rsp+0x8]
-    0x2423a45: mov    edx,0x1
-    0x2423a4a: mov    rdi,rbx
-    0x2423a4d: call   r14
-    0x2423a50: add    rsp,0x18
-    0x2423a54: pop    rbx
-    0x2423a55: pop    r14
-    0x2423a57: ret
-    */
-    xp2::unimplemented(0x2423a20);
+    return static_cast<IDistrictInterface*>(QueryInterface(IDistrictInterface::GetInterfaceTypeId(), true));
 }
 
 // XP2 pending 0x2424af0

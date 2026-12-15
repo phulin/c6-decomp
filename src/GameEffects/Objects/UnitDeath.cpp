@@ -1,3 +1,4 @@
+#include "GameCore/District/Instance.hpp"
 #include "GameEffects/Objects/UnitDeath.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 

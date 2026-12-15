@@ -217,14 +217,8 @@ template<> std::function<void(GameCore::District::Instance *)> Slot(GameEventHan
     xp2::unimplemented(0x242ebc0);
 }
 
-// XP2 pending 0x242ec10
-GameEffects::DistrictReference MakeDistrictReference(GameCore::District::Instance * d) {
-    /* XP2 assembly
-    0x242ec10: mov    rax,rdi
-    0x242ec13: ret
-    */
-    xp2::unimplemented(0x242ec10);
-}
+// Linux XP2 RVA 0x242ec10
+DistrictReference MakeDistrictReference(GameCore::District::Instance* district) { return district; }
 
 // XP2 pending 0x242f2e0
 template<> std::function<void(GameCore::Unit::Instance *, GameCore::GoodyHutTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const UnitGoodyHutReference &), UnitGoodyHutReference (*convert)(GameCore::Unit::Instance *, GameCore::GoodyHutTypes), const char* szLiteralName) {

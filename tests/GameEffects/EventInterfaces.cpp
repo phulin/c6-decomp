@@ -36,7 +36,6 @@ int main() {
 
 // XP2 test 0x2424a70 ICombatResultsInterface::ICombatResultsInterface
 
-// XP2 test 0x242fcb0 IDistrictInterface::IDistrictInterface
 
 // XP2 test 0x242fd10 IEmergencyInterface::IEmergencyInterface
 

@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "GameEffects/Functions.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Objects/Alliance.hpp"
@@ -41,12 +42,12 @@ void properties(Effect& effect, Target& target, Bindings& bindings, const Simula
     GameEffects::ObjectPool pool;
     GameEffects::Instance game(pool);
     auto initialize = [&](const Definition& definition) {
-        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance>)
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance>)
             return effect.Initialize({game, std::make_shared<DefinitionRef>(definition), subject});
         else return effect.Initialize(definition);
     };
     auto&& reference = [&]() -> decltype(auto) {
-        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance>) return &target;
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance>) return &target;
         else return (target);
     }();
     check(initialize(arguments({})) && !effect.Apply(reference) && effect.Remove(reference) && map.empty(),
@@ -76,7 +77,7 @@ void properties(Effect& effect, Target& target, Bindings& bindings, const Simula
           !effect.Apply(reference) && !effect.Remove(reference) &&
           std::string_view(map.at(key).AsString()) == "123", "null prefix leaves the value alone");
     auto factory = [&]() -> std::optional<Simulation::Modifiers::EffectFactory> {
-        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance>) {
+        if constexpr (std::is_same_v<Target, GameCore::Unit::Instance> || std::is_same_v<Target, GameCore::District::Instance>) {
             ModifierRegistry registry;
             BindFactory(registry, game, std::make_shared<GameEffects::Factories::EffectFactory<Effect>>());
             return *registry.effects.at(0);
@@ -100,7 +101,7 @@ void property_effects() {
     GameCore::Game::Climate::Manager climate{fuel, &f.yields};
     WorldBindings world{f.b, climate};
     for (auto name : {"EFFECT_ADJUST_ACCUMULATING_BONUS", "EFFECT_ADJUST_BONUS_RATE",
-                      "EFFECT_ADJUST_ACTIVE_BUILDING_PRODUCTION", "EFFECT_ADJUST_DISTRICT_PROPERTY",
+                      "EFFECT_ADJUST_ACTIVE_BUILDING_PRODUCTION",
                       "EFFECT_ADJUST_VALID_FEATURES_WONDERS", "EFFECT_CITY_REMOVE_OTHER_RELIGIONS"}) {
         auto factory = world.Factory(3, name);
         check(factory.has_value(), "economic effect registration");
@@ -122,7 +123,7 @@ void property_effects() {
     check(owner.Initialize(arguments({})) && !owner.Apply(player) &&
           dirty.contains(&player.GetDynamicProperties()), "player edited before null check");
     properties(city, f.city, bindings, f.objects.MakeObject(&f.city));
-    properties(district, f.district, bindings, f.objects.MakeObject(&f.district));
+    properties(district, *f.district.native, bindings, f.objects.MakeObject(f.district.native));
     properties(unit, f.unit, bindings, f.objects.MakeObject(&f.unit));
     properties(owner, player, world, f.objects.MakeObject(&player));
     properties(game, f.game, world, ev::MakeGameObject(f.objects, 0, 0));
@@ -140,8 +141,8 @@ struct Belief final : GameEffects::Effects::BeliefEffect {
 };
 
 struct District final : GameEffects::Effects::DistrictEffect {
-    DistrictWork* expected{};
-    bool Apply(DistrictWork& district) override { return &district == expected; }
+    GameEffects::DistrictReference expected{};
+    bool Apply(GameEffects::DistrictReference district) override { return district == expected; }
 };
 
 struct Alliance final : GameEffects::Effects::AllianceEffect {
@@ -195,11 +196,14 @@ int main() {
     Belief belief;
     dispatch(belief, f.objects.MakeObject(2, 0, 3), false);
     District district;
-    district.expected = &f.district;
-    auto district_owner = f.objects.MakeObject(&f.district);
-    dispatch(district, district_owner, false);
+    static_assert(sizeof(GameEffects::Effects::DistrictEffect) == 8);
+    district.expected = GameEffects::MakeDistrictReference(f.district.native);
+    GameEffects::Effects::DistrictEffect& base = district;
+    auto district_owner = f.objects.MakeObject(f.district.native);
+    check(base.Apply(district_owner, 42) && !base.Remove(district_owner, 42) &&
+          !base.Apply(f.objects.MakeObject(&f.city), 42) && !base.Apply({}, 42), "district editor and default removal");
     f.objects.district = {};
-    missing(district, district_owner);
+    check(!base.Apply(district_owner, 42) && !base.Remove(district_owner, 42), "expired district owner");
 
     Alliance alliance(f.game);
     f.processor.players[1].valid = true;

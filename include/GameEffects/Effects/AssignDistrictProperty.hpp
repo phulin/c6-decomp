@@ -15,9 +15,9 @@ public:
     ~AssignDistrictProperty() override;
     using GameEffects::Effects::DistrictEffect::Apply;
     using GameEffects::Effects::DistrictEffect::Remove;
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(Simulation::DistrictWork&) override;
-    bool Remove(Simulation::DistrictWork&) override;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference district) override;
+    bool Remove(DistrictReference district) override;
 private:
     uint32_t m_Key;  // 0x8
     std::string m_Value;  // 0x10

@@ -150,13 +150,13 @@ void component_owners() {
           city == f.city.GetModifierObject() && o.MakeObject(&f.city, 0, 0) == city &&
           !o.MakeObject(&f.city, 1, 3) && city_owner.GetTypeId().bytes[0] == 0x84, "city identity");
     o.rules[{ev::Source::building, 10}] = {333, {}};
-    auto building = o.MakeBuilding(&f.district, 10);
+    auto building = o.MakeBuilding(f.district.native, 10);
     auto& district = dynamic_cast<GameEffects::Objects::District&>(*building);
-    auto parent = o.MakeObject(&f.district);
+    auto parent = o.MakeObject(f.district.native);
     check(district.GetCityComponentId() == f.city.GetComponentID() &&
-          district.GetCity() == &f.city && district.GetDistrict() == &f.district &&
+          district.GetCity() == &f.city && district.GetDistrict() == f.district.native &&
           district.GetPrimaryObject() == parent && district.GetTypeId().bytes[0] == 0x11 &&
-          o.MakeObject(&f.district, 1, 333) == building && parent != building, "district and building");
+          o.MakeObject(f.district.native, 1, 333) == building && parent != building, "district and building");
     auto unit = o.MakeObject(&f.unit);
     o.rules[{ev::Source::ability, 8}] = {11, {}};
     o.rules[{ev::Source::promotion, 3}] = {11, {}};
@@ -272,7 +272,7 @@ void live_owners() {
     GameEffects::Objects::Player player(o, &f.game.players[0], 0, 0);
     GameEffects::Objects::City city(o, &f.city, 0, 0);
     GameEffects::Objects::Unit unit(o, &f.unit, 0, 0);
-    GameEffects::Objects::District district(o, &f.district, 0, 0);
+    GameEffects::Objects::District district(o, f.district.native, 0, 0);
     GameEffects::Objects::Team team(o, 7);
     ev::BeliefReference value{12, {1, 19}};
     GameEffects::Objects::Belief belief(o, value);
@@ -292,7 +292,7 @@ void live_owners() {
     check(improvement.GetCityComponentId() == foreign && improvement.GetCity() == &f.city &&
           improvement.EditCity() == &f.city, "city search uses saved improvement owner and city ID");
     check(city.EditCity() == &f.city && unit.EditUnit() == &f.unit &&
-          district.EditDistrict() == &f.district && district.EditCity() == &f.city, "mutable owners");
+          district.EditDistrict() == f.district.native && district.EditCity() == &f.city, "mutable owners");
 
     auto owner = [&](auto& subject) {
         check(subject.EditGame() == &f.game && subject.GetGame() == &f.game &&
@@ -358,7 +358,7 @@ void interface_queries() {
     OwnerFixture f;
     f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
     GameEffects::Objects::Player player(f.objects, &f.game.players[0], 3, 0xfffffffe);
-    GameEffects::Objects::District district(f.objects, &f.district, 3, 0xfffffffe);
+    GameEffects::Objects::District district(f.objects, f.district.native, 3, 0xfffffffe);
     GameEffects::Objects::Unit unit(f.objects, &f.unit, 3, 0xfffffffe);
     GameEffects::Objects::City city(f.objects, &f.city, 3, 0xfffffffe);
     GameEffects::Objects::Team team(f.objects, 7);
@@ -377,11 +377,22 @@ void interface_queries() {
     const auto game_id = id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5);
     std::vector<const GameEffects::Objects::ModifierObject*> reports;
     f.objects.unsupported_interface = [&](const auto& object, auto type) {
-        check(type == GameEffects::IUnitInterface::GetInterfaceTypeId() || type == player_id || type == city_id || type == district.GetTypeId(), "unsupported interface ID");
+        check(type == GameEffects::IUnitInterface::GetInterfaceTypeId() || type == district_id || type == player_id || type == city_id || type == district.GetTypeId(), "unsupported interface ID");
         reports.push_back(&object);
     };
     static_assert(sizeof(GameEffects::ICityInterface) == 8 && sizeof(GameEffects::IPlayerInterface) == 8);
     static_assert(sizeof(GameEffects::IUnitInterface) == 8);
+    static_assert(sizeof(GameEffects::IDistrictInterface) == 8);
+    GameEffects::IModifierObject& district_source = district;
+    GameEffects::IModifierObject& no_district = player;
+    auto* editable = district_source.QueryInterface<GameEffects::IDistrictInterface>();
+    check(editable && district_source.TryQueryInterface<GameEffects::IDistrictInterface>() == editable &&
+          editable->GetDistrict() == f.district.native && editable->EditDistrict() == f.district.native &&
+          editable->GetDistrictComponentId() == f.district.GetComponentID(f.yields), "live district interface");
+    check(!no_district.TryQueryInterface<GameEffects::IDistrictInterface>() && reports.empty() &&
+          !no_district.QueryInterface<GameEffects::IDistrictInterface>() && reports.size() == 1 &&
+          reports.front() == &player, "only required district queries report");
+    reports.clear();
     GameEffects::IModifierObject& unit_source = unit;
     GameEffects::IModifierObject& no_unit = player;
     check(unit_source.TryQueryInterface<GameEffects::IUnitInterface>() == static_cast<GameEffects::IUnitInterface*>(&unit) &&
@@ -488,7 +499,7 @@ void interface_queries() {
     shared(player);
     shared(district);
     check(district.QueryInterface(city_id, true) == static_cast<ev::CityInterface*>(&district) &&
-          district.QueryInterface(district_id, true) == static_cast<ev::DistrictInterface*>(&district) &&
+          district.QueryInterface(district_id, true) == static_cast<GameEffects::IDistrictInterface*>(&district) &&
           district.QueryInterface(plot_id, true) == static_cast<ev::PlotInterface*>(&district),
           "district-specific views");
     check(!player.QueryInterface(city_id, false) && !district.QueryInterface({}, false) && reports.empty(),
@@ -524,7 +535,6 @@ int main() {
 // XP2 test 0x23e9140 City::ToString
 // XP2 test 0x23e9310 City::operator
 
-// XP2 test 0x23e9f80 District::~District
 // XP2 test 0x23ea030 District::GetTypeName
 // XP2 test 0x23ea070 District::GetName
 // XP2 test 0x23ea250 District::ToString

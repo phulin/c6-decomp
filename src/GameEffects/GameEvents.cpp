@@ -130,13 +130,17 @@ Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Colle
     listen(signals.improvement_pillaged, &GameplayEvents::OnImprovementPillaged_DetatchGameEffects);
     listen(signals.improvement_repaired, &GameplayEvents::OnImprovementRepaired_AttachGameEffects);
     listen(signals.city_destroyed, &GameplayEvents::OnCityDestroyed_DetachGameEffects);
-    Listen(signals.district_constructed.Subscribe([this](District* district, bool built) {
-        if (district) OnDistrictConstructed_AttachGameEffects(*district, built);
+    Listen(signals.district_constructed.Subscribe([this](DistrictWork* district, bool built) {
+        if (district && district->native) OnDistrictConstructed_AttachGameEffects(*district->native, built);
     }));
-    listen(signals.district_destroyed, &GameplayEvents::OnDistrictDestroyed_DetachGameEffects);
-    listen(signals.district_pillaged, &GameplayEvents::OnDistrictPillaged_DetachGameEffects);
-    Listen(signals.district_repaired.Subscribe([this](const District* district) {
-        if (district) OnDistrictRepaired_AttachGameEffects(*district);
+    Listen(signals.district_destroyed.Subscribe([this](const DistrictWork* district) {
+        OnDistrictDestroyed_DetachGameEffects(district ? district->native : nullptr);
+    }));
+    Listen(signals.district_pillaged.Subscribe([this](const DistrictWork* district) {
+        OnDistrictPillaged_DetachGameEffects(district ? district->native : nullptr);
+    }));
+    Listen(signals.district_repaired.Subscribe([this](const DistrictWork* district) {
+        if (district && district->native) OnDistrictRepaired_AttachGameEffects(*district->native);
     }));
     BindPlayerInitialization(rules, roster);
     Listen(signals.player_agenda_added.Subscribe([this, &rules](const Player* player, Id agenda, Id visibility) {
@@ -288,7 +292,7 @@ Object ActionTarget(Events::Objects& objects, const GreatPeople::GreatActivation
         if (districts != activation.districts.end()) required = districts->second->GetBuildDistrict(required);
         if (required != placed->GetType()) return {};
     }
-    return objects.MakeObject(placed);
+    return placed->native ? objects.MakeObject(placed->native) : Object{};
 }
 
 } // namespace

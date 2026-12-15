@@ -10,7 +10,6 @@
 namespace Simulation::CoastalRaid { struct Capture; }
 namespace Simulation::SkipTurn { struct Effects; }
 namespace GameCore::Unit { struct Manager; }
-namespace Simulation { struct DistrictWork; }
 namespace GameCore::AI { struct ValueManager; }
 namespace GameCore::Combat { struct Manager; }
 namespace Simulation::Combat { class HealthEffects; }
@@ -142,15 +141,12 @@ public:
 };
 
 // Linux XP2 RVA 0x2434260
-struct DistrictEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(Simulation::DistrictWork&) = 0;
-    virtual bool Remove(Simulation::DistrictWork&);
-
-public:
-    // XP2 declaration 0x2480e50
-    static void Construct();
+struct DistrictEffect : BaseEffect {
+    DistrictEffect();
+    bool Apply(const ModifierObjectReference&, int) override;
+    virtual bool Apply(DistrictReference) = 0;
+    bool Remove(const ModifierObjectReference&, int) override;
+    virtual bool Remove(DistrictReference);
 };
 
 // Linux XP2 RVA 0x2436d00
