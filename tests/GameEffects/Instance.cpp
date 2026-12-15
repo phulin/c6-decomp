@@ -2,7 +2,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include "Database/Sqlite.hpp"
-#include "DefinitionContext.hpp"
+#include "CityProductionFixture.hpp"
 
 #include <stdexcept>
 #include <string_view>
@@ -17,6 +17,42 @@ namespace {
 using namespace Simulation::Modifiers;
 void check(bool value, const char* name) {
     if (!value) throw std::runtime_error(name);
+}
+
+void shrineHousing(sqlite3* db) {
+    // XP2 gameplay.sqlite, FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER.
+    check(!sqlite3_exec(db, R"(
+        INSERT INTO Types VALUES ('MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING', -2056241268),
+                                 ('COLLECTION_OWNER', 68787000), ('EFFECT_ADJUST_BUILDING_HOUSING', 476100580);
+        INSERT INTO DynamicModifiers VALUES ('MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING',
+                                             'COLLECTION_OWNER', 'EFFECT_ADJUST_BUILDING_HOUSING');
+        INSERT INTO Modifiers VALUES ('FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER',
+                      'MODIFIER_SINGLE_CITY_ADJUST_BUILDING_HOUSING',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES ('FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER',
+                                              'Amount','2','ARGTYPE_IDENTITY',NULL,NULL);
+    )", nullptr, nullptr, nullptr), "stock shrine housing rows");
+    auto fixture = std::make_unique<Simulation::Test::CityProductionFixture>();
+    fixture->catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db);
+    auto& game = fixture->effects;
+    game.Initialize();
+    auto& system = game.GetModifierSystem();
+    auto definition = system.GetModifierDefinition("FEED_THE_WORLD_SHRINE_HOUSING_MODIFIER");
+    auto factory = system.GetLibrary().GetModifierFactoryByType(static_cast<std::uint32_t>(-2056241268));
+    check(definition && factory && !factory->collection && factory->GetEffectTypeId() == 476100580 &&
+          factory->ValidateDefinition(definition) == 0, "stock effect registry and owner collection");
+    game.Initialize();
+    check(system.GetLibrary().GetModifierFactoryByType(definition->type) == factory,
+          "repeated startup keeps the original dynamic factory");
+    auto city = fixture->objects.MakeObject(&fixture->city);
+    auto& housing = fixture->city.growth.housing.building_adjustment;
+    housing = 3;
+    auto result = system.AttachModifier(city, definition->GetId(), true);
+    check(!result.code && result.modifier && result.modifier->GetSubjects() == Objects{city} &&
+          housing == 5, "owner city receives shrine housing through the registered effect");
+    system.ClearModifier(result.modifier);
+    check(housing == 5, "retained modifier still owns its product");
+    result.modifier.reset();
+    check(housing == 3 && city->GetOwnedModifiers().empty(), "last release reverses shrine housing");
 }
 
 void catalog() {

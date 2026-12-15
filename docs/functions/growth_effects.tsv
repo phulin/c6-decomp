@@ -3,9 +3,9 @@ rva	implementation	test	status	limits
 0x2344850	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved AddAmenity.
 0x23448b0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
 0x23448e0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
-0x2344ec0	GameEffects::Effects::AdjustBuildingHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
-0x2344f40	GameEffects::Effects::AdjustBuildingHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
-0x2344f60	GameEffects::Effects::AdjustBuildingHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
+0x2344ec0	GameEffects::Effects::AdjustBuildingHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing, tests/GameEffects/Instance.cpp shrineHousing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2344f40	GameEffects::Effects::AdjustBuildingHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing, tests/GameEffects/Instance.cpp shrineHousing	implemented	-
+0x2344f60	GameEffects::Effects::AdjustBuildingHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing, tests/GameEffects/Instance.cpp shrineHousing	implemented	-
 0x2345830	GameEffects::Effects::AdjustCitiesFreshWaterBonus::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved HasBonus.
 0x2345890	GameEffects::Effects::AdjustCitiesFreshWaterBonus::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
 0x23458b0	GameEffects::Effects::AdjustCitiesFreshWaterBonus::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
