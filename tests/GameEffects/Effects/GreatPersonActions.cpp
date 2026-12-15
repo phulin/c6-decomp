@@ -1,3 +1,5 @@
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "CityProductionFixture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -123,12 +125,13 @@ void envoys() {
           minor.received[0] == 7 && !f.gameplay.GetCallCount(), "permanent envoy effects");
 }
 
-void register_modifier(GameEffects::ModifierSystem& system, const std::string& id) {
+void register_modifier(GameEffects::Instance& effects, const std::string& id) {
+    auto& system = effects.GetModifierSystem();
     using namespace Modifiers;
     auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
     definition->id = id;
     definition->type = 1;
-    auto effect = MakeEffectFactory(1, [] { return std::make_shared<GameEffects::Effects::DoNothing>(); });
+    auto effect = BindEffectFactory(effects, std::make_shared<GameEffects::Factories::EffectFactory<GameEffects::Effects::DoNothing>>());
     system.GetLibrary().factories[1] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
         Resolve{}, nullptr, std::make_shared<EffectFactory>(std::move(effect)));
     system.AddModifierDefinition(definition);
@@ -136,35 +139,14 @@ void register_modifier(GameEffects::ModifierSystem& system, const std::string& i
 
 void gift() {
     Fixture f;
-    GameEffects::ModifierSystem system;
-    const std::string name = "GREATPERSON_CITY_STATE_ABSORB_EXPANSIONS_LOYALTY_ATTACHMENT";
-    register_modifier(system, name);
-    auto& old = f.cities.players[2].cities.try_emplace(42, WorkerCityID{2, 42}, f.grants.State(2).religion)
-                    .first->second;
-    GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier raffles;
-    int calls = 0;
-    const auto transfer = [&](ActionCity& city, int target, unsigned reason) -> ActionCity* {
-        check(&city == &old && target == 0 && reason == 0x9368ee51u, "gift transfer arguments");
-        return ++calls == 1 ? nullptr : &f.city;
-    };
-    check(raffles.Initialize() && !raffles.system && raffles.modifier_id.empty() &&
-          !raffles.Apply(f.action, nullptr, transfer), "gift defaults and missing unit");
+    Products live{f};
+    auto gift = live.create<GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier>();
     f.plot.owner = 1;
-    check(!raffles.Apply(f.action, &f.person, transfer), "major owner");
+    check(!gift->Apply(live.subject, 0), "major owner");
     f.plot.owner = 2;
     f.plot.city_id = 9;
-    check(!raffles.Apply(f.action, &f.person, transfer) && !calls, "missing owning city");
-    f.plot.city_id = 42;
-    check(!raffles.Apply(f.action, &f.person, transfer) && calls == 1, "failed transfer");
-    check(raffles.Initialize(nullptr, name) && raffles.Apply(f.action, &f.person, transfer) &&
-          raffles.Initialize(&system) && raffles.Apply(f.action, &f.person, transfer) &&
-          !f.city.GetModifierObject(), "transfer survives missing system or modifier");
-    check(raffles.Initialize(&system, name) && raffles.Apply(f.action, &f.person, transfer) &&
-          !old.GetModifierObject() && system.GetModifierOwnedByCount(name, f.city.GetModifierObject()) == 1,
-          "Raffles attaches loyalty to the returned city");
-    check(raffles.Initialize(&system, "missing") && raffles.Apply(f.action, &f.person, transfer) &&
-          calls == 5 && !raffles.Remove() && !raffles.SupportsRemove() && !f.gameplay.GetCallCount(),
-          "ignored attachment failure and permanent transfer");
+    check(!gift->Apply(live.subject, 0) && !gift->Remove(live.subject, 0) && !gift->SupportsRemove(),
+          "missing owning city and permanent effect");
 }
 
 void live_gift() {
@@ -188,10 +170,12 @@ void live_gift() {
     original->identity.loyalty_q8 = 57 * 256;
     f.plot.city_id = original->GetID();
     transfers.RefreshViews();
-    GameEffects::ModifierSystem system;
-    register_modifier(system, "loyalty");
-    GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier effect;
-    check(effect.Initialize(&system, "loyalty") && effect.Apply(f.action, &f.person) &&
+    Products live{f};
+    register_modifier(live.effects, "loyalty");
+    auto& system = live.effects.GetModifierSystem();
+    live.definition->arguments = {{"ModifierId", "loyalty"}};
+    auto effect = live.create<GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier>();
+    check(effect->Apply(live.subject, 0) &&
           f.cities.players.at(2).cities.empty() && f.game.players[0].city_order.size() == 1,
           "gift moves the city between live rosters");
     const auto& received = f.cities.players.at(0).cities.at(f.game.players[0].city_order.front());
@@ -229,23 +213,30 @@ void by_class() {
     UnitTraining training{types, costs, &f.city.city};
     training.creation = &live;
     f.queue.effects.units = &training;
-    GameEffects::ModifierSystem system;
+    Products products{f};
+    auto& system = products.effects.GetModifierSystem();
     const std::string name = "HANNO_FREE_UNIT_MOVEMENT_BUFF";
-    register_modifier(system, name);
-    GameEffects::Effects::GrantUnitByClassAndApplyAbility hanno;
+    register_modifier(products.effects, name);
+    auto row = std::make_unique<GameCore::Definition::UnitPromotionClass>();
+    row->SetPromotionClassType("NAVAL");
+    row->SetCollectionIndex(7);
+    const_cast<GameCore::Definition::UnitPromotionClassCollection&>(
+        GameCore::Definitions::GetUnitPromotionClassDefinitions()).push_back(std::move(row));
+    auto hanno = products.create<GameEffects::Effects::GrantUnitByClassAndApplyAbility>();
     const auto city = f.objects.MakeObject(&f.city);
-    check(hanno.Initialize(system) && hanno.promotion_class == -1 && hanno.modifier_id.empty() &&
-          !hanno.Apply(f.objects, {}) && hanno.Apply(f.objects, city) && state.units.empty(),
+    check(!hanno->Apply({}, 0) && hanno->Apply(city, 0) && state.units.size() == 1,
           "no target fails, no available class succeeds");
     auto& admiral = state.units.try_emplace(42, 0, 0, 42).first->second;
     admiral.operations.location = f.p->location;
     const auto unit = f.objects.MakeObject(&admiral);
-    check(hanno.Initialize(system, unit, 7, name) && hanno.owner == unit &&
-          !hanno.Apply(f.objects, unit), "unit needs capital");
+    products.definition->arguments = {{"UnitPromotionClassType", "NAVAL"}, {"ModifierId", name}};
+    products.params.Owner = unit;
+    check(hanno->Initialize(products.params) &&
+          !hanno->Apply(unit, 0), "unit needs capital");
     f.game.players[0].city_order = {42};
     f.city.identity.capital = true;
     admiral.operations.location = Initialization::invalid;
-    check(!hanno.Apply(f.objects, unit), "invalid unit location");
+    check(!hanno->Apply(unit, 0), "invalid unit location");
     admiral.operations.location = f.p->location;
     for (auto& row : rows) {
         row.promotion_class = 7;
@@ -262,17 +253,18 @@ void by_class() {
         check(id == 42 && u.military_formation == 0, "standard formation from capital");
         created = &u;
     };
-    check(hanno.Apply(f.objects, unit) && created && created->type == 2 &&
+    check(hanno->Apply(unit, 0) && created && created->type == 2 &&
           created->GetLocation() == f.p->location && system.GetModifierOwnedByCount(name, created->GetModifierObject()) == 1,
           "first weakest fallback at unit location with modifier");
     rows[1].must_purchase = false;
     rows[3].must_purchase = false;
     training.city = nullptr;
-    check(!hanno.Apply(f.objects, city), "creation failure");
+    check(!hanno->Apply(city, 0), "creation failure");
     training.city = &f.city.city;
-    check(hanno.Initialize(system, {}, 7) && !hanno.owner && hanno.Apply(f.objects, city) &&
+    products.definition->arguments.pop_back();
+    check(hanno->Initialize(products.params) && hanno->Apply(city, 0) &&
           created->type == 1 && created->GetLocation() == f.city.GetLocation() &&
-          created->GetModifierObject() && !hanno.Remove() && !hanno.SupportsRemove() &&
+          created->GetModifierObject() && !hanno->Remove(city, 0) && !hanno->SupportsRemove() &&
           !f.gameplay.GetCallCount(), "best unit at city, ignored empty attachment and permanent grant");
 }
 
@@ -354,7 +346,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x24effa0 GrantUnitByClassAndApplyAbility::GrantUnitByClassAndApplyAbility
-
-// XP2 test 0x24fbfd0 UnitTransferCityAsGiftAndApplyModifier::UnitTransferCityAsGiftAndApplyModifier

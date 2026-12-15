@@ -1,3 +1,6 @@
+#include "DistrictAmountEffectFixture.hpp"
+#include "GameCore/City/Combat.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -112,26 +115,38 @@ void attacks() {
     CityRangeAttack::District center{{0, 2}, f.city.GetLocation(), f.city, first, defs, 2, true};
     CityRangeAttack::District other{{0, 4}, f.p->location, f.city, second, defs, 3, true};
     const auto& c = f.city.GetCombat();
-    GameEffects::Effects::AdjustCityAttacksPerTurn count;
-    check(count.Initialize(513) && count.Apply(center) && c.GetAttacksPerTurn() == 3 &&
+    Test::DistrictAmountFixture district{f};
+    GameCore::Player::Districts owner{};
+    GameCore::City::Districts production{owner, f.yields, {}};
+    f.queue.effects.districts = &production;
+    auto count = Test::CreateAmount<GameEffects::Effects::AdjustCityAttacksPerTurn>(f, "2.00390625");
+    check(!count->Apply(f.subject, 0) && c.GetAttacksPerTurn() == 1, "missing center");
+    PlotYield::DistrictState state{0, true};
+    DistrictWork work{state, f.map.GetPlotIndex(f.city.GetLocation())};
+    work.defenses = &first;
+    production.districts.push_back(&work);
+    check(count->Apply(f.subject, 0) && c.GetAttacksPerTurn() == 3 &&
           first.attacks_remaining == 2 && !second.attacks_remaining, "immediate change only at center");
     c.Restore(defs, f.city.buildings);
     check(first.attacks_remaining == 3 && second.attacks_remaining == 3, "allowance on next restoration");
     center.ChangeRemainingAttackCount(-2);
-    check(count.Remove(center) && !first.attacks_remaining && second.attacks_remaining == 3 &&
+    check(count->Remove(f.subject, 0) && !first.attacks_remaining && second.attacks_remaining == 3 &&
           c.GetAttacksPerTurn() == 1, "center count floors after expenditure");
-    check(count.Initialize(-257) && count.Apply(center) && c.GetAttacksPerTurn() == -1 &&
-          !first.attacks_remaining && count.Remove(center) && first.attacks_remaining == 2,
+    f.definition->arguments = {{"Amount", "-1.00390625"}};
+    check(count->Initialize(f.params) && count->Apply(f.subject, 0) && c.GetAttacksPerTurn() == -1 &&
+          !first.attacks_remaining && count->Remove(f.subject, 0) && first.attacks_remaining == 2,
           "allowance is signed but remaining count clamps");
-    GameEffects::Effects::AdjustDistrictAttackRange range;
-    check(range.Initialize(511) && !range.Apply(nullptr) && !range.Remove(nullptr) &&
+    auto range = Test::CreateAmount<GameEffects::Effects::AdjustDistrictAttackRange>(district, "1.99609375");
+    district.site.work.SetCityID(999);
+    check(!range->Apply(district.subject, 0) && !range->Remove(district.subject, 0) &&
           !c.GetAttackRangeModifier(), "missing district city rejects effect");
-    check(range.Apply(&f.city) && center.GetAttackRange() == 3 && other.GetAttackRange() == 4,
+    district.site.work.SetCity(f.city);
+    check(range->Apply(district.subject, 0) && center.GetAttackRange() == 3 && other.GetAttackRange() == 4,
           "one city range shared by both districts");
     auto strength = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityRangedStrike>(f, "-10");
     check(strength->Apply(f.subject, 0) && !center.Strength() &&
           !center.GetAttackRange() && !other.GetAttackRange(), "strength gates modified range");
-    check(strength->Remove(f.subject, 0) && range.Remove(&f.city) && center.Strength() == 10 * 256 &&
+    check(strength->Remove(f.subject, 0) && range->Remove(district.subject, 0) && center.Strength() == 10 * 256 &&
           center.GetAttackRange() == 2 && other.GetAttackRange() == 3, "restored definition ranges");
 }
 
@@ -189,7 +204,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2578770 AdjustCityAttacksPerTurn::AdjustCityAttacksPerTurn
-
-// XP2 test 0x25f0ac0 AdjustDistrictAttackRange::AdjustDistrictAttackRange

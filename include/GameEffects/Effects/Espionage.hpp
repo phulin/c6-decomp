@@ -240,19 +240,20 @@ private:
     bool m_bEntireCity;
 };
 
-// Linux XP2 RVA 0x2436dc0 0x2436df0
-struct KillEmergencyTargetSpyInCity {
-    Simulation::Modifiers::Object owner{};
-    bool Initialize(Simulation::Modifiers::Object);
-    bool Apply(GameCore::Rules::Espionage::Shared::Instance&, Simulation::Modifiers::Collections::DiplomaticRoster&, const GameCore::City::Instance&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2436dc0 0x2436df0 0x25a1f70
+struct KillEmergencyTargetSpyInCity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a1f70
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x24349f0 0x24f1a90

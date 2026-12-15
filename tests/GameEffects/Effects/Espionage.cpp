@@ -76,5 +76,3 @@ void assignment_modifiers() {
 int main() {
     assignment_modifiers();
 }
-
-// XP2 test 0x25a1f70 KillEmergencyTargetSpyInCity::KillEmergencyTargetSpyInCity

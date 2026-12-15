@@ -479,6 +479,9 @@ extern "C" void end_adapter_{base}(Adapter_{base}* p) {{ p->Adapter_{base}::~Ada
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierEffect",
                       "AttachModifierIfPromotionClassMatches",
                       "AdjustAllUnitsPurchaseCost", "EnableUnitFaithPurchase",
+                      "AdjustUnitStrengthFromCulturalIdentity", "GrantUnitByClassAndApplyAbility",
+                      "KillEmergencyTargetSpyInCity", "UnitTransferCityAsGiftAndApplyModifier",
+                      "AttachModifierToMinorCivBonusType", "AttachModifierToPlayerType",
                       "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",
                       "AdjustDefenderStrengthModifier", "AdjustUnitCombatUnitCapture"):
             kinds.append(BASE)
@@ -500,8 +503,8 @@ extern "C" void end_adapter_{base}(Adapter_{base}* p) {{ p->Adapter_{base}::~Ada
     for name in abstract:
         require(adapters[symbol(NS + name, "D0")] == ("ud2",), name)
     require(adapters[symbol("GameEffects::Effects::DoNothing", "D0")] ==
-            SAVE + ("call " + code["end_DoNothing"][0][4:],) + RESTORE + ("jmp _ZdlPv",),
-            "DoNothing must release its context before delete")
+            SAVE + ("call " + symbol(NS + BASE, "D2"),) + RESTORE + ("jmp _ZdlPv",),
+            "DoNothing calls the base destructor before delete")
     print(f"Verified {len(cleanup)} Clang complete, release and delete callers and {len(abstract)} abstract traps")
 
 

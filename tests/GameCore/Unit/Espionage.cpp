@@ -1,3 +1,4 @@
+#include "GameEffects/Objects/Emergency.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
@@ -2118,18 +2119,27 @@ void transfer_displacement() {
 
 void emergency_spy() {
     DistrictFixture f;
-    namespace col = Modifiers::Collections;
-    col::Roster data;
     Congress::EmergencyStore store;
-    col::DiplomaticRoster groups{data, store, f.relations};
-    auto source = std::make_shared<Test::EmergencySubject>(21, Congress::EmergencyStore::Key{1, 4, 12});
-    GameEffects::Effects::KillEmergencyTargetSpyInCity effect;
-    check(!effect.SupportsRemove(), "emergency capture is irreversible");
-    check(effect.Initialize({}) && !effect.Apply(f.missions, groups, f.city) &&
-          effect.Initialize(source) && effect.Apply(f.missions, groups, f.city),
-          "missing interface fails, unknown emergency succeeds");
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::Instance effects{objects.pool, {.objects = &objects}};
+    effects.units()->spies = &f.missions;
+    f.city.EditDistricts().Initialize(f.city, f.cities);
+    GameCore::Map::Instance map{f.map, f.world};
+    auto source = std::make_shared<GameEffects::Objects::Emergency>(
+        objects, store, GameCore::City::CManager{map}, Congress::EmergencyStore::Key{1, 4, 12});
+    f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+    f.processor.players[0].valid = true;
+    auto subject = objects.MakeObject(&f.city);
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(def), {}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::KillEmergencyTargetSpyInCity> factory;
+    auto effect = factory.Create(params);
+    check(effect && !effect->SupportsRemove() && !effect->Apply(subject, 1), "missing emergency owner");
+    params.Owner = source;
+    check(effect->Initialize(params) && !effect->Apply({}, 1) && effect->Apply(subject, 1),
+          "missing city fails, unknown emergency succeeds");
     store.entries.push_back({1,4,12});
-    check(effect.Apply(f.missions, groups, f.city) && f.prisoners.spies.empty(), "skip ordinary unit layer");
+    check(effect->Apply(subject, 1) && f.prisoners.spies.empty(), "skip ordinary unit layer");
     auto& occupants = f.grants.occupants;
     occupants.AddUnit({PlayerTypes(1), 27, ComponentID::UNIT}, here, 2, f.map);
     f.grants.State(0).units.try_emplace(5u, 0, 0, 5u);
@@ -2139,8 +2149,8 @@ void emergency_spy() {
         check(owner == 1 && id == unit_id, "only target unit on spy layer");
         return f.actor;
     };
-    check(effect.Apply(f.missions, groups, f.city) && f.prisoners.GetCapturedSpy(1, 38) &&
-          f.casualties == std::vector<Hash>{0x71fac12e} && !effect.SupportsRemove() && !effect.Remove() &&
+    check(effect->Apply(subject, 1) && f.prisoners.GetCapturedSpy(1, 38) &&
+          f.casualties == std::vector<Hash>{0x71fac12e} && !effect->SupportsRemove() && !effect->Remove(subject, 1) &&
           f.prisoners.GetNumSpiesCaptured() == 1 && !f.gameplay.GetCallCount(),
           "emergency captures active target spy, skips stale and foreign units, no undo");
 }

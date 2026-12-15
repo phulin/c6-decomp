@@ -1,3 +1,5 @@
+#include "AmountEffectFixture.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -681,9 +683,26 @@ void district_generation() {
     player.attack_by_class[1] = 0;
     auto& units = f.grants.State(0);
     units.wall_attack_by_class = {0, 0};
-    GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass grant;
-    check(grant.Initialize() && grant.index == -1 && grant.Initialize(1) &&
-          grant.Apply(units) && outer() == 30 && grant.Remove(units) && outer() == 4,
+    Test::DefinitionContext catalog{f.game};
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto row = std::make_unique<GameCore::Definition::UnitPromotionClass>();
+    row->SetPromotionClassType("CLASS_B");
+    row->SetCollectionIndex(1);
+    const_cast<GameCore::Definition::UnitPromotionClassCollection&>(
+        GameCore::Definitions::GetUnitPromotionClassDefinitions()).push_back(std::move(row));
+    CityTransfer::Player attacking{f.transfers, 0};
+    CityTransfer::Roster roster{attacking};
+    f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+    f.processor.players[0].valid = true;
+    Modifiers::Events::Objects objects{f.cities, f.tiles, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto subject = objects.MakeObject(&f.game.players[0]);
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    def->arguments = {{"PromotionClass", "CLASS_B"}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass> factory;
+    auto grant = factory.Create({effects, std::make_shared<Modifiers::DefinitionRef>(def), {}});
+    check(grant && !grant->Apply({}, 1) && grant->Apply(subject, 1) && outer() == 30 &&
+          grant->Remove(subject, 1) && outer() == 4,
           "live player promotion grants reach district damage");
     city.prevent_melee = 0;
     PlayerBuildingProduction buildings;

@@ -1,4 +1,3 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 
 // XP2 test 0x23a9ca0 AdjustUnitStrengthFromCulturalIdentity::PushTextArguments
-// XP2 test 0x25968e0 AdjustUnitStrengthFromCulturalIdentity::AdjustUnitStrengthFromCulturalIdentity

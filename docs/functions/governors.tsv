@@ -8,9 +8,9 @@ rva	implementation	test	status	limits
 0x23a29c0	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a2a40	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	EditGrowth updates the governor amenity source. Governor sites require a live city binding.
 0x23a2a60	GameEffects::Effects::AdjustCityAmenitiesFromGovernors::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	EditGrowth updates the governor amenity source. Governor sites require a live city binding.
-0x23a3ee0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
-0x23a3fb0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
-0x23a3ff0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
+0x23a3ee0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	EffectParameters and native ArgumentProcessor lookups.
+0x23a3fb0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolve the live player governors and the site bound to the city. Missing sites fail.
+0x23a3ff0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolve the live player governors and the site bound to the city. Missing sites fail.
 0x23a5250	GameEffects::Effects::AdjustGovernorIdentityPressure::Initialize	tests/GameCore/Player/Governors.cpp TestPressure	implemented	ArgumentProcessor reads Amount, DomesticCities, ForeignCities, OncePerCity.
 0x23a5350	GameEffects::Effects::AdjustGovernorIdentityPressure::Apply	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x23a53b0	GameEffects::Effects::AdjustGovernorIdentityPressure::Remove	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-

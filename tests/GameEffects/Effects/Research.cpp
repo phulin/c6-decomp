@@ -1,3 +1,5 @@
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
@@ -12,7 +14,8 @@
 #include <stdexcept>
 
 namespace {
-using namespace Simulation::ResearchEffects;
+using Simulation::Modifiers::Id;
+using Simulation::Modifiers::Object;
 namespace research = Simulation::Research;
 namespace civics = Simulation::Civics;
 namespace mod = Simulation::Modifiers;
@@ -43,10 +46,7 @@ struct Fixture {
     research::ResearchEffects& effects = upkeep.research_effects;
     civics::CivicEffects civic_effects{};
     GameCore::Random& gameplay = live.gameplay;
-    Player player{technologies, techs, culture, effects};
-    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(42);
     Object other = std::make_shared<GameEffects::Objects::ModifierObject>(91);
-    Resolve resolve = [this](const Object& object) { return object == owner ? &player : nullptr; };
     std::vector<Id> completed_techs, completed_civics;
     std::vector<std::pair<Id, Id>> eurekas, inspirations;
 
@@ -64,6 +64,10 @@ struct Fixture {
         tech->SetTechnologyType("TECH_LOCKED");
         tech->SetCollectionIndex(3);
         const_cast<TechnologyCollection&>(GameCore::Definitions::GetTechnologyDefinitions()).push_back(std::move(tech));
+        auto first = std::make_unique<Technology>();
+        first->SetTechnologyType("TECH_FIRST");
+        first->SetCollectionIndex(0);
+        const_cast<TechnologyCollection&>(GameCore::Definitions::GetTechnologyDefinitions()).push_back(std::move(first));
         gameplay.Initialize(3);
         culture.effects = &civic_effects;
         effects.report = [this](research::Report event, Id id) {
@@ -96,7 +100,7 @@ struct Fixture {
 };
 
 template<class T>
-void hooks(const T& effect) {
+void hooks(T& effect) {
     effect.AttachModifier(7);
     effect.BeforeUpdate(7);
     effect.AfterUpdate(7);
@@ -151,43 +155,41 @@ void earned_boosts() {
 
 void adjustments() {
     Fixture f;
-    GameEffects::Effects::AdjustCivicBoost civic;
-    check(civic.Initialize(f.owner, {.amount_q8 = -257}) && civic.amount == -2,
-        "negative Q8 amount rounds down");
-    hooks(civic);
-    check(f.culture.modified_boost == 0 && civic.Apply(f.resolve) && f.culture.modified_boost == -2,
-        "owner inspiration adjustment");
+    auto& params = f.live.params;
+    params.Owner = f.live.recipient;
+    auto& args = f.live.definition->arguments;
+    args = {{"Amount", "-1.00390625"}};
+    auto civic = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCivicBoost>().Create(params);
+    args = {{"Amount", "10.99609375"}};
+    auto tech = GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustTechnologyBoost>().Create(params);
+    check(civic && tech && civic->SupportsRemove() && tech->SupportsRemove(), "reversible boosts");
+    hooks(*civic);
+    hooks(*tech);
+    params.Owner = f.other;
+    check(civic->Apply(f.other, 1) && f.culture.modified_boost == -2, "negative Q8 inspiration");
     f.culture.TriggerBoost(f.civic_graph, 0);
-    check(f.culture.progress_q8[0] == 48 * 256 && civic.Remove(f.resolve)
-        && f.culture.modified_boost == 0 && f.culture.lifetime_culture_q8 == 48 * 256,
-        "removal leaves the previous award intact");
-    check(civic.Initialize(f.other, {.amount_q8 = 256}) && civic.Apply(f.resolve)
-        && f.culture.modified_boost == 0 && civic.Remove(f.resolve), "missing civic owner succeeds");
-
-    GameEffects::Effects::AdjustTechnologyBoost tech;
-    check(tech.SupportsRemove() && civic.SupportsRemove(), "boost adjustments support removal");
-    check(tech.Initialize(f.owner, {.amount_q8 = 10 * 256 + 255}) && tech.amount == 10,
-        "whole technology boost amount");
-    hooks(tech);
-    check(f.techs.modified_boost == 0 && tech.Apply(f.resolve) && f.techs.modified_boost == 10,
-        "owner eureka adjustment");
-    f.techs.TriggerBoost(f.technologies, 0);
-    check(f.techs.progress_q8[0] == 60 * 256 && tech.Remove(f.resolve) && !f.techs.modified_boost,
-        "eureka bonus affects research");
-    check(tech.Initialize(f.other, {.amount_q8 = 256}) && tech.Apply(f.resolve)
-        && !f.techs.modified_boost && tech.Remove(f.resolve), "missing technology owner succeeds");
-
-    // DynamicModifier applies to a subject that has no player interface.
-    check(tech.Initialize(f.owner, {.amount_q8 = 256}), "rebind adjustment");
+    check(f.culture.progress_q8[0] == 48 * 256 && civic->Remove(f.other, 1)
+        && !f.culture.modified_boost && f.culture.lifetime_culture_q8 == 48 * 256,
+        "removal leaves previous inspiration intact");
     auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
     def->id = "eureka";
-    GameEffects::Modifiers::DynamicModifier dynamic(f.owner, def, BindOwner(tech, f.resolve));
+    GameEffects::Modifiers::DynamicModifier dynamic(f.live.owner, def, mod::BindEffect(tech));
     dynamic.SetInstanceId(8);
     dynamic.ApplyEffect(f.other);
-    check(f.techs.modified_boost == 1, "retained owner wins over subject");
+    check(f.techs.modified_boost == 10, "retained player owner wins over nonplayer subject");
+    f.techs.TriggerBoost(f.technologies, 0);
     dynamic.RemoveEffect(f.other);
-    check(!f.techs.modified_boost && civic.Initialize(f.owner, {}) && !civic.amount
-        && tech.Initialize(f.owner, {}) && !tech.amount, "zero defaults replace old values");
+    check(f.techs.progress_q8[0] == 60 * 256 && !f.techs.modified_boost, "eureka award survives removal");
+    for (auto& effect : {civic, tech}) {
+        check(effect->Initialize(params) && effect->Apply(f.live.recipient, 1) &&
+              !f.culture.modified_boost && !f.techs.modified_boost && effect->Remove(f.live.recipient, 1),
+              "missing player owner succeeds without subject fallback");
+    }
+    args.clear();
+    params.Owner = f.live.recipient;
+    check(civic->Initialize(params) && tech->Initialize(params) && civic->Apply(f.other, 1) &&
+          tech->Apply(f.other, 1) && !f.culture.modified_boost && !f.techs.modified_boost,
+          "zero defaults replace old values");
     f.rng(0, 3);
 }
 
@@ -307,25 +309,34 @@ void specific_technology() {
 
 void great_person() {
     Fixture f;
-    GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson grant;
-    check(grant.Initialize(f.other, {.tech_type = 0}) && !grant.Apply(f.resolve)
-        && !grant.SupportsRemove() && !f.techs.boost_triggered[0], "missing Great Person owner");
-    check(grant.Initialize(f.owner, {}) && grant.tech == -1 && !grant.grant_tech_if_boosted
-        && !grant.Apply(f.resolve), "default technology and grant flag");
-    hooks(grant);
+    auto& params = f.live.params;
+    auto& args = f.live.definition->arguments;
+    args = {{"TechType", "TECH_FIRST"}};
+    auto grant = GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson>().Create(params);
+    check(grant && !grant->Apply(f.live.recipient, 0) && !grant->SupportsRemove() &&
+          !f.techs.boost_triggered[0], "missing Great Person owner");
+    params.Owner = f.live.recipient;
+    args.clear();
+    check(grant->Initialize(params) && !grant->Apply(f.other, 0), "missing technology");
+    hooks(*grant);
+    const auto initialize = [&](bool complete) {
+        args = {{"TechType", "TECH_FIRST"}};
+        if (complete) args.emplace_back("GrantTechIfBoosted", "true");
+        return grant->Initialize(params);
+    };
     f.techs.queue = {0, 1};
     f.techs.overflow_q8 = 17;
     f.techs.progress_q8[0] = 2;
-    check(grant.Initialize(f.owner, {.tech_type = 0, .grant_tech_if_boosted = true})
-        && !grant.Apply(f.resolve) && f.techs.progress_q8[0] == 50 * 256 + 2
+    check(initialize(true)
+        && !grant->Apply(f.other, 0) && f.techs.progress_q8[0] == 50 * 256 + 2
         && f.eurekas == decltype(f.eurekas){{0, 3}}, "unboosted technology receives source three");
-    check(grant.Initialize(f.owner, {.tech_type = 0}) && !grant.Apply(f.resolve)
+    check(initialize(false) && !grant->Apply(f.other, 0)
         && !f.techs.acquired[0] && f.eurekas.size() == 1, "default suppresses extra award");
-    check(grant.Initialize(f.owner, {.tech_type = 0, .grant_tech_if_boosted = true})
-        && !grant.Apply(f.resolve) && f.techs.acquired[0] && !f.techs.progress_q8[0]
+    check(initialize(true)
+        && !grant->Apply(f.other, 0) && f.techs.acquired[0] && !f.techs.progress_q8[0]
         && f.techs.queue == std::vector<Id>{1} && f.techs.overflow_q8 == 17,
         "boosted technology completes through absolute progress");
-    check(!grant.Apply(f.resolve) && !grant.Remove({}) && f.techs.acquired[0]
+    check(!grant->Apply(f.other, 0) && !grant->Remove(f.other, 0) && f.techs.acquired[0]
         && f.completed_techs == std::vector<Id>{0}, "no repeat completion or reversal");
     f.rng(0, 3);
 }
@@ -430,10 +441,7 @@ int main() try {
 }
 
 // XP2 test 0x2349b80 AdjustCivicBoost::PushTextArguments
-// XP2 test 0x247f840 AdjustCivicBoost::AdjustCivicBoost
 
 // XP2 test 0x23547a0 AdjustTechnologyBoost::PushTextArguments
-// XP2 test 0x24acf60 AdjustTechnologyBoost::AdjustTechnologyBoost
 
 // XP2 test 0x236c1c0 GrantPlayerSpecificTechBoostGreatPerson::PushTextArguments
-// XP2 test 0x24eb1f0 GrantPlayerSpecificTechBoostGreatPerson::GrantPlayerSpecificTechBoostGreatPerson

@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
-0x234de30	GameEffects::Effects::AdjustNumUnitsSupported::Initialize	tests/GameEffects/Effects/Combat.cpp support	implemented	Resolved arguments.
-0x234df00	GameEffects::Effects::AdjustNumUnitsSupported::Apply	tests/GameEffects/Effects/Combat.cpp support	implemented	Bind current owner building replacements.
-0x234df60	GameEffects::Effects::AdjustNumUnitsSupported::Remove	tests/GameEffects/Effects/Combat.cpp support	implemented	Bind current owner building replacements.
+0x234de30	GameEffects::Effects::AdjustNumUnitsSupported::Initialize	tests/GameEffects/Effects/Combat.cpp support	implemented	EffectParameters and native ArgumentProcessor lookups.
+0x234df00	GameEffects::Effects::AdjustNumUnitsSupported::Apply	tests/GameEffects/Effects/Combat.cpp support	implemented	Remap the retained building index through the current owner before each write.
+0x234df60	GameEffects::Effects::AdjustNumUnitsSupported::Remove	tests/GameEffects/Effects/Combat.cpp support	implemented	Remap the retained building index through the current owner before each write.
 0x2350280	GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
 0x23502a0	GameEffects::Effects::AdjustPlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
 0x23505b0	GameEffects::Effects::AdjustPlayerStrengthModifier::AttachModifier	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
@@ -10,7 +10,7 @@ rva	implementation	test	status	limits
 0x23505e0	GameEffects::Effects::AdjustPlayerStrengthModifier::AfterUpdate	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
 0x23505f0	GameEffects::Effects::AdjustPlayerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	Host float power. Native library rounding unverified.
 0x23508d0	GameEffects::Effects::AdjustPlayerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	Subtracts the last shared total.
-0x23554f0	GameEffects::Effects::AdjustUnitAttackRange::Initialize	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	Resolved arguments.
+0x23554f0	GameEffects::Effects::AdjustUnitAttackRange::Initialize	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	EffectParameters and native ArgumentProcessor lookups.
 0x2355570	GameEffects::Effects::AdjustUnitAttackRange::Apply	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
 0x2355590	GameEffects::Effects::AdjustUnitAttackRange::Remove	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
 0x23a1a40	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp alliances	implemented	-
@@ -35,7 +35,7 @@ rva	implementation	test	status	limits
 0x23d7b10	GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	PromotionClass in GetUnitPromotionClassDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
 0x23d7b80	GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x23d7ba0	GameEffects::Effects::AdjustUnitEnableWallAttackPromotionClass::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
-0x23d7cc0	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Resolved arguments.
+0x23d7cc0	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize	tests/GameCore/Combat/Melee.cpp district_generation	implemented	EffectParameters and native ArgumentProcessor lookups.
 0x23d7d30	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass::Apply	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Valid promotion class index.
 0x23d7d50	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Valid promotion class index.
 0x23d83e0	GameEffects::Effects::AdjustUnitPostCombatYield::GetTypeName	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-

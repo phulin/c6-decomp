@@ -1,4 +1,5 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
@@ -6,40 +7,40 @@
 
 #include <string>
 
-namespace Simulation::CityTransfer { struct World; }
 namespace GameCore::City { struct Instance; }
 namespace Simulation::Initialization { struct GrantPlayer; struct Initializer; }
-namespace Simulation::RangedOperations { struct Actor; struct PromotionClasses; }
 
 namespace GameEffects::Effects {
 
-// The host supplies definition indices and signed Q8 numeric arguments.
-// Linux XP2 RVA 0x2431f60
-struct AdjustNumUnitsSupported {
-    std::int32_t building = -1, amount = 0;
-    bool Initialize(std::int32_t building_type = -1, std::int32_t amount_q8 = 0);
-    bool Apply(GameCore::City::Instance&, const Simulation::CityTransfer::World&);
-    bool Remove(GameCore::City::Instance&, const Simulation::CityTransfer::World&);
+// Linux XP2 RVA 0x2431f60 0x2492140
+struct AdjustNumUnitsSupported : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2492140
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::BuildingTypes m_eBuildingType;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2432bd0
-struct AdjustUnitAttackRange {
-    std::int32_t amount = 0;
-    bool Initialize(std::int32_t amount_q8 = 0);
-    bool Apply(GameCore::Unit::Instance&) const;
-    bool Remove(GameCore::Unit::Instance&) const;
+// Linux XP2 RVA 0x2432bd0 0x24b1140
+struct AdjustUnitAttackRange : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b1140
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24384a0 0x2610da0
@@ -72,18 +73,19 @@ private:
     GameCore::UnitPromotionClassTypes m_PromotionClass;
 };
 
-// Linux XP2 RVA 0x2438550
-struct AdjustUnitEnableWallAttackWholeGamePromotionClass {
-    std::int32_t index = -1;
-    bool Initialize(std::int32_t promotion_class = -1);
-    bool Apply(Simulation::Initialization::GrantPlayer&) const;
-    bool Remove(Simulation::Initialization::GrantPlayer&) const;
+// Linux XP2 RVA 0x2438550 0x2612320
+struct AdjustUnitEnableWallAttackWholeGamePromotionClass : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2612320
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::UnitPromotionClassTypes m_PromotionClass;
 };
 
 } // namespace GameEffects::Effects
@@ -98,16 +100,6 @@ struct ProposalBindings {
     GameEffects::Instance* effects = nullptr;
     [[nodiscard]] Modifiers::EffectFactory AdjacentUnitFactory(std::uint32_t type) const;
     [[nodiscard]] std::optional<Modifiers::EffectFactory> Factory(std::uint32_t type, std::string_view name) const;
-};
-
-class ProposalEffect : public Simulation::Modifiers::ObjectEffectAdapter {
-public:
-    explicit ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner = {});
-protected:
-    using Object = Modifiers::Object;
-    using Definition = Modifiers::Definition;
-    using Id = Modifiers::Id;
-    const ProposalBindings& data_;
 };
 
 }

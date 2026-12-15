@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x23499f0	GameEffects::Effects::AdjustCivicBoost::Initialize	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Resolved argument values supplied.
+0x23499f0	GameEffects::Effects::AdjustCivicBoost::Initialize	tests/GameEffects/Effects/Research.cpp adjustments	implemented	EffectParameters and native ArgumentProcessor lookups.
 0x2349ac0	GameEffects::Effects::AdjustCivicBoost::AttachModifier	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x2349ad0	GameEffects::Effects::AdjustCivicBoost::DetachModifier	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x2349ae0	GameEffects::Effects::AdjustCivicBoost::BeforeUpdate	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x234c960	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Apply	tests/GameEffects/Effects/Research.cpp wonders	implemented	EditTechs()->ChangeFreeTechBoostWonderEra receives Amount. Wonder completion dispatch remains external.
 0x234c980	GameEffects::Effects::AdjustFreeTechBoostWonderEra::Remove	tests/GameEffects/Effects/Research.cpp wonders	implemented	EditTechs()->ChangeFreeTechBoostWonderEra receives the 32-bit negation of Amount.
 0x234c9a0	GameEffects::Effects::AdjustFreeTechBoostWonderEra::SupportsRemove	tests/GameEffects/Effects/Research.cpp wonders	implemented	-
-0x2354600	GameEffects::Effects::AdjustTechnologyBoost::Initialize	tests/GameEffects/Effects/Research.cpp adjustments	implemented	Resolved argument values supplied.
+0x2354600	GameEffects::Effects::AdjustTechnologyBoost::Initialize	tests/GameEffects/Effects/Research.cpp adjustments	implemented	EffectParameters and native ArgumentProcessor lookups.
 0x23546e0	GameEffects::Effects::AdjustTechnologyBoost::AttachModifier	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x23546f0	GameEffects::Effects::AdjustTechnologyBoost::DetachModifier	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
 0x2354700	GameEffects::Effects::AdjustTechnologyBoost::BeforeUpdate	tests/GameEffects/Effects/Research.cpp adjustments	implemented	-
@@ -31,12 +31,12 @@ rva	implementation	test	status	limits
 0x236bde0	GameEffects::Effects::GrantPlayerRandomTechnology::Initialize	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x236be60	GameEffects::Effects::GrantPlayerRandomTechnology::Apply	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	Live player components and gameplay RNG. Rules and callbacks come from upkeep or the starting roster.
 0x236bea0	GameEffects::Effects::GrantPlayerRandomTechnology::SupportsRemove	tests/GameEffects/Effects/Research.cpp random_grants, starting_grants	implemented	-
-0x236bfb0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Initialize	tests/GameEffects/Effects/Research.cpp great_person	implemented	Resolved argument values supplied.
+0x236bfb0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Initialize	tests/GameEffects/Effects/Research.cpp great_person	implemented	EffectParameters and native ArgumentProcessor lookups.
 0x236c0a0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::AttachModifier	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c0b0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::DetachModifier	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c0c0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c0d0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
-0x236c0e0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Apply	tests/GameEffects/Effects/Research.cpp great_person	implemented	Owner lookup and research listeners supplied.
+0x236c0e0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Apply	tests/GameEffects/Effects/Research.cpp great_person	implemented	Resolve the retained player and live research callbacks. XP2 returns false after either award.
 0x236c1a0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::Remove	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c1b0	GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson::SupportsRemove	tests/GameEffects/Effects/Research.cpp great_person	implemented	-
 0x236c210	GameEffects::Effects::GrantPlayerSpecificTechnology::Initialize	tests/GameEffects/Effects/Research.cpp specific_technology	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.

@@ -1,3 +1,5 @@
+#include "Simulation/Modifiers/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/ProductionItem.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -160,8 +162,10 @@ void plot_units() {
     child->type = 1;
     child->id = "child";
     child->arguments = {{"Amount", "1"}};
+    GameEffects::Instance effects{f.objects.pool};
+    auto noop = std::make_shared<GameEffects::Factories::EffectFactory<GameEffects::Effects::DoNothing>>();
     system.GetLibrary().factories[1] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
-        Resolve{}, nullptr, std::make_shared<EffectFactory>(*bindings.Factory(1, "EFFECT_DO_NOTHING")));
+        Resolve{}, nullptr, std::make_shared<EffectFactory>(BindEffectFactory(effects, noop)));
     system.AddModifierDefinition(child);
     auto parent = std::make_shared<GameEffects::SimpleModifierDefinition>();
     const auto plot = ev::MakeObject(f.objects, GameEffects::ImprovementReference(f.cities, &f.p, 3));

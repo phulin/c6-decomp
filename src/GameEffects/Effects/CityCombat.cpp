@@ -1,3 +1,5 @@
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/City/Districts/Production.hpp"
 #include "GameEffects/Effects/CityCombat.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -11,6 +13,18 @@ namespace Simulation {
 namespace {
 using Int = std::int32_t;
 Int negate(Int value) noexcept { return Int(0u - std::uint32_t(value)); }
+
+bool ChangeCityAttacks(GameCore::City::Instance& city, int delta) {
+    auto* districts = city.EditDistricts().production;
+    auto* center = districts ? districts->EditDistrictAt(city.GetLocation()) : nullptr;
+    if (!center || !center->defenses) return false;
+    city.EditCombat().ChangeAttacksPerTurn(delta);
+    CityDefenses defenses{};
+    CityRangeAttack::District district{{city.GetOwner(), center->GetID()}, city.GetLocation(),
+                                       city, *center->defenses, defenses};
+    district.ChangeRemainingAttackCount(delta);
+    return true;
+}
 } // namespace
 } // namespace Simulation
 
@@ -41,24 +55,17 @@ bool AdjustCitiesUrbanDefenses::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x23a2aa0
-bool AdjustCityAttacksPerTurn::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityAttacksPerTurn::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2b20
-bool AdjustCityAttacksPerTurn::Apply(Simulation::CityRangeAttack::District& center) const {
-    center.city.EditCombat().ChangeAttacksPerTurn(amount);
-    center.ChangeRemainingAttackCount(amount);
-    return true;
-}
+bool AdjustCityAttacksPerTurn::Apply(CityReference city) { return Simulation::ChangeCityAttacks(*city, m_Amount); }
 
 // Linux XP2 RVA 0x23a2b60
-bool AdjustCityAttacksPerTurn::Remove(Simulation::CityRangeAttack::District& center) const {
-    center.city.EditCombat().ChangeAttacksPerTurn(Simulation::negate(amount));
-    center.ChangeRemainingAttackCount(Simulation::negate(amount));
-    return true;
-}
+bool AdjustCityAttacksPerTurn::Remove(CityReference city) { return Simulation::ChangeCityAttacks(*city, Simulation::negate(m_Amount)); }
 
 // Linux XP2 RVA 0x23a3b60
 bool AdjustCitySiegeProtection::Initialize(const EffectParameters& parameters) {
@@ -110,22 +117,25 @@ bool AdjustCityPreventMeleeAttackOuterDefenses::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23cfe20
-bool AdjustDistrictAttackRange::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustDistrictAttackRange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cfea0
-bool AdjustDistrictAttackRange::Apply(GameCore::City::Instance* city) const {
+bool AdjustDistrictAttackRange::Apply(DistrictReference district) {
+    auto* city = district->EditCity();
     if (!city) return false;
-    city->EditCombat().ChangeAttackRangeModifier(amount);
+    city->EditCombat().ChangeAttackRangeModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cfed0
-bool AdjustDistrictAttackRange::Remove(GameCore::City::Instance* city) const {
+bool AdjustDistrictAttackRange::Remove(DistrictReference district) {
+    auto* city = district->EditCity();
     if (!city) return false;
-    city->EditCombat().ChangeAttackRangeModifier(Simulation::negate(amount));
+    city->EditCombat().ChangeAttackRangeModifier(Simulation::negate(m_Amount));
     return true;
 }
 
@@ -280,21 +290,6 @@ const char* AdjustCityAttacksPerTurn::GetTypeName() { return "EFFECT_ADJUST_CITY
 // Linux XP2 RVA 0x23a2a90
 void AdjustCityAttacksPerTurn::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2578770
-void AdjustCityAttacksPerTurn::Construct() {
-    /* XP2 assembly
-    0x2578770: push   rbx
-    0x2578771: mov    rbx,rdi
-    0x2578774: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2578779: mov    rax,QWORD PTR [rip+0x1598938]        # 3b110b8 <vtable for GameEffects::Effects::AdjustCityAttacksPerTurn+0xc09a0>
-    0x2578780: add    rax,0x10
-    0x2578784: mov    QWORD PTR [rbx],rax
-    0x2578787: pop    rbx
-    0x2578788: ret
-    */
-    ::xp2::unimplemented(0x2578770);
-}
-
 // Linux XP2 RVA 0x23a2c70
 const char* AdjustCityCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_COMBAT_BONUS"; }
 
@@ -354,20 +349,5 @@ const char* AdjustDistrictAttackRange::GetTypeName() { return "EFFECT_ADJUST_DIS
 
 // Linux XP2 RVA 0x23cfe10
 void AdjustDistrictAttackRange::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f0ac0
-void AdjustDistrictAttackRange::Construct() {
-    /* XP2 assembly
-    0x25f0ac0: push   rbx
-    0x25f0ac1: mov    rbx,rdi
-    0x25f0ac4: call   1f9d890 <GameEffects::Effects::DistrictEffect::DistrictEffect()@plt>
-    0x25f0ac9: mov    rax,QWORD PTR [rip+0x1530298]        # 3b20d68 <vtable for GameEffects::Effects::AdjustDistrictAttackRange+0xc7720>
-    0x25f0ad0: add    rax,0x10
-    0x25f0ad4: mov    QWORD PTR [rbx],rax
-    0x25f0ad7: pop    rbx
-    0x25f0ad8: ret
-    */
-    ::xp2::unimplemented(0x25f0ac0);
-}
 
 } // namespace GameEffects::Effects

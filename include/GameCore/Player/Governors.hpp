@@ -81,7 +81,7 @@ struct Modifier {
     Int promotion;
     std::variant<GameEffects::Effects::AdjustCityYieldModifier,
         std::shared_ptr<GameEffects::Effects::AdjustCityCanPurchaseDistricts>,
-        GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle,
+        std::shared_ptr<GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle>,
         std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>,
         std::shared_ptr<GameEffects::Effects::GovernorEffect>> effect;
     std::string id{}; // Optional explicit join to the modifier library.

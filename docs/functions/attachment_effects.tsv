@@ -72,13 +72,13 @@ rva	implementation	test	status	limits
 0x23d8dc0	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Apply	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Uses the live unit modifier object and the game modifier system.
 0x23d8e90	GameEffects::Effects::AttachModifierIfPromotionClassMatches::Remove	tests/GameEffects/Effects/Attachment.cpp promotion	implemented	Uses the live unit modifier object and the game modifier system.
 0x23d8fd0	GameEffects::Effects::AttachModifierToMinorCivBonusType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
-0x23d9060	GameEffects::Effects::AttachModifierToMinorCivBonusType::Initialize	tests/GameEffects/Effects/Attachment.cpp minors	implemented	-
-0x23d9190	GameEffects::Effects::AttachModifierToMinorCivBonusType::Apply	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
-0x23d92a0	GameEffects::Effects::AttachModifierToMinorCivBonusType::Remove	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Host supplies interface and object bindings.
+0x23d9060	GameEffects::Effects::AttachModifierToMinorCivBonusType::Initialize	tests/GameEffects/Effects/Attachment.cpp minors	implemented	EffectParameters and native ArgumentProcessor lookups.
+0x23d9190	GameEffects::Effects::AttachModifierToMinorCivBonusType::Apply	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Uses the live ever-alive minor roster and the bound leader bonus table. Continues after individual failures.
+0x23d92a0	GameEffects::Effects::AttachModifierToMinorCivBonusType::Remove	tests/GameEffects/Effects/Attachment.cpp minors	implemented	Uses the live ever-alive minor roster and the bound leader bonus table. Continues after individual failures.
 0x23d9440	GameEffects::Effects::AttachModifierToPlayerType::GetTypeName	tests/GameEffects/Effects/Attachment.cpp players	implemented	-
-0x23d94d0	GameEffects::Effects::AttachModifierToPlayerType::Initialize	tests/GameEffects/Effects/Attachment.cpp players	implemented	-
-0x23d9620	GameEffects::Effects::AttachModifierToPlayerType::Apply	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
-0x23d96d0	GameEffects::Effects::AttachModifierToPlayerType::Remove	tests/GameEffects/Effects/Attachment.cpp players	implemented	Host supplies interface and object bindings.
+0x23d94d0	GameEffects::Effects::AttachModifierToPlayerType::Initialize	tests/GameEffects/Effects/Attachment.cpp players	implemented	EffectParameters and native ArgumentProcessor lookups.
+0x23d9620	GameEffects::Effects::AttachModifierToPlayerType::Apply	tests/GameEffects/Effects/Attachment.cpp players	implemented	Resolve the configured player in the live roster independently of the subject.
+0x23d96d0	GameEffects::Effects::AttachModifierToPlayerType::Remove	tests/GameEffects/Effects/Attachment.cpp players	implemented	Resolve the configured player in the live roster independently of the subject.
 0x23f90a0	GameEffects::ArgumentProcessor::GetArgumentDependencies lambda	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
 0x23f9110	GameEffects::ArgumentProcessor::ProcessNumeric lambda	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
 0x23f9d40	GameEffects::SimpleModifierDefinition::WithArguments lambda	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-

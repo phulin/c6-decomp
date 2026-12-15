@@ -7,15 +7,15 @@ rva	implementation	test	status	limits
 0x236aa30	GameEffects::Effects::GrantFreeEnvoysHere::Apply	tests/GameEffects/Effects/GreatPersonActions.cpp envoys	implemented	Live influence calls use supplied player slots, kinds and diplomacy.
 0x236ab20	GameEffects::Effects::GrantFreeEnvoysHere::Remove	tests/GameEffects/Effects/GreatPersonActions.cpp envoys	implemented	-
 0x236ab30	GameEffects::Effects::GrantFreeEnvoysHere::SupportsRemove	tests/GameEffects/Effects/GreatPersonActions.cpp envoys	implemented	-
-0x236d900	GameEffects::Effects::GrantUnitByClassAndApplyAbility::Initialize	tests/GameEffects/Effects/GreatPersonActions.cpp by_class	implemented	Resolved argument processor values and collection indexes.
-0x236da80	GameEffects::Effects::GrantUnitByClassAndApplyAbility::Apply	tests/GameEffects/Effects/GreatPersonActions.cpp by_class	implemented	Requires live city training and ordered unit definitions. Host supplies modifier definitions and owner bindings.
+0x236d900	GameEffects::Effects::GrantUnitByClassAndApplyAbility::Initialize	tests/GameEffects/Effects/GreatPersonActions.cpp by_class	implemented	EffectParameters and native ArgumentProcessor lookups.
+0x236da80	GameEffects::Effects::GrantUnitByClassAndApplyAbility::Apply	tests/GameEffects/Effects/GreatPersonActions.cpp by_class	implemented	Requires a live city training context, unit catalog and modifier object services.
 0x236dd60	GameEffects::Effects::GrantUnitByClassAndApplyAbility::Remove	tests/GameEffects/Effects/GreatPersonActions.cpp by_class	implemented	-
 0x236dd70	GameEffects::Effects::GrantUnitByClassAndApplyAbility::SupportsRemove	tests/GameEffects/Effects/GreatPersonActions.cpp by_class	implemented	-
 0x236e060	GameEffects::Effects::GrantUnitInEachDistrict::Initialize	tests/GameEffects/Effects/GreatPersonActions.cpp districts	implemented	ArgumentProcessor resolves XP2 argument keys and defaults on initialization.
 0x236e130	GameEffects::Effects::GrantUnitInEachDistrict::Apply	tests/GameEffects/Effects/GreatPersonActions.cpp districts	implemented	UnitServices borrows DistrictGrant for garrison checks and player statistics. Uses live district order, creation and signals.
 0x236e370	GameEffects::Effects::GrantUnitInEachDistrict::Remove	tests/GameEffects/Effects/GreatPersonActions.cpp districts	implemented	-
 0x236e380	GameEffects::Effects::GrantUnitInEachDistrict::SupportsRemove	tests/GameEffects/Effects/GreatPersonActions.cpp districts	implemented	-
-0x2372120	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::Initialize	tests/GameEffects/Effects/GreatPersonActions.cpp gift	implemented	Resolved argument processor values.
-0x2372220	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::Apply	tests/GameEffects/Effects/GreatPersonActions.cpp gift, live_gift	implemented	Tests cover supplied and live city transfer. Uses XP2 reason 0x9368ee51 and attaches to the returned city.
+0x2372120	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::Initialize	tests/GameEffects/Effects/GreatPersonActions.cpp gift	implemented	EffectParameters and native ArgumentProcessor lookups.
+0x2372220	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::Apply	tests/GameEffects/Effects/GreatPersonActions.cpp gift, live_gift	implemented	Transfer through the live city manager with XP2 reason 0x9368ee51. Attach to the returned city.
 0x23723b0	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::Remove	tests/GameEffects/Effects/GreatPersonActions.cpp gift	implemented	-
 0x23723c0	GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier::SupportsRemove	tests/GameEffects/Effects/GreatPersonActions.cpp gift	implemented	-

@@ -1,3 +1,5 @@
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameCore/Player/Instance.hpp"
 
@@ -10,28 +12,28 @@
 
 namespace GameEffects::Effects {
 
-AdjustUnitStrengthFromCulturalIdentity::AdjustUnitStrengthFromCulturalIdentity(
-    const Simulation::Combat::ProposalBindings& bindings, const Object& owner)
-    : ProposalEffect(bindings), m_Owner(owner) {}
-
 // Linux XP2 RVA 0x23a98f0
 const char* AdjustUnitStrengthFromCulturalIdentity::GetTypeName() { return "EFFECT_ADJUST_UNIT_STRENGTH_FROM_CITY_CULTURAL_IDENTITY"; }
 
 // Linux XP2 RVA 0x23a9900
 void AdjustUnitStrengthFromCulturalIdentity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
+// Linux XP2 RVA 0x25968e0
+AdjustUnitStrengthFromCulturalIdentity::AdjustUnitStrengthFromCulturalIdentity() = default;
+
 // Linux XP2 RVA 0x23a9910
-bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, m_Owner};
-    args.functions = data_.functions;
-    m_ModifierId = def->GetId();
-    m_iMaxAmount = args.GetNumericValue("Amount", 0) >> 8;
-    m_iThresholdPercent = args.GetNumericValue("ThresholdPercent", 100 * 256) >> 8;
+bool AdjustUnitStrengthFromCulturalIdentity::Initialize(const EffectParameters& parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = parameters.Definition->GetId();
+    m_iMaxAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_iThresholdPercent = GameCore::FixedPoint::AsInt(args.GetNumericValue("ThresholdPercent", 100 * 256));
     m_iCalculatedAmount = 0;
     return true;
 }
 
-bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool removing) const {
+bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const ModifierObjectReference& subject, bool removing) const {
     const auto* owner = m_Owner ? m_Owner->QueryInterface<IPlayerInterface>() : nullptr;
     auto* view = subject ? subject->QueryInterface<IProposedCombatInterface>() : nullptr;
     const auto* location = subject ? subject->QueryInterface<IPlotInterface>() : nullptr;
@@ -40,17 +42,17 @@ bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool 
     const auto* objects = proposal ? proposal->Objects() : nullptr;
     const auto* native = location->GetPlot();
     const auto index = native ? native->plot.index : location->GetPlotIndex();
-    Id amount = 0;
+    int amount = 0;
     if (objects && index >= 0) {
         const auto& plot = objects->plots.plots.at(index);
         if (plot.GetOwner() != -1) {
             const auto* city = objects->FindCity(Simulation::TeleportOperations::GetOwningCity(plot));
             if (city) {
-                const Id percent = city->GetCulturalIdentity().GetAccumulatedIdentityPercent(int(owner->GetPlayerId())) >> 8;
+                const int percent = city->GetCulturalIdentity().GetAccumulatedIdentityPercent(int(owner->GetPlayerId())) >> 8;
                 if (m_iThresholdPercent > 0) {
                     const auto capped = std::min(percent, m_iThresholdPercent);
-                    amount = Id(std::uint32_t(capped) * std::uint32_t(m_iMaxAmount)) / m_iThresholdPercent;
-                    if (removing) amount = Id(0u - std::uint32_t(amount));
+                    amount = int(std::uint32_t(capped) * std::uint32_t(m_iMaxAmount)) / m_iThresholdPercent;
+                    if (removing) amount = int(0u - std::uint32_t(amount));
                 }
             }
         }
@@ -61,14 +63,10 @@ bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool 
 }
 
 // Linux XP2 RVA 0x23a9a60
-bool AdjustUnitStrengthFromCulturalIdentity::Apply(const Object& subject) {
-    return Adjust(subject, false);
-}
+bool AdjustUnitStrengthFromCulturalIdentity::Apply(const ModifierObjectReference& subject, int) { return Adjust(subject, false); }
 
 // Linux XP2 RVA 0x23a9b80
-bool AdjustUnitStrengthFromCulturalIdentity::Remove(const Object& subject) {
-    return Adjust(subject, true);
-}
+bool AdjustUnitStrengthFromCulturalIdentity::Remove(const ModifierObjectReference& subject, int) { return Adjust(subject, true); }
 
 // XP2 pending 0x23a9ca0
 void AdjustUnitStrengthFromCulturalIdentity::PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const {
@@ -87,25 +85,6 @@ void AdjustUnitStrengthFromCulturalIdentity::PushTextArguments(GameEffects::Loca
     0x23a9cc4: jmp    1f97a40 <Localization::String::NameArgument(unsigned int, char const*)@plt>
     */
     xp2::unimplemented(0x23a9ca0);
-}
-
-// XP2 pending 0x25968e0
-void AdjustUnitStrengthFromCulturalIdentity::Construct() {
-    /* XP2 assembly
-    0x25968e0: push   rbx
-    0x25968e1: mov    rbx,rdi
-    0x25968e4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25968e9: mov    rax,QWORD PTR [rip+0x1577ba8]        # 3b0e498 <vtable for GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity+0xba5d0>
-    0x25968f0: add    rax,0x10
-    0x25968f4: mov    QWORD PTR [rbx],rax
-    0x25968f7: xorps  xmm0,xmm0
-    0x25968fa: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x25968fe: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x2596902: mov    QWORD PTR [rbx+0x30],0x0
-    0x259690a: pop    rbx
-    0x259690b: ret
-    */
-    xp2::unimplemented(0x25968e0);
 }
 
 } // namespace GameEffects::Effects

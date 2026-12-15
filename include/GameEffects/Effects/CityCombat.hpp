@@ -1,11 +1,7 @@
 #pragma once
 
-#include "GameCore/City/Combat.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
-
-#include <cstdint>
-#include <optional>
-
 
 namespace GameEffects::Effects {
 
@@ -24,18 +20,19 @@ private:
     int m_iDefenseValue;
 };
 
-// Linux XP2 RVA 0x2435a30
-struct AdjustCityAttacksPerTurn {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(Simulation::CityRangeAttack::District& center) const;
-    bool Remove(Simulation::CityRangeAttack::District& center) const;
+// Linux XP2 RVA 0x2435a30 0x2578770
+struct AdjustCityAttacksPerTurn : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2578770
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435c70 0x257e870
@@ -78,18 +75,19 @@ struct AdjustCityPreventMeleeAttackOuterDefenses : CityEffect {
 };
 
 // District::EditCity may fail. Its result is the input to the two effect methods.
-// Linux XP2 RVA 0x2437870
-struct AdjustDistrictAttackRange {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance* city) const;
-    bool Remove(GameCore::City::Instance* city) const;
+// Linux XP2 RVA 0x2437870 0x25f0ac0
+struct AdjustDistrictAttackRange : DistrictEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f0ac0
-    static void Construct();
+    using DistrictEffect::Apply;
+    using DistrictEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(DistrictReference) override;
+    bool Remove(DistrictReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2430e10 0x24684f0

@@ -1,3 +1,4 @@
+#include "GameCore/Player/Culture.hpp"
 #include "GameEffects/Effects/Research.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -46,14 +47,22 @@ std::optional<ResearchContext> ResolveResearch(GameCore::Player::Instance& playe
                            game->gameplay, nullptr, starting};
 }
 
-Id negate(Id amount) {
-    return static_cast<Id>(0u - static_cast<std::uint32_t>(amount));
+int negate(int amount) {
+    return static_cast<int>(0u - static_cast<std::uint32_t>(amount));
 }
 } // namespace
 
 }
 
 namespace GameEffects::Effects {
+namespace {
+
+PlayerReference ResearchOwner(const ModifierObjectReference& owner) {
+    auto* view = owner ? owner->QueryInterface<IPlayerInterface>() : nullptr;
+    return view ? view->EditPlayer() : nullptr;
+}
+
+} // namespace
 
 // Linux XP2 RVA 0x25a09b0
 GrantBoostWithGreatPerson::GrantBoostWithGreatPerson() = default;
@@ -90,65 +99,73 @@ bool AdjustCivicBoost::SupportsRemove() const { return true; }
 // Linux XP2 RVA 0x2432a20
 bool AdjustTechnologyBoost::SupportsRemove() const { return true; }
 
+// Linux XP2 RVA 0x247f840
+AdjustCivicBoost::AdjustCivicBoost() = default;
+
 // Linux XP2 RVA 0x23499f0
-bool AdjustCivicBoost::Initialize(const Simulation::ResearchEffects::Object& context, const Simulation::ResearchEffects::Arguments& args) {
-    owner = context;
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustCivicBoost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Owner = parameters.Owner;
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2349ac0
-void AdjustCivicBoost::AttachModifier(Simulation::ResearchEffects::Id) const {}
+void AdjustCivicBoost::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x2349ad0
-void AdjustCivicBoost::DetachModifier(Simulation::ResearchEffects::Id) const {}
+void AdjustCivicBoost::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x2349ae0
-void AdjustCivicBoost::BeforeUpdate(Simulation::ResearchEffects::Id) const {}
+void AdjustCivicBoost::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x2349af0
-void AdjustCivicBoost::AfterUpdate(Simulation::ResearchEffects::Id) const {}
+void AdjustCivicBoost::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x2349b00
-bool AdjustCivicBoost::Apply(const Simulation::ResearchEffects::Resolve& resolve) const {
-    if (auto* player = resolve(owner)) player->culture.ChangeModifiedBoost(amount);
+bool AdjustCivicBoost::Apply(const ModifierObjectReference&, int) {
+    if (auto* player = ResearchOwner(m_Owner)) player->EditCulture()->ChangeModifiedBoost(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2349b40
-bool AdjustCivicBoost::Remove(const Simulation::ResearchEffects::Resolve& resolve) const {
-    if (auto* player = resolve(owner)) player->culture.ChangeModifiedBoost(Simulation::ResearchEffects::negate(amount));
+bool AdjustCivicBoost::Remove(const ModifierObjectReference&, int) {
+    if (auto* player = ResearchOwner(m_Owner)) player->EditCulture()->ChangeModifiedBoost(Simulation::ResearchEffects::negate(m_Amount));
     return true;
 }
 
+// Linux XP2 RVA 0x24acf60
+AdjustTechnologyBoost::AdjustTechnologyBoost() = default;
+
 // Linux XP2 RVA 0x2354600
-bool AdjustTechnologyBoost::Initialize(const Simulation::ResearchEffects::Object& context, const Simulation::ResearchEffects::Arguments& args) {
-    owner = context;
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustTechnologyBoost::Initialize(const EffectParameters& parameters) {
+    m_Owner = parameters.Owner;
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23546e0
-void AdjustTechnologyBoost::AttachModifier(Simulation::ResearchEffects::Id) const {}
+void AdjustTechnologyBoost::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x23546f0
-void AdjustTechnologyBoost::DetachModifier(Simulation::ResearchEffects::Id) const {}
+void AdjustTechnologyBoost::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x2354700
-void AdjustTechnologyBoost::BeforeUpdate(Simulation::ResearchEffects::Id) const {}
+void AdjustTechnologyBoost::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x2354710
-void AdjustTechnologyBoost::AfterUpdate(Simulation::ResearchEffects::Id) const {}
+void AdjustTechnologyBoost::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x2354720
-bool AdjustTechnologyBoost::Apply(const Simulation::ResearchEffects::Resolve& resolve) const {
-    if (auto* player = resolve(owner)) player->techs.ChangeModifiedBoost(amount);
+bool AdjustTechnologyBoost::Apply(const ModifierObjectReference&, int) {
+    if (auto* player = ResearchOwner(m_Owner)) player->EditTechs()->ChangeModifiedBoost(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354760
-bool AdjustTechnologyBoost::Remove(const Simulation::ResearchEffects::Resolve& resolve) const {
-    if (auto* player = resolve(owner)) player->techs.ChangeModifiedBoost(Simulation::ResearchEffects::negate(amount));
+bool AdjustTechnologyBoost::Remove(const ModifierObjectReference&, int) {
+    if (auto* player = ResearchOwner(m_Owner)) player->EditTechs()->ChangeModifiedBoost(Simulation::ResearchEffects::negate(m_Amount));
     return true;
 }
 
@@ -258,44 +275,49 @@ bool GrantPlayerRandomTechnology::Apply(const ModifierObjectReference& subject, 
 bool GrantPlayerRandomTechnology::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236bfb0
-bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const Simulation::ResearchEffects::Object& context, const Simulation::ResearchEffects::Arguments& args) {
-    tech = args.tech_type;
-    grant_tech_if_boosted = args.grant_tech_if_boosted;
-    owner = context;
+bool GrantPlayerSpecificTechBoostGreatPerson::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TechType = GameCore::TechTypes(
+        args.GetDefinitionIndex("TechType", GameCore::Definitions::GetTechnologyDefinitions(), -1));
+    m_bGrantTechIfBoosted = args.GetBooleanValue("GrantTechIfBoosted", false);
+    m_Owner = parameters.Owner;
     return true;
 }
 
 // Linux XP2 RVA 0x236c0a0
-void GrantPlayerSpecificTechBoostGreatPerson::AttachModifier(Simulation::ResearchEffects::Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x236c0b0
-void GrantPlayerSpecificTechBoostGreatPerson::DetachModifier(Simulation::ResearchEffects::Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x236c0c0
-void GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate(Simulation::ResearchEffects::Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x236c0d0
-void GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate(Simulation::ResearchEffects::Id) const {}
+void GrantPlayerSpecificTechBoostGreatPerson::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x236c0e0
-bool GrantPlayerSpecificTechBoostGreatPerson::Apply(const Simulation::ResearchEffects::Resolve& resolve) const {
-    auto* player = resolve(owner);
+bool GrantPlayerSpecificTechBoostGreatPerson::Apply(const ModifierObjectReference&, int) {
+    auto* player = ResearchOwner(m_Owner);
     if (!player) return false;
-    auto& techs = player->techs;
-    const auto& game = player->technologies;
-    if (grant_tech_if_boosted && techs.HasBoostBeenTriggered(game, tech)) {
+    auto live = Simulation::ResearchEffects::ResolveResearch(*player);
+    if (!live) return false;
+    auto& techs = *player->EditTechs();
+    const auto& game = live->technologies;
+    const int tech = int(m_TechType);
+    if (m_bGrantTechIfBoosted && techs.HasBoostBeenTriggered(game, tech)) {
         if (!techs.HasTech(game, tech)) {
-            const auto cost = static_cast<std::uint32_t>(techs.GetResearchCost(game, tech));
-            techs.SetResearchProgress(game, tech, static_cast<Simulation::ResearchEffects::Id>(cost << 8), player->effects);
+            const auto cost = GameCore::FixedPoint(techs.GetResearchCost(game, tech));
+            techs.SetResearchProgress(game, tech, cost.raw, live->effects);
         }
     } else {
-        techs.TriggerBoost(game, tech, 3, player->effects);
+        techs.TriggerBoost(game, tech, 3, live->effects);
     }
     return false;
 }
 
 // Linux XP2 RVA 0x236c1a0
-bool GrantPlayerSpecificTechBoostGreatPerson::Remove(const Simulation::ResearchEffects::Resolve&) const { return false; }
+bool GrantPlayerSpecificTechBoostGreatPerson::Remove(const ModifierObjectReference&, int) { return false; }
 
 // Linux XP2 RVA 0x236c1b0
 bool GrantPlayerSpecificTechBoostGreatPerson::SupportsRemove() const { return false; }
@@ -489,23 +511,6 @@ bool AdjustCivicBoost::GetMetaDataValue(const std::string &, GameEffects::Modifi
 // Linux XP2 RVA 0x2349ba0
 bool AdjustCivicBoost::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
-// XP2 pending 0x247f840
-void AdjustCivicBoost::Construct() {
-    /* XP2 assembly
-    0x247f840: push   rbx
-    0x247f841: mov    rbx,rdi
-    0x247f844: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x247f849: mov    rax,QWORD PTR [rip+0x1687f48]        # 3b07798 <vtable for GameEffects::Effects::AdjustCivicBoost+0xcb480>
-    0x247f850: add    rax,0x10
-    0x247f854: mov    QWORD PTR [rbx],rax
-    0x247f857: xorps  xmm0,xmm0
-    0x247f85a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x247f85e: pop    rbx
-    0x247f85f: ret
-    */
-    ::xp2::unimplemented(0x247f840);
-}
-
 // Linux XP2 RVA 0x234c6e0
 const char* AdjustFreeCivicBoostWonderEra::GetTypeName() { return "EFFECT_ADJUST_FREE_CIVIC_BOOST_WONDER_ERA"; }
 
@@ -537,23 +542,6 @@ bool AdjustTechnologyBoost::GetMetaDataValue(const std::string &, GameEffects::M
 
 // Linux XP2 RVA 0x23547c0
 bool AdjustTechnologyBoost::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
-
-// XP2 pending 0x24acf60
-void AdjustTechnologyBoost::Construct() {
-    /* XP2 assembly
-    0x24acf60: push   rbx
-    0x24acf61: mov    rbx,rdi
-    0x24acf64: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x24acf69: mov    rax,QWORD PTR [rip+0x1665f80]        # 3b12ef0 <vtable for GameEffects::Effects::AdjustTechnologyBoost+0xd18e8>
-    0x24acf70: add    rax,0x10
-    0x24acf74: mov    QWORD PTR [rbx],rax
-    0x24acf77: xorps  xmm0,xmm0
-    0x24acf7a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x24acf7e: pop    rbx
-    0x24acf7f: ret
-    */
-    ::xp2::unimplemented(0x24acf60);
-}
 
 // Linux XP2 RVA 0x2369ac0
 const char* GrantAllTechnologyBoostByEra::GetTypeName() { return "EFFECT_GRANT_ALL_TECHNOLOGY_BOOST_BY_ERA"; }
@@ -598,23 +586,6 @@ bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string
 
 // Linux XP2 RVA 0x236c1e0
 bool GrantPlayerSpecificTechBoostGreatPerson::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
-
-// XP2 pending 0x24eb1f0
-void GrantPlayerSpecificTechBoostGreatPerson::Construct() {
-    /* XP2 assembly
-    0x24eb1f0: push   rbx
-    0x24eb1f1: mov    rbx,rdi
-    0x24eb1f4: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x24eb1f9: mov    rax,QWORD PTR [rip+0x1626208]        # 3b11408 <vtable for GameEffects::Effects::GrantPlayerSpecificTechBoostGreatPerson+0xc87c0>
-    0x24eb200: add    rax,0x10
-    0x24eb204: mov    QWORD PTR [rbx],rax
-    0x24eb207: xorps  xmm0,xmm0
-    0x24eb20a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x24eb20e: pop    rbx
-    0x24eb20f: ret
-    */
-    ::xp2::unimplemented(0x24eb1f0);
-}
 
 // Linux XP2 RVA 0x236c1f0
 const char* GrantPlayerSpecificTechnology::GetTypeName() { return "EFFECT_GRANT_PLAYER_SPECIFIC_TECHNOLOGY"; }

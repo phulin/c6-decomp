@@ -14,17 +14,20 @@ namespace Simulation::Governors { using Int = std::int32_t; struct Site; }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2435cb0
-struct AdjustCityYieldModifierPerGovernorTitle {
-    Simulation::Governors::Int yield = -1, amount_q8 = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> yield_type, std::optional<Simulation::Governors::Int> amount);
-    bool Apply(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
-    bool Remove(GameCore::Player::Governors&, Simulation::Governors::Site&) const;
+struct AdjustCityYieldModifierPerGovernorTitle : CityEffect {
+    AdjustCityYieldModifierPerGovernorTitle();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257f360
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    GameCore::FixedPoint m_Amount;
 };
 
 // Linux XP2 RVA 0x2435a10 0x2578210

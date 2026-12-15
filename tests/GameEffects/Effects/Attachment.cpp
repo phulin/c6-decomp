@@ -1,3 +1,7 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/MinorCivBonus.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
@@ -29,10 +33,11 @@ void check(bool value, const char* why) {
 
 struct Fixture {
     Simulation::Test::ConstructionFixture map;
+    Simulation::Test::DefinitionContext catalog{map.game};
     init::MinorCivBonuses bonuses;
     GameCore::Unit::Instance& unit = map.grants.State(0).units.try_emplace(7, 0, 0, 7).first->second;
     ev::Objects objects{map.cities, map.yields, {}};
-    GameEffects::Instance effects{objects.pool, {.unit_grants = &map.grants}};
+    GameEffects::Instance effects{objects.pool, {.objects = &objects}};
     Object target = objects.MakeObject(&unit);
     Object slots[3];
     std::shared_ptr<GameEffects::SimpleModifierDefinition> child = std::make_shared<GameEffects::SimpleModifierDefinition>();
@@ -44,9 +49,10 @@ struct Fixture {
 
     Fixture() {
         for (int i = 0; i < 3; ++i) {
-            slots[i] = std::make_shared<GameEffects::Objects::ModifierObject>(20 + i);
+            map.game.player_to_index[i] = map.game.player_to_id[i] = i;
             map.processor.players[i].valid = true;
             map.game.players[i].id = i;
+            slots[i] = objects.MakeObject(&map.game.players[i]);
             map.config.slots[i].leader = 0x1111;
         }
         map.config.leaders[0x1111] = 0;
@@ -61,7 +67,11 @@ struct Fixture {
         parent->type = 2;
         parent->id = "parent";
         parent->arguments = {{"ModifierId", "child"}, {"A", "2"}, {"ModifierId", "bogus"}, {"A", "3"}};
-        Register(1, "EFFECT_DO_NOTHING");
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        effects.units()->minor_bonuses = &bonuses;
+        auto noop = std::make_shared<GameEffects::Factories::EffectFactory<GameEffects::Effects::DoNothing>>();
+        system.GetLibrary().factories[1] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
+            Resolve{}, nullptr, std::make_shared<EffectFactory>(BindEffectFactory(effects, noop)));
         auto factory = std::make_shared<GameEffects::Factories::EffectFactory<GameEffects::Effects::AttachModifierEffect>>();
         system.GetLibrary().factories[2] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
             Resolve{}, nullptr, std::make_shared<EffectFactory>(BindEffectFactory(effects, factory)));
@@ -69,25 +79,23 @@ struct Fixture {
         system.AddModifierDefinition(parent);
     }
 
-    void Register(unsigned type, const char* name) {
-        auto factory = bindings.Factory(type, name);
-        check(factory && factory->type == type, "effect registration");
-        system.GetLibrary().factories[type] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
-            Resolve{}, nullptr, std::make_shared<EffectFactory>(std::move(*factory)));
+    template<class Product>
+    GameEffects::ModifierEffectReference create() {
+        GameEffects::Factories::EffectFactory<Product> factory;
+        return factory.Create({effects, std::make_shared<DefinitionRef>(parent), target});
     }
 };
 
 void defaults() {
     Fixture f;
-    check(GameEffects::Effects::DoNothing::GetTypeName() == "EFFECT_DO_NOTHING" && !f.bindings.Factory(3, "invalid"),
+    check(std::string_view(GameEffects::Effects::DoNothing::GetTypeName()) == "EFFECT_DO_NOTHING" && !f.bindings.Factory(3, "invalid"),
           "no-op name, unknown factory");
-    auto effect = std::make_shared<GameEffects::Effects::DoNothing>();
+    auto effect = std::static_pointer_cast<GameEffects::Effects::DoNothing>(f.create<GameEffects::Effects::DoNothing>());
     GameEffects::ObjectPool pool;
     GameEffects::Instance game(pool);
     GameEffects::EffectParameters params(game, std::make_shared<DefinitionRef>(f.child), f.target);
     GameEffects::IModifierEffect& native = *effect;
     check(effect->GameEffects::Effects::BaseEffect::Initialize(params) && native.Initialize(params) &&
-          effect->context == f.target && effect->Initialize(f.child) &&
           effect->GameEffects::Effects::BaseEffect::SupportsRemove() && !effect->SupportsRemove(), "no-op defaults");
     GameEffects::LocalizedString text;
     text.arguments.resize(1);
@@ -104,14 +112,11 @@ void defaults() {
     hooks.after_update(8);
     hooks.deactivate(8);
     check(f.system.GetAllModifiers().empty(), "base hooks leave state alone");
-    std::weak_ptr<GameEffects::Objects::ModifierObject> owner = f.target;
-    params.Owner.reset();
-    f.unit.SetModifierObject({});
-    f.target.reset();
+    std::weak_ptr<GameEffects::IModifierEffect> product = effect;
     effect.reset();
-    check(!owner.expired(), "bound simulator effect keeps its context");
+    check(!product.expired(), "bound hooks retain the product");
     hooks = {};
-    check(owner.expired(), "last hook releases the simulator context");
+    check(product.expired(), "last hook releases the product");
 }
 
 void overrides() {
@@ -185,36 +190,38 @@ void promotion() {
 
 void minors() {
     Fixture f;
-    GameEffects::Effects::AttachModifierToMinorCivBonusType effect(f.bindings);
-    f.Register(4, "EFFECT_ATTACH_MODIFIER_TO_MINORCIVBONUSTYPE");
+    auto row = std::make_unique<GameCore::Definition::MinorCivBonus>();
+    row->SetMinorCivBonusType("bonus");
+    row->SetCollectionIndex(5);
+    const_cast<GameCore::Definition::MinorCivBonusCollection&>(
+        GameCore::Definitions::GetMinorCivBonusDefinitions()).push_back(std::move(row));
     f.parent->arguments.emplace_back("MinorCivBonusType", "bonus");
-    check(effect.Initialize(f.parent) && effect.Apply({}) && effect.Remove({}), "empty minor roster");
+    auto effect = f.create<GameEffects::Effects::AttachModifierToMinorCivBonusType>();
+    check(effect && effect->Apply({}, 0) && effect->Remove({}, 0), "empty minor roster");
     f.map.game.lists.ever_minors = {1, 2, 0};
     f.map.processor.players[0].alive = false;
     f.map.config.slots[2].leader = init::none;
-    auto first = std::exchange(f.slots[1], {});
-    check(!effect.Apply({}) && f.system.GetModifierOwnedByCount("child", f.slots[0]) == 1 &&
-          !f.system.GetModifierOwnedByCount("child", f.slots[2]), "continue after missing object, include dead");
-    f.slots[1] = first;
-    check(!effect.Remove({}) && f.system.GetAllModifiers().empty(), "missing child does not stop removal");
     f.child->owner_limit = 1;
-    check(effect.Apply({}) && !effect.Apply({}) && f.system.GetAllModifiers().size() == 2,
-          "all matches attempted and stack failures reported");
-    check(effect.Remove({}) && f.system.GetAllModifiers().empty(), "remove matching minor bonuses");
+    check(f.system.AttachModifier(f.slots[1], "child", true).code == 0 &&
+          !effect->Apply({}, 0) && f.system.GetModifierOwnedByCount("child", f.slots[0]) == 1 &&
+          !f.system.GetModifierOwnedByCount("child", f.slots[2]), "continue after stack rejection, include dead");
+    check(effect->Remove({}, 0) && f.system.GetAllModifiers().empty(), "remove matching minor bonuses");
+    check(f.system.AttachModifier(f.slots[0], "child", true).code == 0 &&
+          !effect->Remove({}, 0) && f.system.GetAllModifiers().empty(), "missing child does not stop removal");
 }
 
 void players() {
     Fixture f;
-    GameEffects::Effects::AttachModifierToPlayerType effect(f.bindings);
-    f.Register(5, "EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE");
-    check(effect.Initialize(f.parent) && !effect.Apply({}) && !effect.Remove({}), "default invalid player");
+    auto effect = f.create<GameEffects::Effects::AttachModifierToPlayerType>();
+    check(effect && !effect->Apply({}, 0) && !effect->Remove({}, 0), "default invalid player");
     f.parent->arguments.emplace_back("PlayerType", "1.99");
-    check(effect.Initialize(f.parent) && effect.Apply(f.target) &&
-          f.system.GetModifierOwnedByCount("child", f.slots[1]) == 1, "use numeric player, ignore subject");
+    effect = f.create<GameEffects::Effects::AttachModifierToPlayerType>();
+    check(effect && effect->Apply(f.target, 0) && f.system.GetModifierOwnedByCount("child", f.slots[1]) == 1,
+          "use numeric player, ignore subject");
     f.map.processor.players[1].valid = false;
-    check(!effect.Apply({}) && !effect.Remove({}), "no valid player");
+    check(!effect->Apply({}, 0) && !effect->Remove({}, 0), "no valid player");
     f.map.processor.players[1].valid = true;
-    check(effect.Remove({}) && !effect.Remove({}), "remove first player child");
+    check(effect->Remove({}, 0) && !effect->Remove({}, 0), "remove first player child");
 }
 
 struct UnitFixture : owner_tests::Fixture {
@@ -257,6 +264,7 @@ struct UnitFixture : owner_tests::Fixture {
 
 void unit_teardown() {
     Simulation::Test::ConstructionFixture map;
+    Simulation::Test::DefinitionContext catalog{map.game};
     auto& unit = map.grants.State(0).units.try_emplace(9, 0, 0, 9).first->second;
     GameEffects::ObjectPool pool;
     GameEffects::ModifierEffectReference effect;
@@ -535,10 +543,3 @@ int main() {
         return 1;
     }
 }
-
-
-// XP2 test 0x2617400 AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType
-
-// XP2 test 0x2617980 AttachModifierToPlayerType::AttachModifierToPlayerType
-
-// XP2 test 0x243fdf0 DoNothing::DoNothing

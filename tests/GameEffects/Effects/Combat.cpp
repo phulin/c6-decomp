@@ -1,3 +1,5 @@
+#include "AmountEffectFixture.hpp"
+#include "GameCore/Definition/Building.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "ModifierObjectViews.hpp"
@@ -32,27 +34,33 @@ void check(bool ok, const char* why) {
 }
 
 void support() {
-    Simulation::Test::ConstructionFixture f;
-    Simulation::CityTransfer::World world{f.cities};
+    Simulation::Test::CityProductionFixture f;
+    f.city.EditDistricts().Initialize(f.city, f.cities);
     Simulation::PlayerBuildingProduction a, b;
-    world.city_rules[0].buildings = &a;
-    world.city_rules[1].buildings = &b;
+    f.cities.players[0].production = &a;
+    f.cities.players[1].production = &b;
+    auto row = std::make_unique<GameCore::Definition::Building>();
+    row->SetBuildingType("BARRACKS");
+    row->SetCollectionIndex(0);
+    const_cast<GameCore::Definition::BuildingCollection&>(
+        GameCore::Definitions::GetBuildingDefinitions()).push_back(std::move(row));
     a.build_buildings = {1, 1, -1};
     b.build_buildings = {0, 2, 2};
     auto& buildings = f.city.buildings;
     buildings.entries.resize(3);
     buildings.entries[1].units_supported = INT16_MAX;
-    GameEffects::Effects::AdjustNumUnitsSupported effect;
-    check(effect.Initialize() && effect.Apply(f.city, world) && effect.Remove(f.city, world) &&
-          effect.building == -1 && effect.amount == 0, "unresolved building");
-    check(effect.Initialize(0, 511) && effect.Apply(f.city, world) && effect.building == 1 &&
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustNumUnitsSupported>(f, nullptr);
+    check(effect->Apply(f.subject, 1) && effect->Remove(f.subject, 1) &&
+          buildings.GetNumUnitsSupported(1) == INT16_MAX, "unresolved building");
+    f.definition->arguments = {{"BuildingType", "BARRACKS"}, {"Amount", "1.99609375"}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 1) &&
           buildings.GetNumUnitsSupported(1) == INT16_MIN && !buildings.HasBuilding(1),
           "apply maps to the owner's replacement even when unbuilt");
     f.city.key.owner = 1;
-    check(effect.Remove(f.city, world) && effect.building == 2 && buildings.GetNumUnitsSupported(2) == -2 &&
+    check(effect->Remove(f.subject, 1) && buildings.GetNumUnitsSupported(2) == -2 &&
           buildings.GetNumUnitsSupported(1) == INT16_MIN, "remove remaps the saved index with the new owner");
     f.city.key.owner = 0;
-    check(effect.Apply(f.city, world) && effect.building == -1 && effect.Remove(f.city, world) &&
+    check(effect->Apply(f.subject, 1) && effect->Remove(f.subject, 1) &&
           buildings.GetNumUnitsSupported(2) == -2, "replacement sentinel skips writes");
 
     const Id prerequisites[]{1};
@@ -64,8 +72,8 @@ void support() {
     f.queue.effects.units = &training;
     buildings.entries[1].location = 5;
     buildings.entries[1].units_supported = 0;
-    check(!f.queue.CanTrain(0, 0, false) && effect.Initialize(0, 256) && effect.Apply(f.city, world) &&
-          f.queue.CanTrain(0, 0, false) && effect.Remove(f.city, world) && !f.queue.CanTrain(0, 0, false),
+    check(!f.queue.CanTrain(0, 0, false) && effect->Initialize(f.params) && effect->Apply(f.subject, 1) &&
+          f.queue.CanTrain(0, 0, false) && effect->Remove(f.subject, 1) && !f.queue.CanTrain(0, 0, false),
           "training checks the live support limit on the replacement building");
 }
 
@@ -152,27 +160,27 @@ void identity_strength() {
     auto& rows = f.city.identity.accumulated;
     rows = {{GameCore::PlayerTypes(0), GameCore::FixedPoint::FromRaw(1), false},
             {GameCore::PlayerTypes(1), GameCore::FixedPoint::FromRaw(2), false}};
-    AdjustUnitStrengthFromCulturalIdentity effect{f.data, owner};
-    check(effect.Initialize(definition({{"Amount", "10.75"}, {"ThresholdPercent", "40.9"}})) &&
-          effect.Apply(subject) && combat.attack == 8 && !combat.defense, "whole identity before scaling");
+    GameEffects::Factories::EffectFactory<AdjustUnitStrengthFromCulturalIdentity> product;
+    auto effect = product.Create(f.parameters(definition({{"Amount", "10.75"}, {"ThresholdPercent", "40.9"}}), owner));
+    check(effect && effect->Apply(subject, 0) && combat.attack == 8 && !combat.defense, "whole identity before scaling");
     rows[0].xIdentityTotal.raw = 2;
-    check(effect.Remove(subject) && combat.attack == -2, "removal recomputes and caps current identity");
+    check(effect->Remove(subject, 0) && combat.attack == -2, "removal recomputes and caps current identity");
     f.plot.owner = -1;
-    check(effect.Apply(subject) && combat.attack == -2, "unowned plot");
+    check(effect->Apply(subject, 0) && combat.attack == -2, "unowned plot");
     f.plot.owner = 0;
     f.plot.city_id = 43;
-    check(effect.Remove(subject) && combat.attack == -2, "missing city");
+    check(effect->Remove(subject, 0) && combat.attack == -2, "missing city");
     f.plot.city_id = 42;
-    check(effect.Initialize(definition({{"Amount", "5"}, {"ThresholdPercent", "0"}})) &&
-          effect.Apply(subject) && effect.Remove(subject) && combat.attack == -2, "nonpositive threshold");
+    check(effect->Initialize(f.parameters(definition({{"Amount", "5"}, {"ThresholdPercent", "0"}}), owner)) &&
+          effect->Apply(subject, 0) && effect->Remove(subject, 0) && combat.attack == -2, "nonpositive threshold");
     auto factory = f.data.Factory(8, AdjustUnitStrengthFromCulturalIdentity::GetTypeName());
     check(factory.has_value(), "identity proposal factory");
     auto bound = factory->create(definition({{"Amount", "-5"}}), owner);
     check(bound && bound->apply(subject, 0) && combat.attack == -4 &&
           bound->remove(subject, 0) && combat.attack == -2, "default threshold and signed division");
-    AdjustUnitStrengthFromCulturalIdentity invalid{f.data, std::make_shared<GameEffects::Objects::ModifierObject>(5)};
-    check(invalid.Initialize(definition({{"Amount", "10"}})) && invalid.Apply(subject) &&
-          invalid.Remove(f.owner) && combat.attack == -2, "missing interfaces");
+    auto invalid = product.Create(f.parameters(definition({{"Amount", "10"}}),
+        std::make_shared<GameEffects::Objects::ModifierObject>(5)));
+    check(invalid && invalid->Apply(subject, 0) && invalid->Remove(f.owner, 0) && combat.attack == -2, "missing interfaces");
     f.unchanged_rng();
 }
 
@@ -442,6 +450,7 @@ void dispatch() {
 } // namespace
 
 int main() try {
+    support();
     Simulation::Test::DefinitionContext catalog;
     catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     auto unit = std::make_unique<GameCore::Definition::Unit>();
@@ -452,7 +461,6 @@ int main() try {
     yield->SetYieldType("gold");
     yield->SetCollectionIndex(3);
     const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(yield));
-    support();
     proposal_interfaces();
     identity_strength();
     proposal_owners();
@@ -468,12 +476,9 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2492140 AdjustNumUnitsSupported::AdjustNumUnitsSupported
 
 // XP2 test 0x2350940 AdjustPlayerStrengthModifier::PushTextArguments
 
-// XP2 test 0x24b1140 AdjustUnitAttackRange::AdjustUnitAttackRange
 
-// XP2 test 0x2612320 AdjustUnitEnableWallAttackWholeGamePromotionClass::AdjustUnitEnableWallAttackWholeGamePromotionClass
 
 // XP2 test 0x23d8630 AdjustUnitPostCombatYield::PushTextArguments

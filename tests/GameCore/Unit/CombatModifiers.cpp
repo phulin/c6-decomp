@@ -1,3 +1,4 @@
+#include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameEffects/Instance.hpp"
 #include "CityProductionFixture.hpp"
@@ -158,12 +159,15 @@ void kill_bonuses() {
 }
 
 void range_and_walls() {
-    Fixture f;
-    auto& a = f.actor;
-    GameEffects::Effects::AdjustUnitAttackRange range;
-    f.unit.range = low;
-    check(range.Initialize(-257) && range.Apply(f.unit) && a.GetRange() == high - 1 &&
-          range.Remove(f.unit) && a.GetRange() == low && range.Initialize() && !range.amount,
+    Test::CityProductionFixture live;
+    live.game.players[0].id = 0;
+    auto& unit = live.roster.grants.units.try_emplace(7, 0, 0, 7).first->second;
+    auto subject = live.objects.MakeObject(&unit);
+    auto range = Test::CreateAmount<GameEffects::Effects::AdjustUnitAttackRange>(live, "-1.00390625");
+    unit.range = low;
+    live.definition->arguments.clear();
+    check(range->Apply(subject, 0) && unit.range == high - 1 && range->Remove(subject, 0) &&
+          unit.range == low && range->Initialize(live.params) && range->Apply(subject, 0) && unit.range == low,
           "attack range floors the Q8 amount and wraps both writes");
 }
 

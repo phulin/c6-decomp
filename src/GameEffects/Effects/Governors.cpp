@@ -1,3 +1,5 @@
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameEffects/Effects/Governors.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -38,6 +40,25 @@ Int negate(Int a) { return static_cast<Int>(0u - static_cast<std::uint32_t>(a));
 namespace Simulation::Governors {
 
 namespace {
+
+bool ChangeTitleYield(GameCore::City::Instance& city, GameCore::YieldTypes yield, int amount) {
+    auto& districts = city.EditDistricts();
+    auto* player = districts.world ? districts.EditPlayer() : nullptr;
+    if (!player || int(yield) < 0) return false;
+    auto* active = player->active_upkeep();
+    auto* manager = active ? active->governors : nullptr;
+    if (!manager && player->game && player->game->components) {
+        auto* registry = player->game->components->ActiveManager();
+        if (registry) manager = GameCore::Player::Governors::Edit(*registry, player->GetID());
+    }
+    if (!manager) return false;
+    for (auto& site : manager->cities) {
+        if (site.city != &city && &site.identity != &city.identity) continue;
+        site.ChangeYieldModifierPerGovernorTitle(*manager, int(yield), amount);
+        return true;
+    }
+    return false;
+}
 
 std::optional<Int> recipient(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) {
     const auto* city = g.EditAssignedCity(m);
@@ -210,25 +231,23 @@ bool AdjustPlayerGovernorPoints::Remove(PlayerReference player) {
     return true;
 }
 
+// Linux XP2 RVA 0x257f360
+AdjustCityYieldModifierPerGovernorTitle::AdjustCityYieldModifierPerGovernorTitle() = default;
+
 // Linux XP2 RVA 0x23a3ee0
-bool AdjustCityYieldModifierPerGovernorTitle::Initialize(std::optional<Simulation::Governors::Int> yield_type,
-                                                         std::optional<Simulation::Governors::Int> amount) {
-    yield = yield_type.value_or(-1);
-    amount_q8 = static_cast<Simulation::Governors::Int>(static_cast<Simulation::Governors::Hash>(amount.value_or(0) >> 8) << 8);
+bool AdjustCityYieldModifierPerGovernorTitle::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), -1));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3fb0
-bool AdjustCityYieldModifierPerGovernorTitle::Apply(GameCore::Player::Governors& m, Simulation::Governors::Site& site) const {
-    site.ChangeYieldModifierPerGovernorTitle(m, yield, amount_q8);
-    return true;
-}
+bool AdjustCityYieldModifierPerGovernorTitle::Apply(CityReference city) { return Simulation::Governors::ChangeTitleYield(*city, m_Yield, m_Amount.raw); }
 
 // Linux XP2 RVA 0x23a3ff0
-bool AdjustCityYieldModifierPerGovernorTitle::Remove(GameCore::Player::Governors& m, Simulation::Governors::Site& site) const {
-    site.ChangeYieldModifierPerGovernorTitle(m, yield, Simulation::Governors::negate(amount_q8));
-    return true;
-}
+bool AdjustCityYieldModifierPerGovernorTitle::Remove(CityReference city) { return Simulation::Governors::ChangeTitleYield(*city, m_Yield, (-m_Amount).raw); }
 
 // Linux XP2 RVA 0x23a29c0
 bool AdjustCityAmenitiesFromGovernors::Initialize(const EffectParameters& parameters) {
@@ -366,23 +385,6 @@ const char* AdjustCityYieldModifierPerGovernorTitle::GetTypeName() { return "EFF
 
 // Linux XP2 RVA 0x23a3ed0
 void AdjustCityYieldModifierPerGovernorTitle::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257f360
-void AdjustCityYieldModifierPerGovernorTitle::Construct() {
-    /* XP2 assembly
-    0x257f360: push   rbx
-    0x257f361: mov    rbx,rdi
-    0x257f364: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257f369: mov    rax,QWORD PTR [rip+0x15a13b0]        # 3b20720 <vtable for GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle+0xcf398>
-    0x257f370: add    rax,0x10
-    0x257f374: mov    QWORD PTR [rbx],rax
-    0x257f377: add    rbx,0xc
-    0x257f37b: mov    rdi,rbx
-    0x257f37e: pop    rbx
-    0x257f37f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x257f360);
-}
 
 // Linux XP2 RVA 0x23d02e0
 const char* AdjustExtraHealGovernor::GetTypeName() { return "EFFECT_ADJUST_EXTRA_HEAL_GOVERNOR"; }

@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2037a80	Simulation::Stats::GetDiplomaticFavor	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Live Congress favor balance
 0x20a9180	Simulation::Stats::Unit::GetDamage	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Shared melee damage
 0x20e3580	Simulation::Stats::IsMountain	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Stock terrain indices
-0x23d4c80	GameEffects::Effects::AdjustPlayerScienceVPPerTurn::Initialize	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	Amount from resolved Q8 argument
+0x23d4c80	GameEffects::Effects::AdjustPlayerScienceVPPerTurn::Initialize	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	EffectParameters and native ArgumentProcessor lookups.
 0x23d4d10	GameEffects::Effects::AdjustPlayerScienceVPPerTurn::Apply	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	-
 0x23d4d50	GameEffects::Effects::AdjustPlayerScienceVPPerTurn::Remove	tests/GameCore/Game/VictoryManager.cpp leaves::ScienceRate	implemented	-
 0x241f0f0	GameCore::Game::Stats::GetNumUnitsKilled	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-

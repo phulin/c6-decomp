@@ -1,3 +1,6 @@
+#include "GameEffects/Objects/Emergency.hpp"
+#include "GameCore/Emergency/Manager.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/District/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
@@ -29,20 +32,30 @@ auto& grants(const GameCore::Rules::Espionage::Shared::Instance& world) { return
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23aea60
-bool KillEmergencyTargetSpyInCity::Initialize(Simulation::Modifiers::Object source) {
-    owner = std::move(source);
+bool KillEmergencyTargetSpyInCity::Initialize(const EffectParameters& parameters) {
+    m_Owner = parameters.Owner;
     return true;
 }
 
 // Linux XP2 RVA 0x23aeac0
-bool KillEmergencyTargetSpyInCity::Apply(GameCore::Rules::Espionage::Shared::Instance& world, Simulation::Modifiers::Collections::DiplomaticRoster& groups,
-                                         const GameCore::City::Instance& city) const {
-    const auto key = groups.EmergencyFor(owner);
-    if (!key) return false;
-    auto* event = groups.emergencies.EditEmergency(*key);
+bool KillEmergencyTargetSpyInCity::Apply(CityReference city) {
+    auto* view = m_Owner ? m_Owner->QueryInterface<IEmergencyInterface>() : nullptr;
+    auto* placement = city->EditDistricts().world;
+    if (!view || !placement) return false;
+    const auto [target, type, start] = view->GetEmergency();
+    const auto* source = dynamic_cast<const Objects::Emergency*>(view);
+    auto* game = placement->grants.game.components;
+    const auto* manager = game && game->emergency_index < game->GetComponentCount()
+        ? GameCore::Emergency::Manager::Get(*game) : nullptr;
+    const auto* store = manager ? &manager->Session().emergencies : source ? &source->emergencies() : nullptr;
+    if (!store) return false;
+    const auto* event = store->GetEmergency(int(target), int(type), start);
     if (!event) return true;
+    auto services = placement->grants.unit_services.lock();
+    if (!services || !services->spies) return false;
+    auto& world = *services->spies;
     auto& roster = Simulation::SpyOperations::grants(world);
-    for (auto entry : roster.occupants.GetUnits(city.identity.location, 2)) {
+    for (auto entry : roster.occupants.GetUnits(city->identity.location, 2)) {
         if (int(entry.GetOwner()) == -1 || entry.GetID() == UINT32_MAX) continue;
         const auto* unit = roster.players.at(int(entry.GetOwner())).FindByID(entry.GetID());
         if (unit && unit->owner == event->target)
@@ -52,7 +65,7 @@ bool KillEmergencyTargetSpyInCity::Apply(GameCore::Rules::Espionage::Shared::Ins
 }
 
 // Linux XP2 RVA 0x23aec60
-bool KillEmergencyTargetSpyInCity::Remove() const { return false; }
+bool KillEmergencyTargetSpyInCity::Remove(CityReference) { return false; }
 
 // Linux XP2 RVA 0x23aec70
 bool KillEmergencyTargetSpyInCity::SupportsRemove() const { return false; }
@@ -487,23 +500,6 @@ const char* KillEmergencyTargetSpyInCity::GetTypeName() { return "EFFECT_KILL_EM
 
 // Linux XP2 RVA 0x23aea50
 void KillEmergencyTargetSpyInCity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25a1f70
-void KillEmergencyTargetSpyInCity::Construct() {
-    /* XP2 assembly
-    0x25a1f70: push   rbx
-    0x25a1f71: mov    rbx,rdi
-    0x25a1f74: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25a1f79: mov    rax,QWORD PTR [rip+0x1579ed8]        # 3b1be58 <vtable for GameEffects::Effects::KillEmergencyTargetSpyInCity+0xc6920>
-    0x25a1f80: add    rax,0x10
-    0x25a1f84: mov    QWORD PTR [rbx],rax
-    0x25a1f87: xorps  xmm0,xmm0
-    0x25a1f8a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x25a1f8e: pop    rbx
-    0x25a1f8f: ret
-    */
-    ::xp2::unimplemented(0x25a1f70);
-}
 
 // Linux XP2 RVA 0x236e800
 bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(const EffectParameters& parameters) {

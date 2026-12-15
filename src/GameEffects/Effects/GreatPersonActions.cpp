@@ -1,3 +1,5 @@
+#include "GameEffects/Instance.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
@@ -101,20 +103,25 @@ bool GrantFreeEnvoysHere::Remove(UnitReference) { return false; }
 bool GrantFreeEnvoysHere::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236d900
-bool GrantUnitByClassAndApplyAbility::Initialize(GameEffects::ModifierSystem& effects,
-                                               Simulation::Modifiers::Object context, Simulation::GreatPeople::Id type, std::string modifier) {
-    promotion_class = type;
-    system = &effects;
-    owner = std::move(context);
-    modifier_id = std::move(modifier);
+bool GrantUnitByClassAndApplyAbility::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("UnitPromotionClassType", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
+    m_pGameEffects = &parameters.GameEffects;
+    m_Owner = parameters.Owner;
+    m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
 }
 
 // Linux XP2 RVA 0x236da80
-bool GrantUnitByClassAndApplyAbility::Apply(Simulation::GreatPeople::ActionObjects& objects, const Simulation::Modifiers::Object& target) const {
-    const auto* city_view = dynamic_cast<const Simulation::Modifiers::Events::CityInterface*>(target.get());
-    const auto* unit_view = dynamic_cast<const Simulation::Modifiers::Events::UnitInterface*>(target.get());
+bool GrantUnitByClassAndApplyAbility::Apply(const ModifierObjectReference& subject, int) {
+    auto* services = m_pGameEffects->units();
+    if (!services || !services->objects || !subject) return false;
+    auto& objects = *services->objects;
+    const auto* city_view = subject->QueryInterface<ICityInterface>();
+    const auto* unit_view = subject->QueryInterface<IUnitInterface>();
     const auto* city = city_view ? city_view->GetCity() : nullptr;
+    const int promotion_class = int(m_eClass);
     auto location = GameCore::City::Placement::GetLocation(city);
     Simulation::GreatPeople::Id player = city ? city->GetOwner() : -1;
     if (const auto* unit = unit_view ? unit_view->GetUnit() : nullptr) {
@@ -152,12 +159,12 @@ bool GrantUnitByClassAndApplyAbility::Apply(Simulation::GreatPeople::ActionObjec
     if (!created) return false;
     const auto object = objects.MakeObject(created);
     if (!object) return false;
-    system->AttachModifier(object, modifier_id, true);
+    m_pGameEffects->GetModifierSystem().AttachModifier(object, m_ModifierId, true);
     return true;
 }
 
 // Linux XP2 RVA 0x236dd60
-bool GrantUnitByClassAndApplyAbility::Remove() const { return false; }
+bool GrantUnitByClassAndApplyAbility::Remove(const ModifierObjectReference&, int) { return false; }
 
 // Linux XP2 RVA 0x236dd70
 bool GrantUnitByClassAndApplyAbility::SupportsRemove() const { return false; }
@@ -215,31 +222,34 @@ bool GrantUnitInEachDistrict::Remove(UnitReference) { return false; }
 bool GrantUnitInEachDistrict::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2372120
-bool UnitTransferCityAsGiftAndApplyModifier::Initialize(GameEffects::ModifierSystem* effects, std::string modifier) {
-    system = effects;
-    modifier_id = std::move(modifier);
+bool UnitTransferCityAsGiftAndApplyModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_pGameEffects = &parameters.GameEffects;
+    m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
 }
 
 // Linux XP2 RVA 0x2372220
-bool UnitTransferCityAsGiftAndApplyModifier::Apply(Simulation::GreatPeople::CityStateAction action, const Simulation::GreatPeople::ActionUnit* unit,
-                                                   const Transfer& transfer) const {
-    const auto* tile = Simulation::GreatPeople::city_state(action, unit);
+bool UnitTransferCityAsGiftAndApplyModifier::Apply(UnitReference unit) {
+    auto* services = m_pGameEffects->units();
+    if (!services || !services->objects) return false;
+    auto* orders = services->grants.game.GetSignals().envoys;
+    if (!orders) return false;
+    auto& objects = *services->objects;
+    const auto* tile = Simulation::GreatPeople::city_state({objects, *orders}, unit);
     if (!tile) return false;
-    auto* city = action.objects.FindCity(Simulation::TeleportOperations::GetOwningCity(*tile));
-    if (!city) return false;
-    auto* manager = action.objects.world.transfers;
-    if (!transfer && !manager) throw std::logic_error("missing city transfer manager");
-    auto* result = transfer ? transfer(*city, unit->GetOwner(), Simulation::CityTransfer::rejected)
-                            : manager->Transfer(*city, unit->GetOwner(), Simulation::CityTransfer::rejected);
+    auto* city = objects.FindCity(Simulation::TeleportOperations::GetOwningCity(*tile));
+    auto* manager = objects.world.transfers;
+    if (!city || !manager) return false;
+    auto* result = manager->Transfer(*city, unit->GetOwner(), Simulation::CityTransfer::rejected);
     if (!result) return false;
-    if (!modifier_id.empty() && system)
-        system->AttachModifier(action.objects.MakeObject(result), modifier_id, true);
+    if (!m_ModifierId.empty())
+        m_pGameEffects->GetModifierSystem().AttachModifier(objects.MakeObject(result), m_ModifierId, true);
     return true;
 }
 
 // Linux XP2 RVA 0x23723b0
-bool UnitTransferCityAsGiftAndApplyModifier::Remove() const { return false; }
+bool UnitTransferCityAsGiftAndApplyModifier::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x23723c0
 bool UnitTransferCityAsGiftAndApplyModifier::SupportsRemove() const { return false; }
@@ -261,25 +271,6 @@ const char* GrantUnitByClassAndApplyAbility::GetTypeName() { return "EFFECT_GRAN
 
 // Linux XP2 RVA 0x236d8f0
 void GrantUnitByClassAndApplyAbility::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24effa0
-void GrantUnitByClassAndApplyAbility::Construct() {
-    /* XP2 assembly
-    0x24effa0: push   rbx
-    0x24effa1: mov    rbx,rdi
-    0x24effa4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x24effa9: mov    rax,QWORD PTR [rip+0x161fc28]        # 3b0fbd8 <vtable for GameEffects::Effects::GrantUnitByClassAndApplyAbility+0xc6700>
-    0x24effb0: add    rax,0x10
-    0x24effb4: mov    QWORD PTR [rbx],rax
-    0x24effb7: xorps  xmm0,xmm0
-    0x24effba: movups XMMWORD PTR [rbx+0x28],xmm0
-    0x24effbe: movups XMMWORD PTR [rbx+0x18],xmm0
-    0x24effc2: mov    QWORD PTR [rbx+0x38],0x0
-    0x24effca: pop    rbx
-    0x24effcb: ret
-    */
-    ::xp2::unimplemented(0x24effa0);
-}
 
 // Linux XP2 RVA 0x236dfa0
 const char* GrantUnitInEachDistrict::GetTypeName() { return "EFFECT_GRANT_UNIT_IN_EACH_DISTRICT"; }
@@ -304,23 +295,5 @@ const char* UnitTransferCityAsGiftAndApplyModifier::GetTypeName() { return "EFFE
 
 // Linux XP2 RVA 0x2372110
 void UnitTransferCityAsGiftAndApplyModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24fbfd0
-void UnitTransferCityAsGiftAndApplyModifier::Construct() {
-    /* XP2 assembly
-    0x24fbfd0: push   rbx
-    0x24fbfd1: mov    rbx,rdi
-    0x24fbfd4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24fbfd9: mov    rax,QWORD PTR [rip+0x1621fd8]        # 3b1dfb8 <vtable for GameEffects::Effects::UnitTransferCityAsGiftAndApplyModifier+0xd34a0>
-    0x24fbfe0: add    rax,0x10
-    0x24fbfe4: mov    QWORD PTR [rbx],rax
-    0x24fbfe7: xorps  xmm0,xmm0
-    0x24fbfea: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x24fbfee: mov    QWORD PTR [rbx+0x20],0x0
-    0x24fbff6: pop    rbx
-    0x24fbff7: ret
-    */
-    ::xp2::unimplemented(0x24fbfd0);
-}
 
 } // namespace GameEffects::Effects

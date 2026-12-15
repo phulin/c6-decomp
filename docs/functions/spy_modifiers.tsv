@@ -33,7 +33,7 @@ rva	implementation	test	status	limits
 0x23a87c0	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x23a8850	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x23aea60	GameEffects::Effects::KillEmergencyTargetSpyInCity::Initialize	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
-0x23aeac0	GameEffects::Effects::KillEmergencyTargetSpyInCity::Apply	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
+0x23aeac0	GameEffects::Effects::KillEmergencyTargetSpyInCity::Apply	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	Resolve the emergency on the manager or retained emergency object. Requires live spy services and delayed removal.
 0x23aec60	GameEffects::Effects::KillEmergencyTargetSpyInCity::Remove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
 0x23aec70	GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
 0x23ce1b0	GameEffects::Effects::AdjustBoostAllSpies::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	ArgumentProcessor reads Amount, Defense.

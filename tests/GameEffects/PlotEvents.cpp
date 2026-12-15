@@ -242,8 +242,10 @@ void attach_unit() {
     auto child = f.definition({{"Amount", "5"}});
     child->type = 1;
     child->id = "CHILD";
+    GameEffects::Instance effects{f.objects.pool};
+    auto noop = std::make_shared<GameEffects::Factories::EffectFactory<GameEffects::Effects::DoNothing>>();
     system.GetLibrary().factories[1] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
-        Resolve{}, nullptr, std::make_shared<EffectFactory>(bindings.Factory(1, "EFFECT_DO_NOTHING").value()));
+        Resolve{}, nullptr, std::make_shared<EffectFactory>(BindEffectFactory(effects, noop)));
     system.AddModifierDefinition(child);
     auto factory = bindings.Factory(2, "EFFECT_ATTACH_UNIT_MODIFIER").value();
     auto definition = f.definition({{"ModifierId", "CHILD"}, {"Amount", "9"}});

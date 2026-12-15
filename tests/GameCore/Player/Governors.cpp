@@ -903,18 +903,24 @@ void TestCityEffects() {
     auto amenities = Simulation::Test::CreateAmount<AmenityEffect>(live, "1.99609375");
     check(ApplyAmount(live, amenities, "m_kGrowth") && growth.GetAmenitiesFromGovernors() == 1 &&
           RemoveAmount(live, amenities, "m_kGrowth") && !growth.GetAmenitiesFromGovernors(), "governor growth source");
-    GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle titles;
-    check(titles.Initialize({}, {}) && titles.yield == -1 && !titles.amount_q8 &&
-          titles.Initialize(science,-1) && titles.amount_q8 == -256 &&
-          titles.Initialize(science,10*256+255) && titles.amount_q8 == 10*256, "integer before Q8");
+    live.city.EditDistricts().Initialize(live.city, live.cities);
+    auto row = std::make_unique<GameCore::Definition::Yield>();
+    row->SetYieldType("YIELD_SCIENCE");
+    row->SetCollectionIndex(science);
+    const_cast<GameCore::Definition::YieldCollection&>(
+        GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(row));
+    auto titles = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle>(live, nullptr);
+    check(!titles->Apply(live.subject, 0), "missing yield");
+    live.definition->arguments = {{"YieldType", "YIELD_SCIENCE"}, {"Amount", "10.99609375"}};
+    check(titles->Initialize(live.params), "integer before Q8");
     site.ChangeYieldModifierPerGovernorTitle(m, science, -128);
-    check(titles.Apply(m,site) && site.GetYieldModifierPerGovernorTitle(science) == 10*256-128 &&
-          titles.Remove(m,site) && site.GetYieldModifierPerGovernorTitle(science) == -128,
+    check(titles->Apply(live.subject, 0) && site.GetYieldModifierPerGovernorTitle(science) == 10*256-128 &&
+          titles->Remove(live.subject, 0) && site.GetYieldModifierPerGovernorTitle(science) == -128,
           "per-title source keeps unrelated fractional changes");
     site.ChangeYieldModifierPerGovernorTitle(m, science, 128);
     check(f.payload == std::vector<Int>(4,science), "yield reports have selected yield");
     f.expect({yield,yield,yield,yield}, "yield reports on every change");
-    f.r.modifiers = {{0,titles},{1,std::static_pointer_cast<AmenityEffect>(amenities)}};
+    f.r.modifiers = {{0,std::static_pointer_cast<GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle>(titles)},{1,std::static_pointer_cast<AmenityEffect>(amenities)}};
     check(grant->Apply(live.recipient, 0) && m.points == 2 && m.AppointGovernor(0), "governor for live city effects");
     m.AssignGovernor(0,home);
     auto& g = *m.EditGovernor(0);

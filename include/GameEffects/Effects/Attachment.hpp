@@ -85,17 +85,14 @@ EffectFactory MakeEffectFactory(std::uint32_t type, Make make) {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2430a40
-struct DoNothing final : Simulation::Modifiers::ObjectEffectAdapter {
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool SupportsRemove() const override;
+// Linux XP2 RVA 0x2430a40 0x243fdf0
+struct DoNothing : BaseEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x243fdf0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool SupportsRemove() const override;
 };
 
 } // namespace GameEffects::Effects
@@ -131,6 +128,7 @@ struct UnitServices {
     const GameCore::ObjectPairing::Manager* pairs = nullptr;
     GameCore::Rules::Espionage::Shared::Instance* spies = nullptr;
     std::function<GameCore::Unit::Operations::Manager*(const GameCore::Unit::Instance&)> operations{};
+    const Initialization::MinorCivBonuses* minor_bonuses = nullptr;
 };
 
 }
@@ -264,43 +262,35 @@ public:
 };
 
 // Linux XP2 RVA 0x2438790 0x24387c0
-class AttachModifierToMinorCivBonusType final : public Simulation::Modifiers::ObjectEffectAdapter {
-public:
-    explicit AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data);
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-private:
-    Simulation::Modifiers::AttachmentBindings& data_;
-    GameEffects::ModifierSystem* system_ = nullptr;
-    std::string id_;
-    Simulation::Modifiers::Id bonus_ = -1;
+struct AttachModifierToMinorCivBonusType : BaseEffect {
+    AttachModifierToMinorCivBonusType();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2617400
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+private:
+    Instance* m_pGameEffects;
+    GameCore::MinorCivBonusTypes m_MinorCivBonusType;
+    ModifierId m_ModifierId;
 };
 
 // Linux XP2 RVA 0x24387e0 0x2438810
-class AttachModifierToPlayerType final : public Simulation::Modifiers::ObjectEffectAdapter {
-public:
-    explicit AttachModifierToPlayerType(Simulation::Modifiers::AttachmentBindings& data);
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-private:
-    Simulation::Modifiers::AttachmentBindings& data_;
-    GameEffects::ModifierSystem* system_ = nullptr;
-    std::string id_;
-    Simulation::Modifiers::Id player_ = -1;
+struct AttachModifierToPlayerType : BaseEffect {
+    AttachModifierToPlayerType();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2617980
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+private:
+    Instance* m_pGameEffects;
+    GameCore::PlayerTypes m_PlayerID;
+    ModifierId m_ModifierId;
 };
 
 } // namespace GameEffects::Effects

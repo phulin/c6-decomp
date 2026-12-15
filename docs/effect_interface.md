@@ -107,8 +107,8 @@ when destruction is trivial. The complete and deleting slots for virtual dispatc
 deleting traps and DoNothing's base call before delete.
 
 The three combat proposal effects with an XP2 owner at 0x28 and modifier
-ID at 0x10 retain the owner in the derived effect. Their simulator base
-context stays empty. The combat factory checks also track the reference
+ID at 0x10 retain the owner in the derived effect. The combat factory
+checks also track the reference
 count through the last binding's release. DiplomacySimpleEffect owns the
 description and both keys. The probe compares each string destructor's
 argument with the emitted address of the corresponding field, in DWARF
@@ -476,3 +476,25 @@ current definitions, including collection indices and district flags.
 These are computed checks with synthetic rules. They require bound rosters,
 placement, map and definition services for effects that use them. No new
 live XP2 gameplay comparison was made.
+
+## City, unit and owner dispatch
+
+The [17 constructor records](functions/city_unit_dispatch.tsv) follow the XP2
+factory order in the global initializer. DoNothing is the first registration.
+It inherits BaseEffect removal and keeps no owner. The two boost adjustments
+and Great Person technology boost query the retained owner even when the
+subject differs. The Great Person grant returns false after updating research.
+The science victory rate preserves fractional Q8 amounts. The governor title
+effect converts to an integer before assigning its fixed-point amount.
+
+City attacks change the allowance and the center district's current count.
+District range affects the owning city's combat component. Building support
+remaps its saved building type on each application and removal. The permanent
+wall attack grant uses the player's unit roster. Cultural identity strength
+recomputes the plot's owning city and current identity percentage on removal.
+
+Nested attachments use the current modifier system and canonical objects.
+The minor selector needs the leader bonus table on the game's unit services.
+Great Person actions require live training or city transfer services.
+Emergency spy capture requires a live emergency and espionage service.
+The checks use computed gameplay fixtures. They do not establish live XP2 parity.

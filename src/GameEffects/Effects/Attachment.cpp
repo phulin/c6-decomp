@@ -1,3 +1,6 @@
+#include "GameCore/Definition/MinorCivBonus.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AllianceEffect.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
@@ -66,21 +69,23 @@ bool CityEffectAdapter::Remove(GameCore::City::Instance& city) { return CityEffe
 
 namespace {
 
-Object PlayerObject(const AttachmentBindings& data, Id id) {
+Object PlayerObject(const UnitServices& data, Id id) {
+    if (!data.objects) return {};
     const auto& game = data.grants.game;
     if (id < 0 || id > game.scratch_id) return {};
     const auto* player = game.GetPlayer(id);
-    return player ? data.player_object(*player) : Object{};
+    return player ? data.objects->MakeObject(player) : Object{};
 }
 
 template<class Action>
-bool ForMinorBonus(const AttachmentBindings& data, Id bonus, Action action) {
+bool ForMinorBonus(const UnitServices& data, Id bonus, Action action) {
+    if (!data.objects || !data.minor_bonuses) return false;
     const auto& game = data.grants.game;
     bool ok = true;
     for (Id id : game.GetWasEverAliveMinors()) {
         const auto* player = game.GetPlayer(id);
-        if (!player || player->GetMinorCivBonus(game.config, data.bonuses) != bonus) continue;
-        auto object = data.player_object(*player);
+        if (!player || player->GetMinorCivBonus(game.config, *data.minor_bonuses) != bonus) continue;
+        auto object = data.objects->MakeObject(player);
         if (!object || !action(object)) ok = false;
     }
     return ok;
@@ -135,11 +140,6 @@ namespace GameEffects::Effects {
 // Linux XP2 RVA 0x2597930
 AllianceEffect::AllianceEffect() = default;
 
-AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data)
-    : data_(data) {}
-
-AttachModifierToPlayerType::AttachModifierToPlayerType(Simulation::Modifiers::AttachmentBindings& data) : data_(data) {}
-
 // Linux XP2 RVA 0x2327cd0
 bool BaseEffect::Initialize(const EffectParameters&) { return true; }
 
@@ -186,15 +186,10 @@ Effect BindEffect(const GameEffects::ModifierEffectReference& effect) {
 
 std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std::string_view name) {
     std::function<std::shared_ptr<ObjectEffectAdapter>()> make;
-    if (name == GameEffects::Effects::DoNothing::GetTypeName()) make = [] { return std::make_shared<GameEffects::Effects::DoNothing>(); };
-    else if (name == GameEffects::Effects::AttachModifierToAdjacentPlotUnits::GetTypeName())
+    if (name == GameEffects::Effects::AttachModifierToAdjacentPlotUnits::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToAdjacentPlotUnits>(*this); };
     else if (name == GameEffects::Effects::AttachModifierPlotUnitsEffect::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierPlotUnitsEffect>(*this); };
-    else if (name == GameEffects::Effects::AttachModifierToMinorCivBonusType::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToMinorCivBonusType>(*this); };
-    else if (name == GameEffects::Effects::AttachModifierToPlayerType::GetTypeName())
-        make = [this] { return std::make_shared<GameEffects::Effects::AttachModifierToPlayerType>(*this); };
     else if (name == GameEffects::Effects::AttachUnitModifier::GetTypeName())
         make = [this] { return std::make_shared<GameEffects::Effects::AttachUnitModifier>(*this); };
     else if (name == GameEffects::Effects::AdjustUnitMaxLevel::GetTypeName())
@@ -212,13 +207,13 @@ std::optional<EffectFactory> AttachmentBindings::Factory(std::uint32_t type, std
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2327d70
-std::string_view DoNothing::GetTypeName() { return "EFFECT_DO_NOTHING"; }
+const char* DoNothing::GetTypeName() { return "EFFECT_DO_NOTHING"; }
 
 // Linux XP2 RVA 0x2327d90
-bool DoNothing::Initialize(const Simulation::Modifiers::Definition&) { return true; }
+bool DoNothing::Initialize(const EffectParameters&) { return true; }
 
 // Linux XP2 RVA 0x2327da0
-bool DoNothing::Apply(const Simulation::Modifiers::Object&) { return true; }
+bool DoNothing::Apply(const ModifierObjectReference&, int) { return true; }
 
 // Linux XP2 RVA 0x2327db0
 bool DoNothing::SupportsRemove() const { return false; }
@@ -416,65 +411,80 @@ bool AttachModifierIfPromotionClassMatches::Remove(UnitReference unit) {
 }
 
 // Linux XP2 RVA 0x23d8fd0
-std::string_view AttachModifierToMinorCivBonusType::GetTypeName() {
+const char* AttachModifierToMinorCivBonusType::GetTypeName() {
     return "EFFECT_ATTACH_MODIFIER_TO_MINORCIVBONUSTYPE";
 }
 
+// Linux XP2 RVA 0x2617400
+AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType() = default;
+
 // Linux XP2 RVA 0x23d9060
-bool AttachModifierToMinorCivBonusType::Initialize(const Simulation::Modifiers::Definition& def) {
-    system_ = data_.system;
-    GameEffects::ArgumentProcessor args(def, context);
-    const auto it = data_.bonuses.indices.find(args.GetStringValue("MinorCivBonusType", ""));
-    bonus_ = it == data_.bonuses.indices.end() ? -1 : it->second;
-    id_ = args.GetStringValue("ModifierId", "");
+bool AttachModifierToMinorCivBonusType::Initialize(const EffectParameters& parameters) {
+    m_pGameEffects = &parameters.GameEffects;
+    ArgumentProcessor args(parameters);
+    m_MinorCivBonusType = GameCore::MinorCivBonusTypes(
+        args.GetDefinitionIndex("MinorCivBonusType", GameCore::Definitions::GetMinorCivBonusDefinitions(), -1));
+    m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
 }
 
 // Linux XP2 RVA 0x23d9190
-bool AttachModifierToMinorCivBonusType::Apply(const Simulation::Modifiers::Object&) {
-    return system_ && Simulation::Modifiers::ForMinorBonus(data_, bonus_, [&](const Simulation::Modifiers::Object& object) {
-        return system_->AttachModifier(object, id_, true).code == 0;
+bool AttachModifierToMinorCivBonusType::Apply(const ModifierObjectReference&, int) {
+    auto* services = m_pGameEffects->units();
+    if (!services) return false;
+    auto& system = m_pGameEffects->GetModifierSystem();
+    return Simulation::Modifiers::ForMinorBonus(*services, int(m_MinorCivBonusType), [&](const auto& object) {
+        return system.AttachModifier(object, m_ModifierId, true).code == 0;
     });
 }
 
 // Linux XP2 RVA 0x23d92a0
-bool AttachModifierToMinorCivBonusType::Remove(const Simulation::Modifiers::Object&) {
-    return system_ && Simulation::Modifiers::ForMinorBonus(data_, bonus_, [&](const Simulation::Modifiers::Object& object) {
-        return Simulation::Modifiers::ClearFirst(*system_, object,
+bool AttachModifierToMinorCivBonusType::Remove(const ModifierObjectReference&, int) {
+    auto* services = m_pGameEffects->units();
+    if (!services) return false;
+    auto& system = m_pGameEffects->GetModifierSystem();
+    return Simulation::Modifiers::ForMinorBonus(*services, int(m_MinorCivBonusType), [&](const auto& object) {
+        return Simulation::Modifiers::ClearFirst(system, object,
             // Linux XP2 RVA 0x2419cd0
-            [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == id_; });
+            [this](const auto& m) { return m->GetDefinition()->GetId() == m_ModifierId; });
     });
 }
 
 // Linux XP2 RVA 0x23d9440
-std::string_view AttachModifierToPlayerType::GetTypeName() {
+const char* AttachModifierToPlayerType::GetTypeName() {
     return "EFFECT_ATTACH_MODIFIER_TO_PLAYERTYPE";
 }
 
+// Linux XP2 RVA 0x2617980
+AttachModifierToPlayerType::AttachModifierToPlayerType() = default;
+
 // Linux XP2 RVA 0x23d94d0
-bool AttachModifierToPlayerType::Initialize(const Simulation::Modifiers::Definition& def) {
-    system_ = data_.system;
-    GameEffects::ArgumentProcessor args(def, context);
-    args.functions = data_.functions;
-    player_ = args.GetNumericValue("PlayerType", -256) >> 8;
-    id_ = args.GetStringValue("ModifierId", "");
+bool AttachModifierToPlayerType::Initialize(const EffectParameters& parameters) {
+    m_pGameEffects = &parameters.GameEffects;
+    ArgumentProcessor args(parameters);
+    m_PlayerID = GameCore::PlayerTypes(GameCore::FixedPoint::AsInt(args.GetNumericValue("PlayerType", -256)));
+    m_ModifierId = args.GetStringValue("ModifierId", "");
     return true;
 }
 
 // Linux XP2 RVA 0x23d9620
-bool AttachModifierToPlayerType::Apply(const Simulation::Modifiers::Object&) {
-    if (!system_) return false;
-    const auto object = Simulation::Modifiers::PlayerObject(data_, player_);
-    return object && system_->AttachModifier(object, id_, true).code == 0;
+bool AttachModifierToPlayerType::Apply(const ModifierObjectReference&, int) {
+    auto* services = m_pGameEffects->units();
+    if (!services) return false;
+    auto& system = m_pGameEffects->GetModifierSystem();
+    const auto object = Simulation::Modifiers::PlayerObject(*services, int(m_PlayerID));
+    return object && system.AttachModifier(object, m_ModifierId, true).code == 0;
 }
 
 // Linux XP2 RVA 0x23d96d0
-bool AttachModifierToPlayerType::Remove(const Simulation::Modifiers::Object&) {
-    if (!system_) return false;
-    const auto object = Simulation::Modifiers::PlayerObject(data_, player_);
-    return object && Simulation::Modifiers::ClearFirst(*system_, object,
-        // Linux XP2 RVA 0x2419d90
-        [this](const Simulation::Modifiers::Modifier& m) { return m->GetDefinition()->GetId() == id_; });
+bool AttachModifierToPlayerType::Remove(const ModifierObjectReference&, int) {
+    auto* services = m_pGameEffects->units();
+    if (!services) return false;
+    auto& system = m_pGameEffects->GetModifierSystem();
+    const auto object = Simulation::Modifiers::PlayerObject(*services, int(m_PlayerID));
+    return object && Simulation::Modifiers::ClearFirst(system, object,
+            // Linux XP2 RVA 0x2419d90
+            [this](const auto& m) { return m->GetDefinition()->GetId() == m_ModifierId; });
 }
 
 // Linux XP2 RVA 0x24b4c70
@@ -619,24 +629,6 @@ void AttachModifierToMinorCivBonusType::GetTypeInfo(GameEffects::TypeInfo& info)
         .IsRequired();
 }
 
-// XP2 pending 0x2617400
-void AttachModifierToMinorCivBonusType::Construct() {
-    /* XP2 assembly
-    0x2617400: push   rbx
-    0x2617401: mov    rbx,rdi
-    0x2617404: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2617409: mov    rax,QWORD PTR [rip+0x14fe868]        # 3b15c78 <vtable for GameEffects::Effects::AttachModifierToMinorCivBonusType+0xb7ee0>
-    0x2617410: add    rax,0x10
-    0x2617414: mov    QWORD PTR [rbx],rax
-    0x2617417: xorps  xmm0,xmm0
-    0x261741a: movups XMMWORD PTR [rbx+0x18],xmm0
-    0x261741e: mov    QWORD PTR [rbx+0x28],0x0
-    0x2617426: pop    rbx
-    0x2617427: ret
-    */
-    ::xp2::unimplemented(0x2617400);
-}
-
 // Linux XP2 RVA 0x23d9450
 void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.CommonName("Attach Modifier to PlayerType");
@@ -648,24 +640,6 @@ void AttachModifierToPlayerType::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("PlayerType")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x2617980
-void AttachModifierToPlayerType::Construct() {
-    /* XP2 assembly
-    0x2617980: push   rbx
-    0x2617981: mov    rbx,rdi
-    0x2617984: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2617989: mov    rax,QWORD PTR [rip+0x14f1d58]        # 3b096e8 <vtable for GameEffects::Effects::AttachModifierToPlayerType+0xab8c0>
-    0x2617990: add    rax,0x10
-    0x2617994: mov    QWORD PTR [rbx],rax
-    0x2617997: xorps  xmm0,xmm0
-    0x261799a: movups XMMWORD PTR [rbx+0x18],xmm0
-    0x261799e: mov    QWORD PTR [rbx+0x28],0x0
-    0x26179a6: pop    rbx
-    0x26179a7: ret
-    */
-    ::xp2::unimplemented(0x2617980);
 }
 
 // Linux XP2 RVA 0x2327d40
@@ -691,21 +665,6 @@ DistrictEffect::DistrictEffect() = default;
 
 // Linux XP2 RVA 0x2327d80
 void DoNothing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x243fdf0
-void DoNothing::Construct() {
-    /* XP2 assembly
-    0x243fdf0: push   rbx
-    0x243fdf1: mov    rbx,rdi
-    0x243fdf4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x243fdf9: mov    rax,QWORD PTR [rip+0x16e1070]        # 3b20e70 <vtable for GameEffects::Effects::DoNothing+0xe8758>
-    0x243fe00: add    rax,0x10
-    0x243fe04: mov    QWORD PTR [rbx],rax
-    0x243fe07: pop    rbx
-    0x243fe08: ret
-    */
-    ::xp2::unimplemented(0x243fdf0);
-}
 
 // Linux XP2 RVA 0x23adf00
 bool GovernorEffect::Initialize(const EffectParameters&) { return true; }

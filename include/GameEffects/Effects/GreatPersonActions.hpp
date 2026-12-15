@@ -59,23 +59,21 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434920 0x2434950
-struct GrantUnitByClassAndApplyAbility {
-    std::int32_t promotion_class = -1;
-    GameEffects::ModifierSystem* system = nullptr;
-    Simulation::Modifiers::Object owner{};
-    std::string modifier_id{};
-    bool Initialize(GameEffects::ModifierSystem&, Simulation::Modifiers::Object context = {},
-                    std::int32_t type = -1, std::string modifier = {});
-    bool Apply(Simulation::GreatPeople::ActionObjects&, const Simulation::Modifiers::Object&) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434920 0x2434950 0x24effa0
+struct GrantUnitByClassAndApplyAbility : BaseEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24effa0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::UnitPromotionClassTypes m_eClass;
+    Instance* m_pGameEffects;
+    ModifierObjectReference m_Owner;
+    ModifierId m_ModifierId;
 };
 
 } // namespace GameEffects::Effects
@@ -112,21 +110,21 @@ private:
     bool m_bIgnoreCenter;
 };
 
-// Linux XP2 RVA 0x2434e60 0x2434e90
-struct UnitTransferCityAsGiftAndApplyModifier {
-    using Transfer = std::function<Simulation::GreatPeople::ActionCity*(Simulation::GreatPeople::ActionCity&, std::int32_t, std::uint32_t)>;
-    GameEffects::ModifierSystem* system = nullptr;
-    std::string modifier_id{};
-    bool Initialize(GameEffects::ModifierSystem* effects = nullptr, std::string modifier = {});
-    bool Apply(Simulation::GreatPeople::CityStateAction, const Simulation::GreatPeople::ActionUnit*, const Transfer& transfer = {}) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434e60 0x2434e90 0x24fbfd0
+struct UnitTransferCityAsGiftAndApplyModifier : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24fbfd0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    Instance* m_pGameEffects;
+    ModifierId m_ModifierId;
 };
 
 } // namespace GameEffects::Effects

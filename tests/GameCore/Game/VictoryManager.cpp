@@ -1,3 +1,4 @@
+#include "PlayerAmountEffectFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "RequirementFixture.hpp"
 #include "GameCore/Definition/Repository.hpp"
@@ -835,20 +836,24 @@ void ScienceRate() {
     GameEffects::Requirements::PlayerHasScienceVP leaf(f.events);
     auto& stats = f.stats;
     stats.history.science_q8 = 76 * 256;
-    GameEffects::Effects::AdjustPlayerScienceVPPerTurn effect;
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.stats = &stats;
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerScienceVPPerTurn>(live, nullptr);
     Check(leaf.Initialize(f.params) && !leaf.IsMet(), "science threshold starts at 76.5");
-    Check(effect.Initialize() && effect.Apply(stats) && !stats.GetScienceVictoryPointsPerTurn(),
+    Check(effect->Apply(live.recipient, 0) && !stats.GetScienceVictoryPointsPerTurn(),
           "missing amount defaults to zero");
-    Check(effect.Initialize(65) && effect.Apply(stats) && effect.Apply(stats) &&
+    live.definition->arguments = {{"Amount", "0.25390625"}};
+    Check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) && effect->Apply(live.recipient, 0) &&
           stats.GetScienceVictoryPointsPerTurn() == 130 && !leaf.IsMet(), "stack raw fractions");
     stats.DoTurnActivate();
     Check(leaf.IsMet() && stats.GetScienceVictoryPoints() == 76 * 256 + 130,
           "activation applies the accumulated rate and refreshes the live requirement");
-    Check(effect.Remove(stats) && effect.Remove(stats) && effect.Remove(stats) &&
+    Check(effect->Remove(live.recipient, 0) && effect->Remove(live.recipient, 0) && effect->Remove(live.recipient, 0) &&
           stats.GetScienceVictoryPointsPerTurn() == -65 && leaf.IsMet(), "silent removal");
     stats.DoTurnActivate();
     Check(!leaf.IsMet(), "a negative rate can cross back below the threshold");
-    Check(effect.Initialize(INT32_MIN) && effect.Remove(stats) &&
+    live.definition->arguments = {{"Amount", "-8388608"}};
+    Check(effect->Initialize(live.params) && effect->Remove(live.recipient, 0) &&
           stats.GetScienceVictoryPointsPerTurn() == INT32_MAX - 64, "signed negation wraps");
 }
 

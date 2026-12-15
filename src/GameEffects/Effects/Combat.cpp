@@ -1,3 +1,4 @@
+#include "GameCore/Definition/Building.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -24,9 +25,6 @@
 
 namespace Simulation::Combat {
 
-ProposalEffect::ProposalEffect(const ProposalBindings& bindings, const Modifiers::Object& owner) : data_(bindings) {
-    context = owner;
-}
 
 namespace {
 using Modifiers::Id;
@@ -35,10 +33,14 @@ using Modifiers::Object;
 Id add(Id a, Id b) { return Id(std::uint32_t(a) + std::uint32_t(b)); }
 Id negate(Id value) { return Id(0u - std::uint32_t(value)); }
 
-const PlayerBuildingProduction& production(const GameCore::City::Instance& city, const CityTransfer::World& world) {
-    const auto* buildings = world.city_rules.at(city.GetOwner()).buildings;
-    if (!buildings) throw std::invalid_argument("missing owner building replacements");
-    return *buildings;
+bool ChangeSupport(GameCore::City::Instance& city, GameCore::BuildingTypes& building, int amount) {
+    auto* world = city.EditDistricts().world;
+    if (!world) return false;
+    const auto owner = world->players.find(city.GetOwner());
+    if (owner == world->players.end() || !owner->second.production) return false;
+    building = GameCore::BuildingTypes(owner->second.production->GetBuildBuilding(int(building)));
+    if (int(building) != -1) city.buildings.ChangeNumUnitsSupported(int(building), amount);
+    return true;
 }
 } // namespace
 
@@ -47,41 +49,36 @@ const PlayerBuildingProduction& production(const GameCore::City::Instance& city,
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x234de30
-bool AdjustNumUnitsSupported::Initialize(Simulation::Modifiers::Id building_type, Simulation::Modifiers::Id amount_q8) {
-    amount = amount_q8 >> 8;
-    building = building_type;
+bool AdjustNumUnitsSupported::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eBuildingType = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x234df00
-bool AdjustNumUnitsSupported::Apply(GameCore::City::Instance& city, const Simulation::CityTransfer::World& world) {
-    building = Simulation::Combat::production(city, world).GetBuildBuilding(building);
-    if (building != -1) city.buildings.ChangeNumUnitsSupported(building, amount);
-    return true;
-}
+bool AdjustNumUnitsSupported::Apply(CityReference city) { return Simulation::Combat::ChangeSupport(*city, m_eBuildingType, m_iAmount); }
 
 // Linux XP2 RVA 0x234df60
-bool AdjustNumUnitsSupported::Remove(GameCore::City::Instance& city, const Simulation::CityTransfer::World& world) {
-    building = Simulation::Combat::production(city, world).GetBuildBuilding(building);
-    if (building != -1) city.buildings.ChangeNumUnitsSupported(building, Simulation::Combat::negate(amount));
-    return true;
-}
+bool AdjustNumUnitsSupported::Remove(CityReference city) { return Simulation::Combat::ChangeSupport(*city, m_eBuildingType, Simulation::Combat::negate(m_iAmount)); }
 
 // Linux XP2 RVA 0x23554f0
-bool AdjustUnitAttackRange::Initialize(Simulation::Modifiers::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustUnitAttackRange::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2355570
-bool AdjustUnitAttackRange::Apply(GameCore::Unit::Instance& unit) const {
-    unit.ChangeAttackRange(amount);
+bool AdjustUnitAttackRange::Apply(UnitReference unit) {
+    unit->ChangeAttackRange(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2355590
-bool AdjustUnitAttackRange::Remove(GameCore::Unit::Instance& unit) const {
-    unit.ChangeAttackRange(Simulation::Combat::negate(amount));
+bool AdjustUnitAttackRange::Remove(UnitReference unit) {
+    unit->ChangeAttackRange(Simulation::Combat::negate(m_Amount));
     return true;
 }
 
@@ -126,20 +123,22 @@ bool AdjustUnitEnableWallAttackPromotionClass::Remove(UnitReference unit) {
 }
 
 // Linux XP2 RVA 0x23d7cc0
-bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize(Simulation::Modifiers::Id promotion_class) {
-    index = promotion_class;
+bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_PromotionClass = GameCore::UnitPromotionClassTypes(
+        args.GetDefinitionIndex("PromotionClass", GameCore::Definitions::GetUnitPromotionClassDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23d7d30
-bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Apply(Simulation::Initialization::GrantPlayer& player) const {
-    player.ChangeEnableWallAttackWholeGamePromotionClass(index, 1);
+bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Apply(PlayerReference player) {
+    player->EditUnits()->ChangeEnableWallAttackWholeGamePromotionClass(int(m_PromotionClass), 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23d7d50
-bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove(Simulation::Initialization::GrantPlayer& player) const {
-    player.ChangeEnableWallAttackWholeGamePromotionClass(index, -1);
+bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove(PlayerReference player) {
+    player->EditUnits()->ChangeEnableWallAttackWholeGamePromotionClass(int(m_PromotionClass), -1);
     return true;
 }
 
@@ -194,19 +193,8 @@ std::optional<Modifiers::EffectFactory> proposal_factory(GameEffects::Instance& 
 std::optional<Modifiers::EffectFactory> ProposalBindings::Factory(std::uint32_t type, std::string_view name) const {
     using namespace GameEffects::Effects;
     if (name == GrantStrengthPerAdjacentUnitType::GetTypeName()) return AdjacentUnitFactory(type);
-    if (name == AdjustUnitStrengthFromCulturalIdentity::GetTypeName()) {
-        return Modifiers::EffectFactory{type,
-            [this](const Modifiers::Definition& def, const Object& owner) -> std::optional<Modifiers::Effect> {
-                auto effect = std::make_shared<AdjustUnitStrengthFromCulturalIdentity>(*this, owner);
-                if (!effect->Initialize(def)) return {};
-                return Modifiers::BindEffect(effect);
-            },
-            [this](const Modifiers::Definition& def) {
-                return AdjustUnitStrengthFromCulturalIdentity(*this).Initialize(def) ? 0 : 2;
-            }};
-    }
     if (!effects) return {};
-    return proposal_factory<AdjustPlayerStrengthModifier, AdjustAlliancePlayerStrengthModifier,
+    return proposal_factory<AdjustUnitStrengthFromCulturalIdentity, AdjustPlayerStrengthModifier, AdjustAlliancePlayerStrengthModifier,
         AdjustAttackerStrengthModifier, AdjustDefenderStrengthModifier, AdjustUnitCombatUnitCapture,
         AdjustUnitPostCombatYield>(*effects, type, name);
 }
@@ -522,21 +510,6 @@ const char* AdjustNumUnitsSupported::GetTypeName() { return "EFFECT_ADJUST_NUM_U
 // Linux XP2 RVA 0x234de20
 void AdjustNumUnitsSupported::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2492140
-void AdjustNumUnitsSupported::Construct() {
-    /* XP2 assembly
-    0x2492140: push   rbx
-    0x2492141: mov    rbx,rdi
-    0x2492144: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2492149: mov    rax,QWORD PTR [rip+0x168e420]        # 3b20570 <vtable for GameEffects::Effects::AdjustNumUnitsSupported+0xe1ff8>
-    0x2492150: add    rax,0x10
-    0x2492154: mov    QWORD PTR [rbx],rax
-    0x2492157: pop    rbx
-    0x2492158: ret
-    */
-    ::xp2::unimplemented(0x2492140);
-}
-
 // Linux XP2 RVA 0x2350290
 void AdjustPlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
@@ -574,21 +547,6 @@ const char* AdjustUnitAttackRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_AT
 // Linux XP2 RVA 0x23554e0
 void AdjustUnitAttackRange::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24b1140
-void AdjustUnitAttackRange::Construct() {
-    /* XP2 assembly
-    0x24b1140: push   rbx
-    0x24b1141: mov    rbx,rdi
-    0x24b1144: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24b1149: mov    rax,QWORD PTR [rip+0x1659e78]        # 3b0afc8 <vtable for GameEffects::Effects::AdjustUnitAttackRange+0xc9250>
-    0x24b1150: add    rax,0x10
-    0x24b1154: mov    QWORD PTR [rbx],rax
-    0x24b1157: pop    rbx
-    0x24b1158: ret
-    */
-    ::xp2::unimplemented(0x24b1140);
-}
-
 // Linux XP2 RVA 0x23d7890
 const char* AdjustUnitBypassWallsPromotionClass::GetTypeName() { return "EFFECT_ADJUST_UNIT_BYPASS_WALLS_PROMOTION_CLASS"; }
 
@@ -612,21 +570,6 @@ const char* AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeName() { r
 
 // Linux XP2 RVA 0x23d7cb0
 void AdjustUnitEnableWallAttackWholeGamePromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2612320
-void AdjustUnitEnableWallAttackWholeGamePromotionClass::Construct() {
-    /* XP2 assembly
-    0x2612320: push   rbx
-    0x2612321: mov    rbx,rdi
-    0x2612324: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2612329: mov    rax,QWORD PTR [rip+0x15077e0]        # 3b19b10 <vtable for GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass+0xbc6c8>
-    0x2612330: add    rax,0x10
-    0x2612334: mov    QWORD PTR [rbx],rax
-    0x2612337: pop    rbx
-    0x2612338: ret
-    */
-    ::xp2::unimplemented(0x2612320);
-}
 
 // Linux XP2 RVA 0x23d83f0
 void AdjustUnitPostCombatYield::GetTypeInfo(GameEffects::TypeInfo&) {}
