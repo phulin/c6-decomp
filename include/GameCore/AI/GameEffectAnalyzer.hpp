@@ -11,6 +11,7 @@ public:
     GameEffectAnalyzer();
     ~GameEffectAnalyzer();
     bool InitializeModifierAnalysis(const GameEffects::ModifierDefinitionReference & mod, GameCore::AI::ModifierAnalyzer & analyzer);
+    static bool SupportsDistrictModifier(const ModifierAnalyzer& analyzer);
     static bool SupportsBuildingModifier(const ModifierAnalyzer& analyzer);
     static bool SupportsOwnerAmenity(const ModifierAnalyzer& analyzer);
     static bool AnalyzeModifier(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::ModifierAnalyzer & analyzer, GameCore::AI::AiMapChanges & changes);

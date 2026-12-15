@@ -85,6 +85,7 @@
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"
 #include "GameCore/AI/GameCollectionAnalysis.hpp"
+#include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
 #include "GameCore/AI/PlotFeatureRequirement.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
@@ -5567,13 +5568,13 @@ struct YieldModifierRules {
     }
 
     bool initialize(GameCore::AI::ModifierAnalyzer& analyzer, const char* id, const char* type,
-                    const char* amount, const char* yield, const char* subject = "") {
+                    const char* amount, const char* value, const char* subject = "", const char* key = "YieldType") {
         auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
         definition->id = id;
         definition->type = GameCore::Utilities::MakeHash(type);
         definition->subject_set = subject;
         definition->arguments.emplace_back("Amount", amount, "ARGTYPE_IDENTITY", "", "");
-        definition->arguments.emplace_back("YieldType", yield, "ARGTYPE_IDENTITY", "", "");
+        if (key) definition->arguments.emplace_back(key, value, "ARGTYPE_IDENTITY", "", "");
         return defs.catalog.global_ai.GetEffectAnalyzer().InitializeModifierAnalysis(
             std::make_shared<Modifiers::DefinitionRef>(definition), analyzer);
     }
@@ -5863,6 +5864,117 @@ void plotYieldRequirements() {
     exercise(resource, "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES", "ResourceType", "RESOURCE_RICE", true,
              [&](bool match) { tile.resource = match ? 0 : -1; });
     check(logging.calls == 1 && changes.size() == 1 && !f.gameplay.calls, "plot checks preserve proposals and gameplay RNG");
+}
+
+void districtScoreModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto amenityType = "MODIFIER_PLAYER_DISTRICT_ADJUST_DISTRICT_AMENITY";
+    constexpr auto housingType = "MODIFIER_CITY_DISTRICTS_ADJUST_DISTRICT_HOUSING";
+    constexpr auto pointsType = "MODIFIER_SINGLE_CITY_DISTRICTS_ADJUST_GREAT_PERSON_POINTS";
+    constexpr auto productionType = "MODIFIER_PLAYER_CITIES_ADJUST_DISTRICT_PRODUCTION";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_AMENITY", amenityType},
+        {"COLLECTION_CITY_DISTRICTS", "EFFECT_ADJUST_DISTRICT_HOUSING", housingType},
+        {"COLLECTION_CITY_DISTRICTS", "EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS", pointsType},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_DISTRICT_PRODUCTION", productionType},
+    });
+    auto& defs = rules.defs;
+    defs.append(GetEraDefinitions()).SetChronologyIndex(0);
+    defs.append(GetDistrictDefinitions(), [](auto& row) { row.SetDistrictType("DISTRICT_HARBOR"); });
+    defs.addWeight("PSEUDOYIELD_DISTRICT", 2);
+    defs.addWeight("PSEUDOYIELD_HAPPINESS", 1.5f);
+    auto& weight = defs.addWeight("PSEUDOYIELD_GPP_ADMIRAL", 1.5f);
+    defs.append(GetGreatPersonClassDefinitions(), [&](auto& row) {
+        row.SetGreatPersonClassType("GREAT_PERSON_CLASS_ADMIRAL");
+        row.SetPseudoYieldReference(&weight);
+    });
+    auto& system = rules.effects->GetRequirementSystem();
+    auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_HARBOR", MakeHash("REQUIREMENT_DISTRICT_TYPE_MATCHES"));
+    leaf->arguments.emplace_back("DistrictType", "DISTRICT_HARBOR");
+    system.AddRequirementDefinition(leaf);
+    system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"REQUIRES_HARBOR"}, "DISTRICT_IS_HARBOR", MakeHash("REQUIREMENTSET_TEST_ALL")));
+
+    Fixture f;
+    MinorCityCenter city(f);
+    f.cities.players.at(0).slot_capacity = 8;
+    f.defs.districts.push_back({301});
+    f.record.growth.amenities.civics = 1;
+    f.record.growth.housing.coastal_land = true;
+    f.rates.effects[0].change = 9;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    ai.CalculateFoodCurve();
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    f.cities.terrain_builder = &terrain;
+    const auto* site = f.map.GetPlot(13, 8);
+    const GameCore::Map::Plot::Instance plot{terrain, *site};
+    auto& tile = f.rules.plots.at(site->index);
+    tile.owner = 0;
+    tile.city_id = first;
+
+    GlobalAi::DistrictModifiers modifiers;
+    modifiers.emplace_back();
+    auto& list = modifiers.emplace_back();
+    defs.catalog.global_ai.m_districtModifiers = &modifiers;
+    ValueManager::ModList housing, points, production;
+    check(rules.initialize(list.emplace_back(), "HARBOR_AMENITY", amenityType,
+                           "1", "", "DISTRICT_IS_HARBOR", nullptr) &&
+          rules.initialize(housing.emplace_back(), "HARBOR_HOUSING", housingType,
+                           "2", "", "DISTRICT_IS_HARBOR", nullptr) &&
+          rules.initialize(points.emplace_back(), "ORACLE_GREATADMIRALPOINTS", pointsType,
+                           "2", "GREAT_PERSON_CLASS_ADMIRAL", "DISTRICT_IS_HARBOR", "GreatPersonClassType") &&
+          rules.initialize(production.emplace_back(), "MINOR_CIV_PRODUCTION_HARBORS", productionType,
+                           "500", "DISTRICT_HARBOR", "", "DistrictType"), "district score modifier definitions");
+    ModifierAnalyzer missing, zero, unbound;
+    check(!rules.initialize(missing, "NO_CLASS", pointsType, "1", "", "", nullptr) &&
+          !rules.initialize(zero, "ZERO", housingType, "0", "", "", nullptr),
+          "district score data rejects missing classes and zero amounts");
+    check(!GameEffectAnalyzer::SupportsDistrictModifier(unbound) &&
+          GameEffectAnalyzer::SupportsDistrictModifier(list[0]) &&
+          GameEffectAnalyzer::SupportsDistrictModifier(production[0]) &&
+          GameEffectAnalyzer::SupportsBuildingModifier(points[0]), "only bound district analyzers reach bid evaluation");
+    AiMapChanges changes;
+    const GameCore::DistrictTypes harborType{1};
+    check(ValueManager::Value(harborType, {}, 2, 12, &plot, f.record, changes).raw == 35 * 256 &&
+          changes.size() == 1 && changes[0].AddedDistrict == harborType && !tile.district,
+          "district bid adds a type-gated 15 amenity value to the 20 district stream before placement");
+    GameModifierAnalysis analysis;
+    analysis.City = &f.record;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    const auto apply = [&](const ModifierAnalyzer& row) {
+        return row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes);
+    };
+    check(!apply(list[0]) && !apply(housing[0]) && !apply(zero) && !apply(missing),
+          "amenity and housing require a player and valid data");
+    analysis.Player = &f.game.players[0];
+    check(ValueManager::ModifierValue(analysis, points, changes).raw == 15 * 256 &&
+          !ValueManager::ModifierValue(analysis, production, changes).raw,
+          "unbuilt Harbor receives half Oracle income and no production");
+    DistrictConstruction::Placed harbor{f.rules, *site, 0};
+    harbor.work.SetLocation(f.map, 13, 8);
+    harbor.work.SetType(1);
+    harbor.state.complete = true;
+    harbor.yields.ChangeYieldChange(1, 3);
+    f.zoning.districts.push_back(&harbor.work);
+    auto& priorities = city.strategy.GetYieldPriorityBoosts();
+    priorities.resize(6);
+    priorities[1].raw = 128;
+    check(ValueManager::ModifierValue(analysis, points, changes).raw == 30 * 256 &&
+          ValueManager::ModifierValue(analysis, production, changes).raw == 225 * 256 &&
+          ValueManager::ModifierValue(analysis, housing, changes).raw == 64 * 256,
+          "built Harbor earns full Oracle income, player-weighted production, and whole forecast housing");
+    harbor.state.pillaged = true;
+    check(!ValueManager::ModifierValue(analysis, production, changes).raw &&
+          changes.size() == 1 && !f.gameplay.calls, "district production follows live yield without map or RNG edits");
+    defs.catalog.global_ai.m_districtModifiers = nullptr;
+    f.cities.terrain_builder = nullptr;
 }
 
 // stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
@@ -9087,6 +9199,7 @@ int main() {
     cityYieldModifiers();
     districtYieldModifiers();
     plotYieldRequirements();
+    districtScoreModifiers();
     archivedOpeningProduction();
     decisions();
     trees();

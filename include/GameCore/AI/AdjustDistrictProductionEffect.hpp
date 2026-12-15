@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustDistrictProductionEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class DistrictProductionData;
-    // XP2 declaration 0x20d85d0
+    struct DistrictProductionData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d8700
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustDistrictProductionEffect::DistrictProductionData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0630
+struct AdjustDistrictProductionEffect::DistrictProductionData : public GameEffectAnalysis::AnalysisData {
     DistrictProductionData();
-    // XP2 declaration 0x20e2850
-    virtual ~DistrictProductionData();
-private:
+    ~DistrictProductionData() override;
     GameCore::DistrictTypes DistrictType;  // 0x8
     int ProductionModifier;  // 0xc
 };

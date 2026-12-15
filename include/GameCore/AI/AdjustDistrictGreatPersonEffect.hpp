@@ -7,25 +7,18 @@ namespace GameCore::AI {
 
 class AdjustDistrictGreatPersonEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class DistrictGppData;
-    // XP2 declaration 0x20c51a0
+    struct DistrictGppData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c52f0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    // XP2 declaration 0x20c53a0
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
     // DWARF: virtual bool AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const;
-    virtual bool AnalyzeDefault(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData) const;
+    bool AnalyzeDefault(GameModifierAnalysis& analysis, const AnalysisData* baseData) const override;
 };
 
-class AdjustDistrictGreatPersonEffect::DistrictGppData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de590
+struct AdjustDistrictGreatPersonEffect::DistrictGppData : public GameEffectAnalysis::AnalysisData {
     DistrictGppData();
-    // XP2 declaration 0x20e13b0
-    virtual ~DistrictGppData();
-private:
+    ~DistrictGppData() override;
     GameCore::GreatPersonClassTypes m_gppType;  // 0x8
     GameCore::PseudoYieldTypes m_gppYieldType;  // 0xc
     int m_amount;  // 0x10

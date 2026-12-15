@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustDistrictHousingEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class DistrictHousingData;
-    // XP2 declaration 0x20c55b0
+    struct DistrictHousingData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c56a0
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustDistrictHousingEffect::DistrictHousingData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de5f0
+struct AdjustDistrictHousingEffect::DistrictHousingData : public GameEffectAnalysis::AnalysisData {
     DistrictHousingData();
-    // XP2 declaration 0x20e13f0
-    virtual ~DistrictHousingData();
-private:
+    ~DistrictHousingData() override;
     int m_amount;  // 0x8
 };
 

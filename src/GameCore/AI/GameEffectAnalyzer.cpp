@@ -27,6 +27,10 @@
 #include "GameCore/AI/AdjustCityYieldModifierEffect.hpp"
 #include "GameCore/AI/AdjustCityDistrictYieldEffect.hpp"
 #include "GameCore/AI/AdjustCityPopulationYieldEffect.hpp"
+#include "GameCore/AI/AdjustDistrictAmenityEffect.hpp"
+#include "GameCore/AI/AdjustDistrictHousingEffect.hpp"
+#include "GameCore/AI/AdjustDistrictProductionEffect.hpp"
+#include "GameCore/AI/AdjustDistrictGreatPersonEffect.hpp"
 #include "GameCore/AI/AdjustDistrictBaseYieldEffect.hpp"
 #include "GameCore/AI/AdjustDistrictYieldChangeEffect.hpp"
 #include "GameCore/AI/AdjustDistrictYieldModifierEffect.hpp"
@@ -3049,10 +3053,14 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CIVIC_BOOST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TECHNOLOGY_BOOST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DIPLOMATIC_SCORE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_AMENITY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_HOUSING"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_PRODUCTION"), nullptr);
+    static AdjustDistrictAmenityEffect districtAmenity;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_AMENITY"), &districtAmenity);
+    static AdjustDistrictGreatPersonEffect districtGreatPerson;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_GREAT_PERSON_POINTS"), &districtGreatPerson);
+    static AdjustDistrictHousingEffect districtHousing;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_HOUSING"), &districtHousing);
+    static AdjustDistrictProductionEffect districtProduction;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_PRODUCTION"), &districtProduction);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_APPEAL"), nullptr);
     static AdjustDistrictBaseYieldEffect districtBaseYield;
@@ -3551,12 +3559,24 @@ bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) 
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
+bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyzer) {
+    if (analyzer.SubjectRequirementHash && !FindSubjectRequirements(analyzer.SubjectRequirementHash)) return false;
+    if (dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer))
+        return dynamic_cast<const AdjustDistrictProductionEffect*>(analyzer.EffectAnalyzer);
+    if (!dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
+        !dynamic_cast<const CityDistrictsAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
+    return dynamic_cast<const AdjustDistrictAmenityEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustDistrictHousingEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustDistrictGreatPersonEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustDistrictBaseYieldEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustDistrictYieldChangeEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustDistrictYieldModifierEffect*>(analyzer.EffectAnalyzer);
+}
+
 static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
     const bool owner = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer);
     if (dynamic_cast<const CityDistrictsAnalyzer*>(analyzer.CollectionAnalyzer))
-        return dynamic_cast<const AdjustDistrictBaseYieldEffect*>(analyzer.EffectAnalyzer) ||
-               dynamic_cast<const AdjustDistrictYieldChangeEffect*>(analyzer.EffectAnalyzer) ||
-               dynamic_cast<const AdjustDistrictYieldModifierEffect*>(analyzer.EffectAnalyzer);
+        return GameEffectAnalyzer::SupportsDistrictModifier(analyzer);
     if (!owner && !dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
     return dynamic_cast<const AdjustCityYieldEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustCityYieldModifierEffect*>(analyzer.EffectAnalyzer) ||

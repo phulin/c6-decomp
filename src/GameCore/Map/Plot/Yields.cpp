@@ -10016,7 +10016,9 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     const auto* work = city.queue.effects.districts;
     if (!row || !work || !active || !active->global_ai || !active->global_ai->m_districtModifiers) return invalid;
     const auto& lists = active->global_ai->GetDistrictModifierAnalyzers();
-    if (type >= lists.size() || lists[type].size()) return invalid;
+    if (type >= lists.size()) return invalid;
+    for (const auto& mod : lists[type])
+        if (!GameEffectAnalyzer::SupportsDistrictModifier(mod)) return invalid;
     const auto& builder = plot->terrain.world.build;
     const auto& rules = builder.yields;
     const auto& defs = rules.defs;
@@ -10134,6 +10136,14 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         if (bonus == invalid) return invalid;
         value.raw = add(value.raw, bonus.raw);
     }
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = startTurn;
+    analysis.TimeHorizon = endTurn;
+    analysis.City = &city;
+    analysis.District = district;
+    analysis.Player = &player;
+    analysis.DiscountRate = discountRate.AsFloat();
+    value += ModifierValue(analysis, lists[type], changes);
     if (!changes.size()) {
         auto& change = changes.emplace_back();
         change.Location = plot->plot.GetLocation();
