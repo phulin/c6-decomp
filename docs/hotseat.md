@@ -247,6 +247,11 @@ to the signal. It also tears down another active session before the order.
 The driver has no sea units, water, civilian capture targets, clan mode or
 city raid behavior trees. Positive naval orders remain covered separately
 by `tacticalCoastalRaids` in `tests/GameCore/Formation/Instance.cpp`.
+On a separate synthetic coast the barbarian controller observes a hostile
+improvement at priority 4 and plans an approach at priority 3. At priority 1
+it moves a ship and raids the tile. The next scan omits the pillaged target.
+The check follows both orders, occupancy, movement, score, controller release
+and unchanged gameplay RNG.
 These are computed checks without an engine comparison.
 
 `test_hotseat_camps` in `tests/GameCore/Game/Instance.cpp` checks the

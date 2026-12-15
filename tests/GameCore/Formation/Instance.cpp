@@ -2966,7 +2966,7 @@ struct TacticalScenario {
     void supportFormations();
     void settlerFormation();
     void tacticalRaids();
-    void tacticalCoastalRaids();
+    void tacticalCoastalRaids(bool scheduled = false);
     void operationDistrictPillage();
     void tacticalWander();
     void tacticalCleanup();
@@ -3430,7 +3430,7 @@ void TacticalScenario::operationDistrictPillage() {
     f.commands.Uninitialize();
 }
 
-void TacticalScenario::tacticalCoastalRaids() {
+void TacticalScenario::tacticalCoastalRaids(bool scheduled) {
     namespace AI = GameCore::AI;
     GameCore::Definition::TargetTypeCollection types;
     raidTargetTypes(types);
@@ -3444,12 +3444,14 @@ void TacticalScenario::tacticalCoastalRaids() {
         entry.Location = site->location;
         list.push_back(entry);
     };
-    target("TARGET_ENEMY_IMPROVEMENT");
     rules.visible = [](auto, auto) { return true; };
-    planner.AddReachablePosition(approach, origin, 2, Q8{}, false);
     auto& moving = a.operations.unit;
-    check(moving.GetDomain() == 0 && planner.CanReach(site->location, 2, false, 1, nullptr) &&
-          !planner.CanReach(site->location, 1, false, 1, nullptr), "ship has a two-turn approach");
+    if (!scheduled) {
+        target("TARGET_ENEMY_IMPROVEMENT");
+        planner.AddReachablePosition(approach, origin, 2, Q8{}, false);
+        check(moving.GetDomain() == 0 && planner.CanReach(site->location, 2, false, 1, nullptr) &&
+              !planner.CanReach(site->location, 1, false, 1, nullptr), "ship has a two-turn approach");
+    }
 
     Score::Player score;
     f.stats.score = &score;
@@ -3489,6 +3491,57 @@ void TacticalScenario::tacticalCoastalRaids() {
         return inserted;
     };
     f.cities.landmass_sizes[7] = 10;
+    if (scheduled) {
+        unit.SetAiPlanner(nullptr);
+        group.domain = moving.domain;
+        tile.terrain = 0;
+        tile.owner = f.cities.plots.at(site->index).owner = 1;
+        rules.relations = {2, {0}, {-1}, {false}};
+        pillage.at_war = [&](int one, int two) { return rules.relations.IsAtWar(one, two); };
+        modifiers.SetConductRaid(true);
+        f.game.player_to_index[0] = 0;
+        f.processor.players[0].alive = true;
+        f.game.visibility = &sight;
+        sight.Initialize(16, 12, true, false);
+        sight.InitializePlayer(0);
+        auto& visibility = sight.EditVisibility(0);
+        for (auto* cell : {f.p, f.neighbor(0), site}) {
+            visibility.SetGroupRevealed(Visibility::combined, cell->index, true);
+            visibility.SetGroupVisibilityCount(Visibility::combined, cell->index, 1);
+        }
+        DistrictConstruction::World sites{f.world, {}};
+        CityRangeAttack::DistrictStrength strength{f.grants, rules};
+        targets.relations = &rules.relations;
+        check(targets.Initialize(&player, sites, strength), "subscribe coastal target observation");
+        GameCore::Formation::Movement pool{{false, true}};
+        pool.Initialize(f.map);
+        AI::Planning::Manager planning;
+        planning.bindUnit = [&](auto& plan, auto& ship) {
+            plan.bindPlacement(ship, f.grants, rules, plots);
+            plan.bindSearch(pool, visibility, {1, 2, 1, 2});
+        };
+        check(planning.Initialize(&player), "subscribe ship planning");
+        f.processor.turn = targets.GetReleaseTurn();
+        const auto inserted = run();
+        const std::vector<Hash> expected{ops::move_to_hash, GameCore::Unit::Operations::CoastalRaid::GetOperationHash()};
+        check(list.size() == 1 && targets.begin()->Location == site->location &&
+              targets.begin()->TargetType == AI::AiTargetType(types.FindIndex("TARGET_ENEMY_IMPROVEMENT")) &&
+              unit.GetAiPlanner() && unit.GetAiPlanner()->CanReach(site->location, 1, false, 1, nullptr),
+              "target scan and one-turn approach come from the live coast");
+        check(inserted == expected && unit.GetLocation() == approach && group.location == approach &&
+              !f.grants.occupants.GetUnitCount(origin, 0) && f.grants.occupants.GetUnitCount(approach, 0) == 1 &&
+              tile.pillaged && score.tiles_pillaged == 1 && !moving.CanMove() && unit.operations.queue.empty(),
+              "scheduled raid moves the ship and pillages exactly once");
+        control.DoTurnDeactivate(true);
+        targets.CollectTargets();
+        check(!unit.GetAiPlanner() && !list.size() && f.gameplay.GetSeed() == seed &&
+              f.gameplay.GetCallCount() == calls, "a pillaged coast drops out of the next scan without RNG");
+        planning.Uninitialize();
+        targets.Uninitialize();
+        tactical.Uninitialize();
+        f.commands.Uninitialize();
+        return;
+    }
     check(run().empty(), "ordinary naval unit lacks the raid ability");
     modifiers.SetConductRaid(true);
     f.cities.landmass_sizes[7] = 9;
@@ -4058,6 +4111,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     std::make_unique<TacticalScenario>(2, 1)->supportFormations();
     std::make_unique<TacticalScenario>(2)->settlerFormation();
     std::make_unique<TacticalScenario>(2, 0, true)->tacticalCoastalRaids();
+    std::make_unique<TacticalScenario>(2, 0, true)->tacticalCoastalRaids(true);
     for (const bool naval : {false, true})
         std::make_unique<TacticalScenario>(2, 0, naval)->operationDistrictPillage();
     auto& player = f.game.players[0];
