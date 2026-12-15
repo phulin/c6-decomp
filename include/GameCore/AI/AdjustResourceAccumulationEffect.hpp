@@ -1,30 +1,21 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustResourceAccumulationEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustResourceAccumulationEffect : public GameEffectAnalysis {
 public:
-    class PlayerResourceAccumulationtData;
-    // XP2 declaration 0x20d6c60
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d6d90
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct PlayerResourceAccumulationtData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustResourceAccumulationEffect::PlayerResourceAccumulationtData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0200
+struct AdjustResourceAccumulationEffect::PlayerResourceAccumulationtData : public GameEffectAnalysis::AnalysisData {
     PlayerResourceAccumulationtData();
-    // XP2 declaration 0x20e22a0
-    virtual ~PlayerResourceAccumulationtData();
-private:
+    ~PlayerResourceAccumulationtData() override;
     int m_amount;  // 0x8
-    GameCore::ResourceTypes eResource;  // 0xc
+    ResourceTypes eResource;  // 0xc
 };
 
 } // namespace GameCore::AI

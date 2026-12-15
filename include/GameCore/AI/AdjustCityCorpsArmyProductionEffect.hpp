@@ -1,30 +1,21 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityCorpsArmyProductionEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityCorpsArmyProductionEffect : public GameEffectAnalysis {
 public:
-    class CorpsDiscountData;
-    // XP2 declaration 0x20c0130
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c02d0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct CorpsDiscountData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityCorpsArmyProductionEffect::CorpsDiscountData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddbc0
+struct AdjustCityCorpsArmyProductionEffect::CorpsDiscountData : public GameEffectAnalysis::AnalysisData {
     CorpsDiscountData();
-    // XP2 declaration 0x20e0eb0
-    virtual ~CorpsDiscountData();
-private:
-    GameCore::FixedPoint m_amount;  // 0x8
-    GameCore::DomainTypes m_domain;  // 0xc
+    ~CorpsDiscountData() override;
+    FixedPoint m_amount;  // 0x8
+    DomainTypes m_domain;  // 0xc
 };
 
 } // namespace GameCore::AI

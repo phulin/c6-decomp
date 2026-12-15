@@ -1,30 +1,21 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustPlayerResourceStockpileCapEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustPlayerResourceStockpileCapEffect : public GameEffectAnalysis {
 public:
-    class StockpileData;
-    // XP2 declaration 0x20d4130
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d4260
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct StockpileData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPlayerResourceStockpileCapEffect::StockpileData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dfe00
+struct AdjustPlayerResourceStockpileCapEffect::StockpileData : public GameEffectAnalysis::AnalysisData {
     StockpileData();
-    // XP2 declaration 0x20e2020
-    virtual ~StockpileData();
-private:
+    ~StockpileData() override;
     int m_amount;  // 0x8
-    GameCore::ResourceTypes m_resource;  // 0xc
+    ResourceTypes m_resource;  // 0xc
 };
 
 } // namespace GameCore::AI

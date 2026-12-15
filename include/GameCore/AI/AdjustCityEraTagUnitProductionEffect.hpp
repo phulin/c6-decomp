@@ -1,30 +1,21 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustCityEraTagUnitProductionEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityEraTagUnitProductionEffect : public GameEffectAnalysis {
 public:
-    class EraTagData;
-    // XP2 declaration 0x20db4e0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20db650
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct EraTagData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityEraTagUnitProductionEffect::EraTagData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0ae0
+struct AdjustCityEraTagUnitProductionEffect::EraTagData : public GameEffectAnalysis::AnalysisData {
     EraTagData();
-    // XP2 declaration 0x20e2ab0
-    virtual ~EraTagData();
-private:
-    GameCore::EraTypes m_EraType;  // 0x8
-    GameCore::UnitPromotionClassTypes m_ClassTag;  // 0xc
+    ~EraTagData() override;
+    EraTypes m_EraType;  // 0x8
+    UnitPromotionClassTypes m_ClassTag;  // 0xc
     int m_Amount;  // 0x10
 };
 

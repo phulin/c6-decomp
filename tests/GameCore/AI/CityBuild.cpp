@@ -5786,6 +5786,249 @@ void setEfficiencies(GameCore::AI::CityBuild& ai, std::initializer_list<Efficien
     }
 }
 
+void strategicUnitPolicies() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::FixedPoint;
+    using GameCore::Utilities::MakeHash;
+    UnitDefinitions defs;
+    auto& global = defs.catalog.global_ai;
+    global.m_defaultAiDiscount = 0;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 64);
+    auto& ancient = defs.append(GetEraDefinitions());
+    ancient.SetEraType("ERA_ANCIENT");
+    ancient.SetChronologyIndex(0);
+    auto& classical = defs.append(GetEraDefinitions());
+    classical.SetEraType("ERA_CLASSICAL");
+    classical.SetChronologyIndex(2);
+    defs.append(GetUnitPromotionClassDefinitions()).SetPromotionClassType("PROMOTION_CLASS_MELEE");
+    auto& soldier = defs.append(GetUnitDefinitions());
+    soldier.SetUnitType("UNIT_WARRIOR");
+    soldier.SetCombat(20);
+    soldier.SetCost(40);
+    auto& ship = defs.append(GetUnitDefinitions());
+    ship.SetUnitType("UNIT_GALLEY");
+    auto& horseman = defs.append(GetUnitDefinitions());
+    horseman.SetUnitType("UNIT_HORSEMAN");
+    auto& xp2 = defs.append(GetUnit_XP2Definitions());
+    xp2.SetUnitType("UNIT_HORSEMAN");
+    xp2.SetResourceCost(10);
+    auto& horses = defs.append(GetResourceDefinitions());
+    horses.SetResourceType("RESOURCE_HORSES");
+    horses.SetResourceClassType("RESOURCECLASS_STRATEGIC");
+    horses.strategic_unit_collection.push_back(&horseman);
+    auto& iron = defs.append(GetResourceDefinitions());
+    iron.SetResourceType("RESOURCE_IRON");
+    iron.SetResourceClassType("RESOURCECLASS_STRATEGIC");
+    iron.strategic_unit_collection.push_back(&ship);
+    iron.strategic_unit_collection.push_back(&soldier);
+    auto& consumption = defs.append(GetResource_ConsumptionDefinitions(), [](auto& row) {
+        row.SetResourceType("RESOURCE_HORSES");
+        row.SetIsAccumulate(true);
+    });
+
+    // Stock XP2 dynamic modifiers and argument names. Use one city and synthetic unit bids.
+    struct Row { const char *id, *type, *collection, *effect; GameEffects::ArgumentList args; };
+    const Row rows[]{
+        {"AGOGE_ANCIENT_MELEE_PRODUCTION", "MODIFIER_PLAYER_CITIES_ADJUST_UNIT_TAG_ERA_PRODUCTION",
+         "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_UNIT_TAG_ERA_PRODUCTION",
+         {{"Amount", "50"}, {"EraType", "ERA_ANCIENT"}, {"UnitPromotionClass", "PROMOTION_CLASS_MELEE"}}},
+        {"NATIONALIDENTITY_REDUCESTRENGTHREDUCTIONFORDAMAGE",
+         "MODIFIER_PLAYER_UNITS_ADJUST_STRENGTH_REDUCTION_FOR_DAMAGE_MODIFIER",
+         "COLLECTION_PLAYER_UNITS", "EFFECT_ADJUST_UNIT_STRENGTH_REDUCTION_FOR_DAMAGE_MODIFIER", {{"Amount", "50"}}},
+        {"EQUESTRIAN_ORDERS_ADDITIONAL_HORSES_EXTRACTION", "MODIFIER_PLAYER_ADJUST_RESOURCE_ACCUMULATION_MODIFIER",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_RESOURCE_ACCUMULATION_MODIFIER",
+         {{"Amount", "1"}, {"ResourceType", "RESOURCE_HORSES"}}},
+        {"ARMORY_ADJUST_RESOURCE_STOCKPILE_CAP", "MODIFIER_PLAYER_ADJUST_RESOURCE_STOCKPILE_CAP",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_RESOURCE_STOCKPILE_CAP", {{"Amount", "10"}}},
+        {"MILITARY_ACADEMY_TRAINED_CORPS_ARMY_DISCOUNT", "MODIFIER_CITY_CORPS_ARMY_ADJUST_DISCOUNT",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_CITY_CORPS_ARMY_PRODUCTION", {{"Amount", "25"}, {"UnitDomain", "DOMAIN_LAND"}}}
+    };
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    for (const auto* key : {"COLLECTION_PLAYER_CITIES", "COLLECTION_PLAYER_UNITS"}) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(key);
+        bindings.modifiers.collections.push_back(collection);
+    }
+    for (const auto& row : rows) {
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(row.effect);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({MakeHash(row.collection), effect->type, MakeHash(row.type)});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.game_era = 0;
+    f.game.turn_state(0).valid = true;
+    f.cities.players[0].Reserve(1);
+    f.config.eras = {{ancient.GetTypeHash(), 0}, {classical.GetTypeHash(), 2}};
+    f.config.start_era = ancient.GetTypeHash();
+    f.unit_defs[0].domain = 2;
+    f.unit_defs[1].domain = 0;
+    f.training.sea_domain_valid = true;
+    f.training.major = false;
+    auto& units = f.roster.grants;
+    GameCore::Player::Congress congress;
+    auto stats = GameCore::Player::Stats::Construct(units, congress);
+    Simulation::Stats::UnitDefinition trainingRows[1]{};
+    trainingRows[0].promotion_class = 0;
+    trainingRows[0].combat = 20;
+    stats.definitions = trainingRows;
+    units.max_melee = 40;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {consumption, std::nullopt}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    upkeep.stats = &stats;
+    f.roster.manager.upkeep = &upkeep;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager manager{units, f.training, promotions};
+    units.unit_manager = &manager;
+    auto& build = f.ai();
+    build.CalculateYields();
+    scores(build.unitValues(), {23 * 256, 48 * 256, 17 * 256 + 255});
+    setEfficiencies(build, {{0, true, 1, 1}, {1, true, 1, 1}});
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    ValueManager::ModList policyMods;
+    policyMods.reserve(3);
+    GlobalAi::BuildingModifiers buildings;
+    global.m_buildingModifiers = &buildings;
+    buildings.emplace_back();
+    buildings[0].reserve(2);
+    auto& building = defs.append(GetBuildingDefinitions());
+    building.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+    for (unsigned i = 0; i < std::size(rows); ++i) {
+        const auto& row = rows[i];
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = row.id;
+        definition->type = MakeHash(row.type);
+        definition->arguments = row.args;
+        effects.GetModifierSystem().AddModifierDefinition(definition);
+        auto& mod = (i < 3 ? policyMods : buildings[0]).emplace_back();
+        check(global.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(definition), mod) &&
+              !mod.EffectAnalyzer->InitializeData({{"Amount", "0"}, {"EraType", "ERA_ANCIENT"}}) &&
+              !mod.EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+              mod.EffectAnalyzer->Analyze(analysis, mod.EffectAnalyzerData, changes) == (i != 4) &&
+              GameEffectAnalyzer::SupportsBuildingModifier(mod) == (i >= 3),
+              "strategic policy and building registrations, missing subjects and empty amounts");
+    }
+    analysis.Player = &player;
+    analysis.TimeHorizon = 5;
+    const auto dispatch = [&](const ModifierAnalyzer& mod) {
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, mod, changes), "strategic modifier dispatch");
+        return analysis.ExpectedBonusValue;
+    };
+    const auto direct = [&](const ModifierAnalyzer& mod, const GameEffects::ArgumentList& args) {
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> data(mod.EffectAnalyzer->InitializeData(args));
+        analysis.ExpectedBonusValue = 3;
+        check(data && mod.EffectAnalyzer->Analyze(analysis, data.get(), changes), "direct strategic modifier");
+        return analysis.ExpectedBonusValue - 3;
+    };
+    const auto& agoge = policyMods[0];
+    check(build.GetCityYield(GameCore::YieldTypes{1}) == FixedPoint{5} && dispatch(agoge) == 8 && !analysis.City &&
+          !agoge.EffectAnalyzer->InitializeData({{"Amount", "50"}, {"EraType", "UNKNOWN"}}),
+          "Agoge uses the live production ratio and timed income, ignoring padded cities");
+    analysis.City = &f.record;
+    std::unique_ptr<GameEffectAnalysis::AnalysisData> missing(
+        agoge.EffectAnalyzer->InitializeData({{"Amount", "50"}, {"EraType", "ERA_ANCIENT"}}));
+    check(missing && !agoge.EffectAnalyzer->Analyze(analysis, missing.get(), changes),
+          "unknown promotion class initializes but cannot match a trained unit");
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open Agoge policy database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
+        INSERT INTO PolicyModifiers VALUES ('POLICY_AGOGE','AGOGE_ANCIENT_MELEE_PRODUCTION');
+    )", nullptr, nullptr, nullptr), "link Agoge to the ancient melee modifier");
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    auto& civic = defs.append(GetCivicDefinitions());
+    civic.SetCivicType("CIVIC_CRAFTSMANSHIP");
+    f.culture.definitions.push_back(civic);
+    f.culture.nodes.emplace_back(GameCore::CivicTypes{0}, true, -1);
+    auto& card = defs.append(GetPolicyDefinitions());
+    card.SetPolicyType("POLICY_AGOGE");
+    card.SetSlotReference(&defs.append(GetGovernmentSlotDefinitions()));
+    card.SetPrereqCivicReference(&civic);
+    f.policies.policies.push_back({0, 0});
+    CultureAi culture;
+    player.culture_ai = &culture;
+    culture.Initialize(&player);
+    PolicyAnalysis job;
+    job.Initialize(GameCore::PolicyTypes{0}, &player);
+    units.culture.acquired = {true};
+    job.Execute(0);
+    check(job.Value() == FixedPoint{8}, "a minor with Craftsmanship scores Agoge through the policy job");
+    player.era = 1;
+    job.Execute(0);
+    check(job.Value() == FixedPoint{} && units.policies.slots.empty(), "an out-of-era row no longer scores");
+    culture.Uninitialize();
+    player.culture_ai = nullptr;
+    defs.catalog.context.m_pGameplayDatabase.reset();
+    check(!agoge.EffectAnalyzer->Analyze(analysis, agoge.EffectAnalyzerData, changes),
+          "owner era must exactly match the card row");
+    auto later = rows[0].args;
+    later[1].value = "ERA_CLASSICAL";
+    std::unique_ptr<GameEffectAnalysis::AnalysisData> advanced(agoge.EffectAnalyzer->InitializeData(later));
+    check(advanced && !agoge.EffectAnalyzer->Analyze(analysis, advanced.get(), changes),
+          "obsolete best class unit fails chronology");
+    f.unit_defs[0].tech_era = 1;
+    check(direct(agoge, later) == 8, "current class unit clears chronology");
+    analysis.City = nullptr;
+    auto& live = units.units.try_emplace(1, 0, 0, 1u).first->second;
+    live.health.combat = 20;
+    auto& dead = units.units.try_emplace(2, 0, 0, 2u).first->second;
+    dead.health.combat = 40;
+    dead.operations.delayed_death = true;
+    check(dispatch(policyMods[1]) == 8 && !analysis.Unit, "National Identity is a fixed bonus for each living unit");
+    units.max_melee = 0;
+    check(!dispatch(policyMods[1]), "zero maximum uses XP2 float conversion without a denominator clamp");
+    units.max_melee = 40;
+    auto& production = city.strategy.GetUnitProduction();
+    production.Initialize(&player);
+    auto& concern = production.m_offenseUnits.emplace_back();
+    concern.UnitType = GameCore::UnitTypes{2};
+    concern.IsObsolete = false;
+    stock.Stock()[0].amounts = {4, 1, 0};
+    stock.Stock()[0].reserved = 1;
+    check(dispatch(policyMods[2]) == 15 && direct(policyMods[2], {{"Amount", "2"}}) == 30,
+          "three unreserved domestic horses at five per copy, ignoring imports");
+    consumption.SetIsAccumulate(false);
+    check(!direct(policyMods[2], {{"Amount", "1"}}) && dispatch(policyMods[2]) == 15,
+          "only the wildcard checks accumulation metadata");
+    player.era = 0; // Isolate modifier value from the ordinary building era income.
+
+    analysis.City = &f.record;
+    const auto& cap = buildings[0][0];
+    const auto& formations = buildings[0][1];
+    check(dispatch(cap) == 48 && direct(cap, {{"Amount", "-10"}, {"ResourceType", "RESOURCE_HORSES"}}) == 17,
+          "stockpile capacity takes the highest unit bid once and ignores the signed cap amount");
+    check(dispatch(formations) == 10 &&
+          direct(formations, {{"Amount", "25"}, {"UnitDomain", "DOMAIN_SEA"}}) == 24 &&
+          direct(formations, {{"Amount", "25"}}) == 2,
+          "Academy and Seaport truncate each rank independently, unknown domain receives half credit");
+    f.costs.SetCorpsArmyUnlockCivic(true, true, 1);
+    f.costs.SetCorpsArmyUnlockCivic(true, false, 2);
+    int unlocked = 0;
+    f.training.has_civic = [&](int id) { return id == unlocked; };
+    check(dispatch(formations) == 2, "neither formation available");
+    for (int rank : {1, 2}) {
+        unlocked = rank;
+        check(dispatch(formations) == 5, "either formation alone receives one contribution");
+    }
+    check(ValueManager::Value(GameCore::BuildingTypes{0}, {}, 0, 5, player, f.record, PlotCoord::Default(), changes) ==
+              FixedPoint{53} && !changes.size() && !f.gameplay.calls && f.queue.IsEmpty(),
+          "building valuation composes capacity and formation scores without changes, orders or RNG");
+    global.m_buildingModifiers = nullptr;
+}
+
 void scoring() {
     Fixture f;
     auto& a = f.ai();
@@ -11189,6 +11432,7 @@ int main() {
     minorCombatValues();
     treeJobs();
     militaryPolicies();
+    strategicUnitPolicies();
     cultureTurns();
     harvestValues();
     luxuryValues();
