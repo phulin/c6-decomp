@@ -741,6 +741,11 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_PLAYER_ABILITY_DECORATOR: def.Data.value.emplace<HasPlayerAbilityData>(); break;
         case NT_BUILD_FROM_CITY: def.Data.value.emplace<BuildFromCityData>(); break;
         case NT_PROTECT_UNIT: def.Data.value.emplace<ProtectUnitData>(); break;
+        case NT_ADDGOALTECH: def.Data.value.emplace<AddGoalTechData>(); break;
+        case NT_BUILDIMPROVEMENT: def.Data.value.emplace<BuildImprovementData>(); break;
+        case NT_BUILDPRODUCTION: def.Data.value.emplace<BuildProductionData>(); break;
+        case NT_CHECK_PLOT: def.Data.value.emplace<CheckPlotData>(); break;
+        case NT_CLEAR_PLOT: def.Data.value.emplace<ClearPlotData>(); break;
         case NT_RESERVE_PLOT: def.Data.value.emplace<ReservePlotData>(); break;
         case NT_IS_AT_WAR: def.Data.value.emplace<IsAtWarData>(); break;
         case NT_MAKE_FORMATION: def.Data.value.emplace<MakeFormationData>(); break;
@@ -886,6 +891,38 @@ void visitHandles(NodeData& node, F visit) {
             visit(d.FailIfNone);
             visit(d.BuildersMakeWonders);
             visit(d.BuildersMakeDistricts);
+        } else if constexpr (std::is_same_v<T, AddGoalTechData>) {
+            visit(d.GoalUnits);
+            visit(d.GoalBuildings);
+            visit(d.GoalImprovements);
+            visit(d.GoalPlot);
+            visit(d.GoalTechs);
+            visit(d.PassAll);
+            visit(d.GoalCivics);
+            visit(d.ContractIds);
+            visit(d.PresentValue);
+        } else if constexpr (std::is_same_v<T, BuildImprovementData>) {
+            visit(d.WorkerList);
+            visit(d.ImprovementLocation);
+            visit(d.ImprovementList);
+            visit(d.Release);
+            visit(d.BuilderLocation);
+        } else if constexpr (std::is_same_v<T, BuildProductionData>) {
+            visit(d.Location);
+            visit(d.Release);
+        } else if constexpr (std::is_same_v<T, CheckPlotData>) {
+            visit(d.PlotToCheck);
+            visit(d.DistrictToCheck);
+            visit(d.BuildingsToCheck);
+            visit(d.ImprovementsToCheck);
+            visit(d.HarvestResource);
+            visit(d.BuilderList);
+            visit(d.PlotToMove);
+        } else if constexpr (std::is_same_v<T, ClearPlotData>) {
+            visit(d.BuilderUnit);
+            visit(d.ReleaseWhenDone);
+            visit(d.PlotToClear);
+            visit(d.ResourceHarvesting);
         } else if constexpr (std::is_same_v<T, ReservePlotData>) {
             visit(d.PlotToCheck);
             visit(d.ActualCity);

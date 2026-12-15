@@ -484,6 +484,11 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_PLAYER_ABILITY_DECORATOR, "Has Player Ability");
     bind(NT_BUILD_FROM_CITY, "Build Unit");
     bind(NT_PROTECT_UNIT, "Protect Unit");
+    bind(NT_ADDGOALTECH, "Add Goal Tech");
+    bind(NT_BUILDIMPROVEMENT, "Build Improvement");
+    bind(NT_BUILDPRODUCTION, "Build Production");
+    bind(NT_CHECK_PLOT, "Check Plot");
+    bind(NT_CLEAR_PLOT, "Clear Plot");
     bind(NT_RESERVE_PLOT, "Reserve Plot");
     bind(NT_IS_AT_WAR, "Is At War");
     bind(NT_MAKE_FORMATION, "Make Formation");

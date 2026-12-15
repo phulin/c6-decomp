@@ -9,6 +9,11 @@
 #include "GameCore/AI/BehaviorTree/IsCityThreatenedNode.hpp"
 #include "GameCore/AI/BehaviorTree/BuildFromCityNode.hpp"
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
+#include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
+#include "GameCore/AI/BehaviorTree/BuildImprovementNode.hpp"
+#include "GameCore/AI/BehaviorTree/BuildProductionNode.hpp"
+#include "GameCore/AI/BehaviorTree/CheckPlotNode.hpp"
+#include "GameCore/AI/BehaviorTree/ClearPlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/PurchasePlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/CancelContractNode.hpp"
 #include "GameCore/AI/BehaviorTree/HasPlayerAbilityDecorator.hpp"
@@ -2181,6 +2186,15 @@ void BehaviorTree::InitializeUpdateFunctions() {
                                                   NodeData& data, DecisionState& decision, const Manager&) {
         return HasPlayerAbilityDecorator::ParentUpdate(current, child, index, data, decision);
     };
+    slot(NT_ADDGOALTECH).leaf = AddGoalTechNode::Update;
+    slot(NT_ADDGOALTECH).execute = AddGoalTechNode::Execute;
+    slot(NT_BUILDIMPROVEMENT).leaf = BuildImprovementNode::Update;
+    slot(NT_BUILDIMPROVEMENT).execute = BuildImprovementNode::Execute;
+    slot(NT_BUILDPRODUCTION).leaf = BuildProductionNode::Update;
+    slot(NT_BUILDPRODUCTION).execute = BuildProductionNode::Execute;
+    slot(NT_CHECK_PLOT).decision = CheckPlotNode::Update;
+    slot(NT_CLEAR_PLOT).leaf = ClearPlotNode::Update;
+    slot(NT_CLEAR_PLOT).execute = ClearPlotNode::Execute;
     slot(NT_RESERVE_PLOT).decision = ReservePlotNode::Update;
     slot(NT_IS_AT_WAR).decision = IsAtWarNode::Update;
     slot(NT_LOCK_UNITS).decision = LockUnitsNode::Update;

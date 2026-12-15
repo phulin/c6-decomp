@@ -22,9 +22,60 @@ enum class NODE_TYPE : int {
     NT_OPERATION_PROTECT, NT_OPERATION_PILLAGE, NT_OPERATION_SIEGE_CITY, NT_RECRUIT_UNITS, NT_CITY_THREATENED,
     NT_CONTRACT_DECORATOR, NT_OPERATION_ATTACK, NT_NAVAL_CHOOSE_TARGET, NT_NAVAL_PATROL, NT_NAVAL_PILLAGE,
     NT_LOCK_UNITS, NT_IS_AT_WAR, NT_RESERVE_PLOT, NT_PURCHASE_PLOT, NT_CANCEL_CONTRACT,
-    NT_PLAYER_ABILITY_DECORATOR, Count
+    NT_PLAYER_ABILITY_DECORATOR, NT_ADDGOALTECH, NT_BUILDIMPROVEMENT, NT_BUILDPRODUCTION,
+    NT_CHECK_PLOT, NT_CLEAR_PLOT, Count
 };
 
+struct AddGoalTechData {
+    SharedData<const PriorityList<UnitTypes>> GoalUnits;
+    SharedData<const PriorityList<BuildingTypes>> GoalBuildings;
+    SharedData<const PriorityList<ImprovementTypes>> GoalImprovements;
+    SharedData<const PlotCoord> GoalPlot;
+    SharedData<const PriorityList<TechTypes>> GoalTechs;
+    SharedData<const bool> PassAll;
+    SharedData<const PriorityList<CivicTypes>> GoalCivics;
+    SharedData<PriorityList<unsigned>> ContractIds;
+    SharedData<const int> PresentValue;
+    bool PresentValueAlreadyIncluded{};
+    IDType TechContract{};
+    TechTypes TechToResearch{};
+    IDType CivicContract{};
+    CivicTypes CivicToResearch{};
+    PlayerTypes ContractOwner{};
+};
+struct BuildImprovementData {
+    SharedData<const PriorityList<unsigned>> WorkerList;
+    SharedData<const PlotCoord> ImprovementLocation;
+    SharedData<const PriorityList<ImprovementTypes>> ImprovementList;
+    SharedData<const bool> Release;
+    SharedData<const PlotCoord> BuilderLocation;
+    IDType ChosenBuilder{};
+    ImprovementTypes ChosenImprovement{};
+    bool Repairing{};
+};
+struct BuildProductionData {
+    SharedData<const PlotCoord> Location;
+    SharedData<const bool> Release;
+    IDType ChosenBuilder{};
+};
+struct CheckPlotData {
+    SharedData<const PlotCoord> PlotToCheck;
+    SharedData<const PriorityList<DistrictTypes>> DistrictToCheck;
+    SharedData<const PriorityList<BuildingTypes>> BuildingsToCheck;
+    SharedData<const PriorityList<ImprovementTypes>> ImprovementsToCheck;
+    SharedData<bool> HarvestResource;
+    SharedData<PriorityList<UnitTypes>> BuilderList;
+    SharedData<PlotCoord> PlotToMove;
+    UnitTypes BuilderType{};
+    FeatureTypes BlockingFeature{};
+};
+struct ClearPlotData {
+    SharedData<const PriorityList<unsigned>> BuilderUnit;
+    SharedData<const bool> ReleaseWhenDone;
+    SharedData<const PlotCoord> PlotToClear;
+    SharedData<const bool> ResourceHarvesting;
+    IDType ChosenBuilder{};
+};
 struct LockUnitsData {
     SharedData<const bool> Lock, SendReadySignal;
 };
@@ -225,7 +276,8 @@ public:
                  DecodeTriggerData, ProtectUnitData, OperationMoveData, OperationAttackUnitsData,
                  OperationProtectUnitsData, OperationPillageData, RecruitUnitsData, ContractData,
                  NavalChooseTargetData, SharedData<const std::string>, LockUnitsData, ReservePlotData, IsAtWarData,
-                 PurchasePlotData, CancelContractData, HasPlayerAbilityData> value;
+                 PurchasePlotData, CancelContractData, HasPlayerAbilityData, AddGoalTechData,
+                 BuildImprovementData, BuildProductionData, CheckPlotData, ClearPlotData> value;
     template<class T> T& get() { return std::get<T>(value); }
 };
 

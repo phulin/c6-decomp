@@ -2384,6 +2384,23 @@ void decodeUnits() {
           "newly controlled singleton visible to subsequent decisions");
 }
 
+void revealTraderMap(Fixture& f, GameCore::Trade::Manager& routes) {
+    f.game.allocation = {0, 1};
+    f.config.slots[1].status = 1;
+    f.config.slots[1].level = Initialization::major;
+    f.game.players[1].id = 1;
+    f.game.players[1].game = &f.game;
+    f.game.player_to_index[1] = 1;
+    auto& sight = *f.game.visibility;
+    sight.InitializePlayer(1);
+    f.defs.terrains[0].movement_cost = 1;
+    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) {
+        if (f.yields.plots[i].terrain == -1) f.yields.plots[i].terrain = 0;
+        sight.EditVisibility(1).SetGroupRevealed(Visibility::combined, i, true);
+        routes.players[1].revealed.insert(i);
+    }
+}
+
 void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination, GameCore::AI::Targets& targets,
                         GameCore::AI::Planning::Instance& planner, GameCore::Rules::Players::Shared::Instance& rules) {
     namespace AI = GameCore::AI;
@@ -2445,7 +2462,7 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
     auto& foreign = routes.players[1];
     foreign.roster = &f.grants.State(1);
     foreign.capacity = 2;
-    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) foreign.revealed.insert(i);
+    revealTraderMap(f, routes);
     const Trade::CityID from{1, 3}, to{1, 4}, other{1, 5};
     for (const auto& [key, plot] : {std::pair{from, f.map.GetPlotIndex(destination)}, std::pair{to, f.neighbor(1)->index}, std::pair{other, f.neighbor(2)->index}}) {
         auto& roster = f.cities.players[key.owner].cities;
@@ -2454,7 +2471,6 @@ void plunderTraderMoves(sqlite3* db, Fixture& f, Actor& a, PlotCoord destination
         record.EditTrade().plot = plot;
     }
     f.processor.players[1].valid = true;
-    f.game.player_to_index[1] = 1;
     f.grants.types[2].layer = 1;
     f.grants.types[2].trader = true;
     f.grants.unit_sight = nullptr;
@@ -4284,7 +4300,9 @@ void TacticalScenario::tacticalRaids() {
     auto& foreign = routes.players[1];
     foreign.roster = &f.grants.State(1);
     foreign.capacity = 1;
-    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) foreign.revealed.insert(i);
+    sight.Initialize(16, 12, true, false);
+    f.game.visibility = &sight;
+    revealTraderMap(f, routes);
     const Trade::CityID from{1, 3}, to{1, 4};
     for (const auto& [key, plot] : {std::pair{from, f.map.GetPlotIndex(destination)}, std::pair{to, f.neighbor(1)->index}}) {
         auto& roster = f.cities.players[key.owner].cities;

@@ -1,6 +1,14 @@
 #include "CombatParticipants.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "CampAttackRules.hpp"
+#include "CityTreeRules.hpp"
+#include "GameCore/AI/BehaviorTree/AddGoalTechNode.hpp"
+#include "GameCore/AI/BehaviorTree/BuildImprovementNode.hpp"
+#include "GameCore/AI/BehaviorTree/BuildProductionNode.hpp"
+#include "GameCore/AI/BehaviorTree/CheckPlotNode.hpp"
+#include "GameCore/AI/BehaviorTree/ClearPlotNode.hpp"
+#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/Formation/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/ReservePlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/PurchasePlotNode.hpp"
 #include "GameCore/AI/BehaviorTree/CancelContractNode.hpp"
@@ -4865,6 +4873,260 @@ void plotReservations() {
     districtPlotContracts(f, manager, minor.builder);
     bt::Factory::Edit().Reset();
     player.behavior_trees = nullptr;
+}
+
+void cityTreeActions(bool district) {
+    namespace bt = GameCore::AI::BehaviorTree;
+    namespace control = GameCore::AI::Control;
+    namespace ops = Simulation::SkipTurn;
+    using namespace GameCore::Definitions;
+    using enum bt::ACTION_STATE;
+    constexpr control::ControlPriority normal{2};
+    UnitDefinitions::Restore restore;
+    Fixture f;
+    MinorCityCenter minor(f);
+    auto& builder = minor.builder;
+    Wonders::World land{builder};
+    Harvest::World harvest{builder, minor.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    player.roster = &f.roster;
+    player.ai_control = &f.control;
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    f.control.initialized = true;
+    f.config.slots[0].status = 1;
+    f.turns.players[0].valid = true;
+    auto& ai = f.ai();
+    Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    UnitDefinitions::append(GetCivilizationLevelDefinitions(),
+        [](auto& row) { row.m_CivilizationLevelTypeHash = Religion::minor_level; });
+    auto& worker = UnitDefinitions::append(GetUnitDefinitions(), [](auto& row) {
+        row.SetUnitType("UNIT_BUILDER");
+        row.SetBuildCharges(3);
+    });
+    GameCore::Definition::Improvement_ValidBuildUnit valid;
+    valid.SetUnitReference(&worker);
+    auto& farm = UnitDefinitions::append(GetImprovementDefinitions());
+    farm.m_ValidBuildUnits.m_Items.push_back(&valid);
+    UnitDefinitions::append(GetDistrictDefinitions());
+    UnitDefinitions::append(GetDistrictDefinitions());
+    f.techs.district_techs.resize(2);
+    f.training.major = false;
+    f.unit_defs[0].hash = worker.GetUnitTypeHash();
+    f.unit_defs[0].combat = 0;
+    f.costs.build_units = {0};
+    f.grants.types.resize(1);
+    auto& type = f.grants.types[0];
+    type.hash = worker.GetUnitTypeHash();
+    type.build_charges = 3;
+    type.base_moves = 2;
+    type.formation_class = 0xf1c32241;
+    auto& units = f.roster.grants;
+    PlayerPromotions promotions{f.gameplay, 1, {}, {}};
+    init::UnitManager unitManager{units, f.training, promotions};
+    units.unit_manager = &unitManager;
+    units.build_units = {0};
+    ai.InitializePlotAnalyzers();
+    const auto* site = FoundCity::CityHexspace::GetPlotFromCityIndex(f.map, f.record, 1);
+    auto& tile = f.rules.plots.at(site->index);
+    tile.owner = 0;
+    tile.city_id = first;
+    auto& info = const_cast<GameCore::AI::CityPlotInfo&>(ai.evaluators.at(1).GetEvaluation());
+    info.Owned = info.CanBuildImprovement = true;
+    info.ImprovementPresentValue[0] = GameCore::FixedPoint{13};
+    ai.setBestImprovement(GameCore::ImprovementTypes{0});
+    f.rules.cities.push_back(f.local);
+    f.defs.improvements = {{GameCore::Utilities::MakeHash("IMPROVEMENT_FARM"), {{0, 1}}}};
+    builder.definitions.resize(1);
+    builder.definitions[0].units.push_back({0});
+    builder.definitions[0].terrains.push_back({tile.terrain});
+    builder.players[0].allowed.insert(0);
+    builder.tiles.at(site->index).area = 0;
+    builder.areas[0].counts.resize(1);
+    DistrictConstruction::World sites{land, f.zones};
+    DistrictConstruction::Construction construction{sites, f.record};
+    f.defs.districts = {{py::city_center}, {301}};
+    f.zones[0].internal = true;
+    f.zones[1] = {.type = "DISTRICT_CAMPUS", .hash = 0x71d9cd60, .cost = 40};
+    f.queue.parent = &f.record;
+    f.queue.zoning_plots.assign(2, -1);
+    f.queue.districts_q8.assign(2, 0);
+    f.queue.district_multipliers_q8.assign(2, 256);
+    construction.Bind(f.zoning);
+    auto& plot = ai.plots.at(1);
+    plot.owned = plot.can_build_district = true;
+    plot.districts_q8 = {0, 8 * 256};
+
+    Test::BehaviorTreeGame active(&catalog.global_ai);
+    catalog.global_ai.Initialize();
+    Test::CampAttackRules rules(false, false, Test::cityTreeRules);
+    bt::Factory::Edit().Initialize();
+    bt::BehaviorTree::InitializeUpdateFunctions();
+    bt::Manager manager;
+    manager.grants = &f.grants;
+    manager.Initialize(&player);
+    player.behavior_trees = &manager;
+    if (district) {
+        setCityEvent(ai, 2, "Build City District");
+        ai.CheckForDistrict(f.gameplay);
+    } else {
+        setCityEvent(ai, 3, "Build City Improvement");
+        ai.CheckForImprovement();
+    }
+    auto* tree = manager.FindById(ai.eventTrees()[district ? 2 : 3]);
+    check(tree && tree->m_numNodes == (district ? 35u : 29u), "complete stock minor tree");
+    auto node = [&](unsigned index) -> bt::NodeData& { return tree->m_definitions[index].Data; };
+    for (unsigned index : {district ? 8u : 6u, district ? 11u : 8u, district ? 20u : 18u, district ? 34u : 28u})
+        node(index).SyncNodeData(tree->m_definitions[index].NodeType, tree->EditBlackboard());
+    auto& inspect = node(district ? 11 : 8).get<bt::CheckPlotData>();
+    auto& goals = node(district ? 8 : 6).get<bt::AddGoalTechData>();
+    auto& guard = node(district ? 7 : 5).get<bt::ContractData>();
+    check(goals.ContractIds.Get() && goals.ContractIds.Get() == guard.MultiContracts.Get() &&
+          inspect.PlotToCheck.Get() == node(1).get<bt::DecodeTriggerData>().OutputLocation.Get(),
+          "research contracts and plot handles shared in the copied tree");
+
+    struct Effects final : ops::Effects {
+        std::optional<bool> CanStartOperation(int, int, int) override { return {}; }
+        void Send(int, unsigned, ops::Event) override {}
+        void ProcessPending() override {}
+        void UpdateEndTurnBlockingState(int) override {}
+    } effects;
+    constexpr unsigned id = 262146;
+    auto& unit = units.units.try_emplace(id, 0, 0, id).first->second;
+    auto& movement = units.movement;
+    auto& moving = movement.units.try_emplace(id).first->second;
+    f.grants.InitializeUnit(unit);
+    f.grants.CreateFormation(unit);
+    unit.operations.location = site->location;
+    f.grants.occupants.AddUnit({0, 1, id}, site->location, 0, f.map);
+    f.grants.layer_zero_counts[site->index] = 1;
+    GameCore::AI::InfluenceMap influence;
+    player.influence_map = &influence;
+    influence.bindMap(f.map).resize(f.map.GetPlotCount());
+    auto& group = movement.formations.at(*moving.formation);
+    GameCore::Rules::Players::Shared::Instance placement{f.map, group, movement.units, 0, 0};
+    placement.players[0].player = &movement;
+    placement.players[0].valid = placement.players[0].alive = true;
+    placement.definitions[0].formation_class_hash = type.formation_class;
+    placement.visible = [](auto, auto) { return true; };
+    std::vector<Movement::Plot> plots(f.map.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) {
+        plots[i].location = f.map.GetPlotXY(i);
+        plots[i].terrain_cost = 1;
+    }
+    GameCore::AI::Targets targets;
+    GameCore::AI::Planning::Instance planner;
+    planner.bindPlacement(unit, f.grants, placement, plots);
+    planner.Initialize(&unit, targets, 1);
+    planner.AddReachablePosition(site->location, site->location, 1, GameCore::FixedPoint{2}, false);
+    unit.SetAiPlanner(&planner);
+    GameCore::Unit::Operations::XP2::BuildImprovement improve{builder};
+    ops::Context context{0, id, -1, -1, 1, 17, 8, true, true, false, false, false, true, false, 1, 1};
+    context.map = &f.map;
+    context.handlers[9] = &improve;
+    GameCore::Unit::Operations::XP2::RemoveImprovement remove{builder};
+    context.handlers[10] = &remove;
+    GameCore::Pathfinder::ResultNodeArray cache;
+    GameCore::Unit::Operations::Manager orders{moving, unit.operations, &cache, context, effects};
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](auto&) -> auto& { return orders; }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    ProductionCommands::World production{builder};
+    commands.worlds.production = &production;
+    commands.worlds.formation = &formations;
+    commands.Initialize();
+    f.game.commands = &commands;
+    NpcUnit view{tree->GetControlId(), -1, 3, -1, site->location, &unit};
+    unit.SetAiController(view.controller);
+    f.control.units.push_back(&view);
+    check(tree->Update(normal) && tree->m_actionStates[district ? 8 : 6] == BT_SUCCESS &&
+          tree->m_actionStates[district ? 11 : 8] == BT_SUCCESS &&
+          ai.GetReservedPlot(tree->GetControlId(), 0) == site->location &&
+          inspect.BuilderList.Get()->size() == 1 && inspect.BuilderList.Get()->front().Item == GameCore::UnitTypes{0},
+          "reservation, known prerequisites and trainable builder");
+    if (district) {
+        auto& request = node(24).get<bt::BuildFromCityData>();
+        auto handle = tree->GetContract(request.UnitContract);
+        check(tree->GetActionState() == BT_RUNNING && tree->m_actionStates[25] == BT_SUCCESS &&
+              handle && handle->GetProgress() == Progress::accepted && handle->GetPriority() == 4 &&
+              handle.As<control::UnitRequestContract>()->GetDistrict() == GameCore::DistrictTypes{1},
+              "district tree submits an accepted request at stock priority");
+        ai.QueueNextBuild();
+        check(handle->GetProgress() == Progress::active && f.queue.Front() &&
+              f.queue.Front()->item == ProductionItem{Kind::district, 1} && f.queue.GetZoningPlot(1) == int(site->index),
+              "district contract starts construction on the reserved site");
+        auto& charge = node(34);
+        check(bt::BuildProductionNode::Update(charge, player, *tree) == BT_FAILURE,
+              "production requires a positive player modifier");
+        production.players[0].district_percent = 20;
+        check(bt::BuildProductionNode::Update(charge, player, *tree) == BT_SUCCESS &&
+              charge.get<bt::BuildProductionData>().ChosenBuilder == id, "district builder selected");
+        bt::BuildProductionNode::Execute(charge, *tree, manager, player);
+        check(unit.build_charges == 2 && f.queue.districts_q8[1] > 0 && !moving.CanMove(),
+              "builder production command spends a charge and increases progress");
+        check(f.queue.AddProgress({40, f.zones[1].hash}, 40 * 256) && f.zoning.GetDistrict(1)->IsComplete() &&
+              handle->GetProgress() == Progress::completed, "completion signal closes the tree's contract");
+        ai.UpdateWorkingContract();
+
+        auto& decoded = node(1).get<bt::DecodeTriggerData>();
+        using enum bt::BEHAVIOR_TREE_PRIORITY;
+        auto& techs = *decoded.OutputTech.Get();
+        auto& civics = *decoded.OutputCivic.Get();
+        techs.emplace_back(GameCore::TechTypes{2}, 1, BTP_LOW_PRIORITY);
+        techs.emplace_back(GameCore::TechTypes{3}, 5, BTP_HIGH_PRIORITY);
+        techs.emplace_back(GameCore::TechTypes{4}, 3, BTP_HIGH_PRIORITY);
+        civics.emplace_back(GameCore::CivicTypes{2}, 1, BTP_NO_PRIORITY);
+        auto update = [&] { return bt::AddGoalTechNode::Update(node(8), player, *tree); };
+        auto execute = [&] { bt::AddGoalTechNode::Execute(node(8), *tree, manager, player); };
+        check(update() == BT_RUNNING && goals.TechToResearch == GameCore::TechTypes{4} &&
+              goals.CivicToResearch == GameCore::CivicTypes{2}, "research goals prefer priority then fewer turns");
+        execute();
+        execute();
+        auto tech = tree->GetContract(goals.TechContract);
+        auto civic = tree->GetContract(goals.CivicContract);
+        check(tech && civic && tech->GetOwner() == tree->GetControlId() && civic->GetOwner() == none &&
+              tech.As<control::TechResearchContract>()->GetTech() == goals.TechToResearch &&
+              civic.As<control::CivicResearchContract>()->GetCivic() == goals.CivicToResearch &&
+              goals.ContractIds.Get()->size() == 2 && goals.ContractIds.Get()->front().Item == tech->GetId() &&
+              goals.ContractIds.Get()->back().Item == civic->GetId(), "only the tech is claimed, no duplicate submissions");
+        tech->SetStatus(Progress::active);
+        techs.clear();
+        civics.clear();
+        check(update() == BT_RUNNING && goals.TechContract == tech->GetId(), "active tech blocks both searches");
+        tech->SetStatus(Progress::completed);
+        civic->SetStatus(Progress::failed);
+        check(update() == BT_SUCCESS && !goals.TechContract && !goals.CivicContract &&
+              !tree->GetContract(tech->GetId()) && !tree->GetContract(civic->GetId()),
+              "finished research handles released before reevaluation");
+    } else {
+        auto& build = node(28).get<bt::BuildImprovementData>();
+        check(tree->GetActionState() == BT_SUCCESS && tree->m_actionStates[27] == BT_SUCCESS &&
+              build.ChosenBuilder == id && !build.Repairing && build.ChosenImprovement == GameCore::ImprovementTypes{0} &&
+              unit.GetAiController() == none && view.controller == none && tile.improvement == 0 &&
+              unit.build_charges == 2 && !moving.CanMove(), "stock tree constructs the farm and releases the builder");
+        check(bt::ClearPlotNode::Update(node(18), player, *tree) == BT_FAILURE, "released builder cannot clear");
+        unit.SetAiController(tree->GetControlId());
+        view.controller = tree->GetControlId();
+        check(bt::ClearPlotNode::Update(node(18), player, *tree) == BT_SUCCESS &&
+              node(18).get<bt::ClearPlotData>().ChosenBuilder == id, "clear selects a builder already on the tile");
+        builder.definitions[0].removable = true;
+        moving.remaining_q8 = 512;
+        bt::ClearPlotNode::Execute(node(18), *tree, manager, player);
+        check(view.controller == none && tile.improvement == -1 && !moving.CanMove() && unit.build_charges == 2,
+              "clearing consumes moves and releases the builder without a build charge");
+    }
+    check(!f.gameplay.calls && !f.map_random.calls, "city tree actions do not draw random numbers");
+    manager.DestroyTree(tree->GetTreeId(), none);
+    unit.SetAiPlanner(nullptr);
+    f.control.units.clear();
+    units.unit_manager = nullptr;
+    player.behavior_trees = nullptr;
+    player.influence_map = nullptr;
+    f.game.commands = nullptr;
 }
 
 void plotContracts() {
@@ -10325,6 +10587,8 @@ int main() {
     jobs();
     plotContracts();
     plotReservations();
+    cityTreeActions(false);
+    cityTreeActions(true);
     plotEvaluations();
     traderValues();
     unitValues();

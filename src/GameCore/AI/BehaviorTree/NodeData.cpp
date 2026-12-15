@@ -3224,6 +3224,53 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
         data.BuildersMakeDistricts.Reinit(blackboard);
         return;
     }
+    if (node == NODE_TYPE::NT_ADDGOALTECH) {
+        auto& data = get<AddGoalTechData>();
+        data.GoalUnits.Reinit(blackboard);
+        data.GoalBuildings.Reinit(blackboard);
+        data.GoalImprovements.Reinit(blackboard);
+        data.GoalPlot.Reinit(blackboard);
+        data.GoalTechs.Reinit(blackboard);
+        data.PassAll.Reinit(blackboard);
+        data.GoalCivics.Reinit(blackboard);
+        data.ContractIds.Reinit(blackboard);
+        data.PresentValue.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_BUILDIMPROVEMENT) {
+        auto& data = get<BuildImprovementData>();
+        data.WorkerList.Reinit(blackboard);
+        data.ImprovementLocation.Reinit(blackboard);
+        data.ImprovementList.Reinit(blackboard);
+        data.Release.Reinit(blackboard);
+        data.BuilderLocation.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_BUILDPRODUCTION) {
+        auto& data = get<BuildProductionData>();
+        data.Location.Reinit(blackboard);
+        data.Release.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_CHECK_PLOT) {
+        auto& data = get<CheckPlotData>();
+        data.PlotToCheck.Reinit(blackboard);
+        data.DistrictToCheck.Reinit(blackboard);
+        data.BuildingsToCheck.Reinit(blackboard);
+        data.ImprovementsToCheck.Reinit(blackboard);
+        data.HarvestResource.Reinit(blackboard);
+        data.BuilderList.Reinit(blackboard);
+        data.PlotToMove.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_CLEAR_PLOT) {
+        auto& data = get<ClearPlotData>();
+        data.BuilderUnit.Reinit(blackboard);
+        data.ReleaseWhenDone.Reinit(blackboard);
+        data.PlotToClear.Reinit(blackboard);
+        data.ResourceHarvesting.Reinit(blackboard);
+        return;
+    }
     if (node == NODE_TYPE::NT_RESERVE_PLOT) {
         auto& data = get<ReservePlotData>();
         data.PlotToCheck.Reinit(blackboard);
@@ -3991,6 +4038,53 @@ void NodeData::UninitializeData(NODE_TYPE node) {
         data.FailIfNone.Release();
         data.BuildersMakeWonders.Release();
         data.BuildersMakeDistricts.Release();
+        break;
+    }
+    case NT_ADDGOALTECH: {
+        auto& data = get<AddGoalTechData>();
+        data.GoalUnits.Release();
+        data.GoalBuildings.Release();
+        data.GoalImprovements.Release();
+        data.GoalPlot.Release();
+        data.GoalTechs.Release();
+        data.PassAll.Release();
+        data.GoalCivics.Release();
+        data.ContractIds.Release();
+        data.PresentValue.Release();
+        break;
+    }
+    case NT_BUILDIMPROVEMENT: {
+        auto& data = get<BuildImprovementData>();
+        data.WorkerList.Release();
+        data.ImprovementLocation.Release();
+        data.ImprovementList.Release();
+        data.Release.Release();
+        data.BuilderLocation.Release();
+        break;
+    }
+    case NT_BUILDPRODUCTION: {
+        auto& data = get<BuildProductionData>();
+        data.Location.Release();
+        data.Release.Release();
+        break;
+    }
+    case NT_CHECK_PLOT: {
+        auto& data = get<CheckPlotData>();
+        data.PlotToCheck.Release();
+        data.DistrictToCheck.Release();
+        data.BuildingsToCheck.Release();
+        data.ImprovementsToCheck.Release();
+        data.HarvestResource.Release();
+        data.BuilderList.Release();
+        data.PlotToMove.Release();
+        break;
+    }
+    case NT_CLEAR_PLOT: {
+        auto& data = get<ClearPlotData>();
+        data.BuilderUnit.Release();
+        data.ReleaseWhenDone.Release();
+        data.PlotToClear.Release();
+        data.ResourceHarvesting.Release();
         break;
     }
     case NT_RESERVE_PLOT: {
