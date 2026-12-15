@@ -77,6 +77,9 @@ def check():
         "AttachModifierIfPromotionClassMatches", "AdjustUnitCombatCapture", "AdjustUnitEraStrengthModifier",
         "AdjustUnitCombatStrengthForEra", "AdjustHealCharges", "AdjustUnitDisasterCharges",
         "AdjustDistrictProperty", "AssignDistrictProperty",
+        "AdjustCityYieldFromPoweredBuilding", "AdjustCityYieldModifierFromFaith", "AdjustCityYieldPerDistrict",
+        "AdjustCityYieldPerFlood", "AdjustCityYieldPerTerrainClassCities", "AdjustFollowerYieldModifier",
+        "GrantCityYieldUnitCreated",
         "AdjustUnitProperty", "AssignUnitProperty", "GrantFreeUnitByDomain", "GrantPlayerYieldUnitCost", "UnitTeleport",
     })
     # Agenda initialization and application are still pending.
