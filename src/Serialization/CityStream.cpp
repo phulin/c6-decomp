@@ -2,7 +2,7 @@
 #include "Serialization/CityStream.hpp"
 #include "Serialization/ArrayStream.hpp"
 #include "Serialization/StringStream.hpp"
-#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "RecycledIDContainer.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -522,14 +522,14 @@ In& CityStream::ReadResources(In& in, Record& record) const {
     Version v(in);
     const auto key = take<GameCore::Player::ComponentID>(in);
     // A newly loaded city may still be staged outside the player roster.
-    const Record* parent = nullptr;
+    Record* parent = nullptr;
     if (key.IsValid()) {
         if (key.GetOwner() == record.key.owner && (key.GetID() & 0xffff) == (record.key.id & 0xffff)) {
             parent = &record;
-        } else if (const auto* world = record.districts.world) {
+        } else if (auto* world = record.districts.world) {
             const auto owner = world->players.find(key.GetOwner());
             if (owner != world->players.end())
-                parent = TeleportOperations::FindCity(owner->second, key.GetID());
+                parent = RecycledIDContainer<Record>::Find(owner->second.cities, key.GetID());
         }
     }
     auto& r = record.resources;

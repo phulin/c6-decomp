@@ -336,6 +336,9 @@ void economy() {
     check(b.r.resources.by_count.values[2] == -20 && b.r.resources.by_type.values[1] == 31 &&
           b.r.resources.specific_modifiers[0] == -1 && b.r.growth.amenities.extra_per_local_luxury == 4 &&
           b.r.resources.parent == &b.r, "local resource owner and bonuses");
+    b.r.resources.ChangeExtraAmenityModifier(3);
+    check(b.r.growth.amenities.extra_per_local_luxury == 7 && a.r.growth.amenities.extra_per_local_luxury == 4,
+          "loaded resource modifier updates only the restored city");
 }
 
 void culture() {
