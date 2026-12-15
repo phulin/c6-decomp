@@ -51,8 +51,8 @@ void write_count(std::ostream& out, std::size_t count) {
     Write(out, Hash(count));
 }
 
-template<class T, class Decode>
-void read_vector(std::istream& in, std::vector<T>& values, Decode decode) {
+template<class Container, class Decode>
+void read_vector(std::istream& in, Container& values, Decode decode) {
     const auto count = read<Hash>(in);
     values.clear();
     for (Hash i = 0; i < count; ++i) values.push_back(decode(in));
@@ -307,18 +307,21 @@ Id index_of(Definitions rows, Hash key) {
     return it == rows.end() ? -1 : Id(it - rows.begin());
 }
 
-Hash hash_of(Definitions rows, Id index) {
-    if (Hash(index) < rows.size()) return rows[index];
-    return index_of(rows, Hash(index)) < 0 ? none : Hash(index);
+Hash hash_of(Definitions rows, Hash index) {
+    if (index < rows.size()) return rows[index];
+    return index_of(rows, index) < 0 ? none : index;
 }
 
-void write_types(std::ostream& out, Definitions rows, const std::vector<Id>& values) {
+void write_types(std::ostream& out, Definitions rows, const auto& values) {
     write_count(out, values.size());
-    for (Id entry : values) Write(out, hash_of(rows, entry));
+    for (auto entry : values) Write(out, hash_of(rows, static_cast<Hash>(entry)));
 }
 
-void read_types(std::istream& in, Definitions rows, std::vector<Id>& values) {
-    read_vector(in, values, [rows](std::istream& input) { return index_of(rows, read<Hash>(input)); });
+void read_types(std::istream& in, Definitions rows, auto& values) {
+    using Value = std::ranges::range_value_t<decltype(values)>;
+    read_vector(in, values, [rows](std::istream& input) {
+        return static_cast<Value>(index_of(rows, read<Hash>(input)));
+    });
 }
 
 template<class T>

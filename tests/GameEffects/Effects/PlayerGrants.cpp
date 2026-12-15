@@ -151,7 +151,7 @@ void index_products() {
         {"EFFECT_DISTRICT_ADD_NAVAL_UNIT", "DistrictType", p, [&] { return std::ranges::count(player.naval_districts, 1); }},
         {"EFFECT_ADJUST_PLAYER_RANDOM_EVENT_AVOID", "RandomEventType", p, [&] { return std::ranges::count(player.avoided_events, 1); }},
         {"EFFECT_SETTLED_FOREIGN_CONTINENT_UNIT_CLASS", "UnitPromotionClassType", p,
-            [&] { return std::ranges::count(player.foreign_continent_units, 1); }},
+            [&] { return std::ranges::count(player.foreign_continent_units, GameCore::UnitPromotionClassTypes{1}); }},
         {"EFFECT_ADJUST_UNIT_BYPASS_WALLS_PROMOTION_CLASS", "PromotionClass", u, [&] { return count(unit.bypass_classes); }},
         {"EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_PROMOTION_CLASS", "PromotionClass", u,
             [&] { return count(unit.wall_attack_classes); }}
@@ -175,7 +175,9 @@ void index_products() {
             check(player.allowed_project_fallback == (i == 0) &&
                   live->city.plot_state.allowed_improvements == (i == 2 ? List{-1} : List{}) &&
                   player.naval_districts == (i == 3 ? List{-1} : List{}) && player.avoided_events.empty() &&
-                  player.foreign_continent_units == (i == 5 ? List{-1} : List{}), "invalid definition fallback");
+                  (i == 5 ? player.foreign_continent_units.size() == 1 &&
+                            player.foreign_continent_units[0] == GameCore::UnitPromotionClassTypes::NO_PROMOTION_CLASS
+                          : player.foreign_continent_units.empty()), "invalid definition fallback");
             check(effect->remove(subject, 1) && !read() && !player.allowed_project_fallback, name);
         }
         if (i == 0) {

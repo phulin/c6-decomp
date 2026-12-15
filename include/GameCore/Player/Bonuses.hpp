@@ -62,7 +62,6 @@ struct Bonuses {
     Id GetMoveCapitalDistict() const;
     void ChangGreatPersonFavorModifier(Id amount);
     Id GetGreatPersonFavorModifier() const;
-    std::vector<Id> GetFoundForeignContinentCityAddUnitClasses() const;
     std::vector<Id> GetDistrictAddNavalUnitsArray() const;
     bool GetDistrictAddNavalUnits(Id district) const;
 };

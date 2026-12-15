@@ -238,7 +238,6 @@ enum class UnitAutomateTypes : int;
 enum class UnitCommandTypes : int;
 enum class UnitOperationDirective : int;
 enum class UnitOperationTypes : int;
-enum class UnitPromotionClassTypes : int;
 enum class UnitPromotionTypes : int;
 enum class UnitStateTypes : int;
 enum class UnitTypes : int;

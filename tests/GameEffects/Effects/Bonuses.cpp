@@ -87,9 +87,13 @@ void assignments() {
     p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(3));
     p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(7));
     p.RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(9));
-    check(b.GetFoundForeignContinentCityAddUnitClasses() == List{3,7}, "unknown class");
+    const auto classes = p.GetFoundForeignContinentCityAddUnitClasses();
+    check(classes.size() == 2 && classes[0] == UnitPromotionClassTypes{3} &&
+          classes[1] == UnitPromotionClassTypes{7}, "unknown class");
     p.RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes(3));
-    check(b.GetFoundForeignContinentCityAddUnitClasses() == List{3}, "foreign unit removal pops tail");
+    const auto remaining = p.GetFoundForeignContinentCityAddUnitClasses();
+    check(remaining.size() == 1 && remaining[0] == UnitPromotionClassTypes{3} && classes.size() == 2,
+          "foreign unit removal pops tail and preserves earlier copy");
 }
 
 } // namespace

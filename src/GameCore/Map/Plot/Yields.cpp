@@ -5012,7 +5012,7 @@ GameCore::FixedPoint ValueManager::Value(GameCore::UnitTypes unit, GameCore::Fix
     income.raw = multiply_q8(income.raw, q8(add(1, city.queue.GetExtraUnitCopy(type))));
     const auto* promotion = row->GetPromotionClassReference();
     const auto category = promotion ? static_cast<UnitPromotionClassTypes>(promotion->GetCollectionIndex())
-                                    : UnitPromotionClassTypes{-1};
+                                    : UnitPromotionClassTypes::NO_PROMOTION_CLASS;
     income.raw = multiply_q8(income.raw, player.GetMilitaryAI().GetUnitPreference(category).raw);
     if (strategic) {
         const auto* stock = player.GetResources();

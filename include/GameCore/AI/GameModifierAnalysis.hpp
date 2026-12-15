@@ -34,7 +34,7 @@ public:
     GameCore::ResourceTypes Resource{-1};  // 0x4c
     GameCore::TechTypes Technology{-1};  // 0x50
     GameCore::UnitOperationTypes UnitOperation{-1};  // 0x54
-    GameCore::UnitPromotionClassTypes UnitPromotionClass{-1};  // 0x58
+    GameCore::UnitPromotionClassTypes UnitPromotionClass{UnitPromotionClassTypes::NO_PROMOTION_CLASS};  // 0x58
     GameCore::UnitTypes Unit1{-1};  // 0x5c
     GameCore::UnitTypes Unit2{-1};  // 0x60
     GameCore::YieldTypes Yield{-1};  // 0x64

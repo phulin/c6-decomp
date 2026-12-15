@@ -241,15 +241,20 @@ Id Bonuses::GetGreatPersonFavorModifier() const {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2b35270
+::Types::Vector<UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0>> Instance::GetFoundForeignContinentCityAddUnitClasses() const {
+    return foreign_continent_units;
+}
+
 // Linux XP2 RVA 0x242cc50
 void Instance::SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes type) {
-    foreign_continent_units.push_back(int(type));
+    foreign_continent_units.push_back(type);
 }
 
 // Linux XP2 RVA 0x2b32640
 void Instance::RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes type) {
-    if (std::ranges::find(foreign_continent_units, int(type)) != foreign_continent_units.end())
-        foreign_continent_units.pop_back();
+    if (std::ranges::find(foreign_continent_units, type) != foreign_continent_units.end())
+        foreign_continent_units.resize(foreign_continent_units.size() - 1);
 }
 
 // Linux XP2 RVA 0x242b600
@@ -266,11 +271,6 @@ void Instance::RemoveDistrictAddNavalUnits(DistrictTypes type) {
 } // namespace GameCore::Player
 
 namespace Simulation::PlayerEffects {
-
-// Linux XP2 RVA 0x2b35270
-std::vector<Id> Bonuses::GetFoundForeignContinentCityAddUnitClasses() const {
-    return player.foreign_continent_units;
-}
 
 // Linux XP2 RVA 0x2b35290
 std::vector<Id> Bonuses::GetDistrictAddNavalUnitsArray() const {
@@ -318,9 +318,9 @@ void PlayerEvents::OnCityFoundedNewContinent(const CitySite* site, Id continent)
     if (!site || GetCapitalContinent() == continent || site->owner != bonuses.player.id) return;
     const auto amount = bonuses.player.modifiers.foreign_continent_routes;
     if (amount > 0) trade.ChangeOutgoingRouteCapacity(amount);
-    const auto classes = bonuses.GetFoundForeignContinentCityAddUnitClasses();
-    for (Id promotion : classes) {
-        const auto type = stats.GetBestUnitOfPromotionClass(promotion, training);
+    const auto classes = bonuses.player.GetFoundForeignContinentCityAddUnitClasses();
+    for (auto promotion : classes) {
+        const auto type = stats.GetBestUnitOfPromotionClass(static_cast<Id>(promotion), training);
         create_unit(site->city, type, site->location, 0, false);
     }
 }

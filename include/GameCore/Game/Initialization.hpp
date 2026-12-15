@@ -3,6 +3,7 @@
 #include "Localization/String.hpp"
 
 #include "XP2/Types.hpp"
+#include "Types/Vector.hpp"
 #include "GameCore/Configuration/Map/Instance.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/WMDs.hpp"
@@ -634,7 +635,9 @@ struct Instance : Simulation::Initialization::StartingValues {
     std::vector<Simulation::Initialization::Id> terrain_work_impassable, random_event_no_unit_damage, opposing_damage;
     std::vector<Simulation::Initialization::Id> agendas, agenda_visibility, allowed_projects, hut_replacements;
     int allowed_project_fallback = 0;
-    std::vector<Simulation::Initialization::Id> allowed_improvements, avoided_events, foreign_continent_units, naval_districts;
+    std::vector<Simulation::Initialization::Id> allowed_improvements, avoided_events;
+    ::Types::Vector<UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0>> foreign_continent_units;
+    std::vector<Simulation::Initialization::Id> naval_districts;
     std::array<Simulation::Initialization::Id, 4> co2_reductions{};
     struct Chop { Simulation::Initialization::Id feature; bool ban; Simulation::Initialization::Id yield, amount; };
     struct Pillage { Simulation::Initialization::Id plunder, improvement, district, amount; };
@@ -766,6 +769,8 @@ struct Instance : Simulation::Initialization::StartingValues {
     void AddSpecialAllowedProject(ProjectTypes);
     void RemoveSpecialAllowedProject(ProjectTypes);
     [[nodiscard]] bool GetSpecialAllowedProject(ProjectTypes) const;
+    [[nodiscard]] ::Types::Vector<UnitPromotionClassTypes, ::Types::LinearAlloc::Default<1, 0>>
+        GetFoundForeignContinentCityAddUnitClasses() const;
     void SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes);
     void RemoveFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes);
     void SetDistrictAddNavalUnits(DistrictTypes);

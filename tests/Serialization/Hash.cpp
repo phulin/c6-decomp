@@ -70,6 +70,7 @@
 #include "GameCore/Player/Techs.hpp"
 
 #include <sstream>
+#include <type_traits>
 #include <stdexcept>
 
 namespace {
@@ -191,6 +192,29 @@ struct RepositoryTest {
         }
     }
 
+    void promotion_classes(UnitPromotionClassCollection& rows) {
+        using Class = UnitPromotionClassTypes;
+        static_assert(std::is_same_v<std::underlying_type_t<Class>, unsigned int>);
+        static_assert(static_cast<std::uint32_t>(Class::NO_PROMOTION_CLASS) == UINT32_MAX);
+        rows.clear();
+        for (auto name : {"PROMOTION_CLASS_RECON", "PROMOTION_CLASS_RANGED"}) {
+            auto row = std::make_unique<UnitPromotionClass>();
+            row->SetPromotionClassType(name);
+            row->SetCollectionIndex(rows.GetCount());
+            rows.push_back(std::move(row));
+        }
+        std::stringstream bytes;
+        Serialization::OStream out{bytes, trade, {}};
+        Serialization::IStream in{bytes, trade, {}};
+        out << Class::PROMOTION_CLASS_RANGED << Class::NO_PROMOTION_CLASS << Class{1};
+        check(bytes.str() == std::string("\x9f\x1a\xe1\x99\xff\xff\xff\xff\x9f\x1a\xe1\x99", 12),
+              "ranged promotion hash, sentinel and resolved index");
+        Class ranged{}, invalid{}, index{};
+        in >> ranged >> invalid >> index;
+        check(ranged == Class{1} && invalid == Class::NO_PROMOTION_CLASS && index == ranged,
+              "high-bit promotion class resolves independently of invalid class");
+    }
+
     void policy_slot() {
         Simulation::Policies::Rules rules;
         rules.policies.resize(2);
@@ -272,6 +296,7 @@ struct RepositoryTest {
             &Civilization::SetCivilizationType);
         typed<GameCore::UnitPromotionClassTypes>(repo.m_UnitPromotionClassDefinitions,
             &UnitPromotionClass::SetPromotionClassType);
+        promotion_classes(repo.m_UnitPromotionClassDefinitions);
         policy_slot();
     }
 };

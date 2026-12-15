@@ -34,6 +34,7 @@ using GameCore::Utilities::MakeHash;
 using enum Step;
 constexpr Hash ancient = 0x10000, classical = 0x20000, medieval = 0x30000;
 using Ids = std::vector<Id>;
+using GameCore::UnitPromotionClassTypes;
 
 void expect(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
@@ -771,7 +772,8 @@ void test_player_lifecycle() {
                K::congress}, "startup and subscriptions once");
     p.hut_replacements[2] = 9;
     p.allowed_projects[0] = 42;
-    p.allowed_improvements = p.avoided_events = p.foreign_continent_units = p.naval_districts = {7};
+    p.allowed_improvements = p.avoided_events = p.naval_districts = {7};
+    p.foreign_continent_units.assign(1, UnitPromotionClassTypes{7});
     p.chop_behaviors.push_back({1, true, 0, 4});
     p.additional_pillage.push_back({5, 4, 3, 9});
     p.location = {5, 5};
@@ -916,7 +918,8 @@ void test_player_reset() {
     p.agendas[0] = p.agenda_visibility[0] = p.random_event_no_unit_damage[0] = 3;
     p.opposing_damage[0] = p.co2_reductions[1] = p.terrain_work_impassable[0] = 7;
     p.allowed_projects[0] = p.hut_replacements[0] = 5;
-    p.allowed_improvements = p.avoided_events = p.foreign_continent_units = p.naval_districts = {9};
+    p.allowed_improvements = p.avoided_events = p.naval_districts = {9};
+    p.foreign_continent_units.assign(1, UnitPromotionClassTypes{9});
     p.chop_behaviors.push_back({2, true, 0, 4});
     p.additional_pillage.push_back({5, 4, 3, 9});
     p.EditDynamicProperties()[13].Set(5);
@@ -1885,7 +1888,10 @@ void test_player_body() {
         p.found_continents = {true, true};
         p.agendas = {1, -1, 0};
         p.agenda_visibility = {4, -1, 2};
-        p.foreign_continent_units = {0, 1};
+        p.foreign_continent_units.clear();
+        p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes{0});
+        p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes{rows[1]});
+        p.SetFoundForeignContinentCityAddUnitClasses(UnitPromotionClassTypes::NO_PROMOTION_CLASS);
         p.naval_districts = {1};
         p.allowed_improvements = {0, -1};
         p.allowed_projects = {-28, 9};
@@ -1977,7 +1983,10 @@ void test_player_body() {
         if (historical)
             expect(initialized == Ids{1, 0} && p.agendas == Ids{1, -1, 0} && p.agenda_visibility == Ids{4, -1, 2} &&
                    p.encountered_units[0] && p.revealed_features[1] && p.HasFoundAnyNewContinent() &&
-                   p.foreign_continent_units == Ids{0, 1} && p.naval_districts == Ids{1} &&
+                   p.foreign_continent_units.size() == 3 && p.foreign_continent_units[0] == UnitPromotionClassTypes{0} &&
+                   p.foreign_continent_units[1] == UnitPromotionClassTypes{1} &&
+                   p.foreign_continent_units[2] == UnitPromotionClassTypes::NO_PROMOTION_CLASS &&
+                   p.naval_districts == Ids{1} &&
                    p.allowed_improvements == Ids{0, -1} && p.allowed_projects == Ids{-28, 9} &&
                    p.chop_behaviors.at(0).amount == 33 && p.additional_pillage.at(0).amount == -5 &&
                    p.co2_reductions[3] == 7, "defeated participant keeps discovery and modifier state");
