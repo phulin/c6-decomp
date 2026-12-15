@@ -6,5 +6,3 @@
 // XP2 test 0x2c5c060 ResolutionGreatWorkObjectTarget::GetChosenTargetNames
 // XP2 test 0x2c5c180 ResolutionGreatWorkObjectTarget::Write
 // XP2 test 0x2c5c1e0 ResolutionGreatWorkObjectTarget::Read
-// XP2 test 0x2c5f470 ResolutionGreatWorkObjectTarget::ResolutionGreatWorkObjectTarget
-// XP2 test 0x2c63460 ResolutionGreatWorkObjectTarget::~ResolutionGreatWorkObjectTarget

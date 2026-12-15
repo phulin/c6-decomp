@@ -529,7 +529,7 @@ void resolution_prices() {
     GameCore::Congress::Resolution r(8, kind);
     r.winner = 0;
     r.options[0] = 1;
-    r.target->final_target = 71;
+    r.target->SetFinalTarget(71);
     manager.ApplyResolution(r);
     check(system.GetModifiersOwnedBy(owner).size() == 1 && queue.GetUnitProductionCost(0, 0) == 50 &&
           purchase.GetUnitPurchaseCost(PurchaseYield::gold, 0, 0) == 400, "production discount only");
@@ -537,7 +537,7 @@ void resolution_prices() {
     check(system.GetModifiersOwnedBy(owner).empty() && queue.GetUnitProductionCost(0, 0) == 100,
           "session expiry removes the production discount");
     r.options[0] = 2;
-    r.target->final_target = 72;
+    r.target->SetFinalTarget(72);
     manager.ApplyResolution(r);
     check(queue.GetUnitProductionCost(0, 0) == 100 &&
           purchase.GetUnitPurchaseCost(PurchaseYield::gold, 0, 0) == 800, "gold premium only");

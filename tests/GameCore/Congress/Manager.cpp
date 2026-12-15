@@ -1,3 +1,20 @@
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameCore/Congress/ResolutionPlayerTarget.hpp"
+#include "GameCore/Congress/ResolutionReligionTarget.hpp"
+#include "GameCore/Congress/ResolutionResourceTarget.hpp"
+#include "GameCore/Congress/ResolutionUnitPromotionTarget.hpp"
+#include "GameCore/Congress/ResolutionDistrictTarget.hpp"
+#include "GameCore/Congress/ResolutionPolicyTarget.hpp"
+#include "GameCore/Congress/ResolutionGovernmentTarget.hpp"
+#include "GameCore/Congress/ResolutionProjectTarget.hpp"
+#include "GameCore/Congress/ResolutionGreatWorkObjectTarget.hpp"
+#include "GameCore/Congress/ResolutionGreatPersonClassTarget.hpp"
+#include "GameCore/Congress/ResolutionMinorCivBonusTarget.hpp"
+#include "GameCore/Congress/ResolutionGovernorTarget.hpp"
+#include "GameCore/Congress/ResolutionYieldTarget.hpp"
+#include "GameCore/Congress/ResolutionBuildingTarget.hpp"
+#include "GameCore/Congress/ResolutionFeatureTarget.hpp"
+#include "GameCore/Congress/ResolutionUnitOperationTarget.hpp"
 #include "GameEffects/Effects/Congress.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
@@ -685,6 +702,91 @@ void test_costs() {
           "scale five before multiplication");
 }
 
+using GameCore::PlayerTypes;
+using GameCore::Congress::ResolutionTarget;
+
+std::vector<Int> choices(const GameCore::Congress::Resolution& r, Int id) {
+    std::vector<Int> result;
+    r.GetResolutionTargets(id, r.definition_kind, result);
+    return result;
+}
+
+ResolutionTarget::Indices chosen(const ResolutionTarget& target) {
+    ResolutionTarget::Indices result;
+    target.GetChosenTargetIndices(result);
+    return result;
+}
+
+template<class Target>
+void test_target_lifetime(TargetKind kind, std::set<const void*>& empty_lists) {
+    using GameCore::Congress::Resolution;
+    using T = typename Target::Value;
+    static_assert(sizeof(ResolutionTarget) == 8 && sizeof(Target) == 0x710);
+    auto m = fixture();
+    m.target_definitions[kind] = {{501,"A"}, {502,"B"}};
+    std::weak_ptr<ResolutionTarget> saved;
+    {
+        Resolution r(7, kind);
+        auto& t = *r.target;
+        saved = r.target;
+        check(dynamic_cast<Target*>(&t) && !t.GetFinalTargetIndex() && chosen(t) == ResolutionTarget::Indices{},
+              "value initialized concrete target");
+        Resolution wrong(8, kind == TargetKind::player ? TargetKind::religion : TargetKind::player);
+        const auto& empty = wrong.target->GetPossibleResolutionTargetsFor(PlayerTypes{1}, T{});
+        check(empty.empty() && empty_lists.insert(&empty).second &&
+              &wrong.target->GetPossibleResolutionTargetsFor(PlayerTypes{-1}, T{}) == &empty,
+              "one stable empty vector for each mismatched overload");
+        const Hash values[]{1,0,1};
+        for (Int i = 0; i < 64; ++i) {
+            const auto p = static_cast<PlayerTypes>(i);
+            const auto& list = t.GetPossibleResolutionTargetsFor(p, T{});
+            check(list.empty() && !list.capacity(), "empty typed vector");
+            t.SetPossibleResolutionTargetsByHashFor(m, p, values);
+            t.SubmitTarget(m, p, static_cast<T>(i));
+            check(list.size() == 3 && list[0] == T{1} && list[1] == T{} && list[2] == T{1},
+                  "typed option reference survives growth");
+        }
+        const auto submitted = chosen(t);
+        for (Hash i = 0; i < 64; ++i) check(submitted[i] == i, "independent typed choices");
+        r.options[63] = r.winner = 2;
+        r.votes[1] = 9;
+        std::weak_ptr<ResolutionTarget> displaced = wrong.target;
+        wrong = r;
+        check(displaced.expired() && wrong.target == r.target && saved.use_count() == 2 &&
+              wrong.type == 7 && wrong.winner == 2 && wrong.options == r.options && wrong.votes == r.votes,
+              "copy assignment replaces target and copies ballot");
+        r.InitializeTarget();
+        displaced = r.target;
+        check(!saved.expired() && chosen(*r.target)[63] == 0 && chosen(*wrong.target)[63] == 63,
+              "reinitialization leaves archived choices live");
+        r = std::move(wrong);
+        check(displaced.expired() && !wrong.target && saved.lock() == r.target &&
+              r.votes[1] == 9 && r.options[63] == 2 && r.winner == 2 && choices(r, 63) == std::vector<Int>{1,0,1},
+              "move assignment transfers populated target and releases prior owner");
+    }
+    check(saved.expired(), "last resolution releases concrete target");
+}
+
+void test_target_lifetimes() {
+    std::set<const void*> empty_lists;
+    test_target_lifetime<GameCore::Congress::ResolutionPlayerTarget>(TargetKind::player, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionReligionTarget>(TargetKind::religion, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionResourceTarget>(TargetKind::resource, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionUnitPromotionTarget>(TargetKind::promotion_class, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionDistrictTarget>(TargetKind::district, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionPolicyTarget>(TargetKind::policy, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionGovernmentTarget>(TargetKind::government, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionProjectTarget>(TargetKind::project, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionGreatWorkObjectTarget>(TargetKind::great_work_object, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionGreatPersonClassTarget>(TargetKind::great_person_class, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionMinorCivBonusTarget>(TargetKind::minor_civ_bonus, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionGovernorTarget>(TargetKind::governor, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionYieldTarget>(TargetKind::yield, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionBuildingTarget>(TargetKind::building, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionFeatureTarget>(TargetKind::feature, empty_lists);
+    test_target_lifetime<GameCore::Congress::ResolutionUnitOperationTarget>(TargetKind::unit_operation, empty_lists);
+}
+
 void test_resolution() {
     auto m = fixture();
     GameCore::Congress::Resolution r(2);
@@ -709,9 +811,9 @@ void test_resolution() {
     m.alive_majors = {2,0};
     t.FindResolutionOptions(m);
     m.alive_majors = {0,1,2};
-    t.SetPlayerChoiceToDefault(0);
+    t.SetPlayerChoiceToDefault(PlayerTypes{0});
     t.SetFinalTarget(2);
-    check(t.possible[0] == std::vector<Int>{2,0} && t.chosen[2] == -1 &&
+    check(choices(r, 0) == std::vector<Int>{2,0} && static_cast<Int>(chosen(t)[2]) == -1 &&
           r.DidPlayerChooseWinningTarget(0) && !r.DidPlayerChooseWinningTarget(-1), "target order");
     GameCore::Definition::Resolution d{2,102};
     d.validator = "validate";
@@ -723,12 +825,12 @@ void test_resolution() {
         return std::vector<Hash>{};
     };
     r.FindResolutionOptions(m, d);
-    check(t.possible[0].size() == 3 && t.possible[1].front() == 2 && t.possible[2].empty(),
+    check(choices(r, 0).size() == 3 && choices(r, 1).front() == 2 && choices(r, 2).empty(),
           "per-player scripted validation");
     m.resolutions.push_back(r);
     m.definitions.push_back({2,102});
     m.FindResolutionOptions();
-    check(t.possible[2].size() == 3, "rebuild options");
+    check(choices(r, 2).size() == 3, "rebuild options");
 }
 
 struct TargetCase { Hash kind; std::string_view key; };
@@ -765,41 +867,49 @@ void test_targets() {
         const bool religion = kind == TargetKind::religion;
         m.target_definitions[kind] = {{501, "A"}, {502, "B"}, {0xf1234567, "C"}};
         GameCore::Congress::Resolution r(3, kind);
-        check(r.target && r.target->kind == kind && r.GetResolutionType() == 3 &&
+        check(r.target && r.GetResolutionTypeString() == key && r.GetResolutionType() == 3 &&
               r.GetWinningPlayer() == -1 && r.IsBiddingAllowed(Congress::special) &&
               !r.IsBiddingAllowed(Congress::regular), "typed constructor and bidding");
         auto previous = r.target;
         r.InitializeTarget();
-        check(r.target && r.target->kind == kind && r.target != previous, "definition kind fallback");
+        check(r.target && r.GetResolutionTypeString() == key && r.target != previous, "definition kind fallback");
         auto& t = *r.target;
         check(t.GetResolutionTypeString() == key && r.GetResolutionTypeString() == key &&
-              t.GetFinalTargetIndex() == 0 && t.chosen[1] == 0, "zeroed concrete target and key");
-        t.possible[63] = t.possible[2] = {44};
-        t.SubmitTarget(63, 17);
+              t.GetFinalTargetIndex() == 0 && static_cast<Int>(chosen(t)[1]) == 0, "zeroed concrete target and key");
+        const Hash prior[]{1};
+        t.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{63}, prior);
+        t.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{2}, prior);
+        r.SubmitTargetAndOption(m, 63, kind, 17, 1);
         t.FindResolutionOptions(m);
         const auto expected = player ? m.alive_majors : religion ? m.religions : std::vector<Int>{0,1,2};
-        check(t.GetPossibleResolutionTargetsFor(2) == expected && t.possible[0] == expected &&
-              t.possible[63] == std::vector<Int>{44} && t.chosen[63] == 17 && t.chosen[2] == -1,
+        check(choices(r, 2) == expected && choices(r, 0) == expected &&
+              choices(r, 63) == std::vector<Int>{1} && static_cast<Int>(chosen(t)[63]) == 17 && static_cast<Int>(chosen(t)[2]) == -1,
               "live options rebuilt without touching other slots");
-        t.possible[2].push_back(99);
+        if (player) {
+            const Hash raw_ids[]{2,0,1,99};
+            t.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{2}, raw_ids);
+        } else {
+            m.target_definitions[kind].pop_back();
+        }
         std::vector<Hash> hashes{555};
-        t.GetPossibleResolutionTargetHashesFor(m, 2, hashes);
+        t.GetPossibleResolutionTargetHashesFor(m, PlayerTypes{2}, hashes);
         const auto exported = player ? std::vector<Hash>{2,0,1,99} :
-            religion ? std::vector<Hash>{0xf1234567,502} : std::vector<Hash>{501,502,0xf1234567};
+            religion ? std::vector<Hash>{502} : std::vector<Hash>{501,502};
+        if (!player) m.target_definitions[kind].push_back({0xf1234567, "C"});
         check(hashes == exported, "hash export resets output and skips invalid definition indices");
         const Hash returned[] = {0xf1234567, 88, 0, 502, 502};
-        t.SetPossibleResolutionTargetsByHashFor(m, 2, returned);
+        t.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{2}, returned);
         const std::vector<Int> raw{static_cast<Int>(0xf1234567), 88, 0, 502, 502};
-        check(t.possible[2] == (player ? raw : std::vector<Int>{2,0,1,1}) &&
-              t.possible[1] == expected, "ordered lookup, duplicate preservation, raw player IDs");
-        t.SetPlayerChoiceToDefault(2);
-        check(t.chosen[2] == t.possible[2][0], "default uses the first validated value");
-        t.SubmitTarget(2, 1);
+        check(choices(r, 2) == (player ? raw : std::vector<Int>{2,0,1,1}) &&
+              choices(r, 1) == expected, "ordered lookup, duplicate preservation, raw player IDs");
+        t.SetPlayerChoiceToDefault(PlayerTypes{2});
+        check(static_cast<Int>(chosen(t)[2]) == choices(r, 2)[0], "default uses the first validated value");
+        r.SubmitTargetAndOption(m, 2, kind, 1, 1);
         t.SetFinalTarget(1);
-        Slots indices;
+        ResolutionTarget::Indices indices;
         indices.fill(123);
-        check(t.GetChosenTargetIndices(m, indices) == (player ? 64u : 3u) && indices == t.chosen &&
-              indices[0] == -1 && indices[2] == 1 && t.GetFinalTargetIndex() == 1 &&
+        check(t.GetChosenTargetIndices(indices, &m) == (player ? 64 : 3) && indices == chosen(t) &&
+              indices[0] == UINT32_MAX && indices[2] == 1 && t.GetFinalTargetIndex() == 1 &&
               r.DidPlayerChooseWinningTarget(2), "copy all voters and return collection capacity");
         check(t.GetTargetTypeString(m) == (player ? "1" : "B") &&
               r.GetTargetTypeString(m) == (player ? "1" : "B"), "modifier target type");
@@ -841,7 +951,6 @@ void test_decisions() {
     constexpr Int by_hash = static_cast<Int>(hash);
     auto m = fixture();
     m.definitions = {{5, hash}, {6, 3006}};
-    std::set<const std::vector<Int>*> empty_lists;
     for (const auto& c : kinds) {
         const auto kind = static_cast<TargetKind>(c.kind);
         const bool promotion = kind == TargetKind::promotion_class;
@@ -861,60 +970,56 @@ void test_decisions() {
         m.resolutions.emplace_back(5, kind);
         auto& wrong = m.resolutions[0];
         auto& other = *wrong.target;
-        other.possible[1] = {42};
-        other.chosen.fill(17);
-        const auto saved = other.chosen;
-        other.SubmitTargetFallback(1, kind, hash);
-        other.SubmitTarget(m, 1, kind, 0);
-        other.SubmitTarget(m, 64, kind, by_hash);
-        const auto& empty = other.EmptyTargets(kind);
-        check(other.chosen == saved && empty.empty() && empty_lists.insert(&empty).second &&
-              &other.GetPossibleResolutionTargetsFor(1, kind) == &empty &&
-              &other.GetPossibleResolutionTargetsFor(-1, kind) == &empty,
-              "wrong-kind methods skip the slot and return a stable empty vector per overload");
+        m.religions = {0};
+        m.target_definitions[TargetKind::religion] = {{501, "A"}};
+        other.FindResolutionOptions(m);
+        const auto saved = chosen(other);
+        const auto prior = choices(wrong, 1);
+        wrong.SubmitTargetAndOption(m, 64, kind, by_hash, 1);
+        check(chosen(other) == saved, "wrong-kind method skips invalid player");
         std::vector<Int> out{43};
         wrong.GetResolutionTargets(1, kind, out);
         check(out.empty() && !m.SubmitResolutionDecisionFromUi(1, 6, kind, 0, 12) &&
               wrong.options[1] == -1 && m.SubmitResolutionDecision(1, 6, kind, 1, 12) &&
-              wrong.options[1] == 12 && other.chosen == saved && other.possible[1] == std::vector<Int>{42},
+              wrong.options[1] == 12 && chosen(other) == saved && choices(wrong, 1) == prior,
               "wrong-kind position rejected, direct decision writes just the option");
         wrong.SubmitTargetAndOption(m, 64, kind, 1, 33);
-        check(wrong.options[1] == 12 && other.chosen == saved, "option bounds independent of dispatch");
+        check(wrong.options[1] == 12 && chosen(other) == saved, "option bounds independent of dispatch");
 
         auto& r = m.resolutions[1];
         auto& t = *r.target;
-        t.possible[63] = {9, 4, 9, -1};
-        t.chosen[63] = -1;
+        defs.resize(10);
+        const Hash list[]{9, 4, 9, 0};
+        t.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{63}, list);
+        r.SubmitTargetAndOption(m, 63, kind, -1, 0);
         out = {42};
         m.GetPossibleResolutionTargets(63, 99, kind, out);
         r.GetResolutionTargets(-1, kind, out);
         r.GetResolutionTargets(64, kind, out);
         check(out == std::vector<Int>{42}, "invalid player and missing resolution preserve output");
-        check(r.MatchesType(5) && !wrong.MatchesType(5) &&
-              &t.GetPossibleResolutionTargetsFor(63, kind) == &t.possible[63],
-              "matching overload returns the player's vector");
+        check(r.MatchesType(5) && !wrong.MatchesType(5), "resolution type predicate");
         r.GetResolutionTargets(63, kind, out);
-        check(out == t.possible[63], "resolution copies the matching vector");
+        check(out == std::vector<Int>{9, 4, 9, 0}, "resolution copies the matching vector");
         out[0] = 0;
         m.GetPossibleResolutionTargets(63, by_hash, kind, out);
-        check(out == std::vector<Int>{9, 4, 9, -1}, "manager resolves the first match and copies in order");
+        check(out == std::vector<Int>{9, 4, 9, 0}, "manager resolves the first match and copies in order");
         r.SubmitTargetAndOption(m, 63, kind, 88, -13);
-        check(t.chosen[63] == 88 && r.options[63] == -13 && r.options[0] == -1,
+        check(static_cast<Int>(chosen(t)[63]) == 88 && r.options[63] == -13 && r.options[0] == -1,
               "direct typed write has no option or availability filter");
         check(!m.SubmitResolutionDecisionFromUi(63, 5, kind, -1, 1) &&
               !m.SubmitResolutionDecisionFromUi(63, 5, kind, 4, 1) &&
               !m.SubmitResolutionDecisionFromUi(-1, 5, kind, 0, 1) &&
               !m.SubmitResolutionDecisionFromUi(63, 99, kind, 0, 1) &&
               !m.SubmitResolutionDecision(63, 99, kind, 1, 1) &&
-              t.chosen[63] == 88 && r.options[63] == -13, "rejections preserve choice");
+              static_cast<Int>(chosen(t)[63]) == 88 && r.options[63] == -13, "rejections preserve choice");
         check(m.SubmitResolutionDecision(63, by_hash, kind, 400, 3) &&
-              t.chosen[63] == 400 && r.options[63] == 3 &&
+              static_cast<Int>(chosen(t)[63]) == 400 && r.options[63] == 3 &&
               m.SubmitResolutionDecision(63, 5, kind, by_hash, 4) == promotion &&
-              t.chosen[63] == (promotion ? by_hash : 400) && r.options[63] == (promotion ? 4 : 3),
+              static_cast<Int>(chosen(t)[63]) == (promotion ? by_hash : 400) && r.options[63] == (promotion ? 4 : 3),
               "direct submissions use the supplied value and promotion class is unsigned");
         check(m.SubmitResolutionDecisionFromUi(63, by_hash, kind, 1, 2) &&
-              t.chosen[63] == 4 && r.options[63] == 2 && m.resolutions.back().options[63] == -1 &&
-              m.SubmitResolutionDecisionFromUi(63, 5, kind, 3, 0) && t.chosen[63] == -1 &&
+              static_cast<Int>(chosen(t)[63]) == 4 && r.options[63] == 2 && m.resolutions.back().options[63] == -1 &&
+              m.SubmitResolutionDecisionFromUi(63, 5, kind, 3, 0) && static_cast<Int>(chosen(t)[63]) == 0 &&
               r.options[63] == 0 && !r.GetTotalVotes(), "list position is checked independently of value");
         r.target.reset();
         out = {13};
@@ -951,9 +1056,9 @@ void test_target_session() {
     };
     m.OnNewPhaseStarted(-1, rng);
     check(validators == m.alive_majors && rng.calls == 2 && m.resolutions.size() == 2 &&
-          m.resolutions[0].target->possible[0] == std::vector<Int>{79,78} &&
-          m.resolutions[0].target->possible[1].size() == 80 &&
-          m.resolutions[1].target->possible[1] == m.religions, "ordinary and injected target dispatch");
+          choices(m.resolutions[0], 0) == std::vector<Int>{79,78} &&
+          choices(m.resolutions[0], 1).size() == 80 &&
+          choices(m.resolutions[1], 1) == m.religions, "ordinary and injected target dispatch");
     auto& r = m.resolutions[0];
     check(m.SubmitResolutionDecisionFromUi(1, 3107, TargetKind::building, 78, 1),
           "explicit decision from filtered list");
@@ -968,15 +1073,15 @@ void test_target_session() {
     check(effects == std::vector<std::string>{"remove"}, "destroy Congress modifier object");
     effects.clear();
     m.attach_modifier = [&](const auto& name, std::string_view key, const auto& value, bool flag) {
-        check(flag && key == "BuildingType" && value == "B78" && r.target->final_target == 78,
+        check(flag && key == "BuildingType" && value == "B78" && r.target->GetFinalTargetIndex() == 78,
               "large collection, favor tie break, typed modifier argument");
         effects.push_back(name);
     };
     m.OnPhaseEnded();
     check(effects == std::vector<std::string>{"remove","selected","second"} &&
-          r.GetWinningPlayer() == 0 && r.target->chosen[0] == 79 &&
+          r.GetWinningPlayer() == 0 && chosen(*r.target)[0] == 79 &&
           m.players[1].victory_points_q8 == 512 && m.players[0].victory_points_q8 == 256 &&
-          m.resolutions[1].target->final_target == 2 && rng.calls == 2,
+          m.resolutions[1].target->GetFinalTargetIndex() == 2 && rng.calls == 2,
           "victory points, defaults and winner without extra draws");
     check(m.FindResolution(3107) == &r && m.FindResolution(8) == &m.resolutions[1] &&
           !m.FindResolution(99) && !m.FindOldResolution(7) &&
@@ -1022,6 +1127,85 @@ void test_session_queries() {
           "only discussions with active emergencies");
 }
 
+void test_stock_targets() {
+    // Resolutions and the first option-one modifier for each in the XP2
+    // gameplay database. Supply a single eligible target and one voter.
+    struct Row {
+        const char *resolution, *kind, *validator, *modifier, *key, *value;
+    };
+    constexpr Row rows[] = {
+        {"WC_RES_DIPLOVICTORY", "PLAYER", "WC_Validate_DiploVictory",
+         "APPLY_INCREASED_DIPLO_VP_TO_PLAYER", "PlayerType", "2"},
+        {"WC_RES_LUXURY", "RESOURCE", "WC_Validate_LuxuryBan",
+         "NO_CAP_LUXURY_RESOURCE", "ResourceType", "RESOURCE_COFFEE"},
+        {"WC_RES_TRADE_TREATY", "PLAYER", "WC_Validate_TradeTreaty",
+         "APPLY_TARGET_FREE_TRADE_ROUTE", "PlayerType", "2"},
+        {"WC_RES_WORLD_RELIGION", "RELIGION", "WC_Validate_RegliousBan",
+         "WC_RES_RELIGIOUS_UNITS_STRENGTH", "ReligionType", "RELIGION_BUDDHISM"},
+        {"WC_RES_MERCENARY_COMPANIES", "YIELD", "WC_Validate_YieldBan",
+         "WC_RES_UNIT_PRODUCTION_YIELD_DEBUFF", "YieldType", "YIELD_GOLD"},
+        {"WC_RES_ARMS_CONTROL", "PLAYER", "WC_Validate_ArmsControlTreaty",
+         "WC_RES_MEET_WMD_TARGET", "PlayerType", "2"},
+        {"WC_RES_HERITAGE_ORG", "GREATWORKOBJECT", "WC_Validate_GreatWorkObjects",
+         "ADD_TOURISM_FROM_GREAT_WORK_OBJECT", "GreatWorkObjectType", "GREATWORKOBJECT_SCULPTURE"},
+        {"WC_RES_WORLD_IDEOLOGY", "GOVERNMENT", "WC_Validate_WorldIdeology",
+         "GOVT_ADD_WILDCARD_SLOT", "GovernmentType", "GOVERNMENT_DEMOCRACY"},
+        {"WC_RES_URBAN_DEVELOPMENT", "DISTRICT", "WC_Validate_UrbanDevelopment",
+         "INCREASE_DISTRICT_BUILDING_PRODUCTION", "DistrictType", "DISTRICT_CAMPUS"},
+        {"WC_RES_BORDER_CONTROL", "PLAYER", "WC_Validate_BorderControl",
+         "APPLY_ALL_DISTRICTS_CULTURE_BOMB_TO_PLAYER", "PlayerType", "2"},
+        {"WC_RES_PUBLIC_WORKS", "PROJECT", "WC_Validate_PublicWorks",
+         "INCREASE_PROJECT_PRODUCTION", "ProjectType", "PROJECT_LAUNCH_MOON_LANDING"},
+        {"WC_RES_PATRONAGE", "GREATPERSONCLASS", "WC_Validate_Patronage",
+         "INCREASE_GREAT_PERSON_POINTS", "GreatPersonClassType", "GREAT_PERSON_CLASS_ARTIST"},
+        {"WC_RES_GLOBAL_ENERGY_TREATY", "BUILDING", "WC_Validate_PowerBuilding",
+         "WC_RES_BUILDING_PRODUCTION_BAN", "BuildingType", "BUILDING_POWER_PLANT"},
+        {"WC_RES_SOVEREIGNTY", "MINORCIVBONUS", nullptr,
+         "WC_RES_MODIFY_CITY_STATE_TRADE_YIELD", "MinorCivBonusType", "MINOR_CIV_BONUS_SCIENTIFIC"},
+        {"WC_RES_MIGRATION_TREATY", "PLAYER", "WC_Validate_MigrationTreaty",
+         "APPLY_GROWTH_BONUS_TO_PLAYER", "PlayerType", "2"},
+        {"WC_RES_DEFORESTATION_TREATY", "FEATURE", "WC_Validate_DeforestationFeature",
+         "WC_RES_DEFORESTATION_BAN", "FeatureType", "FEATURE_FOREST"},
+        {"WC_RES_PUBLIC_RELATIONS", "PLAYER", "WC_Validate_MigrationTreaty",
+         "APPLY_PLAYER_GRIEVANCES_BUFF", "PlayerType", "2"},
+        {"WC_RES_ESPIONAGE_PACT", "UNITOPERATION", "WC_Validate_ESPIONAGE_PACT",
+         "WC_RES_OPERATION_CHANCE_BUFF", "OperationType", "UNITOPERATION_SPY_SIPHON_FUNDS"},
+        {"WC_RES_MILITARY_ADVISORY", "UNITPROMOTIONCLASS", "WC_Validate_MILITARY_ADVISORY",
+         "APPLY_RES_UNIT_COMBAT_BUFF", "UnitPromotionClass", "PROMOTION_CLASS_MELEE"},
+    };
+    for (const auto& row : rows) {
+        auto m = fixture();
+        m.segment = Congress::regular;
+        m.alive_majors = {2};
+        auto& d = m.definitions.emplace_back();
+        d.id = 0;
+        d.SetResolutionType(row.resolution);
+        d.SetTargetKind(row.kind);
+        d.SetValidationLua(row.validator);
+        d.effects = {{1, row.modifier}};
+        const auto hash = GameCore::Utilities::MakeHash(row.value);
+        if (d.kind != TargetKind::player) m.target_definitions[d.kind] = {{hash, row.value}};
+        m.religions = {0};
+        auto& stock = m.stock_validation.emplace();
+        stock.resources[hash] = {true, 1, 0, 1};
+        stock.wildcard_governments.insert(hash);
+        stock.space_projects.insert(hash);
+        stock.offensive_spy_probabilities[hash] = 1;
+        auto& r = m.resolutions.emplace_back(d.id, d.kind);
+        m.FindResolutionOptions();
+        check(m.SubmitResolutionDecisionFromUi(2, d.id, d.kind, 0, 1) &&
+              m.SubmitResolutionVotes(2, d.id, 1), row.resolution);
+        int attached = 0;
+        m.attach_modifier = [&](const auto& modifier, std::string_view key, const auto& value, bool flag) {
+            check(flag && modifier == row.modifier && key == row.key && value == row.value, row.resolution);
+            ++attached;
+        };
+        m.OnPhaseEnded();
+        check(attached == 1 && r.DidPlayerChooseWinningTarget(2) &&
+              m.players.at(2).victory_points_q8 == 256, row.resolution);
+    }
+}
+
 void test_stock_validation() {
     auto m = fixture();
     auto& stock = m.stock_validation.emplace();
@@ -1042,8 +1226,8 @@ void test_stock_validation() {
     GameCore::Random rng;
     m.OnNewPhaseStarted(-1, rng);
     check(m.resolutions.size() == 1 && rng.calls == 1 && m.FindResolution(3) &&
-          m.FindResolution(3)->target->possible[0] == std::vector<Int>{0,2} &&
-          m.FindResolution(3)->target->possible[1] == std::vector<Int>{1},
+          choices(*m.FindResolution(3), 0) == std::vector<Int>{0,2} &&
+          choices(*m.FindResolution(3), 1) == std::vector<Int>{1},
           "stock resolution admission and individual contact checks");
     m.religions = {1};
     stock.resources[402].map_count = 1;
@@ -1151,45 +1335,51 @@ void test_winner() {
     GameCore::Congress::Resolution r(8);
     auto& t = *r.target;
     t.FindResolutionOptions(m);
-    t.possible[1] = {2};
+    const Hash only[]{2};
+    t.SetPossibleResolutionTargetsByHashFor(m, PlayerTypes{1}, only);
+    const auto submit = [&](Int player, Int choice) {
+        t.SubmitTarget(m, static_cast<PlayerTypes>(player), static_cast<PlayerTypes>(choice));
+    };
     check(r.CalculateWinningPlayer(m) == 0 && r.votes[1] == 1 && r.options[1] == 1 &&
-          t.chosen[1] == 2 && t.final_target == 0, "zero votes take first available target");
+          static_cast<Int>(chosen(t)[1]) == 2 && t.GetFinalTargetIndex() == 0, "zero votes take first available target");
     r.votes[0] = 2;
     r.votes[1] = 2;
     r.votes[2] = 2;
-    t.chosen[0] = 1;
-    t.chosen[1] = 2;
-    t.chosen[2] = 0;
+    submit(0, 1);
+    submit(1, 2);
+    submit(2, 0);
     m.players[0].favor = 20;
     m.players[1].favor = 1;
     m.players[2].favor = 30;
-    check(r.CalculateWinningPlayer(m) == 0 && t.final_target == 2, "favor fraction breaks tie");
+    check(r.CalculateWinningPlayer(m) == 0 && t.GetFinalTargetIndex() == 2, "favor fraction breaks tie");
     r.votes[0] = r.votes[1] = r.votes[2] = 1;
-    check(r.CalculateWinningPlayer(m) == 0 && t.final_target == 2, "least balance breaks free tie");
+    check(r.CalculateWinningPlayer(m) == 0 && t.GetFinalTargetIndex() == 2, "least balance breaks free tie");
     r.votes[0] = 2;
     r.votes[1] = 1;
     r.votes[2] = 3;
-    t.chosen[0] = t.chosen[1] = 1;
+    submit(0, 1);
+    submit(1, 1);
     m.players[0].favor = m.players[1].favor = 0;
     m.players[2].favor = 30;
-    check(r.CalculateWinningPlayer(m) == 0 && t.final_target == 0,
+    check(r.CalculateWinningPlayer(m) == 0 && t.GetFinalTargetIndex() == 0,
           "running costs make both shares one half, larger spend wins");
     r.votes[0] = r.votes[1] = r.votes[2] = 1;
-    t.chosen[1] = 2;
+    submit(1, 2);
     m.players[0].favor = 20;
     m.players[1].favor = 1;
     r.options[0] = r.options[1] = r.options[2] = 2;
-    check(r.CalculateWinningPlayer(m) == 0 && t.final_target == 0, "second option uses first supporters");
+    check(r.CalculateWinningPlayer(m) == 0 && t.GetFinalTargetIndex() == 0, "second option uses first supporters");
     r.options[2] = 1;
     r.votes[2] = 2;
-    check(r.CalculateWinningPlayer(m) == 2 && t.final_target == 0, "higher target peak wins equal side totals");
-    t.chosen[0] = t.chosen[1] = 2;
-    check(r.CalculateWinningPlayer(m) == 0 && t.final_target == 2, "lower voter slot wins equal peak");
+    check(r.CalculateWinningPlayer(m) == 2 && t.GetFinalTargetIndex() == 0, "higher target peak wins equal side totals");
+    submit(0, 2);
+    submit(1, 2);
+    check(r.CalculateWinningPlayer(m) == 0 && t.GetFinalTargetIndex() == 2, "lower voter slot wins equal peak");
 
     r.votes[0] = 3;
     r.votes[1] = 3;
     r.votes[2] = 3;
-    t.chosen[1] = 1;
+    submit(1, 1);
     GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution refund;
     check(refund.Initialize(m) && refund.resolution == -1 && !refund.option && !refund.percent,
           "missing resolution still initializes");
@@ -1455,9 +1645,11 @@ int main() {
         test_rates();
         test_costs();
         test_resolution();
+        test_target_lifetimes();
         test_targets();
         test_resolution_lookup();
         test_decisions();
+        test_stock_targets();
         test_stock_validation();
         test_target_session();
         test_session_queries();
@@ -1486,9 +1678,6 @@ int main() {
 // XP2 test 0x2c50a50 Policy::Policy
 
 // XP2 test 0x280cdc0 Resolution::GetTargetStringForUI
-// XP2 test 0x2c4f4c0 Resolution::~Resolution
-// XP2 test 0x2c50ec0 Resolution::operator=
-// XP2 test 0x2c542a0 Resolution::operator=
 // XP2 test 0x2c56780 Resolution::LogVotes
 // XP2 test 0x2c56820 Resolution::LogBids
 // XP2 test 0x2c568c0 Resolution::LogOptionsChosen
@@ -1496,7 +1685,6 @@ int main() {
 // XP2 test 0x2c58440 Resolution::GetResolutionTargetsForUI
 // XP2 test 0x2c58460 Resolution::GetChosenTargetsForUI
 
-// XP2 test 0x2c61860 ResolutionTarget::ResolutionTarget
 
 // XP2 test 0x226b060 Resolution::Resolution
 // XP2 test 0x227f9e0 Resolution::~Resolution

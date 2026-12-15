@@ -446,30 +446,35 @@ void congress_messages() {
             {Key::resolution, hash}, {Key::selection, position}, {Key::option, option}, {Key::votes, count}
         });
     };
+    const auto choice = [&] {
+        GameCore::Congress::ResolutionTarget::Indices indices;
+        r.target->GetChosenTargetIndices(indices, &game);
+        return indices[0];
+    };
     send(resolution_vote, 1, 2, 2);
-    check(!r.votes[0] && r.options[0] == -1 && r.target->chosen[0] == -1 && p.favor == 60,
+    check(!r.votes[0] && r.options[0] == -1 && choice() == UINT32_MAX && p.favor == 60,
           "queuing does not vote");
     delivery.ProcessMessages();
-    check(r.votes[0] == 2 && r.options[0] == 2 && r.target->chosen[0] == 2 && p.favor == 50 &&
+    check(r.votes[0] == 2 && r.options[0] == 2 && choice() == 2 && p.favor == 50 &&
           f.reports.events == "report block ", "position one selects player two after favor charge");
     send(resolution_vote, 2, 1, 3);
     delivery.ProcessMessages();
-    check(r.votes[0] == 3 && r.options[0] == 2 && r.target->chosen[0] == 2 && p.favor == 20,
+    check(r.votes[0] == 3 && r.options[0] == 2 && choice() == 2 && p.favor == 20,
           "invalid position leaves the replacement vote and charge intact");
     game.segment = Simulation::World::Congress::special;
     send(resolution_vote, 0, 1, 2);
     delivery.ProcessMessages();
-    check(r.votes[0] == 3 && r.options[0] == 1 && r.target->chosen[0] == 0 && p.favor == 20,
+    check(r.votes[0] == 3 && r.options[0] == 1 && choice() == 0 && p.favor == 20,
           "rejected vote still submits the target and option");
     game.segment = Simulation::World::Congress::regular;
     send(resolution_selection, 1, 2, 0);
     delivery.ProcessMessages();
-    check(r.votes[0] == 3 && r.options[0] == 2 && r.target->chosen[0] == 2 && p.favor == 20,
+    check(r.votes[0] == 3 && r.options[0] == 2 && choice() == 2 && p.favor == 20,
           "selection alone replaces the decision without spending");
     f.process(resolution_selection, {{Key::resolution, 99u}, {Key::selection, 0u}, {Key::option, 1u}});
-    check(r.options[0] == 2 && r.target->chosen[0] == 2, "missing live definition skips selection");
+    check(r.options[0] == 2 && choice() == 2, "missing live definition skips selection");
     game.OnPhaseEnded();
-    check(r.winner == 0 && r.target->final_target == 2 && r.GetSelectedOption() == 2 &&
+    check(r.winner == 0 && r.target->GetFinalTargetIndex() == 2 && r.GetSelectedOption() == 2 &&
           r.votes[2] == 1 && r.options[2] == 1, "closing tallies submitted and defaulted choices");
 }
 

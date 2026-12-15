@@ -295,33 +295,4 @@ Serialization::IStream & ResolutionResourceTarget::Read(Serialization::IStream &
     xp2::unimplemented(0x2c59860);
 }
 
-// XP2 pending 0x2c5f350
-ResolutionResourceTarget::ResolutionResourceTarget() {
-    /* XP2 assembly
-    0x2c5f350: push   rbx
-    0x2c5f351: mov    rbx,rdi
-    0x2c5f354: call   1e43640 <GameCore::Congress::ResolutionTarget::ResolutionTarget()@plt>
-    0x2c5f359: mov    rax,QWORD PTR [rip+0xeaec40]        # 3b0dfa0 <vtable for GameCore::Congress::ResolutionResourceTarget+0x25fd8>
-    0x2c5f360: add    rax,0x10
-    0x2c5f364: mov    QWORD PTR [rbx],rax
-    0x2c5f367: add    rbx,0x110
-    0x2c5f36e: mov    rdi,rbx
-    0x2c5f371: pop    rbx
-    0x2c5f372: jmp    1ef5670 <Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c5f350);
-}
-
-// XP2 pending 0x2c62ce0
-ResolutionResourceTarget::~ResolutionResourceTarget() {
-    /* XP2 assembly
-    0x2c62ce0: mov    rax,QWORD PTR [rip+0xeab2b9]        # 3b0dfa0 <vtable for GameCore::Congress::ResolutionResourceTarget+0x25fd8>
-    0x2c62ce7: add    rax,0x10
-    0x2c62ceb: mov    QWORD PTR [rdi],rax
-    0x2c62cee: add    rdi,0x110
-    0x2c62cf5: jmp    1e64680 <Types::StaticArray<Types::Vector<GameCore::ResourceTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::~StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c62ce0);
-}
-
 } // namespace GameCore::Congress

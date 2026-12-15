@@ -1,40 +1,40 @@
 #pragma once
 
 #include "XP2/Types.hpp"
-#include "GameCore/Congress/Manager.hpp"
+#include "Simulation/Congress/TypedResolutionTarget.hpp"
 #include <array>
 #include <string>
 #include <vector>
 
 namespace GameCore::Congress {
 
-class ResolutionGovernmentTarget : public GameCore::Congress::ResolutionTarget {
+class ResolutionGovernmentTarget final
+    : public Simulation::Congress::TypedResolutionTarget<GovernmentTypes, Simulation::Congress::TargetKind::government> {
 public:
+    // Linux XP2 RVA 0x2c5f410
+    ResolutionGovernmentTarget() = default;
+    // Linux XP2 RVA 0x2c631e0
+    ~ResolutionGovernmentTarget() = default;
+
+    // Linux XP2 RVA 0x2c5ad90
+    const char* GetResolutionTypeString() const override { return "GovernmentType"; }
+
     // XP2 declaration 0x2c5adf0
-    virtual String::Basic GetTargetStringForUI() const;
+    String::Basic GetTargetStringForUI() const override;
     // XP2 declaration 0x2c5af50
     // DWARF: virtual void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    virtual void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
+    void GetPossibleResolutionTargetStrings(GameCore::PlayerTypes player, std::vector<std::string> & output) const override;
     // XP2 declaration 0x2c5b010
     // DWARF: virtual void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, Types::Vector<String::BasicT<String::BasicStringAlloc, ASCII>, Types::LinearAlloc::Default<1, 0> > & output) const;
-    virtual void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const;
+    void GetPossibleResolutionTargetStringsForUI(GameCore::PlayerTypes player, std::vector<std::string> & output) const override;
     // XP2 declaration 0x2c5b280
     // DWARF: virtual void GetChosenTargetNames(Types::StaticArray<String::BasicT<String::BasicStringAlloc, ASCII>, 64> & output) const;
-    virtual void GetChosenTargetNames(std::array<std::string, 64> & output) const;
+    void GetChosenTargetNames(std::array<std::string, 64> & output) const override;
 protected:
     // XP2 declaration 0x2c5b3a0
-    virtual Serialization::OStream & Write(Serialization::OStream & saveTo) const;
+    Serialization::OStream & Write(Serialization::OStream & saveTo) const override;
     // XP2 declaration 0x2c5b400
-    virtual Serialization::IStream & Read(Serialization::IStream & loadFrom);
-public:
-    // XP2 declaration 0x2c5f410
-    ResolutionGovernmentTarget();
-    // XP2 declaration 0x2c631e0
-    ~ResolutionGovernmentTarget();
-private:
-    GameCore::GovernmentTypes m_government;  // 0x8
-    std::array<GameCore::GovernmentTypes, 64> m_chosenTargets;  // 0xc
-    std::array<std::vector<GameCore::GovernmentTypes>, 64> m_possibleTargets;  // 0x110
+    Serialization::IStream & Read(Serialization::IStream & loadFrom) override;
 };
 
 } // namespace GameCore::Congress

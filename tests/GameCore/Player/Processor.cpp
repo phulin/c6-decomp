@@ -4149,7 +4149,9 @@ void test_bound_congress() {
           {key::option, 1u}, {key::resolution, unsigned(session.resolutions[0].type)}}, request),
           "external resolution vote request");
     orders.Process(request);
-    check(voter.favor == 1 && session.resolutions[0].target->chosen[0] == 0 &&
+    GameCore::Congress::ResolutionTarget::Indices indices;
+    session.resolutions[0].target->GetChosenTargetIndices(indices, &session);
+    check(voter.favor == 1 && indices[0] == 0 &&
           unsigned(s.players[0].blocking_state) == 0xb8251565, "vote charged before ballot completion");
     check(orders.MakeRequest(submit_turn, {}, request), "external completion request");
     orders.Process(request);

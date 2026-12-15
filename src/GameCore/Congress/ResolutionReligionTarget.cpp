@@ -302,33 +302,4 @@ Serialization::IStream & ResolutionReligionTarget::Read(Serialization::IStream &
     xp2::unimplemented(0x2c59190);
 }
 
-// XP2 pending 0x2c5f320
-ResolutionReligionTarget::ResolutionReligionTarget() {
-    /* XP2 assembly
-    0x2c5f320: push   rbx
-    0x2c5f321: mov    rbx,rdi
-    0x2c5f324: call   1e43640 <GameCore::Congress::ResolutionTarget::ResolutionTarget()@plt>
-    0x2c5f329: mov    rax,QWORD PTR [rip+0xea9560]        # 3b08890 <vtable for GameCore::Congress::ResolutionReligionTarget+0x20a68>
-    0x2c5f330: add    rax,0x10
-    0x2c5f334: mov    QWORD PTR [rbx],rax
-    0x2c5f337: add    rbx,0x110
-    0x2c5f33e: mov    rdi,rbx
-    0x2c5f341: pop    rbx
-    0x2c5f342: jmp    1ead770 <Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c5f320);
-}
-
-// XP2 pending 0x2c62ba0
-ResolutionReligionTarget::~ResolutionReligionTarget() {
-    /* XP2 assembly
-    0x2c62ba0: mov    rax,QWORD PTR [rip+0xea5ce9]        # 3b08890 <vtable for GameCore::Congress::ResolutionReligionTarget+0x20a68>
-    0x2c62ba7: add    rax,0x10
-    0x2c62bab: mov    QWORD PTR [rdi],rax
-    0x2c62bae: add    rdi,0x110
-    0x2c62bb5: jmp    1f0be50 <Types::StaticArray<Types::Vector<GameCore::ReligionTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::~StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c62ba0);
-}
-
 } // namespace GameCore::Congress

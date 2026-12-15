@@ -306,33 +306,4 @@ Serialization::IStream & ResolutionMinorCivBonusTarget::Read(Serialization::IStr
     xp2::unimplemented(0x2c5cfc0);
 }
 
-// XP2 pending 0x2c5f4d0
-ResolutionMinorCivBonusTarget::ResolutionMinorCivBonusTarget() {
-    /* XP2 assembly
-    0x2c5f4d0: push   rbx
-    0x2c5f4d1: mov    rbx,rdi
-    0x2c5f4d4: call   1e43640 <GameCore::Congress::ResolutionTarget::ResolutionTarget()@plt>
-    0x2c5f4d9: mov    rax,QWORD PTR [rip+0xea96a8]        # 3b08b88 <vtable for GameCore::Congress::ResolutionMinorCivBonusTarget+0x1fec0>
-    0x2c5f4e0: add    rax,0x10
-    0x2c5f4e4: mov    QWORD PTR [rbx],rax
-    0x2c5f4e7: add    rbx,0x110
-    0x2c5f4ee: mov    rdi,rbx
-    0x2c5f4f1: pop    rbx
-    0x2c5f4f2: jmp    1e0b220 <Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c5f4d0);
-}
-
-// XP2 pending 0x2c636e0
-ResolutionMinorCivBonusTarget::~ResolutionMinorCivBonusTarget() {
-    /* XP2 assembly
-    0x2c636e0: mov    rax,QWORD PTR [rip+0xea54a1]        # 3b08b88 <vtable for GameCore::Congress::ResolutionMinorCivBonusTarget+0x1fec0>
-    0x2c636e7: add    rax,0x10
-    0x2c636eb: mov    QWORD PTR [rdi],rax
-    0x2c636ee: add    rdi,0x110
-    0x2c636f5: jmp    1efca00 <Types::StaticArray<Types::Vector<GameCore::MinorCivBonusTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::~StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c636e0);
-}
-
 } // namespace GameCore::Congress

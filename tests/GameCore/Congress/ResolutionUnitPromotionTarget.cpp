@@ -6,5 +6,3 @@
 // XP2 test 0x2c59db0 ResolutionUnitPromotionTarget::GetChosenTargetNames
 // XP2 test 0x2c59ed0 ResolutionUnitPromotionTarget::Write
 // XP2 test 0x2c59f30 ResolutionUnitPromotionTarget::Read
-// XP2 test 0x2c5f380 ResolutionUnitPromotionTarget::ResolutionUnitPromotionTarget
-// XP2 test 0x2c62e20 ResolutionUnitPromotionTarget::~ResolutionUnitPromotionTarget

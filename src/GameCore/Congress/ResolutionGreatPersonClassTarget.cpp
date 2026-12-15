@@ -306,33 +306,4 @@ Serialization::IStream & ResolutionGreatPersonClassTarget::Read(Serialization::I
     xp2::unimplemented(0x2c5c8d0);
 }
 
-// XP2 pending 0x2c5f4a0
-ResolutionGreatPersonClassTarget::ResolutionGreatPersonClassTarget() {
-    /* XP2 assembly
-    0x2c5f4a0: push   rbx
-    0x2c5f4a1: mov    rbx,rdi
-    0x2c5f4a4: call   1e43640 <GameCore::Congress::ResolutionTarget::ResolutionTarget()@plt>
-    0x2c5f4a9: mov    rax,QWORD PTR [rip+0xea6ea0]        # 3b06350 <vtable for GameCore::Congress::ResolutionGreatPersonClassTarget+0x1d828>
-    0x2c5f4b0: add    rax,0x10
-    0x2c5f4b4: mov    QWORD PTR [rbx],rax
-    0x2c5f4b7: add    rbx,0x110
-    0x2c5f4be: mov    rdi,rbx
-    0x2c5f4c1: pop    rbx
-    0x2c5f4c2: jmp    1e76f60 <Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c5f4a0);
-}
-
-// XP2 pending 0x2c635a0
-ResolutionGreatPersonClassTarget::~ResolutionGreatPersonClassTarget() {
-    /* XP2 assembly
-    0x2c635a0: mov    rax,QWORD PTR [rip+0xea2da9]        # 3b06350 <vtable for GameCore::Congress::ResolutionGreatPersonClassTarget+0x1d828>
-    0x2c635a7: add    rax,0x10
-    0x2c635ab: mov    QWORD PTR [rdi],rax
-    0x2c635ae: add    rdi,0x110
-    0x2c635b5: jmp    1e1c680 <Types::StaticArray<Types::Vector<GameCore::GreatPersonClassTypes, Types::LinearAlloc::Default<1u, 0u> >, 64ul>::~StaticArray()@plt>
-    */
-    xp2::unimplemented(0x2c635a0);
-}
-
 } // namespace GameCore::Congress

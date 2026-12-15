@@ -6,5 +6,3 @@
 // XP2 test 0x2c58fd0 ResolutionReligionTarget::GetChosenTargetNames
 // XP2 test 0x2c59130 ResolutionReligionTarget::Write
 // XP2 test 0x2c59190 ResolutionReligionTarget::Read
-// XP2 test 0x2c5f320 ResolutionReligionTarget::ResolutionReligionTarget
-// XP2 test 0x2c62ba0 ResolutionReligionTarget::~ResolutionReligionTarget

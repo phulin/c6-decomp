@@ -1,6 +1,6 @@
 # World Congress and diplomatic favor
 
-The [function records](functions/congress.tsv) cover 613 implemented Linux XP2 addresses. The ballot supports all 16 target kinds handled by `Resolution::InitializeTarget`. The 228 addresses for order handling include 49 instances of the same search predicate and 16 empty submission templates. The resource hash helper at `0x2954890` is also covered by [deal messages](functions/deal_messages.tsv). The typed methods share C++ bodies with addresses listed in `TargetKind` declaration order. The records identify the corresponding target class and direct test.
+The [function records](functions/congress.tsv) cover Linux XP2 gameplay methods. The ballot supports all 16 target kinds handled by `Resolution::InitializeTarget`. The 228 addresses for order handling include 49 instances of the same search predicate and 16 empty submission templates. The resource hash helper at `0x2954890` is also covered by [deal messages](functions/deal_messages.tsv). The typed methods share C++ bodies with addresses listed in `TargetKind` declaration order. The records identify the corresponding target class and direct test.
 
 ## State and hooks
 
@@ -44,6 +44,17 @@ The [favor effects](../include/GameEffects/Effects/Congress.hpp) take resolved d
 
 ## Targets and gameplay validation
 
+`ResolutionTarget` is an abstract interface. Each concrete type uses the
+[shared typed implementation](../include/Simulation/Congress/TypedResolutionTarget.hpp)
+for its own enum. XP2 DWARF places the final value at `+0x8`, 64 choices
+at `+0xc` and 64 typed vectors at `+0x110`. The constructors only install
+vtable pointers and construct those vectors. The zeroed choices come from
+value initialization in `Resolution::InitializeTarget` at `0x2c55c90`.
+Copies retain the shared target. Moves transfer it. Replacing a ballot
+releases the previous owner after installing the new one. On final release
+the control block invokes the concrete destructor, as seen for Yield at
+`0x2c63910` and `0x2c63960`. The simulator uses host allocation.
+
 * Supply `ResolutionDefinition::kind` using the target-kind hash. The default for abbreviated definitions is player. An explicit unknown hash leaves any existing target unchanged. A fresh resolution with an unknown hash has no target. An unspecified kind on an existing typed resolution uses its definition kind.
 * Populate `Manager::target_definitions` with dense, ordered collections of target hashes and type names. Set `religions` to the indices in the current religion list. Each alive major starts with all alive majors for player targets, the current religions for religion targets, or the full collection for every other kind. Only the live slots are cleared and reset to −1.
 * Set the resolution type name and its validation event name in the definition. `validate_targets` takes that definition, a voter and an ordered vector of unsigned hashes. Players use raw IDs. A failed processor leaves that voter's choices untouched. A successful result supplies the ordered values of the returned map. An absent map on success corresponds to an empty vector. Duplicates survive. For non-player targets, an in-range index takes precedence over hash lookup and unresolved entries disappear. The native calls are at `0x2c56a95` and `0x2c56c37`. The collection lookup order is visible in the resource instance at `0x1fe7d80`.
@@ -74,6 +85,14 @@ Supply the live session's definitions and filtered target lists. Bind [player op
 * The losing option gets a full refund, a losing target on the winning option gets half and a matching target can receive an effect-specific percentage. Regular-session discussion members with zero votes default to −1. A discussion passes only with positive total votes and positive member support. Nonpositive slots trigger rejection requests on passage. The emergency manager supplies the game-speed adjusted duration when initializing each record.
 
 ## Evidence and checks
+
+The [target lifetime checks](../tests/GameCore/Congress/Manager.cpp) populate
+all 64 vectors on each of the 16 concrete types and exercise replacement,
+assignment and final release. `test_stock_targets` uses the 19 resolution
+rows and the first option-one modifier from each in the XP2 gameplay database.
+These cover 14 target kinds. Governor and Policy have no stock ballot.
+Each case uses a synthetic electorate and target catalog and checks the
+modifier arguments and matching-vote award after session close.
 
 The primary evidence is the supplied Linux build 15296837 `libGameCore_XP2.so` with SHA-256 `a0b6611f45ed28fa7bf6e18d608cafddbdd5b1c20cfd880cb50937af731c1faa`, the local function inventory and the two c6-re studies `docs/native-arena-congress-phase-boundary-scope.md` and `docs/native-arena-congress-pending-boundary.md`. The studies identify the turn-121 regular segment and its observed ballot. [Direct tests](../tests/GameCore/Congress/Manager.cpp) use synthetic definitions, previous session and seed to check those observed initial fields for resolution IDs 2 and 16, both owners' zero votes and −1 options, and winner −1. The original selection inputs, script outputs, legal choices, favor and stream state were not established by that observation. This is a field comparison, not a native replay. The remaining cases are synthetic unit tests. `test_targets` exercises all 16 concrete variants, including high-bit hashes, duplicates, unknown values and live slot order. `test_target_session` runs an 80-building ballot and an injected religion ballot through selection, validation, two draws, fallback, a favor tie-break, typed effects, refunds and archive sharing. `test_stock_validation` checks the stock filters and their cache lifetimes. These unit-test expectations come from static inspection.
 

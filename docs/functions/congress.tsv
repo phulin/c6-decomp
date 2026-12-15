@@ -294,7 +294,7 @@ rva	implementation	test	status	limits
 0x2c4c2c0	GameCore::Congress::Manager::FindDiscussionInjections	tests/GameCore/Congress/Manager.cpp test_injections	implemented	Resolved discussion and emergency definitions
 0x2c4c480	GameCore::Congress::Manager::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_resolution, test_target_session	implemented	Supplied definitions, live per-voter targets
 0x2c4c4d0	GameCore::Congress::Manager::OnPhaseEnded	tests/GameCore/Congress/Manager.cpp test_regular, test_target_session	implemented	Supplied modifier and notification subscribers, optional emergency manager
-0x2c4c750	GameCore::Congress::Manager::ApplyResolution	tests/GameCore/Congress/Manager.cpp test_winner, test_target_session, tests/GameEffects/ExternalTypes.cpp resolution_prices	implemented	BindCongressObjects supplies the target argument to the registered modifier factory
+0x2c4c750	GameCore::Congress::Manager::ApplyResolution	tests/GameCore/Congress/Manager.cpp test_winner, test_target_session, tests/GameEffects/ExternalTypes.cpp resolution_prices, test_stock_targets	implemented	BindCongressObjects supplies the target argument to the registered modifier factory
 0x2c4c9b0	GameCore::Congress::Manager::RefundVotes	tests/GameCore/Congress/Manager.cpp test_winner, tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Live Stats, supplied hook or standalone balance
 0x2c4cbd0	GameCore::Congress::Manager::GetDiscussionsToApplyThisTurn	tests/GameCore/Congress/Manager.cpp test_sessions	implemented	-
 0x2c4ccc0	GameCore::Congress::Manager::EditDiscussionToEmergency	tests/GameCore/Congress/Manager.cpp test_activation	implemented	Resolved emergency index
@@ -336,6 +336,7 @@ rva	implementation	test	status	limits
 0x2c4f250	GameCore::Definition::Resolution::GetLatestEraHash	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x2c4f380	GameCore::Definition::Resolution::IsInjectionOnly	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x2c4f3e0	Simulation::Congress::RemoveAtRandom	tests/GameCore/Congress/Manager.cpp test_regular	implemented	-
+0x2c4f4c0	GameCore::Congress::Resolution::~Resolution	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Release shared target at +0x208.
 0x2c4f560	GameCore::Congress::Discussion::Discussion	tests/GameCore/Congress/Manager.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
 0x2c4f950	GameCore::Congress::Resolution::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	-
 0x2c4fed0	GameCore::Congress::Discussion::GetPolicyType	tests/GameCore/Congress/Manager.cpp test_policy	implemented	-
@@ -344,149 +345,167 @@ rva	implementation	test	status	limits
 0x2c50470	GameCore::Congress::Resolution::Resolution	tests/GameCore/Congress/Manager.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
 0x2c50530	GameCore::Congress::Resolution::Resolution	tests/GameCore/Congress/Manager.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
 0x2c50970	GameCore::Congress::Discussion::Discussion	tests/GameCore/Congress/Manager.cpp test_ballot_construction	implemented	Standard library ownership semantics, no native allocation hooks.
-0x2c55c90	GameCore::Congress::Resolution::InitializeTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Uses the supplied definition kind for the sentinel hash
+0x2c50ec0	GameCore::Congress::Resolution::operator=	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Copy ballot and share target before releasing old owner. Supplied definition kind travels with the ballot.
+0x2c542a0	GameCore::Congress::Resolution::operator=	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Move target ownership and copy ballot scalars. Supplied definition kind travels with the ballot.
+0x2c55c90	GameCore::Congress::Resolution::InitializeTarget	tests/GameCore/Congress/Manager.cpp test_targets, test_target_lifetime, test_stock_targets	implemented	All 16 concrete types. Value-initialized allocation with concrete shared_ptr deleter. Supplied definition kind for sentinel hash, host allocator.
 0x2c56520	GameCore::Congress::Resolution::Resolution	tests/GameCore/Congress/Manager.cpp test_targets	implemented	-
 0x2c565d0	GameCore::Congress::Resolution::Resolution	tests/GameCore/Congress/Manager.cpp test_resolution, test_targets	implemented	Resolved definition target-kind hash supplied with ID
 0x2c566d0	GameCore::Congress::Resolution::Copy	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
-0x2c56970	GameCore::Congress::Resolution::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_resolution, test_target_session	implemented	Stock filters or supplied processor, ordered hash result models map values
+0x2c56970	GameCore::Congress::Resolution::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_resolution, test_target_session, test_stock_targets	implemented	Stock filters or supplied processor, ordered hash result models map values. All 19 XP2 resolutions exercised with supplied target catalogs.
 0x2c56cf0	GameCore::Congress::Resolution::GetPlayerVotes	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
 0x2c56d10	GameCore::Congress::Resolution::SetPlayerVotes	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
 0x2c56d40	GameCore::Congress::Resolution::GetTotalVotes	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
-0x2c56d90	GameCore::Congress::Resolution::CalculateWinningPlayer	tests/GameCore/Congress/Manager.cpp test_winner, test_target_session	implemented	Valid nonempty collection and ballot choices, per-target tallies sized by definition count
+0x2c56d90	GameCore::Congress::Resolution::CalculateWinningPlayer	tests/GameCore/Congress/Manager.cpp test_winner, test_target_session, test_stock_targets	implemented	Valid nonempty collection and ballot choices, per-target tallies sized by definition count
 0x2c58340	GameCore::Congress::Resolution::IsVotingAllowed	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
 0x2c58350	GameCore::Congress::Resolution::IsBiddingAllowed	tests/GameCore/Congress/Manager.cpp test_targets	implemented	-
 0x2c58360	GameCore::Congress::Resolution::Reset	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
-0x2c583c0	GameCore::Congress::Resolution::DidPlayerChooseWinningTarget	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	-
-0x2c58480	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
-0x2c58490	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
-0x2c58550	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, supplied alive majors
-0x2c587a0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
-0x2c587b0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, requires nonempty options
-0x2c587f0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
-0x2c58880	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
-0x2c58a00	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
-0x2c58b20	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target
-0x2c58b30	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
-0x2c58bc0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied live religion order
-0x2c58e20	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target
-0x2c58e30	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, requires nonempty options
-0x2c58e70	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
-0x2c58f10	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
-0x2c590c0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
-0x2c591f0	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target
-0x2c59200	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
-0x2c592a0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
-0x2c59530	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target
-0x2c59540	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, requires nonempty options
-0x2c59580	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
-0x2c59620	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
-0x2c59790	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
-0x2c598c0	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target
-0x2c598d0	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
-0x2c59970	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
-0x2c59c00	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target
-0x2c59c10	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, requires nonempty options
-0x2c59c50	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
-0x2c59cf0	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
-0x2c59e60	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
-0x2c59fb0	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target
-0x2c59fc0	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
-0x2c5a060	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
-0x2c5a2f0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target
-0x2c5a300	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, requires nonempty options
-0x2c5a340	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
-0x2c5a3e0	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
-0x2c5a550	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
-0x2c5a6a0	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target
-0x2c5a6b0	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
-0x2c5a750	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
-0x2c5a9e0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target
-0x2c5a9f0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, requires nonempty options
-0x2c5aa30	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
-0x2c5aad0	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
-0x2c5ac40	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
-0x2c5ad90	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target
-0x2c5ada0	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
-0x2c5ae40	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
-0x2c5b0d0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target
-0x2c5b0e0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, requires nonempty options
-0x2c5b120	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
-0x2c5b1c0	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
-0x2c5b330	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
-0x2c5b480	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target
-0x2c5b490	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
-0x2c5b530	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
-0x2c5b7c0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target
-0x2c5b7d0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, requires nonempty options
-0x2c5b810	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
-0x2c5b8b0	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
-0x2c5ba20	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
-0x2c5bb70	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target
-0x2c5bb80	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
-0x2c5bc20	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
-0x2c5beb0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target
-0x2c5bec0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, requires nonempty options
-0x2c5bf00	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
-0x2c5bfa0	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
-0x2c5c110	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
-0x2c5c260	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target
-0x2c5c270	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
-0x2c5c310	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
-0x2c5c5a0	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target
-0x2c5c5b0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, requires nonempty options
-0x2c5c5f0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
-0x2c5c690	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
-0x2c5c800	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
-0x2c5c950	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target
-0x2c5c960	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
-0x2c5ca00	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
-0x2c5cc90	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target
-0x2c5cca0	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, requires nonempty options
-0x2c5cce0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
-0x2c5cd80	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
-0x2c5cef0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
-0x2c5d040	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target
-0x2c5d050	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
-0x2c5d0f0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
-0x2c5d380	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target
-0x2c5d390	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, requires nonempty options
-0x2c5d3d0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
-0x2c5d470	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
-0x2c5d5e0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
-0x2c5d730	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target
-0x2c5d740	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
-0x2c5d7e0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
-0x2c5da70	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target
-0x2c5da80	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, requires nonempty options
-0x2c5dac0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
-0x2c5db60	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
-0x2c5dcd0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
-0x2c5de20	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target
-0x2c5de30	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
-0x2c5ded0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
-0x2c5e160	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target
-0x2c5e170	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, requires nonempty options
-0x2c5e1b0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
-0x2c5e250	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
-0x2c5e3c0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
-0x2c5e510	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target
-0x2c5e520	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
-0x2c5e5c0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
-0x2c5e850	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target
-0x2c5e860	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, requires nonempty options
-0x2c5e8a0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
-0x2c5e940	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
-0x2c5eab0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
-0x2c5ec00	GameCore::Congress::ResolutionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target
-0x2c5ec10	GameCore::Congress::ResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
-0x2c5ecb0	GameCore::Congress::ResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
-0x2c5ef40	GameCore::Congress::ResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target
-0x2c5ef50	GameCore::Congress::ResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, requires nonempty options
-0x2c5ef90	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
-0x2c5f030	GameCore::Congress::ResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
-0x2c5f1a0	GameCore::Congress::ResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c583c0	GameCore::Congress::Resolution::DidPlayerChooseWinningTarget	tests/GameCore/Congress/Manager.cpp test_resolution	implemented	Virtual index snapshot and final target. No catalog lookup for the unused definition count.
+0x2c58480	GameCore::Congress::ResolutionPlayerTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c58490	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c58550	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, supplied alive majors
+0x2c587a0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c587b0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, requires nonempty options
+0x2c587f0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c58880	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c58a00	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c58b20	GameCore::Congress::ResolutionReligionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target
+0x2c58b30	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c58bc0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied live religion order
+0x2c58e20	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target
+0x2c58e30	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, requires nonempty options
+0x2c58e70	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c58f10	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c590c0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, supplied dense collection
+0x2c591f0	GameCore::Congress::ResolutionResourceTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target
+0x2c59200	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c592a0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c59530	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target
+0x2c59540	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, requires nonempty options
+0x2c59580	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c59620	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c59790	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, supplied dense collection
+0x2c598c0	GameCore::Congress::ResolutionUnitPromotionTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target
+0x2c598d0	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59970	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59c00	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target
+0x2c59c10	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, requires nonempty options
+0x2c59c50	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59cf0	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59e60	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, supplied dense collection
+0x2c59fb0	GameCore::Congress::ResolutionDistrictTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target
+0x2c59fc0	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a060	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a2f0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target
+0x2c5a300	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, requires nonempty options
+0x2c5a340	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a3e0	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a550	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, supplied dense collection
+0x2c5a6a0	GameCore::Congress::ResolutionPolicyTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target
+0x2c5a6b0	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5a750	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5a9e0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target
+0x2c5a9f0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, requires nonempty options
+0x2c5aa30	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5aad0	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5ac40	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, supplied dense collection
+0x2c5ad90	GameCore::Congress::ResolutionGovernmentTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target
+0x2c5ada0	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5ae40	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b0d0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target
+0x2c5b0e0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, requires nonempty options
+0x2c5b120	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b1c0	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b330	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, supplied dense collection
+0x2c5b480	GameCore::Congress::ResolutionProjectTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target
+0x2c5b490	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5b530	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5b7c0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target
+0x2c5b7d0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, requires nonempty options
+0x2c5b810	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5b8b0	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5ba20	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, supplied dense collection
+0x2c5bb70	GameCore::Congress::ResolutionGreatWorkObjectTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target
+0x2c5bb80	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5bc20	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5beb0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target
+0x2c5bec0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, requires nonempty options
+0x2c5bf00	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5bfa0	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5c110	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, supplied dense collection
+0x2c5c260	GameCore::Congress::ResolutionGreatPersonClassTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target
+0x2c5c270	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c310	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c5a0	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target
+0x2c5c5b0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, requires nonempty options
+0x2c5c5f0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c690	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c800	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, supplied dense collection
+0x2c5c950	GameCore::Congress::ResolutionMinorCivBonusTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target
+0x2c5c960	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5ca00	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5cc90	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target
+0x2c5cca0	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, requires nonempty options
+0x2c5cce0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5cd80	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5cef0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, supplied dense collection
+0x2c5d040	GameCore::Congress::ResolutionGovernorTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target
+0x2c5d050	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d0f0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d380	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target
+0x2c5d390	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, requires nonempty options
+0x2c5d3d0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d470	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d5e0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, supplied dense collection
+0x2c5d730	GameCore::Congress::ResolutionYieldTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target
+0x2c5d740	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5d7e0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5da70	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target
+0x2c5da80	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, requires nonempty options
+0x2c5dac0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5db60	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5dcd0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, supplied dense collection
+0x2c5de20	GameCore::Congress::ResolutionBuildingTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target
+0x2c5de30	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5ded0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e160	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target
+0x2c5e170	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, requires nonempty options
+0x2c5e1b0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e250	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e3c0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, supplied dense collection
+0x2c5e510	GameCore::Congress::ResolutionFeatureTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target
+0x2c5e520	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5e5c0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5e850	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target
+0x2c5e860	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, requires nonempty options
+0x2c5e8a0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5e940	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5eab0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, supplied dense collection
+0x2c5ec00	GameCore::Congress::ResolutionUnitOperationTarget::GetResolutionTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target
+0x2c5ec10	Simulation::Congress::TypedResolutionTarget::GetTargetTypeString	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5ecb0	Simulation::Congress::TypedResolutionTarget::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5ef40	Simulation::Congress::TypedResolutionTarget::SetFinalTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target
+0x2c5ef50	Simulation::Congress::TypedResolutionTarget::SetPlayerChoiceToDefault	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, requires nonempty options
+0x2c5ef90	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetHashesFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5f030	Simulation::Congress::TypedResolutionTarget::SetPossibleResolutionTargetsByHashFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5f1a0	Simulation::Congress::TypedResolutionTarget::GetChosenTargetIndices	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, supplied dense collection
+0x2c5f2f0	GameCore::Congress::ResolutionPlayerTarget::ResolutionPlayerTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 PlayerTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f320	GameCore::Congress::ResolutionReligionTarget::ResolutionReligionTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 ReligionTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f350	GameCore::Congress::ResolutionResourceTarget::ResolutionResourceTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 ResourceTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f380	GameCore::Congress::ResolutionUnitPromotionTarget::ResolutionUnitPromotionTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 UnitPromotionClassTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f3b0	GameCore::Congress::ResolutionDistrictTarget::ResolutionDistrictTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 DistrictTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f3e0	GameCore::Congress::ResolutionPolicyTarget::ResolutionPolicyTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 PolicyTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f410	GameCore::Congress::ResolutionGovernmentTarget::ResolutionGovernmentTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 GovernmentTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f440	GameCore::Congress::ResolutionProjectTarget::ResolutionProjectTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 ProjectTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f470	GameCore::Congress::ResolutionGreatWorkObjectTarget::ResolutionGreatWorkObjectTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 GreatWorkObjectTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f4a0	GameCore::Congress::ResolutionGreatPersonClassTarget::ResolutionGreatPersonClassTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 GreatPersonClassTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f4d0	GameCore::Congress::ResolutionMinorCivBonusTarget::ResolutionMinorCivBonusTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 MinorCivBonusTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f500	GameCore::Congress::ResolutionGovernorTarget::ResolutionGovernorTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 GovernorTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f530	GameCore::Congress::ResolutionYieldTarget::ResolutionYieldTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 YieldTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f560	GameCore::Congress::ResolutionBuildingTarget::ResolutionBuildingTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 BuildingTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f590	GameCore::Congress::ResolutionFeatureTarget::ResolutionFeatureTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 FeatureTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
+0x2c5f5c0	GameCore::Congress::ResolutionUnitOperationTarget::ResolutionUnitOperationTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Base and 64 UnitOperationTypes vectors at +0x110. Value initialization in InitializeTarget zeros scalar slots.
 0x2c5f5f0	GameCore::Definition::Resolution::GetValidationLua	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
-0x2c61080	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, matching concrete overload with a supplied index
+0x2c61080	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, matching concrete overload with a supplied index
 0x2c610a0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Religion base overload, dispatched on a kind mismatch.
 0x2c610d0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Resource base overload, dispatched on a kind mismatch.
 0x2c61100	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitPromotionClass base overload, dispatched on a kind mismatch.
@@ -502,7 +521,7 @@ rva	implementation	test	status	limits
 0x2c612e0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Building base overload, dispatched on a kind mismatch.
 0x2c61310	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Feature base overload, dispatched on a kind mismatch.
 0x2c61340	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitOperation base overload, dispatched on a kind mismatch.
-0x2c61370	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, matching concrete overload
+0x2c61370	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target, matching concrete overload
 0x2c61380	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Religion base overload, dispatched on a kind mismatch.
 0x2c61390	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Resource base overload, dispatched on a kind mismatch.
 0x2c613a0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitPromotionClass base overload, dispatched on a kind mismatch.
@@ -518,54 +537,55 @@ rva	implementation	test	status	limits
 0x2c61440	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Building base overload, dispatched on a kind mismatch.
 0x2c61450	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Feature base overload, dispatched on a kind mismatch.
 0x2c61460	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitOperation base overload, dispatched on a kind mismatch.
-0x2c61470	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
+0x2c61470	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Player target
 0x2c61480	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Player base overload, dispatched on a kind mismatch.
-0x2c61490	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, matching concrete overload with a supplied index
+0x2c61490	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, matching concrete overload with a supplied index
 0x2c614b0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Player base overload, dispatched on a kind mismatch.
-0x2c614c0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, matching concrete overload
-0x2c614d0	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target
-0x2c614e0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, matching concrete overload with a supplied index
-0x2c61500	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, matching concrete overload
-0x2c61510	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target
-0x2c61520	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, matching concrete overload with a supplied index
-0x2c61540	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, matching concrete overload
-0x2c61550	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target
-0x2c61560	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, matching concrete overload with a supplied index
-0x2c61580	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, matching concrete overload
-0x2c61590	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target
-0x2c615a0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, matching concrete overload with a supplied index
-0x2c615c0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, matching concrete overload
-0x2c615d0	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target
-0x2c615e0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, matching concrete overload with a supplied index
-0x2c61600	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, matching concrete overload
-0x2c61610	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target
-0x2c61620	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, matching concrete overload with a supplied index
-0x2c61640	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, matching concrete overload
-0x2c61650	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target
-0x2c61660	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, matching concrete overload with a supplied index
-0x2c61680	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, matching concrete overload
-0x2c61690	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target
-0x2c616a0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, matching concrete overload with a supplied index
-0x2c616c0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, matching concrete overload
-0x2c616d0	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target
-0x2c616e0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, matching concrete overload with a supplied index
-0x2c61700	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, matching concrete overload
-0x2c61710	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target
-0x2c61720	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, matching concrete overload with a supplied index
-0x2c61740	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, matching concrete overload
-0x2c61750	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target
-0x2c61760	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, matching concrete overload with a supplied index
-0x2c61780	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, matching concrete overload
-0x2c61790	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target
-0x2c617a0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, matching concrete overload with a supplied index
-0x2c617c0	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, matching concrete overload
-0x2c617d0	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target
-0x2c617e0	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, matching concrete overload with a supplied index
-0x2c61800	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, matching concrete overload
-0x2c61810	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target
-0x2c61820	GameCore::Congress::ResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, matching concrete overload with a supplied index
-0x2c61840	GameCore::Congress::ResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, matching concrete overload
-0x2c61850	GameCore::Congress::ResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target
+0x2c614c0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target, matching concrete overload
+0x2c614d0	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Religion target
+0x2c614e0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, matching concrete overload with a supplied index
+0x2c61500	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target, matching concrete overload
+0x2c61510	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Resource target
+0x2c61520	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, matching concrete overload with a supplied index
+0x2c61540	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target, matching concrete overload
+0x2c61550	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitPromotion target
+0x2c61560	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, matching concrete overload with a supplied index
+0x2c61580	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target, matching concrete overload
+0x2c61590	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	District target
+0x2c615a0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, matching concrete overload with a supplied index
+0x2c615c0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target, matching concrete overload
+0x2c615d0	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Policy target
+0x2c615e0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, matching concrete overload with a supplied index
+0x2c61600	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target, matching concrete overload
+0x2c61610	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Government target
+0x2c61620	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, matching concrete overload with a supplied index
+0x2c61640	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target, matching concrete overload
+0x2c61650	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Project target
+0x2c61660	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, matching concrete overload with a supplied index
+0x2c61680	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target, matching concrete overload
+0x2c61690	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatWorkObject target
+0x2c616a0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, matching concrete overload with a supplied index
+0x2c616c0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target, matching concrete overload
+0x2c616d0	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	GreatPersonClass target
+0x2c616e0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, matching concrete overload with a supplied index
+0x2c61700	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target, matching concrete overload
+0x2c61710	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	MinorCivBonus target
+0x2c61720	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, matching concrete overload with a supplied index
+0x2c61740	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target, matching concrete overload
+0x2c61750	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Governor target
+0x2c61760	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, matching concrete overload with a supplied index
+0x2c61780	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target, matching concrete overload
+0x2c61790	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Yield target
+0x2c617a0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, matching concrete overload with a supplied index
+0x2c617c0	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target, matching concrete overload
+0x2c617d0	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Building target
+0x2c617e0	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, matching concrete overload with a supplied index
+0x2c61800	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target, matching concrete overload
+0x2c61810	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	Feature target
+0x2c61820	Simulation::Congress::TypedResolutionTarget::SubmitTarget	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, matching concrete overload with a supplied index
+0x2c61840	Simulation::Congress::TypedResolutionTarget::GetPossibleResolutionTargetsFor	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target, matching concrete overload
+0x2c61850	Simulation::Congress::TypedResolutionTarget::GetFinalTargetIndex	tests/GameCore/Congress/Manager.cpp test_targets	implemented	UnitOperation target
+0x2c61860	GameCore::Congress::ResolutionTarget::ResolutionTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Vptr only. The native base has no deleting destructor.
 0x2c61e70	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Religion base template, no state changes.
 0x2c61e80	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Resource base template, no state changes.
 0x2c61e90	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitPromotionClass base template, no state changes.
@@ -581,22 +601,38 @@ rva	implementation	test	status	limits
 0x2c61f30	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Building base template, no state changes.
 0x2c61f40	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Feature base template, no state changes.
 0x2c61f50	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitOperation base template, no state changes.
-0x2c61f60	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Religion base template, static empty vector.
-0x2c61fe0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Resource base template, static empty vector.
-0x2c62060	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitPromotionClass base template, static empty vector.
-0x2c620e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	District base template, static empty vector.
-0x2c62160	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Policy base template, static empty vector.
-0x2c621e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Government base template, static empty vector.
-0x2c62260	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Project base template, static empty vector.
-0x2c622e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	GreatWorkObject base template, static empty vector.
-0x2c62360	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	GreatPersonClass base template, static empty vector.
-0x2c623e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	MinorCivBonus base template, static empty vector.
-0x2c62460	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Governor base template, static empty vector.
-0x2c624e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Yield base template, static empty vector.
-0x2c62560	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Building base template, static empty vector.
-0x2c625e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Feature base template, static empty vector.
-0x2c62660	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	UnitOperation base template, static empty vector.
+0x2c61f60	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Religion base template, static empty vector.
+0x2c61fe0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Resource base template, static empty vector.
+0x2c62060	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	UnitPromotionClass base template, static empty vector.
+0x2c620e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	District base template, static empty vector.
+0x2c62160	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Policy base template, static empty vector.
+0x2c621e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Government base template, static empty vector.
+0x2c62260	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Project base template, static empty vector.
+0x2c622e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	GreatWorkObject base template, static empty vector.
+0x2c62360	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	GreatPersonClass base template, static empty vector.
+0x2c623e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	MinorCivBonus base template, static empty vector.
+0x2c62460	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Governor base template, static empty vector.
+0x2c624e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Yield base template, static empty vector.
+0x2c62560	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Building base template, static empty vector.
+0x2c625e0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Feature base template, static empty vector.
+0x2c62660	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	UnitOperation base template, static empty vector.
 0x2c626e0	GameCore::Congress::ResolutionTarget::SubmitTargetFallback	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Player base template, no state changes.
-0x2c626f0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions	implemented	Player base template, static empty vector.
+0x2c626f0	GameCore::Congress::ResolutionTarget::EmptyTargets	tests/GameCore/Congress/Manager.cpp test_decisions, test_target_lifetime	implemented	Player base template, static empty vector.
+0x2c62a60	GameCore::Congress::ResolutionPlayerTarget::~ResolutionPlayerTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 PlayerTypes vectors in reverse order.
+0x2c62ba0	GameCore::Congress::ResolutionReligionTarget::~ResolutionReligionTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 ReligionTypes vectors in reverse order.
+0x2c62ce0	GameCore::Congress::ResolutionResourceTarget::~ResolutionResourceTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 ResourceTypes vectors in reverse order.
+0x2c62e20	GameCore::Congress::ResolutionUnitPromotionTarget::~ResolutionUnitPromotionTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 UnitPromotionClassTypes vectors in reverse order.
+0x2c62f60	GameCore::Congress::ResolutionDistrictTarget::~ResolutionDistrictTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 DistrictTypes vectors in reverse order.
+0x2c630a0	GameCore::Congress::ResolutionPolicyTarget::~ResolutionPolicyTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 PolicyTypes vectors in reverse order.
+0x2c631e0	GameCore::Congress::ResolutionGovernmentTarget::~ResolutionGovernmentTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 GovernmentTypes vectors in reverse order.
+0x2c63320	GameCore::Congress::ResolutionProjectTarget::~ResolutionProjectTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 ProjectTypes vectors in reverse order.
+0x2c63460	GameCore::Congress::ResolutionGreatWorkObjectTarget::~ResolutionGreatWorkObjectTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 GreatWorkObjectTypes vectors in reverse order.
+0x2c635a0	GameCore::Congress::ResolutionGreatPersonClassTarget::~ResolutionGreatPersonClassTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 GreatPersonClassTypes vectors in reverse order.
+0x2c636e0	GameCore::Congress::ResolutionMinorCivBonusTarget::~ResolutionMinorCivBonusTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 MinorCivBonusTypes vectors in reverse order.
+0x2c63820	GameCore::Congress::ResolutionGovernorTarget::~ResolutionGovernorTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 GovernorTypes vectors in reverse order.
+0x2c63960	GameCore::Congress::ResolutionYieldTarget::~ResolutionYieldTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 YieldTypes vectors in reverse order.
+0x2c63aa0	GameCore::Congress::ResolutionBuildingTarget::~ResolutionBuildingTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 BuildingTypes vectors in reverse order.
+0x2c63be0	GameCore::Congress::ResolutionFeatureTarget::~ResolutionFeatureTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 FeatureTypes vectors in reverse order.
+0x2c63d20	GameCore::Congress::ResolutionUnitOperationTarget::~ResolutionUnitOperationTarget	tests/GameCore/Congress/Manager.cpp test_target_lifetime	implemented	Concrete shared_ptr deleter releases all 64 UnitOperationTypes vectors in reverse order.
 0x2d2af20	GameCore::Player::Congress::GetCongressCompletedTurn	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x2d2b2d0	GameCore::Player::Congress::GetLastTurnConsideredCongress	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-

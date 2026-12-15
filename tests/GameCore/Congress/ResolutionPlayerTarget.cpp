@@ -6,5 +6,3 @@
 // XP2 test 0x2c58910 ResolutionPlayerTarget::GetChosenTargetNames
 // XP2 test 0x2c58a60 ResolutionPlayerTarget::Write
 // XP2 test 0x2c58ac0 ResolutionPlayerTarget::Read
-// XP2 test 0x2c5f2f0 ResolutionPlayerTarget::ResolutionPlayerTarget
-// XP2 test 0x2c62a60 ResolutionPlayerTarget::~ResolutionPlayerTarget

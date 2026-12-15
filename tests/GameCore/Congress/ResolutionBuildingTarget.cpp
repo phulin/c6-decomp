@@ -6,5 +6,3 @@
 // XP2 test 0x2c5e310 ResolutionBuildingTarget::GetChosenTargetNames
 // XP2 test 0x2c5e430 ResolutionBuildingTarget::Write
 // XP2 test 0x2c5e490 ResolutionBuildingTarget::Read
-// XP2 test 0x2c5f560 ResolutionBuildingTarget::ResolutionBuildingTarget
-// XP2 test 0x2c63aa0 ResolutionBuildingTarget::~ResolutionBuildingTarget

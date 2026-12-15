@@ -6,5 +6,3 @@
 // XP2 test 0x2c5dc20 ResolutionYieldTarget::GetChosenTargetNames
 // XP2 test 0x2c5dd40 ResolutionYieldTarget::Write
 // XP2 test 0x2c5dda0 ResolutionYieldTarget::Read
-// XP2 test 0x2c5f530 ResolutionYieldTarget::ResolutionYieldTarget
-// XP2 test 0x2c63960 ResolutionYieldTarget::~ResolutionYieldTarget

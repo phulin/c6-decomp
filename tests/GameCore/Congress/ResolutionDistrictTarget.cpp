@@ -6,5 +6,3 @@
 // XP2 test 0x2c5a4a0 ResolutionDistrictTarget::GetChosenTargetNames
 // XP2 test 0x2c5a5c0 ResolutionDistrictTarget::Write
 // XP2 test 0x2c5a620 ResolutionDistrictTarget::Read
-// XP2 test 0x2c5f3b0 ResolutionDistrictTarget::ResolutionDistrictTarget
-// XP2 test 0x2c62f60 ResolutionDistrictTarget::~ResolutionDistrictTarget
