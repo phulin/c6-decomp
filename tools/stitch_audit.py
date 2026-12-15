@@ -257,16 +257,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT, help="checkout containing docs/functions and C++ trees")
     parser.add_argument("--evidence", type=Path, help="directory containing the DWARF class and method indexes")
+    parser.add_argument("--all-problems", action="store_true", help="show every audit problem instead of the first 100")
     args = parser.parse_args()
     evidence = args.evidence or default_evidence()
     classification.validate(evidence.parent / "graph/symbols.tsv")
     result = audit(args.root, evidence, args.root / "target/classes/homes.tsv")
     print(f"Checked {result['decisions']:,} import decisions, {result['folded']:,} closure parents, "
           f"{result['pending']:,} pending C++ addresses")
-    for problem in result["problems"][:100]:
+    problems = result["problems"]
+    shown = problems if args.all_problems else problems[:100]
+    for problem in shown:
         print(problem)
-    if result["problems"]:
-        raise SystemExit(f"{len(result['problems']):,} audit problems")
+    if len(shown) < len(problems):
+        print(f"Omitted {len(problems) - len(shown):,} of {len(problems):,} audit problems. "
+              "Use --all-problems to show all.")
+    if problems:
+        raise SystemExit(f"{len(problems):,} audit problems")
     counts = result["counts"]
     require(sum(counts.values()) == 178442, "incomplete XP2 classification")
     print(f"{sum(counts.values()):,} addresses, " + ", ".join(

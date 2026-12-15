@@ -23,10 +23,12 @@ Focused records live in [docs/functions](functions/README.md).
    Preserve native call boundaries when a callee is still pending. Inspect the
    callers and recorded evidence, and account for actor, mode and rule guards.
 3. Implement the observed behavior and add direct C++ checks, including
-   rejected operations where applicable. Put
-   // Linux XP2 RVA 0x... immediately above every reconstructed definition,
-   including inline definitions and overloads. Do not invent addresses for
-   local helpers.
+   rejected operations where applicable. Declare functions in headers and
+   put ordinary definitions in matching `.cpp` files. Keep templates,
+   `constexpr` bodies and in-class defaults in headers when required.
+   Put `// Linux XP2 RVA 0x...` immediately above every reconstructed
+   definition, including overloads and definitions that remain in headers.
+   Do not invent addresses for local helpers.
 4. Remove the pending listing and markers when the function is complete. For
    partial work, retain pending status and document the missing branches and
    limits in its function record. Keep original-engine comparisons,
@@ -70,8 +72,9 @@ python3 -B tools/inline_assembly.py
 ~~~
 
 The stitch audit checks source locations, markers, provenance and import
-decisions. The [import findings](scaffold_import.tsv) preserve the original
-paths at commit `b204c9524`. Look up the address in
+decisions. Run `python3 -B tools/stitch_audit.py --all-problems` to see
+diagnostics beyond the first 100. The [import findings](scaffold_import.tsv) preserve the
+original paths at commit `b204c9524`. Look up the address in
 [implementation sites](scaffold_tags.tsv) for current paths.
 The inline assembly audit checks retained listings and template
 coverage against the pinned image and local indexes. Their inputs include
