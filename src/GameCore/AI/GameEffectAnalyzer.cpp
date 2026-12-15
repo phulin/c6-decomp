@@ -39,6 +39,13 @@
 #include "GameCore/AI/AdjustUnitSeaMovesEffect.hpp"
 #include "GameCore/AI/AdjustUnitMaintenanceDiscount.hpp"
 #include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
+#include "GameCore/AI/AdjustCityInnerDefenseEffect.hpp"
+#include "GameCore/AI/AdjustDiplomaticFavorPerTurnEffect.hpp"
+#include "GameCore/AI/AdjustCityUnitDomainProductionEffect.hpp"
+#include "GameCore/AI/AdjustUnitPurchaseCostEffect.hpp"
+#include "GameCore/AI/GrantInfluenceTokenEffect.hpp"
+#include "GameCore/AI/AdjustCityUnitProductionEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteYieldOtherEffect.hpp"
 #include "GameCore/AI/AdjustCityOuterDefenseEffect.hpp"
 #include "GameCore/AI/AdjustCityRangeStrikeEffect.hpp"
 #include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
@@ -3078,8 +3085,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustBuildingYieldForDistrictEffect buildingYieldForDistrict;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT"), &buildingYieldForDistrict);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION"), nullptr);
+    static AdjustCityUnitProductionEffect cityUnitProduction;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"), &cityUnitProduction);
+    static AdjustCityUnitDomainProductionEffect unitDomainProduction;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION"), &unitDomainProduction);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_RELIGION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_ATTACKS_PER_TURN"), nullptr);
@@ -3099,7 +3108,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustCityGrowthEffect cityGrowth;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GROWTH"), &cityGrowth);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_INNER_DEFENSE"), nullptr);
+    static AdjustCityInnerDefenseEffect innerDefense;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_INNER_DEFENSE"), &innerDefense);
     static AdjustCityOuterDefenseEffect cityOuterDefenseEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_OUTER_DEFENSE"), &cityOuterDefenseEffect);
     static AdjustCityPopulationEffect cityPopulation;
@@ -3186,7 +3196,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DISTRICT_CREATE_YIELD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_DIPLOMATIC_VICTORY_POINTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADD_PLAYER_FAVOR"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"), nullptr);
+    static AdjustDiplomaticFavorPerTurnEffect favorPerTurn;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN"), &favorPerTurn);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_FAITH_FROM_DISPERSAL"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNMENT_SLOT_TYPE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_GOVERNOR_POINTS"), nullptr);
@@ -3243,7 +3254,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC"), &domesticYield);
     static AdjustPlayerTradeRouteForeignEffect foreignYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"), &foreignYield);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"), nullptr);
+    static AdjustTradeRouteYieldOtherEffect tradeYieldOther;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"), &tradeYieldOther);
     static AdjustBarbarianCombatEffect barbarianCombatEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"), &barbarianCombatEffect);
     static AdjustUnitXpEffect adjustUnitXp;
@@ -3283,7 +3295,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PARADROP_ABILITY"), &paradrop);
     static AdjustUnitProductionEffect unitProduction;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PRODUCTION"), &unitProduction);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST"), nullptr);
+    static AdjustUnitPurchaseCostEffect unitPurchaseCost;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST"), &unitPurchaseCost);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PROPERTY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_ROCK_BAND_TOURISM_BOMB_VALUE_PEACE"), nullptr);
     static AdjustUnitSeaMovesEffect adjustUnitSeaMoves;
@@ -3326,7 +3339,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_GREAT_PERSON_CLASS_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_FREE_RESOURCE_EXTRACTED"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_FREE_RESOURCE_VISIBILITY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_INFLUENCE_TOKEN"), nullptr);
+    static GrantInfluenceTokenEffect grantInfluenceToken;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_INFLUENCE_TOKEN"), &grantInfluenceToken);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_HARVEST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_PLAYER_FAITH_FROM_REMOVE_FEATURE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_RANDOM_TECHNOLOGY_BOOST_BY_ERA"), nullptr);
@@ -3735,8 +3749,16 @@ bool GameEffectAnalyzer::SupportsPlotYield(const ModifierAnalyzer& analyzer) {
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
+static bool IsOwnerDistrictEffect(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
+           (dynamic_cast<const AdjustCityUnitDomainProductionEffect*>(analyzer.EffectAnalyzer) ||
+            dynamic_cast<const AdjustUnitPurchaseCostEffect*>(analyzer.EffectAnalyzer) ||
+            dynamic_cast<const GrantInfluenceTokenEffect*>(analyzer.EffectAnalyzer));
+}
+
 bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyzer) {
     if (analyzer.SubjectRequirementHash && !FindSubjectRequirements(analyzer.SubjectRequirementHash)) return false;
+    if (IsOwnerDistrictEffect(analyzer)) return true;
     if (dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer))
         return dynamic_cast<const AdjustDistrictProductionEffect*>(analyzer.EffectAnalyzer);
     if (!dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
@@ -3747,6 +3769,12 @@ bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyz
            dynamic_cast<const AdjustDistrictBaseYieldEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustDistrictYieldChangeEffect*>(analyzer.EffectAnalyzer) ||
            dynamic_cast<const AdjustDistrictYieldModifierEffect*>(analyzer.EffectAnalyzer);
+}
+
+static bool IsOwnerBuildingEffect(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
+           (dynamic_cast<const AdjustCityInnerDefenseEffect*>(analyzer.EffectAnalyzer) ||
+            dynamic_cast<const AdjustDiplomaticFavorPerTurnEffect*>(analyzer.EffectAnalyzer));
 }
 
 static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
@@ -3784,6 +3812,8 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
     if (!analyzer.EffectAnalyzer)
         return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) && !analyzer.EffectAnalyzerData;
     if (SupportsPlotYield(analyzer)) return true;
+    if (IsOwnerBuildingEffect(analyzer))
+        return !analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash);
     const bool production = dynamic_cast<const AdjustCityProductionBuilding*>(analyzer.EffectAnalyzer) ||
                             dynamic_cast<const AdjustCityProductionDistrict*>(analyzer.EffectAnalyzer) ||
                             dynamic_cast<const AdjustCityProductionUnit*>(analyzer.EffectAnalyzer);
@@ -3918,11 +3948,12 @@ bool GameEffectAnalyzer::AnalyzeModifier(GameCore::AI::GameModifierAnalysis & an
         visited = true;
         const bool analyzed = analyzer.EffectAnalyzer->Analyze(analysis, analyzer.EffectAnalyzerData, changes);
         // XP2 counts a visit independently of Analyze's return. Preserve the
-        // simulator's invalid-value path when bound city inputs are missing.
-        if (!analyzed && analysis.Player && analysis.City &&
-            (IsOwnerImprovement(analyzer) || (analyzer.EffectAnalyzerData &&
-                (IsCityGrowthEffect(analyzer) || IsStrategicBuildingEffect(analyzer)))))
-            available = false;
+        // simulator's invalid-value path for missing city or player inputs.
+        if (!analyzed && analysis.Player && analysis.City) {
+            const bool needsInputs = IsCityGrowthEffect(analyzer) || IsStrategicBuildingEffect(analyzer) ||
+                                     IsOwnerBuildingEffect(analyzer) || IsOwnerDistrictEffect(analyzer);
+            if (IsOwnerImprovement(analyzer) || (analyzer.EffectAnalyzerData && needsInputs)) available = false;
+        }
     }
     if (!visited) analyzer.EffectAnalyzer->AnalyzeDefault(analysis, analyzer.EffectAnalyzerData);
     collection.ClearCollection(analysis);

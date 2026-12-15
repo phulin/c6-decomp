@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustUnitPurchaseCostEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class UnitPurchaseData;
-    // XP2 declaration 0x20cf820
+    struct UnitPurchaseData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cf910
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitPurchaseCostEffect::UnitPurchaseData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20df360
+struct AdjustUnitPurchaseCostEffect::UnitPurchaseData : public GameEffectAnalysis::AnalysisData {
     UnitPurchaseData();
-    // XP2 declaration 0x20e1b60
-    virtual ~UnitPurchaseData();
-private:
+    ~UnitPurchaseData() override;
     int m_amount;  // 0x8
 };
 

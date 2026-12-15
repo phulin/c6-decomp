@@ -7836,6 +7836,197 @@ void tradeInfluenceValues() {
     f.game.GetSignals().envoys = nullptr;
 }
 
+void minorTraitEffects() {
+    using namespace GameCore::AI;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto military = "MODIFIER_PLAYER_CITIES_ADJUST_MILITARY_UNITS_PRODUCTION";
+    constexpr auto send = "MODIFIER_PLAYER_CITIES_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS";
+    YieldModifierRules rules({
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION", military},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS", send},
+    });
+    auto& requirements = rules.effects->GetRequirementSystem();
+    auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_PLAYER_HAS_SMALL_MILITARY", MakeHash("REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS"));
+    leaf->inverse = true;
+    leaf->arguments.emplace_back("Amount", "10");
+    requirements.AddRequirementDefinition(leaf);
+    requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"REQUIRES_PLAYER_HAS_SMALL_MILITARY"}, "PLAYER_HAS_SMALL_MILITARY",
+        MakeHash("REQUIREMENTSET_TEST_ALL")));
+    auto& eras = GameCore::Definitions::GetEraDefinitions();
+    rules.defs.append(eras, [](auto& era) { era.SetEraType("ERA_ANCIENT"); });
+    rules.defs.append(eras, [](auto& era) { era.SetEraType("ERA_CLASSICAL"); });
+    ValueManager::ModList inherited;
+    inherited.reserve(2);
+    check(rules.initialize(inherited.emplace_back(), "MINOR_CIV_MILITARISTIC_SEND_TRADE_ROUTE_BONUS",
+                           send, "1", "YIELD_PRODUCTION") &&
+          rules.initialize(inherited.emplace_back(), "MINOR_CIV_PRODUCTION_MILITARY",
+                           military, "200", "", "PLAYER_HAS_SMALL_MILITARY", nullptr),
+          "Akkad inherits both the militaristic and default minor traits");
+    ModifierAnalyzer invalid, missing, bounded;
+    check(!rules.initialize(invalid, "ZERO_MILITARY", military, "0.5", "", "", nullptr) &&
+          !rules.initialize(missing, "BAD_SEND", send, "1", "YIELD_UNKNOWN"), "invalid trait data");
+    bounded.EffectAnalyzer = inherited[1].EffectAnalyzer;
+    bounded.EffectAnalyzerData = bounded.EffectAnalyzer->InitializeData(
+        {{"Amount", "50"}, {"StartEra", "ERA_CLASSICAL"}, {"EndEra", "ERA_CLASSICAL"}});
+    Fixture f;
+    MinorCityCenter city(f);
+    f.cities.players.at(0).slot_capacity = 8;
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    f.roster.manager.upkeep = &upkeep;
+    GameCore::Trade::Manager manager{f.map};
+    auto& trade = manager.players[0];
+    trade.Initialize(0, true, {3, 2, 1});
+    upkeep.trade.emplace(manager, 0);
+    f.record.yields.emplace(f.rates);
+    auto& priorities = city.strategy.GetYieldPriorityBoosts();
+    priorities.resize(6);
+    priorities[1].raw = 128;
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 5;
+    const auto apply = [&](const ModifierAnalyzer& row) {
+        return row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes);
+    };
+    check(!apply(invalid) && !apply(missing) && !apply(inherited[1]) && apply(inherited[0]) &&
+          !analysis.ExpectedBonusValue, "null trait data, absent city and absent trade owner");
+    analysis.Player = &owner;
+    trade.capacity = 0;
+    check(ValueManager::ModifierValue(analysis, inherited, changes).raw == 30 * 256,
+          "one city scores five production at 200 percent, weighted by strategy, then halved");
+    trade.capacity = 2;
+    check(ValueManager::ModifierValue(analysis, inherited, changes).raw == 90 * 256,
+          "five trade visits include four null cities while production skips those visits");
+    analysis.City = &f.record;
+    analysis.Player = nullptr;
+    check(apply(bounded) && !analysis.ExpectedBonusValue, "before the starting era");
+    owner.era = 1;
+    check(apply(bounded) && analysis.ExpectedBonusValue == 5, "owner era fallback leaves normalization unweighted");
+    owner.era = 2;
+    check(apply(bounded) && analysis.ExpectedBonusValue == 5 && !f.gameplay.calls,
+          "after the ending era without consuming gameplay RNG");
+}
+
+void cityOwnerEffects() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    constexpr auto defense = "MODIFIER_PLAYER_CITIES_ADJUST_INNER_DEFENSE";
+    constexpr auto favor = "MODIFIER_PLAYER_ADJUST_EXTRA_FAVOR_PER_TURN";
+    constexpr auto domain = "MODIFIER_CITY_ADJUST_UNIT_DOMAIN_PRODUCTION";
+    constexpr auto cost = "MODIFIER_SINGLE_CITY_ADJUST_ALL_UNITS_PURCHASE_COST";
+    constexpr auto tokens = "MODIFIER_PLAYER_GRANT_INFLUENCE_TOKEN";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_INNER_DEFENSE", defense},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN", favor},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_DOMAIN_PRODUCTION", domain},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST", cost},
+        {"COLLECTION_OWNER", "EFFECT_GRANT_INFLUENCE_TOKEN", tokens},
+    });
+    rules.defs.addWeight("PSEUDOYIELD_DIPLOMATIC_FAVOR", 1.5f);
+    rules.defs.addWeight("PSEUDOYIELD_INFLUENCE", 0.5f);
+    ModifierAnalyzer palace, pagoda, ministry, cothon, naval, acropolis, zero;
+    ValueManager::ModList purchases;
+    auto& suguba = purchases.emplace_back();
+    check(rules.initialize(palace, "PALACE_ADJUST_GARRISON_STRENGTH", defense, "3", "", "", nullptr) &&
+          rules.initialize(pagoda, "PAGODA_ADJUST_FAVOR", favor, "1", "", "", nullptr) &&
+          rules.initialize(ministry, "GOVCITYSTATES_ADJUST_FAVOR", favor, "3", "", "", nullptr) &&
+          rules.initialize(cothon, "COTHON_NAVAL_UNIT_PRODUCTION", domain, "50", "DOMAIN_SEA", "", "Domain") &&
+          rules.initialize(naval, "UNIT_DOMAIN", domain, "-1", "DOMAIN_SEA", "", "UnitDomain") &&
+          rules.initialize(suguba, "SUGUBA_CHEAPER_UNIT_PURCHASE", cost, "20", "1", "", "IncludeCivilian") &&
+          rules.initialize(acropolis, "CIVIC_AWARD_ONE_INFLUENCE_TOKEN", tokens, "1", "", "", nullptr) &&
+          rules.initialize(zero, "ZERO_FAVOR", favor, "0.5", "", "", nullptr),
+          "stock owner rows initialize through shared effect registrations");
+    for (const auto* row : {&palace, &pagoda, &ministry})
+        check(GameEffectAnalyzer::SupportsBuildingModifier(*row) &&
+              !GameEffectAnalyzer::SupportsDistrictModifier(*row), "owner building preflight");
+    for (const auto* row : {&cothon, &suguba, &acropolis})
+        check(GameEffectAnalyzer::SupportsDistrictModifier(*row) &&
+              !GameEffectAnalyzer::SupportsBuildingModifier(*row), "owner district preflight");
+
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 5;
+    analysis.ExpectedBonusValue = 7;
+    const auto apply = [&](const ModifierAnalyzer& row) {
+        return row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes);
+    };
+    for (const auto* row : {&palace, &cothon, &suguba, &acropolis}) {
+        check(!row->EffectAnalyzer->InitializeData({{"Amount", "0.5"}}) &&
+              !row->EffectAnalyzer->Analyze(analysis, nullptr, changes), "whole amount and analysis data required");
+    }
+    check(!pagoda.EffectAnalyzer->Analyze(analysis, nullptr, changes) && apply(palace) && apply(pagoda) &&
+          apply(suguba) && !apply(cothon) && analysis.ExpectedBonusValue == 7 &&
+          apply(acropolis) && analysis.ExpectedBonusValue == 22,
+          "domain needs a city, influence alone scores without a player at the fallback threshold");
+
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    influence.points_threshold = 42;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    analysis.Player = &owner;
+    analysis.City = &f.record;
+    check(ValueManager::ModifierValue(analysis, purchases, changes).raw == invalid_value,
+          "missing treasury inputs invalidate the modifier forecast");
+    f.roster.manager.upkeep = &upkeep;
+    const auto score = [&](const ModifierAnalyzer& row) {
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, row, changes), row.ModifierId.c_str());
+        return analysis.ExpectedBonusValue;
+    };
+    check(score(pagoda) == 6 && score(ministry) == 18 && !score(zero) && score(acropolis) == 21,
+          "minor values recurring favor and a one-time token at the live threshold");
+    analysis.TimeHorizon = 1;
+    check(!score(pagoda) && score(acropolis) == 21, "favor streams cancel at equal endpoints");
+    f.record.yields.emplace(f.rates);
+    auto& rates = *f.record.yields;
+    rates.locked = true;
+    rates.cache = {0, 5 * 256, 0, 0, 0, 0};
+    check(!score(cothon) && score(naval) == -3,
+          "stock Domain misses UnitDomain and a signed odd production score shifts down");
+    rates.cache[1] = 5 * 256 + 128;
+    auto& priorities = city.strategy.GetYieldPriorityBoosts();
+    priorities.resize(6);
+    priorities[1].raw = 128;
+    analysis.TimeHorizon = 5;
+    check(score(naval) == -17, "full fractional city production is weighted before discount and halving");
+    units.treasury.SetGoldBalance(7 * 256);
+    upkeep.gold.beliefs_q8 = 3 * 256;
+    check(ValueManager::ModifierValue(analysis, purchases, changes).raw == 47 * 256,
+          "quarter balance and four turns of quarter income use whole Amount");
+    analysis.TimeHorizon = 1;
+    check(score(suguba) == 25, "combine fractional principal and one payment before conversion");
+
+    rules.defs.append(GetBuildingDefinitions()).SetOuterDefenseHitPoints(100);
+    f.record.buildings.entries[0].location = f.local.center;
+    GameCore::District::Combat combat{200};
+    city.cityCenter.defenses = &combat;
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, units.movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Movement::Occupants{}; };
+    CityRangeAttack::DistrictStrength strength{f.grants, placement};
+    f.ai().manager().district_strength = &strength;
+    units.max_melee = 10;
+    units.max_ranged = 17;
+    check(!score(palace), "positive ranged attack with zero defense");
+    units.max_melee = 11;
+    check(score(palace) == 3, "live positive attack and defense grant the flat Palace amount");
+    combat.outer_damage = 100;
+    check(!score(palace) && !changes.size() && !f.gameplay.calls,
+          "destroyed walls suppress defense valuation without map or gameplay RNG changes");
+}
+
 void cityYieldModifiers() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -11943,6 +12134,8 @@ int main(int argc, char** argv) {
     policyBuildingProduction();
     policyBuildingYields();
     tradeInfluenceValues();
+    minorTraitEffects();
+    cityOwnerEffects();
     cityYieldModifiers();
     districtYieldModifiers();
     powerPlotValuation();

@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityInnerDefenseEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class InnerDefenseData;
-    // XP2 declaration 0x20c1590
+    struct InnerDefenseData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c1680
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityInnerDefenseEffect::InnerDefenseData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddd90
+struct AdjustCityInnerDefenseEffect::InnerDefenseData : public GameEffectAnalysis::AnalysisData {
     InnerDefenseData();
-    // XP2 declaration 0x20e1050
-    virtual ~InnerDefenseData();
-private:
+    ~InnerDefenseData() override;
     int m_amount;  // 0x8
 };
 

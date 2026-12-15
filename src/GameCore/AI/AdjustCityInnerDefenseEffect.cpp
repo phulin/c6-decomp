@@ -1,76 +1,23 @@
 #include "GameCore/AI/AdjustCityInnerDefenseEffect.hpp"
 
+#include "GameCore/AI/CityBuild.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "Simulation/YieldAnalysis.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20c1590
-GameCore::AI::GameEffectAnalysis::AnalysisData * AdjustCityInnerDefenseEffect::InitializeData(const GameEffects::ArgumentList & arguments) const {
-    /* XP2 assembly
-    0x20c1590: push   rbp
-    0x20c1591: push   rbx
-    0x20c1592: sub    rsp,0x58
-    0x20c1596: xorps  xmm0,xmm0
-    0x20c1599: movaps XMMWORD PTR [rsp+0x10],xmm0
-    0x20c159e: lea    rdi,[rsp+0x38]
-    0x20c15a3: lea    rdx,[rsp+0x10]
-    0x20c15a8: call   1f46870 <GameEffects::ArgumentProcessor::ArgumentProcessor(std::__1::vector<GameEffects::ArgumentDefinition, GameEffects::Memory::Allocator<GameEffects::ArgumentDefinition> > const&, std::__1::shared_ptr<GameEffects::IModifierObject> const&)@plt>
-    0x20c15ad: lea    rdi,[rsp+0x10]
-    0x20c15b2: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x20c15b7: lea    rsi,[rip+0xdd75f8]        # 2e98bb6 <typeinfo name for GameEffects::Requirements::UnitPlotHasNationalPark::Test()::$_588+0x3486>
-    0x20c15be: lea    rdi,[rsp+0x28]
-    0x20c15c3: call   1f1d2f0 <eastl::basic_string_view<char>::basic_string_view(char const*)@plt>
-    0x20c15c8: lea    rdi,[rsp+0x8]
-    0x20c15cd: xor    esi,esi
-    0x20c15cf: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20c15d4: mov    rdx,QWORD PTR [rsp+0x28]
-    0x20c15d9: mov    rcx,QWORD PTR [rsp+0x30]
-    0x20c15de: lea    rdi,[rsp+0x10]
-    0x20c15e3: lea    rsi,[rsp+0x38]
-    0x20c15e8: lea    r8,[rsp+0x8]
-    0x20c15ed: call   1ebcf80 <GameEffects::ArgumentProcessor::GetNumericValue(eastl::basic_string_view<char>, FixedPointT<8u> const&) const@plt>
-    0x20c15f2: lea    rdi,[rsp+0x10]
-    0x20c15f7: call   1edd680 <FixedPointT<8u>::AsInt() const@plt>
-    0x20c15fc: mov    ebp,eax
-    0x20c15fe: test   ebp,ebp
-    0x20c1600: je     20c1638
-    0x20c1602: call   1e316e0 <Platform::GetMemBlockType()@plt>
-    0x20c1607: lea    rdx,[rip+0xd497da]        # 2e0ade8 <typeinfo name for GameCore::AI::GameCollectionAnalysis+0x48>
-    0x20c160e: mov    edi,0x10
-    0x20c1613: mov    ecx,0x5cb
-    0x20c1618: mov    r8d,0x33
-    0x20c161e: xor    r9d,r9d
-    0x20c1621: mov    esi,eax
-    0x20c1623: call   1faf3a0 <operator new(unsigned long, int, char const*, int, int, int)@plt>
-    0x20c1628: mov    rbx,rax
-    0x20c162b: mov    rdi,rbx
-    0x20c162e: call   1ea3130 <GameCore::AI::AdjustCityInnerDefenseEffect::InnerDefenseData::InnerDefenseData()@plt>
-    0x20c1633: mov    DWORD PTR [rbx+0x8],ebp
-    0x20c1636: jmp    20c163a
-    0x20c1638: xor    ebx,ebx
-    0x20c163a: lea    rdi,[rsp+0x38]
-    0x20c163f: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20c1644: mov    rax,rbx
-    0x20c1647: add    rsp,0x58
-    0x20c164b: pop    rbx
-    0x20c164c: pop    rbp
-    0x20c164d: ret
-    0x20c164e: jmp    20c1667
-    0x20c1650: mov    rbx,rax
-    0x20c1653: lea    rdi,[rsp+0x10]
-    0x20c1658: call   1e88af0 <std::__1::shared_ptr<GameEffects::IModifierObject>::~shared_ptr()@plt>
-    0x20c165d: mov    rdi,rbx
-    0x20c1660: call   1f76d40 <_Unwind_Resume@plt>
-    0x20c1665: jmp    20c1667
-    0x20c1667: mov    rbx,rax
-    0x20c166a: lea    rdi,[rsp+0x38]
-    0x20c166f: call   1f66630 <GameEffects::ArgumentProcessor::~ArgumentProcessor()@plt>
-    0x20c1674: mov    rdi,rbx
-    0x20c1677: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x20c1590);
+// Linux XP2 RVA 0x20c1590
+GameEffectAnalysis::AnalysisData* AdjustCityInnerDefenseEffect::InitializeData(
+    const GameEffects::ArgumentList& arguments) const {
+    return Simulation::YieldAnalysis::InitializeAmount(arguments, &InnerDefenseData::m_amount);
 }
 
-// XP2 pending 0x20c1680
-bool AdjustCityInnerDefenseEffect::Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const {
+// Linux XP2 RVA 0x20c1680
+bool AdjustCityInnerDefenseEffect::Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges&) const {
     /* XP2 assembly
     0x20c1680: push   rbp
     0x20c1681: push   r15
@@ -125,35 +72,42 @@ bool AdjustCityInnerDefenseEffect::Analyze(GameCore::AI::GameModifierAnalysis & 
     0x20c171b: pop    rbp
     0x20c171c: ret
     */
-    xp2::unimplemented(0x20c1680);
+    const auto* data = static_cast<const InnerDefenseData*>(baseData);
+    if (!data) return false;
+    if (!analysis.City) return true;
+    auto* ai = analysis.City->m_pCityBuildAI;
+    const auto* center = analysis.City->GetDistrict();
+    if (!ai || ai->GetCity() != analysis.City || !center || !center->defenses) return false;
+
+    auto& city = *ai->GetCity();
+    const int owner = city.GetOwner();
+    const auto& units = ai->manager().roster.player.world.cities.grants;
+    if (units.game.IsFreeCities(owner)) return false;
+    const auto& player = units.players.at(owner);
+    const auto* parameters = Context::Globals::GetParameters();
+    const int minimum = parameters ? parameters->COMBAT_MINIMUM_CITY_STRIKE_STRENGTH() : 0;
+    Simulation::CityDefenses defenses;
+    defenses.max_ranged_strength_trained = player.statistics
+        ? player.statistics->GetMaxRangedStrengthTrained(minimum) : std::max(player.max_ranged, minimum);
+    std::vector<std::optional<int>> hitPoints;
+    for (const auto& building : Definitions::GetBuildingDefinitions())
+        hitPoints.push_back(building->GetOuterDefenseHitPoints());
+    defenses.building_hit_points = hitPoints;
+
+    const auto* strength = ai->manager().district_strength;
+    const Simulation::CityRangeAttack::District district{{owner, center->id}, city.GetLocation(), city,
+        *center->defenses, defenses, {}, center->IsComplete(), center->IsPillaged(), nullptr, strength};
+    if (district.Strength() <= 0) return true;
+    if (!strength) return false;
+    if (FixedPoint::FromRaw(district.GetDefenseStrength(false)).AsInt() > 0)
+        Simulation::YieldAnalysis::Accumulate(analysis, data->m_amount);
+    return true;
 }
 
-// XP2 pending 0x20ddd90
-AdjustCityInnerDefenseEffect::InnerDefenseData::InnerDefenseData() {
-    /* XP2 assembly
-    0x20ddd90: push   rbx
-    0x20ddd91: mov    rbx,rdi
-    0x20ddd94: call   1e100b0 <GameCore::AI::GameEffectAnalysis::AnalysisData::AnalysisData()@plt>
-    0x20ddd99: mov    rax,QWORD PTR [rip+0x1a3dd90]        # 3b1bb30 <vtable for GameCore::AI::AdjustCityInnerDefenseEffect::InnerDefenseData+0x10a568>
-    0x20ddda0: add    rax,0x10
-    0x20ddda4: mov    QWORD PTR [rbx],rax
-    0x20ddda7: pop    rbx
-    0x20ddda8: ret
-    */
-    xp2::unimplemented(0x20ddd90);
-}
+// Linux XP2 RVA 0x20ddd90
+AdjustCityInnerDefenseEffect::InnerDefenseData::InnerDefenseData() = default;
 
-// XP2 pending 0x20e1050
-AdjustCityInnerDefenseEffect::InnerDefenseData::~InnerDefenseData() {
-    /* XP2 assembly
-    0x20e1050: push   rbx
-    0x20e1051: mov    rbx,rdi
-    0x20e1054: call   1e40870 <GameCore::AI::GameEffectAnalysis::AnalysisData::~AnalysisData()@plt>
-    0x20e1059: mov    rdi,rbx
-    0x20e105c: pop    rbx
-    0x20e105d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x20e1050);
-}
+// Linux XP2 RVA 0x20e1050
+AdjustCityInnerDefenseEffect::InnerDefenseData::~InnerDefenseData() = default;
 
 } // namespace GameCore::AI

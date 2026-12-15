@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustDiplomaticFavorPerTurnEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class FavorPerTurnData;
-    // XP2 declaration 0x20c7670
+    struct FavorPerTurnData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c7760
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustDiplomaticFavorPerTurnEffect::FavorPerTurnData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20de910
+struct AdjustDiplomaticFavorPerTurnEffect::FavorPerTurnData : public GameEffectAnalysis::AnalysisData {
     FavorPerTurnData();
-    // XP2 declaration 0x20e15b0
-    virtual ~FavorPerTurnData();
-private:
+    ~FavorPerTurnData() override;
     int m_amount;  // 0x8
 };
 

@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustCityUnitProductionEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class CityUnitsData;
-    // XP2 declaration 0x20bf380
+    struct CityUnitsData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20bf540
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityUnitProductionEffect::CityUnitsData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20ddaf0
+struct AdjustCityUnitProductionEffect::CityUnitsData : public GameEffectAnalysis::AnalysisData {
     CityUnitsData();
-    // XP2 declaration 0x20e0df0
-    virtual ~CityUnitsData();
-private:
+    ~CityUnitsData() override;
     GameCore::FixedPoint m_amount;  // 0x8
     GameCore::EraTypes m_startEra;  // 0xc
     GameCore::EraTypes m_endEra;  // 0x10
