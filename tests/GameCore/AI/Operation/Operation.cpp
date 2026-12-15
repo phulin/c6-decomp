@@ -63,6 +63,7 @@ struct BarbarianKnowledgeTest {
 } // namespace GameCore::AI
 
 namespace Simulation::Test {
+GameCore::PlayerTypes TradeOwner(const GameCore::AI::TradeKnowledge&);
 void CheckTradeKnowledge(GameCore::Definition::Repository&, const Initialization::Initializer&);
 void CheckLiveTrade(ConstructionFixture&, GameCore::AI::Targets&, DistrictConstruction::World&,
                     const CityRangeAttack::DistrictStrength&);
@@ -1389,7 +1390,76 @@ void OpeningKnowledge() {
     signals.turn_activate.Emit(4, true);
     check(army.Units(1, rows) == 2 && !rows[0].TurnsSinceObservation &&
           rows[1].TurnsSinceObservation == 1 && !rows[1].KnownDamage && !world.gameplay.GetCallCount());
+    // Direct observations arrive even after the owner's turn and outside current sight.
+    auto& events = game.GetSignals();
+    auto& live = targets.EditKnowledgeBase();
+    const auto seed = world.gameplay.GetSeed();
+    second.military_formation = 1;
+    signals.unit_created_in_city.Emit(&second, world.city.GetID());
+    check(army.Units(1, rows) == 2 && rows[1].UnitId == second.GetID() &&
+          rows[1].KnownDamage == 17 && !rows[1].TurnsSinceObservation &&
+          int(rows[1].MilitaryFormation) == 1);
+    hidden.health.damage = 31;
+    signals.unit_damaged_by.Emit(&hidden);
+    const auto& opponent = knowledge.GetArmyKnowledge(Enemy{1});
+    check(opponent.Units(1, rows) == 1 && rows[0].KnownDamage == 31);
+    events.player_introduced.Emit(nullptr, 0);
+    live.IntroducePlayer(Enemy{-1});
+    check(opponent[1] == 1);
+    events.player_introduced.Emit(&game.players[1], 1);
+    check(opponent.size() == 2 && !opponent[1] && army[1] == 2);
+    signals.unit_damaged_by.Emit(&hidden);
+
+    using Simulation::Test::TradeOwner;
+    events.players_met.Emit(1, 1);
+    check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{0});
+    game.player_to_index[1] = 64;
+    events.players_met.Emit(0, 1);
+    check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{0});
+    game.player_to_index[1] = 3;
+    events.players_met.Emit(1, 0);
+    check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{1} &&
+          &knowledge.GetPlayerKnowledge(Enemy{1}) == &live.m_playerKnowledge[3]);
+    live.InitializePlayer(Enemy{0});
+    events.players_met.Emit(0, 1);
+    check(TradeOwner(knowledge.GetTradeKnowledge()) == Enemy{1});
+    game.player_to_index[1] = 1;
+
+    GameCore::Player::Districts districts{};
+    player.districts = &districts;
+    auto& owned = world.city.EditDistricts();
+    owned.Initialize(world.city, world.cities);
+    const auto plot = world.map.GetPlotIndex(east);
+    Simulation::PlotYield::DistrictState state{0, true};
+    Simulation::DistrictWork district{state, plot};
+    district.id = 0x10004;
+    district.SetCity(world.city);
+    districts.districts.emplace(district.id, &district);
+    owned.ids = {0x10005, district.id};
+    const auto remember = [&](int owner, unsigned id) {
+        live.m_knownCities.emplace_back().m_id = GameCore::Player::CityID{Enemy{owner}, id};
+    };
+    remember(1, 17);
+    remember(0, world.city.GetID());
+    remember(1, world.city.GetID());
+    remember(0, 81);
+    view.SetGroupRevealed(Simulation::Visibility::combined, plot, false);
+    events.city_destroyed.Emit(&world.city);
+    check(knowledge.NumKnownCities() == 4);
+    view.SetGroupRevealed(Simulation::Visibility::combined, plot, true);
+    events.city_destroyed.Emit(&world.city);
+    events.city_destroyed.Emit(&world.city);
+    check(knowledge.NumKnownCities() == 3 && knowledge.GetKnownCity(1u).GetOwner() == Enemy{1} &&
+          knowledge.GetKnownCity(1u).GetId().GetID() == world.city.GetID());
+    events.player_destroyed.Emit(1);
+    check(knowledge.NumKnownCities() == 1 && knowledge.GetKnownCity(0u).GetId().GetID() == 81 &&
+          !opponent[1] && opponent.size() == 2 && army[1] == 2);
+    owned.ids.clear();
+    player.districts = nullptr;
     targets.Uninitialize();
+    check(events.city_destroyed.Empty() && events.player_destroyed.Empty() && events.players_met.Empty() &&
+          events.player_introduced.Empty() && signals.unit_created_in_city.Empty() &&
+          signals.unit_damaged_by.Empty() && world.gameplay.GetSeed() == seed && !world.gameplay.GetCallCount());
     player.external_targets = nullptr;
     contextGame.map_instance = nullptr;
 }

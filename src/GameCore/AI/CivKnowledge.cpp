@@ -797,54 +797,12 @@ void CivKnowledge::GenerateCalculatedValues() {
     }
 }
 
-// XP2 pending 0x2000fb0
+// Linux XP2 RVA 0x2000fb0
 void CivKnowledge::DestroyCity(const GameCore::Player::ComponentID & id) {
-    /* XP2 assembly
-    0x2000fb0: push   r15
-    0x2000fb2: push   r14
-    0x2000fb4: push   r12
-    0x2000fb6: push   rbx
-    0x2000fb7: push   rax
-    0x2000fb8: mov    r12,rsi
-    0x2000fbb: mov    r14,rdi
-    0x2000fbe: call   1e11a10 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x2000fc3: mov    rbx,rax
-    0x2000fc6: mov    rdi,r14
-    0x2000fc9: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2000fce: mov    r15,rax
-    0x2000fd1: mov    QWORD PTR [rsp],r12
-    0x2000fd5: cmp    rbx,r15
-    0x2000fd8: je     2000ffb
-    0x2000fda: mov    r12,rsp
-    0x2000fdd: nop    DWORD PTR [rax]
-    0x2000fe0: mov    rdi,r12
-    0x2000fe3: mov    rsi,rbx
-    0x2000fe6: call   20023e0 <GameCore::AI::CivKnowledge::DestroyCity(GameCore::Player::ComponentID const&)::$_3::operator()(GameCore::AI::CityKnowledge const&) const>
-    0x2000feb: test   al,al
-    0x2000fed: jne    2000ffb
-    0x2000fef: add    rbx,0xe0
-    0x2000ff6: cmp    r15,rbx
-    0x2000ff9: jne    2000fe0
-    0x2000ffb: mov    rdi,r14
-    0x2000ffe: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x2001003: cmp    rbx,rax
-    0x2001006: je     200101e
-    0x2001008: mov    rdi,r14
-    0x200100b: mov    rsi,rbx
-    0x200100e: add    rsp,0x8
-    0x2001012: pop    rbx
-    0x2001013: pop    r12
-    0x2001015: pop    r14
-    0x2001017: pop    r15
-    0x2001019: jmp    1ea8780 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::AI::CityKnowledge*)@plt>
-    0x200101e: add    rsp,0x8
-    0x2001022: pop    rbx
-    0x2001023: pop    r12
-    0x2001025: pop    r14
-    0x2001027: pop    r15
-    0x2001029: ret
-    */
-    xp2::unimplemented(0x2000fb0);
+    const auto it = std::find_if(m_knownCities.begin(), m_knownCities.end(), [&](const CityKnowledge& known) {
+        return known.m_id == id;
+    });
+    if (it != m_knownCities.end()) m_knownCities.erase(it);
 }
 
 // Linux XP2 RVA 0x2001030
@@ -898,60 +856,21 @@ void CivKnowledge::UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plo
     m_barbarians[m_barbarians.size() - 1].UpdateCamp(plot);
 }
 
-// XP2 pending 0x2001370
+// Linux XP2 RVA 0x2001370
 void CivKnowledge::IntroducePlayer(GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x2001370: push   rbx
-    0x2001371: cmp    esi,0xffffffff
-    0x2001374: je     2001396
-    0x2001376: movsxd rax,esi
-    0x2001379: lea    rax,[rax+rax*2]
-    0x200137d: lea    rbx,[rdi+rax*8]
-    0x2001381: add    rbx,0x18
-    0x2001385: mov    rdi,rbx
-    0x2001388: call   1f0f860 <GameCore::AI::ArmyKnowledge::Initialize()@plt>
-    0x200138d: mov    rdi,rbx
-    0x2001390: pop    rbx
-    0x2001391: jmp    1f778a0 <GameCore::AI::ArmyKnowledge::Reset()@plt>
-    0x2001396: pop    rbx
-    0x2001397: ret
-    */
-    xp2::unimplemented(0x2001370);
+    if (player == PlayerTypes{-1}) return;
+    auto& army = m_playerArmies.at(int(player));
+    army.Initialize();
+    army.Reset();
 }
 
-// XP2 pending 0x20013a0
+// Linux XP2 RVA 0x20013a0
 void CivKnowledge::RemovePlayer(GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x20013a0: push   r15
-    0x20013a2: push   r14
-    0x20013a4: push   rbx
-    0x20013a5: mov    rbx,rdi
-    0x20013a8: movsxd r14,esi
-    0x20013ab: lea    rax,[r14+r14*2]
-    0x20013af: lea    rdi,[rbx+rax*8]
-    0x20013b3: add    rdi,0x18
-    0x20013b7: call   1f778a0 <GameCore::AI::ArmyKnowledge::Reset()@plt>
-    0x20013bc: mov    rdi,rbx
-    0x20013bf: call   1e11a10 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x20013c4: mov    r15,rax
-    0x20013c7: mov    rdi,rbx
-    0x20013ca: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20013cf: mov    rdi,r15
-    0x20013d2: mov    rsi,rax
-    0x20013d5: mov    edx,r14d
-    0x20013d8: call   2001400 <GameCore::AI::CityKnowledge* std::__1::remove_if<GameCore::AI::CityKnowledge*, GameCore::AI::CivKnowledge::RemovePlayer(GameCore::PlayerTypes)::$_7>(GameCore::AI::CityKnowledge*, GameCore::AI::CityKnowledge*, GameCore::AI::CivKnowledge::RemovePlayer(GameCore::PlayerTypes)::$_7)>
-    0x20013dd: mov    r14,rax
-    0x20013e0: mov    rdi,rbx
-    0x20013e3: call   1f06ef0 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20013e8: mov    rdi,rbx
-    0x20013eb: mov    rsi,r14
-    0x20013ee: mov    rdx,rax
-    0x20013f1: pop    rbx
-    0x20013f2: pop    r14
-    0x20013f4: pop    r15
-    0x20013f6: jmp    1f40840 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::erase(GameCore::AI::CityKnowledge*, GameCore::AI::CityKnowledge*)@plt>
-    */
-    xp2::unimplemented(0x20013a0);
+    m_playerArmies.at(int(player)).Reset();
+    const auto last = std::remove_if(m_knownCities.begin(), m_knownCities.end(), [player](const CityKnowledge& city) {
+        return city.GetOwner() == player;
+    });
+    while (m_knownCities.end() != last) m_knownCities.erase(m_knownCities.end() - 1);
 }
 
 // Linux XP2 RVA 0x2001490
@@ -1344,49 +1263,12 @@ void CivKnowledge::UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore:
     xp2::unimplemented(0x2001f20);
 }
 
-// XP2 pending 0x2001fb0
+// Linux XP2 RVA 0x2001fb0
 void CivKnowledge::InitializePlayer(GameCore::PlayerTypes player) {
-    /* XP2 assembly
-    0x2001fb0: push   rbp
-    0x2001fb1: push   r15
-    0x2001fb3: push   r14
-    0x2001fb5: push   rbx
-    0x2001fb6: push   rax
-    0x2001fb7: mov    r14d,esi
-    0x2001fba: mov    r15,rdi
-    0x2001fbd: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x2001fc2: mov    rdi,rax
-    0x2001fc5: call   1f71270 <GameCore::Player::Manager::GetPlayerToIndex() const@plt>
-    0x2001fca: movsxd rcx,r14d
-    0x2001fcd: movsxd rbp,DWORD PTR [rax+rcx*4]
-    0x2001fd1: lea    rbx,[r15+0x650]
-    0x2001fd8: mov    rdi,rbx
-    0x2001fdb: call   1f3cd40 <Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x2001fe0: cmp    ebp,eax
-    0x2001fe2: jge    2002016
-    0x2001fe4: mov    rdi,rbx
-    0x2001fe7: mov    rsi,rbp
-    0x2001fea: call   1fa9130 <Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x2001fef: mov    rdi,rax
-    0x2001ff2: mov    esi,r14d
-    0x2001ff5: call   1fa4d00 <GameCore::AI::PlayerKnowledge::Initialize(GameCore::PlayerTypes)@plt>
-    0x2001ffa: add    r15,0x680
-    0x2002001: mov    rdi,r15
-    0x2002004: mov    esi,r14d
-    0x2002007: add    rsp,0x8
-    0x200200b: pop    rbx
-    0x200200c: pop    r14
-    0x200200e: pop    r15
-    0x2002010: pop    rbp
-    0x2002011: jmp    1efb6c0 <GameCore::AI::TradeKnowledge::Initialize(GameCore::PlayerTypes)@plt>
-    0x2002016: add    rsp,0x8
-    0x200201a: pop    rbx
-    0x200201b: pop    r14
-    0x200201d: pop    r15
-    0x200201f: pop    rbp
-    0x2002020: ret
-    */
-    xp2::unimplemented(0x2001fb0);
+    const auto index = game->GetPlayerToIndex()[int(player)];
+    if (unsigned(index) >= m_playerKnowledge.size()) return;
+    m_playerKnowledge[index].Initialize(player);
+    m_tradeKnowledge.Initialize(player);
 }
 
 // Linux XP2 RVA 0x2002030

@@ -60,15 +60,12 @@ private:
     friend struct CivKnowledgeTest;
     void GenerateCalculatedValues();
 public:
-    // XP2 declaration 0x2000fb0
     void DestroyCity(const GameCore::Player::ComponentID & id);
     void UpdateCity(const GameCore::Player::ComponentID & id, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     void UpdateWonder(BuildingTypes wonder, const Simulation::PlotCoord& location, const Map::Improvement::Builder& builder);
     void UpdateUnit(GameCore::PlayerTypes owner, GameCore::UnitTypes unit, const GameCore::PlotCoord & location, unsigned int damage, GameCore::MilitaryFormationTypes formation, unsigned int unitId);
     void UpdateBarbarianCamp(const GameCore::Map::Plot::Instance & plot);
-    // XP2 declaration 0x2001370
     void IntroducePlayer(GameCore::PlayerTypes player);
-    // XP2 declaration 0x20013a0
     void RemovePlayer(GameCore::PlayerTypes player);
     bool IsAnyoneBuilding(GameCore::BuildingTypes building, bool onlyConsiderOthers) const;
     int GetNumKnownUnits(GameCore::PlayerTypes player, GameCore::UnitTypes unit) const;
@@ -86,7 +83,6 @@ public:
     void StartWar(GameCore::PlayerTypes opponent, GameCore::WarTypes warType, FixedPointT<8> goalScore);
     // XP2 declaration 0x2001f20
     void UnitKilledBy(const GameCore::Unit::Instance * unit, GameCore::PlayerTypes player);
-    // XP2 declaration 0x2001fb0
     void InitializePlayer(GameCore::PlayerTypes player);
     const GameCore::AI::PlayerKnowledge & GetPlayerKnowledge(GameCore::PlayerTypes player) const;
     // XP2 declaration 0x2002070

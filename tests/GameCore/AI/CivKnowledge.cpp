@@ -4,12 +4,8 @@
 // XP2 test 0x1ffd430 CivKnowledge::Read
 // XP2 test 0x1ffdbe0 CivKnowledge::toString
 // XP2 test 0x2000840 CivKnowledge::InitLogging
-// XP2 test 0x2000fb0 CivKnowledge::DestroyCity
-// XP2 test 0x2001370 CivKnowledge::IntroducePlayer
-// XP2 test 0x20013a0 CivKnowledge::RemovePlayer
 // XP2 test 0x2001890 CivKnowledge::GetFullArmyAt
 // XP2 test 0x2001b60 CivKnowledge::GetArmyStrength
 // XP2 test 0x2001f20 CivKnowledge::UnitKilledBy
-// XP2 test 0x2001fb0 CivKnowledge::InitializePlayer
 // XP2 test 0x2002070 CivKnowledge::LogCivKnowledge
 // XP2 test 0x21b0ed0 CivKnowledge::operator=

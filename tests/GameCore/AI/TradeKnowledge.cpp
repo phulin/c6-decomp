@@ -30,6 +30,7 @@ void CheckClearedTradeValue(const GameCore::AI::CityTradeInfo&);
 
 namespace GameCore::AI {
 struct TradeKnowledgeTest {
+    static PlayerTypes Owner(const TradeKnowledge& trade) { return trade.m_owner; }
     static void CheckTurn(TradeKnowledge& trade, const Simulation::Initialization::Initializer& game) {
         trade.Initialize(PlayerTypes{3});
         if (trade.m_owner != PlayerTypes{3}) throw std::runtime_error("trade initialization");
@@ -68,6 +69,10 @@ struct TradeKnowledgeTest {
 
 namespace Simulation::Test {
 void CheckCityTradeInfo(GameCore::AI::CityTradeInfo&, GameCore::Definition::Repository&);
+
+GameCore::PlayerTypes TradeOwner(const GameCore::AI::TradeKnowledge& trade) {
+    return GameCore::AI::TradeKnowledgeTest::Owner(trade);
+}
 
 void CheckTradeKnowledge(GameCore::Definition::Repository& repo, const Initialization::Initializer& game) {
     GameCore::AI::TradeKnowledge trade;

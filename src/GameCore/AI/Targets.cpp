@@ -29,7 +29,7 @@ namespace Simulation {
 // The initializer can replace both signal tables on reset. Keep their weak
 // disconnectors behind the native handles so either side can be torn down first.
 struct TargetSignals final : GameCore::Message::ISignal {
-    std::array<Requirements::Unsubscribe, 4> slots;
+    std::array<Requirements::Unsubscribe, 10> slots;
     GameCore::Message::Handle bind(std::size_t index, Requirements::Unsubscribe disconnect) {
         slots.at(index) = std::move(disconnect);
         return {index + 1, this};
@@ -63,6 +63,11 @@ Unit::Instance* findUnit(StartingGrants& grants, const Player::ComponentID& key)
 
 Simulation::Movement::Unit& movement(StartingGrants& grants, const Unit::Instance& unit) {
     return grants.players.at(unit.GetOwner()).movement.units.at(unit.GetID());
+}
+
+void observeUnit(CivKnowledge& knowledge, const Unit::Instance& unit) {
+    knowledge.UpdateUnit(PlayerTypes{unit.GetOwner()}, UnitTypes{unit.GetType()}, unit.GetLocation(),
+                         unit.health.damage, MilitaryFormationTypes{unit.military_formation}, unit.GetID());
 }
 
 bool visibleUnit(StartingGrants& grants, const Map::Player::Visibility::Instance& visibility, Unit::Instance& unit) {
@@ -601,11 +606,39 @@ void Targets::InitializeSignals() {
         if (unsigned(a) >= players.size() || unsigned(b) >= players.size()) return;
         WarStarted(&players.at(a), &players.at(b), WarTypes(type), joint);
     }));
+    auto introduced = signals->bind(4, game.player_introduced.Subscribe([this](const auto* other, int reason) {
+        PlayerIntroduced(other, PlayerIntroductionTypes(reason));
+    }));
+    auto destroyed = signals->bind(5, game.city_destroyed.Subscribe([this](const City::Instance* city) {
+        // The host publishes a read-only view of the city being removed.
+        CityDestroyed(const_cast<City::Instance*>(city));
+    }));
+    auto removed = signals->bind(6, game.player_destroyed.Subscribe([this](int id) {
+        EditKnowledgeBase().RemovePlayer(PlayerTypes{id});
+    }));
+    auto met = signals->bind(7, game.players_met.Subscribe([this](int a, int b) {
+        const auto& players = m_player->game->players;
+        if (unsigned(a) >= players.size() || unsigned(b) >= players.size()) return;
+        if (&players.at(a) == m_player) EditKnowledgeBase().InitializePlayer(PlayerTypes{players.at(b).GetID()});
+        else if (&players.at(b) == m_player) EditKnowledgeBase().InitializePlayer(PlayerTypes{players.at(a).GetID()});
+    }));
+    auto created = signals->bind(8, player.unit_created_in_city.Subscribe([this](auto* unit, unsigned id) {
+        UnitCreated(unit, id);
+    }));
+    auto damaged = signals->bind(9, player.unit_damaged_by.Subscribe([this](const auto* unit) {
+        observeUnit(EditKnowledgeBase(), *unit);
+    }));
     signals_ = std::move(signals);
     m_turnActivatedSignal = std::move(activate);
     m_turnDeactivatedSignal = std::move(deactivate);
     m_plotVisibilitySignal = std::move(revealed);
     m_warStartedSignal = std::move(war);
+    m_playerIntroducedSignal = std::move(introduced);
+    m_cityDestroyedSignal = std::move(destroyed);
+    m_playerDestroyedSignal = std::move(removed);
+    m_playerMetSignal = std::move(met);
+    m_unitCreatedSignal = std::move(created);
+    m_unitDamagedBySignal = std::move(damaged);
 }
 
 // Linux XP2 RVA 0x21a8570
@@ -1189,8 +1222,14 @@ void Targets::Uninitialize() {
     m_newWarStarted = false;
     m_turnActivatedSignal.Unsubscribe();
     m_turnDeactivatedSignal.Unsubscribe();
+    m_unitCreatedSignal.Unsubscribe();
+    m_unitDamagedBySignal.Unsubscribe();
     m_plotVisibilitySignal.Unsubscribe();
+    m_cityDestroyedSignal.Unsubscribe();
+    m_playerDestroyedSignal.Unsubscribe();
+    m_playerMetSignal.Unsubscribe();
     m_warStartedSignal.Unsubscribe();
+    m_playerIntroducedSignal.Unsubscribe();
     signals_.reset();
     // A simulator host can reuse this instance with a different map and player.
     m_mapVisibility.clear();
@@ -2919,8 +2958,7 @@ void Targets::UpdateKnowledgeBase(GameCore::AI::Control::ControlPriority, GameCo
                 // Record the live unit's full ID, even if the grid key is older.
                 auto* unit = findUnit(grants, key);
                 if (!unit || !visibleUnit(grants, visibility, *unit)) continue;
-                EditKnowledgeBase().UpdateUnit(PlayerTypes{unit->GetOwner()}, UnitTypes{unit->GetType()},
-                    unit->GetLocation(), unit->health.damage, MilitaryFormationTypes{unit->military_formation}, unit->GetID());
+                observeUnit(EditKnowledgeBase(), *unit);
             }
         }
         const int improvement = builder.yields.plots.at(i).GetImprovementType();
@@ -2975,72 +3013,17 @@ bool Targets::DoTurn(GameCore::AI::Control::ControlPriority) {
     return true;
 }
 
-// XP2 pending 0x21aaf90
+// Linux XP2 RVA 0x21aaf90
 void Targets::CityDestroyed(GameCore::City::Instance * city) {
-    /* XP2 assembly
-    0x21aaf90: push   r15
-    0x21aaf92: push   r14
-    0x21aaf94: push   r13
-    0x21aaf96: push   r12
-    0x21aaf98: push   rbx
-    0x21aaf99: sub    rsp,0x10
-    0x21aaf9d: mov    r12,rsi
-    0x21aafa0: mov    r14,rdi
-    0x21aafa3: mov    rdi,QWORD PTR [r14+0xa0]
-    0x21aafaa: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21aafaf: mov    edi,eax
-    0x21aafb1: call   1e0fe80 <GameCore::Context::Globals::GetPlayerVisibility(GameCore::PlayerTypes)@plt>
-    0x21aafb6: mov    r15,rax
-    0x21aafb9: mov    rdi,r12
-    0x21aafbc: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x21aafc1: mov    r13,rax
-    0x21aafc4: mov    rdi,r13
-    0x21aafc7: call   1eb71e0 <GameCore::City::Districts::begin() const@plt>
-    0x21aafcc: mov    rbx,rax
-    0x21aafcf: mov    rdi,r13
-    0x21aafd2: call   1e63320 <GameCore::City::Districts::end() const@plt>
-    0x21aafd7: mov    r13,rax
-    0x21aafda: cmp    rbx,r13
-    0x21aafdd: je     21ab046
-    0x21aafdf: nop
-    0x21aafe0: mov    rdi,r12
-    0x21aafe3: call   1ed2630 <GameCore::City::Instance::GetDistricts() const@plt>
-    0x21aafe8: mov    esi,DWORD PTR [rbx]
-    0x21aafea: mov    rdi,rax
-    0x21aafed: call   1f5a360 <GameCore::City::Districts::Find(unsigned int) const@plt>
-    0x21aaff2: test   rax,rax
-    0x21aaff5: je     21ab00e
-    0x21aaff7: mov    rdi,rax
-    0x21aaffa: call   1f9b530 <GameCore::District::Instance::GetLocation() const@plt>
-    0x21aafff: mov    rdi,r15
-    0x21ab002: mov    rsi,rax
-    0x21ab005: call   1ee5be0 <GameCore::Map::Player::Visibility::Instance::IsRevealed(GameCore::PlotCoord const&) const@plt>
-    0x21ab00a: test   al,al
-    0x21ab00c: jne    21ab019
-    0x21ab00e: add    rbx,0x4
-    0x21ab012: cmp    r13,rbx
-    0x21ab015: jne    21aafe0
-    0x21ab017: jmp    21ab046
-    0x21ab019: add    r14,0x270
-    0x21ab020: mov    rdi,r14
-    0x21ab023: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab028: mov    rbx,rax
-    0x21ab02b: lea    r14,[rsp+0x8]
-    0x21ab030: mov    rdi,r14
-    0x21ab033: mov    rsi,r12
-    0x21ab036: call   1fb23b0 <GameCore::City::IInstance::GetComponentID() const@plt>
-    0x21ab03b: mov    rdi,rbx
-    0x21ab03e: mov    rsi,r14
-    0x21ab041: call   1ea8640 <GameCore::AI::CivKnowledge::DestroyCity(GameCore::Player::ComponentID const&)@plt>
-    0x21ab046: add    rsp,0x10
-    0x21ab04a: pop    rbx
-    0x21ab04b: pop    r12
-    0x21ab04d: pop    r13
-    0x21ab04f: pop    r14
-    0x21ab051: pop    r15
-    0x21ab053: ret
-    */
-    xp2::unimplemented(0x21aaf90);
+    const auto& visibility = m_player->GetVisibility(*m_player->game->visibility);
+    const auto& districts = city->GetDistricts();
+    for (auto id : districts) {
+        const auto* district = districts.Find(id);
+        if (district && visibility.IsRevealed(district->GetLocation(*m_player->game->map))) {
+            EditKnowledgeBase().DestroyCity(city->GetComponentID());
+            return;
+        }
+    }
 }
 
 // XP2 pending 0x21ab060
@@ -3387,55 +3370,9 @@ void Targets::UnitKilled(const GameCore::Combat::Results & results) {
     xp2::unimplemented(0x21ab1a0);
 }
 
-// XP2 pending 0x21ab510
-void Targets::UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId) {
-    /* XP2 assembly
-    0x21ab510: push   rbp
-    0x21ab511: push   r15
-    0x21ab513: push   r14
-    0x21ab515: push   r13
-    0x21ab517: push   r12
-    0x21ab519: push   rbx
-    0x21ab51a: sub    rsp,0x18
-    0x21ab51e: mov    rbx,rsi
-    0x21ab521: add    rdi,0x270
-    0x21ab528: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab52d: mov    QWORD PTR [rsp+0x10],rax
-    0x21ab532: mov    rdi,rbx
-    0x21ab535: call   1e41bc0 <GameCore::Unit::IInstance::GetOwner() const@plt>
-    0x21ab53a: mov    r15d,eax
-    0x21ab53d: mov    rdi,rbx
-    0x21ab540: call   1e0fc50 <GameCore::Unit::IInstance::GetType() const@plt>
-    0x21ab545: mov    r12d,eax
-    0x21ab548: mov    rdi,rbx
-    0x21ab54b: call   1e150a0 <GameCore::Unit::IInstance::GetLocation() const@plt>
-    0x21ab550: mov    r13,rax
-    0x21ab553: mov    rdi,rbx
-    0x21ab556: call   1ed2cd0 <GameCore::Unit::Instance::GetDamage() const@plt>
-    0x21ab55b: mov    ebp,eax
-    0x21ab55d: mov    rdi,rbx
-    0x21ab560: call   1f7c000 <GameCore::Unit::Instance::GetMilitaryFormation() const@plt>
-    0x21ab565: mov    r14d,eax
-    0x21ab568: mov    rdi,rbx
-    0x21ab56b: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x21ab570: mov    DWORD PTR [rsp],eax
-    0x21ab573: mov    rdi,QWORD PTR [rsp+0x10]
-    0x21ab578: mov    esi,r15d
-    0x21ab57b: mov    edx,r12d
-    0x21ab57e: mov    rcx,r13
-    0x21ab581: mov    r8d,ebp
-    0x21ab584: mov    r9d,r14d
-    0x21ab587: call   1e5d9c0 <GameCore::AI::CivKnowledge::UpdateUnit(GameCore::PlayerTypes, GameCore::UnitTypes, GameCore::PlotCoord const&, unsigned int, GameCore::MilitaryFormationTypes, unsigned int)@plt>
-    0x21ab58c: add    rsp,0x18
-    0x21ab590: pop    rbx
-    0x21ab591: pop    r12
-    0x21ab593: pop    r13
-    0x21ab595: pop    r14
-    0x21ab597: pop    r15
-    0x21ab599: pop    rbp
-    0x21ab59a: ret
-    */
-    xp2::unimplemented(0x21ab510);
+// Linux XP2 RVA 0x21ab510
+void Targets::UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType) {
+    observeUnit(EditKnowledgeBase(), *unit);
 }
 
 // Linux XP2 RVA 0x21ab5a0
@@ -3456,32 +3393,9 @@ void Targets::RevealedPlot(const GameCore::Unit::Instance * unit, const GameCore
     EditKnowledgeBase().UpdateCity(attributes.GetDistrict(), *sites_, *strength_);
 }
 
-// XP2 pending 0x21ab6b0
-void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason) {
-    /* XP2 assembly
-    0x21ab6b0: push   r14
-    0x21ab6b2: push   rbx
-    0x21ab6b3: push   rax
-    0x21ab6b4: mov    rbx,rsi
-    0x21ab6b7: test   rbx,rbx
-    0x21ab6ba: je     21ab6e4
-    0x21ab6bc: add    rdi,0x270
-    0x21ab6c3: call   1f30930 <FAutoVariable<GameCore::AI::CivKnowledge, GameCore::AI::Targets>::edit()@plt>
-    0x21ab6c8: mov    r14,rax
-    0x21ab6cb: mov    rdi,rbx
-    0x21ab6ce: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21ab6d3: mov    rdi,r14
-    0x21ab6d6: mov    esi,eax
-    0x21ab6d8: add    rsp,0x8
-    0x21ab6dc: pop    rbx
-    0x21ab6dd: pop    r14
-    0x21ab6df: jmp    1faac30 <GameCore::AI::CivKnowledge::IntroducePlayer(GameCore::PlayerTypes)@plt>
-    0x21ab6e4: add    rsp,0x8
-    0x21ab6e8: pop    rbx
-    0x21ab6e9: pop    r14
-    0x21ab6eb: ret
-    */
-    xp2::unimplemented(0x21ab6b0);
+// Linux XP2 RVA 0x21ab6b0
+void Targets::PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
+    if (pkPlayer) EditKnowledgeBase().IntroducePlayer(PlayerTypes{pkPlayer->GetID()});
 }
 
 // Linux XP2 RVA 0x21ab6f0

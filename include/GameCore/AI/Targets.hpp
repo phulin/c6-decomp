@@ -68,17 +68,14 @@ public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation, GameCore::Player::Instance& player, Simulation::DistrictConstruction::World& sites, const Simulation::CityRangeAttack::DistrictStrength& strength);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
-    // XP2 declaration 0x21aaf90
     void CityDestroyed(GameCore::City::Instance * city);
     // XP2 declaration 0x21ab060
     void UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger);
     // XP2 declaration 0x21ab1a0
     void UnitKilled(const GameCore::Combat::Results & results);
-    // XP2 declaration 0x21ab510
     void UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId);
     void WarStarted(GameCore::Player::Instance * a, GameCore::Player::Instance * b, GameCore::WarTypes war, bool bIsJointWar);
     void RevealedPlot(const GameCore::Unit::Instance * unit, const GameCore::Map::Plot::Instance * plot);
-    // XP2 declaration 0x21ab6b0
     void PlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
 public:
     GameCore::AI::CivKnowledge & EditKnowledgeBase();
