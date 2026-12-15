@@ -231,6 +231,8 @@ struct Virtual : ScopedVirtualInstance<Virtual, Object> {
     virtual void PushMethods(lua_State*, int) { ++pushes; }
 };
 
+int registeredMethod(lua_State*) { return 0; }
+
 struct Global : StaticInstance<Global, Object> {
     using StaticInstance::BasicLuaMethod;
     using StaticInstance::pRegister;
@@ -238,8 +240,7 @@ struct Global : StaticInstance<Global, Object> {
     static Object* GetInstance(lua_State*, int) { return &object; }
     static const char* GetInstanceName() { return "Global"; }
     static void RegisterMembers(lua_State* L) {
-        lua_pushboolean(L, true);
-        lua_setfield(L, -2, "member");
+        RegisterMethod(L, registeredMethod, "member");
     }
 };
 
@@ -251,7 +252,10 @@ struct GlobalVirtual : StaticVirtualInstance<GlobalVirtual, Object> {
         ++registrations;
         ms_pkInitializer = std::make_unique<GlobalVirtual>();
     }
-    virtual void RegisterMembers(lua_State*) { ++calls; }
+    virtual void RegisterMembers(lua_State* L) {
+        ++calls;
+        RegisterMethod(L, registeredMethod, "virtualMember");
+    }
 };
 
 void conversion(lua_State* L) {
@@ -544,12 +548,19 @@ void registration(lua_State* L) {
     check(Global::GetStartingArgIndex() == 1, "global index");
     check(Global::pRegister(L) == 0 && Global::pRegister(L) == 0 && lua_rawequal(L, 1, 2),
           "global table reused");
+    Global::Register(L);
+    check(lua_gettop(L) == 2, "protected global stack");
     lua_getfield(L, 1, "member");
-    check(lua_toboolean(L, -1), "registered field");
+    check(lua_tocfunction(L, -1) == registeredMethod, "registered field");
     lua_settop(L, 0);
     check(GlobalVirtual::GetStartingArgIndex() == 1 && GlobalVirtual::pRegister(L) == 0 &&
           GlobalVirtual::pRegister(L) == 0 && lua_rawequal(L, 1, 2) &&
           GlobalVirtual::registrations == 1 && GlobalVirtual::calls == 2, "virtual registration");
+    GlobalVirtual::RegisterMethods(L);
+    check(lua_gettop(L) == 2 && GlobalVirtual::registrations == 1 &&
+          GlobalVirtual::calls == 3, "protected virtual registration");
+    lua_getfield(L, 1, "virtualMember");
+    check(lua_tocfunction(L, -1) == registeredMethod, "registered virtual field");
     lua_settop(L, 0);
 }
 } // namespace

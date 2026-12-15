@@ -2,8 +2,8 @@
 
 Run `python3 -B tools/lua_template_assembly.py` with the XP2 evidence cache.
 The same digest and membership checks run in `tools/inline_assembly.py`.
-The local index under `target/templates/lua` contains 966 addresses and
-340 assembly variants across 16 operations. Each address binds to one shared
+The local index under `target/templates/lua` contains 1,056 addresses and
+387 assembly variants across 20 operations. Each address binds to one shared
 definition through the two TSVs. The digest retains the DWARF declaration or
 namespace ELF signature, normalized instructions and address. Virtual push
 and registration variants retain separate initializer data references.
@@ -26,11 +26,15 @@ Use `--write` only after reviewing new variants.
   The wrapper references the methods through __index. A virtual initializer
   is shared across states for each specialization, while tables belong to
   the Lua state. The two shared type checks have ordinary RVA markers.
-* **49 static sites**. pRegister reuses the global and registers members
+* **139 static sites**. pRegister reuses the global and registers members
   on every call. The virtual form first ensures that the initializer exists.
   The argument index starts at one. The unused index passed to static
-  GetInstance is represented by one. The 90 protected calls and closure
-  registrations have separate [records](../../functions/lua_registration.tsv).
+  GetInstance is represented by one. The 31 Register and 14 RegisterMethods
+  sites pass their own pRegister and null context to CCallWithErrorHandling.
+  Each distinct GOT reference is retained in the digest. All 45 RegisterMethod
+  sites push a closure with zero upvalues and debug name `func`, then set
+  the caller's field on the table at -2. The [registration records](../../functions/lua_registration.tsv)
+  track the Lua 5.1 limits and checks for these 90 addresses.
 * **90 Args conversions**. Signed 32-bit narrowing precedes pushing integers
   into Lua. HashID converts through its existing integer operations. Q8
   conversion uses the existing float assignment arithmetic and scales by
