@@ -35,7 +35,13 @@ struct Fixture : Test::ConstructionFixture {
     GameCore::Game::DiplomaticRelations relations{3};
     Requirements::RelationQueries queries{relations, processor.turn, {}, {}};
     GameCore::Game::History::Manager history{eras, lookup, queries};
-    GameCore::Game::History::UnitCorpsFormedMomentDispatcher events{{history}};
+    GameCore::Game::History::UnitCreatedMomentDispatcher unitCreated{history};
+    GameCore::Game::History::UnitPromotedMomentDispatcher unitPromoted{history};
+    GameCore::Game::History::UnitArmyFormedMomentDispatcher armyFormed{history};
+    GameCore::Game::History::UnitCorpsFormedMomentDispatcher corpsFormed{history};
+    GameCore::Game::History::HeroCreated heroCreated{history};
+    GameCore::Game::History::HeroExpired heroExpired{history};
+    GameCore::Game::History::UnitTourismBombMomentDispatcher concert{history};
     const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
     GameCore::Game::Signals& signals = game.GetSignals();
     std::array<TrainingDefinition, 4> definitions{};
@@ -91,7 +97,6 @@ struct Fixture : Test::ConstructionFixture {
 void subscriptions() {
     Fixture f;
     auto& s = f.signals;
-    auto& d = f.events;
     const auto subscriptions = [&](bool empty) {
         check(s.unit_created.Empty() == empty && s.unit_promoted.Empty() == empty &&
               s.unit_army_formed.Empty() == empty && s.unit_corps_formed.Empty() == empty &&
@@ -99,9 +104,9 @@ void subscriptions() {
               s.unit_tourism_bomb.Empty() == empty, "dispatcher registration");
     };
     f.game.game_attached = false;
-    check(d.InitializeUnitCreated() && d.InitializeUnitPromoted() && d.spy == 3 &&
-          d.InitializeArmyFormed() && d.InitializeCorpsFormed() && d.InitializeHeroCreated() &&
-          d.InitializeHeroExpired() && d.InitializeConcert(), "detached initializes without listening");
+    check(f.unitCreated.Initialize() && f.unitPromoted.Initialize() && f.unitPromoted.spy == 3 &&
+          f.armyFormed.Initialize() && f.corpsFormed.Initialize() && f.heroCreated.Initialize() &&
+          f.heroExpired.Initialize() && f.concert.Initialize(), "detached initializes without listening");
     subscriptions(true);
     f.game.game_attached = true;
     VariantKeys keys;
@@ -110,13 +115,12 @@ void subscriptions() {
     f.history.Uninitialize();
     subscriptions(true);
     f.grants.types.pop_back();
-    check(d.InitializeUnitPromoted() && d.spy == -1, "missing spy row");
+    check(f.unitPromoted.Initialize() && f.unitPromoted.spy == -1, "missing spy row");
     f.verify();
 }
 
 void created() {
     Fixture f;
-    auto& d = f.events;
     f.define({0x69770679, 0x60c5d5f2, 0xdcff48fb, 0x1269d6e0, 0x08ac7f62, 0x34c90daf, 0x3f0506ae});
     const Id special[] = {11}, ordinary[] = {12};
     f.history.traits[0] = {special, ordinary};
@@ -125,27 +129,27 @@ void created() {
     f.definitions[0].trait = 11;
     f.definitions[0].strategic_resource = f.definitions[1].strategic_resource = 7;
     f.definitions[2].strategic_resource = 8;
-    check(d.InitializeUnitCreated(), "created subscribed");
+    check(f.unitCreated.Initialize(), "created subscribed");
     Unit unit{0, 0, 81};
     unit.operations.location = {3, 7};
-    d.OnUnitCreated(nullptr, nullptr);
+    f.unitCreated.OnSignal(nullptr, nullptr);
     f.game.game_attached = false;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     f.game.game_attached = true;
     f.game.players[0].scratch = true;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     f.game.players[0].scratch = false;
     unit.levied = true;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     unit.levied = false;
     unit.hero_class = 0;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     unit.hero_class = -1;
     unit.type = -1;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     f.expect({});
     unit.type = 0;
-    d.OnUnitCreated(&unit, &f.city);
+    f.unitCreated.OnSignal(&unit, &f.city);
     f.signals.unit_created.Emit(&unit, nullptr);
     f.expect({0x69770679, 0x60c5d5f2, 0x1269d6e0});
     using Fields = std::vector<std::pair<Hash, Id>>;
@@ -155,21 +159,21 @@ void created() {
           f.list[2].location == unit.GetLocation() && f.scores.GetPlayerCurrentScore(0) == 3,
           "independent trait, resource and domain branches in order");
     unit.owner = 1;
-    for (int i = 0; i < 2; ++i) d.OnUnitCreated(&unit, nullptr);
+    for (int i = 0; i < 2; ++i) f.unitCreated.OnSignal(&unit, nullptr);
     unit.type = 1;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     unit.owner = 0;
-    d.OnUnitCreated(&unit, nullptr);
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     f.expect({0x69770679, 0x60c5d5f2, 0x1269d6e0, 0x69770679, 0xdcff48fb, 0x08ac7f62,
               0x34c90daf, 0x3f0506ae});
     unit.owner = 2;
     unit.type = 0;
     f.grants.State(2).build_units[0] = 1;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     check(f.list.size() == 9 && f.list.back().type == 0x08ac7f62, "leader missing and replacement blocked");
     unit.type = 2;
-    d.OnUnitCreated(&unit, nullptr);
+    f.unitCreated.OnSignal(&unit, nullptr);
     check(f.list.size() == 10 && f.list.back().type == 0x60c5d5f2 &&
           f.list.back().GetExtraData(0x3bda8bb9) == 8, "new strategic resource even for land unit");
     f.verify();
@@ -190,8 +194,7 @@ void creation_order() {
 void promoted() {
     Fixture f;
     f.define({0x078c91b9, 0xdf3ac57b, 0x382c8608, 0xa91f8d0f});
-    auto& d = f.events;
-    check(d.InitializeUnitPromoted() && d.spy == 3, "spy lookup");
+    check(f.unitPromoted.Initialize() && f.unitPromoted.spy == 3, "spy lookup");
     GameCore::Game::History::Moment name;
     std::string copied = "Echo";
     name.SetUnitCitizenName(copied);
@@ -202,20 +205,20 @@ void promoted() {
     Unit unit{0, 2, 3};
     unit.operations.location = {4, 8};
     unit.veteran_name = "Echo";
-    d.OnUnitPromoted(nullptr, 5);
-    d.OnUnitPromoted(&unit, 4);
-    d.OnUnitPromoted(&unit, 6);
-    d.OnUnitPromoted(&unit, 5);
+    f.unitPromoted.OnUnitPromoted(nullptr, 5);
+    f.unitPromoted.OnUnitPromoted(&unit, 4);
+    f.unitPromoted.OnUnitPromoted(&unit, 6);
+    f.unitPromoted.OnUnitPromoted(&unit, 5);
     f.signals.unit_promoted.Emit(&unit, 5);
     unit.owner = 1;
-    d.OnUnitPromoted(&unit, 5);
+    f.unitPromoted.OnUnitPromoted(&unit, 5);
     unit.type = 3;
-    d.OnUnitPromoted(&unit, 5);
-    d.OnUnitPromoted(&unit, 4);
+    f.unitPromoted.OnUnitPromoted(&unit, 5);
+    f.unitPromoted.OnUnitPromoted(&unit, 4);
     const std::string names[] = {"Nova"};
     f.signals.citizen_names = names;
     unit.citizen_name = 0;
-    d.spy = -1;
+    f.unitPromoted.spy = -1;
     f.signals.unit_promoted.Emit(&unit, 4);
     unit.citizen_name = -1;
     unit.veteran_name.clear();
@@ -232,18 +235,17 @@ void formations() {
     Fixture f;
     f.define({0x88d28840, 0x5c0637b2, 0x73bd1a0c, 0x356a7e0e,
               0x789f7c18, 0x660e4c26, 0x21c8f156, 0xc533751e});
-    auto& d = f.events;
-    check(d.InitializeArmyFormed() && d.InitializeCorpsFormed(), "formation listeners");
-    d.OnArmyFormed(nullptr);
-    d.OnCorpsFormed(nullptr);
+    check(f.armyFormed.Initialize() && f.corpsFormed.Initialize(), "formation listeners");
+    f.armyFormed.OnSignal(nullptr);
+    f.corpsFormed.OnSignal(nullptr);
     Unit unit{0, 0, 7};
     unit.operations.location = {4, 1};
     for (Id type : {0, 1})
         for (Id player : {0, 0, 1, 1}) {
             unit.type = type;
             unit.owner = player;
-            d.OnArmyFormed(&unit);
-            d.OnCorpsFormed(&unit);
+            f.armyFormed.OnSignal(&unit);
+            f.corpsFormed.OnSignal(&unit);
         }
     f.expect({0x88d28840, 0x789f7c18, 0x5c0637b2, 0x660e4c26,
               0x73bd1a0c, 0x21c8f156, 0x356a7e0e, 0xc533751e});
@@ -282,22 +284,21 @@ struct HeroFixture : Fixture {
 
 void hero_events() {
     HeroFixture f;
-    auto& d = f.events;
-    check(d.InitializeHeroCreated() && d.InitializeHeroExpired(), "hero registration");
+    check(f.heroCreated.Initialize() && f.heroExpired.Initialize(), "hero registration");
     Unit unit{0, 0, 63};
     unit.operations.location = {7, 3};
-    d.OnHeroCreated(nullptr, 6);
-    d.OnHeroCreated(&unit, -1);
-    d.OnHeroExpired(nullptr, 6);
-    d.OnHeroExpired(&unit, 3);
+    f.heroCreated.OnSignal(nullptr, 6);
+    f.heroCreated.OnSignal(&unit, -1);
+    f.heroExpired.OnSignal(nullptr, 6);
+    f.heroExpired.OnSignal(&unit, 3);
     f.expect({});
-    d.OnHeroCreated(&unit, 6);
+    f.heroCreated.OnSignal(&unit, 6);
     f.signals.hero_created.Emit(&unit, 6);
     f.stats.constructed[2] = 1;
     unit.type = 1;
-    d.OnHeroCreated(&unit, 6);
-    d.OnHeroCreated(&unit, 6);
-    d.OnHeroExpired(&unit, 6);
+    f.heroCreated.OnSignal(&unit, 6);
+    f.heroCreated.OnSignal(&unit, 6);
+    f.heroExpired.OnSignal(&unit, 6);
     f.signals.hero_expired.Emit(&unit, 6);
     f.expect({0xa643863a, 0x1269d6e0, 0x8e842ff9, 0x29e380a0, 0xf2084e48, 0x53fde071, 0x25f6750a});
     check(f.list[0].GetExtraData(0x73ce4e3b) == 6 && f.list[0].location == unit.GetLocation() &&
@@ -305,7 +306,7 @@ void hero_events() {
           f.list[6].GetExtraData(0x73ce4e3b) == 6 && f.list[6].location == unit.GetLocation(),
           "recall uses class reference, naval record uses actor type, no air bonus");
     unit.owner = 1;
-    d.OnHeroExpired(&unit, 6);
+    f.heroExpired.OnSignal(&unit, 6);
     check(f.list.back().actor == 1 && f.list.back().type == 0x53fde071, "first expiry per player");
     f.verify();
 }
@@ -385,7 +386,7 @@ struct Participant {
 void promotion_command() {
     Fixture f;
     f.define({0x078c91b9});
-    check(f.events.InitializeUnitPromoted(), "command listener");
+    check(f.unitPromoted.Initialize(), "command listener");
     Participant p{f, 0};
     UnitCommands::Promotions command{p.xp, p.effects, 0};
     command.signals = &f.signals;
@@ -401,7 +402,7 @@ void promotion_command() {
 
 void hero_results() {
     HeroFixture f;
-    check(f.events.InitializeHeroExpired(), "hero result listener");
+    check(f.heroExpired.Initialize(), "hero result listener");
     Participant a{f, 0}, b{f, 1};
     GameCore::Combat::Results result{&a.actor, &b.actor, nullptr, {3, 2}};
     auto& manager = f.heroes;
@@ -442,15 +443,14 @@ void hero_results() {
 
 void concerts() {
     Fixture f;
-    auto& d = f.events;
     f.define({0x5da58aee, 0x544219bf});
-    check(d.InitializeConcert(), "concert listener");
+    check(f.concert.Initialize(), "concert listener");
     Unit band{1, 2, 7};
     band.operations.location = {4, 4};
     f.city.name = "Harbor";
-    d.OnConcert(nullptr, f.p->location, 50, 1);
-    d.OnConcert(&band, init::invalid, 50, 1);
-    d.OnConcert(&band, f.p->location, 0, -1);
+    f.concert.OnSignal(nullptr, f.p->location, 50, 1);
+    f.concert.OnSignal(&band, init::invalid, 50, 1);
+    f.concert.OnSignal(&band, f.p->location, 0, -1);
     f.signals.unit_tourism_bomb.Emit(&band, {4, 5}, 10, 0);
     band.owner = 2;
     f.plot.city_id = UINT32_MAX;
@@ -462,7 +462,7 @@ void concerts() {
           f.list[1].GetCityName().empty() && f.list[1].actor == 2, "venue city and owner");
     f.history.Reset();
     f.game.map = nullptr;
-    d.OnConcert(&band, {4, 5}, -1, -1);
+    f.concert.OnSignal(&band, {4, 5}, -1, -1);
     check(f.list.size() == 1 && f.list[0].GetCityName().empty(), "missing map still records");
     f.verify();
 }
@@ -481,6 +481,3 @@ int main() {
     concerts();
     std::cout << "history unit dispatchers passed\n";
 }
-
-// XP2 test 0x29ed970 UnitCorpsFormedMomentDispatcher::~UnitCorpsFormedMomentDispatcher
-// XP2 test 0x29f4030 UnitCorpsFormedMomentDispatcher::UnitCorpsFormedMomentDispatcher

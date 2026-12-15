@@ -1,4 +1,10 @@
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/CivicCompletedMomentDispatcher.hpp"
+#include "GameCore/Game/History/DiplomaticVPChanged.hpp"
+#include "GameCore/Game/History/EmergencyEndedMomentDispatcher.hpp"
+#include "GameCore/Game/History/GameEraChangedMomentDispatcher.hpp"
+#include "GameCore/Game/History/TechCompletedMomentDispatcher.hpp"
+#include "GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp"
 #include "GameCore/Game/History/Cities.hpp"
 #include "GameCore/Game/History/Construction.hpp"
 #include "GameCore/Game/History/Religion.hpp"
@@ -91,7 +97,7 @@ Manager::Manager(GameCore::Game::Eras& world, const Simulation::TeleportOperatio
 
 // Linux XP2 RVA 0x29dbb20
 Manager::~Manager() {
-    for (auto& disconnect : dispatcher_listeners) disconnect();
+    while (!dispatchers.empty()) dispatchers.pop_back();
     if (eras.live_history == this) eras.live_history = nullptr;
 }
 
@@ -133,50 +139,53 @@ void Manager::SubscribeToSignals() {
     m_vSignalHandlers.push_back(SubscribeWarDeclared());
     m_vSignalHandlers.push_back(SubscribeWorldCircumnavigated());
 
-    // Static registry order from the XP2 moment handler initializer at 0x1fc5540.
-    UnitCorpsFormedMomentDispatcher units{{*this}};
-    BeliefAddedToReligionMomentDispatcher faith{{*this}};
-    GovernmentEnactedMomentDispatcher events{{*this}};
-    WorldCongressResolutionVoteSuccessful session{{*this}};
-    units.InitializeHeroCreated();
-    units.InitializeHeroExpired();
-    ResourceMonopolyGained{{*this}}.Initialize();
-    ArtifactExtracted{{*this}}.Initialize();
-    faith.InitializeBeliefAdded();
-    BuildingConstructedMomentDispatcher{{*this}}.Initialize();
-    CityBuiltMomentDispatcher{{*this}}.Initialize();
-    faith.InitializeCityChangesReligion();
-    CityPopulationChangedMomentDispatcher{{*this}}.Initialize();
-    CityPowerGeneratedFromResource{{*this}}.Initialize();
-    CityTransferredMomentDispatcher{{*this}}.Initialize();
-    events.InitializeCivics();
-    CoastalFloodMitigated{{*this}}.Initialize();
-    CombatOccurredMomentDispatcher{{*this}}.Initialize();
-    session.InitializeVictoryPoints();
-    DisloyalCityKeptMomentDispatcher{{*this}}.Initialize();
-    DistrictConstructedMomentDispatcher{{*this}}.Initialize();
-    session.InitializeEmergencies();
-    events.InitializeEraChanges();
-    events.InitializeGovernment();
-    faith.InitializeGovernorPromoted();
-    faith.InitializeGovernorAppointed();
-    ImprovementConstructedMomentDispatcher{{*this}}.Initialize();
-    faith.InitializeInquisitionLaunched();
-    NationalParkCreatedDispatcher{{*this}}.Initialize();
-    ProjectCompletedMomentDispatcher{{*this}}.Initialize();
-    RandomEventSeaLevelDispatcher{{*this}}.Initialize();
-    faith.InitializeReligionFounded();
-    RiverFloodMitigated{{*this}}.Initialize();
-    RouteChangedDispatched{{*this}}.Initialize();
-    events.InitializeTechnologies();
-    TradingPostChangedDispatcher{{*this}}.Initialize();
-    units.InitializeUnitPromoted();
-    units.InitializeArmyFormed();
-    units.InitializeCorpsFormed();
-    units.InitializeUnitCreated();
-    units.InitializeConcert();
-    session.InitializeBids();
-    session.InitializeVotes();
+    // XP2 registers once at 0x1fc5540. Keep the same order and reuse the
+    // objects across shutdowns, scoped to this game's manager binding.
+    if (dispatchers.empty()) {
+        std::vector<std::unique_ptr<IHistoricMomentDispatcher>> registry;
+        registry.reserve(39);
+        registry.push_back(std::make_unique<HeroCreated>(*this));
+        registry.push_back(std::make_unique<HeroExpired>(*this));
+        registry.push_back(std::make_unique<ResourceMonopolyGained>(*this));
+        registry.push_back(std::make_unique<ArtifactExtracted>(*this));
+        registry.push_back(std::make_unique<BeliefAddedToReligionMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<BuildingConstructedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<CityBuiltMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<CityChangesReligionMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<CityPopulationChangedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<CityPowerGeneratedFromResource>(*this));
+        registry.push_back(std::make_unique<CityTransferredMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<CivicCompletedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<CoastalFloodMitigated>(*this));
+        registry.push_back(std::make_unique<CombatOccurredMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<DiplomaticVPChanged>(*this));
+        registry.push_back(std::make_unique<DisloyalCityKeptMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<DistrictConstructedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<EmergencyEndedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<GameEraChangedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<GovernmentEnactedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<GovernorPromotedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<GovernorAppointedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<ImprovementConstructedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<InquisitionLaunchedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<NationalParkCreatedDispatcher>(*this));
+        registry.push_back(std::make_unique<ProjectCompletedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<RandomEventSeaLevelDispatcher>(*this));
+        registry.push_back(std::make_unique<ReligionFoundedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<RiverFloodMitigated>(*this));
+        registry.push_back(std::make_unique<RouteChangedDispatched>(*this));
+        registry.push_back(std::make_unique<TechCompletedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<TradingPostChangedDispatcher>(*this));
+        registry.push_back(std::make_unique<UnitPromotedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<UnitArmyFormedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<UnitCorpsFormedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<UnitCreatedMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<UnitTourismBombMomentDispatcher>(*this));
+        registry.push_back(std::make_unique<WorldCongressResolutionBidSuccessful>(*this));
+        registry.push_back(std::make_unique<WorldCongressResolutionVoteSuccessful>(*this));
+        dispatchers = std::move(registry);
+    }
+    for (auto& dispatcher : dispatchers) dispatcher->Initialize();
 }
 
 // Linux XP2 RVA 0x29da450
@@ -189,8 +198,7 @@ void Manager::Uninitialize() {
 void Manager::UnsubscribeFromSignals() {
     const auto* capabilities = eras.game.capability_manager;
     if (!capabilities || !capabilities->HasCapability(Simulation::History::subscription_capability)) return;
-    for (auto& disconnect : dispatcher_listeners) disconnect();
-    dispatcher_listeners.clear();
+    for (auto& dispatcher : dispatchers) dispatcher->Shutdown();
     for (auto& handle : m_vSignalHandlers) handle.Unsubscribe();
     m_vSignalHandlers.clear();
     signal_owner.reset();
@@ -486,10 +494,10 @@ void Manager::OnWorldCircumnavigated(Simulation::History::Id player, Simulation:
 bool ArtifactExtracted::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().artifact_extracted.Subscribe(
+        Listen(game.GetSignals().artifact_extracted,
             [self = *this](const GameCore::Unit::Instance* unit, const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id work) {
                 self.OnSignal(unit, plot, work);
-            }));
+            });
     return true;
 }
 
@@ -509,34 +517,34 @@ void ArtifactExtracted::OnSignal(const GameCore::Unit::Instance* unit, const Gam
 }
 
 // Linux XP2 RVA 0x29e5740
-bool WorldCongressResolutionVoteSuccessful::InitializeVictoryPoints() {
+bool DiplomaticVPChanged::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().diplomatic_vp_changed.Subscribe(
+        Listen(game.GetSignals().diplomatic_vp_changed,
             [self = *this](Simulation::History::Id owner, Simulation::History::Id delta, bool resolution) {
-                self.OnVictoryPoints(owner, delta, resolution);
-            }));
+                self.OnSignal(owner, delta, resolution);
+            });
     return true;
 }
 
 // Linux XP2 RVA 0x29e57b0
-void WorldCongressResolutionVoteSuccessful::OnVictoryPoints(Simulation::History::Id owner, Simulation::History::Id delta, bool resolution) const {
+void DiplomaticVPChanged::OnSignal(Simulation::History::Id owner, Simulation::History::Id delta, bool resolution) const {
     if (owner == -1 || delta <= 0 || !resolution) return;
     Moment moment(0x9e189648, owner, Simulation::PlotCoord::Default());
     HandleMoment(moment);
 }
 
 // Linux XP2 RVA 0x29e5ba0
-bool WorldCongressResolutionVoteSuccessful::InitializeEmergencies() {
+bool EmergencyEndedMomentDispatcher::Initialize() {
     auto* emergencies = manager.emergencies;
     if (manager.eras.game.game_attached && emergencies && emergencies->events)
-        manager.dispatcher_listeners.push_back(emergencies->events->ended.Subscribe(
-            [self = *this](Simulation::History::Id target, Simulation::History::Id type, Simulation::History::Id start) { self.OnEmergencyEnded(target, type, start); }));
+        Listen(emergencies->events->ended,
+            [self = *this](Simulation::History::Id target, Simulation::History::Id type, Simulation::History::Id start) { self.OnSignal(target, type, start); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e5c10
-void WorldCongressResolutionVoteSuccessful::OnEmergencyEnded(Simulation::History::Id target, Simulation::History::Id type, Simulation::History::Id start) const {
+void EmergencyEndedMomentDispatcher::OnSignal(Simulation::History::Id target, Simulation::History::Id type, Simulation::History::Id start) const {
     const auto* emergencies = manager.emergencies;
     if (!manager.eras.game.game_attached || !emergencies) return;
     const auto* entry = emergencies->congress.emergencies.GetEmergency(target, type, start);
@@ -558,18 +566,18 @@ void WorldCongressResolutionVoteSuccessful::OnEmergencyEnded(Simulation::History
 }
 
 // Linux XP2 RVA 0x29e81a0
-bool WorldCongressResolutionVoteSuccessful::InitializeBids() {
+bool WorldCongressResolutionBidSuccessful::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().resolution_bid_successful.Subscribe(
+        Listen(game.GetSignals().resolution_bid_successful,
             [self = *this](GameCore::Congress::Manager& session, const GameCore::Congress::Resolution& r, Simulation::History::Id owner) {
-                self.OnSuccessfulBid(session, r, owner);
-            }));
+                self.OnSignal(session, r, owner);
+            });
     return true;
 }
 
 // Linux XP2 RVA 0x29e8210
-void WorldCongressResolutionVoteSuccessful::OnSuccessfulBid(GameCore::Congress::Manager&, const GameCore::Congress::Resolution& r, Simulation::History::Id owner) const {
+void WorldCongressResolutionBidSuccessful::OnSignal(GameCore::Congress::Manager&, const GameCore::Congress::Resolution& r, Simulation::History::Id owner) const {
     if (owner == -1 || HasMoment(0xb39b130d, owner)) return;
     Moment moment(0xb39b130d, owner, Simulation::PlotCoord::Default());
     moment.SetExtraData(0xfbc552df, r.GetResolutionType());
@@ -577,18 +585,18 @@ void WorldCongressResolutionVoteSuccessful::OnSuccessfulBid(GameCore::Congress::
 }
 
 // Linux XP2 RVA 0x29e82b0
-bool WorldCongressResolutionVoteSuccessful::InitializeVotes() {
+bool WorldCongressResolutionVoteSuccessful::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().resolution_vote_successful.Subscribe(
+        Listen(game.GetSignals().resolution_vote_successful,
             [self = *this](GameCore::Congress::Manager& session, const GameCore::Congress::Resolution& r) {
-                self.OnSuccessfulVote(session, r);
-            }));
+                self.OnSignal(session, r);
+            });
     return true;
 }
 
 // Linux XP2 RVA 0x29e8320
-void WorldCongressResolutionVoteSuccessful::OnSuccessfulVote(GameCore::Congress::Manager&, const GameCore::Congress::Resolution& r) const {
+void WorldCongressResolutionVoteSuccessful::OnSignal(GameCore::Congress::Manager&, const GameCore::Congress::Resolution& r) const {
     Simulation::History::Id voter = -1;
     for (Simulation::History::Id id : manager.eras.game.GetWasEverAliveIDs()) {
         if (r.GetPlayerVotes(id) <= 0) continue;
@@ -602,20 +610,20 @@ void WorldCongressResolutionVoteSuccessful::OnSuccessfulVote(GameCore::Congress:
 }
 
 // Linux XP2 RVA 0x29e51c0
-bool GovernmentEnactedMomentDispatcher::InitializeCivics() {
+bool CivicCompletedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().civic_culturevated.Subscribe(
-            [self = *this](Simulation::History::Id player, Simulation::History::Id civic) { self.OnCivicCompleted(player, civic); }));
+        Listen(game.GetSignals().civic_culturevated,
+            [self = *this](Simulation::History::Id player, Simulation::History::Id civic) { self.OnSignal(player, civic); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e6ff0
-bool GovernmentEnactedMomentDispatcher::InitializeTechnologies() {
+bool TechCompletedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().tech_researched.Subscribe(
-            [self = *this](Simulation::History::Id player, Simulation::History::Id tech) { self.OnTechCompleted(player, tech); }));
+        Listen(game.GetSignals().tech_researched,
+            [self = *this](Simulation::History::Id player, Simulation::History::Id tech) { self.OnSignal(player, tech); });
     return true;
 }
 
@@ -657,7 +665,7 @@ void first_in_era(const GameCore::Game::History::IHistoricMomentDispatcher& disp
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e5230
-void GovernmentEnactedMomentDispatcher::OnCivicCompleted(Simulation::History::Id owner, Simulation::History::Id civic) const {
+void CivicCompletedMomentDispatcher::OnSignal(Simulation::History::Id owner, Simulation::History::Id civic) const {
     const auto& ages = manager.eras;
     if (Simulation::History::Hash(owner) >= ages.game.players.size() || !ages.game.GetPlayer(owner) ||
         Simulation::History::Hash(civic) >= ages.civics.definitions.size() || !ages.civics.definitions[civic].present) return;
@@ -666,7 +674,7 @@ void GovernmentEnactedMomentDispatcher::OnCivicCompleted(Simulation::History::Id
 }
 
 // Linux XP2 RVA 0x29e7060
-void GovernmentEnactedMomentDispatcher::OnTechCompleted(Simulation::History::Id owner, Simulation::History::Id tech) const {
+void TechCompletedMomentDispatcher::OnSignal(Simulation::History::Id owner, Simulation::History::Id tech) const {
     const auto& ages = manager.eras;
     if (Simulation::History::Hash(owner) >= ages.game.players.size() || !ages.game.GetPlayer(owner) ||
         Simulation::History::Hash(tech) >= ages.technologies.definitions.size() || !ages.technologies.definitions[tech].present) return;
@@ -675,16 +683,16 @@ void GovernmentEnactedMomentDispatcher::OnTechCompleted(Simulation::History::Id 
 }
 
 // Linux XP2 RVA 0x29e5dd0
-bool GovernmentEnactedMomentDispatcher::InitializeEraChanges() {
+bool GameEraChangedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().game_era_changed.Subscribe(
-            [self = *this](Simulation::History::Id old, Simulation::History::Id era) { self.OnGameEraChanged(old, era); }));
+        Listen(game.GetSignals().game_era_changed,
+            [self = *this](Simulation::History::Id old, Simulation::History::Id era) { self.OnSignal(old, era); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e5e40
-void GovernmentEnactedMomentDispatcher::OnGameEraChanged(Simulation::History::Id, Simulation::History::Id era) const {
+void GameEraChangedMomentDispatcher::OnSignal(Simulation::History::Id, Simulation::History::Id era) const {
     const auto& ages = manager.eras;
     const auto& game = ages.game;
     if (!game.game_attached || !ages.configuration_present) return;
@@ -704,13 +712,13 @@ void GovernmentEnactedMomentDispatcher::OnGameEraChanged(Simulation::History::Id
 }
 
 // Linux XP2 RVA 0x29e5f90
-bool GovernmentEnactedMomentDispatcher::InitializeGovernment() {
+bool GovernmentEnactedMomentDispatcher::Initialize() {
     tiers = {GameCore::Utilities::MakeHash("Tier1"), GameCore::Utilities::MakeHash("Tier2"),
              GameCore::Utilities::MakeHash("Tier3"), GameCore::Utilities::MakeHash("Tier4")};
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().government_enacted.Subscribe(
-            [self = *this](Simulation::History::Id player, Simulation::History::Id government) { self.OnGovernmentEnacted(player, government); }));
+        Listen(game.GetSignals().government_enacted,
+            [self = *this](Simulation::History::Id player, Simulation::History::Id government) { self.OnGovernmentEnacted(player, government); });
     return true;
 }
 
@@ -869,10 +877,10 @@ bool BuildingConstructedMomentDispatcher::Initialize() {
         pairs[i].district = row == districts.end() ? -1 : Simulation::History::Id(row - districts.begin());
     }
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(signals.building_constructed.Subscribe(
+        Listen(signals.building_constructed,
             [dispatcher = *this](const GameCore::City::Instance* city, Simulation::History::Id type, Simulation::History::Id plot, bool built) {
                 dispatcher.OnBuildingConstructed(city, type, plot, built);
-            }));
+            });
     return true;
 }
 
@@ -924,93 +932,10 @@ void BuildingConstructedMomentDispatcher::OnBuildingConstructed(
     }
 }
 
-// XP2 pending 0x29ed570
-void ArtifactExtracted::Destruct() {
-    /* XP2 assembly
-    0x29ed570: push   rbx
-    0x29ed571: mov    rbx,rdi
-    0x29ed574: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed579: mov    rdi,rbx
-    0x29ed57c: pop    rbx
-    0x29ed57d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed570);
-}
-
-// XP2 pending 0x29eeed0
-void ArtifactExtracted::Construct() {
-    /* XP2 assembly
-    0x29eeed0: push   rbx
-    0x29eeed1: mov    rbx,rdi
-    0x29eeed4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29eeed9: mov    rax,QWORD PTR [rip+0x1128da8]        # 3b17c88 <vtable for GameCore::Game::History::ArtifactExtracted+0x47830>
-    0x29eeee0: add    rax,0x10
-    0x29eeee4: mov    QWORD PTR [rbx],rax
-    0x29eeee7: pop    rbx
-    0x29eeee8: ret
-    */
-    ::xp2::unimplemented(0x29eeed0);
-}
-
-// XP2 pending 0x29ed5b0
-void BuildingConstructedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed5b0: push   rbx
-    0x29ed5b1: mov    rbx,rdi
-    0x29ed5b4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed5b9: mov    rdi,rbx
-    0x29ed5bc: pop    rbx
-    0x29ed5bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed5b0);
-}
-
-// XP2 pending 0x29ef690
-void BuildingConstructedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29ef690: push   rbx
-    0x29ef691: mov    rbx,rdi
-    0x29ef694: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29ef699: mov    rax,QWORD PTR [rip+0x112b138]        # 3b1a7d8 <vtable for GameCore::Game::History::BuildingConstructedMomentDispatcher+0x4a2e0>
-    0x29ef6a0: add    rax,0x10
-    0x29ef6a4: mov    QWORD PTR [rbx],rax
-    0x29ef6a7: pop    rbx
-    0x29ef6a8: ret
-    */
-    ::xp2::unimplemented(0x29ef690);
-}
-
-// XP2 pending 0x29ed770
-void GovernmentEnactedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed770: push   rbx
-    0x29ed771: mov    rbx,rdi
-    0x29ed774: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed779: mov    rdi,rbx
-    0x29ed77c: pop    rbx
-    0x29ed77d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed770);
-}
-
-// XP2 pending 0x29f1db0
-void GovernmentEnactedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f1db0: push   rbx
-    0x29f1db1: mov    rbx,rdi
-    0x29f1db4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f1db9: mov    rax,QWORD PTR [rip+0x112c230]        # 3b1dff0 <vtable for GameCore::Game::History::GovernmentEnactedMomentDispatcher+0x4d698>
-    0x29f1dc0: add    rax,0x10
-    0x29f1dc4: mov    QWORD PTR [rbx],rax
-    0x29f1dc7: pop    rbx
-    0x29f1dc8: ret
-    */
-    ::xp2::unimplemented(0x29f1db0);
-}
-
 // Linux XP2 RVA 0x29ed4f0
 void IHistoricMomentDispatcher::Shutdown() {
     for (auto& handle : m_Handles) handle.Unsubscribe();
+    endpoints.clear();
 }
 
 // XP2 pending 0x29eda10
@@ -2250,34 +2175,6 @@ Localization::String Moment::GenerateInstanceDescription() const {
     0x29e10ba: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x29dfe70);
-}
-
-// XP2 pending 0x29ed9f0
-void WorldCongressResolutionVoteSuccessful::Destruct() {
-    /* XP2 assembly
-    0x29ed9f0: push   rbx
-    0x29ed9f1: mov    rbx,rdi
-    0x29ed9f4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed9f9: mov    rdi,rbx
-    0x29ed9fc: pop    rbx
-    0x29ed9fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed9f0);
-}
-
-// XP2 pending 0x29f4fa0
-void WorldCongressResolutionVoteSuccessful::Construct() {
-    /* XP2 assembly
-    0x29f4fa0: push   rbx
-    0x29f4fa1: mov    rbx,rdi
-    0x29f4fa4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f4fa9: mov    rax,QWORD PTR [rip+0x1118158]        # 3b0d108 <vtable for GameCore::Game::History::WorldCongressResolutionVoteSuccessful+0x3c1c0>
-    0x29f4fb0: add    rax,0x10
-    0x29f4fb4: mov    QWORD PTR [rbx],rax
-    0x29f4fb7: pop    rbx
-    0x29f4fb8: ret
-    */
-    ::xp2::unimplemented(0x29f4fa0);
 }
 
 } // namespace GameCore::Game::History

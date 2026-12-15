@@ -8,20 +8,16 @@ namespace GameCore::Combat { struct Results; }
 
 namespace GameCore::Game::History {
 
+// Linux XP2 RVA 0x29f1050 0x29ed6b0
 struct CombatOccurredMomentDispatcher : IHistoricMomentDispatcher {
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
     struct Support {
         Simulation::History::Id unit = -1, ability = -1;
     };
     Support general{}, admiral{}, comandante{};
 
-    bool Initialize();
+    bool Initialize() override;
     void OnSignal(const GameCore::Combat::Results&) const;
-
-public:
-    // XP2 declaration 0x29ed6b0
-    void Destruct();
-    // XP2 declaration 0x29f1050
-    static void Construct();
 };
 
 } // namespace GameCore::Game::History

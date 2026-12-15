@@ -114,7 +114,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects {
 
 void coastal() {
     Fixture f;
-    GameCore::Game::History::CoastalFloodMitigated dispatcher{{f.history}};
+    GameCore::Game::History::CoastalFloodMitigated dispatcher{f.history};
     f.subscribe(dispatcher, f.signals.coastal_flood_mitigated);
     f.define({0xa2307f6a});
     dispatcher.OnSignal({-1, 42}, 0);
@@ -145,7 +145,7 @@ void coastal() {
 
 void river() {
     Fixture f;
-    GameCore::Game::History::RiverFloodMitigated dispatcher{{f.history}};
+    GameCore::Game::History::RiverFloodMitigated dispatcher{f.history};
     f.subscribe(dispatcher, f.signals.river_flood_mitigated);
     f.define({0x978039a6});
     dispatcher.OnSignal(-1, 4, 2);
@@ -185,7 +185,7 @@ void river() {
 
 void sea_level() {
     Fixture f;
-    GameCore::Game::History::RandomEventSeaLevelDispatcher dispatcher{{f.history}};
+    GameCore::Game::History::RandomEventSeaLevelDispatcher dispatcher{f.history};
     f.subscribe(dispatcher, f.signals.random_event_sea_level);
     f.define({0xb1d48314});
     dispatcher.OnSignal(-1);
@@ -213,7 +213,7 @@ void sea_level() {
 
 void power() {
     Fixture f;
-    GameCore::Game::History::CityPowerGeneratedFromResource dispatcher{{f.history}};
+    GameCore::Game::History::CityPowerGeneratedFromResource dispatcher{f.history};
     f.subscribe(dispatcher, f.signals.city_power_generated_from_resource);
     f.define({0x302c8cfb, 0x91e2bb8c});
     dispatcher.OnSignal(nullptr, 0);
@@ -252,7 +252,7 @@ void power() {
 
 void trading_post() {
     Fixture f;
-    GameCore::Game::History::TradingPostChangedDispatcher dispatcher{{f.history}};
+    GameCore::Game::History::TradingPostChangedDispatcher dispatcher{f.history};
     f.subscribe(dispatcher, f.signals.trading_post_changed);
     f.define({0x8c22ce24, 0x1859a943, 0x53fd2135});
     auto& north = f.add(1, 7, {4, 8}, "North");
@@ -294,7 +294,7 @@ void trading_post() {
 
 void railroad() {
     Fixture f;
-    GameCore::Game::History::RouteChangedDispatched dispatcher{{f.history}};
+    GameCore::Game::History::RouteChangedDispatched dispatcher{f.history};
     f.define({0x7dbce35d, 0x435e2210});
     f.routes.definitions = {{123, 1}};
     check(dispatcher.Initialize() && dispatcher.railroad == -1 && f.signals.route_changed.Empty(),
@@ -380,21 +380,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x29ed630 CityPowerGeneratedFromResource::~CityPowerGeneratedFromResource
-// XP2 test 0x29f0450 CityPowerGeneratedFromResource::CityPowerGeneratedFromResource
-
-// XP2 test 0x29ed690 CoastalFloodMitigated::~CoastalFloodMitigated
-// XP2 test 0x29f0c90 CoastalFloodMitigated::CoastalFloodMitigated
-
-// XP2 test 0x29ed870 RandomEventSeaLevelDispatcher::~RandomEventSeaLevelDispatcher
-// XP2 test 0x29f2bf0 RandomEventSeaLevelDispatcher::RandomEventSeaLevelDispatcher
-
-// XP2 test 0x29ed8b0 RiverFloodMitigated::~RiverFloodMitigated
-// XP2 test 0x29f31c0 RiverFloodMitigated::RiverFloodMitigated
-
-// XP2 test 0x29ed8d0 RouteChangedDispatched::~RouteChangedDispatched
-// XP2 test 0x29f3520 RouteChangedDispatched::RouteChangedDispatched
-
-// XP2 test 0x29ed910 TradingPostChangedDispatcher::~TradingPostChangedDispatcher
-// XP2 test 0x29f39f0 TradingPostChangedDispatcher::TradingPostChangedDispatcher

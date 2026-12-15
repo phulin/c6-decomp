@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x29db1b0	Simulation::History::PlayerMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
 0x29db2c0	Simulation::History::RivalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	Live diplomacy and roster. Missing observer rejected defensively.
 0x29db3e0	Simulation::History::GlobalMoments::operator()	tests/GameCore/Game/History/Stream.cpp ranking	implemented	-
-0x29dbb20	GameCore::Game::History::Manager::~Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Releases borrowed signal registrations and detaches the local era view. No sync service.
+0x29dbb20	GameCore::Game::History::Manager::~Manager	tests/GameCore/Game/History/Stream.cpp lifecycle	implemented	Releases the per-manager dispatcher registry in reverse order and detaches the local era view. Native registry instead lives until DSO teardown (0x29dbaa0 and 0x29df690). No sync service.
 0x29dc8a0	Simulation::History::Archive::ReadMoments	tests/GameCore/Game/History/Stream.cpp moment, restore	implemented	Grows incrementally instead of reserving the declared count.
 0x29dcc40	GameCore::Game::History::Moment::Moment move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.
 0x29dce40	GameCore::Game::History::Moment::operator= move	tests/GameCore/Game/History/Stream.cpp values	implemented	Standard C++ move. Moved-from string state unspecified.

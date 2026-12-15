@@ -5,12 +5,12 @@
 
 namespace GameCore::Game::History {
 
-class WorldCongressResolutionBidSuccessful : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f4d30 0x29ed9d0
+class WorldCongressResolutionBidSuccessful : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed9d0
-    virtual ~WorldCongressResolutionBidSuccessful();
-    // XP2 declaration 0x29f4d30
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(GameCore::Congress::Manager&, const GameCore::Congress::Resolution&, Simulation::History::Id owner) const;
 };
 
 } // namespace GameCore::Game::History

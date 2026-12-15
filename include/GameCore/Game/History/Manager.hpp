@@ -133,19 +133,26 @@ namespace GameCore::Game::History {
 struct Manager;
 
 struct IHistoricMomentDispatcher {
-    Manager& manager;
-
 private:
+    // A simulator signal can be replaced before the dispatcher shuts down.
+    // Retain each endpoint until the last handle has been released.
+    std::vector<std::shared_ptr<GameCore::Message::ISignal>> endpoints;
     std::vector<GameCore::Message::Handle> m_Handles;
 
 public:
+    Manager& manager;
     // Linux XP2 RVA 0x29ee6a0
-    IHistoricMomentDispatcher(Manager& owner) : manager(owner) {}
+    explicit IHistoricMomentDispatcher(Manager& owner) : manager(owner) {}
     // Simulator callbacks capture a snapshot of the dispatcher. Subscriptions
     // stay with the original owner even when its callback state is copied.
     IHistoricMomentDispatcher(const IHistoricMomentDispatcher& other) : IHistoricMomentDispatcher(other.manager) {}
     // Linux XP2 RVA 0x29ed790
-    ~IHistoricMomentDispatcher() = default;
+    virtual ~IHistoricMomentDispatcher() {
+        // XP2's libc++ vector destroys handles from the end (0x242f800).
+        while (!m_Handles.empty()) m_Handles.pop_back();
+    }
+    virtual bool Initialize() = 0;
+    virtual void Shutdown();
 
     void HandleMoment(Moment&) const;
     [[nodiscard]] bool HasMoment(Simulation::History::Hash, Simulation::History::Id player) const;
@@ -167,68 +174,47 @@ public:
         m_Handles.emplace_back(std::move(handle));
     }
 
-    void Shutdown();
+    template<class... Args, class Slot>
+    void Listen(Simulation::Requirements::Signal<Args...>& signal, Slot slot) {
+        std::shared_ptr<GameCore::Message::ISignal> endpoint;
+        auto handle = signal.SubscribeHandle(std::move(slot), &endpoint);
+        endpoints.push_back(std::move(endpoint));
+        m_Handles.push_back(std::move(handle));
+    }
+
     // XP2 declaration 0x29eda10
     void Destruct();
 };
 
+// Linux XP2 RVA 0x29ef690 0x29ed5b0
 struct BuildingConstructedMomentDispatcher : IHistoricMomentDispatcher {
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
     struct Pair { Simulation::History::Id district, building; };
     std::array<Pair, 4> pairs{};
-    bool Initialize();
+    bool Initialize() override;
     void OnBuildingConstructed(const GameCore::City::Instance*, Simulation::History::Id building, Simulation::History::Id plot, bool constructed) const;
-
-public:
-    // XP2 declaration 0x29ed5b0
-    void Destruct();
-    // XP2 declaration 0x29ef690
-    static void Construct();
 };
 
+// Linux XP2 RVA 0x29eeed0 0x29ed570
 struct ArtifactExtracted : IHistoricMomentDispatcher {
-    bool Initialize();
-    void OnSignal(const GameCore::Unit::Instance* unit, const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id work) const;
-
-public:
-    // XP2 declaration 0x29ed570
-    void Destruct();
-    // XP2 declaration 0x29eeed0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(const GameCore::Unit::Instance* unit, const GameCore::Map::IInstance::Plot* plot, Simulation::History::Id work) const;
 };
 
+// Linux XP2 RVA 0x29f4fa0 0x29ed9f0
 struct WorldCongressResolutionVoteSuccessful : IHistoricMomentDispatcher {
-    bool InitializeVictoryPoints();
-    bool InitializeEmergencies();
-    bool InitializeBids();
-    bool InitializeVotes();
-    void OnVictoryPoints(Simulation::History::Id owner, Simulation::History::Id delta, bool resolution) const;
-    void OnEmergencyEnded(Simulation::History::Id target, Simulation::History::Id type, Simulation::History::Id start) const;
-    void OnSuccessfulBid(GameCore::Congress::Manager&, const GameCore::Congress::Resolution&, Simulation::History::Id owner) const;
-    void OnSuccessfulVote(GameCore::Congress::Manager&, const GameCore::Congress::Resolution&) const;
-
-public:
-    // XP2 declaration 0x29ed9f0
-    void Destruct();
-    // XP2 declaration 0x29f4fa0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(GameCore::Congress::Manager&, const GameCore::Congress::Resolution&) const;
 };
 
+// Linux XP2 RVA 0x29f1db0 0x29ed770
 struct GovernmentEnactedMomentDispatcher : IHistoricMomentDispatcher {
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
     std::array<Simulation::History::Hash, 4> tiers{};
-    bool InitializeCivics();
-    bool InitializeTechnologies();
-    bool InitializeEraChanges();
-    bool InitializeGovernment();
-    void OnCivicCompleted(Simulation::History::Id owner, Simulation::History::Id civic) const;
-    void OnTechCompleted(Simulation::History::Id owner, Simulation::History::Id tech) const;
-    void OnGameEraChanged(Simulation::History::Id old, Simulation::History::Id era) const;
+    bool Initialize() override;
     void OnGovernmentEnacted(Simulation::History::Id owner, Simulation::History::Id government) const;
-
-public:
-    // XP2 declaration 0x29ed770
-    void Destruct();
-    // XP2 declaration 0x29f1db0
-    static void Construct();
 };
 
 // All views refer to the same game. Keep the manager and these worlds stable
@@ -303,38 +289,16 @@ struct Manager final : Simulation::Components::Component {
     void OnPlayerLevyMilitary(Simulation::History::Id owner, Simulation::History::Id target);
 
 private:
-    friend struct ArtifactExtracted;
-    friend struct WorldCongressResolutionVoteSuccessful;
-    friend struct BeliefAddedToReligionMomentDispatcher;
-    friend struct UnitCorpsFormedMomentDispatcher;
-    friend struct GovernmentEnactedMomentDispatcher;
-    friend struct BuildingConstructedMomentDispatcher;
     friend std::ostream& operator<<(std::ostream&, const Manager&);
     friend std::istream& operator>>(std::istream&, Manager&);
     Simulation::VariantKeys* keys = nullptr;
-    friend struct CityBuiltMomentDispatcher;
-    friend struct CityPopulationChangedMomentDispatcher;
-    friend struct CityTransferredMomentDispatcher;
-    friend struct CombatOccurredMomentDispatcher;
-    friend struct DisloyalCityKeptMomentDispatcher;
-    friend struct ResourceMonopolyGained;
-    friend struct NationalParkCreatedDispatcher;
-    friend struct ProjectCompletedMomentDispatcher;
-    friend struct DistrictConstructedMomentDispatcher;
-    friend struct ImprovementConstructedMomentDispatcher;
-    friend struct CoastalFloodMitigated;
-    friend struct RiverFloodMitigated;
-    friend struct RandomEventSeaLevelDispatcher;
-    friend struct CityPowerGeneratedFromResource;
-    friend struct TradingPostChangedDispatcher;
-    friend struct RouteChangedDispatched;
     std::vector<Moment> moments{};
     Simulation::History::Id next_id = 0;
     // The host can release its signal table before destroying components.
     // Keep each direct endpoint alive until its handle has been destroyed.
     std::shared_ptr<GameCore::Game::Signals> signal_owner;
     std::vector<GameCore::Message::Handle> m_vSignalHandlers;
-    std::vector<Simulation::Requirements::Unsubscribe> dispatcher_listeners;
+    std::vector<std::unique_ptr<IHistoricMomentDispatcher>> dispatchers;
 
 public:
     // XP2 declaration 0x29dbb70

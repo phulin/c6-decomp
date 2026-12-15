@@ -89,7 +89,7 @@ struct Fixture : Test::ConstructionFixture {
 
 void population() {
     Fixture f;
-    GameCore::Game::History::CityPopulationChangedMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::CityPopulationChangedMomentDispatcher dispatch{f.history};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.city_population_changed.Empty(), "detached population");
     f.game.game_attached = true;
@@ -124,7 +124,7 @@ void population() {
               f.list.back().actor == 1 && f.list.back().city_name == "East",
               "live population change and one later award per player");
     }
-    f.history.UnsubscribeFromSignals();
+    dispatch.Shutdown();
     check(f.signals.city_population_changed.Empty() && f.scores.GetPlayerCurrentScore(0) == 4 &&
           f.scores.GetPlayerCurrentScore(1) == 4, "population unsubscribe and scores");
     f.verify_rng();
@@ -134,7 +134,7 @@ void transferred() {
     using namespace CityTransfer;
     Fixture f;
     f.define({0x7b80ed95, 0x3f73a78b, 0x0d747809});
-    GameCore::Game::History::CityTransferredMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::CityTransferredMomentDispatcher dispatch{f.history};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.city_transferred.Empty(), "detached transfer");
     f.game.game_attached = true;
@@ -169,7 +169,7 @@ void transferred() {
     dispatch.OnSignal(&free, 1, CityTransfer::combat);
     check(f.list.size() == 6 && f.list[5].type == 0x7b80ed95 &&
           f.list[5].location == free.GetLocation(), "Free Cities source only permits reclamation");
-    f.history.UnsubscribeFromSignals();
+    dispatch.Shutdown();
     check(f.signals.city_transferred.Empty(), "transfer unsubscribe");
     f.verify_rng();
 }
@@ -177,7 +177,7 @@ void transferred() {
 void kept() {
     Fixture f;
     f.define({0x7b80ed95, 0x6c173686});
-    GameCore::Game::History::DisloyalCityKeptMomentDispatcher dispatch{{f.history}};
+    GameCore::Game::History::DisloyalCityKeptMomentDispatcher dispatch{f.history};
     f.game.game_attached = false;
     check(dispatch.Initialize() && f.signals.disloyal_city_kept.Empty(), "detached Keep");
     f.game.game_attached = true;
@@ -202,11 +202,11 @@ void kept() {
           "Keep command for a previously reclaimed plot");
     auto& free = f.add(4, 7, {1, 3});
     free.identity.original_owner = 0;
-    GameCore::Game::History::CityTransferredMomentDispatcher{{f.history}}.OnSignal(&free, 0, CityTransfer::combat);
+    GameCore::Game::History::CityTransferredMomentDispatcher{f.history}.OnSignal(&free, 0, CityTransfer::combat);
     dispatch.OnSignal(0, &free);
     check(f.list.size() == 6 && f.list[4].type == 0x7b80ed95 && f.list[5].type == 0x6c173686,
           "both dispatchers share reclamation history");
-    f.history.UnsubscribeFromSignals();
+    dispatch.Shutdown();
     check(f.signals.disloyal_city_kept.Empty(), "Keep unsubscribe");
     f.verify_rng();
 }
@@ -221,7 +221,7 @@ struct MapFixture : Fixture {
     World::RandomEvents disasters;
     GameCore::Map::River::Manager rivers{yields};
     MapTurn::VolcanoManager volcanoes{terrain, disasters, events, rivers};
-    GameCore::Game::History::CityBuiltMomentDispatcher dispatch{{history}};
+    GameCore::Game::History::CityBuiltMomentDispatcher dispatch{history};
 
     MapFixture() {
         game.visibility = &sight;
@@ -368,7 +368,7 @@ void built() {
         d.OnSignal(&f.city, false);
         check(f.list.back().type == type, "alternate terrain indices");
     }
-    f.history.UnsubscribeFromSignals();
+    d.Shutdown();
     check(f.signals.city_built.Empty() && f.scores.GetPlayerCurrentScore(0) == 14,
           "construction unsubscribe and scores");
     f.verify_rng();
@@ -431,15 +431,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x29ed5d0 CityBuiltMomentDispatcher::~CityBuiltMomentDispatcher
-// XP2 test 0x29ef810 CityBuiltMomentDispatcher::CityBuiltMomentDispatcher
-
-// XP2 test 0x29ed610 CityPopulationChangedMomentDispatcher::~CityPopulationChangedMomentDispatcher
-// XP2 test 0x29f01e0 CityPopulationChangedMomentDispatcher::CityPopulationChangedMomentDispatcher
-
-// XP2 test 0x29ed650 CityTransferredMomentDispatcher::~CityTransferredMomentDispatcher
-// XP2 test 0x29f07b0 CityTransferredMomentDispatcher::CityTransferredMomentDispatcher
-
-// XP2 test 0x29ed6f0 DisloyalCityKeptMomentDispatcher::~DisloyalCityKeptMomentDispatcher
-// XP2 test 0x29f1510 DisloyalCityKeptMomentDispatcher::DisloyalCityKeptMomentDispatcher

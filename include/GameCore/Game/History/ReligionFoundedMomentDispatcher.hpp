@@ -5,12 +5,12 @@
 
 namespace GameCore::Game::History {
 
-class ReligionFoundedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f2f50 0x29ed890
+class ReligionFoundedMomentDispatcher : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed890
-    virtual ~ReligionFoundedMomentDispatcher();
-    // XP2 declaration 0x29f2f50
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(Simulation::History::Id player, Simulation::History::Id religion) const;
 };
 
 } // namespace GameCore::Game::History

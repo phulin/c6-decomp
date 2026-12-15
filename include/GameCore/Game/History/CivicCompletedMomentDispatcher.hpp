@@ -5,12 +5,12 @@
 
 namespace GameCore::Game::History {
 
-class CivicCompletedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f0a20 0x29ed670
+class CivicCompletedMomentDispatcher : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed670
-    virtual ~CivicCompletedMomentDispatcher();
-    // XP2 declaration 0x29f0a20
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(Simulation::History::Id owner, Simulation::History::Id civic) const;
 };
 
 } // namespace GameCore::Game::History

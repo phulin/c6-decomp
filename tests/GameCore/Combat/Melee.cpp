@@ -1005,7 +1005,8 @@ void archive() {
         GameCore::Game::History::Manager records{ages, lookup, queries};
         for (Hash type : {0xba979044u, 0x4f0a785eu, 0xa70fb69du, 0xb4184046u, 0x921f308fu, 0x37e51378u})
             records.definitions[type].era_score = 0;
-        GameCore::Game::History::CombatOccurredMomentDispatcher{{records}}.Initialize();
+        GameCore::Game::History::CombatOccurredMomentDispatcher dispatcher{records};
+        dispatcher.Initialize();
         std::ostringstream history_before, history_after;
         history_before << records;
         // Both before-map records have Grass, Forest and a southwest crossing on 546.

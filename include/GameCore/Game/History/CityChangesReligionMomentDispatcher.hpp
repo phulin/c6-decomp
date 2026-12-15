@@ -3,14 +3,16 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 
+namespace GameCore::City { struct Religion; }
+
 namespace GameCore::Game::History {
 
-class CityChangesReligionMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29efc90 0x29ed5f0
+class CityChangesReligionMomentDispatcher : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed5f0
-    virtual ~CityChangesReligionMomentDispatcher();
-    // XP2 declaration 0x29efc90
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(const GameCore::City::Religion*, Simulation::History::Id previous, Simulation::History::Id current) const;
 };
 
 } // namespace GameCore::Game::History

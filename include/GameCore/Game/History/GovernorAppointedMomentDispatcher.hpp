@@ -3,14 +3,16 @@
 #include "XP2/Types.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 
+namespace GameCore::Governor { struct Instance; }
+
 namespace GameCore::Game::History {
 
-class GovernorAppointedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f2170 0x29ed7d0
+class GovernorAppointedMomentDispatcher : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed7d0
-    virtual ~GovernorAppointedMomentDispatcher();
-    // XP2 declaration 0x29f2170
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(const GameCore::Governor::Instance*) const;
 };
 
 } // namespace GameCore::Game::History

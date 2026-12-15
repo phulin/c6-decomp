@@ -69,7 +69,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
     Requirements::RelationQueries queries{relations, processor.turn, {},
         [this](Id id) { return processor.players.at(id).alive; }};
     GameCore::Game::History::Manager history{ages, lookup, queries};
-    GameCore::Game::History::CombatOccurredMomentDispatcher dispatch{{history}};
+    GameCore::Game::History::CombatOccurredMomentDispatcher dispatch{history};
     const std::vector<GameCore::Game::History::Moment>& list = history.GetMomentList();
     GameCore::Game::Signals& signals = game.GetSignals();
     PlayerPromotions promotions{gameplay, 5, {}, {}};
@@ -152,7 +152,7 @@ void initialize() {
     f.dispatch.general = {};
     f.signals.combat_occurred.Emit(f.r);
     check(f.list.size() == 2 && f.list[0].type == general, "captures indices by value");
-    f.history.UnsubscribeFromSignals();
+    f.dispatch.Shutdown();
     check(f.signals.combat_occurred.Empty(), "unsubscribe dispatcher");
     f.grants.abilities.clear();
     f.grants.types.clear();
@@ -357,6 +357,3 @@ int main() try {
     std::cerr << error.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x29ed6b0 CombatOccurredMomentDispatcher::~CombatOccurredMomentDispatcher
-// XP2 test 0x29f1050 CombatOccurredMomentDispatcher::CombatOccurredMomentDispatcher

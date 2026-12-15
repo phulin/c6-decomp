@@ -5,12 +5,12 @@
 
 namespace GameCore::Game::History {
 
-class UnitCreatedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f42a0 0x29ed990
+class UnitCreatedMomentDispatcher : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed990
-    virtual ~UnitCreatedMomentDispatcher();
-    // XP2 declaration 0x29f42a0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(const GameCore::Unit::Instance*, const GameCore::City::Instance*) const;
 };
 
 } // namespace GameCore::Game::History

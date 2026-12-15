@@ -23,15 +23,15 @@ GameCore::City::Placement& world(const GameCore::Game::History::Manager& manager
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e3b60
-bool BeliefAddedToReligionMomentDispatcher::InitializeBeliefAdded() {
+bool BeliefAddedToReligionMomentDispatcher::Initialize() {
     if (manager.eras.game.game_attached)
-        manager.dispatcher_listeners.push_back(Simulation::History::world(manager).religions.belief_added.Subscribe(
-            [self = *this](Simulation::History::Id player, Simulation::History::Id type, Simulation::History::Id belief) { self.OnBeliefAdded(player, type, belief); }));
+        Listen(Simulation::History::world(manager).religions.belief_added,
+            [self = *this](Simulation::History::Id player, Simulation::History::Id type, Simulation::History::Id belief) { self.OnSignal(player, type, belief); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e3bd0
-void BeliefAddedToReligionMomentDispatcher::OnBeliefAdded(Simulation::History::Id player, Simulation::History::Id type, Simulation::History::Id belief) const {
+void BeliefAddedToReligionMomentDispatcher::OnSignal(Simulation::History::Id player, Simulation::History::Id type, Simulation::History::Id belief) const {
     if (player == -1 || type == -1 || belief == -1 || !manager.eras.game.game_attached) return;
     const auto& game = Simulation::History::world(manager);
     const auto it = game.grants.players.find(player);
@@ -50,15 +50,15 @@ void BeliefAddedToReligionMomentDispatcher::OnBeliefAdded(Simulation::History::I
 }
 
 // Linux XP2 RVA 0x29e6770
-bool BeliefAddedToReligionMomentDispatcher::InitializeInquisitionLaunched() {
+bool InquisitionLaunchedMomentDispatcher::Initialize() {
     if (manager.eras.game.game_attached)
-        manager.dispatcher_listeners.push_back(Simulation::History::world(manager).religions.inquisition_launched.Subscribe(
-            [self = *this](Simulation::History::Id player, Simulation::History::Id type) { self.OnInquisitionLaunched(player, type); }));
+        Listen(Simulation::History::world(manager).religions.inquisition_launched,
+            [self = *this](Simulation::History::Id player, Simulation::History::Id type) { self.OnSignal(player, type); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e67e0
-void BeliefAddedToReligionMomentDispatcher::OnInquisitionLaunched(Simulation::History::Id player, Simulation::History::Id type) const {
+void InquisitionLaunchedMomentDispatcher::OnSignal(Simulation::History::Id player, Simulation::History::Id type) const {
     if (player == -1 || type == -1) return;
     constexpr Simulation::History::Hash first = 0x2baa45f6;
     Moment moment(HasMoment(first, -1) ? 0x927544a5 : first, player, Simulation::PlotCoord::Default());
@@ -67,15 +67,15 @@ void BeliefAddedToReligionMomentDispatcher::OnInquisitionLaunched(Simulation::Hi
 }
 
 // Linux XP2 RVA 0x29e6cb0
-bool BeliefAddedToReligionMomentDispatcher::InitializeReligionFounded() {
+bool ReligionFoundedMomentDispatcher::Initialize() {
     if (manager.eras.game.game_attached)
-        manager.dispatcher_listeners.push_back(Simulation::History::world(manager).religions.religion_founded.Subscribe(
-            [self = *this](Simulation::History::Id player, Simulation::History::Id type) { self.OnReligionFounded(player, type); }));
+        Listen(Simulation::History::world(manager).religions.religion_founded,
+            [self = *this](Simulation::History::Id player, Simulation::History::Id type) { self.OnSignal(player, type); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e6d20
-void BeliefAddedToReligionMomentDispatcher::OnReligionFounded(Simulation::History::Id player, Simulation::History::Id type) const {
+void ReligionFoundedMomentDispatcher::OnSignal(Simulation::History::Id player, Simulation::History::Id type) const {
     if (player == -1 || !manager.eras.game.game_attached) return;
     const auto& players = Simulation::History::world(manager).grants.players;
     const auto it = players.find(player);
@@ -88,17 +88,17 @@ void BeliefAddedToReligionMomentDispatcher::OnReligionFounded(Simulation::Histor
 }
 
 // Linux XP2 RVA 0x29e48a0
-bool BeliefAddedToReligionMomentDispatcher::InitializeCityChangesReligion() {
+bool CityChangesReligionMomentDispatcher::Initialize() {
     if (manager.eras.game.game_attached)
-        manager.dispatcher_listeners.push_back(Simulation::History::world(manager).religions.city_changed_religion.Subscribe(
+        Listen(Simulation::History::world(manager).religions.city_changed_religion,
             [self = *this](const GameCore::City::Religion* city, Simulation::History::Id previous, Simulation::History::Id current) {
-                self.OnCityChangesReligion(city, previous, current);
-            }));
+                self.OnSignal(city, previous, current);
+            });
     return true;
 }
 
 // Linux XP2 RVA 0x29e4910
-void BeliefAddedToReligionMomentDispatcher::OnCityChangesReligion(const GameCore::City::Religion* city,
+void CityChangesReligionMomentDispatcher::OnSignal(const GameCore::City::Religion* city,
                                                Simulation::History::Id previous, Simulation::History::Id current) const {
     const auto& game = manager.eras.game;
     if (!city || current == previous || current == -1 || !game.game_attached) return;
@@ -153,16 +153,16 @@ bool cannot_assign(const Governors::Rules& rules, const GameCore::Definition::Go
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e6340
-bool BeliefAddedToReligionMomentDispatcher::InitializeGovernorAppointed() {
+bool GovernorAppointedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().governor_appointed.Subscribe(
-            [self = *this](const GameCore::Governor::Instance* governor) { self.OnGovernorAppointed(governor); }));
+        Listen(game.GetSignals().governor_appointed,
+            [self = *this](const GameCore::Governor::Instance* governor) { self.OnSignal(governor); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e63b0
-void BeliefAddedToReligionMomentDispatcher::OnGovernorAppointed(const GameCore::Governor::Instance* governor) const {
+void GovernorAppointedMomentDispatcher::OnSignal(const GameCore::Governor::Instance* governor) const {
     if (!governor) return;
     const Simulation::History::Id owner = governor->GetOwner();
     const auto* roster = Simulation::History::governors_for(manager, owner);
@@ -180,18 +180,18 @@ void BeliefAddedToReligionMomentDispatcher::OnGovernorAppointed(const GameCore::
 }
 
 // Linux XP2 RVA 0x29e6100
-bool BeliefAddedToReligionMomentDispatcher::InitializeGovernorPromoted() {
+bool GovernorPromotedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().governor_promoted.Subscribe(
+        Listen(game.GetSignals().governor_promoted,
             [self = *this](const GameCore::Governor::Instance* governor, Simulation::History::Id promotion) {
-                self.OnGovernorPromoted(governor, promotion);
-            }));
+                self.OnSignal(governor, promotion);
+            });
     return true;
 }
 
 // Linux XP2 RVA 0x29e6170
-void BeliefAddedToReligionMomentDispatcher::OnGovernorPromoted(const GameCore::Governor::Instance* governor, Simulation::History::Id) const {
+void GovernorPromotedMomentDispatcher::OnSignal(const GameCore::Governor::Instance* governor, Simulation::History::Id) const {
     if (!governor) return;
     const Simulation::History::Id type = governor->GetType();
     const auto* roster = Simulation::History::governors_for(manager, governor->GetOwner());
@@ -213,34 +213,6 @@ void BeliefAddedToReligionMomentDispatcher::OnGovernorPromoted(const GameCore::G
     Moment moment(promoted, owner, Simulation::PlotCoord::Default());
     moment.SetExtraData(Simulation::History::governor_type, type);
     HandleMoment(moment);
-}
-
-// XP2 pending 0x29ed590
-void BeliefAddedToReligionMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed590: push   rbx
-    0x29ed591: mov    rbx,rdi
-    0x29ed594: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed599: mov    rdi,rbx
-    0x29ed59c: pop    rbx
-    0x29ed59d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed590);
-}
-
-// XP2 pending 0x29ef420
-void BeliefAddedToReligionMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29ef420: push   rbx
-    0x29ef421: mov    rbx,rdi
-    0x29ef424: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29ef429: mov    rax,QWORD PTR [rip+0x112d690]        # 3b1cac0 <vtable for GameCore::Game::History::BeliefAddedToReligionMomentDispatcher+0x4c618>
-    0x29ef430: add    rax,0x10
-    0x29ef434: mov    QWORD PTR [rbx],rax
-    0x29ef437: pop    rbx
-    0x29ef438: ret
-    */
-    ::xp2::unimplemented(0x29ef420);
 }
 
 } // namespace GameCore::Game::History

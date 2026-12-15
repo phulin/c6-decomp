@@ -5,12 +5,13 @@
 
 namespace GameCore::Game::History {
 
-class UnitPromotedMomentDispatcher : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f3c70 0x29ed930
+class UnitPromotedMomentDispatcher : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed930
-    virtual ~UnitPromotedMomentDispatcher();
-    // XP2 declaration 0x29f3c70
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    Simulation::History::Id spy = -1;
+    bool Initialize() override;
+    void OnUnitPromoted(const GameCore::Unit::Instance*, Simulation::History::Id level) const;
 };
 
 } // namespace GameCore::Game::History

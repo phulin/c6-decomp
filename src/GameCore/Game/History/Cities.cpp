@@ -18,10 +18,10 @@ namespace GameCore::Game::History {
 bool CityPopulationChangedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().city_population_changed.Subscribe(
+        Listen(game.GetSignals().city_population_changed,
             [dispatcher = *this](const GameCore::City::Instance* city, Simulation::History::Id delta) {
                 dispatcher.OnSignal(city, delta);
-            }));
+            });
     return true;
 }
 
@@ -72,10 +72,10 @@ namespace GameCore::Game::History {
 bool CityTransferredMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().city_transferred.Subscribe(
+        Listen(game.GetSignals().city_transferred,
             [dispatcher = *this](const GameCore::City::Instance* city, Simulation::History::Id recipient, Simulation::History::Hash transfer) {
                 dispatcher.OnSignal(city, recipient, transfer);
-            }));
+            });
     return true;
 }
 
@@ -106,10 +106,10 @@ void CityTransferredMomentDispatcher::OnSignal(
 bool DisloyalCityKeptMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().disloyal_city_kept.Subscribe(
+        Listen(game.GetSignals().disloyal_city_kept,
             [dispatcher = *this](Simulation::History::Id player, const GameCore::City::Instance* city) {
                 dispatcher.OnSignal(player, city);
-            }));
+            });
     return true;
 }
 
@@ -129,10 +129,10 @@ void DisloyalCityKeptMomentDispatcher::OnSignal(Simulation::History::Id player, 
 bool CityBuiltMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().city_built.Subscribe(
+        Listen(game.GetSignals().city_built,
             [dispatcher = *this](const GameCore::City::Instance* city, bool transfer) {
                 dispatcher.OnSignal(city, transfer);
-            }));
+            });
     return true;
 }
 
@@ -265,118 +265,6 @@ void CityBuiltMomentDispatcher::OnSignal(const GameCore::City::Instance* city, b
     terrain(6, 7, 0xf24cd299);
     terrain(12, 13, 0xb28f2afd);
     terrain(9, 10, 0x5f16461e);
-}
-
-// XP2 pending 0x29ed5d0
-void CityBuiltMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed5d0: push   rbx
-    0x29ed5d1: mov    rbx,rdi
-    0x29ed5d4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed5d9: mov    rdi,rbx
-    0x29ed5dc: pop    rbx
-    0x29ed5dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed5d0);
-}
-
-// XP2 pending 0x29ef810
-void CityBuiltMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29ef810: push   rbx
-    0x29ef811: mov    rbx,rdi
-    0x29ef814: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29ef819: mov    rax,QWORD PTR [rip+0x11196a8]        # 3b08ec8 <vtable for GameCore::Game::History::CityBuiltMomentDispatcher+0x38980>
-    0x29ef820: add    rax,0x10
-    0x29ef824: mov    QWORD PTR [rbx],rax
-    0x29ef827: pop    rbx
-    0x29ef828: ret
-    */
-    ::xp2::unimplemented(0x29ef810);
-}
-
-// XP2 pending 0x29ed610
-void CityPopulationChangedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed610: push   rbx
-    0x29ed611: mov    rbx,rdi
-    0x29ed614: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed619: mov    rdi,rbx
-    0x29ed61c: pop    rbx
-    0x29ed61d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed610);
-}
-
-// XP2 pending 0x29f01e0
-void CityPopulationChangedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f01e0: push   rbx
-    0x29f01e1: mov    rbx,rdi
-    0x29f01e4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f01e9: mov    rax,QWORD PTR [rip+0x1124d28]        # 3b14f18 <vtable for GameCore::Game::History::CityPopulationChangedMomentDispatcher+0x44930>
-    0x29f01f0: add    rax,0x10
-    0x29f01f4: mov    QWORD PTR [rbx],rax
-    0x29f01f7: pop    rbx
-    0x29f01f8: ret
-    */
-    ::xp2::unimplemented(0x29f01e0);
-}
-
-// XP2 pending 0x29ed650
-void CityTransferredMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed650: push   rbx
-    0x29ed651: mov    rbx,rdi
-    0x29ed654: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed659: mov    rdi,rbx
-    0x29ed65c: pop    rbx
-    0x29ed65d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed650);
-}
-
-// XP2 pending 0x29f07b0
-void CityTransferredMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f07b0: push   rbx
-    0x29f07b1: mov    rbx,rdi
-    0x29f07b4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f07b9: mov    rax,QWORD PTR [rip+0x1128d18]        # 3b194d8 <vtable for GameCore::Game::History::CityTransferredMomentDispatcher+0x48e50>
-    0x29f07c0: add    rax,0x10
-    0x29f07c4: mov    QWORD PTR [rbx],rax
-    0x29f07c7: pop    rbx
-    0x29f07c8: ret
-    */
-    ::xp2::unimplemented(0x29f07b0);
-}
-
-// XP2 pending 0x29ed6f0
-void DisloyalCityKeptMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed6f0: push   rbx
-    0x29ed6f1: mov    rbx,rdi
-    0x29ed6f4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed6f9: mov    rdi,rbx
-    0x29ed6fc: pop    rbx
-    0x29ed6fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed6f0);
-}
-
-// XP2 pending 0x29f1510
-void DisloyalCityKeptMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f1510: push   rbx
-    0x29f1511: mov    rbx,rdi
-    0x29f1514: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f1519: mov    rax,QWORD PTR [rip+0x1119658]        # 3b0ab78 <vtable for GameCore::Game::History::DisloyalCityKeptMomentDispatcher+0x3a360>
-    0x29f1520: add    rax,0x10
-    0x29f1524: mov    QWORD PTR [rbx],rax
-    0x29f1527: pop    rbx
-    0x29f1528: ret
-    */
-    ::xp2::unimplemented(0x29f1510);
 }
 
 } // namespace GameCore::Game::History

@@ -43,8 +43,8 @@ namespace GameCore::Game::History {
 bool ResourceMonopolyGained::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().resource_monopoly_gained.Subscribe(
-            [dispatcher = *this](Simulation::History::Id player, Simulation::History::Id resource) { dispatcher.OnSignal(player, resource); }));
+        Listen(game.GetSignals().resource_monopoly_gained,
+            [dispatcher = *this](Simulation::History::Id player, Simulation::History::Id resource) { dispatcher.OnSignal(player, resource); });
     return true;
 }
 
@@ -62,8 +62,8 @@ void ResourceMonopolyGained::OnSignal(Simulation::History::Id player, Simulation
 bool NationalParkCreatedDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().park_constructed.Subscribe(
-            [dispatcher = *this](Simulation::History::Id player, Simulation::PlotCoord plot) { dispatcher.OnSignal(player, plot); }));
+        Listen(game.GetSignals().park_constructed,
+            [dispatcher = *this](Simulation::History::Id player, Simulation::PlotCoord plot) { dispatcher.OnSignal(player, plot); });
     return true;
 }
 
@@ -83,10 +83,10 @@ bool ProjectCompletedMomentDispatcher::Initialize() {
     for (std::size_t i = 0; i < projects.size(); ++i) projects[i] = definitions.FindIndex(names[i]);
     auto& game = manager.eras.game;
     if (game.game_attached && std::ranges::any_of(projects, [](Simulation::History::Id id) { return id != -1; }))
-        manager.dispatcher_listeners.push_back(game.GetSignals().project_completed.Subscribe(
+        Listen(game.GetSignals().project_completed,
             [dispatcher = *this](const GameCore::City::Instance* city, Simulation::History::Id project) {
                 dispatcher.OnProjectCompleted(city, project);
-            }));
+            });
     return true;
 }
 
@@ -123,10 +123,10 @@ bool DistrictConstructedMomentDispatcher::Initialize() {
     for (std::size_t i = 0; i < districts.size(); ++i) districts[i] = Simulation::History::definition_index(rows, names[i]);
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().district_constructed.Subscribe(
+        Listen(game.GetSignals().district_constructed,
             [dispatcher = *this](const Simulation::DistrictWork* district, bool built) {
                 dispatcher.OnDistrictConstructed(district, built);
-            }));
+            });
     return true;
 }
 
@@ -177,10 +177,10 @@ bool ImprovementConstructedMomentDispatcher::Initialize() {
     for (std::size_t i = 0; i < improvements.size(); ++i) improvements[i] = Simulation::History::definition_index(rows, names[i]);
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().improvement_constructed.Subscribe(
+        Listen(game.GetSignals().improvement_constructed,
             [dispatcher = *this](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {
                 dispatcher.OnImprovementConstructed(plot, params);
-            }));
+            });
     return true;
 }
 
@@ -231,146 +231,6 @@ void ImprovementConstructedMomentDispatcher::OnImprovementConstructed(
     const auto [first, subsequent] = awards[index];
     if (const auto hash = Simulation::History::first_for_player(*this, owner, first, subsequent))
         record(*hash, index == 1 ? nullptr : owning_city(), index >= 3);
-}
-
-// XP2 pending 0x29ed710
-void DistrictConstructedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed710: push   rbx
-    0x29ed711: mov    rbx,rdi
-    0x29ed714: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed719: mov    rdi,rbx
-    0x29ed71c: pop    rbx
-    0x29ed71d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed710);
-}
-
-// XP2 pending 0x29f1780
-void DistrictConstructedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f1780: push   rbx
-    0x29f1781: mov    rbx,rdi
-    0x29f1784: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f1789: mov    rax,QWORD PTR [rip+0x1126d90]        # 3b18520 <vtable for GameCore::Game::History::DistrictConstructedMomentDispatcher+0x47cb8>
-    0x29f1790: add    rax,0x10
-    0x29f1794: mov    QWORD PTR [rbx],rax
-    0x29f1797: pop    rbx
-    0x29f1798: ret
-    */
-    ::xp2::unimplemented(0x29f1780);
-}
-
-// XP2 pending 0x29ed7f0
-void ImprovementConstructedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed7f0: push   rbx
-    0x29ed7f1: mov    rbx,rdi
-    0x29ed7f4: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed7f9: mov    rdi,rbx
-    0x29ed7fc: pop    rbx
-    0x29ed7fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed7f0);
-}
-
-// XP2 pending 0x29f23e0
-void ImprovementConstructedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f23e0: push   rbx
-    0x29f23e1: mov    rbx,rdi
-    0x29f23e4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f23e9: mov    rax,QWORD PTR [rip+0x111fb40]        # 3b11f30 <vtable for GameCore::Game::History::ImprovementConstructedMomentDispatcher+0x414e8>
-    0x29f23f0: add    rax,0x10
-    0x29f23f4: mov    QWORD PTR [rbx],rax
-    0x29f23f7: pop    rbx
-    0x29f23f8: ret
-    */
-    ::xp2::unimplemented(0x29f23e0);
-}
-
-// XP2 pending 0x29ed830
-void NationalParkCreatedDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed830: push   rbx
-    0x29ed831: mov    rbx,rdi
-    0x29ed834: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed839: mov    rdi,rbx
-    0x29ed83c: pop    rbx
-    0x29ed83d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed830);
-}
-
-// XP2 pending 0x29f27b0
-void NationalParkCreatedDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f27b0: push   rbx
-    0x29f27b1: mov    rbx,rdi
-    0x29f27b4: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f27b9: mov    rax,QWORD PTR [rip+0x111f0f0]        # 3b118b0 <vtable for GameCore::Game::History::NationalParkCreatedDispatcher+0x40dc8>
-    0x29f27c0: add    rax,0x10
-    0x29f27c4: mov    QWORD PTR [rbx],rax
-    0x29f27c7: pop    rbx
-    0x29f27c8: ret
-    */
-    ::xp2::unimplemented(0x29f27b0);
-}
-
-// XP2 pending 0x29ed850
-void ProjectCompletedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed850: push   rbx
-    0x29ed851: mov    rbx,rdi
-    0x29ed854: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed859: mov    rdi,rbx
-    0x29ed85c: pop    rbx
-    0x29ed85d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed850);
-}
-
-// XP2 pending 0x29f2a80
-void ProjectCompletedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f2a80: push   rbx
-    0x29f2a81: mov    rbx,rdi
-    0x29f2a84: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f2a89: mov    rax,QWORD PTR [rip+0x11240b0]        # 3b16b40 <vtable for GameCore::Game::History::ProjectCompletedMomentDispatcher+0x46008>
-    0x29f2a90: add    rax,0x10
-    0x29f2a94: mov    QWORD PTR [rbx],rax
-    0x29f2a97: pop    rbx
-    0x29f2a98: ret
-    */
-    ::xp2::unimplemented(0x29f2a80);
-}
-
-// XP2 pending 0x29ed550
-void ResourceMonopolyGained::Destruct() {
-    /* XP2 assembly
-    0x29ed550: push   rbx
-    0x29ed551: mov    rbx,rdi
-    0x29ed554: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed559: mov    rdi,rbx
-    0x29ed55c: pop    rbx
-    0x29ed55d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed550);
-}
-
-// XP2 pending 0x29eeb70
-void ResourceMonopolyGained::Construct() {
-    /* XP2 assembly
-    0x29eeb70: push   rbx
-    0x29eeb71: mov    rbx,rdi
-    0x29eeb74: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29eeb79: mov    rax,QWORD PTR [rip+0x1132130]        # 3b20cb0 <vtable for GameCore::Game::History::ResourceMonopolyGained+0x508a8>
-    0x29eeb80: add    rax,0x10
-    0x29eeb84: mov    QWORD PTR [rbx],rax
-    0x29eeb87: pop    rbx
-    0x29eeb88: ret
-    */
-    ::xp2::unimplemented(0x29eeb70);
 }
 
 } // namespace GameCore::Game::History

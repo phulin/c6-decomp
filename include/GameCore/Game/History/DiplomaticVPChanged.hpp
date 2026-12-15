@@ -5,12 +5,12 @@
 
 namespace GameCore::Game::History {
 
-class DiplomaticVPChanged : public GameCore::Game::History::IHistoricMomentDispatcher {
+// Linux XP2 RVA 0x29f11a0 0x29ed6d0
+class DiplomaticVPChanged : public IHistoricMomentDispatcher {
 public:
-    // XP2 declaration 0x29ed6d0
-    virtual ~DiplomaticVPChanged();
-    // XP2 declaration 0x29f11a0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(Simulation::History::Id owner, Simulation::History::Id delta, bool resolution) const;
 };
 
 } // namespace GameCore::Game::History

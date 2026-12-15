@@ -10,7 +10,7 @@
 
 namespace Simulation::History {
 namespace {
-using Unit = GameCore::Game::History::UnitCorpsFormedMomentDispatcher::Unit;
+using Unit = GameCore::Unit::Instance;
 constexpr Hash unit_type = 0xa136e882, resource = 0x3bda8bb9, hero_class = 0x73ce4e3b;
 
 const Initialization::StartingGrants& roster(const GameCore::Game::History::Manager& manager) {
@@ -57,17 +57,19 @@ void first_domain(const GameCore::Game::History::IHistoricMomentDispatcher& disp
 
 namespace GameCore::Game::History {
 
+using Unit = GameCore::Unit::Instance;
+
 // Linux XP2 RVA 0x29e7a60
-bool UnitCorpsFormedMomentDispatcher::InitializeUnitCreated() {
+bool UnitCreatedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().unit_created.Subscribe(
-            [self = *this](const Unit* unit, const GameCore::City::Instance* city) { self.OnUnitCreated(unit, city); }));
+        Listen(game.GetSignals().unit_created,
+            [self = *this](const Unit* unit, const GameCore::City::Instance* city) { self.OnSignal(unit, city); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e7ad0
-void UnitCorpsFormedMomentDispatcher::OnUnitCreated(const Unit* unit, const GameCore::City::Instance*) const {
+void UnitCreatedMomentDispatcher::OnSignal(const Unit* unit, const GameCore::City::Instance*) const {
     auto& game = manager.eras.game;
     if (!unit || !game.game_attached) return;
     const auto* player = Simulation::History::owner(manager, *unit);
@@ -112,18 +114,18 @@ void UnitCorpsFormedMomentDispatcher::OnUnitCreated(const Unit* unit, const Game
 }
 
 // Linux XP2 RVA 0x29e7650
-bool UnitCorpsFormedMomentDispatcher::InitializeUnitPromoted() {
+bool UnitPromotedMomentDispatcher::Initialize() {
     const auto& grants = Simulation::History::roster(manager);
     spy = grants.FindIndex("UNIT_SPY");
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().unit_promoted.Subscribe(
-            [self = *this](const Unit* unit, Simulation::History::Id level) { self.OnUnitPromoted(unit, level); }));
+        Listen(game.GetSignals().unit_promoted,
+            [self = *this](const Unit* unit, Simulation::History::Id level) { self.OnUnitPromoted(unit, level); });
     return true;
 }
 
 // Linux XP2 RVA 0x29eb350
-void UnitCorpsFormedMomentDispatcher::OnUnitPromoted(const Unit* unit, Simulation::History::Id level) const {
+void UnitPromotedMomentDispatcher::OnUnitPromoted(const Unit* unit, Simulation::History::Id level) const {
     if (!unit) return;
     const Simulation::History::Id type = unit->GetType(), player = unit->GetOwner();
     const bool is_spy = type == spy;
@@ -142,11 +144,11 @@ void UnitCorpsFormedMomentDispatcher::OnUnitPromoted(const Unit* unit, Simulatio
 }
 
 // Linux XP2 RVA 0x29e7740
-bool UnitCorpsFormedMomentDispatcher::InitializeArmyFormed() {
+bool UnitArmyFormedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().unit_army_formed.Subscribe(
-            [self = *this](const Unit* unit) { self.OnArmyFormed(unit); }));
+        Listen(game.GetSignals().unit_army_formed,
+            [self = *this](const Unit* unit) { self.OnSignal(unit); });
     return true;
 }
 
@@ -170,39 +172,39 @@ void formation(const GameCore::Game::History::IHistoricMomentDispatcher& dispatc
 namespace GameCore::Game::History {
 
 // Linux XP2 RVA 0x29e77b0
-void UnitCorpsFormedMomentDispatcher::OnArmyFormed(const Unit* unit) const {
+void UnitArmyFormedMomentDispatcher::OnSignal(const Unit* unit) const {
     if (!unit) return;
     if (Simulation::History::domain(manager, *unit) == 0) Simulation::History::formation(*this, *unit, 0x88d28840, 0x5c0637b2);
     else Simulation::History::formation(*this, *unit, 0x73bd1a0c, 0x356a7e0e);
 }
 
 // Linux XP2 RVA 0x29e78d0
-bool UnitCorpsFormedMomentDispatcher::InitializeCorpsFormed() {
+bool UnitCorpsFormedMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().unit_corps_formed.Subscribe(
-            [self = *this](const Unit* unit) { self.OnCorpsFormed(unit); }));
+        Listen(game.GetSignals().unit_corps_formed,
+            [self = *this](const Unit* unit) { self.OnSignal(unit); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e7940
-void UnitCorpsFormedMomentDispatcher::OnCorpsFormed(const Unit* unit) const {
+void UnitCorpsFormedMomentDispatcher::OnSignal(const Unit* unit) const {
     if (!unit) return;
     if (Simulation::History::domain(manager, *unit) == 0) Simulation::History::formation(*this, *unit, 0x789f7c18, 0x660e4c26);
     else Simulation::History::formation(*this, *unit, 0x21c8f156, 0xc533751e);
 }
 
 // Linux XP2 RVA 0x29e34a0
-bool UnitCorpsFormedMomentDispatcher::InitializeHeroCreated() {
+bool HeroCreated::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().hero_created.Subscribe(
-            [self = *this](Unit* unit, Simulation::History::Id hero) { self.OnHeroCreated(unit, hero); }));
+        Listen(game.GetSignals().hero_created,
+            [self = *this](Unit* unit, Simulation::History::Id hero) { self.OnSignal(unit, hero); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e3510
-void UnitCorpsFormedMomentDispatcher::OnHeroCreated(Unit* unit, Simulation::History::Id hero) const {
+void HeroCreated::OnSignal(Unit* unit, Simulation::History::Id hero) const {
     const auto* heroes = Simulation::History::roster(manager).hero_manager;
     if (!unit || !heroes || !heroes->classes.contains(hero)) return;
     const auto* player = Simulation::History::owner(manager, *unit);
@@ -222,16 +224,16 @@ void UnitCorpsFormedMomentDispatcher::OnHeroCreated(Unit* unit, Simulation::Hist
 }
 
 // Linux XP2 RVA 0x29e3730
-bool UnitCorpsFormedMomentDispatcher::InitializeHeroExpired() {
+bool HeroExpired::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().hero_expired.Subscribe(
-            [self = *this](Unit* unit, Simulation::History::Id hero) { self.OnHeroExpired(unit, hero); }));
+        Listen(game.GetSignals().hero_expired,
+            [self = *this](Unit* unit, Simulation::History::Id hero) { self.OnSignal(unit, hero); });
     return true;
 }
 
 // Linux XP2 RVA 0x29e37a0
-void UnitCorpsFormedMomentDispatcher::OnHeroExpired(Unit* unit, Simulation::History::Id hero) const {
+void HeroExpired::OnSignal(Unit* unit, Simulation::History::Id hero) const {
     const auto* heroes = Simulation::History::roster(manager).hero_manager;
     if (!unit || !heroes || !heroes->classes.contains(hero)) return;
     const auto* player = Simulation::History::owner(manager, *unit);
@@ -243,18 +245,18 @@ void UnitCorpsFormedMomentDispatcher::OnHeroExpired(Unit* unit, Simulation::Hist
 }
 
 // Linux XP2 RVA 0x29e7f90
-bool UnitCorpsFormedMomentDispatcher::InitializeConcert() {
+bool UnitTourismBombMomentDispatcher::Initialize() {
     auto& game = manager.eras.game;
     if (game.game_attached)
-        manager.dispatcher_listeners.push_back(game.GetSignals().unit_tourism_bomb.Subscribe(
+        Listen(game.GetSignals().unit_tourism_bomb,
             [self = *this](const Unit* unit, const Simulation::PlotCoord& where, Simulation::History::Id tourism, Simulation::History::Id result) {
-                self.OnConcert(unit, where, tourism, result);
-            }));
+                self.OnSignal(unit, where, tourism, result);
+            });
     return true;
 }
 
 // Linux XP2 RVA 0x29e8000
-void UnitCorpsFormedMomentDispatcher::OnConcert(const Unit* unit, const Simulation::PlotCoord& where, Simulation::History::Id, Simulation::History::Id) const {
+void UnitTourismBombMomentDispatcher::OnSignal(const Unit* unit, const Simulation::PlotCoord& where, Simulation::History::Id, Simulation::History::Id) const {
     if (!unit || !where.IsValid()) return;
     const Simulation::History::Id player = unit->GetOwner();
     const auto event = Simulation::History::first(*this, player, 0x5da58aee, 0x544219bf);
@@ -270,34 +272,6 @@ void UnitCorpsFormedMomentDispatcher::OnConcert(const Unit* unit, const Simulati
             if (const auto* city = manager.cities.GetCity(key.owner, key.id)) moment.SetCityName(city->name);
     }
     HandleMoment(moment);
-}
-
-// XP2 pending 0x29ed970
-void UnitCorpsFormedMomentDispatcher::Destruct() {
-    /* XP2 assembly
-    0x29ed970: push   rbx
-    0x29ed971: mov    rbx,rdi
-    0x29ed974: call   1e5dd20 <GameCore::Game::History::IHistoricMomentDispatcher::~IHistoricMomentDispatcher()@plt>
-    0x29ed979: mov    rdi,rbx
-    0x29ed97c: pop    rbx
-    0x29ed97d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29ed970);
-}
-
-// XP2 pending 0x29f4030
-void UnitCorpsFormedMomentDispatcher::Construct() {
-    /* XP2 assembly
-    0x29f4030: push   rbx
-    0x29f4031: mov    rbx,rdi
-    0x29f4034: call   1f5ca10 <GameCore::Game::History::IHistoricMomentDispatcher::IHistoricMomentDispatcher()@plt>
-    0x29f4039: mov    rax,QWORD PTR [rip+0x112b500]        # 3b1f540 <vtable for GameCore::Game::History::UnitCorpsFormedMomentDispatcher+0x4e738>
-    0x29f4040: add    rax,0x10
-    0x29f4044: mov    QWORD PTR [rbx],rax
-    0x29f4047: pop    rbx
-    0x29f4048: ret
-    */
-    ::xp2::unimplemented(0x29f4030);
 }
 
 } // namespace GameCore::Game::History

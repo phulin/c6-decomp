@@ -6,71 +6,47 @@
 
 namespace GameCore::Game::History {
 
+// Linux XP2 RVA 0x29f0c90 0x29ed690
 struct CoastalFloodMitigated : IHistoricMomentDispatcher {
-    bool Initialize();
-    void OnSignal(Simulation::WorkerCityID, Simulation::History::Id lowland) const;
-
-public:
-    // XP2 declaration 0x29ed690
-    void Destruct();
-    // XP2 declaration 0x29f0c90
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(Simulation::WorkerCityID, Simulation::History::Id lowland) const;
 };
 
+// Linux XP2 RVA 0x29f31c0 0x29ed8b0
 struct RiverFloodMitigated : IHistoricMomentDispatcher {
-    bool Initialize();
-    void OnSignal(Simulation::History::Id player, Simulation::History::Id river, Simulation::History::Id event) const;
-
-public:
-    // XP2 declaration 0x29ed8b0
-    void Destruct();
-    // XP2 declaration 0x29f31c0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(Simulation::History::Id player, Simulation::History::Id river, Simulation::History::Id event) const;
 };
 
+// Linux XP2 RVA 0x29f2bf0 0x29ed870
 struct RandomEventSeaLevelDispatcher : IHistoricMomentDispatcher {
-    bool Initialize();
-    void OnSignal(Simulation::History::Id event) const;
-
-public:
-    // XP2 declaration 0x29ed870
-    void Destruct();
-    // XP2 declaration 0x29f2bf0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(Simulation::History::Id event) const;
 };
 
+// Linux XP2 RVA 0x29f0450 0x29ed630
 struct CityPowerGeneratedFromResource : IHistoricMomentDispatcher {
-    bool Initialize();
-    void OnSignal(const GameCore::City::Instance*, Simulation::History::Id resource) const;
-
-public:
-    // XP2 declaration 0x29ed630
-    void Destruct();
-    // XP2 declaration 0x29f0450
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(const GameCore::City::Instance*, Simulation::History::Id resource) const;
 };
 
+// Linux XP2 RVA 0x29f39f0 0x29ed910
 struct TradingPostChangedDispatcher : IHistoricMomentDispatcher {
-    bool Initialize();
-    void OnSignal(const GameCore::City::Instance&, Simulation::History::Id player, bool constructed) const;
-
-public:
-    // XP2 declaration 0x29ed910
-    void Destruct();
-    // XP2 declaration 0x29f39f0
-    static void Construct();
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
+    bool Initialize() override;
+    virtual void OnSignal(const GameCore::City::Instance&, Simulation::History::Id player, bool constructed) const;
 };
 
+// Linux XP2 RVA 0x29f3520 0x29ed8d0
 struct RouteChangedDispatched : IHistoricMomentDispatcher {
+    using IHistoricMomentDispatcher::IHistoricMomentDispatcher;
     Simulation::History::Id railroad = -1;
-    bool Initialize();
+    bool Initialize() override;
     void OnSignal(Simulation::PlotCoord location, Simulation::History::Id route, Simulation::History::Id player) const;
-
-public:
-    // XP2 declaration 0x29ed8d0
-    void Destruct();
-    // XP2 declaration 0x29f3520
-    static void Construct();
 };
 
 } // namespace GameCore::Game::History

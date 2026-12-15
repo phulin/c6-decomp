@@ -47,7 +47,9 @@ public:
 
     // A collection or child set stays alive until its handle has been cleared.
     // Alias the callback so both subscription APIs share the same dispatch order.
-    GameCore::Message::Handle SubscribeHandle(Callback fn) {
+    // A caller whose source can disappear earlier can retain the endpoint.
+    GameCore::Message::Handle SubscribeHandle(Callback fn,
+            std::shared_ptr<GameCore::Message::ISignal>* endpoint = nullptr) {
         struct Slot final : GameCore::Message::ISignal {
             Callback callback;
             bool Unsubscribe(GameCore::Message::Handle& handle) override {
@@ -61,6 +63,7 @@ public:
         slot->callback = std::move(fn);
         std::erase_if(slots_, [](const auto& current) { return !*current; });
         slots_.emplace_back(slot, &slot->callback);
+        if (endpoint) *endpoint = slot;
         return {reinterpret_cast<std::uintptr_t>(slot.get()), slot.get()};
     }
 

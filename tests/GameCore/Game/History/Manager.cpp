@@ -1,4 +1,10 @@
 #include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Game/History/CivicCompletedMomentDispatcher.hpp"
+#include "GameCore/Game/History/DiplomaticVPChanged.hpp"
+#include "GameCore/Game/History/EmergencyEndedMomentDispatcher.hpp"
+#include "GameCore/Game/History/GameEraChangedMomentDispatcher.hpp"
+#include "GameCore/Game/History/TechCompletedMomentDispatcher.hpp"
+#include "GameCore/Game/History/WorldCongressResolutionBidSuccessful.hpp"
 #include "GameCore/Game/History/OnFindNewContinent/Functions.hpp"
 #include "GameCore/Game/History/OnFindWonder/Functions.hpp"
 #include "GameCore/Game/History/OnImprovementDestroyedByUnit/Functions.hpp"
@@ -105,7 +111,7 @@ using namespace GameCore;
 template<class Signature, class Slot = Signature>
 void function_slot(GameCore::Game::History::Manager& manager) {
     Message::Signal<Signature> signal;
-    GameCore::Game::History::IHistoricMomentDispatcher dispatcher{manager};
+    GameCore::Game::History::ArtifactExtracted dispatcher{manager};
     std::function<Slot> slot = [](const auto&...) {};
     dispatcher.Listen(signal, slot);
     check(signal.GetSubscriptionCount() == 1, "function subscription");
@@ -118,7 +124,7 @@ void closure(GameCore::Game::History::Manager& manager) {
     Message::Signal<Signature> signal;
     std::weak_ptr<int> captured;
     {
-        GameCore::Game::History::IHistoricMomentDispatcher dispatcher{manager};
+        GameCore::Game::History::ArtifactExtracted dispatcher{manager};
         auto state = std::make_shared<int>(0);
         captured = state;
         dispatcher.Listen(signal, [state = std::move(state)](const auto&...) { ++*state; });
@@ -182,7 +188,7 @@ void dispatcher_listeners() {
     std::vector<int> calls;
     auto unrelated = built.Subscribe([&](Instance*, bool) { calls.push_back(-1); });
     {
-        GameCore::Game::History::IHistoricMomentDispatcher dispatcher{f.history};
+        GameCore::Game::History::ArtifactExtracted dispatcher{f.history};
         std::function<void(const Instance*, bool)> slot = [&](const Instance* city, bool transfer) {
             check(city == &f.city && transfer, "const adaptation preserves arguments");
             calls.push_back(1);
@@ -191,7 +197,7 @@ void dispatcher_listeners() {
         slot = {};
         dispatcher.Listen(event, [&](GameCore::RandomEventTypes) { calls.push_back(2); });
         dispatcher.Listen(built, [&](Instance*, bool) { calls.push_back(3); });
-        GameCore::Game::History::IHistoricMomentDispatcher snapshot = dispatcher;
+        GameCore::Game::History::ArtifactExtracted snapshot = dispatcher;
         snapshot.Shutdown();
         built.Dispatch(&f.city, true);
         event.Dispatch(GameCore::RandomEventTypes{});
@@ -206,7 +212,7 @@ void dispatcher_listeners() {
     built.Dispatch(&f.city, true);
     check(calls == std::vector<int>{-1, 1, 3, 2, -1, 4, -1}, "dispatcher destruction after reuse");
     std::vector<int> released;
-    GameCore::Game::History::IHistoricMomentDispatcher ordered{f.history};
+    GameCore::Game::History::ArtifactExtracted ordered{f.history};
     for (int i = 0; i < 5; ++i) {
         auto release = std::shared_ptr<void>(nullptr, [&, i](void*) { released.push_back(i); });
         ordered.Listen(event, [release](GameCore::RandomEventTypes) {});
@@ -214,6 +220,16 @@ void dispatcher_listeners() {
     check(released.empty(), "subscriptions retained across vector growth");
     ordered.Shutdown();
     check(released == std::vector<int>{0, 1, 2, 3, 4}, "shutdown releases callbacks in registration order");
+    released.clear();
+    {
+        std::unique_ptr<GameCore::Game::History::IHistoricMomentDispatcher> owner =
+            std::make_unique<GameCore::Game::History::ArtifactExtracted>(f.history);
+        for (int i = 0; i < 5; ++i) {
+            auto release = std::shared_ptr<void>(nullptr, [&, i](void*) { released.push_back(i); });
+            owner->Listen(event, [release](GameCore::RandomEventTypes) {});
+        }
+    }
+    check(released == std::vector<int>{4, 3, 2, 1, 0}, "deleting destructor releases callbacks in reverse order");
     f.verify_rng();
 }
 
@@ -290,7 +306,7 @@ void recording() {
           "stored independent copy");
     remove();
     h.report = {};
-    GameCore::Game::History::IHistoricMomentDispatcher dispatcher{h};
+    GameCore::Game::History::ArtifactExtracted dispatcher{h};
     check(dispatcher.HasMoment(42, -1) && dispatcher.HasMoment(42, 0) &&
           !dispatcher.HasMoment(42, 1) && !dispatcher.HasMoment(41, 0) &&
           dispatcher.HasMomentWithData(42, 46, 1, -1) && dispatcher.HasMomentWithData(42, 55, -1, 0) &&
@@ -354,7 +370,7 @@ void rejection() {
     h.HandleMoment(m);
     m.actor = 0;
     f.game.game_attached = false;
-    GameCore::Game::History::IHistoricMomentDispatcher{h}.HandleMoment(m);
+    GameCore::Game::History::ArtifactExtracted{h}.HandleMoment(m);
     h.HandleMoment(m);
     f.game.game_attached = true;
     m.type = 12;
@@ -628,6 +644,54 @@ void villages() {
     f.verify_rng();
 }
 
+void dispatcher_lifetimes() {
+    using GameCore::Game::History::DiplomaticVPChanged;
+    using GameCore::Game::History::IHistoricMomentDispatcher;
+    static_assert(std::is_abstract_v<IHistoricMomentDispatcher>);
+    static_assert(std::has_virtual_destructor_v<IHistoricMomentDispatcher>);
+    Fixture f;
+    f.define({0x9e189648});
+    auto& event = f.signals.diplomatic_vp_changed;
+    auto emit = [&] { event.Emit(1, 1, true); };
+    auto first = std::make_unique<DiplomaticVPChanged>(f.history);
+    IHistoricMomentDispatcher& base = *first;
+    check(base.Initialize() && !event.Empty(), "virtual registration");
+    auto copy = std::make_unique<DiplomaticVPChanged>(*first);
+    std::unique_ptr<IHistoricMomentDispatcher> second = std::move(copy);
+    check(&second->manager == &f.history, "copy retains manager");
+    second->Shutdown();
+    emit();
+    check(f.list.size() == 1 && f.list.front().actor == 1, "copy does not own original subscription");
+    check(second->Initialize(), "independent registration");
+    emit();
+    check(f.list.size() == 3, "both dispatchers receive the notification");
+    second.reset();
+    emit();
+    check(f.list.size() == 4, "deleting through the base removes only the copied listener");
+    base.Shutdown();
+    check(event.Empty() && base.Initialize(), "virtual shutdown and reuse");
+    std::unique_ptr<IHistoricMomentDispatcher> owner = std::move(first);
+    owner.reset();
+    emit();
+    check(event.Empty() && f.list.size() == 4, "deleting after reuse releases the new handle");
+
+    f.history.SubscribeToSignals();
+    {
+        GameCore::Game::History::Manager other{f.ages, f.lookup, f.queries};
+        other.definitions = f.history.definitions;
+        other.SubscribeToSignals();
+        emit();
+        check(f.list.size() == 5 && other.GetMomentList().size() == 1,
+              "simultaneous registries retain their own manager bindings");
+        f.history.UnsubscribeFromSignals();
+        emit();
+        check(f.list.size() == 5 && other.GetMomentList().size() == 2,
+              "one manager shutting down leaves the other subscribed");
+    }
+    check(event.Empty(), "manager destruction releases live dispatchers");
+    f.verify_rng();
+}
+
 void registry() {
     struct Health : Combat::HealthEffects {
         void Kill(Combat::MeleeUnit&, bool, Id) override { throw std::logic_error("unexpected death"); }
@@ -684,6 +748,10 @@ void registry() {
     check(direct(false) && registered(true), "reset retains registered dispatchers");
     f.history.UnsubscribeFromSignals();
     check(direct(false) && registered(false), "release all history listeners");
+    f.history.SubscribeToSignals();
+    check(direct(true) && registered(true), "all listeners reconnect after shutdown");
+    f.history.UnsubscribeFromSignals();
+    check(direct(false) && registered(false), "second shutdown releases all listeners");
     f.verify_rng();
 }
 
@@ -692,7 +760,7 @@ void artifacts() {
     f.define({0x2e88a3fe, 0x5fcb8a95, 0xe7e0eed9});
     auto& a = f.grants.State(0).units.try_emplace(3, 0, 5, 3u).first->second;
     auto& b = f.grants.State(1).units.try_emplace(4, 1, 5, 4u).first->second;
-    GameCore::Game::History::ArtifactExtracted d{{f.history}};
+    GameCore::Game::History::ArtifactExtracted d{f.history};
     check(d.Initialize(), "subscribe artifact extraction");
     d.OnSignal(nullptr, f.p, 3);
     d.OnSignal(&a, nullptr, 3);
@@ -722,16 +790,19 @@ void diplomacy_moments() {
     Fixture f;
     f.history.emergencies = &emergencies;
     f.define({0x9e189648, 0xf9ee0474, 0xcf65d1f0, 0xb39b130d, 0xbfe65695});
-    GameCore::Game::History::WorldCongressResolutionVoteSuccessful d{{f.history}};
-    check(d.InitializeVictoryPoints() && d.InitializeEmergencies() && d.InitializeBids() &&
-          d.InitializeVotes(), "Congress and emergency registrations");
+    GameCore::Game::History::DiplomaticVPChanged points{f.history};
+    GameCore::Game::History::EmergencyEndedMomentDispatcher ended{f.history};
+    GameCore::Game::History::WorldCongressResolutionBidSuccessful bids{f.history};
+    GameCore::Game::History::WorldCongressResolutionVoteSuccessful votes{f.history};
+    check(points.Initialize() && ended.Initialize() && bids.Initialize() &&
+          votes.Initialize(), "Congress and emergency registrations");
     auto& player = session.players[1];
     player.id = 1;
     GameCore::Player::Stats stats{f.grants.State(1).treasury, player};
     stats.game_signals = &f.signals;
-    d.OnVictoryPoints(-1, 1, true);
-    d.OnVictoryPoints(1, 0, true);
-    d.OnVictoryPoints(1, -2, true);
+    points.OnSignal(-1, 1, true);
+    points.OnSignal(1, 0, true);
+    points.OnSignal(1, -2, true);
     stats.SendDiploVPSignal(1, false);
     check(f.list.empty(), "only positive resolution victory points qualify");
     stats.SendDiploVPSignal(1, true);
@@ -743,44 +814,47 @@ void diplomacy_moments() {
     entry.start = 10;
     entry.members = {2, 1};
     entry.goals = {true, true};
-    d.OnEmergencyEnded(0, 7, 10);
+    ended.OnSignal(0, 7, 10);
     auto& def = emergencies.definitions[7];
-    d.OnEmergencyEnded(0, 7, 10);
+    ended.OnSignal(0, 7, 10);
     def.hostile = false;
-    d.OnEmergencyEnded(0, 7, 10);
+    ended.OnSignal(0, 7, 10);
     def.hostile = true;
-    d.OnEmergencyEnded(0, 7, 9);
+    ended.OnSignal(0, 7, 9);
     check(f.list.size() == 1, "require the exact emergency and a hostile expansion row");
     emergencies.RemoveEmergency(&entry, true, 15);
     check(f.list.size() == 3 && f.list[1].type == 0xf9ee0474 && f.list[1].actor == 2 &&
           f.list[2].actor == 1 && f.list[2].GetExtraData(other_player) == 0 &&
           f.list[2].GetExtraData(0x895f2b5e) == 7, "successful emergency in member order");
     entry.goals[1] = false;
-    d.OnEmergencyEnded(0, 7, 10);
+    ended.OnSignal(0, 7, 10);
     check(f.list.size() == 4 && f.list[3].type == 0xcf65d1f0 && f.list[3].actor == 0 &&
           f.list[3].GetExtraData(0x895f2b5e) == 7 && f.list[3].GetExtraData(other_player) == -1,
           "incomplete goals reward the target");
     GameCore::Congress::Resolution proposal(13), another(14);
-    d.OnSuccessfulBid(session, proposal, -1);
+    bids.OnSignal(session, proposal, -1);
     f.signals.resolution_bid_successful.Emit(session, proposal, 1);
-    d.OnSuccessfulBid(session, another, 1);
-    d.OnSuccessfulBid(session, another, 0);
+    bids.OnSignal(session, another, 1);
+    bids.OnSignal(session, another, 0);
     check(f.list.size() == 6 && f.list[4].type == 0xb39b130d && f.list[4].actor == 1 &&
           f.list[4].GetExtraData(0xfbc552df) == 13 && f.list[5].actor == 0,
           "first bid per player, independent of resolution type");
     f.game.lists.ever_alive = {2, 0, 1};
-    d.OnSuccessfulVote(session, proposal);
+    votes.OnSignal(session, proposal);
     proposal.votes[0] = 3;
     proposal.votes[2] = 1;
-    d.OnSuccessfulVote(session, proposal);
+    votes.OnSignal(session, proposal);
     check(f.list.size() == 6, "zero or multiple voters");
     proposal.votes[2] = -1;
     proposal.votes[3] = 1;
     f.signals.resolution_vote_successful.Emit(session, proposal);
-    d.OnSuccessfulVote(session, proposal);
+    votes.OnSignal(session, proposal);
     check(f.list.size() == 7 && f.list[6].type == 0xbfe65695 && f.list[6].actor == 0 &&
           f.list[6].GetExtraData(0xfbc552df) == 13, "only one positive voter among players ever alive");
-    f.history.UnsubscribeFromSignals();
+    points.Shutdown();
+    ended.Shutdown();
+    bids.Shutdown();
+    votes.Shutdown();
     check(f.signals.diplomatic_vp_changed.Empty() && f.signals.resolution_bid_successful.Empty() &&
           f.signals.resolution_vote_successful.Empty() && events.ended.Empty(), "release Congress listeners");
     f.verify_rng();
@@ -807,14 +881,15 @@ void advances() {
     f.culture.eras = {{1, {}}, {0, {2}}, {2, {0, 1}}};
     ra.grants.techs.acquired = {true, false, true};
     rb.grants.culture.acquired = {false, true, true};
-    GameCore::Game::History::GovernmentEnactedMomentDispatcher e{{f.history}};
-    check(e.InitializeCivics() && e.InitializeTechnologies(), "register advances");
-    e.OnTechCompleted(-1, 0);
-    e.OnTechCompleted(0, -1);
-    e.OnTechCompleted(0, 2);
-    e.OnCivicCompleted(1, 2);
-    e.OnCivicCompleted(1, 3);
-    e.OnCivicCompleted(0, 1);
+    GameCore::Game::History::CivicCompletedMomentDispatcher civics{f.history};
+    GameCore::Game::History::TechCompletedMomentDispatcher techs{f.history};
+    check(civics.Initialize() && techs.Initialize(), "register advances");
+    techs.OnSignal(-1, 0);
+    techs.OnSignal(0, -1);
+    techs.OnSignal(0, 2);
+    civics.OnSignal(1, 2);
+    civics.OnSignal(1, 3);
+    civics.OnSignal(0, 1);
     check(f.list.empty(), "missing owner, unknown advance, starting era or no acquisition");
     f.signals.tech_researched.Emit(0, 0);
     f.signals.civic_culturevated.Emit(1, 1);
@@ -824,12 +899,12 @@ void advances() {
           f.list[1].actor == 1, "first technology and civic worldwide, using era hash");
     rb.grants.techs.acquired = {false, true, false};
     ra.grants.culture.acquired = {true, false, false};
-    e.OnTechCompleted(1, 1);
-    e.OnCivicCompleted(0, 0);
+    techs.OnSignal(1, 1);
+    civics.OnSignal(0, 0);
     ra.grants.techs.acquired[1] = true;
     rb.grants.culture.acquired[0] = true;
-    e.OnTechCompleted(0, 1);
-    e.OnCivicCompleted(1, 0);
+    techs.OnSignal(0, 1);
+    civics.OnSignal(1, 0);
     check(f.list.size() == 4 && f.list[2].type == 0x3abaa94e && f.list[3].type == 0xd715f5a7,
           "personal firsts only, checked against every player ever alive");
     f.verify_rng();
@@ -841,9 +916,10 @@ void ages_and_governments() {
     f.game.lists.majors = {1, 0, 3, 2};
     f.ages.golden[1] = f.ages.golden[0] = f.ages.dark[3] = true;
     f.ages.choices[1].remaining = 2;
-    GameCore::Game::History::GovernmentEnactedMomentDispatcher e{{f.history}};
-    check(e.InitializeEraChanges(), "register era changes");
-    e.OnGameEraChanged(-1, 1);
+    GameCore::Game::History::GameEraChangedMomentDispatcher eraChanges{f.history};
+    GameCore::Game::History::GovernmentEnactedMomentDispatcher e{f.history};
+    check(eraChanges.Initialize(), "register era changes");
+    eraChanges.OnSignal(-1, 1);
     check(f.list.empty(), "starting era skipped");
     f.signals.game_era_changed.Emit(1, 2);
     check(f.list.size() == 4 && f.list[0].type == 0x2dd14aa9 && f.list[0].actor == 1 &&
@@ -855,7 +931,7 @@ void ages_and_governments() {
     f.history.government_tier_hashes = tiers;
     f.policies.governments.resize(5);
     for (Id i = 0; i < 5; ++i) f.policies.governments[i].tier = i;
-    check(e.InitializeGovernment(), "register government enactments");
+    check(e.Initialize(), "register government enactments");
     e.OnGovernmentEnacted(-1, 1);
     e.OnGovernmentEnacted(1, -1);
     e.OnGovernmentEnacted(1, 4);
@@ -1063,7 +1139,7 @@ void buildings() {
         seen.push_back(requested);
         return same(defs, built, requested);
     };
-    GameCore::Game::History::BuildingConstructedMomentDispatcher d{{h}};
+    GameCore::Game::History::BuildingConstructedMomentDispatcher d{h};
     f.game.game_attached = false;
     check(d.Initialize() && f.signals.building_constructed.Empty(), "no subscription when detached");
     f.game.game_attached = true;
@@ -1142,6 +1218,7 @@ int main() {
         exploration();
         villages();
         founding_and_diplomacy();
+        dispatcher_lifetimes();
         registry();
         artifacts();
         diplomacy_moments();
@@ -1157,14 +1234,8 @@ int main() {
     }
 }
 
-// XP2 test 0x29ed570 ArtifactExtracted::~ArtifactExtracted
-// XP2 test 0x29eeed0 ArtifactExtracted::ArtifactExtracted
 
-// XP2 test 0x29ed5b0 BuildingConstructedMomentDispatcher::~BuildingConstructedMomentDispatcher
-// XP2 test 0x29ef690 BuildingConstructedMomentDispatcher::BuildingConstructedMomentDispatcher
 
-// XP2 test 0x29ed770 GovernmentEnactedMomentDispatcher::~GovernmentEnactedMomentDispatcher
-// XP2 test 0x29f1db0 GovernmentEnactedMomentDispatcher::GovernmentEnactedMomentDispatcher
 
 // XP2 test 0x29eda10 IHistoricMomentDispatcher::~IHistoricMomentDispatcher
 
@@ -1172,6 +1243,3 @@ int main() {
 
 // XP2 test 0x29dfba0 Moment::toString
 // XP2 test 0x29dfe70 Moment::GenerateInstanceDescription
-
-// XP2 test 0x29ed9f0 WorldCongressResolutionVoteSuccessful::~WorldCongressResolutionVoteSuccessful
-// XP2 test 0x29f4fa0 WorldCongressResolutionVoteSuccessful::WorldCongressResolutionVoteSuccessful
