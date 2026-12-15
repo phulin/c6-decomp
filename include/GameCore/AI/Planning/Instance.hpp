@@ -41,7 +41,6 @@ public:
     void Execute();
     void DoCombatSimulations();
     void AddReachablePosition(const GameCore::PlotCoord & location, const GameCore::PlotCoord & parent, unsigned int numTurns, FixedPointT<8> movesRemaining, bool combatOnly);
-    // XP2 declaration 0x21b88f0
     bool IsUnit(GameCore::IDType id) const;
     static void bindUnits(Simulation::Initialization::StartingGrants&, Rules::Players::Shared::Instance&);
     // Borrow the live map, rosters and placement rules for this unit's formation.
@@ -93,7 +92,6 @@ private:
 
 class Instance::MoveInformation {
 public:
-    // XP2 declaration 0x21ba120
     MoveInformation(Instance::MoveInformation &&);
     MoveInformation();
     MoveInformation(const Instance::MoveInformation &);
@@ -104,7 +102,6 @@ public:
 
 struct Instance::TargetInformation {
     TargetInformation();
-    // XP2 declaration 0x21ba290
     TargetInformation(Instance::TargetInformation &&);
     TargetInformation(const Instance::TargetInformation &);
     static const int MAX_NUMBER_ATTACK_POSITIONS = 6;

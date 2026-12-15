@@ -1211,6 +1211,7 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     actor.base_moves = 2;
     unit.range = 0;
     planner.Initialize(&unit, targets, 2);
+    check(planner.IsUnit(unit.GetID()) && !planner.IsUnit(unit.GetID() ^ 0x10000u));
     planner.Reinitialize(targets, 1);
     check(!planner.size() && planner.begin() == planner.end());
     auto& blocked = plots.at(world.map.GetPlotIndex({6, 4}));
@@ -1257,6 +1258,10 @@ void Reachability(Planning::Instance& planner, Simulation::Test::ConstructionFix
     check(planner.size() == 1 && planner.TurnsTo({7, 4}, turns, left) && turns == 1 && left.raw == 1);
     add({7, 4}, 1, 7);
     check(planner.TurnsTo({7, 4}, turns, left) && turns == 1 && left.raw == 7);
+    auto source = *planner.begin();
+    Planning::Instance::MoveInformation moved(std::move(source));
+    check(moved.ReachablePosition == Simulation::PlotCoord{7, 4} && moved.NumTurns == turns &&
+          moved.MovesRemaining.raw == left.raw && source.ReachablePosition == moved.ReachablePosition);
     add({8, 4}, 1, 1);
     add({5, 4}, 1, 0);
     auto output = Simulation::PlotCoord::Default();
@@ -1400,6 +1405,19 @@ void AttackPositions(Planning::Instance& planner, Simulation::Test::Construction
           !results[4].ExpectedReturnDamage[2] && !results[4].ExpectedTargetReturnDamage[2] && !results[4].IsKillAttack[2]);
     for (int i = 0; i < 6; ++i) candidate(world.map.GetAdjacentPlot(far, i)->location, far, 1, 256);
     check(results[4].NumAttackPositions == 6 && results[5].NumAttackPositions == 6);
+    auto attack = results[4];
+    attack.ExpectedDamage[0] = 74;
+    attack.ExpectedSelfDamage[1] = 11;
+    attack.ExpectedReturnDamage[2] = 3;
+    attack.ExpectedTargetReturnDamage[4] = 1;
+    attack.IsKillAttack[5] = true;
+    Planning::Instance::TargetInformation moved(std::move(attack));
+    check(moved.TargetId == results[4].TargetId && moved.TargetType == results[4].TargetType &&
+          moved.TargetLocation == far && moved.NumAttackPositions == 6 &&
+          std::ranges::equal(moved.AttackPositions, results[4].AttackPositions) &&
+          std::ranges::equal(moved.AttackTurn, results[4].AttackTurn) && moved.ExpectedDamage[0] == 74 &&
+          moved.ExpectedSelfDamage[1] == 11 && moved.ExpectedReturnDamage[2] == 3 &&
+          moved.ExpectedTargetReturnDamage[4] == 1 && moved.IsKillAttack[5] && attack.IsKillAttack[5]);
     unit.attack_after_moving = true;
     prepare(2);
     candidate(near, origin, 1, -1);

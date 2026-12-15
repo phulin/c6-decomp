@@ -351,19 +351,9 @@ void Instance::AddReachablePosition(const PlotCoord& location, const PlotCoord& 
     m_availablePlots.push_back(move);
 }
 
-// XP2 pending 0x21b88f0
+// Linux XP2 RVA 0x21b88f0
 bool Instance::IsUnit(GameCore::IDType id) const {
-    /* XP2 assembly
-    0x21b88f0: push   rbx
-    0x21b88f1: mov    ebx,esi
-    0x21b88f3: mov    rdi,QWORD PTR [rdi]
-    0x21b88f6: call   1e42f80 <GameCore::Unit::IInstance::GetID() const@plt>
-    0x21b88fb: cmp    eax,ebx
-    0x21b88fd: sete   al
-    0x21b8900: pop    rbx
-    0x21b8901: ret
-    */
-    xp2::unimplemented(0x21b88f0);
+    return m_unit->GetID() == id;
 }
 
 namespace {
@@ -542,28 +532,8 @@ Instance::Instance(const Instance&) = default;
 // Linux XP2 RVA 0x294a970
 bool Instance::GetsCombatInfo() const { return true; }
 
-// XP2 pending 0x21ba120
-Instance::MoveInformation::MoveInformation(Instance::MoveInformation &&) {
-    /* XP2 assembly
-    0x21ba120: push   r14
-    0x21ba122: push   rbx
-    0x21ba123: push   rax
-    0x21ba124: mov    r14,rsi
-    0x21ba127: mov    rbx,rdi
-    0x21ba12a: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21ba12f: mov    eax,DWORD PTR [r14+0x8]
-    0x21ba133: mov    DWORD PTR [rbx+0x8],eax
-    0x21ba136: add    rbx,0xc
-    0x21ba13a: add    r14,0xc
-    0x21ba13e: mov    rdi,rbx
-    0x21ba141: mov    rsi,r14
-    0x21ba144: add    rsp,0x8
-    0x21ba148: pop    rbx
-    0x21ba149: pop    r14
-    0x21ba14b: jmp    1e43290 <FixedPointT<8u>::FixedPointT(FixedPointT<8u> const&)@plt>
-    */
-    xp2::unimplemented(0x21ba120);
-}
+// Linux XP2 RVA 0x21ba120
+Instance::MoveInformation::MoveInformation(Instance::MoveInformation &&) = default;
 
 // Linux XP2 RVA 0x21ba370
 Instance::MoveInformation::MoveInformation() : ReachablePosition(PlotCoord::Default()) {}
@@ -578,62 +548,8 @@ Instance::TargetInformation::TargetInformation()
     for (auto& position : AttackPositions) position = PlotCoord::Default();
 }
 
-// XP2 pending 0x21ba290
-Instance::TargetInformation::TargetInformation(Instance::TargetInformation &&) {
-    /* XP2 assembly
-    0x21ba290: push   r15
-    0x21ba292: push   r14
-    0x21ba294: push   r13
-    0x21ba296: push   r12
-    0x21ba298: push   rbx
-    0x21ba299: mov    r15,rsi
-    0x21ba29c: mov    r14,rdi
-    0x21ba29f: mov    eax,DWORD PTR [r15]
-    0x21ba2a2: mov    DWORD PTR [r14],eax
-    0x21ba2a5: lea    rdi,[r14+0x8]
-    0x21ba2a9: lea    rsi,[r15+0x8]
-    0x21ba2ad: call   1eac0e0 <GameCore::Player::ComponentID::ComponentID(GameCore::Player::ComponentID const&)@plt>
-    0x21ba2b2: lea    rdi,[r14+0x10]
-    0x21ba2b6: lea    rsi,[r15+0x10]
-    0x21ba2ba: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21ba2bf: mov    eax,DWORD PTR [r15+0x18]
-    0x21ba2c3: mov    DWORD PTR [r14+0x18],eax
-    0x21ba2c7: lea    r12,[r15+0x1c]
-    0x21ba2cb: lea    rbx,[r14+0x1c]
-    0x21ba2cf: mov    r13d,0x6
-    0x21ba2d5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21ba2e0: mov    rdi,rbx
-    0x21ba2e3: mov    rsi,r12
-    0x21ba2e6: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x21ba2eb: add    r12,0x8
-    0x21ba2ef: add    rbx,0x8
-    0x21ba2f3: add    r13,0xffffffffffffffff
-    0x21ba2f7: jne    21ba2e0
-    0x21ba2f9: movups xmm0,XMMWORD PTR [r15+0xba]
-    0x21ba301: movups XMMWORD PTR [r14+0xba],xmm0
-    0x21ba309: movups xmm0,XMMWORD PTR [r15+0xac]
-    0x21ba311: movups XMMWORD PTR [r14+0xac],xmm0
-    0x21ba319: movups xmm0,XMMWORD PTR [r15+0x9c]
-    0x21ba321: movups XMMWORD PTR [r14+0x9c],xmm0
-    0x21ba329: movups xmm0,XMMWORD PTR [r15+0x8c]
-    0x21ba331: movups XMMWORD PTR [r14+0x8c],xmm0
-    0x21ba339: movups xmm0,XMMWORD PTR [r15+0x4c]
-    0x21ba33e: movups xmm1,XMMWORD PTR [r15+0x5c]
-    0x21ba343: movups xmm2,XMMWORD PTR [r15+0x6c]
-    0x21ba348: movups xmm3,XMMWORD PTR [r15+0x7c]
-    0x21ba34d: movups XMMWORD PTR [r14+0x7c],xmm3
-    0x21ba352: movups XMMWORD PTR [r14+0x6c],xmm2
-    0x21ba357: movups XMMWORD PTR [r14+0x5c],xmm1
-    0x21ba35c: movups XMMWORD PTR [r14+0x4c],xmm0
-    0x21ba361: pop    rbx
-    0x21ba362: pop    r12
-    0x21ba364: pop    r13
-    0x21ba366: pop    r14
-    0x21ba368: pop    r15
-    0x21ba36a: ret
-    */
-    xp2::unimplemented(0x21ba290);
-}
+// Linux XP2 RVA 0x21ba290
+Instance::TargetInformation::TargetInformation(Instance::TargetInformation &&) = default;
 
 // Linux XP2 RVA 0x21bc050
 Instance::TargetInformation::TargetInformation(const Instance::TargetInformation&) = default;
