@@ -3,6 +3,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -360,48 +361,63 @@ bool ImprovementAdjacency::Remove(Simulation::PlotYield::CityState& city) const 
     return true;
 }
 
+// Linux XP2 RVA 0x259e900
+DistrictAdjacency::DistrictAdjacency() = default;
+
 // Linux XP2 RVA 0x23ad470
-bool DistrictAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    description = args.description;
-    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    district = args.district;
-    yield = args.yield;
+bool DistrictAdjacency::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = GameCore::FixedPoint::AsInt(args.GetNumericValue("TilesRequired", 256));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23ad620
-bool DistrictAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddDynamicAdjacencyBonus(district, -1, -1, false, -1, true, yield, tiles_required, amount);
+bool DistrictAdjacency::Apply(CityReference city) {
+    city->AddDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1), false, -1, true,
+        m_Yield, m_TilesRequired, m_Amount, m_Description);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad6b0
-bool DistrictAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveDynamicAdjacencyBonus(district, -1, -1, false, -1, true, yield);
+bool DistrictAdjacency::Remove(CityReference city) {
+    city->RemoveDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), GameCore::FeatureTypes(-1), false, -1, true, m_Yield);
     return true;
 }
 
+// Linux XP2 RVA 0x259eed0
+FeatureAdjacency::FeatureAdjacency() = default;
+
 // Linux XP2 RVA 0x23ad710
-bool FeatureAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    description = args.description;
-    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    feature = args.feature;
-    district = args.district;
-    yield = args.yield;
+bool FeatureAdjacency::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = GameCore::FixedPoint::AsInt(args.GetNumericValue("TilesRequired", 256));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_Feature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23ad900
-bool FeatureAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddDynamicAdjacencyBonus(district, -1, feature, false, -1, false, yield, tiles_required, amount);
+bool FeatureAdjacency::Apply(CityReference city) {
+    city->AddDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), m_Feature, false, -1, false,
+        m_Yield, m_TilesRequired, m_Amount, m_Description);
     return true;
 }
 
 // Linux XP2 RVA 0x23ad990
-bool FeatureAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveDynamicAdjacencyBonus(district, -1, feature, false, -1, false, yield);
+bool FeatureAdjacency::Remove(CityReference city) {
+    city->RemoveDynamicAdjacencyBonus(m_District, GameCore::TerrainTypes(-1), m_Feature, false, -1, false, m_Yield);
     return true;
 }
 
@@ -426,26 +442,34 @@ bool RiverAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
     return true;
 }
 
+// Linux XP2 RVA 0x25a35a0
+TerrainAdjacency::TerrainAdjacency() = default;
+
 // Linux XP2 RVA 0x23af350
-bool TerrainAdjacency::Initialize(const Simulation::PlotEffects::Arguments& args) {
-    description = args.description;
-    tiles_required = Simulation::PlayerEffects::AsInt(args.tiles_required_q8);
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    district = args.district;
-    terrain = args.terrain;
-    yield = args.yield;
+bool TerrainAdjacency::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TilesRequired = GameCore::FixedPoint::AsInt(args.GetNumericValue("TilesRequired", 256));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Description = args.GetStringValue("Description", "").c_str();
+    m_District = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_Terrain = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23af540
-bool TerrainAdjacency::Apply(Simulation::PlotYield::CityState& city) const {
-    city.AddDynamicAdjacencyBonus(district, terrain, -1, false, -1, false, yield, tiles_required, amount);
+bool TerrainAdjacency::Apply(CityReference city) {
+    city->AddDynamicAdjacencyBonus(m_District, m_Terrain, GameCore::FeatureTypes(-1), false, -1, false,
+        m_Yield, m_TilesRequired, m_Amount, m_Description);
     return true;
 }
 
 // Linux XP2 RVA 0x23af5d0
-bool TerrainAdjacency::Remove(Simulation::PlotYield::CityState& city) const {
-    city.RemoveDynamicAdjacencyBonus(district, terrain, -1, false, -1, false, yield);
+bool TerrainAdjacency::Remove(CityReference city) {
+    city->RemoveDynamicAdjacencyBonus(m_District, m_Terrain, GameCore::FeatureTypes(-1), false, -1, false, m_Yield);
     return true;
 }
 
@@ -588,63 +612,11 @@ void DistrictAdjacency::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x259e900
-void DistrictAdjacency::Construct() {
-    /* XP2 assembly
-    0x259e900: push   r14
-    0x259e902: push   rbx
-    0x259e903: push   rax
-    0x259e904: mov    rbx,rdi
-    0x259e907: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x259e90c: mov    rax,QWORD PTR [rip+0x158204d]        # 3b20960 <vtable for GameEffects::Effects::DistrictAdjacency+0xcbae8>
-    0x259e913: add    rax,0x10
-    0x259e917: mov    QWORD PTR [rbx],rax
-    0x259e91a: lea    rdi,[rbx+0x18]
-    0x259e91e: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x259e923: add    rsp,0x8
-    0x259e927: pop    rbx
-    0x259e928: pop    r14
-    0x259e92a: ret
-    0x259e92b: mov    r14,rax
-    0x259e92e: mov    rdi,rbx
-    0x259e931: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x259e936: mov    rdi,r14
-    0x259e939: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x259e900);
-}
-
 // Linux XP2 RVA 0x23ad6f0
 const char* FeatureAdjacency::GetTypeName() { return "EFFECT_FEATURE_ADJACENCY"; }
 
 // Linux XP2 RVA 0x23ad700
 void FeatureAdjacency::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x259eed0
-void FeatureAdjacency::Construct() {
-    /* XP2 assembly
-    0x259eed0: push   r14
-    0x259eed2: push   rbx
-    0x259eed3: push   rax
-    0x259eed4: mov    rbx,rdi
-    0x259eed7: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x259eedc: mov    rax,QWORD PTR [rip+0x157582d]        # 3b14710 <vtable for GameEffects::Effects::FeatureAdjacency+0xbf7f8>
-    0x259eee3: add    rax,0x10
-    0x259eee7: mov    QWORD PTR [rbx],rax
-    0x259eeea: lea    rdi,[rbx+0x20]
-    0x259eeee: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x259eef3: add    rsp,0x8
-    0x259eef7: pop    rbx
-    0x259eef8: pop    r14
-    0x259eefa: ret
-    0x259eefb: mov    r14,rax
-    0x259eefe: mov    rdi,rbx
-    0x259ef01: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x259ef06: mov    rdi,r14
-    0x259ef09: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x259eed0);
-}
 
 // Linux XP2 RVA 0x23ae1f0
 const char* GrantImprovementAdjacentYields::GetTypeName() { return "EFFECT_GRANT_IMPROVEMENT_ADJACENT_YIELDS"; }
@@ -769,32 +741,6 @@ void TerrainAdjacency::GetTypeInfo(GameEffects::TypeInfo& info) {
         .ArgumentType("database")
         .DatabaseKind("KIND_YIELD")
         .IsRequired();
-}
-
-// XP2 pending 0x25a35a0
-void TerrainAdjacency::Construct() {
-    /* XP2 assembly
-    0x25a35a0: push   r14
-    0x25a35a2: push   rbx
-    0x25a35a3: push   rax
-    0x25a35a4: mov    rbx,rdi
-    0x25a35a7: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25a35ac: mov    rax,QWORD PTR [rip+0x1578c1d]        # 3b1c1d0 <vtable for GameEffects::Effects::TerrainAdjacency+0xc6a18>
-    0x25a35b3: add    rax,0x10
-    0x25a35b7: mov    QWORD PTR [rbx],rax
-    0x25a35ba: lea    rdi,[rbx+0x20]
-    0x25a35be: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x25a35c3: add    rsp,0x8
-    0x25a35c7: pop    rbx
-    0x25a35c8: pop    r14
-    0x25a35ca: ret
-    0x25a35cb: mov    r14,rax
-    0x25a35ce: mov    rdi,rbx
-    0x25a35d1: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x25a35d6: mov    rdi,r14
-    0x25a35d9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x25a35a0);
 }
 
 } // namespace GameEffects::Effects

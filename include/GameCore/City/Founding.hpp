@@ -346,6 +346,11 @@ public:
     [[nodiscard]] bool IsStateLocked(const Simulation::Initialization::Initializer&) const;
     [[nodiscard]] const BuildQueue& GetBuildQueue() const;
     [[nodiscard]] BuildQueue& EditBuildQueue();
+    void AddDynamicAdjacencyBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
+        bool river, int appeal, bool adjacentDistrict, YieldTypes yield, int tilesRequired,
+        int amount, LocalizationString description);
+    void RemoveDynamicAdjacencyBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
+        bool river, int appeal, bool adjacentDistrict, YieldTypes yield);
     void AddCityAllowedImprovement(ImprovementTypes);
     void RemoveCityAllowedImprovement(ImprovementTypes);
     [[nodiscard]] bool GetCityAllowedImprovement(ImprovementTypes) const;

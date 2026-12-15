@@ -1,10 +1,41 @@
 #include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/City/Founding.hpp"
 
 #include <algorithm>
 #include <stdexcept>
 
+namespace GameCore::City {
+
+// Linux XP2 RVA 0x2898840
+void Instance::AddDynamicAdjacencyBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
+    bool river, int appeal, bool adjacentDistrict, YieldTypes yield, int tilesRequired,
+    int amount, LocalizationString description) {
+    Simulation::PlotYield::DynamicAdjacencyBonus bonus{int(district), int(terrain), int(feature), -1,
+        river, adjacentDistrict, appeal, int(yield), tilesRequired, amount,
+        {description.c_str(), description.GetLength()}};
+    MarkEdited(&plot_state.dynamic_adjacency);
+    plot_state.dynamic_adjacency.push_back(std::move(bonus));
+}
+
+// Linux XP2 RVA 0x2898910
+void Instance::RemoveDynamicAdjacencyBonus(DistrictTypes district, TerrainTypes terrain, FeatureTypes feature,
+    bool river, int appeal, bool adjacentDistrict, YieldTypes yield) {
+    MarkEdited(&plot_state.dynamic_adjacency);
+    plot_state.RemoveDynamicAdjacencyBonus(int(district), int(terrain), int(feature), river,
+        appeal, adjacentDistrict, int(yield));
+}
+
+} // namespace GameCore::City
+
 namespace Simulation::PlotYield {
 namespace {
+
+// Placement and load copy the plot view. The owning city keeps the archived list.
+auto& bonuses(CityState& city) {
+    if (city.buildings && city.buildings->parent)
+        return city.buildings->parent->plot_state.dynamic_adjacency;
+    return city.dynamic_adjacency;
+}
 
 Index add(Index a, Index b) {
     return static_cast<Index>(static_cast<Hash>(a) + b);
@@ -24,10 +55,9 @@ Index adjacent_matches(const GameCore::Map::Improvement::Yields& rules, const Ga
 
 } // namespace
 
-// Linux XP2 RVA 0x2898840
 void CityState::AddDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
     Index minimum_appeal, bool adjacent_district, Index yield, Index tiles_required, Index amount) {
-    dynamic_adjacency.push_back({district, terrain, feature, -1, river, adjacent_district,
+    bonuses(*this).push_back({district, terrain, feature, -1, river, adjacent_district,
         minimum_appeal, yield, tiles_required, amount});
 }
 
@@ -38,10 +68,9 @@ bool DynamicAdjacencyBonus::MatchesDynamic(Index type, Index terrain_type, Index
         && minimum_appeal == appeal && adjacent_district == other_district && yield == yield_type;
 }
 
-// Linux XP2 RVA 0x2898910
 void CityState::RemoveDynamicAdjacencyBonus(Index district, Index terrain, Index feature, bool river,
     Index minimum_appeal, bool adjacent_district, Index yield) {
-    std::erase_if(dynamic_adjacency, [&](const auto& row) {
+    std::erase_if(bonuses(*this), [&](const auto& row) {
         return row.MatchesDynamic(district, terrain, feature, river, minimum_appeal,
             adjacent_district, yield);
     });
@@ -50,7 +79,7 @@ void CityState::RemoveDynamicAdjacencyBonus(Index district, Index terrain, Index
 // Linux XP2 RVA 0x2898a90
 void CityState::AddImprovementAdjacencyBonus(Index district, Index improvement, Index yield,
     Index tiles_required, Index amount) {
-    dynamic_adjacency.push_back({district, -1, -1, improvement, false, false,
+    bonuses(*this).push_back({district, -1, -1, improvement, false, false,
         -1, yield, tiles_required, amount});
 }
 
@@ -62,7 +91,7 @@ bool DynamicAdjacencyBonus::MatchesImprovement(Index type, Index improvement_typ
 
 // Linux XP2 RVA 0x2898b50
 void CityState::RemoveImprovementAdjacencyBonus(Index district, Index improvement, Index yield) {
-    std::erase_if(dynamic_adjacency, [&](const auto& row) {
+    std::erase_if(bonuses(*this), [&](const auto& row) {
         return row.MatchesImprovement(district, improvement, yield);
     });
 }
@@ -71,7 +100,9 @@ void CityState::RemoveImprovementAdjacencyBonus(Index district, Index improvemen
 std::vector<DynamicAdjacencyBonus> CityState::GetDynamicAdjacencyBonuses(
     const GameCore::AI::ValueManager& defs, Index district, Index yield) const {
     std::vector<DynamicAdjacencyBonus> result;
-    for (const auto& row : dynamic_adjacency) {
+    const auto& rows = buildings && buildings->parent
+        ? buildings->GetCity().plot_state.dynamic_adjacency : dynamic_adjacency;
+    for (const auto& row : rows) {
         if (defs.AreSameOrReplacement(row.district, district)
             && (yield == -1 || row.yield == yield)) {
             result.push_back(row);

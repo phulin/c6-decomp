@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
+#include "String/Basic.hpp"
 
 #include <string>
 
@@ -168,33 +169,44 @@ public:
 };
 
 // Linux XP2 RVA 0x2436be0 0x2436c10
-struct DistrictAdjacency {
-    Simulation::PlotEffects::Index district = -1, yield = -1, tiles_required = 1, amount = 0;
-    std::string description{};
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+struct DistrictAdjacency : CityEffect {
+    DistrictAdjacency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x259e900
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::DistrictTypes m_District;
+    GameCore::YieldTypes m_Yield;
+    int m_TilesRequired;
+    int m_Amount;
+    GameCore::LocalizationString m_Description;
 };
 
 // Linux XP2 RVA 0x2436c30 0x2436c60
-struct FeatureAdjacency {
-    Simulation::PlotEffects::Index feature = -1, district = -1, yield = -1, tiles_required = 1, amount = 0;
-    std::string description{};
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+struct FeatureAdjacency : CityEffect {
+    FeatureAdjacency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x259eed0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::DistrictTypes m_District;
+    GameCore::FeatureTypes m_Feature;
+    GameCore::YieldTypes m_Yield;
+    int m_TilesRequired;
+    int m_Amount;
+    GameCore::LocalizationString m_Description;
 };
 
 // Linux XP2 RVA 0x2436e50 0x2436e80
@@ -213,18 +225,24 @@ public:
 };
 
 // Linux XP2 RVA 0x2436ea0 0x2436ed0
-struct TerrainAdjacency {
-    Simulation::PlotEffects::Index district = -1, terrain = -1, yield = -1, tiles_required = 1, amount = 0;
-    std::string description{};
-    bool Initialize(const Simulation::PlotEffects::Arguments&);
-    bool Apply(Simulation::PlotYield::CityState&) const;
-    bool Remove(Simulation::PlotYield::CityState&) const;
+struct TerrainAdjacency : CityEffect {
+    TerrainAdjacency();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a35a0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::DistrictTypes m_District;
+    GameCore::TerrainTypes m_Terrain;
+    GameCore::YieldTypes m_Yield;
+    int m_TilesRequired;
+    int m_Amount;
+    GameCore::LocalizationString m_Description;
 };
 
 } // namespace GameEffects::Effects

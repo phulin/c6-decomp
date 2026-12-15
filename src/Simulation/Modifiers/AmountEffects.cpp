@@ -341,8 +341,11 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacyRandomEffect>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyTradeRelations>(registry, game);
     }
+    RegisterEffect<GameEffects::Effects::DistrictAdjacency>(registry, game);
+    RegisterEffect<GameEffects::Effects::FeatureAdjacency>(registry, game);
     RegisterEffect<GameEffects::Effects::GovernorAdjustCityTokensGranted>(registry, game);
     RegisterEffect<GameEffects::Effects::GovernorAdjustIdentityPerTitle>(registry, game);
+    RegisterEffect<GameEffects::Effects::TerrainAdjacency>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatHolySiteAsHolyCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(registry, game);

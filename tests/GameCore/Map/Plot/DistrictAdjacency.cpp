@@ -1,4 +1,7 @@
 #include "GameCore/City/Yields.hpp"
+#include "GameCore/City/Founding.hpp"
+
+#include <algorithm>
 
 #include <iostream>
 #include <limits>
@@ -168,6 +171,33 @@ void CheckBonuses() {
     Check(city.dynamic_adjacency.size() == 2, "unmatched removal");
 }
 
+void CheckCityBonuses() {
+    Fixture f;
+    GameCore::Player::Religion religion{player};
+    GameCore::City::Instance city{{player, city_id}, religion};
+    auto& rows = city.plot_state.dynamic_adjacency;
+    auto field = std::ranges::find(city.archive.variables, "m_aDynamicBonuses", &FAutoArchive::Variable::name);
+    Check(field != city.archive.variables.end() && field->value == &rows, "archived list binding");
+    field->dirty = false;
+    const auto type = GameCore::DistrictTypes(campus);
+    const auto terrain = GameCore::TerrainTypes(mountain);
+    const auto feature = GameCore::FeatureTypes(-1);
+    const auto yield = GameCore::YieldTypes(science);
+    city.AddDynamicAdjacencyBonus(type, terrain, feature, false, -1, false, yield, 1, 3, "LOC_FIRST");
+    Check(field->dirty && rows.size() == 1 && rows.front().description == "LOC_FIRST", "owned description and dirty add");
+    f.rules.cities.back() = city.plot_state;
+    f.neighbor(0).terrain = mountain;
+    const auto total = [&] { return f.rules.GetDistrictYieldFrom(replacement, science, f.center); };
+    city.AddDynamicAdjacencyBonus(type, terrain, feature, false, -1, false, yield, 2, 8, "LOC_NEXT");
+    Check(total() == 7, "placement view reads later additions for a replacement district");
+    field->dirty = false;
+    city.RemoveDynamicAdjacencyBonus(type, terrain, feature, false, -1, false, yield);
+    Check(field->dirty && rows.empty() && total() == 0, "remove both matches without reviving copied rows");
+    field->dirty = false;
+    city.RemoveDynamicAdjacencyBonus(type, terrain, feature, false, -1, false, yield);
+    Check(field->dirty && rows.empty(), "absent removal still edits the list");
+}
+
 void CheckDynamicTiles() {
     Fixture f;
     auto& r = f.rules;
@@ -285,6 +315,7 @@ int main() {
         CheckCampus();
         CheckResources();
         CheckBonuses();
+        CheckCityBonuses();
         CheckDynamicTiles();
         CheckDynamicDistricts();
         CheckDistrictModifiers();

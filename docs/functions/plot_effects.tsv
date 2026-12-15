@@ -11,21 +11,21 @@ rva	implementation	test	status	limits
 0x23a2760	GameEffects::Effects::AdjustCityAllowedImprovement::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	ImprovementType in GetImprovementDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
 0x23a27d0	GameEffects::Effects::AdjustCityAllowedImprovement::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x23a27f0	GameEffects::Effects::AdjustCityAllowedImprovement::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
-0x23ad470	GameEffects::Effects::DistrictAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23ad620	GameEffects::Effects::DistrictAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23ad6b0	GameEffects::Effects::DistrictAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
-0x23ad710	GameEffects::Effects::FeatureAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23ad900	GameEffects::Effects::FeatureAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23ad990	GameEffects::Effects::FeatureAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23ad470	GameEffects::Effects::DistrictAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	TilesRequired and Amount use signed Q8 floor with defaults 1 and 0. Description defaults empty. District, Yield indices default to -1.
+0x23ad620	GameEffects::Effects::DistrictAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityReference dispatch. Retains description bytes without resolving localized text.
+0x23ad6b0	GameEffects::Effects::DistrictAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	Removes every matching selector and yield regardless of amount or tile count.
+0x23ad710	GameEffects::Effects::FeatureAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	TilesRequired and Amount use signed Q8 floor with defaults 1 and 0. Description defaults empty. Feature, District, Yield indices default to -1.
+0x23ad900	GameEffects::Effects::FeatureAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityReference dispatch. Retains description bytes without resolving localized text.
+0x23ad990	GameEffects::Effects::FeatureAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	Removes every matching selector and yield regardless of amount or tile count.
 0x23ae210	GameEffects::Effects::GrantImprovementAdjacentYields::Initialize	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x23ae2a0	GameEffects::Effects::GrantImprovementAdjacentYields::Apply	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
 0x23ae500	GameEffects::Effects::GrantImprovementAdjacentYields::Remove	tests/GameEffects/Effects/Plot.cpp adjacent_grant	implemented	Supplied plot interface and live map. Standard writable typed containers.
 0x23af010	GameEffects::Effects::RiverAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
 0x23af170	GameEffects::Effects::RiverAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
 0x23af200	GameEffects::Effects::RiverAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
-0x23af350	GameEffects::Effects::TerrainAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Argument processor results supplied in Q8 and resolved definition indices where applicable.
-0x23af540	GameEffects::Effects::TerrainAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	Localized descriptions omitted.
-0x23af5d0	GameEffects::Effects::TerrainAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses	implemented	-
+0x23af350	GameEffects::Effects::TerrainAdjacency::Initialize	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	TilesRequired and Amount use signed Q8 floor with defaults 1 and 0. Description defaults empty. District, Terrain, Yield indices default to -1.
+0x23af540	GameEffects::Effects::TerrainAdjacency::Apply	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityReference dispatch. Retains description bytes without resolving localized text.
+0x23af5d0	GameEffects::Effects::TerrainAdjacency::Remove	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	Removes every matching selector and yield regardless of amount or tile count.
 0x23cf710	GameEffects::Effects::AdjustCityYieldPerFlood::Initialize	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	Amount then YieldType. Signed Q8 floor, yield fallback -1.
 0x23cf7d0	GameEffects::Effects::AdjustCityYieldPerFlood::Apply	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldPerFlood.
 0x23cf7f0	GameEffects::Effects::AdjustCityYieldPerFlood::Remove	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	CityReference dispatch to ChangeYieldPerFlood.
@@ -39,6 +39,9 @@ rva	implementation	test	status	limits
 0x23d6f60	GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements::Apply	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x23d6f80	GameEffects::Effects::AdjustTerrainYieldFromAdjacentImprovements::Remove	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x242b550	GameCore::City::Instance::ChangeYieldPerFlood	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Supply a yield-sized list. Out-of-range edits share the fallback.
+0x259e900	GameEffects::Effects::DistrictAdjacency::DistrictAdjacency	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityEffect base and empty LocalizationString. Factory initializes numeric members.
+0x259eed0	GameEffects::Effects::FeatureAdjacency::FeatureAdjacency	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityEffect base and empty LocalizationString. Factory initializes numeric members.
+0x25a35a0	GameEffects::Effects::TerrainAdjacency::TerrainAdjacency	tests/GameEffects/Effects/Plot.cpp district_bonuses, stock	implemented	CityEffect base and empty LocalizationString. Factory initializes numeric members.
 0x2897f90	Simulation::PlotYield::CityState::AddCityTerrainModifier	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	-
 0x2897fd0	Simulation::PlotYield::CityState::RemoveCityTerrainModifier	tests/GameEffects/Effects/Plot.cpp city_yields	implemented	Truncates on the first matching terrain, improvement or amount. Ignores yield.
 0x28981d0	Simulation::PlotYield::CityState::AddCityValidTerrainImprovement	tests/GameEffects/Effects/Plot.cpp permissions	implemented	-

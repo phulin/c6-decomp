@@ -1,10 +1,20 @@
 #include "GameEffects/Effects/Plot.hpp"
 #include "YieldEffectFixture.hpp"
 #include "CityProductionFixture.hpp"
+#include "GameCore/City/Districts.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
+#include "Database/Sqlite.hpp"
+#include "GameEffects/Collections/Roster.hpp"
 
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
 
 namespace {
 using namespace Simulation::PlotYield;
@@ -229,53 +239,175 @@ void person_resource() {
 }
 
 void district_bonuses() {
-    Fixture f;
-    auto& city = f.rules.cities.front();
-    f.defs.districts = {{501}, {502}};
-    DistrictState completed{1, true};
-    f.plot.river = true;
-    auto& first = f.rules.plots.at(f.index(0));
-    first.owner = 0;
-    first.district = &completed;
-    first.terrain = 0;
-    first.feature = 3;
-    f.rules.plots.at(f.index(1)).terrain = 0;
-    f.rules.plots.at(f.index(2)).improvement = 1;
-    const auto total = [&] { return f.rules.GetDistrictYieldFrom(0, 2, &f.center); };
+    using namespace Simulation::Modifiers;
+    namespace def = GameCore::Definition;
+    auto fixture = std::make_unique<Simulation::Test::CityProductionFixture>();
+    auto& f = *fixture;
+    Simulation::Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    auto hub = std::make_unique<def::District>();
+    hub->SetDistrictType("DISTRICT_COMMERCIAL_HUB");
+    hub->SetCollectionIndex(1);
+    const_cast<def::DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions()).push_back(std::move(hub));
+    auto mountain = std::make_unique<def::Terrain>();
+    mountain->SetTerrainType("TERRAIN_GRASS_MOUNTAIN");
+    mountain->SetCollectionIndex(2);
+    const_cast<def::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions()).push_back(std::move(mountain));
+    auto jungle = std::make_unique<def::Feature>();
+    jungle->SetFeatureType("FEATURE_JUNGLE");
+    jungle->SetCollectionIndex(1);
+    const_cast<def::FeatureCollection&>(GameCore::Definitions::GetFeatureDefinitions()).push_back(std::move(jungle));
 
-    Arguments args{.amount_q8 = 5 * 256 + 1, .yield = 2, .terrain = 0, .improvement = 1,
-        .tiles_required_q8 = 2 * 256 + 255, .district = 0, .feature = 3};
+    ModifierRegistry registry;
+    for (auto name : {"EFFECT_TERRAIN_ADJACENCY", "EFFECT_FEATURE_ADJACENCY", "EFFECT_DISTRICT_ADJACENCY"})
+        registry.rows.push_back({0, GameCore::Utilities::MakeHash(name), 1});
+    RegisterEffects(registry, f.effects);
+    RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == 3, "one factory per adjacency product");
+    auto& rows = f.city.plot_state.dynamic_adjacency;
+    const auto create = [&](unsigned index) {
+        auto effect = registry.effects[index]->create(f.definition, f.owner);
+        check(effect && !effect->apply(f.owner, 0) && !effect->remove(f.owner, 0),
+            "reject subjects without a city");
+        return std::move(*effect);
+    };
+    // Commercial Hub arguments from adjacent districts, Amazon and Machu Picchu.
+    f.definition->arguments = {{"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"},
+        {"Amount", "1"}, {"Description", "LOC_DISTRICT_DISTRICT_1_GOLD"}};
+    auto district = create(0);
+    f.definition->arguments = {{"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"},
+        {"Amount", "1"}, {"FeatureType", "FEATURE_JUNGLE"}, {"Description", "LOC_DISTRICT_JUNGLE_2_GOLD"}};
+    auto feature = create(1);
+    f.definition->arguments = {{"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"},
+        {"Amount", "1"}, {"TerrainType", "TERRAIN_GRASS_MOUNTAIN"}, {"Description", "LOC_BUILDING_MACHU_PICCHU_GOLD"}};
+    auto terrain = create(2);
+    f.definition->arguments.clear();
+    Simulation::DistrictConstruction::Placed commercial{f.yields, *f.p, 0};
+    Simulation::DistrictConstruction::Placed neighbor{f.yields, *f.neighbor(0), 0};
+    const auto place = [&](auto& district, int type) {
+        auto& plot = district.yields.plot;
+        district.work.SetLocation(f.map, plot.location.x, plot.location.y);
+        district.work.SetCity(f.city);
+        district.work.SetType(type);
+        f.city.plot_state.districts.push_back(&district.state);
+        auto& tile = f.yields.plots.at(plot.index);
+        tile.district = &district.state;
+        tile.owner = 0;
+        tile.city_id = f.city.key.id;
+    };
+    place(commercial, 1);
+    commercial.work.SetComplete(true, false, nullptr);
+    Simulation::CityYields cityYields{f.city.city, f.city.citizens, f.city.queue, f.yields, f.city.plot_state};
+    const auto total = [&] { return commercial.yields.GetYield(2); };
+    auto subject = f.objects.MakeObject(&f.city);
+    check(district.apply(subject, 0) && feature.apply(subject, 1) && terrain.apply(subject, 2)
+        && rows.size() == 3 && rows[0].adjacent_district && rows[1].feature == 1 && rows[2].terrain == 2
+        && rows[0].description == "LOC_DISTRICT_DISTRICT_1_GOLD" && rows[1].description == "LOC_DISTRICT_JUNGLE_2_GOLD"
+        && rows[2].description == "LOC_BUILDING_MACHU_PICCHU_GOLD" && total() == 0, "startup order and owned descriptions");
+    place(neighbor, 2);
+    f.other(1).terrain = 2;
+    f.other(2).feature = 1;
+    check(total() == 2, "mountain and rainforest, adjacent district unfinished");
+    neighbor.work.SetComplete(true, false, nullptr);
+    check(total() == 3 && cityYields.CalculateYieldFromDistricts(2).total_q8 == 3 * 256
+        && commercial.yields.GetYield(1) == 0 && f.yields.GetDistrictYieldFrom(2, 2, f.p) == 0,
+        "district completion and yield selectors");
+    f.other(3).terrain = 2;
+    f.other(2).feature = -1;
+    check(total() == 3 && feature.remove(subject, 1) && terrain.remove(subject, 2) && total() == 1
+        && district.remove(subject, 0) && total() == 0 && rows.empty()
+        && cityYields.CalculateYieldFromDistricts(2).total_q8 == 0, "live map changes and independent removals");
+
+    GameEffects::Effects::DistrictAdjacency fractional;
+    f.definition->arguments = {{"Amount", "-1.25"}, {"TilesRequired", "2.75"},
+        {"DistrictType", "DISTRICT_COMMERCIAL_HUB"}, {"YieldType", "YIELD_GOLD"}};
+    check(fractional.Initialize(f.params) && fractional.Apply(&f.city) && rows.back().amount == -2
+        && rows.back().tiles_required == 2 && total() == -1 && fractional.Remove(&f.city),
+        "negative Q8 floor before tile division");
+    f.definition->arguments = {{"DistrictType", "UNKNOWN"}};
+    check(fractional.Initialize(f.params) && fractional.Apply(&f.city) && rows.back().district == -1
+        && rows.back().yield == -1 && rows.back().tiles_required == 1 && !rows.back().amount
+        && rows.back().description.empty() && fractional.Remove(&f.city) && rows.empty(), "default adjacency arguments");
+
+    Arguments args{.amount_q8 = 5 * 256 + 1, .yield = 2, .improvement = 1,
+        .tiles_required_q8 = 2 * 256 + 255, .district = 1};
     args.description = "LOC_ADJACENCY_DESCRIPTION_TEST";
-    GameEffects::Effects::DistrictAdjacency district;
-    check(district.Initialize(args) && district.Apply(city) && total() == 2
-        && city.dynamic_adjacency.back().adjacent_district, "completed district with divisor");
+    f.plot.river = true;
+    f.other(4).improvement = 1;
+    auto& city = f.city.plot_state;
     GameEffects::Effects::RiverAdjacency river;
-    check(river.Initialize(args) && river.Apply(city) && total() == 7
-        && city.dynamic_adjacency.back().tiles_required == 1, "river always uses one tile");
-    GameEffects::Effects::TerrainAdjacency terrain;
-    check(terrain.Initialize(args) && terrain.Apply(city) && total() == 12,
-        "two matching terrain tiles");
     GameEffects::Effects::ImprovementAdjacency improvement;
-    check(improvement.Initialize(args) && improvement.Apply(city) && total() == 14,
-        "one matching improvement");
-    GameEffects::Effects::FeatureAdjacency feature;
-    args.amount_q8 = -257;
-    check(feature.Initialize(args) && feature.Apply(city) && total() == 13
-        && city.dynamic_adjacency.back().amount == -2, "negative Q8 floor precedes division");
-    check(f.rules.GetDistrictYieldFrom(0, 1, &f.center) == 0
-        && f.rules.GetDistrictYieldFrom(1, 2, &f.center) == 0, "district and yield selectors");
-    check(district.description == args.description && river.description == args.description
-        && terrain.description == args.description && improvement.description == args.description
-        && feature.description == args.description, "retain adjacency descriptions");
+    check(river.Initialize(args) && river.Apply(city) && total() == 5
+        && rows.back().tiles_required == 1, "river always uses one tile");
+    check(improvement.Initialize(args) && improvement.Apply(city) && total() == 7
+        && river.description == args.description && improvement.description == args.description, "one matching improvement");
     args.amount_q8 = 7 * 256;
     args.tiles_required_q8 = 256;
-    check(improvement.Initialize(args) && improvement.Apply(city) && total() == 20
-        && improvement.Remove(city) && total() == 11, "remove every matching improvement bonus");
-    check(river.Remove(city) && total() == 6 && district.Remove(city) && total() == 4
-        && terrain.Remove(city) && total() == -1 && feature.Remove(city) && total() == 0
-        && city.dynamic_adjacency.empty(), "independent dynamic bonus removals");
-    check(district.Initialize({}) && district.description.empty() && district.tiles_required == 1 && district.amount == 0
-        && district.yield == -1 && district.district == -1, "default adjacency arguments");
+    check(improvement.Initialize(args) && improvement.Apply(city) && total() == 14
+        && improvement.Remove(city) && total() == 5 && river.Remove(city) && total() == 0
+        && rows.empty(), "remove every matching improvement bonus");
+}
+
+void stock(const char* path) {
+    using namespace Simulation::Modifiers;
+    sqlite3* raw = nullptr;
+    const auto rc = sqlite3_open_v2(path, &raw, 1, nullptr);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(!rc, "open gameplay rules read-only");
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    Simulation::Test::CityProductionFixture f;
+    f.game.players[0].id = 0;
+    auto& context = f.catalog.context;
+    context.m_pkDefinitions.reset();
+    context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+    context.StartupGame();
+    {
+        Collections::City city{f.objects.MakeObject(&f.city), f.city.key};
+        Collections::Player player{f.objects.MakeObject(&f.game.players[0]), 0};
+        player.cities.push_back(&city);
+        Collections::Roster roster;
+        roster.player = [&](int id) { return id == player.id ? &player : nullptr; };
+        EffectBindings bindings;
+        const auto name = "COLLECTION_PLAYER_CITIES";
+        auto factory = roster.Factory(GameCore::Utilities::MakeHash(name), name);
+        bindings.modifiers.collections.push_back(std::make_shared<CollectionFactory>(factory.value()));
+        GameEffects::Instance game(f.objects.pool, std::move(bindings));
+        auto& system = game.GetModifierSystem();
+        const auto calls = f.gameplay.GetCallCount();
+        const auto& rows = f.city.plot_state.dynamic_adjacency;
+        const auto links = game.GetDatabaseUtility().GetModifierDefinitions(R"(
+            SELECT ModifierId FROM (
+                SELECT ModifierId FROM BuildingModifiers UNION ALL SELECT ModifierId FROM TraitModifiers
+            ) JOIN Modifiers USING (ModifierId) JOIN DynamicModifiers USING (ModifierType)
+            WHERE EffectType IN ('EFFECT_TERRAIN_ADJACENCY','EFFECT_FEATURE_ADJACENCY','EFFECT_DISTRICT_ADJACENCY')
+            ORDER BY Modifiers.rowid)");
+        check(links.size() == 30, "stock building and trait adjacency links");
+        int mountains = 0, terrain = 0, features = 0, districts = 0;
+        for (const auto& link : links) {
+            const auto& id = link->GetId();
+            const auto& owner = id == "STAVE_CHURCH_FAITHWOODSADJACENCY" ? city.object : player.object;
+            auto attached = system.AttachModifier(owner, id, true);
+            check(!attached.code && attached.modifier && attached.modifier->GetSubjects() == Objects{city.object}
+                && rows.size() == 1, id.c_str());
+            const auto& bonus = rows.front();
+            check(bonus.district >= 0 && bonus.yield >= 0 && bonus.amount == 1 && bonus.tiles_required == 1
+                && !bonus.description.empty(), id.c_str());
+            terrain += bonus.terrain >= 0;
+            features += bonus.feature >= 0;
+            districts += bonus.adjacent_district;
+            if (id.starts_with("MACHUPICCHU_")) {
+                check(bonus.terrain >= 0, id.c_str());
+                ++mountains;
+            }
+            system.ClearModifier(attached.modifier);
+            attached.modifier.reset();
+            check(rows.empty(), id.c_str());
+        }
+        check(mountains == 15 && terrain == 19 && features == 5 && districts == 6, "stock dynamic selectors");
+        check(f.gameplay.GetCallCount() == calls, "adjacency products consume no gameplay random draws");
+    }
+    context.ShutdownGame();
+    context.Uninitialize();
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void permissions() {
@@ -307,8 +439,9 @@ void permissions() {
 }
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        if (argc == 2) stock(argv[1]);
         properties();
         adjacent_grant();
         city_yields();
@@ -332,14 +465,8 @@ int main() {
 
 // XP2 test 0x260d7e0 AdjustTerrainYieldFromAdjacentImprovements::AdjustTerrainYieldFromAdjacentImprovements
 
-// XP2 test 0x259e900 DistrictAdjacency::DistrictAdjacency
-
-// XP2 test 0x259eed0 FeatureAdjacency::FeatureAdjacency
-
 // XP2 test 0x25a14b0 GrantImprovementAdjacentYields::GrantImprovementAdjacentYields
 
 // XP2 test 0x24f4630 ImprovementAdjacency::ImprovementAdjacency
 
 // XP2 test 0x25a2fd0 RiverAdjacency::RiverAdjacency
-
-// XP2 test 0x25a35a0 TerrainAdjacency::TerrainAdjacency
