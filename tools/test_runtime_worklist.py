@@ -120,6 +120,14 @@ class RuntimeWorklist(unittest.TestCase):
         self.assertEqual(check("0x215a6f0", agenda + " 0x215a6f0"), "major-agenda")
         self.assertIsNone(check("0x2135460", agenda, "0x2b30de0 0x2135460"))
 
+    def test_garrison_requires_only_the_reviewed_major_path(self):
+        target = "0x1fe0830"
+        path = "0x21991a0 " + target
+        policy = [dict(path=path)]
+        self.assertEqual(exclusion(target, policy, [], None, [], []), "major-garrison")
+        self.assertIsNone(exclusion(target, policy + [dict(path="other " + target)], [], None, [], []))
+        self.assertIsNone(exclusion(target, policy, [dict(path=path, confidence="stock-path")], None, [], []))
+
     def test_move_filter_retains_audit_and_stronger_witnesses(self):
         a, b = "0x2138010", "0x213c570"
         name = "GameCore::AI::Homeland::PlotReligiousCombatMoves()"
