@@ -5260,7 +5260,6 @@ void archivedOpeningProduction() {
     GameCore::Game::GlobalParameters parameters;
     UnitDefinitions defs;
     GameCore::Context::Globals::ms_pkParameters = &parameters;
-    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(rawDatabase);
     defs.addWeight("PSEUDOYIELD_UNIT_COMBAT", 1);
     auto& explorer = defs.addWeight("PSEUDOYIELD_UNIT_EXPLORER", 1);
     defs.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 1);
@@ -5288,8 +5287,6 @@ void archivedOpeningProduction() {
     addUnit("UNIT_SLINGER", "PROMOTION_CLASS_RANGED", 35, 2, 5, 15, 1, false);
     defs.modifiers.resize(3);
     auto& global = defs.catalog.global_ai;
-    global.GetUnitPreferenceHandler().Initialize("UnitPromotionClasses", "PromotionClassType", FixedPoint{1},
-                                                GetUnitPromotionClassDefinitions(), {});
     global.m_defaultAiDiscount = 2;
     global.m_valueHorizons[unsigned(ValueHorizon::STANDARD)] = 100;
     global.m_unitEfficiencies.Initialize();
@@ -5321,6 +5318,11 @@ void archivedOpeningProduction() {
     registerEffect("MODIFIER_SINGLE_CITY_ADJUST_YIELD_CHANGE", "EFFECT_ADJUST_CITY_YIELD_CHANGE");
     registerEffect("MODIFIER_SINGLE_CITY_ADJUST_IDENTITY_PER_TURN", "EFFECT_ADJUST_CITY_IDENTITY_PER_TURN");
     GameEffects::Instance effects(objects, std::move(bindings));
+    // The preference database lacks DynamicModifiers. Bind it after effects
+    // initialization so it cannot replace the projected Monument registry.
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(rawDatabase);
+    global.GetUnitPreferenceHandler().Initialize("UnitPromotionClasses", "PromotionClassType", FixedPoint{1},
+                                                GetUnitPromotionClassDefinitions(), {});
     defs.active.effects = &effects;
     auto& system = effects.GetRequirementSystem();
     system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
