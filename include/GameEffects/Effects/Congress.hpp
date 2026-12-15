@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameAttribute.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
@@ -144,46 +145,35 @@ private:
     int m_iPercent;
 };
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::Congress {
-
-struct TrackedArguments {
-    Int amount_q8 = 0, divisor_q8 = 256, priority_q8 = 0;
-    std::string tooltip{};
-};
-
-}
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x243d760
 struct TooltippedTrackedValue {
-    Simulation::Congress::Int amount = 0, divisor = 1, priority = 0;
-    std::string tooltip{};
-    Simulation::Congress::Hash source = 0;
-    bool Initialize(const Simulation::Congress::TrackedArguments&);
-    [[nodiscard]] Simulation::Congress::Int GetChangeAmount(); // Q8
-    void UpdateTrackedValue(GameCore::Player::Stats&, Simulation::Congress::Int delta_q8) const;
+    // Linux XP2 RVA 0x25fdfd0
+    TooltippedTrackedValue() = default;
+    bool Initialize(const EffectParameters&);
+    void UpdateTrackedValue(TrackedValue&, GameCore::FixedPoint);
+    [[nodiscard]] GameCore::FixedPoint GetChangeAmount();
 
-public:
-    // XP2 declaration 0x25fdfd0
-    static void Construct();
+private:
+    int m_Amount = 0;
+    int m_Divisor;
+    TrackedValue::TrackedValuePriority m_Priority;
+    TrackedValue::TrackedValueId m_StringHash = 0;
+    std::string m_String;
 };
 
-// Linux XP2 RVA 0x2437d80 0x2437da0
-struct AdjustPlayerDiplomaticVP {
-    TooltippedTrackedValue value{};
-    bool victory_resolution = false;
-    bool Initialize(const Simulation::Congress::TrackedArguments&, bool resolution = false);
-    bool Apply(GameCore::Player::Stats&);
-    bool Remove(GameCore::Player::Stats&) const;
+// Linux XP2 RVA 0x2437d80 0x2437da0 0x25fdf90
+struct AdjustPlayerDiplomaticVP : PlayerEffect, private TooltippedTrackedValue {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fdf90
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bVictoryResolution;
 };
 
 // Linux XP2 RVA 0x2437e00 0x25ff010

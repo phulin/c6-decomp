@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameAttribute.hpp"
 #include "GameCore/Player/ProjectStats.hpp"
 #include "XP2/Types.hpp"
 
@@ -13,6 +14,7 @@
 #include <functional>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 namespace Simulation::FoundCity { struct Player; }
@@ -64,14 +66,6 @@ struct Observations {
     Slots removed{}, parks{}, forests{}, known_wmd{}, camps{}, wars{}, revived{};
 };
 
-struct DiplomaticStep {
-    Hash source;
-    TrackedValue points;
-    Int priority = 0;
-    bool include_steps = true;
-    std::vector<DiplomaticStep> steps{};
-};
-
 struct History {
     Int max_bombard = 0;
     Int military = 0, gold_strength = 0;
@@ -81,10 +75,6 @@ struct History {
     Int levy_gold = 0, emergencies = 0, governors = 0, assignments = 0;
     Int previous_favor = 0, current_favor = 0, favor_gains = 0;
     Int science_q8 = 0, science_per_turn_q8 = 0;
-    // Congress owns the raw total. Bounds and source history belong to this player.
-    std::optional<Int> diplomatic_minimum_q8{}, diplomatic_maximum_q8{};
-    bool include_diplomatic_steps = true;
-    std::vector<DiplomaticStep> diplomatic_steps{};
     Observations observations{};
     Damage drought{}, flood{}, storm{}, volcano{};
 };
@@ -129,6 +119,9 @@ struct Stats {
     std::vector<Simulation::Stats::Int> yields_q8 = std::vector<Simulation::Stats::Int>(yield_count);
 
     GameCore::Game::Signals* game_signals = nullptr;
+    FAutoArchiveClassContainer<Stats> m_syncArchive{*this, "PlayerStats"};
+    FAutoVariable<::TrackedValue, Stats> m_iDiplomaticVictoryPoints{
+        "m_iDiplomaticVictoryPoints", m_syncArchive, ::TrackedValue(true, {})};
 
     void Initialize(Simulation::Initialization::GrantPlayer& owner, bool is_scratch);
     void Uninitialize();
@@ -149,11 +142,10 @@ struct Stats {
     [[nodiscard]] Simulation::Stats::Int GetScienceVictoryPointsTotalNeeded(Simulation::Stats::Int required, const Simulation::Economic& economic) const;
     void ChangeScienceVictoryPoints(Simulation::Stats::Int delta_q8);
     void ChangeScienceVictoryPointsPerTurn(Simulation::Stats::Int delta_q8);
-    [[nodiscard]] const Simulation::Stats::Int& GetDiplomaticVictoryPoints() const;
-    [[nodiscard]] Simulation::Stats::Int& ChangeDiplomaticVictoryPoints();
-    void AddDiplomaticStep(Simulation::Stats::Hash source, Simulation::Stats::Int priority, Simulation::Stats::Int delta_q8);
-    void ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Simulation::Stats::Int delta);
-    void SendDiploVPSignal(Simulation::Stats::Int delta, bool flag) const;
+    [[nodiscard]] const ::TrackedValue& GetDiplomaticVictoryPoints() const;
+    [[nodiscard]] ::TrackedValue& ChangeDiplomaticVictoryPoints();
+    void ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string tooltip, int delta);
+    void SendDiploVPSignal(int delta, bool flag);
 
     [[nodiscard]] Simulation::Stats::Int GetNumGreatWorks() const;
     [[nodiscard]] Simulation::Stats::Int GetNumCivicsCulturevated(const GameCore::Game::Culture&) const;

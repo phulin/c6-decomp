@@ -49,7 +49,7 @@ struct GrantPlayer {
     std::vector<CitizenName> names{};
     std::vector<std::int16_t> name_counts{};
     std::map<Hash, std::map<Hash, Hash>> on_district{};
-    Id max_melee = 0, max_ranged = 0, other_diplo_vp_q8 = 0;
+    Id max_melee = 0, max_ranged = 0;
     std::uint32_t peak_units = 0;
     std::map<Id, Id> modified_goody{};
     Id dispersal_healing = 0;

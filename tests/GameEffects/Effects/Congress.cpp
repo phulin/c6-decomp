@@ -8,6 +8,8 @@
 #include "GameCore/Emergency/Manager.hpp"
 #include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -52,6 +54,62 @@ struct Fixture : Simulation::Test::PlayerAmountFixture {
         return product;
     }
 };
+
+void test_victory_effect() {
+    using GameCore::FixedPoint;
+    using GameCore::Utilities::MakeHash;
+    Fixture f;
+    GameCore::Player::Stats stats{f.roster.grants.treasury, f.council};
+    f.upkeep.stats = &stats;
+    const auto& points = stats.GetDiplomaticVictoryPoints();
+    const auto& steps = points.Steps();
+    auto& archive = stats.m_syncArchive;
+    check(archive.variables.size() == 1 && archive.variables[0].value == &points &&
+          archive.variables[0].name == "m_iDiplomaticVictoryPoints" && !archive.variables[0].dirty,
+          "const query leaves registered tracked value clean");
+    auto& changing = stats.ChangeDiplomaticVictoryPoints();
+    check(&changing == &points && archive.variables[0].dirty, "edit exposes the same value and marks it dirty");
+    const auto first = MakeHash("first"), second = MakeHash("second");
+    changing.AddStep(FixedPoint::FromRaw(96), first, 0, "first", 0);
+    changing.AddStep(FixedPoint(1), second, 0, "second", 1);
+    changing.AddStep(FixedPoint::FromRaw(32), first, 0, "first", 0);
+
+    TooltippedTrackedValue tracked;
+    f.definition->arguments = {{"Amount", "-1.00390625"}, {"Divisor", "0.5"},
+                               {"Priority", "-0.00390625"}, {"Tooltip", "first"}};
+    check(tracked.Initialize(f.params) && tracked.GetChangeAmount() == FixedPoint(-2) &&
+          tracked.GetChangeAmount() == FixedPoint(-2), "zero divisor repaired on first read");
+    tracked.UpdateTrackedValue(changing, {});
+    check(steps.size() == 3, "zero leaves all rows unchanged");
+    tracked.UpdateTrackedValue(changing, FixedPoint::FromRaw(64));
+    const auto& label = std::get<1>(steps.front());
+    check(steps.size() == 2 && std::get<2>(steps.back()) == second && std::get<2>(steps.front()) == first &&
+          std::get<0>(steps.front()).Value().raw == 192 && std::get<3>(steps.front()) == -1 &&
+          points.Value().raw == 448 && std::string_view(label.base.buffer.get(), label.base.length) == "first" &&
+          label.arguments.at(0).kind == 3 && label.arguments.at(0).single == 0.75f,
+          "merge duplicate ids, insert by priority and label the merged float");
+    std::vector<std::tuple<int, int, bool, int>> events;
+    f.council.m_pPlayer = f.game.GetPlayer(0);
+    auto release = f.game.GetSignals().diplomatic_vp_changed.Subscribe([&](int owner, int amount, bool resolution) {
+        events.emplace_back(owner, amount, resolution, points.Value().raw);
+    });
+    auto effect = f.create<AdjustPlayerDiplomaticVP>(
+        {{"Amount", "5.02734375"}, {"Divisor", "-2"}, {"Priority", "2"},
+         {"Tooltip", "first"}, {"VictoryResolution", "true"}});
+    check(effect->SupportsRemove() && effect->Apply(f.recipient, 0) &&
+          std::get<0>(steps.back()).Value().raw == -320 && std::get<3>(steps.back()) == 2,
+          "integer division before Q8 and priority replacement");
+    effect = f.create<AdjustPlayerDiplomaticVP>({{"Amount", "bad"}, {"VictoryResolution", "bad"}});
+    check(effect->Apply(f.recipient, 0) && !effect->Remove(f.recipient, 0) && steps.size() == 2 &&
+          points.Value().raw == -64 && events == decltype(events){{0, -2, true, -64}, {0, 0, false, -64}},
+          "invalid arguments use defaults and removal is rejected");
+    effect = f.create<AdjustPlayerDiplomaticVP>({{"Amount", "-1"}, {"Tooltip", "second"}});
+    check(effect->Apply(f.recipient, 0) && points.Value().raw == -320 && steps.size() == 1 &&
+          std::get<2>(steps.front()) == first, "cancellation leaves no zero contribution");
+    f.council.DoTurn();
+    check(f.council.reported_points == -2, "Congress reads the active player through its parent");
+    release();
+}
 
 void test_emergency_favor() {
     Fixture f;
@@ -283,10 +341,13 @@ void test_registered_modifiers() {
     using namespace Simulation::Modifiers;
     using GameCore::Utilities::MakeHash;
     Fixture f;
+    GameCore::Player::Stats stats{f.roster.grants.treasury, f.council};
+    f.upkeep.stats = &stats;
     EffectBindings bindings;
     const auto row = [&](const char* type, const char* effect) {
         bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), MakeHash(effect), MakeHash(type)});
     };
+    row("MODIFIER_PLAYER_ADJUST_DIPLOMATIC_VICTORY_POINTS", AdjustPlayerDiplomaticVP::GetTypeName());
     row("MODIFIER_PLAYER_ADD_FAVOR", "EFFECT_ADD_PLAYER_FAVOR");
     row("MODIFIER_PLAYER_ADJUST_EXTRA_FAVOR_PER_TURN", "EFFECT_ADJUST_PLAYER_EXTRA_FAVOR_PER_TURN");
     row("MODIFIER_PLAYER_ADJUST_SUZERAIN_FAVOR_MULTIPLIER", "EFFECT_ADJUST_PLAYER_SUZERAIN_FAVOR_MULTIPLIER");
@@ -305,6 +366,9 @@ void test_registered_modifiers() {
     };
     f.session.rules.suzerain = 1;
     f.session.alive_influence = {{0, -1}, {0, -1}};
+    attach("DIPLO_POINTS", "MODIFIER_PLAYER_ADJUST_DIPLOMATIC_VICTORY_POINTS",
+           {{"Amount", "3"}, {"Tooltip", "registered"}});
+    check(stats.GetDiplomaticVictoryPoints().Value().AsInt() == 3, "registered product reaches active stats");
     attach("CIVIC_GRANT_FAVOR", "MODIFIER_PLAYER_ADD_FAVOR", {{"Amount", "50"}});
     attach("GOVCITYSTATES_ADJUST_FAVOR", "MODIFIER_PLAYER_ADJUST_EXTRA_FAVOR_PER_TURN", {{"Amount", "3"}});
     attach("ORSZAGHAZ_DOUBLE_FAVOR_SUZERAIN", "MODIFIER_PLAYER_ADJUST_SUZERAIN_FAVOR_MULTIPLIER", {{"Amount", "100"}});
@@ -314,7 +378,8 @@ void test_registered_modifiers() {
           f.council.GetDiplomaticFavorPerTurn(f.session, false).value_q8 == 7 * 256,
           "stock civic, building, wonder and trait rows share Congress state");
     system.ClearModifiers(player);
-    check(f.council.favor == 50 && f.council.GetEmergencyMemberFavorModifier() == 200 &&
+    check(stats.GetDiplomaticVictoryPoints().Value().AsInt() == 3 &&
+          f.council.favor == 50 && f.council.GetEmergencyMemberFavorModifier() == 200 &&
           f.council.GetDiplomaticFavorPerTurn(f.session, false).value_q8 == 2 * 256 &&
           !f.gameplay.GetCallCount(), "teardown retains the grant and repeats the emergency amount");
 }
@@ -344,6 +409,7 @@ void test_refund() {
 } // namespace
 
 int main() {
+    test_victory_effect();
     test_emergency_favor();
     test_emergency_gold();
     test_favor_effects();
@@ -351,7 +417,3 @@ int main() {
     test_refund();
     test_registered_modifiers();
 }
-
-// XP2 test 0x25fdf90 AdjustPlayerDiplomaticVP::AdjustPlayerDiplomaticVP
-
-// XP2 test 0x25fdfd0 TooltippedTrackedValue::TooltippedTrackedValue

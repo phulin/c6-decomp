@@ -10,6 +10,10 @@ rva	implementation	test	status	limits
 0x2129420	TrackedValue::TrackedValue	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host vectors and localization owners.
 0x2129740	TrackedValue::TrackedValue	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host vectors and localization owners.
 0x2129820	TrackedValue::operator=	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host vectors and localization owners.
+0x2424640	TrackedValue::DeleteSteps	tests/Serialization/PlayerStatsStream.cpp tracked, tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Sum bounded matching contributions, optionally recurse through surviving children, then subtract from the raw total.
+0x24247a0	TrackedValue::AddStep<float>	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Wrap fixed point in a child with step tracking off.
+0x24fa750	TrackedValue::AddStep<float>	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Retain key and argument without composing localized text.
+0x24fa840	TrackedValue::PushArguments<float>	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Store the single-precision parameter.
 0x271b710	GameAttribute::operator=	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host vectors and localization owners.
 0x271b740	TrackedValue::operator=	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host vectors and localization owners.
 0x271b970	GameAttribute::GameAttribute	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host vectors and localization owners.
@@ -21,12 +25,15 @@ rva	implementation	test	status	limits
 0x289c040	TrackedValue::ReserveSteps	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	-
 0x289c250	TrackedValue::ShrinkToFit	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	-
 0x289cfe0	TrackedValue::IncludeSteps	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	-
+0x28b8370	TrackedValue::PushArguments<int>	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Store the signed integer parameter.
 0x2a81e30	TrackedValue::AddStep	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Named rvalue parameters copied into the lower-bound insertion.
+0x2b854a0	TrackedValue::AddStep<int>	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Wrap fixed point in a child with step tracking off.
+0x2b89d90	TrackedValue::AddStep<int>	tests/GameCore/Player/Stats.cpp TestProgress, tests/Serialization/PlayerStatsStream.cpp tracked	implemented	Retain key and argument without composing localized text.
 0x2d4e340	operator<<(GameAttribute)	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host binary streams.
 0x2d4e360	operator>>(GameAttribute)	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host binary streams.
 0x2d4e380	operator<<(TrackedValue)	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host binary streams.
 0x2d4e3a0	operator>>(TrackedValue)	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	Host binary streams.
 0x2d509b0	GameAttribute::save	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	-
 0x2d509f0	GameAttribute::load	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	-
-0x2d50a60	TrackedValue::save	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	XP2 v1 fields. Uses current localized string format and host vectors. Rejects negative counts on input.
-0x2d50c00	TrackedValue::load	tests/Serialization/PlayerStatsStream.cpp attributes	implemented	XP2 v1 fields. Uses current localized string format and host vectors. Rejects negative counts on input.
+0x2d50a60	TrackedValue::save	tests/Serialization/PlayerStatsStream.cpp attributes, tracked	implemented	XP2 v1 fields and current localized strings. Host uses a depth limit of 64.
+0x2d50c00	TrackedValue::load	tests/Serialization/PlayerStatsStream.cpp attributes, tracked	implemented	XP2 v1 append semantics. Reject negative counts and nesting beyond depth 64.

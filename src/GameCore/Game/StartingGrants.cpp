@@ -1672,8 +1672,6 @@ void StartingGrants::InitializeStartingState(Id owner) {
     state.UpdateMaxMeleeStrengthTrained(is_major ? rules.major_melee : rules.minor_melee);
     state.UpdateMaxRangedStrengthTrained(is_major ? rules.major_ranged : rules.minor_ranged);
     if (is_major && rules.diplo_vp) {
-        const auto delta = whole(*rules.diplo_vp);
-        state.other_diplo_vp_q8 = static_cast<Id>(static_cast<Hash>(state.other_diplo_vp_q8) + delta);
         if (state.statistics) {
             state.statistics->ChangeDiplomaticVictoryPointsBasedOnTooltip(
                 "LOC_DVP_TOOLTIP_OTHER_SOURCES", *rules.diplo_vp);

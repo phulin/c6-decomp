@@ -416,8 +416,8 @@ GameEffects::RequirementState PlayerDiploVPLead::Test() {
     const auto* context = ResolvePlayer(GetContext());
     const auto* subject = ResolvePlayer(GetSubject());
     if (!context || !subject) return GameEffects::RequirementState::NotMet;
-    const Int a = data_.stats(context->player.id).GetDiplomaticVictoryPoints() >> 8;
-    const Int b = data_.stats(subject->player.id).GetDiplomaticVictoryPoints() >> 8;
+    const Int a = data_.stats(context->player.id).GetDiplomaticVictoryPoints().Value().AsInt();
+    const Int b = data_.stats(subject->player.id).GetDiplomaticVictoryPoints().Value().AsInt();
     return CompareCounts(a, b);
 }
 

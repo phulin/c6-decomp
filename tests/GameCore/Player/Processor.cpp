@@ -2609,10 +2609,11 @@ void test_managed_upkeep() {
     upkeep.diplomacy = &relations;
     GameCore::Player::Congress delegate{};
     delegate.id = 0;
-    delegate.victory_points_q8 = 767;
     upkeep.congress = &delegate;
     delegate.favor = 5;
     GameCore::Player::Stats statistics{treasury, delegate};
+    delegate.statistics = &statistics;
+    statistics.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(767));
     statistics.ChangeScienceVictoryPointsPerTurn(128);
     upkeep.stats = &statistics;
     GameCore::Player::Espionage spies{0};

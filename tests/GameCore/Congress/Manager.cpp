@@ -21,7 +21,6 @@
 #include "GameCore/Congress/ResolutionBuildingTarget.hpp"
 #include "GameCore/Congress/ResolutionFeatureTarget.hpp"
 #include "GameCore/Congress/ResolutionUnitOperationTarget.hpp"
-#include "GameEffects/Effects/Congress.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Emergency/Manager.hpp"
@@ -311,6 +310,17 @@ void test_emergency_index() {
           manager.FindEmergencyIndex(99) == -1, "definition index before hash");
 }
 
+struct VotingStats {
+    GameCore::Player::Treasury treasury;
+    GameCore::Player::Stats stats;
+    explicit VotingStats(GameCore::Player::Congress& player)
+        : treasury(player.id), stats{treasury, player} {
+        player.statistics = &stats;
+    }
+    ~VotingStats() { stats.congress.statistics = nullptr; }
+    int points() const { return stats.GetDiplomaticVictoryPoints().Value().raw; }
+};
+
 void test_player() {
     auto m = fixture();
     auto& p = m.players.at(1);
@@ -320,10 +330,13 @@ void test_player() {
         check(p.reported_points == (notifications == 0 ? 0 : 3), "report before write");
         ++notifications;
     };
-    p.victory_points_q8 = 1023;
+    VotingStats voter(p);
+    auto& points = voter.stats.ChangeDiplomaticVictoryPoints();
+    points = ::TrackedValue(true, FixedPointT<8>(5));
+    points.SetMaxValue(FixedPointT<8>::FromRaw(1023));
     p.DoTurn();
     p.DoTurn();
-    p.victory_points_q8 = -1;
+    points = ::TrackedValue(true, FixedPointT<8>::FromRaw(-1));
     p.DoTurn();
     check(notifications == 2 && p.reported_points == -1, "fractional victory points");
 
@@ -459,37 +472,6 @@ void test_lifecycle() {
     check(p.archive_id == UINT32_MAX && p.id == 7 && p.favor == 9, "only archive ID cleared");
     p.Initialize(4, false, 0, 0);
     check(p.id == 4 && p.archive_id == UINT32_MAX && p.slot_favor.empty(), "nonparticipant reset");
-}
-
-void test_victory_effect() {
-    GameCore::Player::Congress p;
-    p.id = 3;
-    GameCore::Player::Treasury treasury{3};
-    GameCore::Player::Stats stats{treasury, p};
-    GameEffects::Effects::TooltippedTrackedValue tracked;
-    check(tracked.Initialize({-257, 0, -1, "first"}) && tracked.amount == -2 && !tracked.divisor &&
-          tracked.priority == -1 && tracked.source == GameCore::Utilities::MakeHash("first") &&
-          tracked.GetChangeAmount() == -512 && tracked.divisor == 1, "zero divisor repaired on first read");
-    const auto second = GameCore::Utilities::MakeHash("second");
-    auto& steps = stats.history.diplomatic_steps;
-    steps = {{tracked.source, {96}}, {second, {256}}, {tracked.source, {32}}};
-    p.victory_points_q8 = 384;
-    tracked.UpdateTrackedValue(stats, 0);
-    check(steps.size() == 3, "zero leaves all rows unchanged");
-    tracked.UpdateTrackedValue(stats, 64);
-    check(steps.size() == 2 && steps[0].source == second && steps[1].points.Value() == 192 &&
-          steps[1].priority == -1 && p.victory_points_q8 == 448, "merge matching steps after other sources");
-    std::vector<std::tuple<Int, Int, bool, Int>> events;
-    stats.diplomatic_changed = [&](Int owner, Int amount, bool resolution) {
-        events.emplace_back(owner, amount, resolution, stats.GetDiplomaticVictoryPoints());
-    };
-    GameEffects::Effects::AdjustPlayerDiplomaticVP effect;
-    check(effect.Initialize({5 * 256 + 7, -512, 512, "first"}, true) && effect.Apply(stats) &&
-          steps.back().points.Value() == -320 && steps.back().priority == 2, "integer division before Q8");
-    check(effect.Initialize({1, 256, 0, "third"}) && effect.Apply(stats) && steps.size() == 2 &&
-          !effect.Remove(stats) && p.victory_points_q8 == -64 &&
-          events == decltype(events){{3, -2, true, -64}, {3, 0, false, -64}},
-          "signal sees updated balance even on zero and removal is rejected");
 }
 
 void test_rates() {
@@ -956,10 +938,11 @@ void test_target_session() {
               "large collection, favor tie break, typed modifier argument");
         effects.push_back(name);
     };
+    VotingStats a(m.players[0]), b(m.players[1]);
     m.OnPhaseEnded();
     check(effects == std::vector<std::string>{"remove","selected","second"} &&
           r.GetWinningPlayer() == 0 && chosen(*r.target)[0] == 79 &&
-          m.players[1].victory_points_q8 == 512 && m.players[0].victory_points_q8 == 256 &&
+          b.points() == 512 && a.points() == 256 &&
           m.resolutions[1].target->GetFinalTargetIndex() == 2 && rng.calls == 2,
           "victory points, defaults and winner without extra draws");
     check(m.FindResolution(3107) == &r && m.FindResolution(8) == &m.resolutions[1] &&
@@ -1079,9 +1062,10 @@ void test_stock_targets() {
             check(flag && modifier == row.modifier && key == row.key && value == row.value, row.resolution);
             ++attached;
         };
+        VotingStats voter(m.players.at(2));
         m.OnPhaseEnded();
         check(attached == 1 && r.DidPlayerChooseWinningTarget(2) &&
-              m.players.at(2).victory_points_q8 == 256, row.resolution);
+              voter.points() == 256, row.resolution);
     }
 }
 
@@ -1268,16 +1252,16 @@ void test_winner() {
     Int signals = 0;
     stats.diplomatic_changed = [&](Int id, Int delta, bool resolution) {
         check(id == 0 && delta == 1 && !resolution &&
-              stats.GetDiplomaticVictoryPoints() == 256 * (signals + 1),
+              stats.GetDiplomaticVictoryPoints().Value().raw == 256 * (signals + 1),
               "voting point signal sees the new total");
         ++signals;
     };
     m.RefundVotes(r);
-    check(m.players[0].favor == 27 && m.players[0].victory_points_q8 == 256 &&
+    check(m.players[0].favor == 27 && stats.GetDiplomaticVictoryPoints().Value().raw == 256 &&
           m.players[1].favor == 16 && m.players[2].favor == 60,
           "winning effect, wrong target and wrong option refunds");
-    check(signals == 1 && stats.history.diplomatic_steps.size() == 1 &&
-          stats.history.diplomatic_steps.front().source ==
+    check(signals == 1 && stats.GetDiplomaticVictoryPoints().Steps().size() == 1 &&
+          std::get<2>(stats.GetDiplomaticVictoryPoints().Steps().front()) ==
               GameCore::Utilities::MakeHash("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS"), "voting point source");
     m.definitions = {{8,108}};
     m.definitions.front().effects = {{2, "first"}, {1, "skip"}, {2, "last"}};
@@ -1289,12 +1273,12 @@ void test_winner() {
     m.ApplyResolution(r);
     check(applied == std::vector<std::string>{"first","last"}, "selected effect order");
     m.RefundVotes(r);
-    check(m.players[0].victory_points_q8 == 512 && stats.GetDiplomaticVictoryPoints() == 512 &&
+    check(stats.GetDiplomaticVictoryPoints().Value().raw == 512 &&
           signals == 2, "repeated vote points use the live Stats receiver");
     m.players.at(0).statistics = nullptr;
     m.RefundVotes(r);
-    check(m.players[0].victory_points_q8 == 768 && stats.GetDiplomaticVictoryPoints() == 768 &&
-          signals == 2, "detached player increments its balance directly");
+    check(stats.GetDiplomaticVictoryPoints().Value().raw == 512 &&
+          signals == 2, "detached player has no independent point balance");
 }
 
 void test_sessions() {
@@ -1431,12 +1415,13 @@ void test_regular() {
               r.winner == -1 && r.target, "pending ballot");
     }
     check(!m.GetResolutionsToDecideOn(ballot, 0) && ballot.empty(), "wrong decision segment");
+    VotingStats first(m.players[0]), second(m.players[1]);
     m.OnPhaseEnded();
     check(order == std::vector<std::pair<Signal,Int>>{{Signal::regular_start,-1},
           {Signal::regular_ready,-1},{Signal::remove_effects,-1},{Signal::resolved,2},
           {Signal::apply_resolution,2},{Signal::resolved,16},{Signal::apply_resolution,16}},
           "phase end signal order");
-    check(m.players[0].victory_points_q8 == 512 && m.players[1].victory_points_q8 == 512 &&
+    check(first.points() == 512 && second.points() == 512 &&
           rng.calls == 3, "zero fallback and award for each matching target");
     m.segment = Congress::resolution;
     check(m.GetResolutionsToDecideOn(ballot, 0) && ballot == std::vector<Int>{2,16} &&
@@ -1511,7 +1496,6 @@ int main() {
         test_player();
         test_player_archive();
         test_lifecycle();
-        test_victory_effect();
         test_rates();
         test_costs();
         test_resolution();

@@ -96,7 +96,7 @@ The 713 factory releases include three virtual complete calls, on
 DiplomacySimpleEffect, MapRemoveCliffsInDirection and GrantRouteInRadius.
 GrantPlayerSpecificTechBoostGreatPerson has only the eleven interface slots
 and a direct nonvirtual destructor. TooltippedTrackedValue is a nonvirtual
-helper. AdjustPlayerDiplomaticVP models that secondary base as a member.
+helper. AdjustPlayerDiplomaticVP inherits it privately after PlayerEffect.
 
 The host check compiles qualified destructor, ordinary destructor and
 delete expressions for every type. It checks the emitted member calls with

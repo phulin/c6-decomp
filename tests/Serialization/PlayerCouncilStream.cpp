@@ -1,4 +1,5 @@
 #include "Serialization/PlayerCouncilStream.hpp"
+#include "GameCore/Player/Stats.hpp"
 
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -159,7 +160,10 @@ void congress_versions() {
     c.Initialize(0, true, 2, 1);
     c.last_considered = 33;
     c.completed_turn = 41;
-    c.victory_points_q8 = 777;
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Stats stats{treasury, c};
+    c.statistics = &stats;
+    stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(777));
     c.report = [](Hash) { throw std::runtime_error("unexpected signal"); };
     for (Id v = 12; v >= 1; --v) {
         c.slot_favor.assign(1, -99);
@@ -179,7 +183,7 @@ void congress_versions() {
               f.council.GetGreatPersonFavorModifier() == (v >= 8 ? 16 : 0) && c.bid_cost_modifier == 17 &&
               c.refunds.size() == 1 && c.refunds[0].iRefundPercent == (v >= 2 ? 19 : -8) &&
               c.wants_meeting == (v >= 6) && c.reported_points == (v >= 11 ? 20 : 0), "Congress tail");
-        check(c.last_considered == 33 && c.completed_turn == 41 && c.victory_points_q8 == 777,
+        check(c.last_considered == 33 && c.completed_turn == 41 && stats.GetDiplomaticVictoryPoints().Value().raw == 777,
               "unsaved Congress fields");
         if (v == 12) {
             std::ostringstream out;

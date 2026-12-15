@@ -37,6 +37,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameCore/Player/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 
 #include <algorithm>
@@ -286,7 +287,9 @@ Simulation::Congress::Int Congress::GetEmergencyTargetFavorModifier() const { re
 
 // Linux XP2 RVA 0x2a66690
 void Congress::DoTurn() {
-    const auto delta = Simulation::Congress::sub(victory_points_q8 >> 8, reported_points);
+    const auto* stats = m_pPlayer.IsNULL() ? statistics : m_pPlayer->GetStats();
+    if (!stats) return;
+    const auto delta = Simulation::Congress::sub(stats->GetDiplomaticVictoryPoints().Value().AsInt(), reported_points);
     if (!delta) return;
     if (notify_points) notify_points(id, delta);
     m_iDiploVPLastTurn.edit() = Simulation::Congress::add(reported_points, delta);
@@ -1848,9 +1851,8 @@ void Manager::RefundVotes(const Resolution& r) {
         } else {
             const Simulation::Congress::Int percent = p.GetResolutionEffectRefundPercent(r.type, r.GetSelectedOption());
             if (percent) p.ChangeDiplomaticFavor(Simulation::Congress::mul(cost(), percent) / 100, 9);
-            if (p.statistics)
-                p.statistics->ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
-            else p.victory_points_q8 = Simulation::Congress::add(p.victory_points_q8, 256);
+            auto* stats = p.m_pPlayer.IsNULL() ? p.statistics : p.m_pPlayer->EditStats();
+            if (stats) stats->ChangeDiplomaticVictoryPointsBasedOnTooltip("LOC_DVP_TOOLTIP_AGREEING_RESOLUTIONS", 1);
         }
     }
 }

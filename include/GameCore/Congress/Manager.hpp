@@ -139,7 +139,7 @@ struct Congress : Component::IInstance {
     int& reported_points = m_iDiploVPLastTurn.m_value;
     int& last_considered = m_iLastTurnConsideredCongress;
     int& completed_turn = m_iCongressStageCompleted;
-    Simulation::Congress::Int id = -1, victory_points_q8 = 0;
+    Simulation::Congress::Int id = -1;
 
     // Outputs of other player components, in whole units.
     Simulation::Congress::Int tourism = 0, policies = 0, buildings = 0;

@@ -44,8 +44,8 @@ the original synchronous setup callbacks remain available.
 * To share diplomatic victory point history with Congress, bind
   `GrantPlayer::statistics` to that player's [stats](stats.md). XP2 uses
   the other-sources tooltip at 0x2b2b646. Even a zero grant replaces the
-  tracked step and sends the stats signal. Without the binding the local
-  contribution and `diplo_vp` signal remain available.
+  tracked step and sends the stats signal. Without that binding the
+  `diplo_vp` observer receives the change and no balance is stored.
 
 ## Control flow and evidence
 

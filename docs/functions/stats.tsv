@@ -32,7 +32,7 @@ rva	implementation	test	status	limits
 0x2a1c4d0	GameCore::Game::Stats::EditParent	tests/GameCore/Game/Stats.cpp game_components	implemented	The typed initialization pass binds the game. Detached records return null.
 0x2ab7730	GameCore::Player::Stats::ChangeMetCityStateWarCounts	tests/GameCore/Player/Stats.cpp TestObservations	implemented	64 valid player slots, live met set from Congress
 0x2ab77d0	GameCore::Player::Stats::ChangePlayerRevived	tests/GameCore/Player/Stats.cpp TestObservations, TestLifecycle	implemented	64 valid player slots, live met set from Congress
-0x2b7d5b0	GameCore::Player::Stats::Reset	tests/GameCore/Player/Stats.cpp TestLifecycle	implemented	Resets owned counters and bound player components, excludes archive tracking
+0x2b7d5b0	GameCore::Player::Stats::Reset	tests/GameCore/Player/Stats.cpp TestLifecycle	implemented	Reset counters and bound components. Replace the registered tracked value with an empty history. Other statistics lack archive tracking.
 0x2b7f670	GameCore::Player::Stats::Uninitialize	tests/GameCore/Player/Stats.cpp TestLifecycle	implemented	External subscriptions, omits serialization metadata
 0x2b7f6a0	GameCore::Player::Stats::Initialize	tests/GameCore/Player/Stats.cpp TestBestUnit, TestKnowledge, TestTraining, TestLifecycle	implemented	External subscriptions and scratch flag, omits serialization metadata
 0x2b7f910	GameCore::Player::Stats::OnCityTransferred	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Resolved city owner at delivery
@@ -88,10 +88,10 @@ rva	implementation	test	status	limits
 0x2b83640	GameCore::Player::Stats::GetEmergenciesJoined	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
 0x2b83650	GameCore::Player::Stats::ChangeEmergenciesJoined	tests/GameCore/Player/Stats.cpp TestHistory	implemented	Historical counters, event dispatch supplied
 0x2b83670	GameCore::Player::Stats::GetNewFavor	tests/GameCore/Player/Stats.cpp TestActivation	implemented	Signed current minus previous snapshot
-0x2b83680	GameCore::Player::Stats::GetDiplomaticVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, TestLifecycle	implemented	Shared Congress Q8 total, no localized breakdown
-0x2b83690	GameCore::Player::Stats::ChangeDiplomaticVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, TestLifecycle	implemented	Mutable Congress Q8 total, no localized breakdown
-0x2b836a0	GameCore::Player::Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Ordered top-level tracked steps, excludes localized text
-0x2b837a0	GameCore::Player::Stats::SendDiploVPSignal	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Shared Congress Q8 total, optional game signals and external subscribers
+0x2b83680	GameCore::Player::Stats::GetDiplomaticVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Const reference to the Stats archive field.
+0x2b83690	GameCore::Player::Stats::ChangeDiplomaticVictoryPoints	tests/GameCore/Player/Stats.cpp TestProgress, tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Mutable reference through FAutoVariable::edit. Logical archive dirty flag only.
+0x2b836a0	GameCore::Player::Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Merge top-level steps by hash before lower-bound insertion and record the whole-point argument. Text composition excluded.
+0x2b837a0	GameCore::Player::Stats::SendDiploVPSignal	tests/GameCore/Player/Stats.cpp TestProgress, tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Use bound game signals or the live owner game. Congress supplies the player ID. Additional fixture observer is optional.
 0x2b837f0	GameCore::Player::Stats::GetScienceVictoryPoints	tests/GameCore/Player/Stats.cpp TestActivation, TestProgress, TestLifecycle	implemented	Raw signed Q8
 0x2b83810	GameCore::Player::Stats::ChangeScienceVictoryPointsPerTurn	tests/GameCore/Player/Stats.cpp TestActivation, TestProgress	implemented	Raw signed Q8
 0x2b83850	GameCore::Player::Stats::GetScienceVictoryPointsTotalNeeded	tests/GameCore/Player/Stats.cpp TestProgress	implemented	Caller supplies global requirement and Economic rules

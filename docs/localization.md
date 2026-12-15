@@ -48,10 +48,10 @@ the parent prefix and any earlier complete steps in place.
 The localized label adapter uses the city name codec for base text, typed
 arguments, nested labels and names. Forms, composed text and language do not
 appear in this format. The shared codec accepts the current writer format
-and limits label nesting to 64. The stats adapter still borrows the Congress
-total and delegates its labels to the host. It shares the tracked prefix and
-keeps its existing recursion limit. The global tracked operators use XP2's
-recursive calls and expect trusted inputs.
+and limits label nesting to 64. Player Stats uses the same recursive tracked
+operators as cache values. These operators reject tracked nesting beyond
+depth 64. Gameplay records the lookup key and numeric argument directly.
+Rendering and language selection remain external.
 
 GNU objdump shows that both step insertion overloads use lower bound on
 signed priority. The value overload adds the bounded contribution to the

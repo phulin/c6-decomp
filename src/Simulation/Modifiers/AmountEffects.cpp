@@ -533,6 +533,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerBuffUnitProductionYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerBuildingFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerCapital>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerDiplomaticVP>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEmergencyFavorModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerExtraFavorPerTurn>(registry, game);

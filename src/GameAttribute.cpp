@@ -4,6 +4,20 @@
 #include "TrackedAttributes.hpp"
 #include "Serialization/Tracked.hpp"
 
+namespace {
+// Preserve the statistics stream depth limit across nested stream operators.
+struct TrackedDepth {
+    explicit TrackedDepth(std::ios_base& stream) : stream(stream) {
+        auto& depth = stream.iword(index);
+        if (depth > 64) throw std::length_error("excessive tracked history");
+        ++depth;
+    }
+    ~TrackedDepth() { --stream.iword(index); }
+    std::ios_base& stream;
+    static inline const int index = std::ios_base::xalloc();
+};
+} // namespace
+
 // Linux XP2 RVA 0x1fe7290
 FixedPointT<8> TrackedValue::Value() const {
     auto result = m_Value;
@@ -18,9 +32,23 @@ FixedPointT<8> GameAttribute::Value() const {
         Simulation::GameAttribute::ApplyModifier(m_Base.Value().raw, m_Modifier.Value().raw));
 }
 
+// Linux XP2 RVA 0x2424640
+FixedPointT<8> TrackedValue::DeleteSteps(TrackedValueId id, bool recursive) {
+    FixedPointT<8> removed{};
+    std::erase_if(m_Steps, [&](const TrackedStep& step) {
+        if (std::get<2>(step) != id) return false;
+        removed += std::get<0>(step).Value();
+        return true;
+    });
+    if (recursive)
+        for (auto& step : m_Steps) removed += std::get<0>(step).DeleteSteps(id, true);
+    m_Value -= removed;
+    return removed;
+}
+
 // Linux XP2 RVA 0x2128b40
 void TrackedValue::AddStep(TrackedValue&& value, unsigned int id, int priority, Localization::String&& label) {
-    m_Value.raw = static_cast<int>(static_cast<unsigned>(m_Value.raw) + value.Value().raw);
+    m_Value += value.Value();
     if (!m_IncludeSteps || !value.Value().raw) return;
     const auto pos = std::lower_bound(m_Steps.begin(), m_Steps.end(), priority, TrackedStepComparer{});
     m_Steps.emplace(pos, value, label, id, priority);
@@ -72,6 +100,7 @@ void GameAttribute::load(std::istream& in) {
 
 // Linux XP2 RVA 0x2d50a60
 void TrackedValue::save(std::ostream& out) const {
+    TrackedDepth depth(out);
     Simulation::MessageStream::WriteTracked(out, m_Value, m_IncludeSteps, m_MinimumValue, m_MaximumValue,
                                      m_Steps.size());
     for (const auto& [value, label, id, priority] : m_Steps) {
@@ -84,6 +113,7 @@ void TrackedValue::save(std::ostream& out) const {
 
 // Linux XP2 RVA 0x2d50c00
 void TrackedValue::load(std::istream& in) {
+    TrackedDepth depth(in);
     const int count = Simulation::MessageStream::ReadTracked(in, m_Value, m_IncludeSteps, m_MinimumValue, m_MaximumValue);
     m_Steps.reserve(count);
     for (int i = 0; i < count; ++i) {

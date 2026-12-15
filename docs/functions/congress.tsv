@@ -139,9 +139,9 @@ rva	implementation	test	status	limits
 0x2052700	GameCore::Congress::Manager::size	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied dense collection.
 0x2104310	GameCore::Definition::Resolution::GetResolutionType	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x231dd20	GameCore::Definition::Resolution::GetTypeName	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
-0x2371690	GameEffects::Effects::TooltippedTrackedValue::Initialize	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Resolved effect arguments.
-0x2371890	GameEffects::Effects::TooltippedTrackedValue::UpdateTrackedValue	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Top-level diplomatic point steps, excluding localization.
-0x2371940	GameEffects::Effects::TooltippedTrackedValue::GetChangeAmount	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	-
+0x2371690	GameEffects::Effects::TooltippedTrackedValue::Initialize	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Resolve Amount, Divisor, Priority and Tooltip from EffectParameters.
+0x2371890	GameEffects::Effects::TooltippedTrackedValue::UpdateTrackedValue	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Zero skips editing. Other changes merge top-level steps by hash and label the sum as a float.
+0x2371940	GameEffects::Effects::TooltippedTrackedValue::GetChangeAmount	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Repair a zero divisor before signed whole-number division.
 0x23cc800	GameEffects::Effects::AddFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Read Amount before retaining the shared modifier owner.
 0x23cc8d0	GameEffects::Effects::AddFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Query the retained emergency interface on every grant. Also tested with a null village owner in tests/GameCore/Player/Goody_Hut.cpp favor.
 0x23cc970	GameEffects::Effects::AddFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
@@ -161,9 +161,9 @@ rva	implementation	test	status	limits
 0x23d30f0	GameEffects::Effects::AdjustPlayerBuildingFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
 0x23d3130	GameEffects::Effects::AdjustPlayerBuildingFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
 0x23d3170	GameEffects::Effects::AdjustPlayerBuildingFavor::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	-
-0x23d32f0	GameEffects::Effects::AdjustPlayerDiplomaticVP::Apply	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Caller binds player stats and signal listeners.
-0x23d3380	GameEffects::Effects::AdjustPlayerDiplomaticVP::Remove	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	-
-0x23d3390	GameEffects::Effects::AdjustPlayerDiplomaticVP::Initialize	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Resolved effect arguments.
+0x23d32f0	GameEffects::Effects::AdjustPlayerDiplomaticVP::Apply	tests/GameEffects/Effects/Congress.cpp test_victory_effect, test_registered_modifiers	implemented	Requires a live player Stats component. Dispatch the original whole change after editing, including zero.
+0x23d3380	GameEffects::Effects::AdjustPlayerDiplomaticVP::Remove	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	One-shot effect.
+0x23d3390	GameEffects::Effects::AdjustPlayerDiplomaticVP::Initialize	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Read VictoryResolution after initializing the tracked helper.
 0x23d3430	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Read Member and Target independently with false defaults before Amount.
 0x23d3510	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x23d3570	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Both branches repeat the signed amount.
@@ -223,6 +223,8 @@ rva	implementation	test	status	limits
 0x25fa430	GameEffects::Effects::AdjustPlayerAllianceFavorMultiplier::AdjustPlayerAllianceFavorMultiplier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
 0x25fc9b0	GameEffects::Effects::AdjustPlayerBidCostModifier::AdjustPlayerBidCostModifier	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
 0x25fd470	GameEffects::Effects::AdjustPlayerBuildingFavor::AdjustPlayerBuildingFavor	tests/GameEffects/Effects/Congress.cpp test_culture_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
+0x25fdf90	GameEffects::Effects::AdjustPlayerDiplomaticVP::AdjustPlayerDiplomaticVP	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	PlayerEffect and private TooltippedTrackedValue bases with compiler-generated cleanup.
+0x25fdfd0	GameEffects::Effects::TooltippedTrackedValue::TooltippedTrackedValue	tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Initialize amount, string hash and empty string. Initialize supplies divisor and priority.
 0x25fe550	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::AdjustPlayerEmergencyFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
 0x25ff010	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::AdjustPlayerExtraFavorPerTurn	tests/GameEffects/Effects/Congress.cpp test_favor_effects	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.
 0x25ff570	GameEffects::Effects::AdjustPlayerFavorRefundForSuccessfulResolution::AdjustPlayerFavorRefundForSuccessfulResolution	tests/GameEffects/Effects/Congress.cpp test_refund	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 24-byte product before construction.
@@ -274,7 +276,7 @@ rva	implementation	test	status	limits
 0x2a66450	GameCore::Player::Congress::Initialize	tests/GameCore/Congress/Manager.cpp test_player_archive	implemented	Bind parent, set participant ComponentID or invalid ID, then reset. Synthetic callers can supply counts.
 0x2a664f0	GameCore::Player::Congress::Uninitialize	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x2a66500	GameCore::Player::Congress::Reset	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Clear refunds and zero all five registered Congress tables.
-0x2a66690	GameCore::Player::Congress::DoTurn	tests/GameCore/Congress/Manager.cpp test_player	implemented	Supplied tracked point value and notification hook
+0x2a66690	GameCore::Player::Congress::DoTurn	tests/GameCore/Congress/Manager.cpp test_player, tests/GameEffects/Effects/Congress.cpp test_victory_effect	implemented	Read bounded points from player Stats or an explicit standalone binding. Detached fixtures skip reporting.
 0x2a667f0	GameCore::Player::Congress::ChangeDiplomaticFavor	tests/GameCore/Congress/Manager.cpp test_player	implemented	Reporting via callback
 0x2a668c0	GameCore::Player::Congress::GetDiplomaticFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_rates, tests/GameEffects/Effects/Congress.cpp test_culture_effects and tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	Live diplomacy, policies, tourism, buildings, trade and climate when bound. Government, influence and city state supplied.
 0x2a66e60	GameCore::Player::Congress::GetResolutionEffectRefundPercent	tests/GameCore/Congress/Manager.cpp test_player	implemented	-
@@ -311,7 +313,7 @@ rva	implementation	test	status	limits
 0x2c4c480	GameCore::Congress::Manager::FindResolutionOptions	tests/GameCore/Congress/Manager.cpp test_resolution, test_target_session	implemented	Supplied definitions, live per-voter targets
 0x2c4c4d0	GameCore::Congress::Manager::OnPhaseEnded	tests/GameCore/Congress/Manager.cpp test_regular, test_target_session	implemented	Supplied modifier and notification subscribers, optional emergency manager
 0x2c4c750	GameCore::Congress::Manager::ApplyResolution	tests/GameCore/Congress/Manager.cpp test_winner, test_target_session, tests/GameEffects/ExternalTypes.cpp resolution_prices, test_stock_targets	implemented	BindCongressObjects supplies the target argument to the registered modifier factory
-0x2c4c9b0	GameCore::Congress::Manager::RefundVotes	tests/GameCore/Congress/Manager.cpp test_winner, tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Live Stats, supplied hook or standalone balance
+0x2c4c9b0	GameCore::Congress::Manager::RefundVotes	tests/GameCore/Congress/Manager.cpp test_winner, tests/GameCore/Player/Elimination.cpp test_diplomatic_victory	implemented	Use player Stats or its standalone binding. A detached fixture has no point recipient.
 0x2c4cbd0	GameCore::Congress::Manager::GetDiscussionsToApplyThisTurn	tests/GameCore/Congress/Manager.cpp test_sessions	implemented	-
 0x2c4ccc0	GameCore::Congress::Manager::EditDiscussionToEmergency	tests/GameCore/Congress/Manager.cpp test_activation	implemented	Resolved emergency index
 0x2c4cd30	GameCore::Congress::Manager::ApplyDiscussion	tests/GameCore/Congress/Manager.cpp test_sessions	implemented	Bound emergency manager or supplied duration and rejections

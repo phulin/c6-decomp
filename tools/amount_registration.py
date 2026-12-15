@@ -81,6 +81,7 @@ def check_registrations(native):
     products = {m[1] for table in tables for r in read_tsv(docs / (table + ".tsv"))
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}
     products.discard("TradeRouteEffect")
+    products.discard("TooltippedTrackedValue")  # Private helper base of AdjustPlayerDiplomaticVP.
     products.update({
         "TradeRouteCancel",
         "AdjustDistrictAmenity", "AdjustDistrictHousing", "AdjustCityIdentityPerCitizen",

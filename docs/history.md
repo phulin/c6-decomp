@@ -37,7 +37,7 @@ The project dispatcher at `0x29e69a0` captures [project indices](production.md#p
 
 ## Congress and emergencies
 
-Set `Stats::game_signals` on each player to receive diplomatic victory point changes. Only positive changes flagged as victory resolutions award a moment. Bind the [emergency manager](emergency.md) with its live events before history initialization. The target, type and starting turn identify the original emergency. A hostile emergency with completed goals rewards its members in order. Otherwise the target earns the hostile emergency award. Missing definitions and non-hostile rows give no award.
+Stats resolves diplomatic victory point signals from the grant player or Congress parent. Standalone fixtures can supply `Stats::game_signals`. Only positive changes flagged as victory resolutions award a moment. Bind the [emergency manager](emergency.md) with its live events before history initialization. The target, type and starting turn identify the original emergency. A hostile emergency with completed goals rewards its members in order. Otherwise the target earns the hostile emergency award. Missing definitions and non-hostile rows give no award.
 
 XP2 registers distinct [Congress](congress.md) signals for successful bids, successful votes and resolution application at game signal offsets `0xb88`, `0xba0` and `0xbb8`. Phase end at `0x2c4c4d0` emits application. The bid and vote success signals remain explicit inputs. Both handlers award only once per player. A successful vote qualifies only when exactly one player who was ever alive has a positive vote count.
 

@@ -81,8 +81,8 @@ void standings() {
              &victory, &favor, &pillage, &tourism, &exploration}) {
         check(rule->Initialize(f.parameters) && !rule->IsMet(), "zero standings");
     }
-    a.congress.victory_points_q8 = 2 * 256 + 255;
-    b.congress.victory_points_q8 = 3 * 256;
+    a.stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(2 * 256 + 255));
+    b.stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>(3));
     a.congress.favor = 1000;
     b.congress.favor = 1297;
     a.score.tiles_pillaged = 20;
@@ -101,7 +101,7 @@ void standings() {
           exploration.IsMet(), "context turn refreshes signed and unsigned measurements");
     b.congress.favor = 1296;
     b.score.tiles_pillaged = 25;
-    b.congress.victory_points_q8--;
+    b.stats.ChangeDiplomaticVictoryPoints().SetMaxValue(FixedPointT<8>::FromRaw(3 * 256 - 1));
     b.tourism--;
     b.visibility.SetGroupRevealed(Visibility::combined, 9, false);
     f.refresh();

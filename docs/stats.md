@@ -82,8 +82,7 @@ division at `0x1fe55e0` and conversion at `0x1fccdb0`.
 ## Borrowed state and supplied inputs
 
 Construct `GameCore::Player::Stats{treasury, congress}` using the player's live managers.
-The Congress object supplies the player ID, met set and shared diplomatic
-victory total. Supply city and unit views in container order. Unit views
+The Congress object supplies the player ID, met set and favor. Supply city and unit views in container order. Unit views
 borrow the live melee and health record and supply domain, base ranged and
 bombard strengths, modifiers, formation availability, levies and religious
 charges. The stock corps and army bonuses are 10 and 17. Only ranged
@@ -114,11 +113,21 @@ borrowed views when player containers change.
   `0xd3fb88ac` updates the revolt or annexation counter. The separate
   disloyalty totals, alliance and governor histories have getters here.
   Their producers remain external.
-* Diplomatic points use the existing Congress Q8 total and ordered top-level
-  steps. Updating a tooltip hash removes all its steps and appends their sum
-  plus the change, then signals the original whole change. Localization,
-  generic nested step editing, serialization metadata and CSV output are
-  outside this component.
+
+## Diplomatic victory points
+
+Stats registers `m_iDiplomaticVictoryPoints` in the PlayerStats archive.
+The const getter borrows this [tracked value](localization.md). Editing
+marks its archive field dirty. Congress, victory and standing requirements
+read the bounded Q8 value before conversion to whole points.
+
+Starting grants and matching votes merge all top-level contributions
+with the same tooltip hash. The replacement records the whole sum as an
+integer argument and precedes other entries of equal priority. A zero sum
+leaves no step. The [Congress effect](congress.md) uses a float argument and
+a configured priority. Both paths signal the original whole change after
+updating the total. Text formatting, CSV output and full Stats archive
+synchronization remain external.
 
 ## Evidence and limits
 
@@ -160,14 +169,12 @@ the reader doubles them before converting to signed Q8, with wrapping at
 both shifts. Version 27 stores a recursive tracked value. Its loader keeps
 absent bounds and appends steps to the supplied value. Stats resets it first.
 
-Nonempty histories need host callbacks for each localized label in stream
-order. The simulation retains numeric steps, priorities, IDs, inclusion
-flags and bounds. Existing Congress queries still use the raw total.
-Depth over 64 and observation vectors with a count other than 64 are local
-errors. Archive change tracking remains external.
+The shared tracked stream retains label keys and typed arguments alongside
+numeric steps, priorities, IDs, inclusion flags and bounds. Depth over 64
+and observation vectors with a count other than 64 are local errors.
 
 The [tests](../tests/Serialization/PlayerStatsStream.cpp) exercise versions 1 through 27,
-nested steps with stand-in label callbacks, truncation at every prefix of a
+nested steps with typed label arguments, truncation at every prefix of a
 synthetic current record, player activation after load and unchanged gameplay
 RNG. Run the optional offline comparison with
 

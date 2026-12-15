@@ -202,51 +202,43 @@ void attributes() {
 void tracked() {
     Fixture f;
     auto& c = f.codec;
-    auto root = c.VictoryPoints();
-    root.total_q8 = INT32_MAX;
-    root.minimum_q8 = -20;
-    root.maximum_q8 = 48;
-    root.include_steps = false;
-    root.steps = {{42, {-27, -17}, -7, true, {{42, {100, {}, 99}, 3}}}, {42, {11}, 8}};
-    std::ostringstream missing;
-    reject<std::logic_error>([&] { c.SaveTracked(missing, root); });
-
-    // Placeholder for the host-owned label field. The repeated ID must not
-    // cause a merge, even when the include flag is false.
-    c.write_label = [](auto& out, const auto& step) { Write(out, Id(100 + step.priority)); };
-    const auto expected = fields(1, INT32_MAX, false, true, -20, true, 48, 2,
-        -7, 42, 93, 1, -27, true, true, -17, false, 1,
-        3, 42, 103, 1, 100, true, false, true, 99, 0,
-        8, 42, 108, 1, 11, true, false, false, 0);
-    std::ostringstream out;
-    c.SaveTracked(out, root);
-    check(out.str() == expected, "tracked priority, ID, label, nested tracked value");
+    auto& root = f.state.ChangeDiplomaticVictoryPoints();
+    ::TrackedValue child(true, Q8::FromRaw(-27));
+    ::TrackedValue leaf(false, Q8::FromRaw(100));
+    leaf.SetMaxValue(Q8::FromRaw(99));
+    child.AddStep(std::move(leaf), 42, 3, "leaf", 0.38671875f);
+    root.AddStep(std::move(child), 7, -7, "child", 0);
+    root.AddStep(Q8::FromRaw(11), 42, 8, "other", 0);
+    root.SetMaxValue(Q8::FromRaw(48));
+    std::stringstream bytes;
+    c.WriteStats(bytes);
     f.state.Reset();
-    std::istringstream missing_input(expected);
-    reject<std::logic_error>([&] { c.LoadTracked(missing_input, root); });
-    check(root.steps.empty() && root.total_q8 == INT32_MAX, "append only complete steps");
-    c.read_label = [](auto& in, const auto& step) {
-        Id label;
-        Read(in, label);
-        check(label == 100 + step.priority, "label callback order");
-    };
-    root.steps = {{1, {22}}};
-    std::istringstream in(expected + fields(1, 77, true, false, false, 0, 0));
-    c.LoadTracked(in, root);
-    check(!root.include_steps && root.steps.size() == 3 && root.steps[0].source == 1 &&
-          root.steps[1].source == 42 && root.steps[1].points.Value() == -17 &&
-          root.steps[1].steps.at(0).points.Value() == 99 && root.steps[2].priority == 8 &&
-          root.total_q8 == INT32_MAX, "append in stream order, preserve raw nested bounds");
-    c.LoadTracked(in, root);
-    check(root.total_q8 == 77 && root.include_steps && root.minimum_q8 == -20 &&
-          root.maximum_q8 == 48 && root.steps.size() == 3, "absent fields retain earlier state");
-    c.LoadTracked(in, root);
-    check(in.peek() == EOF && root.total_q8 == 0 && root.include_steps &&
-          root.maximum_q8 == 48 && root.steps.size() == 3, "pre-v1 tracked defaults");
+    check(root.Steps().empty() && root.IncludeSteps(), "reset clears tracked history");
+    c.ReadStats(bytes);
+    const auto& nested = std::get<0>(root.Steps().at(0)).Steps().at(0);
+    check(bytes.peek() == EOF && root.Value().raw == 48 && root.Steps().size() == 2 &&
+          std::get<0>(nested).Value().raw == 99 && std::get<1>(nested).arguments.at(0).single == 0.38671875f &&
+          std::get<2>(nested) == 42 && std::get<3>(nested) == 3, "native stats stream retains nested labels and bounds");
+    std::ostringstream again;
+    c.WriteStats(again);
+    check(again.str() == bytes.str(), "lossless tracked stats round trip");
+    check(root.DeleteSteps(42, false).raw == 11 && root.Value().raw == 48 &&
+          root.Steps().size() == 1 && std::get<0>(root.Steps()[0]).Steps().size() == 1,
+          "top-level deletion leaves matching descendants");
+    check(root.DeleteSteps(42, true).raw == 99 && root.Value().raw == -27 &&
+          std::get<0>(root.Steps()[0]).Value().raw == -27 && std::get<0>(root.Steps()[0]).Steps().empty(),
+          "recursive removal subtracts bounded descendant from every parent");
     std::istringstream invalid(fields(1, 0, false, false, false, -1));
-    reject<std::invalid_argument>([&] { c.LoadTracked(invalid, root); });
-    reject<std::length_error>([&] { c.SaveTracked(out, root, 65); });
-    reject<std::length_error>([&] { c.LoadTracked(in, root, 65); });
+    reject<std::invalid_argument>([&] { invalid >> root; });
+    ::TrackedValue deep(true, Q8{1});
+    for (int i = 0; i < 65; ++i) {
+        ::TrackedValue parent(true, {});
+        parent.AddStep(std::move(deep), 1, 1, {});
+        deep = std::move(parent);
+    }
+    std::stringstream excessive;
+    reject<std::length_error>([&] { excessive << deep; });
+    reject<std::length_error>([&] { excessive >> root; });
     f.unchanged();
 }
 
@@ -303,9 +295,9 @@ void versions() {
               h.alliances == (v >= 17 ? 17 : 0) && h.emergency_alliances == (v >= 17 ? 18 : 0) &&
               h.levy_gold == (v >= 22 ? 19 : 0) && h.emergencies == (v >= 22 ? 20 : 0) &&
               h.governors == (v >= 17 ? 21 : 0) && h.assignments == (v >= 17 ? 22 : 0), "history counters");
-        check(s.GetDiplomaticVictoryPoints() == (v == 27 ? -123 : v == 26 ? -768 : v >= 20 ? -1536 : 0) &&
-              h.include_diplomatic_steps == (v < 27) && h.diplomatic_minimum_q8.has_value() == (v == 27) &&
-              h.diplomatic_steps.empty() && s.GetNewFavor() == (v >= 23 ? 1 : 0) &&
+        check(s.GetDiplomaticVictoryPoints().Value().raw == (v == 27 ? -11 : v == 26 ? -768 : v >= 20 ? -1536 : 0) &&
+              s.GetDiplomaticVictoryPoints().IncludeSteps() == (v < 27) &&
+              s.GetDiplomaticVictoryPoints().Steps().empty() && s.GetNewFavor() == (v >= 23 ? 1 : 0) &&
               h.favor_gains == (v >= 25 ? 25 : 0) && s.GetScienceVictoryPoints() == (v >= 21 ? -265 : 0) &&
               s.GetScienceVictoryPointsPerTurn() == (v >= 21 ? 27 : 0), "favor and victory point migrations");
         check(s.constructed == Values{28, 29} && s.projects.counts == (v >= 3 ? Values{30, 31} : Values(2)) &&
@@ -323,13 +315,13 @@ void versions() {
             std::ostringstream out;
             c.WriteStats(out);
             check(out.str() == bytes, "version 27 writer matches positional fixture");
-            s.AddDiplomaticStep(222, 5, 123);
-            check(!s.GetDiplomaticVictoryPoints() && h.diplomatic_steps.empty(), "loaded include flag");
+            s.ChangeDiplomaticVictoryPoints().AddStep(Q8::FromRaw(123), 222, 5, "disabled", 0);
+            check(!s.GetDiplomaticVictoryPoints().Value().raw && s.GetDiplomaticVictoryPoints().Steps().empty(), "loaded include flag");
         }
     }
     std::istringstream wrap(record(25, 0x40000001));
     c.ReadStats(wrap);
-    check(s.GetDiplomaticVictoryPoints() == 512, "wrapping historical conversion");
+    check(s.GetDiplomaticVictoryPoints().Value().raw == 512, "wrapping historical conversion");
     f.unchanged();
 }
 

@@ -358,12 +358,13 @@ void TestProgress() {
     Check(reports.back() == std::numeric_limits<Int>::min(), "signed low word retained");
     std::vector<std::tuple<Int, Int, bool, Int>> signals;
     s.diplomatic_changed = [&](Int id, Int delta, bool flag) {
-        signals.emplace_back(id, delta, flag, s.GetDiplomaticVictoryPoints());
+        signals.emplace_back(id, delta, flag, s.GetDiplomaticVictoryPoints().Value().raw);
     };
     const auto first = GameCore::Utilities::MakeHash("one");
     const auto second = GameCore::Utilities::MakeHash("two");
-    s.history.diplomatic_steps = {{first, {96}}, {first, {32}}};
-    s.ChangeDiplomaticVictoryPoints() = 128;
+    auto& points = s.ChangeDiplomaticVictoryPoints();
+    points.AddStep(FixedPointT<8>::FromRaw(96), first, 0, "one", 0);
+    points.AddStep(FixedPointT<8>::FromRaw(32), first, 0, "one", 0);
     s.ChangeDiplomaticVictoryPointsBasedOnTooltip("one", 3);
     s.ChangeDiplomaticVictoryPointsBasedOnTooltip("two", -1);
     s.ChangeDiplomaticVictoryPointsBasedOnTooltip("one", -2);
@@ -371,10 +372,11 @@ void TestProgress() {
     s.SendDiploVPSignal(4, true);
     Check(signals == decltype(signals){{1, 3, false, 896}, {1, -1, false, 640}, {1, -2, false, 128},
                                        {1, 0, false, 128}, {1, 4, true, 128}}, "diplomatic signal order");
-    Check(s.GetDiplomaticVictoryPoints() == f.congress.victory_points_q8 &&
-          s.history.diplomatic_steps.size() == 2 && s.history.diplomatic_steps[0].source == second &&
-          s.history.diplomatic_steps[1].source == first && s.history.diplomatic_steps[1].points.Value() == 384,
-          "remove all matching sources then append the replacement");
+    const auto& steps = s.GetDiplomaticVictoryPoints().Steps();
+    Check(steps.size() == 2 && std::get<2>(steps[0]) == first && std::get<2>(steps[1]) == second &&
+          std::get<0>(steps[0]).Value().raw == 384 && std::get<1>(steps[0]).arguments.at(0).kind == 1 &&
+          std::get<1>(steps[0]).arguments.at(0).integer == 1,
+          "merge duplicate sources before equal priorities and retain the whole-point label");
 }
 
 void TestKnowledge() {
@@ -656,7 +658,7 @@ void TestLifecycle() {
     s.projects.ProjectAdvanced(2);
     s.yields_q8[0] = 60;
     s.ChangeScienceVictoryPoints(3);
-    s.ChangeDiplomaticVictoryPoints() = 18;
+    s.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(18));
     s.ChangeNumPillagedTiles(2);
     s.ChangePlayerRevived(63, true);
     s.AddWonderLostPlot(6);
@@ -665,7 +667,7 @@ void TestLifecycle() {
     s.Reset();
     Check(s.GetPlayer() == &f.owner && s.GetNumUnitsConstructed(1) == 0 &&
           !s.projects.GetNumProjectsAdvanced(2) && !s.GetYield(0, true) && !s.GetScienceVictoryPoints() &&
-          !s.GetDiplomaticVictoryPoints() && !s.GetHasRevivedPlayer(63) && !s.IsWonderLostPlot(6) &&
+          !s.GetDiplomaticVictoryPoints().Value().raw && !s.GetHasRevivedPlayer(63) && !s.IsWonderLostPlot(6) &&
           !f.score.GetNumtTilesPillaged() && !f.owner.max_melee && !f.owner.max_ranged &&
           f.congress.favor == 19, "reset preserves unrelated state and owner");
 }

@@ -645,7 +645,7 @@ std::optional<Simulation::Victory::Id> TeamDiplomaticVictory::LivingPlayerPoints
     if (!member || !game_.turn_state(player).IsAlive()) return {};
     const auto* stats = member->GetStats();
     if (!stats) throw std::logic_error("missing diplomatic victory stats for living teammate");
-    return stats->GetDiplomaticVictoryPoints() >> 8;
+    return stats->GetDiplomaticVictoryPoints().Value().AsInt();
 }
 
 // Linux XP2 RVA 0x23f3e80

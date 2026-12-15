@@ -6,10 +6,10 @@
 
 #include <iosfwd>
 #include <tuple>
+#include <utility>
 #include <vector>
 
-// XP2 cache values retain the recursive detail records. The simulation's
-// arithmetic-only Simulation::GameAttribute does not own this history.
+// XP2 player statistics and cache values retain recursive detail records.
 class TrackedValue {
 public:
     using TrackedValueId = unsigned int;
@@ -39,6 +39,28 @@ public:
     void AddStep(TrackedValue&&, TrackedValueId, TrackedValuePriority, Localization::String&&);
     void AddStep(TrackedValueId, TrackedValuePriority, Localization::String&&);
 
+    FixedPointT<8> DeleteSteps(TrackedValueId, bool recursive);
+
+    // Linux XP2 RVA 0x24247a0 0x2b854a0
+    template<class T>
+    void AddStep(FixedPointT<8> value, TrackedValueId id, TrackedValuePriority priority,
+                 const char* key, T&& argument) {
+        AddStep(TrackedValue(false, value), id, priority, key, std::forward<T>(argument));
+    }
+
+    // Linux XP2 RVA 0x24fa750 0x2b89d90
+    template<class T>
+    void AddStep(TrackedValue&& value, TrackedValueId id, TrackedValuePriority priority,
+                 const char* key, T&& argument) {
+        if (!m_IncludeSteps || !value.Value().raw) {
+            m_Value += value.Value();
+            return;
+        }
+        auto label = Localization::Lookup(key);
+        PushArguments(label, argument);
+        AddStep(std::move(value), id, priority, std::move(label));
+    }
+
     friend std::ostream& operator<<(std::ostream&, const TrackedValue&);
     friend std::istream& operator>>(std::istream&, TrackedValue&);
 
@@ -47,6 +69,12 @@ protected:
     void load(std::istream&);
 
 private:
+    // Linux XP2 RVA 0x24fa840 0x28b8370
+    template<class T>
+    void PushArguments(Localization::String& label, T value) {
+        label << value;
+    }
+
     class TrackedStepComparer {
     public:
         bool operator()(const TrackedStep& step, const int& priority) const;

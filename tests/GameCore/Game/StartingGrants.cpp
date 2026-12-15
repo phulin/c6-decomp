@@ -315,6 +315,10 @@ void test_boosts_and_balances() {
     era.major_melee = 5;
     era.major_ranged = 8;
     era.diplo_vp = 2;
+    GameCore::Player::Congress voter;
+    voter.id = 0;
+    GameCore::Player::Stats stats{state.treasury, voter};
+    state.statistics = &stats;
     era.major_units = {{0}};
     f.game.players[0].city_order = {3};
     state.UpdateMaxMeleeStrengthTrained(9);
@@ -328,7 +332,7 @@ void test_boosts_and_balances() {
     expect(g.AdjustForGameSpeed(7) == 10 && g.AdjustForGameSpeed(-3) == -5, "speed truncation");
     g.InitializeStartingState(0);
     expect(state.treasury.GetGoldBalance() == 2572 && f.balances == std::vector<Id>{1038} &&
-        state.units.empty() && state.other_diplo_vp_q8 == 512 && state.max_ranged == 8 &&
+        state.units.empty() && stats.GetDiplomaticVictoryPoints().Value().raw == 512 && state.max_ranged == 8 &&
         state.techs.acquired[0] && state.culture.acquired[0], "existing city skips units only");
     f.game.players[0].era = -1;
     g.InitializeStartingState(0);
@@ -389,13 +393,16 @@ void test_minor() {
     era.minor_melee = 25;
     era.minor_ranged = 7;
     era.diplo_vp = 3;
+    GameCore::Player::Congress voter;
+    GameCore::Player::Stats stats{g.State(0).treasury, voter};
+    g.State(0).statistics = &stats;
     era.minor_bonus = {{1, 1, false, true}, {1, 2, false, false, 20, 4, 1}};
     g.types[1].upgrades = {4};
     g.types[0].hash = 0x123;
     g.InitializeStartingState(0);
     auto& s = g.State(0);
     expect(s.units.empty() && s.on_district.empty() && s.max_melee == 25 && s.max_ranged == 7 &&
-           s.other_diplo_vp_q8 == 0, "missing settler skips all minor units");
+           stats.GetDiplomaticVictoryPoints().Value().raw == 0, "missing settler skips all minor units");
     g.types[0].hash = settler_hash;
     s.build_units[0] = 10;
     s.build_units[1] = 2;
@@ -1103,10 +1110,10 @@ void test_tracked_grants() {
     f.grants.InitializeStartingState(0);
     era.diplo_vp = 0;
     f.grants.InitializeStartingState(0);
-    const auto& steps = stats.history.diplomatic_steps;
-    expect(signals == std::vector<Id>{2, 0} && steps.size() == 2 && steps.front().source == MakeHash("other") &&
-           steps.back().points.Value() == 1280 && congress.victory_points_q8 == 1536 &&
-           state.other_diplo_vp_q8 == 512 && f.events.empty(), "merge source steps and dispatch once per grant");
+    const auto& steps = stats.GetDiplomaticVictoryPoints().Steps();
+    expect(signals == std::vector<Id>{2, 0} && steps.size() == 2 && std::get<2>(steps.back()) == MakeHash("other") &&
+           std::get<0>(steps.front()).Value().raw == 1280 && stats.GetDiplomaticVictoryPoints().Value().raw == 1536 &&
+           f.events.empty(), "merge source steps and dispatch once per grant");
 }
 
 void test_creation_parameters() {

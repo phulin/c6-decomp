@@ -573,8 +573,8 @@ void test_diplomatic_victory() {
     members.insert(members.begin(), nullptr);
     members.push_back(&f.game.players[2]);
     f.processor.players[2].alive = false;
-    a.ChangeDiplomaticVictoryPoints() = -1;
-    b.ChangeDiplomaticVictoryPoints() = -257;
+    a.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(-1));
+    b.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(-257));
     points.required = -1;
     check(points.DiplomaticVictoryPointsRequired() == -1, "signed threshold read without clamping");
     points.required = 0;
@@ -583,11 +583,11 @@ void test_diplomatic_victory() {
         check(rule.Initialize(params) && rule.GetProgress(current, total) && !current && !total &&
               rule.Test() == GameEffects::RequirementState::NotMet, "negative fractional points floor, display starts at zero");
         points.required = 20;
-        a.ChangeDiplomaticVictoryPoints() = 11 * 256;
-        b.ChangeDiplomaticVictoryPoints() = 20 * 256 - 1;
+        a.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(11 * 256));
+        b.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(20 * 256 - 1));
         check(rule.GetProgress(current, total) && current == 19 && total == 20 &&
               rule.Test() == GameEffects::RequirementState::NotMet, "living maximum, no sum or round up");
-        a.ChangeDiplomaticVictoryPoints() = 20 * 256;
+        a.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(20 * 256));
         rule.OnDiplomaticVPEarned(-1);
         rule.OnDiplomaticVPEarned(2);
         check(!rule.IsMet(), "missing and foreign earners ignored");
@@ -601,13 +601,13 @@ void test_diplomatic_victory() {
     catch (const std::logic_error&) { missing_rejected = true; }
     check(missing_rejected, "living teammate without statistics cannot silently contribute zero");
     roster0.grants.statistics = &a;
-    a.ChangeDiplomaticVictoryPoints() = 0;
+    a.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(0));
     manager.Uninitialize();
     host.victories.push_back({GameCore::Utilities::MakeHash("VICTORY_DIPLOMATIC"), true, false});
     manager.Initialize();
     manager.InitializePlayer(*host.GetValidPlayer(0));
     check(manager.GetVictoryProgress(0, 0, current, total) && current == 19 && total == 20,
-          "stock diplomatic set reads live Congress points");
+          "stock diplomatic set reads live player statistics");
     session.segment = World::Congress::regular;
     session.definitions = {{0, 0x81234567}};
     auto& resolution = session.resolutions.emplace_back(0);
@@ -618,7 +618,7 @@ void test_diplomatic_victory() {
               "explicit votes for the same target");
     }
     session.OnPhaseEnded();
-    check(b.GetDiplomaticVictoryPoints() == 21 * 256 - 1 && b.history.diplomatic_steps.size() == 1 &&
+    check(b.GetDiplomaticVictoryPoints().Value().raw == 21 * 256 - 1 && b.GetDiplomaticVictoryPoints().Steps().size() == 1 &&
           manager.GetVictoryProgress(0, 0, current, total) && current == 20 && total == 20 &&
           manager.GetWinningTeam() == -1 && manager.GetVictoryRequirements().size() == 1,
           "winning ballot updates live progress before the next player begin");
@@ -763,7 +763,7 @@ void test_activation_signals() {
     auto& p = f.processor;
     auto& owner = f.participants.at(0);
     p.DoTurnActivate(0, f);
-    owner.stats.ChangeDiplomaticVictoryPoints() = 20 * 256;
+    owner.stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(20 * 256));
     p.players[0].needs_activation_event = true;
     p.DoTurnActivate(0, f);
     check(f.activations == std::vector<Id>{0} && f.winners.empty() &&
@@ -834,7 +834,7 @@ void test_score_turns() {
 void test_diplomatic_turns() {
     VictoryTurns f{100};
     auto& member = f.participants.at(2).stats;
-    member.ChangeDiplomaticVictoryPoints() = 20 * 256 - 1;
+    member.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(20 * 256 - 1));
     f.register_teams();
     f.begin_round();
     for (Id id : {0, 1, 2}) {

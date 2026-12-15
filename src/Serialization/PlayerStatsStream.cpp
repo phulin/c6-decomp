@@ -1,4 +1,3 @@
-#include "Serialization/Tracked.hpp"
 #include "Serialization/PlayerStatsStream.hpp"
 
 #include "Serialization/ArrayStream.hpp"
@@ -56,45 +55,7 @@ bool read_pairs(std::istream& in, std::size_t count, std::span<Id> values, auto 
     return true;
 }
 
-PlayerStatsStream::Tracked child(Stats::DiplomaticStep& step) {
-    auto& p = step.points;
-    return {p.total_q8, p.minimum_q8, p.maximum_q8, step.include_steps, step.steps};
-}
 } // namespace
-
-PlayerStatsStream::Tracked PlayerStatsStream::VictoryPoints() const {
-    auto& h = state.history;
-    return {state.congress.victory_points_q8, h.diplomatic_minimum_q8, h.diplomatic_maximum_q8,
-            h.include_diplomatic_steps, h.diplomatic_steps};
-}
-
-void PlayerStatsStream::SaveTracked(std::ostream& out, Tracked value, unsigned depth) const {
-    if (depth > 64) throw std::length_error("excessive statistics history");
-    MessageStream::WriteTracked(out, FixedPointT<8>::FromRaw(value.total_q8), value.include_steps,
-                                 value.minimum_q8, value.maximum_q8, value.steps.size());
-    for (auto& step : value.steps) {
-        Write(out, step.priority);
-        Write(out, step.source);
-        if (!write_label) throw std::logic_error("missing statistics step label writer");
-        write_label(out, step);
-        SaveTracked(out, child(step), depth + 1);
-    }
-}
-
-void PlayerStatsStream::LoadTracked(std::istream& in, Tracked value, unsigned depth) const {
-    if (depth > 64) throw std::length_error("excessive statistics history");
-    const Id count = MessageStream::ReadTracked(in, value.total_q8, value.include_steps,
-                                                  value.minimum_q8, value.maximum_q8);
-    for (Id i = 0; i < count; ++i) {
-        Step step{};
-        Read(in, step.priority);
-        Read(in, step.source);
-        if (!read_label) throw std::logic_error("missing statistics step label reader");
-        read_label(in, step);
-        LoadTracked(in, child(step), depth + 1);
-        value.steps.push_back(std::move(step));
-    }
-}
 
 // Linux XP2 RVA 0x2009620
 bool PlayerStatsStream::WriteUnits(std::ostream& out) const {
@@ -144,7 +105,7 @@ std::ostream& PlayerStatsStream::WriteStats(std::ostream& out) const {
                      h.lost_disloyalty, h.gained_disloyalty, h.alliances, h.emergency_alliances,
                      h.levy_gold, h.emergencies, h.governors, h.assignments})
         Write(out, value);
-    SaveTracked(out, VictoryPoints());
+    out << state.GetDiplomaticVictoryPoints();
     Write(out, h.previous_favor);
     Write(out, h.current_favor);
     Write(out, h.favor_gains);
@@ -205,9 +166,9 @@ std::istream& PlayerStatsStream::ReadStats(std::istream& in) const {
     if (version >= 20 && version <= 26) {
         auto points = take<Hash>(in);
         if (version <= 25) points <<= 1;
-        state.congress.victory_points_q8 = Id(points << 8);
+        state.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>(Id(points)));
     } else if (version >= 27) {
-        LoadTracked(in, VictoryPoints());
+        in >> state.ChangeDiplomaticVictoryPoints();
     }
     field(h.previous_favor, 23);
     field(h.current_favor, 23);

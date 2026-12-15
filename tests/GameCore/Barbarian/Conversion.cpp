@@ -154,7 +154,9 @@ struct Fixture : owner_tests::Fixture {
             check(owner == minor, "first status-5 slot");
             if (!minor_stats) {
                 auto& state = grants.State(owner);
-                state.statistics = &minor_stats.emplace(GameCore::Player::Stats::Construct(state, congress));
+                state.statistics = &minor_stats.emplace(state.treasury, congress);
+                minor_stats->player = &state;
+                minor_stats->yields_q8.clear();
             }
             return *minor_stats;
         };

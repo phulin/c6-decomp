@@ -272,42 +272,48 @@ bool AdjustPlayerFavorRefundForSuccessfulResolution::Remove(PlayerReference play
 bool AdjustPlayerFavorRefundForSuccessfulResolution::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x2371690
-bool TooltippedTrackedValue::Initialize(const Simulation::Congress::TrackedArguments& arguments) {
-    amount = arguments.amount_q8 >> 8;
-    divisor = arguments.divisor_q8 >> 8;
-    priority = arguments.priority_q8 >> 8;
-    tooltip = arguments.tooltip;
-    source = GameCore::Utilities::MakeHash(tooltip.c_str());
+bool TooltippedTrackedValue::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_Divisor = GameCore::FixedPoint::AsInt(args.GetNumericValue("Divisor", 256));
+    m_Priority = GameCore::FixedPoint::AsInt(args.GetNumericValue("Priority", 0));
+    m_String = args.GetStringValue("Tooltip", "");
+    m_StringHash = GameCore::Utilities::MakeHash(m_String.c_str());
     return true;
 }
 
 // Linux XP2 RVA 0x2371940
-Simulation::Congress::Int TooltippedTrackedValue::GetChangeAmount() {
-    if (!divisor) divisor = 1;
-    return Simulation::Congress::mul(amount / divisor, 256);
+GameCore::FixedPoint TooltippedTrackedValue::GetChangeAmount() {
+    if (!m_Divisor) m_Divisor = 1;
+    return GameCore::FixedPoint(m_Amount / m_Divisor);
 }
 
 // Linux XP2 RVA 0x2371890
-void TooltippedTrackedValue::UpdateTrackedValue(GameCore::Player::Stats& stats, Simulation::Congress::Int delta_q8) const {
-    if (delta_q8) stats.AddDiplomaticStep(source, priority, delta_q8);
+void TooltippedTrackedValue::UpdateTrackedValue(TrackedValue& value, GameCore::FixedPoint change) {
+    if (change == GameCore::FixedPoint(0)) return;
+    auto total = value.DeleteSteps(m_StringHash, false);
+    total += change;
+    value.AddStep(total, m_StringHash, m_Priority, m_String.c_str(), total.AsFloat());
 }
 
 // Linux XP2 RVA 0x23d3390
-bool AdjustPlayerDiplomaticVP::Initialize(const Simulation::Congress::TrackedArguments& arguments, bool resolution) {
-    value.Initialize(arguments);
-    victory_resolution = resolution;
+bool AdjustPlayerDiplomaticVP::Initialize(const EffectParameters& parameters) {
+    TooltippedTrackedValue::Initialize(parameters);
+    ArgumentProcessor args(parameters);
+    m_bVictoryResolution = args.GetBooleanValue("VictoryResolution", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d32f0
-bool AdjustPlayerDiplomaticVP::Apply(GameCore::Player::Stats& stats) {
-    value.UpdateTrackedValue(stats, value.GetChangeAmount());
-    stats.SendDiploVPSignal(value.GetChangeAmount() >> 8, victory_resolution);
+bool AdjustPlayerDiplomaticVP::Apply(PlayerReference player) {
+    auto& points = player->EditStats()->ChangeDiplomaticVictoryPoints();
+    UpdateTrackedValue(points, GetChangeAmount());
+    player->EditStats()->SendDiploVPSignal(GetChangeAmount().AsInt(), m_bVictoryResolution);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3380
-bool AdjustPlayerDiplomaticVP::Remove(GameCore::Player::Stats&) const { return false; }
+bool AdjustPlayerDiplomaticVP::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x23d3730
 bool AdjustPlayerExtraFavorPerTurn::Initialize(const EffectParameters& parameters) {
@@ -545,32 +551,6 @@ const char* AdjustPlayerDiplomaticVP::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x23d32e0
 void AdjustPlayerDiplomaticVP::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25fdf90
-void AdjustPlayerDiplomaticVP::Construct() {
-    /* XP2 assembly
-    0x25fdf90: push   r14
-    0x25fdf92: push   rbx
-    0x25fdf93: push   rax
-    0x25fdf94: mov    rbx,rdi
-    0x25fdf97: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25fdf9c: lea    rdi,[rbx+0x8]
-    0x25fdfa0: call   1f4ec80 <GameEffects::Effects::TooltippedTrackedValue::TooltippedTrackedValue()@plt>
-    0x25fdfa5: mov    rax,QWORD PTR [rip+0x151804c]        # 3b15ff8 <vtable for GameEffects::Effects::AdjustPlayerDiplomaticVP+0xbb150>
-    0x25fdfac: add    rax,0x10
-    0x25fdfb0: mov    QWORD PTR [rbx],rax
-    0x25fdfb3: add    rsp,0x8
-    0x25fdfb7: pop    rbx
-    0x25fdfb8: pop    r14
-    0x25fdfba: ret
-    0x25fdfbb: mov    r14,rax
-    0x25fdfbe: mov    rdi,rbx
-    0x25fdfc1: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x25fdfc6: mov    rdi,r14
-    0x25fdfc9: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x25fdf90);
-}
-
 // Linux XP2 RVA 0x23d3410
 const char* AdjustPlayerEmergencyFavorModifier::GetTypeName() { return "EFFECT_ADJUST_PLAYER_EMERGENCY_FAVOR_MODIFIER"; }
 
@@ -636,30 +616,5 @@ const char* PlayerSendOutGoldToEmergenciesOfType::GetTypeName() { return "EFFECT
 
 // Linux XP2 RVA 0x23dd6b0
 void PlayerSendOutGoldToEmergenciesOfType::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25fdfd0
-void TooltippedTrackedValue::Construct() {
-    /* XP2 assembly
-    0x25fdfd0: push   r14
-    0x25fdfd2: push   rbx
-    0x25fdfd3: push   rax
-    0x25fdfd4: mov    DWORD PTR [rdi],0x0
-    0x25fdfda: xorps  xmm0,xmm0
-    0x25fdfdd: movups XMMWORD PTR [rdi+0x18],xmm0
-    0x25fdfe1: movups XMMWORD PTR [rdi+0xc],xmm0
-    0x25fdfe5: lea    rbx,[rdi+0x10]
-    0x25fdfe9: lea    r14,[rip+0x7fed62]        # 2dfcd52 <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0x582>
-    0x25fdff0: mov    rdi,r14
-    0x25fdff3: call   1efa060 <std::__1::char_traits<char>::length(char const*)@plt>
-    0x25fdff8: mov    rdi,rbx
-    0x25fdffb: mov    rsi,r14
-    0x25fdffe: mov    rdx,rax
-    0x25fe001: add    rsp,0x8
-    0x25fe005: pop    rbx
-    0x25fe006: pop    r14
-    0x25fe008: jmp    1faa3f0 <std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char> >::__init(char const*, unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x25fdfd0);
-}
 
 } // namespace GameEffects::Effects

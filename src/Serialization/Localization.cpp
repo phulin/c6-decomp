@@ -4,6 +4,45 @@
 #include "Serialization/SavedText.hpp"
 
 #include <bit>
+#include <string_view>
+
+namespace {
+Localization::String MakeLabel(std::string_view text) {
+    using Localization::String;
+    String label;
+    if (!text.empty()) {
+        auto& key = label.base;
+        key.length = static_cast<unsigned>(text.size());
+        key.bufferLength = key.length + 1;
+        key.buffer.reset(new char[key.bufferLength], std::default_delete<char[]>{});
+        std::copy_n(text.data(), key.length, key.buffer.get());
+        key.buffer.get()[key.length] = 0;
+    }
+    return label;
+}
+
+} // namespace
+
+namespace Localization {
+String Lookup(const char* text) {
+    return MakeLabel(text);
+}
+
+String& operator<<(String& label, int value) {
+    auto& arg = label.arguments.emplace_back();
+    arg.kind = 1;
+    arg.integer = value;
+    return label;
+}
+
+String& operator<<(String& label, float value) {
+    auto& arg = label.arguments.emplace_back();
+    arg.kind = 3;
+    arg.single = value;
+    return label;
+}
+
+} // namespace Localization
 
 namespace Serialization {
 namespace {
@@ -40,14 +79,7 @@ Simulation::SavedText SaveLabel(const Localization::String& label, unsigned dept
 }
 
 Localization::String LoadLabel(const Simulation::SavedText& text) {
-    Localization::String label;
-    if (!text.key.empty()) {
-        auto& key = label.base;
-        key.length = static_cast<unsigned>(text.key.size());
-        key.bufferLength = key.length + 1;
-        key.buffer.reset(new char[key.bufferLength], std::default_delete<char[]>{});
-        std::copy_n(text.key.c_str(), key.bufferLength, key.buffer.get());
-    }
+    auto label = MakeLabel(text.key);
     for (const auto& saved : text.arguments) {
         auto& arg = label.arguments.emplace_back();
         arg.name = saved.name;

@@ -276,7 +276,7 @@ void player_reset() {
     f.active.governors = &governors;
     GameCore::Player::Congress voter;
     GameCore::Player::Stats stats{f.treasury, voter};
-    voter.victory_points_q8 = 512;
+    stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>(2));
     f.active.stats = &stats;
     Influence::Player participant{0};
     GameCore::Player::Quests quests;
@@ -289,15 +289,16 @@ void player_reset() {
           !f.gameplay.calls && f.gameplay.seed == 1 && !f.map_rng.calls,
           "reset uses live upkeep and retains event listeners");
     check(!envoys.received[1] && !f.influence.tokens_to_give && f.influence.initialized &&
-          envoys.yield_per_given_token == std::vector<Id>(2) && !voter.victory_points_q8 &&
+          envoys.yield_per_given_token == std::vector<Id>(2) && !stats.GetDiplomaticVictoryPoints().Value().raw &&
           !points.GetFreeGreatPersonPoints() && !governors.considered && quests.archive_id == 0x1e0000,
           "envoys, stats, points and governors reset with quest archive retained");
     f.game.grants = &f.grants;
     f.game.UninitializePlayerInstance(0);
     check(!f.influence.initialized && quests.archive_id == UINT32_MAX, "detached influence and quests");
-    envoys.received[1] = voter.victory_points_q8 = 9;
+    envoys.received[1] = 9;
+    stats.ChangeDiplomaticVictoryPoints() = ::TrackedValue(true, FixedPointT<8>::FromRaw(9));
     check(f.game.InitializePlayerInstance(0, 3) && f.influence.initialized && !envoys.received[1] &&
-          !voter.victory_points_q8 && stats.GetPlayer() == &f.grants.State(0) &&
+          !stats.GetDiplomaticVictoryPoints().Value().raw && stats.GetPlayer() == &f.grants.State(0) &&
           quests.archive_id == 0x1e0000 && !f.gameplay.calls && !f.map_rng.calls,
           "rebinding the same upkeep after a previous game");
 }

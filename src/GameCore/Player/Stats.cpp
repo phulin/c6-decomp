@@ -262,7 +262,7 @@ void Stats::Reset() {
     yields_q8.assign(yield_count, 0);
     if (player) player->max_melee = player->max_ranged = 0;
     if (score) score->tiles_pillaged = 0;
-    congress.victory_points_q8 = 0;
+    m_iDiplomaticVictoryPoints.edit() = ::TrackedValue(true, {});
     history = {};
 }
 
@@ -387,39 +387,31 @@ void Stats::ChangeScienceVictoryPointsPerTurn(Simulation::Stats::Int delta_q8) {
 }
 
 // Linux XP2 RVA 0x2b83680
-const Simulation::Stats::Int& Stats::GetDiplomaticVictoryPoints() const {
-    return congress.victory_points_q8;
+const ::TrackedValue& Stats::GetDiplomaticVictoryPoints() const {
+    return m_iDiplomaticVictoryPoints.m_value;
 }
 
 // Linux XP2 RVA 0x2b83690
-Simulation::Stats::Int& Stats::ChangeDiplomaticVictoryPoints() {
-    return congress.victory_points_q8;
-}
-
-void Stats::AddDiplomaticStep(Simulation::Stats::Hash source, Simulation::Stats::Int priority, Simulation::Stats::Int delta_q8) {
-    Simulation::Stats::Int removed = 0;
-    std::erase_if(history.diplomatic_steps, [&](const Simulation::Stats::DiplomaticStep& step) {
-        if (step.source != source) return false;
-        removed = Simulation::Stats::add(removed, step.points.Value());
-        return true;
-    });
-    auto& points = ChangeDiplomaticVictoryPoints();
-    points = Simulation::Stats::subtract(points, removed);
-    const auto replacement = Simulation::Stats::add(removed, delta_q8);
-    if (history.include_diplomatic_steps)
-        history.diplomatic_steps.push_back({source, {replacement}, priority});
-    points = Simulation::Stats::add(points, replacement);
+::TrackedValue& Stats::ChangeDiplomaticVictoryPoints() {
+    return m_iDiplomaticVictoryPoints.edit();
 }
 
 // Linux XP2 RVA 0x2b836a0
-void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(const char* tooltip, Simulation::Stats::Int delta) {
-    AddDiplomaticStep(GameCore::Utilities::MakeHash(tooltip), 0, Simulation::Stats::whole(delta));
+void Stats::ChangeDiplomaticVictoryPointsBasedOnTooltip(std::string tooltip, int delta) {
+    const auto id = GameCore::Utilities::MakeHash(tooltip.c_str());
+    const auto prior = m_iDiplomaticVictoryPoints.edit().DeleteSteps(id, false);
+    const auto total = prior + FixedPoint(delta);
+    m_iDiplomaticVictoryPoints.edit().AddStep(total, id, 0, tooltip.c_str(), total.AsInt());
     SendDiploVPSignal(delta, false);
 }
 
 // Linux XP2 RVA 0x2b837a0
-void Stats::SendDiploVPSignal(Simulation::Stats::Int delta, bool flag) const {
-    if (game_signals) game_signals->diplomatic_vp_changed.Emit(congress.id, delta, flag);
+void Stats::SendDiploVPSignal(int delta, bool flag) {
+    auto* signals = game_signals;
+    if (!signals && player && player->grants) signals = player->grants->game.signals.get();
+    if (!signals && !congress.m_pPlayer.IsNULL() && congress.m_pPlayer->game)
+        signals = congress.m_pPlayer->game->signals.get();
+    if (signals) signals->diplomatic_vp_changed.Emit(congress.id, delta, flag);
     if (diplomatic_changed) diplomatic_changed(congress.id, delta, flag);
 }
 
