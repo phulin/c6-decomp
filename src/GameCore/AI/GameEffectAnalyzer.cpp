@@ -27,6 +27,13 @@
 #include "GameCore/AI/AdjustUnitProductionEffect.hpp"
 #include "GameCore/AI/AdjustUnitUpgradeDiscountEffect.hpp"
 #include "GameCore/AI/AdjustUnitSeaMovesEffect.hpp"
+#include "GameCore/AI/AdjustUnitMaintenanceDiscount.hpp"
+#include "GameCore/AI/AdjustBarbarianCombatEffect.hpp"
+#include "GameCore/AI/AdjustCityOuterDefenseEffect.hpp"
+#include "GameCore/AI/AdjustCityRangeStrikeEffect.hpp"
+#include "GameCore/AI/AdjustPlayerWarWearinessModEffect.hpp"
+#include "GameCore/AI/AdjustPlayerDistrictPilliageModEffect.hpp"
+#include "GameCore/AI/AdjustPillageImprovementModEffect.hpp"
 #include "GameCore/AI/AdjustUnitXpEffect.hpp"
 #include "GameCore/AI/GrantAbilityEffect.hpp"
 #include "GameCore/AI/UnitTagRequirement.hpp"
@@ -3059,7 +3066,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GROWTH"), &cityGrowth);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_IGNORE_STRATEGIC_RESOURCE_REQUIREMENTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_INNER_DEFENSE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_OUTER_DEFENSE"), nullptr);
+    static AdjustCityOuterDefenseEffect cityOuterDefenseEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_OUTER_DEFENSE"), &cityOuterDefenseEffect);
     static AdjustCityPopulationEffect cityPopulation;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_POPULATION"), &cityPopulation);
     static AdjustCityProductionBuilding productionBuilding;
@@ -3069,7 +3077,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     static AdjustCityProductionUnit productionUnit;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PRODUCTION_UNIT"), &productionUnit);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_PROPERTY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RANGED_STRIKE"), nullptr);
+    static AdjustCityRangeStrikeEffect cityRangeStrikeEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RANGED_STRIKE"), &cityRangeStrikeEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_RELIGION_PRESSURE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SIEGE_PROTECTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_SPY_BONUS"), nullptr);
@@ -3172,7 +3181,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_YIELD"), &plotYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PROJECT_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"), nullptr);
+    static AdjustPlayerDistrictPilliageModEffect playerDistrictPilliageModEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"), &playerDistrictPilliageModEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_NO_FOREIGN_SPREAD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_AMENITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_POLICY_HOUSING"), nullptr);
@@ -3186,7 +3196,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"), nullptr);
+    static AdjustBarbarianCombatEffect barbarianCombatEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"), &barbarianCombatEffect);
     static AdjustUnitXpEffect adjustUnitXp;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_EXPERIENCE_MODIFIER"), &adjustUnitXp);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BUILD_CHARGES"), nullptr);
@@ -3205,7 +3216,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MOVEMENT"), &unitMovement);
     static AdjustUnitUpgradeDiscountEffect adjustUnitUpgradeDiscount;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_UNIT_UPGRADE_DISCOUNT_PERCENT"), &adjustUnitUpgradeDiscount);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER"), nullptr);
+    static AdjustPillageImprovementModEffect pillageImprovementModEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER"), &pillageImprovementModEffect);
     static AdjustSeeThroughEffect unitSeeThrough;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SEE_THROUGH_FEATURES"), &unitSeeThrough);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"), nullptr);
@@ -3213,7 +3225,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_TAG_ERA_PRODUCTION"), nullptr);
     static AdjustIgnoreZocEffect ignoreZoc;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_IGNORE_ZOC"), &ignoreZoc);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MAINTENANCE_DISCOUNT"), nullptr);
+    static AdjustUnitMaintenanceDiscount unitMaintenanceDiscount;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MAINTENANCE_DISCOUNT"), &unitMaintenanceDiscount);
     static AdjustMoveAndAttackEffect unitMoveAndAttack;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_MOVE_AND_ATTACK"), &unitMoveAndAttack);
     static AdjustParadropEffect paradrop;
@@ -3230,7 +3243,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_WMD_COUNT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_DISTRICTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_VALID_FEATURES_WONDERS"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_WAR_WEARINESS"), nullptr);
+    static AdjustPlayerWarWearinessModEffect playerWarWearinessModEffect;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_WAR_WEARINESS"), &playerWarWearinessModEffect);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_ENVOY_POINTS_FROM_ALLY_TRIBUTARIES"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ALLIANCE_RESEARCH_AGREEMENT"), nullptr);

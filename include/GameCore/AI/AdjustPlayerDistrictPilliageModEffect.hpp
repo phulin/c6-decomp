@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustPlayerDistrictPilliageModEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustPlayerDistrictPilliageModEffect : public GameEffectAnalysis {
 public:
     class PillageModData;
-    // XP2 declaration 0x20da2a0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20da390
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPlayerDistrictPilliageModEffect::PillageModData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustPlayerDistrictPilliageModEffect::PillageModData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20e08b0
     PillageModData();
-    // XP2 declaration 0x20e29d0
-    virtual ~PillageModData();
+    ~PillageModData() override;
 private:
+    friend class AdjustPlayerDistrictPilliageModEffect;
     int m_Amount;  // 0x8
 };
 

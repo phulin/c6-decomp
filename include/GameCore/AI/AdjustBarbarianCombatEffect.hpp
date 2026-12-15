@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustBarbarianCombatEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustBarbarianCombatEffect : public GameEffectAnalysis {
 public:
     class CombatAdjustmentData;
-    // XP2 declaration 0x20d3150
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d32a0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustBarbarianCombatEffect::CombatAdjustmentData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustBarbarianCombatEffect::CombatAdjustmentData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20dfd20
     CombatAdjustmentData();
-    // XP2 declaration 0x20e1f60
-    virtual ~CombatAdjustmentData();
+    ~CombatAdjustmentData() override;
 private:
+    friend class AdjustBarbarianCombatEffect;
     GameCore::FixedPoint m_multiplier;  // 0x8
 };
 

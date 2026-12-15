@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustUnitMaintenanceDiscount : public GameCore::AI::GameEffectAnalysis {
+class AdjustUnitMaintenanceDiscount : public GameEffectAnalysis {
 public:
     class MaintenanceData;
-    // XP2 declaration 0x20cedd0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20ceec0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustUnitMaintenanceDiscount::MaintenanceData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustUnitMaintenanceDiscount::MaintenanceData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20df1e0
     MaintenanceData();
-    // XP2 declaration 0x20e1ae0
-    virtual ~MaintenanceData();
+    ~MaintenanceData() override;
 private:
+    friend class AdjustUnitMaintenanceDiscount;
     int m_amount;  // 0x8
 };
 

@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustCityOuterDefenseEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityOuterDefenseEffect : public GameEffectAnalysis {
 public:
     class OuterDefenseData;
-    // XP2 declaration 0x20c1720
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c1810
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityOuterDefenseEffect::OuterDefenseData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustCityOuterDefenseEffect::OuterDefenseData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20dddb0
     OuterDefenseData();
-    // XP2 declaration 0x20e1070
-    virtual ~OuterDefenseData();
+    ~OuterDefenseData() override;
 private:
+    friend class AdjustCityOuterDefenseEffect;
     int m_multiplier;  // 0x8
 };
 

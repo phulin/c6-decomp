@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustCityRangeStrikeEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustCityRangeStrikeEffect : public GameEffectAnalysis {
 public:
     class CityRangeStrikeData;
-    // XP2 declaration 0x20c20f0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c21e0
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustCityRangeStrikeEffect::CityRangeStrikeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustCityRangeStrikeEffect::CityRangeStrikeData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20dde70
     CityRangeStrikeData();
-    // XP2 declaration 0x20e1130
-    virtual ~CityRangeStrikeData();
+    ~CityRangeStrikeData() override;
 private:
+    friend class AdjustCityRangeStrikeEffect;
     int m_multiplier;  // 0x8
 };
 

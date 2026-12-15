@@ -5,24 +5,19 @@
 
 namespace GameCore::AI {
 
-class AdjustPlayerWarWearinessModEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustPlayerWarWearinessModEffect : public GameEffectAnalysis {
 public:
     class WarWearinessData;
-    // XP2 declaration 0x20db8c0
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20dba60
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPlayerWarWearinessModEffect::WarWearinessData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
+class AdjustPlayerWarWearinessModEffect::WarWearinessData : public GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20e0b00
     WarWearinessData();
-    // XP2 declaration 0x20e2ad0
-    virtual ~WarWearinessData();
+    ~WarWearinessData() override;
 private:
+    friend class AdjustPlayerWarWearinessModEffect;
     bool m_Halved;  // 0x8
     int m_Amount;  // 0xc
 };

@@ -7,6 +7,7 @@
 #include "GameCore/AI/BehaviorTree/HasPlayerAbilityDecorator.hpp"
 #include "GameCore/Unit/Commands/Production.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/Strategy.hpp"
@@ -1436,6 +1437,241 @@ struct UnitDefinitions {
     }
 };
 
+void militaryPolicies() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    using GameCore::FixedPoint;
+    UnitDefinitions defs;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    defs.addWeight("PSEUDOYIELD_HAPPINESS", 1);
+    auto& soldier = defs.append(GetUnitDefinitions());
+    soldier.SetMaintenance(3);
+    soldier.SetCombat(20);
+    defs.append(GetUnitDefinitions()).SetMaintenance(1);
+    defs.append(GetDistrictDefinitions()).SetPlunderAmount(80);
+    defs.append(GetImprovementDefinitions()).SetPlunderAmount(60);
+
+    // XP2 gameplay.sqlite, PolicyModifiers joined to Modifiers and DynamicModifiers.
+    struct Row { const char *id, *type, *collection, *effect, *amount; };
+    constexpr Row rows[]{
+        {"CONSCRIPTION_UNITMAINTENANCEDISCOUNT", "MODIFIER_PLAYER_ADJUST_UNIT_MAINTENANCE_DISCOUNT",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_MAINTENANCE_DISCOUNT", "1"},
+        {"DISCIPLINE_BARBARIANCOMBAT", "MODIFIER_PLAYER_UNITS_ADJUST_BARBARIAN_COMBAT",
+         "COLLECTION_PLAYER_UNITS", "EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT", "5"},
+        {"BASTIONS_OUTERDEFENSE", "MODIFIER_PLAYER_CITIES_ADJUST_OUTER_DEFENSE",
+         "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_OUTER_DEFENSE", "6"},
+        {"BASTIONS_RANGEDSTRIKE", "MODIFIER_PLAYER_CITIES_ADJUST_RANGED_STRIKE",
+         "COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_RANGED_STRIKE", "5"},
+        {"MARTIALLAW_OVERALLWARWEARINESS", "MODIFIER_PLAYER_ADJUST_WAR_WEARINESS",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_WAR_WEARINESS", "-25"},
+        {"SACK_DOUBLEPILLAGEDISTRICT", "MODIFIER_PLAYER_ADJUST_DISTRICT_PILLAGE",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER", "50"},
+        {"RAID_DOUBLEPILLAGEIMPROVE", "MODIFIER_PLAYER_ADJUST_IMPROVEMENT_PILLAGE",
+         "COLLECTION_OWNER", "EFFECT_ADJUST_UNIT_PILLAGE_IMPROVEMENT_MODIFIER", "50"}
+    };
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    for (const auto* key : {"COLLECTION_PLAYER_CITIES", "COLLECTION_PLAYER_UNITS"}) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(key);
+        bindings.modifiers.collections.push_back(collection);
+    }
+    for (const auto& row : rows) {
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash(row.effect);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({MakeHash(row.collection), effect->type, MakeHash(row.type)});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& player = f.game.players[0];
+    player.game = &f.game;
+    f.game.turn_state(0).valid = true;
+    f.cities.players[0].Reserve(1);
+    Targets targets;
+    player.external_targets = &targets;
+    auto& knowledge = targets.EditKnowledgeBase();
+    knowledge.game = &f.game;
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    GameModifierAnalysis analysis;
+    AiMapChanges changes;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    ValueManager::ModList mods;
+    ValueManager::ModList raid;
+    mods.reserve(5);
+    raid.reserve(2);
+    for (const auto& row : rows) {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = row.id;
+        definition->type = MakeHash(row.type);
+        definition->arguments.emplace_back("Amount", row.amount);
+        if (&row == &rows[4]) definition->arguments.emplace_back("Overall", "1");
+        effects.GetModifierSystem().AddModifierDefinition(definition);
+        auto& mod = (&row < &rows[5] ? mods : raid).emplace_back();
+        check(defs.catalog.global_ai.GetEffectAnalyzer().InitializeModifierAnalysis(
+                  std::make_shared<Modifiers::DefinitionRef>(definition), mod) && mod.EffectAnalyzer &&
+              mod.EffectAnalyzerData && !mod.EffectAnalyzer->InitializeData({{"Amount", "0"}}) &&
+              !mod.EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+              mod.EffectAnalyzer->Analyze(analysis, mod.EffectAnalyzerData, changes) && !analysis.ExpectedBonusValue,
+              "military policy registration, null data and unbound subject");
+    }
+    analysis.Player = &player;
+    auto score = [&](unsigned index) {
+        check(GameEffectAnalyzer::AnalyzeModifier(analysis, index < 5 ? mods[index] : raid[index - 5], changes), "military policy dispatch");
+        return analysis.ExpectedBonusValue;
+    };
+    auto direct = [&](unsigned index, const GameEffects::ArgumentList& args) {
+        auto* effect = mods[index].EffectAnalyzer;
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> data(effect->InitializeData(args));
+        analysis.ExpectedBonusValue = 3;
+        check(effect->Analyze(analysis, data.get(), changes), "direct policy analysis");
+        return analysis.ExpectedBonusValue - 3;
+    };
+    auto& units = f.roster.grants;
+    auto& unit = units.units.try_emplace(1, 0, 0, 1u).first->second;
+    unit.operations.location = center;
+    units.movement.units[1].combat = 20;
+    auto& civilian = units.units.try_emplace(2, 0, 1, 2u).first->second;
+    civilian.operations.location = center;
+    units.movement.units[2].combat = 0;
+    check(score(0) == 10 && direct(0, {{"Amount", "2"}}) == 15 && direct(0, {{"Amount", "-1"}}) == -10,
+          "Conscription, Levee en Masse and a surcharge use capped signed upkeep per unit");
+    soldier.SetMaintenance(0);
+    check(score(0) == 5, "maintenance rereads the unit definition");
+
+    const auto area = map.areas.Add()->GetID();
+    city.builder.tiles.at(f.local.center).area = area;
+    f.game.lists.barbarians = {1, 2};
+    UnitInfo seen;
+    seen.UnitId = 1;
+    seen.KnownDamage = 0;
+    seen.RegionId = 0;
+    seen.MilitaryFormation = GameCore::MilitaryFormationTypes{0};
+    seen.TurnsSinceObservation = 10;
+    seen.AreaId = area;
+    for (int id : {0, 1, 2}) {
+        auto& army = knowledge.m_playerArmies[id];
+        army.Initialize();
+        army.m_armySize[0].push_back(seen);
+    }
+    check(score(1) == 12 && !analysis.Unit, "only combat units receive Discipline against stronger barbarians");
+    auto& scout = knowledge.m_playerArmies[2].m_armySize[0].front();
+    scout.TurnsSinceObservation = 11;
+    check(score(1) == 0, "stale observation leaves a strength tie");
+    scout.TurnsSinceObservation = 0;
+    scout.AreaId = area + 1;
+    check(score(1) == 0, "a distant army does not contribute");
+
+    DistrictConstruction::World sites{land, f.zones};
+    f.zone_player.sites = &sites;
+    sites.city_defenses = [](const GameCore::City::Instance&) { return CityDefenses{false, {}, 100, 59}; };
+    GameCore::District::Combat combat{200};
+    city.cityCenter.defenses = &combat;
+    check(score(2) == 6 && score(3) == 2 && !analysis.City, "Bastions scores walls and truncates ranged strength");
+    combat.outer_damage = 100;
+    check(!score(2) && !score(3), "destroyed walls disable both Bastions bonuses");
+
+    constexpr Id second = first + 1;
+    CityWarWeariness weariness{{{first, 1}, {first, 3}, {second, 50}}};
+    auto& amenities = f.record.growth.amenities;
+    amenities.city_id = first;
+    amenities.diplomacy = &weariness;
+    amenities.civics = 12;
+    f.ai().CalculateYields();
+    check(!mods[4].EffectAnalyzer->InitializeData({{"Amount", "-25"}}) && score(4) == 50 &&
+          direct(4, {{"Amount", "-25"}, {"Domestic", "1"}}) == 20 &&
+          direct(4, {{"Amount", "-25"}, {"Domestic", "1"}, {"Enemy", "1"}}) == 50,
+          "Martial Law sums only matching city rows and halves only a single local flag");
+    weariness.entries.clear();
+    check(!score(4), "current weariness replaces the previous turn's value");
+
+    Movement::Relations wars{2, {-1}};
+    knowledge.relations = &wars;
+    f.game.turn_state(1).valid = true;
+    f.game.players[1].id = 1;
+    f.game.players[1].game = &f.game;
+    CityTransfer::Player enemy{f.world, 1};
+    CityTransfer::Roster enemyRoster{enemy};
+    GameCore::ObjectPairing::Manager pairing;
+    ImprovementCapture capture{1, true, f.map, pairing};
+    enemyRoster.manager.improvements = &capture;
+    py::Player enemyPlots;
+    f.rules.players.slots[1] = {1, &enemyPlots};
+    const auto index = f.map.GetPlotIndex(f.workers[1].location);
+    f.rules.plots.at(index).improvement = 0;
+    capture.improvement_plots = {index, -1};
+    GameCore::Player::Districts districts{f.zones, {30, 40}};
+    f.game.players[1].districts = &districts;
+    py::DistrictState state{1, true};
+    DistrictWork district{state, index};
+    district.id = 0x10009;
+    districts.districts.emplace(district.id, &district);
+    for (auto id : {first, second}) {
+        auto& known = knowledge.m_knownCities.emplace_back();
+        known.m_id = GameCore::Player::CityID(GameCore::PlayerTypes{1}, id);
+    }
+    auto addEnemy = [&](unsigned id) -> GameCore::City::Instance& {
+        auto& town = f.cities.players[1].cities.try_emplace(id, WorkerCityID{1, id}, enemyRoster.grants.religion).first->second;
+        town.districts.Initialize(town, f.cities);
+        return town;
+    };
+    addEnemy(first).districts.ids.push_back(district.id);
+    check(!score(5) && !score(6), "peace excludes known cities");
+    wars.war_types[0] = 0;
+    check(score(5) == 4 && score(6) == 3, "Raid skips stale cities and missing plots");
+    addEnemy(second);
+    check(score(5) == 4 && score(6) == 6, "each known enemy city repeats the owner's improvements");
+    sqlite3* raw{};
+    check(!sqlite3_open(":memory:", &raw), "open military policy database");
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(!sqlite3_exec(raw, R"(
+        CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
+        INSERT INTO PolicyModifiers VALUES ('POLICY_RAID','SACK_DOUBLEPILLAGEDISTRICT'),
+                                           ('POLICY_RAID','RAID_DOUBLEPILLAGEIMPROVE');
+    )", nullptr, nullptr, nullptr), "populate Raid links");
+    defs.catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
+    defs.catalog.global_ai.m_defaultAiDiscount = 0;
+    defs.append(GetEraDefinitions()).SetChronologyIndex(0);
+    player.game_era = 0;
+    auto& civic = defs.append(GetCivicDefinitions());
+    civic.SetCivicType("CIVIC_MILITARY_TRAINING");
+    f.culture.definitions.push_back(civic);
+    f.culture.nodes.push_back({0});
+    auto& policy = defs.append(GetPolicyDefinitions());
+    policy.SetPolicyType("POLICY_RAID");
+    policy.SetSlotReference(&defs.append(GetGovernmentSlotDefinitions()));
+    policy.SetPrereqCivicReference(&civic);
+    f.policies.policies.push_back({0, 0});
+    CultureAi culture;
+    player.culture_ai = &culture;
+    culture.Initialize(&player);
+    PolicyAnalysis job;
+    job.Initialize(GameCore::PolicyTypes{0}, &player);
+    units.culture.acquired = {false};
+    job.Execute(0);
+    check(job.Value() == FixedPoint{-1}, "unowned and unscored Military Training excludes Raid");
+    units.culture.acquired[0] = true;
+    job.Execute(0);
+    check(culture.GetPolicyAnalyzers()[0].size() == 2 && job.Value() == FixedPoint{10} &&
+          !changes.size() && !f.gameplay.calls && f.queue.IsEmpty() && units.policies.slots.empty(),
+          "a city-state with Military Training scores Raid without issuing orders or drawing RNG");
+    culture.Uninitialize();
+    player.culture_ai = nullptr;
+    defs.catalog.context.m_pGameplayDatabase.reset();
+    player.external_targets = nullptr;
+    f.game.map_instance = nullptr;
+    defs.active.effects = nullptr;
+}
+
 void cultureTurns() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -2342,7 +2578,8 @@ void traderValues() {
     auto& trade = rules.players[0];
     trade.Initialize(0, true, {3, 2, 1});
     f.costs.trade = &trade;
-    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) trade.revealed.insert(i);
+    trade.major = false;
+    trade.city_state = true;
     upkeep.trade.emplace(rules, 0);
     f.roster.manager.upkeep = &upkeep;
     auto& ai = f.ai();
@@ -8352,7 +8589,7 @@ void captureValues() {
     routes.yield_count = 6;
     routes.base_range = 6;
     for (int id : {0, 1}) routes.players[id].Initialize(id, true, {3, 2, 1});
-    for (unsigned i = 0; i < f.map.GetPlotCount(); ++i) routes.players[0].revealed.insert(i);
+    routes.players[0].major = false;
     const WorkerCityID foreign{1, first};
     auto& live = f.cities.players.at(1).cities.try_emplace(first, foreign, otherRoster.grants.religion).first->second;
     live.identity.location = destination;
@@ -10093,6 +10330,7 @@ int main() {
     unitValues();
     minorCombatValues();
     treeJobs();
+    militaryPolicies();
     cultureTurns();
     harvestValues();
     luxuryValues();
