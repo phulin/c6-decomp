@@ -1699,7 +1699,7 @@ GameCore::FixedPoint PeaceDealValue(const GameCore::Player::Instance & owner, co
             owner.GetGrandStrategicAI().GetPlayerDiscount(), 0,
             emergency->GetTurnsRemaining(game.GetCurrentGameTurn()), owner, opponent, ignoreFavored);
     } else if (owner.GetMilitaryAI().HasActiveOperationAgainst(opponent, true, PlotCoord{}, 5)) {
-        for (const auto& [slot, operation] : owner.GetMilitaryAI().GetAllOperations()) {
+        for (const auto& operation : owner.GetMilitaryAI().GetAllOperations()) {
             if (operation.GetEnemyPlayer() != opponent ||
                 operation.GetTargetType() != GlobalAi::Get().indices.TARGET_ENEMY_COMBAT_DISTRICT) continue;
             const auto& plots = game.map_instance->GetImprovementYields().plots;

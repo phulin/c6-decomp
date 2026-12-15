@@ -232,36 +232,11 @@ GameCore::IDType MilitaryDefense::GetId() const {
     return m_subject;
 }
 
-// XP2 pending 0x214fd80
-MilitaryDefense::Assignment::Assignment(MilitaryDefense::Assignment &&) {
-    /* XP2 assembly
-    0x214fd80: push   r14
-    0x214fd82: push   rbx
-    0x214fd83: push   rax
-    0x214fd84: mov    rbx,rsi
-    0x214fd87: mov    r14,rdi
-    0x214fd8a: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x214fd8f: mov    eax,DWORD PTR [rbx+0x8]
-    0x214fd92: mov    DWORD PTR [r14+0x8],eax
-    0x214fd96: add    rsp,0x8
-    0x214fd9a: pop    rbx
-    0x214fd9b: pop    r14
-    0x214fd9d: ret
-    */
-    xp2::unimplemented(0x214fd80);
-}
+// Linux XP2 RVA 0x214fd80
+MilitaryDefense::Assignment::Assignment(Assignment&& other)
+    : Location(PlotCoord::Copy(other.Location)), AssignedUnit(other.AssignedUnit) {}
 
-// XP2 pending 0x214fe20
-MilitaryDefense::Assignment::Assignment() {
-    /* XP2 assembly
-    0x214fe20: push   rbx
-    0x214fe21: mov    rbx,rdi
-    0x214fe24: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x214fe29: mov    DWORD PTR [rbx+0x8],0xffffffff
-    0x214fe30: pop    rbx
-    0x214fe31: ret
-    */
-    xp2::unimplemented(0x214fe20);
-}
+// Linux XP2 RVA 0x214fe20
+MilitaryDefense::Assignment::Assignment() : Location(PlotCoord::Default()), AssignedUnit(UINT32_MAX) {}
 
 } // namespace GameCore::AI

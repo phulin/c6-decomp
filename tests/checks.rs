@@ -255,6 +255,7 @@ cpp_checks!(messages);
 cpp_checks!(initialization, player_events);
 cpp_checks!(game_stream);
 cpp_checks!(npc_stream);
+cpp_checks!(military_stream);
 cpp_checks!(knowledge_stream);
 cpp_checks!(civ_knowledge_stream);
 cpp_checks!(leader_setup);
@@ -397,6 +398,14 @@ fn native() {
         .arg(dir.join("c6-decomp"))
         .arg(dir.join("runs"))
         .arg("--focused"));
+}
+
+#[test]
+#[ignore = "Requires the checkpoint 203 captured save and XP2 gameplay catalog"]
+fn captured_military_stream() {
+    run(Command::new("python3")
+        .arg("tests/military_stream.py")
+        .arg(build().join("check_military_stream")));
 }
 
 #[test]

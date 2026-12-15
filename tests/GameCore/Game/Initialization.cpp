@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -2323,18 +2324,37 @@ void test_player_body() {
         expect(rejected && old.tellg() == 4 && p.score == 123 && calls.empty() && !f.saw(listeners) &&
                !f.gameplay.calls && !f.map_random.calls, "unsupported player stops at version word");
         if (historical) {
-            // Bind the final participant component on the same player. A controller
-            // with no active nodes still owns a callback and an archive ID.
+            struct EmptyDatabase final : Database::IDatabaseConnection1 {
+                void Destroy() override {
+                    std::destroy_at(this);
+                    ::operator delete(this);
+                }
+                Database::IDatabaseQuery1* Query(const char*, int) override { return nullptr; }
+            };
+            live.context.m_pGameplayDatabase = std::make_unique<EmptyDatabase>();
+            GameCore::Game::Instance active;
+            active.global_ai = &live.global_ai;
+            auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active);
+            // Control loads before Military, then the tree restores its operation ID.
             GameCore::AI::BehaviorTree::Manager trees;
             p.behavior_trees = &trees;
             trees.Initialize(&p);
             records.tree_definitions = &values;
             auto& tree = trees.install(0x20004, "Minor", 0, GameCore::AI::Control::ControlPriority{2});
             const auto controller = tree.GetControlId();
+            GameCore::AI::Military military;
+            p.military_ai = &military;
+            military.Initialize(&p);
+            records.military_definitions = &values;
+            auto& op = military.install(0x40002, p);
+            op.editTreeManagerId() = tree.GetTreeId();
+            op.editTreeControlId() = controller;
+            op.editTarget().Location = {2, 3};
+            tree.AssignOperation(&op);
             std::stringstream body;
             codec.WritePlayer(body, p, records, [](Part part, std::ostream& out, const auto&) {
                 MessageStream::Write(out, part);
-                return part != Part::behavior_trees;
+                return part != Part::behavior_trees && part != Part::military;
             });
             body.put('!');
             trees.Uninitialize();
@@ -2343,15 +2363,21 @@ void test_player_body() {
             codec.ReadPlayer(body, p, records, [](Part part, std::istream& in, auto&) {
                 Part seen;
                 MessageStream::Read(in, seen);
-                return seen == part && part != Part::behavior_trees;
+                return seen == part && part != Part::behavior_trees && part != Part::military;
             });
             const auto* restored = incoming.FindById(0x20004);
             expect(body.get() == '!' && incoming.GetOwner() == &p && restored && restored->GetControlId() == controller &&
+                   restored->GetOperation() && restored->GetOperation() == military.GetOperationForTree(controller) &&
+                   military.IsActivelyTargeting({2, 3}) && restored->GetOperation()->GetControlId() == 0x40002 &&
                    manager.Find(controller) && manager.Find(controller)->IsValid() &&
                    &manager.Find(controller)->GetCallbacks().GetName() == &restored->GetTreeName() &&
                    !f.gameplay.calls && !f.map_random.calls,
-                   "player v47 loads controller before the behavior tree and rebinds its name callback");
+                   "player v47 rebinds the military operation to the restored controller and behavior tree");
+            military.Uninitialize();
+            p.military_ai = nullptr;
+            records.military_definitions = nullptr;
             incoming.Uninitialize();
+            GameCore::Context::Globals::ms_pkCurrentGame = previous;
             p.behavior_trees = nullptr;
             records.tree_definitions = nullptr;
         }

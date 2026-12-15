@@ -51,6 +51,8 @@
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/AI/Military.hpp"
+#include "Serialization/MilitaryStream.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Context/Globals.hpp"
 
@@ -752,6 +754,11 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             if (!player.m_pkHomelandAI || !player.m_pkHomelandAI->boundTo(player)) throw std::invalid_argument("missing Homeland binding");
             Serialization::OStream stream{out, *records.movement_definitions, {}};
             stream << *player.m_pkHomelandAI;
+        } else if (part == PlayerPart::military && records.military_definitions) {
+            if (!player.military_ai || !player.military_ai->boundTo(player))
+                throw std::invalid_argument("missing military AI binding");
+            Serialization::OStream stream{out, *records.military_definitions, {}};
+            stream << *player.military_ai;
         } else if (part == PlayerPart::behavior_trees && records.tree_definitions) {
             if (!player.behavior_trees || player.behavior_trees->GetOwner() != &player)
                 throw std::invalid_argument("missing behavior tree manager binding");
@@ -911,6 +918,11 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             if (!player.m_pkHomelandAI) throw std::invalid_argument("missing Homeland binding");
             Serialization::IStream stream{in, *records.movement_definitions, {}};
             stream >> *player.m_pkHomelandAI;
+        } else if (part == PlayerPart::military && records.military_definitions) {
+            if (!player.military_ai)
+                throw std::invalid_argument("missing military AI binding");
+            Serialization::IStream stream{in, *records.military_definitions, {}};
+            stream >> *player.military_ai;
         } else if (part == PlayerPart::behavior_trees && records.tree_definitions) {
             if (!player.behavior_trees)
                 throw std::invalid_argument("missing behavior tree manager binding");

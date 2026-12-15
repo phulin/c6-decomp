@@ -945,6 +945,9 @@ void Operation::SetWarReady(bool ready) {
     m_warReady.edit() = ready;
 }
 
+unsigned& Operation::editControlId() { return m_controlId.edit(); }
+GameCore::PlotCoord& Operation::editRallyPoint() { return m_rallyPoint.edit(); }
+bool& Operation::editForceTargetSwitch() { return m_forceTargetSwitch.edit(); }
 OperationDef& Operation::editOpDefinition() { return m_opDefinition.edit(); }
 const Operation::Teams& Operation::teams() const { return m_teams.m_value; }
 Operation::Teams& Operation::editTeams() { return m_teams.edit(); }

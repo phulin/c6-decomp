@@ -395,7 +395,7 @@ void free_events(Test::ConstructionFixture& world) {
     check(first.StartRetaliationBehaviorTree(PlayerTypes{2}) && ops.size() == 1 &&
           first.retaliation_tree == none && first.retaliation_target == -1,
           "operation creation succeeds without a tree and leaves both guards clear");
-    military.EndOperation(ops.begin()->second.GetControlId());
+    military.EndOperation((*ops.begin()).GetControlId());
     def.BehaviorTreeName = std::move(name);
     auto& control = owner.GetAiControlManager();
     auto previous = none;

@@ -38,36 +38,6 @@
 
 namespace GameCore::AI {
 
-ActiveOperations::~ActiveOperations() {
-    while (!rows.empty()) rows.erase(rows.begin());
-}
-
-const Operation::Operation* ActiveOperations::Find(unsigned id) const {
-    return RecycledIDContainer<const Operation::Operation>::Find(rows, id);
-}
-
-unsigned ActiveOperations::Add(Operation::Operation** out) {
-    if (free_slots.empty()) Slots::AddBlock(capacity, free_slots);
-    if (free_slots.empty()) return UINT32_MAX;
-    const unsigned slot = free_slots.front();
-    auto& operation = rows.try_emplace(slot).first->second;
-    free_slots.pop_front();
-    if (out) *out = &operation;
-    generation += Slots::limit;
-    return generation | slot;
-}
-
-void ActiveOperations::Remove(unsigned id) {
-    const unsigned slot = Slots::Slot(id);
-    if (rows.erase(slot)) free_slots.push_front(slot);
-}
-
-void ActiveOperations::Clear() {
-    while (!rows.empty()) rows.erase(rows.begin());
-    Slots::ClearFreeSlots(free_slots, capacity);
-    generation = 0;
-}
-
 void Military::bind(Player::Instance& owner) {
     if (owner.military_ai != this || (m_player && m_player != &owner))
         throw std::invalid_argument("invalid military owner");
@@ -92,16 +62,13 @@ Operation::OperationEvaluator& Military::addEvaluator(const Operation::Operation
 Operation::Operation& Military::install(unsigned id, Player::Instance& owner) {
     if (id == UINT32_MAX) throw std::invalid_argument("invalid military operation binding");
     bind(owner);
-    const auto slot = ActiveOperations::Slots::Slot(id);
     auto& active = m_activeOperations;
-    while (active.capacity <= slot) ActiveOperations::Slots::AddBlock(active.capacity, active.free_slots);
-    auto [it, inserted] = active.rows.try_emplace(slot);
-    if (!inserted) throw std::logic_error("occupied military operation slot");
-    std::erase(active.free_slots, slot);
-    active.generation = std::max(active.generation, id - slot);
-    it->second.m_player = m_player;
-    it->second.SetControlId(id);
-    return it->second;
+    if (active.Find(id)) throw std::logic_error("occupied military operation slot");
+    auto& op = *active.AddAt(id);
+    active.Generation() = std::max(active.Generation(), id - active.Slot(id));
+    op.m_player = m_player;
+    op.SetControlId(id);
+    return op;
 }
 
 // Linux XP2 RVA 0x1fe2650
@@ -394,7 +361,7 @@ void Military::Initialize(GameCore::Player::Instance * player) {
 // Linux XP2 RVA 0x2147880
 void Military::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
-    for (auto& [slot, operation] : m_activeOperations.rows) operation.Uninitialize();
+    for (auto& operation : m_activeOperations) operation.Uninitialize();
     m_activeOperations.Clear();
     m_opEvaluators.clear();
     GetAllowedOperationTypes().clear();
@@ -778,7 +745,7 @@ GameCore::AI::Operation::Operation * Military::StartEmergencyOperation(unsigned 
 
 // Linux XP2 RVA 0x2148300
 bool Military::HasActiveOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, GameCore::PlotCoord location, int range) const {
-    for (const auto& [slot, operation] : m_activeOperations.rows) {
+    for (const auto& operation : m_activeOperations) {
         if (!operation.IsActive() || operation.GetEnemyPlayer() != player) continue;
         if (mustBeReady && !operation.IsReady()) continue;
         if (!location.IsValid() ||
@@ -796,20 +763,20 @@ const GameCore::AI::Operation::Operation * Military::GetOperation(unsigned id) c
 
 // Linux XP2 RVA 0x2148450
 GameCore::AI::Operation::Operation * Military::EditOperation(unsigned id) {
-    auto* operation = RecycledIDContainer<Operation::Operation>::Find(m_activeOperations.rows, id);
+    auto* operation = m_activeOperations.Find(id);
     return operation && operation->GetControlId() == id ? operation : nullptr;
 }
 
 // Linux XP2 RVA 0x2148490
 bool Military::IsActivelyTargeting(const GameCore::PlotCoord & location) const {
-    for (const auto& [slot, operation] : m_activeOperations.rows)
+    for (const auto& operation : m_activeOperations)
         if (operation.IsActive() && operation.GetTargetPoint() == location) return true;
     return false;
 }
 
 // Linux XP2 RVA 0x2148540
 void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
-    for (auto& [slot, operation] : m_activeOperations.rows) {
+    for (auto& operation : m_activeOperations) {
         if (operation.IsActive() && operation.GetEnemyPlayer() == player)
             operation.Uninitialize();
     }
@@ -820,7 +787,7 @@ void Military::EndOperationsAgainst(GameCore::PlayerTypes player) {
 
 // Linux XP2 RVA 0x2148600
 void Military::EndNonwarOperations() {
-    for (auto& [slot, operation] : m_activeOperations.rows) {
+    for (auto& operation : m_activeOperations) {
         if (!operation.IsActive()) continue;
         const int enemy = int(operation.GetEnemyPlayer());
         if (enemy == -1 || operation.IsReady()) continue;
@@ -880,7 +847,7 @@ void Military::EvaluateNewOps() {
         m_syncArchive.variables[3].dirty = true;
         m_currentOperationTypes.assign(Definitions::GetAiOperationTypeDefinitions().GetCount(), 0);
     }
-    for (auto& [slot, op] : m_activeOperations.rows) {
+    for (auto& op : m_activeOperations) {
         if (!op.IsActive()) continue;
         op.ClearBackupTarget();
         auto& evaluator = m_opEvaluators.emplace_back(m_player);
@@ -934,7 +901,7 @@ void Military::EvaluateNewOps() {
 void Military::OnPlayerConnectionChanged(GameCore::PlayerTypes player) {
     if (int(player) != m_player->GetID() || !Simulation::Requirements::PlayerView{*m_player}.IsHuman(m_player->game->config))
         return;
-    for (auto& [slot, operation] : m_activeOperations.rows) operation.Uninitialize();
+    for (auto& operation : m_activeOperations) operation.Uninitialize();
     m_activeOperations.Clear();
 }
 
@@ -947,7 +914,7 @@ void Military::OnCityConquered(GameCore::PlayerTypes previousOwner, const GameCo
 
 // Linux XP2 RVA 0x21490f0
 void Military::WarUpdateOps() {
-    for (auto& [slot, operation] : m_activeOperations.rows) {
+    for (auto& operation : m_activeOperations) {
         if (!operation.IsActive()) continue;
         operation.UpdateEnemyInfo();
         operation.UpdateUnits(false, true);
@@ -964,8 +931,7 @@ void Military::UpdateOps() {
     const Operation::OperationEvaluator* best = nullptr;
     for (const auto& evaluator : m_opEvaluators) {
         if (!evaluator.IsValid()) continue;
-        auto* running = RecycledIDContainer<Operation::Operation>::Find(
-            m_activeOperations.rows, evaluator.GetRunningOperation());
+        auto* running = m_activeOperations.Find(evaluator.GetRunningOperation());
         if (running) {
             running->SetBackupTarget(evaluator);
             continue;
@@ -987,12 +953,13 @@ void Military::UpdateOps() {
     // retire and the survivors contribute to the second quota check at start.
     m_syncArchive.variables[3].dirty = true;
     std::fill(m_currentOperationTypes.begin(), m_currentOperationTypes.end(), 0);
-    auto& rows = m_activeOperations.rows;
+    auto& rows = m_activeOperations;
     for (auto it = rows.begin(); it != rows.end();) {
-        auto& operation = (it++)->second;
+        auto& operation = *it;
+        ++it;
         if (!operation.IsActive()) m_activeOperations.Remove(operation.GetControlId());
     }
-    for (auto& [slot, operation] : rows) {
+    for (auto& operation : rows) {
         const int type = operation.GetOpDef().OpType;
         if (type >= 0) ++m_currentOperationTypes.at(type);
         operation.UpdateEnemyInfo();
@@ -1837,57 +1804,12 @@ void Military::AnalyzeExplorers() {
     xp2::unimplemented(0x214bcd0);
 }
 
-// XP2 pending 0x214c670
-GameCore::AI::Operation::Operation * Military::GetOperationForTree(GameCore::IDType treeId) {
-    /* XP2 assembly
-    0x214c670: push   rbp
-    0x214c671: push   r15
-    0x214c673: push   r14
-    0x214c675: push   rbx
-    0x214c676: sub    rsp,0x18
-    0x214c67a: mov    r15d,esi
-    0x214c67d: mov    rbx,rdi
-    0x214c680: cmp    r15d,0xffffffff
-    0x214c684: je     214c6ff
-    0x214c686: add    rbx,0x1c0
-    0x214c68d: mov    rdi,rbx
-    0x214c690: call   1f5ce80 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::begin()@plt>
-    0x214c695: mov    QWORD PTR [rsp+0x10],rax
-    0x214c69a: mov    rdi,rbx
-    0x214c69d: call   1e40930 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::end()@plt>
-    0x214c6a2: mov    QWORD PTR [rsp+0x8],rax
-    0x214c6a7: lea    rdi,[rsp+0x10]
-    0x214c6ac: lea    rsi,[rsp+0x8]
-    0x214c6b1: call   1f19710 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::iterator const&)@plt>
-    0x214c6b6: test   al,al
-    0x214c6b8: je     214c6ff
-    0x214c6ba: lea    rbx,[rsp+0x10]
-    0x214c6bf: lea    r14,[rsp+0x8]
-    0x214c6c4: data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x214c6d0: mov    rdi,rbx
-    0x214c6d3: call   1f9c010 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::iterator::operator*()@plt>
-    0x214c6d8: mov    rbp,rax
-    0x214c6db: mov    rdi,rbp
-    0x214c6de: call   1ef1700 <GameCore::AI::Operation::Operation::GetTreeControlId() const@plt>
-    0x214c6e3: cmp    eax,r15d
-    0x214c6e6: je     214c701
-    0x214c6e8: mov    rdi,rbx
-    0x214c6eb: call   1e7bbd0 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::iterator::operator++()@plt>
-    0x214c6f0: mov    rdi,rbx
-    0x214c6f3: mov    rsi,r14
-    0x214c6f6: call   1f19710 <RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::iterator::operator!=(RecycledIDContainer<GameCore::AI::Operation::Operation, 8u, 16u>::iterator const&)@plt>
-    0x214c6fb: test   al,al
-    0x214c6fd: jne    214c6d0
-    0x214c6ff: xor    ebp,ebp
-    0x214c701: mov    rax,rbp
-    0x214c704: add    rsp,0x18
-    0x214c708: pop    rbx
-    0x214c709: pop    r14
-    0x214c70b: pop    r15
-    0x214c70d: pop    rbp
-    0x214c70e: ret
-    */
-    xp2::unimplemented(0x214c670);
+// Linux XP2 RVA 0x214c670
+Operation::Operation* Military::GetOperationForTree(GameCore::IDType treeId) {
+    if (treeId != UINT32_MAX)
+        for (auto& operation : m_activeOperations)
+            if (operation.GetTreeControlId() == treeId) return &operation;
+    return nullptr;
 }
 
 // Linux XP2 RVA 0x214c710
@@ -1900,7 +1822,7 @@ void Military::PrepareForWarWith(GameCore::PlayerTypes player, bool prepare) {
 
 // Linux XP2 RVA 0x214c780
 bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, int unitRange, GameCore::AI::Operation::OPERATION_POINTS position) const {
-    for (const auto& [slot, operation] : GetAllOperations()) {
+    for (const auto& operation : GetAllOperations()) {
         if (!operation.IsActive() || operation.GetEnemyPlayer() != player) continue;
         if (mustBeReady && (!operation.IsReady() || !operation.IsWarReady())) continue;
         if (position == Operation::OPERATION_POINTS{-1}) return true;
@@ -2639,12 +2561,6 @@ void Military::AllowUnitConstruction(bool allow) {
     m_syncArchive.variables[21].dirty = true;
     m_allowUnitConstruction = allow;
 }
-
-std::size_t ActiveOperations::size() const { return rows.size(); }
-
-std::map<unsigned, Operation::Operation>::const_iterator ActiveOperations::begin() const { return rows.begin(); }
-
-std::map<unsigned, Operation::Operation>::const_iterator ActiveOperations::end() const { return rows.end(); }
 
 const Operation::OperationDefList& Military::allowedOperations() const { return m_allowedOperations; }
 

@@ -386,6 +386,7 @@ set_source_files_properties(
     src/Serialization/CivKnowledgeStream.cpp
     src/Serialization/MapStream.cpp
     src/Serialization/MapComponents.cpp
+    src/Serialization/MilitaryStream.cpp
     src/Serialization/NpcStream.cpp
     src/Serialization/ObjectStream.cpp
     src/Serialization/PlayerCitiesStream.cpp

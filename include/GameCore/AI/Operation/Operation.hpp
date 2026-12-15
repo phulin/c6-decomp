@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/MilitaryStream.hpp"
+
 #include "GameCore/AI/Operation/OperationDef.hpp"
 #include "GameCore/AI/Operation/OperationTarget.hpp"
 #include "GameCore/AI/CivKnowledge.hpp"
@@ -14,6 +16,10 @@
 namespace GameCore::AI::Operation {
 
 class Operation {
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Operation&);
+    unsigned& editControlId();
+    GameCore::PlotCoord& editRallyPoint();
+    bool& editForceTargetSwitch();
 public:
     using Teams = ::Types::Vector<OperationTeam, ::Types::LinearAlloc::Default<1, 0>>;
     using iterator = Teams::iterator;

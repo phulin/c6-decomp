@@ -12,8 +12,6 @@
 #include "GameCore/AI/Operation/OperationEvaluator.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "RecycledIDContainer.hpp"
-#include <deque>
-#include <map>
 #include <vector>
 
 namespace GameCore {
@@ -26,26 +24,11 @@ struct IndexListStorage<FixedPointT<8>, Definition::AiScoutUseCollection> {
 
 namespace GameCore::AI {
 
-// Keep operations stable across insertions and visit live slots in index order.
-class ActiveOperations {
-    using Slots = RecycledIDContainer<Operation::Operation>;
-    friend class Military;
-    std::map<unsigned, Operation::Operation> rows;
-    std::deque<unsigned> free_slots;
-    unsigned capacity{}, generation{};
-
-public:
-    ~ActiveOperations();
-    const Operation::Operation* Find(unsigned id) const;
-    unsigned Add(Operation::Operation** out);
-    void Remove(unsigned id);
-    void Clear();
-    std::size_t size() const;
-    std::map<unsigned, Operation::Operation>::const_iterator begin() const;
-    std::map<unsigned, Operation::Operation>::const_iterator end() const;
-};
+using ActiveOperations = RecycledIDContainer<Operation::Operation, 8, 16>;
 
 class Military {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Military&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Military&);
     friend struct GameCore::Barbarian::Manager;
     friend struct MilitaryTest;
     friend struct MilitaryOffTurnTest;
@@ -112,7 +95,6 @@ private:
     // XP2 declaration 0x214bcd0
     void AnalyzeExplorers();
 public:
-    // XP2 declaration 0x214c670
     GameCore::AI::Operation::Operation * GetOperationForTree(GameCore::IDType treeId);
     void PrepareForWarWith(GameCore::PlayerTypes player, bool prepare);
     bool HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeReady, int unitRange, GameCore::AI::Operation::OPERATION_POINTS position) const;

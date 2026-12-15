@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/MilitaryStream.hpp"
+
 #include "XP2/Types.hpp"
 #include "Platform/Job.hpp"
 #include <vector>
@@ -7,6 +9,8 @@
 namespace GameCore::AI {
 
 class MilitaryDefense : public Platform::Job {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const MilitaryDefense&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, MilitaryDefense&);
     friend struct MilitaryOffTurnTest;
 public:
     enum class DefenseType : int { INVALID = 0, CITY = 1, CHOKE = 2, NUM_TYPES = 3 };
@@ -32,11 +36,20 @@ private:
     std::vector<GameCore::AI::MilitaryDefense::Assignment> m_assignments;  // 0x40
 };
 
+} // namespace GameCore::AI
+
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::MilitaryDefense::Assignment&);
+IStream& operator>>(IStream&, GameCore::AI::MilitaryDefense::Assignment&);
+}
+
+namespace GameCore::AI {
+
 class MilitaryDefense::Assignment {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Assignment&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Assignment&);
 public:
-    // XP2 declaration 0x214fd80
     Assignment(MilitaryDefense::Assignment &&);
-    // XP2 declaration 0x214fe20
     Assignment();
 private:
     GameCore::PlotCoord Location;  // 0x0
