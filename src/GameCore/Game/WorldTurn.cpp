@@ -110,7 +110,6 @@ void QuestsComponent::Uninitialize() {
     manager.Uninitialize();
 }
 
-// Linux XP2 RVA 0x29948d0
 GameCore::Game::Eras* ErasComponent::Edit(Game& game) {
     auto* slot = dynamic_cast<ErasComponent*>(game.EditComponentByIndex(game.eras_index));
     return slot ? &slot->manager : nullptr;

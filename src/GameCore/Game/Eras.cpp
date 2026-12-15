@@ -1,4 +1,8 @@
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Functions.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameCore/Game/History/Manager.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -152,6 +156,14 @@ Eras Eras::Construct(Simulation::Initialization::Initializer& parent, GreatPeopl
     scores.extra_per_pride_moment.clear();
     scores.minimum_for_extra.clear();
     return {parent, people, techs, culture, scores};
+}
+
+// Linux XP2 RVA 0x29948d0
+Eras& Eras::Edit() {
+    auto* registry = GetInstance().components;
+    auto* eras = registry ? Simulation::Components::ErasComponent::Edit(*registry) : nullptr;
+    if (!eras) throw std::logic_error("missing game eras component");
+    return *eras;
 }
 
 // Linux XP2 RVA 0x29948b0
@@ -548,22 +560,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerTechBoost(Simulation::Eras::Int 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a7270
-bool AdjustPlayerEraScorePerTechBoost::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerTechBoost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a72f0
-bool AdjustPlayerEraScorePerTechBoost::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerTechBoost(player, amount);
+bool AdjustPlayerEraScorePerTechBoost::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerTechBoost(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7330
-bool AdjustPlayerEraScorePerTechBoost::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerTechBoost(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerTechBoost::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerTechBoost(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -586,22 +603,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerCivicBoost(Simulation::Eras::Int
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6300
-bool AdjustPlayerEraScorePerCivicBoost::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerCivicBoost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6380
-bool AdjustPlayerEraScorePerCivicBoost::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCivicBoost(player, amount);
+bool AdjustPlayerEraScorePerCivicBoost::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCivicBoost(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a63c0
-bool AdjustPlayerEraScorePerCivicBoost::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCivicBoost(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerCivicBoost::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCivicBoost(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -624,22 +646,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerCurrentTech(Simulation::Eras::In
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a68f0
-bool AdjustPlayerEraScorePerCurrentTech::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerCurrentTech::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6970
-bool AdjustPlayerEraScorePerCurrentTech::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCurrentTech(player, amount);
+bool AdjustPlayerEraScorePerCurrentTech::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCurrentTech(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a69b0
-bool AdjustPlayerEraScorePerCurrentTech::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCurrentTech(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerCurrentTech::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCurrentTech(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -662,22 +689,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerCurrentCivic(Simulation::Eras::I
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a67c0
-bool AdjustPlayerEraScorePerCurrentCivic::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerCurrentCivic::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6840
-bool AdjustPlayerEraScorePerCurrentCivic::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCurrentCivic(player, amount);
+bool AdjustPlayerEraScorePerCurrentCivic::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCurrentCivic(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6880
-bool AdjustPlayerEraScorePerCurrentCivic::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCurrentCivic(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerCurrentCivic::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCurrentCivic(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -700,22 +732,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerCityReligionConversion(Simulatio
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a61d0
-bool AdjustPlayerEraScorePerCityReligionConversion::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerCityReligionConversion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6250
-bool AdjustPlayerEraScorePerCityReligionConversion::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCityReligionConversion(player, amount);
+bool AdjustPlayerEraScorePerCityReligionConversion::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCityReligionConversion(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6290
-bool AdjustPlayerEraScorePerCityReligionConversion::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCityReligionConversion(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerCityReligionConversion::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCityReligionConversion(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -738,22 +775,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerDistrictConstructed(Simulation::
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6a20
-bool AdjustPlayerEraScorePerDistrictConstructed::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerDistrictConstructed::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6aa0
-bool AdjustPlayerEraScorePerDistrictConstructed::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerDistrictConstructed(player, amount);
+bool AdjustPlayerEraScorePerDistrictConstructed::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerDistrictConstructed(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6ae0
-bool AdjustPlayerEraScorePerDistrictConstructed::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerDistrictConstructed(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerDistrictConstructed::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerDistrictConstructed(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -776,22 +818,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerCorpsKilled(Simulation::Eras::In
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6560
-bool AdjustPlayerEraScorePerCorpsKilled::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerCorpsKilled::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a65e0
-bool AdjustPlayerEraScorePerCorpsKilled::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCorpsKilled(player, amount);
+bool AdjustPlayerEraScorePerCorpsKilled::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCorpsKilled(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6620
-bool AdjustPlayerEraScorePerCorpsKilled::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCorpsKilled(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerCorpsKilled::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCorpsKilled(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -814,22 +861,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerArmyKilled(Simulation::Eras::Int
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a5f70
-bool AdjustPlayerEraScorePerArmyKilled::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerArmyKilled::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5ff0
-bool AdjustPlayerEraScorePerArmyKilled::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerArmyKilled(player, amount);
+bool AdjustPlayerEraScorePerArmyKilled::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerArmyKilled(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6030
-bool AdjustPlayerEraScorePerArmyKilled::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerArmyKilled(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerArmyKilled::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerArmyKilled(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -852,22 +904,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerTradeRouteCompleted(Simulation::
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a73a0
-bool AdjustPlayerEraScorePerTradeRouteCompleted::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerTradeRouteCompleted::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7420
-bool AdjustPlayerEraScorePerTradeRouteCompleted::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerTradeRouteCompleted(player, amount);
+bool AdjustPlayerEraScorePerTradeRouteCompleted::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerTradeRouteCompleted(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7460
-bool AdjustPlayerEraScorePerTradeRouteCompleted::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerTradeRouteCompleted(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerTradeRouteCompleted::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerTradeRouteCompleted(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -890,22 +947,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerContinentDiscovered(Simulation::
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6430
-bool AdjustPlayerEraScorePerContinentDiscovered::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerContinentDiscovered::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a64b0
-bool AdjustPlayerEraScorePerContinentDiscovered::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerContinentDiscovered(player, amount);
+bool AdjustPlayerEraScorePerContinentDiscovered::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerContinentDiscovered(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a64f0
-bool AdjustPlayerEraScorePerContinentDiscovered::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerContinentDiscovered(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerContinentDiscovered::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerContinentDiscovered(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -928,22 +990,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerNaturalWonderDiscovered(Simulati
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6db0
-bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6e30
-bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerNaturalWonderDiscovered(player, amount);
+bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerNaturalWonderDiscovered(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6e70
-bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerNaturalWonderDiscovered(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerNaturalWonderDiscovered::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerNaturalWonderDiscovered(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -966,22 +1033,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerNonBarbarianUnitSeaKilled(Simula
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6ee0
-bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6f60
-bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(player, amount);
+bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6fa0
-bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerNonBarbarianUnitSeaKilled(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1004,22 +1076,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerScienceBuildingConstructed(Simul
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a7010
-bool AdjustPlayerEraScorePerScienceBuildingConstructed::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerScienceBuildingConstructed::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7090
-bool AdjustPlayerEraScorePerScienceBuildingConstructed::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerScienceBuildingConstructed(player, amount);
+bool AdjustPlayerEraScorePerScienceBuildingConstructed::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerScienceBuildingConstructed(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a70d0
-bool AdjustPlayerEraScorePerScienceBuildingConstructed::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerScienceBuildingConstructed(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerScienceBuildingConstructed::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerScienceBuildingConstructed(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1042,22 +1119,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerCultureBuildingConstructed(Simul
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6690
-bool AdjustPlayerEraScorePerCultureBuildingConstructed::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerCultureBuildingConstructed::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6710
-bool AdjustPlayerEraScorePerCultureBuildingConstructed::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCultureBuildingConstructed(player, amount);
+bool AdjustPlayerEraScorePerCultureBuildingConstructed::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCultureBuildingConstructed(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6750
-bool AdjustPlayerEraScorePerCultureBuildingConstructed::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerCultureBuildingConstructed(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerCultureBuildingConstructed::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerCultureBuildingConstructed(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1080,22 +1162,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerAerodromeBuildingConstructed(Sim
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a5e40
-bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5ec0
-bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerAerodromeBuildingConstructed(player, amount);
+bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerAerodromeBuildingConstructed(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5f00
-bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerAerodromeBuildingConstructed(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerAerodromeBuildingConstructed::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerAerodromeBuildingConstructed(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1118,22 +1205,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerIndustrialBuildingConstructed(Si
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6c80
-bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6d00
-bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerIndustrialBuildingConstructed(player, amount);
+bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerIndustrialBuildingConstructed(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6d40
-bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerIndustrialBuildingConstructed(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerIndustrialBuildingConstructed::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerIndustrialBuildingConstructed(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1156,22 +1248,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerArtifactExtracted(Simulation::Er
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a60a0
-bool AdjustPlayerEraScorePerArtifactExtracted::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerArtifactExtracted::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6120
-bool AdjustPlayerEraScorePerArtifactExtracted::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerArtifactExtracted(player, amount);
+bool AdjustPlayerEraScorePerArtifactExtracted::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerArtifactExtracted(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6160
-bool AdjustPlayerEraScorePerArtifactExtracted::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerArtifactExtracted(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerArtifactExtracted::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerArtifactExtracted(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1194,22 +1291,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerGreatPersonEarned(Simulation::Er
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a6b50
-bool AdjustPlayerEraScorePerGreatPersonEarned::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerGreatPersonEarned::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a6bd0
-bool AdjustPlayerEraScorePerGreatPersonEarned::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerGreatPersonEarned(player, amount);
+bool AdjustPlayerEraScorePerGreatPersonEarned::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerGreatPersonEarned(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a6c10
-bool AdjustPlayerEraScorePerGreatPersonEarned::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerGreatPersonEarned(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerGreatPersonEarned::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerGreatPersonEarned(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1232,22 +1334,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerNonBarbarianUnitKilledByGDR(Simu
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d3600
-bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3680
-bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(player, amount);
+bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d36c0
-bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerNonBarbarianUnitKilledByGDR(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1270,22 +1377,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerUnitPromotionEarned(Simulation::
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a74d0
-bool AdjustPlayerEraScorePerUnitPromotionEarned::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerUnitPromotionEarned::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7550
-bool AdjustPlayerEraScorePerUnitPromotionEarned::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerUnitPromotionEarned(player, amount);
+bool AdjustPlayerEraScorePerUnitPromotionEarned::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerUnitPromotionEarned(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7590
-bool AdjustPlayerEraScorePerUnitPromotionEarned::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerUnitPromotionEarned(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerUnitPromotionEarned::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerUnitPromotionEarned(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -1311,22 +1423,27 @@ Simulation::Eras::Int Eras::GetPlayerEraScorePerSpySuccessfulMission(Simulation:
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23a7140
-bool AdjustPlayerEraScorePerSpySuccessfulMission::Initialize(Simulation::Eras::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustPlayerEraScorePerSpySuccessfulMission::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a71c0
-bool AdjustPlayerEraScorePerSpySuccessfulMission::Apply(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerSpySuccessfulMission(player, amount);
+bool AdjustPlayerEraScorePerSpySuccessfulMission::Apply(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerSpySuccessfulMission(id, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7200
-bool AdjustPlayerEraScorePerSpySuccessfulMission::Remove(GameCore::Game::Eras& world, Simulation::Eras::Int player) const {
-    if (!world.game.game_attached) return false;
-    world.ChangePlayerEraScorePerSpySuccessfulMission(player, Simulation::Eras::subtract(0, amount));
+bool AdjustPlayerEraScorePerSpySuccessfulMission::Remove(PlayerReference player) {
+    if (!GameCore::Context::Globals::GetGame()) return false;
+    auto& eras = GameCore::Game::Eras::Edit();
+    const auto id = player->GetID();
+    eras.ChangePlayerEraScorePerSpySuccessfulMission(id, Simulation::Eras::subtract(0, m_Amount));
     return true;
 }
 
@@ -2964,41 +3081,11 @@ const char* AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeName() {
 // Linux XP2 RVA 0x23a5e30
 void AdjustPlayerEraScorePerAerodromeBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2587030
-void AdjustPlayerEraScorePerAerodromeBuildingConstructed::Construct() {
-    /* XP2 assembly
-    0x2587030: push   rbx
-    0x2587031: mov    rbx,rdi
-    0x2587034: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2587039: mov    rax,QWORD PTR [rip+0x15947c8]        # 3b1b808 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerAerodromeBuildingConstructed+0xc9610>
-    0x2587040: add    rax,0x10
-    0x2587044: mov    QWORD PTR [rbx],rax
-    0x2587047: pop    rbx
-    0x2587048: ret
-    */
-    ::xp2::unimplemented(0x2587030);
-}
-
 // Linux XP2 RVA 0x23a5f50
 const char* AdjustPlayerEraScorePerArmyKilled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_ARMY_KILLED"; }
 
 // Linux XP2 RVA 0x23a5f60
 void AdjustPlayerEraScorePerArmyKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2587590
-void AdjustPlayerEraScorePerArmyKilled::Construct() {
-    /* XP2 assembly
-    0x2587590: push   rbx
-    0x2587591: mov    rbx,rdi
-    0x2587594: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2587599: mov    rax,QWORD PTR [rip+0x158fe38]        # 3b173d8 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerArmyKilled+0xc5140>
-    0x25875a0: add    rax,0x10
-    0x25875a4: mov    QWORD PTR [rbx],rax
-    0x25875a7: pop    rbx
-    0x25875a8: ret
-    */
-    ::xp2::unimplemented(0x2587590);
-}
 
 // Linux XP2 RVA 0x23a6080
 const char* AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_ARTIFACT_EXTRACTED"; }
@@ -3006,41 +3093,11 @@ const char* AdjustPlayerEraScorePerArtifactExtracted::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23a6090
 void AdjustPlayerEraScorePerArtifactExtracted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2587af0
-void AdjustPlayerEraScorePerArtifactExtracted::Construct() {
-    /* XP2 assembly
-    0x2587af0: push   rbx
-    0x2587af1: mov    rbx,rdi
-    0x2587af4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2587af9: mov    rax,QWORD PTR [rip+0x1591018]        # 3b18b18 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerArtifactExtracted+0xc67e0>
-    0x2587b00: add    rax,0x10
-    0x2587b04: mov    QWORD PTR [rbx],rax
-    0x2587b07: pop    rbx
-    0x2587b08: ret
-    */
-    ::xp2::unimplemented(0x2587af0);
-}
-
 // Linux XP2 RVA 0x23a61b0
 const char* AdjustPlayerEraScorePerCityReligionConversion::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CITY_RELIGION_CONVERSION"; }
 
 // Linux XP2 RVA 0x23a61c0
 void AdjustPlayerEraScorePerCityReligionConversion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2588050
-void AdjustPlayerEraScorePerCityReligionConversion::Construct() {
-    /* XP2 assembly
-    0x2588050: push   rbx
-    0x2588051: mov    rbx,rdi
-    0x2588054: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2588059: mov    rax,QWORD PTR [rip+0x1594748]        # 3b1c7a8 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerCityReligionConversion+0xca3d0>
-    0x2588060: add    rax,0x10
-    0x2588064: mov    QWORD PTR [rbx],rax
-    0x2588067: pop    rbx
-    0x2588068: ret
-    */
-    ::xp2::unimplemented(0x2588050);
-}
 
 // Linux XP2 RVA 0x23a62e0
 const char* AdjustPlayerEraScorePerCivicBoost::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST"; }
@@ -3048,41 +3105,11 @@ const char* AdjustPlayerEraScorePerCivicBoost::GetTypeName() { return "EFFECT_AD
 // Linux XP2 RVA 0x23a62f0
 void AdjustPlayerEraScorePerCivicBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25885b0
-void AdjustPlayerEraScorePerCivicBoost::Construct() {
-    /* XP2 assembly
-    0x25885b0: push   rbx
-    0x25885b1: mov    rbx,rdi
-    0x25885b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25885b9: mov    rax,QWORD PTR [rip+0x1586288]        # 3b0e848 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerCivicBoost+0xbc3d0>
-    0x25885c0: add    rax,0x10
-    0x25885c4: mov    QWORD PTR [rbx],rax
-    0x25885c7: pop    rbx
-    0x25885c8: ret
-    */
-    ::xp2::unimplemented(0x25885b0);
-}
-
 // Linux XP2 RVA 0x23a6410
 const char* AdjustPlayerEraScorePerContinentDiscovered::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CONTINENT_DISCOVERED"; }
 
 // Linux XP2 RVA 0x23a6420
 void AdjustPlayerEraScorePerContinentDiscovered::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2588b10
-void AdjustPlayerEraScorePerContinentDiscovered::Construct() {
-    /* XP2 assembly
-    0x2588b10: push   rbx
-    0x2588b11: mov    rbx,rdi
-    0x2588b14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2588b19: mov    rax,QWORD PTR [rip+0x158b8b8]        # 3b143d8 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerContinentDiscovered+0xc1ec0>
-    0x2588b20: add    rax,0x10
-    0x2588b24: mov    QWORD PTR [rbx],rax
-    0x2588b27: pop    rbx
-    0x2588b28: ret
-    */
-    ::xp2::unimplemented(0x2588b10);
-}
 
 // Linux XP2 RVA 0x23a6540
 const char* AdjustPlayerEraScorePerCorpsKilled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CORPS_KILLED"; }
@@ -3090,41 +3117,11 @@ const char* AdjustPlayerEraScorePerCorpsKilled::GetTypeName() { return "EFFECT_A
 // Linux XP2 RVA 0x23a6550
 void AdjustPlayerEraScorePerCorpsKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2589070
-void AdjustPlayerEraScorePerCorpsKilled::Construct() {
-    /* XP2 assembly
-    0x2589070: push   rbx
-    0x2589071: mov    rbx,rdi
-    0x2589074: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2589079: mov    rax,QWORD PTR [rip+0x158d298]        # 3b16318 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerCorpsKilled+0xc3d60>
-    0x2589080: add    rax,0x10
-    0x2589084: mov    QWORD PTR [rbx],rax
-    0x2589087: pop    rbx
-    0x2589088: ret
-    */
-    ::xp2::unimplemented(0x2589070);
-}
-
 // Linux XP2 RVA 0x23a6670
 const char* AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CULTURE_BUILDING_CONSTRUCTED"; }
 
 // Linux XP2 RVA 0x23a6680
 void AdjustPlayerEraScorePerCultureBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25895d0
-void AdjustPlayerEraScorePerCultureBuildingConstructed::Construct() {
-    /* XP2 assembly
-    0x25895d0: push   rbx
-    0x25895d1: mov    rbx,rdi
-    0x25895d4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25895d9: mov    rax,QWORD PTR [rip+0x157d650]        # 3b06c30 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerCultureBuildingConstructed+0xb45d8>
-    0x25895e0: add    rax,0x10
-    0x25895e4: mov    QWORD PTR [rbx],rax
-    0x25895e7: pop    rbx
-    0x25895e8: ret
-    */
-    ::xp2::unimplemented(0x25895d0);
-}
 
 // Linux XP2 RVA 0x23a67a0
 const char* AdjustPlayerEraScorePerCurrentCivic::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CURRENT_CIVIC"; }
@@ -3132,41 +3129,11 @@ const char* AdjustPlayerEraScorePerCurrentCivic::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23a67b0
 void AdjustPlayerEraScorePerCurrentCivic::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2589b30
-void AdjustPlayerEraScorePerCurrentCivic::Construct() {
-    /* XP2 assembly
-    0x2589b30: push   rbx
-    0x2589b31: mov    rbx,rdi
-    0x2589b34: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2589b39: mov    rax,QWORD PTR [rip+0x1589818]        # 3b13358 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerCurrentCivic+0xc0c60>
-    0x2589b40: add    rax,0x10
-    0x2589b44: mov    QWORD PTR [rbx],rax
-    0x2589b47: pop    rbx
-    0x2589b48: ret
-    */
-    ::xp2::unimplemented(0x2589b30);
-}
-
 // Linux XP2 RVA 0x23a68d0
 const char* AdjustPlayerEraScorePerCurrentTech::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CURRENT_TECH"; }
 
 // Linux XP2 RVA 0x23a68e0
 void AdjustPlayerEraScorePerCurrentTech::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258a090
-void AdjustPlayerEraScorePerCurrentTech::Construct() {
-    /* XP2 assembly
-    0x258a090: push   rbx
-    0x258a091: mov    rbx,rdi
-    0x258a094: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258a099: mov    rax,QWORD PTR [rip+0x1592428]        # 3b1c4c8 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerCurrentTech+0xc9d30>
-    0x258a0a0: add    rax,0x10
-    0x258a0a4: mov    QWORD PTR [rbx],rax
-    0x258a0a7: pop    rbx
-    0x258a0a8: ret
-    */
-    ::xp2::unimplemented(0x258a090);
-}
 
 // Linux XP2 RVA 0x23a6a00
 const char* AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_DISTRICT_CONSTRUCTED"; }
@@ -3174,41 +3141,11 @@ const char* AdjustPlayerEraScorePerDistrictConstructed::GetTypeName() { return "
 // Linux XP2 RVA 0x23a6a10
 void AdjustPlayerEraScorePerDistrictConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x258a5f0
-void AdjustPlayerEraScorePerDistrictConstructed::Construct() {
-    /* XP2 assembly
-    0x258a5f0: push   rbx
-    0x258a5f1: mov    rbx,rdi
-    0x258a5f4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258a5f9: mov    rax,QWORD PTR [rip+0x158c3b8]        # 3b169b8 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerDistrictConstructed+0xc4180>
-    0x258a600: add    rax,0x10
-    0x258a604: mov    QWORD PTR [rbx],rax
-    0x258a607: pop    rbx
-    0x258a608: ret
-    */
-    ::xp2::unimplemented(0x258a5f0);
-}
-
 // Linux XP2 RVA 0x23a6b30
 const char* AdjustPlayerEraScorePerGreatPersonEarned::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_GREAT_PERSON_EARNED"; }
 
 // Linux XP2 RVA 0x23a6b40
 void AdjustPlayerEraScorePerGreatPersonEarned::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258ab50
-void AdjustPlayerEraScorePerGreatPersonEarned::Construct() {
-    /* XP2 assembly
-    0x258ab50: push   rbx
-    0x258ab51: mov    rbx,rdi
-    0x258ab54: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258ab59: mov    rax,QWORD PTR [rip+0x15934a8]        # 3b1e008 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerGreatPersonEarned+0xcb730>
-    0x258ab60: add    rax,0x10
-    0x258ab64: mov    QWORD PTR [rbx],rax
-    0x258ab67: pop    rbx
-    0x258ab68: ret
-    */
-    ::xp2::unimplemented(0x258ab50);
-}
 
 // Linux XP2 RVA 0x23a6c60
 const char* AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_INDUSTRIAL_BUILDING_CONSTRUCTED"; }
@@ -3216,41 +3153,11 @@ const char* AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeName() 
 // Linux XP2 RVA 0x23a6c70
 void AdjustPlayerEraScorePerIndustrialBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x258b0b0
-void AdjustPlayerEraScorePerIndustrialBuildingConstructed::Construct() {
-    /* XP2 assembly
-    0x258b0b0: push   rbx
-    0x258b0b1: mov    rbx,rdi
-    0x258b0b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258b0b9: mov    rax,QWORD PTR [rip+0x1595d88]        # 3b20e48 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerIndustrialBuildingConstructed+0xce4d0>
-    0x258b0c0: add    rax,0x10
-    0x258b0c4: mov    QWORD PTR [rbx],rax
-    0x258b0c7: pop    rbx
-    0x258b0c8: ret
-    */
-    ::xp2::unimplemented(0x258b0b0);
-}
-
 // Linux XP2 RVA 0x23a6d90
 const char* AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_NATURAL_WONDER_DISCOVERED"; }
 
 // Linux XP2 RVA 0x23a6da0
 void AdjustPlayerEraScorePerNaturalWonderDiscovered::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258b610
-void AdjustPlayerEraScorePerNaturalWonderDiscovered::Construct() {
-    /* XP2 assembly
-    0x258b610: push   rbx
-    0x258b611: mov    rbx,rdi
-    0x258b614: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258b619: mov    rax,QWORD PTR [rip+0x157db88]        # 3b091a8 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerNaturalWonderDiscovered+0xb6790>
-    0x258b620: add    rax,0x10
-    0x258b624: mov    QWORD PTR [rbx],rax
-    0x258b627: pop    rbx
-    0x258b628: ret
-    */
-    ::xp2::unimplemented(0x258b610);
-}
 
 // Linux XP2 RVA 0x23d35e0
 const char* AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_NON_BARBARIAN_UNIT_KILLED_BY_GDR"; }
@@ -3258,41 +3165,11 @@ const char* AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeName() { 
 // Linux XP2 RVA 0x23d35f0
 void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25feab0
-void AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::Construct() {
-    /* XP2 assembly
-    0x25feab0: push   rbx
-    0x25feab1: mov    rbx,rdi
-    0x25feab4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25feab9: mov    rax,QWORD PTR [rip+0x1522db0]        # 3b21870 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR+0xc6868>
-    0x25feac0: add    rax,0x10
-    0x25feac4: mov    QWORD PTR [rbx],rax
-    0x25feac7: pop    rbx
-    0x25feac8: ret
-    */
-    ::xp2::unimplemented(0x25feab0);
-}
-
 // Linux XP2 RVA 0x23a6ec0
 const char* AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_NON_BARBARIAN_UNIT_SEA_KILLED"; }
 
 // Linux XP2 RVA 0x23a6ed0
 void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258bb70
-void AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::Construct() {
-    /* XP2 assembly
-    0x258bb70: push   rbx
-    0x258bb71: mov    rbx,rdi
-    0x258bb74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258bb79: mov    rax,QWORD PTR [rip+0x1587998]        # 3b13518 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled+0xc0a60>
-    0x258bb80: add    rax,0x10
-    0x258bb84: mov    QWORD PTR [rbx],rax
-    0x258bb87: pop    rbx
-    0x258bb88: ret
-    */
-    ::xp2::unimplemented(0x258bb70);
-}
 
 // Linux XP2 RVA 0x23a6ff0
 const char* AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_SCIENCE_BUILDING_CONSTRUCTED"; }
@@ -3300,41 +3177,11 @@ const char* AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeName() { r
 // Linux XP2 RVA 0x23a7000
 void AdjustPlayerEraScorePerScienceBuildingConstructed::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x258c0d0
-void AdjustPlayerEraScorePerScienceBuildingConstructed::Construct() {
-    /* XP2 assembly
-    0x258c0d0: push   rbx
-    0x258c0d1: mov    rbx,rdi
-    0x258c0d4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258c0d9: mov    rax,QWORD PTR [rip+0x1579d40]        # 3b05e20 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerScienceBuildingConstructed+0xb32c8>
-    0x258c0e0: add    rax,0x10
-    0x258c0e4: mov    QWORD PTR [rbx],rax
-    0x258c0e7: pop    rbx
-    0x258c0e8: ret
-    */
-    ::xp2::unimplemented(0x258c0d0);
-}
-
 // Linux XP2 RVA 0x23a7120
 const char* AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_SPY_SUCCESSFUL_MISSION"; }
 
 // Linux XP2 RVA 0x23a7130
 void AdjustPlayerEraScorePerSpySuccessfulMission::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258c630
-void AdjustPlayerEraScorePerSpySuccessfulMission::Construct() {
-    /* XP2 assembly
-    0x258c630: push   rbx
-    0x258c631: mov    rbx,rdi
-    0x258c634: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258c639: mov    rax,QWORD PTR [rip+0x157c6e0]        # 3b08d20 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission+0xb6128>
-    0x258c640: add    rax,0x10
-    0x258c644: mov    QWORD PTR [rbx],rax
-    0x258c647: pop    rbx
-    0x258c648: ret
-    */
-    ::xp2::unimplemented(0x258c630);
-}
 
 // Linux XP2 RVA 0x23a7250
 const char* AdjustPlayerEraScorePerTechBoost::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TECH_BOOST"; }
@@ -3342,61 +3189,16 @@ const char* AdjustPlayerEraScorePerTechBoost::GetTypeName() { return "EFFECT_ADJ
 // Linux XP2 RVA 0x23a7260
 void AdjustPlayerEraScorePerTechBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x258cb90
-void AdjustPlayerEraScorePerTechBoost::Construct() {
-    /* XP2 assembly
-    0x258cb90: push   rbx
-    0x258cb91: mov    rbx,rdi
-    0x258cb94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258cb99: mov    rax,QWORD PTR [rip+0x1592240]        # 3b1ede0 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerTechBoost+0xcc148>
-    0x258cba0: add    rax,0x10
-    0x258cba4: mov    QWORD PTR [rbx],rax
-    0x258cba7: pop    rbx
-    0x258cba8: ret
-    */
-    ::xp2::unimplemented(0x258cb90);
-}
-
 // Linux XP2 RVA 0x23a7380
 const char* AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_TRADE_ROUTE_COMPLETED"; }
 
 // Linux XP2 RVA 0x23a7390
 void AdjustPlayerEraScorePerTradeRouteCompleted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x258d0f0
-void AdjustPlayerEraScorePerTradeRouteCompleted::Construct() {
-    /* XP2 assembly
-    0x258d0f0: push   rbx
-    0x258d0f1: mov    rbx,rdi
-    0x258d0f4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258d0f9: mov    rax,QWORD PTR [rip+0x1591520]        # 3b1e620 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerTradeRouteCompleted+0xcb8e8>
-    0x258d100: add    rax,0x10
-    0x258d104: mov    QWORD PTR [rbx],rax
-    0x258d107: pop    rbx
-    0x258d108: ret
-    */
-    ::xp2::unimplemented(0x258d0f0);
-}
-
 // Linux XP2 RVA 0x23a74b0
 const char* AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_UNIT_PROMOTION_EARNED"; }
 
 // Linux XP2 RVA 0x23a74c0
 void AdjustPlayerEraScorePerUnitPromotionEarned::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258d650
-void AdjustPlayerEraScorePerUnitPromotionEarned::Construct() {
-    /* XP2 assembly
-    0x258d650: push   rbx
-    0x258d651: mov    rbx,rdi
-    0x258d654: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258d659: mov    rax,QWORD PTR [rip+0x1585108]        # 3b12768 <vtable for GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned+0xbf990>
-    0x258d660: add    rax,0x10
-    0x258d664: mov    QWORD PTR [rbx],rax
-    0x258d667: pop    rbx
-    0x258d668: ret
-    */
-    ::xp2::unimplemented(0x258d650);
-}
 
 } // namespace GameEffects::Effects

@@ -2277,8 +2277,7 @@ struct DamFixture : DistrictFixture {
         pillage.district_pillaged = [&](const DistrictWork& district) { changes.push_back(-district.plot); };
         missions.eras = &era;
         era.Reset();
-        GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission reward;
-        check(reward.Initialize(256) && reward.Apply(era, 1), "espionage dedication");
+        era.ChangePlayerEraScorePerSpySuccessfulMission(1, 1);
         scores.report = [&](Id owner, Id delta) {
             check(owner == 1 && delta == 1 && scores.current[1].points[15] == 1 &&
                   !live.can_promote && operations.location == away && spies.history.empty(),

@@ -3,12 +3,23 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Components.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/AutoRegister.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "ConstructionFixture.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <tuple>
+#include <type_traits>
+#include <utility>
 
 namespace {
 
@@ -332,30 +343,72 @@ void TestScoreModifiers() {
     Fixture f;
     auto& w = f.world;
     auto& words = f.scores.current[1].modifiers;
-    const auto verify = [&](auto effect, Int write, Int read, auto change, auto get) {
+    auto players = std::make_unique<Test::ConstructionFixture>();
+    auto& player = players->game.players[1];
+    player.id = 1;
+    players->game.player_to_index[1] = players->game.player_to_id[1] = 1;
+    players->processor.players[1].valid = true;
+    Modifiers::Events::Objects objects{players->cities, players->yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto subject = std::make_shared<GameEffects::Objects::Player>(objects, &player, 0, 0);
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    auto ref = std::make_shared<Modifiers::DefinitionRef>(definition);
+    GameEffects::EffectParameters params{effects, ref, owner};
+
+    Components::Context context;
+    Components::Game registry(context, {});
+    registry.AddComponent(std::make_unique<Components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<Components::ErasComponent>(w), "GameEras");
+    registry.eras_index = 1;
+    GameCore::Game::Instance game;
+    game.components = &registry;
+    auto& active = GameCore::Context::Globals::ms_pkCurrentGame;
+    auto* previous = std::exchange(active, &game);
+    check(&GameCore::Game::Eras::Edit() == &w, "active game's indexed eras component");
+    auto& factories = GameEffects::Registry<GameEffects::IModifierEffectFactory>::GetTypes();
+    const auto count = factories.size();
+    const auto verify = [&]<class Effect>(Effect fresh, Int write, Int read, auto change, auto get) {
+        static_assert(sizeof(Effect) == 16 && std::is_base_of_v<GameEffects::Effects::PlayerEffect, Effect>);
         words.fill(0);
         Ids deltas;
-        f.scores.report = [&](Int player, Int delta) {
-            check(player == 1, "only the valid player reports");
+        f.scores.report = [&](Int id, Int delta) {
+            check(id == 1, "only the valid player reports");
             deltas.push_back(delta);
         };
-        check(effect.Initialize() && !effect.amount && effect.Initialize(-257) &&
-              effect.amount == -2, "zero default and signed Q8");
-        f.game.game_attached = false;
-        check(!effect.Apply(w, 1) && !effect.Remove(w, 1), "detached game");
-        f.game.game_attached = true;
-        check(effect.Apply(w, 64) && effect.Remove(w, -1) && deltas.empty() &&
-              !(w.*get)(-1) && !(w.*get)(64), "invalid slots");
-        check(effect.Apply(w, 1) && words[write] == -2 && (w.*get)(1) == words[read],
-              "write and query native modifier slots");
-        check(effect.Remove(w, 1) && words[write] == 0, "effect removal");
+        check(fresh.Apply(&player) && deltas == Ids{0}, "value initialization clears Amount");
+        using Factory = GameEffects::Factories::EffectFactory<Effect>;
+        GameEffects::AutoRegister<GameEffects::IModifierEffectFactory, Factory>{};
+        auto& factory = *factories.back();
+        check(factory.GetTypeId() == GameCore::Utilities::MakeHash(Effect::GetTypeName()) &&
+              factory.GetSupportsRemove(), "registered effect type");
+        definition->arguments = {{"Amount", "-1.00390625"}};
+        auto effect = factory.Create(params);
+        check(effect && effect->SupportsRemove() && owner.use_count() == 2 && ref.use_count() == 2,
+              "initialized product releases argument context");
+        active = nullptr;
+        check(!effect->Apply(subject, 1) && !effect->Remove(subject, 1) &&
+              !fresh.Apply(nullptr) && !fresh.Remove(nullptr), "no game before player dereference");
+        active = &game;
+        check(!effect->Apply(owner, 1) && !effect->Remove(owner, 1), "non-player subject rejected");
+        player.id = 64;
+        check(fresh.Apply(&player) && !(w.*get)(64), "upper player bound");
+        player.id = -1;
+        check(fresh.Remove(&player) && !(w.*get)(-1) && deltas == Ids{0}, "negative player bound");
+        player.id = 1;
+        check(effect->Apply(subject, 1) && words[write] == -2 && (w.*get)(1) == words[read],
+              "signed Q8 and native modifier slots");
+        check(effect->Remove(subject, 1) && words[write] == 0, "effect removal");
+        definition->arguments.clear();
+        check(effect->Initialize(params) && effect->Apply(subject, 2) && words[write] == 0 &&
+              deltas == Ids{0, -2, 2, 0}, "missing Amount resets a reused product");
         words[read] = 17;
         check((w.*get)(1) == 17, "live getter");
         words[write] = std::numeric_limits<Int>::max();
         (w.*change)(1, 1);
         (w.*change)(1, 0);
         check(words[write] == std::numeric_limits<Int>::min() &&
-              deltas == Ids{-2, 2, 1, 0} && f.scores.GetPlayerCurrentScore(1) == 0,
+              deltas == Ids{0, -2, 2, 0, 1, 0} && f.scores.GetPlayerCurrentScore(1) == 0,
               "wrapping modifier and zero report independent of points");
         f.scores.report = {};
     };
@@ -407,6 +460,9 @@ void TestScoreModifiers() {
     verify(GameEffects::Effects::AdjustPlayerEraScorePerIndustrialBuildingConstructed{}, 16, 16,
            &GameCore::Game::Eras::ChangePlayerEraScorePerIndustrialBuildingConstructed,
            &GameCore::Game::Eras::GetPlayerEraScorePerIndustrialBuildingConstructed);
+    verify(GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission{}, 17, 17,
+           &GameCore::Game::Eras::ChangePlayerEraScorePerSpySuccessfulMission,
+           &GameCore::Game::Eras::GetPlayerEraScorePerSpySuccessfulMission);
     verify(GameEffects::Effects::AdjustPlayerEraScorePerArtifactExtracted{}, 18, 18,
            &GameCore::Game::Eras::ChangePlayerEraScorePerArtifactExtracted,
            &GameCore::Game::Eras::GetPlayerEraScorePerArtifactExtracted);
@@ -419,6 +475,22 @@ void TestScoreModifiers() {
     verify(GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned{}, 21, 21,
            &GameCore::Game::Eras::ChangePlayerEraScorePerUnitPromotionEarned,
            &GameCore::Game::Eras::GetPlayerEraScorePerUnitPromotionEarned);
+    check(factories.size() == count + 21, "all era score factories registered");
+    words.fill(0);
+    definition->arguments = {{"Amount", "1.99609375"}};
+    using Spy = GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission;
+    const auto spy_factory = std::ranges::find_if(factories, [](const auto& factory) {
+        return factory->GetTypeId() == GameCore::Utilities::MakeHash(Spy::GetTypeName());
+    });
+    check(spy_factory != factories.end(), "registered spy dedication");
+    auto spy = (*spy_factory)->Create(params);
+    City city{1, 0};
+    check(spy && spy->Apply(subject, 3) && words[17] == 1, "positive spy dedication");
+    w.OnSpySuccessfulMission(1, &city, false);
+    check(spy->Remove(subject, 3) && words[17] == 0 && f.scores.GetPlayerCurrentScore(1) == 1,
+          "removing the modifier preserves earned score");
+    factories.resize(count);
+    active = previous;
 }
 
 void TestScoreSignals() {
@@ -548,7 +620,6 @@ void TestScoreSignals() {
 void TestSpyMission() {
     Fixture f;
     auto& w = f.world;
-    GameEffects::Effects::AdjustPlayerEraScorePerSpySuccessfulMission effect;
     City city{1, 0};
     Ids deltas, modifiers, quests;
     f.scores.report = [&](Int player, Int delta) {
@@ -563,19 +634,15 @@ void TestSpyMission() {
     w.OnSpySuccessfulMission(64, &city, false);
     check(!w.GetPlayerEraScorePerSpySuccessfulMission(-1) &&
           !w.GetPlayerEraScorePerSpySuccessfulMission(64) && deltas.empty(), "invalid slots");
-    check(effect.Initialize(-257) && effect.amount == -2 && effect.Initialize() && !effect.amount &&
-          effect.Apply(w, 1) && effect.Initialize(511) && effect.amount == 1, "Q8 Amount and zero report");
-    f.game.game_attached = false;
-    check(!effect.Apply(w, 1) && !effect.Remove(w, 1) && deltas == Ids{0}, "no game");
-    f.game.game_attached = true;
-    check(effect.Apply(w, 64) && effect.Remove(w, -1) && effect.Apply(w, 1), "effect player bounds");
+    w.ChangePlayerEraScorePerSpySuccessfulMission(1, 0);
+    w.ChangePlayerEraScorePerSpySuccessfulMission(1, 1);
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, 2);
     check(f.scores.current[1].modifiers[17] == 3 && f.scores.GetPlayerCurrentScore(1) == 0 &&
           deltas == Ids{0, 1, 2} && modifiers == Ids{0, 1, 3}, "modifier changed before report");
     w.OnSpySuccessfulMission(1, nullptr, true);
     w.OnSpySuccessfulMission(0, &city, false);
     w.OnSpySuccessfulMission(1, &city, true);
-    check(effect.Remove(w, 1), "remove effect");
+    w.ChangePlayerEraScorePerSpySuccessfulMission(1, -1);
     w.OnSpySuccessfulMission(1, &city, false);
     w.ChangePlayerEraScorePerSpySuccessfulMission(1, -3);
     w.OnSpySuccessfulMission(1, &city, false);
@@ -1092,45 +1159,3 @@ int main() {
 // XP2 test 0x29a09a0 PlayerThresholds::operator=
 
 // XP2 test 0x2aee600 Eras::~Eras
-
-// XP2 test 0x2587030 AdjustPlayerEraScorePerAerodromeBuildingConstructed::AdjustPlayerEraScorePerAerodromeBuildingConstructed
-
-// XP2 test 0x2587590 AdjustPlayerEraScorePerArmyKilled::AdjustPlayerEraScorePerArmyKilled
-
-// XP2 test 0x2587af0 AdjustPlayerEraScorePerArtifactExtracted::AdjustPlayerEraScorePerArtifactExtracted
-
-// XP2 test 0x2588050 AdjustPlayerEraScorePerCityReligionConversion::AdjustPlayerEraScorePerCityReligionConversion
-
-// XP2 test 0x25885b0 AdjustPlayerEraScorePerCivicBoost::AdjustPlayerEraScorePerCivicBoost
-
-// XP2 test 0x2588b10 AdjustPlayerEraScorePerContinentDiscovered::AdjustPlayerEraScorePerContinentDiscovered
-
-// XP2 test 0x2589070 AdjustPlayerEraScorePerCorpsKilled::AdjustPlayerEraScorePerCorpsKilled
-
-// XP2 test 0x25895d0 AdjustPlayerEraScorePerCultureBuildingConstructed::AdjustPlayerEraScorePerCultureBuildingConstructed
-
-// XP2 test 0x2589b30 AdjustPlayerEraScorePerCurrentCivic::AdjustPlayerEraScorePerCurrentCivic
-
-// XP2 test 0x258a090 AdjustPlayerEraScorePerCurrentTech::AdjustPlayerEraScorePerCurrentTech
-
-// XP2 test 0x258a5f0 AdjustPlayerEraScorePerDistrictConstructed::AdjustPlayerEraScorePerDistrictConstructed
-
-// XP2 test 0x258ab50 AdjustPlayerEraScorePerGreatPersonEarned::AdjustPlayerEraScorePerGreatPersonEarned
-
-// XP2 test 0x258b0b0 AdjustPlayerEraScorePerIndustrialBuildingConstructed::AdjustPlayerEraScorePerIndustrialBuildingConstructed
-
-// XP2 test 0x258b610 AdjustPlayerEraScorePerNaturalWonderDiscovered::AdjustPlayerEraScorePerNaturalWonderDiscovered
-
-// XP2 test 0x25feab0 AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR
-
-// XP2 test 0x258bb70 AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled::AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled
-
-// XP2 test 0x258c0d0 AdjustPlayerEraScorePerScienceBuildingConstructed::AdjustPlayerEraScorePerScienceBuildingConstructed
-
-// XP2 test 0x258c630 AdjustPlayerEraScorePerSpySuccessfulMission::AdjustPlayerEraScorePerSpySuccessfulMission
-
-// XP2 test 0x258cb90 AdjustPlayerEraScorePerTechBoost::AdjustPlayerEraScorePerTechBoost
-
-// XP2 test 0x258d0f0 AdjustPlayerEraScorePerTradeRouteCompleted::AdjustPlayerEraScorePerTradeRouteCompleted
-
-// XP2 test 0x258d650 AdjustPlayerEraScorePerUnitPromotionEarned::AdjustPlayerEraScorePerUnitPromotionEarned

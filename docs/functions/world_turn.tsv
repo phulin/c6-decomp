@@ -8,7 +8,6 @@ rva	implementation	test	status	limits
 0x2815000	Simulation::Components::Map::GetComponentByIndex	tests/GameCore/Map/Feature/Manager.cpp feature_slot	implemented	Live entries share storage with map factories.
 0x292a3b0	Simulation::Components::EmergencyComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x292a3d0	Simulation::Components::EmergencyComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
-0x29948d0	Simulation::Components::ErasComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x29948f0	Simulation::Components::ErasComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.
 0x2a15c50	Simulation::Religion::GameReligionComponent::Edit	tests/Serialization/GameStream.cpp world_registry	implemented	Wrong local component type returns null.
 0x2a15c70	Simulation::Religion::GameReligionComponent::RegisterComponent	tests/Serialization/GameStream.cpp world_registry	implemented	Game-local index and name hash. Factory supplied.

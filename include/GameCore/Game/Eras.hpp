@@ -13,6 +13,7 @@
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include <array>
 #include <cstdint>
@@ -233,6 +234,7 @@ struct Eras {
     Simulation::Eras::EraListeners listeners{};
     [[nodiscard]] static Eras Construct(Simulation::Initialization::Initializer&, GreatPeople&,
                                             Techs&, Culture&, Simulation::Score::Eras&);
+    [[nodiscard]] static Eras& Edit();
     [[nodiscard]] static const Eras* Get(const Simulation::Components::Game&);
     [[nodiscard]] Simulation::Initialization::Initializer* EditParent();
     [[nodiscard]] const Simulation::Initialization::Initializer* GetParent() const;
@@ -354,298 +356,298 @@ public:
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2436210
-struct AdjustPlayerEraScorePerTechBoost {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436210 0x258cb90
+struct AdjustPlayerEraScorePerTechBoost : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258cb90
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436070
-struct AdjustPlayerEraScorePerCivicBoost {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436070 0x25885b0
+struct AdjustPlayerEraScorePerCivicBoost : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25885b0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436110
-struct AdjustPlayerEraScorePerCurrentTech {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436110 0x258a090
+struct AdjustPlayerEraScorePerCurrentTech : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258a090
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24360f0
-struct AdjustPlayerEraScorePerCurrentCivic {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x24360f0 0x2589b30
+struct AdjustPlayerEraScorePerCurrentCivic : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2589b30
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436050
-struct AdjustPlayerEraScorePerCityReligionConversion {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436050 0x2588050
+struct AdjustPlayerEraScorePerCityReligionConversion : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2588050
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436130
-struct AdjustPlayerEraScorePerDistrictConstructed {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436130 0x258a5f0
+struct AdjustPlayerEraScorePerDistrictConstructed : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258a5f0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24360b0
-struct AdjustPlayerEraScorePerCorpsKilled {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x24360b0 0x2589070
+struct AdjustPlayerEraScorePerCorpsKilled : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2589070
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436010
-struct AdjustPlayerEraScorePerArmyKilled {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436010 0x2587590
+struct AdjustPlayerEraScorePerArmyKilled : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2587590
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436230
-struct AdjustPlayerEraScorePerTradeRouteCompleted {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436230 0x258d0f0
+struct AdjustPlayerEraScorePerTradeRouteCompleted : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258d0f0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436090
-struct AdjustPlayerEraScorePerContinentDiscovered {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436090 0x2588b10
+struct AdjustPlayerEraScorePerContinentDiscovered : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2588b10
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436190
-struct AdjustPlayerEraScorePerNaturalWonderDiscovered {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436190 0x258b610
+struct AdjustPlayerEraScorePerNaturalWonderDiscovered : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258b610
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24361b0
-struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x24361b0 0x258bb70
+struct AdjustPlayerEraScorePerNonBarbarianUnitSeaKilled : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258bb70
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24361d0
-struct AdjustPlayerEraScorePerScienceBuildingConstructed {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x24361d0 0x258c0d0
+struct AdjustPlayerEraScorePerScienceBuildingConstructed : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258c0d0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24360d0
-struct AdjustPlayerEraScorePerCultureBuildingConstructed {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x24360d0 0x25895d0
+struct AdjustPlayerEraScorePerCultureBuildingConstructed : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25895d0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435ff0
-struct AdjustPlayerEraScorePerAerodromeBuildingConstructed {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2435ff0 0x2587030
+struct AdjustPlayerEraScorePerAerodromeBuildingConstructed : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2587030
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436170
-struct AdjustPlayerEraScorePerIndustrialBuildingConstructed {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436170 0x258b0b0
+struct AdjustPlayerEraScorePerIndustrialBuildingConstructed : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258b0b0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436030
-struct AdjustPlayerEraScorePerArtifactExtracted {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436030 0x2587af0
+struct AdjustPlayerEraScorePerArtifactExtracted : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2587af0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436150
-struct AdjustPlayerEraScorePerGreatPersonEarned {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436150 0x258ab50
+struct AdjustPlayerEraScorePerGreatPersonEarned : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258ab50
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437de0
-struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2437de0 0x25feab0
+struct AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25feab0
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436250
-struct AdjustPlayerEraScorePerUnitPromotionEarned {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x2436250 0x258d650
+struct AdjustPlayerEraScorePerUnitPromotionEarned : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258d650
-    static void Construct();
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24361f0
-struct AdjustPlayerEraScorePerSpySuccessfulMission {
-    Simulation::Eras::Int amount = 0;
-    bool Initialize(Simulation::Eras::Int amount_q8 = 0);
-    bool Apply(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
-    bool Remove(GameCore::Game::Eras&, Simulation::Eras::Int player) const;
+// Linux XP2 RVA 0x24361f0 0x258c630
+struct AdjustPlayerEraScorePerSpySuccessfulMission : PlayerEffect {
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258c630
-    static void Construct();
+private:
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects
