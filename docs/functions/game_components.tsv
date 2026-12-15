@@ -20,6 +20,9 @@ rva	implementation	test	status	limits
 0x268e9d0	Simulation::Initialization::MapInitializedSignal::Unsubscribe	tests/GameCore/Map/Instance.cpp map_signal	implemented	Nonempty handles must belong to this signal. The receiver clears the pair before releasing the link.
 0x26a8de0	Simulation::Components::GameComponents::GetComponentByName	tests/GameCore/Game/Components.cpp game_container	implemented	Pinned Civ6 executable 0x3c775e8 calls Platform::strcmp at 0x3c437a9, which jumps to libc strcmp.
 0x290d760	Simulation::Components::Context::RegisterComponents	tests/GameCore/Game/Components.cpp base	implemented	-
+0x29f52a0	GameCore::Game::IInstance::IInstance	tests/GameCore/Game/Components.cpp game_container	implemented	Constructs the core interface and the game component array.
+0x29f52d0	GameCore::Game::IInstance::~IInstance	tests/GameCore/Game/Components.cpp game_container	implemented	Reverse component release before core cleanup.
+0x29f52f0	GameCore::Game::IInstance::~IInstance	tests/GameCore/Game/Components.cpp game_container	implemented	Unreachable abstract deleting entry traps in XP2. Checked abstract type and virtual deletion, without host code comparison.
 0x29f5300	Simulation::Components::GameComponents::GameComponents	tests/GameCore/Game/Components.cpp game_container	implemented	Empty live array.
 0x29f5310	Simulation::Components::GameComponents::~GameComponents	tests/GameCore/Game/Components.cpp game_container	implemented	Releases owned components in reverse order.
 0x2a44360	Simulation::Components::Map::Map	tests/GameCore/Game/Components.cpp base, tests/Serialization/GameStream.cpp instance_lifetime	implemented	The interface exposes immutable empty geometry until the owning game binds its grid.

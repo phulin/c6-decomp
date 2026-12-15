@@ -1,18 +1,31 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/Interfaces/ICore.hpp"
+
+#include <memory>
+#include <vector>
+
+namespace Simulation::Components {
+
+struct Component;
+struct LiveEntry;
+
+struct GameComponents {
+    GameComponents();
+    ~GameComponents();
+    std::vector<LiveEntry> live;
+    void AddComponent(std::unique_ptr<Component>, const char* name);
+    [[nodiscard]] const Component* GetComponentByName(const char* name) const;
+};
+
+} // namespace Simulation::Components
 
 namespace GameCore::Game {
 
-// Native base: public CoreComponentContainer<GameCore::Game::Component::IInstance>
-class IInstance : public GameCore::Interfaces::ICore {
+class IInstance : public GameCore::Interfaces::ICore, public Simulation::Components::GameComponents {
 public:
-    // XP2 declaration 0x29f52a0
     IInstance();
-    // XP2 declaration 0x29f52d0
-    // XP2 declaration 0x29f52f0
-    virtual ~IInstance();
+    ~IInstance() override = 0;
 };
 
 } // namespace GameCore::Game

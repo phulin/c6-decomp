@@ -9,6 +9,7 @@
 #include "GameCore/Rules/Improvements/Shared/Instance.hpp"
 #include "GameCore/Rules/Units/Shared/Instance.hpp"
 #include "GameCore/Rules/Yields/Shared/Instance.hpp"
+#include "GameCore/Game/IInstance.hpp"
 
 #include <array>
 #include <cstdint>
@@ -458,19 +459,11 @@ struct CoreComponentContainer {
     }
 };
 
-struct GameComponents {
-    GameComponents();
-    ~GameComponents();
-    std::vector<LiveEntry> live;
-    void AddComponent(std::unique_ptr<Component>, const char* name);
-    [[nodiscard]] const Component* GetComponentByName(const char* name) const;
-};
-
-struct Game : GameComponents {
+struct Game : GameCore::Game::IInstance {
     // The two-argument form supports registries with externally managed gameplay.
     Game(Context&, Resolve);
     Game(Context&, Resolve, GameCore::Configuration::Game::Instance&, GameCore::Random& map_random, Initialization::Effects&);
-    virtual ~Game();
+    ~Game() override;
     Game(const Game&) = delete;
     Game& operator=(const Game&) = delete;
     Context& parent;

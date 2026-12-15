@@ -443,7 +443,20 @@ void core_lifetime() {
 }
 
 void game_container() {
+    static_assert(std::is_abstract_v<GameCore::Game::IInstance>);
     Log log;
+    {
+        Context context;
+        std::unique_ptr<GameCore::Game::IInstance> game = std::make_unique<Game>(context, Resolve{});
+        check(game->live.empty(), "game interface starts with an empty component array");
+        game->AddComponent(std::make_unique<Recorder>(log, "one"), "First");
+        game->AddComponent(std::make_unique<Recorder>(log, "two"), "Second");
+        log.clear();
+        std::unique_ptr<GameCore::Interfaces::ICore> core = std::move(game);
+        core.reset();
+        check(log == Log{"-two", "-one"}, "game interface owns components through core destruction");
+        log.clear();
+    }
     {
         GameComponents components;
         check(components.live.empty() && !components.GetComponentByName("missing"), "empty container");
