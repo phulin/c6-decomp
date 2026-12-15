@@ -26,3 +26,9 @@ supplement the required build and tests. Do not use Release,
 optimized builds or one-off compilations for tests. Keep code generation
 tools that require optimization separate from routine verification. These
 testing rules leave production build options unchanged.
+
+# Worker handoff
+
+Each worker must briefly state what they knew at the start, what they wish
+they had known, and one practical change that would have saved time. Be
+specific. Write "none" for any point that does not apply.
