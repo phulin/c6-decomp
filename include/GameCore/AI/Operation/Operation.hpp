@@ -83,7 +83,6 @@ public:
     iterator begin();
     // DWARF: GameCore::AI::Operation::Operation::iterator end();
     iterator end();
-    // XP2 declaration 0x26e6170
     void ForceTargetSwitch();
     bool IsEmergencyOperation() const;
     bool HasBackupTarget() const;

@@ -731,6 +731,10 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_CONTRACT_DECORATOR: def.Data.value.emplace<ContractData>(); break;
         case NT_OPERATION_CHANGE_TARGET: def.Data.value.emplace<OperationChangeTargetData>(); break;
         case NT_OPERATION_IS_READY: break;
+        case NT_FINDUNIT: def.Data.value.emplace<FindUnitsData>(); break;
+        case NT_MOVEUNIT: def.Data.value.emplace<MoveUnitData>(); break;
+        case NT_FIND_TARGETS: def.Data.value.emplace<FindTargetsData>(); break;
+        case NT_UPGRADE_UNITS: def.Data.value.emplace<UpgradeUnitsData>(); break;
         case NT_MAKE_FORMATION: def.Data.value.emplace<MakeFormationData>(); break;
         case NT_TURNLIMIT_DECORATOR: def.Data.value.emplace<TurnLimitData>(); break;
         case NT_RECRUIT_UNITS: def.Data.value.emplace<RecruitUnitsData>(); break;

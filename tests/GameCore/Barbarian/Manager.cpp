@@ -10,6 +10,7 @@
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Definition/EmergencyAlliance.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Unit/Promotions.hpp"
@@ -1526,8 +1527,8 @@ void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& c
     const auto remainingTree = unopposed->GetTreeManagerId();
     const auto inactiveTree = inactive->GetTreeManagerId();
     signals.player_disconnected.Emit(2);
-    check(!military.GetAllOperations().size() && trees.FindById(remainingTree)->m_markForDestroy &&
-          trees.FindById(inactiveTree)->m_markForDestroy, "owner change cleans active and inactive trees before clearing slots");
+    check(!military.GetAllOperations().size() && !trees.FindById(remainingTree) && !trees.FindById(inactiveTree) &&
+          owner.GetAiControlManager().controllers.empty(), "owner change cleans active and inactive trees and controllers");
     status = prior;
     for (int priority : {2, 3, 4}) trees.DoTurnEnd(Priority{priority});
     check(!military.GetAllOperations().size() && world.gameplay.GetSeed() == seed &&
@@ -1835,7 +1836,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
           "valid explicit barbarian job and invalid Free Cities jobs do not self-start");
 
     {
-        Test::CampAttackRules rules(true);
+        Test::CampAttackRules rules(true, true);
         Test::BehaviorTreeGame activeGame(&ai);
         bt::Factory::Edit().Initialize();
         bt::BehaviorTree::InitializeUpdateFunctions();
@@ -2096,9 +2097,79 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         check(defense.NeedsMoreMilitary() && subjects.size() == 2 && !world.gameplay.GetCallCount() &&
               world.gameplay.GetSeed() == seed, "canceling production reopens demand without duplicating defenses or drawing");
         diplomatic_operations(world, contacts, *campDef);
+
+        const auto event = [](const char* name) {
+            return GameCore::AI::AiEvent{GameCore::Definitions::GetAiEventDefinitions().FindIndex(name)};
+        };
+        const auto captured = event("AI_EVENT_UNIT_CAPTURED");
+        const auto tech = event("AI_EVENT_GAIN_TECH");
+        const auto civic = event("AI_EVENT_GAIN_CIVIC");
+        check(trees[2].EditTriggeredTrees().size() == 3 && trees[0].EditTriggeredTrees().size() == 3,
+              "both trigger lists use event indices");
+        signals.unit_event.Emit(captured, nullptr);
+        signals.unit_event.Emit(GameCore::AI::AiEvent{-1}, nullptr);
+        signals.unit_event.Emit(GameCore::AI::AiEvent{3}, nullptr);
+        check(control.controllers.empty(), "unbound and out-of-range events allocate nothing");
+        GameCore::AI::GameModifierAnalysis upgrade;
+        upgrade.Technology = GameCore::TechTypes{5};
+        upgrade.UnitList = {none, guard.GetID()};
+        guard.SetAiGoal(home);
+        signals.unit_event.Emit(tech, &upgrade);
+        upgrade.UnitList.clear();
+        auto* upgradeTree = trees[2].FindById(0x10000);
+        check(upgradeTree && upgradeTree->m_isTemporary && upgradeTree->m_requestPriority == Priority{3} &&
+              upgradeTree->GetTreeName() == "Upgrade Units" && upgradeTree->m_numNodes == 5 &&
+              upgradeTree->m_ownerName == "AI_EVENT_GAIN_TECH" && upgradeTree->GetTrigger().UnitList.size() == 2 &&
+              upgradeTree->GetTrigger().Technology == GameCore::TechTypes{5} &&
+              guard.GetAiController() == upgradeTree->GetControlId() && !guard.GetAiGoal().IsValid(),
+              "inherited tech trigger copies the analysis, skips stale IDs and assigns the surviving unit");
+        signals.unit_event.Emit(civic, nullptr);
+        auto* civicTree = trees[2].FindById(0x20001);
+        check(civicTree && civicTree->m_ownerName == "AI_EVENT_GAIN_CIVIC" && civicTree->GetTrigger().UnitList.empty(),
+              "the civic trigger creates a separate temporary upgrade tree without a payload");
+
+        auto& barbSignals = game.players[0].GetSignals();
+        barbSignals.unit_event.Emit(tech, nullptr);
+        check(controls[0].controllers.empty(), "the barbarian leader does not inherit minor upgrades");
+        auto& camps = targets[0].EditKnowledgeBase().m_barbarians;
+        auto savedCamps = std::move(camps);
+        check(!evaluate(0)[3].IsValid(), "no remembered camp available for a captured worker");
+        barbSignals.unit_event.Emit(captured, nullptr);
+        auto* escort = controllers[0].EditOperation(0x10000);
+        check(escort && escort->IsActive() && !escort->GetTargetPoint().IsValid() && escort->m_forceTargetSwitch &&
+              escort->GetOpDef().OpName == "Barbarian Builder Capture", "capture starts without a valid target");
+        auto* escortTree = trees[0].FindById(escort->GetTreeManagerId());
+        check(escortTree && escortTree->GetTreeName() == "Escort Worker To Camp" && escortTree->m_numNodes == 9 &&
+              escortTree->m_requestPriority == Priority{3}, "operation priority overrides the event priority");
+        camps = std::move(savedCamps);
+        const auto& restored = evaluate(0);
+        check(restored.size() == 7 && restored[0].IsValid(), "backup job finds a camp on the next pass");
+        const auto destination = restored[0].GetTarget();
+        escortTree->m_actionsTaken = true;
+        controls[0].DoTurnActivate(true, world.gameplay);
+        check(!escortTree->m_actionsTaken && !escort->m_forceTargetSwitch && escort->GetTargetPoint() == destination &&
+              escort->m_teams.at(0).m_opPositions[1] == destination, "activation resets the tree and accepts the backup");
+        auto& worker = raiders.grants.units.try_emplace(22, 0, 0, 22u).first->second;
+        worker.operations.location = near;
+        GameCore::AI::GameModifierAnalysis capture;
+        capture.UnitList = {worker.GetID(), none};
+        capture.Count = 9;
+        barbSignals.unit_event.Emit(captured, &capture);
+        auto* secondEscort = controllers[0].EditOperation(0x20001);
+        check(secondEscort && secondEscort->GetTargetPoint() == near && !secondEscort->m_forceTargetSwitch &&
+              secondEscort->m_teams.at(0).HasUnit(&worker) && worker.GetAiController() == secondEscort->GetTreeControlId() &&
+              trees[0].FindById(secondEscort->GetTreeManagerId())->GetTrigger().Count == 9,
+              "the first surviving target supplies its position, joins team zero and passes the analysis to its tree");
+        for (auto* operation : {escort, secondEscort}) operation->Uninitialize();
+        trees[0].DoTurnEnd(Priority{3});
+        check(!controllers[0].GetAllOperations().size() && !world.gameplay.GetCallCount(),
+              "capture cleanup retires both operations without a gameplay draw");
         relations.war_types[relations.index(1, 2)] = 0;
         city.queue.effects.districts = nullptr;
         trees[2].Uninitialize();
+        signals.unit_event.Emit(tech, nullptr);
+        check(trees[2].EditTriggeredTrees().empty() && control.controllers.empty(),
+              "uninitialization clears event registrations and controllers");
         bt::Factory::Edit().Uninitialize();
         // The builders append rows. Remove this catalog before loading the assault nodes.
         using namespace GameCore::Definition;
@@ -2211,8 +2282,17 @@ void military_lists() {
         CREATE TABLE AiOperationTypes(OperationType, Value);
         INSERT INTO AiOperationTypes(rowid, OperationType, Value) VALUES (3,'ATTACK_BARBARIANS',0),(9,'CITY_ASSAULT',1),
             (10,'OP_ESCORT',2),(11,'OP_SETTLE',3),(12,'OP_DEFENSE',4),(13,'OP_NUCLEAR',5),(14,'NAVAL_SUPERIORITY',6);
+        CREATE TABLE AiEvents(EventType);
+        INSERT INTO AiEvents VALUES ('AI_EVENT_GAIN_TECH'),('AI_EVENT_GAIN_CIVIC'),('AI_EVENT_UNIT_CAPTURED');
+        CREATE TABLE TriggeredBehaviorTrees(TriggerType,TreeName,OperationName,AIEvent,Priority);
+        INSERT INTO TriggeredBehaviorTrees VALUES
+            ('TRIGGER_TECH_UPGRADE','Upgrade Units',NULL,'AI_EVENT_GAIN_TECH',3),
+            ('TRIGGER_CIVIC_UPGRADE','Upgrade Units',NULL,'AI_EVENT_GAIN_CIVIC',3),
+            ('TRIGGER_CAPTURE_BARBARIAN','Escort Worker To Camp','Barbarian Builder Capture','AI_EVENT_UNIT_CAPTURED',2);
         CREATE TABLE AiLists(ListType,LeaderType,AgendaType,System,MinDifficulty,MaxDifficulty);
         INSERT INTO AiLists VALUES
+            ('BarbarianTriggeredTrees','TRAIT_LEADER_BARBARIAN',NULL,'TriggeredTrees',NULL,NULL),
+            ('MinorCivTriggeredTrees','MINOR_CIV_DEFAULT_TRAIT',NULL,'TriggeredTrees',NULL,NULL),
             ('FreeCitiesOperationLimits','TRAIT_LEADER_FREE_CITIES',NULL,'AiOperationTypes',NULL,NULL),
             ('BaseOperationsLimits','MINOR_CIV_DEFAULT_TRAIT',NULL,'AiOperationTypes',NULL,NULL),
             ('MinorCivUnitBuilds','MINOR_CIV_DEFAULT_TRAIT',NULL,'UnitPromotionClasses',NULL,NULL),
@@ -2222,6 +2302,8 @@ void military_lists() {
             ('Recon',NULL,'TEST','UnitPromotionClasses',NULL,NULL);
         CREATE TABLE AiFavoredItems(ListType,Item,Favored DEFAULT 1,Value,StringVal,TooltipString);
         INSERT INTO AiFavoredItems(ListType,Item,Value) VALUES
+            ('BarbarianTriggeredTrees','TRIGGER_CAPTURE_BARBARIAN',0),
+            ('MinorCivTriggeredTrees','TRIGGER_TECH_UPGRADE',0),('MinorCivTriggeredTrees','TRIGGER_CIVIC_UPGRADE',0),
             ('FreeCitiesOperationLimits','CITY_ASSAULT',10),('BaseOperationsLimits','CITY_ASSAULT',1),
             ('BaseOperationsLimits','ATTACK_BARBARIANS',1),('BaseOperationsLimits','NAVAL_SUPERIORITY',1),
             ('BaseOperationsLimits','OP_DEFENSE',1),('BaseOperationsLimits','OP_NUCLEAR',2),
@@ -2289,11 +2371,15 @@ void military_lists() {
             OngoingStrengthAdvantage, SafeRallyPoint, Condition);
         INSERT INTO AiOperationTeams VALUES ('Free Cities Raid','Free Cities Assault Force',1,-1,-40,0,0,NULL),
             ('Attack Barb Camp','Simple Early Attack Force',1,-1,0,0.5,0,NULL),
+            ('Barbarian Builder Capture','Barbarian Builder Capture',1,-1,0,0.5,0,NULL),
             ('Naval Superiority','Naval Superiority Force',1,-1,0,3,0,NULL);
         CREATE TABLE OpTeamRequirements(TeamName, AiType, MinNumber, MaxNumber, MinPercentage, MaxPercentage,
             ReconsiderWhilePreparing, AiTypeDependence);
         INSERT INTO OpTeamRequirements VALUES
             ('Free Cities Assault Force','UNITAI_COMBAT',2,6,0,1,0,NULL),
+            ('Barbarian Builder Capture','UNITAI_COMBAT',1,NULL,0,1,0,NULL),
+            ('Barbarian Builder Capture','UNITTYPE_CIVILIAN',1,1,0,1,0,NULL),
+            ('Barbarian Builder Capture','UNITTYPE_NAVAL',NULL,0,0,1,0,NULL),
             ('Naval Superiority Force','UNITTYPE_CIVILIAN_LEADER',NULL,1,0,1,0,NULL),
             ('Naval Superiority Force','UNITTYPE_MELEE',1,NULL,0,1,0,NULL),
             ('Naval Superiority Force','UNITTYPE_NAVAL',NULL,NULL,1,1,0,NULL),

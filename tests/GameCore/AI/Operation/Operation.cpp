@@ -5,7 +5,6 @@
 // XP2 test 0x214f3c0 Operation::ForceReadiness
 // XP2 test 0x215c970 Operation::toString
 // XP2 test 0x2163cf0 Operation::LogStatus
-// XP2 test 0x26e6170 Operation::ForceTargetSwitch
 // XP2 test 0x2702eb0 Operation::SetWarReady
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

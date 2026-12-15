@@ -975,7 +975,6 @@ void Operation::SetTargetAndRallyPoints(const Simulation::PlotCoord & target, co
 void Operation::UpdateEnemyInfo() {
     if (m_forceTargetSwitch && m_backupTarget.Location.IsValid()) {
         SwitchToBackupTarget();
-        m_forceTargetSwitch = false;
     }
     const auto& game = *m_player->game;
     const auto* targets = m_player->external_targets ? &m_player->GetTargets() : nullptr;
@@ -1381,18 +1380,10 @@ Operation::iterator Operation::end() {
     return m_teams.data() + m_teams.size();
 }
 
-// XP2 pending 0x26e6170
+// Linux XP2 RVA 0x26e6170
 void Operation::ForceTargetSwitch() {
-    /* XP2 assembly
-    0x26e6170: push   rax
-    0x26e6171: mov    BYTE PTR [rsp+0x7],0x1
-    0x26e6176: add    rdi,0x200
-    0x26e617d: lea    rsi,[rsp+0x7]
-    0x26e6182: call   1f1ff10 <FAutoVariable<bool, GameCore::AI::Operation::Operation>::operator=(bool&&)@plt>
-    0x26e6187: pop    rax
-    0x26e6188: ret
-    */
-    xp2::unimplemented(0x26e6170);
+    m_syncArchive.variables[7].dirty = true;
+    m_forceTargetSwitch = true;
 }
 
 // Linux XP2 RVA 0x2702c30

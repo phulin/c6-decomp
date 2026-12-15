@@ -20,7 +20,6 @@ namespace GameCore::AI::BehaviorTree {
 
 class Manager {
 public:
-    // XP2 declaration 0x2112710
     GameCore::AI::TriggeredTreeVector & EditTriggeredTrees();
     GameCore::Player::Instance * GetOwner();
     GameCore::AI::BehaviorTree::Blackboard & EditBlackboard();
@@ -58,9 +57,7 @@ public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
-    // XP2 declaration 0x26e4fc0
     void OnAiEvent(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger);
-    // XP2 declaration 0x26e5300
     void OnPlayerConnectionChange(GameCore::PlayerTypes player);
 public:
     // XP2 declaration 0x26e5350

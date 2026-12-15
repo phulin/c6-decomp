@@ -31,7 +31,7 @@ struct CampAttackRules {
             throw std::runtime_error("camp attack fixture SQL failed");
     }
 
-    explicit CampAttackRules(bool naval = false) {
+    explicit CampAttackRules(bool naval = false, bool events = false) {
         using namespace GameCore::Definition;
         sqlite3* raw{};
         const int result = sqlite3_open(":memory:", &raw);
@@ -208,6 +208,76 @@ struct CampAttackRules {
                 (2, 12, 'Naval Superiority Tree', NULL, '0', NULL),
                 (3, 12, 'Naval Superiority Tree', NULL, '0', NULL),
                 (0, 13, 'Naval Superiority Tree', NULL, 'No Value', NULL);
+        )");
+        if (events) execute(R"(
+            INSERT INTO BehaviorTrees VALUES ('Upgrade Units'), ('Escort Worker To Camp');
+            INSERT INTO NodeDefinitions(NodeType, NodeId, ShapeId) VALUES
+                ('Find Available Unit', 5, 2),
+                ('Find Unit Targets', 41, 2),
+                ('Make Formation', 32, 1),
+                ('Move Unit', 13, 1),
+                ('Upgrade Units', 42, 1);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Find Available Unit', 0, 'UnitTypesList'),
+                ('Find Available Unit', 1, 'Map Point'),
+                ('Find Available Unit', 2, 'ID List'),
+                ('Find Available Unit', 3, 'bool'),
+                ('Find Available Unit', 4, 'string'),
+                ('Move Unit', 0, 'ID List'),
+                ('Move Unit', 1, 'Map Point'),
+                ('Move Unit', 2, 'bool'),
+                ('Move Unit', 3, 'bool'),
+                ('Move Unit', 4, 'int'),
+                ('Make Formation', 0, 'bool'),
+                ('Make Formation', 1, 'string'),
+                ('Make Formation', 2, 'string'),
+                ('Make Formation', 3, 'string'),
+                ('Make Formation', 4, 'string'),
+                ('Find Unit Targets', 0, 'bool'),
+                ('Find Unit Targets', 1, 'DistrictList'),
+                ('Find Unit Targets', 2, 'BuildingTypesList'),
+                ('Find Unit Targets', 3, 'int'),
+                ('Upgrade Units', 0, 'bool');
+            INSERT INTO BehaviorTreeNodes VALUES
+                ('Escort Worker To Camp', 0, 9, 'Sequence'),
+                ('Escort Worker To Camp', 1, 0, 'Make Formation'),
+                ('Escort Worker To Camp', 2, 0, 'Operation Change Target'),
+                ('Escort Worker To Camp', 3, 7, 'Concurrent'),
+                ('Escort Worker To Camp', 4, 0, 'Operation Is Ready'),
+                ('Escort Worker To Camp', 5, 0, 'Operation Defend Units'),
+                ('Escort Worker To Camp', 6, 0, 'Operation Move'),
+                ('Escort Worker To Camp', 7, 0, 'Make Formation'),
+                ('Escort Worker To Camp', 8, 0, 'Operation Move'),
+                ('Upgrade Units', 0, 5, 'Concurrent'),
+                ('Upgrade Units', 1, 0, 'Find Available Unit'),
+                ('Upgrade Units', 2, 0, 'Find Unit Targets'),
+                ('Upgrade Units', 3, 0, 'Upgrade Units'),
+                ('Upgrade Units', 4, 0, 'Move Unit');
+            INSERT INTO TreeData VALUES
+                (1, 1, 'Escort Worker To Camp', NULL, 'UNITTYPE_LAND_COMBAT', NULL),
+                (2, 1, 'Escort Worker To Camp', NULL, 'UNITTYPE_CIVILIAN', NULL),
+                (3, 1, 'Escort Worker To Camp', NULL, NULL, NULL),
+                (4, 1, 'Escort Worker To Camp', NULL, NULL, NULL),
+                (0, 2, 'Escort Worker To Camp', NULL, '0', NULL),
+                (1, 2, 'Escort Worker To Camp', NULL, '-1', NULL),
+                (0, 6, 'Escort Worker To Camp', NULL, '1', NULL),
+                (1, 6, 'Escort Worker To Camp', NULL, '1', NULL),
+                (2, 6, 'Escort Worker To Camp', NULL, '1', NULL),
+                (3, 6, 'Escort Worker To Camp', NULL, '2', NULL),
+                (0, 7, 'Escort Worker To Camp', NULL, '1', NULL),
+                (1, 7, 'Escort Worker To Camp', NULL, NULL, NULL),
+                (2, 7, 'Escort Worker To Camp', NULL, 'UNITTYPE_CIVILIAN', NULL),
+                (3, 7, 'Escort Worker To Camp', NULL, NULL, NULL),
+                (4, 7, 'Escort Worker To Camp', NULL, NULL, NULL),
+                (0, 8, 'Escort Worker To Camp', NULL, '1', NULL),
+                (1, 8, 'Escort Worker To Camp', NULL, '0', NULL),
+                (2, 8, 'Escort Worker To Camp', NULL, '1', NULL),
+                (0, 1, 'Upgrade Units', NULL, NULL, NULL),
+                (2, 1, 'Upgrade Units', 'Upgrades', NULL, NULL),
+                (3, 1, 'Upgrade Units', NULL, '1', NULL),
+                (4, 1, 'Upgrade Units', NULL, NULL, NULL),
+                (0, 2, 'Upgrade Units', NULL, '1', NULL),
+                (3, 4, 'Upgrade Units', NULL, '0', NULL);
         )");
         context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         DefinitionCollectionBuilder builder(context.GetGameplayDatabase());

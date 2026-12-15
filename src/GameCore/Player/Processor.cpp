@@ -1,5 +1,8 @@
 #include <exception>
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
+#include "GameCore/Definition/TriggeredBehaviorTree.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/SavingType.hpp"
 #include "GameCore/Definition/Strategy.hpp"
@@ -5132,6 +5135,32 @@ void GlobalAi::Initialize() {
                     support.TestFunctionHash = handler->GetWinnowFunctionHash();
                 }, {});
 
+            const auto& events = Definitions::GetAiEventDefinitions();
+            const auto& triggers = Definitions::GetTriggeredBehaviorTreeDefinitions();
+            m_triggeredBehaviorTreesQuery.Initialize("TriggeredBehaviorTrees", "TriggerType", "TriggeredTrees",
+                TriggeredTreeInfo{},
+                // Linux XP2 RVA 0x20fd160
+                [&events] { return events.GetCount(); },
+                // Linux XP2 RVA 0x20fd260
+                [&triggers](int row) { return triggers.AtRow(row)->GetEventReference()->GetCollectionIndex(); },
+                [](Lists::Handler<TriggeredTreeInfo>::LIST&) {},
+                // Linux XP2 RVA 0x20fd420
+                [&triggers](Database::IDatabaseQuery1* query, TriggeredTreeInfo& info, bool remove) {
+                    if (remove) {
+                        info.TreeName.clear();
+                        info.OpName.clear();
+                    } else if (info.TreeName.empty() && info.OpName.empty()) {
+                        const auto* row = triggers.AtRow(Lists::Handler<TriggeredTreeInfo>::GetIndexRow(query));
+                        const auto* tree = row->GetTreeName();
+                        const auto* operation = row->GetOperationName();
+                        info.TreeName = tree ? tree : "";
+                        info.OpName = operation ? operation : "";
+                        info.Priority = row->GetPriority();
+                    }
+                },
+                // Linux XP2 RVA 0x20fd580
+                [](Player::Instance& player) -> auto& { return player.GetBehaviorTreeManager().EditTriggeredTrees(); });
+
             const auto& moves = Definitions::GetAllowedMoveDefinitions();
             auto initialize = [&](Lists::Handler<int>& handler, const char* system) {
                 handler.Initialize("AllowedMoves", "AllowedMoveType", system, -1,
@@ -5175,6 +5204,7 @@ void GlobalAi::Initialize() {
         m_unitEfficiencies.Uninitialize();
         m_boostSupport.Uninitialize();
         m_techBoostSupportQuery = {};
+        m_triggeredBehaviorTreesQuery = {};
         m_victorySupport.Uninitialize();
         m_operationsSupport.Uninitialize();
         m_diplomaticSupport.Uninitialize();

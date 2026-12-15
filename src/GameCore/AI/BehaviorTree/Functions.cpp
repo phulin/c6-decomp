@@ -479,6 +479,10 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_TURNLIMIT_DECORATOR, "Turn Limiter");
     bind(NT_OPERATION_CITY_ATTACK, "Operation Attack City");
     bind(NT_MAKE_FORMATION, "Make Formation");
+    bind(NT_FINDUNIT, "Find Available Unit");
+    bind(NT_MOVEUNIT, "Move Unit");
+    bind(NT_FIND_TARGETS, "Find Unit Targets");
+    bind(NT_UPGRADE_UNITS, "Upgrade Units");
     bind(NT_OPERATION_PILLAGE, "Operation Pillage");
     bind(NT_OPERATION_SIEGE_CITY, "Operation Siege City");
     bind(NT_NAVAL_CHOOSE_TARGET, "Naval Choose Target");
