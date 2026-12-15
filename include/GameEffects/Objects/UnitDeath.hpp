@@ -22,6 +22,7 @@ struct UnitDeathInterface : ObjectInterface {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x2373470
 struct UnitDeath final : ModifierObject, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::UnitDeathInterface, Simulation::Modifiers::Events::RandomInterface {
     UnitDeath(Simulation::Modifiers::Events::Objects& objects, const GameCore::Combat::Results* results, Simulation::Modifiers::Id unique_id);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -52,8 +53,6 @@ private:
     std::array<Simulation::Modifiers::Id, 3> rolls{100, 100, 100};
 
 public:
-    // XP2 declaration 0x2373470
-    void Destruct();
     // XP2 declaration 0x23734b0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

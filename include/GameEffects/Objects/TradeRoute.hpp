@@ -20,6 +20,7 @@ struct TradeRouteInterface : ObjectInterface {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23f0150
 struct TradeRoute final : ModifierObject, Simulation::Modifiers::Events::TradeRouteInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface {
     TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes, const GameCore::Trade::Route& route);
     TradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes,
@@ -43,8 +44,6 @@ private:
     Simulation::Trade::CityID origin, destination;
 
 public:
-    // XP2 declaration 0x23f0150
-    void Destruct();
     // XP2 declaration 0x23f0190
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

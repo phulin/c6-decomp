@@ -97,6 +97,7 @@ struct ImprovementInterface : ObjectInterface {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23ed590
 struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface {
     bool IsTemporary() const;
     Simulation::Modifiers::Id GetPlayerSubType() const;
@@ -119,8 +120,6 @@ struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterfa
     Simulation::Modifiers::Events::Hash hash;
 
 public:
-    // XP2 declaration 0x23ed590
-    void Destruct();
     // XP2 declaration 0x23ed5f0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;
@@ -134,6 +133,7 @@ public:
     std::string ToString() const;
 };
 
+// Linux XP2 RVA 0x23f0cc0
 struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::PlotInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
@@ -164,8 +164,6 @@ struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface
     Simulation::Modifiers::Events::Hash hash;
 
 public:
-    // XP2 declaration 0x23f0cc0
-    void Destruct();
     // XP2 declaration 0x23f0d30
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;
@@ -189,6 +187,7 @@ using CityInterface = GameEffects::ICityInterface;
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23e8ea0
 struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
         Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
@@ -220,8 +219,6 @@ struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     Simulation::Modifiers::Events::Hash hash;
 
 public:
-    // XP2 declaration 0x23e8ea0
-    void Destruct();
     // XP2 declaration 0x23e8f50
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;
@@ -283,6 +280,7 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
+// Linux XP2 RVA 0x23e86b0
 struct Belief final : ModifierObject, Simulation::Modifiers::Events::BeliefInterface, Simulation::Modifiers::Events::ReligionInterface, Simulation::Modifiers::Events::GameInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     bool IsTemporary() const;
@@ -298,8 +296,6 @@ struct Belief final : ModifierObject, Simulation::Modifiers::Events::BeliefInter
     Simulation::Modifiers::Events::Objects& objects;
 
 public:
-    // XP2 declaration 0x23e86b0
-    void Destruct();
     // XP2 declaration 0x23e86f0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;
@@ -313,6 +309,7 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
+// Linux XP2 RVA 0x23ec980
 struct Improvement final : ModifierObject, Simulation::Modifiers::Events::ImprovementInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface,
         Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::CityInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
@@ -340,8 +337,6 @@ struct Improvement final : ModifierObject, Simulation::Modifiers::Events::Improv
     Simulation::Modifiers::Events::Objects& objects;
 
 public:
-    // XP2 declaration 0x23ec980
-    void Destruct();
     // XP2 declaration 0x23ec9c0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;
@@ -355,6 +350,7 @@ public:
     bool operator<(const GameEffects::IModifierObject & rhs) const;
 };
 
+// Linux XP2 RVA 0x23ef800
 struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::TeamInterface, Simulation::Modifiers::Events::PlayerInterface {
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     Team(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id team);
@@ -373,8 +369,6 @@ struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     Simulation::Modifiers::Events::Objects& objects;
 
 public:
-    // XP2 declaration 0x23ef800
-    void Destruct();
     // XP2 declaration 0x23ef840
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

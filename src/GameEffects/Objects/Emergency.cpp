@@ -78,19 +78,6 @@ Simulation::Modifiers::Events::ObjectInterface* Emergency::QueryInterface(const 
     return nullptr;
 }
 
-// XP2 pending 0x23eac60
-void Emergency::Destruct() {
-    /* XP2 assembly
-    0x23eac60: push   rbx
-    0x23eac61: mov    rbx,rdi
-    0x23eac64: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23eac69: mov    rdi,rbx
-    0x23eac6c: pop    rbx
-    0x23eac6d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23eac60);
-}
-
 // XP2 pending 0x23eaca0
 std::string Emergency::GetTypeName() const {
     /* XP2 assembly

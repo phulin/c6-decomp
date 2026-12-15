@@ -8,6 +8,7 @@
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23e9a00
 struct Congress final : ModifierObject, Simulation::Modifiers::Events::GameInterface {
     explicit Congress(Simulation::Modifiers::Events::Objects& objects);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -20,8 +21,6 @@ private:
     Simulation::Modifiers::Events::Objects& objects;
 
 public:
-    // XP2 declaration 0x23e9a00
-    void Destruct();
     // XP2 declaration 0x23e9a40
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

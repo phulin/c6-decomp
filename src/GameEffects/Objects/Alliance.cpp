@@ -41,19 +41,6 @@ Simulation::Modifiers::Events::ObjectInterface* Alliance::QueryInterface(const S
     return nullptr;
 }
 
-// XP2 pending 0x23e7f00
-void Alliance::Destruct() {
-    /* XP2 assembly
-    0x23e7f00: push   rbx
-    0x23e7f01: mov    rbx,rdi
-    0x23e7f04: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23e7f09: mov    rdi,rbx
-    0x23e7f0c: pop    rbx
-    0x23e7f0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23e7f00);
-}
-
 // XP2 pending 0x23e7f40
 std::string Alliance::GetTypeName() const {
     /* XP2 assembly

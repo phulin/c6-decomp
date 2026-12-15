@@ -46,19 +46,6 @@ Simulation::Modifiers::Events::ObjectInterface* Game::QueryInterface(const Simul
 // Linux XP2 RVA 0x23eb6a0
 Simulation::Modifiers::Object Game::GetPrimaryObject() { return Simulation::Modifiers::Events::MakeGameObject(objects, 0, 0); }
 
-// XP2 pending 0x23eb660
-void Game::Destruct() {
-    /* XP2 assembly
-    0x23eb660: push   rbx
-    0x23eb661: mov    rbx,rdi
-    0x23eb664: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23eb669: mov    rdi,rbx
-    0x23eb66c: pop    rbx
-    0x23eb66d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23eb660);
-}
-
 // XP2 pending 0x23eb6c0
 std::string Game::GetTypeName() const {
     /* XP2 assembly

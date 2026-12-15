@@ -107,13 +107,14 @@ struct ModifierObject : Simulation::Requirements::ModifierObject {
     bool temporary = false;
     Simulation::Requirements::Signal<const Simulation::Modifiers::Object&>& GetOnDestroyed();
 private:
-    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&> destroyed_;
     using LookupKey = std::tuple<int, unsigned int, std::string>;
     using CacheKey = std::pair<Simulation::Modifiers::Id, std::string>;
-    std::map<CacheKey, std::weak_ptr<GameEffects::IRequirement>> leaves_;
-    std::map<CacheKey, std::weak_ptr<GameEffects::RequirementSets::SimpleRequirementSet>> sets_;
+    // Reverse destruction releases signal subscribers before cached requirements and IDs.
     std::vector<Simulation::Modifiers::Id> owned_;
     std::vector<std::pair<std::string, Simulation::Modifiers::Id>> affected_;
+    std::map<CacheKey, std::weak_ptr<GameEffects::IRequirement>> leaves_;
+    std::map<CacheKey, std::weak_ptr<GameEffects::RequirementSets::SimpleRequirementSet>> sets_;
+    Simulation::Requirements::Signal<const Simulation::Modifiers::Object&> destroyed_;
 
 public:
     class LookupKeyHasher;

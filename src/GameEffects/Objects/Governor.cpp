@@ -299,19 +299,6 @@ void GovernorEffects::Clear() {
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23ebc00
-void Governor::Destruct() {
-    /* XP2 assembly
-    0x23ebc00: push   rbx
-    0x23ebc01: mov    rbx,rdi
-    0x23ebc04: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23ebc09: mov    rdi,rbx
-    0x23ebc0c: pop    rbx
-    0x23ebc0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23ebc00);
-}
-
 // XP2 pending 0x23ebc40
 std::string Governor::GetTypeName() const {
     /* XP2 assembly

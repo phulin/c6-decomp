@@ -65,19 +65,6 @@ Simulation::Modifiers::Events::ObjectInterface* PotentialTradeRoute::QueryInterf
     return nullptr;
 }
 
-// XP2 pending 0x23ee720
-void PotentialTradeRoute::Destruct() {
-    /* XP2 assembly
-    0x23ee720: push   rbx
-    0x23ee721: mov    rbx,rdi
-    0x23ee724: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23ee729: mov    rdi,rbx
-    0x23ee72c: pop    rbx
-    0x23ee72d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23ee720);
-}
-
 // XP2 pending 0x23ee760
 std::string PotentialTradeRoute::GetTypeName() const {
     /* XP2 assembly

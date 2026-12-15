@@ -8,6 +8,7 @@
 namespace Simulation::Modifiers::Events { struct ObjectStream; }
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23724a0
 struct ArtifactExtraction final : ModifierObject, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::RandomInterface {
     ArtifactExtraction(Simulation::Modifiers::Events::Objects& objects, Simulation::PlotCoord location, Simulation::Modifiers::Id turn);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -29,8 +30,6 @@ private:
     Simulation::Modifiers::Id turn, roll;
 
 public:
-    // XP2 declaration 0x23724a0
-    void Destruct();
     // XP2 declaration 0x23724e0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

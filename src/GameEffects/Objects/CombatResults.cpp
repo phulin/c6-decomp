@@ -87,19 +87,6 @@ void BindCombatResults(Objects& objects, Requirements::CombatConditions& conditi
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x2372c40
-void CombatResults::Destruct() {
-    /* XP2 assembly
-    0x2372c40: push   rbx
-    0x2372c41: mov    rbx,rdi
-    0x2372c44: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x2372c49: mov    rdi,rbx
-    0x2372c4c: pop    rbx
-    0x2372c4d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2372c40);
-}
-
 // XP2 pending 0x2372c80
 std::string CombatResults::GetTypeName() const {
     /* XP2 assembly

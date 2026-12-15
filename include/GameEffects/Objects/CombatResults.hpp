@@ -19,6 +19,7 @@ struct CombatResultsInterface : ObjectInterface {
 namespace GameEffects::Objects {
 
 // The caller keeps the combat record alive for the lifetime of the temporary object.
+// Linux XP2 RVA 0x2372c40
 struct CombatResults final : ModifierObject, Simulation::Modifiers::Events::CombatResultsInterface, Simulation::Modifiers::Events::PlotInterface, Simulation::Modifiers::Events::RandomInterface {
     CombatResults(Simulation::Modifiers::Events::Objects& objects, const GameCore::Combat::Results* results);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -38,8 +39,6 @@ private:
     std::array<Simulation::Modifiers::Id, 3> rolls;
 
 public:
-    // XP2 declaration 0x2372c40
-    void Destruct();
     // XP2 declaration 0x2372c80
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

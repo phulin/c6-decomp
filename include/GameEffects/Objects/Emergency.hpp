@@ -18,6 +18,7 @@ struct EmergencyInterface : ObjectInterface {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23eac60
 struct Emergency final : ModifierObject, Simulation::Modifiers::Events::EmergencyInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface, Simulation::Modifiers::Events::CityInterface {
     Emergency(Simulation::Modifiers::Events::Objects& objects, const Simulation::Congress::EmergencyStore& store,
                     GameCore::City::CManager cities, Simulation::Congress::EmergencyStore::Key key);
@@ -41,8 +42,6 @@ private:
     Simulation::Congress::EmergencyStore::Key key;
 
 public:
-    // XP2 declaration 0x23eac60
-    void Destruct();
     // XP2 declaration 0x23eaca0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

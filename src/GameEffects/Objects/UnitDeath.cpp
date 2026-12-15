@@ -134,19 +134,6 @@ Object MakeObject(Objects& objects, const GameCore::Combat::Results* results, Id
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x2373470
-void UnitDeath::Destruct() {
-    /* XP2 assembly
-    0x2373470: push   rbx
-    0x2373471: mov    rbx,rdi
-    0x2373474: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x2373479: mov    rdi,rbx
-    0x237347c: pop    rbx
-    0x237347d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2373470);
-}
-
 // XP2 pending 0x23734b0
 std::string UnitDeath::GetTypeName() const {
     /* XP2 assembly

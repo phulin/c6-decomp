@@ -39,7 +39,6 @@ int main() {
     check(!object.Equal(team) && object.Less(team) == (team.GetTypeId() < object.GetTypeId()), "other type");
 }
 
-// XP2 test 0x23724a0 ArtifactExtraction::~ArtifactExtraction
 // XP2 test 0x23724e0 ArtifactExtraction::GetTypeName
 // XP2 test 0x2372520 ArtifactExtraction::GetName
 // XP2 test 0x2372650 ArtifactExtraction::ToString

@@ -17,6 +17,7 @@ struct AllianceInterface : ObjectInterface {
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23e7f00
 struct Alliance final : ModifierObject, Simulation::Modifiers::Events::AllianceInterface, Simulation::Modifiers::Events::GameInterface {
     Alliance(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Collections::AllianceReference key);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -31,8 +32,6 @@ private:
     Simulation::Modifiers::Collections::AllianceReference key;
 
 public:
-    // XP2 declaration 0x23e7f00
-    void Destruct();
     // XP2 declaration 0x23e7f40
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

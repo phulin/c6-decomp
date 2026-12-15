@@ -26,7 +26,6 @@ int main() {
           !object.QueryInterface(object.GetTypeId(), true) && reports == 1, "optional diagnostic");
 }
 
-// XP2 test 0x23eb660 Game::~Game
 // XP2 test 0x23eb6c0 Game::GetTypeName
 // XP2 test 0x23eb700 Game::GetName
 // XP2 test 0x23eb7d0 Game::ToString

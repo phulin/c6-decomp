@@ -9,6 +9,7 @@
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23eb660
 struct Game final : ModifierObject, Simulation::Modifiers::Events::GameInterface {
     Game(Simulation::Modifiers::Events::Objects& objects, Simulation::Modifiers::Id subtype, Simulation::Modifiers::Id value);
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
@@ -25,8 +26,6 @@ private:
     Simulation::Modifiers::Id subtype, value;
 
 public:
-    // XP2 declaration 0x23eb660
-    void Destruct();
     // XP2 declaration 0x23eb6c0
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

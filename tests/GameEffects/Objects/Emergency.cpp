@@ -58,7 +58,6 @@ int main() {
           !object.QueryInterface(object.GetTypeId(), true) && reports == 1, "optional diagnostic");
 }
 
-// XP2 test 0x23eac60 Emergency::~Emergency
 // XP2 test 0x23eaca0 Emergency::GetTypeName
 // XP2 test 0x23eace0 Emergency::GetName
 // XP2 test 0x23eafa0 Emergency::ToString

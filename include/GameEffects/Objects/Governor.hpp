@@ -9,6 +9,7 @@
 namespace GameEffects::Objects {
 
 // Governor and city IDs each have a fixed component type at this boundary.
+// Linux XP2 RVA 0x23ebc00
 class Governor final : public ModifierObject, public IGovernorInterface,
         public GameEffects::ICityInterface, public Simulation::Modifiers::Events::GameInterface,
         public Simulation::Modifiers::Events::PlayerInterface, public Simulation::Modifiers::Events::TeamInterface,
@@ -47,8 +48,6 @@ private:
     Simulation::Governors::Int subtype_, subvalue_;
 
 public:
-    // XP2 declaration 0x23ebc00
-    void Destruct();
     // XP2 declaration 0x23ebc40
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

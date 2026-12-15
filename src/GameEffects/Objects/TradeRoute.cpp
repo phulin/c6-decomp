@@ -68,19 +68,6 @@ Simulation::Modifiers::Events::ObjectInterface* TradeRoute::QueryInterface(const
     return nullptr;
 }
 
-// XP2 pending 0x23f0150
-void TradeRoute::Destruct() {
-    /* XP2 assembly
-    0x23f0150: push   rbx
-    0x23f0151: mov    rbx,rdi
-    0x23f0154: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23f0159: mov    rdi,rbx
-    0x23f015c: pop    rbx
-    0x23f015d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23f0150);
-}
-
 // XP2 pending 0x23f0190
 std::string TradeRoute::GetTypeName() const {
     /* XP2 assembly

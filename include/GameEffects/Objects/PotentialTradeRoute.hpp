@@ -9,6 +9,7 @@
 
 namespace GameEffects::Objects {
 
+// Linux XP2 RVA 0x23ee720
 struct PotentialTradeRoute final : ModifierObject, Simulation::Modifiers::Events::TradeRouteInterface, Simulation::Modifiers::Events::GameInterface, Simulation::Modifiers::Events::PlayerInterface {
     PotentialTradeRoute(Simulation::Modifiers::Events::Objects& objects, GameCore::Trade::Manager& routes,
                      Simulation::Trade::CityID origin, Simulation::Trade::CityID destination);
@@ -31,8 +32,6 @@ private:
     Simulation::Trade::CityID origin, destination;
 
 public:
-    // XP2 declaration 0x23ee720
-    void Destruct();
     // XP2 declaration 0x23ee760
     // DWARF: virtual std::__1::string GetTypeName() const;
     std::string GetTypeName() const;

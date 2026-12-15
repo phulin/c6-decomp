@@ -140,6 +140,35 @@ void player_owners() {
           !o.MakeObject(static_cast<const ev::Player*>(nullptr)), "invalid player");
 }
 
+void object_lifetimes() {
+    OwnerFixture f;
+    int notifications = 0;
+    auto bind = [&](GameEffects::Objects::ModifierObject& object) {
+        object.MarkAsOwner(11);
+        object.MarkAsAffected("EFFECT", 12);
+        auto token = std::make_shared<int>(0);
+        object.GetOnDestroyed().Subscribe([token, &notifications](const auto&) { ++notifications; });
+        return std::weak_ptr(token);
+    };
+    auto city = std::make_unique<GameEffects::Objects::City>(f.objects, &f.city, 0, 0);
+    const auto city_token = bind(*city);
+    std::unique_ptr<GameEffects::IModifierObject> base = std::move(city);
+    check(!city_token.expired(), "city wrapper holds its subscription");
+    base.reset();
+    check(city_token.expired() && !notifications && f.objects.MakeObject(&f.city),
+          "virtual delete releases subscribers without emitting or deleting the city");
+
+    auto unit = std::make_shared<GameEffects::Objects::Unit>(f.objects, &f.unit, 0, 0);
+    const auto unit_token = bind(*unit);
+    std::shared_ptr<GameEffects::IModifierObject> last = unit;
+    std::weak_ptr<GameEffects::IModifierObject> weak = unit;
+    unit.reset();
+    check(!unit_token.expired() && !weak.expired(), "shared interface retains wrapper");
+    last.reset();
+    check(unit_token.expired() && weak.expired() && !notifications && f.objects.MakeObject(&f.unit),
+          "last strong owner destroys the wrapper before control block release");
+}
+
 void component_owners() {
     OwnerFixture f;
     auto& o = f.objects;
@@ -513,6 +542,7 @@ int main() {
     city_level();
     promotion_requirement();
     player_owners();
+    object_lifetimes();
     component_owners();
     player_improvement();
     other_owners();
@@ -523,13 +553,11 @@ int main() {
 // XP2 test 0x23de0a0 ImprovementReference::operator
 // XP2 test 0x242fe30 ImprovementReference::ImprovementReference
 
-// XP2 test 0x23e86b0 Belief::~Belief
 // XP2 test 0x23e86f0 Belief::GetTypeName
 // XP2 test 0x23e8730 Belief::GetName
 // XP2 test 0x23e88a0 Belief::ToString
 // XP2 test 0x23e8a40 Belief::operator
 
-// XP2 test 0x23e8ea0 City::~City
 // XP2 test 0x23e8f50 City::GetTypeName
 // XP2 test 0x23e8f90 City::GetName
 // XP2 test 0x23e9140 City::ToString
@@ -540,25 +568,21 @@ int main() {
 // XP2 test 0x23ea250 District::ToString
 // XP2 test 0x23ea460 District::operator
 
-// XP2 test 0x23ec980 Improvement::~Improvement
 // XP2 test 0x23ec9c0 Improvement::GetTypeName
 // XP2 test 0x23eca00 Improvement::GetName
 // XP2 test 0x23ecc60 Improvement::ToString
 // XP2 test 0x23ece00 Improvement::operator
 
-// XP2 test 0x23ed590 Player::~Player
 // XP2 test 0x23ed5f0 Player::GetTypeName
 // XP2 test 0x23ed630 Player::GetName
 // XP2 test 0x23ed780 Player::operator
 // XP2 test 0x23ed8c0 Player::ToString
 
-// XP2 test 0x23ef800 Team::~Team
 // XP2 test 0x23ef840 Team::GetTypeName
 // XP2 test 0x23ef880 Team::GetName
 // XP2 test 0x23efa00 Team::operator
 // XP2 test 0x23efaf0 Team::ToString
 
-// XP2 test 0x23f0cc0 Unit::~Unit
 // XP2 test 0x23f0d30 Unit::GetTypeName
 // XP2 test 0x23f0d70 Unit::GetName
 // XP2 test 0x23f0f20 Unit::ToString

@@ -31,19 +31,6 @@ Simulation::Modifiers::Events::ObjectInterface* Congress::QueryInterface(const S
     return nullptr;
 }
 
-// XP2 pending 0x23e9a00
-void Congress::Destruct() {
-    /* XP2 assembly
-    0x23e9a00: push   rbx
-    0x23e9a01: mov    rbx,rdi
-    0x23e9a04: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23e9a09: mov    rdi,rbx
-    0x23e9a0c: pop    rbx
-    0x23e9a0d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23e9a00);
-}
-
 // XP2 pending 0x23e9a40
 std::string Congress::GetTypeName() const {
     /* XP2 assembly

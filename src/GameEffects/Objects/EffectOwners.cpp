@@ -983,19 +983,6 @@ void ImprovementReference::Construct(const GameEffects::ImprovementReference &) 
 
 namespace GameEffects::Objects {
 
-// XP2 pending 0x23e86b0
-void Belief::Destruct() {
-    /* XP2 assembly
-    0x23e86b0: push   rbx
-    0x23e86b1: mov    rbx,rdi
-    0x23e86b4: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23e86b9: mov    rdi,rbx
-    0x23e86bc: pop    rbx
-    0x23e86bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23e86b0);
-}
-
 // XP2 pending 0x23e86f0
 std::string Belief::GetTypeName() const {
     /* XP2 assembly
@@ -1219,19 +1206,6 @@ bool Belief::operator<(const GameEffects::IModifierObject & rhs) const {
     0x23e8af0: ret
     */
     ::xp2::unimplemented(0x23e8a40);
-}
-
-// XP2 pending 0x23e8ea0
-void City::Destruct() {
-    /* XP2 assembly
-    0x23e8ea0: push   rbx
-    0x23e8ea1: mov    rbx,rdi
-    0x23e8ea4: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23e8ea9: mov    rdi,rbx
-    0x23e8eac: pop    rbx
-    0x23e8ead: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23e8ea0);
 }
 
 // XP2 pending 0x23e8f50
@@ -1746,19 +1720,6 @@ bool District::operator<(const GameEffects::IModifierObject & rhs) const {
     ::xp2::unimplemented(0x23ea460);
 }
 
-// XP2 pending 0x23ec980
-void Improvement::Destruct() {
-    /* XP2 assembly
-    0x23ec980: push   rbx
-    0x23ec981: mov    rbx,rdi
-    0x23ec984: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23ec989: mov    rdi,rbx
-    0x23ec98c: pop    rbx
-    0x23ec98d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23ec980);
-}
-
 // XP2 pending 0x23ec9c0
 std::string Improvement::GetTypeName() const {
     /* XP2 assembly
@@ -1967,19 +1928,6 @@ bool Improvement::operator<(const GameEffects::IModifierObject & rhs) const {
     0x23ece84: jmp    1f0cb20 <Types::operator<(Types::guid_t, Types::guid_t)@plt>
     */
     ::xp2::unimplemented(0x23ece00);
-}
-
-// XP2 pending 0x23ed590
-void Player::Destruct() {
-    /* XP2 assembly
-    0x23ed590: push   rbx
-    0x23ed591: mov    rbx,rdi
-    0x23ed594: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23ed599: mov    rdi,rbx
-    0x23ed59c: pop    rbx
-    0x23ed59d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23ed590);
 }
 
 // XP2 pending 0x23ed5f0
@@ -2197,19 +2145,6 @@ std::string Player::ToString() const {
     ::xp2::unimplemented(0x23ed8c0);
 }
 
-// XP2 pending 0x23ef800
-void Team::Destruct() {
-    /* XP2 assembly
-    0x23ef800: push   rbx
-    0x23ef801: mov    rbx,rdi
-    0x23ef804: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23ef809: mov    rdi,rbx
-    0x23ef80c: pop    rbx
-    0x23ef80d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23ef800);
-}
-
 // XP2 pending 0x23ef840
 std::string Team::GetTypeName() const {
     /* XP2 assembly
@@ -2415,19 +2350,6 @@ std::string Team::ToString() const {
     0x23efc32: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x23efaf0);
-}
-
-// XP2 pending 0x23f0cc0
-void Unit::Destruct() {
-    /* XP2 assembly
-    0x23f0cc0: push   rbx
-    0x23f0cc1: mov    rbx,rdi
-    0x23f0cc4: call   1e7cec0 <GameEffects::Objects::ModifierObject::~ModifierObject()@plt>
-    0x23f0cc9: mov    rdi,rbx
-    0x23f0ccc: pop    rbx
-    0x23f0ccd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x23f0cc0);
 }
 
 // XP2 pending 0x23f0d30
