@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 
 
@@ -38,14 +39,29 @@ def checkout_context():
     return None, None, None
 
 
-def compilations(lines, since):
+def compilation_records(lines, since):
     for line in lines:
         fields = line.rstrip("\n").split("\t")
         if len(fields) != 5 or not fields[3].endswith(".o"):
             continue
         start, end, mtime, obj, _ = fields
         if int(mtime) >= since * 1_000_000_000:
-            yield int(end) - int(start), obj
+            yield int(end) - int(start), obj, int(mtime)
+
+
+def compilations(lines, since):
+    for duration_ms, obj, _ in compilation_records(lines, since):
+        yield duration_ms, obj
+
+
+def last_compile_windows(lines, since):
+    """Return approximate windows for each object's latest selected compile."""
+    latest = {}
+    for duration_ms, obj, mtime_ns in compilation_records(lines, since):
+        if obj not in latest or mtime_ns >= latest[obj][0]:
+            latest[obj] = (mtime_ns,
+                           (mtime_ns - duration_ms * 1_000_000, mtime_ns))
+    return {obj: window for obj, (_, window) in latest.items()}
 
 
 def group(obj):
@@ -99,12 +115,60 @@ def dependency_fanout(objects, headers):
     return result
 
 
-def touched_headers(since):
+def tracked_source_headers():
+    """List tracked project source/header files; generated build files are excluded."""
+    patterns = ("*.c", "*.cc", "*.cpp", "*.cxx", "*.h", "*.hh", "*.hpp",
+                "*.hxx", "*.inc", "*.inl", "*.ipp", "*.tpp")
+    return set(subprocess.check_output(
+        ["git", "ls-files", "-z", "--", *patterns], cwd=ROOT,
+        text=True).split("\0")) - {""}
+
+
+def potential_stale_objects(lines, since, dependencies, tracked_paths, file_mtimes=None):
+    """Find tracked dependencies touched during each object's latest compile window."""
+    windows = last_compile_windows(lines, since)
+    candidates = set().union(*(dependencies.get(obj, set()) for obj in windows))
+    candidates &= tracked_paths
+    mtimes = {} if file_mtimes is None else file_mtimes
+    for path in candidates:
+        if path in mtimes:
+            continue
+        try:
+            info = (ROOT / path).stat()
+        except OSError:
+            mtimes[path] = None
+            continue
+        mtimes[path] = info.st_mtime_ns if stat.S_ISREG(info.st_mode) else None
+
+    matches = []
+    for obj, (start_ns, end_ns) in windows.items():
+        for path in dependencies.get(obj, set()):
+            if path not in tracked_paths:
+                continue
+            mtime_ns = mtimes.get(path)
+            if mtime_ns is not None and start_ns < mtime_ns < end_ns:
+                matches.append((obj, path, mtime_ns, start_ns, end_ns))
+    return matches
+
+
+def touched_headers(since, file_mtimes=None):
     paths = subprocess.check_output(
         ["git", "ls-files", "-co", "--exclude-standard", "--", "*.hpp", "*.h"],
         cwd=ROOT, text=True).splitlines()
-    return {p for p in paths
-            if (ROOT / p).is_file() and (ROOT / p).stat().st_mtime >= since}
+    touched = set()
+    for path in paths:
+        try:
+            info = (ROOT / path).stat()
+        except OSError:
+            if file_mtimes is not None:
+                file_mtimes[path] = None
+            continue
+        mtime_ns = info.st_mtime_ns if stat.S_ISREG(info.st_mode) else None
+        if file_mtimes is not None:
+            file_mtimes[path] = mtime_ns
+        if mtime_ns is not None and info.st_mtime >= since:
+            touched.add(path)
+    return touched
 
 
 def changed_headers(checkout):
@@ -179,7 +243,8 @@ def main():
 
     try:
         with (BUILD / ".ninja_log").open() as log:
-            steps = list(compilations(log, since))
+            log_lines = list(log)
+        steps = list(compilations(log_lines, since))
         objects = {obj for _, obj in steps}
         counts = Counter(group(obj) for _, obj in steps)
         print(f"Since {datetime.fromtimestamp(since, timezone.utc).isoformat()} | "
@@ -189,8 +254,20 @@ def main():
         for ms, obj in sorted(steps, reverse=True)[:3]:
             print(f"  {ms / 1000:.1f}s  {obj.removeprefix('CMakeFiles/')}")
         if objects:
-            header_paths = touched_headers(since)
+            file_mtimes = {}
+            header_paths = touched_headers(since, file_mtimes)
             dependencies, header_counts = dependency_fanout(objects, header_paths)
+            stale = potential_stale_objects(
+                log_lines, since, dependencies, tracked_source_headers(), file_mtimes)
+            if stale:
+                print("  Potential stale objects (dependency changed during latest compile):")
+                for obj, path, mtime_ns, start_ns, end_ns in sorted(stale):
+                    object_path = Path(obj)
+                    if not object_path.is_absolute():
+                        object_path = BUILD / object_path
+                    print(f"    {object_path} <- {ROOT / path} "
+                          f"(dependency mtime_ns {mtime_ns}, "
+                          f"compile window {start_ns}..{end_ns})")
             for label, entries in leads(header_counts, changed_headers(checkout if requested_since is None else None)):
                 for path, count in entries:
                     print(f"  {count} compiled dependents  {path} ({label})")

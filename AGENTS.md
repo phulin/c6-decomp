@@ -27,6 +27,12 @@ optimized builds or one-off compilations for tests. Keep code generation
 tools that require optimization separate from routine verification. These
 testing rules leave production build options unchanged.
 
+Before a build, coordinate shared header edits and let them settle so all
+workers compile against a stable interface. If a tracked source or header
+changes during a build, inspect `tools/rebuild_cost.py` for potential stale
+objects after the build. Rebuild affected targets and rerun focused checks
+before relying on results when it reports a match.
+
 # Worker handoff
 
 Each worker must briefly state what they knew at the start, what they wish

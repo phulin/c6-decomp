@@ -1,12 +1,15 @@
 """Run with python3 -B tools/test_rebuild_cost.py."""
 from collections import Counter
+import os
 from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
 import rebuild_cost
 from rebuild_cost import (changed_paths, checkout_context, compilations,
-                          dependency_data, group, leads, overlap_counts)
+                          dependency_data, group, last_compile_windows, leads,
+                          overlap_counts, potential_stale_objects)
 
 
 class RebuildCost(unittest.TestCase):
@@ -24,6 +27,38 @@ class RebuildCost(unittest.TestCase):
         steps = list(compilations(log, 10))
         self.assertEqual(steps, [(25, lib), (9, lib), (40, test)])
         self.assertEqual([group(obj) for _, obj in steps], ["library", "library", "tests"])
+
+    def test_mid_compile_header_changes_are_flagged_until_object_rebuilds(self):
+        obj = "CMakeFiles/c6.dir/Game/Instance.cpp.o"
+        log = [f"1000\t1100\t1100000000\t{obj}\tfirst",
+               f"100\t150\t1300000000\t{obj}\tsecond"]
+        with tempfile.TemporaryDirectory(dir=rebuild_cost.ROOT) as directory:
+            root = Path(directory)
+            headers = ("include/Founding.hpp", "include/NameManager.hpp")
+            untracked = "include/Generated.hpp"
+            paths = headers + (untracked,)
+            mtimes = dict(zip(paths, (1_050_000_000, 1_060_000_000,
+                                      1_070_000_000)))
+            for path, mtime_ns in mtimes.items():
+                file = root / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.touch()
+                os.utime(file, ns=(mtime_ns, mtime_ns))
+            with patch.object(rebuild_cost, "ROOT", root):
+                windows = last_compile_windows(log[:1], 1)
+                self.assertEqual(windows[obj], (1_000_000_000, 1_100_000_000))
+                self.assertEqual(last_compile_windows(list(reversed(log)), 1)[obj],
+                                 (1_250_000_000, 1_300_000_000))
+                stale = potential_stale_objects(
+                    log[:1], 1, {obj: set(paths)}, set(headers), mtimes)
+                self.assertEqual({(item[0], item[1]) for item in stale},
+                                 {(obj, path) for path in headers})
+
+                # A faster Ninja invocation may have a lower end_ms.
+                self.assertEqual(
+                    potential_stale_objects(
+                        log, 1, {obj: set(paths)}, set(headers), mtimes),
+                    [])
 
     def test_widely_refreshed_headers_do_not_hide_changes(self):
         counts = Counter({"a": 418, "b": 391, "c": 380, "edited": 28, "new": 5})
