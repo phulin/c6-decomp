@@ -97,6 +97,7 @@
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/CityHasBuildingRequirement.hpp"
 #include "GameCore/AI/PlayerDistrictsAnalyzer.hpp"
+#include "GameCore/AI/CityPlotYieldAnalyzer.hpp"
 #include "GameCore/AI/CityHasDistrictRequirement.hpp"
 #include "GameCore/AI/CityHasDistrictsRequirement.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
@@ -1089,7 +1090,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
             definition->subject_set = id;
             check(!global.GetEffectAnalyzer().InitializeModifierAnalysis(
                       std::make_shared<Modifiers::DefinitionRef>(definition), analyzer) &&
-                  analyzer.SubjectRequirementHash == MakeHash(id) && GameEffectAnalyzer::SupportsOwnerAmenity(analyzer),
+                  analyzer.SubjectRequirementHash == MakeHash(id) && GameEffectAnalyzer::SupportsImprovementModifier(analyzer),
                   "stateless amenity initializes the global subject cache despite returning no data");
         };
         initialize("AT_SET", "AT", modifiers[0].emplace_back());
@@ -1098,7 +1099,7 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
         bool guarded = false;
         try { initialize("UNSUPPORTED_SET", "GARRISON", unsupported); }
         catch (const std::logic_error&) { guarded = true; }
-        check(guarded && !GameEffectAnalyzer::SupportsOwnerAmenity(unsupported),
+        check(guarded && !GameEffectAnalyzer::SupportsImprovementModifier(unsupported),
               "unrecovered analyzers cannot silently pass subject preflight");
         system.ClearAllRequirementDefinitions();
         ModifierAnalyzer cached;
@@ -3009,6 +3010,155 @@ void unitValues() {
     warrior.SetTraitReference(nullptr);
     global.m_unitEfficiencies.Uninitialize();
     owner.external_targets = nullptr;
+}
+
+void plotYieldModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    using Hex = Simulation::FoundCity::CityHexspace;
+    UnitDefinitions defs;
+    auto& global = defs.catalog.global_ai;
+    defs.append(GetBuildingDefinitions());
+    defs.append(GetImprovementDefinitions());
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 0.5f);
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    defs.catalog.game.map_instance = f.game.map_instance = &map;
+    const auto at = [&](int i) { return Hex::GetPlotFromCityIndex(f.map, f.record, i)->index; };
+    auto& north = f.rules.plots.at(at(1));
+    auto& blocked = f.rules.plots.at(at(3));
+    for (int i : {1, 2, 3, 36}) {
+        auto& tile = f.rules.plots.at(at(i));
+        tile.owner = i == 2 ? 1 : 0;
+        tile.city_id = i == 36 ? first + 1 : first;
+    }
+    blocked.impassable = true;
+    const auto* site = map.BorrowPlot(at(1));
+    GameModifierAnalysis analysis;
+    analysis.Plot = site;
+    analysis.CollectionIndex.FoundItem = true;
+    analysis.CollectionIndex.IteratorIndex = 9;
+    CityPlotYieldAnalyzer plots;
+    plots.Reset(analysis);
+    check(!plots.GetNext(analysis) && analysis.Plot == site && !analysis.CollectionIndex.FoundItem &&
+          !analysis.CollectionIndex.IteratorIndex, "city plot reset retains the input plot and needs a city");
+    analysis.City = &f.record;
+    for (int i : {0, 1, 3}) {
+        check(plots.GetNext(analysis) && analysis.Plot == map.BorrowPlot(at(i)) &&
+              analysis.CollectionIndex.IteratorIndex == i + 1, "city plot order and full component ID");
+    }
+    check(!plots.GetNext(analysis) && analysis.CollectionIndex.IteratorIndex == 37 &&
+          analysis.Plot == map.BorrowPlot(at(3)), "exhausted city keeps its last plot until clear");
+    plots.ClearCollection(analysis);
+    check(!analysis.Plot && analysis.City == &f.record, "clear touches only plot");
+
+    // Use the stock dynamic modifier keys. Isolate the collection and effect
+    // from unrelated coast, governor and adjacency requirements.
+    constexpr const char* types[]{"MODIFIER_CITY_PLOT_YIELDS_ADJUST_PLOT_YIELD",
+                                  "MODIFIER_PLAYER_ADJUST_PLOT_YIELD", "MODIFIER_SINGLE_PLOT_ADJUST_PLOT_YIELDS"};
+    constexpr const char* collections[]{"COLLECTION_CITY_PLOT_YIELDS", "COLLECTION_PLAYER_PLOT_YIELDS",
+                                        "COLLECTION_SINGLE_PLOT_YIELDS"};
+    GameEffects::ObjectPool objects;
+    Modifiers::EffectBindings bindings;
+    auto effect = std::make_shared<Modifiers::EffectFactory>();
+    effect->type = MakeHash("EFFECT_ADJUST_PLOT_YIELD");
+    bindings.modifiers.effects.push_back(effect);
+    for (int i = 0; i < 3; ++i) {
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash(collections[i]);
+        bindings.modifiers.collections.push_back(collection);
+        bindings.modifiers.rows.push_back({collection->type, effect->type, MakeHash(types[i])});
+    }
+    GameEffects::Instance effects(objects, std::move(bindings));
+    defs.active.effects = &effects;
+    auto& system = effects.GetRequirementSystem();
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "DISTRICT", MakeHash("REQUIREMENT_PLOT_HAS_ANY_DISTRICT")));
+    system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"DISTRICT"}, "HAS_DISTRICT", MakeHash("REQUIREMENTSET_TEST_ALL")));
+    auto init = [&](ModifierAnalyzer& analyzer, int i, const char* amount, const char* yield, const char* set = "") {
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = types[i];
+        row->type = MakeHash(types[i]);
+        row->subject_set = set;
+        row->arguments.emplace_back("Amount", amount);
+        row->arguments.emplace_back("YieldType", yield);
+        return global.GetEffectAnalyzer().InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(row), analyzer);
+    };
+    GlobalAi::BuildingModifiers buildings;
+    global.m_buildingModifiers = &buildings;
+    auto& cityMod = buildings.emplace_back().emplace_back();
+    GlobalAi::ImprovementModifiers improvements;
+    global.m_improvementModifiers = &improvements;
+    auto& mods = improvements.emplace_back();
+    mods.reserve(2);
+    ModifierAnalyzer filtered, zero, unknown;
+    check(init(cityMod, 0, "2", "YIELD_GOLD") && init(mods.emplace_back(), 1, "1", "YIELD_FOOD") &&
+          init(mods.emplace_back(), 2, "2", "YIELD_PRODUCTION") && init(filtered, 0, "1", "YIELD_FOOD", "HAS_DISTRICT") &&
+          !init(zero, 1, "0.5", "YIELD_FOOD") && !init(unknown, 2, "2", "UNKNOWN"),
+          "plot yield dispatch rejects missing definitions and fractional amounts below one");
+    AiMapChanges changes;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 9;
+    analysis.ExpectedBonusValue = 19;
+    check(!cityMod.EffectAnalyzer->Analyze(analysis, cityMod.EffectAnalyzerData, changes),
+          "direct plot analysis needs a plot");
+    analysis.Plot = map.BorrowPlot(at(3));
+    check(!cityMod.EffectAnalyzer->Analyze(analysis, nullptr, changes) &&
+          cityMod.EffectAnalyzer->Analyze(analysis, cityMod.EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 19,
+          "impassable plot counts as visited without changing accumulated value");
+    analysis.Plot = site;
+    for (const auto& mod : mods) {
+        auto& collection = *mod.CollectionAnalyzer;
+        analysis.Plot = nullptr;
+        analysis.CollectionIndex.IteratorIndex = 8;
+        collection.Reset(analysis);
+        check(!collection.GetNext(analysis) && analysis.CollectionIndex.IteratorIndex == 8, "missing preselected plot");
+        analysis.Plot = site;
+        collection.Reset(analysis);
+        check(collection.GetNext(analysis) && !collection.GetNext(analysis), "visit the supplied plot only once");
+        collection.ClearCollection(analysis);
+        check(analysis.Plot == site && analysis.CollectionIndex.IteratorIndex == 1, "preserve supplied plot on clear");
+    }
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, filtered, changes) && analysis.ExpectedBonusValue == 3 &&
+          !analysis.Plot, "only the center has a district");
+    auto& planned = changes.emplace_back();
+    planned.PlotIndex = site->plot.index;
+    planned.AddedDistrict = GameCore::DistrictTypes{1};
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, filtered, changes) && analysis.ExpectedBonusValue == 6 &&
+          changes.size() == 1, "subject requirements see the planned district");
+    changes.clear();
+    analysis.TimeHorizon = analysis.StartTurn;
+    check(GameEffectAnalyzer::AnalyzeModifier(analysis, cityMod, changes) && !analysis.ExpectedBonusValue,
+          "equal plot interval subtracts identical streams");
+
+    f.ai();
+    const auto buildingValue = [&] {
+        return ValueManager::Value(GameCore::BuildingTypes{0}, {}, 2, 9, owner, f.record, PlotCoord::Default(), changes).raw;
+    };
+    check(buildingValue() == 6 * 256, "two passable city plots round 3.5 normalized gold down separately");
+    north.city_id = first + 1;
+    check(buildingValue() == 3 * 256, "loss of one city plot affects the next building bid");
+    north.city_id = first;
+    blocked.impassable = false;
+    check(buildingValue() == 9 * 256, "passability is read from live map state");
+    // Seven turns of half a pseudo-yield, plus 3 food and 7 production.
+    changes.emplace_back().PlotIndex = at(0);
+    check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 9, site, f.record, changes).raw == 13 * 256 + 128 &&
+          changes.size() == 1, "player and single plot effects add to a real improvement forecast");
+    mods[0].SubjectRequirementHash = MakeHash("UNKNOWN_SET");
+    check(ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 2, 9, site, f.record, changes).raw == invalid_value &&
+          !f.gameplay.calls && f.queue.IsEmpty(), "uncached plot requirements invalidate the bid without orders or RNG");
+    defs.active.effects = nullptr;
+    defs.catalog.game.map_instance = nullptr;
+    global.m_improvementModifiers = nullptr;
+    global.m_buildingModifiers = nullptr;
 }
 
 void productionModifiers() {
@@ -9535,6 +9685,7 @@ int main() {
     cultureTurns();
     harvestValues();
     luxuryValues();
+    plotYieldModifiers();
     productionModifiers();
     districtRequirements();
     buildingValues();

@@ -1,28 +1,19 @@
 #pragma once
 
-#include "XP2/Types.hpp"
 #include "GameCore/AI/GameEffectAnalysis.hpp"
 
 namespace GameCore::AI {
 
-class AdjustPlotYieldEffect : public GameCore::AI::GameEffectAnalysis {
+class AdjustPlotYieldEffect : public GameEffectAnalysis {
 public:
-    class AdjustYieldData;
-    // XP2 declaration 0x20cb200
-    // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cb330
-    // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    struct AdjustYieldData;
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPlotYieldEffect::AdjustYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dec90
+struct AdjustPlotYieldEffect::AdjustYieldData : public GameEffectAnalysis::AnalysisData {
     AdjustYieldData();
-    // XP2 declaration 0x20e1830
-    virtual ~AdjustYieldData();
-private:
+    ~AdjustYieldData() override;
     int m_amount;  // 0x8
     GameCore::YieldTypes m_yield;  // 0xc
 };

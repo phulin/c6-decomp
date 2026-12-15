@@ -8,6 +8,10 @@
 #include "GameCore/AI/CityHasDistrictRequirement.hpp"
 #include "GameCore/AI/CityHasDistrictsRequirement.hpp"
 #include "GameCore/AI/CityHasGoodDistrictRequirement.hpp"
+#include "GameCore/AI/AdjustPlotYieldEffect.hpp"
+#include "GameCore/AI/CityPlotYieldAnalyzer.hpp"
+#include "GameCore/AI/PlayerPlotYieldsAnalyzer.hpp"
+#include "GameCore/AI/SinglePlotYieldsAnalyzer.hpp"
 #include "GameCore/AI/AdjustMoveAndAttackEffect.hpp"
 #include "GameCore/AI/AdjustSeeThroughEffect.hpp"
 #include "GameCore/AI/AdjustUnitMovement.hpp"
@@ -3152,7 +3156,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_PURCHASE_COST"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_YIELD"), nullptr);
+    static AdjustPlotYieldEffect plotYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_YIELD"), &plotYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PROJECT_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RESOURCE_POWER_PROVIDED_GOVERNOR"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_PILLAGE_DISTRICT_MODIFIER"), nullptr);
@@ -3271,7 +3276,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALLIANCE_UNITS"), nullptr);
     static CityDistrictsAnalyzer cityDistricts;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_DISTRICTS"), &cityDistricts);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_PLOT_YIELDS"), nullptr);
+    static CityPlotYieldAnalyzer cityPlots;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_PLOT_YIELDS"), &cityPlots);
     static CityTrainedUnitsAnalyzer cityTrainedUnits;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_CITY_TRAINED_UNITS"), &cityTrainedUnits);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_MAJOR_MINOR_PLAYERS"), nullptr);
@@ -3286,10 +3292,12 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_CITIES"), &cities);
     static PlayerDistrictsAnalyzer playerDistricts;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_DISTRICTS"), &playerDistricts);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_PLOT_YIELDS"), nullptr);
+    static PlayerPlotYieldsAnalyzer playerPlots;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_PLOT_YIELDS"), &playerPlots);
     static PlayerUnitsAnalyzer playerUnits;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_PLAYER_UNITS"), &playerUnits);
-    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_SINGLE_PLOT_YIELDS"), nullptr);
+    static SinglePlotYieldsAnalyzer singlePlot;
+    m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_SINGLE_PLOT_YIELDS"), &singlePlot);
     static UnitCombatAnalyzer unitCombat;
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_UNIT_COMBAT"), &unitCombat);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_UNIT_NEAREST_CITY"), nullptr);
@@ -3594,8 +3602,17 @@ static bool IsOwnerAmenity(const ModifierAnalyzer& analyzer) {
            dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);
 }
 
-bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) {
+bool GameEffectAnalyzer::SupportsImprovementModifier(const ModifierAnalyzer& analyzer) {
+    if (SupportsPlotYield(analyzer)) return true;
     return IsOwnerAmenity(analyzer) &&
+           (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
+}
+
+bool GameEffectAnalyzer::SupportsPlotYield(const ModifierAnalyzer& analyzer) {
+    return dynamic_cast<const AdjustPlotYieldEffect*>(analyzer.EffectAnalyzer) &&
+           (dynamic_cast<const PlayerPlotYieldsAnalyzer*>(analyzer.CollectionAnalyzer) ||
+            dynamic_cast<const SinglePlotYieldsAnalyzer*>(analyzer.CollectionAnalyzer) ||
+            (dynamic_cast<const CityPlotYieldAnalyzer*>(analyzer.CollectionAnalyzer) && Context::Globals::GetMap())) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
@@ -3630,6 +3647,7 @@ bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyz
     // An initialized owner row can have no native effect analyzer, e.g. city identity.
     if (!analyzer.EffectAnalyzer)
         return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) && !analyzer.EffectAnalyzerData;
+    if (SupportsPlotYield(analyzer)) return true;
     const bool production = dynamic_cast<const AdjustCityProductionBuilding*>(analyzer.EffectAnalyzer) ||
                             dynamic_cast<const AdjustCityProductionDistrict*>(analyzer.EffectAnalyzer) ||
                             dynamic_cast<const AdjustCityProductionUnit*>(analyzer.EffectAnalyzer);

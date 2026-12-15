@@ -1705,7 +1705,9 @@ GameCore::FixedPoint ValueManager::ModifierValue(GameCore::AI::GameModifierAnaly
     for (const auto& analyzer : mods) {
         GameModifierAnalysis analysis(modInfo);
         if (!GameEffectAnalyzer::AnalyzeModifier(analysis, analyzer, changes)) {
-            if (modInfo.AnalysisDepth <= 2 && GameEffectAnalyzer::SupportsOwnerAmenity(analyzer))
+            // Skip unavailable analyzers and the XP2 recursion limit. A bound
+            // analyzer can also fail when simulation inputs are missing.
+            if (modInfo.AnalysisDepth <= 2 && analyzer.CollectionAnalyzer && analyzer.EffectAnalyzer)
                 return FixedPoint::FromRaw(Simulation::AICities::invalid_value);
             continue;
         }
@@ -6552,7 +6554,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
     const auto& lists = game->global_ai->GetImprovementModifierAnalyzers();
     if (index >= lists.size()) return invalid;
     for (const auto& mod : lists[index])
-        if (!GameEffectAnalyzer::SupportsOwnerAmenity(mod)) return invalid;
+        if (!GameEffectAnalyzer::SupportsImprovementModifier(mod)) return invalid;
     if (rules.climate.GetActiveDroughtTypeAtPlot(plot->plot.index) != -1 || plot->tile().floodplain_river ||
         plot->terrain.volcano_by_plot.contains(plot->plot.index)) return invalid;
     const auto& player = builder.game.grants.game.players.at(city.GetOwner());
