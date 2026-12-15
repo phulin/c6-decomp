@@ -89,6 +89,7 @@ public:
     int NumUnrevealedTiles() const;
 private:
     friend struct TargetsTest;
+    friend struct CityBuild;
     friend class Tactical;
     friend class Homeland;
     friend class BehaviorTree::OperationAttackCityNode;

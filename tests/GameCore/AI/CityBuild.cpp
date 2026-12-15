@@ -6826,7 +6826,28 @@ void cityDefense() {
     f.config.slots[1].level = init::major;
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
+    GameCore::Formation::Instance formation{};
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.roster.grants.movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Simulation::Movement::Occupants{}; };
+    f.roster.grants.max_melee = 30;
+    Simulation::CityRangeAttack::DistrictStrength strength{f.grants, placement};
+    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
+    GameCore::Map::Player::Visibility::Manager visibility{f.game};
+    f.game.allocation = {0, 1};
+    visibility.Initialize(44, 26, true, false);
+    visibility.InitializePlayer(0);
+    f.game.visibility = &visibility;
+    Wonders::World land{builder};
+    Harvest::World harvest{builder, visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    DistrictConstruction::World sites{land, f.zones};
+    player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    f.game.turn_state(0).valid = f.game.turn_state(0).alive = player.ever_alive = true;
+    f.config.participants = {0, 1};
     GameCore::AI::Targets targets;
+    check(targets.Initialize(&player, sites, strength), "bind district strength through live target analysis");
     GameCore::Game::GlobalParameters rules;
     player.external_targets = &targets;
     GameCore::Game::DiplomaticRelations relations{2};
@@ -6844,10 +6865,8 @@ void cityDefense() {
     f.game.player_lifecycle.diplomacy = &diplomacy;
     relations.war_types[0] = 0;
     auto& knowledge = targets.EditKnowledgeBase();
-    knowledge.game = &f.game;
     knowledge.parameters = &rules;
     auto& army = knowledge.m_playerArmies[1];
-    army.Initialize();
     auto sighting = [&](unsigned type, PlotCoord location, unsigned age) {
         GameCore::AI::UnitInfo seen{};
         seen.UnitId = army[type] + 1;
@@ -6859,12 +6878,6 @@ void cityDefense() {
         army.m_armySize[type].push_back(seen);
     };
 
-    GameCore::Formation::Instance formation{};
-    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.roster.grants.movement.units, 0, 0};
-    placement.occupants = [](PlotCoord, int) { return Simulation::Movement::Occupants{}; };
-    f.roster.grants.max_melee = 30;
-    Simulation::CityRangeAttack::DistrictStrength strength{f.grants, placement};
-    f.manager.district_strength = &strength;
     py::DistrictState state{0, true};
     GameCore::District::Combat combat{200};
     DistrictWork district{state, f.local.center};
@@ -6986,7 +6999,6 @@ void cityDefense() {
     GameCore::AI::CultureAi culture;
     player.culture_ai = &culture;
     culture.BindAnalysis(player, {});
-    GameCore::Map::Improvement::Builder builder{f.cities, f.rules};
     GameCore::Game::NationalParks parks{builder};
     tied.park_charges = 1;
     check(culture.GetBestParkSpot() == -1, "no reserved national park");
@@ -7037,7 +7049,9 @@ void cityDefense() {
     a.CalculateDefendersNeeded();
     check(a.DefendersNeeded() == -2 && !f.gameplay.calls, "surplus remains signed without dismissals or RNG");
     f.control.units.clear();
-    f.manager.district_strength = nullptr;
+    targets.Uninitialize();
+    f.game.map_instance = nullptr;
+    f.game.visibility = nullptr;
     player.culture_ai = nullptr;
     player.external_targets = nullptr;
     player.ai_control = nullptr;
