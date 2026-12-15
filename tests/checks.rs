@@ -256,6 +256,7 @@ cpp_checks!(initialization, player_events);
 cpp_checks!(game_stream);
 cpp_checks!(npc_stream);
 cpp_checks!(knowledge_stream);
+cpp_checks!(civ_knowledge_stream);
 cpp_checks!(leader_setup);
 cpp_checks!(map_generation);
 cpp_checks!(start_regions);
@@ -485,6 +486,15 @@ fn captured_knowledge_stream() {
         .arg("-B")
         .arg("tests/knowledge_stream.py")
         .arg(build().join("check_knowledge_stream")));
+}
+
+#[test]
+#[ignore = "Requires archived Linux XP2 knowledge streams and traces"]
+fn captured_civ_knowledge_stream() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/civ_knowledge_stream.py")
+        .arg(build().join("check_civ_knowledge_stream")));
 }
 
 #[test]

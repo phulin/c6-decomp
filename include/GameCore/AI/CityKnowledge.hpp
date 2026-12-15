@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/CivKnowledgeStream.hpp"
+
 #include "AutoVariableString.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/IndexList.hpp"
@@ -24,9 +26,9 @@ struct ValueManager;
 class CityKnowledge {
     template<class T>
     using ResourceIndexList = IndexList<T, Definition::ResourceCollection, &Definitions::GetResourceDefinitions>;
-    // XP2 declaration 0x1ffc7e0
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CityKnowledge&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CityKnowledge&);
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x1ffc990
     void Read(Serialization::IStream & stream);
 public:
     // XP2 declaration 0x1ffd9d0

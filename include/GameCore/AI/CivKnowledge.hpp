@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/CivKnowledgeStream.hpp"
+
 #include "GameCore/AI/CityKnowledge.hpp"
 #include "GameCore/AI/TradeKnowledge.hpp"
 #include "GameCore/AI/BarbarianKnowledge.hpp"
@@ -40,9 +42,9 @@ public:
     FixedPointT<8> GetAverageYield(GameCore::YieldTypes yield) const;
     FixedPointT<8> GetYieldError(GameCore::YieldTypes yield) const;
 private:
-    // XP2 declaration 0x1ffd320
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const CivKnowledge&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, CivKnowledge&);
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x1ffd430
     void Read(Serialization::IStream & stream);
 public:
     // XP2 declaration 0x1ffdbe0
