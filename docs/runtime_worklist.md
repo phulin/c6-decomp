@@ -191,6 +191,70 @@ without independent evidence qualify. This static check assumes external
 human choices and cannot rule out unidentified indirect calls or dynamic
 Lua lookups.
 
+## Interface IDs and display strings
+
+The pinned XP2 review found 36 standalone unvisited accessors. The worklist
+keeps their individual RVAs and evidence in `runtime_accounting.tsv` under
+three dispositions. They count as exclusions. No implementation credit or
+change to whole-image classification follows from this screen.
+
+### Interface GUIDs
+
+`interface-guid` covers 22 static methods returning `Types::GUID`. See
+`target/classes/methods.tsv` and the IEngineUtility1 declaration in
+`target/classes/incomplete.jsonl`. GNU objdump shows two immediate loads
+into RAX and RDX followed by return in each 21-byte body. Check
+`INTERFACE_QUERIES` in [runtime_worklist.py](../tools/runtime_worklist.py)
+against direct calls and vtable storage.
+
+* For 21 IDs the only consumers compare the GUID with the requested one
+  through `Types::operator==`. The exported wrappers expose QueryInterface
+  in slot zero and Game::GetComponent at `0x2c86010` in slot `+0x28`.
+  Game and Player also query component IDs. For example, CityCommands
+  compares the ID at `0x2c7b2d9` and returns a counted interface or null.
+  This excludes only the ID getter. Command validation and execution,
+  including orders supplied by a human, remain in scope.
+* IEngineUtility1 at `0x290bbc0` supplies the GUID for the host's slot-zero
+  query at `0x290bab2`. SetEngineInterface at `0x2c7c9f0` supplies the host.
+  Uninitialize clears EDI at `0x290c5b3` and bypasses the query. Keep
+  SetEngineUtility and its downstream script and event setup eligible.
+
+### Owner and deal labels
+
+`owner-label` covers seven static CManager overloads listed in `OWNER_LABELS`.
+They return a fallback or tail-call Player::Instance::GetName at `0x2b31a90`
+or GetCivilizationAdjective at `0x2b31ad0`, both configuration strings.
+Six have no incoming graph use. The unit pointer overload at `0x2c15960`
+feeds only Lua UnitManager.GetOwnerName, which pushes the string at
+`0x2ce509d`. Keep the separate adjective overloads at `0x286e590` and
+`0x2c15a00` used by district combat and CondemnHeretic.
+
+`deal-label` covers seven Deal::Item overrides of GetValueTypeNameID in
+slot `+0x70`. The base implementation at `0x2c72550` retains its record.
+The overrides write display keys, localized names or a fallback into the
+caller's buffer. Captive tail-calls its `+0x68` spy name formatter. Lua
+DealItem loads `+0x70` into R13 at `0x2caa666`, calls it at `0x2caa697`
+and pushes the buffer at `0x2caa6c8`. The register call has no resolved
+edge in `virtual.tsv`. In IsDealItemValid at `0x2aa948d` and `0x2aa97a2`
+and Agreements::Enact at `0x2c6b555` and `0x2c6b5b6`, the same offset
+acts on the parameter map returned by `+0x100` with key `0xc9f3bfe3`.
+Keep those paths and typed value and subtype accessors eligible.
+
+Searching Base and DLC Lua, XML and SQL for the four method names found
+only GetValueTypeNameID in the Base and XP2 UI copies of
+`diplomacydealview.lua`. XP2 sets the typed value before refreshing the
+label (295–300), formats a city tooltip (2232–2237) and separately reads
+the typed great work value (2505–2512).
+
+On regeneration, `external_accessors` checks signatures, caller sets,
+address-taking uses, vtable storage, indirect sites, Lua registrations,
+gameplay mentions and probe evidence. Only isolated unvisited access rows
+qualify. Independent NPC, sample candidate, expansion and Lua review paths
+take precedence. This static review cannot rule out dynamic lookup or
+unidentified indirect callers. It leaves RestoreVisibility methods that
+can send reporting events and the notification RestoreVisualState path
+that can auto-activate notifications eligible.
+
 ## Regenerate
 
 Refresh the graph and runtime evidence inputs first. With the matching local

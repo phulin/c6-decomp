@@ -4,7 +4,8 @@ from unittest.mock import patch
 from tempfile import TemporaryDirectory
 
 from effect_coverage import xml_rules
-from runtime_worklist import (behavior, cache_constructors, enclosing, exclusion, expand, homes,
+from runtime_worklist import (accessor_evidence, external_accessors, DEAL_LABELS, OWNER_LABELS,
+                              behavior, cache_constructors, enclosing, exclusion, expand, homes,
                               resolution_strings, RESOLUTION_CALLERS, RESOLUTION_SLOTS, RESOLUTION_TARGETS,
                               split_method, tier, TIERS)
 
@@ -246,6 +247,106 @@ class RuntimeWorklist(unittest.TestCase):
             inputs["lua_review"] = [dict(rva=a, mode="current", role="game-access", binding="C", path=a, depth="0")]
             expand(work, scope, set(), resolution_only={a})
             self.assertEqual(work[a][0], "lua")
+
+    def test_interface_guid_requires_export_lookup(self):
+        a, query = "0x2c7b570", "0x2c7b2a0"
+        owner = "GameCore::Exports::CityCommands"
+        scope = {
+            a: dict(reach="outside", symbol="GameCore::Interfaces::ICityCommands1::GetInterfaceId()", bytes="21"),
+            query: dict(reach="outside", group="excluded", reason="output",
+                        symbol=owner + "::QueryInterface(Types::guid_t)"),
+        }
+        inputs = dict(slots=[dict(target=query, owner=owner, slot="0x0", address_point="0x100")],
+                      pointers=[dict(target=query, storage="0x100")])
+        callers = {a: {query}, query: set()}
+        with patch("runtime_worklist.read", lambda name: inputs.get(name, [])):
+            self.assertEqual(external_accessors(scope, callers, {}), {a: "interface-guid"})
+            for name in ("slots", "pointers"):
+                with patch.dict(inputs, {name: []}):
+                    self.assertFalse(external_accessors(scope, callers, {}))
+            for target in scope:
+                for name in ("members", "virtual", "callbacks"):
+                    with patch.dict(inputs, {name: [dict(target=target)]}):
+                        self.assertFalse(external_accessors(scope, callers, {}))
+                self.assertFalse(external_accessors(scope, callers, {}, {target}))
+                self.assertFalse(external_accessors(scope, {**callers, target: {"other"}}, {}))
+            self.assertFalse(external_accessors(scope, callers, {a: [("call", "other")]}))
+            scope[query]["symbol"] = owner + "::Execute()"
+            self.assertFalse(external_accessors(scope, callers, {}))
+
+    def test_engine_interface_requires_setup_dispatch(self):
+        a, setup = "0x290bbc0", "0x290ba80"
+        scope = {a: dict(reach="outside", bytes="21", symbol="GameCore::Interfaces::IEngineUtility1::GetInterfaceId()"),
+                 setup: dict(reach="outside", symbol="GameCore::Context::Globals::SetEngineUtility("
+                                                     "GameCore::Interfaces::IEngineUtility1*)")}
+        callers = {a: {setup}, setup: {"0x290c460", "0x2c7c9f0"}}
+        inputs = dict(indirect=[dict(source=setup, site=site, operand=operand) for site, operand in
+                                [("0x290bab2", "*%r15"), ("0x290bac3", "*0x10(%rcx)"), ("0x290badb", "*0x18(%rax)")]])
+        with patch("runtime_worklist.read", lambda name: inputs.get(name, [])):
+            self.assertEqual(external_accessors(scope, callers, {}), {a: "interface-guid"})
+            inputs["indirect"].pop()
+            self.assertFalse(external_accessors(scope, callers, {}))
+
+    def test_label_paths_require_reviewed_bindings_and_slots(self):
+        signatures, callers, slots, bindings = accessor_evidence()
+        scope = {a: dict(symbol=name, reach="outside") for a, name in signatures.items()}
+        callers = {a: callers.get(a, set()) for a in scope}
+        outgoing = {a: [("jmp", "0x2b31a90" if "GetOwnerName" in name else "0x2b31ad0")]
+                    for a, name in OWNER_LABELS.items()}
+        inputs = dict(lua_entries=[], pointers=[], references=[], slots=[], bases=[], indirect=[])
+        for a, (owner, method, registration, source, address) in bindings.items():
+            inputs["lua_entries"].append(dict(rva=a, owner=owner, method=method, registration=registration,
+                                              stock_script="0", selected_name="0", gameplay_name="0"))
+            inputs["references"].append(dict(target=a, source=source, operand=address))
+            inputs["pointers"].append(dict(target=a, storage=address))
+        for i, a in enumerate(DEAL_LABELS):
+            owner, slot = slots[a]
+            inputs["bases"].append(dict(base="GameCore::Diplomacy::Deal::Item::Instance", derived=owner))
+            inputs["slots"].append(dict(target=a, owner=owner, slot=slot, address_point=hex(i * 256)))
+            inputs["pointers"].append(dict(target=a, storage=hex(i * 256 + 0x70)))
+        for a, operations in {
+            "0x2caa630": [("0x2caa697", "*%r13")],
+            "0x2c6e450": [("0x2c6e457", "*%rax")],
+            "0x2c6d2d0": [(site, "*0x58(%rax)") for site in ("0x2c6d300", "0x2c6d344", "0x2c6d3be")],
+            "0x2c6f830": [("0x2c6f858", "*0x18(%rax)"), ("0x2c6f865", "*0x18(%rax)"),
+                          ("0x2c6f8f1", "*0x30(%rax)"), ("0x2c6f920", "*0x18(%rax)"),
+                          ("0x2c6f997", "*0x30(%rax)"), ("0x2c6f9cb", "*0x30(%rax)")],
+        }.items():
+            inputs["indirect"].extend(dict(source=a, site=site, operand=op) for site, op in operations)
+        with patch("runtime_worklist.read", lambda name: inputs.get(name, [])):
+            def check():
+                return external_accessors(scope, callers, outgoing)
+            self.assertEqual(set(check()), OWNER_LABELS.keys() | DEAL_LABELS.keys())
+            self.assertEqual(len(check()), 14)
+            for name in inputs:
+                with patch.dict(inputs, {name: []}):
+                    self.assertTrue(DEAL_LABELS.keys().isdisjoint(check()))
+            for a in OWNER_LABELS.keys() | DEAL_LABELS.keys():
+                with patch.dict(callers, {a: {"other"}}):
+                    self.assertNotIn(a, check())
+                with patch.dict(inputs, lua_mentions=[dict(method=split_method(signatures[a])[1])]):
+                    self.assertNotIn(a, check())
+            with patch.dict(inputs, references=inputs["references"] + [dict(target="0x2ce5070", source="x", operand="y")]):
+                self.assertNotIn("0x2c15960", check())
+            outgoing["0x286e5d0"] = [("jmp", "0x2b31a90")]
+            self.assertNotIn("0x286e5d0", check())
+
+    def test_external_accessors_only_remove_standalone_unvisited_leads(self):
+        a, b = "0x2c7b570", "0x2c6e450"
+        scope = {a: dict(symbol="A::GetInterfaceId()"), b: dict(symbol="B::GetValueTypeNameID()")}
+        inputs = dict(unvisited=[dict(rva=a, role="game-access", category="access-adapter", callers=""),
+                                 dict(rva=b, role="access-or-adapter", category="access-adapter", callers="")])
+        excluded = {a: "interface-guid", b: "deal-label"}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            work = {}
+            expand(work, scope, set(), external=excluded)
+            self.assertFalse(work)
+            self.assertEqual({r[0]: r[2] for r in audit.call_args.args[-1]}, excluded)
+            inputs["sampling"] = [dict(rva=a, candidate="1", finding="observed")]
+            inputs["lua_review"] = [dict(rva=b, role="game-access", mode="current", depth="0", binding="X", path=b)]
+            expand(work, scope, set(), external=excluded)
+            self.assertEqual((work[a][0], work[b][0]), ("sample", "lua"))
 
     def test_template_names(self):
         self.assertEqual(split_method("unsigned long A::B::Get<T::Container<T::Item> >(int) const"),

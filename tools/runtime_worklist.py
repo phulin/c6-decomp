@@ -315,7 +315,169 @@ def resolution_strings(scope, callers, hits=()):
     return targets | {"0x280cdc0", "0x2c58440", "0x2c58460"}
 
 
-def expand(work, scope, done, cache_only=(), resolution_only=()):
+# Getter, exported wrapper name and QueryInterface entry. Game and Player
+# also query their component IDs. These edges are specific to Linux XP2.
+INTERFACE_QUERIES = {
+    "0x2c7b570": ("CityCommands", "0x2c7b2a0"),
+    "0x2c7c120": ("CityOperations", "0x2c7beb0"),
+    "0x2c7e540": ("Context", "0x2c7c7c0"),
+    "0x2c86a90": ("Game", "0x2c85dc0"),
+    "0x2c86ac0": ("GameEras", "0x2c88210"),
+    "0x2c86ae0": ("GameHistoryManager", "0x2c88520"),
+    "0x2c86b00": ("GameStats", "0x2c88cc0"),
+    "0x2c86b20": ("GameTechs", "0x2c893b0"),
+    "0x2c86b40": ("GameCulture", "0x2c87f30"),
+    "0x2c86b60": ("GameClimateManager", "0x2c86f90"),
+    "0x2c898a0": ("InfluenceMap", "0x2c896f0"),
+    "0x2c8af30": ("MapFeature", "0x2c8ada0"),
+    "0x2c8b790": ("MapImprovement", "0x2c8b590"),
+    "0x2c8d170": ("Player", "0x2c8c3c0"),
+    "0x2c8d1a0": ("PlayerCulturalIdentity", "0x2c8d830"),
+    "0x2c8d1c0": ("PlayerGovernors", "0x2c8f6e0"),
+    "0x2c8d1e0": ("PlayerStats", "0x2c903b0"),
+    "0x2c92e30": ("ScriptSystemUtility", "0x2c92bb0"),
+    "0x2c93ef0": ("UnitCommands", "0x2c93e30"),
+    "0x2c94380": ("UnitOperations", "0x2c942d0"),
+    "0x2c94760": ("WorldBuilder", "0x2c94620"),
+}
+OWNER_LABELS = {
+    "0x286e550": "City::CManager::GetOwnerName(GameCore::District::Instance const*)",
+    "0x286e680": "City::CManager::GetOwnerName(GameCore::City::Instance const*)",
+    "0x286e6c0": "City::CManager::GetOwnerName(GameCore::Player::ComponentID const&)",
+    "0x286e5d0": "City::CManager::GetOwnerCivilizationAdjective(GameCore::Player::ComponentID const&)",
+    "0x2c15960": "Unit::CManager::GetOwnerName(GameCore::Unit::Instance const*)",
+    "0x2c159b0": "Unit::CManager::GetOwnerName(GameCore::Player::ComponentID const&)",
+    "0x2c15a50": "Unit::CManager::GetOwnerCivilizationAdjective(GameCore::Player::ComponentID const&)",
+}
+DEAL_LABELS = {
+    "0x2c6d2d0": "Agreements", "0x2c6e450": "Captive", "0x2c6f830": "Cities",
+    "0x2c702e0": "Favor", "0x2c70c20": "Gold", "0x2c71bc0": "GreatWork",
+    "0x2c737c0": "Resources",
+}
+
+
+def accessor_evidence():
+    """Return exact symbols and their reviewed consumers on the pinned build."""
+    signatures = {a: "GameCore::" + name for a, name in OWNER_LABELS.items()}
+    parents = {"0x2c15960": {"0x2ce5070"}, "0x290bbc0": {"0x290ba80"},
+               "0x290ba80": {"0x290c460", "0x2c7c9f0"}}
+    slots = {"0x2c86010": ("GameCore::Exports::Game", "0x28")}
+    signatures["0x2c86010"] = "GameCore::Exports::Game::GetComponent(Types::guid_t) const"
+    for a, (name, query) in INTERFACE_QUERIES.items():
+        owner = "GameCore::Exports::" + name
+        signatures[a] = f"GameCore::Interfaces::I{name}1::GetInterfaceId()"
+        signatures[query] = owner + "::QueryInterface(Types::guid_t)"
+        slots[query] = owner, "0x0"
+        parents[a] = {query}
+        if name.startswith("Game") and name != "Game":
+            parents[a].add("0x2c86010")
+            if name != "GameClimateManager":
+                parents[a].add("0x2c85dc0")
+        if name.startswith("Player") and name != "Player":
+            parents[a].add("0x2c8c3c0")
+    signatures["0x290bbc0"] = "GameCore::Interfaces::IEngineUtility1::GetInterfaceId()"
+    signatures["0x290ba80"] = "GameCore::Context::Globals::SetEngineUtility(GameCore::Interfaces::IEngineUtility1*)"
+    base = "GameCore::Diplomacy::Deal::Item::"
+    for a, kind in DEAL_LABELS.items():
+        signatures[a] = base + kind + "::GetValueTypeNameID(char*, unsigned long)"
+        slots[a] = base + kind, "0x70"
+
+    # The only reviewed address-taking uses outside vtables are Lua registrations.
+    bindings = {
+        "0x2ce5070": ("UnitManager", "GetOwnerName", "RegisterMembers", "0x2ce49c0", "0x3b06b08"),
+        "0x2caa630": ("DealItem", "GetValueTypeNameID", "PushMethods", "0x2ca9bd0", "0x3b11f48"),
+    }
+    for a, (owner, method, *_) in bindings.items():
+        signatures[a] = f"GameCore::Lua::I{owner}::l{method}(lua_State*)"
+    return signatures, parents, slots, bindings
+
+
+def external_accessors(scope, callers, outgoing, hits=()):
+    """Verify the reviewed ABI and display paths, including stored entry points."""
+    signatures, parents, slots, bindings = accessor_evidence()
+    blocked = set(hits)
+    for a, symbol in signatures.items():
+        row = scope.get(a, {})
+        if (row.get("symbol") != symbol or row.get("reach") != "outside"
+                or callers.get(a) != parents.get(a, set())):
+            blocked.add(a)
+        if symbol.startswith("GameCore::Exports::"):
+            reason = "mode" if a == "0x2c94620" else "output"
+            if row.get("group") != "excluded" or row.get("reason") != reason:
+                blocked.add(a)
+    blocked.update(r["child"] for r in read("observed") if r["child"] in signatures)
+    for name in ("callbacks", "members", "virtual"):
+        blocked.update(r["target"] for r in read(name) if r["target"] in signatures)
+    refs = defaultdict(list)
+    for r in read("references"):
+        if r["target"] in signatures:
+            refs[r["target"]].append((r["source"], r["operand"]))
+    stored = defaultdict(list)
+    for r in read("pointers"):
+        if r["target"] in signatures:
+            stored[r["target"]].append(r["storage"])
+    expected = {}
+    for r in read("slots"):
+        a = r["target"]
+        if a in signatures:
+            if slots.get(a) != (r["owner"], r["slot"]) or a in expected:
+                blocked.add(a)
+            expected[a] = hex(int(r["address_point"], 16) + int(r["slot"], 16))
+    blocked.update(slots.keys() - expected.keys())
+    entries = defaultdict(list)
+    for r in read("lua_entries"):
+        entries[r["method"]].append((r["rva"], r["owner"], r["registration"], r["stock_script"],
+                                     r["selected_name"], r["gameplay_name"]))
+        if r["rva"] in signatures and (r["rva"] not in bindings or bindings[r["rva"]][1] != r["method"]):
+            blocked.add(r["rva"])
+    blocked_methods = {r["method"] for r in read("lua_mentions")}
+    for a, (owner, method, registration, source, address) in bindings.items():
+        expected[a] = address
+        if refs.pop(a, []) != [(source, address)] or entries[method] != [(a, owner, registration, "0", "0", "0")]:
+            blocked.add(a)
+    blocked.update(refs)
+    blocked.update(a for a in signatures if stored[a] != ([expected[a]] if a in expected else []))
+
+    indirect = defaultdict(list)
+    for r in read("indirect"):
+        if r["source"] in signatures:
+            indirect[r["source"]].append((r["site"], r["operand"]))
+    # The deal binding loads +0x70 at 0x2caa666, before the buffer calls.
+    dispatch = {
+        "0x290ba80": [("0x290bab2", "*%r15"), ("0x290bac3", "*0x10(%rcx)"), ("0x290badb", "*0x18(%rax)")],
+        "0x2caa630": [("0x2caa697", "*%r13")],
+        "0x2c6d2d0": [(site, "*0x58(%rax)") for site in ("0x2c6d300", "0x2c6d344", "0x2c6d3be")],
+        "0x2c6e450": [("0x2c6e457", "*%rax")],
+        "0x2c6f830": [("0x2c6f858", "*0x18(%rax)"), ("0x2c6f865", "*0x18(%rax)"),
+                      ("0x2c6f8f1", "*0x30(%rax)"), ("0x2c6f920", "*0x18(%rax)"),
+                      ("0x2c6f997", "*0x30(%rax)"), ("0x2c6f9cb", "*0x30(%rax)")],
+    }
+    blocked.update(a for a in signatures if indirect[a] != dispatch.get(a, []))
+    result = {}
+    if "GetInterfaceId" not in blocked_methods and not entries["GetInterfaceId"]:
+        for a in INTERFACE_QUERIES.keys() | {"0x290bbc0"}:
+            if (a not in blocked and parents[a].isdisjoint(blocked)
+                    and scope[a].get("bytes") == "21" and not outgoing.get(a)):
+                result[a] = "interface-guid"
+    if "0x2ce5070" in blocked:
+        blocked_methods.add("GetOwnerName")
+    if entries["GetOwnerCivilizationAdjective"]:
+        blocked_methods.add("GetOwnerCivilizationAdjective")
+    for a in OWNER_LABELS.keys() - blocked:
+        method = split_method(signatures[a])[1]
+        tail = "0x2b31a90" if method == "GetOwnerName" else "0x2b31ad0"
+        if method not in blocked_methods and [b for kind, b in outgoing.get(a, ()) if kind == "jmp"] == [tail]:
+            result[a] = "owner-label"
+    base = "GameCore::Diplomacy::Deal::Item::"
+    if (not blocked.intersection(DEAL_LABELS.keys() | {"0x2caa630"})
+            and "GetValueTypeNameID" not in blocked_methods
+            and {r["derived"] for r in read("bases") if r["base"] == base + "Instance"}
+            == {base + kind for kind in DEAL_LABELS.values()}):
+        result.update(dict.fromkeys(DEAL_LABELS, "deal-label"))
+    return result
+
+
+def expand(work, scope, done, cache_only=(), resolution_only=(), external=None):
     npc = defaultdict(list)
     lua = defaultdict(list)
     for r in read("npc_policy"):
@@ -360,6 +522,10 @@ def expand(work, scope, done, cache_only=(), resolution_only=()):
         if (a in resolution_only and raw == {a} and review and review[0]["category"] == "access-adapter"
                 and not (policy or paths or script or draws)):
             skip = "resolution-output"
+        if (external and a in external and raw == {a} and review and review[0]["category"] == "access-adapter"
+                and review[0]["role"] == ("game-access" if external[a] == "interface-guid" else "access-or-adapter")
+                and not (policy or paths or script or draws)):
+            skip = external[a]
         if a not in done and a not in work and not skip:
             owner, method = split_method(scope[a]["symbol"])
             batch = owner.partition("<")[0].rpartition("::")[2]
@@ -460,8 +626,13 @@ def main():
     callers = {a: set() for a, row in scope.items() if "::Reflection::" in row["symbol"]}
     callers.update({a: set() for a in RESOLUTION_CALLERS})
     callers.update({a: set() for group in RESOLUTION_TARGETS.values() for a in group})
+    accessors = accessor_evidence()[0]
+    callers.update({a: set() for a in accessors})
+    outgoing = defaultdict(list)
     for r in read("direct"):
         parent, child = r["source"], r["target"]
+        if parent in accessors:
+            outgoing[parent].append((r["kind"], child))
         if child in callers:
             callers[child].add(parent)
         if parent not in work or not child or child in done:
@@ -495,7 +666,7 @@ def main():
 
     original = set(work)
     details = expand(work, scope, done, cache_constructors(scope, callers, hits),
-                     resolution_strings(scope, callers, hits))
+                     resolution_strings(scope, callers, hits), external_accessors(scope, callers, outgoing, hits))
     paths = homes(work, partials)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():
