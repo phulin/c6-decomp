@@ -320,7 +320,14 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     rules.yield_count = 3;
     rules.base_range = 6;
     for (int id : {0, 1}) rules.players[id].Initialize(id, true, {3, 2, 1});
-    for (unsigned index = 0; index < world.map.GetPlotCount(); ++index) rules.players[0].revealed.insert(index);
+    rules.players[0].major = false;
+    // CanStartRoute validates the origin and subsequent domestic departures.
+    rules.players[0].revealed.insert(world.map.GetPlotIndex(world.city.GetLocation()));
+    rules.players[0].revealed.insert(world.map.GetPlotIndex({6, 6}));
+    // A live route needs terrain along its path, including unexplored plots.
+    world.defs.terrains[0].movement_cost = 1;
+    for (auto& plot : world.yields.plots)
+        if (plot.terrain == -1) plot.terrain = 0;
     rules.Bind(world.cities);
     world.city.EditTrade().plot = world.map.GetPlotIndex(world.city.GetLocation());
     upkeep.trade.emplace(rules, 0);
@@ -402,7 +409,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
     const auto blocked = observe(1, 45, {7, 6});
     const auto reachable = observe(1, 46, {7, 7});
     const auto deferred = observe(1, 47, {7, 5});
-    auto& barrier = rules.plots[world.map.GetPlotIndex({7, 6})];
+    auto& barrier = world.yields.plots.at(world.map.GetPlotIndex({7, 6}));
     barrier.impassable = true;
     refresh();
     if (paths.HasTradePathTo(blocked) || !paths.HasTradePathTo(reachable) || paths.HasTradePathTo(deferred))
