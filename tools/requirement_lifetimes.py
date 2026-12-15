@@ -116,6 +116,47 @@ def check_constant_callers(native, slots, code):
     require(not sites, str(sites))
 
 
+def check_leaf_construction(native, types, direct, address):
+    direct = tuple(direct)
+    owner = "GameEffects::Requirements::CombatTypeMatches"
+    base = "GameEffects::Requirements::ConstRequirement"
+    info = types[owner]
+    parent, = info["bases"]
+    require((parent["name"], parent["offset"], parent["access"]) == (base, 0, "public"), owner)
+    require(info["size"] == types[base]["size"] == 0x88 and
+            not [m for m in info["members"] if m["kind"] == "field"], owner)
+
+    callers = [row["source"] for row in direct if row["target"] == address]
+    require(len(callers) == 1, f"{address}: constructor callers {callers}")
+    allocation, = callers
+    require(any(f"std::__1::shared_ptr<{owner}>::allocate_shared<" in name
+                for name in native.symbols[allocation]), allocation)
+    body = native.body(allocation)
+    zero16 = [int(match[1], 16) for line in body
+              if (match := re.fullmatch(r"movups XMMWORD PTR \[rbx\+(0x[0-9a-f]+)\],xmm0", line))]
+    require(zero16 == [0x8, *range(0x88, 0x17, -0x10)], str(zero16))
+    zero64 = [line for line in body if line == "mov QWORD PTR [rbx+0x98],0x0"]
+    require(len(zero64) == 1, str(zero64))
+    ctor_calls = [i for i, line in enumerate(body)
+                  if line.startswith("call ") and f"{owner}::CombatTypeMatches()@plt>" in line]
+    require(len(ctor_calls) == 1, str(ctor_calls))
+    ctor_call = ctor_calls[0]
+    require(body.index("mov r15,rbx") < body.index("add r15,0x18") < ctor_call and
+            body[ctor_call - 1] == "mov rdi,r15" and
+            max(i for i, line in enumerate(body) if "movups XMMWORD PTR [rbx+0x88],xmm0" == line) < ctor_call and
+            body.index(zero64[0]) < ctor_call, str(body[:ctor_call + 1]))
+
+    factories = [row["source"] for row in direct if row["target"] == allocation]
+    require(len(factories) == 1, f"{allocation}: factory callers {factories}")
+    factory, = factories
+    require(any(f"RequirementFactory<{owner}>::Create(" in name for name in native.symbols[factory]), factory)
+    calls = native.body(factory)
+    allocate = [i for i, line in enumerate(calls) if line.startswith("call ") and "allocate_shared<" in line]
+    initialize = [i for i, line in enumerate(calls) if line.startswith("call ") and
+                  "ConstRequirement::Initialize(GameEffects::RequirementParameters const&)@plt>" in line]
+    require(len(allocate) == len(initialize) == 1 and allocate[0] < initialize[0], factory)
+
+
 def check_collection(body, owner, code, target):
     fields = [m["offset"] for m in owner["members"] if m["kind"] == "field"]
     require(fields == [136, 152, 168, 176, 184, 208, 224], "collection fields")
@@ -167,21 +208,23 @@ def check():
             slots[row["owner"]].append(row)
     got = {name: int(addr, 16) for addr, name in re.findall(
         r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
-    source = ''.join(f'#include "{ROOT}/src/GameEffects/Requirements/{name}.cpp"\n'
-                     for name in ("SimpleRequirement", "Collection"))
+    source = '#include "GameEffects/Requirements/Combat.hpp"\n'
+    source += ''.join(f'#include "{ROOT}/src/GameEffects/Requirements/{name}.cpp"\n'
+                      for name in ("SimpleRequirement", "Collection"))
     source += """
 static_assert(std::is_same_v<Simulation::Requirements::Leaf, GameEffects::RequirementReference>);
 static_assert(!std::is_base_of_v<GameEffects::Requirements::SimpleRequirement, GameEffects::Requirements::ConstRequirement>);
 extern "C" void drop_interface(GameEffects::IRequirement* p) { delete p; }
 extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement(); }
 """
-    derived = '#include "GameEffects/Requirements/Collection.hpp"\n'
+    derived = '#include "GameEffects/Requirements/Collection.hpp"\n#include "GameEffects/Requirements/Combat.hpp"\n'
     for address, impl in records.items():
         target, method = impl.rsplit("::", 1)
         owner = methods[address]["owner"]
         require(owner == target, address)
         if method.lstrip("~") not in BASES:
-            module = "SimpleRequirement" if method.lstrip("~") in ("TestAll", "TestAny") else "Collection"
+            module = {"TestAll": "SimpleRequirement", "TestAny": "SimpleRequirement",
+                      "CombatTypeMatches": "Combat"}.get(method.lstrip("~"), "Collection")
             text = (ROOT / f"src/GameEffects/Requirements/{module}.cpp").read_text()
             definition = "::".join(impl.split("::")[-2:]) + "() = default;"
             require(f"// Linux XP2 RVA {address}\n{definition}" in text, address)
@@ -202,6 +245,9 @@ extern "C" void end_interface(GameEffects::IRequirement* p) { p->~IRequirement()
     require(relocated_body(code["drop_interface"], {}) == bytes.fromhex("4885ff7406488b07ff6008c3") and
             relocated_body(code["end_interface"], {}) == bytes.fromhex("488b07ff20"), "interface dispatch")
     check_constant_callers(native, constant_slots, code)
+    direct = native.folder.parent / "graph/direct.tsv"
+    require(digest(direct) == "18b20ba9246c175b24f4db352d89c9a23185d6cb0d11998c8d31f2845b297762", str(direct))
+    check_leaf_construction(native, types, read_tsv(direct), "0x25080c0")
     leaf_code = compile_unit(derived)
     imports = {DELETE: "_ZdlPv"}
     with native.image.open("rb") as image:

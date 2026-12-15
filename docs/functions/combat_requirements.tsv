@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x2374b00	GameEffects::Requirements::AttackerPlotRequirement::AttackerPlotRequirement_OnInitialize	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
 0x2374b10	GameEffects::Requirements::AttackerPlotRequirement::Test	tests/GameEffects/Requirements/Combat.cpp attacker_plot	implemented	-
 0x2378070	GameEffects::Requirements::CombatTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
-0x2378090	GameEffects::Requirements::CombatTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
+0x2378090	GameEffects::Requirements::CombatTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Reads CombatType from the definition and ProposedCombat through the subject interface; argument processing borrows the context owner.
 0x23795f0	GameEffects::Requirements::DistrictTypeMatches::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-
 0x2379610	GameEffects::Requirements::DistrictTypeMatches::OnInitialize	tests/GameEffects/Requirements/Combat.cpp types_and_players	implemented	Caller binds live interfaces and resolved arguments.
 0x237b370	GameEffects::Requirements::OpponentIsDistrict::GetTypeName	tests/GameEffects/Requirements/Combat.cpp registration	implemented	-

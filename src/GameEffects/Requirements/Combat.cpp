@@ -1,5 +1,6 @@
 #include "GameEffects/Requirements/Combat.hpp"
 #include "GameEffects/TypeInfo.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
 
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameEffects/Requirements/Emergency.hpp"
@@ -9,6 +10,8 @@
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
+
+#include <type_traits>
 
 namespace Simulation::Requirements {
 namespace {
@@ -210,8 +213,14 @@ std::string_view CombatTypeMatches::GetTypeName() {
 
 // Linux XP2 RVA 0x2378090
 bool CombatTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto type = GameCore::Utilities::MakeHash(data_.Arguments(p).combat_type.c_str());
-    const auto* proposal = data_.proposal(p.subject);
+    const auto owner = std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(
+        std::const_pointer_cast<GameEffects::IModifierObject>(p.context));
+    const GameEffects::ArgumentProcessor arguments(p.definition->GetArguments(), owner);
+    const auto type = GameCore::Utilities::MakeHash(arguments.GetStringValue("CombatType", "").c_str());
+    const auto subject = std::const_pointer_cast<GameEffects::IModifierObject>(p.subject);
+    auto* queried = subject ? subject->QueryInterface(
+        GameEffects::IProposedCombatInterface::GetInterfaceTypeId(), true) : nullptr;
+    const auto* proposal = queried ? &static_cast<Simulation::Combat::ProposedCombatInterface*>(queried)->GetCombat() : nullptr;
     SetState(Simulation::Requirements::constant(proposal && std::uint32_t(proposal->type) == type));
     return true;
 }
@@ -613,7 +622,10 @@ template<class... Leaves, class Data>
 bool register_leaf(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name, Data& data) {
     const auto bind = [&]<class T>() {
         if (name != T::GetTypeName()) return false;
-        system.leaf_types[type].create = [&data] { return std::make_shared<T>(data); };
+        if constexpr (std::is_constructible_v<T, Data&>)
+            system.leaf_types[type].create = [&data] { return std::make_shared<T>(data); };
+        else
+            system.leaf_types[type].create = [] { return std::make_shared<T>(); };
         return true;
     };
     return (bind.template operator()<Leaves>() || ...);
@@ -737,20 +749,8 @@ void CombatResultsUnitDied::Construct() {
 // Linux XP2 RVA 0x2378080
 void CombatTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25080c0
-void CombatTypeMatches::Construct() {
-    /* XP2 assembly
-    0x25080c0: push   rbx
-    0x25080c1: mov    rbx,rdi
-    0x25080c4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25080c9: mov    rax,QWORD PTR [rip+0x16068e0]        # 3b0e9b0 <vtable for GameEffects::Requirements::CombatTypeMatches+0xc32b8>
-    0x25080d0: add    rax,0x10
-    0x25080d4: mov    QWORD PTR [rbx],rax
-    0x25080d7: pop    rbx
-    0x25080d8: ret
-    */
-    ::xp2::unimplemented(0x25080c0);
-}
+// Linux XP2 RVA 0x25080c0
+CombatTypeMatches::CombatTypeMatches() = default;
 
 // Linux XP2 RVA 0x23b4c80
 void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}

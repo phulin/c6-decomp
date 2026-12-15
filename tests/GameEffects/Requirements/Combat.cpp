@@ -13,6 +13,7 @@
 
 #include <iostream>
 #include <stdexcept>
+#include <type_traits>
 
 namespace {
 using namespace Simulation;
@@ -33,7 +34,9 @@ struct Fixture : Test::ConstructionFixture {
     std::shared_ptr<GameEffects::Objects::ProposedCombat> subject = std::make_shared<GameEffects::Objects::ProposedCombat>(
         GameEffects::ProposedCombat{a.health, d.health, p, Type::melee});
     GameEffects::ProposedCombat& proposal = subject->EditCombat();
-    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0), subject};
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> definition =
+        std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    Parameters params{definition, std::make_shared<ModifierObject>(0), subject};
     PlotConditions plots{terrain, {[this](const Object& obj) {
         return obj == subject ? subject->GetPlot() : nullptr;
     }}};
@@ -57,6 +60,7 @@ struct Fixture : Test::ConstructionFixture {
     RelationQueries relations{diplomacy, turn, {}, [](int) { return true; }};
 
     Fixture() {
+        definition->arguments.emplace_back("CombatType", "COMBAT_MELEE");
         plots.tags = &tags;
         plots.player = [](const Object& o) { return o ? o->GetInstanceId() : -1; };
         plots.relations = &relations;
@@ -100,12 +104,20 @@ struct Fixture : Test::ConstructionFixture {
         check(name == T::GetTypeName() && data.Register(system, 6, name), "factory registration");
         auto leaf = system.leaf_types.at(6).create();
         check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "factory result");
+        if constexpr (std::is_same_v<T, GameEffects::Requirements::CombatTypeMatches>)
+            check(leaf->GetState() == GameEffects::RequirementState::AlwaysMet, "factory native-path state");
     }
 
     template<class T> GameEffects::RequirementState state_of() {
-        T leaf(data);
-        check(leaf.Initialize(params), "expected successful initialization");
-        return leaf.GetState();
+        if constexpr (std::is_constructible_v<T, CombatConditions&>) {
+            T leaf(data);
+            check(leaf.Initialize(params), "expected successful initialization");
+            return leaf.GetState();
+        } else {
+            T leaf;
+            check(leaf.Initialize(params), "expected successful initialization");
+            return leaf.GetState();
+        }
     }
 };
 
@@ -497,8 +509,6 @@ int main() {
 // XP2 test 0x25b05b0 CombatDefenderIsPlayer::CombatDefenderIsPlayer
 
 // XP2 test 0x25b1570 CombatResultsUnitDied::CombatResultsUnitDied
-
-// XP2 test 0x25080c0 CombatTypeMatches::CombatTypeMatches
 
 // XP2 test 0x25b1d50 CombatVersusTypeMatches::CombatVersusTypeMatches
 

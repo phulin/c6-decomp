@@ -115,15 +115,13 @@ protected:
 namespace GameEffects::Requirements {
 
 // Linux XP2 RVA 0x2435080
-struct CombatTypeMatches final : Simulation::Requirements::CombatConstant {
-    using Simulation::Requirements::CombatConstant::CombatConstant;
+struct CombatTypeMatches final : ConstRequirement {
+    CombatTypeMatches();
     static std::string_view GetTypeName();
     bool OnInitialize(const Simulation::Requirements::Parameters&) override;
 
 public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25080c0
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24350a0
