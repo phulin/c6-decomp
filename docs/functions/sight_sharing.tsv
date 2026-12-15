@@ -2,9 +2,9 @@ rva	implementation	test	status	limits
 0x23a59c0	GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis::Initialize	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	ArgumentProcessor reads ShareVis, default false. See tools/amount_effects.py.
 0x23a5a20	GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis::Apply	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	EditDiplomacy() then SetAlliancesProvideSharedVis with the stored flag.
 0x23a5a40	GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis::Remove	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	EditDiplomacy() then SetAlliancesProvideSharedVis with the inverted flag.
-0x23aa070	GameEffects::Effects::AllianceGrantSharedVis::Initialize	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Supplied owner reference
-0x23aa0d0	GameEffects::Effects::AllianceGrantSharedVis::Apply	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
-0x23aa150	GameEffects::Effects::AllianceGrantSharedVis::Remove	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Live diplomatic flag and supplied player IDs
+0x23aa070	GameEffects::Effects::AllianceGrantSharedVis::Initialize	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Retains the modifier owner.
+0x23aa0d0	GameEffects::Effects::AllianceGrantSharedVis::Apply	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Reads the live alliance flag and shared visibility manager on each dispatch.
+0x23aa150	GameEffects::Effects::AllianceGrantSharedVis::Remove	tests/GameCore/Map/Player/Visibility/Sharing.cpp alliance_effects	implemented	Reads the live alliance flag and shared visibility manager on each dispatch.
 0x2bc3f90	GameCore::Map::Player::Visibility::Manager::AddOutgoingVisibility	tests/GameCore/Map/Player/Visibility/Sharing.cpp grants, tests/GameCore/Player/Discovery.cpp team_sight, placement_and_resources	implemented	Optional live discovery and resources. Live map propagation or host override.
 0x2bc43c0	GameCore::Map::Player::Visibility::Manager::RemoveOutgoingVisibility	tests/GameCore/Map/Player/Visibility/Sharing.cpp grants	implemented	Live map propagation or host override
 0x2bc4670	GameCore::Map::Player::Visibility::Manager::RecalculateOutgoingVisibility	tests/GameCore/Map/Player/Visibility/Sharing.cpp recalculate	implemented	Requires initialized layers and lists

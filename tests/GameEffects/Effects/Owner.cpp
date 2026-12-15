@@ -1,3 +1,5 @@
+#include "GameEffects/Effects/AllianceEffect.hpp"
+#include "DefinitionContext.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GovernorEffectFixture.hpp"
@@ -150,11 +152,12 @@ struct District final : GameEffects::Effects::DistrictEffect {
 };
 
 struct Alliance final : GameEffects::Effects::AllianceEffect {
-    using GameEffects::Effects::AllianceEffect::AllianceEffect;
-    bool Apply(GameCore::Player::Instance& a, GameCore::Player::Instance& b) override {
-        return &a == &game.players[0] && &b == &game.players[1];
+    GameCore::Player::Instance* first = nullptr;
+    GameCore::Player::Instance* second = nullptr;
+    bool Apply(GameEffects::PlayerReference a, GameEffects::PlayerReference b) override {
+        return a == first && b == second;
     }
-    bool Remove(GameCore::Player::Instance& a, GameCore::Player::Instance& b) override { return Apply(a, b); }
+    bool Remove(GameEffects::PlayerReference a, GameEffects::PlayerReference b) override { return Apply(a, b); }
 };
 
 struct Route final : GameEffects::Effects::TradeRouteEffect {
@@ -207,13 +210,23 @@ int main() {
     f.objects.district = {};
     check(!base.Apply(district_owner, 42) && !base.Remove(district_owner, 42), "expired district owner");
 
-    Alliance alliance(f.game);
+    Simulation::Test::DefinitionContext context{f.game};
+    static_assert(sizeof(GameEffects::Effects::AllianceEffect) == 8);
+    Alliance alliance;
+    alliance.first = &f.game.players[0];
+    alliance.second = &f.game.players[1];
+    GameEffects::IModifierEffect& pairEffect = alliance;
     f.processor.players[1].valid = true;
     f.game.player_to_index[1] = 1;
     auto pair = std::make_shared<GameEffects::Objects::Alliance>(f.objects, Simulation::Modifiers::Collections::AllianceReference{1, 0, 4});
-    dispatch(alliance, pair);
+    check(pairEffect.Apply(pair, 1) && pairEffect.Remove(pair, 1), "typed alliance pair");
+    check(!pairEffect.Apply({}, 1) && !pairEffect.Remove(belief_subject, 1), "missing alliance interface");
     f.processor.players[1].valid = false;
-    missing(alliance, pair);
+    check(!pairEffect.Apply(pair, 1) && !pairEffect.Remove(pair, 1), "missing second player");
+    f.processor.players[1].valid = true;
+    f.game.player_to_index[0] = -1;
+    check(!pairEffect.Apply(pair, 1) && !pairEffect.Remove(pair, 1), "invalid first player");
+    f.game.player_to_index[0] = 0;
 
     Route route;
     static_assert(sizeof(GameEffects::Effects::TradeRouteEffect) == 8);

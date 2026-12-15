@@ -958,11 +958,3 @@ int main() {
 // XP2 test 0x2369410 DiplomacyThirdPartyEffects::PushTextArguments
 
 // XP2 test 0x23dc6c0 DiplomacyThirdPartyWarmonger::PushTextArguments
-
-// XP2 test 0x2572160 AddDiploCombatModifier::AddDiploCombatModifier
-// XP2 test 0x25726c0 AddDiploMovementModifier::AddDiploMovementModifier
-// XP2 test 0x2469550 AddDiploVisibility::AddDiploVisibility
-// XP2 test 0x2572c10 AddDiploYieldModifier::AddDiploYieldModifier
-// XP2 test 0x2571c00 AddDiploActionOverride::AddDiploActionOverride
-// XP2 test 0x25e69b0 AdjustBannedDiplomaticActions::AdjustBannedDiplomaticActions
-// XP2 test 0x25e6f10 AdjustBannedDiplomaticActionsSpecificCivilization::AdjustBannedDiplomaticActionsSpecificCivilization

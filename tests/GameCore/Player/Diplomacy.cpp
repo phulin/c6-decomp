@@ -1,4 +1,6 @@
-#include "PlayerAmountEffectFixture.hpp"
+#include "DiplomacyEffectFixture.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/Instance.hpp"
@@ -11,8 +13,8 @@
 #include "GameEffects/Effects/Diplomacy.hpp"
 
 #include "GameCore/City/Transfer.hpp"
-#include "GameCore/Game/Climate/Manager.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameEffects/Modifiers/DynamicModifier.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/World.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Congress/Manager.hpp"
@@ -332,9 +334,14 @@ void contacts() {
     check(!p.visibility[1], "foreign technology ignored");
     p.TechResearched(0, 7);
     check(p.visibility[1] == 1, "recheck all other majors");
-    GameEffects::Effects::AddDiploVisibility visibility;
-    check(visibility.Initialize(2 * 256 + 1, 1) && visibility.Apply(p, f.contacts) &&
-          !visibility.Remove(p) && !visibility.SupportsRemove() && p.visibility[1] == 3 && p.visibility[2] == 2,
+    Test::PlayerAmountFixture live;
+    live.upkeep.diplomacy = &p;
+    Test::DiplomacyRow(GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions(),
+                       &GameCore::Definition::DiplomaticVisibilitySource::SetVisibilitySourceType, "SOURCE_TECH", 1);
+    auto visibility = Test::DiplomacyProduct<GameEffects::Effects::AddDiploVisibility>(live,
+        {{"Amount", "2.00390625"}, {"Source", "SOURCE_TECH"}});
+    check(visibility->Apply(live.recipient, 0) && !visibility->Remove(live.recipient, 0) &&
+          !visibility->SupportsRemove() && p.visibility[1] == 3 && p.visibility[2] == 2,
           "dynamic visibility recalculated");
     check(NameToDiplomaticSourceType(0x20e42219) == 0 && NameToDiplomaticSourceType(0x29aa130b) == 6 &&
           NameToDiplomaticSourceType(0) == -1, "source type conversion");
@@ -364,45 +371,34 @@ void contacts() {
 
 void diplomatic_quarter() {
     Fixture f;
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    ResourceClimate fuel;
-    GameCore::Game::Climate::Manager climate{fuel, &f.yields};
-    Modifiers::Events::Objects object_pool{f.cities, f.yields};
-    auto& player = f.game.players[0];
-    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
-    auto subject = object_pool.MakeObject(&player);
-    Modifiers::WorldBindings bindings{terrain, climate};
-    const std::string yields[]{"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE"};
-    bindings.yield_types = yields;
-    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
-    def->arguments = {{"YieldType", "YIELD_SCIENCE"}, {"Amount", "2.75"}};
-    GameEffects::Effects::PlayerAdjustYieldFromDelegations delegation(bindings);
-    GameEffects::Effects::PlayerAdjustYieldFromEmbassies embassy(bindings);
+    Test::PlayerAmountFixture live;
     auto& p = f.owner;
+    live.upkeep.diplomacy = &p;
+    Test::DiplomacyRow(GameCore::Definitions::GetYieldDefinitions(), &GameCore::Definition::Yield::SetYieldType,
+                       "YIELD_SCIENCE", 3);
+    using Delegation = GameEffects::Effects::PlayerAdjustYieldFromDelegations;
+    using Embassy = GameEffects::Effects::PlayerAdjustYieldFromEmbassies;
+    auto delegation = Test::DiplomacyProduct<Delegation>(live, {{"YieldType", "YIELD_SCIENCE"}, {"Amount", "2.75"}});
+    auto embassy = Test::DiplomacyProduct<Embassy>(live, {{"YieldType", "YIELD_SCIENCE"}, {"Amount", "-1.25"}});
+    auto subject = live.recipient;
     f.players[1].delegation[0] = f.players[2].delegation[0] = f.players[1].embassy[0] = true;
     p.ChangeYieldPerDelegation(7, 3);
-    check(delegation.GetTypeName() == "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS" &&
-          delegation.Initialize(def) && delegation.Apply(player) && p.CalculateYieldPerDelegation(3) == 4 &&
-          delegation.Remove(player) && p.GetYieldPerDelegation(3) == -2 &&
+    check(std::string_view(Delegation::GetTypeName()) == "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS" &&
+          delegation->Apply(subject, 0) && p.CalculateYieldPerDelegation(3) == 4 &&
+          delegation->Remove(subject, 0) && p.GetYieldPerDelegation(3) == -2 &&
           !p.CalculateYieldPerDelegation(3), "delegation effect replaces previous rate");
-    def->arguments.back().value = "-1.25";
-    check(embassy.GetTypeName() == "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES" &&
-          embassy.Initialize(def) && embassy.Apply(player) && p.GetYieldPerEmbassy(3) == -2 &&
-          embassy.Remove(player) && p.CalculateYieldPerEmbassy(3) == 2 && p.GetYieldPerDelegation(3) == -2,
+    check(std::string_view(Embassy::GetTypeName()) == "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES" &&
+          embassy->Apply(subject, 0) && p.GetYieldPerEmbassy(3) == -2 &&
+          embassy->Remove(subject, 0) && p.CalculateYieldPerEmbassy(3) == 2 && p.GetYieldPerDelegation(3) == -2,
           "embassy removal writes negated signed amount");
-    def->arguments.front().value = "yield_science";
-    check(embassy.Initialize(def) && embassy.Apply(player) && embassy.Remove(player) &&
-          delegation.Initialize(def) && delegation.Apply(player) && delegation.Remove(player) &&
+    live.definition->arguments = {{"YieldType", "yield_science"}, {"Amount", "99"}};
+    check(embassy->Initialize(live.params) && embassy->Apply(subject, 0) && embassy->Remove(subject, 0) &&
+          delegation->Initialize(live.params) && delegation->Apply(subject, 0) && delegation->Remove(subject, 0) &&
           p.GetYieldPerEmbassy(3) == 2 && p.GetYieldPerDelegation(3) == -2, "unknown yield ignored");
-    def->arguments = {{"YieldType", "YIELD_SCIENCE"}};
-    for (auto name : {delegation.GetTypeName(), embassy.GetTypeName()}) {
-        auto factory = bindings.Factory(5, name);
-        check(factory && factory->type == 5, "yield factory registration");
-        auto effect = factory->create(def, subject);
-        check(effect && !effect->apply({}, 2) && effect->apply(subject, 2) && effect->remove(subject, 2),
-              "yield effect dispatch");
+    live.definition->arguments = {{"YieldType", "YIELD_SCIENCE"}};
+    for (auto& product : {delegation, embassy}) {
+        check(product->Initialize(live.params) && !product->Apply({}, 2) && product->Apply(subject, 2) &&
+              product->Remove(subject, 2), "yield effect dispatch");
     }
     check(!p.GetYieldPerDelegation(3) && !p.GetYieldPerEmbassy(3) && !f.gameplay.calls,
           "missing amount clears both rates without RNG");
@@ -436,13 +432,20 @@ void yields_and_effects() {
           "inclusive expiry and greatest nonstacking value");
     p.RemoveDiplomaticYieldModifier(2, 2, 0, 4, false);
     check(p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "next best row");
-    GameEffects::Effects::AddDiploYieldModifier yields;
-    check(yields.Initialize("CITY_CAPTURED", 0, 513, 7 * 256, true) && yields.SupportsRemove() &&
-          yields.Apply(p) && yields.Apply(p) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 16 &&
-          yields.Remove(p) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "remove every identical row");
-    GameEffects::Effects::AddDiploMovementModifier moves;
-    check(moves.Initialize("WAR_DECLARATION_INITIATED", 512, 257) && moves.Apply(p) &&
-          !moves.Remove(p) && !moves.SupportsRemove(), "movement remains attached");
+    Test::PlayerAmountFixture live;
+    live.upkeep.diplomacy = &p;
+    Test::DiplomacyRow(GameCore::Definitions::GetYieldDefinitions(), &GameCore::Definition::Yield::SetYieldType,
+                       "YIELD_FOOD", 0);
+    auto yields = Test::DiplomacyProduct<GameEffects::Effects::AddDiploYieldModifier>(live, {
+        {"DiplomaticYieldSource", "CITY_CAPTURED"}, {"YieldType", "YIELD_FOOD"}, {"TurnsActive", "2.00390625"},
+        {"Amount", "7"}, {"StackWithOtherDiploYieldModifiers", "1"}});
+    check(yields->SupportsRemove() &&
+          yields->Apply(live.recipient, 0) && yields->Apply(live.recipient, 0) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 16 &&
+          yields->Remove(live.recipient, 0) && p.GetCurrentDiplomaticYieldModifier(0, 12) == 2, "remove every identical row");
+    auto moves = Test::DiplomacyProduct<GameEffects::Effects::AddDiploMovementModifier>(live, {
+        {"DiplomaticYieldSource", "WAR_DECLARATION_INITIATED"}, {"TurnsActive", "2"}, {"Amount", "1.00390625"}});
+    check(moves->Apply(live.recipient, 0) &&
+          !moves->Remove(live.recipient, 0) && !moves->SupportsRemove(), "movement remains attached");
     p.AddDiplomaticMovementModifier(7, 2, 90);
     check(p.GetCurrentDiplomaticMovementModifier(12) == 2 && !p.GetCurrentDiplomaticMovementModifier(13),
           "movement skips captured source");
@@ -450,9 +453,11 @@ void yields_and_effects() {
     unit.base_moves = 2;
     unit.modifiers.diplomacy = &p;
     check(unit.GetMaxMoves() == 4, "live movement bonus");
-    GameEffects::Effects::AddDiploCombatModifier combat;
-    check(combat.Initialize("WAR_DECLARATION_INITIATED", 512, -257, true) && combat.Apply(p) &&
-          !combat.SupportsRemove() && !combat.Remove(p), "religious modifier");
+    auto combat = Test::DiplomacyProduct<GameEffects::Effects::AddDiploCombatModifier>(live, {
+        {"DiplomaticYieldSource", "WAR_DECLARATION_INITIATED"}, {"TurnsActive", "2"},
+        {"Amount", "-1.00390625"}, {"ReligiousOnly", "1"}});
+    check(combat->Apply(live.recipient, 0) &&
+          !combat->SupportsRemove() && !combat->Remove(live.recipient, 0), "religious modifier");
     p.AddDiplomaticCombatModifier(7, 2, 90, true);
     check(p.GetCurrentDiplomaticCombatModifier(true, 12) == -2 &&
           p.GetCurrentDiplomaticCombatModifier(false, 12) == -1, "religious split and signed rounding");
@@ -466,9 +471,31 @@ void yields_and_effects() {
     CityYields income{f.city.city, f.city.citizens, f.city.queue, f.yields, f.city.plot_state};
     income.diplomacy = &p;
     check(income.CalculateYield(0).modifier.Value() == 2 * 256, "live yield modifier");
-    check(yields.Initialize("PROTECTORATE_WAR_INITIATED") && yields.source == 8 &&
-          yields.Initialize("unknown") && yields.source == 8 && moves.Initialize() && moves.source == 1,
-          "default and unresolved action names");
+    live.definition->arguments = {{"DiplomaticYieldSource", "PROTECTORATE_WAR_INITIATED"}, {"YieldType", "YIELD_FOOD"}};
+    check(yields->Initialize(live.params), "protectorate source");
+    live.definition->arguments.front().value = "unknown";
+    check(yields->Initialize(live.params) && yields->Apply(live.recipient, 0) &&
+          p.yield_modifiers.back().source == 8, "unknown source retains prior value");
+    live.definition->arguments.clear();
+    check(moves->Initialize(live.params) && moves->Apply(live.recipient, 0) &&
+          p.movement_modifiers.back().source == 1, "default liberation");
+
+    // TRAIT_TERRITORIAL_WAR_COMBAT in the pinned XP2 gameplay catalog.
+    Modifiers::ModifierRegistry registry;
+    const auto type = GameCore::Utilities::MakeHash("EFFECT_ADD_DIPLOMATIC_COMBAT_MODIFIER");
+    registry.rows.push_back({0, type, 1});
+    Modifiers::RegisterEffects(registry, live.effects);
+    check(registry.effects.size() == 1 && registry.effects.front()->type == type, "registered combat modifier");
+    live.definition->arguments = {{"DiplomaticYieldSource", "TERRITORIAL_EXPANSION_WAR_INITIATED"},
+                                  {"TurnsActive", "10"}, {"Amount", "5"}, {"ReligiousOnly", "0"}};
+    auto territorial = registry.effects.front()->create(live.definition, live.owner);
+    live.definition->arguments.clear();
+    auto subject = std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(live.recipient);
+    p.source_turn[6] = 12;
+    check(territorial && !territorial->apply(live.owner, 0) && territorial->apply(subject, 0) &&
+          !territorial->remove(subject, 0) && p.GetCurrentDiplomaticCombatModifier(false, 22) == 5 &&
+          !p.GetCurrentDiplomaticCombatModifier(true, 22) && !p.GetCurrentDiplomaticCombatModifier(false, 23),
+          "territorial war bonus applies through the last turn only");
 }
 
 void city_events() {
@@ -664,12 +691,12 @@ void expulsion() {
     host.SetCanEnforceBorders(true);
     check(reports == 1 && player.IsEnforcingBorders(1) && placement.players[1].enforces(),
           "changed borders and live placement");
-    GameEffects::Effects::AdjustBlockEntryUnitType block_type;
-    check(block_type.Initialize() && block_type.unit_type == -1 && block_type.Initialize(2) &&
-          block_type.SupportsRemove() && block_type.Apply(host), "resolved unit type expels visitors");
+    Test::DiplomacyRow(GameCore::Definitions::GetUnitDefinitions(), &GameCore::Definition::Unit::SetUnitType, "UNIT_TEST", 2);
+    auto block_type = Test::DiplomacyProduct<GameEffects::Effects::AdjustBlockEntryUnitType>(live, {{"UnitType", "UNIT_TEST"}});
+    check(block_type->SupportsRemove() && block_type->Apply(live.recipient, 0), "resolved unit type expels visitors");
     host.SetBlockedEntry(2, true);
     check(placement.players[1].IsBlockedEntry(2) && notices == 3 && moved == 8, "repeated blocks repeat scan");
-    check(block_type.Remove(host), "remove unit entry block");
+    check(block_type->Remove(live.recipient, 0), "remove unit entry block");
     check(!placement.players[1].IsBlockedEntry(2) && notices == 3, "unblock skips scan");
     territory = false;
     f.state.occupants = [](PlotCoord) { return std::vector<std::pair<Int, Id>>{{1, 1}, {0, 12}, {0, 4}, {0, 7}}; };

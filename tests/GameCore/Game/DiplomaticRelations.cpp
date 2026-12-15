@@ -1,3 +1,5 @@
+#include "DiplomaticSubjects.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "GameComponentFixture.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -572,14 +574,45 @@ void TestAllianceYields() {
     a.alive_majors = {0, 3, 2, 1};
     const Id types[]{0x40c39831, 0xd22c5d65, 0xd71225de};
     Simulation::Deals::Treaties terms{g, {}, types};
-    auto owner = std::make_shared<Int>(34);
-    GameEffects::Effects::AlliancePlayerResearchAgreement period;
+    Simulation::Test::CityProductionFixture fx;
+    GameCore::Diplomacy::Manager sessions;
+    Simulation::Contact::Manager contacts{fx.game, g, sessions, 4};
+    Simulation::Deals::Context deals;
+    WarContext wars{deals};
+    ProposalEffects proposals{wars};
+    DiplomacyState state{contacts, proposals};
+    fx.game.player_lifecycle.diplomacy = &state;
+    for (int i = 0; i < 4; ++i) {
+        fx.processor.players[i].valid = true;
+        fx.game.players[i].game = &fx.game;
+        fx.game.players[i].id = fx.game.player_to_index[i] = fx.game.player_to_id[i] = i;
+        f.p[i].state = &state;
+    }
+    auto pair = [](int other) {
+        return std::make_shared<Simulation::Test::AllianceSubject>(47,
+            Simulation::Modifiers::Collections::AllianceReference{0, other, 1});
+    };
+    auto ab = pair(1), ac = pair(2), ad = pair(3);
+    const auto count = fx.owner.use_count();
+    auto create = [&]<class Product>(const char* value) {
+        const auto before = fx.owner.use_count();
+        auto result = Simulation::Test::CreateAmount<Product>(fx, value);
+        check(fx.owner.use_count() == before + 1, "retained alliance owner");
+        fx.definition->arguments.clear();
+        return result;
+    };
     g.speed.cost_percent = 150;
+    auto period = create.operator()<GameEffects::Effects::AlliancePlayerResearchAgreement>("10.99609375");
+    g.speed.cost_percent = 100;
+    fx.processor.players[1].valid = false;
+    check(!period->Apply(ab, 1) && !period->Remove(ab, 1), "reject deallocated partner");
+    fx.processor.players[1].valid = true;
     a.SetAllianceResearchTurns(3);
-    check(period.Initialize(g.speed, 10 * 256 + 255, owner) && period.owner == owner && period.amount == 15 &&
-          period.Apply(a, b) && a.GetAllianceResearchTurns() == 15 && b.GetAllianceResearchTurns() == 15 &&
-          period.Remove(a, b) && !a.GetAllianceResearchTurns() && !b.GetAllianceResearchTurns(),
+    check(period->Apply(ab, 1) && a.GetAllianceResearchTurns() == 15 && b.GetAllianceResearchTurns() == 15 &&
+          period->Remove(ab, 1) && !a.GetAllianceResearchTurns() && !b.GetAllianceResearchTurns(),
           "research period scales after conversion and removes to zero");
+    period.reset();
+    check(fx.owner.use_count() == count, "release shared owner after product destruction");
 
     GameCore::Game::Techs graph;
     Simulation::Test::SetResearchNodes(graph, {{0}, {1}});
@@ -590,8 +623,8 @@ void TestAllianceYields() {
     g.sources[0].techs = &self;
     g.sources[1].techs = &partner;
     a.SetAllianceScienceMultiplier(1);
-    GameEffects::Effects::AlliancePlayerScienceForAllyTechs science;
-    check(science.Initialize(20 * 256 + 1, owner) && science.owner == owner && science.Apply(a, b) &&
+    auto science = create.operator()<GameEffects::Effects::AlliancePlayerScienceForAllyTechs>("20.00390625");
+    check(science->Apply(ab, 1) &&
           b.alliance_science == 20 && !a.GetScienceMultiplierFromAlliances(terms), "no research ally");
     g.SetIsAllied(0, 1, 1, 4);
     check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256, "both queues empty count as equal");
@@ -602,7 +635,7 @@ void TestAllianceYields() {
     check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256, "owner knows partner technology");
     self.acquired[0] = false;
     partner.acquired[1] = true;
-    check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256 && science.Remove(a, b) &&
+    check(a.GetScienceMultiplierFromAlliances(terms) == 20 * 256 && science->Remove(ab, 1) &&
           !a.GetScienceMultiplierFromAlliances(terms) && !b.alliance_science, "ally knows owner technology");
 
     g.SetIsAllied(0, 2, 0, 4);
@@ -612,31 +645,33 @@ void TestAllianceYields() {
     g.sources[2].cities = &ally;
     std::vector<Id> visits;
     g.sources[2].culture_yield_q8 = [&](Id id) { visits.push_back(id); return 259; };
-    GameEffects::Effects::AlliancePlayerCultureSharingWithAlly culture;
+    auto culture = create.operator()<GameEffects::Effects::AlliancePlayerCultureSharingWithAlly>("33.49609375");
     a.SetAllianceCultureMultiplier(-1);
-    check(culture.Initialize(33 * 256 + 127, owner) && culture.owner == owner && culture.Apply(a, c) &&
+    check(culture->Apply(ac, 1) &&
           c.alliance_culture == 33 && a.GetCultureFromAlliances(terms) == 168 &&
-          visits == std::vector<Id>{5, 6} && culture.Remove(a, c) && !c.alliance_culture &&
+          visits == std::vector<Id>{5, 6} && culture->Remove(ac, 1) && !c.alliance_culture &&
           !a.GetCultureFromAlliances(terms), "percentage and each city truncate separately");
     Simulation::Tourism::Player tourist{0}, other{2};
-    GameEffects::Effects::AlliancePlayerTourismSharingWithAlly tourism;
-    check(tourism.Initialize(767, owner) && tourism.owner == owner && tourism.Apply(tourist, other) &&
-          tourist.alliance_percent == 2 && other.alliance_percent == 2 && tourism.Remove(tourist, other) &&
+    state.tourism[0] = &tourist;
+    state.tourism[2] = &other;
+    auto tourism = create.operator()<GameEffects::Effects::AlliancePlayerTourismSharingWithAlly>("2.99609375");
+    check(tourism->Apply(ac, 1) &&
+          tourist.alliance_percent == 2 && other.alliance_percent == 2 && tourism->Remove(ac, 1) &&
           !tourist.alliance_percent && !other.alliance_percent, "tourism writes to existing player components");
-    GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary envoys;
+    auto envoys = create.operator()<GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary>("-0.00390625");
     a.SetAllianceEnvoysIncrease(8);
-    check(envoys.Initialize(-1, owner) && envoys.owner == owner && envoys.Apply(a, c) &&
-          a.alliance_envoys == -1 && c.alliance_envoys == -1 && envoys.Remove(a, c) &&
+    check(envoys->Apply(ac, 1) &&
+          a.alliance_envoys == -1 && c.alliance_envoys == -1 && envoys->Remove(ac, 1) &&
           !a.alliance_envoys && !c.alliance_envoys, "envoy points use assignment");
 
     g.SetIsAllied(0, 3, 2, 4);
     g.sources[0].cities = &live.cities.players[0];
-    GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion faith;
-    GameEffects::Effects::AlliancePlayerReligiousPressure pressure;
+    auto faith = create.operator()<GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion>("2.00390625");
+    auto pressure = create.operator()<GameEffects::Effects::AlliancePlayerReligiousPressure>("30");
     a.SetAllianceFaithFromCitizens(1);
     a.SetAllianceReligiousPressureIncrease(1);
-    check(faith.Initialize(513, owner) && faith.owner == owner && faith.Apply(a, d) && d.alliance_faith == 2 &&
-          pressure.Initialize(30 * 256, owner) && pressure.owner == owner && pressure.Apply(a, d) &&
+    check(faith->Apply(ad, 1) && d.alliance_faith == 2 &&
+          pressure->Apply(ad, 1) &&
           d.alliance_pressure == 30 && !a.GetFaithBonusFromAlliances(terms, live.religions) &&
           !a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions),
           "no religion founded by partner");
@@ -647,7 +682,7 @@ void TestAllianceYields() {
     live.city.faith.entries.push_back({GameCore::ReligionTypes(7), 3, GameCore::FixedPoint::FromRaw(100), false});
     check(a.GetFaithBonusFromAlliances(terms, live.religions) == 6 * 256 &&
           !a.GetReligiousPressureIncreaseFromAlliances(live.city.faith, terms, live.religions) &&
-          pressure.Remove(a, d) && faith.Remove(a, d) && !a.alliance_pressure && !d.alliance_pressure &&
+          pressure->Remove(ad, 1) && faith->Remove(ad, 1) && !a.alliance_pressure && !d.alliance_pressure &&
           !a.alliance_faith && !d.alliance_faith, "only followers of the ally's faith contribute");
 }
 

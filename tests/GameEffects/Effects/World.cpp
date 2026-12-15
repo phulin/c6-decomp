@@ -861,8 +861,6 @@ int main() {
 
 // XP2 test 0x24f4bb0 MapRemoveCliffsInDirection::MapRemoveCliffsInDirection
 
-// XP2 test 0x24f7690 PlayerAdjustYieldFromDelegations::PlayerAdjustYieldFromDelegations
 
-// XP2 test 0x24f7bf0 PlayerAdjustYieldFromEmbassies::PlayerAdjustYieldFromEmbassies
 
 // XP2 test 0x24fb2f0 TriggerGameMechanic::TriggerGameMechanic

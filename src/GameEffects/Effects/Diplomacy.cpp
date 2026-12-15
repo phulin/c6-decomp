@@ -1,3 +1,10 @@
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameEffects/Effects/Diplomacy.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/DiplomacyConvertCity.hpp"
@@ -1811,13 +1818,21 @@ const char* DiplomacyTradeRelations::GetEffectNameTextKey(GameCore::PlayerTypes)
 namespace Simulation::Diplomacy {
 namespace {
 
-void parse_source(std::string_view name, Int& source) {
+WarPlayer* war_player(GameEffects::PlayerReference player) {
+    auto* diplomacy = player->EditDiplomacy();
+    if (!diplomacy || !diplomacy->state) return nullptr;
+    auto& state = *diplomacy->state;
+    if (diplomacy == &state.scratch) return &state.scratch_war;
+    return &state.proposals.world.players.at(diplomacy->player);
+}
+
+void parse_source(std::string_view name, GameCore::DiplomaticYieldSources& source) {
     static constexpr std::string_view names[] = {
         "LIBERATION", "WAR_DECLARATION_INITIATED", "WAR_DECLARATION_RECEIVED", "SURPRISE_WAR_INITIATED",
         "LIBERATION_WAR_INITIATED", "TERRITORIAL_EXPANSION_WAR_INITIATED", "CITY_CAPTURED",
         "PROTECTORATE_WAR_INITIATED"
     };
-    for (Int i = 0; i < 8; ++i) if (name == names[i]) source = i + 1;
+    for (Int i = 0; i < 8; ++i) if (name == names[i]) source = GameCore::DiplomaticYieldSources(i + 1);
 }
 
 } // namespace
@@ -1826,86 +1841,101 @@ void parse_source(std::string_view name, Int& source) {
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2343be0
-bool AddDiploVisibility::Initialize(Simulation::Diplomacy::Int amount_q8, Simulation::Diplomacy::Int source_index, const char* source_type) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
-    source = source_index;
-    origin = Simulation::Diplomacy::NameToDiplomaticSourceType(GameCore::Utilities::MakeHash(source_type));
+bool AddDiploVisibility::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eSource = static_cast<GameCore::DiplomaticVisibilitySources>(
+        args.GetDefinitionIndex("Source", GameCore::Definitions::GetDiplomaticVisibilitySourceDefinitions(), UINT32_MAX));
+    const auto name = args.GetStringValue("SourceType", "");
+    m_eSourceType = static_cast<GameCore::DiplomaticSourceTypes>(
+        Simulation::Diplomacy::NameToDiplomaticSourceType(GameCore::Utilities::MakeHash(name.c_str())));
     return true;
 }
 
 // Linux XP2 RVA 0x2343d10
-bool AddDiploVisibility::Apply(GameCore::Player::Diplomacy& p, const Simulation::Contact::Manager& contacts) const {
-    p.AddDynamicVisibility(amount, source, origin);
-    p.RecheckVisibilityOnAll(contacts);
+bool AddDiploVisibility::Apply(PlayerReference player) {
+    auto* diplomacy = player->EditDiplomacy();
+    if (!diplomacy || !diplomacy->state) return false;
+    diplomacy->AddDynamicVisibility(m_iAmount, int(m_eSource), int(m_eSourceType));
+    player->EditDiplomacy()->RecheckVisibilityOnAll(diplomacy->state->contacts);
     return true;
 }
 
 // Linux XP2 RVA 0x2343d50
-bool AddDiploVisibility::Remove(GameCore::Player::Diplomacy&) const { return false; }
+bool AddDiploVisibility::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x2343d60
 bool AddDiploVisibility::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a0b60
-bool AddDiploCombatModifier::Initialize(std::string_view name, Simulation::Diplomacy::Int turns_q8, Simulation::Diplomacy::Int amount_q8, bool only) {
-    Simulation::Diplomacy::parse_source(name, source);
-    turns = Simulation::PlayerEffects::AsInt(turns_q8);
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
-    religious = only;
+bool AddDiploCombatModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto source = args.GetStringValue("DiplomaticYieldSource", "LIBERATION");
+    Simulation::Diplomacy::parse_source(source.c_str(), m_eSource);
+    m_iTurnsActive = GameCore::FixedPoint::AsInt(args.GetNumericValue("TurnsActive", 0));
+    m_iCombatBonus = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_bReligiousOnly = args.GetBooleanValue("ReligiousOnly", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a0e00
-bool AddDiploCombatModifier::Apply(GameCore::Player::Diplomacy& p) const {
-    p.AddDiplomaticCombatModifier(source, turns, amount, religious);
+bool AddDiploCombatModifier::Apply(PlayerReference player) {
+    player->EditDiplomacy()->AddDiplomaticCombatModifier(int(m_eSource), m_iTurnsActive, m_iCombatBonus, m_bReligiousOnly);
     return true;
 }
 
 // Linux XP2 RVA 0x23a0e30
-bool AddDiploCombatModifier::Remove(GameCore::Player::Diplomacy&) const { return false; }
+bool AddDiploCombatModifier::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x23a0e40
 bool AddDiploCombatModifier::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a0e70
-bool AddDiploMovementModifier::Initialize(std::string_view name, Simulation::Diplomacy::Int turns_q8, Simulation::Diplomacy::Int amount_q8) {
-    Simulation::Diplomacy::parse_source(name, source);
-    turns = Simulation::PlayerEffects::AsInt(turns_q8);
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AddDiploMovementModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto source = args.GetStringValue("DiplomaticYieldSource", "LIBERATION");
+    Simulation::Diplomacy::parse_source(source.c_str(), m_eSource);
+    m_iTurnsActive = GameCore::FixedPoint::AsInt(args.GetNumericValue("TurnsActive", 0));
+    m_iExtraMoves = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a10e0
-bool AddDiploMovementModifier::Apply(GameCore::Player::Diplomacy& p) const {
-    p.AddDiplomaticMovementModifier(source, turns, amount);
+bool AddDiploMovementModifier::Apply(PlayerReference player) {
+    player->EditDiplomacy()->AddDiplomaticMovementModifier(int(m_eSource), m_iTurnsActive, m_iExtraMoves);
     return true;
 }
 
 // Linux XP2 RVA 0x23a1110
-bool AddDiploMovementModifier::Remove(GameCore::Player::Diplomacy&) const { return false; }
+bool AddDiploMovementModifier::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x23a1120
 bool AddDiploMovementModifier::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a1150
-bool AddDiploYieldModifier::Initialize(std::string_view name, Simulation::Diplomacy::Int index, Simulation::Diplomacy::Int turns_q8, Simulation::Diplomacy::Int amount_q8, bool stacking) {
-    Simulation::Diplomacy::parse_source(name, source);
-    yield = index;
-    turns = Simulation::PlayerEffects::AsInt(turns_q8);
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
-    stack = stacking;
+bool AddDiploYieldModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    const auto source = args.GetStringValue("DiplomaticYieldSource", "LIBERATION");
+    Simulation::Diplomacy::parse_source(source.c_str(), m_eSource);
+    m_eYield = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_iTurnsActive = GameCore::FixedPoint::AsInt(args.GetNumericValue("TurnsActive", 0));
+    m_iYieldModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_bStackWithOtherDiploYieldModifiers = args.GetBooleanValue("StackWithOtherDiploYieldModifiers", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a1430
-bool AddDiploYieldModifier::Apply(GameCore::Player::Diplomacy& p) const {
-    p.AddDiplomaticYieldModifier(source, turns, yield, amount, stack);
+bool AddDiploYieldModifier::Apply(PlayerReference player) {
+    player->EditDiplomacy()->AddDiplomaticYieldModifier(
+        int(m_eSource), m_iTurnsActive, int(m_eYield), m_iYieldModifier, m_bStackWithOtherDiploYieldModifiers);
     return true;
 }
 
 // Linux XP2 RVA 0x23a1460
-bool AddDiploYieldModifier::Remove(GameCore::Player::Diplomacy& p) const {
-    p.RemoveDiplomaticYieldModifier(source, turns, yield, amount, stack);
+bool AddDiploYieldModifier::Remove(PlayerReference player) {
+    player->EditDiplomacy()->RemoveDiplomaticYieldModifier(
+        int(m_eSource), m_iTurnsActive, int(m_eYield), m_iYieldModifier, m_bStackWithOtherDiploYieldModifiers);
     return true;
 }
 
@@ -1918,41 +1948,11 @@ const char* AddDiploCombatModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATI
 // Linux XP2 RVA 0x23a0b50
 void AddDiploCombatModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2572160
-void AddDiploCombatModifier::Construct() {
-    /* XP2 assembly
-    0x2572160: push   rbx
-    0x2572161: mov    rbx,rdi
-    0x2572164: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2572169: mov    rax,QWORD PTR [rip+0x159d060]        # 3b0f1d0 <vtable for GameEffects::Effects::AddDiploCombatModifier+0xbf678>
-    0x2572170: add    rax,0x10
-    0x2572174: mov    QWORD PTR [rbx],rax
-    0x2572177: pop    rbx
-    0x2572178: ret
-    */
-    ::xp2::unimplemented(0x2572160);
-}
-
 // Linux XP2 RVA 0x23a0e50
 const char* AddDiploMovementModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_MOVEMENT_MODIFIER"; }
 
 // Linux XP2 RVA 0x23a0e60
 void AddDiploMovementModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25726c0
-void AddDiploMovementModifier::Construct() {
-    /* XP2 assembly
-    0x25726c0: push   rbx
-    0x25726c1: mov    rbx,rdi
-    0x25726c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25726c9: mov    rax,QWORD PTR [rip+0x159ef80]        # 3b11650 <vtable for GameEffects::Effects::AddDiploMovementModifier+0xc1a58>
-    0x25726d0: add    rax,0x10
-    0x25726d4: mov    QWORD PTR [rbx],rax
-    0x25726d7: pop    rbx
-    0x25726d8: ret
-    */
-    ::xp2::unimplemented(0x25726c0);
-}
 
 // Linux XP2 RVA 0x2343bc0
 const char* AddDiploVisibility::GetTypeName() { return "EFFECT_ADD_DIPLO_VISIBILITY"; }
@@ -1960,97 +1960,84 @@ const char* AddDiploVisibility::GetTypeName() { return "EFFECT_ADD_DIPLO_VISIBIL
 // Linux XP2 RVA 0x2343bd0
 void AddDiploVisibility::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2469550
-void AddDiploVisibility::Construct() {
-    /* XP2 assembly
-    0x2469550: push   rbx
-    0x2469551: mov    rbx,rdi
-    0x2469554: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2469559: mov    rax,QWORD PTR [rip+0x16a1458]        # 3b0a9b8 <vtable for GameEffects::Effects::AddDiploVisibility+0xd0f80>
-    0x2469560: add    rax,0x10
-    0x2469564: mov    QWORD PTR [rbx],rax
-    0x2469567: pop    rbx
-    0x2469568: ret
-    */
-    ::xp2::unimplemented(0x2469550);
-}
-
 // Linux XP2 RVA 0x23a1130
 const char* AddDiploYieldModifier::GetTypeName() { return "EFFECT_ADD_DIPLOMATIC_YIELD_MODIFIER"; }
 
 // Linux XP2 RVA 0x23a1140
 void AddDiploYieldModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2572c10
-void AddDiploYieldModifier::Construct() {
-    /* XP2 assembly
-    0x2572c10: push   rbx
-    0x2572c11: mov    rbx,rdi
-    0x2572c14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2572c19: mov    rax,QWORD PTR [rip+0x1593770]        # 3b06390 <vtable for GameEffects::Effects::AddDiploYieldModifier+0xb66f8>
-    0x2572c20: add    rax,0x10
-    0x2572c24: mov    QWORD PTR [rbx],rax
-    0x2572c27: pop    rbx
-    0x2572c28: ret
-    */
-    ::xp2::unimplemented(0x2572c10);
-}
-
 // Linux XP2 RVA 0x23a0a10
-bool AddDiploActionOverride::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civic_index, Simulation::Diplomacy::Int tech_index) {
-    action = action_index;
-    civic = civic_index;
-    tech = tech_index;
+bool AddDiploActionOverride::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eAction = static_cast<GameCore::AI::DiplomaticActions>(
+        args.GetDefinitionIndex("DiplomaticAction", GameCore::Definitions::GetDiplomaticActionDefinitions(), 0));
+    m_eCivic = static_cast<GameCore::CivicTypes>(
+        args.GetDefinitionIndex("CivicType", GameCore::Definitions::GetCivicDefinitions(), UINT32_MAX));
+    m_eTech = static_cast<GameCore::TechTypes>(
+        args.GetDefinitionIndex("TechnologyType", GameCore::Definitions::GetTechnologyDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23a0af0
-bool AddDiploActionOverride::Apply(GameCore::Player::Diplomacy& owner) const {
-    owner.AddDiploActionPrereqOverride(action, civic, tech);
+bool AddDiploActionOverride::Apply(PlayerReference player) {
+    player->EditDiplomacy()->AddDiploActionPrereqOverride(int(m_eAction), int(m_eCivic), int(m_eTech));
     return true;
 }
 
 // Linux XP2 RVA 0x23a0b20
-bool AddDiploActionOverride::Remove(GameCore::Player::Diplomacy&) const { return false; }
+bool AddDiploActionOverride::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x23a0b30
 bool AddDiploActionOverride::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23cde50
-bool AdjustBannedDiplomaticActions::Initialize(Simulation::Diplomacy::Int action_index, bool value) {
-    action = action_index;
-    banned = value;
+bool AdjustBannedDiplomaticActions::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_DiploAction = static_cast<GameCore::AI::DiplomaticActions>(
+        args.GetDefinitionIndex("DiplomaticActionType", GameCore::Definitions::GetDiplomaticActionDefinitions(), UINT32_MAX));
+    m_Banned = args.GetBooleanValue("Banned", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdef0
-bool AdjustBannedDiplomaticActions::Apply(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.ChangeBannedDiploActions(action, banned ? 1 : -1);
+bool AdjustBannedDiplomaticActions::Apply(PlayerReference player) {
+    auto* subject = Simulation::Diplomacy::war_player(player);
+    if (!subject) return false;
+    subject->ChangeBannedDiploActions(int(m_DiploAction), m_Banned ? 1 : -1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdf30
-bool AdjustBannedDiplomaticActions::Remove(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.ChangeBannedDiploActions(action, banned ? -1 : 1);
+bool AdjustBannedDiplomaticActions::Remove(PlayerReference player) {
+    auto* subject = Simulation::Diplomacy::war_player(player);
+    if (!subject) return false;
+    subject->ChangeBannedDiploActions(int(m_DiploAction), m_Banned ? -1 : 1);
     return true;
 }
 
 // Linux XP2 RVA 0x23cdf90
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(Simulation::Diplomacy::Int action_index, Simulation::Diplomacy::Int civilization_index) {
-    action = action_index;
-    civilization = civilization_index;
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_DiploAction = static_cast<GameCore::AI::DiplomaticActions>(
+        args.GetDefinitionIndex("DiplomaticActionType", GameCore::Definitions::GetDiplomaticActionDefinitions(), UINT32_MAX));
+    m_CivilizationType = static_cast<GameCore::CivilizationTypes>(
+        args.GetDefinitionIndex("CivilizationType", GameCore::Definitions::GetCivilizationDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce040
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.AddBannedDiploActionsSpecificCivilizations(action, civilization);
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Apply(PlayerReference player) {
+    auto* subject = Simulation::Diplomacy::war_player(player);
+    if (!subject) return false;
+    subject->AddBannedDiploActionsSpecificCivilizations(int(m_DiploAction), int(m_CivilizationType));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce060
-bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(Simulation::Diplomacy::WarPlayer& owner) const {
-    owner.RemoveBannedDiploActionsSpecificCivilizations(action, civilization);
+bool AdjustBannedDiplomaticActionsSpecificCivilization::Remove(PlayerReference player) {
+    auto* subject = Simulation::Diplomacy::war_player(player);
+    if (!subject) return false;
+    subject->RemoveBannedDiploActionsSpecificCivilizations(int(m_DiploAction), int(m_CivilizationType));
     return true;
 }
 
@@ -2060,61 +2047,16 @@ const char* AddDiploActionOverride::GetTypeName() { return "EFFECT_ADD_DIPLOMATI
 // Linux XP2 RVA 0x23a0a00
 void AddDiploActionOverride::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2571c00
-void AddDiploActionOverride::Construct() {
-    /* XP2 assembly
-    0x2571c00: push   rbx
-    0x2571c01: mov    rbx,rdi
-    0x2571c04: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2571c09: mov    rax,QWORD PTR [rip+0x15a0328]        # 3b11f38 <vtable for GameEffects::Effects::AddDiploActionOverride+0xc2480>
-    0x2571c10: add    rax,0x10
-    0x2571c14: mov    QWORD PTR [rbx],rax
-    0x2571c17: pop    rbx
-    0x2571c18: ret
-    */
-    ::xp2::unimplemented(0x2571c00);
-}
-
 // Linux XP2 RVA 0x23cde30
 const char* AdjustBannedDiplomaticActions::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS"; }
 
 // Linux XP2 RVA 0x23cde40
 void AdjustBannedDiplomaticActions::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e69b0
-void AdjustBannedDiplomaticActions::Construct() {
-    /* XP2 assembly
-    0x25e69b0: push   rbx
-    0x25e69b1: mov    rbx,rdi
-    0x25e69b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e69b9: mov    rax,QWORD PTR [rip+0x151fe28]        # 3b067e8 <vtable for GameEffects::Effects::AdjustBannedDiplomaticActions+0xae440>
-    0x25e69c0: add    rax,0x10
-    0x25e69c4: mov    QWORD PTR [rbx],rax
-    0x25e69c7: pop    rbx
-    0x25e69c8: ret
-    */
-    ::xp2::unimplemented(0x25e69b0);
-}
-
 // Linux XP2 RVA 0x23cdf70
 const char* AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeName() { return "EFFECT_ADJUST_BANNED_DIPLOMATIC_ACTIONS_SPECIFIC_CIVILIZATION"; }
 
 // Linux XP2 RVA 0x23cdf80
 void AdjustBannedDiplomaticActionsSpecificCivilization::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e6f10
-void AdjustBannedDiplomaticActionsSpecificCivilization::Construct() {
-    /* XP2 assembly
-    0x25e6f10: push   rbx
-    0x25e6f11: mov    rbx,rdi
-    0x25e6f14: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e6f19: mov    rax,QWORD PTR [rip+0x1524288]        # 3b0b1a8 <vtable for GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization+0xb2d60>
-    0x25e6f20: add    rax,0x10
-    0x25e6f24: mov    QWORD PTR [rbx],rax
-    0x25e6f27: pop    rbx
-    0x25e6f28: ret
-    */
-    ::xp2::unimplemented(0x25e6f10);
-}
 
 } // namespace GameEffects::Effects

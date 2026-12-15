@@ -1,3 +1,5 @@
+#include "DiplomaticSubjects.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/Visibility.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -320,28 +322,40 @@ void alliance_effects() {
     auto& m = f.manager;
     m.ChangeVisibilityCount(2, 0, 1);
     m.ChangeVisibilityCount(7, 1, 1);
-    GameEffects::Effects::AllianceGrantSharedVis effect{m};
-    Requirements::Object owner = std::make_shared<Requirements::ModifierObject>(31);
-    check(effect.Initialize(owner) && effect.owner == owner && owner.use_count() == 2,
-          "retain modifier owner");
-    check(effect.Initialize({}) && owner.use_count() == 1, "release previous owner");
+    Test::PlayerAmountFixture live;
+    Test::DefinitionContext context{f.game};
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{f.game, f.relations, sessions, 4};
+    Deals::Context deals;
+    Diplomacy::WarContext wars{deals};
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState state{contacts, proposals};
+    f.game.player_lifecycle.diplomacy = &state;
+    for (int id : {2, 7}) {
+        f.processor.players[id].valid = true;
+        f.game.players[id].id = f.game.player_to_index[id] = f.game.player_to_id[id] = id;
+    }
+    auto pair = std::make_shared<Test::AllianceSubject>(42, Modifiers::Collections::AllianceReference{2, 7, 0});
+    const auto count = live.owner.use_count();
+    auto effect = Test::CreateAmount<GameEffects::Effects::AllianceGrantSharedVis>(live, nullptr);
+    check(live.owner.use_count() == count + 1, "retain modifier owner");
+    check(effect->Initialize({live.effects, live.ref, {}}) && live.owner.use_count() == count, "release previous owner");
     f.relations.SetAlliesShareVisFlag(false);
-    check(effect.Apply(2, 7, f.relations) && !m.GetVisibility(7).IsVisible(0u), "disabled grant succeeds");
+    check(effect->Apply(pair, 0) && !m.GetVisibility(7).IsVisible(0u), "disabled grant succeeds");
     std::vector<Id> order;
     m.effects.view_plot_contents = [&](Id player, Id, Id, bool, State, GameCore::Player::ComponentID) {
         order.push_back(player);
     };
     f.relations.SetAlliesShareVisFlag(true);
-    check(effect.Apply(2, 7, f.relations) && order == std::vector<Id>{7, 2}, "grant both ways in argument order");
+    check(effect->Apply(pair, 0) && order == std::vector<Id>{7, 2}, "grant both ways in argument order");
     f.relations.SetAlliesShareVisFlag(false);
-    check(effect.Remove(2, 7, f.relations) && m.GetVisibility(2).IsVisible(1u), "check flag again on removal");
+    check(effect->Remove(pair, 0) && m.GetVisibility(2).IsVisible(1u), "check flag again on removal");
 
     GameCore::Player::Diplomacy a, b;
     a.player = 2;
     b.player = 7;
     f.relations.players[2] = &a;
     f.relations.players[7] = &b;
-    Test::PlayerAmountFixture live;
     live.upkeep.diplomacy = &a;
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustPlayerAllAlliancesProvideSharedVis>(
         live, live.recipient, "ShareVis", false, [&] { return a.IsAlliancesProvideSharedVis(); });
@@ -354,7 +368,7 @@ void alliance_effects() {
     check(m.GetOutgoingVisibility(2).back().count == 2 && m.GetVisibility(7).GetVisibilityCount(0) == 1,
           "player alliance grant and pair modifier stack without duplicating sight");
     f.relations.SetAlliesShareVisFlag(true);
-    check(effect.Remove(2, 7, f.relations) && m.GetOutgoingVisibility(7).back().count == 1 &&
+    check(effect->Remove(pair, 0) && m.GetOutgoingVisibility(7).back().count == 1 &&
           m.GetVisibility(2).IsVisible(1u), "pair removal preserves alliance grant");
     f.relations.SetIsAllied(2, 7, -1, 2);
     check(!m.GetVisibility(2).IsVisible(1u) && !m.GetVisibility(7).IsVisible(0u) &&

@@ -1,3 +1,7 @@
+#include "DiplomacyEffectFixture.hpp"
+#include "GameCore/Definition/DiplomaticAction.hpp"
+#include "GameCore/Definition/Civilization.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
@@ -241,31 +245,49 @@ void Effects() {
     Fixture f;
     auto& player = f.p[0];
     auto& subject = f.world.players[0];
-    GameEffects::Effects::AddDiploActionOverride effect;
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.diplomacy = &player;
+    Simulation::Contact::Manager contacts{live.game, f.relations, f.sessions, 4};
+    DiplomacyState state{contacts, f.proposals};
+    player.state = &state;
+    using Simulation::Test::DiplomacyProduct;
+    using Simulation::Test::DiplomacyRow;
+    using namespace GameCore::Definitions;
+    namespace def = GameCore::Definition;
+    DiplomacyRow(GetDiplomaticActionDefinitions(), &def::DiplomaticAction::SetDiplomaticActionType, "SIX", 6);
+    DiplomacyRow(GetDiplomaticActionDefinitions(), &def::DiplomaticAction::SetDiplomaticActionType, "THREE", 3);
+    DiplomacyRow(GetDiplomaticActionDefinitions(), &def::DiplomaticAction::SetDiplomaticActionType, "FOUR", 4);
+    DiplomacyRow(GetCivilizationDefinitions(), &def::Civilization::SetCivilizationType, "CIV_THREE", 3);
+    DiplomacyRow(GetCivicDefinitions(), &def::Civic::SetCivicType, "CIVIC_EIGHT", 8);
+    DiplomacyRow(GetTechnologyDefinitions(), &def::Technology::SetTechnologyType, "TECH_NINE", 9);
+    auto effect = DiplomacyProduct<GameEffects::Effects::AddDiploActionOverride>(live, {});
     Int civic = 88, tech = 77;
     Check(!player.GetDiploActionPrereqOverride(0, civic, tech) && civic == 88 && tech == 77, "miss untouched");
-    Check(effect.Initialize() && effect.action == 0 && effect.civic == -1 && effect.tech == -1 &&
-          !effect.SupportsRemove(), "override defaults");
+    Check(effect->Apply(live.recipient, 0) && player.GetDiploActionPrereqOverride(0, civic, tech) &&
+          civic == -1 && tech == -1 && !effect->SupportsRemove(), "override defaults");
+    player.action_overrides.clear();
+    live.definition->arguments = {{"DiplomaticAction", "SIX"}, {"CivicType", "CIVIC_EIGHT"}, {"TechnologyType", "TECH_NINE"}};
     player.AddDiploActionPrereqOverride(6, 4, 7);
-    Check(effect.Initialize(6, 8, 9) && effect.Apply(player) && !effect.Remove(player) &&
+    Check(effect->Initialize(live.params) && effect->Apply(live.recipient, 0) && !effect->Remove(live.recipient, 0) &&
           player.action_overrides.size() == 2 && player.GetDiploActionPrereqOverride(6, civic, tech) &&
           civic == 4 && tech == 7 && player.action_overrides[1].tech == 9, "permanent first match");
 
-    GameEffects::Effects::AdjustBannedDiplomaticActions ban;
-    Check(ban.Initialize() && ban.action == -1 && !ban.banned, "ban default");
+    auto ban = DiplomacyProduct<GameEffects::Effects::AdjustBannedDiplomaticActions>(live,
+        {{"DiplomaticActionType", "THREE"}, {"Banned", "1"}});
     subject.ChangeBannedDiploActions(3, INT32_MAX);
-    Check(ban.Initialize(3, true) && ban.Apply(subject) && subject.banned[3] == INT32_MIN &&
-          ban.Remove(subject) && subject.banned[3] == INT32_MAX, "ban wraps and reverses");
-    Check(ban.Initialize(4) && ban.Apply(subject) && subject.banned[4] == -1 &&
-          ban.Remove(subject) && !subject.banned[4], "unban can go negative");
+    Check(ban->Apply(live.recipient, 0) && subject.banned[3] == INT32_MIN &&
+          ban->Remove(live.recipient, 0) && subject.banned[3] == INT32_MAX, "ban wraps and reverses");
+    live.definition->arguments = {{"DiplomaticActionType", "FOUR"}};
+    Check(ban->Initialize(live.params) && ban->Apply(live.recipient, 0) && subject.banned[4] == -1 &&
+          ban->Remove(live.recipient, 0) && !subject.banned[4], "unban can go negative");
 
-    GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization specific;
-    Check(specific.Initialize() && specific.action == -1 && specific.civilization == -1, "pair defaults");
+    auto specific = DiplomacyProduct<GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization>(live,
+        {{"DiplomaticActionType", "FOUR"}, {"CivilizationType", "CIV_THREE"}});
     subject.AddBannedDiploActionsSpecificCivilizations(4, 3);
     subject.AddBannedDiploActionsSpecificCivilizations(1, 3);
     subject.AddBannedDiploActionsSpecificCivilizations(4, 1);
-    Check(specific.Initialize(4, 3) && specific.Apply(subject) && subject.banned_for.size() == 4 &&
-          specific.Remove(subject) && subject.banned_for == std::vector<std::pair<Int, Int>>{{1,3}, {4,1}},
+    Check(specific->Apply(live.recipient, 0) && subject.banned_for.size() == 4 &&
+          specific->Remove(live.recipient, 0) && subject.banned_for == std::vector<std::pair<Int, Int>>{{1,3}, {4,1}},
           "all duplicate matches removed with survivor order");
     subject.RemoveBannedDiploActionsSpecificCivilizations(4, 1);
     Check(subject.banned_for.size() == 1 && subject.banned_for.front().first == 1, "direct pair removal");

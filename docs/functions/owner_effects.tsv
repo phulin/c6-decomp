@@ -5,8 +5,8 @@ rva	implementation	test	status	limits
 0x2369460	GameEffects::Effects::DistrictEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23694a0	GameEffects::Effects::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23694e0	GameEffects::Effects::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23a9f50	GameEffects::Effects::AllianceEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23a9fd0	GameEffects::Effects::AllianceEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23a9f50	GameEffects::Effects::AllianceEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Active player manager checks both alliance IDs before typed dispatch.
+0x23a9fd0	GameEffects::Effects::AllianceEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Active player manager checks both alliance IDs before typed dispatch.
 0x23adf10	GameEffects::Effects::GovernorEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Required IGovernorInterface query then EditGovernor and typed slot 0x68 or 0x70. Missing interface or target returns false. The simulator also rejects empty references. Modifier ID unused.
 0x23adf50	GameEffects::Effects::GovernorEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Required IGovernorInterface query then EditGovernor and typed slot 0x68 or 0x70. Missing interface or target returns false. The simulator also rejects empty references. Modifier ID unused.
 0x23af6c0	GameEffects::Effects::TradeRouteEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
@@ -18,3 +18,4 @@ rva	implementation	test	status	limits
 0x242ec10	GameEffects::MakeDistrictReference	tests/GameEffects/Effects/Owner.cpp main	implemented	Borrowed pointer identity.
 0x23e9f80	GameEffects::Objects::District::~District	tests/GameEffects/Objects/EffectOwners.cpp component_owners	implemented	C++ deletion through the modifier object. The district remains owned by its placement.
 0x246b030	GameEffects::Effects::BeliefEffect::BeliefEffect	tests/GameEffects/Effects/Owner.cpp main	implemented	DWARF size 8. BaseEffect construction followed by the BeliefEffect vptr and typed slots at 0x68 and 0x70.
+0x2597930	GameEffects::Effects::AllianceEffect::AllianceEffect	tests/GameEffects/Effects/Owner.cpp main	implemented	BaseEffect construction and derived vptr.

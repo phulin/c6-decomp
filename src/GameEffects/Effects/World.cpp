@@ -1,3 +1,6 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Effects/AdjustAccumulatingBonus.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -133,10 +136,6 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::GrantYieldPerResourceTypeInCity>(*this); });
     if (name == GameEffects::Effects::TriggerGameMechanic::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::TriggerGameMechanic>(*this); });
-    if (name == GameEffects::Effects::PlayerAdjustYieldFromDelegations::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerAdjustYieldFromDelegations>(*this); });
-    if (name == GameEffects::Effects::PlayerAdjustYieldFromEmbassies::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerAdjustYieldFromEmbassies>(*this); });
     if (name == GameEffects::Effects::AdjustPlayerEraScore::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerEraScore>(*this); });
     if (name == GameEffects::Effects::AddUpgradeMilitaryFormationOnCityConquest::GetTypeName())
@@ -254,68 +253,51 @@ bool AdjustPlayerUnitDistrictPercent::Remove(PlayerReference player) {
     return true;
 }
 
-} // namespace GameEffects::Effects
-
-namespace Simulation::Modifiers {
-
-namespace {
-GameCore::Player::Diplomacy& diplomacy_for(WorldBindings& bindings, const GameCore::Player::Instance& player) {
-    auto& game = bindings.terrain.world.build.game.grants.game;
-    auto* diplomacy = game.players.at(player.GetID()).EditDiplomacy();
-    if (!diplomacy) throw std::logic_error("unbound diplomacy");
-    return *diplomacy;
-}
-} // namespace
-
-}
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2370340
-std::string_view PlayerAdjustYieldFromDelegations::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS"; }
+const char* PlayerAdjustYieldFromDelegations::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_DELEGATIONS"; }
 
 // Linux XP2 RVA 0x2370360
-bool PlayerAdjustYieldFromDelegations::Initialize(const Simulation::Modifiers::Definition& def) {
-    GameEffects::ArgumentProcessor args(def, context);
-    args.functions = data_.functions;
-    yield_ = args.GetYieldIndex("YieldType", data_.yield_types, -1);
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+bool PlayerAdjustYieldFromDelegations::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2370420
-bool PlayerAdjustYieldFromDelegations::Apply(const Player& player) {
-    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerDelegation(amount_, yield_);
+bool PlayerAdjustYieldFromDelegations::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeYieldPerDelegation(m_Amount, int(m_Yield));
     return true;
 }
 
 // Linux XP2 RVA 0x2370440
-bool PlayerAdjustYieldFromDelegations::Remove(const Player& player) {
-    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerDelegation(-amount_, yield_);
+bool PlayerAdjustYieldFromDelegations::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeYieldPerDelegation(-m_Amount, int(m_Yield));
     return true;
 }
 
 // Linux XP2 RVA 0x2370460
-std::string_view PlayerAdjustYieldFromEmbassies::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES"; }
+const char* PlayerAdjustYieldFromEmbassies::GetTypeName() { return "EFFECT_PLAYER_ADJUST_YIELD_FROM_EMBASSIES"; }
 
 // Linux XP2 RVA 0x2370480
-bool PlayerAdjustYieldFromEmbassies::Initialize(const Simulation::Modifiers::Definition& def) {
-    GameEffects::ArgumentProcessor args(def, context);
-    args.functions = data_.functions;
-    yield_ = args.GetYieldIndex("YieldType", data_.yield_types, -1);
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+bool PlayerAdjustYieldFromEmbassies::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Yield = static_cast<GameCore::YieldTypes>(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2370540
-bool PlayerAdjustYieldFromEmbassies::Apply(const Player& player) {
-    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerEmbassy(amount_, yield_);
+bool PlayerAdjustYieldFromEmbassies::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeYieldPerEmbassy(m_Amount, int(m_Yield));
     return true;
 }
 
 // Linux XP2 RVA 0x2370560
-bool PlayerAdjustYieldFromEmbassies::Remove(const Player& player) {
-    Simulation::Modifiers::diplomacy_for(data_, player).ChangeYieldPerEmbassy(-amount_, yield_);
+bool PlayerAdjustYieldFromEmbassies::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeYieldPerEmbassy(-m_Amount, int(m_Yield));
     return true;
 }
 
@@ -489,38 +471,8 @@ void MapRemoveCliffsInDirection::Construct() {
 // Linux XP2 RVA 0x2370350
 void PlayerAdjustYieldFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24f7690
-void PlayerAdjustYieldFromDelegations::Construct() {
-    /* XP2 assembly
-    0x24f7690: push   rbx
-    0x24f7691: mov    rbx,rdi
-    0x24f7694: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f7699: mov    rax,QWORD PTR [rip+0x161c890]        # 3b13f30 <vtable for GameEffects::Effects::PlayerAdjustYieldFromDelegations+0xc9cb8>
-    0x24f76a0: add    rax,0x10
-    0x24f76a4: mov    QWORD PTR [rbx],rax
-    0x24f76a7: pop    rbx
-    0x24f76a8: ret
-    */
-    ::xp2::unimplemented(0x24f7690);
-}
-
 // Linux XP2 RVA 0x2370470
 void PlayerAdjustYieldFromEmbassies::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f7bf0
-void PlayerAdjustYieldFromEmbassies::Construct() {
-    /* XP2 assembly
-    0x24f7bf0: push   rbx
-    0x24f7bf1: mov    rbx,rdi
-    0x24f7bf4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f7bf9: mov    rax,QWORD PTR [rip+0x161aa90]        # 3b12690 <vtable for GameEffects::Effects::PlayerAdjustYieldFromEmbassies+0xc8378>
-    0x24f7c00: add    rax,0x10
-    0x24f7c04: mov    QWORD PTR [rbx],rax
-    0x24f7c07: pop    rbx
-    0x24f7c08: ret
-    */
-    ::xp2::unimplemented(0x24f7bf0);
-}
 
 // Linux XP2 RVA 0x2371a70
 void TriggerGameMechanic::GetTypeInfo(GameEffects::TypeInfo& info) {

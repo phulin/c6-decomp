@@ -108,13 +108,16 @@ def complete_body(native, address, layout, got):
     return [kind for offset, kind in calls if offset]
 
 
-def verify_production(native, layouts, tables, got, imports):
+def verify_constructors(native, layouts, tables, got, imports):
     constructors = {row["implementation"].split("::")[-1]: row["rva"]
                     for row in read_tsv(ROOT / "docs/functions/production_effects.tsv")}
     factories = {m[1]: address for address, labels in native.symbols.items() for label in labels
                  if (m := re.match(r"std::__1::shared_ptr<GameEffects::Effects::(\w+)> .*::allocate_shared<", label))}
     require(len(constructors) == 37, "production constructor coverage")
-    for name, address in constructors.items():
+    diplomacy = {row["implementation"].split("::")[-1]: row["rva"]
+                 for row in read_tsv(ROOT / "docs/functions/diplomacy_products.tsv")}
+    require(len(diplomacy) == 22, "diplomacy constructor coverage")
+    for name, address in (constructors | diplomacy).items():
         owner = NS + name
         layout = layouts[name]
         base, = layout["bases"]
@@ -127,8 +130,12 @@ def verify_production(native, layouts, tables, got, imports):
         if name in UNIT_COPIES:
             require(parent == "GameEffects::IModifierEffect" and "0x68" not in table, name)
             slots = ("0x28", "0x30")
+        elif name == "AlliancePlayersShareSuzerain":
+            require(parent == NS + BASE and "0x68" not in table, name)
+            slots = ("0x28", "0x30")
         else:
-            dispatch = {NS + "CityEffect": ("0x235eb40", "0x235eb80"),
+            dispatch = {NS + "AllianceEffect": ("0x23a9f50", "0x23a9fd0"),
+                        NS + "CityEffect": ("0x235eb40", "0x235eb80"),
                         NS + "PlayerEffect": ("0x2370dc0", "0x2370e00")}
             require((table["0x28"], table["0x30"]) == dispatch[parent], name)
             slots = ("0x68", "0x70")
@@ -138,9 +145,12 @@ def verify_production(native, layouts, tables, got, imports):
         load = re.fullmatch(r"mov rax,QWORD PTR \[rip\+0x\w+\] # (\w+) <vtable for (.*)\+0x\w+>", code[3])
         tail = ["add rax,0x10", "mov QWORD PTR [rbx],rax"]
         for offset, kind in fields(layout):
-            require(kind == "basic_string", name)
-            tail.extend(("xorps xmm0,xmm0", f"movups XMMWORD PTR [rbx+{offset:#x}],xmm0",
-                         f"mov QWORD PTR [rbx+{offset + 16:#x}],0x0"))
+            tail.extend(("xorps xmm0,xmm0", f"movups XMMWORD PTR [rbx+{offset:#x}],xmm0"))
+            if name in diplomacy:
+                require(kind == "shared_ptr" and offset == 8, name)
+            else:
+                require(kind == "basic_string", name)
+                tail.append(f"mov QWORD PTR [rbx+{offset + 16:#x}],0x0")
         require(load and load[2] == owner and got[int(load[1], 16)] == "_ZTV" + entry[2:-4] + "E" and
                 code[2].endswith(f"<{parent}::{parent.split('::')[-1]}()@plt>") and
                 code == SAVE + code[2:4] + tuple(tail) + ("pop rbx", "ret"), name)
@@ -200,7 +210,7 @@ def verify_native(native, records):
     got = {int(addr, 16): name for addr, name in re.findall(
         r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
     imports = {DELETE: "_ZdlPv"}
-    verify_production(native, layouts, tables, got, imports)
+    verify_constructors(native, layouts, tables, got, imports)
     cleanup = {}
     abstract = set()
     for name, entries in owners.items():
@@ -223,6 +233,7 @@ def verify_native(native, records):
             require(len(layout["bases"]) == 1 and layout["bases"][0]["name"] == base and
                     layout["size"] == offset + 24 and members == fields, name)
         dispatch = {
+            "AllianceEffect": ("0x2597930", "0x23a9f50", "0x23a9fd0", "__cxa_pure_virtual", 0x3b20268),
             "BeliefEffect": ("0x246b030", "0x235e8b0", "0x235e8f0", "0x235e930", 0x3b13ce0),
             "UnitEffect": ("0x2424860", "0x2371be0", "0x2371c20", "0x2371c60", 0x3b16490),
             "DistrictEffect": ("0x2480e50", "0x2369460", "0x23694a0", "0x23694e0", 0x3b09f70),
@@ -246,6 +257,12 @@ def verify_native(native, records):
             imports[0x1f92e60] = symbol(NS + BASE, "C2")
             for slot, typed in (("0x28", "0x68"), ("0x30", "0x70")):
                 body = native.body(table[slot])
+                if name == "AllianceEffect":
+                    require("QueryInterface<GameEffects::IAllianceInterface>()@plt" in body[10] and
+                            body[15] == "call QWORD PTR [rcx]" and body[20] == body[24] and
+                            "EditValidPlayer" in body[20] and body[30] == f"mov rcx,QWORD PTR [rcx+{typed}]" and
+                            body[39:41] == ("jmp rcx", "xor eax,eax"), name)
+                    continue
                 if name == "BeliefEffect":
                     # GetBelief returns the tuple through rax and rdx. Save the typed slot across that call.
                     require("QueryInterface<GameEffects::IBeliefInterface>()@plt" in body[5] and
@@ -346,6 +363,17 @@ def check_strings(code):
         require(body[i - 1] == setup, f"{SIMPLE}: expected cleanup of {field}")
 
 
+def check_lifetime_tag(owner, address, source):
+    if owner == "AttachModifierEffect":
+        declaration = r"    ~AttachModifierEffect\(\) override = default;"
+    elif owner in (BASE, DIPLO, UNIT_PRODUCTION, *UNIT_COPIES):
+        declaration = r"    virtual ~" + owner + r"\b"
+    else:
+        declaration = r"(?:class|struct) " + owner + r"\b"
+    pattern = r"// Linux XP2 RVA [^\n]*\b" + address + r"\b[^\n]*\n" + declaration
+    require(re.search(pattern, source), f"{address}: misplaced lifetime tag")
+
+
 def verify_host(records, cleanup, abstract):
     headers = {r["header"] for r in records.values()}
     source = {h: (ROOT / "include" / h).read_text() for h in headers}
@@ -355,14 +383,17 @@ def verify_host(records, cleanup, abstract):
         if not cleanup[owner] and re.search(r"struct " + owner + r" : (Belief|City|District|Governor|Player|TradeRoute|Unit)Effect \{",
                                            source[record["header"]]):
             inherited.add(owner)
-        pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
-                   + (r"    virtual ~" + owner if owner in (BASE, DIPLO, UNIT_PRODUCTION, *UNIT_COPIES) else r"(?:class|struct) " + owner + r"\b"))
-        require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
-    code = emitted(headers, cleanup)
+        check_lifetime_tag(owner, address, source[record["header"]])
+    # Probe the adapters directly so converting a product does not invalidate
+    # the cleanup reference for the remaining simulator effects.
+    bases = (BASE, "CityEffect", "PlayerEffect")
+    probes = [f"""using Adapter_{base} = Simulation::Modifiers::EffectAdapter<{NS}{base}>;
+extern "C" void end_adapter_{base}(Adapter_{base}* p) {{ p->Adapter_{base}::~Adapter_{base}(); }}
+""" for base in bases]
+    code = emitted(headers, cleanup, probes)
     check_strings(code)
     # The complete and deleting destructors follow the eleven interface methods.
-    contexts = {code["end_" + name][0][4:] for name in
-                ("DoNothing", "GrantTourismPerExcessLuxuries", "PlayerAdjustYieldFromDelegations")}
+    contexts = {code["end_adapter_" + base][0][4:] for base in bases}
     require(len(contexts) == 3 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
     require(code[code["end_" + BASE][0][4:]] == ("ret",), "native base owns no context")
     library = {"shared_ptr": "__shared_ptr", "Vector": "vector", "__vector_base": "vector",
@@ -423,10 +454,11 @@ def verify_host(records, cleanup, abstract):
                       "AdjustUnitDomainProduction", "AdjustUnitTagEraProduction"):
             require(release == virtual and members == ["basic_string"], name)
             kinds.append(BASE)
-        elif name in ("AdjustUnitPillageDistrictModifier", "AddFavor"):
+        elif name.startswith("AlliancePlayer") or name in ("AllianceGrantSharedVis", "AdjustUnitPillageDistrictModifier", "AddFavor"):
             require(release == virtual and members == ["shared_ptr"], name)
             kinds.append(BASE)
-        elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierIfPromotionClassMatches",
+        elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierEffect",
+                      "AttachModifierIfPromotionClassMatches",
                       "AdjustAllUnitsPurchaseCost", "EnableUnitFaithPurchase",
                       "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",
                       "AdjustDefenderStrengthModifier", "AdjustUnitCombatUnitCapture"):
@@ -442,7 +474,7 @@ def verify_host(records, cleanup, abstract):
     for module in ("GameEffects/Effects/Attachment", "GameEffects/Effects/World"):
         adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
     adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
-    for name in ("BeliefEffect", "UnitEffect", "DistrictEffect", "GovernorEffect", "TradeRouteEffect"):
+    for name in ("AllianceEffect", "BeliefEffect", "UnitEffect", "DistrictEffect", "GovernorEffect", "TradeRouteEffect"):
         require(adapters[symbol(NS + name, "C2")] == SAVE + (
             "call " + symbol(NS + BASE, "C2"), f"mov _ZTVN11GameEffects7Effects{len(name)}{name}E",
             "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret"), name)

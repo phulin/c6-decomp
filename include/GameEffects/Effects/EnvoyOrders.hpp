@@ -53,18 +53,17 @@ private:
     int m_iPercent;
 };
 
-// Linux XP2 RVA 0x2436930 0x2436960
-struct AlliancePlayersShareSuzerain {
-    Simulation::Modifiers::Object owner{};
-    bool Initialize(Simulation::Modifiers::Object);
-    bool Apply(Simulation::Influence::EnvoyOrders&, const Simulation::Modifiers::Collections::DiplomaticRoster&) const;
-    bool Remove(Simulation::Influence::EnvoyOrders&, const Simulation::Modifiers::Collections::DiplomaticRoster&) const;
+// Linux XP2 RVA 0x2436930 0x2436960 0x259a430
+struct AlliancePlayersShareSuzerain : BaseEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x259a430
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+private:
+    ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2438060 0x26056e0

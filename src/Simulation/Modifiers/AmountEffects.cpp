@@ -74,6 +74,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     if (registry.rows.empty()) return;
     // Preserve the relative startup order in _GLOBAL__sub_I__GameEffects_XP2_All.cpp.
     RegisterEffect<GameEffects::Effects::AdjustCityHitPoints>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddDiploVisibility>(registry, game);
     RegisterEffect<GameEffects::Effects::AddPlayerBeliefYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AddPlayerProjectAvailability>(registry, game);
     RegisterEffect<GameEffects::Effects::AddReligiousBeliefYield>(registry, game);
@@ -187,7 +188,9 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerJointWarExperience>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerJointWarPlunder>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLevyDiscount>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerMaxWarmongerPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus>(registry, game);
@@ -314,6 +317,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitWMDProtection>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitWaterProtection>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustValidFeaturesDistricts>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustWarWeariness>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderEraProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWonderProduction>(registry, game);
@@ -391,6 +395,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys>(registry, game);
+    RegisterEffect<GameEffects::Effects::PlayerAdjustYieldFromDelegations>(registry, game);
+    RegisterEffect<GameEffects::Effects::PlayerAdjustYieldFromEmbassies>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerDistrictCreateUnit>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerDistrictCreateYield>(registry, game);
@@ -399,6 +405,10 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::RestoreUnitMovement>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatCapitalAsHolyCity>(registry, game);
     RegisterEffect<GameEffects::Effects::UnitTeleport>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddDiploActionOverride>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddDiploCombatModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddDiploMovementModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AddDiploYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllBuildingProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllBuildingsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
@@ -469,6 +479,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFromNationalParks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitProjectPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerWarmongerMultiplier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustProjectProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustSpyOffensiveOperationTime>(registry, game);
@@ -484,6 +495,15 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitPillageImprovementModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitValidTerrain>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWMDMaintenanceModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AllianceGrantSharedVis>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerCultureSharingWithAlly>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerReligiousPressure>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerResearchAgreement>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerScienceForAllyTechs>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerTourismSharingWithAlly>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion>(registry, game);
+    RegisterEffect<GameEffects::Effects::AlliancePlayersShareSuzerain>(registry, game);
     if (game.diplomacy()) {
         RegisterEffect<GameEffects::Effects::DiplomacyCulturalId>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyBrokenPledge>(registry, game);
@@ -516,6 +536,9 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustAllUnitsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAnyoneCondemnsFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAutoThemedBuildingsWithXSlots>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustBannedDiplomaticActions>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustBlockEntryUnitType>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBoostAllSpies>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCanFaithPurchaseDistricts>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor>(registry, game);

@@ -27,19 +27,19 @@ rva	implementation	test	status	limits
 0x2aa1db0	GameCore::Player::Diplomacy::OnPlayerTurnStart	tests/GameCore/Player/Diplomacy/Actions.cpp PromiseEvents	implemented	First activation signal with bound player and war context, also tests/GameCore/Player/Processor.cpp test_managed_upkeep
 0x2aaf7c0	GameCore::Player::Diplomacy::AddDiploActionPrereqOverride	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Append without deduplication
 0x2aa8680	GameCore::Player::Diplomacy::GetDiploActionPrereqOverride	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	First matching override, outputs unchanged on failure
-0x23a0a10	GameEffects::Effects::AddDiploActionOverride::Initialize	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Resolved indices, action defaults to zero
+0x23a0a10	GameEffects::Effects::AddDiploActionOverride::Initialize	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	ArgumentProcessor resolves the action, civic and technology. The action defaults to zero and both prerequisites to -1.
 0x23a0af0	GameEffects::Effects::AddDiploActionOverride::Apply	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Append to owner overrides
 0x23a0b20	GameEffects::Effects::AddDiploActionOverride::Remove	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Inert and false
 0x23a0b30	GameEffects::Effects::AddDiploActionOverride::SupportsRemove	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Permanent effect
 0x242b0a0	Simulation::Diplomacy::WarPlayer::ChangeBannedDiploActions	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Signed count. Requires loaded action capacity and valid index
-0x23cde50	GameEffects::Effects::AdjustBannedDiplomaticActions::Initialize	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Resolved action index and Banned flag
-0x23cdef0	GameEffects::Effects::AdjustBannedDiplomaticActions::Apply	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Increment for true, decrement for false
-0x23cdf30	GameEffects::Effects::AdjustBannedDiplomaticActions::Remove	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Reverse the signed delta
+0x23cde50	GameEffects::Effects::AdjustBannedDiplomaticActions::Initialize	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Reads DiplomaticActionType and the Banned flag, which defaults to false.
+0x23cdef0	GameEffects::Effects::AdjustBannedDiplomaticActions::Apply	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Increment for true, decrement for false. Uses the live war context.
+0x23cdf30	GameEffects::Effects::AdjustBannedDiplomaticActions::Remove	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Reverse the signed delta. Uses the live war context.
 0x2aaf7f0	Simulation::Diplomacy::WarPlayer::AddBannedDiploActionsSpecificCivilizations	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Append action and civilization indices
 0x2aaf820	Simulation::Diplomacy::WarPlayer::RemoveBannedDiploActionsSpecificCivilizations	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Preserves order of nonmatching rows, removes all exact duplicates
-0x23cdf90	GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization::Initialize	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Resolved action and civilization indices
-0x23ce040	GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization::Apply	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Append one pair
-0x23ce060	GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization::Remove	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Remove all matching pairs
+0x23cdf90	GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization::Initialize	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Looks up DiplomaticActionType and CivilizationType with -1 fallbacks.
+0x23ce040	GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization::Apply	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Append one pair. Uses the live war context.
+0x23ce060	GameEffects::Effects::AdjustBannedDiplomaticActionsSpecificCivilization::Remove	tests/GameCore/Player/Diplomacy/Actions.cpp Effects	implemented	Remove all matching pairs. Uses the live war context.
 0x2be38f0	Simulation::Diplomacy::DiplomaticActions::GetDiplomaticActionCost	tests/GameCore/Player/Diplomacy/Actions.cpp DelegationFixture	implemented	Loaded action, supported economic speed and positive purchase divisor
 0x2aa7970	GameCore::Player::Diplomacy::IsDiplomaticActionValid	tests/GameCore/Player/Diplomacy/Actions.cpp DelegationFixture	implemented	Resolved definition columns, live managers and externally supplied directed state. Failure template hashes without localization. Also Prerequisites, Eligibility, AllianceAndWar, Conditions and Warnings
 0x2aa3bf0	GameCore::Player::Diplomacy::UpdateAvailableCasusBelli	tests/GameCore/Player/Diplomacy/Actions.cpp CasusBelli	implemented	Met living majors. Bound validation and external notice sink

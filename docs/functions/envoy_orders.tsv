@@ -44,9 +44,9 @@ rva	implementation	test	status	limits
 0x23a4f80	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a5000	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives Amount.
 0x23a5020	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives the 32-bit negation of Amount.
-0x23aac10	GameEffects::Effects::AlliancePlayersShareSuzerain::Initialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Retain the modifier owner.
-0x23aac70	GameEffects::Effects::AlliancePlayersShareSuzerain::Apply	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
-0x23aacc0	GameEffects::Effects::AlliancePlayersShareSuzerain::Remove	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Same interface and turn source as Apply.
+0x23aac10	GameEffects::Effects::AlliancePlayersShareSuzerain::Initialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Retains the modifier owner.
+0x23aac70	GameEffects::Effects::AlliancePlayersShareSuzerain::Apply	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Queries the retained owner for both player IDs and stamps the current game turn.
+0x23aacc0	GameEffects::Effects::AlliancePlayersShareSuzerain::Remove	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Queries the retained owner for both player IDs and stamps the current game turn.
 0x23d5130	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Initialize	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	No arguments.
 0x23d5140	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Apply	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Signed count and change event on the subject’s bound envoy roster.
 0x23d5160	GameEffects::Effects::AdjustPlayerSuzerainBonusDisabled::Remove	tests/GameEffects/Requirements/Envoy.cpp unique_bonus	implemented	Signed count and change event on the subject’s bound envoy roster.

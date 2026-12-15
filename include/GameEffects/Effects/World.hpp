@@ -108,40 +108,36 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2434c40
-struct PlayerAdjustYieldFromDelegations final : Simulation::Modifiers::PlayerEffectAdapter {
-    using PlayerEffectAdapter::PlayerEffectAdapter;
-    using PlayerEffectAdapter::Apply;
-    using PlayerEffectAdapter::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
-private:
-    Simulation::Modifiers::Id yield_ = -1, amount_ = 0;
+// Linux XP2 RVA 0x2434c40 0x24f7690
+struct PlayerAdjustYieldFromDelegations : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f7690
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434c60
-struct PlayerAdjustYieldFromEmbassies final : Simulation::Modifiers::PlayerEffectAdapter {
-    using PlayerEffectAdapter::PlayerEffectAdapter;
-    using PlayerEffectAdapter::Apply;
-    using PlayerEffectAdapter::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
-private:
-    Simulation::Modifiers::Id yield_ = -1, amount_ = 0;
+// Linux XP2 RVA 0x2434c60 0x24f7bf0
+struct PlayerAdjustYieldFromEmbassies : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f7bf0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434300

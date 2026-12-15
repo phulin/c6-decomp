@@ -384,3 +384,29 @@ Computed checks use synthetic definitions and live simulator subjects. They
 cover signed Q8 inputs, cached arguments, invalid subjects, permanent slots,
 yield grants, concert admission, tourism payouts and gameplay RNG. These
 checks do not compare against a running XP2 game.
+
+## Diplomatic modifiers and alliances
+
+The [diplomacy records](functions/diplomacy_products.tsv) cover 22 new
+constructors. The warmonger multiplier already had a constructor. All 23
+products now use EffectFactory. Fourteen inherit PlayerEffect and retain
+only their resolved values. The three timed diplomatic modifiers default
+to liberation and preserve the previous source on an unrecognized name.
+
+AllianceEffect at 0x2597930 inherits BaseEffect and occupies eight bytes.
+Its object calls at 0x23a9f50 and 0x23a9fd0 query IAllianceInterface, read
+the pair once and resolve both players with EditValidPlayer. Two valid
+players dispatch to slots 0x68 or 0x70. The eight derived products own
+the modifier object at offset eight. The research agreement uses the
+game speed on the live relations component. Tourism writes the player
+records read by the diplomacy stream.
+
+Shared suzerainty derives directly from BaseEffect. It reads the retained
+owner twice through GetAlliance and ignores the subject. Missing alliance
+interfaces succeed without changing relations.
+
+The fixtures exercise live orders, vision, combat, movement, action bans
+and alliance income with synthetic definitions. The combat registration
+test uses the arguments of TRAIT_TERRITORIAL_WAR_COMBAT. The pinned
+catalog has no dynamic rows for the delegation and embassy yield effects.
+The fixtures do not include a live XP2 comparison.

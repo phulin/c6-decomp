@@ -537,7 +537,6 @@ int main() {
     }
 }
 
-// XP2 test 0x2597930 AllianceEffect::AllianceEffect
 
 // XP2 test 0x2617400 AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType
 

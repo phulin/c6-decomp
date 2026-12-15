@@ -1,25 +1,23 @@
 #pragma once
-#include "GameEffects/Effects/PlayerEffect.hpp"
 
-#include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameEffects/Requirements/SimpleRequirement.hpp"
+#include "GameEffects/Effects/AllianceEffect.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x24366b0 0x24366e0
-struct AllianceGrantSharedVis {
-    GameCore::Map::Player::Visibility::Manager& manager;
-    Simulation::Requirements::Object owner{};
+// Linux XP2 RVA 0x24366b0 0x24366e0 0x2597910
+struct AllianceGrantSharedVis : AllianceEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-    bool Initialize(const Simulation::Requirements::Object& modifier_owner);
-    bool Apply(Simulation::Visibility::Id first, Simulation::Visibility::Id second, const GameCore::Game::DiplomaticRelations&);
-    bool Remove(Simulation::Visibility::Id first, Simulation::Visibility::Id second, const GameCore::Game::DiplomaticRelations&);
+    using AllianceEffect::Apply;
+    using AllianceEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference, PlayerReference) override;
+    bool Remove(PlayerReference, PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2597910
-    static void Construct();
+private:
+    ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2435f70 0x2585ab0

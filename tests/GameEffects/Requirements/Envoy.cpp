@@ -1,3 +1,6 @@
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "DiplomaticSubjects.hpp"
 #include "EnvoyRequirementFixture.hpp"
 #include "YieldEffectFixture.hpp"
@@ -114,23 +117,23 @@ void suzerain() {
     current.OnPlayerGaveInfluenceToken(&players[0], &players[3]);
     check(!current.IsMet(), "changed suzerain");
     namespace col = Modifiers::Collections;
-    col::Roster roster;
-    Congress::EmergencyStore events;
-    col::DiplomaticRoster groups{roster, events, f.game};
     auto source = std::make_shared<Test::AllianceSubject>(42, col::AllianceReference{1, 0, 2});
-    GameEffects::Effects::AlliancePlayersShareSuzerain sharing;
-    f.orders.turn = f.turn;
-    check(sharing.Initialize({}) && sharing.Apply(f.orders, groups) && sharing.Remove(f.orders, groups) &&
+    auto definition = std::make_shared<Modifiers::DefinitionRef>(std::make_shared<GameEffects::SimpleModifierDefinition>());
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AlliancePlayersShareSuzerain> factory;
+    auto sharing = factory.Create({live->effects, definition, live->player(0)});
+    live->processor.turn = f.orders.turn = f.turn;
+    check(sharing && sharing->Apply(source, 0) && sharing->Remove(source, 0) &&
           f.game.GetSharesSuzerainTurn(0, 1) == -1, "missing alliance interface succeeds without a write");
-    check(sharing.Initialize(source) && sharing.owner == source && sharing.Apply(f.orders, groups) &&
+    check(sharing->Initialize({live->effects, definition, source}) && source.use_count() >= 2 &&
+          sharing->Apply(live->player(0), 0) && source->calls == 2 &&
           f.game.GetSharesSuzerainTurn(0, 1) == f.turn && current.Test() == GameEffects::RequirementState::Met,
           "effect owner supplies the two sharing players");
     live->signals.alliance_declared.Emit(&players[0], &players[2], 0);
     check(!current.IsMet(), "only the live suzerain's alliances trigger a refresh");
     live->signals.alliance_declared.Emit(&players[1], &players[2], 0);
     check(current.IsMet(), "shared suzerain");
-    f.orders.turn = ++f.turn;
-    check(sharing.Remove(f.orders, groups) && source->calls == 2 && !f.game.SharesSuzerain(0, 1) &&
+    live->processor.turn = f.orders.turn = ++f.turn;
+    check(sharing->Remove({}, 0) && source->calls == 4 && !f.game.SharesSuzerain(0, 1) &&
           f.game.GetSharesSuzerainTurn(1, 0) == f.turn, "removal queries owner again and uses current turn");
     live->signals.alliance_ended.Emit(&players[0], &players[1], 0);
     check(!current.IsMet(), "sharing ended");

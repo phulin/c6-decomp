@@ -14,19 +14,19 @@ rva	implementation	test	status	limits
 0x2aafbd0	GameCore::Player::Diplomacy::CalculateYieldPerEmbassy	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Incoming embassies from living majors and positive rates
 0x2aafcc0	GameCore::Player::Diplomacy::ChangeYieldPerEmbassy	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Replaces amount at resolved yield index
 0x21f11b0	Simulation::Diplomacy::NameToDiplomaticSourceType	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Seven source hashes and unresolved sentinel
-0x2343be0	GameEffects::Effects::AddDiploVisibility::Initialize	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Resolved source index, signed Q8 amount and origin name
+0x2343be0	GameEffects::Effects::AddDiploVisibility::Initialize	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Resolves the Source definition and hashes SourceType separately. Converts the signed Q8 amount to an integer.
 0x2343d10	GameEffects::Effects::AddDiploVisibility::Apply	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	Append before rechecking all living players
 0x2343d50	GameEffects::Effects::AddDiploVisibility::Remove	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	No removal
 0x2343d60	GameEffects::Effects::AddDiploVisibility::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp contacts	implemented	False
-0x23a0b60	GameEffects::Effects::AddDiploCombatModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	String source and signed Q8 arguments, unknown name leaves source unchanged
+0x23a0b60	GameEffects::Effects::AddDiploCombatModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Reads the source name, signed Q8 duration and amount, and ReligiousOnly. Unknown names leave the source unchanged.
 0x23a0e00	GameEffects::Effects::AddDiploCombatModifier::Apply	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append religious or ordinary combat bonus
 0x23a0e30	GameEffects::Effects::AddDiploCombatModifier::Remove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	No removal
 0x23a0e40	GameEffects::Effects::AddDiploCombatModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	False
-0x23a0e70	GameEffects::Effects::AddDiploMovementModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	String source and signed Q8 arguments
+0x23a0e70	GameEffects::Effects::AddDiploMovementModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Reads the source name and signed Q8 duration and amount. Unknown names leave the source unchanged.
 0x23a10e0	GameEffects::Effects::AddDiploMovementModifier::Apply	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append whole movement bonus
 0x23a1110	GameEffects::Effects::AddDiploMovementModifier::Remove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	No removal
 0x23a1120	GameEffects::Effects::AddDiploMovementModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	False
-0x23a1150	GameEffects::Effects::AddDiploYieldModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Resolved yield definition index, string source, signed Q8 arguments and stacking flag
+0x23a1150	GameEffects::Effects::AddDiploYieldModifier::Initialize	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Resolves YieldType and reads the source name, signed Q8 duration and amount, and stacking flag.
 0x23a1430	GameEffects::Effects::AddDiploYieldModifier::Apply	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Append yield modifier
 0x23a1460	GameEffects::Effects::AddDiploYieldModifier::Remove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	Remove all matches
 0x23a1490	GameEffects::Effects::AddDiploYieldModifier::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp yields_and_effects	implemented	True

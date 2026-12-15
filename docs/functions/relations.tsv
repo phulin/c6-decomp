@@ -8,10 +8,10 @@ rva	implementation	test	status	limits
 0x234f280	GameEffects::Effects::AdjustPlayerJointWarPlunder::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	ArgumentProcessor reads Multiplier with zero default. FixedPoint AsInt floors signed Q8.
 0x234f300	GameEffects::Effects::AdjustPlayerJointWarPlunder::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
 0x234f320	GameEffects::Effects::AdjustPlayerJointWarPlunder::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
-0x234f440	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x234f440	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Reads MaxPercent as signed Q8 with a zero fallback.
 0x234f4c0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x234f4e0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
-0x235c460	GameEffects::Effects::AdjustWarWeariness::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
+0x235c460	GameEffects::Effects::AdjustWarWeariness::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Reads Enemy, Domestic, Overall and the signed Q8 amount.
 0x235c560	GameEffects::Effects::AdjustWarWeariness::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x235c5c0	GameEffects::Effects::AdjustWarWeariness::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x23a5720	GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
@@ -23,27 +23,27 @@ rva	implementation	test	status	limits
 0x23a58e0	GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a5960	GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
 0x23a5980	GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceModifiers	implemented	-
-0x23aa1f0	GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa2d0	GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa310	GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa360	GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa440	GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa480	GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa4d0	GameEffects::Effects::AlliancePlayerReligiousPressure::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa5b0	GameEffects::Effects::AlliancePlayerReligiousPressure::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa5f0	GameEffects::Effects::AlliancePlayerReligiousPressure::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa640	GameEffects::Effects::AlliancePlayerResearchAgreement::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa730	GameEffects::Effects::AlliancePlayerResearchAgreement::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa770	GameEffects::Effects::AlliancePlayerResearchAgreement::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa7c0	GameEffects::Effects::AlliancePlayerScienceForAllyTechs::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aa8a0	GameEffects::Effects::AlliancePlayerScienceForAllyTechs::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa8e0	GameEffects::Effects::AlliancePlayerScienceForAllyTechs::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aa930	GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aaa10	GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aaa50	GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aaaa0	GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Resolved effect arguments and shared owner reference
-0x23aab80	GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
-0x23aabc0	GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Valid alliance participants supplied
+0x23aa1f0	GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer.
+0x23aa2d0	GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa310	GameEffects::Effects::AlliancePlayerCultureSharingWithAlly::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa360	GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer.
+0x23aa440	GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa480	GameEffects::Effects::AlliancePlayerEnvoyPointsPerAllyTributary::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa4d0	GameEffects::Effects::AlliancePlayerReligiousPressure::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer.
+0x23aa5b0	GameEffects::Effects::AlliancePlayerReligiousPressure::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa5f0	GameEffects::Effects::AlliancePlayerReligiousPressure::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa640	GameEffects::Effects::AlliancePlayerResearchAgreement::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer. Uses the active relations speed with scaling key 0xafc894aa.
+0x23aa730	GameEffects::Effects::AlliancePlayerResearchAgreement::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa770	GameEffects::Effects::AlliancePlayerResearchAgreement::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa7c0	GameEffects::Effects::AlliancePlayerScienceForAllyTechs::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer.
+0x23aa8a0	GameEffects::Effects::AlliancePlayerScienceForAllyTechs::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa8e0	GameEffects::Effects::AlliancePlayerScienceForAllyTechs::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aa930	GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer.
+0x23aaa10	GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch. Updates the tourism records used by the player diplomacy stream.
+0x23aaa50	GameEffects::Effects::AlliancePlayerTourismSharingWithAlly::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch. Updates the tourism records used by the player diplomacy stream.
+0x23aaaa0	GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Retains the modifier owner. Converts Amount to an integer.
+0x23aab80	GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
+0x23aabc0	GameEffects::Effects::AlliancePlayerFaithIncomeFromAllyReligion::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestAllianceYields	implemented	Both players resolved on every dispatch.
 0x23d1510	GameEffects::Effects::AdjustGrievanceDecay::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23d1590	GameEffects::Effects::AdjustGrievanceDecay::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-
 0x23d15b0	GameEffects::Effects::AdjustGrievanceDecay::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestGrievanceModifiers	implemented	-

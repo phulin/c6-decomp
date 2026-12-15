@@ -4,7 +4,7 @@
 
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
-#include "GameEffects/IModifierEffect.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 #include "GameEffects/EffectParameters.hpp"
 
 #include <string_view>
@@ -446,111 +446,129 @@ public:
     const char* GetEffectNameTextKey(GameCore::PlayerTypes other) const override;
 };
 
-// Linux XP2 RVA 0x2430e70
-struct AddDiploVisibility {
-    Simulation::Diplomacy::Int amount = 0, source = -1, origin = -1;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0, Simulation::Diplomacy::Int source_index = -1, const char* source_type = "");
-    bool Apply(GameCore::Player::Diplomacy&, const Simulation::Contact::Manager&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430e70 0x2469550
+struct AddDiploVisibility : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2469550
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
+    GameCore::DiplomaticVisibilitySources m_eSource;
+    GameCore::DiplomaticSourceTypes m_eSourceType;
 };
 
-// Linux XP2 RVA 0x2435770
-struct AddDiploCombatModifier {
-    Simulation::Diplomacy::Int source = 0, turns = 0, amount = 0;
-    bool religious = false;
-    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int turns_q8 = 0, Simulation::Diplomacy::Int amount_q8 = 0, bool only = false);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2435770 0x2572160
+struct AddDiploCombatModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2572160
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::DiplomaticYieldSources m_eSource;
+    int m_iTurnsActive;
+    int m_iCombatBonus;
+    bool m_bReligiousOnly;
 };
 
-// Linux XP2 RVA 0x2435790
-struct AddDiploMovementModifier {
-    Simulation::Diplomacy::Int source = 0, turns = 0, amount = 0;
-    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int turns_q8 = 0, Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2435790 0x25726c0
+struct AddDiploMovementModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25726c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::DiplomaticYieldSources m_eSource;
+    int m_iTurnsActive;
+    int m_iExtraMoves;
 };
 
-// Linux XP2 RVA 0x24357b0
-struct AddDiploYieldModifier {
-    Simulation::Diplomacy::Int source = 0, turns = 0, yield = -1, amount = 0;
-    bool stack = false;
-    bool Initialize(std::string_view name = "LIBERATION", Simulation::Diplomacy::Int yield_index = -1, Simulation::Diplomacy::Int turns_q8 = 0,
-                    Simulation::Diplomacy::Int amount_q8 = 0, bool stacking = false);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x24357b0 0x2572c10
+struct AddDiploYieldModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2572c10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::DiplomaticYieldSources m_eSource;
+    GameCore::YieldTypes m_eYield;
+    int m_iTurnsActive;
+    int m_iYieldModifier;
+    bool m_bStackWithOtherDiploYieldModifiers;
 };
 
-// Linux XP2 RVA 0x2435750
-struct AddDiploActionOverride {
-    Simulation::Diplomacy::Int action = 0, civic = -1, tech = -1;
-    bool Initialize(Simulation::Diplomacy::Int action_index = 0, Simulation::Diplomacy::Int civic_index = -1, Simulation::Diplomacy::Int tech_index = -1);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2435750 0x2571c00
+struct AddDiploActionOverride : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2571c00
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::AI::DiplomaticActions m_eAction;
+    GameCore::CivicTypes m_eCivic;
+    GameCore::TechTypes m_eTech;
 };
 
-// Linux XP2 RVA 0x24374b0
-struct AdjustBannedDiplomaticActions {
-    Simulation::Diplomacy::Int action = -1;
-    bool banned = false;
-    bool Initialize(Simulation::Diplomacy::Int action_index = -1, bool value = false);
-    bool Apply(Simulation::Diplomacy::WarPlayer&) const;
-    bool Remove(Simulation::Diplomacy::WarPlayer&) const;
+// Linux XP2 RVA 0x24374b0 0x25e69b0
+struct AdjustBannedDiplomaticActions : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e69b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::AI::DiplomaticActions m_DiploAction;
+    bool m_Banned;
 };
 
-// Linux XP2 RVA 0x24374d0
-struct AdjustBannedDiplomaticActionsSpecificCivilization {
-    Simulation::Diplomacy::Int action = -1, civilization = -1;
-    bool Initialize(Simulation::Diplomacy::Int action_index = -1, Simulation::Diplomacy::Int civilization_index = -1);
-    bool Apply(Simulation::Diplomacy::WarPlayer&) const;
-    bool Remove(Simulation::Diplomacy::WarPlayer&) const;
+// Linux XP2 RVA 0x24374d0 0x25e6f10
+struct AdjustBannedDiplomaticActionsSpecificCivilization : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e6f10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::AI::DiplomaticActions m_DiploAction;
+    GameCore::CivilizationTypes m_CivilizationType;
 };
 
 } // namespace GameEffects::Effects

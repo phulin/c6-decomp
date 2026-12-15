@@ -1,3 +1,5 @@
+#include "GameEffects/Effects/AllianceEffect.hpp"
+#include "GameEffects/EventInterfaces.hpp"
 #include "GameEffects/Effects/EnvoyOrders.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -84,24 +86,36 @@ bool AdjustPlayerLevyDiscount::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x23aac10
-bool AlliancePlayersShareSuzerain::Initialize(Simulation::Modifiers::Object source) {
-    owner = std::move(source);
+bool AlliancePlayersShareSuzerain::Initialize(const EffectParameters& parameters) {
+    m_Owner = parameters.Owner;
     return true;
 }
 
 // Linux XP2 RVA 0x23aac70
-bool AlliancePlayersShareSuzerain::Apply(Simulation::Influence::EnvoyOrders& orders,
-        const Simulation::Modifiers::Collections::DiplomaticRoster& groups) const {
-    if (const auto pair = groups.AllianceFor(owner))
-        orders.relations.SetSharesSuzerain(pair->first, pair->second, true, orders.turn);
+bool AlliancePlayersShareSuzerain::Apply(const ModifierObjectReference&, int) {
+    auto* alliance = m_Owner ? m_Owner->QueryInterface<IAllianceInterface>() : nullptr;
+    if (alliance) {
+        const int first = int(std::get<0>(alliance->GetAlliance()));
+        const int second = int(std::get<1>(alliance->GetAlliance()));
+        auto* game = Simulation::Diplomacy::ActiveGame();
+        auto* relations = game ? Simulation::Diplomacy::Relations(*game) : nullptr;
+        if (!relations) return false;
+        relations->SetSharesSuzerain(first, second, true, game->GetCurrentGameTurn());
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x23aacc0
-bool AlliancePlayersShareSuzerain::Remove(Simulation::Influence::EnvoyOrders& orders,
-        const Simulation::Modifiers::Collections::DiplomaticRoster& groups) const {
-    if (const auto pair = groups.AllianceFor(owner))
-        orders.relations.SetSharesSuzerain(pair->first, pair->second, false, orders.turn);
+bool AlliancePlayersShareSuzerain::Remove(const ModifierObjectReference&, int) {
+    auto* alliance = m_Owner ? m_Owner->QueryInterface<IAllianceInterface>() : nullptr;
+    if (alliance) {
+        const int first = int(std::get<0>(alliance->GetAlliance()));
+        const int second = int(std::get<1>(alliance->GetAlliance()));
+        auto* game = Simulation::Diplomacy::ActiveGame();
+        auto* relations = game ? Simulation::Diplomacy::Relations(*game) : nullptr;
+        if (!relations) return false;
+        relations->SetSharesSuzerain(first, second, false, game->GetCurrentGameTurn());
+    }
     return true;
 }
 
@@ -415,22 +429,5 @@ const char* AlliancePlayersShareSuzerain::GetTypeName() { return "EFFECT_ALLIANC
 
 // Linux XP2 RVA 0x23aac00
 void AlliancePlayersShareSuzerain::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x259a430
-void AlliancePlayersShareSuzerain::Construct() {
-    /* XP2 assembly
-    0x259a430: push   rbx
-    0x259a431: mov    rbx,rdi
-    0x259a434: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x259a439: mov    rax,QWORD PTR [rip+0x157c168]        # 3b165a8 <vtable for GameEffects::Effects::AlliancePlayersShareSuzerain+0xc1f70>
-    0x259a440: add    rax,0x10
-    0x259a444: mov    QWORD PTR [rbx],rax
-    0x259a447: xorps  xmm0,xmm0
-    0x259a44a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x259a44e: pop    rbx
-    0x259a44f: ret
-    */
-    ::xp2::unimplemented(0x259a430);
-}
 
 } // namespace GameEffects::Effects

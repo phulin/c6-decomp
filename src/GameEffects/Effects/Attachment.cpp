@@ -1,3 +1,12 @@
+#include "GameEffects/Effects/AllianceEffect.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "Serialization/GameStream.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -20,6 +29,26 @@
 #include "GameCore/Quests/Upkeep.hpp"
 
 #include <stdexcept>
+
+namespace Simulation::Diplomacy {
+
+Initialization::Initializer* ActiveGame() {
+    auto* game = GameCore::Context::Globals::GetGame();
+    auto* registry = game ? game->components : nullptr;
+    if (registry && registry->state) return &registry->state->game;
+    auto* context = GameCore::Context::Globals::GetContext();
+    return context ? &context->stream.game : nullptr;
+}
+
+GameCore::Game::DiplomaticRelations* Relations(Initialization::Initializer& game) {
+    if (game.components && game.components->relations_index < game.components->GetComponentCount())
+        if (auto* relations = GameCore::Game::DiplomaticRelations::Edit(*game.components)) return relations;
+    if (auto* state = game.player_lifecycle.diplomacy) return &state->contacts.relations;
+    if (auto* orders = game.GetSignals().envoys) return &orders->relations;
+    return nullptr;
+}
+
+} // namespace Simulation::Diplomacy
 
 namespace Simulation::Modifiers {
 
@@ -103,7 +132,8 @@ void set_ignore(const UnitServices& data, const GameCore::Unit::Instance& unit, 
 
 namespace GameEffects::Effects {
 
-AllianceEffect::AllianceEffect(Simulation::Initialization::Initializer& game) : game(game) {}
+// Linux XP2 RVA 0x2597930
+AllianceEffect::AllianceEffect() = default;
 
 AttachModifierToMinorCivBonusType::AttachModifierToMinorCivBonusType(Simulation::Modifiers::AttachmentBindings& data)
     : data_(data) {}
@@ -261,23 +291,25 @@ bool TradeRouteEffect::Remove(const ModifierObjectReference& object, int) {
 }
 
 // Linux XP2 RVA 0x23a9f50
-bool AllianceEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* owner = object ? object->QueryInterface<GameEffects::IAllianceInterface>() : nullptr;
-    if (!owner) return false;
-    const auto pair = owner->GetAlliance();
-    auto* first = game.EditValidPlayer(int(std::get<0>(pair)));
-    auto* second = game.EditValidPlayer(int(std::get<1>(pair)));
-    return first && second && Apply(*first, *second);
+bool AllianceEffect::Apply(const ModifierObjectReference& object, int) {
+    auto* game = Simulation::Diplomacy::ActiveGame();
+    auto* subject = object ? object->QueryInterface<IAllianceInterface>() : nullptr;
+    if (!subject || !game) return false;
+    const auto pair = subject->GetAlliance();
+    auto* first = game->EditValidPlayer(int(std::get<0>(pair)));
+    auto* second = game->EditValidPlayer(int(std::get<1>(pair)));
+    return first && second && Apply(first, second);
 }
 
 // Linux XP2 RVA 0x23a9fd0
-bool AllianceEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* owner = object ? object->QueryInterface<GameEffects::IAllianceInterface>() : nullptr;
-    if (!owner) return false;
-    const auto pair = owner->GetAlliance();
-    auto* first = game.EditValidPlayer(int(std::get<0>(pair)));
-    auto* second = game.EditValidPlayer(int(std::get<1>(pair)));
-    return first && second && Remove(*first, *second);
+bool AllianceEffect::Remove(const ModifierObjectReference& object, int) {
+    auto* game = Simulation::Diplomacy::ActiveGame();
+    auto* subject = object ? object->QueryInterface<IAllianceInterface>() : nullptr;
+    if (!subject || !game) return false;
+    const auto pair = subject->GetAlliance();
+    auto* first = game->EditValidPlayer(int(std::get<0>(pair)));
+    auto* second = game->EditValidPlayer(int(std::get<1>(pair)));
+    return first && second && Remove(first, second);
 }
 
 // Linux XP2 RVA 0x235eb80
@@ -547,21 +579,6 @@ void AdjustUnitIgnoreResourceMaintenance::GetTypeInfo(GameEffects::TypeInfo& inf
         .Description("When set to true, the unit no longer accrues resource maintenance.")
         .ArgumentType("bool")
         .DefaultValue("false");
-}
-
-// XP2 pending 0x2597930
-void AllianceEffect::Construct() {
-    /* XP2 assembly
-    0x2597930: push   rbx
-    0x2597931: mov    rbx,rdi
-    0x2597934: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2597939: mov    rax,QWORD PTR [rip+0x1588928]        # 3b20268 <vtable for GameEffects::Effects::AllianceEffect+0xcc1d0>
-    0x2597940: add    rax,0x10
-    0x2597944: mov    QWORD PTR [rbx],rax
-    0x2597947: pop    rbx
-    0x2597948: ret
-    */
-    ::xp2::unimplemented(0x2597930);
 }
 
 // Linux XP2 RVA 0x235e380

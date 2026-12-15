@@ -2,12 +2,25 @@
 import unittest
 
 from allocator_assembly import CALLERS, MALLOC, META, REFERENCE, allocation_width
+from effect_lifetimes import check_lifetime_tag
 from handler_assembly import check_bases, check_slots
 from inventory import ROOT
 from special_members import Native, compare_callers, compile_probe, relocated_body, require_return
 
 
 class LifetimeGate(unittest.TestCase):
+    def test_defaulted_attachment_destructor_tags(self):
+        owner = "AttachModifierEffect"
+        addresses = ("0x2433af0", "0x2433b20")
+        source = ("    // Linux XP2 RVA 0x2433af0 0x2433b20\n"
+                  "    ~AttachModifierEffect() override = default;")
+        for address in addresses:
+            check_lifetime_tag(owner, address, source)
+            for wrong in (source.replace(address, ""), source.replace(address, address + "0"),
+                          source.replace("~AttachModifierEffect()", "AttachModifierEffect()")):
+                with self.subTest(address=address, source=wrong), self.assertRaises(ValueError):
+                    check_lifetime_tag(owner, address, wrong)
+
     def test_variants(self):
         native = Native.__new__(Native)
         native.raw = {"x": [("_ZN1AD1Ev", 1), ("_ZN1AD2Ev", 1)]}

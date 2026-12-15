@@ -167,5 +167,3 @@ int main() {
     effects();
     policies();
 }
-
-// XP2 test 0x259a430 AlliancePlayersShareSuzerain::AlliancePlayersShareSuzerain

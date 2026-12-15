@@ -175,20 +175,6 @@ struct TradeRouteEffect : BaseEffect {
     virtual bool Remove(GameCore::Trade::Route&) = 0;
 };
 
-// Linux XP2 RVA 0x24366a0
-struct AllianceEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    explicit AllianceEffect(Simulation::Initialization::Initializer& game);
-    Simulation::Initialization::Initializer& game;
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(GameCore::Player::Instance&, GameCore::Player::Instance&) = 0;
-    virtual bool Remove(GameCore::Player::Instance&, GameCore::Player::Instance&) = 0;
-
-public:
-    // XP2 declaration 0x2597930
-    static void Construct();
-};
-
 // Linux XP2 RVA 0x2432d90
 class AdjustUnitDamage final : public UnitEffect {
 public:
