@@ -188,7 +188,7 @@ rva	implementation	test	status	limits	header
 0x2432760	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::~AdjustPlayerYieldModifierPerTributary	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/EnvoyOrders.hpp
 0x2432780	GameEffects::Effects::AdjustPlotPurchaseCost::~AdjustPlotPurchaseCost	tools/effect_lifetimes.py	implemented	Inherited BaseEffect cleanup. Virtual release and delete at slots 0x58 and 0x60.	GameEffects/Effects/Purchase.hpp
 0x24327a0	GameEffects::Effects::AdjustPlotYield::~AdjustPlotYield	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/CityFounding.hpp
-0x24327d0	GameEffects::Effects::AdjustPlotYield::~AdjustPlotYield	tools/effect_lifetimes.py	implemented	Concrete typed delete. No host virtual interface.	GameEffects/Effects/CityFounding.hpp
+0x24327d0	GameEffects::Effects::AdjustPlotYield::~AdjustPlotYield	tools/effect_lifetimes.py	implemented	Virtual deletion through BaseEffect.	GameEffects/Effects/CityFounding.hpp
 0x24327f0	GameEffects::Effects::AdjustPolicyAmenity::~AdjustPolicyAmenity	tools/effect_lifetimes.py	implemented	Inherited BaseEffect cleanup. Virtual release and delete at slots 0x58 and 0x60.	GameEffects/Effects/Growth.hpp
 0x2432810	GameEffects::Effects::AdjustPolicyHousing::~AdjustPolicyHousing	tools/effect_lifetimes.py	implemented	Inherited BaseEffect cleanup. Virtual release and delete at slots 0x58 and 0x60.	GameEffects/Effects/Growth.hpp
 0x2432830	GameEffects::Effects::AdjustPopulationFromPlot::~AdjustPopulationFromPlot	tools/effect_lifetimes.py	implemented	Complete cleanup in reverse member order.	GameEffects/Effects/Growth.hpp

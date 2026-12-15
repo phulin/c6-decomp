@@ -2,6 +2,7 @@
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Player/CleanupOrders.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
@@ -711,6 +712,11 @@ void map_changes() {
     tile.area = 3;
     w.area_resources[3] = {0};
     std::vector<Id> signals;
+    f.game.GetSignals().resource_harvested.Subscribe([&](const Plot* p, Id old) {
+        check(p == &f.p && old == copper && f.plot.resource == -1 && !tile.resource_count &&
+              f.sight.GetRevealedResourceType(0, p->index) == copper, "harvest signal precedes reveal");
+        signals.push_back(7);
+    });
     w.resource_removed = [&](const Plot& p, Id old) {
         check(old == copper && f.plot.resource == -1 && tile.resource_count == 0 &&
               f.sight.GetRevealedResourceType(0, p.index) == copper, "removal before visibility");
@@ -735,7 +741,7 @@ void map_changes() {
           f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_rng.calls,
           "wrapping quantity delta preserves deposit");
     check(w.SetResourceType(f.p, -1, 0) && !w.resource_count[0] && !w.land_resource_count[0] &&
-          !w.area_resources[3][0] && signals == std::vector<Id>{0, 8, 9, -1, 8} &&
+          !w.area_resources[3][0] && signals == std::vector<Id>{0, 8, 7, 9, -1, 8} &&
           f.yields.ReadRevealedResource(0, f.p.index) == -1, "depletion signal order and live layer");
     check(!w.ChangeResourceCount(f.p, 7) && !tile.resource_count &&
           f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_rng.calls,

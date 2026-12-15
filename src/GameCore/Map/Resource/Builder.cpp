@@ -179,6 +179,8 @@ void Resources::RevealResourceOnVisibleTiles(Id resource) {
             account.stock->ChangeResourceAmount(resource, ResourceOwnership::Owned,
                 build.tiles.at(index).resource_count, account.effects);
         }
+        reveal.game.GetSignals().player_resources_plot_visibility_changed.Emit(
+            reveal.game.GetPlayer(player), resource, plot);
         if (found) found(player, resource, *plot);
         if (tile.owner == player && Hash(resource) < rules.defs.resources.size() && notify)
             notify(player, 0x36460f2d, plot->location, resource);

@@ -172,20 +172,21 @@ public:
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24327a0 0x24327d0
-struct AdjustPlotYield {
-    static Simulation::FoundCity::Id WholeAmount(Simulation::FoundCity::Id amount_q8);
-    static Simulation::FoundCity::Id YieldIndex(Simulation::FoundCity::Hash index);
-    std::vector<Simulation::FoundCity::Id> amounts{}, yields{};
-    bool Initialize(std::span<const Simulation::FoundCity::Id> amounts_q8, std::span<const Simulation::FoundCity::Id> types);
-    bool Apply(const Simulation::Modifiers::Object&, Simulation::FoundCity::Id modifier) const;
-    bool Remove(const Simulation::Modifiers::Object&, Simulation::FoundCity::Id modifier) const;
+struct AdjustPlotYield : BaseEffect {
+    AdjustPlotYield();
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+
+    static int WholeAmount(int amount_q8);
+    static int YieldIndex(std::uint32_t index);
+    bool Initialize(std::span<const int> amounts_q8, std::span<const int> types);
     [[nodiscard]] Simulation::Modifiers::Effect Bind() const;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a7110
-    static void Construct();
+    std::vector<int> m_Amounts;
+    std::vector<GameCore::YieldTypes> m_Yields;
 };
 
 } // namespace GameEffects::Effects
@@ -250,3 +251,9 @@ private:
 };
 
 } // namespace GameEffects::Collections
+
+namespace Simulation::Modifiers {
+
+void RegisterPlotYieldCollections(ModifierRegistry&, GameCore::City::Placement&);
+
+} // namespace Simulation::Modifiers

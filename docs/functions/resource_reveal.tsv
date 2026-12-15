@@ -1,6 +1,6 @@
 rva	implementation	test	status	limits
 0x2b6c8d0	Simulation::ResourceReveal::Resources::SetFreeResourceVisibility	tests/GameCore/Map/Resource/Builder.cpp acquisition	implemented	Initialized viewer unlock vector.
-0x2b6c980	Simulation::ResourceReveal::Resources::RevealResourceOnVisibleTiles	tests/GameCore/Map/Resource/Builder.cpp visible_tiles, archived_research	implemented	Stock from builder world. External discovery subscribers and notification delivery.
+0x2b6c980	Simulation::ResourceReveal::Resources::RevealResourceOnVisibleTiles	tests/GameCore/Map/Resource/Builder.cpp visible_tiles, archived_research	implemented	Dispatches player_resources_plot_visibility_changed after extraction and before owner notification (0x2b6caea). Stock from builder world. External notification delivery.
 0x2b704f0	Simulation::ResourceReveal::Resources::OnPlayerTechResearched	tests/GameCore/Map/Resource/Builder.cpp acquisition, archived_research	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
 0x2b70650	Simulation::ResourceReveal::Resources::OnPlayerCivicCulturevated	tests/GameCore/Map/Resource/Builder.cpp acquisition	implemented	Bound prerequisite names and references or supplied indices denoting both. Dense resource order. External subscribers.
 0x2cc9eb0	GameCore::Map::Resource::Builder::IsStartingPlot	tests/GameCore/Map/Resource/Builder.cpp placement	implemented	Initializer's starting-plot set.

@@ -405,6 +405,12 @@ void visible_tiles() {
         check(id == 0 && kind == ResourceOwnership::Owned && amount == 7, "deposit quantity");
         order += 'A';
     };
+    f.game.GetSignals().player_resources_plot_visibility_changed.Subscribe(
+        [&](GameCore::Player::Instance* player, Id type, const Plot* plot) {
+            check(player == &f.game.players[0] && type == 0 &&
+                  (plot == f.map.GetPlot(1) || plot == f.map.GetPlot(4)), "live discovery payload");
+            order += 'V';
+        });
     f.resources.found = [&](Id, Id, const Plot& p) { order += char('0' + p.index); };
     f.resources.notify = [&](Id player, Hash hash, PlotCoord location, Id id) {
         check(!player && hash == 0x36460f2d && location == f.map.GetPlot(1)->location && !id,
@@ -414,12 +420,12 @@ void visible_tiles() {
     f.resources.RevealResourceOnVisibleTiles(-1);
     check(order.empty(), "ignore empty plots");
     f.resources.RevealResourceOnVisibleTiles(0);
-    check(order == "RPA1NRP4" && f.stock.GetResourceAmount(0, ResourceOwnership::Owned) == 7 &&
+    check(order == "RPAV1NRPV4" && f.stock.GetResourceAmount(0, ResourceOwnership::Owned) == 7 &&
           f.sight.GetRevealedResourceType(0, 3) == -1, "fogged, unknown and foreign deposits");
     order.clear();
     f.rules.plots[1].pillaged = true;
     f.resources.RevealResourceOnVisibleTiles(0);
-    check(order == "RP1NRP4", "unchanged reveals refresh and notify, pillaged mine cannot extract");
+    check(order == "RPV1NRPV4", "unchanged reveals refresh and notify, pillaged mine cannot extract");
 }
 
 void acquisition() {

@@ -353,7 +353,7 @@ def verify_host(records, cleanup, abstract):
                                   f"lea rdi,[rbx+{first_offset:#x}]", "call " + calls[1])
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue
-        elif name in ("AdjustDiplomaticActionPreference", "AttachModifierIfPromotionClassMatches"):
+        elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierIfPromotionClassMatches"):
             kinds.append(BASE)
         elif end[0][4:] in contexts:
             kinds = ["__shared_ptr", BASE]

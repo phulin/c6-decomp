@@ -2,8 +2,6 @@
 
 // XP2 test 0x2478490 AdjustCityReligionOnCapture::AdjustCityReligionOnCapture
 
-// XP2 test 0x24a7110 AdjustPlotYield::AdjustPlotYield
-
 // XP2 test 0x24ec210 GrantPlot::GrantPlot
 
 // XP2 test 0x2620160 NoCultureBorderExpansion::NoCultureBorderExpansion

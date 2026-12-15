@@ -1,6 +1,9 @@
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "GameEffects/Memory/Allocator.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
@@ -8,6 +11,24 @@
 #include <algorithm>
 #include <bit>
 #include <stdexcept>
+
+namespace Simulation::Modifiers {
+
+void RegisterPlotYieldCollections(ModifierRegistry& registry, GameCore::City::Placement& world) {
+    const auto bind = [&]<class Collection>() {
+        auto factory = std::make_shared<CollectionFactory>();
+        factory->type = GameCore::Utilities::MakeHash(Collection::GetTypeName());
+        factory->create = [&world](const Object& owner) {
+            auto items = std::make_shared<Collection>(world);
+            return items->Initialize(owner) ? items : nullptr;
+        };
+        registry.collections.push_back(std::move(factory));
+    };
+    bind.operator()<GameEffects::Collections::CityPlotYields>();
+    bind.operator()<GameEffects::Collections::PlayerPlotYields>();
+}
+
+} // namespace Simulation::Modifiers
 
 namespace GameEffects::Collections {
 
@@ -60,49 +81,63 @@ void SinglePlotYields::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 namespace GameEffects::Effects {
 
+// Linux XP2 RVA 0x24a7110
+AdjustPlotYield::AdjustPlotYield() = default;
+
 // Linux XP2 RVA 0x23fcaa0
-Simulation::FoundCity::Id AdjustPlotYield::WholeAmount(Simulation::FoundCity::Id amount_q8) {
+int AdjustPlotYield::WholeAmount(int amount_q8) {
     return amount_q8 >> 8;
 }
 
 // Linux XP2 RVA 0x23fcab0
-Simulation::FoundCity::Id AdjustPlotYield::YieldIndex(Simulation::FoundCity::Hash index) {
-    return static_cast<Simulation::FoundCity::Id>(index);
+int AdjustPlotYield::YieldIndex(std::uint32_t index) {
+    return static_cast<int>(index);
 }
 
 // Linux XP2 RVA 0x2352f80
-bool AdjustPlotYield::Initialize(std::span<const Simulation::FoundCity::Id> amounts_q8, std::span<const Simulation::FoundCity::Id> types) {
-    // Inputs are the two resolved argument processor ranges, each with capacity 32.
-    for (Simulation::FoundCity::Id value : amounts_q8) amounts.push_back(WholeAmount(value));
-    for (Simulation::FoundCity::Id index : types) yields.push_back(YieldIndex(index));
-    return !yields.empty() && (amounts.size() == 1 || amounts.size() == yields.size());
+bool AdjustPlotYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    std::array<int, 32> amounts;
+    const auto last = args.GetNumericValues("Amount", amounts);
+    m_Amounts.reserve(last - amounts.begin());
+    for (auto it = amounts.begin(); it != last; ++it) m_Amounts.push_back(WholeAmount(*it));
+
+    ArgumentProcessor::ArgumentIndexList types;
+    const auto end = args.GetDefinitionIndices("YieldType", GameCore::Definitions::GetYieldDefinitions(), types);
+    for (auto it = types.begin(); it != end; ++it) m_Yields.push_back(GameCore::YieldTypes(YieldIndex(*it)));
+    return !m_Yields.empty() && (m_Amounts.size() == 1 || m_Amounts.size() == m_Yields.size());
+}
+
+bool AdjustPlotYield::Initialize(std::span<const int> amounts_q8, std::span<const int> types) {
+    for (int amount : amounts_q8) m_Amounts.push_back(WholeAmount(amount));
+    for (int type : types) m_Yields.push_back(GameCore::YieldTypes(type));
+    return !m_Yields.empty() && (m_Amounts.size() == 1 || m_Amounts.size() == m_Yields.size());
 }
 
 // Linux XP2 RVA 0x2353110
-bool AdjustPlotYield::Apply(const Simulation::Modifiers::Object& subject, Simulation::FoundCity::Id) const {
-    auto* object = subject ? subject->QueryInterface<GameEffects::IPlotYieldsInterface>() : nullptr;
-    if (!object || amounts.empty() || yields.empty()) return false;
-    for (std::size_t i = 0; i < yields.size(); ++i)
-        object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(yields[i]), amounts[i < amounts.size() ? i : 0]);
+bool AdjustPlotYield::Apply(const ModifierObjectReference& subject, int) {
+    auto* object = subject ? subject->QueryInterface<IPlotYieldsInterface>() : nullptr;
+    if (!object || m_Amounts.empty() || m_Yields.empty()) return false;
+    auto& data = object->EditPlotYields();
+    for (std::size_t i = 0; i < m_Yields.size(); ++i)
+        data.ChangePlotYield(m_Yields[i], m_Amounts[i < m_Amounts.size() ? i : 0]);
     return true;
 }
 
 // Linux XP2 RVA 0x2353270
-bool AdjustPlotYield::Remove(const Simulation::Modifiers::Object& subject, Simulation::FoundCity::Id) const {
-    auto* object = subject ? subject->QueryInterface<GameEffects::IPlotYieldsInterface>() : nullptr;
-    if (!object || amounts.empty() || yields.empty()) return false;
-    for (std::size_t i = 0; i < yields.size(); ++i) {
-        const Simulation::FoundCity::Id amount = amounts[i < amounts.size() ? i : 0];
-        object->EditPlotYields().ChangePlotYield(GameCore::YieldTypes(yields[i]), static_cast<Simulation::FoundCity::Id>(0u - static_cast<Simulation::FoundCity::Hash>(amount)));
+bool AdjustPlotYield::Remove(const ModifierObjectReference& subject, int) {
+    auto* object = subject ? subject->QueryInterface<IPlotYieldsInterface>() : nullptr;
+    if (!object || m_Amounts.empty() || m_Yields.empty()) return false;
+    auto& data = object->EditPlotYields();
+    for (std::size_t i = 0; i < m_Yields.size(); ++i) {
+        const int amount = m_Amounts[i < m_Amounts.size() ? i : 0];
+        data.ChangePlotYield(m_Yields[i], static_cast<int>(0u - static_cast<std::uint32_t>(amount)));
     }
     return true;
 }
 
 Simulation::Modifiers::Effect AdjustPlotYield::Bind() const {
-    Simulation::Modifiers::Effect effect;
-    effect.apply = [rule = *this](const auto& subject, Simulation::FoundCity::Id id) { return rule.Apply(subject, id); };
-    effect.remove = [rule = *this](const auto& subject, Simulation::FoundCity::Id id) { return rule.Remove(subject, id); };
-    return effect;
+    return Simulation::Modifiers::BindEffect(std::make_shared<AdjustPlotYield>(*this));
 }
 
 // Linux XP2 RVA 0x23dd480
@@ -248,25 +283,6 @@ void AdjustPlotYield::GetTypeInfo(GameEffects::TypeInfo& info) {
         .Description("The amount of yield change.  Must be either a single value or multiple to match each yield type.")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x24a7110
-void AdjustPlotYield::Construct() {
-    /* XP2 assembly
-    0x24a7110: push   rbx
-    0x24a7111: mov    rbx,rdi
-    0x24a7114: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x24a7119: mov    rax,QWORD PTR [rip+0x166cb70]        # 3b13c90 <vtable for GameEffects::Effects::AdjustPlotYield+0xd3108>
-    0x24a7120: add    rax,0x10
-    0x24a7124: mov    QWORD PTR [rbx],rax
-    0x24a7127: xorps  xmm0,xmm0
-    0x24a712a: movups XMMWORD PTR [rbx+0x28],xmm0
-    0x24a712e: movups XMMWORD PTR [rbx+0x18],xmm0
-    0x24a7132: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x24a7136: pop    rbx
-    0x24a7137: ret
-    */
-    ::xp2::unimplemented(0x24a7110);
 }
 
 // Linux XP2 RVA 0x236c540

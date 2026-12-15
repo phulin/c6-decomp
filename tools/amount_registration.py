@@ -81,7 +81,7 @@ def check():
         "AdjustCityYieldPerFlood", "AdjustCityYieldPerTerrainClassCities", "AdjustFollowerYieldModifier",
         "AdjustDistrictBaseYieldChange", "AdjustDistrictExtraRegionalYield",
         "AdjustDistrictTourismAdjacencyYieldModifier", "AdjustDistrictYieldChange",
-        "AdjustDistrictYieldModifier", "AdjustPlayerYieldChange",
+        "AdjustDistrictYieldModifier", "AdjustPlayerYieldChange", "AdjustPlotYield",
         "GrantCityYieldUnitCreated",
         "AdjustUnitProperty", "AssignUnitProperty", "GrantFreeUnitByDomain", "GrantPlayerYieldUnitCost", "UnitTeleport",
     })

@@ -48,15 +48,14 @@ struct PlotConditions {
     std::span<const std::uint32_t> terrain_classes{};
     const GameCore::Tag::Repository* tags = nullptr;
     std::function<PlotArguments(const Parameters&)> arguments{};
-    Signal<const GameCore::Map::IInstance::Plot*, std::int32_t> placed{}, removed{};
+    GameCore::Game::Signals& GetSignals() const;
 
     using Plot = GameCore::Map::IInstance::Plot;
     using Int = std::int32_t;
     std::function<Int(const Object&)> player{};
     std::function<const GameEffects::Objects::PlotYields*(const Object&)> plot_yields{};
     std::function<bool(const Object&)> has_plot{}, fixed_location{};
-    Signal<const Plot*> harvested{}, annexed{}, owner_visibility{};
-    Signal<Int> tile_visibility{};
+    Signal<const Plot*> annexed{};
     Signal<const Plot*, Int> constructed{}, pillaged{}, repaired{};
     Signal<const Plot*, Int, Int> destroyed{}; // Plot, player, improvement.
 

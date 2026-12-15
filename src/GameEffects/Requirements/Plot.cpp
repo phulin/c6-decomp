@@ -7,7 +7,11 @@
 #include "GameEffects/Requirements/PlotAdjacentTerrainTypeMatches.hpp"
 #include "GameCore/Game/NationalParks.hpp"
 #include "GameCore/Player/Elimination.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
 #include "GameEffects/Requirements/City.hpp"
 #include "GameCore/City/Districts.hpp"
@@ -20,6 +24,10 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 namespace Simulation::Requirements {
+
+GameCore::Game::Signals& PlotConditions::GetSignals() const {
+    return terrain.world.build.game.grants.game.GetSignals();
+}
 
 PlotLeaf::~PlotLeaf() { DisconnectFeature(); }
 
@@ -56,8 +64,8 @@ static GameEffects::RequirementState AdjacentState(bool fixed, bool match) {
 
 void PlotBindings::WatchFeature(Signal<const Plot*, Int>::Callback callback) {
     DisconnectFeature();
-    placed_ = data_.placed.Subscribe(callback);
-    removed_ = data_.removed.Subscribe(std::move(callback));
+    placed_ = data_.GetSignals().feature_placed.Subscribe(callback);
+    removed_ = data_.GetSignals().feature_removed.Subscribe(std::move(callback));
 }
 
 }
@@ -102,9 +110,10 @@ void PlotNearCapital::OnCapitalCityChanged(Int owner) {
 bool PlotAdjacentTerrainTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
     m_eTerrainType = Arguments(p).terrain;
     events_.Clear();
-    events_.handles.push_back(data_.annexed.Subscribe([weak = weak_from_this()](const Plot* plot) {
-        if (auto ptr = weak.lock()) static_cast<PlotAdjacentTerrainTypeMatches&>(*ptr).OnPlotChanged(plot);
-    }));
+    events_.handles.push_back(data_.GetSignals().plot_annexed.Subscribe(
+        [weak = weak_from_this()](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
+            if (auto ptr = weak.lock()) static_cast<PlotAdjacentTerrainTypeMatches&>(*ptr).OnPlotChanged(plot);
+        }));
     return true;
 }
 
@@ -122,14 +131,18 @@ void PlotAdjacentTerrainTypeMatches::OnPlotChanged(const Plot* plot) {
 bool PlotAnyAdjacentResource::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
     auto weak = weak_from_this();
-    events_.handles.push_back(data_.annexed.Subscribe([weak](const Plot* plot) {
-        if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChanged(plot);
-    }));
-    auto changed = [weak](const Plot* plot) {
+    auto& signals = data_.GetSignals();
+    events_.handles.push_back(signals.plot_annexed.Subscribe(
+        [weak](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
+            if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChanged(plot);
+        }));
+    events_.handles.push_back(signals.resource_harvested.Subscribe([weak](const Plot* plot, Int) {
         if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChangedConst(plot);
-    };
-    events_.handles.push_back(data_.harvested.Subscribe(changed));
-    events_.handles.push_back(data_.owner_visibility.Subscribe(changed));
+    }));
+    events_.handles.push_back(signals.player_resources_plot_visibility_changed.Subscribe(
+        [weak](GameCore::Player::Instance*, Int, const Plot* plot) {
+            if (auto ptr = weak.lock()) static_cast<PlotAnyAdjacentResource&>(*ptr).OnResourceChangedConst(plot);
+        }));
     return true;
 }
 
@@ -158,10 +171,10 @@ void PlotAnyAdjacentResource::OnResourceChangedConst(const Plot* plot) {
 bool PlotImprovementTagMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
     m_Tag = Arguments(p).tag;
     events_.Clear();
-    events_.handles.push_back(data_.constructed.Subscribe(
-        [this](const Plot* plot, Int) { OnImprovementConstructedOrDestroyed(plot); }));
-    events_.handles.push_back(data_.destroyed.Subscribe(
-        [this](const Plot* plot, Int, Int) { OnImprovementConstructedOrDestroyed(plot); }));
+    events_.handles.push_back(data_.GetSignals().improvement_constructed.Subscribe(
+        [this](const Plot* plot, const GameCore::ImprovementInitializationParameters&) { OnImprovementConstructedOrDestroyed(plot); }));
+    events_.handles.push_back(data_.GetSignals().improvement_destroyed.Subscribe(
+        [this](const Plot* plot, Int, Int, bool) { OnImprovementConstructedOrDestroyed(plot); }));
     return true;
 }
 
@@ -433,19 +446,25 @@ std::string_view PlotHasAnyFeature::GetTypeName() { return "REQUIREMENT_PLOT_HAS
 
 // Linux XP2 RVA 0x23c7110
 bool PlotHasAnyFeature::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
-    if (placed_) placed_();
-    if (removed_) removed_();
-    const auto weak = weak_from_this();
-    placed_ = data_.placed.Subscribe(
-        // Linux XP2 RVA 0x2418310
-        [weak](const Plot* plot, Int feature) {
-            if (auto ptr = weak.lock()) static_cast<PlotHasAnyFeature&>(*ptr).OnFeatureChanged(plot, feature);
-        });
-    removed_ = data_.removed.Subscribe(
-        // Linux XP2 RVA 0x24184b0
-        [weak](const Plot* plot, Int feature) {
-            if (auto ptr = weak.lock()) static_cast<PlotHasAnyFeature&>(*ptr).OnFeatureChanged(plot, feature);
-        });
+    DisconnectFeature();
+    auto& signals = data_.GetSignals();
+    const std::weak_ptr weak = std::static_pointer_cast<PlotHasAnyFeature>(shared_from_this());
+    // Linux XP2 RVA 0x23c7350
+    // Linux XP2 RVA 0x24182d0
+    // Linux XP2 RVA 0x23c73a0
+    // Linux XP2 RVA 0x2418310
+    auto placed = [weak](const Plot* plot, Int feature) {
+        if (auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
+    };
+    placed_ = signals.feature_placed.Subscribe(std::move(placed));
+    // Linux XP2 RVA 0x23c73b0
+    // Linux XP2 RVA 0x2418470
+    // Linux XP2 RVA 0x23c7400
+    // Linux XP2 RVA 0x24184b0
+    auto removed = [weak](const Plot* plot, Int feature) {
+        if (auto self = weak.lock()) self->OnFeatureChanged(plot, feature);
+    };
+    removed_ = signals.feature_removed.Subscribe(std::move(removed));
     return true;
 }
 
@@ -538,13 +557,17 @@ bool PlotAdjacentImprovementTypeMatches::AdjacentPlotRequirement_OnInitialize(co
     improvement_ = Arguments(p).improvement;
     events_.Clear();
     // The destruction callback passes the player argument in edx to the type filter.
-    events_.Improvements(data_,
+    auto& signals = data_.GetSignals();
+    events_.handles.push_back(signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x2405a20
-        [this](const Plot*, Int type) { OnImprovementConstructedOrDestroyed(type); },
+        [this](const Plot*, const GameCore::ImprovementInitializationParameters& params) { OnImprovementConstructedOrDestroyed(params.type); }));
+    events_.handles.push_back(signals.improvement_destroyed.Subscribe(
         // Linux XP2 RVA 0x2405b40
-        [this](const Plot*, Int player, Int) { OnImprovementConstructedOrDestroyed(player); },
-        // Linux XP2 RVA 0x2405c60
-        [this](const Plot*, Int type) { OnImprovementConstructedOrDestroyed(type); });
+        [this](const Plot*, Int player, Int, bool) { OnImprovementConstructedOrDestroyed(player); }));
+    // Linux XP2 RVA 0x2405c60
+    const auto changed = [this](const Plot*, Int type) { OnImprovementConstructedOrDestroyed(type); };
+    events_.handles.push_back(signals.improvement_pillaged.Subscribe(changed));
+    events_.handles.push_back(signals.improvement_repaired.Subscribe(changed));
     return true;
 }
 
@@ -566,9 +589,9 @@ std::string_view PlotAdjacentResourceClassTypeMatches::GetTypeName() { return "R
 bool PlotAdjacentResourceClassTypeMatches::AdjacentPlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
     class_ = Arguments(p).resource_class;
     events_.Clear();
-    events_.handles.push_back(data_.harvested.Subscribe(
+    events_.handles.push_back(data_.GetSignals().resource_harvested.Subscribe(
         // Linux XP2 RVA 0x2405d80
-        [this](const Plot*) { OnResourceHarvested(); }));
+        [this](const Plot*, Int) { OnResourceHarvested(); }));
     return true;
 }
 
@@ -589,15 +612,19 @@ std::string_view PlotHasAnyImprovement::GetTypeName() { return "REQUIREMENT_PLOT
 // Linux XP2 RVA 0x238d290
 bool PlotHasAnyImprovement::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
-    events_.Improvements(data_,
+    auto& signals = data_.GetSignals();
+    events_.handles.push_back(signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x2406480
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        [this](const Plot* p, const GameCore::ImprovementInitializationParameters&) { OnImprovementConstructedOrDestroyed(p); }));
+    events_.handles.push_back(signals.improvement_destroyed.Subscribe(
         // Linux XP2 RVA 0x2406560
-        [this](const Plot* p, Int, Int) { OnImprovementConstructedOrDestroyed(p); },
+        [this](const Plot* p, Int, Int, bool) { OnImprovementConstructedOrDestroyed(p); }));
+    events_.handles.push_back(signals.improvement_pillaged.Subscribe(
         // Linux XP2 RVA 0x2406640
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); }));
+    events_.handles.push_back(signals.improvement_repaired.Subscribe(
         // Linux XP2 RVA 0x2406720
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); });
+        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); }));
     return true;
 }
 
@@ -617,17 +644,25 @@ std::string_view PlotImprovementTypeMatches::GetTypeName() { return "REQUIREMENT
 // Linux XP2 RVA 0x238dde0
 bool PlotImprovementTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
     if (!data_.subject.plot || (data_.has_plot && !data_.has_plot(GetSubject()))) return false;
-    improvement_ = data_.arguments ? data_.arguments(p).improvement : -1;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    if (args.FindArgument("ImprovementType"))
+        improvement_ = int(args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    else
+        improvement_ = data_.arguments ? data_.arguments(p).improvement : -1;
     fixed_ = !data_.fixed_location || data_.fixed_location(GetSubject());
     player_ = data_.player ? data_.player(GetSubject()) : -1;
     events_.Clear();
-    events_.Improvements(data_,
+    auto& signals = data_.GetSignals();
+    events_.handles.push_back(signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x2406bd0
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        [this](const Plot* p, const GameCore::ImprovementInitializationParameters&) { OnImprovementConstructedOrDestroyed(p); }));
+    events_.handles.push_back(signals.improvement_destroyed.Subscribe(
         // Linux XP2 RVA 0x2406cb0
-        [this](const Plot* p, Int, Int) { OnImprovementConstructedOrDestroyed(p); },
-        // Linux XP2 RVA 0x2406d90
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); });
+        [this](const Plot* p, Int, Int, bool) { OnImprovementConstructedOrDestroyed(p); }));
+    // Linux XP2 RVA 0x2406d90
+    const auto changed = [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); };
+    events_.handles.push_back(signals.improvement_pillaged.Subscribe(changed));
+    events_.handles.push_back(signals.improvement_repaired.Subscribe(changed));
     if (data_.subject.unit_moves) {
         if (auto* moves = data_.subject.unit_moves(GetSubject()))
             events_.handles.push_back(moves->Subscribe(
@@ -663,14 +698,18 @@ std::string_view PlotResourceClassTypeMatches::GetTypeName() { return "REQUIREME
 
 // Linux XP2 RVA 0x238f260
 bool PlotResourceClassTypeMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    class_ = Arguments(p).resource_class;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    class_ = args.FindArgument("ResourceClassType") ? args.GetStringValue("ResourceClassType", "") : Arguments(p).resource_class;
     events_.Clear();
-    auto weak = weak_from_this();
-    events_.handles.push_back(data_.harvested.Subscribe(
-        // Linux XP2 RVA 0x2407480
-        [weak](const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotResourceClassTypeMatches&>(*ptr).OnResourceChangedConst(plot);
-        }));
+    const std::weak_ptr weak = std::static_pointer_cast<PlotResourceClassTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x238f4c0
+    // Linux XP2 RVA 0x2407440
+    // Linux XP2 RVA 0x238f510
+    // Linux XP2 RVA 0x2407480
+    auto harvested = [weak](const Plot* plot, Int) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    events_.handles.push_back(data_.GetSignals().resource_harvested.Subscribe(std::move(harvested)));
     return true;
 }
 
@@ -705,14 +744,24 @@ std::string_view PlotResourceTypeMatches::GetTypeName() { return "REQUIREMENT_PL
 
 // Linux XP2 RVA 0x238f8b0
 bool PlotResourceTypeMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    resources_ = Arguments(p).resources;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    if (args.FindArgument("ResourceType")) {
+        ArgumentProcessor::ArgumentIndexList indices;
+        const auto end = args.GetDefinitionIndices("ResourceType", GameCore::Definitions::GetResourceDefinitions(), indices);
+        resources_.assign(indices.begin(), end);
+    } else {
+        resources_ = Arguments(p).resources;
+    }
     events_.Clear();
-    auto weak = weak_from_this();
-    events_.handles.push_back(data_.harvested.Subscribe(
-        // Linux XP2 RVA 0x2407620
-        [weak](const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotResourceTypeMatches&>(*ptr).OnResourceChangedConst(plot);
-        }));
+    const std::weak_ptr weak = std::static_pointer_cast<PlotResourceTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x238fad0
+    // Linux XP2 RVA 0x24075e0
+    // Linux XP2 RVA 0x238fb20
+    // Linux XP2 RVA 0x2407620
+    auto harvested = [weak](const Plot* plot, Int) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    events_.handles.push_back(data_.GetSignals().resource_harvested.Subscribe(std::move(harvested)));
     return true;
 }
 
@@ -734,9 +783,11 @@ std::string_view PlotResourceVisible::GetTypeName() { return "REQUIREMENT_PLOT_R
 // Linux XP2 RVA 0x238fc90
 bool PlotResourceVisible::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
-    events_.handles.push_back(data_.tile_visibility.Subscribe(
+    events_.handles.push_back(data_.GetSignals().tile_resource_visibility_changed.Subscribe(
         // Linux XP2 RVA 0x2407740
-        [this](Int player) { OnTileResourceVisiblityChanged(player); }));
+        [this](const GameCore::Player::Instance* player, Int) {
+            if (player) OnTileResourceVisiblityChanged(player->GetID());
+        }));
     return true;
 }
 
@@ -758,22 +809,32 @@ std::string_view PlotHasAnyResource::GetTypeName() { return "REQUIREMENT_PLOT_HA
 // Linux XP2 RVA 0x23c7550
 bool PlotHasAnyResource::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters&) {
     events_.Clear();
-    auto weak = weak_from_this();
-    events_.handles.push_back(data_.annexed.Subscribe(
-        // Linux XP2 RVA 0x2418670
-        [weak](const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotHasAnyResource&>(*ptr).OnResourceChanged(plot);
-        }));
-    events_.handles.push_back(data_.harvested.Subscribe(
-        // Linux XP2 RVA 0x2418810
-        [weak](const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotHasAnyResource&>(*ptr).OnResourceChangedConst(plot);
-        }));
-    events_.handles.push_back(data_.owner_visibility.Subscribe(
-        // Linux XP2 RVA 0x24189b0
-        [weak](const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotHasAnyResource&>(*ptr).OnResourceChangedConst(plot);
-        }));
+    auto& signals = data_.GetSignals();
+    const std::weak_ptr weak = std::static_pointer_cast<PlotHasAnyResource>(shared_from_this());
+    // Linux XP2 RVA 0x23c7850
+    // Linux XP2 RVA 0x2418610
+    // Linux XP2 RVA 0x23c78a0
+    // Linux XP2 RVA 0x2418670
+    auto annexed = [weak](Int, GameCore::City::Instance*, const Plot* plot, Simulation::WorkerCityID) {
+        if (auto self = weak.lock()) self->OnResourceChanged(plot);
+    };
+    events_.handles.push_back(signals.plot_annexed.Subscribe(std::move(annexed)));
+    // Linux XP2 RVA 0x23c78b0
+    // Linux XP2 RVA 0x24187d0
+    // Linux XP2 RVA 0x23c7900
+    // Linux XP2 RVA 0x2418810
+    auto harvested = [weak](const Plot* plot, Int) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    events_.handles.push_back(signals.resource_harvested.Subscribe(std::move(harvested)));
+    // Linux XP2 RVA 0x23c7910
+    // Linux XP2 RVA 0x2418970
+    // Linux XP2 RVA 0x23c7960
+    // Linux XP2 RVA 0x24189b0
+    auto owner_visibility = [weak](GameCore::Player::Instance*, Int, const Plot* plot) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    events_.handles.push_back(signals.player_resources_plot_visibility_changed.Subscribe(std::move(owner_visibility)));
     return true;
 }
 
@@ -804,24 +865,34 @@ std::string_view PlotImprovedResourceClassTypeMatches::GetTypeName() { return "R
 
 // Linux XP2 RVA 0x2641540
 bool PlotImprovedResourceClassTypeMatches::PlotRequirement_OnInitialize(const Simulation::Requirements::Parameters& p) {
-    class_ = Arguments(p).resource_class;
+    ArgumentProcessor args(p.definition->GetArguments(), {});
+    class_ = args.FindArgument("ResourceClassType") ? args.GetStringValue("ResourceClassType", "") : Arguments(p).resource_class;
     events_.Clear();
-    auto weak = weak_from_this();
-    events_.handles.push_back(data_.harvested.Subscribe(
-        // Linux XP2 RVA 0x2641fa0
-        [weak](const Plot* plot) {
-            if (auto ptr = weak.lock()) static_cast<PlotImprovedResourceClassTypeMatches&>(*ptr).OnResourceChangedConst(plot);
-        }));
-    events_.handles.push_back(data_.tile_visibility.Subscribe(
+    auto& signals = data_.GetSignals();
+    const std::weak_ptr weak = std::static_pointer_cast<PlotImprovedResourceClassTypeMatches>(shared_from_this());
+    // Linux XP2 RVA 0x26419b0
+    // Linux XP2 RVA 0x2641f60
+    // Linux XP2 RVA 0x2641a00
+    // Linux XP2 RVA 0x2641fa0
+    auto harvested = [weak](const Plot* plot, Int) {
+        if (auto self = weak.lock()) self->OnResourceChangedConst(plot);
+    };
+    events_.handles.push_back(signals.resource_harvested.Subscribe(std::move(harvested)));
+    events_.handles.push_back(signals.tile_resource_visibility_changed.Subscribe(
         // Linux XP2 RVA 0x26420c0
-        [this](Int player) { OnTileResourceVisiblityChanged(player); }));
-    events_.Improvements(data_,
+        [this](const GameCore::Player::Instance* player, Int) {
+            if (player) OnTileResourceVisiblityChanged(player->GetID());
+        }));
+    events_.handles.push_back(signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x26421a0
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); },
+        [this](const Plot* p, const GameCore::ImprovementInitializationParameters&) { OnImprovementConstructedOrDestroyed(p); }));
+    events_.handles.push_back(signals.improvement_destroyed.Subscribe(
         // Linux XP2 RVA 0x2642280
-        [this](const Plot* p, Int, Int) { OnImprovementConstructedOrDestroyed(p); },
-        // Linux XP2 RVA 0x2642360
-        [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); });
+        [this](const Plot* p, Int, Int, bool) { OnImprovementConstructedOrDestroyed(p); }));
+    // Linux XP2 RVA 0x2642360
+    const auto changed = [this](const Plot* p, Int) { OnImprovementConstructedOrDestroyed(p); };
+    events_.handles.push_back(signals.improvement_pillaged.Subscribe(changed));
+    events_.handles.push_back(signals.improvement_repaired.Subscribe(changed));
     return true;
 }
 

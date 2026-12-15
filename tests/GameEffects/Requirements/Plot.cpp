@@ -8,9 +8,16 @@
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -24,6 +31,7 @@ void check(bool ok, const char* why) {
 }
 
 struct Fixture : Simulation::Test::ConstructionFixture {
+    GameCore::Game::Signals& signals = game.GetSignals();
     GameCore::Map::Player::Visibility::Manager sight{game};
     Simulation::Harvest::World harvest{builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, world};
@@ -41,6 +49,8 @@ struct Fixture : Simulation::Test::ConstructionFixture {
         hashes, &tags, [&](const Parameters&) { return args; }};
     GameCore::Player::Techs research{techs};
     Fixture() {
+        game.players[0].id = 0;
+        game.players[1].id = 1;
         techs.definitions.resize(3);
         techs.nodes = {{0}, {1}, {2}};
         research.Reset(techs);
@@ -108,9 +118,9 @@ void adjacent_rules() {
           "subscribe to plot changes");
     auto* next = f.neighbor(0);
     f.other(0).terrain = 2;
-    f.data.annexed.Emit(next);
+    f.signals.plot_annexed.Emit(0, &f.city, next, f.city.key);
     check(!terrain->IsMet() && terrain->TestAdjacentPlot(f.p, next) == GameEffects::RequirementState::Met, "ignore non-subject event");
-    f.data.annexed.Emit(f.p);
+    f.signals.plot_annexed.Emit(0, &f.city, f.p, f.city.key);
     check(terrain->IsMet(), "refresh terrain");
     f.plot.resource = 0;
     f.other(0).resource = 1;
@@ -119,22 +129,22 @@ void adjacent_rules() {
           "unowned resource excluded");
     f.other(0).owner = 0;
     f.defs.resources[0].tech = 2;
-    f.data.annexed.Emit(f.p);
+    f.signals.plot_annexed.Emit(0, &f.city, f.p, f.city.key);
     check(!resource->IsMet(), "visibility uses center resource");
     f.defs.resources[0].tech = -1;
-    f.data.harvested.Emit(f.p);
+    f.signals.resource_harvested.Emit(f.map.EditPlotFromDelta(f.p->location, 0, 0), 0);
     check(resource->IsMet(), "neighbor belongs to a player who sees center resource");
     f.other(0).resource = -1;
-    f.data.owner_visibility.Emit(f.p);
+    f.signals.player_resources_plot_visibility_changed.Emit(&f.game.players[0], f.plot.resource, f.p);
     check(!resource->IsMet(), "missing neighbor resource");
     f.defs.improvements = {{200}};
     f.plot.improvement = 0;
-    f.data.constructed.Emit(f.p, 0);
+    f.signals.improvement_constructed.Emit(f.p, GameCore::ImprovementInitializationParameters(0));
     check(tag->IsMet(), "improvement tag");
     f.plot.pillaged = true;
-    f.data.destroyed.Emit(next, 0, 0);
+    f.signals.improvement_destroyed.Emit(next, 0, 0, false);
     check(tag->IsMet() && tag->TestPlot(f.p) == GameEffects::RequirementState::NotMet, "pillaged and unrelated event");
-    f.data.destroyed.Emit(f.p, 0, 0);
+    f.signals.improvement_destroyed.Emit(f.p, 0, 0, false);
     check(!tag->IsMet(), "refresh subject on destruction");
 }
 
@@ -296,10 +306,10 @@ void adjacent_lifetimes() {
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentToLake>(data));
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentToMountain>(data));
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentToNaturalWonder>(data));
-    release(std::make_unique<GameEffects::Requirements::PlotAdjacentFeatureTypeMatches>(data), data.placed, data.removed);
+    release(std::make_unique<GameEffects::Requirements::PlotAdjacentFeatureTypeMatches>(data), f.signals.feature_placed, f.signals.feature_removed);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentImprovementTypeMatches>(data),
-            data.constructed, data.destroyed, data.pillaged, data.repaired);
-    release(std::make_unique<GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches>(data), data.harvested);
+            f.signals.improvement_constructed, f.signals.improvement_destroyed, f.signals.improvement_pillaged, f.signals.improvement_repaired);
+    release(std::make_unique<GameEffects::Requirements::PlotAdjacentResourceClassTypeMatches>(data), f.signals.resource_harvested);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentDistrictTypeMatches>(data),
             data.district_constructed, data.district_destroyed);
     release(std::make_unique<GameEffects::Requirements::PlotAdjacentBuildingTypeMatches>(data),
@@ -359,6 +369,236 @@ void adjacency() {
           "mobile scan stops on either met state");
 }
 
+void subscription_lifetimes() {
+    Fixture f;
+    using namespace GameEffects::Requirements;
+    f.args.resource_class = "bonus";
+    f.args.resources = {0};
+    f.builder.definitions.resize(1);
+    f.builder.definitions[0].resources = {{0}};
+    f.plot.improvement = 0;
+
+    // Signal::Emit copies the stored callable before invoking it. Drop the
+    // last external reference inside the plot query, before state evaluation.
+    auto exercise = [&]<class T>(auto& signal, auto... args) {
+        f.plot.resource = f.plot.feature = -1;
+        std::shared_ptr<T> leaf;
+        std::weak_ptr<T> observed;
+        int queries = 0, changes = 0;
+        f.data.subject.plot_index = [&](const Object&) {
+            ++queries;
+            leaf.reset();
+            check(!observed.expired(), "callback owns its leaf through the subject query");
+            return f.p->index;
+        };
+        leaf = std::make_shared<T>(f.data);
+        observed = leaf;
+        check(leaf->Initialize(f.params) && leaf->Initialize(f.params) && !leaf->IsMet() &&
+              leaf.use_count() == 1 && !signal.Empty(), "rebinding retains only weak captures");
+        leaf->GetOnStateChanged().Subscribe([&](const auto* source, auto, auto state) {
+            check(source == observed.lock().get() && state == GameEffects::Met, "state change during callback");
+            ++changes;
+        });
+        f.plot.resource = f.plot.feature = 0;
+        signal.Emit(args...);
+        check(queries == 1 && changes == 1 && observed.expired() && signal.Empty(),
+              "last callback release disconnects the leaf");
+        signal.Emit(args...);
+        check(queries == 1 && changes == 1, "expired listener stays disconnected");
+    };
+    auto* plot = f.map.EditPlotFromDelta(f.p->location, 0, 0);
+    exercise.operator()<PlotHasAnyFeature>(f.signals.feature_placed, plot, 0);
+    exercise.operator()<PlotHasAnyFeature>(f.signals.feature_removed, plot, 0);
+    exercise.operator()<PlotHasAnyResource>(f.signals.plot_annexed, 0, &f.city, plot, f.city.key);
+    exercise.operator()<PlotHasAnyResource>(f.signals.resource_harvested, plot, 0);
+    exercise.operator()<PlotHasAnyResource>(f.signals.player_resources_plot_visibility_changed, &f.game.players[0], 0, plot);
+    exercise.operator()<PlotResourceTypeMatches>(f.signals.resource_harvested, plot, 0);
+    exercise.operator()<PlotResourceClassTypeMatches>(f.signals.resource_harvested, plot, 0);
+    exercise.operator()<PlotImprovedResourceClassTypeMatches>(f.signals.resource_harvested, plot, 0);
+    check(f.signals.tile_resource_visibility_changed.Empty() && f.signals.improvement_constructed.Empty() && f.signals.improvement_destroyed.Empty() &&
+          f.signals.improvement_pillaged.Empty() && f.signals.improvement_repaired.Empty(), "companion listeners released");
+}
+
+void stock_plot_yields() {
+    using GameCore::Utilities::MakeHash;
+    using GameEffects::Effects::AdjustPlotYield;
+    using GameEffects::Objects::PlotYields;
+    namespace mods = Simulation::Modifiers;
+    Fixture f;
+    Simulation::Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& resources = const_cast<GameCore::Definition::ResourceCollection&>(GameCore::Definitions::GetResourceDefinitions());
+    auto& improvements = const_cast<GameCore::Definition::ImprovementCollection&>(GameCore::Definitions::GetImprovementDefinitions());
+    auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    f.defs.resources.clear();
+    auto resource = [&](const char* name, const char* category) {
+        GameCore::Definition::Resource row{MakeHash(name), MakeHash(category), category};
+        row.name = name;
+        row.collection_index = resources.size();
+        resources.push_back(std::make_unique<GameCore::Definition::Resource>(row));
+        f.defs.resources.push_back(row);
+        return int(row.collection_index);
+    };
+    const int rice = resource("RESOURCE_RICE", "RESOURCECLASS_BONUS");
+    const int wheat = resource("RESOURCE_WHEAT", "RESOURCECLASS_BONUS");
+    const int copper = resource("RESOURCE_COPPER", "RESOURCECLASS_BONUS");
+    const int silver = resource("RESOURCE_SILVER", "RESOURCECLASS_LUXURY");
+    const int iron = resource("RESOURCE_IRON", "RESOURCECLASS_STRATEGIC");
+    f.viewer.unlocked.resize(resources.size(), true);
+    auto mine = std::make_unique<GameCore::Definition::Improvement>();
+    mine->SetImprovementType("IMPROVEMENT_MINE");
+    improvements.push_back(std::move(mine));
+    f.builder.definitions.resize(1);
+    f.builder.definitions[0].resources = {{copper}, {silver}, {iron}};
+    for (auto [name, index] : {std::pair{"YIELD_FOOD", 0}, {"YIELD_PRODUCTION", 1}, {"YIELD_FAITH", 5}}) {
+        auto row = std::make_unique<GameCore::Definition::Yield>();
+        row->SetYieldType(name);
+        row->SetCollectionIndex(index);
+        yields.push_back(std::move(row));
+    }
+
+    // The two stock dynamic modifier types share the effect and differ in collection.
+    const auto city_type = MakeHash("MODIFIER_CITY_PLOT_YIELDS_ADJUST_PLOT_YIELD");
+    const auto player_type = MakeHash("MODIFIER_PLAYER_ADJUST_PLOT_YIELD");
+    const auto effect = MakeHash("EFFECT_ADJUST_PLOT_YIELD");
+    mods::EffectBindings bindings;
+    mods::RegisterPlotYieldCollections(bindings.modifiers, f.cities);
+    bindings.modifiers.rows = {{MakeHash("COLLECTION_CITY_PLOT_YIELDS"), effect, city_type},
+                               {MakeHash("COLLECTION_PLAYER_PLOT_YIELDS"), effect, player_type}};
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance game(pool, std::move(bindings));
+    auto& system = game.GetModifierSystem();
+    auto& requirements = game.GetRequirementSystem();
+    f.data.arguments = {};
+    f.data.subject.plot = [](const Object& obj) { return dynamic_cast<const PlotYields&>(*obj).GeometryPlot(); };
+    f.data.subject.plot_index = [](const Object& obj) { return dynamic_cast<const PlotYields&>(*obj).GetPlotIndex(); };
+    f.data.player = [](const Object& obj) { return int(dynamic_cast<const PlotYields&>(*obj).GetPlayerId()); };
+    const auto all = MakeHash("REQUIREMENTSET_TEST_ALL");
+    requirements.set_types[all] = [] { return std::make_shared<GameEffects::RequirementSets::TestAll>(); };
+    auto leaf = [&](const char* id, const char* type, GameEffects::ArgumentList args = {}, bool inverse = false) {
+        auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(type));
+        def->arguments = std::move(args);
+        def->inverse = inverse;
+        check(f.data.Register(requirements, def->type, type), "register stock plot requirement");
+        requirements.AddRequirementDefinition(def);
+    };
+    auto set = [&](const char* id, std::vector<std::string> members) {
+        requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::move(members), id, all));
+    };
+    leaf("REQUIRES_RICE_IN_PLOT", "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES", {{"ResourceType", "RESOURCE_RICE"}});
+    leaf("REQUIRES_WHEAT_IN_PLOT", "REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES", {{"ResourceType", "RESOURCE_WHEAT"}});
+    leaf("REQUIRES_PLOT_HAS_BONUS", "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES", {{"ResourceClassType", "RESOURCECLASS_BONUS"}});
+    leaf("REQUIRES_PLOT_HAS_LUXURY", "REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES", {{"ResourceClassType", "RESOURCECLASS_LUXURY"}});
+    leaf("REQUIRES_PLOT_HAS_MINE", "REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES", {{"ImprovementType", "IMPROVEMENT_MINE"}});
+    leaf("REQUIRES_PLOT_HAS_IMPROVED_STRATEGIC", "REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES",
+         {{"ResourceClassType", "RESOURCECLASS_STRATEGIC"}});
+    leaf("PLOT_HAS_ANY_FEATURE_REQUIREMENT", "REQUIREMENT_PLOT_HAS_ANY_FEATURE");
+    leaf("PLOT_IS_PASSABLE", "REQUIREMENT_PLOT_IS_IMPASSABLE", {}, true);
+    leaf("ADJACENT_TO_OWNER", "REQUIREMENT_PLOT_ADJACENT_TO_OWNER");
+    leaf("PLOT_HAS_RESOURCE_REQUIREMENTS", "REQUIREMENT_PLOT_HAS_ANY_RESOURCE");
+    set("RESOURCE_IS_RICE", {"REQUIRES_RICE_IN_PLOT"});
+    set("RESOURCE_IS_WHEAT", {"REQUIRES_WHEAT_IN_PLOT"});
+    set("PLOT_HAS_BONUS_MINE_REQUIREMENTS", {"REQUIRES_PLOT_HAS_BONUS", "REQUIRES_PLOT_HAS_MINE"});
+    set("PLOT_HAS_LUXURY_MINE_REQUIREMENTS", {"REQUIRES_PLOT_HAS_LUXURY", "REQUIRES_PLOT_HAS_MINE"});
+    set("PLOT_HAS_STRATEGIC_IMPROVED_REQUIREMENTS", {"REQUIRES_PLOT_HAS_IMPROVED_STRATEGIC"});
+    set("PLOT_HAS_ANY_PASSABLE_FEATURE_REQUIREMENTS", {"PLOT_HAS_ANY_FEATURE_REQUIREMENT", "PLOT_IS_PASSABLE"});
+    set("NAZCA_LINE_ADJACENCY_FAITH_RESOURCE_REQUIREMENTS", {"ADJACENT_TO_OWNER", "PLOT_HAS_RESOURCE_REQUIREMENTS"});
+
+    f.cities.SetOwner(*f.p, 0, 42);
+    f.cities.SetOwner(*f.neighbor(0), 0, 42);
+    auto owner = std::make_shared<PlotYields>(f.cities, f.neighbor(0)->index, &f.city, -1);
+    owner->SetInstanceId(100);
+    const auto handle = f.cities.AddPlotYields(*f.p, f.city, -1);
+    const auto* tile = f.cities.GetPlotYields(handle);
+    auto bonus = [&](int index) { return tile->GetPlotYield(GameCore::YieldTypes(index)); };
+    auto attach = [&](const char* id, const char* subject, const char* yield, const char* amount, bool player = false) {
+        auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        def->id = id;
+        def->type = player ? player_type : city_type;
+        def->subject_set = subject;
+        def->arguments = {{"YieldType", yield}, {"Amount", amount}};
+        const auto result = system.AttachModifier(owner, def, true);
+        check(result.modifier && result.modifier->IsActivated(), id);
+        return result.modifier;
+    };
+
+    static_assert(sizeof(AdjustPlotYield) == 56);
+    AdjustPlotYield fresh;
+    check(fresh.m_Amounts.empty() && fresh.m_Yields.empty(), "empty plot effect vectors");
+    auto invalid = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    invalid->arguments = {{"YieldType", "YIELD_FOOD"}, {"Amount", "1,2"}};
+    GameEffects::Factories::EffectFactory<AdjustPlotYield> factory;
+    check(!factory.Create({game, std::make_shared<mods::DefinitionRef>(invalid), owner}), "factory rejects unmatched amount list");
+
+    f.game.allocation = f.game.lists.alive = f.game.lists.ever_alive = {0};
+    f.processor.players[0].valid = f.processor.players[0].alive = true;
+    f.game.local_observer = 0;
+    f.sight.Initialize(16, 12, true, false);
+    f.harvest.resource_count.resize(resources.size());
+    f.harvest.land_resource_count.resize(resources.size());
+    check(f.harvest.SetResourceType(*f.p, rice, 1), "place rice");
+    auto rice_food = attach("WATERMILL_ADDRICEFOOD", "RESOURCE_IS_RICE", "YIELD_FOOD", "1");
+    check(bonus(0) == 1, "rice food");
+    check(f.harvest.SetResourceType(*f.neighbor(1), wheat, 1) &&
+          f.harvest.SetResourceType(*f.neighbor(1), -1, 0) && bonus(0) == 1, "unrelated harvest");
+    check(f.harvest.SetResourceType(*f.p, -1, 0), "harvest rice");
+    check(!bonus(0) && rice_food->GetIgnoredObjects().size() == 1, "permanent miss after rice harvest");
+    check(f.harvest.SetResourceType(*f.p, wheat, 1), "place wheat");
+    attach("WATERMILL_ADDWHEATYIELD", "RESOURCE_IS_WHEAT", "YIELD_FOOD", "1");
+    check(bonus(0) == 1, "wheat food");
+    check(f.harvest.SetResourceType(*f.p, -1, 0) && !bonus(0), "wheat harvest removes food");
+    check(f.signals.resource_harvested.Empty(), "permanent misses release both Water Mill listeners");
+
+    check(f.harvest.SetResourceType(*f.p, copper, 1), "place copper");
+    attach("RELIGIOUS_IDOLS_BONUS_MINE_FAITH_MODIFIER", "PLOT_HAS_BONUS_MINE_REQUIREMENTS", "YIELD_FAITH", "2");
+    check(!bonus(5), "unimproved copper");
+    f.plot.improvement = 0;
+    f.signals.improvement_constructed.Emit(f.p, GameCore::ImprovementInitializationParameters(0));
+    check(bonus(5) == 2, "Religious Idols on a bonus mine");
+    check(f.harvest.SetResourceType(*f.p, -1, 0) && !bonus(5), "harvest copper");
+    check(f.harvest.SetResourceType(*f.p, silver, 1), "place silver");
+    attach("RELIGIOUS_IDOLS_LUXURY_MINE_FAITH_MODIFIER", "PLOT_HAS_LUXURY_MINE_REQUIREMENTS", "YIELD_FAITH", "2");
+    check(bonus(5) == 2, "Religious Idols on a luxury mine");
+    check(f.harvest.SetResourceType(*f.p, -1, 0) && !bonus(5), "remove silver");
+    check(f.harvest.SetResourceType(*f.p, iron, 1) && !bonus(5), "strategic mine excludes Religious Idols");
+    attach("GOD_OF_CRAFTSMEN_STRATEGIC_IMPROVED_PRODUCTION_MODIFIER", "PLOT_HAS_STRATEGIC_IMPROVED_REQUIREMENTS",
+           "YIELD_PRODUCTION", "1");
+    attach("GOD_OF_CRAFTSMEN_STRATEGIC_IMPROVED_FAITH_MODIFIER", "PLOT_HAS_STRATEGIC_IMPROVED_REQUIREMENTS",
+           "YIELD_FAITH", "1");
+    check(bonus(1) == 1 && bonus(5) == 1, "God of Craftsmen on an iron mine");
+    f.plot.pillaged = true;
+    f.signals.improvement_pillaged.Emit(f.p, 0);
+    check(!bonus(1) && !bonus(5), "pillaging removes both strategic bonuses");
+    f.plot.pillaged = false;
+    f.signals.improvement_repaired.Emit(f.p, 0);
+    check(bonus(1) == 1 && bonus(5) == 1, "repair restores both");
+    check(f.harvest.SetResourceType(*f.p, -1, 0) && !bonus(1) && !bonus(5), "harvest refreshes shared strategic set");
+
+    attach("MARAE_FAITH_FEATURES", "PLOT_HAS_ANY_PASSABLE_FEATURE_REQUIREMENTS", "YIELD_FAITH", "1");
+    attach("NAZCA_LINE_ADJACENCY_FAITH_RESOURCE", "NAZCA_LINE_ADJACENCY_FAITH_RESOURCE_REQUIREMENTS", "YIELD_FAITH", "1", true);
+    f.terrain.features.resize(1);
+    check(f.terrain.SetFeatureType(*f.p, 0, 0) && bonus(5) == 1, "Marae adds faith for passable feature");
+    check(f.harvest.SetResourceType(*f.p, iron, 1), "place iron");
+    f.plot.improvement = -1;
+    f.signals.plot_annexed.Emit(0, &f.city, f.p, f.city.key);
+    check(bonus(5) == 2, "adjacent Nazca Line adds resource faith");
+    check(f.terrain.SetFeatureType(*f.p, -1, 0) && bonus(5) == 1, "removing the feature preserves Nazca");
+    f.defs.resources[iron].tech = 2;
+    f.viewer.unlocked[iron] = false;
+    f.signals.player_resources_plot_visibility_changed.Emit(&f.game.players[0], f.plot.resource, f.p);
+    check(!bonus(5), "owner visibility removes the Nazca bonus");
+    f.sight.SetGroupRevealed(Simulation::Visibility::combined, 0, f.p->index, true);
+    Simulation::ResourceReveal::Resources visibility{f.harvest.reveal, f.builder, 0, f.viewer};
+    visibility.SetFreeResourceVisibility(iron);
+    check(bonus(5) == 1, "owner visibility restores Nazca");
+    check(f.harvest.SetResourceType(*f.p, -1, 0) && !bonus(5), "harvest removes Nazca");
+    system.ClearAllModifiers();
+    check(f.signals.feature_placed.Empty() && f.signals.feature_removed.Empty() &&
+          f.signals.player_resources_plot_visibility_changed.Empty() && f.signals.resource_harvested.Empty() &&
+          f.signals.plot_annexed.Empty(), "removing modifiers disconnects their plot requirements");
+}
+
 void features() {
     Fixture f;
     f.args.feature = 0;
@@ -376,18 +616,18 @@ void features() {
           type.TestPlot(f.p) == GameEffects::RequirementState::NotMet && adjacent.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::NotMet,
           "mutable missing feature");
     f.plot.feature = 0;
-    f.data.placed.Emit(f.neighbor(1), 2);
+    f.signals.feature_placed.Emit(f.neighbor(1), 2);
     check(!any->IsMet() && !type.IsMet() && tag.IsMet(), "tag rescans on every feature change");
-    f.data.placed.Emit(f.p, 0);
+    f.signals.feature_placed.Emit(f.p, 0);
     check(any->IsMet() && type.IsMet() && tag.IsMet() && !adjacent.IsMet(), "center match");
     f.other(1).feature = 0;
-    f.data.placed.Emit(f.neighbor(1), 0);
+    f.signals.feature_placed.Emit(f.neighbor(1), 0);
     check(adjacent.IsMet(), "adjacent added");
     f.other(1).feature = -1;
-    f.data.removed.Emit(f.neighbor(1), 0);
+    f.signals.feature_removed.Emit(f.neighbor(1), 0);
     check(!adjacent.IsMet(), "adjacent removed");
     f.plot.feature = -1;
-    f.data.removed.Emit(f.p, 0);
+    f.signals.feature_removed.Emit(f.p, 0);
     check(!any->IsMet() && !type.IsMet() && !tag.IsMet(), "center removed");
     f.plot.feature = 0;
     any->OnFeatureChanged(f.p, 0);
@@ -405,7 +645,7 @@ void features() {
     check(type.TestPlot(f.p) == GameEffects::RequirementState::Met && adjacent.TestAdjacentPlot(f.p, f.neighbor(2)) == GameEffects::RequirementState::Met,
           "natural wonder match is mutable met");
     any.reset();
-    f.data.removed.Emit(f.p, 1);
+    f.signals.feature_removed.Emit(f.p, 1);
 }
 
 void resources() {
@@ -435,26 +675,26 @@ void resources() {
     f.plot.resource = 0;
     f.other(0).resource = 0;
     f.defs.resources[0].tech = 2;
-    f.data.harvested.Emit(f.neighbor(0));
+    f.signals.resource_harvested.Emit(f.map.EditAdjacentPlot(f.p->location, 0), 0);
     check(adjacent.IsMet() && !type->IsMet() && !cls->IsMet(), "only adjacency rescans distant harvest");
-    f.data.harvested.Emit(f.p);
+    f.signals.resource_harvested.Emit(f.map.EditPlotFromDelta(f.p->location, 0, 0), 0);
     check(type->IsMet() && cls->IsMet() && tag.TestPlot(f.p) == GameEffects::RequirementState::Met && !tag.IsMet() && !any->IsMet(),
           "raw resource tests ignore visibility and the tag test has no harvest subscription");
     f.plot.owner = -1;
-    f.data.annexed.Emit(f.p);
+    f.signals.plot_annexed.Emit(0, &f.city, f.p, f.city.key);
     check(any->IsMet(), "unowned plot exposes its resource");
     f.plot.owner = 0;
     any->OnResourceChanged(f.p);
     check(!any->IsMet(), "new owner lacks the resource technology");
     f.viewer.unlocked[0] = true;
-    f.data.owner_visibility.Emit(f.neighbor(0));
+    f.signals.player_resources_plot_visibility_changed.Emit(&f.game.players[0], f.plot.resource, f.neighbor(0));
     check(!any->IsMet(), "owner visibility filtered by subject index");
-    f.data.owner_visibility.Emit(f.p);
+    f.signals.player_resources_plot_visibility_changed.Emit(&f.game.players[0], f.plot.resource, f.p);
     check(any->IsMet() && !visible.IsMet(), "owner sees resource but context has no recorded reveal");
     check(f.sight.SetRevealedResourceType(0, f.p->index, 1), "write live resource layer");
-    f.data.tile_visibility.Emit(1);
+    f.signals.tile_resource_visibility_changed.Emit(&f.game.players[1], f.plot.resource);
     check(!visible.IsMet(), "other player's reveal ignored");
-    f.data.tile_visibility.Emit(0);
+    f.signals.tile_resource_visibility_changed.Emit(&f.game.players[0], f.plot.resource);
     check(visible.IsMet(), "context sees a revealed resource even if it differs from the map");
     check(f.sight.SetRevealedResourceType(0, f.p->index, -1), "clear recorded resource");
     visible.OnTileResourceVisiblityChanged(0);
@@ -468,14 +708,14 @@ void resources() {
           "all configured resource types and exact class names");
     f.plot.resource = -1;
     any->OnResourceChangedConst(f.p);
-    f.data.harvested.Emit(f.p);
+    f.signals.resource_harvested.Emit(f.map.EditPlotFromDelta(f.p->location, 0, 0), 0);
     check(!any->IsMet() && type->GetState() == GameEffects::RequirementState::NeverMet, "resource disappears");
     f.mobile = true;
     f.args.resources.clear();
     check(type->Initialize(f.params) && type->TestPlot(f.p) == GameEffects::RequirementState::NeverMet && type->Test() == GameEffects::RequirementState::NotMet,
           "mobile subject converts permanent miss");
     any.reset();
-    check(f.data.owner_visibility.Empty() && f.data.annexed.Empty(), "release weak callbacks");
+    check(f.signals.player_resources_plot_visibility_changed.Empty() && f.signals.plot_annexed.Empty(), "release weak callbacks");
 }
 
 void improvements() {
@@ -495,23 +735,23 @@ void improvements() {
           any.TestPlot(nullptr) == GameEffects::RequirementState::NotMet && type.Test() == GameEffects::RequirementState::NotMet &&
           adjacent.TestAdjacentPlot(f.p, f.neighbor(0)) == GameEffects::RequirementState::NotMet, "improvement initialization");
     f.plot.improvement = 1;
-    f.data.constructed.Emit(f.neighbor(1), 1);
+    f.signals.improvement_constructed.Emit(f.neighbor(1), GameCore::ImprovementInitializationParameters(1));
     check(!type.IsMet() && !any.IsMet(), "unrelated construction");
-    f.data.constructed.Emit(f.p, 1);
+    f.signals.improvement_constructed.Emit(f.p, GameCore::ImprovementInitializationParameters(1));
     check(type.IsMet() && any.IsMet() && !adjacent.IsMet(), "center excluded by default range");
     f.other(0).improvement = 1;
-    f.data.constructed.Emit(f.neighbor(0), 1);
+    f.signals.improvement_constructed.Emit(f.neighbor(0), GameCore::ImprovementInitializationParameters(1));
     check(adjacent.IsMet(), "matching nearby construction");
     f.other(0).pillaged = f.plot.pillaged = true;
-    f.data.pillaged.Emit(f.p, 1);
+    f.signals.improvement_pillaged.Emit(f.p, 1);
     check(!type.IsMet() && any.IsMet() && !adjacent.IsMet(), "pillaged improvement still exists");
     f.other(0).pillaged = f.plot.pillaged = false;
-    f.data.repaired.Emit(f.p, 1);
+    f.signals.improvement_repaired.Emit(f.p, 1);
     check(type.IsMet() && any.IsMet() && adjacent.IsMet(), "repair dispatch");
     f.other(0).improvement = f.plot.improvement = -1;
-    f.data.destroyed.Emit(f.p, 0, 1);
+    f.signals.improvement_destroyed.Emit(f.p, 0, 1, false);
     check(!type.IsMet() && !any.IsMet() && adjacent.IsMet(), "adjacent destroy filters on player argument");
-    f.data.destroyed.Emit(f.neighbor(0), 1, 0);
+    f.signals.improvement_destroyed.Emit(f.neighbor(0), 1, 0, false);
     check(!adjacent.IsMet(), "matching player argument invalidates adjacency");
     f.builder.definitions[1].trait = 12;
     check(type.Test() == GameEffects::RequirementState::NeverMet, "trait unavailable");
@@ -547,18 +787,18 @@ void improved_resources() {
     f.plot.resource = f.plot.improvement = 0;
     check(leaf->TestPlot(f.p) == GameEffects::RequirementState::NotMet, "incompatible improvement");
     f.builder.definitions[0].resources.push_back({0});
-    f.data.constructed.Emit(f.p, 0);
+    f.signals.improvement_constructed.Emit(f.p, GameCore::ImprovementInitializationParameters(0));
     check(leaf->IsMet(), "matching resource and improvement");
     f.plot.pillaged = true;
-    f.data.pillaged.Emit(f.p, 0);
+    f.signals.improvement_pillaged.Emit(f.p, 0);
     check(!leaf->IsMet(), "pillaged");
     f.plot.pillaged = false;
-    f.data.repaired.Emit(f.p, 0);
+    f.signals.improvement_repaired.Emit(f.p, 0);
     check(leaf->IsMet(), "repaired");
     f.defs.resources[0].tech = 2;
-    f.data.tile_visibility.Emit(1);
+    f.signals.tile_resource_visibility_changed.Emit(&f.game.players[1], f.plot.resource);
     check(leaf->IsMet(), "unrelated visibility change");
-    f.data.tile_visibility.Emit(0);
+    f.signals.tile_resource_visibility_changed.Emit(&f.game.players[0], f.plot.resource);
     check(!leaf->IsMet(), "owner lacks resource visibility");
     f.viewer.unlocked[0] = true;
     leaf->OnTileResourceVisiblityChanged(0);
@@ -570,11 +810,11 @@ void improved_resources() {
     leaf->OnImprovementConstructedOrDestroyed(f.p);
     check(leaf->IsMet(), "owner restored");
     f.plot.improvement = -1;
-    f.data.destroyed.Emit(f.p, 1, 0);
+    f.signals.improvement_destroyed.Emit(f.p, 1, 0, false);
     check(!leaf->IsMet(), "improvement removed");
     f.plot.improvement = 0;
     f.plot.resource = 1;
-    f.data.harvested.Emit(f.p);
+    f.signals.resource_harvested.Emit(f.map.EditPlotFromDelta(f.p->location, 0, 0), 0);
     check(!leaf->IsMet(), "visible resource has another class");
 }
 
@@ -814,6 +1054,7 @@ int main() try {
     terrain_types();
     adjacency();
     adjacent_lifetimes();
+    subscription_lifetimes();
     features();
     resources();
     improvements();
@@ -821,6 +1062,7 @@ int main() try {
     districts();
     adjacent_districts();
     building_sites();
+    stock_plot_yields();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
     return 1;

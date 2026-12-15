@@ -133,6 +133,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeDiscountPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerYieldChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCost>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlotYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyHousing>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustReligionBuildingDiscount>(registry, game);

@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x2347af0	GameEffects::Effects::AdjustCityReligionOnCapture::Apply	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
 0x2347b10	GameEffects::Effects::AdjustCityReligionOnCapture::Remove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
 0x2347b20	GameEffects::Effects::AdjustCityReligionOnCapture::SupportsRemove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2352f80	GameEffects::Effects::AdjustPlotYield::Initialize	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Supplied resolved argument ranges of up to 32 entries each.
+0x2352f80	GameEffects::Effects::AdjustPlotYield::Initialize	tests/GameEffects/Requirements/Plot.cpp stock_plot_yields	implemented	Processes Amount before YieldType. Appends resolved entries on repeated initialization.
 0x2353110	GameEffects::Effects::AdjustPlotYield::Apply	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	-
 0x23531c0	GameEffects::PlotYieldData::ChangePlotYield	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
 0x2353270	GameEffects::Effects::AdjustPlotYield::Remove	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections	implemented	-
@@ -69,6 +69,7 @@ rva	implementation	test	status	limits
 0x2438c80	GameEffects::Objects::PlotYields::~PlotYields	tests/GameCore/City/Founding.cpp test_remove_all_yields	implemented	RAII destroys the embedded data before ModifierObject.
 0x2438d00	GameEffects::Objects::PlotYields::~PlotYields	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	Compiler deleting destructor shares complete destructor body.
 0x243d770	GameEffects::PlotYieldData::~PlotYieldData	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	RAII releases the typed tuple vector, leaving both borrowed pointers alone.
+0x24a7110	GameEffects::Effects::AdjustPlotYield::AdjustPlotYield	tests/GameEffects/Requirements/Plot.cpp stock_plot_yields	implemented	BaseEffect and two empty vectors at +8 and +32. Registered after AdjustPlotPurchaseCost (0x2422190).
 0x263d9b0	GameCore::City::Placement::Parameters::Parameters()	tests/GameCore/City/Founding.cpp test_opening, test_placement	implemented	Default PlotCoord before assigning settler location at 0x2d9e448.
 0x287ff20	GameCore::City::Placement::DoFoundCity	tests/GameCore/City/Founding.cpp test_territory	implemented	Alive major list from the initializer.
 0x287fff0	GameCore::City::Placement::GetNumStartingPlots	tests/GameCore/City/Founding.cpp test_rules	implemented	Civilization level and modifier values supplied.

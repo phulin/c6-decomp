@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x2bcd360	Simulation::Harvest::Player::IsPreventHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
 0x2be3780	Simulation::Harvest::World::CalculateHarvestYield	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Live city harvest bonus and initialized tech and civic trees.
 0x2c12c70	Simulation::Harvest::GetFormationClass	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
-0x2d0bf00	Simulation::Harvest::World::SetResourceType	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Initialized area and map totals. External signal subscribers.
+0x2d0bf00	Simulation::Harvest::World::SetResourceType	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Dispatches resource_harvested with the old type after clearing the deposit and before visibility updates (0x2d0c11e). Initialized area and map totals.
 0x2d0c470	Simulation::Harvest::World::SetResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	-
 0x2d0c500	Simulation::Harvest::World::ChangeResourceCount	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes	implemented	Wraps the signed delta before delegating to SetResourceCount.
 0x2d15250	Simulation::Harvest::World::OnTerrainOrFeatureChanged	tests/GameCore/Unit/Operations/HarvestResource.cpp map_changes, impassable_city, impassable_units	implemented	Supply park, route and unit managers, portal removal, city destruction, district removal and dequeuing, wonder query and building work.

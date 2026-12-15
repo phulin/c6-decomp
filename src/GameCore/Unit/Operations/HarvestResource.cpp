@@ -244,9 +244,13 @@ bool World::SetResourceType(const Plot& p, Id resource, Id count) {
     if (old != -1) change(old, -1);
     plot.resource = static_cast<std::int16_t>(resource);
     tile.SetResourceCount(count);
+    auto& game = build.game.grants.game;
     if (resource != -1) change(resource, 1);
-    else if (resource_removed) resource_removed(p, old);
-    const auto& game = build.game.grants.game;
+    else {
+        // The native event carries a mutable plot. The geometry view above is read-only.
+        game.GetSignals().resource_harvested.Emit(const_cast<Plot*>(&p), old);
+        if (resource_removed) resource_removed(p, old);
+    }
     for (Id id : game.lists.alive) reveal.UpdateRevealedAt(&p, id);
     reveal.UpdateRevealedAt(&p, 1000);
     const Id local = game.local_observer;
