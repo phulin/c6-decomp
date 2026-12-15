@@ -31,7 +31,7 @@ struct PlayerSubject final : GameEffects::Objects::ModifierObject, Modifiers::Ev
     PlayerSubject(Int instance, Int player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
     Modifiers::Events::Player* EditPlayer() override { return nullptr; }
     const Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
-    Int GetPlayerId() const override { return player; }
+    GameCore::PlayerTypes GetPlayerId() const override { return GameCore::PlayerTypes(player); }
     Int player;
 };
 
@@ -754,7 +754,7 @@ void nearest_city() {
     roster.nearest_owner_city = [&](const Modifiers::Object& obj) -> Modifiers::Object {
         const auto* player = obj ? dynamic_cast<const Modifiers::Events::PlayerInterface*>(obj.get()) : nullptr;
         std::vector<CityRecord*> found;
-        collection.GetItems({player ? player->GetPlayerId() : -1, &f.unit}, found);
+        collection.GetItems({player ? int(player->GetPlayerId()) : -1, &f.unit}, found);
         return found.empty() || found.front() != &f.city ? nullptr : wrapper;
     };
     auto name = GameEffects::Collections::UnitNearestOwnerCity::GetTypeName();

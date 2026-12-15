@@ -89,7 +89,7 @@ int ScenarioBindings::GetNumUnitsOfPromotionClass(int player, const std::string&
 }
 
 std::optional<int> ScenarioBindings::Player(const Object& ref) const {
-    if (auto* player = ResolveInterface<ev::PlayerInterface>(objects, ref)) return player->GetPlayerId();
+    if (auto* player = ResolveInterface<ev::PlayerInterface>(objects, ref)) return int(player->GetPlayerId());
     return {};
 }
 

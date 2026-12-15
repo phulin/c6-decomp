@@ -19,7 +19,7 @@
 namespace Simulation::Modifiers::Collections {
 std::optional<Id> ResolvePlayerID(const Object& object) {
     const auto* interface = object ? dynamic_cast<const Events::PlayerInterface*>(object.get()) : nullptr;
-    return interface ? std::optional<Id>{interface->GetPlayerId()} : std::nullopt;
+    return interface ? std::optional<Id>{int(interface->GetPlayerId())} : std::nullopt;
 }
 
 namespace {

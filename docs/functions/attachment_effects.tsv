@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x2325dd0	GameEffects::ArgumentDefinition::ArgumentDefinition	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x2325e60	GameEffects::ArgumentDefinition::operator==	tests/GameEffects/ArgumentProcessor.cpp definitions	implemented	-
 0x2326130	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
-0x2326160	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	EffectParameters uses DefinitionRef for the immutable simulator definition and live modifier object for numeric functions.
+0x2326160	GameEffects::ArgumentProcessor::ArgumentProcessor	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	EffectParameters borrows the argument list through virtual GetArguments at 0x50 and shares the owner for numeric functions.
 0x23262a0	GameEffects::ArgumentProcessor::GetArgumentDependencies	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Host supplies registered argument functions.
 0x2326350	GameEffects::ArgumentProcessor::FindArgument	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
 0x23263c0	GameEffects::ArgumentProcessor::TryGetValue (bool)	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	-
@@ -93,3 +93,5 @@ rva	implementation	test	status	limits
 0x24b4c70	GameEffects::Effects::AdjustUnitDamage::AdjustUnitDamage	tests/GameEffects/Effects/Attachment.cpp unit_damage	implemented	Borrowed simulator bindings replace native dispatch tables.
 0x24be310	GameEffects::Effects::AdjustUnitIgnoreResourceMaintenance::AdjustUnitIgnoreResourceMaintenance	tests/GameEffects/Effects/Attachment.cpp unit_maintenance	implemented	Borrowed simulator bindings replace native dispatch tables.
 0x24fa170	GameEffects::Effects::RestoreUnitMovement::RestoreUnitMovement	tests/GameEffects/Effects/Attachment.cpp unit_movement	implemented	Borrowed simulator bindings replace native dispatch tables.
+0x241eeb0	GameEffects::IModifierObject::TryQueryInterface<GameEffects::IPlayerInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	Dispatch by player interface GUID through slot 0x18 without reporting failure.
+0x241f3a0	GameEffects::IModifierObject::QueryInterface<GameEffects::IPlayerInterface>	tests/GameEffects/Objects/EffectOwners.cpp interface_queries	implemented	Dispatch by player interface GUID through slot 0x18 and request unsupported interface reporting.

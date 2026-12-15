@@ -50,7 +50,7 @@ bool PlayerImprovements::OnInitialize() {
     const auto* owner = dynamic_cast<const ev::PlayerInterface*>(GetOwner().get());
     if (!owner) return false;
     auto& signals = data_.Signals();
-    const auto player = owner->GetPlayerId();
+    const auto player = int(owner->GetPlayerId());
     handles_[0] = signals.improvement_constructed.Subscribe(
         // Linux XP2 RVA 0x23fb9b0
         [this, player](const GameCore::Map::IInstance::Plot* plot, const GameCore::ImprovementInitializationParameters& params) {

@@ -42,7 +42,7 @@ bool PlayerUnitCombatResults::GetItems(Simulation::Modifiers::Objects&) {
 bool PlayerUnitCombatResults::OnInitialize() {
     // allocate_shared zeroes the ID. A failed query leaves the previous ID intact.
     if (const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get()))
-        m_OwningPlayer = owner->GetPlayerId();
+        m_OwningPlayer = int(owner->GetPlayerId());
     if (m_OnCombatOccurredEventHandle) m_OnCombatOccurredEventHandle();
     m_OnCombatOccurredEventHandle = data_.Grants().game.GetSignals().combat_occurred.Subscribe(
         [this](const GameCore::Combat::Results& results) { OnCombatOccurred(results); });

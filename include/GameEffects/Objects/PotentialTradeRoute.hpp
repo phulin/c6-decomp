@@ -24,7 +24,7 @@ struct PotentialTradeRoute final : ModifierObject, Simulation::Modifiers::Events
     Simulation::Trade::CityID GetDestinationCity() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
 private:
     Simulation::Modifiers::Events::Objects& objects;
     GameCore::Trade::Manager& routes;

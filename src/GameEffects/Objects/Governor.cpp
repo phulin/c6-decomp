@@ -133,7 +133,7 @@ Simulation::Governors::Int Governor::GetGovernorType() const {
 }
 
 // Linux XP2 RVA 0x23ec500
-Simulation::Governors::Int Governor::GetPlayerId() const { return component_.owner; }
+GameCore::PlayerTypes Governor::GetPlayerId() const { return GameCore::PlayerTypes(component_.owner); }
 
 // Linux XP2 RVA 0x23ec410
 Simulation::Initialization::Initializer* Governor::EditGame() { return manager.game(); }

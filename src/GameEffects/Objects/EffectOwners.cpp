@@ -392,7 +392,7 @@ const Simulation::Modifiers::Events::Player* Player::GetPlayer() const {
 }
 
 // Linux XP2 RVA 0x23edaa0
-Simulation::Modifiers::Id Player::GetPlayerId() const { return player; }
+GameCore::PlayerTypes Player::GetPlayerId() const { return GameCore::PlayerTypes(player); }
 
 // Linux XP2 RVA 0x23f0d20
 const Simulation::Modifiers::Events::Unit* Unit::GetUnit() const {
@@ -403,7 +403,7 @@ const Simulation::Modifiers::Events::Unit* Unit::GetUnit() const {
 }
 
 // Linux XP2 RVA 0x23f13d0
-Simulation::Modifiers::Id Unit::GetPlayerId() const { return key.GetOwner(); }
+GameCore::PlayerTypes Unit::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
 
 // Linux XP2 RVA 0x23e8f00
 Simulation::Modifiers::Events::City* City::GetCity() const {
@@ -536,7 +536,7 @@ const std::vector<Simulation::Modifiers::Id>* Player::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23eda40
-Simulation::Modifiers::Events::Player* Player::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+Simulation::Modifiers::Events::Player* Player::EditPlayer() { return EditGame()->EditValidPlayer(int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23e9490
 Simulation::Modifiers::Events::City* City::EditCity() { return GetPlayer() ? objects.FindCity(key) : nullptr; }
@@ -560,13 +560,13 @@ const std::vector<Simulation::Modifiers::Id>* City::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23e9570
-Simulation::Modifiers::Events::Player* City::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+Simulation::Modifiers::Events::Player* City::EditPlayer() { return EditGame()->EditValidPlayer(int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23e94e0
-const Simulation::Modifiers::Events::Player* City::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), GetPlayerId()); }
+const Simulation::Modifiers::Events::Player* City::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23e95c0
-Simulation::Modifiers::Id City::GetPlayerId() const { return key.GetOwner(); }
+GameCore::PlayerTypes City::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
 
 // Linux XP2 RVA 0x23e95e0
 const GameCore::Map::IInstance::Plot* City::GetPlot() const {
@@ -628,13 +628,13 @@ const std::vector<Simulation::Modifiers::Id>* District::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23ea790
-Simulation::Modifiers::Events::Player* District::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+Simulation::Modifiers::Events::Player* District::EditPlayer() { return EditGame()->EditValidPlayer(int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23ea630
-const Simulation::Modifiers::Events::Player* District::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), GetPlayerId()); }
+const Simulation::Modifiers::Events::Player* District::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23ea7e0
-Simulation::Modifiers::Id District::GetPlayerId() const { return key.GetOwner(); }
+GameCore::PlayerTypes District::GetPlayerId() const { return GameCore::PlayerTypes(key.GetOwner()); }
 
 // Linux XP2 RVA 0x23ea800
 const GameCore::Map::IInstance::Plot* District::GetPlot() const {
@@ -673,10 +673,10 @@ const std::vector<Simulation::Modifiers::Id>* Unit::GetTeamPlayers() const {
 }
 
 // Linux XP2 RVA 0x23f1350
-Simulation::Modifiers::Events::Player* Unit::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+Simulation::Modifiers::Events::Player* Unit::EditPlayer() { return EditGame()->EditValidPlayer(int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23f1390
-const Simulation::Modifiers::Events::Player* Unit::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), GetPlayerId()); }
+const Simulation::Modifiers::Events::Player* Unit::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23f13f0
 const GameCore::Map::IInstance::Plot* Unit::GetPlot() const {
@@ -750,13 +750,13 @@ Simulation::Modifiers::Events::Game* Improvement::EditGame() { return &objects.w
 const Simulation::Modifiers::Events::Game* Improvement::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23ed0d0
-Simulation::Modifiers::Events::Player* Improvement::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+Simulation::Modifiers::Events::Player* Improvement::EditPlayer() { return EditGame()->EditValidPlayer(int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23ecf90
-const Simulation::Modifiers::Events::Player* Improvement::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), GetPlayerId()); }
+const Simulation::Modifiers::Events::Player* Improvement::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23ed100
-Simulation::Modifiers::Id Improvement::GetPlayerId() const { return reference.owner; }
+GameCore::PlayerTypes Improvement::GetPlayerId() const { return GameCore::PlayerTypes(reference.owner); }
 
 // Linux XP2 RVA 0x23ed140
 Simulation::Modifiers::Id Improvement::GetTeam() const {
@@ -795,19 +795,19 @@ Simulation::Modifiers::Events::Game* Team::EditGame() { return &objects.world.gr
 const Simulation::Modifiers::Events::Game* Team::GetGame() const { return &objects.world.grants.game; }
 
 // Linux XP2 RVA 0x23efc50
-Simulation::Modifiers::Events::Player* Team::EditPlayer() { return EditGame()->EditValidPlayer(GetPlayerId()); }
+Simulation::Modifiers::Events::Player* Team::EditPlayer() { return EditGame()->EditValidPlayer(int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23efc90
-const Simulation::Modifiers::Events::Player* Team::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), GetPlayerId()); }
+const Simulation::Modifiers::Events::Player* Team::GetPlayer() const { return Simulation::Modifiers::Events::valid_player(*GetGame(), int(GetPlayerId())); }
 
 // Linux XP2 RVA 0x23efcd0
-Simulation::Modifiers::Id Team::GetPlayerId() const {
+GameCore::PlayerTypes Team::GetPlayerId() const {
     const auto& game = *GetGame();
     // The simulator stores IDs in the historical roster, including inactive players.
     for (const auto id : game.GetWasEverAlive()) {
-        if (game.GetTeam(id) == team) return id;
+        if (game.GetTeam(id) == team) return GameCore::PlayerTypes(id);
     }
-    return -1;
+    return GameCore::PlayerTypes(-1);
 }
 
 // Linux XP2 RVA 0x23efdc0

@@ -30,6 +30,15 @@ struct Rule {
 
 namespace GameEffects {
 
+struct IPlayerInterface : IModifierObjectInterface {
+    virtual GameCore::Player::Instance* EditPlayer() = 0;
+    virtual const GameCore::Player::Instance* GetPlayer() const = 0;
+    virtual GameCore::PlayerTypes GetPlayerId() const = 0;
+    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
+    // XP2 declaration 0x242fc30
+    static void Construct();
+};
+
 struct ImprovementReference {
     Simulation::Modifiers::Events::Component city{-1, 2, UINT32_MAX};
     Simulation::Modifiers::Id plot = -1, type = -1, owner = -1;
@@ -60,11 +69,7 @@ struct TeamInterface : ObjectInterface {
     virtual const std::vector<Id>* GetTeamPlayers() const = 0;
 };
 
-struct PlayerInterface : ObjectInterface {
-    virtual Player* EditPlayer() = 0;
-    virtual const Player* GetPlayer() const = 0;
-    virtual Id GetPlayerId() const = 0;
-};
+using PlayerInterface = GameEffects::IPlayerInterface;
 
 struct BeliefInterface : ObjectInterface {
     virtual BeliefReference GetBelief() const = 0;
@@ -102,7 +107,7 @@ struct Player final : ModifierObject, Simulation::Modifiers::Events::GameInterfa
     bool Equal(const ModifierObject&) const override;
     Simulation::Modifiers::Object GetPrimaryObject() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report);
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
@@ -142,7 +147,7 @@ struct Unit final : ModifierObject, Simulation::Modifiers::Events::UnitInterface
     Simulation::Modifiers::Object GetPrimaryObject() override;
     const Simulation::Modifiers::Events::Unit* GetUnit() const override;
     Simulation::Modifiers::Events::Component GetUnitComponentId() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     Simulation::Modifiers::Events::Game* EditGame() override;
     const Simulation::Modifiers::Events::Game* GetGame() const override;
     Simulation::Modifiers::Id GetTeam() const override;
@@ -212,7 +217,7 @@ struct City final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
@@ -261,7 +266,7 @@ struct District final : ModifierObject, Simulation::Modifiers::Events::GameInter
     const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;
     Simulation::Modifiers::Id GetPlotIndex() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
@@ -333,7 +338,7 @@ struct Improvement final : ModifierObject, Simulation::Modifiers::Events::Improv
     const Simulation::Modifiers::Events::Game* GetGame() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     Simulation::Modifiers::Id GetTeam() const override;
     const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
     const GameCore::Map::IInstance::Plot* GetPlot() const override;
@@ -370,7 +375,7 @@ struct Team final : ModifierObject, Simulation::Modifiers::Events::GameInterface
     const Simulation::Modifiers::Events::Game* GetGame() const override;
     Simulation::Modifiers::Events::Player* EditPlayer() override;
     const Simulation::Modifiers::Events::Player* GetPlayer() const override;
-    Simulation::Modifiers::Id GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     const std::vector<Simulation::Modifiers::Id>* GetTeamPlayers() const override;
 
     Simulation::Modifiers::Id team;

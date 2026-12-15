@@ -55,7 +55,7 @@ GameEffects::RequirementState PlayerMeetsScoreThreshold::Test() {
     auto* subject = data_->Query<Simulation::Modifiers::Events::PlayerInterface>(GetSubject());
     if (!game || !subject) return GameEffects::RequirementState::NotMet;
     const auto& majors = game->GetPlayerManager().GetAliveMajors();
-    if (std::ranges::find(majors, subject->GetPlayerId()) == majors.end()) return GameEffects::RequirementState::NotMet;
+    if (std::ranges::find(majors, int(subject->GetPlayerId())) == majors.end()) return GameEffects::RequirementState::NotMet;
     const auto* player = subject->GetPlayer();
     return player && player->score >= GetRequiredScoreThisDifficulty(player->difficulty) ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }

@@ -30,7 +30,7 @@ bool PlayerLeaderTypeMatches::OnInitialize(const Simulation::Requirements::Param
     bool matches = false;
     if (!value.empty()) {
         if (auto* view = data_.Query<scenario_events::PlayerInterface>(GetSubject())) {
-            const auto& slot = data_.Game().config.GetPlayerConfiguration(view->GetPlayerId());
+            const auto& slot = data_.Game().config.GetPlayerConfiguration(int(view->GetPlayerId()));
             const auto* leader = slot.GetLeaderTypeName(false);
             matches = leader && value == leader;
         }

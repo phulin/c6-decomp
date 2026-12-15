@@ -65,19 +65,6 @@ public:
 
 } // namespace GameEffects
 
-namespace Simulation::Modifiers {
-
-// GUID bytes in the order stored by the Linux module.
-struct ObjectTypeId {
-    std::array<std::uint8_t, 16> bytes{};
-    // Linux XP2 RVA 0x24249a0
-    bool operator==(const ObjectTypeId& other) const { return bytes == other.bytes; }
-    // Linux XP2 RVA 0x24249f0
-    bool operator<(const ObjectTypeId& other) const { return bytes < other.bytes; }
-};
-
-}
-
 namespace GameEffects::Objects { struct ModifierObject; }
 
 namespace Simulation::Modifiers {
@@ -95,7 +82,6 @@ struct ModifierObject : Simulation::Requirements::ModifierObject {
     bool Equals(const ModifierObject& other) const { return Equal(other); }
     explicit ModifierObject(Simulation::Modifiers::Id id) : Simulation::Requirements::ModifierObject{id} {}
     virtual ~ModifierObject() = default;
-    virtual Simulation::Modifiers::ObjectTypeId GetTypeId() const { return {}; }
     virtual bool Equal(const ModifierObject& other) const {
         return GetTypeId() == other.GetTypeId() && instance_id == other.instance_id;
     }

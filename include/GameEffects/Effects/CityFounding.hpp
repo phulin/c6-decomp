@@ -138,7 +138,7 @@ struct PlotYields final : ModifierObject, Simulation::Modifiers::Events::GameInt
     const Simulation::Initialization::Initializer* GetGame() const override;
     GameCore::Player::Instance* EditPlayer() override;
     const GameCore::Player::Instance* GetPlayer() const override;
-    [[nodiscard]] Simulation::FoundCity::Id GetPlayerId() const override;
+    [[nodiscard]] GameCore::PlayerTypes GetPlayerId() const override;
     [[nodiscard]] Simulation::FoundCity::Id GetTeam() const;
     [[nodiscard]] const std::vector<Simulation::FoundCity::Id>* GetTeamPlayers() const;
     GameEffects::PlotYieldData& EditPlotYields() override;

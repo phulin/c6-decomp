@@ -37,7 +37,7 @@ bool AdjustUnitStrengthFromCulturalIdentity::Adjust(const Object& subject, bool 
         if (plot.GetOwner() != -1) {
             const auto* city = objects->FindCity(Simulation::TeleportOperations::GetOwningCity(plot));
             if (city) {
-                const Id percent = city->GetCulturalIdentity().GetAccumulatedIdentityPercent(owner->GetPlayerId()) >> 8;
+                const Id percent = city->GetCulturalIdentity().GetAccumulatedIdentityPercent(int(owner->GetPlayerId())) >> 8;
                 if (m_iThresholdPercent > 0) {
                     const auto capped = std::min(percent, m_iThresholdPercent);
                     amount = Id(std::uint32_t(capped) * std::uint32_t(m_iMaxAmount)) / m_iThresholdPercent;

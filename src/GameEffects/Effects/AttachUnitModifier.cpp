@@ -47,7 +47,7 @@ Simulation::Modifiers::Object AttachUnitModifier::Target(const Simulation::Modif
     const auto* owner = dynamic_cast<const PlayerInterface*>(m_Owner.get());
     const auto* view = dynamic_cast<const CombatResultsInterface*>(object.get());
     if (!owner || !view) return {};
-    const auto player = owner->GetPlayerId();
+    const auto player = int(owner->GetPlayerId());
     const auto* result = view->GetCombatResults();
     if (!result) return {};
     const auto* attacker = result->GetUnit(Slot::attacker);

@@ -811,11 +811,11 @@ bool PlotYields::Equal(const ModifierObject& other) const {
 }
 
 // Linux XP2 RVA 0x23ee350
-Simulation::FoundCity::Id PlotYields::GetPlayerId() const {
+GameCore::PlayerTypes PlotYields::GetPlayerId() const {
     const auto* location = GetPlot();
-    if (!location) return -1;
+    if (!location) return GameCore::PlayerTypes(-1);
     const auto& tile = world.plots.at(location->index);
-    return tile.owner == -1 ? tile.GetImprovementOwner() : tile.owner;
+    return GameCore::PlayerTypes(tile.owner == -1 ? tile.GetImprovementOwner() : tile.owner);
 }
 
 // Linux XP2 RVA 0x23ee4e0
@@ -866,13 +866,13 @@ Simulation::PlotCoord PlotYields::GetPlotLocation() const { return data.GetPlotL
 
 // Linux XP2 RVA 0x23ee320
 GameCore::Player::Instance* PlotYields::EditPlayer() {
-    const Simulation::FoundCity::Id owner = GetPlayerId();
+    const Simulation::FoundCity::Id owner = int(GetPlayerId());
     return owner == -1 ? nullptr : EditGame()->GetPlayerManager().EditValidPlayer(owner);
 }
 
 // Linux XP2 RVA 0x23ee3b0
 const GameCore::Player::Instance* PlotYields::GetPlayer() const {
-    const Simulation::FoundCity::Id owner = GetPlayerId();
+    const Simulation::FoundCity::Id owner = int(GetPlayerId());
     if (owner == -1) return nullptr;
     const auto& manager = GetGame()->GetPlayerManager();
     if (static_cast<Simulation::FoundCity::Hash>(owner) > Simulation::Initialization::Initializer::scratch_id ||
@@ -1049,14 +1049,14 @@ bool PlayerPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
 // Linux XP2 RVA 0x2341ec0
 bool PlayerPlotYields::OnInitialize() {
     const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get());
-    owner = player ? player(GetOwner()) : target ? target->GetPlayerId() : -1;
+    owner = player ? player(GetOwner()) : target ? int(target->GetPlayerId()) : -1;
     return Listen(owner != -1);
 }
 
 // Linux XP2 RVA 0x2341e90
 bool PlayerPlotYields::ObjectRelevant(const Simulation::Modifiers::Object& item) const {
     const auto* object = dynamic_cast<GameEffects::Objects::PlotYields*>(item.get());
-    return object && object->GetPlayerId() == owner;
+    return object && int(object->GetPlayerId()) == owner;
 }
 
 // Linux XP2 RVA 0x23fc080

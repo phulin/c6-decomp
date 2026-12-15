@@ -42,7 +42,7 @@ GameEffects::RequirementState CityIsProducingProject::Test() {
 // Linux XP2 RVA 0x23776b0
 void CityIsProducingProject::OnTurnBegins(int player) {
     const auto* ref = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(data_.Resolve(GetSubject()).get());
-    if (ref && ref->GetPlayerId() == player) Invalidate();
+    if (ref && int(ref->GetPlayerId()) == player) Invalidate();
 }
 
 } // namespace GameEffects::Requirements

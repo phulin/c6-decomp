@@ -19,7 +19,7 @@ struct PlayerSubject final : GameEffects::Objects::ModifierObject, Simulation::M
     PlayerSubject(Id instance, Id player) : GameEffects::Objects::ModifierObject{instance}, player{player} {}
     Simulation::Modifiers::Events::Player* EditPlayer() override { return nullptr; }
     const Simulation::Modifiers::Events::Player* GetPlayer() const override { return nullptr; }
-    Id GetPlayerId() const override { return player; }
+    GameCore::PlayerTypes GetPlayerId() const override { return GameCore::PlayerTypes(player); }
     Id player;
 };
 

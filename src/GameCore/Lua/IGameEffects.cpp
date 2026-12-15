@@ -629,7 +629,7 @@ int32_t IGameEffects::lGetObjectType(lua_State * L) {
 int32_t IGameEffects::lGetObjectsPlayerId(lua_State* L) {
     const auto id = effect_queries::object(L, [](const auto& object) {
         auto* player = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(object.get());
-        return player ? std::optional<int>(player->GetPlayerId()) : std::nullopt;
+        return player ? std::optional<int>(int(player->GetPlayerId())) : std::nullopt;
     });
     return !id || *id == -1 ? 0 : effect_queries::integer(L, *id);
 }

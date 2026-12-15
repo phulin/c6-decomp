@@ -183,12 +183,12 @@ bool AdjustPlayerValidBuilding::Initialize(const Simulation::Modifiers::Definiti
 
 bool AdjustPlayerValidBuilding::Apply(const Simulation::Modifiers::Object& object) {
     const auto* subject = dynamic_cast<const GameEffects::Objects::Player*>(object.get());
-    return subject && subject->GetPlayer() && Apply(lookup(subject->GetPlayerId()));
+    return subject && subject->GetPlayer() && Apply(lookup(int(subject->GetPlayerId())));
 }
 
 bool AdjustPlayerValidBuilding::Remove(const Simulation::Modifiers::Object& object) {
     const auto* subject = dynamic_cast<const GameEffects::Objects::Player*>(object.get());
-    return subject && subject->GetPlayer() && Remove(lookup(subject->GetPlayerId()));
+    return subject && subject->GetPlayer() && Remove(lookup(int(subject->GetPlayerId())));
 }
 
 // Linux XP2 RVA 0x2352110

@@ -15,7 +15,7 @@ int main() {
     using Owner = GameEffects::Objects::PotentialTradeRoute;
     Owner object(f.objects, routes, start, end);
     check(object.GetOriginCity() == start && object.GetDestinationCity() == end &&
-          object.GetPlayerId() == 0 && object.EditPlayer() == &f.game.players[0] &&
+          int(object.GetPlayerId()) == 0 && object.EditPlayer() == &f.game.players[0] &&
           object.GetPlayer() == &f.game.players[0], "directed endpoints and origin player");
     check(object.Equal(Owner(f.objects, routes, start, end)) &&
           !object.Equal(Owner(f.objects, routes, end, start)) &&

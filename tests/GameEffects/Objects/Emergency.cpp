@@ -11,7 +11,7 @@ int main() {
     check(object.GetEmergency() == key && object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, key)) &&
           !object.Equal(GameEffects::Objects::Emergency(f.objects, store, {world}, {0, 8, 14})), "exact emergency key");
     f.game.player_to_index[0] = 0;
-    check(object.GetPlayerId() == 0 && object.EditPlayer() == &f.game.players[0] &&
+    check(int(object.GetPlayerId()) == 0 && object.EditPlayer() == &f.game.players[0] &&
           object.GetPlayer() == &f.game.players[0], "target player");
     f.game.player_to_index[0] = -1;
     check(!object.EditPlayer() && !object.GetPlayer(), "unmapped target");

@@ -1,3 +1,4 @@
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/IModifierObject.hpp"
 
 namespace GameEffects {
@@ -53,28 +54,9 @@ template<> IDistrictInterface* IModifierObject::TryQueryInterface<IDistrictInter
     xp2::unimplemented(0x241ee70);
 }
 
-// XP2 pending 0x241eeb0
+// Linux XP2 RVA 0x241eeb0
 template<> IPlayerInterface* IModifierObject::TryQueryInterface<IPlayerInterface>() {
-    /* XP2 assembly
-    0x241eeb0: push   r14
-    0x241eeb2: push   rbx
-    0x241eeb3: sub    rsp,0x18
-    0x241eeb7: mov    rbx,rdi
-    0x241eeba: mov    rax,QWORD PTR [rbx]
-    0x241eebd: mov    r14,QWORD PTR [rax+0x18]
-    0x241eec1: call   1edf040 <GameEffects::IPlayerInterface::GetInterfaceTypeId()@plt>
-    0x241eec6: mov    QWORD PTR [rsp+0x8],rax
-    0x241eecb: mov    QWORD PTR [rsp+0x10],rdx
-    0x241eed0: lea    rsi,[rsp+0x8]
-    0x241eed5: xor    edx,edx
-    0x241eed7: mov    rdi,rbx
-    0x241eeda: call   r14
-    0x241eedd: add    rsp,0x18
-    0x241eee1: pop    rbx
-    0x241eee2: pop    r14
-    0x241eee4: ret
-    */
-    xp2::unimplemented(0x241eeb0);
+    return static_cast<IPlayerInterface*>(QueryInterface(IPlayerInterface::GetInterfaceTypeId(), false));
 }
 
 // XP2 pending 0x241eef0
@@ -149,28 +131,9 @@ template<> ITeamInterface* IModifierObject::QueryInterface<ITeamInterface>() {
     xp2::unimplemented(0x241f270);
 }
 
-// XP2 pending 0x241f3a0
+// Linux XP2 RVA 0x241f3a0
 template<> IPlayerInterface* IModifierObject::QueryInterface<IPlayerInterface>() {
-    /* XP2 assembly
-    0x241f3a0: push   r14
-    0x241f3a2: push   rbx
-    0x241f3a3: sub    rsp,0x18
-    0x241f3a7: mov    rbx,rdi
-    0x241f3aa: mov    rax,QWORD PTR [rbx]
-    0x241f3ad: mov    r14,QWORD PTR [rax+0x18]
-    0x241f3b1: call   1edf040 <GameEffects::IPlayerInterface::GetInterfaceTypeId()@plt>
-    0x241f3b6: mov    QWORD PTR [rsp+0x8],rax
-    0x241f3bb: mov    QWORD PTR [rsp+0x10],rdx
-    0x241f3c0: lea    rsi,[rsp+0x8]
-    0x241f3c5: mov    edx,0x1
-    0x241f3ca: mov    rdi,rbx
-    0x241f3cd: call   r14
-    0x241f3d0: add    rsp,0x18
-    0x241f3d4: pop    rbx
-    0x241f3d5: pop    r14
-    0x241f3d7: ret
-    */
-    xp2::unimplemented(0x241f3a0);
+    return static_cast<IPlayerInterface*>(QueryInterface(IPlayerInterface::GetInterfaceTypeId(), true));
 }
 
 // XP2 pending 0x241f420

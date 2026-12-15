@@ -1754,10 +1754,10 @@ void test_yield_objects() {
     auto object = std::make_shared<GameEffects::Objects::PlotYields>(w, p.index, city.key, 4);
     check(object->IsTemporary() && object->IsFixedLocation(), "plot yields use temporary fixed-location objects");
     check(object->temporary && object->plot == 502 && object->city == city.key &&
-          object->improvement == 4 && object->data.changes.empty() && object->GetPlayerId() == 1 &&
+          object->improvement == 4 && object->data.changes.empty() && int(object->GetPlayerId()) == 1 &&
           object->GetCityComponentId().IsInvalid(), "temporary subject reads improvement owner on unowned land");
     w.SetOwner(p, 0, first);
-    check(object->GetPlayerId() == 0 && object->GetCityComponentId() == city.GetComponentID(), "live ownership interfaces");
+    check(int(object->GetPlayerId()) == 0 && object->GetCityComponentId() == city.GetComponentID(), "live ownership interfaces");
     object->ChangePlotYield(3, INT32_MAX);
     object->ChangePlotYield(3, 1);
     object->ChangePlotYield(1, 0);

@@ -74,12 +74,6 @@ struct IGovernorInterface {
     static void Construct();
 };
 
-struct IPlayerInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fc30
-    static void Construct();
-};
-
 struct IPlotInterface {
     static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
     // XP2 declaration 0x2424980

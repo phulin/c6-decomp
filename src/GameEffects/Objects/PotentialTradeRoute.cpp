@@ -54,7 +54,7 @@ Simulation::Modifiers::Events::Player* PotentialTradeRoute::EditPlayer() { retur
 const Simulation::Modifiers::Events::Player* PotentialTradeRoute::GetPlayer() const { return GetGame()->GameGetPlayer(origin.owner); }
 
 // Linux XP2 RVA 0x23eef90
-Simulation::Modifiers::Id PotentialTradeRoute::GetPlayerId() const { return origin.owner; }
+GameCore::PlayerTypes PotentialTradeRoute::GetPlayerId() const { return GameCore::PlayerTypes(origin.owner); }
 
 // Linux XP2 RVA 0x23ee940
 Simulation::Modifiers::Events::ObjectInterface* PotentialTradeRoute::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {

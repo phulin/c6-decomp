@@ -205,7 +205,7 @@ In& ObjectStream::Read(In& in, std::shared_ptr<GameEffects::Objects::Team>& obje
 // Linux XP2 RVA 0x23edb70
 Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::Player>& object) const {
     wire::Write(out, 2u);
-    WritePlayerID(out, object->GetPlayerId());
+    WritePlayerID(out, int(object->GetPlayerId()));
     wire::Write(out, object->GetPlayerSubType());
     return wire::Write(out, object->GetPlayerSubValue());
 }
@@ -338,7 +338,7 @@ Out& ObjectStream::Write(Out& out, const std::shared_ptr<GameEffects::Objects::I
     wire::Write(out, plot ? plot->GetIndex(objects.plots.map) : -1);
     WriteImprovement(out, rows, type);
     wire::Write(out, object->GetCityComponentId());
-    return WritePlayerID(out, object->GetPlayerId());
+    return WritePlayerID(out, int(object->GetPlayerId()));
 }
 
 // Linux XP2 RVA 0x23ed290

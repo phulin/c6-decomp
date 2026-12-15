@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Memory/Allocator.hpp"
 
 #include <string>
 #include <vector>
@@ -33,6 +34,6 @@ public:
 } // namespace GameEffects
 
 namespace Simulation::Modifiers {
-using ModifierArguments = std::vector<GameEffects::ArgumentDefinition>;
+using ModifierArguments = GameEffects::ArgumentList;
 
 } // namespace Simulation::Modifiers

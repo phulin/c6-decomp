@@ -44,7 +44,7 @@ public:
     Simulation::Governors::Int GetGovernorType() const override;
     Simulation::Governors::Int GetGovernorSubType() const;
     Simulation::Governors::Int GetGovernorSubValue() const;
-    Simulation::Governors::Int GetPlayerId() const override;
+    GameCore::PlayerTypes GetPlayerId() const override;
     Simulation::Initialization::Initializer* EditGame() override;
     const Simulation::Initialization::Initializer* GetGame() const override;
     GameCore::Player::Instance* EditPlayer() override;

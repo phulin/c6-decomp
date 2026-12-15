@@ -131,7 +131,7 @@ void player_owners() {
     check(civic && government && policy && tech && civic != government && government != policy &&
           policy != tech && !o.MakeCivic(player, -1), "distinct subtypes and invalid lookup");
     auto& owner = dynamic_cast<GameEffects::Objects::Player&>(*civic);
-    check(owner.GetPlayer() == player && owner.GetPlayerId() == 0 && owner.subtype == 1 &&
+    check(owner.GetPlayer() == player && int(owner.GetPlayerId()) == 0 && owner.subtype == 1 &&
           owner.hash == 0x80000001 && owner.GetTypeId().bytes[0] == 0x36 &&
           civic->GetPrimaryObject() == primary && o.MakeObject(player, 1, owner.hash) == civic,
           "player identity and primary object");
@@ -162,7 +162,7 @@ void component_owners() {
     o.rules[{ev::Source::promotion, 3}] = {11, {}};
     auto ability = o.MakeAbility(&f.unit, 8);
     auto& owner = dynamic_cast<GameEffects::Objects::Unit&>(*ability);
-    check(ability == o.MakePromotion(&f.unit, 3) && owner.GetPlayerId() == 0 &&
+    check(ability == o.MakePromotion(&f.unit, 3) && int(owner.GetPlayerId()) == 0 &&
           owner.GetUnitComponentId() == UnitLifetime::GetComponentID(f.unit) &&
           owner.GetUnit() == &f.unit && owner.GetPrimaryObject() == unit &&
           unit == o.MakeObject(&f.unit, 0, 0) && owner.GetTypeId().bytes[0] == 0xa3,
@@ -296,7 +296,7 @@ void live_owners() {
 
     auto owner = [&](auto& subject) {
         check(subject.EditGame() == &f.game && subject.GetGame() == &f.game &&
-              subject.GetPlayerId() == 0 && subject.GetPlayer() == &f.game.players[0] &&
+              int(subject.GetPlayerId()) == 0 && subject.GetPlayer() == &f.game.players[0] &&
               subject.EditPlayer() == &f.game.players[0] && subject.GetTeam() == 7 &&
               subject.GetTeamPlayers() == &members, "owner and team roster");
     };
@@ -328,13 +328,13 @@ void live_owners() {
     f.processor.players[1].valid = true;
     f.config.slots[1].team = 7;
     f.game.lists.ever_alive = {1, 0};
-    check(team.GetPlayerId() == 1 && team.GetPlayer() == &f.game.players[1] &&
+    check(int(team.GetPlayerId()) == 1 && team.GetPlayer() == &f.game.players[1] &&
           team.EditPlayer() == team.GetPlayer() && team.GetTeamPlayers() == &members,
           "team representative follows historical player order");
     f.config.slots[1].team = 8;
-    check(team.GetPlayerId() == 0, "skip nonmembers");
+    check(int(team.GetPlayerId()) == 0, "skip nonmembers");
     f.game.lists.ever_alive.clear();
-    check(team.GetPlayerId() == -1 && !team.GetPlayer() && !team.EditPlayer(), "no representative");
+    check(int(team.GetPlayerId()) == -1 && !team.GetPlayer() && !team.EditPlayer(), "no representative");
 
     f.game.player_to_index[0] = -1;
     auto invalid = [](auto& subject) {
@@ -376,9 +376,18 @@ void interface_queries() {
     const auto game_id = id(0x4ded5cf88c5f89f4, 0x4b512f1cbcdcc4a5);
     std::vector<const GameEffects::Objects::ModifierObject*> reports;
     f.objects.unsupported_interface = [&](const auto& object, auto type) {
-        check(type == city_id || type == district.GetTypeId(), "unsupported interface ID");
+        check(type == player_id || type == city_id || type == district.GetTypeId(), "unsupported interface ID");
         reports.push_back(&object);
     };
+    GameEffects::IModifierObject& source = player;
+    GameEffects::IModifierObject& unsupported = belief;
+    check(source.QueryInterface<GameEffects::IPlayerInterface>() == static_cast<ev::PlayerInterface*>(&player) &&
+          source.TryQueryInterface<GameEffects::IPlayerInterface>()->EditPlayer() == &f.game.players[0],
+          "typed queries return the player subobject");
+    check(!unsupported.TryQueryInterface<GameEffects::IPlayerInterface>() && reports.empty() &&
+          !unsupported.QueryInterface<GameEffects::IPlayerInterface>() && reports.size() == 1 &&
+          reports.front() == &belief, "only the required query reports an unsupported interface");
+    reports.clear();
     auto shared = [&](auto& subject) {
         check(subject.QueryInterface(player_id, true) == static_cast<ev::PlayerInterface*>(&subject) &&
               subject.QueryInterface(team_id, true) == static_cast<ev::TeamInterface*>(&subject) &&

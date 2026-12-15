@@ -35,7 +35,7 @@ bool PlayerCapturedCities::GetItems(Simulation::Modifiers::Objects&) {
 bool PlayerCapturedCities::OnInitialize() {
     if (!data_.team_objects) return false;
     if (const auto* owner = dynamic_cast<const Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get()))
-        player_ = owner->GetPlayerId();
+        player_ = int(owner->GetPlayerId());
     auto& signals = data_.team_objects->world.grants.game.GetSignals();
     Disconnect();
     handles_[0] = signals.city_conquered.Subscribe(

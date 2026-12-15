@@ -15,15 +15,17 @@ namespace {
 struct CombatObjectRef final : GameEffects::IModifierObject {
     explicit CombatObjectRef(Simulation::Modifiers::Object value) : object(std::move(value)) {}
     int GetInstanceId() const override { return object ? object->GetInstanceId() : -1; }
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override { return object ? object->GetTypeId() : Simulation::Modifiers::ObjectTypeId{}; }
+    GameEffects::IModifierObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) override {
+        return object ? object->QueryInterface(type, report) : nullptr;
+    }
     Simulation::Modifiers::Object object;
 };
 
-struct CombatDefinitionRef final : GameEffects::IModifierDefinition {
+struct CombatDefinitionRef final : Simulation::Modifiers::DefinitionRef {
     CombatDefinitionRef(const Simulation::Combat::ProposalBindings& bindings, Simulation::Modifiers::Definition value)
-        : data(bindings), definition(std::move(value)) {}
-    const GameEffects::ModifierId& GetId() const override { return definition->GetId(); }
+        : DefinitionRef(std::move(value)), data(bindings) {}
     const Simulation::Combat::ProposalBindings& data;
-    Simulation::Modifiers::Definition definition;
 };
 } // namespace
 

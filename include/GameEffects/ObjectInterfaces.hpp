@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Map/IInstance.hpp"
+#include "GameEffects/IModifierObject.hpp"
 
 namespace Simulation::Initialization { struct Initializer; }
 
@@ -9,10 +10,7 @@ namespace Simulation::Modifiers::Events {
 struct Objects;
 using Game = Initialization::Initializer;
 
-struct ObjectInterface {
-protected:
-    virtual ~ObjectInterface() = default;
-};
+using ObjectInterface = GameEffects::IModifierObjectInterface;
 
 struct GameInterface : ObjectInterface {
     virtual Game* EditGame() = 0;

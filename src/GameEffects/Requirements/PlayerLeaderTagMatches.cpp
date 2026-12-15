@@ -31,7 +31,7 @@ bool PlayerLeaderTagMatches::OnInitialize(const Simulation::Requirements::Parame
     bool matches = false;
     if (!value.empty()) {
         if (auto* view = data_.Query<scenario_events::PlayerInterface>(GetSubject())) {
-            const auto& slot = data_.Game().config.GetPlayerConfiguration(view->GetPlayerId());
+            const auto& slot = data_.Game().config.GetPlayerConfiguration(int(view->GetPlayerId()));
             const auto* leader = data_.leaders.Find(slot.GetLeaderTypeID());
             matches = leader && data_.tags.HasTag(leader->GetLeaderTypeHash(), value.c_str());
         }

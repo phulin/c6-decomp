@@ -86,6 +86,10 @@ using StateChanged = Signal<const Source*, GameEffects::RequirementState, GameEf
 
 struct ModifierObject : GameEffects::IModifierObject {
     explicit ModifierObject(std::int32_t id = 0) : instance_id(id) {}
+    Simulation::Modifiers::ObjectTypeId GetTypeId() const override { return {}; }
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId&, bool) override {
+        return nullptr;
+    }
     int GetInstanceId() const override { return instance_id; }
     std::int32_t instance_id;
 };

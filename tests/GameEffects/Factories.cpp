@@ -1,3 +1,4 @@
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/AutoRegister.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Effects/GrantStrengthPerAdjacentUnitType.hpp"
@@ -27,7 +28,7 @@ void Check(bool valid, const char* message) {
     if (!valid) throw std::runtime_error(message);
 }
 
-struct Owner final : IModifierObject {
+struct Owner final : Simulation::Requirements::ModifierObject {
     explicit Owner(int id) : id(id) {}
     int GetInstanceId() const override {
         ++reads;
@@ -38,11 +39,6 @@ struct Owner final : IModifierObject {
     mutable long collectionOwners = 0;
     int id;
     mutable int reads = 0;
-};
-
-struct ModifierDefinition final : IModifierDefinition {
-    ModifierId id;
-    const ModifierId& GetId() const override { return id; }
 };
 
 struct Effect final : IModifierEffect {
@@ -112,7 +108,7 @@ void CheckEffectFactory(Instance& game) {
     Check(factory.GetTypeName() == "EFFECT_GRANT_STRENGTH_PER_ADJACENT_UNIT_TYPE"sv &&
           factory.GetTypeId() == MakeHash(factory.GetTypeName()) && factory.GetSupportsRemove() &&
           info.GetCommonName() == "original"sv, "registered effect metadata");
-    auto definition = std::make_shared<ModifierDefinition>();
+    auto definition = std::make_shared<Simulation::Modifiers::DefinitionRef>(std::make_shared<SimpleModifierDefinition>());
     Check(factory.ValidateDefinition({}) == Result::MissingDefinition &&
           factory.ValidateDefinition(definition) == Result::Valid, "effect definition presence");
     registered.clear();

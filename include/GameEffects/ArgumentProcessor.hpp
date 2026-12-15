@@ -17,6 +17,14 @@ namespace Simulation::Modifiers {
 struct DefinitionRef : GameEffects::IModifierDefinition {
     explicit DefinitionRef(Definition value) : definition(std::move(value)) {}
     const GameEffects::ModifierId& GetId() const override { return definition->GetId(); }
+    GameEffects::ModifierTypeId GetTypeId() const override { return definition->GetTypeId(); }
+    bool IsPermanent() const override { return definition->IsPermanent(); }
+    bool IsRunOnce() const override { return definition->IsRunOnce(); }
+    bool IsNewOnly() const override { return definition->IsNewOnly(); }
+    bool IsRepeatable() const override { return definition->IsRepeatable(); }
+    std::uint16_t GetOwnerStackLimit() const override { return definition->GetOwnerStackLimit(); }
+    std::uint16_t GetSubjectStackLimit() const override { return definition->GetSubjectStackLimit(); }
+    const GameEffects::ArgumentList& GetArguments() const override { return definition->GetArguments(); }
     Definition definition;
 };
 
@@ -51,7 +59,6 @@ public:
 class ArgumentProcessor {
 public:
     explicit ArgumentProcessor(const EffectParameters&);
-    ArgumentProcessor(const Simulation::Modifiers::ModifierArguments&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const GameEffects::ArgumentList&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const Simulation::Modifiers::Definition&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const Simulation::Requirements::Parameters&,
@@ -136,8 +143,7 @@ private:
         for (const auto* fn : ArgumentFunction::GetFunctions()) if (fn && matches(*fn)) return fn;
         return nullptr;
     }
-    const Simulation::Modifiers::ModifierArguments* arguments_ = nullptr;
-    const GameEffects::ArgumentList* requirement_arguments_ = nullptr;
+    const ArgumentList* arguments_ = nullptr;
     ModifierObjectReference owner_;
 
 public:

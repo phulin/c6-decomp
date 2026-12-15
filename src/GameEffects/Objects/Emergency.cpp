@@ -46,7 +46,7 @@ const Simulation::Modifiers::Events::Player* Emergency::GetPlayer() const {
 }
 
 // Linux XP2 RVA 0x23eb320
-Simulation::Modifiers::Id Emergency::GetPlayerId() const { return std::get<0>(key); }
+GameCore::PlayerTypes Emergency::GetPlayerId() const { return GameCore::PlayerTypes(std::get<0>(key)); }
 
 // Linux XP2 RVA 0x23eb340
 Simulation::Modifiers::Events::City* Emergency::EditCity() {

@@ -53,18 +53,15 @@ void ArgumentFunction::Remove(ArgumentFunction* fn) { std::erase(GetFunctions(),
 // Linux XP2 RVA 0x2326200
 ArgumentProcessor::ArgumentProcessor(const Simulation::Requirements::Parameters& params,
                                      const std::function<Simulation::Modifiers::Object(const Simulation::Requirements::Object&)>& resolve)
-    : requirement_arguments_(&params.definition->GetArguments()), owner_(resolve(params.context)) {}
-
-ArgumentProcessor::ArgumentProcessor(const Simulation::Modifiers::ModifierArguments& arguments, const Simulation::Modifiers::Object& owner)
-    : arguments_(&arguments), owner_(owner) {}
+    : arguments_(&params.definition->GetArguments()), owner_(resolve(params.context)) {}
 
 // Linux XP2 RVA 0x2326130
 ArgumentProcessor::ArgumentProcessor(const GameEffects::ArgumentList& arguments, const Simulation::Modifiers::Object& owner)
-    : requirement_arguments_(&arguments), owner_(owner) {}
+    : arguments_(&arguments), owner_(owner) {}
 
 // Linux XP2 RVA 0x2326160
 ArgumentProcessor::ArgumentProcessor(const EffectParameters& parameters)
-    : arguments_(&dynamic_cast<const Simulation::Modifiers::DefinitionRef&>(*parameters.Definition).definition->GetArguments()),
+    : arguments_(&parameters.Definition->GetArguments()),
       owner_(parameters.Owner) {}
 
 ArgumentProcessor::ArgumentProcessor(const Simulation::Modifiers::Definition& definition, const Simulation::Modifiers::Object& owner)
@@ -121,8 +118,7 @@ Simulation::Modifiers::Id ArgumentProcessor::GetImprovementIndex(std::string_vie
 
 // Linux XP2 RVA 0x2326350
 const ArgumentDefinition* ArgumentProcessor::FindArgument(std::string_view name) const {
-    const std::span<const ArgumentDefinition> arguments = arguments_
-        ? std::span(*arguments_) : std::span(*requirement_arguments_);
+    const std::span<const ArgumentDefinition> arguments(*arguments_);
     for (const auto& arg : arguments)
         if (name == arg.name.c_str()) return &arg;
     return nullptr;
