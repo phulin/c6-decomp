@@ -6,29 +6,29 @@
 
 #include "GameCore/City/Gold.hpp"
 
-namespace Simulation::Initialization { struct GrantPlayer; }
-
 namespace Simulation::PurchaseEffects {
 using Int = std::int32_t;
-
-// Decoded argument values. Numeric arguments are signed Q8.
-
 }
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24310a0
-struct AdjustBuildingPurchaseCost {
-    Simulation::PurchaseEffects::Int building = -1, amount = 0;
-    bool Initialize(Simulation::PurchaseEffects::Int type = -1, Simulation::PurchaseEffects::Int amount_q8 = 0);
-    bool Apply(GameCore::City::Gold& gold, const Simulation::PlayerBuildingProduction& player) const;
-    bool Remove(GameCore::City::Gold& gold, const Simulation::PlayerBuildingProduction& player) const;
+struct AdjustBuildingPurchaseCost : CityEffect {
+    // Value initialization zeros the scalars before the implicit base construction.
+    // Linux XP2 RVA 0x246ec20
+    AdjustBuildingPurchaseCost() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x246ec20
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::BuildingTypes m_eBuildingType;
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x24335b0 0x24335e0
@@ -49,47 +49,56 @@ private:
 };
 
 // Linux XP2 RVA 0x24373e0 0x2437410
-struct AdjustAllUnitsPurchaseCost {
-    Simulation::PurchaseEffects::Int amount = 0;
-    std::string domain{};
-    bool include_civilian = false;
-    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0, std::string unit_domain = {}, bool civilians = false);
-    bool Apply(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions) const;
-    bool Remove(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions) const;
+struct AdjustAllUnitsPurchaseCost : CityEffect {
+    // Linux XP2 RVA 0x25e4ec0
+    AdjustAllUnitsPurchaseCost() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e4ec0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_iAmount;
+    bool m_bCivilian;
+    std::string m_UnitDomain;
 };
 
 // Linux XP2 RVA 0x2435830
-struct AdjustAllBuildingsPurchaseCost {
-    Simulation::PurchaseEffects::Int amount = 0;
-    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
-    bool Apply(GameCore::City::Gold& gold) const;
-    bool Remove(GameCore::City::Gold& gold) const;
+struct AdjustAllBuildingsPurchaseCost : CityEffect {
+    // Linux XP2 RVA 0x2574170
+    AdjustAllBuildingsPurchaseCost() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2574170
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2437380
-struct AdjustAllDistrictsPurchaseCost {
-    Simulation::PurchaseEffects::Int amount = 0;
-    bool Initialize(Simulation::PurchaseEffects::Int amount_q8 = 0);
-    bool Apply(GameCore::City::Gold& gold) const;
-    bool Remove(GameCore::City::Gold& gold) const;
+struct AdjustAllDistrictsPurchaseCost : CityEffect {
+    // Linux XP2 RVA 0x25e3e80
+    AdjustAllDistrictsPurchaseCost() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e3e80
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2435a90 0x2579790
@@ -123,31 +132,38 @@ private:
 };
 
 // Linux XP2 RVA 0x24381a0
-struct AdjustPlotPurchaseCostTerrain {
-    Simulation::PurchaseEffects::Int terrain = -1, amount = 0;
-    bool Initialize(Simulation::PurchaseEffects::Int type = -1, Simulation::PurchaseEffects::Int amount_q8 = 0);
-    bool Apply(Simulation::CityPurchase& city) const;
-    bool Remove(Simulation::CityPurchase& city) const;
+struct AdjustPlotPurchaseCostTerrain : CityEffect {
+    // Linux XP2 RVA 0x2608ca0
+    AdjustPlotPurchaseCostTerrain() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2608ca0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
+    GameCore::TerrainTypes m_TerrainType;
 };
 
 // Linux XP2 RVA 0x2434270
-struct EnableBuildingFaithPurchase {
-    Simulation::PurchaseEffects::Int district = -1;
-    bool Initialize(Simulation::PurchaseEffects::Int type = -1);
-    bool Apply(GameCore::City::Gold& gold, std::span<const Simulation::BuildingDefinition> definitions) const;
-    bool Remove(GameCore::City::Gold& gold, std::span<const Simulation::BuildingDefinition> definitions) const;
+struct EnableBuildingFaithPurchase : CityEffect {
+    // Linux XP2 RVA 0x24e0430
+    EnableBuildingFaithPurchase() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e0430
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::DistrictTypes m_eDistrict;
 };
 
 // Linux XP2 RVA 0x2434290
@@ -165,19 +181,20 @@ public:
 };
 
 // Linux XP2 RVA 0x24342b0 0x24342e0
-struct EnableUnitFaithPurchase {
-    std::string tag{};
-    bool Initialize(std::string unit_tag = {});
-    bool Apply(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions,
-        const GameCore::Tag::Repository& tags, bool heroes_active) const;
-    bool Remove(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions,
-        const GameCore::Tag::Repository& tags, bool heroes_active) const;
+struct EnableUnitFaithPurchase : CityEffect {
+    // Linux XP2 RVA 0x24e0ef0
+    EnableUnitFaithPurchase() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e0ef0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    std::string m_szTag;
 };
 
 } // namespace GameEffects::Effects

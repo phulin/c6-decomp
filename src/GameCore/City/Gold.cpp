@@ -10,6 +10,8 @@
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "Serialization/GameStream.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/Unit.hpp"
@@ -309,14 +311,18 @@ void Gold::ChangeGoldFromCitizens(Simulation::Int delta) {
 }
 
 // Linux XP2 RVA 0x2888100
-void Gold::SetUnitFaithPurchaseByTag(const std::string& tag, bool enable,
-    std::span<const Simulation::TrainingDefinition> definitions, const GameCore::Tag::Repository& tags, bool heroes_active) {
-    for (std::size_t i = 0; i < definitions.size(); ++i) {
-        const auto& unit = definitions[i];
-        if (heroes_active && unit.hero_class != -1) continue;
-        if (!tags.HasTag(unit.hash, tag)) continue;
-        auto& grants = unit_faith.at(i);
-        grants = Simulation::Add(grants, enable ? 1 : -1);
+void Gold::SetUnitFaithPurchaseByTag(std::string& tag, bool enable) {
+    const auto& units = Definitions::GetUnitDefinitions();
+    const auto* grants = Context::Globals::GetContext()->stream.game.grants;
+    const auto* heroes = grants ? grants->hero_manager : nullptr;
+    for (const auto& unit : units) {
+        if (heroes && heroes->IsActive() && heroes->GetUnitHeroClassType(unit->GetCollectionIndex()) != -1)
+            continue;
+        const auto* tags = Context::Globals::GetTags();
+        if (!tags) throw std::logic_error("missing unit tag repository");
+        if (!tags->HasTag(unit->GetTypeHash(), tag)) continue;
+        auto& count = unit_faith.at(unit->GetCollectionIndex());
+        count = Simulation::Add(count, enable ? 1 : -1);
     }
 }
 
@@ -335,13 +341,12 @@ void Gold::SetBuildingFaithPurchaseEnabled(Simulation::Int index, bool enable) {
 }
 
 // Linux XP2 RVA 0x2888220
-void Gold::SetBuildingFaithPurchaseByDistrict(Simulation::Int district, bool enable,
-    std::span<const Simulation::BuildingDefinition> definitions) {
-    for (std::size_t i = 0; i < definitions.size(); ++i) {
-        const auto prerequisite = definitions[i].rules.prerequisite_district;
-        if (prerequisite == -1 || prerequisite != district) continue;
-        auto& grants = building_faith.at(i);
-        grants = Simulation::Add(grants, enable ? 1 : -1);
+void Gold::SetBuildingFaithPurchaseByDistrict(DistrictTypes district, bool enable) {
+    for (const auto& building : Definitions::GetBuildingDefinitions()) {
+        const auto* prerequisite = building->GetPrereqDistrictReference();
+        if (!prerequisite || prerequisite->GetCollectionIndex() != static_cast<unsigned>(district)) continue;
+        auto& count = building_faith.at(building->GetCollectionIndex());
+        count = Simulation::Add(count, enable ? 1 : -1);
     }
 }
 
@@ -352,15 +357,15 @@ bool HasPurchaseCatalog() {
 
 // Collection::Find accepts a numeric index and favors the latest duplicate.
 // The hash overloads instead walk insertion order and return the first match.
-template<class Rows>
-int PurchaseIndex(const Rows& rows, HashID hash) {
+template<class T, class Predicate>
+const T* FirstMatch(const Definition::DefinitionCollectionWithTypeIndex<T>& rows, Predicate matches) {
     for (const auto& row : rows)
-        if (row && row->GetTypeHash() == hash.ID) return static_cast<int>(row->GetCollectionIndex());
-    return -1;
+        if (row && matches(row.get())) return row.get();
+    return nullptr;
 }
 
-int BuildingIndex(const Instance* city, HashID hash) {
-    if (HasPurchaseCatalog()) return PurchaseIndex(Definitions::GetBuildingDefinitions(), hash);
+// Standalone production queues may run without a definition repository.
+int QueueBuildingIndex(const Instance* city, HashID hash) {
     const auto* buildings = city ? city->GetBuildQueue().effects.buildings : nullptr;
     if (buildings) {
         const auto rows = buildings->definitions;
@@ -370,8 +375,7 @@ int BuildingIndex(const Instance* city, HashID hash) {
     return -1;
 }
 
-int UnitIndex(const Instance* city, HashID hash) {
-    if (HasPurchaseCatalog()) return PurchaseIndex(Definitions::GetUnitDefinitions(), hash);
+int QueueUnitIndex(const Instance* city, HashID hash) {
     const auto* units = city ? city->GetBuildQueue().effects.units : nullptr;
     if (units) {
         const auto rows = units->definitions;
@@ -385,8 +389,7 @@ int UnitIndex(const Instance* city, HashID hash) {
     return -1;
 }
 
-int DistrictIndex(const Instance& city, HashID hash) {
-    if (HasPurchaseCatalog()) return PurchaseIndex(Definitions::GetDistrictDefinitions(), hash);
+int QueueDistrictIndex(const Instance& city, HashID hash) {
     const auto* districts = city.GetBuildQueue().effects.districts;
     if (districts) {
         const auto rows = districts->player.definitions;
@@ -399,13 +402,33 @@ int DistrictIndex(const Instance& city, HashID hash) {
 
 // Linux XP2 RVA 0x28882b0
 bool Gold::IsBuildingFaithPurchaseEnabled(HashID itemHash) const {
-    const int index = BuildingIndex(record, itemHash);
+    if (HasPurchaseCatalog()) {
+        // Linux XP2 RVA 0x2889170
+        const auto matches = [&itemHash](const Definition::Building* row) {
+            return row->GetTypeHash() == itemHash;
+        };
+        const auto* row = FirstMatch(Definitions::GetBuildingDefinitions(), matches);
+        if (!row) return false;
+        const int index = row->GetCollectionIndex();
+        return Simulation::Valid(building_faith, index) && building_faith[index] > 0;
+    }
+    const int index = QueueBuildingIndex(record, itemHash);
     return Simulation::Valid(building_faith, index) && building_faith[index] > 0;
 }
 
 // Linux XP2 RVA 0x2888360
 bool Gold::IsUnitFaithPurchaseEnabled(HashID itemHash) const {
-    const int index = UnitIndex(record, itemHash);
+    if (HasPurchaseCatalog()) {
+        // Linux XP2 RVA 0x28891a0
+        const auto matches = [&itemHash](const Definition::Unit* row) {
+            return row->GetTypeHash() == itemHash;
+        };
+        const auto* row = FirstMatch(Definitions::GetUnitDefinitions(), matches);
+        if (!row) return false;
+        const int index = row->GetCollectionIndex();
+        return Simulation::Valid(unit_faith, index) && unit_faith[index] > 0;
+    }
+    const int index = QueueUnitIndex(record, itemHash);
     return Simulation::Valid(unit_faith, index) && unit_faith[index] > 0;
 }
 
@@ -432,11 +455,32 @@ bool Gold::IsBuildingFaithPurchaseEnabled(int index) const {
 // Linux XP2 RVA 0x28887b0
 int Gold::GetPurchaseCostByHash(YieldTypes yield, HashID itemHash, MilitaryFormationTypes formation) const {
     if (!record) return 0;
-    if (const int building = BuildingIndex(record, itemHash); building != -1)
+    if (HasPurchaseCatalog()) {
+        // Linux XP2 RVA 0x28891d0
+        const auto matchesBuilding = [&itemHash](const Definition::Building* row) {
+            return row->GetTypeHash() == itemHash;
+        };
+        if (const auto* row = FirstMatch(Definitions::GetBuildingDefinitions(), matchesBuilding))
+            return GetBuildingPurchaseCost(yield, BuildingTypes(row->GetCollectionIndex()));
+        // Linux XP2 RVA 0x2889200
+        const auto matchesUnit = [&itemHash](const Definition::Unit* row) {
+            return row->GetTypeHash() == itemHash;
+        };
+        if (const auto* row = FirstMatch(Definitions::GetUnitDefinitions(), matchesUnit))
+            return GetUnitPurchaseCost(yield, UnitTypes(row->GetCollectionIndex()), formation);
+        // Linux XP2 RVA 0x2889230
+        const auto matchesDistrict = [&itemHash](const Definition::District* row) {
+            return row->GetTypeHash() == itemHash;
+        };
+        if (const auto* row = FirstMatch(Definitions::GetDistrictDefinitions(), matchesDistrict))
+            return GetDistrictPurchaseCost(yield, DistrictTypes(row->GetCollectionIndex()));
+        return 0;
+    }
+    if (const int building = QueueBuildingIndex(record, itemHash); building != -1)
         return GetBuildingPurchaseCost(yield, static_cast<BuildingTypes>(building));
-    if (const int unit = UnitIndex(record, itemHash); unit != -1)
+    if (const int unit = QueueUnitIndex(record, itemHash); unit != -1)
         return GetUnitPurchaseCost(yield, static_cast<UnitTypes>(unit), formation);
-    if (const int district = DistrictIndex(GetCity(), itemHash); district != -1)
+    if (const int district = QueueDistrictIndex(GetCity(), itemHash); district != -1)
         return GetDistrictPurchaseCost(yield, static_cast<DistrictTypes>(district));
     return 0;
 }
@@ -444,7 +488,15 @@ int Gold::GetPurchaseCostByHash(YieldTypes yield, HashID itemHash, MilitaryForma
 // Linux XP2 RVA 0x2888fc0
 bool Gold::CanPlaceUnitByHash(HashID hID) const {
     if (!record) return false;
-    const int unit = UnitIndex(record, hID);
+    if (HasPurchaseCatalog()) {
+        // Linux XP2 RVA 0x2889380
+        const auto matches = [&hID](const Definition::Unit* row) {
+            return row->GetTypeHash() == hID.ID;
+        };
+        const auto* row = FirstMatch(Definitions::GetUnitDefinitions(), matches);
+        return row && CanPlaceUnit(UnitTypes(row->GetCollectionIndex()));
+    }
+    const int unit = QueueUnitIndex(record, hID);
     return unit != -1 && CanPlaceUnit(static_cast<UnitTypes>(unit));
 }
 
@@ -634,6 +686,12 @@ int Gold::GetDistrictPurchaseCost(YieldTypes yield, DistrictTypes district) cons
         static_cast<int>(district));
 }
 
+// Linux XP2 RVA 0x242cad0
+void Gold::ChangePlotCostTerrainModifier(TerrainTypes terrain, int delta) {
+    auto& entry = terrain_modifiers.at(static_cast<int>(terrain));
+    entry = Simulation::Add(entry, delta);
+}
+
 // Linux XP2 RVA 0x2422180
 void Gold::ChangePlotCostModifier(std::int32_t delta) noexcept {
     plot_cost_modifier = Simulation::Add(plot_cost_modifier, delta);
@@ -648,10 +706,9 @@ void CityPurchase::ChangePlotCostModifier(Int delta) noexcept {
     else plot_cost_modifier = Add(plot_cost_modifier, delta);
 }
 
-// Linux XP2 RVA 0x242cad0
 void CityPurchase::ChangePlotCostTerrainModifier(Int terrain, Int delta) {
-    auto& entry = (gold ? gold->terrain_modifiers : terrain_modifiers).at(terrain);
-    entry = Add(entry, delta);
+    if (gold) gold->ChangePlotCostTerrainModifier(GameCore::TerrainTypes(terrain), delta);
+    else terrain_modifiers.at(terrain) = Add(terrain_modifiers.at(terrain), delta);
 }
 
 // Linux XP2 RVA 0x28897c0

@@ -206,6 +206,25 @@ void CheckCatalogPurchases() {
           gold.GetPurchaseCostByHash(faith, scout, single) == 80 &&
           gold.GetPurchaseCostByHash(faith, campus, single) == 120,
           "native building cost and player unit and district costs use the resolved collection indices");
+    auto duplicate = std::make_unique<GameCore::Definition::Unit>();
+    duplicate->m_UnitTypeHash = scout;
+    append(GetUnitDefinitions(), std::move(duplicate));
+    Check(gold.IsUnitFaithPurchaseEnabled(scout) && gold.CanPlaceUnitByHash(scout) &&
+          gold.GetPurchaseCostByHash(faith, scout, single) == 80, "unit lookup stops at the first duplicate");
+    auto collision = std::make_unique<GameCore::Definition::District>();
+    collision->m_DistrictTypeHash = scout;
+    append(GetDistrictDefinitions(), std::move(collision));
+    Check(gold.GetPurchaseCostByHash(faith, scout, single) == 80, "unit quote precedes a matching district");
+    auto building = std::make_unique<GameCore::Definition::Building>();
+    building->m_BuildingTypeHash = scout;
+    building->SetCost(30);
+    append(GetBuildingDefinitions(), std::move(building));
+    gold.building_discount.resize(3);
+    Check(gold.GetPurchaseCostByHash(faith, scout, single) == 60 && gold.CanPlaceUnitByHash(scout),
+          "building quote wins across tables while placement checks units only");
+    const GameCore::HashID missing{1u};
+    Check(!gold.IsUnitFaithPurchaseEnabled(missing) && !gold.CanPlaceUnitByHash(missing) &&
+          !gold.GetPurchaseCostByHash(faith, missing, single), "numeric indices never match a missing hash");
 }
 
 void CheckLivePrices() {
@@ -224,12 +243,18 @@ void CheckLivePrices() {
     p.SetCanPurchaseDistricts(true);
     Check(gold.purchase_districts && p.CanPurchaseDistricts(), "live purchase permission");
     auto plot = Test::CreateAmount<GameEffects::Effects::AdjustPlotPurchaseCost>(live, "-1.00390625");
-    GameEffects::Effects::AdjustPlotPurchaseCostTerrain terrain;
+    auto& terrains = const_cast<GameCore::Definition::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions());
+    auto snow = std::make_unique<GameCore::Definition::Terrain>();
+    snow->SetTerrainType("TERRAIN_SNOW");
+    snow->collection_index = 1;
+    terrains.push_back(std::move(snow));
+    auto terrain = Test::CreateAmount<GameEffects::Effects::AdjustPlotPurchaseCostTerrain>(live, "-50");
+    live.definition->arguments.push_back({"TerrainType", "TERRAIN_SNOW"});
     Check(Test::ApplyAmount(live, plot, "m_kGold") && p.GetPlotCostModifier() == -2 &&
-          terrain.Initialize(1, 513) && terrain.Apply(p) && p.GetPlotCostTerrainModifier(1) == 2 &&
-          gold.terrain_modifiers[0] == 0, "plot cost adjustments");
-    Check(Test::RemoveAmount(live, plot, "m_kGold") && !gold.plot_cost_modifier && terrain.Remove(p) && !gold.terrain_modifiers[1],
-          "remove plot adjustments");
+          terrain->Initialize(live.params) && Test::ApplyAmount(live, terrain, "m_kGold") &&
+          p.GetPlotCostTerrainModifier(1) == -50 && gold.terrain_modifiers[0] == 0, "plot cost adjustments");
+    Check(Test::RemoveAmount(live, plot, "m_kGold") && !gold.plot_cost_modifier &&
+          Test::RemoveAmount(live, terrain, "m_kGold") && !gold.terrain_modifiers[1], "remove plot adjustments");
 }
 
 void CheckUnitPrices() {

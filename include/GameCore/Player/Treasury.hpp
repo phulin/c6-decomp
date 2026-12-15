@@ -111,12 +111,11 @@ struct Gold {
     void ChangeDistrictCostModifier(std::int32_t index, std::int32_t delta);
     void ChangePlotCostModifier(std::int32_t delta) noexcept;
     void ChangeGoldFromCitizens(std::int32_t delta);
-    void SetUnitFaithPurchaseByTag(const std::string&, bool enable,
-        std::span<const Simulation::TrainingDefinition>, const GameCore::Tag::Repository&, bool heroes_active);
+    void ChangePlotCostTerrainModifier(TerrainTypes terrain, int delta);
+    void SetUnitFaithPurchaseByTag(std::string& tag, bool enable);
     void SetUnitFaithPurchaseEnabled(std::int32_t index, bool enable);
     void SetBuildingFaithPurchaseEnabled(std::int32_t index, bool enable);
-    void SetBuildingFaithPurchaseByDistrict(std::int32_t district, bool enable,
-        std::span<const Simulation::BuildingDefinition>);
+    void SetBuildingFaithPurchaseByDistrict(DistrictTypes district, bool enable);
     [[nodiscard]] bool IsUnitFaithPurchaseEnabled(std::int32_t index) const;
     [[nodiscard]] bool IsBuildingFaithPurchaseEnabled(std::int32_t index) const;
     [[nodiscard]] std::int32_t GetBuildingMaintenance(std::int32_t type) const;

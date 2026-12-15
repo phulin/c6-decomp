@@ -2,6 +2,10 @@
 #include "GameCore/City/Founding.hpp"
 #include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Game/HeroesManager.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 
 #include <array>
 #include <iostream>
@@ -24,21 +28,8 @@ struct Fixture {
         GameCore::Player::Culture{culture}, Policies::PlayerPolicies{policies}};
     GameCore::City::Instance city{{1, 17}, owner.religion};
     GameCore::City::Gold& gold = city.gold;
-    TrainingDefinition units[4]{};
-    BuildingDefinition buildings[3]{};
-    GameCore::Tag::Repository tags{{"A", "B", "C"}, {"T"}, {{11, 1}, {12, 0}, {13, 2}}, {{1, 0}, {2, 0}}};
 
-    Fixture() {
-        gold.Initialize(city, {4, 3, 2, 5});
-        units[0].hash = 11;
-        units[1].hash = 12;
-        units[2].hash = 13;
-        units[2].hero_class = 4;
-        units[0].domain_name = units[2].domain_name = "LAND";
-        units[1].domain_name = "SEA";
-        units[2].formation_class = 2;
-        buildings[0].rules.prerequisite_district = buildings[2].rules.prerequisite_district = 1;
-    }
+    Fixture() { gold.Initialize(city, {4, 3, 2, 5}); }
 };
 
 bool detached(const GameCore::City::Gold& g) {
@@ -175,36 +166,83 @@ void gold_state() {
           "resize and clear all six definition lists");
 }
 
+struct PurchaseFixture : Test::CityProductionFixture {
+    PlayerBuildingProduction replacements;
+    GameCore::City::Gold& gold = city.EditGold();
+
+    PurchaseFixture() {
+        using namespace GameCore::Definition;
+        using namespace GameCore::Definitions;
+        gold.Initialize(city, {4, 3, 2, 5});
+        auto& units = const_cast<UnitCollection&>(GetUnitDefinitions());
+        for (int index : {2, 0, 1}) {
+            auto row = std::make_unique<Unit>();
+            row->SetCollectionIndex(index);
+            row->SetUnitType(index == 0 ? "UNIT_WARRIOR" : index == 1 ? "UNIT_GALLEY" : "UNIT_BUILDER");
+            row->SetDomain(index == 1 ? "DOMAIN_SEA" : "DOMAIN_LAND");
+            row->SetFormationClass(index == 2 ? "FORMATION_CLASS_CIVILIAN" : "FORMATION_CLASS_LAND_COMBAT");
+            units.push_back(std::move(row));
+        }
+        auto& districts = const_cast<DistrictCollection&>(GetDistrictDefinitions());
+        auto center = std::make_unique<District>();
+        center->SetDistrictType("DISTRICT_CITY_CENTER");
+        center->SetCollectionIndex(1);
+        auto& buildings = const_cast<BuildingCollection&>(GetBuildingDefinitions());
+        for (int index : {2, 0, 1}) {
+            auto row = std::make_unique<Building>();
+            row->SetCollectionIndex(index);
+            row->SetBuildingType(index == 0 ? "BUILDING_WALLS" : index == 1 ? "BUILDING_BARRACKS" : "BUILDING_CASTLE");
+            if (index != 1) row->SetPrereqDistrictReference(center.get());
+            buildings.push_back(std::move(row));
+        }
+        districts.push_back(std::move(center));
+        replacements.build_buildings = {1, 1, -1};
+        cities.players.at(0).production = &replacements;
+    }
+};
+
 void faith() {
-    Fixture f;
+    PurchaseFixture f;
     auto& g = f.gold;
-    g.SetUnitFaithPurchaseByTag("T", true, f.units, f.tags, true);
-    check(g.unit_faith == std::vector<Int>{1, 0, 0, 0} && g.IsUnitFaithPurchaseEnabled(0) &&
-          !g.IsUnitFaithPurchaseEnabled(2) && !g.IsUnitFaithPurchaseEnabled(-1), "active hero skipped");
-    GameEffects::Effects::EnableUnitFaithPurchase tag;
-    check(tag.Initialize("T") && tag.Apply(g, f.units, f.tags, false) &&
-          g.unit_faith == std::vector<Int>{2, 0, 1, 0}, "stacked tag with heroes disabled");
-    check(tag.Remove(g, f.units, f.tags, false) && tag.Remove(g, f.units, f.tags, false) &&
+    using Tags = GameCore::Tag::Repository;
+    const Tags::TypeRow types[] = {{"UNIT_BUILDER", GameCore::Utilities::MakeHash("UNIT_BUILDER"), "KIND_UNIT"},
+                                   {"UNIT_WARRIOR", GameCore::Utilities::MakeHash("UNIT_WARRIOR"), "KIND_UNIT"}};
+    const std::string vocabulary[] = {"ABILITY_CLASS"};
+    const Tags::TagRow tags[] = {{"CLASS_MELEE", "ABILITY_CLASS"}};
+    const Tags::Link links[] = {{"UNIT_WARRIOR", "CLASS_MELEE"}, {"UNIT_BUILDER", "CLASS_MELEE"}};
+    f.catalog.context.m_pkTags = std::make_unique<Tags>(Tags::Construct(types, vocabulary, tags, links));
+    Identity::Context context;
+    GameCore::Game::HeroesManager heroes(context);
+    f.game.grants = &f.grants;
+    f.grants.hero_manager = &heroes;
+    heroes.enabled = true;
+    heroes.classes[4].unit = 2;
+    auto tag = Test::CreateAmount<GameEffects::Effects::EnableUnitFaithPurchase>(f, "CLASS_MELEE", "Tag");
+    check(Test::ApplyAmount(f, tag, "m_kGold") && g.unit_faith == std::vector<Int>{1, 0, 0, 0} &&
+          g.IsUnitFaithPurchaseEnabled(GameCore::HashID{types[1].hash}) && !g.IsUnitFaithPurchaseEnabled(-1),
+          "tag lookup skips active heroes and uses collection indices");
+    heroes.enabled = false;
+    check(tag->Apply(f.subject, 0) && g.unit_faith == std::vector<Int>{2, 0, 1, 0}, "stacked tag with heroes disabled");
+    check(Test::RemoveAmount(f, tag, "m_kGold") && tag->Remove(f.subject, 0) &&
           g.unit_faith == std::vector<Int>{0, 0, -1, 0} && !g.IsUnitFaithPurchaseEnabled(2),
           "removing twice retains negative grants");
-    check(tag.Initialize() && tag.tag.empty() && tag.Apply(g, f.units, f.tags, false) &&
-          g.unit_faith[2] == -1, "unresolved tag");
+    f.definition->arguments.clear();
+    check(tag->Initialize(f.params) && tag->Apply(f.subject, 0) && g.unit_faith[2] == -1, "missing tag clears old value");
 
-    g.SetBuildingFaithPurchaseByDistrict(-1, true, f.buildings);
-    g.SetBuildingFaithPurchaseByDistrict(1, true, f.buildings);
+    auto district = Test::CreateAmount<GameEffects::Effects::EnableBuildingFaithPurchase>(
+        f, "DISTRICT_CITY_CENTER", "DistrictType");
     g.SetBuildingFaithPurchaseEnabled(-1, true);
-    g.SetBuildingFaithPurchaseEnabled(2, false);
-    check(g.building_faith == std::vector<Int>{1, 0, 0} && !g.IsBuildingFaithPurchaseEnabled(-1) &&
-          g.IsBuildingFaithPurchaseEnabled(0) && !g.IsBuildingFaithPurchaseEnabled(1),
-          "skip null district and missing building");
-    GameEffects::Effects::EnableBuildingFaithPurchase district;
+    check(Test::ApplyAmount(f, district, "m_kGold") && g.building_faith == std::vector<Int>{1, 0, 1} &&
+          !g.IsBuildingFaithPurchaseEnabled(-1) && g.IsBuildingFaithPurchaseEnabled(0),
+          "Valletta district grant skips buildings without a prerequisite");
     GameEffects::Effects::EnableSpecificBuildingFaithPurchase single;
-    check(district.Initialize(1) && district.Apply(g, f.buildings) && single.Initialize(2) &&
-          single.Apply(g) && g.building_faith == std::vector<Int>{2, 0, 2}, "multiple building sources");
-    check(district.Remove(g, f.buildings) && g.IsBuildingFaithPurchaseEnabled(2) &&
+    check(single.Initialize(2) && single.Apply(g) && g.building_faith == std::vector<Int>{1, 0, 2},
+          "multiple building sources");
+    check(Test::RemoveAmount(f, district, "m_kGold") && g.IsBuildingFaithPurchaseEnabled(2) &&
           single.Remove(g) && !g.IsBuildingFaithPurchaseEnabled(2), "independent removal");
-    check(district.Initialize() && district.district == -1 && single.Initialize() && single.building == -1,
-          "missing definition defaults");
+    f.definition->arguments.clear();
+    check(district->Initialize(f.params) && district->Apply(f.subject, 0) && g.building_faith == std::vector<Int>(3) &&
+          single.Initialize() && single.building == -1, "missing definition defaults");
 }
 
 void unit_purchase_cost() {
@@ -253,36 +291,71 @@ void unit_purchase_cost() {
 }
 
 void units() {
-    Fixture f;
+    PurchaseFixture f;
     auto& g = f.gold;
-    GameEffects::Effects::AdjustAllUnitsPurchaseCost all;
-    check(all.Initialize(-257, "LAND") && all.Apply(g, f.units) &&
-          g.unit_discount == std::vector<Int>{-2, 0, 0, 0} && all.Remove(g, f.units), "land non-civilians");
-    check(all.Initialize(256, "DOMAIN_ALL", true) && all.Apply(g, f.units) &&
-          g.unit_discount == std::vector<Int>{1, 1, 1, 0} && all.Remove(g, f.units), "null domain skipped");
-    check(all.Initialize(256) && all.Apply(g, f.units) &&
-          g.unit_discount == std::vector<Int>{1, 1, 0, 0}, "empty domain wildcard");
+    auto all = Test::CreateAmount<GameEffects::Effects::AdjustAllUnitsPurchaseCost>(f, "20");
+    f.definition->arguments.push_back({"UnitDomain", "DOMAIN_LAND"});
+    check(all->Initialize(f.params) && Test::ApplyAmount(f, all, "m_kGold") && all->Apply(f.subject, 0) &&
+          g.unit_discount == std::vector<Int>{40, 0, 0, 0} && Test::RemoveAmount(f, all, "m_kGold") &&
+          all->Remove(f.subject, 0), "Ngazargamu discounts stack on land combat units");
+    f.definition->arguments = {{"Amount", "-100"}, {"UnitDomain", "DOMAIN_ALL"}, {"IncludeCivilian", "1"}};
+    check(all->Initialize(f.params) && all->Apply(f.subject, 0) &&
+          g.unit_discount == std::vector<Int>{-100, -100, -100, 0} && all->Remove(f.subject, 0),
+          "explicit wildcard includes civilians and leaves unrepresented indices alone");
+    f.definition->arguments = {{"Amount", "-1.00390625"}};
+    check(all->Initialize(f.params) && all->Apply(f.subject, 0) &&
+          g.unit_discount == std::vector<Int>{-2, -2, 0, 0}, "empty domain wildcard and civilian default");
 }
 
 void buildings() {
-    Fixture f;
+    PurchaseFixture f;
     auto& g = f.gold;
-    PlayerBuildingProduction player;
-    player.build_buildings = {1, 1, -1};
-    GameEffects::Effects::AdjustBuildingPurchaseCost one;
-    GameEffects::Effects::AdjustAllBuildingsPurchaseCost all;
-    GameEffects::Effects::AdjustAllDistrictsPurchaseCost districts;
-    check(one.Initialize(0, -257) && one.Apply(g, player) && g.building_discount[1] == -2,
-          "specific building uses owner replacement");
-    check(all.Initialize(3 * 256) && all.Apply(g) && g.building_discount == std::vector<Int>{3, 1, 3} &&
-          all.Remove(g) && one.Remove(g, player) && g.building_discount == std::vector<Int>(3),
-          "global effect targets every definition once");
-    check(one.Initialize(2, 256) && one.Apply(g, player) && one.Remove(g, player), "missing replacement");
+    auto one = Test::CreateAmount<GameEffects::Effects::AdjustBuildingPurchaseCost>(f, "50");
+    f.definition->arguments.push_back({"BuildingType", "BUILDING_WALLS"});
+    check(one->Initialize(f.params) && Test::ApplyAmount(f, one, "m_kGold") && g.building_discount[1] == 50,
+          "Valletta wall discount resolves the owner's replacement");
+    auto all = Test::CreateAmount<GameEffects::Effects::AdjustAllBuildingsPurchaseCost>(f, "20");
+    check(Test::ApplyAmount(f, all, "m_kGold") && g.building_discount == std::vector<Int>{20, 70, 20} &&
+          Test::RemoveAmount(f, all, "m_kGold"), "Suguba targets every building definition once");
+    f.replacements.build_buildings[0] = 2;
+    check(Test::RemoveAmount(f, one, "m_kGold") && g.building_discount == std::vector<Int>{0, 50, -50},
+          "removal resolves current replacements");
+    auto& dirty = Test::ComponentDirty(f, "m_kGold");
+    dirty = false;
+    f.replacements.build_buildings[0] = -1;
+    check(one->Apply(f.subject, 0) && one->Remove(f.subject, 0) && !dirty, "missing replacement");
+    f.replacements.build_buildings[0] = 1;
     f.city.key.owner = -1;
-    check(one.Initialize(1, 256) && one.Apply(g, player) && !g.building_discount[1] &&
-          one.Remove(g, player) && !g.building_discount[1], "unowned city ignored");
-    check(districts.Initialize(257) && districts.Apply(g) && g.district_discount == std::vector<Int>{1, 1}
-          && districts.Remove(g) && g.district_discount == std::vector<Int>(2), "district adjustments");
+    auto& concrete = dynamic_cast<GameEffects::Effects::AdjustBuildingPurchaseCost&>(*one);
+    check(concrete.Apply(&f.city) && concrete.Remove(&f.city) && !dirty, "unowned city ignored");
+    f.city.key.owner = 0;
+    auto districts = Test::CreateAmount<GameEffects::Effects::AdjustAllDistrictsPurchaseCost>(f, "20");
+    check(Test::ApplyAmount(f, districts, "m_kGold") && g.district_discount == std::vector<Int>{0, 20} &&
+          Test::RemoveAmount(f, districts, "m_kGold") && g.district_discount == std::vector<Int>(2),
+          "district discount uses the collection index");
+}
+
+void registrations() {
+    PurchaseFixture f;
+    const std::array names{
+        "EFFECT_ADJUST_BUILDING_PURCHASE_COST", "EFFECT_ADJUST_UNIT_PURCHASE_COST",
+        "EFFECT_ENABLE_BUILDING_FAITH_PURCHASE", "EFFECT_ENABLE_UNIT_FAITH_PURCHASE",
+        "EFFECT_ADJUST_ALL_BUILDINGS_PURCHASE_COST", "EFFECT_ADJUST_ALL_DISTRICTS_PURCHASE_COST",
+        "EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST", "EFFECT_ADJUST_PLOT_PURCHASE_COST_TERRAIN"};
+    Modifiers::ModifierRegistry registry;
+    for (const char* name : names)
+        registry.rows.insert(registry.rows.begin(), {0, GameCore::Utilities::MakeHash(name), 1});
+    Modifiers::RegisterEffects(registry, f.effects);
+    Modifiers::RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == names.size(), "one purchase factory per type");
+    for (unsigned i = 0; i < names.size(); ++i)
+        check(registry.effects[i]->type == GameCore::Utilities::MakeHash(names[i]), "native purchase registration order");
+    f.definition->arguments = {{"Amount", "20"}, {"UnitDomain", "DOMAIN_LAND"}};
+    auto effect = registry.effects[6]->create(f.definition, f.owner);
+    const auto city = f.objects.MakeObject(&f.city);
+    check(effect && !effect->apply(f.owner, 0) && effect->apply(city, 0) &&
+          f.gold.unit_discount == std::vector<Int>{20, 0, 0, 0} && effect->remove(city, 0) &&
+          f.gold.unit_discount == std::vector<Int>(4), "registered Ngazargamu city effect");
 }
 
 void citizen_yield() {
@@ -309,6 +382,7 @@ int main() {
         unit_purchase_cost();
         units();
         buildings();
+        registrations();
         citizen_yield();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
@@ -316,18 +390,4 @@ int main() {
     }
 }
 
-// XP2 test 0x2574170 AdjustAllBuildingsPurchaseCost::AdjustAllBuildingsPurchaseCost
-
-// XP2 test 0x25e3e80 AdjustAllDistrictsPurchaseCost::AdjustAllDistrictsPurchaseCost
-
-// XP2 test 0x25e4ec0 AdjustAllUnitsPurchaseCost::AdjustAllUnitsPurchaseCost
-
-// XP2 test 0x246ec20 AdjustBuildingPurchaseCost::AdjustBuildingPurchaseCost
-
-// XP2 test 0x2608ca0 AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain
-
-// XP2 test 0x24e0430 EnableBuildingFaithPurchase::EnableBuildingFaithPurchase
-
 // XP2 test 0x24e0990 EnableSpecificBuildingFaithPurchase::EnableSpecificBuildingFaithPurchase
-
-// XP2 test 0x24e0ef0 EnableUnitFaithPurchase::EnableUnitFaithPurchase

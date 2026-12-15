@@ -5,18 +5,22 @@
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/City/Founding.hpp"
-
-#include <algorithm>
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Unit/Operations/HarvestResource.hpp"
 
 namespace Simulation::PurchaseEffects {
 namespace {
 
 Int negate(Int amount) { return static_cast<Int>(0u - static_cast<std::uint32_t>(amount)); }
 
-void change_building(GameCore::City::Gold& gold, const PlayerBuildingProduction& player, Int type, Int amount) {
-    if (gold.GetCity().GetOwner() == -1) return;
-    const auto index = player.GetBuildBuilding(type);
-    if (index != -1) gold.ChangeBuildingCostModifier(index, amount);
+void change_building(GameEffects::CityReference city, GameCore::BuildingTypes type, int amount) {
+    if (city->GetOwner() == -1) return;
+    const auto* cities = Modifiers::CityEffectOwner(city->GetOwner()).GetCities();
+    if (!cities || !cities->production) throw std::logic_error("missing building purchase roster");
+    const auto index = cities->production->GetBuildBuilding(static_cast<int>(type));
+    if (index != -1) city->EditGold().ChangeBuildingCostModifier(index, amount);
 }
 
 bool change_units(GameEffects::CityReference city, std::span<const GameCore::UnitTypes> units,
@@ -34,15 +38,28 @@ bool change_units(GameEffects::CityReference city, std::span<const GameCore::Uni
     return true;
 }
 
-void change_domain(GameCore::City::Gold& gold, std::span<const TrainingDefinition> definitions,
-    const GameEffects::Effects::AdjustAllUnitsPurchaseCost& effect, Int amount) {
-    for (Int i = 0; i < std::ssize(definitions); ++i) {
-        const auto& unit = definitions[i];
-        if (!unit.domain_name) continue;
-        if (*unit.domain_name != effect.domain && !effect.domain.empty() && effect.domain != "DOMAIN_ALL")
-            continue;
-        if (unit.formation_class == 2 && !effect.include_civilian) continue;
-        gold.ChangeUnitCostModifier(i, amount);
+void change_domain(GameEffects::CityReference city, const std::string& domain, bool civilians, int amount) {
+    for (const auto& unit : GameCore::Definitions::GetUnitDefinitions()) {
+        const int index = unit->GetCollectionIndex();
+        if (index == -1) continue;
+        const auto* name = unit->GetDomain();
+        if (!name || (domain != name && !domain.empty() && domain != "DOMAIN_ALL")) continue;
+        if (Harvest::NameToFormationClassType(unit->GetFormationClassHash()) == 2 && !civilians) continue;
+        city->EditGold().ChangeUnitCostModifier(index, amount);
+    }
+}
+
+void change_buildings(GameEffects::CityReference city, int amount) {
+    for (const auto& building : GameCore::Definitions::GetBuildingDefinitions()) {
+        const int index = building->GetCollectionIndex();
+        if (index != -1) city->EditGold().ChangeBuildingCostModifier(index, amount);
+    }
+}
+
+void change_districts(GameEffects::CityReference city, int amount) {
+    for (const auto& district : GameCore::Definitions::GetDistrictDefinitions()) {
+        const int index = district->GetCollectionIndex();
+        if (index != -1) city->EditGold().ChangeDistrictCostModifier(index, amount);
     }
 }
 
@@ -53,21 +70,23 @@ void change_domain(GameCore::City::Gold& gold, std::span<const TrainingDefinitio
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2345420
-bool AdjustBuildingPurchaseCost::Initialize(Simulation::PurchaseEffects::Int type, Simulation::PurchaseEffects::Int amount_q8) {
-    amount = amount_q8 >> 8;
-    building = type;
+bool AdjustBuildingPurchaseCost::Initialize(const EffectParameters& parameters) {
+    const auto& buildings = GameCore::Definitions::GetBuildingDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eBuildingType = GameCore::BuildingTypes(args.GetDefinitionIndex("BuildingType", buildings, -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23454f0
-bool AdjustBuildingPurchaseCost::Apply(GameCore::City::Gold& gold, const Simulation::PlayerBuildingProduction& player) const {
-    Simulation::PurchaseEffects::change_building(gold, player, building, amount);
+bool AdjustBuildingPurchaseCost::Apply(CityReference city) {
+    Simulation::PurchaseEffects::change_building(city, m_eBuildingType, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2345550
-bool AdjustBuildingPurchaseCost::Remove(GameCore::City::Gold& gold, const Simulation::PlayerBuildingProduction& player) const {
-    Simulation::PurchaseEffects::change_building(gold, player, building, Simulation::PurchaseEffects::negate(amount));
+bool AdjustBuildingPurchaseCost::Remove(CityReference city) {
+    Simulation::PurchaseEffects::change_building(city, m_eBuildingType, Simulation::PurchaseEffects::negate(m_iAmount));
     return true;
 }
 
@@ -104,62 +123,61 @@ bool AdjustUnitPurchaseCost::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23cd4b0
-bool AdjustAllUnitsPurchaseCost::Initialize(Simulation::PurchaseEffects::Int amount_q8, std::string unit_domain, bool civilians) {
-    amount = amount_q8 >> 8;
-    domain = std::move(unit_domain);
-    include_civilian = civilians;
+bool AdjustAllUnitsPurchaseCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_UnitDomain = args.GetStringValue("UnitDomain", "");
+    m_bCivilian = args.GetBooleanValue("IncludeCivilian", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd620
-bool AdjustAllUnitsPurchaseCost::Apply(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions) const {
-    Simulation::PurchaseEffects::change_domain(gold, definitions, *this, amount);
+bool AdjustAllUnitsPurchaseCost::Apply(CityReference city) {
+    Simulation::PurchaseEffects::change_domain(city, m_UnitDomain, m_bCivilian, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd7e0
-bool AdjustAllUnitsPurchaseCost::Remove(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions) const {
-    Simulation::PurchaseEffects::change_domain(gold, definitions, *this, Simulation::PurchaseEffects::negate(amount));
+bool AdjustAllUnitsPurchaseCost::Remove(CityReference city) {
+    Simulation::PurchaseEffects::change_domain(city, m_UnitDomain, m_bCivilian, Simulation::PurchaseEffects::negate(m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a17e0
-bool AdjustAllBuildingsPurchaseCost::Initialize(Simulation::PurchaseEffects::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustAllBuildingsPurchaseCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a1860
-bool AdjustAllBuildingsPurchaseCost::Apply(GameCore::City::Gold& gold) const {
-    for (Simulation::PurchaseEffects::Int i = 0; i < std::ssize(gold.building_discount); ++i)
-        gold.ChangeBuildingCostModifier(i, amount);
+bool AdjustAllBuildingsPurchaseCost::Apply(CityReference city) {
+    Simulation::PurchaseEffects::change_buildings(city, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a18e0
-bool AdjustAllBuildingsPurchaseCost::Remove(GameCore::City::Gold& gold) const {
-    for (Simulation::PurchaseEffects::Int i = 0; i < std::ssize(gold.building_discount); ++i)
-        gold.ChangeBuildingCostModifier(i, Simulation::PurchaseEffects::negate(amount));
+bool AdjustAllBuildingsPurchaseCost::Remove(CityReference city) {
+    Simulation::PurchaseEffects::change_buildings(city, Simulation::PurchaseEffects::negate(m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd150
-bool AdjustAllDistrictsPurchaseCost::Initialize(Simulation::PurchaseEffects::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustAllDistrictsPurchaseCost::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd1d0
-bool AdjustAllDistrictsPurchaseCost::Apply(GameCore::City::Gold& gold) const {
-    for (Simulation::PurchaseEffects::Int i = 0; i < std::ssize(gold.district_discount); ++i)
-        gold.ChangeDistrictCostModifier(i, amount);
+bool AdjustAllDistrictsPurchaseCost::Apply(CityReference city) {
+    Simulation::PurchaseEffects::change_districts(city, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd250
-bool AdjustAllDistrictsPurchaseCost::Remove(GameCore::City::Gold& gold) const {
-    for (Simulation::PurchaseEffects::Int i = 0; i < std::ssize(gold.district_discount); ++i)
-        gold.ChangeDistrictCostModifier(i, Simulation::PurchaseEffects::negate(amount));
+bool AdjustAllDistrictsPurchaseCost::Remove(CityReference city) {
+    Simulation::PurchaseEffects::change_districts(city, Simulation::PurchaseEffects::negate(m_iAmount));
     return true;
 }
 
@@ -202,39 +220,43 @@ bool AdjustPlotPurchaseCost::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23d5ff0
-bool AdjustPlotPurchaseCostTerrain::Initialize(Simulation::PurchaseEffects::Int type, Simulation::PurchaseEffects::Int amount_q8) {
-    amount = amount_q8 >> 8;
-    terrain = type;
+bool AdjustPlotPurchaseCostTerrain::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_TerrainType = GameCore::TerrainTypes(args.GetDefinitionIndex(
+        "TerrainType", GameCore::Definitions::GetTerrainDefinitions(), -1));
     return true;
 }
 
 // Linux XP2 RVA 0x23d60b0
-bool AdjustPlotPurchaseCostTerrain::Apply(Simulation::CityPurchase& city) const {
-    city.ChangePlotCostTerrainModifier(terrain, amount);
+bool AdjustPlotPurchaseCostTerrain::Apply(CityReference city) {
+    city->EditGold().ChangePlotCostTerrainModifier(m_TerrainType, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d60d0
-bool AdjustPlotPurchaseCostTerrain::Remove(Simulation::CityPurchase& city) const {
-    city.ChangePlotCostTerrainModifier(terrain, Simulation::PurchaseEffects::negate(amount));
+bool AdjustPlotPurchaseCostTerrain::Remove(CityReference city) {
+    city->EditGold().ChangePlotCostTerrainModifier(m_TerrainType, Simulation::PurchaseEffects::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2369510
-bool EnableBuildingFaithPurchase::Initialize(Simulation::PurchaseEffects::Int type) {
-    district = type;
+bool EnableBuildingFaithPurchase::Initialize(const EffectParameters& parameters) {
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    ArgumentProcessor args(parameters);
+    m_eDistrict = GameCore::DistrictTypes(args.GetDefinitionIndex("DistrictType", districts, -1));
     return true;
 }
 
 // Linux XP2 RVA 0x2369590
-bool EnableBuildingFaithPurchase::Apply(GameCore::City::Gold& gold, std::span<const Simulation::BuildingDefinition> definitions) const {
-    gold.SetBuildingFaithPurchaseByDistrict(district, true, definitions);
+bool EnableBuildingFaithPurchase::Apply(CityReference city) {
+    city->EditGold().SetBuildingFaithPurchaseByDistrict(m_eDistrict, true);
     return true;
 }
 
 // Linux XP2 RVA 0x23695b0
-bool EnableBuildingFaithPurchase::Remove(GameCore::City::Gold& gold, std::span<const Simulation::BuildingDefinition> definitions) const {
-    gold.SetBuildingFaithPurchaseByDistrict(district, false, definitions);
+bool EnableBuildingFaithPurchase::Remove(CityReference city) {
+    city->EditGold().SetBuildingFaithPurchaseByDistrict(m_eDistrict, false);
     return true;
 }
 
@@ -257,22 +279,21 @@ bool EnableSpecificBuildingFaithPurchase::Remove(GameCore::City::Gold& gold) con
 }
 
 // Linux XP2 RVA 0x23696d0
-bool EnableUnitFaithPurchase::Initialize(std::string unit_tag) {
-    tag = std::move(unit_tag);
+bool EnableUnitFaithPurchase::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_szTag = args.GetStringValue("Tag", nullptr);
     return true;
 }
 
 // Linux XP2 RVA 0x23697c0
-bool EnableUnitFaithPurchase::Apply(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions,
-        const GameCore::Tag::Repository& tags, bool heroes_active) const {
-    gold.SetUnitFaithPurchaseByTag(tag, true, definitions, tags, heroes_active);
+bool EnableUnitFaithPurchase::Apply(CityReference city) {
+    city->EditGold().SetUnitFaithPurchaseByTag(m_szTag, true);
     return true;
 }
 
 // Linux XP2 RVA 0x23697f0
-bool EnableUnitFaithPurchase::Remove(GameCore::City::Gold& gold, std::span<const Simulation::TrainingDefinition> definitions,
-        const GameCore::Tag::Repository& tags, bool heroes_active) const {
-    gold.SetUnitFaithPurchaseByTag(tag, false, definitions, tags, heroes_active);
+bool EnableUnitFaithPurchase::Remove(CityReference city) {
+    city->EditGold().SetUnitFaithPurchaseByTag(m_szTag, false);
     return true;
 }
 
@@ -282,41 +303,11 @@ const char* AdjustAllBuildingsPurchaseCost::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x23a17d0
 void AdjustAllBuildingsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2574170
-void AdjustAllBuildingsPurchaseCost::Construct() {
-    /* XP2 assembly
-    0x2574170: push   rbx
-    0x2574171: mov    rbx,rdi
-    0x2574174: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2574179: mov    rax,QWORD PTR [rip+0x1592ad0]        # 3b06c50 <vtable for GameEffects::Effects::AdjustAllBuildingsPurchaseCost+0xb6d38>
-    0x2574180: add    rax,0x10
-    0x2574184: mov    QWORD PTR [rbx],rax
-    0x2574187: pop    rbx
-    0x2574188: ret
-    */
-    ::xp2::unimplemented(0x2574170);
-}
-
 // Linux XP2 RVA 0x23cd130
 const char* AdjustAllDistrictsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_ALL_DISTRICTS_PURCHASE_COST"; }
 
 // Linux XP2 RVA 0x23cd140
 void AdjustAllDistrictsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e3e80
-void AdjustAllDistrictsPurchaseCost::Construct() {
-    /* XP2 assembly
-    0x25e3e80: push   rbx
-    0x25e3e81: mov    rbx,rdi
-    0x25e3e84: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25e3e89: mov    rax,QWORD PTR [rip+0x153d0a0]        # 3b20f30 <vtable for GameEffects::Effects::AdjustAllDistrictsPurchaseCost+0xc9078>
-    0x25e3e90: add    rax,0x10
-    0x25e3e94: mov    QWORD PTR [rbx],rax
-    0x25e3e97: pop    rbx
-    0x25e3e98: ret
-    */
-    ::xp2::unimplemented(0x25e3e80);
-}
 
 // Linux XP2 RVA 0x23cd490
 const char* AdjustAllUnitsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_ALL_UNITS_PURCHASE_COST"; }
@@ -324,44 +315,11 @@ const char* AdjustAllUnitsPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_AL
 // Linux XP2 RVA 0x23cd4a0
 void AdjustAllUnitsPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e4ec0
-void AdjustAllUnitsPurchaseCost::Construct() {
-    /* XP2 assembly
-    0x25e4ec0: push   rbx
-    0x25e4ec1: mov    rbx,rdi
-    0x25e4ec4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25e4ec9: mov    rax,QWORD PTR [rip+0x1527908]        # 3b0c7d8 <vtable for GameEffects::Effects::AdjustAllUnitsPurchaseCost+0xb4740>
-    0x25e4ed0: add    rax,0x10
-    0x25e4ed4: mov    QWORD PTR [rbx],rax
-    0x25e4ed7: xorps  xmm0,xmm0
-    0x25e4eda: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x25e4ede: mov    QWORD PTR [rbx+0x20],0x0
-    0x25e4ee6: pop    rbx
-    0x25e4ee7: ret
-    */
-    ::xp2::unimplemented(0x25e4ec0);
-}
-
 // Linux XP2 RVA 0x2345400
 const char* AdjustBuildingPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_BUILDING_PURCHASE_COST"; }
 
 // Linux XP2 RVA 0x2345410
 void AdjustBuildingPurchaseCost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246ec20
-void AdjustBuildingPurchaseCost::Construct() {
-    /* XP2 assembly
-    0x246ec20: push   rbx
-    0x246ec21: mov    rbx,rdi
-    0x246ec24: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x246ec29: mov    rax,QWORD PTR [rip+0x169ff60]        # 3b0eb90 <vtable for GameEffects::Effects::AdjustBuildingPurchaseCost+0xd4738>
-    0x246ec30: add    rax,0x10
-    0x246ec34: mov    QWORD PTR [rbx],rax
-    0x246ec37: pop    rbx
-    0x246ec38: ret
-    */
-    ::xp2::unimplemented(0x246ec20);
-}
 
 // Linux XP2 RVA 0x23a2d50
 const char* AdjustCityGoldFromCitizens::GetTypeName() { return "EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"; }
@@ -381,21 +339,6 @@ const char* AdjustPlotPurchaseCostTerrain::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d5fe0
 void AdjustPlotPurchaseCostTerrain::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2608ca0
-void AdjustPlotPurchaseCostTerrain::Construct() {
-    /* XP2 assembly
-    0x2608ca0: push   rbx
-    0x2608ca1: mov    rbx,rdi
-    0x2608ca4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2608ca9: mov    rax,QWORD PTR [rip+0x1507f28]        # 3b10bd8 <vtable for GameEffects::Effects::AdjustPlotPurchaseCostTerrain+0xb4910>
-    0x2608cb0: add    rax,0x10
-    0x2608cb4: mov    QWORD PTR [rbx],rax
-    0x2608cb7: pop    rbx
-    0x2608cb8: ret
-    */
-    ::xp2::unimplemented(0x2608ca0);
-}
-
 // Linux XP2 RVA 0x235aae0
 const char* AdjustUnitPurchaseCost::GetTypeName() { return "EFFECT_ADJUST_UNIT_PURCHASE_COST"; }
 
@@ -407,21 +350,6 @@ const char* EnableBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_B
 
 // Linux XP2 RVA 0x2369500
 void EnableBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e0430
-void EnableBuildingFaithPurchase::Construct() {
-    /* XP2 assembly
-    0x24e0430: push   rbx
-    0x24e0431: mov    rbx,rdi
-    0x24e0434: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24e0439: mov    rax,QWORD PTR [rip+0x1630588]        # 3b109c8 <vtable for GameEffects::Effects::EnableBuildingFaithPurchase+0xc91e8>
-    0x24e0440: add    rax,0x10
-    0x24e0444: mov    QWORD PTR [rbx],rax
-    0x24e0447: pop    rbx
-    0x24e0448: ret
-    */
-    ::xp2::unimplemented(0x24e0430);
-}
 
 // Linux XP2 RVA 0x23695d0
 const char* EnableSpecificBuildingFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_SPECIFIC_BUILDING_FAITH_PURCHASE"; }
@@ -449,23 +377,5 @@ const char* EnableUnitFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_UNIT_
 
 // Linux XP2 RVA 0x23696c0
 void EnableUnitFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e0ef0
-void EnableUnitFaithPurchase::Construct() {
-    /* XP2 assembly
-    0x24e0ef0: push   rbx
-    0x24e0ef1: mov    rbx,rdi
-    0x24e0ef4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24e0ef9: mov    rax,QWORD PTR [rip+0x16263d0]        # 3b072d0 <vtable for GameEffects::Effects::EnableUnitFaithPurchase+0xbf9a8>
-    0x24e0f00: add    rax,0x10
-    0x24e0f04: mov    QWORD PTR [rbx],rax
-    0x24e0f07: xorps  xmm0,xmm0
-    0x24e0f0a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x24e0f0e: mov    QWORD PTR [rbx+0x18],0x0
-    0x24e0f16: pop    rbx
-    0x24e0f17: ret
-    */
-    ::xp2::unimplemented(0x24e0ef0);
-}
 
 } // namespace GameEffects::Effects

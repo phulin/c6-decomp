@@ -1,38 +1,38 @@
 rva	implementation	test	status	limits
 0x2002b20	Simulation::Relics::Buildings::GetGreatWorkBuildings	tests/GameCore/City/Transfer.cpp building_components	implemented	Borrowed slot rows.
-0x2345420	GameEffects::Effects::AdjustBuildingPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23454f0	GameEffects::Effects::AdjustBuildingPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Bind the owner building manager.
-0x2345550	GameEffects::Effects::AdjustBuildingPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Bind the owner building manager.
+0x2345420	GameEffects::Effects::AdjustBuildingPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	BuildingType name and signed Q8 Amount. Missing name resolves to -1.
+0x23454f0	GameEffects::Effects::AdjustBuildingPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Current context stream supplies the owner and its building replacements. Skip unowned cities or unavailable buildings.
+0x2345550	GameEffects::Effects::AdjustBuildingPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Current context stream supplies the owner and its building replacements. Skip unowned cities or unavailable buildings.
 0x2352e10	GameEffects::Effects::AdjustPlotPurchaseCost::Initialize	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x2352e90	GameEffects::Effects::AdjustPlotPurchaseCost::Apply	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
 0x2352eb0	GameEffects::Effects::AdjustPlotPurchaseCost::Remove	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
 0x235ab00	GameEffects::Effects::AdjustUnitPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Current UnitType collection and signed Q8 Amount list use independent 32-entry buffers.
 0x235ac60	GameEffects::Effects::AdjustUnitPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Empty amounts fail before owner lookup. Current context stream supplies the player roster. Missing amounts reuse the first value.
 0x235ad50	GameEffects::Effects::AdjustUnitPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	Re-resolves the current owner roster and negates the selected amount before each gold edit.
-0x2369510	GameEffects::Effects::EnableBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Decoded tag or definition index.
-0x2369590	GameEffects::Effects::EnableBuildingFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
-0x23695b0	GameEffects::Effects::EnableBuildingFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
+0x2369510	GameEffects::Effects::EnableBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	DistrictType name in the active catalog, fallback -1.
+0x2369590	GameEffects::Effects::EnableBuildingFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Change signed grants for resolved prerequisite districts.
+0x23695b0	GameEffects::Effects::EnableBuildingFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Change signed grants for resolved prerequisite districts.
 0x23695f0	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Decoded tag or definition index.
 0x2369670	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
 0x2369690	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
-0x23696d0	GameEffects::Effects::EnableUnitFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Decoded tag or definition index.
-0x23697c0	GameEffects::Effects::EnableUnitFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Supply tag and hero data.
-0x23697f0	GameEffects::Effects::EnableUnitFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Supply tag and hero data.
-0x23a17e0	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23a1860	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Initialized dense collection indices.
-0x23a18e0	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Initialized dense collection indices.
+0x23696d0	GameEffects::Effects::EnableUnitFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Tag string, null fallback resolves to an empty string.
+0x23697c0	GameEffects::Effects::EnableUnitFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolve tag membership and hero mode at each call.
+0x23697f0	GameEffects::Effects::EnableUnitFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolve tag membership and hero mode at each call.
+0x23a17e0	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Signed Q8 Amount, default zero.
+0x23a1860	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Edit city gold once per building definition with a non-sentinel collection index.
+0x23a18e0	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Edit city gold once per building definition with a non-sentinel collection index.
 0x23a2d70	GameEffects::Effects::AdjustCityGoldFromCitizens::Initialize	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a2df0	GameEffects::Effects::AdjustCityGoldFromCitizens::Apply	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	-
 0x23a2e10	GameEffects::Effects::AdjustCityGoldFromCitizens::Remove	tests/GameEffects/Effects/Purchase.cpp citizen_yield	implemented	-
-0x23cd150	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23cd1d0	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Initialized dense collection indices.
-0x23cd250	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Initialized dense collection indices.
-0x23cd4b0	GameEffects::Effects::AdjustAllUnitsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp units	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23cd620	GameEffects::Effects::AdjustAllUnitsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp units	implemented	Resolved formation class and nullable domain name.
-0x23cd7e0	GameEffects::Effects::AdjustAllUnitsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp units	implemented	Resolved formation class and nullable domain name.
-0x23d5ff0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::Initialize	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	Decoded arguments. Numeric inputs use signed Q8.
-0x23d60b0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::Apply	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
-0x23d60d0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::Remove	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	-
+0x23cd150	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Signed Q8 Amount, default zero.
+0x23cd1d0	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Edit city gold once per district definition with a non-sentinel collection index.
+0x23cd250	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	Edit city gold once per district definition with a non-sentinel collection index.
+0x23cd4b0	GameEffects::Effects::AdjustAllUnitsPurchaseCost::Initialize	tests/GameEffects/Effects/Purchase.cpp units	implemented	Signed Q8 Amount, UnitDomain (empty default), IncludeCivilian (false default).
+0x23cd620	GameEffects::Effects::AdjustAllUnitsPurchaseCost::Apply	tests/GameEffects/Effects/Purchase.cpp units	implemented	Use collection indices, domain strings and formation hashes. Skip -1 indices. Unit::GetDomain represents missing names as empty strings.
+0x23cd7e0	GameEffects::Effects::AdjustAllUnitsPurchaseCost::Remove	tests/GameEffects/Effects/Purchase.cpp units	implemented	Use collection indices, domain strings and formation hashes. Skip -1 indices. Unit::GetDomain represents missing names as empty strings.
+0x23d5ff0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::Initialize	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	Signed Q8 Amount and TerrainType name, fallback -1.
+0x23d60b0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::Apply	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	Requires a resolved terrain index and initialized gold table.
+0x23d60d0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::Remove	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	Requires a resolved terrain index and initialized gold table.
 0x241fea0	GameCore::City::Instance::EditGold	tests/GameEffects/Effects/Purchase.cpp gold_lifetime, tests/GameCore/City/Transfer.cpp transfer_gold	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x241feb0	GameCore::City::Gold::ChangeBuildingCostModifier	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	-
 0x2423020	GameCore::City::Gold::ChangeUnitCostModifier	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	-
@@ -54,9 +54,9 @@ rva	implementation	test	status	limits
 0x2887a00	GameCore::City::Gold::~Gold	tests/GameEffects/Effects/Purchase.cpp gold_lifetime	implemented	Reverse vector release. Parent is borrowed.
 0x2887a50	GameCore::City::Gold::Initialize	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	Supplied unit, building, district and terrain definition counts.
 0x2887bb0	GameCore::City::Gold::DoFoundCity	tests/GameEffects/Effects/Purchase.cpp gold_founding	implemented	Empty return. No call in the XP2 placement sequence.
-0x2888100	GameCore::City::Gold::SetUnitFaithPurchaseByTag	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Supply the unit collection, tag repository, hero classes and mode flag.
+0x2888100	GameCore::City::Gold::SetUnitFaithPurchaseByTag	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Current context supplies unit definitions and tags. Read hero state through the game grants roster. No bound hero manager means inactive mode.
 0x28881d0	GameCore::City::Gold::SetBuildingFaithPurchaseEnabled	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolved building index.
-0x2888220	GameCore::City::Gold::SetBuildingFaithPurchaseByDistrict	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolved prerequisite references.
+0x2888220	GameCore::City::Gold::SetBuildingFaithPurchaseByDistrict	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Compare each non-null prerequisite district reference by collection index and update the building collection index.
 0x2888410	GameCore::City::Gold::IsUnitFaithPurchaseEnabled	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolved unit index.
 0x2888460	GameCore::City::Gold::IsBuildingFaithPurchaseEnabled	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Resolved building index.
 0x2889700	GameCore::City::Gold::GetCity	tests/GameEffects/Effects/Purchase.cpp gold_state	implemented	Requires an initialized parent.
@@ -69,3 +69,10 @@ rva	implementation	test	status	limits
 0x2869290	GameCore::City::Buildings::EditCity	tests/GameCore/City/Transfer.cpp building_components	implemented	Requires an initialized parent.
 0x2864660	GameCore::City::Buildings::GetNumBuildings	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords	implemented	Supplied definitions in collection index order.
 0x24c6a70	GameEffects::Effects::AdjustUnitPurchaseCost::AdjustUnitPurchaseCost	tests/GameEffects/Effects/Purchase.cpp unit_purchase_cost	implemented	DWARF size 56. CityEffect at +0. Unit and amount vectors at +8 and +32. Host allocation. Reverse cleanup checked by tools/effect_lifetimes.py.
+0x246ec20	GameEffects::Effects::AdjustBuildingPurchaseCost::AdjustBuildingPurchaseCost	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	CityEffect base. Scalars set by Initialize.
+0x25e4ec0	GameEffects::Effects::AdjustAllUnitsPurchaseCost::AdjustAllUnitsPurchaseCost	tests/GameEffects/Effects/Purchase.cpp units	implemented	CityEffect base. Owned string uses the host standard library (XP2 libc++ string size 24).
+0x2574170	GameEffects::Effects::AdjustAllBuildingsPurchaseCost::AdjustAllBuildingsPurchaseCost	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	CityEffect base. Scalars set by Initialize.
+0x25e3e80	GameEffects::Effects::AdjustAllDistrictsPurchaseCost::AdjustAllDistrictsPurchaseCost	tests/GameEffects/Effects/Purchase.cpp buildings	implemented	CityEffect base. Scalars set by Initialize.
+0x2608ca0	GameEffects::Effects::AdjustPlotPurchaseCostTerrain::AdjustPlotPurchaseCostTerrain	tests/GameCore/City/Gold.cpp CheckLivePrices	implemented	CityEffect base. Scalars set by Initialize.
+0x24e0430	GameEffects::Effects::EnableBuildingFaithPurchase::EnableBuildingFaithPurchase	tests/GameEffects/Effects/Purchase.cpp faith	implemented	CityEffect base. Scalars set by Initialize.
+0x24e0ef0	GameEffects::Effects::EnableUnitFaithPurchase::EnableUnitFaithPurchase	tests/GameEffects/Effects/Purchase.cpp faith	implemented	CityEffect base. Owned string uses the host standard library (XP2 libc++ string size 24).

@@ -67,6 +67,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustAllDistrictProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBorderExpansion>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingHousing>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustBuildingPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingSpreadCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitiesFreshWaterBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(registry, game);
@@ -162,6 +163,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustUnitPerLuxuryAttackModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitPostCombatHeal>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitProperty>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustUnitPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitStrengthReductionForDamageModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitUpgradeGoodyHut>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustWaterHousing>(registry, game);
@@ -183,6 +185,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacySimpleEffect>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyThirdPartyEffects>(registry, game);
     }
+    RegisterEffect<GameEffects::Effects::EnableBuildingFaithPurchase>(registry, game);
+    RegisterEffect<GameEffects::Effects::EnableUnitFaithPurchase>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantAbility>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantCityYieldUnitCreated>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantFreeUnitByClass>(registry, game);
@@ -198,6 +202,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::RestoreUnitMovement>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatCapitalAsHolyCity>(registry, game);
     RegisterEffect<GameEffects::Effects::UnitTeleport>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllBuildingsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllUnitProductionModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAirDefenseBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAllowedImprovement>(registry, game);
@@ -267,8 +272,10 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentLevyCombatBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllDistrictsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksTourismModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksYieldsModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustAllUnitsPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulate>(registry, game);
@@ -302,6 +309,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerSkipFreeCityStepModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCostTerrain>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNationalPark>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNaturalWonder>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandTourismBombValueTargetPeace>(registry, game);
