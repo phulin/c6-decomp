@@ -5,12 +5,11 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Collections/Combat.hpp"
-#include "GameEffects/Effects/Combat.hpp"
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Requirements/Combat.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include <algorithm>
 #include <cmath>
 #include <map>
@@ -122,35 +121,36 @@ struct ScratchAbilities {
         const auto* proposal = dynamic_cast<const GameEffects::Objects::ProposedCombat*>(object.get());
         return proposal ? proposal->GetCombat() : nullptr;
     }};
-    GameEffects::RequirementSystem requirements;
-    GameEffects::ModifierSystem system;
-    GameEffects::CombatProposals proposals{&system};
     Modifiers::Events::Objects objects;
+    GameEffects::Instance effects{objects.pool};
+    GameEffects::RequirementSystem& requirements = effects.GetRequirementSystem();
+    GameEffects::ModifierSystem& system = effects.GetModifierSystem();
+    GameEffects::CombatProposals& proposals = effects.GetCombatProposals();
     Modifiers::Events::GameplayEvents events{objects, system};
     Modifiers::Collections::Roster players;
     Congress::EmergencyStore emergencies;
     GameCore::Game::DiplomaticRelations diplomacy{0};
     Modifiers::Collections::DiplomaticRoster groups{players, emergencies, diplomacy};
     Modifiers::Collections::CombatRoster roster{groups, proposals};
-    Combat::ProposalBindings bindings;
 
     bool bindSet(const GameEffects::RequirementSystem& catalog, const std::string& name) {
-        if (name.empty() || requirements.GetRequirementSetDefinition(name)) return true;
+        if (name.empty()) return true;
         const auto set = catalog.GetRequirementSetDefinition(name);
         if (!set || !requirements.GetRequirementSetFactoryByType(set->GetTypeId())) return false;
         for (const auto& id : set->GetRequirements()) {
             const auto leaf = catalog.GetRequirementDefinition(id);
-            if (!leaf || !requirements.GetRequirementFactoryByType(leaf->GetTypeId())) return false;
+            if (!leaf || (!requirements.library.GetRequirementFactoryByType(leaf->GetTypeId()) &&
+                          !requirements.GetRequirementFactoryByType(leaf->GetTypeId()))) return false;
             if (!requirements.GetRequirementDefinition(id)) requirements.AddRequirementDefinition(leaf);
         }
         requirements.AddRequirementSetDefinition(set);
         return true;
     }
 
-    ScratchAbilities(init::Initializer& game, GameCore::City::Placement& cities,
+    ScratchAbilities(GameCore::City::Placement& cities,
                      GameCore::Map::Improvement::Yields& tiles, GameCore::Map::Player::Visibility::Manager& vision,
                      const GameCore::Tag::Repository& tags, const GameEffects::Instance& catalog)
-        : builder{cities, tiles}, harvest{builder, vision}, objects{cities, tiles, {}}, bindings{game} {
+        : builder{cities, tiles}, harvest{builder, vision}, objects{cities, tiles, {}} {
         using GameCore::Utilities::MakeHash;
         plots.tags = &tags;
         plots.player = [](const Requirements::Object& object) {
@@ -165,23 +165,15 @@ struct ScratchAbilities {
             const auto* proposal = conditions.proposal(object);
             return proposal ? proposal->plot : nullptr;
         };
-        units.proposal = conditions.proposal;
-        units.arguments = [](const Requirements::Parameters& p) {
-            GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
-            Requirements::UnitArguments result;
-            result.tag = args.GetStringValue("Tag", "");
-            result.promotion_class = args.GetStringValue("UnitPromotionClass", "");
-            return result;
-        };
-        conditions.arguments = [](const Requirements::Parameters& p) {
-            GameEffects::ArgumentProcessor args(p.definition->GetArguments(), {});
-            Requirements::CombatArguments result;
-            result.combat_type = args.GetStringValue("CombatType", "");
-            return result;
-        };
-        for (auto name : {"REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES", "REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES",
-                          "REQUIREMENT_COMBAT_TYPE_MATCHES", "REQUIREMENT_OPPONENT_IS_DISTRICT"})
-            conditions.Register(requirements, MakeHash(name), name);
+        // Native requirement factories obtain the scratch actor definitions
+        // from their own GameEffects instance and parse the stock arguments.
+        requirements.combat = &conditions;
+        requirements.units = &units;
+        // Instance may have loaded database defaults. Bind the live catalog's
+        // resolved definitions even when it has replaced one of those rows.
+        requirements.ClearAllRequirementDefinitions();
+        requirements.ClearAllRequirementSetDefinitions();
+        system.ClearAllModifierDefinitions();
         Combat::CombatQueries queries{conditions.proposal, plots.player};
         queries.Register(requirements, MakeHash("REQUIREMENT_PLAYER_IS_ATTACKING"), "REQUIREMENT_PLAYER_IS_ATTACKING");
         // Even an unplaced unit needs the negative territory tests. These
@@ -197,25 +189,20 @@ struct ScratchAbilities {
         };
 
         proposals.objects = &objects;
-        bindings.unit = [](const Modifiers::Object& object) {
+        roster.unit = [](const Modifiers::Object& object) {
             const auto* owner = object->QueryInterface<GameEffects::IUnitInterface>();
-            return owner ? owner->GetUnit() : nullptr;
-        };
-        bindings.player = [](const Modifiers::Object& object) {
-            const auto* owner = object->QueryInterface<GameEffects::IPlayerInterface>();
-            return owner ? owner->GetPlayer() : nullptr;
-        };
-        roster.unit = [this](const Modifiers::Object& object) {
-            const auto* unit = bindings.unit(object);
+            const auto* unit = owner ? owner->GetUnit() : nullptr;
             return unit ? &unit->health : nullptr;
         };
-        const auto collection = roster.Factory(MakeHash("COLLECTION_UNIT_COMBAT"), "COLLECTION_UNIT_COMBAT");
-        const auto effect = bindings.Factory(MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"),
-                                             "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER");
+        const auto collection = MakeHash("COLLECTION_UNIT_COMBAT");
         const auto strength = MakeHash("MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH");
-        system.GetLibrary().factories[strength] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
-            requirements.Resolver(), std::make_shared<Modifiers::CollectionFactory>(collection.value()),
-            std::make_shared<Modifiers::EffectFactory>(effect.value()));
+        Modifiers::ModifierRegistry registry;
+        registry.resolve = requirements.Resolver();
+        registry.rows.push_back({collection, MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), strength});
+        registry.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(
+            roster.Factory(collection, "COLLECTION_UNIT_COMBAT").value()));
+        Modifiers::RegisterEffects(registry, effects);
+        system.Initialize(registry);
         for (const auto& ability : GameCore::Definitions::GetUnitAbilityDefinitions()) {
             if (!ability || ability->IsInactive()) continue;
             auto& rule = objects.rules[{Modifiers::Events::Source::ability, ability->GetCollectionIndex()}];
@@ -284,7 +271,7 @@ struct ScratchCombat {
         for (const auto& row : GameCore::Definitions::GetUnitDefinitions())
             if (row) grants.unit_tags[row->GetCollectionIndex()] = tags->GetTypeTags(row->GetTypeHash());
         if (!active.effects) return;
-        abilities = std::make_unique<ScratchAbilities>(game, cities, tiles, vision, *tags, *active.effects);
+        abilities = std::make_unique<ScratchAbilities>(cities, tiles, vision, *tags, *active.effects);
         combat.proposals = &abilities->proposals;
         grants.ability_signal = [this](GameCore::Unit::Instance& unit, Id type, bool earned) {
             if (earned) abilities->events.OnUnitAbilityEarned_AttachGameEffects(&unit, type);

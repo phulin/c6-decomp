@@ -261,6 +261,20 @@ void InitialAbilities(Definitions& defs, GameCore::Game::Instance& game) {
     warrior.SetBombard(38); // Offset the 17 point land penalty.
     matrix.Execute(0);
     check(score() == ranged);
+    auto attackType = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "RANGED_ATTACK", MakeHash("REQUIREMENT_COMBAT_TYPE_MATCHES"));
+    attackType->arguments.emplace_back("CombatType", "COMBAT_RANGED");
+    effects.GetRequirementSystem().AddRequirementDefinition(attackType);
+    bonus->subject_set = "RANGED_VS_ANTI_CAVALRY";
+    effects.GetRequirementSystem().AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{opponent->id, attackType->id}, bonus->subject_set, MakeHash("REQUIREMENTSET_TEST_ALL")));
+    matrix.Execute(0);
+    check(score() < ranged);
+    warrior.SetBombard(0);
+    warrior.SetRangedCombat(21);
+    matrix.Execute(0);
+    check(score() == ranged && !effects.GetRequirementSystem().combat && !effects.GetRequirementSystem().units &&
+          effects.GetCombatProposals().GetCollection().empty());
     abilities.m_Definitions[0]->SetIsInactive(true);
     matrix.Execute(0);
     check(score() < ranged && game.gameplay.GetCallCount() == calls &&
@@ -268,7 +282,7 @@ void InitialAbilities(Definitions& defs, GameCore::Game::Instance& game) {
     // Reuse the tag-based initial ability grant for an any-of cavalry
     // requirement. A match in the second member must still apply.
     abilities.m_Definitions[0]->SetIsInactive(false);
-    warrior.SetBombard(0);
+    warrior.SetRangedCombat(0);
     const Tags::TypeRow tagged[]{types[0], {spear.GetTypeName(), spear.GetTypeHash(), "KIND_UNIT"}, types[1]};
     const Tags::TagRow classes[]{{"CLASS_HEAVY_CAVALRY", "ABILITY_CLASS"}, {"CLASS_LIGHT_CAVALRY", "ABILITY_CLASS"},
                                  {"CLASS_MELEE", "ABILITY_CLASS"}};
