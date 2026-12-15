@@ -16,6 +16,7 @@
 #include "GameCore/Utilities/Queue.hpp"
 #include "GameCore/Player/Techs.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
@@ -758,6 +759,8 @@ void Techs::SetTech(const GameCore::Game::Techs& game, Simulation::Research::Tec
     };
     if (parent_ && parent_->player_signals) EditPlayer().GetSignals().tech_added.Emit(id);
     emit(player_acquired);
+    if (parent_ && parent_->player_signals && AI::GlobalAi::IsInstanced())
+        EditPlayer().GetSignals().unit_event.Emit(AI::GlobalAi::Get().indices.AI_EVENT_GAIN_TECH, nullptr);
     emit(ai_gain_tech);
     if (parent_) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());
     emit(unit_costs);

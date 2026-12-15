@@ -7,6 +7,8 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
@@ -162,7 +164,17 @@ Id Capture::TryCaptureUnit(Unit* victim, Unit* attacker, PlotCoord location,
     AssignReligion(*next, *victim);
     grants.players.at(next->owner).movement.FinishUnitMoves(next->id, grants.reports);
     next->processed_turn = true;
+    // 0x28ca649..0x28ca6b4 constructs the ordered unit list before
+    // OnUnitInitialized. A controlled barbarian still escorts the captive.
+    GameCore::AI::GameModifierAnalysis analysis;
+    analysis.UnitList.push_back(next->GetID());
+    if (attacker->GetAiController() == UINT32_MAX || attacker->IsBarbarian(grants.game))
+        analysis.UnitList.push_back(attacker->GetID());
+    auto* player = grants.game.GetPlayer(next->GetOwner());
+    grants.game.GetSignals().unit_initialized.Emit(next, nullptr);
     if (captured) captured(*next);
+    if (player && player->player_signals && GameCore::AI::GlobalAi::IsInstanced())
+        player->GetSignals().unit_event.Emit(GameCore::AI::GlobalAi::Get().indices.AI_EVENT_UNIT_CAPTURED, &analysis);
     if (notify) notify(*victim, *next);
     return 1;
 }

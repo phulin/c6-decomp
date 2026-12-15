@@ -7,6 +7,11 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "UnitOwnerFixture.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/AiEvent.hpp"
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/AI/Functions.hpp"
 
 #include <iostream>
 #include <iterator>
@@ -397,6 +402,15 @@ void civilian_capture() {
     f.modifiers().advanced = 1;
     f.world.advanced_cost = 2;
     Unit* next = nullptr;
+    auto& player = f.game.players[0];
+    if (!player.player_signals) player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    bool dispatched = false;
+    f.actor->SetAiController(123);
+    auto acquired = player.GetSignals().unit_event.SubscribeHandle([&](GameCore::AI::AiEvent event, const auto* analysis) {
+        check(event == GameCore::AI::AiEvent{2} && next && analysis &&
+              analysis->UnitList == std::vector<unsigned>{next->GetID()}, "controlled nonbarbarian stays with its prior order");
+        dispatched = true;
+    });
     f.capture.captured = [&](Unit& replacement) {
         check(victim.operations.IsDelayedDeath() && !victim.operations.location.IsValid() &&
               replacement.owner == 0 && replacement.processed_turn && f.moving(replacement).remaining_q8 == 0,
@@ -404,7 +418,7 @@ void civilian_capture() {
         next = &replacement;
     };
     f.capture.notify = [&](const Unit& old, const Unit& replacement) {
-        check(&old == &victim && next == &replacement, "capture report order");
+        check(&old == &victim && next == &replacement && dispatched, "capture report follows player AI dispatch");
         f.trace += "notice ";
     };
     f.world.on_capture = [&](Unit& actor, Unit& old) {
@@ -498,6 +512,9 @@ void capture_branches(const GameCore::AI::MayhemTracker& tracker) {
     check(tracker.GetMayhem() == 0.0f, "retreat and failed conversions do not count as captures");
     Fixture invalid;
     auto& lost = invalid.add();
+    auto noInitialization = invalid.game.GetSignals().unit_initialized.SubscribeHandle([](auto*, auto*) {
+        throw std::runtime_error("invalid placement emitted unit initialization");
+    });
     invalid.capture.become[civilian] = ship;
     check(invalid.capture.TryCaptureUnit(&lost, invalid.actor, at) == 1 &&
           lost.operations.IsDelayedDeath() && invalid.grants.State(0).units.rbegin()->second.operations.IsDelayedDeath(),
@@ -533,9 +550,19 @@ void combat_capture(const GameCore::AI::MayhemTracker& tracker) {
     check(tracker.GetMayhem() == 0.0f, "combat refusal and failed roll leave mayhem untouched");
     f.gameplay.Initialize(0);
     f.modifiers().capture_combat = false;
+    auto& player = f.game.players[0];
+    if (!player.player_signals) player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    std::vector<unsigned> captured;
+    f.actor->SetAiController(UINT32_MAX);
+    auto acquired = player.GetSignals().unit_event.SubscribeHandle([&](GameCore::AI::AiEvent event, const auto* analysis) {
+        check(event == GameCore::AI::AiEvent{2} && analysis, "combat capture dispatches the stock event");
+        captured = analysis->UnitList;
+    });
     check(rules.TryCaptureUnit(&enemy, f.actor, f.site.location, -1, true) == 1 &&
           enemy.health.damage == 75 && f.gameplay.calls == 1 && f.gameplay.seed == 12345 &&
-          f.grants.State(0).units.rbegin()->second.health.damage == 75, "zero roll succeeds on equality");
+          f.grants.State(0).units.rbegin()->second.health.damage == 75 &&
+          captured == std::vector<unsigned>{f.grants.State(0).units.rbegin()->second.GetID(), f.actor->GetID()},
+          "zero roll succeeds on equality and the free attacker follows the converted unit");
 
     Fixture g;
     g.grants.types[ship].domain = g.moving(*g.actor).domain = 2;
@@ -554,17 +581,31 @@ void combat_capture(const GameCore::AI::MayhemTracker& tracker) {
 void capture_mayhem() {
     using GameCore::Context::Globals;
     GameCore::AI::GlobalAi ai;
+    auto* priorContext = Globals::GetContext();
+    auto context = std::make_unique<Test::DefinitionContext>();
+    context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& events = const_cast<GameCore::Definition::AiEventCollection&>(
+        context->context.m_pkDefinitions->GetAiEventDefinitions());
+    for (const char* name : {"AI_EVENT_GAIN_TECH", "AI_EVENT_GAIN_CIVIC", "AI_EVENT_UNIT_CAPTURED"}) {
+        auto row = std::make_unique<GameCore::Definition::AiEvent>();
+        row->SetCollectionIndex(events.GetCount());
+        row->SetEventType(name);
+        events.push_back(std::move(row));
+    }
     GameCore::Game::Instance game;
     game.global_ai = &ai;
     struct Restore {
         GameCore::Game::Instance* game;
         const GameCore::Game::GlobalParameters* parameters;
+        GameCore::Context::Instance* context;
         ~Restore() {
+            Globals::ms_pkCurrentContext = context;
             Globals::ms_pkParameters = parameters;
             Globals::ms_pkCurrentGame = game;
         }
     } restore{std::exchange(Globals::ms_pkCurrentGame, &game),
-              std::exchange(Globals::ms_pkParameters, &game.parameters)};
+              std::exchange(Globals::ms_pkParameters, &game.parameters), priorContext};
+    GameCore::AI::InitializeIndices();
 
     auto& fields = ai.m_syncArchive.variables;
     check(fields.size() >= 2 && fields.back().name == "m_controlFactory", "global archive fields");
@@ -579,6 +620,22 @@ void capture_mayhem() {
         auto& victim = f.add();
         auto& raider = *f.grants.InitUnit(owner_tests::barbarians, ship, center);
         raider.barbarian_tribe = 5;
+        raider.SetAiController(77);
+        auto& player = f.game.players[raider.owner];
+        if (!player.player_signals) player.player_signals = std::make_unique<GameCore::Player::Signals>();
+        Unit* initialized = nullptr;
+        auto onInit = f.game.GetSignals().unit_initialized.SubscribeHandle([&](Unit* unit, const auto* city) {
+            check(unit->processed_turn && !city && f.moving(*unit).remaining_q8 == 0, "initialized after move exhaustion");
+            initialized = unit;
+            raider.SetAiController(78);
+        });
+        bool assigned = false;
+        auto onCapture = player.GetSignals().unit_event.SubscribeHandle([&](GameCore::AI::AiEvent event, const auto* analysis) {
+            check(initialized && event == GameCore::AI::AiEvent{2} && analysis &&
+                  analysis->UnitList == std::vector<unsigned>{initialized->GetID(), raider.GetID()},
+                  "a controlled barbarian escorts its captive after initialization");
+            assigned = true;
+        });
         field.dirty = false;
         bool observed = false;
         f.game.GetSignals().unit_destroyed.Subscribe([&](const Unit* dead) {
@@ -586,7 +643,7 @@ void capture_mayhem() {
                   "barbarian capture updates mayhem before delayed death");
             observed = true;
         });
-        check(f.capture.TryCaptureUnit(&victim, &raider, f.site.location) == 1 && observed &&
+        check(f.capture.TryCaptureUnit(&victim, &raider, f.site.location) == 1 && observed && assigned &&
               f.grants.State(raider.owner).units.rbegin()->second.GetBarbarianTribeIndex() == 5,
               "the replacement belongs to the capturing tribe");
         tracker.LogCapture(&raider, &victim);

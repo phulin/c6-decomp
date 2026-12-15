@@ -2128,6 +2128,42 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         check(civicTree && civicTree->m_ownerName == "AI_EVENT_GAIN_CIVIC" && civicTree->GetTrigger().UnitList.empty(),
               "the civic trigger creates a separate temporary upgrade tree without a payload");
 
+        // The XP2 indices use the mixed-case AI_EVENT_GAIN_civic. Only
+        // the tech event resolves against the uppercase stock catalog.
+        auto research = tech_graph();
+        auto civics = civic_graph();
+        GameCore::Player::Techs learned{&game.players[2]};
+        learned.Initialize(research, game.players[2]);
+        GameCore::Player::Culture adopted{civics, &game.players[2]};
+        std::vector<int> acquisitions;
+        auto onTech = signals.tech_added.SubscribeHandle([&](int id) { acquisitions.push_back(id); });
+        auto onCivic = signals.civic_completed.SubscribeHandle([&](int id) { acquisitions.push_back(id); });
+        auto onEvent = signals.unit_event.SubscribeHandle([&](GameCore::AI::AiEvent id, const auto* trigger) {
+            check(!trigger, "acquisition events do not supply a modifier analysis");
+            acquisitions.push_back(100 + int(id));
+        });
+        Research::ResearchEffects learnedEffects;
+        learnedEffects.dispatch = [&](Research::ResearchStep step, int) {
+            if (step == Research::ResearchStep::unit_costs) acquisitions.push_back(200);
+        };
+        Civics::CivicEffects adoptedEffects;
+        adoptedEffects.dispatch = [&](Civics::CivicStep step, int) {
+            if (step == Civics::CivicStep::unit_costs) acquisitions.push_back(300);
+        };
+        adopted.effects = &adoptedEffects;
+        learned.SetTech(research, 1, true, learnedEffects);
+        learned.SetTech(research, 1, false, learnedEffects);
+        adopted.SetCivic(civics, 2, true);
+        adopted.SetCivic(civics, 2, false);
+        auto* gained = trees[2].FindById(0x30002);
+        check(acquisitions == std::vector<int>{1, 100 + int(tech), 200, 2, 99, 300} &&
+              gained && gained->GetTreeName() == "Upgrade Units" && gained->m_ownerName == "AI_EVENT_GAIN_TECH" &&
+              gained->GetTrigger().UnitList.empty() && control.controllers.size() == 3,
+              "player completion precedes the AI event and costs, removals and unresolved civics add no tree");
+        onTech.Unsubscribe();
+        onCivic.Unsubscribe();
+        onEvent.Unsubscribe();
+
         auto& barbSignals = game.players[0].GetSignals();
         barbSignals.unit_event.Emit(tech, nullptr);
         check(controls[0].controllers.empty(), "the barbarian leader does not inherit minor upgrades");

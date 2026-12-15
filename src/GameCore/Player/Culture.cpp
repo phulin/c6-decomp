@@ -18,6 +18,7 @@
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Techs/Costs.hpp"
 #include "GameCore/Boost/Manager.hpp"
 #include "GameCore/Map/Resource/Builder.hpp"
@@ -1019,6 +1020,8 @@ void Culture::SetCivic(const GameCore::Game::Culture& game, Simulation::Civics::
     };
     if (parent && parent->player_signals) EditPlayer().GetSignals().civic_completed.Emit(id);
     emit(player_acquired);
+    if (parent && parent->player_signals && AI::GlobalAi::IsInstanced())
+        EditPlayer().GetSignals().unit_event.Emit(AI::GlobalAi::Get().indices.AI_EVENT_GAIN_CIVIC, nullptr);
     emit(ai_gain_civic);
     if (parent) Simulation::Initialization::RecomputeUnitCosts(EditPlayer());
     emit(unit_costs);
