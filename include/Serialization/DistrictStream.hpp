@@ -12,7 +12,7 @@ struct DistrictStream {
     using Hashes = std::span<const Hash>;
     using Unlock = std::pair<Id, Id>;
     using Storage = std::map<Id, DistrictConstruction::Placed>;
-    DistrictManager& manager;
+    GameCore::Player::Districts& manager;
     DistrictConstruction::World& world;
     CityOperations::Types<ProductionKind::district> districts;
     Hashes yields, person_classes, features;
@@ -20,6 +20,9 @@ struct DistrictStream {
 
     std::ostream& WriteMirror(std::ostream&, const AdjacencyBonusMirror&) const;
     std::istream& ReadMirror(std::istream&, AdjacencyBonusMirror&) const;
+    std::istream& ReadAppeal(std::istream&, DistrictAppeal&) const;
+    static FAutoArchive* LoadArchive(GameCore::Player::Districts&, GameCore::Player::ComponentID, Serialization::IStream&);
+    static void DestroyArchive(GameCore::Player::Districts&, DistrictWork&);
     std::ostream& WriteInstance(std::ostream&, const DistrictConstruction::Placed&) const;
     struct Position { Hash id; PlotCoord location; Id plot; };
     DistrictWork& ReadInstance(std::istream&, Storage&, DistrictWork* occupied = nullptr,

@@ -4,6 +4,8 @@
 #include "Serialization/PropertyStream.hpp"
 
 #include "Serialization/RecycledStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/StringStream.hpp"
 
 #include <algorithm>
 #include <memory>
@@ -90,6 +92,14 @@ In& DistrictStream::ReadMirror(In& in, AdjacencyBonusMirror& row) const {
     row.old_yield = index(yields, take<Hash>(in));
     row.new_yield = index(yields, take<Hash>(in));
     return Read(in, row.count);
+}
+
+// Linux XP2 RVA 0x291cd20
+In& DistrictStream::ReadAppeal(In& in, DistrictAppeal& row) const {
+    take(in);
+    row.yield = index(yields, take<Hash>(in));
+    Read(in, row.minimum);
+    return Read(in, row.amount);
 }
 
 // Appeal changes and the transient deletion flag are absent from this operator.
@@ -253,7 +263,7 @@ void DistrictStream::DestroyContainer(GameCore::Player::Districts& roster) {
 }
 
 namespace {
-void link_roster(DistrictConstruction::World&, DistrictManager&, DistrictManager&, DistrictStream::Storage&);
+void link_roster(DistrictConstruction::World&, GameCore::Player::Districts&, GameCore::Player::Districts&, DistrictStream::Storage&);
 
 void unlink_plot(DistrictConstruction::World& world, const DistrictWork& work) {
     auto& builder = world.terrain.builder;
@@ -268,7 +278,7 @@ void unlink_plot(DistrictConstruction::World& world, const DistrictWork& work) {
 
 // The placement map is shared between players. Only this manager's indexed
 // nodes die with its blocks. Drop local borrowed views without gameplay removal.
-void release_placements(DistrictConstruction::World& world, DistrictManager& manager) {
+void release_placements(DistrictConstruction::World& world, GameCore::Player::Districts& manager) {
     const auto owner = manager.GetPlayer().GetID();
     auto& builder = world.terrain.builder;
     auto& rules = builder.yields;
@@ -484,8 +494,8 @@ Out& DistrictStream::WriteDistricts(Out& out) const {
 namespace {
 // Rebuild the local cached views from the already-loaded city ID lists. The
 // native code can resolve these through its player container on each query.
-void link_roster(DistrictConstruction::World& world, DistrictManager& manager,
-                 DistrictManager& next, DistrictStream::Storage& storage) {
+void link_roster(DistrictConstruction::World& world, GameCore::Player::Districts& manager,
+                 GameCore::Player::Districts& next, DistrictStream::Storage& storage) {
     auto& builder = world.terrain.builder;
     auto& rules = builder.yields;
     const auto owner = manager.GetPlayer().GetID();
@@ -555,6 +565,129 @@ void link_roster(DistrictConstruction::World& world, DistrictManager& manager,
     }
 }
 } // namespace
+
+// Civ6 0x3c45a9a reads the inner archive header before the registered
+// variables. The simulator needs the first two fields to bind a fresh
+// placement because district yields borrow a specific plot by reference.
+FAutoArchive* DistrictStream::LoadArchive(GameCore::Player::Districts& roster, GameCore::Player::ComponentID key,
+                                          Serialization::IStream& data) {
+    auto& sites = *roster.sites;
+    auto& rules = sites.terrain.builder.yields;
+    auto* previous = sites.EditDistrict(key);
+    if (previous && roster.CreateAt(key.GetID(), *previous) != previous) return nullptr;
+
+    auto& in = data.bytes;
+    const auto encoded = take<GameCore::Player::ComponentID>(in);
+    const auto priority = take<std::uint8_t>(in);
+    std::string type;
+    MessageStream::ReadString(in, type);
+    const auto id = take<Hash>(in);
+    const auto location = take<PlotCoord>(in);
+    const auto* plot = rules.map.GetPlot(location);
+    if (type != "District::Instance" || (id & 0xffff) != (key.GetID() & 0xffff) || !plot ||
+        rules.plots.at(plot->index).owner != key.GetPlayer() || roster.GetPlayer().GetID() != key.GetPlayer())
+        throw std::invalid_argument("district archive differs from requested owner, slot or plot");
+
+    // AddAt reuses an occupied low-16-bit slot, even across generations.
+    // Re-key the host indexes without invalidating live district pointers.
+    auto& storage = sites.placed;
+    if (previous) {
+        if (!storage.contains(previous->plot) || &storage.at(previous->plot).work != previous ||
+            !roster.districts.contains(previous->id) || roster.districts.at(previous->id) != previous)
+            throw std::invalid_argument("district outside archive storage");
+        if (previous->plot != plot->index) {
+            if (storage.contains(plot->index)) return nullptr;
+            unlink_plot(sites, *previous);
+            auto node = storage.extract(previous->plot);
+            node.key() = plot->index;
+            storage.insert(std::move(node));
+        }
+        if (previous->id != id) {
+            auto node = roster.districts.extract(previous->id);
+            node.key() = id;
+            roster.districts.insert(std::move(node));
+        }
+    } else {
+        auto [it, inserted] = storage.try_emplace(plot->index, rules, *plot, sites.person_unit_hashes.size(), &sites);
+        if (!inserted) return nullptr;
+        if (roster.CreateAt(id, it->second.work) != &it->second.work) {
+            storage.erase(it);
+            return nullptr;
+        }
+    }
+    auto& site = storage.at(plot->index);
+    auto& d = site.work;
+    set_position(d, rules, {id, location, plot->index});
+    auto& header = site.instance.GetAutoArchive().getHeader();
+    header.m_id = encoded.GetBits();
+    header.m_priority = priority;
+    std::vector<Hash> types;
+    for (const auto& def : roster.definitions) types.push_back(def.hash);
+    const DistrictStream stream{roster, sites, {types}, data.yields, sites.person_unit_hashes, {}};
+    // Constructor 0x291d4b0 registers these in a different order from
+    // the versioned district save. Point values form a raw Q8 vector.
+    auto& instance = site.instance;
+    Read(in, d.city_id);
+    d.SetType(stream.districts.Read(in));
+    instance.ResetYieldLists(stream.yields.size());
+    auto array = [&](auto& field) { read_array(in, stream.yields, instance.StreamValue(field).values); };
+    array(instance.m_aYieldChanges);
+    array(instance.m_aBaseYieldChanges);
+    array(instance.m_aYieldAdjacencyModifiers);
+    read_list(in, site.yields.mirrors, [&](auto& row) { stream.ReadMirror(in, row); });
+    read_list(in, site.yields.appeal, [&](auto& row) { stream.ReadAppeal(in, row); });
+    read_list(in, instance.StreamValue(instance.m_aGreatPersonPointChanges),
+              [&](auto& value) { value = GameCore::FixedPoint::FromRaw(take(in)); });
+    Read(in, d.person_multiplier);
+    Read(in, d.person_adjuster);
+    Read(in, instance.StreamValue(instance.m_iTourismChange));
+    Read(in, instance.StreamValue(instance.m_iExtraRegionalRange));
+    Read(in, instance.StreamValue(instance.m_iExtraRegionalEntertainment));
+    Read(in, instance.StreamValue(instance.m_iExtraEntertainment));
+    array(instance.m_aExtraRegionalYields);
+    array(instance.m_aTourismAdjacencyYieldModifier);
+    Read(in, site.damage.garrison_damage);
+    Read(in, site.damage.outer_damage);
+    Read(in, site.damage.last_turn_damaged);
+    Read(in, site.defenses.attacks_remaining);
+    MessageStream::ReadProperties(in, instance.StreamValue(instance.m_kProperties));
+    Read(in, d.cost);
+    Read(in, d.state.complete);
+    Read(in, instance.StreamValue(instance.m_iAirSlotsModifier));
+    Read(in, instance.StreamValue(instance.m_iWithinOneHexEspionageDefenseBonus));
+    Read(in, site.damage.besieged);
+    d.SetPillaged(take<bool>(in));
+    link_roster(sites, roster, roster, sites.placed);
+    return &instance.GetAutoArchive();
+}
+
+// Archive destruction releases the player slot and its borrowed views.
+// City ID lists have their own archive. No construction or razing events.
+void DistrictStream::DestroyArchive(GameCore::Player::Districts& roster, DistrictWork& work) {
+    auto& sites = *roster.sites;
+    const auto it = sites.placed.find(work.plot);
+    if (it == sites.placed.end() || &it->second.work != &work)
+        throw std::invalid_argument("district outside archive storage");
+    auto& builder = sites.terrain.builder;
+    const auto owner = roster.GetPlayer().GetID();
+    if (auto cities = builder.game.players.find(owner); cities != builder.game.players.end()) {
+        for (auto& [id, city] : cities->second.cities) {
+            if (auto* production = city.queue.effects.districts) std::erase(production->districts, &work);
+            std::erase(city.plot_state.districts, &work.state);
+            if (city.yields)
+                for (auto& slot : city.yields->buildings)
+                    if (slot.prerequisite == &work.state) slot.prerequisite = nullptr;
+        }
+    }
+    for (auto& view : builder.yields.cities) std::erase(view.districts, &work.state);
+    unlink_plot(sites, work);
+    if (sites.unregister_district) sites.unregister_district(owner, work);
+    // Remove calls the destructor at 0x2ae41e4 before clearing the slot.
+    // Close its archive while the placement and roster are both still live.
+    it->second.instance.GetAutoArchive().Close();
+    roster.Destroy(&work);
+    sites.placed.erase(it);
+}
 
 // Linux XP2 RVA 0x2ae00e0
 In& DistrictStream::ReadDistricts(In& in) const {

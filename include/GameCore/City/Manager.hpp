@@ -18,10 +18,8 @@ public:
     static ::FAutoArchive* CreateCity(const ::Simulation::PlayerCitiesStream&, const ::FAutoArchiveHeader&,
                                         std::istream&);
     static bool DestroyCity(::Simulation::CityTransfer::World&, const ::FAutoArchiveHeader&);
-    // XP2 declaration 0x28bc600
     // DWARF: static FAutoArchive * CreateDistrict(FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
     static ::FAutoArchive * CreateDistrict(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData);
-    // XP2 declaration 0x28bc690
     // DWARF: static bool DestroyDistrict(FAutoArchiveHeader & destroyArchive);
     static bool DestroyDistrict(::FAutoArchiveHeader & destroyArchive);
 };

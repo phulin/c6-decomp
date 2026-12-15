@@ -1,5 +1,7 @@
 #include "GameCore/City/Manager.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "Serialization/DistrictStream.hpp"
 #include "Serialization/PlayerCitiesStream.hpp"
 
 namespace GameCore::City {
@@ -181,7 +183,7 @@ bool Manager::DestroyCity(::Simulation::CityTransfer::World& world, const ::FAut
     return true;
 }
 
-// XP2 pending 0x28bc600
+// Linux XP2 RVA 0x28bc600
 ::FAutoArchive * Manager::CreateDistrict(::FAutoArchiveHeader & archiveHeader, Serialization::IStream & archiveData) {
     /* XP2 assembly
     0x28bc600: push   r15
@@ -226,43 +228,23 @@ bool Manager::DestroyCity(::Simulation::CityTransfer::World& world, const ::FAut
     0x28bc683: pop    r15
     0x28bc685: ret
     */
-    xp2::unimplemented(0x28bc600);
+    const auto key = component(archiveHeader);
+    if (!key.IsValid()) return nullptr;
+    auto* districts = Context::Globals::EditPlayer(PlayerTypes(key.GetPlayer())).EditDistricts();
+    if (!districts || !districts->sites) throw std::logic_error("district archive requires placement storage");
+    return Simulation::Initialization::DistrictStream::LoadArchive(*districts, key, archiveData);
 }
 
-// XP2 pending 0x28bc690
+// Linux XP2 RVA 0x28bc690
 bool Manager::DestroyDistrict(::FAutoArchiveHeader & destroyArchive) {
-    /* XP2 assembly
-    0x28bc690: push   r14
-    0x28bc692: push   rbx
-    0x28bc693: push   rax
-    0x28bc694: call   1eb8360 <FAutoArchiveHeader::GetID() const@plt>
-    0x28bc699: mov    r14,rsp
-    0x28bc69c: mov    rdi,r14
-    0x28bc69f: mov    rsi,rax
-    0x28bc6a2: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x28bc6a7: mov    rdi,r14
-    0x28bc6aa: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x28bc6af: mov    edi,eax
-    0x28bc6b1: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x28bc6b6: mov    rdi,rax
-    0x28bc6b9: call   1f4cde0 <GameCore::Player::Instance::EditDistricts()@plt>
-    0x28bc6be: mov    rbx,rax
-    0x28bc6c1: mov    rdi,r14
-    0x28bc6c4: call   1e5fb60 <GameCore::City::CManager::EditDistrict(GameCore::Player::ComponentID const&)@plt>
-    0x28bc6c9: test   rax,rax
-    0x28bc6cc: je     28bc6dd
-    0x28bc6ce: mov    rdi,rbx
-    0x28bc6d1: mov    rsi,rax
-    0x28bc6d4: call   1e6e070 <GameCore::Player::Districts::Destroy(GameCore::District::Instance*)@plt>
-    0x28bc6d9: mov    al,0x1
-    0x28bc6db: jmp    28bc6df
-    0x28bc6dd: xor    eax,eax
-    0x28bc6df: add    rsp,0x8
-    0x28bc6e3: pop    rbx
-    0x28bc6e4: pop    r14
-    0x28bc6e6: ret
-    */
-    xp2::unimplemented(0x28bc690);
+    const auto key = component(destroyArchive);
+    if (!key.IsValid()) return false;
+    auto* districts = Context::Globals::EditPlayer(PlayerTypes(key.GetPlayer())).EditDistricts();
+    if (!districts || !districts->sites) throw std::logic_error("district archive requires placement storage");
+    auto* work = districts->sites->EditDistrict(key);
+    if (!work) return false;
+    Simulation::Initialization::DistrictStream::DestroyArchive(*districts, *work);
+    return true;
 }
 
 } // namespace GameCore::City

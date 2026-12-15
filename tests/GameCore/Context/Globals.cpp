@@ -2,7 +2,6 @@
 
 // XP2 test 0x290b8b0 Globals::EditMap
 // XP2 test 0x290b920 Globals::GetPlayerManager
-// XP2 test 0x290b950 Globals::EditPlayer
 // XP2 test 0x290b970 Globals::IsPlayerHuman
 // XP2 test 0x290b9d0 Globals::GetPlayerVisibility
 // XP2 test 0x290b9e0 Globals::EditPlayerVisibility

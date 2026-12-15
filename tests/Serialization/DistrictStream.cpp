@@ -1,7 +1,12 @@
 #include "Serialization/DistrictStream.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/City/Manager.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/PropertyStream.hpp"
+#include "Serialization/StringStream.hpp"
 #include "ConstructionFixture.hpp"
+#include "DefinitionContext.hpp"
 
 #include <algorithm>
 #include <filesystem>
@@ -146,6 +151,112 @@ void entries() {
     put(wire, 9, 998, 0, 75);
     s.ReadMirror(wire, mirror);
     check(mirror.old_yield == -1 && mirror.new_yield == 0 && mirror.count == 75, "unknown and direct indices");
+}
+
+void district_archive() {
+    using Manager = GameCore::City::Manager;
+    using Globals = GameCore::Context::Globals;
+    struct Release : ArchiveSync {
+        GameCore::Player::Districts* roster{};
+        bool detached = false;
+        void Detach(FAutoArchive& value) noexcept override {
+            detached = value.variables.empty() && roster->GetCount() == 1;
+        }
+    } release;
+    Fixture f;
+    struct RestoreContext {
+        GameCore::Context::Instance* previous = Globals::GetContext();
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    Test::DefinitionContext context(f.game);
+    check(&Globals::EditPlayer(GameCore::PlayerTypes(0)) == f.manager.owner, "live archive player");
+    const GameCore::Player::ComponentID key{0, 3, 0x5000a};
+    FAutoArchiveHeader header{key.GetBits(), "District::Instance"};
+    f.city.districts.ids = {key.id};
+    std::stringstream bytes;
+    Serialization::IStream input{bytes, f.defs, yield_keys};
+    check(!Manager::DestroyDistrict(header), "absent district slot");
+    auto identity = key;
+    auto location = f.p->location;
+    const auto prefix = [&](std::ostream& out) {
+        put(out, identity, std::uint8_t{7});
+        MessageStream::WriteString(out, "District::Instance");
+        put(out, identity.id, location, 42u);
+    };
+    const auto emit = [&](int cost) {
+        prefix(bytes);
+        put(bytes, types[1]);
+        for (Id i = 0; i < 3; ++i) put(bytes, 1u, yield_keys[i], i + 8);
+        put(bytes, 1u, 15, yield_keys[4], yield_keys[3], 7);
+        put(bytes, 1u, 15, yield_keys[2], -1, 17);
+        put(bytes, 2u, -513, 257, 11, -4, 20, 3, -2, 9);
+        put(bytes, 1u, yield_keys[4], -8, 1u, yield_keys[5], 39);
+        put(bytes, 17, 23, -12, 4);
+        PlotYield::PropertyMap properties;
+        properties[505].Set(-17);
+        MessageStream::WriteProperties(bytes, properties, MessageStream::PropertyKeys::empty_names);
+        put(bytes, cost, true, 2, -3, true, true);
+    };
+    emit(78);
+    auto* archive = Manager::CreateDistrict(header, input);
+    auto* d = f.sites.EditDistrict(key);
+    check(archive && d && archive == &d->native->GetAutoArchive() && archive->GetID() == key.GetBits() &&
+          archive->owner == d->native && archive->getHeader().m_priority == 7 &&
+          f.manager.district_serial == 0 && f.manager.slot_capacity == 16 &&
+          f.production.districts == std::vector{d} && f.plot.district == &d->state &&
+          f.city.plot_state.districts.at(0) == &d->state && f.yields.cities.front().districts.at(0) == &d->state,
+          "archive publishes one stable placement in the requested recycled slot");
+    auto& instance = *d->native;
+    using Yield = GameCore::YieldTypes;
+    check(d->GetType() == 1 && d->GetCityID() == 42 && d->GetCost() == 78 && d->IsComplete() &&
+          d->IsPillaged() && d->combat->pillaged && d->combat->besieged && d->combat->last_turn_damaged == -12 &&
+          d->defenses->damage == 17 && d->defenses->outer_damage == 23 && d->defenses->attacks_remaining == 4 &&
+          instance.GetDynamicProperties().at(505).AsInt() == -17, "archive damage, properties and completion");
+    const auto& appeal = d->yields->appeal.at(0);
+    check(instance.GetYieldChange(Yield(0)) == 8 && instance.GetBaseYieldChange(Yield(1)) == 9 &&
+          instance.GetAdjacencyYieldModifier(Yield(2)) == 10 && d->yields->mirrors.at(0).count == 7 &&
+          appeal.yield == 2 && appeal.minimum == -1 && appeal.amount == 17 &&
+          instance.PointChanges().at(0).GetRaw() == -513 && instance.PointChanges().at(1).GetRaw() == 257 &&
+          d->person_multiplier == 11 && d->person_adjuster == -4 && instance.GetTourismChange() == 20 &&
+          instance.GetExtraRegionalRange() == 3 && instance.GetExtraRegionalEntertainment() == -2 &&
+          instance.GetExtraEntertainment() == 9 && instance.GetExtraRegionalYield(Yield(4)) == -8 &&
+          instance.GetTourismAdjacencyYieldModifier(Yield(5)) == 39 && instance.GetAirSlotsModifier() == 2 &&
+          instance.GetWithinOneHexEspionageDefenseBonus() == -3, "archive field order and signed yield data");
+    emit(91);
+    check(Manager::CreateDistrict(header, input) == archive && d->cost == 91 &&
+          f.manager.GetCount() == 1 && f.production.districts.size() == 1, "refresh retains address");
+    identity.id += 0x10000;
+    location = f.neighbor(0)->location;
+    f.other(0).owner = 0;
+    f.other(0).city_id = 42;
+    emit(95);
+    FAutoArchiveHeader replacement{identity.GetBits(), "District::Instance"};
+    check(Manager::CreateDistrict(replacement, input) == archive && archive->GetID() == identity.GetBits() &&
+          d->id == identity.id && f.manager.districts.at(identity.id) == d && f.sites.EditDistrict(key) == d &&
+          d->yields->plot.location == location && !f.plot.district && f.other(0).district == &d->state &&
+          f.production.districts.at(0) == d && f.manager.GetCount() == 1, "reuse occupied slot and move placement");
+    release.roster = &f.manager;
+    archive->sync = &release;
+    check(Manager::DestroyDistrict(header) && release.detached && !Manager::DestroyDistrict(header) &&
+          f.manager.free_slots.front() == 10 && f.sites.placed.empty() && !f.other(0).district &&
+          f.production.districts.empty() && f.city.plot_state.districts.empty() &&
+          f.yields.cities.front().districts.empty() && f.city.districts.ids == std::vector{key.id},
+          "archive release drops borrowed views without editing the city ID list");
+    location = f.p->location;
+    identity = key;
+    emit(45);
+    f.plot.owner = 1;
+    reject([&] { Manager::CreateDistrict(header, input); });
+    check(!f.manager.GetCount() && f.sites.placed.empty(), "foreign plot rejected before allocation");
+    f.plot.owner = 0;
+    std::stringstream truncated;
+    prefix(truncated);
+    Serialization::IStream partial{truncated, f.defs, yield_keys};
+    reject([&] { Manager::CreateDistrict(header, partial); });
+    auto* retained = f.sites.EditDistrict(key);
+    check(f.manager.GetCount() == 1 && retained && retained->GetCityID() == 42 &&
+          !f.plot.district && Manager::DestroyDistrict(header) && f.sites.placed.empty() &&
+          f.manager.free_slots.front() == 10, "short archive retains the allocated slot until destruction");
 }
 
 void instance() {
@@ -572,6 +683,7 @@ void archived(const std::filesystem::path& root) {
 
 int main(int argc, char** argv) try {
     entries();
+    district_archive();
     instance();
     instance_versions();
     slots();

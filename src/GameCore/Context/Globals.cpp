@@ -112,19 +112,13 @@ GameCore::Player::Manager & Globals::GetPlayerManager() {
     xp2::unimplemented(0x290b920);
 }
 
-// XP2 pending 0x290b950
+// Linux XP2 RVA 0x290b950
 GameCore::Player::Instance & Globals::EditPlayer(GameCore::PlayerTypes ePlayer) {
-    /* XP2 assembly
-    0x290b950: push   rax
-    0x290b951: mov    eax,edi
-    0x290b953: mov    rcx,QWORD PTR [rip+0x12035be]        # 3b0ef18 <GameCore::Context::Globals::ms_pkCurrentGame-0xf6290>
-    0x290b95a: mov    rdi,QWORD PTR [rcx]
-    0x290b95d: mov    esi,eax
-    0x290b95f: call   1ea2a50 <GameCore::Game::Instance::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x290b964: pop    rcx
-    0x290b965: ret
-    */
-    xp2::unimplemented(0x290b950);
+    auto* context = GetContext();
+    if (!context) throw std::logic_error("no active player context");
+    auto* player = context->stream.game.GameGetPlayer(static_cast<int>(ePlayer));
+    if (!player) throw std::logic_error("unallocated player slot");
+    return *player;
 }
 
 // XP2 pending 0x290b970

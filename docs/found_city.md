@@ -361,3 +361,33 @@ releases a new slot on a truncated stream. Reloads into existing slots are
 in-place and can be partially applied on stream failure. Native sync
 registration, AI component relinking and presentation remain outside this
 check. See the [archive records](functions/city_archive.tsv).
+
+### District archive notifications
+
+`Context::Instance::RegisterAutoArchiveTypes` registers the two
+[District::Instance callbacks](functions/district_archive.tsv) at
+`0x290d19b` and `0x290d1a2`. Create resolves the player from the outer ID.
+`CreateAt` at `0x2ae12a0` jumps to `AddAt`, which reuses a nonempty
+low-16-bit slot at `0x2ae3fa7` regardless of generation. The constructor at
+`0x291d4b0` registers 29 fields. They include the appeal rows omitted from
+ordinary district saves and a vector of signed Q8 points in class order.
+The executable reads the inner header at `0x3c451aa` and iterates the
+registered variables at `0x3c45ad0`. Neither this loop nor the callback
+shows a rollback. The behavior of the underlying stream on a short read
+has not been compared live.
+
+The synthetic check in `tests/Serialization/DistrictStream.cpp` exercises
+an occupied reload, a generation and plot change with the same instance,
+destruction through the old slot ID and a truncated payload. Reads apply
+incrementally and a short payload throws. Fresh placements need an existing
+owned plot for the yield view, so allocation follows the inner header, ID and
+location. A failure before those fields leaves no new slot. The host rejects
+foreign or missing plots, occupied destinations and inconsistent slot numbers.
+XP2 allocates before loading and performs no such checks in this callback.
+Native synchronization registration and visual replay remain external.
+
+Destroy returns false for a missing district. XP2 calls the district destructor
+at `0x2ae41e4` before clearing the occupied pointer. The simulator unlinks
+borrowed views and closes the archive while the slot is occupied. Placement
+storage is reclaimed after the player removes the slot. The owning city's
+serialized district ID list is independent. No razing or production events fire.
