@@ -6,11 +6,13 @@
 #include "Types/Vector.hpp"
 #include "FAutoVariable.hpp"
 #include "FixedPointT.hpp"
+#include <iosfwd>
 #include <memory>
 #include <span>
 #include <vector>
 
 namespace Simulation {
+namespace Initialization { struct PlayerStorage; }
 struct DistrictWork;
 struct InfluenceSearch;
 namespace CityRangeAttack { struct DistrictStrength; }
@@ -19,9 +21,16 @@ namespace DistrictConstruction { struct World; }
 namespace Movement { struct Relations; }
 }
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::InfluenceMap&);
+IStream& operator>>(IStream&, GameCore::AI::InfluenceMap&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class InfluenceMap {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const InfluenceMap&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, InfluenceMap&);
 public:
     // Supply the game map and access the player's live signed influence cells.
     std::vector<short>& bindMap(const Map::IInstance& map);
@@ -37,9 +46,12 @@ public:
     InfluenceMap();
     ~InfluenceMap();
     void Uninitialize();
+    bool boundTo(const Player::Instance&) const;
     void Initialize(GameCore::Player::Instance * player);
 private:
     void Allocate();
+    void writeLayers(std::ostream&) const;
+    void readLayers(std::istream&);
 public:
     void UpdateInfluenceMap();
 private:
@@ -76,6 +88,7 @@ private:
     const Game::Fallout::Manager* fallout_{};
     // A game reset can replace the signal table before this map is detached.
     std::shared_ptr<GameCore::Message::ISignal> deathEndpoint_;
+    std::weak_ptr<Simulation::Initialization::PlayerStorage> players_;
 };
 
 } // namespace GameCore::AI

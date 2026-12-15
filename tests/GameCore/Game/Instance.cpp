@@ -9,7 +9,7 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
-#include "GameCore/AI/Planning/Instance.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/MoveList.hpp"
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "GameCore/Context/Globals.hpp"
@@ -806,10 +806,15 @@ void test_hotseat_camps() {
                 GameCore::AI::ValueManager values{};
                 std::stringstream moves;
                 Serialization::OStream out{moves, values, {}};
-                out << control.controllers << owner.GetHomelandAI() << owner.GetTacticalAI();
+                const auto random = game.game.gameplay;
+                out << control.controllers << owner.GetInfluenceMap() << owner.EditUnitPlanning()
+                    << owner.GetHomelandAI() << owner.GetTacticalAI();
                 control.controllers.Clear();
                 Serialization::IStream in{moves, values, {}};
-                in >> control.controllers >> owner.GetHomelandAI() >> owner.GetTacticalAI();
+                in >> control.controllers >> *owner.influence_map >> owner.EditUnitPlanning()
+                   >> owner.GetHomelandAI() >> owner.GetTacticalAI();
+                check(owner.influence_map->generatesFor(owner) && owner.EditUnitPlanning().boundTo(owner) &&
+                      same_random(random, game.game.gameplay), "camp reload retains planning services without a draw");
                 check(moves.peek() == EOF && control.Find(home) && control.Find(tactical) &&
                       control.Find(home)->callbacks && control.Find(tactical)->callbacks &&
                       owner.GetSignals().do_turn.size() == 3, "restore both camp receivers without duplicating polls");

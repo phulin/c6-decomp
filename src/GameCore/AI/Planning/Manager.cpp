@@ -13,7 +13,16 @@
 #include <algorithm>
 #include <stdexcept>
 
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Context/Globals.hpp"
+
 namespace GameCore::AI::Planning {
+
+bool Manager::boundTo(const Player::Instance& player) const {
+    return m_Initialized && m_player == &player && !players_.expired();
+}
 
 // Linux XP2 RVA 0x21b7600
 void Manager::InitializeSignals() {
@@ -79,13 +88,17 @@ void Manager::Uninitialize() {
         m_turnDeactivatedSignal.clear();
     }
     if (storage && m_player && m_player->unit_planning == this) {
-        // A reset can interrupt an active turn before the deactivation signal.
-        if (storage->view && m_player->EditUnits() && m_unitPlanners.m_value.size())
-            DoTurnDeactivate(Control::ControlPriority{-1});
+        if (storage->view) discardPlanners();
         m_player->unit_planning = nullptr;
     }
     m_unitPlanners.edit().clear();
     m_player = nullptr;
+}
+
+void Manager::discardPlanners() {
+    if (m_unitPlanners.m_value.empty()) return;
+    if (m_player->EditUnits()) DoTurnDeactivate(Control::ControlPriority{-1});
+    else m_unitPlanners.edit().clear();
 }
 
 // Linux XP2 RVA 0x21b8de0
@@ -330,3 +343,40 @@ void Manager::OnWarDeclared() {
 }
 
 } // namespace GameCore::AI::Planning
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b7560
+OStream& operator<<(OStream& stream, const GameCore::AI::Planning::Manager& manager) {
+    if (!manager.m_Initialized || manager.players_.expired())
+        throw std::logic_error("unbound planning manager");
+    Simulation::MessageStream::Write(stream.bytes, 1u);
+    Simulation::Initialization::WritePlayerID(stream.bytes, manager.m_player->GetID());
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b75b0
+IStream& operator>>(IStream& stream, GameCore::AI::Planning::Manager& manager) {
+    unsigned version;
+    Simulation::MessageStream::Read(stream.bytes, version);
+    if (version != 1) throw std::invalid_argument("unsupported planning manager version");
+    int id;
+    Simulation::Initialization::ReadPlayerID(stream.bytes, id);
+    if (unsigned(id) >= 64) throw std::invalid_argument("invalid planning player");
+    auto& player = GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{id});
+    if (player.GetID() != id || player.unit_planning != &manager ||
+        (manager.IsInitialized() && !manager.boundTo(player)))
+        throw std::invalid_argument("foreign planning manager");
+    // A direct reload keeps the receiver in its original position among
+    // priority subscribers. A full player reload detaches before roster load.
+    if (manager.IsInitialized()) manager.discardPlanners();
+    manager.m_player = &player;
+    manager.players_ = player.game->player_view.storage;
+    if (!player.player_signals) player.player_signals = std::make_unique<GameCore::Player::Signals>();
+    if (!manager.IsInitialized()) manager.InitializeSignals();
+    manager.InitArchive();
+    manager.m_Initialized = true;
+    return stream;
+}
+
+} // namespace Serialization

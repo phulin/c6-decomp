@@ -1,4 +1,4 @@
-"""Compare the archived barbarian Control and BehaviorTree manager records."""
+"""Compare the archived barbarian Control, InfluenceMap, Planning and BehaviorTree manager records."""
 from hashlib import sha256
 import os
 from pathlib import Path
@@ -13,11 +13,12 @@ def components(path, digest, control, manager):
         raise ValueError("unexpected barbarian player capture")
     if (unpack_from("<2I", body) != (47, 63) or
             unpack_from("<5i", body, control) != (2, 63, -1, 65537, 16) or
+            unpack_from("<7I", body, control + 130) != (2, 0, 0, 1, 63, 2, 63) or
             unpack_from("<4I", body, manager) != (1, 63, 3, 1) or
             unpack_from("<9I", body, manager + 238) != (65537, 16, 8, 1, 0, 5, 6, 63, 196610) or
             unpack_from("<3i", body, manager + 1044) != (2, -1, -1)):
         raise ValueError("unexpected component boundary")
-    return body[control:control + 130] + body[manager:manager + 1044]
+    return body[control:control + 150] + body[manager:manager + 1044]
 
 
 def compare(executable):

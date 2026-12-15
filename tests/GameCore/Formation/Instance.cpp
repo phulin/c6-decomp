@@ -685,6 +685,17 @@ void influenceGeneration() {
           influence.GetInfluence(near) == 29 && !influence.GetInfluence(f.map.GetPlotIndex(8, 6)) &&
           influence.GetReligiousInfluence(here) == 0 && locks == std::vector<bool>{true, false} &&
           !f.game.game_state_locks, "reactivation fills ranged air footprint and adds feature with short wrap");
+    influence.religiousCells().at(near) = -97;
+    std::stringstream layers;
+    Serialization::OStream writer{layers, f.defs, {}};
+    writer << influence;
+    influence.bindMap(f.map).clear();
+    influence.religiousCells().clear();
+    Serialization::IStream reader{layers, f.defs, {}};
+    reader >> influence;
+    check(layers.peek() == EOF && influence.GetInfluence(f.p->location) == -32747 &&
+          influence.GetReligiousInfluence(near) == -97 && influence.generatesFor(observer),
+          "both signed layers and the live generation services survive reload");
     const auto* data = influence.front();
     f.plot.feature = -1;
     unit.operations.delayed_death = true;
@@ -2830,6 +2841,13 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
 }
 
 void planningTurns() {
+    struct PlanningContext {
+        GameCore::Context::Instance* previous = GameCore::Context::Globals::GetContext();
+        std::unique_ptr<Test::DefinitionContext> live;
+        explicit PlanningContext(Initialization::Initializer& game)
+            : live(std::make_unique<Test::DefinitionContext>(game)) {}
+        ~PlanningContext() { GameCore::Context::Globals::ms_pkCurrentContext = previous; }
+    };
     namespace AI = GameCore::AI;
     Fixture f;
     f.game.grants = &f.grants;
@@ -2891,6 +2909,35 @@ void planningTurns() {
           left->size() && right->size() && std::any_of(left->begin(), left->end(),
               [](const auto& move) { return move.NumTurns == 2; }) && !f.game.game_state_locks,
           "second activation plans two turns for both formations and releases the lock");
+    {
+        PlanningContext context{f.game};
+        std::stringstream archive;
+        Serialization::OStream out{archive, f.defs, {}};
+        out << planning << *left;
+        const auto bytes = archive.str();
+        check(bytes.size() == 29 && bytes[0] == 1 && bytes[8] == 2 && bytes[20] == 2,
+              "manager omits transient caches and each unit planner carries its own version");
+        archive.seekg(8);
+        AI::Planning::Instance restored;
+        Serialization::IStream in{archive, f.defs, {}};
+        in >> restored;
+        check(archive.peek() == EOF && restored.GetUnit() == &a.unit && !restored.size() &&
+              restored.HasPotentialKill() == left->HasPotentialKill() && a.unit.GetAiPlanner() == left,
+              "standalone planner resolves a live unit without replacing its active search");
+        std::ostringstream rewritten;
+        Serialization::OStream output{rewritten, f.defs, {}};
+        output << restored;
+        check(rewritten.str() == bytes.substr(8), "unit planner rewrites all scalar fields");
+
+        for (unsigned n = 0; n < 8; ++n) {
+            std::istringstream partial(bytes.substr(0, n));
+            Serialization::IStream input{partial, f.defs, {}};
+            bool rejected = false;
+            try { input >> planning; } catch (const std::runtime_error&) { rejected = true; }
+            check(rejected && a.unit.GetAiPlanner() == left && planning.boundTo(player),
+                  "short manager data cannot disconnect a live planner");
+        }
+    }
     AI::Planning::Instance copy(*left);
     check(left->begin() != copy.begin() && copy.size() == left->size(), "copy owns the reachability cache");
     AI::Planning::Instance other(*right);
@@ -2971,6 +3018,21 @@ void planningTurns() {
     control.DoTurnDeactivate(true);
     check(!a.unit.GetAiPlanner() && !b.unit.GetAiPlanner(), "final control signal releases planners");
     control.DoTurnActivate(true, f.gameplay);
+    {
+        PlanningContext context{f.game};
+        std::stringstream reload;
+        Serialization::OStream out{reload, f.defs, {}};
+        out << planning << planning;
+        Serialization::IStream in{reload, f.defs, {}};
+        in >> planning >> planning;
+        check(reload.peek() == EOF && !b.unit.GetAiPlanner() && !a.unit.GetAiPlanner(),
+              "interrupted reload drops old planners");
+    }
+    locks.clear();
+    control.DoTurnActivate(true, f.gameplay);
+    check(a.unit.GetAiPlanner() && b.unit.GetAiPlanner() && locks == std::vector<bool>{true, false} &&
+          seed == f.gameplay.GetSeed() && calls == f.gameplay.GetCallCount(),
+          "one priority-three planning dispatch after two reloads without gameplay draws");
     planning.Uninitialize();
     check(!planning.IsInitialized() && !player.unit_planning && !b.unit.GetAiPlanner(),
           "uninitializing inside a turn detaches the planner");
@@ -6980,13 +7042,15 @@ void cityStateOpening(int monumentCulture) {
     AI::ValueManager movementValues{};
     std::stringstream movement;
     Serialization::OStream writer{movement, movementValues, {}};
-    writer << control.controllers << homeland;
+    writer << control.controllers << influence << planning << homeland;
     const auto homeId = control.controllers.at(0).GetID();
     control.controllers.Clear();
     Serialization::IStream reader{movement, movementValues, {}};
     reader >> control.controllers;
     check(control.Find(homeId) && !control.Find(homeId)->callbacks, "controller callback is transient");
-    reader >> homeland;
+    reader >> influence >> planning >> homeland;
+    check(planning.boundTo(player) && influence.NumCells() == f.map.GetPlotCount(),
+          "restored Geneva planning and influence before the priority passes");
     check(movement.peek() == EOF && control.Find(homeId)->callbacks &&
           homeland.priorities().begin()->GetType() == AI::MoveType{0},
           "loaded minor controller recovers First Turn Settler before founding");

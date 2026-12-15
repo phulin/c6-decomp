@@ -13,11 +13,18 @@ namespace Simulation::Movement { struct Unit; }
 namespace Simulation::DistrictConstruction { struct World; }
 namespace Simulation::Initialization { struct StartingGrants; }
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::Planning::Instance&);
+IStream& operator>>(IStream&, GameCore::AI::Planning::Instance&);
+} // namespace Serialization
+
 namespace GameCore::AI::Planning {
 
 const Unit::Instance* targetUnit(Simulation::Initialization::StartingGrants&, const Player::ComponentID&);
 
 class Instance {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Instance&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Instance&);
 public:
     class MoveInformation;
     struct TargetInformation;

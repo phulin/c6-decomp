@@ -47,6 +47,8 @@
 #include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Context/Globals.hpp"
 
@@ -724,6 +726,16 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
                 throw std::invalid_argument("AI control binding differs from player");
             Serialization::OStream stream{out, *records.control_definitions, {}};
             player.GetAiControlManager().Write(stream);
+        } else if (part == PlayerPart::influence_map && records.planning_definitions) {
+            if (!player.influence_map || !player.influence_map->boundTo(player))
+                throw std::invalid_argument("missing influence map binding");
+            Serialization::OStream stream{out, *records.planning_definitions, {}};
+            stream << *player.influence_map;
+        } else if (part == PlayerPart::planning && records.planning_definitions) {
+            if (!player.unit_planning || !player.unit_planning->boundTo(player))
+                throw std::invalid_argument("missing planning manager binding");
+            Serialization::OStream stream{out, *records.planning_definitions, {}};
+            stream << *player.unit_planning;
         } else if (part == PlayerPart::tactical && records.movement_definitions) {
             if (!player.m_pkTacticalAI || !player.m_pkTacticalAI->boundTo(player)) throw std::invalid_argument("missing Tactical binding");
             Serialization::OStream stream{out, *records.movement_definitions, {}};
@@ -867,6 +879,16 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
                 throw std::invalid_argument("AI control binding differs from player");
             Serialization::IStream stream{in, *records.control_definitions, {}};
             player.GetAiControlManager().Read(stream);
+        } else if (part == PlayerPart::influence_map && records.planning_definitions) {
+            if (!player.influence_map || !player.influence_map->boundTo(player))
+                throw std::invalid_argument("missing influence map binding");
+            Serialization::IStream stream{in, *records.planning_definitions, {}};
+            stream >> *player.influence_map;
+        } else if (part == PlayerPart::planning && records.planning_definitions) {
+            if (!player.unit_planning)
+                throw std::invalid_argument("missing planning manager binding");
+            Serialization::IStream stream{in, *records.planning_definitions, {}};
+            stream >> *player.unit_planning;
         } else if (part == PlayerPart::tactical && records.movement_definitions) {
             if (!player.m_pkTacticalAI) throw std::invalid_argument("missing Tactical binding");
             Serialization::IStream stream{in, *records.movement_definitions, {}};
@@ -885,6 +907,19 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");
         if (!in) throw std::runtime_error("short player component");
     };
+    if (records.planning_definitions) {
+        if (!player.game || !player.influence_map)
+            throw std::invalid_argument("unbound player influence map");
+        if (player.unit_planning && player.unit_planning->IsInitialized()) {
+            // Disconnect before the unit record can replace the roster.
+            auto* manager = player.unit_planning;
+            if (!manager->boundTo(player)) throw std::invalid_argument("foreign planning manager");
+            manager->Uninitialize();
+            player.unit_planning = manager;
+        }
+        // The host callback can also supply generation services for the new world.
+        if (!initialize_influence_map) player.influence_map->Initialize(&player);
+    }
     ReadPrefix(in, player);
     ReadFormations(in, records.formations);
     ReadGoodies(in, records.player_goodies);

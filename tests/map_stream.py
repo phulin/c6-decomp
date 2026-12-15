@@ -19,13 +19,20 @@ def player_prefix(root, game_check, metadata, data):
     trace = gzip.decompress(owners.read_bytes())
     if hashlib.sha256(trace).hexdigest() != fixture["trace_sha256"]:
         raise ValueError("unexpected player trace")
-    players, controls = [], []
+    players, controls, planners = [], [], []
     for line in trace.splitlines():
-        if b'"owner":"GameCore::Player::Instance"' not in line and b'"owner":"GameCore::AI::Control::Manager"' not in line:
+        if (b'"owner":"GameCore::Player::Instance"' not in line and
+                b'"owner":"GameCore::AI::Control::Manager"' not in line and
+                b'"owner":"GameCore::AI::Planning::Manager"' not in line):
             continue
         row = json.loads(line)
         if row["event"] == "owner" and row["save"] == 1:
-            (players if row["owner"].endswith("Instance") else controls).append(row)
+            if row["owner"].endswith("Instance"):
+                players.append(row)
+            elif row["owner"].endswith("Control::Manager"):
+                controls.append(row)
+            else:
+                planners.append(row)
     if len(players) != 43 or not controls or controls[0]["parent"] != players[0]["call"]:
         raise ValueError("unexpected player owners")
     if struct.unpack_from("<BB", data, players[0]["start"] + 76) != (1, 1):
@@ -33,6 +40,14 @@ def player_prefix(root, game_check, metadata, data):
     end = controls[0]["end"]
     if (controls[0]["start"], end) != (5215161, 5220145):
         raise ValueError("unexpected first Control boundaries")
+    # The trace names Planning but omits the intervening InfluenceMap.
+    planning = planners[0]
+    if (planning["parent"] != players[0]["call"] or
+            (planning["start"], planning["end"]) != (5234149, 5234157) or
+            struct.unpack_from("<II", data, end) != (2, 6996) or
+            struct.unpack_from("<III", data, end + 8 + 6996 * 2) != (0, 1, 0)):
+        raise ValueError("unexpected player zero influence and planning boundaries")
+    end = planning["end"]
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -67,7 +82,7 @@ def player_prefix(root, game_check, metadata, data):
     if actual != prefix:
         pos = next((i for i, (a, b) in enumerate(zip(actual, prefix)) if a != b), min(len(actual), end))
         raise ValueError(f"Context through player zero differs at {pos}, wrote {len(actual)} of {end}")
-    print(f"Matched {end} bytes through player zero Control with 42 reserved slots and the visibility roster supplied by the fixture")
+    print(f"Matched {end} bytes through player zero Planning with 42 reserved slots and the visibility roster supplied by the fixture")
 
 
 def compare(check, reader, data, label, game_check=None, root=None):
@@ -176,7 +191,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero Control")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero Planning")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

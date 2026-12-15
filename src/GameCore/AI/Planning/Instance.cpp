@@ -25,6 +25,10 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
+#include "Serialization/PlayerID.hpp"
+
 namespace GameCore::AI::Planning {
 
 // Linux XP2 RVA 0x213ca10
@@ -562,3 +566,43 @@ Instance::TargetInformation::TargetInformation(Instance::TargetInformation &&) =
 Instance::TargetInformation::TargetInformation(const Instance::TargetInformation&) = default;
 
 } // namespace GameCore::AI::Planning
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x21b7420
+OStream& operator<<(OStream& stream, const GameCore::AI::Planning::Instance& planner) {
+    using Simulation::MessageStream::Write;
+    if (!planner.m_unit) throw std::logic_error("unbound unit planner");
+    Write(stream.bytes, 2u);
+    Simulation::Initialization::WritePlayerID(stream.bytes, planner.m_unit->GetOwner());
+    Write(stream.bytes, planner.m_unit->GetID());
+    Write(stream.bytes, planner.m_turnsToSearch);
+    Write(stream.bytes, planner.m_combatRange);
+    Write(stream.bytes, planner.m_hasKill);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21b74b0
+IStream& operator>>(IStream& stream, GameCore::AI::Planning::Instance& planner) {
+    using Simulation::MessageStream::Read;
+    unsigned version;
+    Read(stream.bytes, version);
+    if (version != 2) throw std::invalid_argument("unsupported unit planner version");
+    int owner, id;
+    Simulation::Initialization::ReadPlayerID(stream.bytes, owner);
+    Read(stream.bytes, id);
+    if (owner != -1) {
+        if (unsigned(owner) >= 64) throw std::invalid_argument("invalid planner owner");
+        const GameCore::Player::ComponentID key{GameCore::PlayerTypes{owner}, unsigned(id),
+                                              GameCore::Player::ComponentID::UNIT};
+        auto& player = GameCore::Context::Globals::GetPlayer(key.GetOwner());
+        auto* units = player.EditUnits();
+        planner.m_unit = units && key.IsValid() ? units->FindByID(key.GetID()) : nullptr;
+    }
+    Read(stream.bytes, planner.m_turnsToSearch);
+    Read(stream.bytes, planner.m_combatRange);
+    Read(stream.bytes, planner.m_hasKill);
+    return stream;
+}
+
+} // namespace Serialization

@@ -10,9 +10,17 @@
 
 namespace Simulation::Initialization { struct PlayerStorage; }
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::Planning::Manager&);
+IStream& operator>>(IStream&, GameCore::AI::Planning::Manager&);
+} // namespace Serialization
+
 namespace GameCore::AI::Planning {
 
 class Manager {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Manager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Manager&);
+    void discardPlanners();
     void InitializeSignals();
     void InitArchive();
 public:
@@ -20,6 +28,7 @@ public:
     ~Manager();
     bool Initialize(GameCore::Player::Instance * player);
     bool IsInitialized() const;
+    bool boundTo(const Player::Instance&) const;
     void Uninitialize();
 private:
     void RunPlanningJobs();

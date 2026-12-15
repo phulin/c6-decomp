@@ -79,6 +79,8 @@ struct PlayerRecords {
     const GameCore::AI::ValueManager* movement_definitions = nullptr;
     // Live tree manager after Control. Node and trigger hashes use the active repository.
     const GameCore::AI::ValueManager* tree_definitions = nullptr;
+    // Player supplies the live influence map and planning manager before ReadPrefix.
+    const GameCore::AI::ValueManager* planning_definitions = nullptr;
 };
 
 struct PlayerStream {

@@ -30,14 +30,42 @@
 #include <algorithm>
 #include <stdexcept>
 
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/Stream.hpp"
+
 namespace GameCore::AI {
 
-// Linux XP2 RVA 0x2140eb0
-InfluenceMap::InfluenceMap() {
-    m_influence.m_owner = m_religiousInfluence.m_owner = &m_syncArchive;
-    m_syncArchive.Register("m_influence", &m_influence);
-    m_syncArchive.Register("m_religiousInfluence", &m_religiousInfluence);
+bool InfluenceMap::boundTo(const Player::Instance& player) const {
+    return m_player == &player && !players_.expired();
 }
+
+void InfluenceMap::writeLayers(std::ostream& out) const {
+    for (const auto* cells : {&m_influence.m_value, &m_religiousInfluence.m_value}) {
+        if (cells->size() > UINT32_MAX) throw std::length_error("oversized influence layer");
+        Simulation::MessageStream::Write(out, static_cast<unsigned>(cells->size()));
+        for (short cell : *cells) Simulation::MessageStream::Write(out, cell);
+    }
+}
+
+void InfluenceMap::readLayers(std::istream& in) {
+    for (auto* layer : {&m_influence, &m_religiousInfluence}) {
+        unsigned count;
+        Simulation::MessageStream::Read(in, count);
+        // XP2 can leave either layer unallocated. Read only cells actually supplied.
+        auto& cells = layer->edit();
+        cells.clear();
+        for (unsigned i = 0; i < count; ++i) {
+            short cell;
+            Simulation::MessageStream::Read(in, cell);
+            cells.push_back(cell);
+        }
+    }
+}
+
+// Linux XP2 RVA 0x2140eb0
+InfluenceMap::InfluenceMap()
+    : m_influence("m_influence", m_syncArchive),
+      m_religiousInfluence("m_religiousInfluence", m_syncArchive) {}
 
 // Linux XP2 RVA 0x2140fe0
 InfluenceMap::~InfluenceMap() {
@@ -50,6 +78,9 @@ void InfluenceMap::Uninitialize() {
     m_influence.m_value.clear();
     if (m_player) m_unitDiedHandle.Unsubscribe();
     deathEndpoint_.reset();
+    if (auto storage = players_.lock(); storage && m_player && m_player->influence_map == this)
+        m_player->influence_map = nullptr;
+    players_.reset();
     m_player = nullptr;
     sites_ = nullptr;
     relations_ = nullptr;
@@ -63,6 +94,9 @@ void InfluenceMap::Initialize(GameCore::Player::Instance * player) {
     Uninitialize();
     m_syncArchive.SetID(Player::ComponentID{GameCore::PlayerTypes(player->GetID()), 0, Player::ComponentID::AI_INFLUENCEMAP}.GetBits());
     m_player = player;
+    players_ = player->game->player_view.storage;
+    if (player->game->map) map_ = player->game->map;
+    player->influence_map = this;
     // Linux XP2 callback 0x21425b0. The destroyed unit need not belong to this player.
     m_unitDiedHandle = player->game->GetSignals().unit_destroyed.SubscribeHandle([this](const Unit::Instance*) {
         const int owner = m_player->GetID();
@@ -407,3 +441,23 @@ std::vector<short>& InfluenceMap::religiousCells() { return m_religiousInfluence
 bool InfluenceMap::generatesFor(const Player::Instance& player) const { return sites_ && m_player == &player; }
 
 } // namespace GameCore::AI
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x2140e00
+OStream& operator<<(OStream& stream, const GameCore::AI::InfluenceMap& map) {
+    Simulation::MessageStream::Write(stream.bytes, 2u);
+    map.writeLayers(stream.bytes);
+    return stream;
+}
+
+// Linux XP2 RVA 0x2140e50
+IStream& operator>>(IStream& stream, GameCore::AI::InfluenceMap& map) {
+    unsigned version;
+    Simulation::MessageStream::Read(stream.bytes, version);
+    if (version != 2) throw std::invalid_argument("unsupported influence map version");
+    map.readLayers(stream.bytes);
+    return stream;
+}
+
+} // namespace Serialization

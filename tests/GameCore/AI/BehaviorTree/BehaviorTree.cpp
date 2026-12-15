@@ -26,6 +26,9 @@
 #include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
+#include "GameCore/Rules/Players/Shared/Instance.hpp"
+#include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
@@ -1878,19 +1881,41 @@ void capturedTree(const char* path) {
     auto& unit = roster.grants.units.try_emplace(0x10000, 63, 0, 0x10000).first->second;
     GameCore::AI::Control::Manager control;
     Manager trees;
+    GameCore::AI::InfluenceMap danger;
+    GameCore::AI::Planning::Manager planning;
+    // The trigger fixture supplies a formationless unit. The loaded planning
+    // callback still binds it on each activation without running a path search.
+    GameCore::AI::Targets targets;
+    player.external_targets = &targets;
+    auto& moving = roster.grants.movement.units[unit.GetID()];
+    moving.base_moves = 2;
+    moving.domain = 2;
+    GameCore::Formation::Instance empty;
+    GameCore::Rules::Players::Shared::Instance rules{grid, empty, roster.grants.movement.units, 63, 0};
+    std::vector<Simulation::Movement::Plot> plots(grid.GetPlotCount());
+    int planned = 0;
+    planning.bindUnit = [&](auto& planner, auto& record) {
+        check(&record == &unit);
+        planner.bindPlacement(record, w->grants, rules, plots);
+        ++planned;
+    };
+    player.unit_planning = &planning;
     player.ai_control = &control;
     player.behavior_trees = &trees;
     Serialization::IStream input{std::cin, w->defs, {}};
     Serialization::OStream output{std::cout, w->defs, {}};
     for (int i = 0; i < 4; ++i) {
+        danger.Initialize(&player);
         control.Read(input);
+        input >> danger >> planning;
+        check(!danger.NumCells() && danger.religiousCells().empty() && planning.boundTo(player));
         auto* controller = control.Find(0x30002);
         check(controller && !controller->IsValid());
         input >> trees;
         trees.InitializePostLoad();
         control.InitializePostLoad();
         control.InitializePostLoad();
-        check(control.turn_cache && control.listeners.size() == 1 && control.update.size() == 1 &&
+        check(control.turn_cache && control.listeners.size() == 2 && control.update.size() == 1 &&
               control.finish.size() == 1);
         auto* tree = trees.FindById(0x10000);
         check(tree && tree->nodeCount() == 6 && tree->GetTreeName() == "Barbarian Found City" &&
@@ -1905,9 +1930,10 @@ void capturedTree(const char* path) {
               trigger.OutputPresentValue.Get() && trigger.OutputPresentValue.Get() == nodes[5].Data.get<NotifyOwnerData>().ExtraData.Get());
         check(player.GetSignals().request_units.count == 1 && !w->gameplay.calls && !w->map_rng.calls);
         control.Write(output);
-        output << trees;
+        output << danger << planning << trees;
         control.DoTurnActivate(true, w->gameplay);
-        check(controller->IsValid() && !w->gameplay.calls && !w->map_rng.calls);
+        check(controller->IsValid() && !w->gameplay.calls && !w->map_rng.calls &&
+              planned == i + 1 && unit.GetAiPlanner() && unit.GetAiPlanner()->GetUnit() == &unit);
     }
     check(std::cin.peek() == EOF);
     trees.Uninitialize();

@@ -1079,6 +1079,7 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
     if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
+    if (influence_map && influence_map->boundTo(*this)) influence_map->Uninitialize();
     // Move assignment replaces player signals before the AI members.
     owned_city_ai.reset();
     m_pkCityAIManager = nullptr;
@@ -1131,6 +1132,7 @@ void Instance::Destroy() {
     if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
     if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
+    if (influence_map && influence_map->boundTo(*this)) influence_map->Uninitialize();
     SetModifierObject(nullptr);
     for (Simulation::Initialization::Kind kind : Simulation::Initialization::manager_order) {
         if (kind == Simulation::Initialization::Kind::events) {
@@ -1404,6 +1406,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
     if (player.m_pkTacticalAI && player.m_pkTacticalAI->boundTo(player)) player.GetTacticalAI().Uninitialize();
     if (player.external_targets && player.external_targets->boundTo(player)) player.EditTargets()->Uninitialize();
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
+    if (player.influence_map && player.influence_map->boundTo(player)) player.influence_map->Uninitialize();
     if (player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())
         player.GetAiControlManager().Uninitialize();
     if (auto* manager = player.GetCityManager()) manager->Uninitialize();

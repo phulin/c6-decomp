@@ -3,6 +3,8 @@
 #include "Serialization/StringStream.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/InfluenceMap.hpp"
+#include "GameCore/AI/Planning/Manager.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/WMD.hpp"
 #include "GameCore/Player/WMDs.hpp"
@@ -2883,7 +2885,10 @@ void player_prefix() {
     f.services->starting.hero_manager = &heroes;
     std::optional<PlayerHeroesStream> hero_stream;
     GameCore::AI::Control::Manager control;
+    GameCore::AI::InfluenceMap danger;
+    GameCore::AI::Planning::Manager planning;
     f.owner.global_ai = &f.global_ai;
+    int planning_shutdowns = 0;
     game.player_lifecycle.initialize = [&](PlayerManagerKind kind, const PlayerParameters& params) {
         check(params.serialization && params.id == 0, "only the first archive player is initialized");
         auto& player = game.players[0];
@@ -2900,6 +2905,8 @@ void player_prefix() {
                                       std::span<const CityYields* const>{}, kinds, yields.size(), projects.size());
             live.score = &score;
             player.ai_control = &control;
+            player.influence_map = &danger;
+            player.unit_planning = &planning;
             capture.improvements = &f.services->improvements.players[0];
             player.roster->manager.improvements = &capture;
             improved.emplace(*capture.improvements);
@@ -2929,7 +2936,15 @@ void player_prefix() {
             sites.players.clear();
         }
         if (kind == PlayerManagerKind::resources) stock.Uninitialize();
-        if (kind == PlayerManagerKind::units) children.clear();
+        if (kind == PlayerManagerKind::units) {
+            if (id == 0) {
+                check(!planning.IsInitialized() && !danger.boundTo(game.players[0]) &&
+                      !game.players[0].unit_planning && !game.players[0].influence_map,
+                      "planning and influence disconnect before the unit roster");
+                ++planning_shutdowns;
+            }
+            children.clear();
+        }
         if (kind == PlayerManagerKind::influence) influence.reset();
         if (kind == PlayerManagerKind::heroes) {
             hero_stream.reset();
@@ -2969,7 +2984,7 @@ void player_prefix() {
         records.improvements_stream = &*improved;
         records.governor_stream = &*titles;
         records.heroes_stream = &*hero_stream;
-        records.control_definitions = &f.defs;
+        records.control_definitions = records.planning_definitions = &f.defs;
     };
     struct Shutdown {
         MapHost& host;
@@ -2978,10 +2993,10 @@ void player_prefix() {
             host.services->starting.hero_manager = nullptr;
         }
     } shutdown{f};
-    struct AfterControl {};
+    struct AfterPlanning {};
     auto stop = [](PlayerPart part, auto&, const auto&) -> bool {
-        check(part == PlayerPart::influence_map, "unexpected player component boundary");
-        throw AfterControl{};
+        check(part == PlayerPart::city_manager, "unexpected player component boundary");
+        throw AfterPlanning{};
     };
     slots.manager.read = stop;
     slots.manager.write = stop;
@@ -2992,7 +3007,7 @@ void player_prefix() {
         try {
             f.session.Read(input);
             throw std::runtime_error("missing player component boundary");
-        } catch (AfterControl) {}
+        } catch (AfterPlanning) {}
         check(input.get() == '!' && input.get() == EOF && f.session.IsLoading() &&
               game.PlayerCount() == 1 && game.allocation == std::vector<Id>{0}, "partial restore cursor and allocation");
         auto& player = *game.GetPlayer(0);
@@ -3028,8 +3043,12 @@ void player_prefix() {
         check(control.owner == &player && control.IsInitialized() && control.running_as_human &&
               control.priority == 4 && control.controllers.size() == 39 && control.contracts.size() == 59 &&
               control.FindContract(51495), "restored Control manager");
+        check(planning_shutdowns == pass && danger.boundTo(player) && &player.GetInfluenceMap() == &danger &&
+              danger.NumCells() == 6996 && danger.GetInfluence(f.map.GetPlotXY(971)) == 554 &&
+              danger.religiousCells().empty() && planning.boundTo(player) &&
+              &player.EditUnitPlanning() == &planning, "live influence cells and planning manager");
         // The traced allocation list supplies the writer's remaining slots.
-        // No body beyond the first player's Control has been read.
+        // No body beyond the first player's Planning manager has been read.
         for (auto id : roster) if (id) {
             check(!game.GetPlayer(id), "unexpected restored player");
             check(!game.AllocateInstance(id)->IsInitialized(), "reserve only");
@@ -3046,9 +3065,9 @@ void player_prefix() {
         try {
             f.session.Write(output);
             throw std::runtime_error("missing player writer boundary");
-        } catch (AfterControl) {}
+        } catch (AfterPlanning) {}
         for (auto id : roster) if (id) check(!game.GetPlayer(id)->IsInitialized(), "untouched continuation");
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through Control");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through Planning");
         if (!pass) std::cout << output.view();
         else check(output.view() == std::string_view(bytes).substr(0, bytes.size() - 1), "repeat player prefix");
         player.EditGoodyHut()->player_goodies[0] = 99;
@@ -3057,6 +3076,8 @@ void player_prefix() {
         player.EditHeroes().influence_chance.clear();
         player.encountered_units.clear();
         control.priority = -1;
+        danger.bindMap(f.map).at(971) = -1;
+        danger.religiousCells().push_back(27);
     }
 }
 
