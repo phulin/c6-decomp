@@ -471,8 +471,12 @@ void player_pairs() {
     auto player = f.objects.MakeObject(f.game.GetPlayer(0));
     f.definition->arguments = {{"Amount", "2.75"}, {"YieldType", "YIELD_GOLD"}};
     auto effect = registry.effects.front()->create(f.definition, f.owner);
-    check(effect && !effect->apply(f.objects.MakeObject(&f.city), 0) && effect->apply(player, 0) &&
-          effect->apply(player, 0) && treasury.GetGoldRateChange() == 1024 &&
+    check(effect && !effect->apply(f.owner, 0) && !effect->remove(f.owner, 0) &&
+          !treasury.GetGoldRateChange(), "reject subjects without a player interface");
+    auto city = f.objects.MakeObject(&f.city);
+    check(effect->apply(city, 0) && treasury.GetGoldRateChange() == 512 &&
+          effect->remove(city, 0) && !treasury.GetGoldRateChange(), "city resolves its owning player");
+    check(effect->apply(player, 0) && effect->apply(player, 0) && treasury.GetGoldRateChange() == 1024 &&
           effect->remove(player, 0) && treasury.GetGoldRateChange() == 512 &&
           effect->remove(player, 0) && !treasury.GetGoldRateChange(), "player gold Q8 stacking");
     f.definition->arguments[1].value = "UNKNOWN";
