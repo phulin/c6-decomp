@@ -8,6 +8,7 @@
 namespace GameCore::Definition { class GameSpeed_Scaling; class GameSpeed_Turn; }
 
 #include "GameCore/Player/Culture.hpp"
+#include "GameCore/Player/PolicyFavor.hpp"
 
 #include <array>
 #include <cstddef>
@@ -279,7 +280,7 @@ struct PlayerPolicies {
     std::vector<std::int32_t> usage;
     std::vector<GovernmentId> by_tier;
     std::vector<bool> grants, purchased, enacted, active, banned;
-    std::vector<std::pair<PolicyId, std::int32_t>> policy_favor;
+    eastl::vector<GameCore::Player::PolicyFavor> policy_favor;
     std::vector<Slot> slots, previous;
     std::vector<SlotType> additions, removals;
     std::vector<SlotModifier> modifiers;
@@ -341,7 +342,7 @@ struct PlayerPolicies {
     [[nodiscard]] PolicyId GetPolicyToUnlock(const Rules&, std::int32_t building) const;
     void OnPlayerBuildingDestroyed(const Context&, std::int32_t city_owner, std::int32_t building,
                                    const Observer& = {}, const Simulation::Civics::Observer& report = {});
-    void SetFavorPerTurnFromPolicy(PolicyId, std::int32_t amount);
+    void SetFavorPerTurnFromPolicy(GameCore::PolicyTypes, std::int32_t amount);
     [[nodiscard]] std::int32_t GetFavorPerTurnFromPolicy(PolicyId) const;
     [[nodiscard]] std::int32_t CalcFavorPerTurnFromCurrentPolicies() const;
 

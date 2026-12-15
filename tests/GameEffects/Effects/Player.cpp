@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "DistrictAmountEffectFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -16,6 +17,7 @@
 #include <stdexcept>
 
 namespace {
+using Simulation::Test::CultureRows::Unlock;
 using namespace Simulation::PlayerEffects;
 
 void check(bool condition, const char* why) {
@@ -33,11 +35,11 @@ void district_traits() {
           culture.feature_unlocks.empty(), "missing civic succeeds without changing unlocks");
     values.emplace_back("CivicType", "CIVIC_MEDIEVAL_FAIRES");
     check(unlock.Initialize(args, features, civics) && unlock.Apply(culture) && !unlock.SupportsRemove() &&
-          !unlock.Remove() && culture.feature_unlocks == decltype(culture.feature_unlocks){{1, 0}},
+          !unlock.Remove() && culture.feature_unlocks == decltype(culture.feature_unlocks){Unlock(1, 0)},
           "Vietnam woods unlock is permanent");
     values.front().value = "UNKNOWN";
     check(unlock.Initialize(args, features, civics) && unlock.Apply(culture) &&
-          culture.feature_unlocks == decltype(culture.feature_unlocks){{1, 0}, {-1, 0}},
+          culture.feature_unlocks == decltype(culture.feature_unlocks){Unlock(1, 0), Unlock(-1, 0)},
           "only the civic sentinel suppresses the append");
 
     GameCore::Player::Districts districts{};

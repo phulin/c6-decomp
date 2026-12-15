@@ -71,7 +71,7 @@ rva	implementation	test	status	limits
 0x2a72450	GameCore::Player::Culture::ChangeCulturalProgress	tests/GameCore/Player/Culture.cpp CheckActivation, CheckProgress, CheckBoosts, CheckCapturedCases	implemented	Player-bound synchronous observer.
 0x2a725c0	GameCore::Player::Culture::RecordTourism	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Live cities and park manager or supplied recording callbacks. See also tests/GameCore/Game/NationalParks.cpp park_tourism.
 0x2a726a0	GameCore::Player::Culture::ApplyTourism	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Resolved alliance amount and contacts. The unused religion read is omitted.
-0x2a727f0	GameCore::Player::Culture::DistributeTourists	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Alive major span. Each anonymous count represented by an optional integer.
+0x2a727f0	GameCore::Player::Culture::DistributeTourists	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	Supplied alive majors. Clears all per-player counts before distributing single entries for player -1.
 0x2a72a70	GameCore::Player::Culture::CheckForDominance	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	Victory status and notification handlers supplied. Localized text omitted.
 0x2a73080	GameCore::Player::Culture::GetTouristsTo	tests/GameCore/Player/Culture.cpp CheckLocations	implemented	-
 0x2a73140	Simulation::Policies::PlayerPolicies::ObsoletePolicies	tests/GameCore/Player/Culture/Policies.cpp Eligibility, ArchivedChoices, tests/GameCore/Player/Culture.cpp CheckActivation	implemented	Player-bound signal and report recipients.
@@ -187,8 +187,8 @@ rva	implementation	test	status	limits
 0x2a794e0	GameCore::Player::Culture::OnPlayerCivicCulturevated	tests/GameCore/Player/Culture.cpp CheckCatchUp, CheckCapturedCases	implemented	Source and recipient categories and alive majors supplied.
 0x2a79760	Simulation::Policies::PlayerPolicies::OnPlayerBuildingDestroyed	tests/GameCore/Player/Culture/Policies.cpp BuildingLegacy	implemented	Caller dispatches destruction with city owner and building. Supply ordered tier references.
 0x2a79960	GameCore::Player::Culture::GetTheoreticalTouristsFrom	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	Zero divisor rejected locally at direct division. ComputeTouristsFrom guards it.
-0x2a79c70	GameCore::Player::Culture::AddTourismAtPlot	tests/GameCore/Player/Culture.cpp CheckLocations, CheckActivation	implemented	-
-0x2a79df0	GameCore::Player::Culture::GetTouristsAt	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	First visitor count as stored by DistributeTourists.
+0x2a79c70	GameCore::Player::Culture::AddTourismAtPlot	tests/GameCore/Player/Culture.cpp CheckLocations, CheckActivation	implemented	Copies a new location with empty counts. Existing rows retain all counts. No archive tracking.
+0x2a79df0	GameCore::Player::Culture::GetTouristsAt	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Reads only element zero of the first matching location, regardless of player.
 0x2a7c610	GameCore::Player::Culture::GetOtherGovernmentIntoleranceMultiplier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Q8.
 0x2a7c630	GameCore::Player::Culture::GetOtherGovernmentIntoleranceModifier	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	Valid government definitions with slot rows in definition order.
 0x2a7c6a0	GameCore::Player::Culture::AddTourismIntoFavor	tests/GameCore/City/Culture.cpp favor	implemented	-
@@ -217,10 +217,10 @@ rva	implementation	test	status	limits
 0x2a7d5b0	Simulation::Civics::BuildingCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
 0x2a7d5d0	Simulation::Civics::Detail::ImprovementCivicMatches	tests/GameCore/Player/Culture.cpp CheckCivicRequirements	implemented	-
 0x2a7d5f0	Simulation::Civics::DistrictCivicMatches	tests/GameCore/Player/Culture.cpp CheckCatalogRequirements	implemented	-
-0x2a7d610	Simulation::Civics::TourismLocation::MatchesPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
-0x2a7d620	Simulation::Civics::TourismLocation::Sort	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
-0x2a7dae0	Simulation::Civics::TourismLocation::HigherTourism	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	-
-0x2a7de10	Simulation::Civics::TourismLocation::MatchesVisitorPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a7d610	GameCore::Player::TourismLocation::MatchesPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a7d620	GameCore::Player::TourismLocation::Sort	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	Median partitions and depth-limit heap, with equivalent stable final pass.
+0x2a7dae0	GameCore::Player::TourismLocation::HigherTourism	tests/GameCore/Player/Culture.cpp CheckLocationOrder	implemented	-
+0x2a7de10	GameCore::Player::TourismLocation::MatchesVisitorPlot	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
 0x2a7efa0	GameCore::Player::GreatWorkObjectTourismModifier::GreatWorkObjectTourismModifier	tests/GameCore/Player/Culture.cpp CheckPlayerReset	implemented	-
 0x2a80080	GameCore::Player::Culture::GetPlayer	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Requires a bound player.
 0x2a803d0	GameCore::Player::Culture::SetLastTurnStaycationers	tests/GameCore/Player/Culture.cpp CheckDominance	implemented	-
@@ -233,7 +233,9 @@ rva	implementation	test	status	limits
 0x2a81080	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Sort	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Uses range length as initial budget.
 0x2a81170	GameCore::Player::Culture::GetModifiedBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
 0x2a81180	Simulation::Civics::Detail::RemoveAtRandom	tests/GameCore/Player/Culture.cpp CheckRemoval	implemented	Gameplay RNG supplied. Empty draw rejected locally.
+0x2a812a0	GameCore::Player::FeatureUnlock::FeatureUnlock()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Two -1 sentinels. SetFeatureModifiedUnlock overwrites both before appending.
 0x2a812e0	GameCore::Player::Culture::GetTurnAdopted	tests/GameCore/Player/Culture.cpp CheckCultureInitialization	implemented	Separate policy state.
+0x2a81340	GameCore::Player::CultureBombTrigger::CultureBombTrigger()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Three -1 sentinels and capture enabled. Each add path writes one type and the capture flag.
 0x2a81400	GameCore::Player::Culture::ChangeStaycationers	tests/GameCore/Player/Culture.cpp CheckTouristFlows	implemented	-
 0x2a81420	GameCore::Player::Culture::GetReligiousTourismReduction	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
 0x2a81430	GameCore::Player::Culture::IsAlwaysFullReligiousTourism	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
@@ -243,6 +245,15 @@ rva	implementation	test	status	limits
 0x2a81510	GameCore::Player::Culture::GetLastTurnStaycationers	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
 0x2a81520	GameCore::Player::Culture::GetLastTurnTouristsTo	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
 0x2a81530	GameCore::Player::Culture::GetFreeCivicBoostWonderEra	tests/GameCore/Player/Culture.cpp CheckCultureModifiers	implemented	-
+0x2a81580	GameCore::Player::TourismLocation::TourismLocation()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	DWARF artificial. Only the vector at +8 is initialized. Callers supply plot and lifetime tourism.
+0x2a815e0	GameCore::Player::TourismLocation::~TourismLocation()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Destroys the owned EASTL vector at +8. No native allocator or layout parity assumed.
+0x2a81760	GameCore::Player::TourismIntoFavor::TourismIntoFavor()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Both fields zero. AddTourismIntoFavor overwrites both before appending.
+0x2a81880	GameCore::Player::PolicyFavor::PolicyFavor()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Policy -1 and zero favor. Policy state remains in PlayerPolicies.
+0x2a81900	GameCore::Player::BuildingFavor::BuildingFavor()	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Building -1 and zero favor. Setter only constructs a row on insertion.
+0x2a8edc0	GameCore::Player::TourismLocation::TourismLocation(TourismLocation&&)	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Copies both scalar fields and move-constructs the count vector.
+0x2a8f140	GameCore::Player::TourismLocation::operator=(TourismLocation&&)	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Copies both scalar fields, move-assigns the count vector and returns self.
+0x2a98c90	GameCore::Player::TourismLocation::operator=(const TourismLocation&)	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Copies both scalar fields, copy-assigns the count vector and returns self.
+0x2a98fd0	GameCore::Player::TourismLocation::TourismLocation(const TourismLocation&)	tests/GameCore/Player/Culture.cpp CheckCultureRows	implemented	Copies both scalar fields and copy-constructs the count vector. Plot predicates take rows by value.
 0x2a9a940	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Sort	tests/GameCore/Player/Culture/Policies.cpp HistoryHeap, HistoryOrdering	implemented	Explicit signed budget. Trivial heap forwarding wrappers folded into calls.
 0x2a9aa50	Simulation::Policies::Detail::PreviousGovernmentPolicySort::Partition	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Nonempty range. Returns indexes bounding the pivot ties.
 0x2a9ad40	Simulation::Policies::Detail::PreviousGovernmentPolicySort::InsertionSort	tests/GameCore/Player/Culture/Policies.cpp HistoryOrdering	implemented	Uses standard rotation for slot moves.

@@ -9,8 +9,8 @@ namespace GameEffects::Effects {
 // Argument processor results. Missing definition references resolve to -1.
 // Linux XP2 RVA 0x2430e50
 struct AddCultureBombTrigger {
-    Simulation::Civics::CultureBombTrigger trigger{};
-    bool Initialize(const Simulation::Civics::CultureBombTrigger& arguments = {});
+    GameCore::Player::CultureBombTrigger trigger{};
+    bool Initialize(const GameCore::Player::CultureBombTrigger& arguments = {});
     bool Apply(GameCore::Player::Culture&) const;
     bool Remove(GameCore::Player::Culture&) const;
     [[nodiscard]] bool SupportsRemove() const;

@@ -7,12 +7,13 @@ namespace GameCore::Player {
 
 class BuildingFavor {
 public:
-    // XP2 declaration 0x2a81900
     BuildingFavor();
     // XP2 declaration 0x2a81d60
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-private:
+
+    bool operator==(const BuildingFavor&) const = default;
+
     GameCore::BuildingTypes m_eBuilding;  // 0x0
     int m_iFavorPerTurn;  // 0x4
 };

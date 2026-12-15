@@ -7,12 +7,13 @@ namespace GameCore::Player {
 
 class FeatureUnlock {
 public:
-    // XP2 declaration 0x2a812a0
     FeatureUnlock();
     // XP2 declaration 0x2a81be0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-private:
+
+    bool operator==(const FeatureUnlock&) const = default;
+
     GameCore::FeatureTypes m_eFeature;  // 0x0
     GameCore::CivicTypes m_eCivic;  // 0x4
 };

@@ -46,16 +46,19 @@ using Int = std::int32_t;
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2343a00
-bool AddCultureBombTrigger::Initialize(const Simulation::Civics::CultureBombTrigger& arguments) {
+bool AddCultureBombTrigger::Initialize(const GameCore::Player::CultureBombTrigger& arguments) {
     trigger = arguments;
     return true;
 }
 
 // Linux XP2 RVA 0x2343b30
 bool AddCultureBombTrigger::Apply(GameCore::Player::Culture& culture) const {
-    if (trigger.building != -1) culture.AddBuildingCultureBombTrigger(trigger.building, trigger.capture_owned);
-    else if (trigger.district != -1) culture.AddDistrictCultureBombTrigger(trigger.district, trigger.capture_owned);
-    else if (trigger.improvement != -1) culture.AddImprovementCultureBombTrigger(trigger.improvement, trigger.capture_owned);
+    if (trigger.m_eBuilding != GameCore::BuildingTypes(-1))
+        culture.AddBuildingCultureBombTrigger(int(trigger.m_eBuilding), trigger.m_bCapturesOwnedTerritory);
+    else if (trigger.m_eDistrict != GameCore::DistrictTypes(-1))
+        culture.AddDistrictCultureBombTrigger(int(trigger.m_eDistrict), trigger.m_bCapturesOwnedTerritory);
+    else if (trigger.m_eImprovement != GameCore::ImprovementTypes(-1))
+        culture.AddImprovementCultureBombTrigger(int(trigger.m_eImprovement), trigger.m_bCapturesOwnedTerritory);
     return true;
 }
 

@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -32,6 +33,7 @@
 #include <stdexcept>
 
 namespace {
+using Simulation::Test::CultureRows::Trigger;
 
 using namespace Simulation;
 using namespace Simulation::Builder;
@@ -1435,7 +1437,7 @@ void culture_bombs() {
           "unowned annexation skips diplomacy but requests notification");
     bomb.BindImprovements();
     GameEffects::Effects::AddCultureBombTrigger trigger;
-    check(trigger.Initialize({-1,-1,plantation}) && trigger.Apply(f.roster().culture), "builder effect");
+    check(trigger.Initialize(Trigger(-1, -1, plantation)) && trigger.Apply(f.roster().culture), "builder effect");
     auto m = f.manager();
     ops::StartData data;
     f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(plantation)}, data);

@@ -2,15 +2,9 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2a81900
-BuildingFavor::BuildingFavor() {
-    /* XP2 assembly
-    0x2a81900: mov    eax,0xffffffff
-    0x2a81905: mov    QWORD PTR [rdi],rax
-    0x2a81908: ret
-    */
-    xp2::unimplemented(0x2a81900);
-}
+// Linux XP2 RVA 0x2a81900
+BuildingFavor::BuildingFavor()
+    : m_eBuilding(BuildingTypes(-1)), m_iFavorPerTurn(0) {}
 
 // XP2 pending 0x2a81d60
 AutoVariableString BuildingFavor::toString() const {

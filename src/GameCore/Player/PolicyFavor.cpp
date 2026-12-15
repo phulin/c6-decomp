@@ -2,15 +2,9 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2a81880
-PolicyFavor::PolicyFavor() {
-    /* XP2 assembly
-    0x2a81880: mov    eax,0xffffffff
-    0x2a81885: mov    QWORD PTR [rdi],rax
-    0x2a81888: ret
-    */
-    xp2::unimplemented(0x2a81880);
-}
+// Linux XP2 RVA 0x2a81880
+PolicyFavor::PolicyFavor()
+    : m_ePolicy(PolicyTypes(-1)), m_iFavorPerTurn(0) {}
 
 // XP2 pending 0x2a81d00
 AutoVariableString PolicyFavor::toString() const {

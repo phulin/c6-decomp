@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "ResearchFixture.hpp"
 #include "Serialization/CultureStream.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
@@ -15,6 +16,12 @@
 #include <string_view>
 
 namespace {
+using Simulation::Test::CultureRows::BuildingFavor;
+using Simulation::Test::CultureRows::Location;
+using Simulation::Test::CultureRows::PolicyFavor;
+using Simulation::Test::CultureRows::TourismFavor;
+using Simulation::Test::CultureRows::Trigger;
+using Simulation::Test::CultureRows::Unlock;
 using namespace Simulation;
 using namespace Simulation::Research::Stream;
 using MessageStream::Write;
@@ -217,36 +224,50 @@ void culture_fields() {
     for (Int x : {26, 1, 9}) Write(wire, x);
     ReadReplacement(wire, replacement);
     expect(!replacement.all && replacement.to == 9, "legacy single replacement");
-    Pair pair;
-    WriteTourists(wire, {17, 22});
-    ReadTourists(wire, pair);
-    expect(pair == Pair{17, 22}, "individual tourist count");
-    Simulation::Civics::TourismLocation location{51, 39, 4, 22, {{3, 5}, {7, 10}}}, restored{};
-    WriteLocation(wire, location);
-    ReadLocation(wire, restored);
+    GameCore::Player::TouristCount tourists;
+    WriteTourists(wire, {GameCore::PlayerTypes(17), 22});
+    ReadTourists(wire, tourists);
+    expect(tourists == GameCore::Player::TouristCount{GameCore::PlayerTypes(17), 22}, "individual tourist count");
+    auto location = Location(51, 39);
+    location.m_aTouristCounts = {{GameCore::PlayerTypes(22), 4}, {GameCore::PlayerTypes(3), 5},
+                                {GameCore::PlayerTypes(7), 10}};
+    auto restored = Location(9, 2, 1);
+    std::stringstream encoded, expected;
+    WriteLocation(encoded, location);
+    for (Int value : {51, 39, 3, 22, 4, 3, 5, 7, 10}) Write(expected, value);
+    expect(encoded.str() == expected.str(), "plot and tourism precede the ordered player/count list");
+    ReadLocation(encoded, restored);
     expect(location == restored, "tourism location preserves per-player counts");
+    WriteLocation(encoded, Location(1, 2));
+    ReadLocation(encoded, restored);
+    expect(restored == Location(1, 2), "empty count list replaces prior players");
 
-    Simulation::Civics::CultureBombTrigger trigger{1, 0, 1, false}, saved;
+    auto trigger = Trigger(1, 0, 1, false);
+    GameCore::Player::CultureBombTrigger saved;
     WriteTrigger(wire, f.defs, trigger);
     ReadTrigger(wire, f.defs, saved);
     expect(saved == trigger, "trigger flags");
     for (Int x : {43, -1, 700, 600}) Write(wire, x);
     ReadTrigger(wire, f.defs, saved);
-    expect(saved == Simulation::Civics::CultureBombTrigger{-1, 1, 0, true}, "older trigger captures owned tiles");
-    WriteUnlock(wire, f.defs, {1, 0});
-    WriteTourismFavor(wire, {120, 5});
-    WritePolicyFavor(wire, rules, {0, 13});
-    WriteBuildingFavor(wire, f.keys, {1, -4});
+    expect(saved == Trigger(-1, 1, 0, true), "older trigger captures owned tiles");
+    WriteUnlock(wire, f.defs, Unlock(1, 0));
+    WriteTourismFavor(wire, TourismFavor(120, 5));
+    WritePolicyFavor(wire, rules, PolicyFavor(0, 13));
+    WriteBuildingFavor(wire, f.keys, BuildingFavor(1, -4));
     std::swap(f.keys[0], f.keys[1]);
     std::swap(rules.policies[0], rules.policies[1]);
-    ReadUnlock(wire, f.defs, pair);
-    expect(pair == Pair{0, 0}, "feature unlock hash");
-    ReadTourismFavor(wire, pair);
-    expect(pair == Pair{120, 5}, "tourism favor rate");
-    ReadPolicyFavor(wire, rules, pair);
-    expect(pair == Pair{1, 13}, "policy favor hash");
-    ReadBuildingFavor(wire, f.keys, pair);
-    expect(pair == Pair{0, -4}, "building favor hash");
+    GameCore::Player::FeatureUnlock unlock;
+    GameCore::Player::TourismIntoFavor conversion;
+    GameCore::Player::PolicyFavor policy;
+    GameCore::Player::BuildingFavor building;
+    ReadUnlock(wire, f.defs, unlock);
+    expect(unlock == Unlock(0, 0), "feature unlock hash");
+    ReadTourismFavor(wire, conversion);
+    expect(conversion == TourismFavor(120, 5), "tourism favor rate");
+    ReadPolicyFavor(wire, rules, policy);
+    expect(policy == PolicyFavor(1, 13), "policy favor hash");
+    ReadBuildingFavor(wire, f.keys, building);
+    expect(building == BuildingFavor(0, -4), "building favor hash");
     GameCore::Player::GreatWorkObjectTourismModifier tourism, result;
     tourism.type = 47;
     tourism.modifier = -12;
@@ -289,14 +310,14 @@ void player_culture() {
     p.last_turn_tourists_to = 7;
     p.extra_trade_route_modifier = 8;
     p.auto_themed_building = 1;
-    p.locations = {{44, 765, 3}};
-    p.culture_bomb_triggers = {{0, -1, -1, false}};
-    p.tourism_into_favor = {{3, 2}};
+    p.locations = {Location(44, 765, 3)};
+    p.culture_bomb_triggers = {Trigger(0, -1, -1, false)};
+    p.tourism_into_favor = {TourismFavor(3, 2)};
     p.culture_bomb_converts_city = true;
-    p.feature_unlocks = {{0, 1}};
+    p.feature_unlocks = {Unlock(0, 1)};
     p.national_park_tourism_modifier_q8 = 91;
     p.great_work_tourism[0].modifier = -4;
-    p.building_favor = {{0, 5}};
+    p.building_favor = {BuildingFavor(0, 5)};
     p.other_government_intolerance_multiplier_q8 = 122;
     p.other_government_intolerance_modifier = 6;
     p.auto_themed_building_slots = 8;
@@ -318,11 +339,11 @@ void player_culture() {
     state.removals = {3};
     state.replacements = {{0, 1, true}};
     state.modifiers = {{1, 2, -4}};
-    state.policy_favor = {{0, 41}};
+    state.policy_favor = {PolicyFavor(0, 41)};
     std::stringstream wire;
     WritePlayerCulture(wire, f.defs, p, state);
     GameCore::Game::Signals signals;
-    std::vector<Pair> acquisitions;
+    std::vector<std::pair<Int, Int>> acquisitions;
     signals.civic_culturevated.Subscribe([&](Int owner, Int id) { acquisitions.emplace_back(owner, id); });
     loaded.game_signals = &signals;
     loaded.owner = 7;
@@ -346,7 +367,7 @@ void player_culture() {
     loaded.DoCulture(f.game, Simulation::Civics::CultureTurn{});
     expect(loaded.HasCivic(f.game, 1) && loaded.completed_civic == 1 && loaded.queue.empty() &&
            loaded.overflow_q8 == 31 && loaded.lifetime_culture_q8 == 10512 &&
-           acquisitions == std::vector<Pair>{{7, 1}}, "loaded culture completes and prunes");
+           acquisitions == std::vector<std::pair<Int, Int>>{{7, 1}}, "loaded culture completes and prunes");
 
     std::stringstream legacy;
     // v1 has four policy arrays, two double-counted slot lists, three civic arrays and the queue.

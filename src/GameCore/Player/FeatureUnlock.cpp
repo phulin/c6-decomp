@@ -2,14 +2,9 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2a812a0
-FeatureUnlock::FeatureUnlock() {
-    /* XP2 assembly
-    0x2a812a0: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2a812a7: ret
-    */
-    xp2::unimplemented(0x2a812a0);
-}
+// Linux XP2 RVA 0x2a812a0
+FeatureUnlock::FeatureUnlock()
+    : m_eFeature(FeatureTypes(-1)), m_eCivic(CivicTypes(-1)) {}
 
 // XP2 pending 0x2a81be0
 AutoVariableString FeatureUnlock::toString() const {

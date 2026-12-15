@@ -34,7 +34,6 @@
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Unit/RockBand.hpp"
-#include "GameCore/City/Culture/TourismSort.hpp"
 
 #include <algorithm>
 #include <stdexcept>
@@ -338,8 +337,11 @@ Simulation::Civics::Int Culture::GetBoostValue(const Simulation::Civics::Boost& 
 namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a78410
-void Culture::SetFeatureModifiedUnlock(Simulation::Civics::Int feature, Simulation::Civics::CivicId civic) {
-    feature_unlocks.emplace_back(feature, civic);
+void Culture::SetFeatureModifiedUnlock(FeatureTypes feature, CivicTypes civic) {
+    FeatureUnlock row;
+    row.m_eFeature = feature;
+    row.m_eCivic = civic;
+    feature_unlocks.push_back(row);
 }
 
 // Linux XP2 RVA 0x2a81170
@@ -468,12 +470,17 @@ void Culture::SetGreatWorkObjectNoTourism(Simulation::Civics::Int type, bool ena
 
 // Linux XP2 RVA 0x2a7c6a0
 void Culture::AddTourismIntoFavor(Simulation::Civics::Int tourism, Simulation::Civics::Int favor) {
-    tourism_into_favor.emplace_back(tourism, favor);
+    TourismIntoFavor row;
+    row.m_iTourism = tourism;
+    row.m_iFavor = favor;
+    tourism_into_favor.push_back(row);
 }
 
 // Linux XP2 RVA 0x2a7c6f0
 void Culture::RemoveTourismIntoFavor(Simulation::Civics::Int tourism, Simulation::Civics::Int favor) {
-    std::erase(tourism_into_favor, std::pair{tourism, favor});
+    eastl::erase_if(tourism_into_favor, [&](const TourismIntoFavor& row) {
+        return row.m_iTourism == tourism && row.m_iFavor == favor;
+    });
 }
 
 // Linux XP2 RVA 0x2a7c7b0
@@ -490,21 +497,24 @@ Simulation::Civics::Int Culture::GetTourismIntoFavorCalculated(const Simulation:
 }
 
 // Linux XP2 RVA 0x2a7ca10
-void Culture::SetFavorPerTurnFromBuilding(Simulation::Civics::Int building, Simulation::Civics::Int value) {
-    if (building == -1) return;
+void Culture::SetFavorPerTurnFromBuilding(BuildingTypes building, int value) {
+    if (building == BuildingTypes(-1)) return;
     for (auto& [type, amount] : building_favor) {
         if (type != building) continue;
         amount = value;
         return;
     }
-    building_favor.emplace_back(building, value);
+    BuildingFavor row;
+    row.m_eBuilding = building;
+    row.m_iFavorPerTurn = value;
+    building_favor.push_back(row);
 }
 
 // Linux XP2 RVA 0x2a7cab0
 Simulation::Civics::Int Culture::GetFavorPerTurnFromBuilding(Simulation::Civics::Int building) const {
     if (building != -1) {
         for (const auto& [type, value] : building_favor)
-            if (type == building) return value;
+            if (type == BuildingTypes(building)) return value;
     }
     return 0;
 }
@@ -689,17 +699,26 @@ bool Culture::DoesCultureBombConvertsCity() const { return culture_bomb_converts
 
 // Linux XP2 RVA 0x2a78750
 void Culture::AddBuildingCultureBombTrigger(Simulation::Civics::Int type, bool capture_owned) {
-    culture_bomb_triggers.push_back({type, -1, -1, capture_owned});
+    CultureBombTrigger row;
+    row.m_eBuilding = BuildingTypes(type);
+    row.m_bCapturesOwnedTerritory = capture_owned;
+    culture_bomb_triggers.push_back(row);
 }
 
 // Linux XP2 RVA 0x2a787a0
 void Culture::AddDistrictCultureBombTrigger(Simulation::Civics::Int type, bool capture_owned) {
-    culture_bomb_triggers.push_back({-1, type, -1, capture_owned});
+    CultureBombTrigger row;
+    row.m_eDistrict = DistrictTypes(type);
+    row.m_bCapturesOwnedTerritory = capture_owned;
+    culture_bomb_triggers.push_back(row);
 }
 
 // Linux XP2 RVA 0x2a787f0
 void Culture::AddImprovementCultureBombTrigger(Simulation::Civics::Int type, bool capture_owned) {
-    culture_bomb_triggers.push_back({-1, -1, type, capture_owned});
+    CultureBombTrigger row;
+    row.m_eImprovement = ImprovementTypes(type);
+    row.m_bCapturesOwnedTerritory = capture_owned;
+    culture_bomb_triggers.push_back(row);
 }
 
 } // namespace GameCore::Player
@@ -707,10 +726,13 @@ void Culture::AddImprovementCultureBombTrigger(Simulation::Civics::Int type, boo
 namespace Simulation::Civics {
 
 namespace {
-void RemoveTrigger(std::vector<CultureBombTrigger>& triggers, Int CultureBombTrigger::*field,
+using GameCore::Player::CultureBombTrigger;
+
+template<class Type>
+void RemoveTrigger(eastl::vector<CultureBombTrigger>& triggers, Type CultureBombTrigger::*field,
                    Int type, bool capture_owned) {
     const auto it = std::ranges::find_if(triggers, [&](const auto& row) {
-        return row.*field == type && row.capture_owned == capture_owned;
+        return row.*field == Type(type) && row.m_bCapturesOwnedTerritory == capture_owned;
     });
     if (it != triggers.end()) triggers.erase(it);
 }
@@ -722,7 +744,7 @@ bool FindTrigger(std::span<const CultureBombTrigger> triggers, Int type, bool* c
     for (const auto& row : triggers) {
         if (resolve(row) != type) continue;
         if (!capture_owned) return true;
-        if (row.capture_owned) {
+        if (row.m_bCapturesOwnedTerritory) {
             *capture_owned = true;
             return true;
         }
@@ -739,36 +761,36 @@ namespace GameCore::Player {
 
 // Linux XP2 RVA 0x2a78840
 void Culture::RemoveBuildingCultureBombTrigger(Simulation::Civics::Int type, bool capture_owned) {
-    Simulation::Civics::RemoveTrigger(culture_bomb_triggers, &Simulation::Civics::CultureBombTrigger::building, type, capture_owned);
+    Simulation::Civics::RemoveTrigger(culture_bomb_triggers, &CultureBombTrigger::m_eBuilding, type, capture_owned);
 }
 
 // Linux XP2 RVA 0x2a788e0
 void Culture::RemoveDistrictCultureBombTrigger(Simulation::Civics::Int type, bool capture_owned) {
-    Simulation::Civics::RemoveTrigger(culture_bomb_triggers, &Simulation::Civics::CultureBombTrigger::district, type, capture_owned);
+    Simulation::Civics::RemoveTrigger(culture_bomb_triggers, &CultureBombTrigger::m_eDistrict, type, capture_owned);
 }
 
 // Linux XP2 RVA 0x2a78980
 void Culture::RemoveImprovementCultureBombTrigger(Simulation::Civics::Int type, bool capture_owned) {
-    Simulation::Civics::RemoveTrigger(culture_bomb_triggers, &Simulation::Civics::CultureBombTrigger::improvement, type, capture_owned);
+    Simulation::Civics::RemoveTrigger(culture_bomb_triggers, &CultureBombTrigger::m_eImprovement, type, capture_owned);
 }
 
 // Linux XP2 RVA 0x2a78a20
 bool Culture::IsBuildingCultureBombTrigger(Simulation::Civics::Int type, bool* capture_owned) const {
     return Simulation::Civics::FindTrigger(culture_bomb_triggers, type, capture_owned,
-        [](const auto& row) { return row.building; });
+        [](const auto& row) { return int(row.m_eBuilding); });
 }
 
 // Linux XP2 RVA 0x2a78aa0
 bool Culture::IsDistrictCultureBombTrigger(const Districts& districts,
                                                  Simulation::Civics::Int type, bool* capture_owned) const {
     return Simulation::Civics::FindTrigger(culture_bomb_triggers, type, capture_owned,
-        [&](const auto& row) { return districts.GetBuildDistrict(row.district); });
+        [&](const auto& row) { return districts.GetBuildDistrict(int(row.m_eDistrict)); });
 }
 
 // Linux XP2 RVA 0x2a78b50
 bool Culture::IsImprovementCultureBombTrigger(Simulation::Civics::Int type, bool* capture_owned) const {
     return Simulation::Civics::FindTrigger(culture_bomb_triggers, type, capture_owned,
-        [](const auto& row) { return row.improvement; });
+        [](const auto& row) { return int(row.m_eImprovement); });
 }
 
 } // namespace GameCore::Player
@@ -1269,25 +1291,13 @@ void Culture::ChangeTourismModifier(Simulation::Civics::Int delta) {
     tourism_modifier = Simulation::Civics::Wrap(Simulation::Civics::Wide{tourism_modifier} + delta);
 }
 
-} // namespace GameCore::Player
-
-namespace Simulation::Civics {
-
-// Linux XP2 RVA 0x2a7d610
-bool TourismLocation::MatchesPlot(Int index) const { return plot == index; }
-
-// Linux XP2 RVA 0x2a7de10
-bool TourismLocation::MatchesVisitorPlot(Int index) const { return plot == index; }
-
-}
-
-namespace GameCore::Player {
-
 // Linux XP2 RVA 0x2a79df0
 Simulation::Civics::Int Culture::GetTouristsAt(Simulation::Civics::Int plot) const {
-    for (const auto& location : locations)
-        if (location.MatchesVisitorPlot(plot)) return location.visitors.value_or(0);
-    return 0;
+    const auto found = std::ranges::find_if(locations, [plot](TourismLocation location) {
+        return location.MatchesVisitorPlot(plot);
+    });
+    if (found == locations.end() || found->m_aTouristCounts.empty()) return 0;
+    return found->m_aTouristCounts.front().m_iTouristCount;
 }
 
 // Linux XP2 RVA 0x2428da0
@@ -1337,13 +1347,18 @@ bool Culture::HasGreatWork(Simulation::Civics::Int work, const Simulation::Touri
 // Linux XP2 RVA 0x2a79c70
 void Culture::AddTourismAtPlot(Simulation::Civics::Int plot, Simulation::Civics::Int amount) {
     const Simulation::Civics::Int value = Simulation::Civics::WholePercent(amount, 100LL + GetTourismModifier());
-    const auto found = std::ranges::find_if(locations, [=](const auto& location) {
+    const auto found = std::ranges::find_if(locations, [plot](TourismLocation location) {
         return location.MatchesPlot(plot);
     });
     if (found == locations.end()) {
-        locations.push_back({plot, value});
+        TourismLocation row;
+        row.m_iPlotIndex = plot;
+        row.m_iLifetimeTourism = value;
+        row.m_aTouristCounts.clear();
+        locations.push_back(row);
     } else {
-        found->tourism = Simulation::Civics::Wrap(Simulation::Civics::Wide{found->tourism} + value);
+        found->m_iLifetimeTourism = Simulation::Civics::Wrap(
+            Simulation::Civics::Wide{found->m_iLifetimeTourism} + value);
     }
 }
 
@@ -1473,48 +1488,29 @@ void Culture::ApplyTourism(const GameCore::Game::Culture& game, const Simulation
     }
 }
 
-} // namespace GameCore::Player
-
-namespace Simulation::Civics {
-
-// Linux XP2 RVA 0x2a7dae0
-bool TourismLocation::HigherTourism(const TourismLocation& first, const TourismLocation& second) {
-    return first.tourism > second.tourism;
-}
-
-// The order of tied plots affects which plots receive the remaining tourists.
-// Linux XP2 RVA 0x2a7d620
-void TourismLocation::Sort(std::span<TourismLocation> plots) {
-    Simulation::Detail::SortTourismEntries(plots, HigherTourism);
-}
-
-}
-
-namespace GameCore::Player {
-
 // Linux XP2 RVA 0x2a727f0
 void Culture::DistributeTourists(const Simulation::Civics::TourismWorld& world) {
     Simulation::Civics::Int total = 0;
     for (auto& location : locations) {
-        location.visitors.reset();
-        location.visitor_player = -1;
-        location.other_visitors.clear();
-        total = Simulation::Civics::Wrap(Simulation::Civics::Wide{total} + location.tourism);
+        location.m_aTouristCounts.clear();
+        total = Simulation::Civics::Wrap(Simulation::Civics::Wide{total} + location.m_iLifetimeTourism);
     }
     Simulation::Civics::Int tourists = 0;
     for (const auto& other : world.alive_majors) {
         if (other.id != world.owner.id) tourists = Simulation::Civics::Wrap(Simulation::Civics::Wide{tourists} + GetTouristsFrom(other.id));
     }
     if (total <= 0 || tourists <= 0) return;
-    Simulation::Civics::TourismLocation::Sort(locations);
+    TourismLocation::Sort(locations);
     Simulation::Civics::Int left = tourists;
     for (auto& location : locations) {
-        const Simulation::Civics::Int share = Simulation::Civics::Wrap(Simulation::Civics::Wide{location.tourism} * tourists + total / 2) / total;
-        location.visitors = std::clamp(share, 1, left);
-        left -= *location.visitors;
+        const Simulation::Civics::Int share = Simulation::Civics::Wrap(
+            Simulation::Civics::Wide{location.m_iLifetimeTourism} * tourists + total / 2) / total;
+        const TouristCount count{PlayerTypes(-1), std::clamp(share, 1, left)};
+        location.m_aTouristCounts.push_back(count);
+        left -= count.m_iTouristCount;
         if (left == 0) return;
     }
-    *locations.front().visitors += left;
+    locations.front().m_aTouristCounts.front().m_iTouristCount += left;
 }
 
 // Linux XP2 RVA 0x2a73080
@@ -2612,7 +2608,7 @@ bool Culture::HasCivicsFor(GameCore::DistrictTypes type) const {
 // Linux XP2 RVA 0x2a783c0
 GameCore::CivicTypes Culture::FindFeatureModifiedUnlock(GameCore::FeatureTypes feature) const {
     for (const auto& [type, civic] : feature_unlocks)
-        if (type == static_cast<Simulation::Civics::Int>(feature)) return GameCore::CivicTypes(civic);
+        if (type == feature) return civic;
     return GameCore::CivicTypes(Simulation::Civics::no_civic);
 }
 

@@ -2,16 +2,10 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2a81340
-CultureBombTrigger::CultureBombTrigger() {
-    /* XP2 assembly
-    0x2a81340: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2a81347: mov    DWORD PTR [rdi+0x8],0xffffffff
-    0x2a8134e: mov    BYTE PTR [rdi+0xc],0x1
-    0x2a81352: ret
-    */
-    xp2::unimplemented(0x2a81340);
-}
+// Linux XP2 RVA 0x2a81340
+CultureBombTrigger::CultureBombTrigger()
+    : m_eBuilding(BuildingTypes(-1)), m_eDistrict(DistrictTypes(-1)),
+      m_eImprovement(ImprovementTypes(-1)), m_bCapturesOwnedTerritory(true) {}
 
 // XP2 pending 0x2a81b80
 AutoVariableString CultureBombTrigger::toString() const {

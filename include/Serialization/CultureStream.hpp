@@ -36,7 +36,6 @@ bool ReadCivicFlags(std::istream&, const GameCore::Game::Culture&, std::vector<b
 bool WriteCivicProgress(std::ostream&, const GameCore::Game::Culture&, const std::vector<std::int32_t>&);
 bool ReadCivicProgress(std::istream&, const GameCore::Game::Culture&, std::vector<std::int32_t>&);
 
-using Pair = std::pair<std::int32_t, std::int32_t>;
 std::ostream& WriteSlot(std::ostream&, const Policies::Rules&, const Policies::Slot&);
 std::istream& ReadSlot(std::istream&, const Policies::Rules&, Policies::Slot&);
 bool WriteSlots(std::ostream&, const Policies::Rules&, std::span<const Policies::Slot>);
@@ -45,22 +44,22 @@ std::ostream& WriteReplacement(std::ostream&, const Policies::SlotReplacement&);
 std::istream& ReadReplacement(std::istream&, Policies::SlotReplacement&);
 std::ostream& WriteSlotModifier(std::ostream&, const Policies::Rules&, const Policies::SlotModifier&);
 std::istream& ReadSlotModifier(std::istream&, const Policies::Rules&, Policies::SlotModifier&);
-std::ostream& WriteTourists(std::ostream&, const Pair&);
-std::istream& ReadTourists(std::istream&, Pair&);
-std::ostream& WriteLocation(std::ostream&, const Simulation::Civics::TourismLocation&);
-std::istream& ReadLocation(std::istream&, Simulation::Civics::TourismLocation&);
-std::ostream& WriteTrigger(std::ostream&, const CultureCatalog&, const Simulation::Civics::CultureBombTrigger&);
-std::istream& ReadTrigger(std::istream&, const CultureCatalog&, Simulation::Civics::CultureBombTrigger&);
-std::ostream& WriteUnlock(std::ostream&, const CultureCatalog&, const Pair&);
-std::istream& ReadUnlock(std::istream&, const CultureCatalog&, Pair&);
-std::ostream& WriteTourismFavor(std::ostream&, const Pair&);
-std::istream& ReadTourismFavor(std::istream&, Pair&);
+std::ostream& WriteTourists(std::ostream&, const GameCore::Player::TouristCount&);
+std::istream& ReadTourists(std::istream&, GameCore::Player::TouristCount&);
+std::ostream& WriteLocation(std::ostream&, const GameCore::Player::TourismLocation&);
+std::istream& ReadLocation(std::istream&, GameCore::Player::TourismLocation&);
+std::ostream& WriteTrigger(std::ostream&, const CultureCatalog&, const GameCore::Player::CultureBombTrigger&);
+std::istream& ReadTrigger(std::istream&, const CultureCatalog&, GameCore::Player::CultureBombTrigger&);
+std::ostream& WriteUnlock(std::ostream&, const CultureCatalog&, const GameCore::Player::FeatureUnlock&);
+std::istream& ReadUnlock(std::istream&, const CultureCatalog&, GameCore::Player::FeatureUnlock&);
+std::ostream& WriteTourismFavor(std::ostream&, const GameCore::Player::TourismIntoFavor&);
+std::istream& ReadTourismFavor(std::istream&, GameCore::Player::TourismIntoFavor&);
 std::ostream& WriteTourismModifier(std::ostream&, const GameCore::Player::GreatWorkObjectTourismModifier&);
 std::istream& ReadTourismModifier(std::istream&, GameCore::Player::GreatWorkObjectTourismModifier&);
-std::ostream& WritePolicyFavor(std::ostream&, const Policies::Rules&, const Pair&);
-std::istream& ReadPolicyFavor(std::istream&, const Policies::Rules&, Pair&);
-std::ostream& WriteBuildingFavor(std::ostream&, Hashes, const Pair&);
-std::istream& ReadBuildingFavor(std::istream&, Hashes, Pair&);
+std::ostream& WritePolicyFavor(std::ostream&, const Policies::Rules&, const GameCore::Player::PolicyFavor&);
+std::istream& ReadPolicyFavor(std::istream&, const Policies::Rules&, GameCore::Player::PolicyFavor&);
+std::ostream& WriteBuildingFavor(std::ostream&, Hashes, const GameCore::Player::BuildingFavor&);
+std::istream& ReadBuildingFavor(std::istream&, Hashes, GameCore::Player::BuildingFavor&);
 
 std::ostream& WritePlayerCulture(std::ostream&, const CultureCatalog&,
                                  const GameCore::Player::Culture&, const Policies::PlayerPolicies&);

@@ -116,7 +116,7 @@ bool AdjustFeaturePrereq::Initialize(const GameEffects::ArgumentProcessor& args,
 
 // Linux XP2 RVA 0x234c240
 bool AdjustFeaturePrereq::Apply(GameCore::Player::Culture& culture) const {
-    if (civic != -1) culture.SetFeatureModifiedUnlock(feature, civic);
+    if (civic != -1) culture.SetFeatureModifiedUnlock(GameCore::FeatureTypes(feature), GameCore::CivicTypes(civic));
     return true;
 }
 

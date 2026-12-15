@@ -803,22 +803,25 @@ void PlayerPolicies::OnPlayerBuildingDestroyed(const Context& c, std::int32_t ci
 }
 
 // Linux XP2 RVA 0x2a7c890
-void PlayerPolicies::SetFavorPerTurnFromPolicy(PolicyId id, std::int32_t amount) {
-    if (id == none) return;
+void PlayerPolicies::SetFavorPerTurnFromPolicy(GameCore::PolicyTypes id, int amount) {
+    if (id == GameCore::PolicyTypes(none)) return;
     for (auto& [policy, value] : policy_favor) {
         if (policy == id) {
             value = amount;
             return;
         }
     }
-    policy_favor.emplace_back(id, amount);
+    GameCore::Player::PolicyFavor row;
+    row.m_ePolicy = id;
+    row.m_iFavorPerTurn = amount;
+    policy_favor.push_back(row);
 }
 
 // Linux XP2 RVA 0x2a7c930
 std::int32_t PlayerPolicies::GetFavorPerTurnFromPolicy(PolicyId id) const {
     if (id == none) return 0;
-    for (auto [policy, value] : policy_favor) {
-        if (policy == id) return value;
+    for (const auto& [policy, value] : policy_favor) {
+        if (policy == GameCore::PolicyTypes(id)) return value;
     }
     return 0;
 }

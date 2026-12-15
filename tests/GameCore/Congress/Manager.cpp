@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -37,6 +38,7 @@
 #include <stdexcept>
 
 namespace {
+using Simulation::Test::CultureRows::TourismFavor;
 using namespace Simulation::Congress;
 using Simulation::World::Congress;
 
@@ -555,14 +557,15 @@ void test_culture_effects() {
     GameEffects::Effects::AdjustPlayerBuildingFavor building;
     check(building.Initialize() && building.building == -1 && building.Apply(culture) &&
           culture.building_favor.empty(), "unresolved building does nothing");
-    culture.SetFavorPerTurnFromBuilding(2, 6);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(2), 6);
     check(building.Initialize(2, -1) && building.SupportsRemove() && building.Apply(culture) &&
           culture.GetFavorPerTurnFromBuilding(2) == 5, "building changes existing rate");
-    culture.SetFavorPerTurnFromBuilding(2, 8);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(2), 8);
     check(building.Remove(culture) && culture.GetFavorPerTurnFromBuilding(2) == 9, "read again on removal");
     GameEffects::Effects::AdjustPlayerTourismFavor tourism;
     check(tourism.Initialize(4 * 256 + 1, -257) && tourism.SupportsRemove() && tourism.Apply(culture) &&
-          tourism.Apply(culture) && culture.tourism_into_favor == std::vector<std::pair<Int,Int>>{{4,-2},{4,-2}} &&
+          tourism.Apply(culture) &&
+          culture.tourism_into_favor == decltype(culture.tourism_into_favor){TourismFavor(4, -2), TourismFavor(4, -2)} &&
           tourism.Remove(culture) && culture.tourism_into_favor.empty(), "remove matching conversion pairs");
 
     auto m = fixture();
@@ -573,7 +576,7 @@ void test_culture_effects() {
     p.government = policies.current = 2;
     p.slot_counts[1] = 99;
     policies.slots = {{1, 3}, {1, -1}, {0, 2}};
-    policies.SetFavorPerTurnFromPolicy(3, 2);
+    policies.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(3), 2);
     GameEffects::Effects::AdjustPlayerPolicyFavor policy;
     check(policy.Initialize(3, 511) && policy.SupportsRemove() && policy.Apply(policies) &&
           policies.GetFavorPerTurnFromPolicy(3) == 3, "add current policy rate");
@@ -686,8 +689,8 @@ void test_rates() {
     Simulation::Policies::PlayerPolicies policies(definitions);
     p.current_policies = &policies;
     policies.slots = {{0, 0}, {1, 1}};
-    policies.SetFavorPerTurnFromPolicy(0, 5);
-    policies.SetFavorPerTurnFromPolicy(1, -1);
+    policies.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(0), 5);
+    policies.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(1), -1);
     const auto live = p.GetDiplomaticFavorPerTurn(m, true);
     check(live.value_q8 == 24 * 256 && live.steps_q8.at(4) == std::pair{Source::policies, 4 * 256} &&
           live.steps_q8.at(6) == std::pair{Source::co2, -2 * 256}, "live policies and climate");

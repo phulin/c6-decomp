@@ -154,18 +154,18 @@ Int Find(const Rows& rows, Hash hash) {
     return it == rows.end() ? -1 : static_cast<Int>(it - rows.begin());
 }
 
-template<class Rows>
-void WriteId(std::ostream& out, const Rows& rows, Int id) {
+template<class Rows, class Id>
+void WriteId(std::ostream& out, const Rows& rows, Id id) {
     const auto key = static_cast<Hash>(id);
     if (key < rows.size()) Write(out, Key(rows[key]));
     else Write(out, Find(rows, key) < 0 ? UINT32_MAX : key);
 }
 
-template<class Rows>
-void ReadId(std::istream& in, const Rows& rows, Int& id) {
+template<class Rows, class Id>
+void ReadId(std::istream& in, const Rows& rows, Id& id) {
     Hash hash;
     Read(in, hash);
-    id = Find(rows, hash);
+    id = static_cast<Id>(Find(rows, hash));
 }
 
 void WriteCivicList(std::ostream& out, const GameCore::Game::Culture& game, const auto& list) {
@@ -396,93 +396,85 @@ std::istream& ReadSlotModifier(std::istream& in, const Rules& rules, Policies::S
 }
 
 // Linux XP2 RVA 0x2a6def0
-std::ostream& WriteTourists(std::ostream& out, const Pair& row) {
-    Write(out, row.first);
-    return Write(out, row.second);
+std::ostream& WriteTourists(std::ostream& out, const GameCore::Player::TouristCount& row) {
+    Write(out, row.m_ePlayerTouristsFrom);
+    return Write(out, row.m_iTouristCount);
 }
 
 // Linux XP2 RVA 0x2a6df20
-std::istream& ReadTourists(std::istream& in, Pair& row) {
-    Read(in, row.first);
-    return Read(in, row.second);
+std::istream& ReadTourists(std::istream& in, GameCore::Player::TouristCount& row) {
+    Read(in, row.m_ePlayerTouristsFrom);
+    return Read(in, row.m_iTouristCount);
 }
 
 // Linux XP2 RVA 0x2a6df50
-std::ostream& WriteLocation(std::ostream& out, const Simulation::Civics::TourismLocation& row) {
-    Write(out, row.plot);
-    Write(out, row.tourism);
-    Write(out, static_cast<Hash>(row.other_visitors.size() + row.visitors.has_value()));
-    if (row.visitors) WriteTourists(out, {row.visitor_player, *row.visitors});
-    for (const auto& other : row.other_visitors) WriteTourists(out, other);
+std::ostream& WriteLocation(std::ostream& out, const GameCore::Player::TourismLocation& row) {
+    Write(out, row.m_iPlotIndex);
+    Write(out, row.m_iLifetimeTourism);
+    WriteList(out, row.m_aTouristCounts, [&](const auto& count) { WriteTourists(out, count); });
     return out;
 }
 
 // Linux XP2 RVA 0x2a6df90
-std::istream& ReadLocation(std::istream& in, Simulation::Civics::TourismLocation& row) {
-    Read(in, row.plot);
-    Read(in, row.tourism);
-    row.visitors.reset();
-    row.visitor_player = -1;
-    row.other_visitors.clear();
-    if (auto count = ReadCount(in)) {
-        Pair first;
-        ReadTourists(in, first);
-        row.visitor_player = first.first;
-        row.visitors = first.second;
-        while (--count) ReadTourists(in, row.other_visitors.emplace_back());
-    }
+std::istream& ReadLocation(std::istream& in, GameCore::Player::TourismLocation& row) {
+    Read(in, row.m_iPlotIndex);
+    Read(in, row.m_iLifetimeTourism);
+    ReadList(in, row.m_aTouristCounts, [&](auto& count) { ReadTourists(in, count); });
     return in;
 }
 
 // Linux XP2 RVA 0x2a6dfd0
-std::ostream& WriteTrigger(std::ostream& out, const CultureCatalog& defs, const Simulation::Civics::CultureBombTrigger& row) {
+std::ostream& WriteTrigger(std::ostream& out, const CultureCatalog& defs, const GameCore::Player::CultureBombTrigger& row) {
     Write(out, player_version);
-    WriteId(out, defs.buildings, row.building);
-    WriteId(out, defs.districts, row.district);
-    WriteId(out, defs.improvements, row.improvement);
-    return Write(out, row.capture_owned);
+    WriteId(out, defs.buildings, row.m_eBuilding);
+    WriteId(out, defs.districts, row.m_eDistrict);
+    WriteId(out, defs.improvements, row.m_eImprovement);
+    return Write(out, row.m_bCapturesOwnedTerritory);
 }
 
 // Linux XP2 RVA 0x2a6e030
-std::istream& ReadTrigger(std::istream& in, const CultureCatalog& defs, Simulation::Civics::CultureBombTrigger& row) {
+std::istream& ReadTrigger(std::istream& in, const CultureCatalog& defs, GameCore::Player::CultureBombTrigger& row) {
     Int version;
     Read(in, version);
-    ReadId(in, defs.buildings, row.building);
-    ReadId(in, defs.districts, row.district);
-    ReadId(in, defs.improvements, row.improvement);
-    row.capture_owned = true;
-    if (version >= 44) Read(in, row.capture_owned);
+    ReadId(in, defs.buildings, row.m_eBuilding);
+    ReadId(in, defs.districts, row.m_eDistrict);
+    ReadId(in, defs.improvements, row.m_eImprovement);
+    row.m_bCapturesOwnedTerritory = true;
+    if (version >= 44) Read(in, row.m_bCapturesOwnedTerritory);
     return in;
 }
 
 // Linux XP2 RVA 0x2a6e090
-std::ostream& WriteUnlock(std::ostream& out, const CultureCatalog& defs, const Pair& row) {
+std::ostream& WriteUnlock(std::ostream& out, const CultureCatalog& defs, const GameCore::Player::FeatureUnlock& row) {
     Write(out, player_version);
-    WriteId(out, defs.features, row.first);
-    return WriteCivic(out, defs.game, row.second);
+    WriteId(out, defs.features, row.m_eFeature);
+    return WriteCivic(out, defs.game, static_cast<CivicId>(row.m_eCivic));
 }
 
 // Linux XP2 RVA 0x2a6e0d0
-std::istream& ReadUnlock(std::istream& in, const CultureCatalog& defs, Pair& row) {
+std::istream& ReadUnlock(std::istream& in, const CultureCatalog& defs, GameCore::Player::FeatureUnlock& row) {
     Int version;
     Read(in, version);
-    ReadId(in, defs.features, row.first);
-    return ReadCivic(in, defs.game, row.second);
+    ReadId(in, defs.features, row.m_eFeature);
+    CivicId civic;
+    ReadCivic(in, defs.game, civic);
+    row.m_eCivic = GameCore::CivicTypes(civic);
+    return in;
 }
 
 // Linux XP2 RVA 0x2a6e110
-std::ostream& WriteTourismFavor(std::ostream& out, const Pair& row) {
+std::ostream& WriteTourismFavor(std::ostream& out, const GameCore::Player::TourismIntoFavor& row) {
     Write(out, player_version);
-    Write(out, row.first);
-    return Write(out, row.second);
+    Write(out, row.m_iTourism);
+    return Write(out, row.m_iFavor);
 }
 
 // Linux XP2 RVA 0x2a6e150
-std::istream& ReadTourismFavor(std::istream& in, Pair& row) {
+std::istream& ReadTourismFavor(std::istream& in, GameCore::Player::TourismIntoFavor& row) {
     Int version;
     Read(in, version);
-    Read(in, row.first);
-    return Read(in, row.second);
+    Read(in, row.m_iTourism);
+    return Read(in, row.m_iFavor);
 }
 
 // Linux XP2 RVA 0x2a6e190
@@ -503,33 +495,33 @@ std::istream& ReadTourismModifier(std::istream& in, GameCore::Player::GreatWorkO
 }
 
 // Linux XP2 RVA 0x2a6e230
-std::ostream& WritePolicyFavor(std::ostream& out, const Rules& rules, const Pair& row) {
+std::ostream& WritePolicyFavor(std::ostream& out, const Rules& rules, const GameCore::Player::PolicyFavor& row) {
     Write(out, player_version);
-    WriteId(out, rules.policies, row.first);
-    return Write(out, row.second);
+    WriteId(out, rules.policies, row.m_ePolicy);
+    return Write(out, row.m_iFavorPerTurn);
 }
 
 // Linux XP2 RVA 0x2a6e270
-std::istream& ReadPolicyFavor(std::istream& in, const Rules& rules, Pair& row) {
+std::istream& ReadPolicyFavor(std::istream& in, const Rules& rules, GameCore::Player::PolicyFavor& row) {
     Int version;
     Read(in, version);
-    ReadId(in, rules.policies, row.first);
-    return Read(in, row.second);
+    ReadId(in, rules.policies, row.m_ePolicy);
+    return Read(in, row.m_iFavorPerTurn);
 }
 
 // Linux XP2 RVA 0x2a6e2b0
-std::ostream& WriteBuildingFavor(std::ostream& out, Hashes buildings, const Pair& row) {
+std::ostream& WriteBuildingFavor(std::ostream& out, Hashes buildings, const GameCore::Player::BuildingFavor& row) {
     Write(out, player_version);
-    WriteId(out, buildings, row.first);
-    return Write(out, row.second);
+    WriteId(out, buildings, row.m_eBuilding);
+    return Write(out, row.m_iFavorPerTurn);
 }
 
 // Linux XP2 RVA 0x2a6e2f0
-std::istream& ReadBuildingFavor(std::istream& in, Hashes buildings, Pair& row) {
+std::istream& ReadBuildingFavor(std::istream& in, Hashes buildings, GameCore::Player::BuildingFavor& row) {
     Int version;
     Read(in, version);
-    ReadId(in, buildings, row.first);
-    return Read(in, row.second);
+    ReadId(in, buildings, row.m_eBuilding);
+    return Read(in, row.m_iFavorPerTurn);
 }
 
 namespace {

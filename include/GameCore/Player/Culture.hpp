@@ -10,7 +10,12 @@
 
 #include <EASTL/vector.h>
 
+#include "GameCore/Player/BuildingFavor.hpp"
+#include "GameCore/Player/CultureBombTrigger.hpp"
+#include "GameCore/Player/FeatureUnlock.hpp"
 #include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/TourismIntoFavor.hpp"
+#include "GameCore/Player/TourismLocation.hpp"
 
 #include <array>
 #include <bitset>
@@ -357,21 +362,6 @@ namespace GameCore::Player { struct Culture; }
 
 namespace Simulation::Civics {
 
-struct TourismLocation {
-    std::int32_t plot;
-    std::int32_t tourism;
-    // XP2 clears the list and writes at most one entry with player -1.
-    std::optional<std::int32_t> visitors{};
-    // Historical streams can retain per-player counts until redistribution.
-    std::int32_t visitor_player = -1;
-    std::vector<std::pair<std::int32_t, std::int32_t>> other_visitors{};
-    [[nodiscard]] bool MatchesPlot(std::int32_t index) const;
-    [[nodiscard]] bool MatchesVisitorPlot(std::int32_t index) const;
-    static bool HigherTourism(const TourismLocation& first, const TourismLocation& second);
-    static void Sort(std::span<TourismLocation> plots);
-    bool operator==(const TourismLocation&) const = default;
-};
-
 struct TourismCity {
     std::int32_t religious = 0;
     std::int32_t nonreligious = 0;
@@ -437,12 +427,6 @@ struct CultureTurn {
     std::function<void(const Policies::PlayerPolicies&, Policies::Signal, std::int32_t)> policy_signal{};
 };
 
-struct CultureBombTrigger {
-    std::int32_t building = -1, district = -1, improvement = -1;
-    bool capture_owned = true;
-    bool operator==(const CultureBombTrigger&) const = default;
-};
-
 }
 
 namespace GameCore::Player {
@@ -493,16 +477,16 @@ struct Culture {
     std::array<std::int32_t, 64> tourists_from{};
     std::array<bool, 64> dominant_over{};
     std::array<std::int32_t, 64> turns_until_dominant{};
-    std::vector<Simulation::Civics::TourismLocation> locations;
+    eastl::vector<TourismLocation> locations;
     std::int32_t alliance_culture_q8 = 0;
     std::int32_t auto_themed_building = -1;
-    std::vector<Simulation::Civics::CultureBombTrigger> culture_bomb_triggers;
-    std::vector<std::pair<std::int32_t, std::int32_t>> tourism_into_favor;
+    eastl::vector<CultureBombTrigger> culture_bomb_triggers;
+    eastl::vector<TourismIntoFavor> tourism_into_favor;
     bool culture_bomb_converts_city = false;
-    std::vector<std::pair<std::int32_t, Simulation::Civics::CivicId>> feature_unlocks;
+    eastl::vector<FeatureUnlock> feature_unlocks;
     std::int32_t national_park_tourism_modifier_q8 = 0;
     std::vector<GreatWorkObjectTourismModifier> great_work_tourism;
-    std::vector<std::pair<std::int32_t, std::int32_t>> building_favor;
+    eastl::vector<BuildingFavor> building_favor;
     std::int32_t free_civic_boost_wonder_era = 0;
     std::int32_t other_government_intolerance_multiplier_q8 = 256;
     std::int32_t other_government_intolerance_modifier = 0;
@@ -583,7 +567,7 @@ struct Culture {
     void AddTourismIntoFavor(std::int32_t tourism, std::int32_t favor);
     void RemoveTourismIntoFavor(std::int32_t tourism, std::int32_t favor);
     [[nodiscard]] std::int32_t GetTourismIntoFavorCalculated(const Simulation::Tourism::Player&) const;
-    void SetFavorPerTurnFromBuilding(std::int32_t building, std::int32_t value);
+    void SetFavorPerTurnFromBuilding(BuildingTypes building, std::int32_t value);
     [[nodiscard]] std::int32_t GetFavorPerTurnFromBuilding(std::int32_t building) const;
     [[nodiscard]] std::int32_t CalcFavorPerTurnFromCurrentBuildings(
         const Simulation::Tourism::Player&, std::int32_t building_count) const;
@@ -684,7 +668,7 @@ struct Culture {
     [[nodiscard]] bool CanTriggerBoost(const GameCore::Game::Culture& game, Simulation::Civics::CivicId id,
         const GameCore::Game::Techs& techs, const Techs& player_techs,
         std::int32_t unique_districts_available) const;
-    void SetFeatureModifiedUnlock(std::int32_t feature, Simulation::Civics::CivicId civic);
+    void SetFeatureModifiedUnlock(FeatureTypes feature, CivicTypes civic);
     [[nodiscard]] std::int32_t GetModifiedBoost() const;
     void ChangeModifiedBoost(std::int32_t change);
     [[nodiscard]] bool CanTriggerThisBoost(const GameCore::Game::Culture& game, const Simulation::Civics::Boost& boost,

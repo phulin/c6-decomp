@@ -2,14 +2,9 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2a81760
-TourismIntoFavor::TourismIntoFavor() {
-    /* XP2 assembly
-    0x2a81760: mov    QWORD PTR [rdi],0x0
-    0x2a81767: ret
-    */
-    xp2::unimplemented(0x2a81760);
-}
+// Linux XP2 RVA 0x2a81760
+TourismIntoFavor::TourismIntoFavor()
+    : m_iTourism(0), m_iFavor(0) {}
 
 // XP2 pending 0x2a81c40
 AutoVariableString TourismIntoFavor::toString() const {

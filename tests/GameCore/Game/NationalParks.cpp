@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
@@ -17,6 +18,7 @@
 #include <stdexcept>
 
 namespace {
+using Simulation::Test::CultureRows::Location;
 using namespace Simulation;
 using namespace Simulation::Requirements;
 
@@ -229,7 +231,7 @@ void park_tourism() {
     std::array<Simulation::Civics::TourismCity, 1> cities{Simulation::Civics::TourismCity{.live = &city}};
     world.cities = cities;
     culture.RecordTourism(world);
-    check(culture.locations == std::vector<Simulation::Civics::TourismLocation>{{f.neighbor(1)->index, 7}, {f.p->index, 16}},
+    check(culture.locations == decltype(culture.locations){Location(f.neighbor(1)->index, 7), Location(f.p->index, 16)},
           "player records live city output before live parks");
     f.harvest.impassable_terrain.insert(0);
     f.harvest.OnTerrainOrFeatureChanged(*f.p);
@@ -241,7 +243,8 @@ void park_tourism() {
           "impassable terrain clears registered park and city tourism");
     culture.locations.clear();
     culture.RecordTourism(world);
-    check(culture.locations == std::vector<Simulation::Civics::TourismLocation>{{f.neighbor(1)->index, 7}}, "only live district tourism remains");
+    check(culture.locations == decltype(culture.locations){Location(f.neighbor(1)->index, 7)},
+          "only live district tourism remains");
 }
 
 void registration() {

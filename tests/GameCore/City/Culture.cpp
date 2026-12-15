@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Stats.hpp"
@@ -19,6 +20,9 @@
 #include <string>
 
 namespace {
+using Simulation::Test::CultureRows::BuildingFavor;
+using Simulation::Test::CultureRows::Location;
+using Simulation::Test::CultureRows::TourismFavor;
 using namespace Simulation;
 namespace t = Simulation::Tourism;
 using t::Int;
@@ -224,7 +228,7 @@ void work_yields() {
     turn.tourism = &world;
     f.player.culture.DoCulture(f.culture, turn);
     check(f.player.culture.overflow_q8 == 39 * 256 && f.player.culture.GetTourismOn(1) == 7 * 256
-          && f.player.culture.locations == std::vector<Simulation::Civics::TourismLocation>{{17, 5}}
+          && f.player.culture.locations == eastl::vector<GameCore::Player::TourismLocation>{Location(17, 5)}
           && !f.gameplay.GetCallCount(), "one culture turn uses live yields, locations and enhanced tourism");
 }
 
@@ -233,7 +237,7 @@ void recording() {
     auto& c = f.tourism;
     auto& player = f.player.culture;
     auto& out = player.locations;
-    using List = std::vector<Simulation::Civics::TourismLocation>;
+    using List = eastl::vector<GameCore::Player::TourismLocation>;
     player.ChangeTourismModifier(50);
     PlotYield::DistrictState state{1, true};
     DistrictYields yields{f.yields, state, *f.neighbor(1)};
@@ -245,14 +249,14 @@ void recording() {
     c.districts = districts;
     const Int site = yields.plot.index;
     c.RecordTourismFromDistricts();
-    check(out == List{{site, 4}}, "positive flat district only");
+    check(out == List{Location(site, 4)}, "positive flat district only");
     out.clear();
     std::array roster{&f.city.faith};
     f.religions.ever_alive_cities = roster;
     f.player.religion.holy_city = f.city.view.location;
     c.ChangeTourism(-1, -1, false, true, 140, 1);
     c.RecordTourismFromDistricts();
-    check(out == List{{site, 20}}, "holy and flat entries truncate separately");
+    check(out == List{Location(site, 20)}, "holy and flat entries truncate separately");
 
     out.clear();
     f.plot.improvement = 0;
@@ -266,7 +270,7 @@ void recording() {
     player.acquired = {true};
     f.plot.appeal = 0;
     c.RecordTourismFromImprovements();
-    check(out == List{{f.p->index, 0}}, "eligible zero amount creates location");
+    check(out == List{Location(f.p->index, 0)}, "eligible zero amount creates location");
     out.clear();
     f.plot.appeal = 5;
     f.other(2) = f.plot;
@@ -279,7 +283,7 @@ void recording() {
     check(out.empty(), "nonpositive feature rate");
     c.ChangeTourismPerFeature(3);
     c.RecordTourismFromFeatures();
-    check(out == List{{f.neighbor(3)->index, 4}}, "owned features only");
+    check(out == List{Location(f.neighbor(3)->index, 4)}, "owned features only");
     out.clear();
     Relics::Rules defs;
     defs.relic_object = 1;
@@ -295,24 +299,26 @@ void recording() {
     f.rules.buildings = {{}, {}, {true}, {true}, {true}};
     f.city.buildings.entries = {{23}, {24}, {25}, {26, -1, true}, {}};
     c.RecordTourismFromGreatWorks();
-    check(out == List{{23, 6}}, "combine both groups before player modifier and skip empty building");
+    check(out == List{Location(23, 6)}, "combine both groups before player modifier and skip empty building");
     out.clear();
     f.config.eras = {{10, 3}};
     f.game.players[0].era = 0;
     c.ChangeTourism(-1, -1, true, false, 150, 9);
     c.RecordTourismFromWonders();
-    check(out == List{{25, 9}}, "record active wonder only");
+    check(out == List{Location(25, 9)}, "record active wonder only");
     out.clear();
     f.city.EditCulture().ChangeTourismFromGreenEnergyModifier(100);
     f.city.turn.power.free_q8 = 7 * 256;
     c.RecordTourism();
-    check(out == List{{site, 20}, {f.p->index, 7}, {f.neighbor(3)->index, 4}, {23, 6}, {25, 9}},
+    check(out == List{Location(site, 20), Location(f.p->index, 7), Location(f.neighbor(3)->index, 4),
+                      Location(23, 6), Location(25, 9)},
           "ordered city recording excludes green and adjacency amounts");
     const std::array cities{Simulation::Civics::TourismCity{.live = &c}};
     const Simulation::Civics::Major me{0, 0, player};
     Simulation::Civics::TourismWorld world{me, {}, 1, cities};
     player.RecordTourism(world);
-    check(out == List{{site, 40}, {f.p->index, 14}, {f.neighbor(3)->index, 8}, {23, 12}, {25, 18}}
+    check(out == List{Location(site, 40), Location(f.p->index, 14), Location(f.neighbor(3)->index, 8),
+                      Location(23, 12), Location(25, 18)}
           && !f.gameplay.GetCallCount(), "player records the live city output");
 }
 
@@ -792,7 +798,7 @@ void favor() {
     culture.AddTourismIntoFavor(3, 1);
     culture.AddTourismIntoFavor(3, -1);
     culture.RemoveTourismIntoFavor(3, 1);
-    check(culture.tourism_into_favor == std::vector<std::pair<Int,Int>>{{1,3}, {3,-1}}
+    check(culture.tourism_into_favor == decltype(culture.tourism_into_favor){TourismFavor(1, 3), TourismFavor(3, -1)}
           && culture.GetTourismIntoFavorCalculated(player) == -7, "erase all exact pairs in order");
     culture.RemoveTourismIntoFavor(1, 3);
     check(culture.GetTourismIntoFavorCalculated(player) == -3, "floor after signed Q8 division");
@@ -813,13 +819,14 @@ void favor() {
 
     f.city.buildings.entries = {{3}, {4}, {5}, {}};
     second.buildings.entries = {{6}, {7, -1, true}, {}, {}};
-    culture.SetFavorPerTurnFromBuilding(-1, 90);
-    culture.SetFavorPerTurnFromBuilding(0, 8);
-    culture.SetFavorPerTurnFromBuilding(1, 2);
-    culture.SetFavorPerTurnFromBuilding(0, 3);
-    culture.SetFavorPerTurnFromBuilding(2, -4);
-    culture.SetFavorPerTurnFromBuilding(3, 5);
-    check(culture.building_favor == std::vector<std::pair<Int,Int>>{{0,3},{1,2},{2,-4},{3,5}}
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(-1), 90);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(0), 8);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(1), 2);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(0), 3);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(2), -4);
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(3), 5);
+    check(culture.building_favor == decltype(culture.building_favor){
+              BuildingFavor(0, 3), BuildingFavor(1, 2), BuildingFavor(2, -4), BuildingFavor(3, 5)}
           && !culture.GetFavorPerTurnFromBuilding(-1) && !culture.GetFavorPerTurnFromBuilding(7)
           && culture.GetFavorPerTurnFromBuilding(2) == -4, "upsert and read signed building favor");
     check(culture.CalcFavorPerTurnFromCurrentBuildings(player, 4) == 8,

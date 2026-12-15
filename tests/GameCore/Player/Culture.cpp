@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "ResearchFixture.hpp"
@@ -16,11 +17,20 @@
 #include <array>
 #include <iostream>
 #include <limits>
+#include <memory>
+#include <utility>
 #include <stdexcept>
 
 namespace {
+using Simulation::Test::CultureRows::BuildingFavor;
+using Simulation::Test::CultureRows::Location;
+using Simulation::Test::CultureRows::PolicyFavor;
+using Simulation::Test::CultureRows::TourismFavor;
+using Simulation::Test::CultureRows::Trigger;
+using Simulation::Test::CultureRows::Unlock;
 
 using namespace Simulation::Civics;
+using GameCore::Player::TourismLocation;
 
 void Check(bool value, const char* message) {
     if (!value) {
@@ -166,11 +176,11 @@ void CheckPlayerReset() {
     player.staycationers = player.tourism_on_q8[63] = player.turns_until_dominant[63] = 30;
     player.tourists_from[0] = player.alliance_culture_q8 = player.modified_boost = 10;
     player.dominant_over[63] = true;
-    player.locations.push_back({0, 1});
-    player.culture_bomb_triggers.push_back({0});
-    player.feature_unlocks.emplace_back(1, 2);
-    player.building_favor.emplace_back(3, 4);
-    player.tourism_into_favor.emplace_back(5, 6);
+    player.locations.push_back(Location(0, 1));
+    player.AddBuildingCultureBombTrigger(0, true);
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(1), GameCore::CivicTypes(2));
+    player.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(3), 4);
+    player.AddTourismIntoFavor(5, 6);
     player.other_government_intolerance_multiplier_q8 = player.auto_themed_building_slots = 7;
     player.auto_themed_wonder_slots = player.auto_themed_building = 0;
     p.current = p.pending = p.adopted = p.policy_change_turn = p.anarchy_end = 1;
@@ -182,7 +192,7 @@ void CheckPlayerReset() {
     p.removals = p.additions = {0};
     p.replacements = {{1, 2, true}};
     p.modifiers = {{1, 2, 1}};
-    p.policy_favor = {{1, 3}};
+    p.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(1), 3);
 
     GameCore::Player::GreatWorkObjectTourismModifier initial;
     Check(initial.type == -1 && initial.modifier == 0 && !initial.no_tourism, "great work defaults");
@@ -299,9 +309,9 @@ void CheckCatalogRequirements() {
     Check(player.DoesLockExist(PolicyTypes(-1)) && player.DoesLockExist(GovernmentTypes(-1))
         && player.DoesLockExist(PolicyTypes(1)) && player.DoesLockExist(GovernmentTypes(1)), "constant locks");
     Check(player.FindFeatureModifiedUnlock(FeatureTypes(3)) == CivicTypes(-1), "empty feature list");
-    player.SetFeatureModifiedUnlock(1, 9);
-    player.SetFeatureModifiedUnlock(3, 4);
-    player.SetFeatureModifiedUnlock(3, 5);
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(1), GameCore::CivicTypes(9));
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(3), GameCore::CivicTypes(4));
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(3), GameCore::CivicTypes(5));
     Check(player.FindFeatureModifiedUnlock(FeatureTypes(3)) == CivicTypes(4)
         && player.FindFeatureModifiedUnlock(FeatureTypes(2)) == CivicTypes(-1), "first matching unlock");
 }
@@ -332,7 +342,6 @@ void CheckCivicRequirements() {
 
 void CheckCultureBombTriggers() {
     GameCore::Player::Culture player{Example()};
-    Check(CultureBombTrigger{} == CultureBombTrigger{-1, -1, -1, true}, "trigger defaults");
     std::array<Simulation::ZoningDefinition, 3> defs{};
     defs[0].hash = 0x4321;
     const std::array replacements{2, 1, 2};
@@ -353,8 +362,9 @@ void CheckCultureBombTriggers() {
     player.AddBuildingCultureBombTrigger(2, true);
     player.AddImprovementCultureBombTrigger(2, true);
     Check(!player.DoesCultureBombConvertsCity() && player.culture_bomb_triggers ==
-        std::vector<CultureBombTrigger>{{2,-1,-1,false}, {-1,0x4321,-1,false}, {-1,-1,2,true},
-            {-1,0,-1,true}, {-1,0,-1,true}, {2,-1,-1,true}, {-1,-1,2,true}},
+        decltype(player.culture_bomb_triggers){
+            Trigger(2, -1, -1, false), Trigger(-1, 0x4321, -1, false), Trigger(-1, -1, 2, true),
+            Trigger(-1, 0, -1, true), Trigger(-1, 0, -1, true), Trigger(2, -1, -1, true), Trigger(-1, -1, 2, true)},
         "trigger fields and duplicates in insertion order");
     capture = false;
     Check(player.IsBuildingCultureBombTrigger(2, &capture) && capture && player.IsBuildingCultureBombTrigger(2),
@@ -371,17 +381,17 @@ void CheckCultureBombTriggers() {
         "hashed district maps to replacement");
     player.RemoveImprovementCultureBombTrigger(2, false);
     player.RemoveImprovementCultureBombTrigger(2, true);
-    Check(player.culture_bomb_triggers == std::vector<CultureBombTrigger>{
-        {2,-1,-1,false}, {-1,0x4321,-1,false}, {-1,-1,2,true}}, "remove one exact trigger");
+    Check(player.culture_bomb_triggers == decltype(player.culture_bomb_triggers){
+        Trigger(2, -1, -1, false), Trigger(-1, 0x4321, -1, false), Trigger(-1, -1, 2, true)}, "remove one exact trigger");
 }
 
 void CheckCultureModifiers() {
     auto game = Example();
     GameCore::Player::Culture player{game};
-    player.SetFeatureModifiedUnlock(4, 7);
-    player.SetFeatureModifiedUnlock(4, 6);
-    player.SetFeatureModifiedUnlock(-1, -1);
-    Check(player.feature_unlocks == decltype(player.feature_unlocks){{4, 7}, {4, 6}, {-1, -1}},
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(4), GameCore::CivicTypes(7));
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(4), GameCore::CivicTypes(6));
+    player.SetFeatureModifiedUnlock(GameCore::FeatureTypes(-1), GameCore::CivicTypes(-1));
+    Check(player.feature_unlocks == decltype(player.feature_unlocks){Unlock(4, 7), Unlock(4, 6), Unlock(-1, -1)},
           "feature unlocks append in order without filtering or replacing");
     player.ChangeFreeCivicBoostWonderEra(INT32_MAX);
     player.ChangeFreeCivicBoostWonderEra(1);
@@ -412,7 +422,7 @@ void CheckCultureModifiers() {
     Check(player.GetOtherGovernmentIntoleranceMultiplier() == -256, "whole change on Q8 multiplier");
     player.ChangeOtherGovernmentIntoleranceMultiplier(0x1000001);
     Check(player.GetOtherGovernmentIntoleranceMultiplier() == 0, "fixed point conversion wraps");
-    player.locations = {{4, 8}, {4, 7, 2}, {1, 2, 3}};
+    player.locations = {Location(4, 8), Location(4, 7, 2), Location(1, 2, 3)};
     const auto& first = player.locations.front();
     Check(first.MatchesPlot(4) && first.MatchesVisitorPlot(4) && !first.MatchesPlot(8)
         && !first.MatchesVisitorPlot(8) && !player.GetTouristsAt(4) && player.GetTouristsAt(1) == 3
@@ -759,20 +769,60 @@ void CheckTouristFlows() {
     Check(a.alliance_tourism_q8 == 17, "no contacts leave alliance amount untouched");
 }
 
+void CheckCultureRows() {
+    using namespace GameCore;
+    Check(Player::FeatureUnlock{} == Unlock(-1, -1), "no feature or civic");
+    Check(Player::CultureBombTrigger{} == Trigger(-1, -1, -1, true), "empty trigger captures owned tiles");
+    Check(Player::TourismIntoFavor{} == TourismFavor(0, 0), "zero conversion fields");
+    Check(Player::PolicyFavor{} == PolicyFavor(-1, 0), "no policy or favor");
+    Check(Player::BuildingFavor{} == BuildingFavor(-1, 0), "no building or favor");
+
+    alignas(TourismLocation) std::byte storage[sizeof(TourismLocation)];
+    auto* row = std::construct_at(reinterpret_cast<TourismLocation*>(storage));
+    row->m_iPlotIndex = 5;
+    row->m_iLifetimeTourism = 12;
+    row->m_aTouristCounts.push_back({PlayerTypes(9), 1});
+    TourismLocation source(*row);
+    std::destroy_at(row);
+    row = std::construct_at(reinterpret_cast<TourismLocation*>(storage));
+    Check(row->m_aTouristCounts.empty() && source.m_aTouristCounts.size() == 1,
+          "reused location has no counts and its copy survives destruction");
+    std::destroy_at(row);
+
+    source.m_iPlotIndex = 3;
+    source.m_iLifetimeTourism = -17;
+    source.m_aTouristCounts = {{PlayerTypes(9), 4}, {PlayerTypes(1), 7}};
+    TourismLocation copy(source);
+    auto assigned = Location(0, 6, 1);
+    Check(&(assigned = source) == &assigned && assigned == source && copy == source,
+          "copy construction and assignment preserve both scalars and ordered counts");
+    source.m_aTouristCounts.front().m_iTouristCount = 8;
+    Check(copy == assigned && copy.m_aTouristCounts.front().m_iTouristCount == 4,
+          "copies own their counts");
+    const auto* counts = copy.m_aTouristCounts.data();
+    TourismLocation moved(std::move(copy));
+    Check(moved == assigned && moved.m_aTouristCounts.data() == counts, "move construction takes storage");
+    Check(&(source = std::move(moved)) == &source && source == assigned &&
+          source.m_aTouristCounts.data() == counts, "move assignment replaces existing storage");
+}
+
 void CheckLocationOrder() {
-    Check(TourismLocation::HigherTourism({1, 2}, {2, 1})
-        && !TourismLocation::HigherTourism({1, 2}, {2, 2}), "strict descending tourism");
+    Check(TourismLocation::HigherTourism(Location(1, 2), Location(2, 1))
+        && !TourismLocation::HigherTourism(Location(1, 2), Location(2, 2)), "strict descending tourism");
     TourismLocation::Sort({});
-    std::vector<TourismLocation> plots;
-    for (int i = 0; i < 28; ++i) plots.push_back({i, 1});
+    eastl::vector<TourismLocation> plots;
+    for (int i = 0; i < 28; ++i) plots.push_back(Location(i, 1));
     TourismLocation::Sort(plots);
-    Check(plots.front().plot == 0 && plots.back().plot == 27, "small equal range stays stable");
+    Check(plots.front().m_iPlotIndex == 0 && plots.back().m_iPlotIndex == 27, "small equal range stays stable");
     // The mirrored input reaches the heap fallback after 16 partitions.
     plots.clear();
-    for (int i = 0; i < 256; ++i) plots.push_back({i, i < 128 ? i : 255 - i});
+    for (int i = 0; i < 256; ++i) plots.push_back(Location(i, i < 128 ? i : 255 - i, i + 1));
     TourismLocation::Sort(plots);
     for (int i = 0; i < 256; ++i) {
-        Check(plots[i].tourism == 127 - i / 2 && plots[i].plot + plots[i ^ 1].plot == 255,
+        Check(plots[i].m_iLifetimeTourism == 127 - i / 2
+            && plots[i].m_iPlotIndex + plots[i ^ 1].m_iPlotIndex == 255
+            && plots[i].m_aTouristCounts.size() == 1
+            && plots[i].m_aTouristCounts.front().m_iTouristCount == plots[i].m_iPlotIndex + 1,
             "large symmetric range preserves both plots for each value");
     }
 }
@@ -790,34 +840,39 @@ void CheckLocations() {
     a.AddTourismAtPlot(8, 3);
     a.AddTourismAtPlot(4, 3);
     a.AddTourismAtPlot(7, 3);
-    Check(a.locations == std::vector<TourismLocation>{{8, 4}, {4, 4}, {7, 4}},
+    Check(a.locations == eastl::vector<TourismLocation>{Location(8, 4), Location(4, 4), Location(7, 4)},
         "ordered plot accumulation and whole amounts");
     a.tourists_from[0] = 100;
     a.tourists_from[3] = 2;
     a.tourists_from[1] = 2;
     Check(a.GetTouristsTo(world) == 2, "victory counts only met foreign players");
     a.DistributeTourists(world);
-    Check(a.locations == std::vector<TourismLocation>{{8, 4, 2}, {4, 4, 1}, {7, 4, 1}},
+    Check(a.locations == eastl::vector<TourismLocation>{Location(8, 4, 2), Location(4, 4, 1), Location(7, 4, 1)},
         "distribution includes unmet foreign tourists, remainder goes to first");
     a.AddTourismAtPlot(7, 40);
-    Check(a.locations.back() == TourismLocation{7, 64, 1}, "accumulate without clearing previous count");
+    Check(a.locations.back() == Location(7, 64, 1), "accumulate without clearing previous count");
     a.tourists_from[1] = 0;
     a.DistributeTourists(world);
-    Check(a.locations == std::vector<TourismLocation>{{7, 64, 2}, {8, 4}, {4, 4}},
+    Check(a.locations == eastl::vector<TourismLocation>{Location(7, 64, 2), Location(8, 4), Location(4, 4)},
         "largest receives both tourists, old counts cleared");
     a.tourists_from[3] = 10;
-    a.locations = {{0, 100}, {1, 1}, {2, 5}};
+    a.locations = {Location(0, 100), Location(1, 1), Location(2, 5)};
     a.DistributeTourists(world);
-    Check(a.locations == std::vector<TourismLocation>{{0, 100, 9}, {2, 5, 1}, {1, 1}},
+    Check(a.locations == eastl::vector<TourismLocation>{Location(0, 100, 9), Location(2, 5, 1), Location(1, 1)},
         "positive minimum allocation for a rounded zero");
-    a.locations = {{1, 0, 2}};
+    a.locations = {Location(1, 0)};
+    a.locations.front().m_aTouristCounts = {{GameCore::PlayerTypes(8), 2}, {GameCore::PlayerTypes(7), 4}};
+    const auto counts = a.locations.front().m_aTouristCounts;
+    a.AddTourismAtPlot(1, 0);
+    Check(a.GetTouristsAt(1) == 2 && a.locations.front().m_aTouristCounts == counts,
+          "accumulation retains every count and lookup uses the first");
     a.DistributeTourists(world);
-    Check(!a.locations[0].visitors, "clear on zero tourism");
+    Check(a.locations[0].m_aTouristCounts.empty(), "clear on zero tourism");
     a.locations.clear();
-    for (int i = 0; i < 29; ++i) a.locations.push_back({i, 1});
+    for (int i = 0; i < 29; ++i) a.locations.push_back(Location(i, 1));
     a.DistributeTourists(world);
-    Check(a.locations.front() == TourismLocation{28, 1, 1} && a.locations.back().plot == 0
-        && !a.locations[10].visitors, "native partition reverses an equal 29-plot range");
+    Check(a.locations.front() == Location(28, 1, 1) && a.locations.back().m_iPlotIndex == 0
+        && a.locations[10].m_aTouristCounts.empty(), "native partition reverses an equal 29-plot range");
 }
 
 void CheckDominance() {
@@ -944,7 +999,7 @@ void CheckActivation() {
     };
     a.DoCulture(game, turn);
     Check(obsolete && !state.IsPolicyActive(0) && b.staycationers == 0
-        && a.locations == std::vector<TourismLocation>{{8, 1, 1}}
+        && a.locations == eastl::vector<TourismLocation>{Location(8, 1, 1)}
         && reports == std::vector{Report::completed, Report::completed_notification,
             Report::consider_government, Report::fill_civic_slot, Report::my_dominant_culture,
             Report::other_dominant_culture, Report::my_victory_soon, Report::other_victory_soon,
@@ -1363,6 +1418,7 @@ int main() {
         CheckCultureYield();
         CheckTourismYield();
         CheckTouristFlows();
+        CheckCultureRows();
         CheckLocationOrder();
         CheckLocations();
         CheckDominance();

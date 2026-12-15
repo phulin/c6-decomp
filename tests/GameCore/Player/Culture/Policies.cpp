@@ -586,16 +586,16 @@ void BuildingLegacy() {
 void PolicyFavor() {
     Fixture f;
     PlayerPolicies p(f.rules);
-    p.SetFavorPerTurnFromPolicy(none, 9);
-    p.SetFavorPerTurnFromPolicy(0, 3);
-    p.SetFavorPerTurnFromPolicy(1, 7);
-    p.SetFavorPerTurnFromPolicy(0, -2);
+    p.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(none), 9);
+    p.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(0), 3);
+    p.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(1), 7);
+    p.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(0), -2);
     Check(p.GetFavorPerTurnFromPolicy(none) == 0 && p.GetFavorPerTurnFromPolicy(2) == 0
         && p.GetFavorPerTurnFromPolicy(0) == -2 && p.policy_favor.size() == 2
         && p.CalcFavorPerTurnFromCurrentPolicies() == 0, "favor updates replace in place");
     p.slots = {{0, 0}, {}, {1, 1}, {2, 0}};
     Check(p.CalcFavorPerTurnFromCurrentPolicies() == 3, "raw slots count independently of flags");
-    p.SetFavorPerTurnFromPolicy(0, std::numeric_limits<int>::max());
+    p.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(0), std::numeric_limits<int>::max());
     Check(p.CalcFavorPerTurnFromCurrentPolicies() == 5, "favor wraps on addition");
 }
 

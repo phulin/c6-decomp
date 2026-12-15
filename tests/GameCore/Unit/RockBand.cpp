@@ -1,3 +1,4 @@
+#include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -12,6 +13,7 @@
 #include <stdexcept>
 
 namespace {
+using Simulation::Test::CultureRows::Location;
 
 using namespace Simulation;
 using namespace Simulation::CultureOperations;
@@ -345,7 +347,7 @@ void park_effects() {
     parks.RecordTourismFromParks(0);
     parks.RecordTourismFromParks(1);
     check(f.city(0).growth.amenities.national_parks == 0 && f.majors[0].culture.locations.empty()
-          && f.majors[1].culture.locations == std::vector<Simulation::Civics::TourismLocation>{{24, 18}},
+          && f.majors[1].culture.locations == eastl::vector<GameCore::Player::TourismLocation>{Location(24, 18)},
           "current owner receives tourism using original founder modifier");
     parks.ChangeTourismNationalParksModifier(0, -200);
     check(parks.GetTourismNationalParksModifier(0) == 256, "ignore nonpositive percent");

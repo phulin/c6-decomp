@@ -10,7 +10,9 @@ public:
     // XP2 declaration 0x2a81ac0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-private:
+
+    bool operator==(const TouristCount&) const = default;
+
     GameCore::PlayerTypes m_ePlayerTouristsFrom;  // 0x0
     int m_iTouristCount;  // 0x4
 };

@@ -65,14 +65,14 @@ bool AdjustPlayerBuildingFavor::Initialize(Simulation::Congress::Int building_ty
 // Linux XP2 RVA 0x23d30f0
 bool AdjustPlayerBuildingFavor::Apply(GameCore::Player::Culture& culture) const {
     const auto current = culture.GetFavorPerTurnFromBuilding(building);
-    culture.SetFavorPerTurnFromBuilding(building, Simulation::Congress::add(current, favor));
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(building), Simulation::Congress::add(current, favor));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3130
 bool AdjustPlayerBuildingFavor::Remove(GameCore::Player::Culture& culture) const {
     const auto current = culture.GetFavorPerTurnFromBuilding(building);
-    culture.SetFavorPerTurnFromBuilding(building, Simulation::Congress::sub(current, favor));
+    culture.SetFavorPerTurnFromBuilding(GameCore::BuildingTypes(building), Simulation::Congress::sub(current, favor));
     return true;
 }
 
@@ -89,14 +89,14 @@ bool AdjustPlayerPolicyFavor::Initialize(Simulation::Congress::Int policy_type, 
 // Linux XP2 RVA 0x23d40b0
 bool AdjustPlayerPolicyFavor::Apply(Simulation::Policies::PlayerPolicies& policies) const {
     const auto current = policies.GetFavorPerTurnFromPolicy(policy);
-    policies.SetFavorPerTurnFromPolicy(policy, Simulation::Congress::add(current, favor));
+    policies.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(policy), Simulation::Congress::add(current, favor));
     return true;
 }
 
 // Linux XP2 RVA 0x23d40f0
 bool AdjustPlayerPolicyFavor::Remove(Simulation::Policies::PlayerPolicies& policies) const {
     const auto current = policies.GetFavorPerTurnFromPolicy(policy);
-    policies.SetFavorPerTurnFromPolicy(policy, Simulation::Congress::sub(current, favor));
+    policies.SetFavorPerTurnFromPolicy(GameCore::PolicyTypes(policy), Simulation::Congress::sub(current, favor));
     return true;
 }
 

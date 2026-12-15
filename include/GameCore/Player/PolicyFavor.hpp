@@ -7,12 +7,13 @@ namespace GameCore::Player {
 
 class PolicyFavor {
 public:
-    // XP2 declaration 0x2a81880
     PolicyFavor();
     // XP2 declaration 0x2a81d00
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-private:
+
+    bool operator==(const PolicyFavor&) const = default;
+
     GameCore::PolicyTypes m_ePolicy;  // 0x0
     int m_iFavorPerTurn;  // 0x4
 };
