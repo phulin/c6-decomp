@@ -26,6 +26,9 @@
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Game/Gossip/OccurrenceInstance.hpp"
+#include "GameCore/Definition/DiplomaticVisibilitySource.hpp"
+#include "Serialization/GameLinkedStream.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
@@ -169,6 +172,7 @@ struct RepositoryTest {
             0xf485d35e, 0xf709410a});
     }
 
+    DiplomaticVisibilitySourceCollection& visibility;
     WarCollection& wars;
     TechnologyCollection& technologies;
     AllianceCollection& alliances;
@@ -188,7 +192,8 @@ struct RepositoryTest {
     YieldCollection& yields;
 
     explicit RepositoryTest(Repository& repo)
-        : wars(repo.m_WarDefinitions), technologies(repo.m_TechnologyDefinitions),
+        : visibility(repo.m_DiplomaticVisibilitySourceDefinitions),
+          wars(repo.m_WarDefinitions), technologies(repo.m_TechnologyDefinitions),
           alliances(repo.m_AllianceDefinitions), bonuses(repo.m_GovernmentBonusNameDefinitions),
           districts(repo.m_DistrictDefinitions),
           inventory(repo.m_WMDDefinitions), units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
@@ -1080,6 +1085,8 @@ void diplomatic_relations() {
           game.GetWarChangedTurn(1, 0) == 14, "missing definitions become absent without losing turn stamps");
 }
 
+void archived_linked_records(std::istream&, Fixture&, bool);
+
 // ff31 owner trace, call 175316. The standalone archive check can also
 // use the three observed war keys and five alliance keys in catalog order.
 void archived_relations(std::istream& in, const char* catalog, const char* war_capture) {
@@ -1100,6 +1107,7 @@ void archived_relations(std::istream& in, const char* catalog, const char* war_c
         for (Hash hash : {Hash(-768844443), 1086560305u, 1591607776u, Hash(-945164097), Hash(-686676514)})
             add_definition(repo.alliances, &def::Alliance::m_AllianceTypeHash, hash);
     }
+    archived_linked_records(in, *fixture, catalog != nullptr);
     constexpr std::streamoff start = 72493107, end = 72688728;
     in.seekg(start);
     GameRelations game;
@@ -1724,6 +1732,158 @@ void archived_heroes_societies(std::istream& in, Fixture& f) {
     std::cout << "Matched 8 Secret Society and 12 Heroes bytes.\n";
 }
 
+namespace SavedGossip = GameCore::Game::Gossip;
+using CityEvent = SavedGossip::OccurrenceInstance<SavedGossip::CityData, GameCore::GossipTypes::GOSSIP_FOUND_CITY>;
+
+std::shared_ptr<CityEvent> city_event(int turn, unsigned city) {
+    auto item = std::make_shared<CityEvent>(GameCore::PlayerTypes(1));
+    item->m_iGameTurn = turn;
+    item->data.cityID = city;
+    return item;
+}
+
+void linked_records() {
+    Fixture f;
+    auto repo = stream_definitions(f);
+    const auto before = rng(f.gameplay);
+    const auto encode = [&](const auto& value) {
+        std::ostringstream bytes;
+        Serialization::OStream out{bytes, f.defs, {}};
+        out << value;
+        return bytes.str();
+    };
+    const auto decode = [&](auto& value, const std::string& data) {
+        std::istringstream bytes(data + '!');
+        Serialization::IStream in{bytes, f.defs, {}};
+        in >> value;
+        check(bytes.get() == '!', "linked component alignment");
+    };
+    const auto reject = [&](auto& value, const std::string& data) {
+        std::istringstream bytes(data);
+        Serialization::IStream in{bytes, f.defs, {}};
+        try {
+            in >> value;
+        } catch (const std::runtime_error&) {
+            return;
+        }
+        throw std::logic_error("accepted malformed linked record");
+    };
+
+    using Key = GameCore::Player::ComponentID;
+    const Key a{GameCore::PlayerTypes(5), 40, Key::CITY};
+    const Key b{GameCore::PlayerTypes(1), 17, Key::DISTRICT};
+    const Key child{GameCore::PlayerTypes(5), 91, Key::UNIT};
+    GameCore::ObjectPairing::Manager pairs;
+    pairs.AddChild(a, child);
+    pairs.AddChild(b, child);
+    const auto links = encode(pairs);
+    pairs.Reset();
+    pairs.report = [](auto, auto, auto) { throw std::logic_error("pairing replayed an event"); };
+    decode(pairs, links);
+    decode(pairs, links);
+    check(links.size() == 68 && pairs.GetNumChildren(a) == 1 && pairs.GetNumChildren(b) == 1 &&
+          pairs.GetParent(child) == b && encode(pairs) == links, "both pairing maps saved independently");
+    reject(pairs, links.substr(0, links.size() - 1));
+    reject(pairs, std::string(links).replace(4, 4, 4, char(0xff)));
+
+    Components::NameCatalog catalog;
+    catalog.unit_names = {{"TEST", "part"}};
+    GameCore::Game::NameManager names{f.cities, catalog};
+    names.Initialize();
+    names.used = {"A", "", "A", "name"};
+    const auto used = encode(names);
+    names.used = {"stale"};
+    decode(names, used);
+    decode(names, used);
+    check(names.used.size() == 4 && names.used[1].empty() && names.unit_parts.size() == 1 &&
+          encode(names) == used, "names restore order and duplicates without rebuilding unit parts");
+    reject(names, used.substr(0, used.size() - 1));
+    reject(names, std::string(used).replace(4, 4, 4, char(0xff)));
+
+    using Source = GameCore::Definition::DiplomaticVisibilitySource;
+    add_definition(repo.visibility, &Source::m_VisibilitySourceTypeHash, 0xb135571d);
+    add_definition(repo.units, &GameCore::Definition::Unit::m_UnitTypeHash, 0x34567890);
+    SavedGossip::Manager gossip;
+    check(!gossip.CreateOccurrence(GameCore::GossipTypes::NO_GOSSIP), "missing factory");
+    auto& row = gossip.history.emplace_back();
+    row.SetTurn(65537);
+    row.SetViewingPlayer(0);
+    row.SetViewedPlayer(1);
+    row.SetVisibility(4);
+    row.SetSource(0);
+    row.SetSourceNameIndex(300);
+    auto first = city_event(12, 15), second = city_event(12, 17);
+    using Training = SavedGossip::OccurrenceInstance<SavedGossip::UnitData, GameCore::GossipTypes::GOSSIP_TRAIN_UNIT>;
+    auto training = std::make_shared<Training>(GameCore::PlayerTypes(3));
+    training->data.eUnit = GameCore::UnitTypes(0);
+    gossip.items = {first, second, training};
+    gossip.queued = {second, city_event(13, 17), first};
+    const auto saved = encode(gossip);
+    gossip.queued.clear();
+    repo.visibility.clear();
+    repo.units.clear();
+    add_definition(repo.visibility, &Source::m_VisibilitySourceTypeHash, 0xb135571c);
+    add_definition(repo.visibility, &Source::m_VisibilitySourceTypeHash, 0xb135571d);
+    add_definition(repo.units, &GameCore::Definition::Unit::m_UnitTypeHash, 0x12345678);
+    add_definition(repo.units, &GameCore::Definition::Unit::m_UnitTypeHash, 0x34567890);
+    for (int pass = 0; pass != 2; ++pass) {
+        decode(gossip, saved);
+        const auto& recent = gossip.GetMostRecent(0, 1);
+        check(gossip.history.size() == 1 && recent.GetTurn() == 1 && recent.GetVisibility() == 4 &&
+              recent.GetSource() == 1 && recent.GetSourceNameIndex() == 300 && gossip.items.size() == 3 &&
+              dynamic_cast<Training&>(*gossip.items.back()).data.eUnit == GameCore::UnitTypes(1),
+              "visibility and typed Gossip definitions remap on repeated loads");
+        check(gossip.queued.size() == 2u * (pass + 1) && gossip.queued.front() == gossip.items.front() &&
+              gossip.queued.back() == gossip.items.front() && gossip.queued.front() != first &&
+              dynamic_cast<CityEvent&>(*gossip.queued.front()).data.cityID == 15,
+              "queued copies select first matching occurrence and omit unmatched turns");
+    }
+    reject(gossip, std::string(saved).replace(8, 4, 4, char(0xff)));
+    reject(gossip, std::string(saved).replace(12, 4, 4, char(0xff)));
+    reject(gossip, saved.substr(0, saved.size() - 1));
+    gossip.queued.clear();
+    decode(gossip, saved);
+    check(gossip.queued.size() == 2 && rng(f.gameplay) == before, "retry after interruption preserves RNG");
+}
+
+void archived_linked_records(std::istream& in, Fixture& f, bool full_catalog) {
+    GameCore::Definition::RepositoryTest repo{*f.context.m_pkDefinitions};
+    using Source = GameCore::Definition::DiplomaticVisibilitySource;
+    if (!full_catalog) {
+        for (const char* name : {"SOURCE_DELEGATE", "SOURCE_ALLY", "SOURCE_TECH", "SOURCE_GREAT_PERSON_JOURNALISM",
+                                "SOURCE_TRADER", "SOURCE_HIGHLEVEL_SPY", "SOURCE_SPY"})
+            add_definition(repo.visibility, &Source::m_VisibilitySourceTypeHash, MakeHash(name));
+    }
+    auto compare = [&](auto& manager, std::streamoff start, std::streamoff end, std::size_t skip = 0) {
+        in.seekg(start);
+        std::string raw(end - start, 0);
+        in.read(raw.data(), raw.size());
+        std::istringstream bytes(raw);
+        Serialization::IStream load{bytes, f.defs, {}};
+        load >> manager;
+        std::ostringstream encoded;
+        Serialization::OStream save{encoded, f.defs, {}};
+        save << manager;
+        check(bytes.peek() == EOF && encoded.view().size() == raw.size(), "archived game component range");
+        const auto match = std::mismatch(raw.begin() + skip, raw.end(), encoded.view().begin() + skip);
+        if (match.first != raw.end())
+            throw std::runtime_error("linked record mismatch at " + std::to_string(start + (match.first - raw.begin())));
+    };
+    GameCore::ObjectPairing::Manager pairs;
+    compare(pairs, 72489887, 72493107);
+    SavedGossip::Manager gossip;
+    // The compact catalog supplies visibility source hashes only.
+    compare(gossip, 72688728, 73197381, full_catalog ? 0 : 73152741 - 72688728);
+    check(gossip.items.size() == 17451 && gossip.history.size() == 1594 && gossip.queued.empty() &&
+          dynamic_cast<CityEvent&>(*gossip.items.front()).data.cityID == 65536 &&
+          gossip.GetMostRecent(16, 10).GetSourceNameIndex() == 25, "archived Gossip lists and visibility");
+    Components::NameCatalog catalog;
+    GameCore::Game::NameManager names{f.cities, catalog};
+    compare(names, 73197381, 73203799);
+    check(names.used.size() == 251 && names.CityNameWasUsed("LOC_CITY_NAME_TYRE"), "archived city naming");
+    std::cout << "Matched 3220 pairing, " << (full_catalog ? 508653 : 44640) << " Gossip and 6418 name bytes.\n";
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -1734,7 +1894,11 @@ void world_reload() {
     ResearchComponents graphs{f.culture, f.techs, 9, 25};
     GameCore::XP2::Context::Instance parent;
     GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
-    owner.resolve_game = world_component;
+    owner.resolve_game = [&](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "ObjectPairing" || name == "GossipManager") return {};
+        if (name == "UnitManager") return [&] { return GameCore::Unit::Manager::CreateComponent(f.cities).release(); };
+        return world_component(name);
+    };
     auto& state = *owner.state;
     auto& game = state.game;
     f.Attach(state);
@@ -1791,6 +1955,21 @@ void world_reload() {
     check(names.PickWeightedRandomName({"first", "second"}, city_name) && game.gameplay.calls == calls + 1 &&
           rng(f.gameplay) == host_random, "city naming draws from the attached game");
     names.MarkCityNamedAsUsed(city_name);
+    auto& pairs = GameCore::ObjectPairing::Manager::GetInstance(owner);
+    auto& units = *GameCore::Unit::Manager::Edit(owner);
+    auto& gossip = *GameCore::Game::Gossip::Manager::Edit(owner);
+    using Key = GameCore::Player::ComponentID;
+    const Key host{GameCore::PlayerTypes(0), 17, Key::DISTRICT};
+    const Key child{GameCore::PlayerTypes(0), 81, Key::UNIT};
+    const Key stale{GameCore::PlayerTypes(0), 82, Key::UNIT};
+    check(&units.GetPairings() == &pairs && pairs.AddChild(host, child), "registered UnitManager pairing owner");
+    gossip.items.push_back(city_event(12, 8));
+    gossip.queued.push_back(gossip.items.front());
+    auto& sight = gossip.history.emplace_back();
+    sight.SetViewingPlayer(0);
+    sight.SetViewedPlayer(1);
+    sight.SetVisibility(2);
+    sight.SetTurn(12);
     societies.CreateSociety(0, {3, 3});
     societies.EditSociety(0)->members = {GameCore::PlayerTypes(0)};
     societies.EditSociety(0)->aware = {GameCore::PlayerTypes(0), GameCore::PlayerTypes(1)};
@@ -1833,6 +2012,7 @@ void world_reload() {
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [](S step) { check(step != S::heroes, "registered heroes handle post-load"); };
     stream.write = [&](R record, std::ostream& out) {
+        check(record != R::pairings && record != R::gossip && record != R::names, "linked records use game owners");
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager writers");
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
@@ -1842,6 +2022,7 @@ void world_reload() {
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream& in) {
+        check(record != R::pairings && record != R::gossip && record != R::names, "linked records use game owners");
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager readers");
         if (record == R::emergencies) {
@@ -1869,11 +2050,16 @@ void world_reload() {
     std::stringstream bytes;
     bytes << stream;
     bytes.put('!');
+    pairs.AddChild(host, stale);
+    names.MarkCityNamedAsUsed("stale");
+    std::weak_ptr<SavedGossip::Occurrence> old_item = gossip.items.front();
     bytes >> stream;
+    check(old_item.expired(), "reset releases saved Gossip occurrences");
     check(GameCore::Game::HeroesManager::Edit(owner) == &heroes && heroes.GetHeroClaimPlayer(0) == 2 &&
           f.grants.hero_manager == &heroes && heroes.handles.size() == 18 && heroes.valid.at(0) &&
           GameCore::Game::GreatPeople::Get(owner) == &people && people.gameplay == &game.gameplay &&
-          GameCore::Game::NameManager::Get(owner) == &names && names.used.empty() && names.unit_parts.size() == 1 &&
+          GameCore::Game::NameManager::Get(owner) == &names && names.used.size() == 1 &&
+          names.CityNameWasUsed(city_name) && names.unit_parts.size() == 1 &&
           GameCore::Game::History::Manager::Get(owner) == &history && eras.live_history == &history &&
           GameCore::Game::SecretSocietyManager::Get(owner) == &societies && societies.IsAware(1, 0) &&
           societies.GetNumPlayersInSociety(0) == 1 && societies.GetSociety(0)->location == PlotCoord{3, 3} &&
@@ -1908,6 +2094,12 @@ void world_reload() {
     stats.IncrementNumUnitsConstructed(0);
     check(eras.scores.GetPlayerCurrentScore(0) == 9 && stats.GetNumUnitsConstructed(0) == 2 &&
           rng(state.gameplay) == before, "live scoring and construction resume on restored rows");
+    check(units.GetPairings().GetParent(child) == host && pairs.GetParent(stale) == Key{} &&
+          units.GetPairings().RemoveChild(host, child) && !pairs.GetNumChildren(host) &&
+          gossip.GetMostRecent(0, 1).GetVisibility() == 2 && gossip.items.size() == 1 &&
+          gossip.queued.size() == 1 && gossip.queued.front() == gossip.items.front() &&
+          gossip.items.front()->m_iGameTurn == 12 && gossip.turn_start.get() && rng(state.gameplay) == before,
+          "active pairing and visibility queries use restored links without advancing RNG");
     auto& restored = session.emergencies.entries.front();
     old->player_destroyed.Emit(0);
     check(restored.ContainsPlayerID(0), "retired game signals no longer deliver emergency events");
@@ -1936,6 +2128,12 @@ void world_reload() {
     check(people.RemoveAndReplacePerson(people.present.at(0)) && people.GetPersonBeenRecruitedBy(1) == 0 &&
           people.GetAvailablePersonByClass(0) == next && rng(state.gameplay) == rng(expected),
           "post-load replacement skips both prior recruits and uses exactly one gameplay draw");
+    GameCore::Game::NameManager::Names candidates{city_name, "left", "right"};
+    names.RemoveCityNamesInUse(candidates);
+    expected.Get(3);
+    std::string selected;
+    check(candidates.size() == 2 && names.PickWeightedRandomName(candidates, selected) &&
+          selected != city_name && rng(state.gameplay) == rng(expected), "restored names filter before the next draw");
     stream.Uninitialize();
 }
 
@@ -4177,6 +4375,7 @@ int main(int argc, char** argv) try {
     stats_eras();
     heroes_societies();
     people_religion();
+    linked_records();
     world_reload();
     context_lifetime();
     instance_lifetime();

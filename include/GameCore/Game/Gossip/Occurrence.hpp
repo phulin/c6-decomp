@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/Gossip/GossipTypes.hpp"
+#include "GameCore/Types/Functions.hpp"
 #include "Serialization/Enums.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/StringStream.hpp"
@@ -18,7 +19,14 @@ struct OccurrenceRules {
     Hashes governments, greatWorks, buildings, districts, units, greatPersonClasses;
     Hashes greatPeople, beliefs, civics, eras, features, religions, technologies;
     Hashes policies, projects, events, rockResults, strategies, improvements, promotions;
+    bool live = false;
 };
+
+namespace detail {
+void RequireDefinitions();
+int StrategyIndex(unsigned hash);
+unsigned StrategyHash(int index);
+}
 
 inline constexpr int payloadVersion = 6;
 
@@ -36,6 +44,12 @@ struct Input {
     void operator()(T& field, Hashes rows) {
         std::uint32_t hash;
         Simulation::MessageStream::Read(in, hash);
+        if (rules.live) {
+            detail::RequireDefinitions();
+            if constexpr (std::is_same_v<T, int>) field = detail::StrategyIndex(hash);
+            else field = GameCore::Types::GetIndex(static_cast<T>(hash));
+            return;
+        }
         if (hash < rows.size()) {
             field = static_cast<T>(hash);
             return;
@@ -57,7 +71,11 @@ struct Output {
     template<class T>
     void operator()(T field, Hashes rows) {
         auto hash = static_cast<std::uint32_t>(field);
-        if (hash < rows.size()) hash = rows[hash];
+        if (rules.live) {
+            detail::RequireDefinitions();
+            if constexpr (std::is_same_v<T, int>) hash = detail::StrategyHash(field);
+            else hash = GameCore::Types::GetHash(field);
+        } else if (hash < rows.size()) hash = rows[hash];
         else if (std::ranges::find(rows, hash) == rows.end()) hash = UINT32_MAX;
         Simulation::MessageStream::Write(out, hash);
     }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Serialization/GameLinkedStream.hpp"
 #include "AutoVariableString.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "XP2/Types.hpp"
@@ -49,12 +50,13 @@ struct Manager : public GameCore::Game::Component::IInstance {
     [[nodiscard]] std::int32_t GetNumChildren(Key parent) const;
 
 private:
-    std::map<std::uint64_t, std::vector<Key>> children;
-    std::map<std::uint64_t, Key> parents;
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Manager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Manager&);
+    std::map<Key, std::vector<Key>> children;
+    std::map<Key, Key> parents;
 
 public:
-    // XP2 declaration 0x26967a0
-    static GameCore::ObjectPairing::Manager & GetInstance();
+    static Manager& GetInstance(Simulation::Components::Game&);
     // XP2 declaration 0x2696df0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

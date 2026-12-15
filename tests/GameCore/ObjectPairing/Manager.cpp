@@ -241,5 +241,4 @@ int main() {
     }
 }
 
-// XP2 test 0x26967a0 Manager::GetInstance
 // XP2 test 0x2696df0 Manager::toString

@@ -423,7 +423,7 @@ void CheckDisband() {
     Check(parent && promoted, "placed candidates");
     promoted->promotions.insert(7);
     const auto key = Simulation::UnitLifetime::GetComponentID(*parent);
-    manager.pairings.AddChild(key, Simulation::UnitLifetime::GetComponentID(*child));
+    manager.GetPairings().AddChild(key, Simulation::UnitLifetime::GetComponentID(*child));
     const auto draws = f.gameplay.calls;
     t.DisbandUnit(manager, definitions);
     Check(promoted->operations.IsDelayedDeath() && !parent->operations.IsDelayedDeath() &&
@@ -436,7 +436,7 @@ void CheckDisband() {
     t.notify = [&](const auto& notice) {
         Check(t.GetGoldBalance() == -20 * gold && t.GetBankruptcyAmenities() == 3 &&
               notice.player == 0 && child->operations.IsDelayedDeath() &&
-              parent->operations.IsDelayedDeath() && !manager.pairings.GetNumChildren(key),
+              parent->operations.IsDelayedDeath() && !manager.GetPairings().GetNumChildren(key),
               "delayed death detaches child before notice");
         notices.push_back(notice);
     };

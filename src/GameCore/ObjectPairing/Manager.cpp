@@ -59,10 +59,10 @@ void Manager::DoTurn() noexcept {}
 // Linux XP2 RVA 0x26967b0
 bool Manager::AddChild(Key parent, Key child) {
     if (parent == invalid || child == invalid) return false;
-    auto& list = children[parent.GetBits()];
+    auto& list = children[parent];
     if (std::ranges::find(list, child) != list.end()) return false;
     list.push_back(child);
-    parents[child.GetBits()] = parent;
+    parents[child] = parent;
     if (report) report(GameCore::ObjectPairing::Manager::added, parent, child);
     return true;
 }
@@ -70,13 +70,13 @@ bool Manager::AddChild(Key parent, Key child) {
 // Linux XP2 RVA 0x26969d0
 bool Manager::RemoveChild(Key parent, Key child) {
     if (parent == invalid || child == invalid) return false;
-    auto row = children.find(parent.GetBits());
+    auto row = children.find(parent);
     if (row == children.end()) return false;
     auto& list = row->second;
     const auto it = std::ranges::find(list, child);
     if (it == list.end()) return false;
     list.erase(it);
-    parents.erase(child.GetBits());
+    parents.erase(child);
     if (report) report(GameCore::ObjectPairing::Manager::removed, parent, child);
     return true;
 }
@@ -92,7 +92,7 @@ bool Manager::MoveChild(Key parent, Key child) {
 // Linux XP2 RVA 0x2696bb0
 Manager::Key Manager::GetParent(Key child) const {
     if (child == invalid) return invalid;
-    const auto it = parents.find(child.GetBits());
+    const auto it = parents.find(child);
     return it == parents.end() ? invalid : it->second;
 }
 
@@ -100,7 +100,7 @@ Manager::Key Manager::GetParent(Key child) const {
 const std::vector<Manager::Key>& Manager::GetChildren(Key parent) const {
     static const std::vector<Key> empty;
     if (parent == invalid) return empty;
-    const auto it = children.find(parent.GetBits());
+    const auto it = children.find(parent);
     return it == children.end() ? empty : it->second;
 }
 
@@ -135,7 +135,7 @@ std::span<const ImprovementCapture::Id> ImprovementCapture::GetImprovementPlots(
 }
 
 void ImprovementCapture::BindUnits(GameCore::Unit::Manager& manager) {
-    if (&map != manager.world.grants.game.map || &pairing != &manager.pairings)
+    if (&map != manager.world.grants.game.map || &pairing != &manager.GetPairings())
         throw std::invalid_argument("capture requires the unit manager's map and pairings");
     units = &manager;
 }
@@ -282,15 +282,11 @@ namespace GameCore::ObjectPairing {
 // Linux XP2 RVA 0x2696750
 void Manager::Uninitialize() { Reset(); }
 
-// XP2 pending 0x26967a0
-GameCore::ObjectPairing::Manager & Manager::GetInstance() {
-    /* XP2 assembly
-    0x26967a0: push   rax
-    0x26967a1: call   1e7ee70 <GameCore::ObjectPairing::Manager::Edit()@plt>
-    0x26967a6: pop    rcx
-    0x26967a7: ret
-    */
-    ::xp2::unimplemented(0x26967a0);
+// Linux XP2 RVA 0x26967a0
+Manager& Manager::GetInstance(Simulation::Components::Game& game) {
+    auto* manager = Edit(game);
+    if (!manager) throw std::logic_error("missing ObjectPairing component");
+    return *manager;
 }
 
 // XP2 pending 0x2696df0

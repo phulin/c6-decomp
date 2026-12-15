@@ -15,6 +15,10 @@
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
+#include "Serialization/GameLinkedStream.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+
+#include <sstream>
 #include <iostream>
 #include <stdexcept>
 
@@ -573,8 +577,8 @@ void test_lifetime() {
           p.movement.formations.contains(first) && p.movement.formations.at(first).GetLocation() == center &&
           p.units.size() == 2 && f.damage_events == 2, "lethal manager damage detaches only");
     const Component parent{PlayerTypes(0), third, ComponentID::CITY};
-    m.pairings.AddChild(parent, GetComponentID(u));
-    check(m.Kill(&u, true, 8) && m.pairings.GetNumChildren(parent) == 0 &&
+    m.GetPairings().AddChild(parent, GetComponentID(u));
+    check(m.Kill(&u, true, 8) && m.GetPairings().GetNumChildren(parent) == 0 &&
           f.deaths == std::vector{first}, "repeat delayed kill still removes pairing");
     u.health.damage = 0;
     check(m.DoDelayedDeath(u) && !p.FindByID(first) && !p.movement.units.contains(first) &&
@@ -596,7 +600,14 @@ void test_lifetime() {
 
 void test_children() {
     Fixture f;
+    Components::Context context;
+    Components::Game game(context, {});
+    Pairings::RegisterComponent(game, "ObjectPairing", [] { return Pairings::CreateComponent().release(); });
+    game.AddComponent(game.m_kComponentRegistry[game.pairing_index].m_kCreator(), "ObjectPairing");
+    auto& pairs = Pairings::GetInstance(game);
+    pairs.Initialize(&game);
     auto& m = f.manager;
+    m.Initialize(&game);
     auto& dying = f.add(0);
     auto& a = f.add(0);
     auto& b = f.add(0);
@@ -605,11 +616,18 @@ void test_children() {
     const auto key_a = GetComponentID(a);
     const auto key_b = GetComponentID(b);
     const Component ancestor{PlayerTypes(0), first, ComponentID::CITY}, missing{PlayerTypes(0), 81, ComponentID::UNIT};
-    auto& pairs = m.pairings;
-    pairs.AddChild(ancestor, root);
-    pairs.AddChild(root, key_a);
-    pairs.AddChild(root, missing);
-    pairs.AddChild(root, key_b);
+    Pairings saved;
+    saved.AddChild(ancestor, root);
+    saved.AddChild(root, key_a);
+    saved.AddChild(root, missing);
+    saved.AddChild(root, key_b);
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, {}, {}};
+    out << saved;
+    Serialization::IStream in{bytes, {}, {}};
+    in >> pairs;
+    check(&pairs == &m.GetPairings() && pairs.GetParent(root) == ancestor &&
+          pairs.GetChildren(root) == std::vector{key_a, missing, key_b}, "restored game-owned links");
     std::vector<Component> removed;
     pairs.report = [&](auto, auto, auto child) { removed.push_back(child); };
     check(m.DestroyUnit(&dying, false) && f.deaths == std::vector{second, third, first} &&
@@ -617,14 +635,16 @@ void test_children() {
           "child snapshot survives unlinking, missing lookup ignored, parent last");
     check(a.health.delayed_death && b.health.delayed_death && !other.health.delayed_death &&
           f.grants.players.at(0).units.size() == 2, "children always delayed");
-    check(m.DoDelayedDeath(a) && Combat::DoDelayedDeath(b.health, m), "child disposal");
+    check(m.DoDelayedDeath(a) && Combat::DoDelayedDeath(b.health, m) && pairs.GetParent(key_a) == empty &&
+          pairs.GetParent(key_b) == empty && pairs.GetParent(root) == empty &&
+          f.gameplay.seed == 34 && !f.gameplay.calls && !f.map_random.calls, "restored child disposal without draws");
 
     Fixture g;
     auto& parent = g.add(0);
     auto& local = g.add(0);
     g.add(1);
     auto& foreign = g.add(1);
-    g.manager.pairings.AddChild(GetComponentID(parent), GetComponentID(foreign));
+    g.manager.GetPairings().AddChild(GetComponentID(parent), GetComponentID(foreign));
     check(g.manager.Kill(&parent, true, 9) && local.health.delayed_death &&
           !foreign.health.delayed_death, "child ID lookup through parent owner");
 }
@@ -657,9 +677,9 @@ void test_neighbors() {
     tile.city = true;
     m.districts.emplace(f.map.GetPlotIndex(near), District{{1, 44}, district});
     const auto key = GetComponentID(victim);
-    m.pairings.AddChild({PlayerTypes(0), first, ComponentID::CITY}, key);
+    m.GetPairings().AddChild({PlayerTypes(0), first, ComponentID::CITY}, key);
     m.best_defender = [&](Id, PlotCoord) {
-        check(m.pairings.GetParent(key) == empty && !victim.health.delayed_death &&
+        check(m.GetPairings().GetParent(key) == empty && !victim.health.delayed_death &&
               checked == std::vector{first, third}, "siege after formation and pairing checks");
         return true;
     };

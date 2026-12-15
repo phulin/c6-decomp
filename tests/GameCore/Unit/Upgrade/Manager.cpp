@@ -1041,7 +1041,7 @@ void base_command() {
     movement.units.at(old_id).activity = ops::sleep;
     movement.units.at(old_id).original_owner = 2;
     const auto parent = UnitLifetime::GetComponentID(f.player.units.at(first));
-    f.lifetime.pairings.AddChild(parent, UnitLifetime::GetComponentID(old));
+    f.lifetime.GetPairings().AddChild(parent, UnitLifetime::GetComponentID(old));
     m.abilities = {{true, true}, {false, true}, {true, true}, {true, false}};
     auto& state = old.veteran;
     f.xp(old).general_q8 = 257;
@@ -1089,8 +1089,8 @@ void base_command() {
     const auto& mover = movement.units.at(new_id);
     check(mover.embarked && mover.activity == ops::sleep && mover.original_owner == 2,
           "late embarkation, original owner and saved activity");
-    check(f.lifetime.pairings.GetParent(UnitLifetime::GetComponentID(*next)) == parent &&
-          f.lifetime.pairings.GetParent(UnitLifetime::GetComponentID(old)) == UnitLifetime::empty,
+    check(f.lifetime.GetPairings().GetParent(UnitLifetime::GetComponentID(*next)) == parent &&
+          f.lifetime.GetPairings().GetParent(UnitLifetime::GetComponentID(old)) == UnitLifetime::empty,
           "parent transferred");
     check(events == std::vector{Event::command, Event::embarked, Event::levied, Event::processed,
                                 Event::unit_signal, Event::upgraded}, "base order");

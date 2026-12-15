@@ -147,7 +147,7 @@ void exercise() {
     GameCore::Unit::Operations::Manager operations{moving, unit.operations, &cache, context, f, &group, &moves};
     actor = &operations;
     TurnUnit turn{moving, unit.health, unit.operations};
-    ImprovementCapture capture{0, true, f.map, manager.pairings};
+    ImprovementCapture capture{0, true, f.map, manager.GetPairings()};
     Rebase movement{capture, f.grants.occupants, f.grants.layer_zero_counts, {{turn, actor}}};
     host.rebases[0] = &movement;
     const auto initialDraws = f.gameplay.calls;
@@ -228,7 +228,7 @@ void exercise() {
     unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(0), GameCore::GreatPersonClassTypes(3), 11);
     const auto key = UnitLifetime::GetComponentID(unit);
     ComponentID parent{PlayerTypes(0), 12, ComponentID::CITY}, child{PlayerTypes(0), 14, ComponentID::UNIT};
-    check(manager.pairings.AddChild(parent, key) && manager.pairings.AddChild(key, child), "pairing");
+    check(manager.GetPairings().AddChild(parent, key) && manager.GetPairings().AddChild(key, child), "pairing");
     run(L, R"(
         assert(u:IsGreatPerson() and u:GetName() == 'LOC_PERSON')
         assert(gp:GetIndividualHash() == -60876 and gp:GetIndividual() == 0)
@@ -238,8 +238,8 @@ void exercise() {
         assert(#u:GetFormationUnits() == 1 and u:GetFormationUnits()[1] == u)
         assert(u:GetParentID().id == 12 and u:GetChildIDs()[1].id == 14)
     )");
-    manager.pairings.RemoveChild(key, child);
-    manager.pairings.RemoveChild(parent, key);
+    manager.GetPairings().RemoveChild(key, child);
+    manager.GetPairings().RemoveChild(parent, key);
     unit.EditGreatPerson().Set(GameCore::GreatPersonIndividualTypes(99), GameCore::GreatPersonClassTypes(3), 11);
     run(L, "assert(not pcall(gp.GetIndividualHash, gp) and u:GetName() == 'Veteran')");
     unit.EditGreatPerson().Reset();

@@ -260,7 +260,7 @@ void home_destroyed() {
     GameCore::City::Instance city{{0, capital}, f.roster().religion};
     auto& state = f.state();
     const UnitLifetime::Component host{GameCore::PlayerTypes(0), 0x10003, GameCore::Player::ComponentID::CITY};
-    manager.pairings.AddChild(host, UnitLifetime::GetComponentID(f.unit()));
+    manager.GetPairings().AddChild(host, UnitLifetime::GetComponentID(f.unit()));
     state.OnHomeCityDestroyed(manager, &f.unit(), nullptr, 0, 5, false);
     state.OnHomeCityDestroyed(manager, nullptr, &city, 0, 5, false);
     city.key.owner = 1;
@@ -270,12 +270,12 @@ void home_destroyed() {
     city.key.id = capital;
     state.OnHomeCityDestroyed(manager, &f.unit(), &city, 1, 5, false);
     check(!f.unit().operations.delayed_death && f.unit().operations.location == site &&
-          manager.pairings.GetNumChildren(host) == 1 && !f.gameplay.calls,
+          manager.GetPairings().GetNumChildren(host) == 1 && !f.gameplay.calls,
           "requires parent, city, matching owner, full ID and building");
     state.OnHomeCityDestroyed(manager, &f.unit(), &city, 0, -1, true);
     check(f.unit().operations.delayed_death && f.unit().health.delayed_death &&
           !f.unit().operations.location.IsValid() && state.home_city == capital &&
-          state.home_building == 0 && manager.pairings.GetNumChildren(host) == 0 &&
+          state.home_building == 0 && manager.GetPairings().GetNumChildren(host) == 0 &&
           f.grants.occupants.GetUnits(site).empty() && !f.gameplay.calls,
           "manager unlinks the archaeologist before delayed disposal");
 }

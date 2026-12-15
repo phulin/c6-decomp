@@ -3,7 +3,9 @@
 #include "Localization/String.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
 #include "GameCore/Message/Handle.hpp"
+#include "GameCore/Game/Gossip/RegistrationEntry.hpp"
 #include <EASTL/list.h>
+#include <unordered_map>
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -67,6 +69,7 @@ struct Manager : GameCore::Game::Component::IInstance {
     std::uint64_t archive_id = UINT32_MAX;
     std::shared_ptr<GameCore::Message::ISignal> turn_start_endpoint;
     GameCore::Message::Handle turn_start;
+    std::unordered_map<GameCore::GossipTypes, RegistrationEntry> m_kRegisteredHandlers;
     OccurrenceList queued, items;
     TurnVisibility fallback{};
     std::vector<TurnVisibility> history{};
@@ -87,9 +90,7 @@ struct Manager : GameCore::Game::Component::IInstance {
     // XP2 declaration 0x29b2840
     // DWARF: bool FormatGossip(Localization::String & result, const GameCore::Game::Gossip::OccurrenceRef pkItem, const GameCore::Game::Gossip::TurnVisibility & kVis) const;
     bool FormatGossip(Localization::String & result, const GameCore::Game::Gossip::OccurrenceRef pkItem, const GameCore::Game::Gossip::TurnVisibility & kVis) const;
-    // XP2 declaration 0x29b2c10
     void RegisterType(GameCore::GossipTypes eType, GameCore::Game::Gossip::CreateFunc * pCreate, GameCore::Game::Gossip::SubscribeToSignalsFunc * pSubscribe, GameCore::Game::Gossip::UnsubscribeFromSignalsFunc * pUnsubscribe);
-    // XP2 declaration 0x29b2c60
     GameCore::Game::Gossip::Occurrence * CreateOccurrence(GameCore::GossipTypes eType);
 };
 

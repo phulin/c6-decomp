@@ -1,4 +1,5 @@
 #include "GameCore/Game/Gossip/Occurrence.hpp"
+#include "AutoVariableString.hpp"
 
 namespace GameCore::Game::Gossip {
 

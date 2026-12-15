@@ -16,6 +16,12 @@ Game v22 writes [GlobalAi v4](functions/global_ai_stream.tsv) after the player m
 
 Registered Great People v5 follows trade and precedes quests. The past timeline preserves recruitment order. The present timeline uses Great Person class hashes to populate the slots prepared by reset. Removed classes still consume their saved entries. Rejections and guarantees follow both timelines. Neither component draws from gameplay RNG during restoration.
 
+Game v22 writes ObjectPairing v1 before DiplomaticRelations, followed by Gossip v3 and NameManager v1. The [linked record checks](functions/game_linked_stream.tsv) exercise the registered owners. Unit destruction, upgrades, placement and upkeep query the same two pairing maps. The stream saves each direction independently, including empty child vectors. Uninitialization clears old keys before a game reload.
+
+Gossip saves typed occurrences, visibility rows and queued copies. The reader reconnects each queued copy to the first occurrence matching its type, turn and viewed player. Unmatched copies drop out. A direct list read appends before matching. Game initialization clears the queue before each reload. The constructor supplies the 62 native factories. Per-kind signal callbacks and nonempty queue delivery remain pending. NameManager saves only the used names. Initialization builds the unit name parts from the catalog.
+
+The current placement capture has 3,220 pairing bytes at 72,489,887, 508,653 Gossip bytes at 72,688,728 and 6,418 name bytes at 73,197,381. With the gameplay database, the archive check compares all three records, including 17,451 typed occurrences and 1,594 visibility rows. The compact check without the database compares both pairing maps, the name record and the 44,640-byte visibility and queue suffix. It reads all occurrences but lacks their definition hashes.
+
 GameStream serializes each registered Stats, [History](history_stream.md) and Eras component in that order. Absent components delegate their records to the host. Stats v4 uses unit and building type hashes from the current definition repository. Eras v30 uses configured era hashes and repository commemoration hashes. Its 64 player slots hold choices, three score generations, two threshold generations and per-player counters. Reload restores the era views in Great People, Techs and Culture without broadcasting a transition. These records require the current nested versions. Invalid player counts and truncated input throw and can leave partial state. The host implements `read` and `write` for each delegated `GameRecord`, using the supplied stream. These callbacks have no added length or framing. They include the campaign managers, typed dynamic properties, effects and notifications. An owned game reads and writes its keyed parameters using the ordinary scalar and array variant maps. Standalone initializers delegate this record. The separate dynamic properties call uses option 1 for writing and 0 for reading.
 
 A bound [VictoryManager](victory.md#game-v22-victory-record) reads and writes
@@ -60,7 +66,7 @@ The second local-player selection sees the restored roster. Working plots regain
 
 The pinned Linux module supplied the function bodies, virtual targets, class members and constants. The local research notes `linux-context-versions.md`, `linux-game-header-versions.md` and `linux-game-random-wire.md` identify the record boundaries. [Function records](functions/game_stream.tsv) separate reconstructed calls from missing behavior.
 
-The optional offline check takes two local saves. Supply the last two arguments to check diplomacy with a full gameplay catalog and a second capture. The prefix check stops at keyed parameters, with the seven turn segment hashes supplied by the fixture. An independent check reads the current capture from offset 80,653,730 to EOF and matches all 3,732 re-encoded tutorial and achievement bytes.
+The optional offline check takes two local saves. Supply the last two arguments to check Gossip and diplomacy with a full gameplay catalog and diplomacy with a second capture. The prefix check stops at keyed parameters, with the seven turn segment hashes supplied by the fixture. An independent check reads the current capture from offset 80,653,730 to EOF and matches all 3,732 re-encoded tutorial and achievement bytes.
 
 ```sh
 target/cpp/check_game_stream \

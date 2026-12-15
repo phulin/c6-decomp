@@ -164,6 +164,8 @@ std::unique_ptr<Manager> Manager::CreateComponent() {
     return std::make_unique<Manager>();
 }
 
+void RegisterOccurrenceFactories(Manager&);
+
 // Linux XP2 RVA 0x29b1500
 Manager::Manager() {
     /* XP2 assembly
@@ -391,7 +393,7 @@ Manager::Manager() {
     0x29b187b: mov    rdi,QWORD PTR [rsp+0x8]
     0x29b1880: call   1f76d40 <_Unwind_Resume@plt>
     */
-    // Occurrence handlers are still pending.
+    RegisterOccurrenceFactories(*this);
 }
 
 Manager::Manager(Simulation::Contact::Manager& source) : Manager() { contacts = &source; }
@@ -1324,69 +1326,16 @@ bool Manager::FormatGossip(Localization::String & result, const GameCore::Game::
     ::xp2::unimplemented(0x29b2840);
 }
 
-// XP2 pending 0x29b2c10
-void Manager::RegisterType(GameCore::GossipTypes eType, GameCore::Game::Gossip::CreateFunc * pCreate, GameCore::Game::Gossip::SubscribeToSignalsFunc * pSubscribe, GameCore::Game::Gossip::UnsubscribeFromSignalsFunc * pUnsubscribe) {
-    /* XP2 assembly
-    0x29b2c10: push   rbx
-    0x29b2c11: sub    rsp,0x20
-    0x29b2c15: mov    rbx,rdi
-    0x29b2c18: mov    DWORD PTR [rsp+0x4],esi
-    0x29b2c1c: lea    rdi,[rsp+0x8]
-    0x29b2c21: mov    rsi,rdx
-    0x29b2c24: mov    rdx,rcx
-    0x29b2c27: mov    rcx,r8
-    0x29b2c2a: call   1ebde70 <GameCore::Game::Gossip::RegistrationEntry::RegistrationEntry(GameCore::Game::Gossip::Occurrence* (*)(), void (*)(), void (*)())@plt>
-    0x29b2c2f: add    rbx,0xb0
-    0x29b2c36: lea    rsi,[rsp+0x4]
-    0x29b2c3b: mov    rdi,rbx
-    0x29b2c3e: call   1f42b50 <eastl::hash_map<GameCore::GossipTypes, GameCore::Game::Gossip::RegistrationEntry, eastl::hash<GameCore::GossipTypes>, eastl::equal_to<GameCore::GossipTypes>, eastl::allocator, false>::operator[](GameCore::GossipTypes const&)@plt>
-    0x29b2c43: movups xmm0,XMMWORD PTR [rsp+0x8]
-    0x29b2c48: movups XMMWORD PTR [rax],xmm0
-    0x29b2c4b: mov    rcx,QWORD PTR [rsp+0x18]
-    0x29b2c50: mov    QWORD PTR [rax+0x10],rcx
-    0x29b2c54: add    rsp,0x20
-    0x29b2c58: pop    rbx
-    0x29b2c59: ret
-    */
-    ::xp2::unimplemented(0x29b2c10);
+// Linux XP2 RVA 0x29b2c10
+void Manager::RegisterType(GossipTypes type, CreateFunc* create, SubscribeToSignalsFunc* subscribe,
+                           UnsubscribeFromSignalsFunc* unsubscribe) {
+    m_kRegisteredHandlers[type] = RegistrationEntry(create, subscribe, unsubscribe);
 }
 
-// XP2 pending 0x29b2c60
-GameCore::Game::Gossip::Occurrence * Manager::CreateOccurrence(GameCore::GossipTypes eType) {
-    /* XP2 assembly
-    0x29b2c60: push   r15
-    0x29b2c62: push   r14
-    0x29b2c64: push   rbx
-    0x29b2c65: sub    rsp,0x30
-    0x29b2c69: mov    rbx,rdi
-    0x29b2c6c: mov    DWORD PTR [rsp+0xc],esi
-    0x29b2c70: add    rbx,0xb0
-    0x29b2c77: lea    r14,[rsp+0x10]
-    0x29b2c7c: lea    rdx,[rsp+0xc]
-    0x29b2c81: mov    rdi,r14
-    0x29b2c84: mov    rsi,rbx
-    0x29b2c87: call   1ebf740 <eastl::hashtable<GameCore::GossipTypes, eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, eastl::allocator, eastl::use_first<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry> >, eastl::equal_to<GameCore::GossipTypes>, eastl::hash<GameCore::GossipTypes>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::find(GameCore::GossipTypes const&)@plt>
-    0x29b2c8c: lea    r15,[rsp+0x20]
-    0x29b2c91: mov    rdi,r15
-    0x29b2c94: mov    rsi,rbx
-    0x29b2c97: call   1ec24a0 <eastl::hashtable<GameCore::GossipTypes, eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, eastl::allocator, eastl::use_first<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry> >, eastl::equal_to<GameCore::GossipTypes>, eastl::hash<GameCore::GossipTypes>, eastl::mod_range_hashing, eastl::default_ranged_hash, eastl::prime_rehash_policy, false, true, true>::end()@plt>
-    0x29b2c9c: mov    rdi,r14
-    0x29b2c9f: mov    rsi,r15
-    0x29b2ca2: call   1e22b30 <bool eastl::operator!=<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, false>(eastl::hashtable_iterator_base<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, false> const&, eastl::hashtable_iterator_base<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, false> const&)@plt>
-    0x29b2ca7: test   al,al
-    0x29b2ca9: je     29b2cba
-    0x29b2cab: lea    rdi,[rsp+0x10]
-    0x29b2cb0: call   1ecd9e0 <eastl::hashtable_iterator<eastl::pair<GameCore::GossipTypes const, GameCore::Game::Gossip::RegistrationEntry>, false, false>::operator*() const@plt>
-    0x29b2cb5: call   QWORD PTR [rax+0x8]
-    0x29b2cb8: jmp    29b2cbc
-    0x29b2cba: xor    eax,eax
-    0x29b2cbc: add    rsp,0x30
-    0x29b2cc0: pop    rbx
-    0x29b2cc1: pop    r14
-    0x29b2cc3: pop    r15
-    0x29b2cc5: ret
-    */
-    ::xp2::unimplemented(0x29b2c60);
+// Linux XP2 RVA 0x29b2c60
+Occurrence* Manager::CreateOccurrence(GossipTypes type) {
+    const auto it = m_kRegisteredHandlers.find(type);
+    return it == m_kRegisteredHandlers.end() ? nullptr : it->second.m_pCreate();
 }
 
 // XP2 pending 0x29b38b0

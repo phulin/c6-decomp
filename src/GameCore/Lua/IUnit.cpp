@@ -647,7 +647,7 @@ int32_t IUnit::lGetOperationParameter(lua_State* L) {
 // Linux XP2 RVA 0x2ce2d70
 int32_t IUnit::lGetParentID(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    const auto parent = unitManager(L).pairings.GetParent(Simulation::UnitLifetime::GetComponentID(*unit));
+    const auto parent = unitManager(L).GetPairings().GetParent(Simulation::UnitLifetime::GetComponentID(*unit));
     if (!parent.IsValid()) return 0;
     ::Lua::Details::Push(L, parent);
     return 1;
@@ -656,7 +656,7 @@ int32_t IUnit::lGetParentID(lua_State* L) {
 // Linux XP2 RVA 0x2ce2e00
 int32_t IUnit::lGetChildIDs(lua_State* L) {
     auto* unit = GetInstance(L, 1);
-    const auto& children = unitManager(L).pairings.GetChildren(Simulation::UnitLifetime::GetComponentID(*unit));
+    const auto& children = unitManager(L).GetPairings().GetChildren(Simulation::UnitLifetime::GetComponentID(*unit));
     if (children.empty()) return 0;
     lua_createtable(L, int(children.size()), 0);
     int index = 1;

@@ -428,7 +428,7 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
     const bool levied = old.levied;
     const auto activity = movement.units.at(old.id).activity;
     const auto original = movement.units.at(old.id).GetOriginalOwner();
-    const auto parent = lifetime.pairings.GetParent(Simulation::UnitLifetime::GetComponentID(old));
+    const auto parent = lifetime.GetPairings().GetParent(Simulation::UnitLifetime::GetComponentID(old));
     const Simulation::UnitUpgrade::Id quote = operation ? 0 : GetUpgradeCost(&old);
     const auto carried = operation ? std::vector<Simulation::UnitUpgrade::Id>{} : old.veteran.GetAbilities();
 
@@ -467,7 +467,7 @@ Manager::Replacement Manager::Replace(Simulation::UnitUpgrade::Unit& old, Simula
         }
     }
     if (parent != Simulation::UnitLifetime::empty) {
-        lifetime.pairings.AddChild(parent, Simulation::UnitLifetime::GetComponentID(*next));
+        lifetime.GetPairings().AddChild(parent, Simulation::UnitLifetime::GetComponentID(*next));
     }
 
     Simulation::SkipTurn::Context context{};

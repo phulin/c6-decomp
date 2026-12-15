@@ -345,7 +345,7 @@ void Instance::ExpelFromPlot(Simulation::PlotCoord p, Options* options) const {
         return grants.players.at(unit.owner).movement.units.at(unit.id).GetDomain() == 1;
     };
     const auto parent = [&](const Unit& unit) {
-        return lifetime.pairings.GetParent(Simulation::UnitLifetime::GetComponentID(unit));
+        return lifetime.GetPairings().GetParent(Simulation::UnitLifetime::GetComponentID(unit));
     };
 
     for (Simulation::Components::Id i = 0; i < container.GetLayerCount(); ++i) {

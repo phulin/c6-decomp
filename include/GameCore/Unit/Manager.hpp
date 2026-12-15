@@ -69,7 +69,10 @@ namespace GameCore::Unit {
 // by founding. Immediate destruction invalidates the unit and its components.
 struct Manager : CManager, Simulation::Combat::DeathEffects {
     GameCore::City::Placement& world;
-    Simulation::UnitLifetime::Pairings pairings{};
+    Simulation::UnitLifetime::Pairings& GetPairings();
+private:
+    std::unique_ptr<Simulation::UnitLifetime::Pairings> standalone_pairings;
+public:
     // City-center plot index -> resolved valid district component.
     std::map<Simulation::UnitLifetime::Id, Simulation::UnitLifetime::District> districts{};
     std::function<bool(Simulation::UnitLifetime::Id owner, Simulation::Movement::Id formation, Simulation::PlotCoord)> in_zoc{};

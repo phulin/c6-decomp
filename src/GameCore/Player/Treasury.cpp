@@ -596,7 +596,7 @@ void Treasury::DisbandUnit(GameCore::Unit::Manager& manager, std::span<const Sim
             throw std::out_of_range("missing unit upkeep definition");
         const Simulation::Int cost = definitions[type].cost;
         if (cost <= 0 || cost <= GetMaintDiscountPerUnit()) continue;
-        const auto children = manager.pairings.GetNumChildren(Simulation::UnitLifetime::GetComponentID(unit));
+        const auto children = manager.GetPairings().GetNumChildren(Simulation::UnitLifetime::GetComponentID(unit));
         selected.Consider({id, cost, static_cast<Simulation::Int>(children), static_cast<Simulation::Int>(unit.promotions.size())});
     }
     if (!selected.id) return;

@@ -8,6 +8,10 @@
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GameLinkedStream.hpp"
+#include "GameCore/Game/Gossip/Manager.hpp"
+#include "GameCore/Game/NameManager.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "Serialization/GlobalAiStream.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Serialization/GamePeopleReligionStream.hpp"
@@ -221,6 +225,27 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         if (record == great_people && game.components) {
             if (auto* live = GameCore::Game::GreatPeople::Get(*game.components)) {
                 out << *live;
+                return;
+            }
+        }
+        if (record == pairings && game.components) {
+            if (auto* live = GameCore::ObjectPairing::Manager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == gossip && game.components) {
+            if (auto* live = GameCore::Game::Gossip::Manager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == names && game.components) {
+            if (auto* live = GameCore::Game::NameManager::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
                 return;
             }
         }
@@ -473,6 +498,27 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         if (record == great_people && game.components) {
             if (auto* live = GameCore::Game::GreatPeople::Edit(*game.components)) {
                 in >> *live;
+                return;
+            }
+        }
+        if (record == pairings && game.components) {
+            if (auto* live = GameCore::ObjectPairing::Manager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == gossip && game.components) {
+            if (auto* live = GameCore::Game::Gossip::Manager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == names && game.components) {
+            if (auto* live = GameCore::Game::NameManager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
                 return;
             }
         }

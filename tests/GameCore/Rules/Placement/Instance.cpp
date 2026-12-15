@@ -222,7 +222,7 @@ void activation() {
     const auto to = f.map.GetPlotIndex(target);
     const auto child_key = UnitLifetime::GetComponentID(child);
     const ComponentID district{PlayerTypes(0), 7, ComponentID::DISTRICT};
-    auto& pairs = f.lifetime.pairings;
+    auto& pairs = f.lifetime.GetPairings();
     pairs.AddChild(district, child_key);
     ImprovementCapture capture{0, true, f.map, pairs};
     capture.BindUnits(f.lifetime);
@@ -553,8 +553,8 @@ void expel() {
     r.ChangeUnitLayer({PlayerTypes(other.owner), other.id, ComponentID::UNIT}, center, 0, 3);
     f.moving(air).domain = 1;
     const auto host = UnitLifetime::GetComponentID(u);
-    f.lifetime.pairings.AddChild(host, UnitLifetime::GetComponentID(child));
-    f.lifetime.pairings.AddChild(host, UnitLifetime::GetComponentID(air));
+    f.lifetime.GetPairings().AddChild(host, UnitLifetime::GetComponentID(child));
+    f.lifetime.GetPairings().AddChild(host, UnitLifetime::GetComponentID(air));
     const PlotCoord target{1,4};
     auto& player = g.State(u.owner).movement;
     auto& mover = f.moving(u);
@@ -610,7 +610,7 @@ void expel() {
     check(u.GetLocation() == target && air.GetLocation() == target && child.GetLocation() == target &&
           mover.activity == ops::awake && u.operations.queue.empty() && plane.activity == ops::awake &&
           other.GetLocation() == center && failed.empty(), "formation set, wake and stale snapshot checks");
-    f.lifetime.pairings.RemoveChild(host, UnitLifetime::GetComponentID(air));
+    f.lifetime.GetPairings().RemoveChild(host, UnitLifetime::GetComponentID(air));
     int tries = 0;
     r.try_rebase = [&](Unit& subject, auto* plot, bool notify) {
         check(&subject == &air && plot->location == target && notify, "rebase fallback");

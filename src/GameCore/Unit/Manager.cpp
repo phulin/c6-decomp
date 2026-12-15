@@ -85,8 +85,18 @@ std::unique_ptr<Manager> Manager::CreateComponent(GameCore::City::Placement& wor
 // Linux XP2 RVA 0x26aee10
 Manager::Manager(GameCore::City::Placement& state) : world(state) {}
 
+Simulation::UnitLifetime::Pairings& Manager::GetPairings() {
+    if (auto* game = dynamic_cast<Simulation::Components::Game*>(parent))
+        return ObjectPairing::Manager::GetInstance(*game);
+    if (!standalone_pairings) standalone_pairings = ObjectPairing::Manager::CreateComponent();
+    return *standalone_pairings;
+}
+
 // Linux XP2 RVA 0x26aee60
-void Manager::Initialize(GameCore::Game::IInstance* game) { parent = game; }
+void Manager::Initialize(GameCore::Game::IInstance* game) {
+    parent = game;
+    if (game) standalone_pairings.reset();
+}
 
 // Linux XP2 RVA 0x26aee70
 void Manager::Uninitialize() {}
@@ -229,6 +239,7 @@ bool Manager::DestroyUnit(Instance* unit, bool delay) {
 
     // Each child unlinks itself. XP2 copies the list and resolves every ID
     // through the dying unit's owner, regardless of the owner in the key.
+    auto& pairings = GetPairings();
     const auto children = pairings.GetChildren(Simulation::UnitLifetime::GetComponentID(*unit));
     for (const auto& child : children) {
         if (auto* found = grants.players.at(unit->owner).FindByID(child.GetID())) {
