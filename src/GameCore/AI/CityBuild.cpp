@@ -3815,228 +3815,6 @@ void Contract::SetTimeLimit(int limit) {
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20a3110
-void Economic::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x20a3110: push   r15
-    0x20a3112: push   r14
-    0x20a3114: push   rbx
-    0x20a3115: sub    rsp,0x10
-    0x20a3119: mov    rbx,rsi
-    0x20a311c: mov    r14,rdi
-    0x20a311f: mov    DWORD PTR [rsp+0xc],0x4
-    0x20a3127: lea    rsi,[rsp+0xc]
-    0x20a312c: mov    rdi,rbx
-    0x20a312f: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x20a3134: mov    rdi,QWORD PTR [r14+0xa0]
-    0x20a313b: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20a3140: mov    DWORD PTR [rsp+0x8],eax
-    0x20a3144: lea    rsi,[rsp+0x8]
-    0x20a3149: mov    rdi,rbx
-    0x20a314c: call   1e8d360 <Serialization::operator<<(Serialization::OStream&, GameCore::PlayerTypes const&)@plt>
-    0x20a3151: lea    rsi,[r14+0x118]
-    0x20a3158: mov    rdi,rbx
-    0x20a315b: call   1ed9560 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic> const&)@plt>
-    0x20a3160: lea    rsi,[r14+0x130]
-    0x20a3167: mov    rdi,rbx
-    0x20a316a: call   1ed9560 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic> const&)@plt>
-    0x20a316f: lea    rsi,[r14+0x148]
-    0x20a3176: mov    rdi,rbx
-    0x20a3179: call   1ed9560 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic> const&)@plt>
-    0x20a317e: lea    rsi,[r14+0x160]
-    0x20a3185: mov    rdi,rbx
-    0x20a3188: call   1ed9560 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic> const&)@plt>
-    0x20a318d: lea    rsi,[r14+0x178]
-    0x20a3194: mov    rdi,rbx
-    0x20a3197: call   1ed9560 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic> const&)@plt>
-    0x20a319c: lea    rsi,[r14+0x190]
-    0x20a31a3: mov    rdi,rbx
-    0x20a31a6: call   1ed9560 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic> const&)@plt>
-    0x20a31ab: lea    rsi,[r14+0x1a8]
-    0x20a31b2: mov    rdi,rbx
-    0x20a31b5: call   1e5d330 <Serialization::OStream& operator<< <int, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::Economic> const&)@plt>
-    0x20a31ba: lea    rsi,[r14+0x1c0]
-    0x20a31c1: mov    rdi,rbx
-    0x20a31c4: call   1e5d330 <Serialization::OStream& operator<< <int, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::Economic> const&)@plt>
-    0x20a31c9: lea    rsi,[r14+0x1d8]
-    0x20a31d0: mov    rdi,rbx
-    0x20a31d3: call   1f960c0 <Serialization::OStream& operator<< <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic> const&)@plt>
-    0x20a31d8: lea    rsi,[r14+0x228]
-    0x20a31df: mov    rdi,rbx
-    0x20a31e2: call   1f35cc0 <Serialization::OStream& operator<< <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic> const&)@plt>
-    0x20a31e7: lea    rdi,[r14+0x210]
-    0x20a31ee: call   1e01130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data() const@plt>
-    0x20a31f3: mov    r15,rax
-    0x20a31f6: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20a31fb: mov    rdi,rbx
-    0x20a31fe: mov    rsi,r15
-    0x20a3201: mov    rdx,rax
-    0x20a3204: call   1f98670 <bool Serialization::WriteIndexHashArray<FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::OStream&, FixedPointT<8u> const*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&)@plt>
-    0x20a3209: lea    rsi,[r14+0x270]
-    0x20a3210: mov    rdi,rbx
-    0x20a3213: call   1e0e660 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic> const&)@plt>
-    0x20a3218: lea    rsi,[r14+0x298]
-    0x20a321f: mov    rdi,rbx
-    0x20a3222: call   1eb9850 <Serialization::OStream& operator<< <GameCore::AI::Trade::Player, GameCore::AI::Economic>(Serialization::OStream&, FAutoVariable<GameCore::AI::Trade::Player, GameCore::AI::Economic> const&)@plt>
-    0x20a3227: add    rsp,0x10
-    0x20a322b: pop    rbx
-    0x20a322c: pop    r14
-    0x20a322e: pop    r15
-    0x20a3230: ret
-    */
-    ::xp2::unimplemented(0x20a3110);
-}
-
-// XP2 pending 0x20a3260
-void Economic::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x20a3260: push   rbp
-    0x20a3261: push   r15
-    0x20a3263: push   r14
-    0x20a3265: push   r13
-    0x20a3267: push   r12
-    0x20a3269: push   rbx
-    0x20a326a: sub    rsp,0x18
-    0x20a326e: mov    r14,rsi
-    0x20a3271: mov    rbx,rdi
-    0x20a3274: lea    rsi,[rsp+0xc]
-    0x20a3279: mov    rdi,r14
-    0x20a327c: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x20a3281: lea    rsi,[rsp+0x14]
-    0x20a3286: mov    rdi,r14
-    0x20a3289: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x20a328e: lea    rsi,[rbx+0x118]
-    0x20a3295: mov    rdi,r14
-    0x20a3298: call   1e9ec40 <Serialization::IStream& operator>><FixedPointT<8u>, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>&)@plt>
-    0x20a329d: lea    rsi,[rbx+0x130]
-    0x20a32a4: mov    rdi,r14
-    0x20a32a7: call   1e9ec40 <Serialization::IStream& operator>><FixedPointT<8u>, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>&)@plt>
-    0x20a32ac: lea    rdi,[rbx+0x148]
-    0x20a32b3: call   1f92f30 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::edit()@plt>
-    0x20a32b8: mov    r15,rax
-    0x20a32bb: mov    ebp,DWORD PTR [rsp+0xc]
-    0x20a32bf: mov    DWORD PTR [rsp+0x8],0x2
-    0x20a32c7: lea    r12,[rsp+0x10]
-    0x20a32cc: xor    esi,esi
-    0x20a32ce: mov    rdi,r12
-    0x20a32d1: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a32d6: lea    rcx,[rsp+0x8]
-    0x20a32db: mov    rdi,r14
-    0x20a32de: mov    rsi,r15
-    0x20a32e1: mov    edx,ebp
-    0x20a32e3: mov    r8,r12
-    0x20a32e6: call   1e19e40 <Serialization::IStream& Serialization::ReadVersioned<FixedPointT<8u>, FixedPointT<8u> >(Serialization::IStream&, FixedPointT<8u>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20a32eb: lea    rdi,[rbx+0x160]
-    0x20a32f2: call   1f92f30 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::edit()@plt>
-    0x20a32f7: mov    rbp,rax
-    0x20a32fa: mov    r15d,DWORD PTR [rsp+0xc]
-    0x20a32ff: mov    DWORD PTR [rsp+0x8],0x2
-    0x20a3307: lea    r12,[rsp+0x10]
-    0x20a330c: xor    esi,esi
-    0x20a330e: mov    rdi,r12
-    0x20a3311: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3316: lea    rcx,[rsp+0x8]
-    0x20a331b: mov    rdi,r14
-    0x20a331e: mov    rsi,rbp
-    0x20a3321: mov    edx,r15d
-    0x20a3324: mov    r8,r12
-    0x20a3327: call   1e19e40 <Serialization::IStream& Serialization::ReadVersioned<FixedPointT<8u>, FixedPointT<8u> >(Serialization::IStream&, FixedPointT<8u>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20a332c: lea    rdi,[rbx+0x178]
-    0x20a3333: call   1f92f30 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>::edit()@plt>
-    0x20a3338: mov    rbp,rax
-    0x20a333b: mov    r15d,DWORD PTR [rsp+0xc]
-    0x20a3340: mov    DWORD PTR [rsp+0x8],0x3
-    0x20a3348: lea    r12,[rsp+0x10]
-    0x20a334d: xor    esi,esi
-    0x20a334f: mov    rdi,r12
-    0x20a3352: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3357: lea    rcx,[rsp+0x8]
-    0x20a335c: mov    rdi,r14
-    0x20a335f: mov    rsi,rbp
-    0x20a3362: mov    edx,r15d
-    0x20a3365: mov    r8,r12
-    0x20a3368: call   1e19e40 <Serialization::IStream& Serialization::ReadVersioned<FixedPointT<8u>, FixedPointT<8u> >(Serialization::IStream&, FixedPointT<8u>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20a336d: lea    rsi,[rbx+0x190]
-    0x20a3374: mov    rdi,r14
-    0x20a3377: call   1e9ec40 <Serialization::IStream& operator>><FixedPointT<8u>, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Economic>&)@plt>
-    0x20a337c: mov    edi,DWORD PTR [rsp+0x14]
-    0x20a3380: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20a3385: mov    QWORD PTR [rbx+0xa0],rax
-    0x20a338c: mov    rdi,rax
-    0x20a338f: call   1f6ea20 <GameCore::Player::Instance::IsBarbarian() const@plt>
-    0x20a3394: test   al,al
-    0x20a3396: jne    20a33a0
-    0x20a3398: mov    rdi,rbx
-    0x20a339b: call   1f5d560 <GameCore::AI::Economic::InitializeSignals()@plt>
-    0x20a33a0: mov    rdi,rbx
-    0x20a33a3: call   1e136c0 <GameCore::AI::Economic::InitArchive()@plt>
-    0x20a33a8: lea    rsi,[rbx+0x1a8]
-    0x20a33af: mov    rdi,r14
-    0x20a33b2: call   1e6c850 <Serialization::IStream& operator>><int, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::Economic>&)@plt>
-    0x20a33b7: lea    rsi,[rbx+0x1c0]
-    0x20a33be: mov    rdi,r14
-    0x20a33c1: call   1e6c850 <Serialization::IStream& operator>><int, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::Economic>&)@plt>
-    0x20a33c6: lea    rsi,[rbx+0x1d8]
-    0x20a33cd: mov    rdi,r14
-    0x20a33d0: call   1e5c820 <Serialization::IStream& operator>><Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>&)@plt>
-    0x20a33d5: lea    rsi,[rbx+0x228]
-    0x20a33dc: mov    rdi,r14
-    0x20a33df: call   1ea4b90 <Serialization::IStream& operator>><Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::DefaultInline<FixedPointT<8u>, 4u, 1u, 0u> >, GameCore::AI::Economic>&)@plt>
-    0x20a33e4: lea    r12,[rbx+0x200]
-    0x20a33eb: mov    rdi,r12
-    0x20a33ee: call   1f9fbf0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a33f3: mov    r15,rax
-    0x20a33f6: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20a33fb: mov    rdi,rax
-    0x20a33fe: call   1f28460 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield>::GetCount() const@plt>
-    0x20a3403: mov    ebp,eax
-    0x20a3405: lea    r13,[rsp+0x8]
-    0x20a340a: xor    esi,esi
-    0x20a340c: mov    rdi,r13
-    0x20a340f: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3414: mov    rdi,r15
-    0x20a3417: mov    esi,ebp
-    0x20a3419: mov    rdx,r13
-    0x20a341c: call   1f32130 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, FixedPointT<8u> const&)@plt>
-    0x20a3421: mov    rdi,r12
-    0x20a3424: call   1f9fbf0 <FAutoVariable<Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a3429: mov    rdi,rax
-    0x20a342c: call   1f44d30 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::data()@plt>
-    0x20a3431: mov    r15,rax
-    0x20a3434: call   1f5ee30 <GameCore::Definitions::GetYieldDefinitions()@plt>
-    0x20a3439: mov    rbp,rax
-    0x20a343c: mov    r12d,DWORD PTR [rsp+0xc]
-    0x20a3441: mov    DWORD PTR [rsp+0x8],0x4
-    0x20a3449: lea    r13,[rsp+0x10]
-    0x20a344e: xor    esi,esi
-    0x20a3450: mov    rdi,r13
-    0x20a3453: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x20a3458: lea    r8,[rsp+0x8]
-    0x20a345d: mov    rdi,r14
-    0x20a3460: mov    rsi,r15
-    0x20a3463: mov    rdx,rbp
-    0x20a3466: mov    ecx,r12d
-    0x20a3469: mov    r9,r13
-    0x20a346c: call   1f68520 <bool Serialization::ReadIndexHashArrayVersioned<FixedPointT<8u>, FixedPointT<8u>, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> >(Serialization::IStream&, FixedPointT<8u>*, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Yield> const&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x20a3471: lea    rsi,[rbx+0x270]
-    0x20a3478: mov    rdi,r14
-    0x20a347b: call   1fa0120 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>&)@plt>
-    0x20a3480: lea    rsi,[rbx+0x298]
-    0x20a3487: mov    rdi,r14
-    0x20a348a: call   1f7b500 <Serialization::IStream& operator>><GameCore::AI::Trade::Player, GameCore::AI::Economic>(Serialization::IStream&, FAutoVariable<GameCore::AI::Trade::Player, GameCore::AI::Economic>&)@plt>
-    0x20a348f: mov    BYTE PTR [rbx+0x98],0x1
-    0x20a3496: add    rsp,0x18
-    0x20a349a: pop    rbx
-    0x20a349b: pop    r12
-    0x20a349d: pop    r13
-    0x20a349f: pop    r14
-    0x20a34a1: pop    r15
-    0x20a34a3: pop    rbp
-    0x20a34a4: ret
-    */
-    ::xp2::unimplemented(0x20a3260);
-}
-
 // Linux XP2 RVA 0x20a34b0
 Economic::Economic() {
     /* XP2 assembly
@@ -4695,6 +4473,7 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
         return false;
     }
     m_player = player;
+    InitArchive();
     m_totalSavingWeight.m_value = int(total);
     setSavings({});
     tradeManager().Initialize(player, 0);
@@ -4707,44 +4486,6 @@ bool Economic::Initialize(GameCore::Player::Instance * player) {
     if (player->game->GetConfiguration(player->GetID()).IsMinor()) InitializeSignals();
     m_Initialized = true;
     return true;
-}
-
-// XP2 pending 0x20a3f70
-void Economic::InitArchive() {
-    /* XP2 assembly
-    0x20a3f70: push   r14
-    0x20a3f72: push   rbx
-    0x20a3f73: push   rax
-    0x20a3f74: mov    rbx,rdi
-    0x20a3f77: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a3f7e: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x20a3f83: test   al,al
-    0x20a3f85: je     20a3fc2
-    0x20a3f87: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20a3f8e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20a3f93: mov    r14,rsp
-    0x20a3f96: xor    edx,edx
-    0x20a3f98: mov    ecx,0x31
-    0x20a3f9d: mov    rdi,r14
-    0x20a3fa0: mov    esi,eax
-    0x20a3fa2: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x20a3fa7: mov    rdi,r14
-    0x20a3faa: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x20a3faf: mov    rdi,rbx
-    0x20a3fb2: mov    rsi,rax
-    0x20a3fb5: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x20a3fba: add    rsp,0x8
-    0x20a3fbe: pop    rbx
-    0x20a3fbf: pop    r14
-    0x20a3fc1: ret
-    0x20a3fc2: mov    esi,0xffffffff
-    0x20a3fc7: mov    rdi,rbx
-    0x20a3fca: add    rsp,0x8
-    0x20a3fce: pop    rbx
-    0x20a3fcf: pop    r14
-    0x20a3fd1: jmp    1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    */
-    ::xp2::unimplemented(0x20a3f70);
 }
 
 // Linux XP2 RVA 0x20a3fe0
@@ -4764,37 +4505,6 @@ void Economic::InitializeSignals() {
     m_newUnitCallback = signals.unit_created.SubscribeHandle([this](Unit::Instance* unit) {
         tradeManager().AddNewTradeUnit(unit);
     });
-}
-
-// XP2 pending 0x20a4280
-void Economic::InitializePostLoad() {
-    /* XP2 assembly
-    0x20a4280: push   r14
-    0x20a4282: push   rbx
-    0x20a4283: push   rax
-    0x20a4284: add    rdi,0x270
-    0x20a428b: call   1ebc1f0 <FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Economic>::edit()@plt>
-    0x20a4290: mov    r14,rax
-    0x20a4293: mov    rdi,r14
-    0x20a4296: call   1efcff0 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x20a429b: mov    rbx,rax
-    0x20a429e: mov    rdi,r14
-    0x20a42a1: call   1efa240 <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x20a42a6: mov    r14,rax
-    0x20a42a9: cmp    rbx,r14
-    0x20a42ac: je     20a42c1
-    0x20a42ae: xchg   ax,ax
-    0x20a42b0: mov    rdi,rbx
-    0x20a42b3: call   1e08150 <GameCore::AI::Control::Handle::InitializePostLoad()@plt>
-    0x20a42b8: add    rbx,0x10
-    0x20a42bc: cmp    r14,rbx
-    0x20a42bf: jne    20a42b0
-    0x20a42c1: add    rsp,0x8
-    0x20a42c5: pop    rbx
-    0x20a42c6: pop    r14
-    0x20a42c8: ret
-    */
-    ::xp2::unimplemented(0x20a4280);
 }
 
 // XP2 pending 0x20a42d0
@@ -4918,6 +4628,7 @@ void Economic::Uninitialize() {
     */
     if (!IsInitialized()) return;
     m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
     m_managedContracts.edit().clear();
     m_turnActivatedSignal.Unsubscribe();
     m_startTurnSignal.Unsubscribe();

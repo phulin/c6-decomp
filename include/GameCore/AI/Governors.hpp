@@ -1,4 +1,5 @@
 #pragma once
+#include "Serialization/EconomicAIStream.hpp"
 #include "Simulation/Component.hpp"
 
 #include "FAutoArchive.hpp"
@@ -14,6 +15,10 @@
 namespace GameCore::AI {
 
 class Governors : public PlayerComponent {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Governors&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Governors&);
+    void writeAnalyses(Serialization::OStream&) const;
+    void readAnalyses(Serialization::IStream&);
     friend struct GovernorsTest;
     friend class GovernorPromotionAnalysis;
     static const Player::Governors* Titles(const Player::Instance&);
@@ -33,6 +38,7 @@ public:
     ~Governors() override;
     void Initialize(Player::IInstance* player) override;
     static void Attach(Player::Instance& player);
+    static const Governors* Find(const Player::Instance& player);
     static Governors* Find(Player::Instance& player);
     bool boundTo(const Player::Instance& player) const;
     void Uninitialize() override;

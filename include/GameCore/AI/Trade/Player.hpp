@@ -1,4 +1,5 @@
 #pragma once
+#include "Serialization/EconomicAIStream.hpp"
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -6,6 +7,8 @@
 namespace GameCore::AI::Trade {
 
 class Player {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Player&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Player&);
     // XP2 declaration 0x21b4880
     bool InitializeSignals();
 public:

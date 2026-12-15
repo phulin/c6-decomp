@@ -1,4 +1,5 @@
 #pragma once
+#include "Serialization/EconomicAIStream.hpp"
 
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
@@ -23,15 +24,15 @@ struct IndexListStorage<bool, Definition::TechnologyCollection> {
 namespace GameCore::AI {
 
 class Research {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Research&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Research&);
     friend struct ImprovementTimingTest;
     friend class Control::TechResearchContract;
 public:
     bool HasAnalyzedTechTree() const;
     ::Types::Vector<bool, ::Types::LinearAlloc::Default<1, 0>>& EditFavoredTechs();
 private:
-    // XP2 declaration 0x2183d20
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x2183e40
     void Read(Serialization::IStream & stream);
 public:
     Research();
@@ -78,7 +79,6 @@ public:
     bool HasTechBoostFor(GameCore::TechTypes tech) const;
     void IncreasePriority(GameCore::TechTypes tech, GameCore::FixedPoint amount);
     void AddFavoredTech(GameCore::TechTypes tech, bool favored);
-    // XP2 declaration 0x21871b0
     void InitializePostLoad();
     // XP2 declaration 0x2187200
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);

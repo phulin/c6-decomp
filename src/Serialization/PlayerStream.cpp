@@ -43,6 +43,8 @@
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
+#include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Research.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "GameCore/AI/Homeland.hpp"
 #include "GameCore/AI/Tactical.hpp"
@@ -692,6 +694,25 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             records.governor_stream->WriteGovernors(out);
         else if (part == PlayerPart::cultural_identity && records.governor_stream)
             records.governor_stream->WriteIdentity(out);
+        else if (records.economic_definitions && (part == PlayerPart::economic ||
+                 part == PlayerPart::governors_ai || part == PlayerPart::research)) {
+            Serialization::OStream stream{out, *records.economic_definitions, {}};
+            if (part == PlayerPart::economic) {
+                const auto* manager = player.roster && player.roster->city_manager ?
+                    player.roster->city_manager : player.m_pkCityAIManager;
+                if (!manager || manager->economy.m_player != &player) throw std::invalid_argument("foreign economic AI");
+                stream << manager->economy;
+            } else if (part == PlayerPart::governors_ai) {
+                auto* governors = GameCore::AI::Governors::Find(player);
+                if (!governors || !governors->boundTo(player)) throw std::invalid_argument("missing governor AI");
+                stream << *governors;
+            } else {
+                if (!player.research_ai || !player.research_ai->IsInitialized() ||
+                    player.research_ai->GetOwner() != GameCore::PlayerTypes{player.GetID()})
+                    throw std::invalid_argument("missing research AI");
+                stream << *player.research_ai;
+            }
+        }
         else if (part == PlayerPart::grand_strategic && records.strategic_definitions) {
             if (!player.grand_strategic_ai || !player.grand_strategic_ai->boundTo(player))
                 throw std::invalid_argument("missing strategic AI binding");
@@ -819,6 +840,22 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             records.governor_stream->ReadGovernors(in);
         else if (part == PlayerPart::cultural_identity && records.governor_stream)
             records.governor_stream->ReadIdentity(in);
+        else if (records.economic_definitions && (part == PlayerPart::economic ||
+                 part == PlayerPart::governors_ai || part == PlayerPart::research)) {
+            Serialization::IStream stream{in, *records.economic_definitions, {}};
+            if (part == PlayerPart::economic) {
+                if (!player.GetCityManager()) throw std::invalid_argument("foreign economic AI");
+                stream >> player.GetEconomicAI();
+            } else if (part == PlayerPart::governors_ai) {
+                auto* governors = GameCore::AI::Governors::Find(player);
+                if (!governors) throw std::invalid_argument("missing governor AI");
+                stream >> *governors;
+            } else {
+                if (!player.research_ai)
+                    throw std::invalid_argument("missing research AI");
+                stream >> *player.research_ai;
+            }
+        }
         else if (part == PlayerPart::grand_strategic && records.strategic_definitions) {
             if (!player.grand_strategic_ai)
                 throw std::invalid_argument("missing strategic AI binding");

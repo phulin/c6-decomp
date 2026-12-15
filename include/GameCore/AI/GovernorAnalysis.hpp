@@ -1,4 +1,5 @@
 #pragma once
+#include "Serialization/EconomicAIStream.hpp"
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -9,6 +10,9 @@
 namespace GameCore::AI {
 
 class GovernorAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GovernorAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GovernorAnalysis&);
+    friend class Governors;
 public:
     // XP2 declaration 0x2116130
     // DWARF: AutoVariableString toString() const;

@@ -1,4 +1,5 @@
 #pragma once
+#include "Serialization/EconomicAIStream.hpp"
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
@@ -7,6 +8,9 @@
 namespace GameCore::AI {
 
 class TechTreeAnalysis {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const TechTreeAnalysis&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, TechTreeAnalysis&);
+    friend class Research;
     friend struct ImprovementTimingTest;
 public:
     using Rows = ::Types::Vector<TechTreeAnalysis, ::Types::LinearAlloc::Default<1, 0>>;

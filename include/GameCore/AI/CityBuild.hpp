@@ -490,6 +490,7 @@ private:
 namespace GameCore::AI {
 
 struct Economic {
+    FAutoArchiveClassContainer<Economic> m_syncArchive{*this, "AI::Economic"};
     enum class SAVINGS_TYPE : std::int32_t {
         SLUSH_FUND, PURCHASE_SAVING, EXPANSION_SAVING, GREAT_PERSON_SAVING, NUM_SAVINGS_ACCOUNTS
     };
@@ -525,17 +526,13 @@ struct Economic {
     bool TryPurchaseUnit(GameCore::City::Instance* city, UnitTypes unit, MilitaryFormationTypes formation);
 
 public:
-    // XP2 declaration 0x20a3110
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x20a3260
     void Read(Serialization::IStream & stream);
     Economic();
     ~Economic();
     bool Initialize(GameCore::Player::Instance * player);
-    // XP2 declaration 0x20a3f70
     void InitArchive();
     void InitializeSignals();
-    // XP2 declaration 0x20a4280
     void InitializePostLoad();
     // XP2 declaration 0x20a42d0
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);

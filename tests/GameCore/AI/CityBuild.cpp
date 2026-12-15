@@ -1,3 +1,4 @@
+#include "GameCore/AI/Governors.hpp"
 #include "Serialization/StringStream.hpp"
 #include "Serialization/PlayerStream.hpp"
 #include "GameCore/Player/Bonuses.hpp"
@@ -2135,11 +2136,11 @@ void cultureTurns() {
 void treeJobs() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
-    UnitDefinitions definitions;
+    Fixture f;
+    UnitDefinitions definitions{f.game};
     definitions.addWeight("PSEUDOYIELD_TECHNOLOGY", 2);
     definitions.addWeight("PSEUDOYIELD_CIVIC", 3);
     definitions.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 1);
-    Fixture f;
     MinorCityCenter city(f);
     auto& owner = f.game.players[0];
     auto& units = f.roster.grants;
@@ -2151,13 +2152,15 @@ void treeJobs() {
     PlayerBuildingProduction buildings;
     buildings.build_buildings = {0};
     owner.EditCities()->production = &buildings;
-    auto& unit = definitions.append(GetUnitDefinitions());
+    auto& unit = definitions.append(GetUnitDefinitions(), [](auto& row) { row.SetUnitType("UNIT_WARRIOR"); });
     auto& building = definitions.append(GetBuildingDefinitions());
     auto& govt = definitions.append(GetGovernmentDefinitions());
     auto& policy = definitions.append(GetPolicyDefinitions());
     policy.SetSlotReference(&definitions.append(GetGovernmentSlotDefinitions()));
     for (int i = 0; i < 6; ++i) {
-        auto& tech = definitions.append(GetTechnologyDefinitions());
+        auto& tech = definitions.append(GetTechnologyDefinitions(), [i](auto& row) {
+            row.SetTechnologyType(("TECH_TEST_" + std::to_string(i)).c_str());
+        });
         auto& civic = definitions.append(GetCivicDefinitions());
         tech.SetCost(4);
         civic.SetCost(4);
@@ -2345,6 +2348,98 @@ void treeJobs() {
     check(handle->GetProgress() == Progress::CP_ACCEPTED && scheduler.FindContract(handle->GetId()) == request &&
           handle->GetPriority() == 3 && handle->GetPresentValue() == FixedPointT<8>{2000},
           "the research listener accepts a shared factory contract");
+    {
+        // The player owns these three listeners. Only their intervening siblings are delegated.
+        owner.ever_alive = true;
+        f.game.player_to_index[0] = 0;
+        init::PlayerStream codec{f.config};
+        GameCore::Player::Bonuses bonuses{owner};
+        std::vector<int> goodies;
+        init::PlayerRecords records{*owner.EditFormations(), goodies, bonuses};
+        records.economic_definitions = &f.defs;
+        using Part = init::PlayerPart;
+        auto external = [](Part part, auto&, auto&) {
+            return part != Part::economic && part != Part::governors_ai && part != Part::research;
+        };
+        auto save = [&] {
+            std::ostringstream bytes;
+            codec.WritePlayer(bytes, owner, records, external);
+            return bytes.str();
+        };
+        auto load = [&](const std::string& bytes) {
+            std::istringstream in(bytes);
+            codec.ReadPlayer(in, owner, records, external);
+            check(in.peek() == EOF, "all participant slots end at the player boundary");
+        };
+        auto* governors = GameCore::AI::Governors::Find(owner);
+        auto encode = [&](const auto& row) {
+            std::ostringstream bytes;
+            Serialization::OStream out{bytes, f.defs, {}};
+            out << row;
+            return bytes.str();
+        };
+        auto reject = [&](auto& row, std::string bytes) {
+            std::istringstream input(bytes);
+            Serialization::IStream in{input, f.defs, {}};
+            try { in >> row; }
+            catch (const std::runtime_error&) { return; }
+            check(false, "bad participant data must fail");
+        };
+        {
+            using Simulation::MessageStream::Write;
+            auto roundtrip = [&](auto& row, const std::string& bytes) {
+                for (int i = 0; i < 2; ++i) {
+                    std::istringstream source(bytes);
+                    Serialization::IStream input{source, f.defs, {}};
+                    input >> row;
+                    check(source.peek() == EOF && encode(row) == bytes, "replace ordered child vectors on reload");
+                }
+            };
+            BoostManager boosts;
+            std::ostringstream managed;
+            for (int word : {1, 0, 3, 2, 0x20001, -997, 0x10000, 144}) Write(managed, word);
+            roundtrip(boosts, managed.str());
+            check(boosts.boundTo(owner), "boost manager retains the live player");
+            GovernorAnalysis row;
+            std::ostringstream cities;
+            for (int word : {4, 0, -1, 1}) Write(cities, word);
+            Write(cities, GameCore::Player::CityID{PlayerTypes{0}, first});
+            Write(cities, 1u);
+            Write(cities, -257);
+            roundtrip(row, cities.str());
+        }
+        const auto handles = request->m_numHandles;
+        const auto saved = save();
+        const auto economicBytes = encode(budget), governorBytes = encode(*governors), researchBytes = encode(science);
+        check(saved.find(economicBytes + governorBytes) < saved.find(researchBytes) &&
+              saved.find(researchBytes) != std::string::npos, "participant order before and after strategic records");
+        std::string foreign = economicBytes;
+        foreign[4] = 64;
+        reject(budget, foreign);
+        reject(budget, economicBytes.substr(0, economicBytes.size() - 1));
+        reject(*governors, governorBytes.substr(0, governorBytes.size() - 1));
+        reject(science, researchBytes.substr(0, researchBytes.size() - 1));
+        check(!budget.IsInitialized() && !science.IsInitialized() && !governors->boundTo(owner) &&
+              !signals.off_turn_processing.GetSubscriptionCount(), "failed reads disconnect incomplete receivers");
+        for (int i = 0; i < 2; ++i) {
+            load(saved);
+            check(budget.balance() == 600 && budget.savings()[1] == 600 && governors->boundTo(owner) &&
+                  science.HasAnalyzedTechTree() && science.IsFavoredTech(GameCore::TechTypes{5}) &&
+                  signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}) &&
+                  signals.off_turn_processing.GetSubscriptionCount() == 3 &&
+                  request->m_numHandles == handles - 1 && !f.gameplay.calls && !f.map_random.calls,
+                  "live savings and research restore once with a deferred contract");
+            owner.InitializePostLoad();
+            check(request->m_numHandles == handles && save() == saved, "postload resolves research and preserves player bytes");
+            budget.Spend(3, GameCore::AI::Economic::SAVINGS_TYPE::PURCHASE_SAVING);
+            check(budget.balance() == 597 && budget.savings()[1] == 597, "loaded savings fund spending");
+            if (i == 1) load(saved);
+        }
+        owner.InitializePostLoad();
+        // Return to this fixture’s research-only scheduler before the next unit-production pass.
+        scheduler.clearTurns();
+        owner.ever_alive = false;
+    }
     scheduler.BeginTurn();
     check(!science.HasAnalyzedTechTree(), "next start clears completed analysis");
     scheduler.DoTurnActivate(true, f.gameplay);
@@ -5428,7 +5523,8 @@ void plotContracts() {
     second.plot_purchase_enabled = true;
     f.manager.state(first + 1).purchase = &second;
     f.cities.EditCityAttributes(*f.map.GetPlot(other.GetLocation())).SetOwningCity(other.key);
-    Test::DefinitionContext context{f.game};
+    UnitDefinitions definitions{f.game};
+    f.game.turn_state(0).valid = true;
     const PlotCoord target{13, 8};
     const int cost = f.purchase.GetPlotPurchaseCost(target);
     check(cost > 0 && second.GetPlotPurchaseCost(target) == cost && !economy.CanPurchasePlot(center) &&
@@ -5449,6 +5545,16 @@ void plotContracts() {
     f.control.SubmitContract(handle);
     check(handle->GetProgress() == Progress::CP_ACCEPTED && economy.contracts().size() == 1,
           "valid plot is registered before the level check");
+    std::stringstream saved;
+    Serialization::OStream output{saved, f.defs, {}};
+    output << economy;
+    Serialization::IStream input{saved, f.defs, {}};
+    input >> economy;
+    check(saved.peek() == EOF && economy.contracts().size() == 1 && !economy.contracts()[0].get(),
+          "economic read leaves the plot request unresolved");
+    economy.InitializePostLoad();
+    economy.InitializePostLoad();
+    check(economy.contracts()[0].get() == plot, "economic postload reconnects the registered request once");
     const int quarter = cost * gold / 4;
     economy.balance() = 600;
     economy.setSavings({FixedPoint::FromRaw(3 * quarter), 600 - cost, FixedPoint::FromRaw(quarter)});
@@ -13174,6 +13280,65 @@ struct StrategicLifetimeTest {
               "strategic fields release in reverse order before archive detach");
     }
 
+    static void capturedEconomicAI(const char* path) {
+        sqlite3* raw{};
+        check(!sqlite3_open_v2(path, &raw, 1, nullptr), "open archived gameplay database read-only");
+        std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+        UnitDefinitions::Restore restore;
+        auto fixture = std::make_unique<Fixture>();
+        auto& f = *fixture;
+        Simulation::Test::DefinitionContext catalog{f.game};
+        catalog.context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+        catalog.context.LoadCatalogs();
+        Game::Instance active;
+        active.global_ai = &catalog.global_ai;
+        Context::Globals::ms_pkCurrentGame = &active;
+        catalog.global_ai.Initialize();
+        auto& game = f.game;
+        game.grants = &f.grants;
+        game.config.slots[63].civilization = Utilities::MakeHash("CIVILIZATION_BARBARIAN");
+        game.config.slots[63].level = init::barbarian;
+        game.turn_state(63).valid = true;
+        auto& player = game.players[63];
+        player.game = &game;
+        player.id = 63;
+        player.ever_alive = true;
+        Control::Manager control;
+        control.player = 63;
+        player.ai_control = &control;
+        CityManager cities{&player};
+        player.m_pkCityAIManager = &cities;
+        Governors::Attach(player);
+        auto& governors = *Governors::Find(player);
+        Research research;
+        player.research_ai = &research;
+        auto& economy = player.GetEconomicAI();
+        const auto gameplay = f.gameplay.calls, map = f.map_random.calls;
+        Serialization::IStream input{std::cin, f.defs, {}};
+        Serialization::OStream output{std::cout, f.defs, {}};
+        for (int i = 0; i < 4; ++i) {
+            input >> economy >> governors >> research;
+            check(economy.IsInitialized() && economy.GetOwner() == PlayerTypes{63} &&
+                  economy.savings().empty() && economy.yieldPriorityBoosts().size() == 6 &&
+                  economy.tradeManager().bestRoad() == RouteTypes{-1} && governors.boundTo(player) &&
+                  research.GetOwner() == PlayerTypes{63} && research.EditFavoredTechs().size() == 77 &&
+                  research.GetTechModifierAnalyzers().size() == 77 &&
+                  player.GetSignals().start_new_turn.count == 2 && player.GetSignals().off_turn_processing.count == 2,
+                  "restored one governor and one barbarian research listener with the original catalog");
+            output << economy << governors << research;
+            check(!research.HasAnalyzedTechTree() && control.DispatchOffTurn() && research.HasAnalyzedTechTree() &&
+                  !control.DispatchOffTurn() && f.gameplay.calls == gameplay && f.map_random.calls == map,
+                  "loaded barbarian consumes one research pass without new RNG draws");
+        }
+        check(std::cin.peek() == EOF, "economic, governor and research records consumed exactly");
+        research.Uninitialize();
+        governors.Uninitialize();
+        economy.Uninitialize();
+        player.research_ai = nullptr;
+        player.m_pkCityAIManager = nullptr;
+        player.ai_control = nullptr;
+    }
+
     static void capturedStrategy(const char* path) {
         sqlite3* raw{};
         check(!sqlite3_open_v2(path, &raw, 1, nullptr), "open the archived gameplay database read-only");
@@ -14177,6 +14342,10 @@ struct StrategicLifetimeTest {
 } // namespace GameCore::AI
 
 int main(int argc, char** argv) {
+    if (argc == 3 && std::string_view(argv[1]) == "--captured-economic-ai") {
+        GameCore::AI::StrategicLifetimeTest::capturedEconomicAI(argv[2]);
+        return 0;
+    }
     if (argc == 3 && std::string_view(argv[1]) == "--captured-strategy") {
         GameCore::AI::StrategicLifetimeTest::capturedStrategy(argv[2]);
         return 0;
@@ -14279,8 +14448,4 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x2018bd0 Contract::GetStatusString
 
-// XP2 test 0x20a3110 Economic::Write
-// XP2 test 0x20a3260 Economic::Read
-// XP2 test 0x20a3f70 Economic::InitArchive
-// XP2 test 0x20a4280 Economic::InitializePostLoad
 // XP2 test 0x20a42d0 Economic::AddPlayerAgenda

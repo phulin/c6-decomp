@@ -361,6 +361,8 @@ void Instance::InitializePostLoad() {
                           religious, research, control}) {
             if (step == behavior_trees && this->behavior_trees && this->behavior_trees->GetOwner() == this)
                 this->behavior_trees->InitializePostLoad();
+            else if (step == economic && GetCityManager() && GetEconomicAI().IsInitialized() && GetEconomicAI().m_player == this)
+                GetEconomicAI().InitializePostLoad();
             else if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
                 !grants.game.IsHuman(GetID()) && (grants.game.IsMinor(GetID()) ||
                 grants.game.IsBarbarian(GetID()) || grants.game.IsFreeCities(GetID())))
@@ -369,6 +371,8 @@ void Instance::InitializePostLoad() {
                      &context->GetStream().game == &grants.game && !active->GetGlobalAi().GetReligiousManager().empty() &&
                      GetReligiousAI().GetOwner() == PlayerTypes{GetID()})
                 GetReligiousAI().InitializePostLoad();
+            else if (step == research && research_ai && research_ai->IsInitialized() && research_ai->GetOwner() == PlayerTypes{GetID()})
+                research_ai->InitializePostLoad();
             else if (step == control && ai_control && ai_control->owner == this && ai_control->IsInitialized())
                 ai_control->InitializePostLoad();
             else if (post_load)

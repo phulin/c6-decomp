@@ -1,4 +1,5 @@
 #pragma once
+#include "Serialization/BoostStream.hpp"
 
 #include "AutoVariableString.hpp"
 #include "Types/Vector.hpp"
@@ -11,6 +12,8 @@
 namespace GameCore::AI {
 
 class BoostManager {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const BoostManager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, BoostManager&);
     friend struct CultureLifetimeTest;
     friend struct ImprovementTimingTest;
 public:
@@ -19,6 +22,7 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     BoostManager();
+    bool boundTo(const Player::Instance& player) const;
     void Uninitialize();
     // XP2 declaration 0x1fc9970
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
@@ -39,7 +43,7 @@ public:
     // XP2 declaration 0x2043ab0
     GameCore::AI::BoostManager & operator=(GameCore::AI::BoostManager &&);
 private:
-    GameCore::Player::Instance * m_player;  // 0x0
+    GameCore::Player::Instance * m_player = nullptr;  // 0x0
     struct BoostManagement {
         unsigned int BehaviorTreeControlId;
         int BoostUniquenessHash;

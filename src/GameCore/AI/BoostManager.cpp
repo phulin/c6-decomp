@@ -82,6 +82,8 @@ AutoVariableString BoostManager::toString() const {
 // Linux XP2 RVA 0x1fc98a0
 BoostManager::BoostManager() : m_allowedActiveBoosts(0) {}
 
+bool BoostManager::boundTo(const Player::Instance& player) const { return m_player == &player; }
+
 // Linux XP2 RVA 0x1fc9940
 void BoostManager::Uninitialize() {
     m_managedBoosts.clear();

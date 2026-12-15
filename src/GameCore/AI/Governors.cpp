@@ -171,6 +171,17 @@ const Player::Governors* Governors::Titles(const Player::Instance& player) {
     return upkeep ? upkeep->governors : nullptr;
 }
 
+const Governors* Governors::Find(const Player::Instance& player) {
+    if (player.game && player.game->components && unsigned(player.GetID()) < 64) {
+        if (auto* registry = player.game->components->ActiveManager()) {
+            const auto& entry = registry->roster.at(player.GetID());
+            if (auto* component = dynamic_cast<const Governors*>(entry.GetAIComponentByIndex(registry->ai_governors_index)))
+                return component;
+        }
+    }
+    return dynamic_cast<const Governors*>(player.owned_governors_ai.get());
+}
+
 Governors* Governors::Find(Player::Instance& player) {
     if (player.game && player.game->components && unsigned(player.GetID()) < 64) {
         if (auto* registry = player.game->components->ActiveManager()) {
