@@ -481,7 +481,9 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_MAKE_FORMATION, "Make Formation");
     bind(NT_OPERATION_PILLAGE, "Operation Pillage");
     bind(NT_OPERATION_SIEGE_CITY, "Operation Siege City");
+    bind(NT_NAVAL_CHOOSE_TARGET, "Naval Choose Target");
     bind(NT_NAVAL_PATROL, "Naval Patrol");
+    bind(NT_NAVAL_PILLAGE, "Naval Pillage");
     bind(NT_CITY_THREATENED, "Is City Threatened");
 }
 

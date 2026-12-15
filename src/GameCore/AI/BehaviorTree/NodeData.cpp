@@ -3200,7 +3200,14 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     0x26ed427: je     26ec954
     0x26ed42d: jmp    26ec971
     */
-    if (node == NODE_TYPE::NT_CITY_THREATENED || node == NODE_TYPE::NT_NAVAL_PATROL) return;
+    if (node == NODE_TYPE::NT_NAVAL_CHOOSE_TARGET) {
+        auto& data = get<NavalChooseTargetData>();
+        data.DomainString.Reinit(blackboard);
+        data.FailIfNoTarget.Reinit(blackboard);
+        return;
+    }
+    if (node == NODE_TYPE::NT_CITY_THREATENED || node == NODE_TYPE::NT_NAVAL_PATROL ||
+        node == NODE_TYPE::NT_NAVAL_PILLAGE) return;
     throw std::logic_error("unsupported behavior tree node synchronization");
 }
 
@@ -3767,7 +3774,11 @@ void NodeData::UninitializeData(NODE_TYPE node) {
     */
     using enum NODE_TYPE;
     switch (node) {
-    case NT_CITY_THREATENED: case NT_NAVAL_PATROL: return;
+    case NT_CITY_THREATENED: case NT_NAVAL_PATROL: case NT_NAVAL_PILLAGE: return;
+    case NT_NAVAL_CHOOSE_TARGET:
+        get<NavalChooseTargetData>().DomainString.Release();
+        get<NavalChooseTargetData>().FailIfNoTarget.Release();
+        break;
     case NT_DECODE_TRIGGER: {
         auto& data = get<DecodeTriggerData>();
         data.OutputUnits.Release();

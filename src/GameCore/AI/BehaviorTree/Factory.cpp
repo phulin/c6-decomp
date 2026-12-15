@@ -737,6 +737,9 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         case NT_OPERATION_MOVE: def.Data.value.emplace<OperationMoveData>(); break;
         case NT_OPERATION_ATTACK:
         case NT_OPERATION_MOVE_ATTACK: def.Data.value.emplace<OperationAttackUnitsData>(); break;
+        case NT_NAVAL_CHOOSE_TARGET: def.Data.value.emplace<NavalChooseTargetData>(); break;
+        // The stock pillage row allocates an unused string in the generic shared slots.
+        case NT_NAVAL_PILLAGE: def.Data.value.emplace<SharedData<const std::string>>(); break;
         case NT_OPERATION_PILLAGE: def.Data.value.emplace<OperationPillageData>(); break;
         case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED:
         case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: case NT_NAVAL_PATROL: break;
@@ -826,6 +829,11 @@ void visitHandles(NodeData& node, F visit) {
         } else if constexpr (std::is_same_v<T, ProtectUnitData>) {
             visit(d.UnitList);
             visit(d.DamagePercentage);
+        } else if constexpr (std::is_same_v<T, NavalChooseTargetData>) {
+            visit(d.DomainString);
+            visit(d.FailIfNoTarget);
+        } else if constexpr (std::is_same_v<T, SharedData<const std::string>>) {
+            visit(d);
         } else if constexpr (std::is_same_v<T, OperationPillageData>) {
             visit(d.PillageDistricts);
             visit(d.PillageImprovements);

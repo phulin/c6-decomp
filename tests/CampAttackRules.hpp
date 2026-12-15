@@ -31,7 +31,7 @@ struct CampAttackRules {
             throw std::runtime_error("camp attack fixture SQL failed");
     }
 
-    CampAttackRules() {
+    explicit CampAttackRules(bool naval = false) {
         using namespace GameCore::Definition;
         sqlite3* raw{};
         const int result = sqlite3_open(":memory:", &raw);
@@ -151,6 +151,63 @@ struct CampAttackRules {
                 (4, 19, 'Simple Operation Attack', 'Present Value', NULL, NULL),
                 (0, 20, 'Simple Operation Attack', NULL, '1', NULL),
                 (1, 20, 'Simple Operation Attack', NULL, '0', NULL);
+        )");
+        if (naval) execute(R"(
+            INSERT INTO BehaviorTrees VALUES ('Naval Superiority Tree');
+            INSERT INTO NodeDefinitions(NodeType, NodeId, ShapeId) VALUES
+                ('Naval Choose Target', 63, 3), ('Naval Patrol', 64, 1), ('Naval Pillage', 65, 1);
+            INSERT INTO NodeDataDefinitions VALUES
+                ('Naval Choose Target', 0, 'string'), ('Naval Choose Target', 1, 'bool'),
+                ('Naval Pillage', 0, 'string');
+            INSERT INTO BehaviorTreeNodes VALUES
+                ('Naval Superiority Tree', 0, 15, 'Sequence'),
+                ('Naval Superiority Tree', 1, 0, 'Decode Trigger'),
+                ('Naval Superiority Tree', 2, 6, 'Concurrent'),
+                ('Naval Superiority Tree', 3, 0, 'Operation Defend Units'),
+                ('Naval Superiority Tree', 4, 0, 'Recruit Units'),
+                ('Naval Superiority Tree', 5, 0, 'Operation Attack Units'),
+                ('Naval Superiority Tree', 6, 15, 'Concurrent'),
+                ('Naval Superiority Tree', 7, 0, 'Recruit Units'),
+                ('Naval Superiority Tree', 8, 0, 'Operation Defend Units'),
+                ('Naval Superiority Tree', 9, 13, 'Naval Choose Target'),
+                ('Naval Superiority Tree', 10, 13, 'Concurrent'),
+                ('Naval Superiority Tree', 11, 0, 'Operation Move'),
+                ('Naval Superiority Tree', 12, 0, 'Operation Attack Units'),
+                ('Naval Superiority Tree', 13, 0, 'Naval Pillage'),
+                ('Naval Superiority Tree', 14, 0, 'Naval Patrol');
+            INSERT INTO TreeData VALUES
+                (0, 1, 'Naval Superiority Tree', 'Unused', NULL, NULL),
+                (1, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (2, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (3, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (4, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (5, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (6, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (7, 1, 'Naval Superiority Tree', NULL, NULL, NULL),
+                (8, 1, 'Naval Superiority Tree', 'Present Value', NULL, NULL),
+                (0, 3, 'Naval Superiority Tree', NULL, '60', NULL),
+                (0, 4, 'Naval Superiority Tree', NULL, '0', NULL),
+                (3, 4, 'Naval Superiority Tree', NULL, '1', NULL),
+                (4, 4, 'Naval Superiority Tree', 'Present Value', NULL, NULL),
+                (0, 5, 'Naval Superiority Tree', NULL, '1', NULL),
+                (1, 5, 'Naval Superiority Tree', NULL, '0', NULL),
+                (2, 5, 'Naval Superiority Tree', NULL, '0', NULL),
+                (3, 5, 'Naval Superiority Tree', NULL, '0', NULL),
+                (0, 7, 'Naval Superiority Tree', NULL, '1', NULL),
+                (3, 7, 'Naval Superiority Tree', NULL, '0', NULL),
+                (4, 7, 'Naval Superiority Tree', 'Present Value', NULL, NULL),
+                (0, 8, 'Naval Superiority Tree', NULL, '60', NULL),
+                (0, 9, 'Naval Superiority Tree', NULL, 'DOMAIN_SEA', NULL),
+                (1, 9, 'Naval Superiority Tree', NULL, '0', NULL),
+                (0, 11, 'Naval Superiority Tree', NULL, '1', NULL),
+                (1, 11, 'Naval Superiority Tree', NULL, '3', NULL),
+                (2, 11, 'Naval Superiority Tree', NULL, '0', NULL),
+                (3, 11, 'Naval Superiority Tree', NULL, '3', NULL),
+                (0, 12, 'Naval Superiority Tree', NULL, '1', NULL),
+                (1, 12, 'Naval Superiority Tree', NULL, '0', NULL),
+                (2, 12, 'Naval Superiority Tree', NULL, '0', NULL),
+                (3, 12, 'Naval Superiority Tree', NULL, '0', NULL),
+                (0, 13, 'Naval Superiority Tree', NULL, 'No Value', NULL);
         )");
         context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(raw);
         DefinitionCollectionBuilder builder(context.GetGameplayDatabase());

@@ -41,6 +41,9 @@
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "AssaultRules.hpp"
+#include "CampAttackRules.hpp"
+#include "GameCore/AI/BehaviorTree/NavalPillageNode.hpp"
+#include "GameCore/Map/Terrain/Builder.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "TacticalRules.hpp"
@@ -1140,6 +1143,202 @@ void attack_targets() {
     check(source.begin() == first && source.size() == 3, "target self move leaves storage intact");
 }
 
+void naval_superiority() {
+    namespace AI = GameCore::AI;
+    namespace BT = AI::BehaviorTree;
+    using enum BT::ACTION_STATE;
+    static_assert(sizeof(BT::NavalChooseTargetData) == 40 &&
+                  offsetof(BT::NavalChooseTargetData, ActualDomain) == 32 &&
+                  offsetof(BT::NavalChooseTargetData, FoundValidTarget) == 36);
+
+    Fixture f;
+    auto& game = f.game;
+    game.operations = &f.registry;
+    game.grants = &f.grants;
+    game.players[barbarian].id = barbarian;
+    auto& owner = game.players[0];
+    owner.id = 0;
+    owner.game = &game;
+    auto& config = f.config.slots[0];
+    config.status = 1;
+    config.level = Religion::minor_level;
+    CityTransfer::World transfers{f.cities};
+    CityTransfer::Player acting{transfers, 0};
+    CityTransfer::Roster roster{acting};
+    GameCore::Definition::TargetTypeCollection types;
+    for (auto* name : {"TARGET_ENEMY_COMBAT_DISTRICT", "TARGET_CIVILIAN_UNIT", "TARGET_TRADER",
+                       "TARGET_RELIGIOUS_CIVILIAN", "TARGET_LOW_PRIORITY_UNIT", "TARGET_HIGH_PRIORITY_UNIT",
+                       "TARGET_NAVAL_SUPERIORITY"}) {
+        auto row = std::make_unique<GameCore::Definition::TargetType>();
+        row->SetTargetType(name);
+        row->SetCollectionIndex(types.size());
+        types.push_back(std::move(row));
+    }
+    AI::Targets targets;
+    targets.targetTypes = &types;
+    targets.relations = &f.placement.relations;
+    owner.external_targets = &targets;
+    f.cities.plots.resize(f.grid.GetPlotCount());
+    GameCore::Map::Improvement::Builder builder{f.cities, f.tiles};
+    Wonders::World world{builder};
+    Harvest::World harvest{builder, f.vision};
+    GameCore::Map::Terrain::Builder terrain{harvest, world};
+    GameCore::Map::Instance map{f.grid, terrain};
+    game.map_instance = &map;
+    DistrictConstruction::World sites{world, {}};
+    CityRangeAttack::DistrictStrength strength{f.grants, f.placement};
+    targets.UpdateKnowledgeBase({}, owner, sites, strength);
+    AI::Military military;
+    AI::Control::Manager control;
+    AI::Tactical tactical;
+    owner.military_ai = &military;
+    owner.ai_control = &control;
+    owner.m_pkTacticalAI = &tactical;
+    owner.player_signals = std::make_unique<GameCore::Player::Signals>();
+    BT::Manager manager;
+    manager.Initialize(&owner);
+    owner.behavior_trees = &manager;
+    auto* tree = manager.CreateBehaviorTree("Naval Superiority Tree", "Naval Superiority", nullptr, nullptr);
+    check(tree && tree->m_numNodes == 15 && tree->m_definitions[14].NodeType == BT::NODE_TYPE::NT_NAVAL_PATROL,
+          "stock naval tree loads through its patrol leaf");
+    tree->AddToAiControl(owner, AI::Control::ControlPriority{2});
+    auto& decorator = tree->m_definitions[9];
+    auto& pillage = tree->m_definitions[13];
+    auto& decision = tree->m_decisionStates[9];
+    auto& state = decorator.Data.get<BT::NavalChooseTargetData>();
+    decorator.Data.SyncNodeData(decorator.NodeType, manager.EditBlackboard());
+    pillage.Data.SyncNodeData(pillage.NodeType, manager.EditBlackboard());
+    check(state.DomainString.Get() && *state.DomainString.Get() == "DOMAIN_SEA" &&
+          state.FailIfNoTarget.Get() && !*state.FailIfNoTarget.Get() && pillage.NumSharedData == 1 &&
+          *pillage.Data.get<BT::SharedData<const std::string>>().Get() == "No Value",
+          "naval decorator defaults and unused stock pillage string survive prototype copy");
+    const auto choose = [&] { return tree->UpdateNode(9, owner, decorator, decision); };
+    const auto update = [&] { return tree->UpdateNode(13, owner, pillage, tree->m_decisionStates[13]); };
+    check(choose() == BT_ERROR && update() == BT_FAILURE, "operation and controlled unit required");
+    auto& op = military.install(0x10003, owner);
+    tree->AssignOperation(&op);
+    op.m_target.TargetType = AI::AiTargetType{6};
+    auto& team = op.m_teams.emplace_back();
+    op.SetTargetAndRallyPoints(from, from);
+    check(choose() == BT_SUCCESS && tree->Next(9) == 13 && !state.FoundValidTarget,
+          "stock no-target path skips the move and attack subtree");
+    auto& fail = manager.EditBlackboard().GetList<bool>(BT::DataTypes::BOOL_DATA)->at(state.FailIfNoTarget.Index());
+    fail = true;
+    check(choose() == BT_FAILURE && decision.StartAt == 13, "strict no-target path fails");
+    fail = false;
+    const PlotCoord tied{19, 12}, far{21, 12}, land{17, 12};
+    std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
+    for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    for (auto pos : {from, to, tied, far}) {
+        const auto i = f.grid.GetPlotIndex(pos);
+        f.tiles.plots.at(i).terrain = 1;
+        f.cities.plots.at(i).water = plots[i].water = true;
+    }
+    auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
+    const auto append = [&](int type, PlotCoord pos) {
+        AI::AiTarget target;
+        target.TargetType = AI::AiTargetType(type);
+        target.Location = pos;
+        list.push_back(target);
+    };
+    const auto savedDomain = state.DomainString;
+    const auto savedFail = state.FailIfNoTarget;
+    state.DomainString = {};
+    state.FailIfNoTarget = {};
+    check(choose() == BT_FAILURE && state.ActualDomain == GameCore::DomainTypes{2},
+          "unbound handles fail on miss and default to land");
+    state.DomainString = savedDomain;
+    state.FailIfNoTarget = savedFail;
+    append(5, land);
+    append(5, from);
+    check(choose() == BT_SUCCESS && op.GetTargetPoint() == land, "nonzero cached domain keeps land targets");
+    list.clear();
+    state.ActualDomain = GameCore::DomainTypes{0};
+    op.SetTargetAndRallyPoints(from, from);
+    append(0, from);
+    append(6, from);
+    append(5, PlotCoord::Default());
+    append(5, land);
+    append(4, far);
+    append(1, to);
+    append(5, tied);
+    check(choose() == BT_SUCCESS && state.FoundValidTarget && tree->Next(9) == 10 &&
+          op.GetTargetPoint() == to && op.m_rallyPoint == to &&
+          team.m_opPositions[0] == to && team.m_opPositions[1] == to,
+          "unit interval, water, nearest distance and stable first tie set both team points");
+    tree->m_actionStates[9] = BT_SUCCESS;
+    check(tree->ParentUpdate(10) == 0 && tree->m_actionStates[9] == BT_SUCCESS, "ready child leaves parent alone");
+    tree->m_actionStates[10] = BT_RUNNING;
+    check(tree->ParentUpdate(10) == 13 && tree->m_actionStates[9] == BT_RUNNING, "child result propagates to decorator");
+    list.clear();
+    check(choose() == BT_SUCCESS && state.FoundValidTarget && decision.StartAt == 13 && op.GetTargetPoint() == to,
+          "later miss preserves found flag and current target");
+
+    for (auto* ship : {&f.a, &f.d}) {
+        ship->group.formation.domain = ship->move.domain = 0;
+        f.grants.occupants.AddUnit(UnitLifetime::GetComponentID(ship->unit), ship->unit.GetLocation(), 0, f.grid);
+    }
+    f.empty.water = f.target.water = true;
+    f.a.context.player_human = f.a.context.unit_human = false;
+    f.a.move.attacks_remaining = 1;
+    NpcUnit controlled{.controller = tree->GetControlId(), .record = &f.a.unit};
+    control.units.push_back(&controlled);
+    f.a.unit.SetAiController(controlled.controller);
+    AI::Planning::Instance planner;
+    planner.bindPlacement(f.a.unit, f.grants, f.placement, plots);
+    append(4, to);
+    list.begin()->TargetId = UnitLifetime::GetComponentID(f.d.unit);
+    planner.Initialize(&f.a.unit, targets, 0);
+    planner.Execute();
+    planner.AddReachablePosition(from, from, 1, FixedPointT<8>{2}, true);
+    planner.DoCombatSimulations();
+    const auto* preview = planner.TargetInfo(list.begin()->TargetId, list.begin()->TargetType);
+    check(preview && preview->NumAttackPositions && preview->ExpectedDamage[0] > 0, "ship has a ranged attack");
+    GameCore::Unit::Manager lifetime{f.cities};
+    FormationCommands::State formations{lifetime, {}, [&](GameCore::Unit::Instance& u) -> auto& {
+        check(&u == &f.a.unit, "naval attack actor");
+        return f.a.manager;
+    }, {}};
+    GameCore::XP2::Unit::Commands::Manager commands;
+    commands.worlds.formation = &formations;
+    game.commands = &commands;
+    tactical.bindTurn(owner, {archer});
+    const auto execute = [&] { BT::NavalPillageNode::Execute(pillage.Data, *tree, manager, owner); };
+    execute();
+    f.a.unit.SetAiPlanner(&planner);
+    f.a.unit.operations.delayed_death = true;
+    check(update() == BT_FAILURE, "dying ship is excluded from control");
+    execute();
+    f.a.unit.operations.delayed_death = false;
+    config.level = Initialization::major;
+    execute();
+    config.level = Religion::minor_level;
+    config.status = 3;
+    execute();
+    config.status = 1;
+    f.a.unit.range = 0;
+    execute();
+    f.a.unit.range = 2;
+    list.begin()->TargetId = UnitLifetime::GetComponentID(f.a.unit);
+    execute();
+    check(f.a.move.CanMove() && !f.d.unit.health.damage && tactical.usedUnits().empty() && f.gameplay.calls == 601,
+          "missing planner, death, major, human, melee and stale target do not spend a shot");
+    list.begin()->TargetId = UnitLifetime::GetComponentID(f.d.unit);
+    tree->m_actionStates[13] = update();
+    check(tree->m_actionStates[13] == BT_RUNNING, "controlled ship keeps naval pillage running");
+    tree->DoGameCoreActions(tree->m_requestPriority);
+    execute();
+    check(f.d.unit.health.damage == 29 && f.gameplay.calls == 602 && f.gameplay.seed == 0x0b018ff3 &&
+          !f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && tactical.usedUnits() == GameCore::IdList{archer, archer},
+          "loaded naval pillage resolves one ranged hit and skips the spent ship");
+    manager.DestroyTree(tree->GetTreeId(), UINT32_MAX);
+    military.Uninitialize();
+    manager.Uninitialize();
+    f.a.unit.SetAiPlanner(nullptr);
+    game.commands = nullptr;
+    game.map_instance = nullptr;
+}
+
 enum class AttackMode { nearby, nearTarget, march, unrestricted };
 
 void operation_units(AttackMode mode) {
@@ -1996,7 +2195,7 @@ void operation_siege() {
     owner.external_targets = nullptr;
 }
 
-void operation_district(bool stockTree) {
+void operation_district(bool stockTree, bool naval = false) {
     Fixture f;
     auto& game = f.game;
     game.players[barbarian].id = barbarian;
@@ -2153,6 +2352,15 @@ void operation_district(bool stockTree) {
     f.grants.occupants.AddUnit({0, 1, archer}, origin, 0, f.grid);
     std::vector<Movement::Plot> plots(f.grid.GetPlotCount());
     for (unsigned i = 0; i < plots.size(); ++i) plots[i].location = f.grid.GetPlotXY(i);
+    if (naval) {
+        f.a.group.formation.domain = f.a.move.domain = 0;
+        f.yields.plots.at(f.map.GetPlotIndex(origin)).terrain = 1;
+        plots[f.grid.GetPlotIndex(origin)].water = true;
+        f.target.water = true;
+        f.placement.plot = [&](PlotCoord p) -> const Movement::Plot& {
+            return p == location ? f.empty : f.target;
+        };
+    }
     plots[f.grid.GetPlotIndex(location)].district = f.site;
     GameCore::Game::DiplomaticRelations diplomacy(64);
     AI::Planning::Instance planner;
@@ -2170,10 +2378,10 @@ void operation_district(bool stockTree) {
     planner.AddReachablePosition(origin, origin, 1, FixedPointT<8>{2}, true);
     planner.DoCombatSimulations();
     const auto* preview = planner.TargetInfo(candidate.TargetId, AI::AiTargetType{-1});
-    check(preview && preview->NumAttackPositions == 1 && preview->ExpectedDamage[0] == 9 &&
+    check(preview && preview->NumAttackPositions == 1 && preview->ExpectedDamage[0] == (naval ? 18 : 9) &&
           !planner.TargetInfo(candidate.TargetId, AI::AiTargetType{1}) && f.gameplay.calls == 601,
           "planner selects the larger wall preview without gameplay draws");
-    if (!stockTree) {
+    if (!stockTree && !naval) {
         const PlotCoord other{location.x + 1, location.y};
         planner.AddReachablePosition(other, origin, 2, FixedPointT<8>{1}, true);
         city.turn.combat.ChangeHitPointsModifier(100);
@@ -2238,7 +2446,21 @@ void operation_district(bool stockTree) {
     check(tactical.usedUnits().empty() && f.gameplay.calls == 601, "dying attacker skipped at execution");
     auto teardown = game.GetSignals().combat_occurred.Subscribe(
         [&](const GameCore::Combat::Results&) { assault.Uninitialize(); });
-    if (stockTree) {
+    if (naval) {
+        auto* raid = manager.CreateBehaviorTree("Naval Superiority Tree", "Naval Superiority", nullptr, nullptr);
+        check(raid && raid->m_numNodes == 15, "stock tree for coastal bombardment");
+        raid->AddToAiControl(owner, AI::Control::ControlPriority{2});
+        controlled.controller = raid->GetControlId();
+        f.a.unit.SetAiController(controlled.controller);
+        auto& pillage = raid->m_definitions[13];
+        raid->m_actionStates[13] = raid->UpdateNode(13, owner, pillage, raid->m_decisionStates[13]);
+        raid->DoGameCoreActions(raid->m_requestPriority);
+        check(raid->m_actionStates[13] == BT_RUNNING && f.hp > 0 && f.wall > 0 &&
+              !f.a.move.CanMove() && !f.a.move.attacks_remaining && f.a.unit.HasProcessedTurn() &&
+              tactical.usedUnits() == GameCore::IdList{archer, archer} && f.gameplay.calls == 603,
+              "naval pillage attacks a coastal combat district and spends two combat draws");
+        manager.DestroyTree(raid->GetTreeId(), UINT32_MAX);
+    } else if (stockTree) {
         // Run the full attack from the root with one archer already assigned
         // and a known enemy city. A combat callback ends the operation while
         // the city attack node is still executing.
@@ -3660,6 +3882,19 @@ int main() {
             camp_defense();
             camp_ranged(false);
             camp_ranged(true);
+            GameCore::Context::Globals::ms_pkCurrentContext = previous;
+        }
+        {
+            auto* previous = GameCore::Context::Globals::GetContext();
+            Test::DefinitionContext definitions;
+            definitions.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+            Test::BehaviorTreeGame active(&definitions.global_ai);
+            definitions.global_ai.Initialize();
+            Test::CampAttackRules rows(true);
+            GameCore::AI::BehaviorTree::BehaviorTree::InitializeUpdateFunctions();
+            GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
+            naval_superiority();
+            operation_district(false, true);
             GameCore::Context::Globals::ms_pkCurrentContext = previous;
         }
         update();
