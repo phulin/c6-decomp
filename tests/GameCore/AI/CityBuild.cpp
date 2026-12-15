@@ -173,6 +173,12 @@
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
+#include "GameCore/Game/History/Manager.hpp"
+#include "GameCore/Definition/Building_GreatWork.hpp"
+#include "GameCore/Definition/GreatWorkObjectType.hpp"
+#include "GameCore/Definition/GreatWorkSlotType.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/Requirements/Relation.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
@@ -2979,6 +2985,9 @@ void unitValues() {
     warrior.SetIsCanTrain(true);
     warrior.SetCombat(20);
     warrior.SetPromotionClassReference(&promotion);
+    auto& barracks = definitions.append(GetBuildingDefinitions());
+    barracks.m_UnitsPermittedCollection.push_back(&warrior);
+    global.m_buildingModifiers.emplace_back();
 
     Fixture f;
     MinorCityCenter city(f);
@@ -3030,6 +3039,8 @@ void unitValues() {
     const auto value = [&](int start) { return ValueManager::Value(type, {}, start, 21, owner, f.record).raw; };
     // (257 + 128 for a new strength record) * 1.5 truncates to 577 Q8 per turn.
     check(value(6) == 577 * 15 && value(21) == invalid_value, "combat stream and exclusive horizon");
+    check(ValueManager::NetValue(GameCore::BuildingTypes{0}, {}, 6, 21, owner, f.record, PlotCoord::Default()).raw ==
+          577 * 15, "a permitted unit contributes its own discounted stream exactly once");
     {
         OwnerAnalyzer ownerCollection;
         AdjustIgnoreZocEffect ignoreZoc;
@@ -3136,6 +3147,10 @@ void unitValues() {
     cache.Update(&ai, false);
     check(value(2) == invalid_value && ai.UnitValue(0) == invalid_value &&
           !recommendations.size() && !scores.size() && !f.gameplay.calls, "six-unit minor cap without gameplay RNG");
+    barracks.SetOuterDefenseStrength(1);
+    check(ValueManager::NetValue(GameCore::BuildingTypes{0}, {}, 6, 21, owner, f.record, PlotCoord::Default()).raw ==
+          invalid_value + 15 * 256, "minor cap adds INVALID_PV to the building stream");
+    barracks.SetOuterDefenseStrength(0);
     live.war_types[live.index(0, 1)] = 0;
     evaluator.Execute(0);
     cache.Update(&ai, false);
@@ -8023,6 +8038,285 @@ void minorTraitEffects() {
           "after the ending era without consuming gameplay RNG");
 }
 
+void defensiveBuildingValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions defs;
+    auto& row = defs.append(GetBuildingDefinitions(), [](auto& building) { building.SetBuildingType("BUILDING_WALLS"); });
+    row.SetOuterDefenseHitPoints(100);
+    row.SetOuterDefenseStrength(3);
+    row.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+    auto& global = defs.catalog.global_ai;
+    global.m_buildingModifiers.emplace_back();
+    global.m_valueHorizons = {5, 12, 50};
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    f.game.turn_state(0).valid = f.game.turn_state(0).alive = true;
+    auto& def = f.building_defs[0];
+    def.rules.type_hash = row.GetBuildingTypeHash();
+    def.rules.prerequisite_district = 0;
+    def.rules.cost = 10;
+    def.outer_defense_strength = 3;
+    PlayerBuildingProduction production;
+    production.build_buildings = {0};
+    f.buildings.player = &production;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    auto& evaluator = ai.evaluators.front();
+    evaluator.Execute(0);
+    check(ai.BuildingValue(0, nullptr) == invalid_value, "wall forecast requires live center combat");
+    GameCore::District::Combat combat{200};
+    city.cityCenter.defenses = &combat;
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.roster.grants.movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Movement::Occupants{}; };
+    const int walls[]{3}, bonuses[]{0, 2};
+    CityRangeAttack::DistrictStrength strength{f.grants, placement, walls, bonuses};
+    f.manager.district_strength = &strength;
+    f.roster.grants.max_melee = 25;
+    evaluator.Execute(0);
+    int best = 0;
+    check(ai.GetBestBuilding(best, true, true) == 0 && best == 40 * 256 &&
+          ai.BuildingValue(0, nullptr) == best, "two turns to build, ten turns of one priority and three strength");
+    const GameCore::BuildingTypes type{0};
+    const auto noPlot = PlotCoord::Default();
+    const auto bid = [&] { return ValueManager::NetValue(type, {}, 2, 12, owner, f.record, noPlot).raw; };
+    check(ValueManager::NetValue(type, {}, 13, 12, owner, f.record, noPlot).raw == invalid_value,
+          "an expired net bid returns INVALID_PV");
+    f.record.city.population = 10;
+    f.record.identity.capital = true;
+    f.building_defs[1].rules.wonder = true;
+    f.record.buildings.entries[1].location = f.local.center;
+    ai.setThreatState(Control::ControlPriority{3}, false);
+    py::DistrictState state{1, false};
+    GameCore::District::Combat other{100};
+    DistrictWork outpost{state, f.local.center + 1};
+    outpost.defenses = &other;
+    f.zoning.districts.push_back(&outpost);
+    f.record.districts.Initialize(f.record, f.cities);
+    city.cityCenter.id = 0x10001;
+    outpost.id = 0x10002;
+    f.zone_player.districts.emplace(city.cityCenter.id, &city.cityCenter);
+    f.zone_player.districts.emplace(outpost.id, &outpost);
+    f.record.districts.ids = {city.cityCenter.id, outpost.id};
+    check(bid() == 130 * 256, "district count includes incomplete sites, plus capital, wonder, population and threat");
+
+    GameCore::Game::DiplomaticRelations relations{2};
+    GameCore::Player::Diplomacy participants[2];
+    for (int id : {0, 1}) {
+        participants[id].player = id;
+        relations.players[id] = &participants[id];
+    }
+    f.manager.district_relations = &relations;
+    auto& enemy = f.game.players[1];
+    enemy.id = 1;
+    enemy.game = &f.game;
+    f.config.slots[1].level = init::major;
+    f.game.turn_state(1).alive = f.game.turn_state(1).valid = true;
+    f.game.lists.majors = {1};
+    CityTransfer::Player opponent{f.world, 1};
+    CityTransfer::Roster roster{opponent};
+    GameCore::Player::Congress congress;
+    auto stats = GameCore::Player::Stats::Construct(roster.grants, congress);
+    roster.grants.statistics = &stats;
+    roster.grants.max_melee = 15;
+    relations.war_types[0] = 0;
+    check(bid() == 190 * 256, "major war adds two and first threatened city adds four, defense tie stays undoubled");
+    roster.grants.max_melee = 16;
+    check(bid() == 350 * 256, "stronger hostile major doubles priority before outer strength");
+    relations.war_types[0] = -1;
+    participants[1].denounced_turn[0] = 1;
+    check(bid() == 230 * 256, "reverse denunciation preserves doubling without war bonuses");
+    participants[1].ResetDenouncement(0);
+    participants[0].denounced_turn[1] = 1;
+    f.record.turn.combat.ChangeInnerDefenseStrengthModifier(1);
+    check(bid() == 130 * 256, "live inner defense restores a tie against a denounced major");
+    f.record.turn.combat.ChangeInnerDefenseStrengthModifier(-1);
+    check(bid() == 230 * 256, "outgoing denunciation uses the same strict comparison");
+    f.record.buildings.entries[0].location = f.local.center;
+    strength.outer_strength = {};
+    other.outer_damage = 11;
+    check(bid() == 130 * 256, "existing walls raise defense, unfinished district damage is ignored");
+    state.complete = true;
+    check(bid() == 860 * 256, "damage elsewhere quadruples wall priority and doubles the entire repair bid");
+    row.SetOuterDefenseHitPoints(0);
+    check(bid() == 430 * 256, "valid zero hits still price defense but cannot trigger the net premium");
+    row.SetOuterDefenseHitPoints(100);
+    TurnDistrict damage{outpost.id, other.damage, other.outer_damage};
+    outpost.combat = &damage;
+    RepairEffects effects;
+    OuterDefenseRepair repair{f.zoning.districts, effects, 2, 100, 10, 3};
+    f.buildings.defense = &repair;
+    f.record.buildings.entries[0].pillaged = true;
+    check(bid() == 860 * 256, "pillaging and damage do not stack net repair multipliers");
+    check(ValueManager::NetValue(type, {}, 12, 12, owner, f.record, noPlot).raw == 2 * invalid_value,
+          "equal turns still reach the repair multiplier after gross horizon rejection");
+    other.outer_damage = 0;
+    check(bid() == 260 * 256 && !f.gameplay.calls && f.queue.IsEmpty(),
+          "repair binding observes healed outer damage without RNG or construction");
+}
+
+void palaceValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    constexpr auto type = "MODIFIER_PLAYER_CITIES_ADJUST_INNER_DEFENSE";
+    YieldModifierRules rules({{"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_INNER_DEFENSE", type}});
+    auto& defs = rules.defs;
+    auto& row = defs.append(GetBuildingDefinitions(), [](auto& building) { building.SetBuildingType("BUILDING_PALACE"); });
+    auto& list = defs.catalog.global_ai.m_buildingModifiers.emplace_back();
+    check(rules.initialize(list.emplace_back(), "PALACE_ADJUST_GARRISON_STRENGTH", type, "3", "", "", nullptr),
+          "Palace owner modifier registration");
+    defs.append(GetGreatWorkSlotTypeDefinitions(), [](auto& slot) { slot.SetGreatWorkSlotType("GREATWORKSLOT_PALACE"); });
+    GameCore::Definition::Building_GreatWork slots;
+    slots.SetNumSlots(1);
+    slots.SetGreatWorkSlotType("GREATWORKSLOT_PALACE");
+    GameCore::Definition::GreatWorkObjectType art, music;
+    art.SetPseudoYieldReference(&defs.addWeight("PSEUDOYIELD_GREATWORK_ART", 2));
+    music.SetPseudoYieldReference(&defs.addWeight("PSEUDOYIELD_GREATWORK_MUSIC", 1));
+    slots.m_ValidObjectTypes.push_back(&art);
+    slots.m_ValidObjectTypes.push_back(&music);
+    row.m_GreatWorkCollection.push_back(&slots);
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    f.turns.players[0].valid = true;
+    (void)f.ai();
+    f.config.slots[0].level = init::free_cities;
+    f.building_defs[0].rules.type_hash = row.GetBuildingTypeHash();
+    f.record.identity.original_owner = 1;
+    auto& original = f.grants.State(1);
+    original.max_melee = 11;
+    f.roster.grants.max_melee = 10;
+    f.roster.grants.max_ranged = 17;
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, f.roster.grants.movement.units, 0, 0};
+    placement.occupants = [](PlotCoord, int) { return Movement::Occupants{}; };
+    CityRangeAttack::DistrictStrength strength{f.grants, placement};
+    f.manager.district_strength = &strength;
+    GameCore::District::Combat combat{200};
+    city.cityCenter.defenses = &combat;
+    Simulation::Relics::Buildings works{f.record.identity, f.record.buildings};
+    f.buildings.great_works = &works;
+    const auto bid = [&] {
+        return ValueManager::NetValue(GameCore::BuildingTypes{0}, {}, 2, 12, owner, f.record, PlotCoord::Default()).raw;
+    };
+    check(bid() == invalid_value, "Free Cities urban defenses require a binding");
+    Components::Context context;
+    Components::Game registry{context, {}};
+    registry.free_cities_index = 0;
+    registry.AddComponent(std::make_unique<GameCore::FreeCities::Manager>(), "FreeCities");
+    f.game.components = &registry;
+    auto& rebel = GameCore::FreeCities::Manager::Edit(registry)->cities.emplace_back();
+    rebel.alive = true;
+    rebel.location = center;
+    // 35 percent of one slot is 89 raw. Only the best valid object contributes.
+    check(bid() == 1780, "an unfortified Free City has no Palace combat bonus");
+    rebel.urban_defenses = 100;
+    check(bid() == 1780 + 3 * 256, "Free City uses original owner melee, current owner ranged and live urban defenses");
+    works.works.emplace_back(1, std::vector<Simulation::Relics::Slot>{{0, -1}});
+    check(bid() == 1420 + 3 * 256, "free compatible slot scales 89 raw by 80 percent before pseudo-yield weighting");
+    original.max_melee = 10;
+    check(bid() == 1420, "whole defense must exceed zero");
+    original.max_melee = 11;
+    combat.outer_damage = 100;
+    check(bid() == 1420 && f.queue.IsEmpty() && !f.gameplay.calls, "destroyed urban defenses suppress Palace bonus");
+    f.game.components = nullptr;
+}
+
+void placedBuildingValues() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    UnitDefinitions defs;
+    auto& wonder = defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_PYRAMIDS"); });
+    wonder.SetIsIsWonder(true);
+    wonder.SetIsRequiresPlacement(true);
+    auto& barrier = defs.append(GetBuildingDefinitions(), [](auto& row) { row.SetBuildingType("BUILDING_FLOOD_BARRIER"); });
+    barrier.SetOuterDefenseStrength(1);
+    defs.append(GetBuilding_XP2Definitions(), [](auto& row) {
+        row.SetBuildingType("BUILDING_FLOOD_BARRIER");
+        row.SetIsBlocksCoastalFlooding(true);
+    });
+    defs.addWeight("PSEUDOYIELD_WONDER", 2);
+    defs.addWeight("PSEUDOYIELD_GOLDENAGE_POINT", 0.5f);
+    auto& global = defs.catalog.global_ai;
+    global.m_buildingModifiers.emplace_back();
+    global.m_buildingModifiers.emplace_back();
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    (void)f.ai();
+    Wonders::World land{city.builder};
+    land.definitions[0] = {};
+    Wonders::Construction construction{land, f.record};
+    f.buildings.wonders = &construction;
+    f.building_defs[0].rules.type_hash = wonder.GetBuildingTypeHash();
+    f.building_defs[0].rules.wonder = f.building_defs[0].requires_placement = true;
+    f.building_defs[1].rules.type_hash = barrier.GetBuildingTypeHash();
+    f.game.GetSignals().buildings = f.building_defs;
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    defs.catalog.game.map_instance = f.game.map_instance = &map;
+    f.rules.cities.push_back(f.local);
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    scores.current.resize(1);
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    TrainingDistricts districts{f.map, {}};
+    TeleportOperations::World lookup{land, districts};
+    GameCore::Game::DiplomaticRelations relations{2};
+    Requirements::RelationQueries queries{relations, f.turns.turn, {}, {}};
+    Components::Context context;
+    Components::Game registry{context, {}};
+    registry.history_index = 0;
+    registry.AddComponent(std::make_unique<GameCore::Game::History::Manager>(eras, lookup, queries), "HistoryManager");
+    f.game.components = &registry;
+    auto& moments = GameCore::Game::History::Manager::Edit(registry)->definitions;
+    moments[0xd455d571].era_score = 2;
+    moments[0xd26a4edd].era_score = 4;
+    const auto* neighbor = f.map.GetPlot(13, 8);
+    auto& tile = f.rules.plots.at(neighbor->index);
+    tile.owner = 0;
+    tile.city_id = first;
+    tile.wonder = 0;
+    const auto bid = [&](int type, PlotCoord location) {
+        AiMapChanges changes;
+        return ValueManager::Value(GameCore::BuildingTypes{type}, {}, 2, 12, owner, f.record, location, changes).raw;
+    };
+    check(bid(0, neighbor->GetLocation()) == 30 * 256, "wonder without prerequisites uses the older moment");
+    AiMapChanges proposed;
+    proposed.emplace_back().PlotIndex = f.local.center;
+    check(!ValueManager::AdjacenciesWithChanges(center, proposed, {}, 12, 12, owner, f.record).raw,
+          "equal-turn adjacent wonder quotes both return INVALID_PV and cancel");
+    f.config.eras = {{100, 0}};
+    owner.game_era = f.building_defs[0].tech_era = 0;
+    GameCore::Player::Eras personal{eras, 0};
+    f.roster.manager.player_eras = &personal;
+    check(bid(0, neighbor->GetLocation()) == 40 * 256, "current wonder moment contributes to recurring income");
+    GameCore::Map::Terrain::Manager lowlands{&f.map};
+    map.terrain_manager = &lowlands;
+    auto& plots = lowlands.EditCoastalLowlands().EditList();
+    plots.emplace_back(0, f.local.center);
+    plots.emplace_back(1, neighbor->index);
+    check(bid(1, center) == 1710 * 256, "two lowlands and one district add once, neighboring wonder cancels against baseline");
+    plots[1].submerged = true;
+    check(bid(1, center) == 1610 * 256, "submerged plots are omitted");
+    plots[0].submerged = true;
+    check(!bid(1, center) && tile.wonder == 0 && !f.gameplay.calls, "without protectable land the income subtotal is cleared");
+    f.map.IterateRing(f.map.GetPlot(center), 1, [&](const auto* site) { f.rules.plots.at(site->index).owner = 0; });
+    f.rules.plots.at(f.map.GetPlot(11, 8)->index).owner = 1;
+    f.roster.grants.culture.AddBuildingCultureBombTrigger(1, false);
+    check(bid(1, PlotCoord::Default()) == -128, "ordinary building culture bomb uses city center and two foreign quotes");
+    f.roster.manager.player_eras = nullptr;
+    f.game.components = nullptr;
+    map.terrain_manager = nullptr;
+    defs.catalog.game.map_instance = f.game.map_instance = nullptr;
+}
+
 void cityOwnerEffects() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -8134,6 +8428,12 @@ void cityOwnerEffects() {
     combat.outer_damage = 100;
     check(!score(palace) && !changes.size() && !f.gameplay.calls,
           "destroyed walls suppress defense valuation without map or gameplay RNG changes");
+    PlayerBuildingProduction production;
+    f.buildings.player = &production;
+    production.urban_defenses = 200;
+    check(score(palace) == 3, "player urban defenses supersede the lost wall hit points");
+    production.urban_defenses = 0;
+    check(!score(palace), "removing urban defenses returns to the damaged building total");
 }
 
 void cityYieldModifiers() {
@@ -12744,6 +13044,9 @@ int main(int argc, char** argv) {
     tradeInfluenceValues();
     minorTraitEffects();
     minorMilitaryProduction();
+    defensiveBuildingValues();
+    palaceValues();
+    placedBuildingValues();
     cityOwnerEffects();
     cityYieldModifiers();
     districtYieldModifiers();

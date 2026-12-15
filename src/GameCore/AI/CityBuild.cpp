@@ -56,7 +56,8 @@ bool HasBuildingInputs(const GameCore::City::Instance& city, const GameCore::Def
     const auto index = row.GetCollectionIndex();
     if (!production || index >= production->definitions.size()) return false;
     const auto& def = production->definitions[index];
-    if (def.requires_placement || def.rules.wonder || !def.completion || !def.completion->work ||
+    if (def.requires_placement != row.IsRequiresPlacement() || def.rules.wonder != row.IsIsWonder() ||
+        !def.completion || !def.completion->work ||
         &def.completion->buildings != &city.buildings || def.rules.type_hash != row.GetBuildingTypeHash()) return false;
     const auto& work = *def.completion->work;
     return work.resources || std::ranges::none_of(work.costs, [index](const auto& cost) {
