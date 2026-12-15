@@ -34,7 +34,6 @@
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
 #include "GameEffects/Effects/AdjustCityIgnoreStrategicResourceRequirements.hpp"
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Combat/Melee.hpp"

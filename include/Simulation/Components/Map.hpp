@@ -1,7 +1,8 @@
 #pragma once
 
 #include "CoreComponentContainer.hpp"
-#include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Map/Component/IInstance.hpp"
+#include "Simulation/Components/MapFactory.hpp"
 #include "Simulation/Component.hpp"
 
 #include <functional>
@@ -9,8 +10,6 @@
 #include <vector>
 
 namespace Simulation::Components {
-
-using MapFactory = GameCore::Map::IInstance::ComponentEntry::Factory;
 
 struct Map : GameCore::Map::IInstance, CoreComponentContainer<GameCore::Map::Component::IInstance> {
     using GameCore::Map::IInstance::ComponentEntry;

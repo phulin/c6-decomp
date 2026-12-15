@@ -5,6 +5,7 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/City/Districts.hpp"

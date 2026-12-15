@@ -2,14 +2,15 @@
 
 #include "Serialization/SavedText.hpp"
 #include "XP2/Types.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Map/Component/IInstance.hpp"
 #include "GameCore/Map/Terrain/CoastalLowlandDataHandler.hpp"
 #include "GameCore/Map/Terrain/Desert.hpp"
 #include "GameCore/Map/Terrain/MountainRange.hpp"
 #include "GameCore/Map/Terrain/NamedTerritory.hpp"
 
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
-#include "GameCore/Map/Feature/Manager.hpp"
+#include "FAutoArchive.hpp"
+#include "Simulation/Components/MapFactory.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 
 #include <iosfwd>
@@ -18,6 +19,8 @@
 #include <variant>
 
 namespace Simulation { struct CityStream; }
+namespace Simulation::World { struct Volcanoes; }
+namespace Simulation::MapTurn { enum class RiverDirection : std::int32_t; }
 namespace GameCore::Game::Climate { struct Manager; }
 
 namespace Simulation::Terrain {

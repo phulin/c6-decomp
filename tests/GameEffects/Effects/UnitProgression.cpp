@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/UnitProgression.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"

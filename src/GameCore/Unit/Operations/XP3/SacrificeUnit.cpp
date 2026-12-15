@@ -1,4 +1,5 @@
 #include "GameCore/Game/RandomEvents/Operations.hpp"
+#include "Simulation/MapTurn/VolcanoManager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"

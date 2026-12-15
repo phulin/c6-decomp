@@ -6,7 +6,7 @@
 #include "Simulation/NotificationUpdate.hpp"
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Definition/TurnPhase.hpp"
-#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "GameCore/Random.hpp"

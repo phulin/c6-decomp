@@ -9,9 +9,10 @@
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
+#include "Simulation/MapTurn/VolcanoManager.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <iostream>

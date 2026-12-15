@@ -1,4 +1,5 @@
 #include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Effects/GrantFreeUnitByDomain.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 

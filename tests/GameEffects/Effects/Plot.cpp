@@ -1,4 +1,5 @@
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameEffects/Effects/Plot.hpp"
 #include "YieldEffectFixture.hpp"
 #include "CityProductionFixture.hpp"

@@ -6,7 +6,6 @@
 #include "GameCore/Map/River/Manager.hpp"
 
 #include "GameCore/Game/RandomEvents.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 

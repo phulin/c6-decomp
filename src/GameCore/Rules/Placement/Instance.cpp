@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/City/Founding.hpp"

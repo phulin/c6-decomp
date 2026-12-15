@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 // XP2 test 0x2d9d0c0 ExecuteScript::Register
 // XP2 test 0x2d9d0f0 ExecuteScript::Create

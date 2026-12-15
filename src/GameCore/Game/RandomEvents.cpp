@@ -8,6 +8,8 @@
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/City/Buildings.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

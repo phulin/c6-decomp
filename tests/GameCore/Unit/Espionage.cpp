@@ -1,4 +1,5 @@
 #include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Player/SpyRecords.hpp"

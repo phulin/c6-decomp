@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AssignCityProperty.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameEffects/Effects/Property.hpp"
 #include "GameCore/City/Founding.hpp"

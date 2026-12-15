@@ -10,7 +10,7 @@
 #include "FixedPointT.hpp"
 #include "GameCore/City/DynamicAdjacencyBonus.hpp"
 #include "GameCore/City/WorkerCityID.hpp"
-#include "GameCore/Map/River/Manager.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 #include <array>
 #include <cstdint>

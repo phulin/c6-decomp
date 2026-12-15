@@ -6,7 +6,6 @@
 #include "GameCore/Lua/IGameHeroesManager.hpp"
 #include "GameCore/Lua/IQuestsManager.hpp"
 #include "GameCore/Lua/ITradeManager.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/VictoryManager.hpp"

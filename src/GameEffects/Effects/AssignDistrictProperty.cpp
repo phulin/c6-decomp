@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/AssignDistrictProperty.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/District/Instance.hpp"
 
 #include "GameEffects/Effects/Property.hpp"

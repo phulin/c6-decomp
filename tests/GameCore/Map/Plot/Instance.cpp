@@ -1,4 +1,5 @@
 #include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -12,7 +13,7 @@
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Unit/Activation.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
+#include "Simulation/MapTurn/VolcanoManager.hpp"
 
 #include <iostream>
 #include <stdexcept>

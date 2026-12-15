@@ -3,6 +3,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Game/History/ClimateTrade.hpp"
 
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Route/Builder.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameCore/Game/WorldTurn.hpp"
+#include "GameCore/Map/Component/IInstance.hpp"
 #include "Simulation/Components/Map.hpp"
 
 namespace Simulation::Test {

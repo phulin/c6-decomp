@@ -9,6 +9,8 @@
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
 #include "ResearchFixture.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "Simulation/TurnEffects.hpp"
 #include "GameCore/Messages/Manager.hpp"

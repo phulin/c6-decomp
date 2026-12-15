@@ -233,8 +233,8 @@ GameCore::Lua::IPlayer	GameCore/Lua/IPlayer	GameCore::Lua::IPlayer	Lua_IPlayer.h
 GameCore::Map::Area::Container	GameCore/Map/Instance	GameCore::Map::Area::Container	Area_Container.h:36	GameCore/Map/Instance GameCore/Map/Terrain/Builder
 GameCore::Map::Area::Instance	GameCore/Map/Instance	GameCore::Map::Area::Instance	Map_Area.h:52	GameCore/Map/Instance GameCore/Map/Improvement/Builder
 GameCore::Map::Feature::Instance			Feature_Instance.h:30	GameCore/Map/Plot/Instance GameCore/Map/Terrain/Builder
-GameCore::Map::Feature::NaturalWonderVolcano	GameCore/Map/Feature/Manager	GameCore::Map::Feature::NaturalWonderVolcano	XP2_Map_Feature_Manager.h:150	GameCore/Map/Feature/Manager GameCore/Player/Processor
-GameCore::Map::Feature::Volcano	GameCore/Map/Feature/Manager	GameCore::Map::Feature::Volcano	XP2_Map_Feature_Manager.h:110	GameCore/Map/Feature/Manager GameCore/Player/Processor
+GameCore::Map::Feature::NaturalWonderVolcano	GameCore/Map/Feature/Volcano	GameCore::Map::Feature::NaturalWonderVolcano	XP2_Map_Feature_Manager.h:150	GameCore/Map/Feature/Manager GameCore/Player/Processor
+GameCore::Map::Feature::Volcano	GameCore/Map/Feature/Volcano	GameCore::Map::Feature::Volcano	XP2_Map_Feature_Manager.h:110	GameCore/Map/Feature/Manager GameCore/Player/Processor
 GameCore::Map::FeaturePlots	GameCore/Map/Instance	GameCore::Map::FeaturePlots	Map_FeaturePlots.h:53	GameCore/Map/Instance GameCore/Map/Plot/Instance
 GameCore::Map::Hexspace::Direction			Map_Utility.h:155	GameCore/Map/IInstance GameCore/Unit/Movement
 GameCore::Map::IInstance	GameCore/Map/IInstance	GameCore::Map::IInstance	Map_IInstance.h:112	GameCore/Map/IInstance GameCore/Game/Components GameCore/Map/Instance GameCore/Game/Climate/ClimateData

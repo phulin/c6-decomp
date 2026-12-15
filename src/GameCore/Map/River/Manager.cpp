@@ -1,10 +1,10 @@
 #include "GameCore/Utilities/WeightedVector.hpp"
+#include "Simulation/Components/Map.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 
 #include "GameCore/Game/RandomEvents.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Map/Instance.hpp"
 
 #include <algorithm>

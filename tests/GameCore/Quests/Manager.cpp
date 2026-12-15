@@ -27,7 +27,6 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "ConstructionFixture.hpp"

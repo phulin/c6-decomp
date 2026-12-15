@@ -1,4 +1,5 @@
 #include "GameCore/Lua/Utility/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/IMap.hpp"

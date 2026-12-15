@@ -38,7 +38,6 @@
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Trade.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 
 #include <algorithm>
 #include <cmath>

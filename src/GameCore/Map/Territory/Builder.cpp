@@ -1,4 +1,5 @@
 #include "GameCore/Map/Territory/Builder.hpp"
+#include "Simulation/Components/Map.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"

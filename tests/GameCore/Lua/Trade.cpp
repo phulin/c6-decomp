@@ -7,7 +7,6 @@
 #include "GameCore/Lua/XP2/IPlayerTrade.hpp"
 #include "GameCore/Lua/Functions.hpp"
 #include "GameCore/Player/CityID.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Player/Trade.hpp"

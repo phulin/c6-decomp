@@ -1,4 +1,7 @@
 #include "GameCore/Unit/Commands/HeroTransformUnit.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Instance.hpp"
 
 #include "HeroCommandState.hpp"

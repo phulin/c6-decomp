@@ -1,9 +1,10 @@
 #pragma once
 
 #include "GameCore/Game/RandomEvents/Damage.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
 #include "GameCore/Definition/Unit_XP2.hpp"
 #include "GameCore/Definition/UnitOperation_XP2.hpp"
+
+namespace Simulation::MapTurn { struct VolcanoManager; }
 
 namespace Simulation::DisasterDamage {
 

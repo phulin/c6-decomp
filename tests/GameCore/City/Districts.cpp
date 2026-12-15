@@ -4,6 +4,7 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"

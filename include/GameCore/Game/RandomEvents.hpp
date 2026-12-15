@@ -4,7 +4,6 @@
 
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "Simulation/Component.hpp"
-#include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 

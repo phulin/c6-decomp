@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Growth.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 

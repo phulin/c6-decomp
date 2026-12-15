@@ -3,8 +3,8 @@
 #include "GameCore/Map/IInstance.hpp"
 #include "GameCore/Map/Route/Connections.hpp"
 #include "Data/TypedVariantManager.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
-#include "Simulation/Components/Map.hpp"
+#include "GameCore/Map/Component/IInstance.hpp"
+#include "Simulation/Components/MapFactory.hpp"
 #include <span>
 #include <string_view>
 

@@ -7,7 +7,6 @@
 #include "GameEffects/Effects/ErasFixture.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "ConstructionFixture.hpp"
 
 #include <algorithm>

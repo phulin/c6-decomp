@@ -1,4 +1,5 @@
 #include "ConstructionFixture.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/RequirementParameters.hpp"

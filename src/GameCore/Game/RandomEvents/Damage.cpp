@@ -6,6 +6,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Game/Fallout/Manager.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
 #include <algorithm>

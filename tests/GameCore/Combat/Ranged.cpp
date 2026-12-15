@@ -28,7 +28,6 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameEffects/Effects/AdjustUnitCombatStrengthForEra.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "GameEffects/ProposedCombat.hpp"

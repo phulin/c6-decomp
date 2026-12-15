@@ -3,7 +3,6 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Unit/Manager.hpp"
 #include "GameCore/Lua/IPlayer.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/HeroesManager.hpp"

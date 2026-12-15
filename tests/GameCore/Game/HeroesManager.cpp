@@ -5,7 +5,6 @@
 #include "GameCore/Game/HeroesManager.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Gold.hpp"

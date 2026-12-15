@@ -45,7 +45,6 @@
 #include "GameCore/Congress/Manager.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "Simulation/Components/Game.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "ConstructionFixture.hpp"

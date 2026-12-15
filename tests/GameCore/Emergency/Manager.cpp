@@ -9,7 +9,6 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 
 #include <iostream>
 #include <limits>

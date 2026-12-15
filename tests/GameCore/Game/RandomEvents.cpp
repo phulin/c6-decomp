@@ -3,6 +3,8 @@
 #include "HealingFixture.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/Buildings.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "MapComponentFixture.hpp"

@@ -27,7 +27,6 @@
 #include "GameCore/Player/Culture/Policies.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Player/Stats.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
 
 #include <iostream>
 #include <limits>

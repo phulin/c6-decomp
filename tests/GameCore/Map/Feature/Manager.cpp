@@ -3,12 +3,12 @@
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "GameCore/XP2/Map/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Feature/Manager.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/RandomEvents.hpp"
-#include "GameCore/Map/Feature/Volcano.hpp"
-#include "GameCore/Game/WorldTurn.hpp"
+#include "Simulation/MapTurn/VolcanoManager.hpp"
 
 #include <iostream>
 #include <limits>
@@ -451,15 +451,3 @@ int main() {
 // XP2 test 0x2dd54e0 Manager::SendNotification
 // XP2 test 0x2dd6060 Manager::GetVolcanoName
 // XP2 test 0x2dd61b0 Manager::GetVolcanoName
-
-// XP2 test 0x2dd9810 NaturalWonderVolcano::~NaturalWonderVolcano
-// XP2 test 0x2dd9a60 NaturalWonderVolcano::~NaturalWonderVolcano
-// XP2 test 0x2dd99d0 NaturalWonderVolcano::toString
-// XP2 test 0x2dde7a0 NaturalWonderVolcano::operator=
-// XP2 test 0x2de22d0 NaturalWonderVolcano::operator=
-
-// XP2 test 0x2dd9430 Volcano::~Volcano
-// XP2 test 0x2dd9a20 Volcano::~Volcano
-// XP2 test 0x2dd9940 Volcano::toString
-// XP2 test 0x2ddd1c0 Volcano::operator=
-// XP2 test 0x2de2e00 Volcano::operator=

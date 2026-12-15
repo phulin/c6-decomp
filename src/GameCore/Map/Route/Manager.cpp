@@ -1,4 +1,5 @@
 #include "GameCore/Game/Initialization.hpp"
+#include "Simulation/Components/Map.hpp"
 #include "GameCore/Map/Route/Manager.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Instance.hpp"

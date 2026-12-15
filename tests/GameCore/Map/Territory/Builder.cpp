@@ -2,6 +2,7 @@
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
+#include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 

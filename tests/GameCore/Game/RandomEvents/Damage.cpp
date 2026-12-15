@@ -8,6 +8,8 @@
 #include "GameEffects/Effects/AdjustUnitDisasterCharges.hpp"
 #include "GameCore/Game/RandomEvents/Operations.hpp"
 #include "GameCore/Player/EventManager.hpp"
+#include "Simulation/MapTurn/VolcanoManager.hpp"
+#include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"

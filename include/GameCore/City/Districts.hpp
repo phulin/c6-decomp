@@ -4,7 +4,6 @@
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/District/Instance.hpp"
-#include "GameCore/Map/Feature/Manager.hpp"
 #include "GameCore/City/BuildQueue/Wonders.hpp"
 
 namespace GameCore::ObjectPairing { struct Manager; }
