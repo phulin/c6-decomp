@@ -33,12 +33,29 @@ with zero values. The reader restores the unit's own band and leaves its
 parent binding intact. Synthetic checks exercise nonzero venue changes,
 reordered definitions, skipped hashes and invalid records.
 
-Four nested calls use ordered stream bindings. Supply the combat modifiers,
-espionage, attributes and final properties in both directions.
-For properties, `WriteScalarProperties` and `ReadScalarProperties` use the
-[shared typed map](player_property_stream.md), including selected arrays
-and nested maps. The writer overlays live unit values and emits empty key
-names. Supply an alternative callback for nonempty key names.
+Combat version 28 writes 30 words and 11 flags after the version. The
+fields belong to the live combat and movement views, including the raid
+modifiers on unit health. The captured unit type is a definition hash.
+The reader restores both views of permission to fight while embarked.
+
+Bind `UnitStream::espionage` to the live `GameCore::Unit::Espionage` for
+every unit, including non-spies. The parent must match the roster slot.
+Use the same operation definitions as `StartingGrants::operation_definitions`.
+Supply collection-order district and technology hashes in `UnitStreamTypes`.
+Version 7 writes two ordered vectors. Each bonus and time reduction carries
+its own version and operation hash. The reader replaces the vectors and
+publishes the mission index to the operation queue. The escape district and
+stolen technology use definition hashes. The stolen Great Work uses its
+signed list index. Rekey and discard any external spy views with experience.
+
+Unit attributes use the [shared attribute codec](city_stream.md#arrays-and-property-maps)
+for separate scalar and array tables. XP2's unit attribute stream operators
+at `0x2c2a330` and `0x2c2ac70` dispatch to the variable's save and load
+at `0x2c20e30` and `0x2c20dc0`. Host signals and unsupported child
+containers remain outside the shared codec. The final typed property map
+defaults to `WriteScalarProperties` and `ReadScalarProperties`. The writer
+overlays live values and emits empty key names. Supply `write_properties`
+and `read_properties` for registered names.
 The archive registration hook can
 observe the ID change. Host dirty-wrapper history, map membership and native iteration order after
 changes to promotion class tables remain outside this implementation.
@@ -101,29 +118,32 @@ Static evidence comes from the pinned Linux XP2 reader and component readers,
 plus `c6-re/evidence/linux/unit-archive-schema.json`,
 `unit-wire-contracts.json`, `unit-wire-contracts-scalars.json` and
 `unit-wire-contracts-variants.json`. The [function records](functions/unit_stream.tsv)
-map 31 distinct addresses to direct tests. Synthetic tests cover current
+map 41 distinct addresses to direct tests. Synthetic tests cover current
 round trips, selected older versions including 1, 19 and 27, mismatched
 slots, truncation, operation parameters, reset and registration order,
-and unchanged gameplay and map RNG counters.
+and unchanged gameplay and map RNG counters. Direct checks use nonzero
+combat and raid modifiers, espionage bonuses, time reductions, mission
+and loot fields, and separate scalar and array attributes sharing a key.
+They also cover reordered definitions, truncated records and a wrong spy
+parent.
 
 `tests/unit_stream.py` visits the before and after unit records listed in
 six archived Linux action directories for Granary growth, Farm construction,
 the last Builder charge, Move To, the movement turn and Iron Mine stockpile.
 It uses each manifest's unit ID, definition index, domain and formation ID,
 and derives definition hash order from the dense arrays. The comparison
-checks 65 units and six queued nodes. All **297,887 of 311,732 bytes** in the
-supported regions matched on reserialization. The test binds the scalar
-property adapter and checks the movement property in seven records. It
-checks offsets and excludes the other three external component bodies in
-both directions. Every captured result comes from an existing archive.
+checks 65 units and six queued nodes. All **311,732 bytes** matched on
+reserialization. It checks the movement property in seven records and the
+live higher diplomatic visibility combat modifier in all 65. That modifier
+is +3 in 44 records and zero in the other 21. The captures have no espionage
+bonus or reduction rows and both attribute tables are empty.
 The same test locates the unique version 22, container version 65,537 and
 16-bit index-width header in each of 48 archived player bodies. It checks
 the embedded units against the separate unit files and the next Eras
-version at the calculated end. All **310,128 bytes outside the child units**
-matched. Including the same 65 child units above, **608,015 of 621,860 bytes**
-matched. The three external child components account for the 13,845 excluded
-bytes. A second read of each of the 48 player components checks the
-restored fields, serial and appended queue sizes. The byte totals count
+version at the calculated end. All **621,860 bytes** matched, including
+the same 65 units and **310,128 bytes** outside them. A second read of
+each of the 48 player components checks the restored fields, serial and
+appended queue sizes. The byte totals count
 only the first write. This exercises replay locally and provides no
 native measurement of loading over occupied slots. The captures contain no district grants or proposed and base
 promotions. Civic and technology tables here use the observed unlock hashes.

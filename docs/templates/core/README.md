@@ -19,7 +19,8 @@ constructor and destructor bring the total to 7,989. Ten feature layout pool
 methods bring the total to 7,999. Q8 compound subtraction brings it to 8,000.
 The six Q8 methods used in displaced sight bring the total to 8,006.
 The remaining 17 Q8 entry points bring it to 8,023. The map component base,
-map container and shared live entries add 11 addresses, bringing the total to 8,034.
+map container and shared live entries add 11 addresses. Unit attribute save
+and load add two more, bringing the total to 8,036.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -111,7 +112,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | FactoryRepository | 4 | 4 | Lookup copies shared ownership or returns empty. Registration rejects null and preserves the first entry. |
 | CoreComponent | 4 | 2 | The player constructor starts without a parent. The map constructor borrows the supplied parent. Both enable the component. |
 | CoreComponentContainer | 19 | 9 | Game and map share a typed live array. Entry moves transfer ownership and copy the fixed name. Append hashes the full input. Destruction releases entries in reverse. |
-| FAutoVariable | 14 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
+| FAutoVariable | 16 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
 | FixedPointT | 37 | 30 | Copy and scalar conversion, signed comparisons, arithmetic, rounding, sign tests and percentage scaling with optional overflow reporting. |
 | RecycledIDContainer | 60 | 20 | Governor and feature layout blocks own eight in-place objects each. Live links follow slot order. Feature placement takes the free head and removal returns a slot to the head. Raw layout lookup checks the full index before selecting a slot. |
 | SparseAttributeTable | 21 | 18 | Existing typed table keeps index and coordinate overloads distinct. Const and mutable views share the same range. |

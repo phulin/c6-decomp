@@ -5,7 +5,8 @@
 #include "GameEffects/Validation.hpp"
 
 #include "GameCore/Messages/CityOperation.hpp"
-#include "GameCore/Player/Espionage.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "Serialization/Hash.hpp"
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Unit/Promotions.hpp"
 #include "Serialization/PropertyStream.hpp"
@@ -79,6 +80,11 @@ void get_array(std::istream& in, Rows rows, std::vector<T>& values) {
     }
 }
 
+void get_list(std::istream& in, auto& values, auto read) {
+    values.clear();
+    for (auto count = take<Hash>(in); count; --count) read(values.emplace_back());
+}
+
 using ClassTable = std::map<Hash, std::uint8_t>;
 
 void put_classes(std::ostream& out, const ClassTable& table, const std::vector<Hash>& order) {
@@ -149,6 +155,70 @@ void UnitStream::ReadReligiousHealth(std::istream& in, Unit& u) {
     const auto version = take<Id>(in);
     get(in, h.enemy, h.neutral, h.friendly);
     versioned(in, version, 1, u.religious_heal_after_action);
+}
+
+// Linux XP2 RVA 0x2c24370
+void UnitStream::WriteCombat(std::ostream& out, const Unit& u, const Moving& m) const {
+    const auto& h = u.health;
+    put(out, Id{28}, h.versus_barbarian, h.friendly_territory, h.bypass_walls, h.enable_wall_attack,
+        h.cannot_attack, h.flanking_percent, h.support_percent, h.attack_per_luxury,
+        h.advanced_pillaging, h.plunder_percent, m.bypass_combat, h.no_reduction_for_damage,
+        h.raid.capture_combat);
+    const auto hashes = unit_hashes(grants);
+    CityOperations::Types<ProductionKind::unit>{hashes}.Write(out, h.captured_combat_unit_type);
+    put(out, h.bonus_attacks, h.raid.conduct, h.raid.bonus, h.reduction_percent, h.post_combat_heal,
+        h.force_retreat, h.higher_visibility, h.each_visibility, h.per_adjacent_levy, h.per_ally,
+        h.fuel_reduction, h.per_unused_move, h.raid.advanced, h.attack_district, h.ignore_district_penalty,
+        h.blast_resistance, h.fallout_resistance, h.water_resistance, h.per_holy_city,
+        h.per_military_policy, h.per_neighbor, m.fight_while_embarked, h.anti_air_modifier,
+        h.combat_modifier, h.ranged_modifier, h.bombard_modifier, h.direct_loyalty_damage);
+}
+
+// Linux XP2 RVA 0x2c24590
+void UnitStream::ReadCombat(std::istream& in, Unit& u, Moving& m) const {
+    auto& h = u.health;
+    const auto version = take<Id>(in);
+    get(in, h.versus_barbarian, h.friendly_territory, h.bypass_walls, h.enable_wall_attack, h.cannot_attack);
+    versioned(in, version, 2, h.flanking_percent);
+    versioned(in, version, 2, h.support_percent);
+    versioned(in, version, 6, h.attack_per_luxury);
+    versioned(in, version, 2, h.advanced_pillaging);
+    versioned(in, version, 3, h.plunder_percent);
+    versioned(in, version, 4, m.bypass_combat);
+    versioned(in, version, 7, h.no_reduction_for_damage);
+    versioned(in, version, 5, h.raid.capture_combat);
+    if (version >= 5) {
+        const auto hashes = unit_hashes(grants);
+        h.captured_combat_unit_type = CityOperations::Types<ProductionKind::unit>{hashes}.Read(in);
+    } else h.captured_combat_unit_type = -1;
+    versioned(in, version, 8, h.bonus_attacks);
+    versioned(in, version, 9, h.raid.conduct);
+    versioned(in, version, 9, h.raid.bonus);
+    versioned(in, version, 10, h.reduction_percent);
+    versioned(in, version, 11, h.post_combat_heal);
+    versioned(in, version, 12, h.force_retreat);
+    versioned(in, version, 13, h.higher_visibility);
+    versioned(in, version, 13, h.each_visibility);
+    versioned(in, version, 14, h.per_adjacent_levy);
+    versioned(in, version, 15, h.per_ally);
+    versioned(in, version, 16, h.fuel_reduction);
+    versioned(in, version, 16, h.per_unused_move);
+    versioned(in, version, 17, h.raid.advanced);
+    versioned(in, version, 18, h.attack_district);
+    versioned(in, version, 19, h.ignore_district_penalty);
+    versioned(in, version, 20, h.blast_resistance);
+    versioned(in, version, 20, h.fallout_resistance);
+    versioned(in, version, 23, h.water_resistance);
+    versioned(in, version, 25, h.per_holy_city);
+    versioned(in, version, 28, h.per_military_policy);
+    versioned(in, version, 26, h.per_neighbor);
+    versioned(in, version, 21, m.fight_while_embarked);
+    h.can_fight_embarked = m.fight_while_embarked;
+    versioned(in, version, 22, h.anti_air_modifier);
+    versioned(in, version, 24, h.combat_modifier);
+    versioned(in, version, 24, h.ranged_modifier);
+    versioned(in, version, 24, h.bombard_modifier);
+    versioned(in, version, 27, h.direct_loyalty_damage);
 }
 
 // Linux XP2 RVA 0x2c24bd0
@@ -392,6 +462,98 @@ void UnitStream::ReadArchaeology(std::istream& in, Unit& u) const {
     if (a.home_city != none) subscribe_home(u);
 }
 
+namespace {
+constexpr Id espionage_version = 7;
+using GameCore::UnitOperationTypes;
+using GameCore::Unit::Espionage;
+using GameCore::Unit::EspionageBonus;
+using GameCore::Unit::EspionageTimeReduction;
+}
+
+// Linux XP2 RVA 0x2c15aa0
+void UnitStream::WriteEspionageBonus(std::ostream& out, const UnitOperations::Definitions& definitions, const EspionageBonus& row) {
+    put(out, espionage_version);
+    Serialization::WriteIndexToHash(out, Hash(row.m_eOperationType), definitions);
+    put(out, row.m_bOffensive, row.m_iAmount);
+}
+
+// Linux XP2 RVA 0x2c15af0
+void UnitStream::ReadEspionageBonus(std::istream& in, const UnitOperations::Definitions& definitions, EspionageBonus& row) {
+    (void)take<Id>(in);
+    row.m_eOperationType = UnitOperationTypes(Serialization::ReadHashToIndex(in, definitions));
+    get(in, row.m_bOffensive, row.m_iAmount);
+}
+
+// Linux XP2 RVA 0x2c15b40
+void UnitStream::WriteTimeReduction(std::ostream& out, const UnitOperations::Definitions& definitions, const EspionageTimeReduction& row) {
+    put(out, espionage_version);
+    Serialization::WriteIndexToHash(out, Hash(row.m_eOperationType), definitions);
+    put(out, row.m_iReductionPercent);
+}
+
+// Linux XP2 RVA 0x2c15b80
+void UnitStream::ReadTimeReduction(std::istream& in, const UnitOperations::Definitions& definitions, EspionageTimeReduction& row) {
+    (void)take<Id>(in);
+    row.m_eOperationType = UnitOperationTypes(Serialization::ReadHashToIndex(in, definitions));
+    get(in, row.m_iReductionPercent);
+}
+
+// Linux XP2 RVA 0x2c15bc0
+void UnitStream::WriteEspionage(std::ostream& out, const Espionage& spy) const {
+    const auto& definitions = spy.types->definitions;
+    put(out, espionage_version, Hash(spy.bonuses.size()));
+    for (const auto& row : spy.bonuses) WriteEspionageBonus(out, definitions, row);
+    put(out, Hash(spy.reductions.size()));
+    for (const auto& row : spy.reductions) WriteTimeReduction(out, definitions, row);
+    Serialization::WriteIndexToHash(out, Hash(spy.m_eOperation), definitions);
+    put(out, spy.end_turn, spy.destination, spy.establish_reduction, spy.escape_boost, spy.boost_all,
+        spy.nerf_all_enemies, spy.visibility_reduction, spy.counterspy_entire_city, spy.adjacent_level_boost);
+    CityOperations::Types<ProductionKind::district>{types.districts}.Write(out, spy.escape_route);
+    put(out, spy.escaping, hash_of(types.technologies, spy.stolen_boost), spy.gold, spy.great_work);
+}
+
+// Linux XP2 RVA 0x2c15cc0
+void UnitStream::ReadEspionage(std::istream& in, Espionage& spy) const {
+    const auto& definitions = spy.types->definitions;
+    const auto version = take<Id>(in);
+    get_list(in, spy.bonuses, [&](auto& row) { ReadEspionageBonus(in, definitions, row); });
+    if (version >= 2)
+        get_list(in, spy.reductions, [&](auto& row) { ReadTimeReduction(in, definitions, row); });
+    spy.SetOperation(Serialization::ReadHashToIndexVersioned(in, definitions, version, 6, -1));
+    versioned(in, version, 2, spy.end_turn);
+    versioned(in, version, 3, spy.destination, PlotCoord{-9999, -9999});
+    versioned(in, version, 2, spy.establish_reduction);
+    versioned(in, version, 2, spy.escape_boost);
+    versioned(in, version, 2, spy.boost_all);
+    versioned(in, version, 7, spy.nerf_all_enemies);
+    versioned(in, version, 2, spy.visibility_reduction);
+    versioned(in, version, 2, spy.counterspy_entire_city);
+    versioned(in, version, 7, spy.adjacent_level_boost);
+    spy.escape_route = version >= 4 ? CityOperations::Types<ProductionKind::district>{types.districts}.Read(in) : -1;
+    versioned(in, version, 5, spy.escaping);
+    spy.stolen_boost = version >= 2 ? index_of(types.technologies, take<Hash>(in)) : -1;
+    versioned(in, version, 2, spy.gold);
+    versioned(in, version, 2, spy.great_work, Id{-1});
+}
+
+// Linux XP2 RVA 0x2c20e30
+void UnitStream::WriteAttributes(std::ostream& out, const Unit& u) {
+    wire::WriteAttributes(out, u.attributes, u.attribute_arrays);
+}
+
+// Linux XP2 RVA 0x2c20dc0
+void UnitStream::ReadAttributes(std::istream& in, Unit& u) {
+    wire::ReadAttributes(in, u.attributes, u.attribute_arrays);
+}
+
+Espionage& UnitStream::spy_for(const Unit& u) const {
+    if (!espionage) throw std::invalid_argument("missing unit espionage binding");
+    auto& spy = espionage(u);
+    if (spy.m_pUnit.get() != &u || &spy.types->definitions != grants.operation_definitions)
+        throw std::invalid_argument("unit espionage binding mismatch");
+    return spy;
+}
+
 // Linux XP2 RVA 0x2c1bb20
 void UnitStream::WriteHero(std::ostream& out, const Unit& u) const {
     auto origin = u.hero_origin;
@@ -502,7 +664,7 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
         m.needs_attention, upkeep ? upkeep->ignore : u.ignore_resource_maintenance);
     WriteHealth(out, u, m);
     WriteReligiousHealth(out, u);
-    write_record(Record::combat, out, u, m);
+    WriteCombat(out, u, m);
     WriteMovement(out, m);
     WriteSight(out, u);
     WriteRange(out, u);
@@ -523,12 +685,12 @@ std::ostream& UnitStream::Write(std::ostream& out, const Unit& u, const Moving& 
     WriteRockBand(out, u.GetRockBand());
     WriteTrade(out, u.trade);
     WriteArchaeology(out, u);
-    write_record(Record::espionage, out, u, m);
-    write_record(Record::attributes, out, u, m);
+    WriteEspionage(out, spy_for(u));
+    WriteAttributes(out, u);
     UnitOperations::Codec{registry}.WriteQueue(out, ops.queue);
     write_disabled(out, u.disabled_operations);
     WriteHero(out, u);
-    write_record(Record::properties, out, u, m);
+    write_properties(out, u, m);
     return out;
 }
 
@@ -612,7 +774,7 @@ std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Movin
     }
     ReadHealth(in, u, m);
     if (version >= 14) ReadReligiousHealth(in, u);
-    read_record(Record::combat, in, u, m);
+    ReadCombat(in, u, m);
     ReadMovement(in, m);
     ReadSight(in, u);
     ReadRange(in, u);
@@ -657,12 +819,12 @@ std::istream& UnitStream::read_body(std::istream& in, Id version, Unit& u, Movin
     if (version >= 17) ReadRockBand(in, u.EditRockBand());
     ReadTrade(in, u.trade);
     if (version >= 4) ReadArchaeology(in, u);
-    if (version >= 5) read_record(Record::espionage, in, u, m);
-    read_record(Record::attributes, in, u, m);
+    if (version >= 5) ReadEspionage(in, spy_for(u));
+    ReadAttributes(in, u);
     UnitOperations::Codec{registry}.ReadQueue(in, ops.queue);
     if (version >= 20) read_disabled(in, u.disabled_operations);
     if (version >= 26) ReadHero(in, u);
-    read_record(Record::properties, in, u, m);
+    read_properties(in, u);
     u.SetAiPlanner(nullptr);
     u.GetAutoArchive() = UnitLifetime::GetComponentID(u).GetBits();
     if (archive_changed) archive_changed(u);
@@ -688,11 +850,6 @@ void get_entries(std::istream& in, Rows rows, std::vector<Entry>& entries, T Ent
         const auto value = take<T>(in);
         if (index >= 0) entries[index].*field = value;
     }
-}
-
-void get_list(std::istream& in, auto& values, auto read) {
-    values.clear();
-    for (auto count = take<Hash>(in); count; --count) read(values.emplace_back());
 }
 
 void check_training(const PlayerUnitStream& stream) {

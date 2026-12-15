@@ -80,6 +80,8 @@ struct Instance {
     std::optional<Simulation::Initialization::Id> lifespan{}; // property 0xb16c65f9
     Simulation::Initialization::Id barbarian_target = -1;
     bool dominant_on_conquer = false;
+    // The two untyped attribute tables have independent key spaces.
+    Simulation::PlotYield::PropertyMap attributes{}, attribute_arrays{};
     Simulation::PlotYield::PropertyMap properties{};
     [[nodiscard]] const Simulation::PlotYield::PropertyMap& GetDynamicProperties() const;
     [[nodiscard]] Simulation::PlotYield::PropertyMap& EditDynamicProperties();

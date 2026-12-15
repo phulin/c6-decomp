@@ -8,6 +8,7 @@
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "GameCore/Unit/Espionage.hpp"
 #include "Serialization/UnitStream.hpp"
 #include "GameEffects/Validation.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -30,7 +31,6 @@ using GameCore::PlayerTypes;
 namespace {
 using namespace owner_tests;
 using Stream = init::UnitStream;
-using Record = Stream::Record;
 using namespace Simulation::MessageStream;
 
 template<class T = Id>
@@ -44,17 +44,37 @@ void put(std::ostream& out, const auto&... values) {
     (Write(out, values), ...);
 }
 
+struct Spies {
+    SpyOperations::Types types;
+    std::map<const Unit*, SpyUnit> owners{};
+    std::map<const Unit*, GameCore::Unit::Espionage> components{};
+
+    void Bind(Stream& stream, Fixture& fixture) {
+        stream.espionage = [this, &fixture](const Unit& u) -> GameCore::Unit::Espionage& {
+            auto& unit = *fixture.grants.players.at(u.owner).FindByID(u.id);
+            auto& owner = owners.try_emplace(&unit, SpyUnit{fixture.xp(unit)}).first->second;
+            return components.try_emplace(&unit, owner, types).first->second;
+        };
+    }
+
+    void Discard(Unit& u) {
+        components.erase(&u);
+        owners.erase(&u);
+    }
+};
+
 struct World : Fixture {
     init::UnitStreamTypes types{
         .abilities = {0x81000001, 0x81000002}, .terrain = {4001, 4002},
         .features = {5001}, .person_classes = {6001, 6002}, .promotion_classes = {7001, 7002},
         .promotions = {8001, 8002, 8003}, .individuals = {9001}, .religions = {10001},
         .buildings = {11001}, .heroes = {12001}, .citizen_names = {"first", "second"},
-        .yields = {13001, 13002}, .districts = {14001, 14002}, .improvements = {15001}};
+        .yields = {13001, 13002}, .districts = {14001, 14002}, .improvements = {15001},
+        .technologies = {16001, 16002}};
     UnitOperations::Definitions definitions{{{ops::move_to_hash}, {ops::skip_hash}}};
     UnitOperations::Registry registry{definitions};
     Stream codec{grants, registry, types};
-    std::vector<Record> writes, reads;
+    Spies spies{{definitions, {}}};
 
     World() {
         grants.operation_definitions = &definitions;
@@ -67,15 +87,7 @@ struct World : Fixture {
         codec.experience = [&](const Unit& u) -> const GameCore::Unit::Experience& {
             return experience.at(grants.players.at(u.owner).FindByID(u.id));
         };
-        codec.write_record = [&](Record record, auto& out, const auto&, const auto&) {
-            writes.push_back(record);
-            Write(out, Id(record) + 100);
-        };
-        codec.read_record = [&](Record record, auto& in, auto& u, auto&) {
-            reads.push_back(record);
-            check(next(in) == Id(record) + 100, "nested record order");
-            if (record == Record::properties) u.properties[0xa281ca07].Set(-5);
-        };
+        spies.Bind(codec, *this);
         check(GameCore::Unit::Operations::MoveTo::Register(registry), "move registration");
         check(registry.Register(std::make_unique<GameCore::Unit::Operations::BaseHandler>(ops::skip_hash)), "skip registration");
     }
@@ -87,6 +99,135 @@ struct World : Fixture {
         return unit;
     }
 };
+
+void combat_stream() {
+    World f;
+    auto& u = f.create();
+    auto& m = f.moving(u);
+    auto& h = u.health;
+    std::stringstream data;
+    put(data, 28, -1, 2, true, false, true, 3, 4, 5, true, 6, true, false, true,
+        f.grants.types[warrior].hash, 7, true, -8, 9, 10, true, 11, 12, 13, 14, 15, 16,
+        17, 18, false, 19, 20, 21, 22, 23, 24, true, 25, 26, 27, 28, -29);
+    check(data.str().size() == 135, "combat record extent");
+    f.codec.ReadCombat(data, u, m);
+    check(data.peek() == EOF && h.versus_barbarian == -1 && h.friendly_territory == 2 &&
+          h.bypass_walls && !h.enable_wall_attack && h.cannot_attack && h.flanking_percent == 3 &&
+          h.support_percent == 4 && h.attack_per_luxury == 5 && h.GetAdvancedPillaging() &&
+          h.plunder_percent == 6 && m.bypass_combat && !h.no_reduction_for_damage &&
+          h.raid.CanCaptureCombatUnits() && h.captured_combat_unit_type == warrior &&
+          h.GetBonusAttacks() == 7 && h.raid.CanConductRaid() && h.raid.GetRaidBonus() == -8 &&
+          h.reduction_percent == 9 && h.post_combat_heal == 10 && h.force_retreat,
+          "combat gates, capture definition, attacks and raid modifiers");
+    check(h.higher_visibility == 11 && h.each_visibility == 12 && h.per_adjacent_levy == 13 &&
+          h.per_ally == 14 && h.fuel_reduction == 15 && h.per_unused_move == 16 &&
+          h.raid.advanced == 17 && h.attack_district == 18 && !h.ignore_district_penalty &&
+          h.blast_resistance == 19 && h.fallout_resistance == 20 && h.water_resistance == 21 &&
+          h.per_holy_city == 22 && h.per_military_policy == 23 && h.per_neighbor == 24 &&
+          m.fight_while_embarked && h.can_fight_embarked && h.anti_air_modifier == 25 &&
+          h.GetCombat() == 26 && h.ranged_modifier == 27 && h.bombard_modifier == 28 &&
+          h.GetDirectLoyaltyDamage() == -29, "combat strengths, resistance and loyalty");
+    std::ostringstream saved;
+    f.codec.WriteCombat(saved, u, m);
+    check(saved.str() == data.str(), "all combat fields in native order");
+    std::swap(f.grants.types[warrior], f.grants.types[apostle]);
+    std::istringstream short_body(data.str().substr(0, 134));
+    h.direct_loyalty_damage = 99;
+    bool rejected = false;
+    try { f.codec.ReadCombat(short_body, u, m); } catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && h.captured_combat_unit_type == apostle && h.direct_loyalty_damage == 99,
+          "capture hash remaps before short combat tail");
+    f.unchanged_rng();
+}
+
+void espionage_stream() {
+    World f;
+    auto& u = f.create();
+    auto& spy = f.codec.espionage(u);
+    spy.AddEspionageBonus(0, true, 5);
+    spy.AddEspionageBonus(1, false, -6);
+    spy.AddEspionageTimeReduction(1, -7);
+    spy.SetOperation(1);
+    spy.SetOperationEndTurn(42);
+    spy.SetOperationEndDestination({9, 11});
+    spy.ChangeEstablishInCityTimeReduction(2);
+    spy.ChangeEscapeBoost(3);
+    spy.ChangeBoostAllSpies(4);
+    spy.ChangeNerfAllEnemySpies(-5);
+    spy.visibility_reduction = 6;
+    spy.SetCounterSpyEntireCity(true);
+    spy.ChangeCounterSpyAdjacentLevelBoost(7);
+    spy.SetEscapeRoute(1);
+    spy.SetIsEscaping(true);
+    spy.SetStolenBoost(0);
+    spy.ChangeSiphonedGold(133);
+    spy.SetStolenGreatWork(37);
+    std::stringstream data, expected;
+    f.codec.WriteEspionage(data, spy);
+    put(expected, 7, 2u, 7, ops::move_to_hash, true, 5, 7, ops::skip_hash, false, -6,
+        1u, 7, ops::skip_hash, -7, ops::skip_hash, 42, 9, 11, 2, 3, 4, -5, 6, true, 7,
+        14002u, true, 16001u, 133, 37);
+    check(data.str() == expected.str() && data.str().size() == 108, "spy vector versions and definition hashes");
+    std::swap(f.types.districts[0], f.types.districts[1]);
+    std::swap(f.types.technologies[0], f.types.technologies[1]);
+    spy.Reset();
+    spy.AddEspionageTimeReduction(0, 90);
+    spy.SetOperation(0);
+    f.codec.ReadEspionage(data, spy);
+    // XP2's time-reduction lookup returns the first nonmatching row.
+    check(data.peek() == EOF && spy.bonuses.size() == 2 && spy.GetEspionageBonus(0, true) == 5 &&
+          spy.GetEspionageBonus(1, false) == -6 && spy.reductions.size() == 1 &&
+          spy.GetEspionageTimeReduction(0) == -7 && spy.m_pUnit.get() == &u &&
+          int(spy.m_eOperation) == 1 && u.operations.espionage_operation == 1 &&
+          spy.GetEscapeRoute() == 0 && spy.GetStolenBoost() == 1 && spy.GetStolenGreatWork() == 37,
+          "replace spy vectors and rebind mission, technology and district indices");
+    check(spy.GetOperationEndTurn() == 42 && spy.GetOperationEndDestination() == PlotCoord{9, 11} &&
+          spy.GetEstablishInCityTimeReduction() == 2 && spy.GetEscapeBoost() == 3 &&
+          spy.GetBoostAllSpies() == 4 && spy.GetNerfAllEnemySpies() == -5 &&
+          spy.visibility_reduction == 6 && spy.IsCounterspyEntireCity() &&
+          spy.GetCounterSpyAdjacentLevelBoost() == 7 && spy.IsEscapingSpy() &&
+          spy.GetSiphonedGold() == 133, "loaded mission, counterspy effects and loot");
+    std::ostringstream saved;
+    f.codec.WriteEspionage(saved, spy);
+    check(saved.str() == expected.str(), "spy reserialization after definition reorder");
+    for (const auto cut : {8, 32, 107}) {
+        std::istringstream input(data.str().substr(0, cut));
+        bool rejected = false;
+        try { f.codec.ReadEspionage(input, spy); } catch (const std::runtime_error&) { rejected = true; }
+        check(rejected && spy.m_pUnit.get() == &u, "truncated spy record leaves parent bound");
+    }
+    std::stringstream unknown;
+    put(unknown, 7, 0x12345678u, false, 9, 7, 0x87654321u, 7);
+    GameCore::Unit::EspionageBonus bonus{};
+    GameCore::Unit::EspionageTimeReduction reduction{};
+    Stream::ReadEspionageBonus(unknown, f.definitions, bonus);
+    Stream::ReadTimeReduction(unknown, f.definitions, reduction);
+    check(int(bonus.m_eOperationType) == -1 && bonus.m_iAmount == 9 &&
+          int(reduction.m_eOperationType) == -1 && reduction.m_iReductionPercent == 7,
+          "absent operation definitions consume both rows");
+    f.unchanged_rng();
+}
+
+void attribute_stream() {
+    World f;
+    auto& u = f.create();
+    u.attributes[12].Set(-2);
+    u.attribute_arrays[12].SetValue(2, 2, std::string("A\0\0\0", 4), 0x01000000);
+    std::stringstream data, expected;
+    Stream::WriteAttributes(data, u);
+    put(expected, 1u, 12u, -2, 1u, 12u, 0x21000002u, 2u, 65u);
+    check(data.str() == expected.str(), "unit attributes preserve bare keys and array widths");
+    u.attributes[77].Set(5);
+    u.attribute_arrays.clear();
+    Stream::ReadAttributes(data, u);
+    check(data.peek() == EOF && u.attributes.size() == 1 && u.attributes.at(12).AsInt() == -2 &&
+          u.attribute_arrays.at(12).bytes == std::string("A\0\0\0", 4), "independent attribute tables");
+    std::istringstream short_body(data.str().substr(0, data.str().size() - 1));
+    bool rejected = false;
+    try { Stream::ReadAttributes(short_body, u); } catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && u.attributes.at(12).AsInt() == -2, "short unit attribute array after scalar load");
+    f.unchanged_rng();
+}
 
 void rock_band() {
     World f;
@@ -374,6 +515,19 @@ void live_stream() {
     a.disabled_operations->SetOperationDisabled(0, true);
     GameCore::AI::Planning::Instance planner;
     b.SetAiPlanner(&planner);
+    m.movement_plot = -5;
+    a.health.ChangeCombatStrengthModifier(8);
+    a.health.ChangeBonusAttacks(3);
+    a.health.raid.ChangeRaidBonus(12);
+    a.health.raid.ChangeAdvancedCoastalRaid(2);
+    m.fight_while_embarked = true;
+    auto& mission = source.codec.espionage(a);
+    mission.AddEspionageBonus(0, false, 8);
+    mission.SetOperation(1);
+    mission.SetStolenBoost(1);
+    mission.ChangeSiphonedGold(58);
+    a.attributes[4].Set(-7);
+    a.attribute_arrays[4].SetValue(std::uint64_t(0x8123456789abcdefULL));
     a.EditRockBand().ChangeModifiedYieldPerTourismBomb(1, -33);
     a.EditRockBand().ChangeModifiedTourismBombValueImprovement(0, 17);
     a.EditRockBand().AddConcertPlot(52);
@@ -390,13 +544,17 @@ void live_stream() {
     };
     std::stringstream data;
     source.codec.Write(data, a, m);
-    const std::vector order{Record::combat, Record::espionage,
-                            Record::attributes, Record::properties};
-    check(source.writes == order && data.str().size() > 400, "writer boundaries");
     const auto original = data.str();
     put(data, 0x12345678);
     target.codec.Read(data, b, n);
-    check(next(data) == 0x12345678 && reset && registered && target.reads == order, "load order and alignment");
+    check(next(data) == 0x12345678 && reset && registered, "load order and alignment");
+    auto& loaded = target.codec.espionage(b);
+    check(b.health.GetCombatStrengthModifier() == 8 && n.GetMaxNumAttacks() == 4 &&
+          b.health.raid.GetRaidBonus() == 12 &&
+          b.health.raid.GetAdvancedCoastalRaid() && n.fight_while_embarked && b.health.can_fight_embarked &&
+          loaded.GetEspionageBonus(0, false) == 8 && b.operations.espionage_operation == 1 &&
+          loaded.GetStolenBoost() == 1 && loaded.GetSiphonedGold() == 58 && b.attributes.at(4).AsInt() == -7 &&
+          b.attribute_arrays.at(4).bits == 0x8123456789abcdefULL, "live combat, spy, and attribute state");
     check(!b.GetRockBand().GetModifiedRockbandLevelNationaPark() &&
           b.GetRockBand().GetModifiedYieldPerTourismBomb(1) == -33 &&
           b.GetRockBand().GetModifiedTourismBombValueImprovement(0) == 17 &&
@@ -455,6 +613,15 @@ void live_stream() {
           u.unresolved_formation == group.id, "legacy boolean and absent formation");
 
     target.grants.component = {};
+    auto valid_binding = target.codec.espionage;
+    target.codec.espionage = [&](const Unit&) -> GameCore::Unit::Espionage& { return mission; };
+    std::istringstream mismatched(original);
+    bool wrong_parent = false;
+    registered = false;
+    try { target.codec.Read(mismatched, b, n); } catch (const std::invalid_argument&) { wrong_parent = true; }
+    check(wrong_parent && !registered && mission.GetSiphonedGold() == 58,
+          "reject mismatched spy before reading it");
+    target.codec.espionage = valid_binding;
     for (auto offset : {4, 40}) {
         auto changed = original;
         changed[offset] ^= 1;
@@ -498,7 +665,7 @@ void old_units() {
         if (version == 19) put(data, true, true);
         Stream::WriteHealth(data, u, m);
         if (version == 19) Stream::WriteReligiousHealth(data, u);
-        put(data, 100);
+        f.codec.WriteCombat(data, u, m);
         Stream::WriteMovement(data, m);
         Stream::WriteSight(data, u);
         Stream::WriteRange(data, u);
@@ -516,9 +683,10 @@ void old_units() {
         Stream::WriteTrade(data, u.trade);
         if (version == 19) {
             f.codec.WriteArchaeology(data, u);
-            put(data, 101);
+            f.codec.WriteEspionage(data, f.codec.espionage(u));
         }
-        put(data, 102, 1, 0u, 103);
+        Stream::WriteAttributes(data, u);
+        put(data, 1, 0u, 0u);
         f.codec.Read(data, u, m);
         check(data.peek() == EOF && m.remaining_q8 == 257 && u.build_charges == 3 &&
               !m.invalid_terrain[0] && !m.invalid_terrain[1] &&
@@ -526,7 +694,7 @@ void old_units() {
         if (version == 1) {
             check(u.levied && u.zoc && m.attacks_remaining == 1 && m.hidden_visibility &&
                   u.veteran.abilities == std::vector<Id>{1, 0} &&
-                  f.reads == std::vector{Record::combat, Record::attributes, Record::properties},
+                  f.spies.components.empty(),
                   "implicit levy, default ZOC, boolean abilities and absent components");
         } else {
             check(!u.levied && !u.zoc && m.attacks_remaining == 4 && !m.hidden_visibility &&
@@ -602,10 +770,13 @@ void construct_unit() {
     u.archive_id = 77;
     u.operations.location = center;
     u.properties[88].Set(10);
+    u.attributes[88].Set(12);
+    u.attribute_arrays[88].SetValue(std::uint64_t{13});
     u.processed_turn = true;
     init::ConstructUnitBase(u, m);
     check(!u.archive_id && u.id == init::none && !u.owner && !u.type && !u.direction && !u.ai_type &&
           u.GetLocation() == init::invalid && !u.processed_turn && u.properties.empty() &&
+          u.attributes.empty() && u.attribute_arrays.empty() &&
           !m.owner && !m.original_owner && !u.trade.definition, "base archive and zero enum wrappers");
 
     m.domain = 3;
@@ -893,6 +1064,7 @@ void reload_units() {
         check(owner.FindByID(entry.id) == &entry && owner.movement.units.contains(entry.id),
               "release while old unit and movement slot remain bound");
         discarded.push_back(entry.id);
+        target.spies.Discard(entry);
         target.experience.erase(&entry);
         target.flags.erase(&entry);
     };
@@ -1066,6 +1238,7 @@ void player_units() {
     missing.list.discard = [&](auto& u) {
         check(u.id == a.id && u.type == -1 && missing.owner.GetBuildUnit(0) == -1 &&
               missing.owner.FindByID(u.id) == &u, "invalid definitions pruned after training");
+        missing.spies.Discard(u);
         missing.experience.erase(&u);
         missing.flags.erase(&u);
         discarded = true;
@@ -1132,16 +1305,15 @@ void captured(bool roster) {
         Hash hash;
         Id domain;
         Hash formation;
-        Id moves, charges;
+        Id moves, charges, higher_visibility;
         Hash queued, movement_property;
-        std::array<std::pair<Id, Id>, 3> external{};
     };
     const auto count = roster ? next<Hash>(in) : 1u;
     const auto serial = roster ? next<Hash>(in) : 0u;
     std::map<Hash, Expected, init::SlotOrder> units;
     for (Hash i = 0; i < count; ++i) {
         Expected entry{next<Hash>(in), next(in), next<Hash>(in), next(in), next<Hash>(in),
-                       next(in), next(in), next<Hash>(in), next<Hash>(in)};
+                       next(in), next(in), next(in), next<Hash>(in), next<Hash>(in)};
         units.emplace(entry.id, entry);
     }
     auto rows = [&]() {
@@ -1194,28 +1366,13 @@ void captured(bool roster) {
         }
         grants.types[e.index].domain = e.domain;
         if (e.formation != init::none) player.movement.formations.CreateAt(e.formation)->id = e.formation;
-        for (auto& [start, length] : e.external) {
-            start = next(in);
-            length = next(in);
-        }
     }
     Stream codec{grants, registry, types};
     codec.experience = [&](const Unit& u) -> const GameCore::Unit::Experience& { return f.xp(*player.FindByID(u.id)); };
     std::istringstream body(std::string(std::istreambuf_iterator<char>{in}, {}));
     std::ostringstream result;
-    codec.read_record = [&](Record record, auto& data, auto& u, auto&) {
-        if (record == Record::properties) return Stream::ReadScalarProperties(data, u);
-        const auto [start, count] = units.at(u.id).external.at(std::size_t(record));
-        check(data.tellg() == start, "external reader offset");
-        data.ignore(count);
-    };
-    Id excluded = 0;
-    codec.write_record = [&](Record record, auto&, const auto& u, const auto& m) {
-        if (record == Record::properties) return Stream::WriteScalarProperties(result, u, m);
-        const auto [start, count] = units.at(u.id).external.at(std::size_t(record));
-        check(result.tellp() == start - excluded, "external writer offset");
-        excluded += count;
-    };
+    Spies spies{{definitions, {}}};
+    spies.Bind(codec, f);
     if (roster) {
         PlayerUnitProduction production;
         std::vector<TrainingDefinition> definitions(grants.types.size());
@@ -1244,6 +1401,10 @@ void captured(bool roster) {
               m.formation.value_or(init::none) == e.formation && m.remaining_q8 == e.moves &&
               u.build_charges == e.charges && u.operations.queue.size() == e.queued * (roster ? 2u : 1u),
               "archived unit fields and appended orders after roster reload");
+        const auto& spy = codec.espionage(u);
+        check(u.GetCombatModifiers().GetHigherDiploVizCombatModifier() == e.higher_visibility &&
+              spy.bonuses.empty() && spy.reductions.empty() && u.operations.espionage_operation == -1 &&
+              u.attributes.empty() && u.attribute_arrays.empty(), "archived combat, espionage and attributes");
         check(m.movement_plot == (e.movement_property ? std::optional<Id>{-1} : std::nullopt),
               "archived movement property");
     }
@@ -1258,6 +1419,9 @@ int main(int argc, char** argv) {
         else if (argc == 2 && std::string_view(argv[1]) == "--captured-player") captured(true);
         else {
             check_modifiers();
+            combat_stream();
+            espionage_stream();
+            attribute_stream();
             rock_band();
             progression();
             ownership();

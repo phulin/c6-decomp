@@ -2,18 +2,28 @@ rva	implementation	test	status	limits
 0x2c11e30	Simulation::Initialization::UnitStream::WriteArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
 0x2c11ea0	Simulation::Initialization::UnitStream::ReadArchaeology	tests/Serialization/UnitStream.cpp ownership	implemented	Supply building hashes and the home-city subscription on read.
 0x2c12d00	Simulation::Initialization::UnitStream::InitializePostLoad	tests/Serialization/UnitStream.cpp ownership	implemented	Calls the interface definition resolver before domain initialization.
+0x2c15aa0	Simulation::Initialization::UnitStream::WriteEspionageBonus	tests/Serialization/UnitStream.cpp espionage_stream	implemented	Version 7, operation hash, offensive byte, signed amount.
+0x2c15af0	Simulation::Initialization::UnitStream::ReadEspionageBonus	tests/Serialization/UnitStream.cpp espionage_stream	implemented	Consumes version, resolves operation with live definitions.
+0x2c15b40	Simulation::Initialization::UnitStream::WriteTimeReduction	tests/Serialization/UnitStream.cpp espionage_stream	implemented	Version 7, operation hash and signed reduction.
+0x2c15b80	Simulation::Initialization::UnitStream::ReadTimeReduction	tests/Serialization/UnitStream.cpp espionage_stream	implemented	Consumes version, resolves operation with live definitions.
+0x2c15bc0	Simulation::Initialization::UnitStream::WriteEspionage	tests/Serialization/UnitStream.cpp espionage_stream, live_stream, captured	implemented	Version 7. Bound spy, district and technology definitions. Stolen Great Work is an index.
+0x2c15cc0	Simulation::Initialization::UnitStream::ReadEspionage	tests/Serialization/UnitStream.cpp espionage_stream, live_stream, captured	implemented	Replaces ordered rows, preserves parent and publishes the operation index to the live queue.
 0x2c17db0	Simulation::Initialization::UnitStream::WriteExperience	tests/Serialization/UnitStream.cpp progression	implemented	Supply promotion hashes and the citizen name table. Retains unrecognized veteran strings.
 0x2c17e70	Simulation::Initialization::UnitStream::ReadExperience	tests/Serialization/UnitStream.cpp progression	implemented	Supply promotion hashes and the citizen name table. Retains unrecognized veteran strings.
 0x2c194b0	Simulation::Initialization::UnitStream::WritePerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes. Native fields follow the version tag. Reading preserves ParentPtr without reporting.
 0x2c19500	Simulation::Initialization::UnitStream::ReadPerson	tests/Serialization/UnitStream.cpp progression	implemented	Supply individual and class hashes. Native fields follow the version tag. Reading preserves ParentPtr without reporting.
 0x2c1bb20	Simulation::Initialization::UnitStream::WriteHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
 0x2c1bb60	Simulation::Initialization::UnitStream::ReadHero	tests/Serialization/UnitStream.cpp ownership	implemented	Supply hero class hashes.
-0x2c22d00	Simulation::Initialization::UnitStream::Write	tests/Serialization/UnitStream.cpp live_stream, captured	implemented	Four nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Native iteration order after promotion table edits remains unknown.
-0x2c231f0	Simulation::Initialization::UnitStream::Read	tests/Serialization/UnitStream.cpp live_stream, old_units, captured	implemented	Four nested calls use bindings, including an available scalar property adapter. See docs/unit_stream.md. Requires matching allocated roster IDs. Archive registration supplied and dirty wrappers omitted.
+0x2c20dc0	Simulation::Initialization::UnitStream::ReadAttributes	tests/Serialization/UnitStream.cpp attribute_stream, live_stream, captured	implemented	Unit FAutoVariable load delegates to the shared host VariantMap subset.
+0x2c20e30	Simulation::Initialization::UnitStream::WriteAttributes	tests/Serialization/UnitStream.cpp attribute_stream, live_stream, captured	implemented	Unit FAutoVariable save delegates to the shared host VariantMap subset.
+0x2c22d00	Simulation::Initialization::UnitStream::Write	tests/Serialization/UnitStream.cpp live_stream, captured	implemented	Uses live combat, espionage and unit attributes. Property key names supplied by host if registered. Native iteration order after promotion table edits remains unknown.
+0x2c231f0	Simulation::Initialization::UnitStream::Read	tests/Serialization/UnitStream.cpp live_stream, old_units, captured	implemented	Uses live combat, espionage and unit attributes. Property key names supplied by host if registered. Requires matching allocated roster IDs. Archive registration supplied and dirty wrappers omitted.
 0x2c241d0	Simulation::Initialization::UnitStream::WriteHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c24230	Simulation::Initialization::UnitStream::ReadHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c242a0	Simulation::Initialization::UnitStream::WriteReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c24300	Simulation::Initialization::UnitStream::ReadReligiousHealth	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
+0x2c24370	Simulation::Initialization::UnitStream::WriteCombat	tests/Serialization/UnitStream.cpp combat_stream, live_stream, captured	implemented	Version 28. Health, raid and movement fields. Captured unit type uses definition hash.
+0x2c24590	Simulation::Initialization::UnitStream::ReadCombat	tests/Serialization/UnitStream.cpp combat_stream, live_stream, captured	implemented	XP2 version gates in field order. Synchronizes embarked combat permission.
 0x2c24bd0	Simulation::Initialization::UnitStream::WriteMovement	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c24c80	Simulation::Initialization::UnitStream::ReadMovement	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-
 0x2c24e30	Simulation::Initialization::UnitStream::WriteSight	tests/Serialization/UnitStream.cpp check_modifiers	implemented	-

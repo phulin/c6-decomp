@@ -4481,12 +4481,14 @@ rva	operation	archetype
 0x243b3d0		FAutoVariable.edit
 0x28b0ce0		FAutoVariable.load
 0x2b491d0		FAutoVariable.load
+0x2c20dc0		FAutoVariable.load
 0x2b491e0		FAutoVariable.loadDelta
 0x28acce0		FAutoVariable.reset
 0x28b09d0		FAutoVariable.reset
 0x28b14e0		FAutoVariable.reset
 0x2b49a00		FAutoVariable.reset
 0x2b49240		FAutoVariable.save
+0x2c20e30		FAutoVariable.save
 0x2b49250		FAutoVariable.saveDelta
 0x241b8a0		FactoryRepository.FactoryRepository
 0x24399c0		FactoryRepository.Find

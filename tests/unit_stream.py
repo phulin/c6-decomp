@@ -1,4 +1,4 @@
-"""Compare supported fields of attributed Linux XP2 unit streams without an engine."""
+"""Compare complete Linux XP2 unit streams without an engine."""
 import json
 import os
 from pathlib import Path
@@ -17,7 +17,7 @@ ACTIONS = (
 )
 
 
-def comparison(row, body, roster=None, offset=0):
+def comparison(row, body, roster=None):
     # Recover collection order from dense hash arrays. The metadata identifies
     # the runtime unit type and domain independently of this record.
     def word(offset):
@@ -26,7 +26,7 @@ def comparison(row, body, roster=None, offset=0):
     assert len(body) == row["bytes"] and word(0) == 28
     assert word(4) == row["id"] and word(40) == row["owner"] and word(49) == row["formation_id"]
     assert word(176) == 28 and word(311) == 8
-    skipped = [(176, 311)]
+    assert word(233) in (0, 3)  # Higher diplomatic visibility combat modifier.
     cursor = 365 + word(361) * 8
 
     def array(width):
@@ -63,10 +63,8 @@ def comparison(row, body, roster=None, offset=0):
     assert word(cursor) == 2 and word(cursor + 40) == 4
     cursor += 40 + 22
     assert word(cursor) == 7 and word(cursor + 4) == word(cursor + 8) == 0
-    skipped.append((cursor, cursor + 70))
     cursor += 70
     assert word(cursor) == word(cursor + 4) == 0
-    skipped.append((cursor, cursor + 8))
     cursor += 8
     assert word(cursor) == 1
     queued = word(cursor + 4)
@@ -85,21 +83,15 @@ def comparison(row, body, roster=None, offset=0):
     assert cursor + (30 if word(cursor) else 4) == len(body)
 
     meta = [row["owner"], row["id"], row["native_definition_index"], word(8),
-            row["native_domain"], row["formation_id"], word(77), word(89), queued, bool(word(cursor)),
+            row["native_domain"], row["formation_id"], word(77), word(89), word(233), queued, bool(word(cursor)),
             *abilities, *terrain, *features, *classes, *promotions, *yields, *districts, *improvements, *operations]
     if roster is not None:
-        roster["units"].extend(meta[1:10])
+        roster["units"].extend(meta[1:11])
         if "tables" in roster:
-            assert roster["tables"] == meta[10:]
+            assert roster["tables"] == meta[11:]
         else:
-            roster["tables"] = meta[10:]
-        roster["skipped"].extend((offset + a, offset + b) for a, b in skipped)
-    expected = bytearray(body)
-    for start, stop in skipped:
-        meta.extend([start, stop - start])
-    for start, stop in reversed(skipped):
-        del expected[start:stop]
-    return struct.pack(f"<{len(meta)}I", *meta) + body, expected, queued
+            roster["tables"] = meta[11:]
+    return struct.pack(f"<{len(meta)}I", *meta) + body, queued
 
 
 def player_comparison(directory, row, units):
@@ -110,7 +102,7 @@ def player_comparison(directory, row, units):
     assert data.count(key) == 1
     body = data[data.index(key):]
     cursor = 16
-    roster = {"units": [], "skipped": []}
+    roster = {"units": []}
 
     def word():
         nonlocal cursor
@@ -129,7 +121,7 @@ def player_comparison(directory, row, units):
     for unit in units:
         child = (directory / unit["file"]).read_bytes()
         assert word() == unit["slot"] and child == body[cursor:cursor + len(child)]
-        comparison(unit, child, roster, cursor)
+        comparison(unit, child, roster)
         cursor += len(child)
     serial, free = word(), word()
     cursor += 8 + 4 * free
@@ -161,17 +153,12 @@ def player_comparison(directory, row, units):
     meta = [row["owner"], len(units), serial, *roster["units"], *tables]
     for values in (hashes, classes, civics, techs, resources):
         meta.extend([len(values), *values])
-    expected = bytearray(body[:end])
-    for start, stop in roster["skipped"]:
-        meta.extend([start, stop - start])
-    for start, stop in reversed(roster["skipped"]):
-        del expected[start:stop]
-    return struct.pack(f"<{len(meta)}I", *meta) + body[:end], expected, end
+    return struct.pack(f"<{len(meta)}I", *meta) + body[:end], body[:end]
 
 
 def compare(executable):
-    total = supported = queues = count = 0
-    players = roster_bytes = roster_compared = 0
+    total = queues = count = 0
+    players = roster_bytes = 0
     for action in ACTIONS:
         directory = ROOT / "artifacts" / action
         for phase in ("before", "after"):
@@ -180,29 +167,27 @@ def compare(executable):
             for row in records:
                 if row["kind"] == "player":
                     units = [u for u in records if u["kind"] == "unit" and u["owner"] == row["owner"]]
-                    payload, expected, size = player_comparison(directory, row, units)
+                    payload, expected = player_comparison(directory, row, units)
                     result = subprocess.check_output([executable, "--captured-player"], input=payload)
                     if result != expected:
                         raise ValueError(f"{directory / row['file']} unit roster differs")
                     players += 1
-                    roster_bytes += size
-                    roster_compared += len(expected)
+                    roster_bytes += len(expected)
                 if row["kind"] != "unit":
                     continue
                 path = directory / row["file"]
                 body = path.read_bytes()
-                payload, expected, queued = comparison(row, body)
+                payload, queued = comparison(row, body)
                 result = subprocess.check_output([executable, "--captured"], input=payload)
-                if result != expected:
-                    offset = next((i for i, pair in enumerate(zip(result, expected))
-                                       if pair[0] != pair[1]), min(len(result), len(expected)))
+                if result != body:
+                    offset = next((i for i, pair in enumerate(zip(result, body))
+                                       if pair[0] != pair[1]), min(len(result), len(body)))
                     raise ValueError(f"{path} differs at compared byte {offset}")
                 total += len(body)
-                supported += len(expected)
                 queues += queued
                 count += 1
-    print(f"{players} player unit records, {roster_compared} of {roster_bytes} bytes compared")
-    print(f"{count} units, {queues} queued nodes, {supported} of {total} bytes compared")
+    print(f"{players} player unit records, {roster_bytes} bytes compared")
+    print(f"{count} units, {queues} queued nodes, {total} bytes compared")
 
 
 if __name__ == "__main__":
