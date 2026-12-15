@@ -7177,6 +7177,23 @@ void observe(Fixture& f, GameCore::AI::Targets& targets) {
         player.GetSignals().turn_deactivate.Emit(-1);
         check(observed.NumKnownCities() == 1 && live.GetOperationStartPoints() == std::vector{center},
               "deactivation observes the revealed district without duplicating it");
+        auto& captures = player.GetSignals().unit_event;
+        check(!captures.Empty() && player.GetUnits() && player.GetCities() && city.m_pCityBuildAI,
+              "NPC capture listener has the live unit roster and city evaluations");
+        const auto captured = GameCore::AI::GlobalAi::Get().indices.AI_EVENT_UNIT_CAPTURED;
+        GameCore::AI::GameModifierAnalysis analysis;
+        captures.Emit(captured, nullptr);
+        captures.Emit(captured, &analysis);
+        analysis.UnitList = {0x10009, 0x10008};
+        captures.Emit(captured, &analysis);
+        auto& entries = f.roster.grants.units;
+        entries.try_emplace(0x10009, 0, 1, 0x10009);
+        captures.Emit(GameCore::AI::AiEvent{2}, &analysis);
+        captures.Emit(captured, &analysis);
+        check(analysis.UnitList.front() == 0x10009 &&
+              !observed.GetWarKnowledge(GameCore::PlayerTypes{1}).CurrentWarScore().raw,
+              "capture valuation leaves the transient trigger and war score unchanged");
+        entries.erase(0x10009);
         using Simulation::RangedOperations::Slot;
         Simulation::Test::DistrictEffects effects;
         Simulation::RangedOperations::Site enemy{1}, ours{0};
@@ -7610,6 +7627,9 @@ void threats() {
     weight("PSEUDOYIELD_CITY_BASE", 5);
     weight("PSEUDOYIELD_WONDER", 0.5f);
     weight("PSEUDOYIELD_CITY_ORIGINAL_CAPITAL", 9);
+    GameCore::AI::GlobalAi global;
+    treeGame.game.global_ai = &global;
+    global.indices.AI_EVENT_UNIT_CAPTURED = GameCore::AI::AiEvent{7};
     observe(f, targets);
     auto known = targets.GetKnowledgeBase().GetKnownCity(0);
     known.m_isOriginalCapital = false;
@@ -7647,8 +7667,6 @@ void threats() {
     const auto base = GameCore::PseudoYieldTypes(1);
     auto& victory = strategic.victoryStrategy();
     auto& economy = player.GetEconomicAI();
-    GameCore::AI::GlobalAi global;
-    treeGame.game.global_ai = &global;
     f.turns.players[0].valid = true;
     global.GetReligiousManager().OnPlayerIntroduced(GameCore::PlayerTypes{0});
     auto& religion = player.GetReligiousAI();

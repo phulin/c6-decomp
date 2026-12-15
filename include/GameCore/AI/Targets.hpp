@@ -39,7 +39,6 @@ public:
     int GetReleaseTurn() const;
     const_iterator begin() const;
     const_iterator end() const;
-    // XP2 declaration 0x213ce60
     static const char * TargetName(const GameCore::AI::AiTargetType & type);
     // DWARF: const Types::Vector<GameCore::PlotCoord, Types::LinearAlloc::Default<1, 0> > & GetOperationStartPoints() const;
     const std::vector<Simulation::PlotCoord> & GetOperationStartPoints() const;
@@ -69,7 +68,6 @@ public:
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
 private:
     void CityDestroyed(GameCore::City::Instance * city);
-    // XP2 declaration 0x21ab060
     void UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModifierAnalysis * trigger);
     void UnitKilled(const GameCore::Combat::Results & results);
     void UnitCreated(GameCore::Unit::Instance * unit, GameCore::IDType cityId);

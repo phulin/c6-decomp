@@ -1553,7 +1553,7 @@ void OpeningKnowledge() {
     owned.ids.clear();
     player.districts = nullptr;
     targets.Uninitialize();
-    check(events.combat_occurred.Empty() && events.city_destroyed.Empty() && events.player_destroyed.Empty() && events.players_met.Empty() &&
+    check(signals.unit_event.Empty() && events.combat_occurred.Empty() && events.city_destroyed.Empty() && events.player_destroyed.Empty() && events.players_met.Empty() &&
           events.player_introduced.Empty() && signals.unit_created_in_city.Empty() &&
           signals.unit_damaged_by.Empty() && world.gameplay.GetSeed() == seed && !world.gameplay.GetCallCount());
     player.external_targets = nullptr;
@@ -1678,5 +1678,14 @@ int main() {
     Knowledge(world, player, targets);
     OpeningKnowledge();
     CityOrder(world, player);
+    auto& names = const_cast<GameCore::Definition::TargetTypeCollection&>(
+        definitions.context.m_pkDefinitions->GetTargetTypeDefinitions());
+    auto row = std::make_unique<GameCore::Definition::TargetType>();
+    row->SetTargetType("TARGET_BARBARIAN_CAMP");
+    const auto type = GameCore::AI::AiTargetType(names.GetCount());
+    row->SetCollectionIndex(names.GetCount());
+    const auto* name = row->GetTargetType();
+    names.push_back(std::move(row));
+    check(GameCore::AI::Targets::TargetName(type) == name);
     player.external_targets = nullptr;
 }
