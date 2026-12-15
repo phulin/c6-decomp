@@ -378,7 +378,6 @@ std::istream& ReadNodes(std::istream& in, GameCore::Game::Techs& game) {
     return in;
 }
 
-// Linux XP2 RVA 0x2a2c1b0
 std::ostream& WriteTechs(std::ostream& out, const GameCore::Game::Techs& game) {
     Write(out, current_version);
     WriteNodes(out, game);
@@ -386,7 +385,6 @@ std::ostream& WriteTechs(std::ostream& out, const GameCore::Game::Techs& game) {
     return out;
 }
 
-// Linux XP2 RVA 0x2a2c200
 std::istream& ReadTechs(std::istream& in, GameCore::Game::Techs& game) {
     Int version;
     Read(in, version);

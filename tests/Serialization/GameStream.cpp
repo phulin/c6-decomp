@@ -3,6 +3,11 @@
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Definition/CivilizationLevel.hpp"
+#include "Serialization/GameEconomyResearchStream.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definition/GreatWorkCollectionBuilder.hpp"
+#include "GameCore/Definition/ResearchCatalog.hpp"
+#include "ResearchFixture.hpp"
 #include "Serialization/PlayerGovernorStream.hpp"
 #include "Serialization/PlayerHeroesStream.hpp"
 #include "Serialization/StringStream.hpp"
@@ -194,6 +199,7 @@ struct RepositoryTest {
     EraCollection& eras;
     ReligionCollection& religions;
     BeliefCollection& beliefs;
+    GreatWorkCollection& works;
     HeroClassCollection& heroes;
     SecretSocietyCollection& societies;
     YieldCollection& yields;
@@ -213,6 +219,7 @@ struct RepositoryTest {
           options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
           religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions),
+          works(repo.m_GreatWorkDefinitions),
           heroes(repo.m_HeroClassDefinitions), societies(repo.m_SecretSocietyDefinitions),
           yields(repo.m_YieldDefinitions), pseudo_yields(repo.m_PseudoYieldDefinitions),
           projects(repo.m_ProjectDefinitions), improvements(repo.m_ImprovementDefinitions),
@@ -1900,6 +1907,66 @@ void archived_linked_records(std::istream& in, Fixture& f, bool full_catalog) {
     std::cout << "Matched 3220 pairing, " << (full_catalog ? 508653 : 44640) << " Gossip and 6418 name bytes.\n";
 }
 
+// Calls 201393, 201446 and 201736 of the checkpoint-203 owner trace.
+void archived_economy_graphs(const char* catalog) {
+    namespace def = GameCore::Definition;
+    Fixture f;
+    auto repo = stream_definitions(f);
+    Research::LoadResearchCatalog(catalog, f.techs, f.culture);
+    Rules::Catalog db{catalog};
+    Rules::Query works_query(db, def::GreatWorkCollectionBuilder::GetBuilderSql());
+    while (works_query.Next()) {
+        std::unique_ptr<def::GreatWork> row{def::GreatWorkCollectionBuilder::BuildDefinition(&works_query)};
+        row->SetCollectionIndex(repo.works.GetCount());
+        repo.works.push_back(std::move(row));
+    }
+    Rules::Query resources(db, "SELECT ResourceType, ResourceClassType FROM Resources ORDER BY rowid");
+    f.defs.resources.clear();
+    while (resources.Next()) {
+        const auto type = resources.Text(0), category = resources.Text(1);
+        f.defs.resources.push_back({MakeHash(type.c_str()), MakeHash(category.c_str()), category});
+    }
+    Relics::Rules rules;
+    Relics::Culture works{f.gameplay, rules};
+    f.culture.works = &works;
+    f.techs.BindGameplay(f.gameplay);
+    GameCore::Game::Economic::Manager economy;
+    economy.world = &f.builder;
+    economy.Reset();
+    const auto before = rng(f.gameplay);
+    const std::string raw{std::istreambuf_iterator<char>(std::cin), {}};
+    check(raw.size() == 31341, "unexpected archived economy and research chain");
+    for (int pass = 0; pass != 2; ++pass) {
+        std::istringstream bytes(raw);
+        Serialization::IStream in{bytes, f.defs, {}};
+        in >> economy;
+        check(bytes.tellg() == 14212 && economy.GetNumControlledResources(63, 51) == 0 &&
+              economy.GetResourceMonopolyPlayer(51) == -1 && economy.industries.empty() &&
+              economy.corporations.empty(), "captured inactive economy and summary arrays");
+        in >> f.culture;
+        check(bytes.tellg() == 29358 && works.works.size() == 228 && works.works.front().type == 0 &&
+              works.works.front().player == 8 && works.works.front().turn == 68 &&
+              works.works.front().name == "LOC_GREAT_PERSON_INDIVIDUAL_BHASA_NAME" &&
+              works.works.back().player == 24 && works.works.back().turn == 590,
+              "captured Great Work types, owners, turns and names");
+        in >> f.techs;
+        f.techs.InitializePostLoad();
+        f.culture.InitializePostLoad();
+        check(bytes.peek() == EOF && f.culture.nodes.size() == 61 && f.techs.nodes.size() == 75 &&
+              f.culture.GetActiveCivics().size() == 61 && f.techs.GetActiveTechs().size() == 75 &&
+              f.culture.GetCivicCost(0, true) == 20 && f.techs.GetTechCost(0, true) == 25 &&
+              works.FindOrAddGreatWork(0) == 0 && rng(f.gameplay) == before,
+              "captured graph costs and work lookup survive reload without gameplay draws");
+        std::ostringstream encoded;
+        Serialization::OStream out{encoded, f.defs, {}};
+        out << economy << f.culture << f.techs;
+        check(encoded.str() == raw, "captured manager chain re-encodes byte for byte");
+        economy.industries.emplace_back(1, 1);
+        works.works.emplace_back(0, 7, "stale", 3);
+        f.techs.iteration.clear();
+    }
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -1907,11 +1974,16 @@ void world_reload() {
     Diplomacy::MessageRegistry messages;
     Diplomacy::SessionSetup setup{sessions, messages, f};
     Emergency::Events emergency_events;
-    ResearchComponents graphs{f.culture, f.techs, 9, 25};
+    Relics::Rules work_rules;
     GameCore::XP2::Context::Instance parent;
     GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
     owner.resolve_game = [&](std::string_view name) -> GameCore::Game::CreateComponentFunc {
-        if (name == "ObjectPairing" || name == "GossipManager") return {};
+        if (name == "ObjectPairing" || name == "GossipManager" || name == "Culture" || name == "Techs") return {};
+        if (name == "GameEconomic") return [&] {
+            auto manager = GameCore::Game::Economic::Manager::CreateComponent();
+            manager->world = &f.builder;
+            return manager.release();
+        };
         if (name == "UnitManager") return [&] { return GameCore::Unit::Manager::CreateComponent(f.cities).release(); };
         return world_component(name);
     };
@@ -1919,7 +1991,9 @@ void world_reload() {
     auto& game = state.game;
     f.Attach(state);
     game.map = &f.map;
-    game.graphs = &graphs;
+    Relics::Culture works{state.gameplay, work_rules};
+    state.great_works = &works;
+    f.defs.resources = {{0x92345678u, 0, "A"}, {0x82345678u, 0, "B"}};
     state.quest_envoys = &envoys;
     game.diplomacy_setup = &setup;
     state.emergency_events = &emergency_events;
@@ -1927,6 +2001,8 @@ void world_reload() {
     f.BindCityServices(owner);
     owner.resolve_map = Test::MapFactory;
     owner.CreateComponents();
+    auto& graphs = *game.graphs;
+    auto& economy = *GameCore::Game::Economic::Manager::Edit(owner);
     auto& trade = *GameCore::Trade::Manager::Edit(owner);
     auto& quests = *GameCore::Quests::Manager::Edit(owner);
     auto& eras = *GameCore::Game::Eras::Edit(owner);
@@ -1962,7 +2038,25 @@ void world_reload() {
     f.config.eras = {{401, 0}};
     f.config.start_eras = {{401, -4000}};
     people.individuals = {{0, 0}, {0, 0}, {0, 0}, {0, 0}};
+    add_definition(definitions.works, &GameCore::Definition::GreatWork::m_GreatWorkTypeHash, 0x9abcdef0u);
     game.InitializeGame();
+    graphs.techs.definitions = {{11}, {15}};
+    graphs.culture.definitions = {{12}, {16}};
+    graphs.techs.definitions[0].hash = 701;
+    graphs.techs.definitions[1].hash = 702;
+    graphs.culture.definitions[0].hash = 801;
+    graphs.culture.definitions[1].hash = 802;
+    Test::SetResearchNodes(graphs.techs, {{0}, {1, true, 35 * 256, {0}}});
+    Test::SetResearchNodes(graphs.culture, {{0}, {1, true, 25 * 256, {0}}});
+    graphs.techs.iteration = {GameCore::TechTypes{0}, GameCore::TechTypes{1}};
+    graphs.culture.iteration = {GameCore::CivicTypes{0}, GameCore::CivicTypes{1}};
+    works.works.emplace_back(0, 2, "Original", 8);
+    economy.industries.emplace_back(2, 0, true);
+    auto& company = economy.corporations.emplace_back();
+    company.player = 1;
+    company.resource = 1;
+    company.location = {2, 3};
+    company.name = "Original Co";
     heroes.claimants[0] = 2;
     heroes.valid[0] = false;
     const auto host_random = rng(f.gameplay);
@@ -2026,8 +2120,11 @@ void world_reload() {
     eras.ChangePlayerEraScorePerTechBoost(0, 5);
     // Supply scalar bodies at the component record boundaries.
     GameStream stream{game, f, state.pause, f.deals};
-    stream.run = [](S step) { check(step != S::heroes, "registered heroes handle post-load"); };
+    stream.run = [](S step) {
+        check(step != S::heroes && step != S::culture && step != S::techs, "live managers handle post-load");
+    };
     stream.write = [&](R record, std::ostream& out) {
+        check(record != R::economy && record != R::culture && record != R::techs, "registered economy and graphs");
         check(record != R::pairings && record != R::gossip && record != R::names, "linked records use game owners");
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager writers");
@@ -2038,6 +2135,7 @@ void world_reload() {
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream& in) {
+        check(record != R::economy && record != R::culture && record != R::techs, "registered economy and graphs");
         check(record != R::pairings && record != R::gossip && record != R::names, "linked records use game owners");
         check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager readers");
@@ -2048,7 +2146,7 @@ void world_reload() {
             emergencies.add(1, type).members = {0};
         }
         if (record == R::congress) MessageStream::Read(in, session.last_special);
-        if (record == R::culture)
+        if (record == R::properties)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
         if (record == R::trade) {
@@ -2066,11 +2164,27 @@ void world_reload() {
     std::stringstream bytes;
     bytes << stream;
     bytes.put('!');
+    std::swap(f.defs.resources[0], f.defs.resources[1]);
+    definitions.works.clear();
+    for (Hash key : {0x87654321u, 0x9abcdef0u})
+        add_definition(definitions.works, &GameCore::Definition::GreatWork::m_GreatWorkTypeHash, key);
+    works.works.clear();
+    economy.corporations.clear();
     pairs.AddChild(host, stale);
     names.MarkCityNamedAsUsed("stale");
     std::weak_ptr<SavedGossip::Occurrence> old_item = gossip.items.front();
     bytes >> stream;
     check(old_item.expired(), "reset releases saved Gossip occurrences");
+    check(economy.industries.size() == 1 && economy.industries.front().deactivated &&
+          economy.HasIndustryOf(2, 1) && economy.GetCorporationName(1, 0) == "Original Co" &&
+          economy.corporations.front().location == PlotCoord{2, 3} && works.works.size() == 1 &&
+          works.FindOrAddGreatWork(1) == 0 && works.works.front().name == "Original" &&
+          graphs.techs.GetTechCost(1) == 35 && graphs.culture.GetCivicCost(1) == 25 &&
+          graphs.techs.nodes.back().GetPrereqs().size() == 1 && graphs.culture.nodes.back().GetPrereqs().size() == 1,
+          "loaded economy, Great Works and graph queries use remapped types and saved costs");
+    economy.SetCorporationName(1, 0, "Renamed");
+    check(economy.GetCorporationName(1, 0) == "Renamed" && works.FindOrAddGreatWork(0) == 1 &&
+          rng(state.gameplay) == before, "continued use of restored managers without gameplay draws");
     check(GameCore::Game::HeroesManager::Edit(owner) == &heroes && heroes.GetHeroClaimPlayer(0) == 2 &&
           f.grants.hero_manager == &heroes && heroes.handles.size() == 18 && heroes.valid.at(0) &&
           GameCore::Game::GreatPeople::Get(owner) == &people && people.gameplay == &game.gameplay &&
@@ -4401,6 +4515,12 @@ void graph_rng() {
     target.culture.definitions[0].random_costs = {25, 35};
     ResearchComponents graphs{target.culture, target.techs, 0, 1};
     target.game.graphs = &graphs;
+    ResearchComponents empty{source.culture, source.techs, 0, 1};
+    source.game.graphs = &empty;
+    source.culture.ClearCivics();
+    source.techs.ClearTechs();
+    target.techs.definitions[0].hash = 101;
+    target.culture.definitions[0].hash = 201;
 
     std::stringstream bytes;
     bytes << source.stream;
@@ -4413,7 +4533,17 @@ void graph_rng() {
           "missing graphs draw from restored RNG, tech before culture, retaining runtime lock");
     bytes.seekg(0);
     bytes >> target.stream;
-    check(target.gameplay.seed == 2 && !target.gameplay.calls && !target.gameplay.resets &&
+    check(target.gameplay.seed == 1495354192u && target.gameplay.calls == 2,
+          "a repeated empty save replaces previously generated graphs");
+    target.gameplay.Initialize(2);
+    target.gameplay.Lock();
+    std::stringstream populated;
+    populated << target.stream;
+    target.techs.ClearTechs();
+    target.culture.ClearCivics();
+    populated >> target.stream;
+    check(target.techs.GetTechCost(0) == 35 && target.culture.GetCivicCost(0) == 25 &&
+          target.gameplay.seed == 2 && !target.gameplay.calls && !target.gameplay.resets &&
           target.gameplay.locks == 1 && !target.map_rng.calls, "populated graphs have no draw");
 }
 
@@ -4513,6 +4643,10 @@ int main(int argc, char** argv) try {
     }
     if (argc == 2 && std::string_view(argv[1]) == "--map-prefix") {
         map_prefix();
+        return 0;
+    }
+    if (argc == 3 && std::string_view(argv[1]) == "--economy-graphs") {
+        archived_economy_graphs(argv[2]);
         return 0;
     }
     if (argc == 3 || argc == 5) {

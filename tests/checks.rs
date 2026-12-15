@@ -500,6 +500,15 @@ fn captured_npc_stream() {
 }
 
 #[test]
+#[ignore = "Requires archived Linux XP2 game streams, traces and gameplay catalog"]
+fn captured_game_economy_graphs() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/game_economy_graphs.py")
+        .arg(build().join("check_game_stream")));
+}
+
+#[test]
 #[ignore = "Requires archived Linux XP2 knowledge streams and traces"]
 fn captured_knowledge_stream() {
     run(Command::new("python3")

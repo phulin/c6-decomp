@@ -1,3 +1,5 @@
+#include "Serialization/GameEconomyResearchStream.hpp"
+#include "GameCore/Unit/Operations/MakeTradeRoute.hpp"
 #include "Simulation/Economic.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "Serialization/EconomicStream.hpp"
@@ -166,7 +168,6 @@ std::istream& Archive::ReadCorporations(std::istream& in, std::vector<GameCore::
     return read_rows(in, rows, [&](auto& row) { ReadCorporation(in, row); });
 }
 
-// Linux XP2 RVA 0x26463a0
 std::ostream& Archive::WriteManager(std::ostream& out, const GameCore::Game::Economic::Manager& manager) const {
     Write(out, version);
     WriteCounts(out, manager.controlled_);
@@ -175,7 +176,6 @@ std::ostream& Archive::WriteManager(std::ostream& out, const GameCore::Game::Eco
     return WriteCorporations(out, manager.corporations);
 }
 
-// Linux XP2 RVA 0x2646400
 std::istream& Archive::ReadManager(std::istream& in, GameCore::Game::Economic::Manager& manager) const {
     Int stored;
     Read(in, stored);
@@ -186,3 +186,21 @@ std::istream& Archive::ReadManager(std::istream& in, GameCore::Game::Economic::M
 }
 
 } // namespace Simulation::Monopolies
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x26463a0
+OStream& operator<<(OStream& out, const GameCore::Game::Economic::Manager& manager) {
+    const Simulation::TradeOperations::Resources resources{out.definitions};
+    Simulation::Monopolies::Archive{resources}.WriteManager(out.bytes, manager);
+    return out;
+}
+
+// Linux XP2 RVA 0x2646400
+IStream& operator>>(IStream& in, GameCore::Game::Economic::Manager& manager) {
+    const Simulation::TradeOperations::Resources resources{in.definitions};
+    Simulation::Monopolies::Archive{resources}.ReadManager(in.bytes, manager);
+    return in;
+}
+
+} // namespace Serialization

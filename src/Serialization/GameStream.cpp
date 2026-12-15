@@ -1,3 +1,5 @@
+#include "Serialization/GameEconomyResearchStream.hpp"
+#include "GameCore/Game/Economic/Manager.hpp"
 #include "Serialization/ClimateStream.hpp"
 #include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -264,6 +266,33 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
                 return;
             }
         }
+        if (record == economy) {
+            auto* live = game.components ? GameCore::Game::Economic::Manager::Get(*game.components) : nullptr;
+            if (live && !live->world) throw std::logic_error("missing economic world");
+            if (live) {
+                Serialization::OStream bytes{out, live->world->yields.defs, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == culture) {
+            auto* live = game.components ? GameCore::Game::Culture::Get(*game.components) : nullptr;
+            if (!live && game.graphs) live = &game.graphs->culture;
+            if (live) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
+        if (record == techs) {
+            auto* live = game.components ? GameCore::Game::Techs::Get(*game.components) : nullptr;
+            if (!live && game.graphs) live = &game.graphs->techs;
+            if (live) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
         if (record == barbarians && game.components) {
             if (const auto* manager = GameCore::Barbarian::Manager::Get(*game.components)) {
                 Serialization::OStream bytes{out, {}, {}};
@@ -435,15 +464,14 @@ void post_load(GameStream& stream) {
     restore_plots(stream);
     if (stream.monitor) YieldMonitor::EditInstance(*stream.monitor).Initialize();
     else stream.run(RestoreStep::yield_monitor);
-    if (game.graphs) {
-        game.graphs->techs.InitializePostLoad();
-        game.graphs->culture.InitializePostLoad();
-    } else {
-        auto* tech = game.components ? GameCore::Game::Techs::Edit(*game.components) : nullptr;
-        if (tech) tech->InitializePostLoad();
-        else stream.run(RestoreStep::techs);
-        stream.run(RestoreStep::culture);
-    }
+    auto* tech = game.components ? GameCore::Game::Techs::Edit(*game.components) : nullptr;
+    if (!tech && game.graphs) tech = &game.graphs->techs;
+    if (tech) tech->InitializePostLoad();
+    else stream.run(RestoreStep::techs);
+    auto* culture = game.components ? GameCore::Game::Culture::Edit(*game.components) : nullptr;
+    if (!culture && game.graphs) culture = &game.graphs->culture;
+    if (culture) culture->InitializePostLoad();
+    else stream.run(RestoreStep::culture);
     auto* heroes = game.components ? GameCore::Game::HeroesManager::Edit(*game.components) : nullptr;
     if (heroes) heroes->InitializePostLoad();
     else stream.run(RestoreStep::heroes);
@@ -531,6 +559,33 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         }
         if (record == heroes && game.components) {
             if (auto* live = GameCore::Game::HeroesManager::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == economy) {
+            auto* live = game.components ? GameCore::Game::Economic::Manager::Edit(*game.components) : nullptr;
+            if (live && !live->world) throw std::logic_error("missing economic world");
+            if (live) {
+                Serialization::IStream bytes{in, live->world->yields.defs, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == culture) {
+            auto* live = game.components ? GameCore::Game::Culture::Edit(*game.components) : nullptr;
+            if (!live && game.graphs) live = &game.graphs->culture;
+            if (live) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
+        if (record == techs) {
+            auto* live = game.components ? GameCore::Game::Techs::Edit(*game.components) : nullptr;
+            if (!live && game.graphs) live = &game.graphs->techs;
+            if (live) {
                 Serialization::IStream bytes{in, {}, {}};
                 bytes >> *live;
                 return;

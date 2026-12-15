@@ -1,3 +1,11 @@
+#include "Serialization/GameEconomyResearchStream.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GreatWork.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "Serialization/StringStream.hpp"
 #include "Serialization/CultureStream.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
 #include "Serialization/ResearchStream.hpp"
@@ -235,18 +243,14 @@ std::istream& ReadCivicNode(std::istream& in, const GameCore::Game::Culture& gam
     return in;
 }
 
-// Linux XP2 RVA 0x2976ee0
 std::ostream& WriteGreatWork(std::ostream& out, Hashes hashes, const GameCore::Game::GreatWork& work) {
     Write(out, culture_version);
     WriteId(out, hashes, work.type);
-    Write(out, work.player);
+    Initialization::WritePlayerID(out, work.player);
     Write(out, work.turn);
-    Write(out, static_cast<Hash>(work.name.size()));
-    if (!out.write(work.name.data(), work.name.size())) throw std::runtime_error("Great Work name write failed");
-    return out;
+    return MessageStream::WriteString(out, work.name);
 }
 
-// Linux XP2 RVA 0x2976f40
 std::istream& ReadGreatWork(std::istream& in, Hashes hashes, GameCore::Game::GreatWork& work) {
     Int version;
     Read(in, version);
@@ -259,34 +263,23 @@ std::istream& ReadGreatWork(std::istream& in, Hashes hashes, GameCore::Game::Gre
         Int discarded;
         ReadId(in, hashes, discarded);
     }
-    Read(in, work.player);
+    Initialization::ReadPlayerID(in, work.player);
     Read(in, work.turn);
-    // The short string reader leaves the destination alone at length zero.
-    if (auto length = ReadCount(in)) {
-        std::string name;
-        for (; length; --length) {
-            char byte;
-            Read(in, byte);
-            name.push_back(byte);
-        }
-        work.name = std::move(name);
-    }
-    return in;
+    return MessageStream::ReadString(in, work.name);
 }
 
-// Linux XP2 RVA 0x2977030
-std::ostream& WriteCulture(std::ostream& out, const GameCore::Game::Culture& game, Hashes hashes) {
+namespace {
+std::ostream& WriteCultureBody(std::ostream& out, const GameCore::Game::Culture& game, auto emit) {
     Write(out, culture_version);
     WriteList(out, game.nodes, [&](const auto& node) { WriteCivicNode(out, game, node); });
     WriteCivicList(out, game, game.GetActiveCivics());
     if (game.works)
-        WriteList(out, game.works->works, [&](const auto& work) { WriteGreatWork(out, hashes, work); });
+        WriteList(out, game.works->works, emit);
     else Write(out, 0u);
     return out;
 }
 
-// Linux XP2 RVA 0x2977090
-std::istream& ReadCulture(std::istream& in, GameCore::Game::Culture& game, Hashes hashes) {
+std::istream& ReadCultureBody(std::istream& in, GameCore::Game::Culture& game, auto extract) {
     Int version;
     Read(in, version);
     game.ClearCivics();
@@ -295,10 +288,20 @@ std::istream& ReadCulture(std::istream& in, GameCore::Game::Culture& game, Hashe
         ReadCivicList(in, game, game.iteration);
     }
     if (game.works)
-        ReadList(in, game.works->works, [&](auto& work) { ReadGreatWork(in, hashes, work); });
+        ReadList(in, game.works->works, extract);
     else if (ReadCount(in)) throw std::invalid_argument("missing Great Work storage");
     game.ValidateCivics();
     return in;
+}
+
+} // namespace
+
+std::ostream& WriteCulture(std::ostream& out, const GameCore::Game::Culture& game, Hashes hashes) {
+    return WriteCultureBody(out, game, [&](const auto& work) { WriteGreatWork(out, hashes, work); });
+}
+
+std::istream& ReadCulture(std::istream& in, GameCore::Game::Culture& game, Hashes hashes) {
+    return ReadCultureBody(in, game, [&](auto& work) { ReadGreatWork(in, hashes, work); });
 }
 
 // Linux XP2 RVA 0x2a8a7e0
@@ -744,3 +747,61 @@ std::istream& ReadPlayerCulture(std::istream& in, const CultureCatalog& defs,
 }
 
 } // namespace Simulation::Research::Stream
+
+namespace Serialization {
+namespace {
+const auto& work_definitions() {
+    if (!GameCore::Context::Globals::GetContext() || !GameCore::Context::Globals::GetDefinitions())
+        throw std::logic_error("missing Great Work definitions");
+    return GameCore::Definitions::GetGreatWorkDefinitions();
+}
+} // namespace
+
+// Linux XP2 RVA 0x2976ee0
+OStream& operator<<(OStream& out, const GameCore::Game::GreatWork& work) {
+    Simulation::MessageStream::Write(out.bytes, Simulation::Research::Stream::culture_version);
+    WriteIndexToHash(out.bytes, work.type, work_definitions());
+    Simulation::Initialization::WritePlayerID(out.bytes, work.player);
+    Simulation::MessageStream::Write(out.bytes, work.turn);
+    Simulation::MessageStream::WriteString(out.bytes, work.name);
+    return out;
+}
+
+// Linux XP2 RVA 0x2976f40
+IStream& operator>>(IStream& in, GameCore::Game::GreatWork& work) {
+    int version;
+    Simulation::MessageStream::Read(in.bytes, version);
+    if (version != Simulation::Research::Stream::culture_version)
+        throw std::runtime_error("unsupported Great Work version");
+    work.type = ReadHashToIndexVersioned(in.bytes, work_definitions(), version, 3, -1);
+    Simulation::Initialization::ReadPlayerID(in.bytes, work.player);
+    Simulation::MessageStream::Read(in.bytes, work.turn);
+    Simulation::MessageStream::ReadString(in.bytes, work.name);
+    return in;
+}
+
+// Linux XP2 RVA 0x2977030
+OStream& operator<<(OStream& out, const GameCore::Game::Culture& game) {
+    Simulation::Research::Stream::WriteCultureBody(out.bytes, game, [&](const auto& work) { out << work; });
+    return out;
+}
+
+// Linux XP2 RVA 0x2977090
+IStream& operator>>(IStream& in, GameCore::Game::Culture& game) {
+    Simulation::Research::Stream::ReadCultureBody(in.bytes, game, [&](auto& work) { in >> work; });
+    return in;
+}
+
+// Linux XP2 RVA 0x2a2c1b0
+OStream& operator<<(OStream& out, const GameCore::Game::Techs& game) {
+    Simulation::Research::Stream::WriteTechs(out.bytes, game);
+    return out;
+}
+
+// Linux XP2 RVA 0x2a2c200
+IStream& operator>>(IStream& in, GameCore::Game::Techs& game) {
+    Simulation::Research::Stream::ReadTechs(in.bytes, game);
+    return in;
+}
+
+} // namespace Serialization
