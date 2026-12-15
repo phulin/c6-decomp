@@ -1,3 +1,4 @@
+#include "Serialization/CityBuildStream.hpp"
 #include "Simulation/CityAIStream.hpp"
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/StringStream.hpp"
@@ -1347,6 +1348,30 @@ FAutoArchive& CityBuild::GetAutoArchive() { return m_syncArchive; }
 
 namespace Serialization {
 
+// Linux XP2 RVA 0x1fcf510
+OStream& operator<<(OStream& stream, const GameCore::AI::CityManager& manager) {
+    manager.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fcf580
+IStream& operator>>(IStream& stream, GameCore::AI::CityManager& manager) {
+    manager.Read(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd2f90
+OStream& operator<<(OStream& stream, const GameCore::AI::CityBuild& build) {
+    build.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x1fd3340
+IStream& operator>>(IStream& stream, GameCore::AI::CityBuild& build) {
+    build.Read(stream);
+    return stream;
+}
+
 // Linux XP2 RVA 0x2018250
 OStream& operator<<(OStream& out, const GameCore::AI::Control::Handle& handle) {
     CityAI::put(out.bytes, 1);
@@ -1399,14 +1424,19 @@ IStream& operator>>(IStream& in, GameCore::AI::CityPlotEvaluation& plot) {
     using namespace GameCore::Definitions;
     auto& row = plot.m_evaluation;
     CityAI::version(in.bytes, 1);
-    CityAI::get(in.bytes, plot.m_index, plot.m_plot, plot.m_evaluateWonders, plot.m_cityId);
+    // XP2 constructors skip +0x6c and +0x51. The stream copies a byte
+    // even when a plot has never been evaluated. Keep bool values valid.
+    unsigned char wonders, district;
+    CityAI::get(in.bytes, plot.m_index, plot.m_plot, wonders, plot.m_cityId);
+    plot.m_evaluateWonders = wonders != 0;
     row.Resource = GameCore::ResourceTypes{ReadHashToIndex(in.bytes, GetResourceDefinitions())};
     row.Feature = GameCore::FeatureTypes{ReadHashToIndex(in.bytes, GetFeatureDefinitions())};
     CityAI::get(in.bytes, row.Location);
     ReadArrayVersioned(in.bytes, row.Neighbors, 6, 1, 1, short{-1});
-    CityAI::get(in.bytes, row.HasImprovement, row.HasDistrict, row.HasPillagedImprovement,
+    CityAI::get(in.bytes, row.HasImprovement, district, row.HasPillagedImprovement,
                 row.FeatureRemovable, row.CanBuildImprovement, row.CanBuildDistrict, row.CanPlaceBuilding,
                 row.CanPurchase, row.NeighborCanHaveDistrict, row.Revealed, row.Owned, row.Worked);
+    row.HasDistrict = district != 0;
     return in;
 }
 
@@ -3305,7 +3335,7 @@ void CityManager::Write(Serialization::OStream& stream) const {
         const auto id = build.GetComponentID().GetID();
         if (m_cityAis.Find(id) != &build) throw std::logic_error("city AI ID differs from slot");
         put(out, m_cityAis.Slot(id));
-        build.Write(stream);
+        stream << build;
     }
     const auto free = m_cityAis.FreeIndices();
     put(out, m_cityAis.Generation(), unsigned(free.size()), m_cityAis.FirstFree(),
@@ -3351,7 +3381,7 @@ void CityManager::Read(Serialization::IStream& stream) {
             used[slot] = true;
             auto* build = m_cityAis.AddAt(slot);
             build->attach(*this, slot);
-            build->Read(stream);
+            stream >> *build;
         }
         m_cityAis.Generation() = Simulation::RecycledStream::generation(in);
         m_cityAis.RestoreFreeIndices(Simulation::RecycledStream::links(in, used, count, m_cityAis.size()));

@@ -1,3 +1,8 @@
+#include "Serialization/CityBuildStream.hpp"
+#include "GameCore/Definition/PseudoYield.hpp"
+#include "GameCore/Definition/Project.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/CivilizationLevel.hpp"
 #include "Serialization/PlayerGovernorStream.hpp"
 #include "Serialization/PlayerHeroesStream.hpp"
 #include "Serialization/StringStream.hpp"
@@ -192,6 +197,12 @@ struct RepositoryTest {
     HeroClassCollection& heroes;
     SecretSocietyCollection& societies;
     YieldCollection& yields;
+    PseudoYieldCollection& pseudo_yields;
+    ProjectCollection& projects;
+    ImprovementCollection& improvements;
+    ResourceCollection& resources;
+    FeatureCollection& features;
+    CivilizationLevelCollection& levels;
 
     explicit RepositoryTest(Repository& repo)
         : visibility(repo.m_DiplomaticVisibilitySourceDefinitions),
@@ -203,7 +214,10 @@ struct RepositoryTest {
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
           religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions),
           heroes(repo.m_HeroClassDefinitions), societies(repo.m_SecretSocietyDefinitions),
-          yields(repo.m_YieldDefinitions) {}
+          yields(repo.m_YieldDefinitions), pseudo_yields(repo.m_PseudoYieldDefinitions),
+          projects(repo.m_ProjectDefinitions), improvements(repo.m_ImprovementDefinitions),
+          resources(repo.m_ResourceDefinitions), features(repo.m_FeatureDefinitions),
+          levels(repo.m_CivilizationLevelDefinitions) {}
 };
 } // namespace GameCore::Definition
 
@@ -2700,6 +2714,20 @@ void player_prefix() {
     check(roster.size() == 43 && roster.front() == 0, "expected traced player order");
     def::RepositoryTest repo{*f.session.m_pkDefinitions};
     for (auto hash : districts) add_definition(repo.districts, &def::District::m_DistrictTypeHash, hash);
+    const auto pseudo_yields = keys(), levels = keys(), wonders = keys();
+    for (auto hash : yields) add_definition(repo.yields, &def::Yield::m_YieldTypeHash, hash);
+    for (auto hash : pseudo_yields) add_definition(repo.pseudo_yields, &def::PseudoYield::m_PseudoYieldTypeHash, hash);
+    for (auto hash : projects) add_definition(repo.projects, &def::Project::hash, hash);
+    for (auto hash : improvements) add_definition(repo.improvements, &def::Improvement::m_ImprovementTypeHash, hash);
+    for (auto hash : features) add_definition(repo.features, &def::Feature::hash, hash);
+    for (auto hash : resources) add_definition(repo.resources, &def::Resource::hash, hash);
+    for (auto hash : levels) {
+        auto row = std::make_unique<def::CivilizationLevel>();
+        row->SetCollectionIndex(repo.levels.GetCount());
+        row->m_CivilizationLevelTypeHash = hash;
+        row->SetIsCanBuildWonders(wonders.at(row->GetCollectionIndex()));
+        repo.levels.push_back(std::move(row));
+    }
     Hash inventory_count;
     MessageStream::Read(std::cin, inventory_count);
     for (Hash i = 0; i < inventory_count; ++i) {
@@ -2984,7 +3012,7 @@ void player_prefix() {
         records.improvements_stream = &*improved;
         records.governor_stream = &*titles;
         records.heroes_stream = &*hero_stream;
-        records.control_definitions = records.planning_definitions = &f.defs;
+        records.control_definitions = records.planning_definitions = records.city_ai_definitions = &f.defs;
     };
     struct Shutdown {
         MapHost& host;
@@ -2993,21 +3021,43 @@ void player_prefix() {
             host.services->starting.hero_manager = nullptr;
         }
     } shutdown{f};
-    struct AfterPlanning {};
+    struct AfterCityManager {};
     auto stop = [](PlayerPart part, auto&, const auto&) -> bool {
-        check(part == PlayerPart::city_manager, "unexpected player component boundary");
-        throw AfterPlanning{};
+        check(part == PlayerPart::culture_ai, "unexpected player component boundary");
+        throw AfterCityManager{};
     };
     slots.manager.read = stop;
     slots.manager.write = stop;
-    const std::string bytes(std::istreambuf_iterator<char>(std::cin), {});
+    auto check_pool = [](GameCore::Player::Instance& player) {
+        auto* pool = player.GetCityManager();
+        check(pool && pool == player.owned_city_ai.get() && pool == player.roster->city_manager &&
+              pool->m_pkPlayer == &player && pool->IsInitialized() && pool->m_cityAis.size() == player.GetCities()->Size(),
+              "player and roster share the restored city AI pool");
+        for (auto& record : player.EditCities()->cities.Native()) {
+            auto* build = pool->Find(record.city_build_ai_id);
+            check(build && record.HasCityBuildAI() && &record.GetCityBuildAI() == build &&
+                  build->GetCity() == &record && build->GetComponentID().GetID() == record.city_build_ai_id &&
+                  build->yields == &*record.yields && build->evaluation.IsUpdated(), "city and AI identities");
+            const auto& center = build->evaluators.front().GetEvaluation();
+            check(center.Location == record.GetLocation() && center.Reservation == build->reservations().data() &&
+                  center.UnitPresentValue == build->unitValues().data() &&
+                  center.ProjectPresentValue == build->projectValues().data() &&
+                  center.BuildingAdjacencyBonuses == build->buildingValues().data(), "live city AI score rows");
+        }
+        return pool;
+    };
+    // The fixture frames the Context prefix for replay. The native reader
+    // must independently reach the CultureAi boundary before the sentinel.
+    std::string context_frame;
+    MessageStream::ReadString(std::cin, context_frame);
+    check(context_frame.size() == 6089422 + 1 && context_frame.back() == '!', "Context fixture boundary");
     const auto gameplay = rng(game.gameplay), generator = rng(f.map_rng);
     for (int pass = 0; pass < 2; ++pass) {
-        std::istringstream input(bytes);
+        std::istringstream input(context_frame);
         try {
             f.session.Read(input);
             throw std::runtime_error("missing player component boundary");
-        } catch (AfterPlanning) {}
+        } catch (AfterCityManager) {}
         check(input.get() == '!' && input.get() == EOF && f.session.IsLoading() &&
               game.PlayerCount() == 1 && game.allocation == std::vector<Id>{0}, "partial restore cursor and allocation");
         auto& player = *game.GetPlayer(0);
@@ -3047,8 +3097,11 @@ void player_prefix() {
               danger.NumCells() == 6996 && danger.GetInfluence(f.map.GetPlotXY(971)) == 554 &&
               danger.religiousCells().empty() && planning.boundTo(player) &&
               &player.EditUnitPlanning() == &planning, "live influence cells and planning manager");
+        auto* pool = check_pool(player);
+        check(pool->m_cityAis.Generation() == 0xe0000 && pool->m_cityAis.FirstFree() == 11,
+              "player zero city pool generation and free list");
         // The traced allocation list supplies the writer's remaining slots.
-        // No body beyond the first player's Planning manager has been read.
+        // No body beyond the first player's CityManager has been read.
         for (auto id : roster) if (id) {
             check(!game.GetPlayer(id), "unexpected restored player");
             check(!game.AllocateInstance(id)->IsInitialized(), "reserve only");
@@ -3056,6 +3109,7 @@ void player_prefix() {
         // InitializePlayer updates the visibility count from the ever-alive
         // list. Supply that list from the independent map visibility rows.
         check(std::ranges::equal(roster, map.players), "visibility roster differs from the player trace");
+        const auto initialized_players = game.lists.ever_alive;
         game.lists.ever_alive.assign(map.players.begin(), map.players.end());
         auto& visibility = f.tiles->EditPlayerVisibility();
         for (auto id : map.players) visibility.InitializePlayer(id);
@@ -3065,20 +3119,97 @@ void player_prefix() {
         try {
             f.session.Write(output);
             throw std::runtime_error("missing player writer boundary");
-        } catch (AfterPlanning) {}
+        } catch (AfterCityManager) {}
         for (auto id : roster) if (id) check(!game.GetPlayer(id)->IsInitialized(), "untouched continuation");
-        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through Planning");
-        if (!pass) std::cout << output.view();
-        else check(output.view() == std::string_view(bytes).substr(0, bytes.size() - 1), "repeat player prefix");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through CityManager");
+        if (!pass) {
+            check(output.view().size() + 1 == context_frame.size(), "Context writer boundary");
+            std::cout << output.view();
+            context_frame = output.str() + '!';
+        } else {
+            check(output.view() == std::string_view(context_frame).substr(0, context_frame.size() - 1),
+                  "canonical player prefix roundtrip");
+        }
+        game.lists.ever_alive = initialized_players;
         player.EditGoodyHut()->player_goodies[0] = 99;
         capture.improvements->improved.clear();
         account.governors->points = 0;
         player.EditHeroes().influence_chance.clear();
         player.encountered_units.clear();
         control.priority = -1;
+        pool->Find(65536)->defaultBuildValue().raw ^= 1;
         danger.bindMap(f.map).at(971) = -1;
         danger.religiousCells().push_back(27);
     }
+
+    // These disjoint records are separate from the Context prefix. The slots
+    // own real city managers but have no complete player or turn state.
+    unsigned builds = 0;
+    Serialization::IStream input{std::cin, f.defs, {}, &world};
+    for (Id id : roster) if (id) {
+        auto& actor = *game.GetPlayer(id);
+        auto& slot = game.config.slots.at(id);
+        slot.level = id < 17 ? major : id == 62 ? free_cities : id == 63 ? barbarian : Religion::minor_level;
+        slot.SetAsAI();
+        DistrictManager districts_owner;
+        districts_owner.definitions = zones;
+        districts_owner.Initialize(actor, {}, features.size());
+        PlayerBuildingProduction buildings_owner;
+        world.city_rules.at(id).buildings = &buildings_owner;
+        CityTransfer::BuildingOverrides replacements{world, id, rows, {.leader = std::span<const Id>{}}};
+        PlayerCitiesStream other{city, replacements, continents, &tourism};
+        GameCore::AI::Control::Manager requests;
+        other.Read(input.bytes);
+        requests.Read(input);
+        input >> *actor.GetCityManager();
+        auto* pool = check_pool(actor);
+        builds += pool->m_cityAis.size();
+        std::stringstream canonical;
+        Serialization::OStream first_write{canonical, f.defs, {}};
+        first_write << *pool;
+        Serialization::IStream replay{canonical, f.defs, {}, &world};
+        replay >> *pool;
+        check(canonical.peek() == EOF && check_pool(actor) == pool, "city pool rebind and boundary");
+        std::ostringstream repeat;
+        Serialization::OStream next_write{repeat, f.defs, {}};
+        next_write << *pool;
+        check(repeat.view() == canonical.view(), "canonical city pool roundtrip");
+        std::cout << repeat.view();
+        if (game.IsMinor(id)) {
+            for (auto& build : pool->m_cityAis) {
+                check(!std::as_const(build.workingContract()).get(), "deferred city contract");
+                build.InitializePostLoad();
+                if (id == 21) {
+                    auto* request = requests.FindContract(55710);
+                    check(request && std::as_const(build.workingContract()).get() == request &&
+                          build.contracts().size() == 1 && std::as_const(build.contracts()[0]).get() == request,
+                          "city-state working and queued requests share an allocation");
+                }
+                if (id == 19 || id == 21) {
+                    // Computed probes with a fixed seed, independent of the
+                    // saved gameplay stream. Only player 19 has a tied score.
+                    GameCore::Random decision;
+                    decision.Initialize(1);
+                    auto at = PlotCoord::Default();
+                    check(build.GetBestDistrict(at, decision) == 10 &&
+                          districts.at(10) == MakeHash("DISTRICT_NEIGHBORHOOD") &&
+                          at == (id == 19 ? PlotCoord{63, 47} : PlotCoord{99, 49}) &&
+                          decision.calls == unsigned(id == 19) && decision.seed == (id == 19 ? 1103527590u : 1u),
+                          "restored city-state district choice and tie draw");
+                }
+            }
+        }
+        requests.Uninitialize();
+        actor.EditCities()->Destroy();
+        actor.city_order.clear();
+        pool->Uninitialize();
+        actor.roster->manager.ai_control = nullptr;
+        actor.districts = nullptr;
+        world.city_rules.at(id).buildings = nullptr;
+        world.states.at(id).clear();
+    }
+    check(builds == 234 && std::cin.peek() == EOF && rng(game.gameplay) == gameplay && rng(f.map_rng) == generator,
+          "other players' city pools, exact cursor and untouched RNG");
 }
 
 void map_prefix() {

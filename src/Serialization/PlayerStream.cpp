@@ -1,3 +1,4 @@
+#include "Serialization/CityBuildStream.hpp"
 #include "GameCore/Player/WMDs.hpp"
 #include "Serialization/BehaviorTreeStream.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -672,7 +673,7 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             if (!manager || manager->m_pkPlayer != &player)
                 throw std::invalid_argument("city AI manager differs from player");
             Serialization::OStream stream{out, *records.city_ai_definitions, {}};
-            manager->Write(stream);
+            stream << *manager;
         }
         else if (part == PlayerPart::diplomatic && records.diplomatic_definitions) {
             if (!player.m_pkDiplomaticAi || player.m_pkDiplomaticAi->GetPlayer() != &player)
@@ -844,7 +845,7 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             if (!manager || manager->m_pkPlayer != &player)
                 throw std::invalid_argument("city AI manager differs from player");
             Serialization::IStream stream{in, *records.city_ai_definitions, {}};
-            manager->Read(stream);
+            stream >> *manager;
         }
         else if (part == PlayerPart::diplomatic && records.diplomatic_definitions) {
             if (!player.m_pkDiplomaticAi || &GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes{player.GetID()}) != &player)

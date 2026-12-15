@@ -19,11 +19,15 @@ def player_prefix(root, game_check, metadata, data):
     trace = gzip.decompress(owners.read_bytes())
     if hashlib.sha256(trace).hexdigest() != fixture["trace_sha256"]:
         raise ValueError("unexpected player trace")
-    players, controls, planners = [], [], []
+    players, controls, planners, cultures, cities = [], [], [], [], []
+    evaluations = {}
     for line in trace.splitlines():
         if (b'"owner":"GameCore::Player::Instance"' not in line and
                 b'"owner":"GameCore::AI::Control::Manager"' not in line and
-                b'"owner":"GameCore::AI::Planning::Manager"' not in line):
+                b'"owner":"GameCore::AI::Planning::Manager"' not in line and
+                b'"owner":"GameCore::AI::CultureAi"' not in line and
+                b'"owner":"GameCore::AI::CityPlotEvaluation"' not in line and
+                b'"owner":"GameCore::Player::Cities"' not in line):
             continue
         row = json.loads(line)
         if row["event"] == "owner" and row["save"] == 1:
@@ -31,6 +35,12 @@ def player_prefix(root, game_check, metadata, data):
                 players.append(row)
             elif row["owner"].endswith("Control::Manager"):
                 controls.append(row)
+            elif row["owner"].endswith("CultureAi"):
+                cultures.append(row)
+            elif row["owner"].endswith("CityPlotEvaluation"):
+                evaluations.setdefault(row["parent"], []).append(row)
+            elif row["owner"].endswith("Cities"):
+                cities.append(row)
             else:
                 planners.append(row)
     if len(players) != 43 or not controls or controls[0]["parent"] != players[0]["call"]:
@@ -47,7 +57,15 @@ def player_prefix(root, game_check, metadata, data):
             struct.unpack_from("<II", data, end) != (2, 6996) or
             struct.unpack_from("<III", data, end + 8 + 6996 * 2) != (0, 1, 0)):
         raise ValueError("unexpected player zero influence and planning boundaries")
-    end = planning["end"]
+    # CityManager is untraced. Its two direct siblings bound the pool.
+    if not len(players) == len(controls) == len(planners) == len(cultures) == len(cities):
+        raise ValueError("missing city manager boundaries")
+    for player, control, plan, culture, city in zip(players, controls, planners, cultures, cities):
+        if any(row["parent"] != player["call"] for row in (control, plan, culture, city)):
+            raise ValueError("mismatched player children")
+    end = cultures[0]["start"]
+    if end != 6089422 or struct.unpack_from("<6I", data, planning["end"]) != (2, 0, 65537, 16, 16, 11):
+        raise ValueError("unexpected first city pool")
     prefix = data[:end]
     if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
         raise ValueError("placement archive differs from owner trace")
@@ -69,20 +87,72 @@ def player_prefix(root, game_check, metadata, data):
                       "DiplomaticActions", "DiplomaticVisibilitySources", "Civilizations", "UnitAbilities",
                       "UnitPromotionClasses", "Technologies", "Civics", "Governments", "Policies",
                       "GovernmentTiers", "UnitPromotions", "UnitOperations", "Governors",
-                      "GovernorPromotions", "HeroClasses"):
+                      "GovernorPromotions", "HeroClasses", "PseudoYields", "CivilizationLevels"):
             rows([zlib.crc32(row[0].encode()) ^ 0xffffffff
                   for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid")])
+        rows([value for value, in db.execute("SELECT CanBuildWonders FROM CivilizationLevels ORDER BY rowid")])
         names = [row[0].encode() for row in db.execute("SELECT * FROM WMDs ORDER BY rowid")]
         payload.extend(struct.pack("<I", len(names)))
         for name in names:
             payload.extend(struct.pack("<I", len(name)) + name)
         domains = {"DOMAIN_SEA": 0, "DOMAIN_AIR": 1, "DOMAIN_LAND": 2}
         rows([domains[d] for d, in db.execute("SELECT Domain FROM Units ORDER BY rowid")])
-    actual = subprocess.check_output([game_check, "--player-prefix"], input=payload + prefix + b"!")
-    if actual != prefix:
-        pos = next((i for i, (a, b) in enumerate(zip(actual, prefix)) if a != b), min(len(actual), end))
-        raise ValueError(f"Context through player zero differs at {pos}, wrote {len(actual)} of {end}")
-    print(f"Matched {end} bytes through player zero Planning with 42 reserved slots and the visibility roster supplied by the fixture")
+    # After the combined prefix, independently pair the other city pools with
+    # their actual city and control records. No child lengths go to the reader.
+    # This length and sentinel frame only the repeatable test input.
+    context_frame = prefix + b"!"
+    payload.extend(struct.pack("<I", len(context_frame)) + context_frame)
+    pools = bytearray()
+    for city, control, plan, culture in zip(cities[1:], controls[1:], planners[1:], cultures[1:]):
+        payload.extend(data[city["start"]:city["end"]])
+        payload.extend(data[control["start"]:control["end"]])
+        pool = data[plan["end"]:culture["start"]]
+        payload.extend(pool)
+        pools.extend(pool)
+    if len(pools) != 18026547:
+        raise ValueError("unexpected isolated city pool span")
+    output = subprocess.check_output([game_check, "--player-prefix"], input=payload)
+
+    # Independently locate the two bool fields in each traced v1 evaluator.
+    # XP2 leaves these bytes untouched on some paths. Only noncanonical
+    # values may change, and they must become exactly 1 in the C++ output.
+    expected = bytearray(prefix) + pools
+    district_flags = wonder_flags = first_flags = 0
+    cursor = end
+    for plan, culture in zip(planners, cultures):
+        start, stop = plan["end"], culture["start"]
+        destination = start if plan is planning else cursor
+        plot_rows = evaluations.get(plan["parent"], [])
+        count, = struct.unpack_from("<I", data, start + 20)
+        if len(plot_rows) != count * 37:
+            raise ValueError("unexpected city evaluator count")
+        for row in plot_rows:
+            pos = row["start"]
+            version, index = struct.unpack_from("<Ii", data, pos)
+            if not (start <= pos < row["end"] <= stop and row["end"] - pos == 69 and version == 1):
+                raise ValueError("unexpected city evaluator layout")
+            base = destination + pos - start
+            # Version, index and PlotCoord precede m_evaluateWonders.
+            if data[pos + 16] > 1:
+                if index != -1:
+                    raise ValueError("noncanonical wonder flag on a mapped plot")
+                expected[base + 16] = 1
+                wonder_flags += 1
+            # HasDistrict is second in the final twelve flags.
+            if data[pos + 58] > 1:
+                expected[base + 58] = 1
+                district_flags += 1
+                first_flags += int(plan is planning)
+        if plan is not planning:
+            cursor += stop - start
+    if (first_flags, district_flags, wonder_flags) != (52, 1067, 60) or cursor != len(expected):
+        raise ValueError("unexpected city flag counts or pool span")
+    if output != expected:
+        pos = next((i for i, (a, b) in enumerate(zip(output, expected)) if a != b), min(len(output), len(expected)))
+        raise ValueError(f"Context and city pools differ at {pos}, wrote {len(output)} of {len(expected)}")
+    print(f"Checked {end} bytes through player zero CityManager with {first_flags} normalized district flags")
+    print(f"Checked {len(pools)} bytes across 42 isolated pools with {district_flags-first_flags} normalized "
+          f"district flags and {wonder_flags} normalized wonder flags")
 
 
 def compare(check, reader, data, label, game_check=None, root=None):
@@ -191,7 +261,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero Planning")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero CityManager")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]

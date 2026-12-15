@@ -1,3 +1,4 @@
+#include "Serialization/CityBuildStream.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "Serialization/StringStream.hpp"
 #include "Serialization/PlayerStream.hpp"
@@ -7387,13 +7388,13 @@ void cityBuildStream() {
     const auto save = [&] {
         std::ostringstream bytes;
         Serialization::OStream out{bytes, f.defs, {}};
-        manager.Write(out);
+        check(&(out << manager) == &out, "city manager returns its output stream");
         return bytes.str();
     };
     const auto load = [&](const std::string& data) {
         std::istringstream bytes(data + "!");
         Serialization::IStream in{bytes, f.defs, {}, &f.world};
-        manager.Read(in);
+        check(&(in >> manager) == &in, "city manager returns its input stream");
         check(bytes.get() == '!', "city pool stops before the next participant");
     };
     const auto saved = save();
@@ -7402,6 +7403,18 @@ void cityBuildStream() {
                            unsigned(first), 0u, id, 3u})
         Write(prefix, value);
     check(saved.starts_with(prefix.str()), "pool slot and full city and AI generations use distinct fields");
+    {
+        std::stringstream body;
+        Serialization::OStream out{body, f.defs, {}};
+        check(&(out << build) == &out && std::string_view(saved).substr(7 * sizeof(unsigned)).starts_with(body.view()),
+              "one city build follows the slot index");
+        body.put('!');
+        build.defaultBuildValue().raw = -1;
+        Serialization::IStream in{body, f.defs, {}, &f.world};
+        check(&(in >> build) == &in && body.get() == '!' && save() == saved &&
+              player.GetSignals().received_new_contract.GetSubscriptionCount() == 1,
+              "direct city read stops before the next slot and preserves one subscription");
+    }
     const auto rejected = [&](const std::string& data) {
         bool failed = false;
         try { load(data); } catch (const std::exception&) { failed = true; }
