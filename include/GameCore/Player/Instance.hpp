@@ -105,6 +105,9 @@ struct Instance : Simulation::Initialization::StartingValues {
     GameCore::AI::Planning::Manager* unit_planning = nullptr;
     GameCore::AI::BehaviorTree::Manager* behavior_trees = nullptr;
     GameCore::AI::InfluenceMap* influence_map = nullptr;
+    struct DeleteCityManager { void operator()(GameCore::AI::CityManager*) const noexcept; };
+    std::unique_ptr<GameCore::AI::CityManager, DeleteCityManager> owned_city_ai{};
+    GameCore::AI::CityManager* m_pkCityAIManager = nullptr; // 0x658
     GameCore::AI::Diplomatic* m_pkDiplomaticAi = nullptr; // 0x668, borrowed from the roster world
     GameCore::AI::Homeland* m_pkHomelandAI = nullptr; // 0x680
     std::unique_ptr<WMDs> owned_wmds{};

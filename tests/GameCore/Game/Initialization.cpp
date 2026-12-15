@@ -6,6 +6,7 @@
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/CityBuild.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -845,6 +846,11 @@ void test_player_lifetime() {
     };
     auto* p = game.AllocateInstance(2);
     events = p->events;
+    auto* manager = p->GetCityManager();
+    expect(manager && manager == p->m_pkCityAIManager && manager->m_pkPlayer == p &&
+           !manager->IsInitialized() && !manager->Create() && !p->roster,
+           "player owns a dormant city manager before a roster is available");
+    std::weak_ptr<void> cityAI = manager->receiver_lifetime;
     expect(p->m_pkWMDs && &p->EditWMDs() == &p->GetWMDs(), "owned inventory is visible at publication");
     expect(created == order && p->EditEvents() && p->EditEvents()->owner == p &&
            turn.turn_updates == 9 && turn.needs_activation && turn.valid,
@@ -858,12 +864,14 @@ void test_player_lifetime() {
     game.DeallocateInstance(2, nullptr);
     expect(released.empty() && !events.expired() && !handle.expired(), "rejected deallocation");
     game.DeallocateInstance(2, p);
+    expect(cityAI.expired() && !p->GetCityManager(), "deallocation releases the city manager");
     expect(released == order && !p->m_pkWMDs && events.expired() && game.GetSignals().players_met.Empty() &&
            !game.GetPlayer(2) && !game.PlayerCount(), "raw disposal releases owned listeners");
     created.clear();
     expect(game.AllocateInstance(2) == p && created == order && p->EditEvents()->owner == p &&
            !f.gameplay.calls && f.gameplay.seed == 31 && !f.map_random.calls && f.map_random.seed == 93,
            "clean slot reuse without draws");
+    expect(p->GetCityManager() && !p->GetCityManager()->m_cityAis.Capacity(), "reused player has a fresh city AI pool");
     auto retained = p->events;
     p->player_signals = std::make_unique<GameCore::Player::Signals>();
     auto token = std::make_shared<int>();

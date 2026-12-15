@@ -20,7 +20,7 @@ CityDefenseAnalysis::CityDefenseAnalysis(const GameCore::City::Instance& city) {
     if (!ai || ai->GetCity() != &city || !district || !district->defenses) return;
 
     const auto& manager = ai->manager();
-    const auto& world = manager.roster.player.world;
+    const auto& world = manager.roster().player.world;
     const auto& units = world.cities.grants;
     const int owner = city.GetOwner();
     const auto& player = units.game.players.at(owner);

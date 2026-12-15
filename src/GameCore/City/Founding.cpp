@@ -1463,7 +1463,7 @@ void Placement::Initialize(Instance& city, const Simulation::FoundCity::Paramete
     city.last_barbarian_invasion = -1;
     city.wonder_envoys = 0;
     city.ReleaseCityBuildAI();
-    if (auto* manager = grants.game.players.at(city.GetOwner()).GetCityManager()) {
+    if (auto* manager = grants.game.players.at(city.GetOwner()).GetCityManager(); manager && manager->IsInitialized()) {
         auto* build = manager->Create();
         city.SetCityBuildAI(build);
         if (build) {

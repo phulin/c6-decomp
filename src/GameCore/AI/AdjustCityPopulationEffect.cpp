@@ -31,7 +31,7 @@ bool AdjustCityPopulationEffect::Analyze(GameModifierAnalysis& analysis, const A
     if (amount > 0) {
         if (!analysis.City->m_pCityBuildAI) return false;
         const auto& ai = analysis.City->GetCityBuildAI();
-        const auto& economic = ai.manager().roster.player.world.cities.grants.economic;
+        const auto& economic = ai.manager().roster().player.world.cities.grants.economic;
         const unsigned population = analysis.City->city.GetPopulation();
         for (int i = 0; i < amount; ++i)
             total += economic.GetGrowthThreshold(int(population + i));

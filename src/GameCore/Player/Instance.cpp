@@ -275,7 +275,14 @@ const CulturalIdentity* Instance::GetCulturalIdentity() const {
 }
 
 // Linux XP2 RVA 0x1fd0e40
-GameCore::AI::CityManager* Instance::GetCityManager() { return roster ? roster->city_manager : nullptr; }
+GameCore::AI::CityManager* Instance::GetCityManager() {
+    // Standalone scenarios can supply an already configured manager.
+    return roster && roster->city_manager ? roster->city_manager : m_pkCityAIManager;
+}
+
+void Instance::DeleteCityManager::operator()(AI::CityManager* manager) const noexcept {
+    delete manager;
+}
 
 } // namespace GameCore::Player
 
@@ -1010,6 +1017,9 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
     if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
+    // Move assignment replaces player signals before the AI members.
+    owned_city_ai.reset();
+    m_pkCityAIManager = nullptr;
     Instance fresh;
     fresh.roster = roster;
     if (roster) fresh.m_pkDiplomaticAi = &roster->player.world.diplomacy.at(slot);
@@ -1043,6 +1053,8 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
             }
         }
     }
+    owned_city_ai.reset(new AI::CityManager(this));
+    m_pkCityAIManager = owned_city_ai.get();
 }
 
 // The native modifier reference check only logs diagnostics.
@@ -1072,6 +1084,8 @@ void Instance::Destroy() {
             if (game && game->player_lifecycle.destroy) game->player_lifecycle.destroy(kind, *this);
         }
     }
+    owned_city_ai.reset();
+    m_pkCityAIManager = nullptr;
     auto* manager = game && game->components ? game->components->ActiveManager() : nullptr;
     const auto slot = id;
     *this = {};

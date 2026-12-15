@@ -39,7 +39,7 @@ bool AdjustCityEraTagUnitProductionEffect::Analyze(GameModifierAnalysis& analysi
     const auto* training = city->GetBuildQueue().effects.units;
     if (!training || !city->m_pCityBuildAI) return false;
     const auto& build = city->GetCityBuildAI();
-    const auto& grants = build.manager().roster.player.world.cities.grants;
+    const auto& grants = build.manager().roster().player.world.cities.grants;
     const auto* owner = grants.game.GetPlayer(city->GetOwner());
     if (!owner || owner->GetEra() != int(data->m_EraType) || !owner->GetStats()) return false;
     const int best = owner->GetStats()->GetBestUnitOfPromotionClass(int(data->m_ClassTag),

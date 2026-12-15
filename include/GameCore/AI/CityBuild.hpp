@@ -5,6 +5,7 @@
 #include "Simulation/Initialization/Types.hpp"
 #include "Platform/Job.hpp"
 #include "RecycledIDContainer.hpp"
+#include "GameCore/Message/Handle.hpp"
 #include "FAutoVariable.hpp"
 #include "Types/Vector.hpp"
 #include "String/Basic.hpp"
@@ -26,11 +27,14 @@
 #include <algorithm>
 #include <array>
 #include <memory>
+#include <optional>
 #include <vector>
 
 namespace Simulation::CityRangeAttack { struct DistrictStrength; }
 
 namespace Simulation::AICities {
+
+struct TurnSignals;
 
 using Int = std::int32_t;
 using Id = std::uint32_t;
@@ -545,18 +549,15 @@ public:
 };
 
 struct CityManager {
-    Simulation::CityTransfer::Roster& roster;
-    GameCore::City::Operations::Manager operations{TurnProcessor(), roster.player.owner};
+    [[nodiscard]] Simulation::CityTransfer::Roster& roster() const;
+    std::optional<GameCore::City::Operations::Manager> operations;
     std::vector<Simulation::AICities::Unit> units{};
     std::vector<Simulation::AICities::Building> buildings{};
     Economic economy{};
     Simulation::AICities::Int task_bias = 80;
     std::vector<std::optional<Simulation::AICities::Int>> district_hp{};
-    bool war_footing = false, yields_calculated = false;
+    bool war_footing = false;
     bool tech_ready = false, policy_ready = false, diplomacy_ready = false;
-    using Slots = RecycledIDContainer<CityBuild, 8, 16>;
-    std::map<GameCore::IDType, CityBuild, Simulation::Initialization::SlotOrder> builds{};
-    Simulation::Initialization::ComponentSlots slots{};
     // Bind inputs whenever a new city appears in the live player store.
     std::function<void(CityBuild&)> configure{};
     std::function<void(Simulation::AICities::Step, CityBuild&)> run{};
@@ -570,11 +571,24 @@ struct CityManager {
     std::function<void(CityEvaluationJob&)> submit{};
     Simulation::AICities::CheckTime check_time = [] { return Simulation::AICities::Status::more; };
 
-    enum class Initialization : Simulation::AICities::Int { uninitialized, initializing, initialized, uninitializing };
-    Initialization init_state = Initialization::uninitialized;
+    // Host listeners can outlive the manager or their control. Keep their
+    // weak disconnectors alive until all five native handles are released.
     std::shared_ptr<void> receiver_lifetime = std::make_shared<int>();
-    std::array<std::function<void()>, 5> disconnect{};
-    [[nodiscard]] GameCore::Phase::Processor& TurnProcessor() const;
+    std::unique_ptr<Simulation::AICities::TurnSignals> signals;
+
+    GameCore::Player::Instance* m_pkPlayer;
+    InitializationState m_eState;
+    Message::Handle m_startTurnSignal;
+    Message::Handle m_offTurnSignal;
+    Message::Handle m_turnActivatedSignal;
+    Message::Handle m_turnSignal;
+    Message::Handle m_turnDeactivatedSignal;
+    RecycledIDContainer<CityBuild, 8, 16> m_cityAis;
+    bool m_cityYieldsCalculated = false;
+
+    explicit CityManager(GameCore::Player::Instance* player);
+    explicit CityManager(Simulation::CityTransfer::Roster&);
+    void Initialize(GameCore::Player::Instance* player);
     ~CityManager();
     void Initialize(GameCore::AI::Control::Manager&);
     CityBuild& allocateBuild();
@@ -592,8 +606,6 @@ public:
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x1fcf5a0
     void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x1fcf640
-    static void Construct(GameCore::Player::Instance * pkPlayer);
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     void Uninitialize();
     GameCore::AI::CityBuild * Create();
@@ -605,6 +617,8 @@ public:
     // DWARF: static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     static bool DestroyCityBuildAi(FAutoArchiveHeader & destroyArchive);
     bool IsInitialized() const;
+private:
+    void initialize(Player::Instance& player, Control::Manager& next);
 };
 
 } // namespace GameCore::AI

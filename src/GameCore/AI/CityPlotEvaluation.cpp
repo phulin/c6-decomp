@@ -59,7 +59,7 @@ void CityBuild::resetEvaluationStorage() {
 void CityBuild::InitializePlotAnalyzers() {
     using Hex = Simulation::FoundCity::CityHexspace;
     const auto& record = city();
-    auto& world = manager().roster.player.world.cities;
+    auto& world = manager().roster().player.world.cities;
     const auto& owner = world.grants.game.players.at(record.GetOwner());
     m_cityPlanner = owner.grand_strategic_ai ? &owner.GetGrandStrategicAI().GetCityPlanner() : nullptr;
     const auto level = world.grants.game.GetConfiguration(record.GetOwner()).level;
@@ -2392,7 +2392,7 @@ void CityPlotEvaluation::Initialize(const City::Instance* city, int plotIndex, i
     m_index = plotIndex;
     m_cityId = city->GetComponentID();
     data_index = dataIndex;
-    world = build ? &build->manager().roster.player.world.cities : city->districts.world;
+    world = build ? &build->manager().roster().player.world.cities : city->districts.world;
     if (!world) throw std::logic_error("missing city plot placement");
     if (auto* plot = Simulation::FoundCity::CityHexspace::GetPlotFromCityIndex(*world->grants.game.map, *city, plotIndex))
         m_evaluation.Location = m_plot = plot->GetLocation();

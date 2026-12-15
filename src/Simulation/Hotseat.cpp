@@ -373,14 +373,14 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     struct Npc {
         NpcPlayer player;
         GameCore::AI::Control::Manager control;
-        GameCore::AI::CityManager cities;
+        GameCore::AI::CityManager& cities;
         std::vector<WorkerPlot> workers;
 
         Npc(Hotseat& h, Id id)
-            : player{id, h.terrain, h.npc_units}, cities{h.players.at(id).roster} {
-            cities.Initialize(control);
-            control.owner->ai_control = &control;
-            player.live = control.owner;
+            : player{id, h.terrain, h.npc_units}, cities{*h.game.players.at(id).GetCityManager()} {
+            player.live = &h.game.players.at(id);
+            player.live->ai_control = &control;
+            cities.Initialize(player.live);
             control.run = [&h](GameCore::AI::Control::Manager::Step step) {
                 using enum GameCore::AI::Control::Manager::Step;
                 if (step == process_ai) h.global_ai.ProcessAi();

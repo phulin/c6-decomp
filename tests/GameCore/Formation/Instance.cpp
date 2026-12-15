@@ -570,7 +570,7 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     // archived opening checks resume here with actual candidate inputs.
     control.priority = 2;
     control.DoTurn(true, f.gameplay);
-    check(control.IsDoneTurn() && city.queue.IsEmpty() && cityManager.builds.size() == 1 &&
+    check(control.IsDoneTurn() && city.queue.IsEmpty() && cityManager.m_cityAis.size() == 1 &&
           f.gameplay.calls == 1 && f.gameplay.seed == 2588401304u,
           "priority two reuses the new city AI without a fallback order or a gameplay draw");
     definitions.global_ai.Uninitialize();

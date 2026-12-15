@@ -278,7 +278,7 @@ void archive_city() {
           "city restore activates its existing build archive using the pool generation");
     f.transfer.state(*live).garrison_damage = 1;
     live->PostAutoArchiveCreate();
-    check(live->GetCityBuildAI().DefensiveBuildsOnly() && manager.builds.size() == 1,
+    check(live->GetCityBuildAI().DefensiveBuildsOnly() && manager.m_cityAis.size() == 1,
           "repeated attachment reads the live city's garrison through the back pointer");
     std::ostringstream tradeRoundTrip;
     Serialization::OStream tradeOut{tradeRoundTrip, f.defs, yields};
@@ -291,7 +291,7 @@ void archive_city() {
     other.PostAutoArchiveCreate();
     check(!other.HasCityBuildAI() && ai->GetCity() == live, "a repeated AI slot cannot steal another city's AI");
     f.roster.Remove(id);
-    check(!manager.Find(aiID) && manager.builds.empty() && signals.route_started.Empty() && signals.route_ended.Empty(),
+    check(!manager.Find(aiID) && manager.m_cityAis.empty() && signals.route_started.Empty() && signals.route_ended.Empty(),
           "roster release destroys the AI and disconnects its two game subscriptions");
     auto* replacement = manager.Create();
     check(replacement && replacement->GetComponentID().GetID() == 0x20000 &&
@@ -303,7 +303,7 @@ void archive_city() {
     manager.Destroy(nullptr);
     manager.Destroy(replacement);
     other.PostAutoArchiveCreate();
-    check(!other.HasCityBuildAI() && manager.builds.empty(), "archive lookup never creates a missing AI");
+    check(!other.HasCityBuildAI() && manager.m_cityAis.empty(), "archive lookup never creates a missing AI");
     f.no_draws();
 }
 
@@ -311,12 +311,15 @@ void city_build_lifetime() {
     Fixture f;
     f.turns.players[0].valid = true;
     CityTransfer::Player owner{f.transfer, 0};
-    CityTransfer::Roster roster{owner};
     GameCore::AI::Control::Manager control;
     GameCore::City::Instance* live;
     {
-        GameCore::AI::CityManager manager{roster};
-        manager.Initialize(control);
+        GameCore::AI::CityManager manager{&f.player};
+        check(!f.player.roster && !manager.IsInitialized() && !manager.Create(),
+              "player construction can precede the activation roster");
+        CityTransfer::Roster roster{owner};
+        f.player.ai_control = &control;
+        manager.Initialize(&f.player);
         auto* first = manager.Create();
         live = f.cities.Create(0, {});
         check(live && live->HasCityBuildAI() && live->city_build_ai_id != live->GetID() &&
@@ -329,12 +332,13 @@ void city_build_lifetime() {
               "archive rebind preserves fractional production value");
         live->city_build_ai_id = first->GetComponentID().GetID();
         live->PostAutoArchiveCreate();
-        check(first->GetCity() == live && manager.builds.size() == 1 && !first->defaultBuildValue().raw,
+        check(first->GetCity() == live && manager.m_cityAis.size() == 1 && !first->defaultBuildValue().raw,
               "changing the saved AI releases the prior component");
         manager.Initialize(control);
-        check(!live->HasCityBuildAI() && manager.builds.empty(), "manager reset clears the borrowed pointer");
+        check(!live->HasCityBuildAI() && manager.m_cityAis.empty(), "manager reset clears the borrowed pointer");
         manager.state(live->GetID());
     }
+    f.player.ai_control = nullptr;
     check(!live->HasCityBuildAI() && !f.player.GetCityManager(), "manager destruction disconnects both borrowers");
     f.no_draws();
 }
@@ -754,7 +758,7 @@ void loaded_subscriptions() {
     Fixture empty;
     target.load(empty.save(true), true);
     signals.great_person_activated.Emit(&unit, 0);
-    check(manager.builds.empty() && signals.gave_influence_token.Empty() &&
+    check(manager.m_cityAis.empty() && signals.gave_influence_token.Empty() &&
           signals.great_person_activated.Empty() && signals.resource_traded.Empty() && queries == 3,
           "capacity replacement releases restored component and listeners");
     target.no_draws();

@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x1fd0e40	GameCore::Player::Instance::GetCityManager	tests/GameCore/AI/CityBuild.cpp activation	implemented	Borrowed listener registered with the activation roster.
+0x1fd0e40	GameCore::Player::Instance::GetCityManager	tests/GameCore/AI/CityBuild.cpp activation, cityManagerStartup, tests/GameCore/Game/Initialization.cpp test_player_lifetime	implemented	Player-owned m_pkCityAIManager at +0x658. Explicit roster bindings take precedence for standalone analyses. The simulator uses a nullable pointer for slots outside construction. Hotseat uses the owned manager for Free Cities and barbarians while major managers stay dormant. See tests/GameCore/Player/Processor.cpp checkOwners.
 0x20bd090	GameCore::City::Instance::IsDelayedDeath	tests/GameCore/City/Instance.cpp identifiers, tests/GameCore/City/Transfer.cpp liberation_commands, coastal_cleanup	implemented	Shares the queue's death flag. Destruction sets it before dispatch.
 0x241f9a0	GameCore::City::Instance::EditGrowth	tests/GameCore/City/Instance.cpp startup	implemented	-
 0x286dd00	GameCore::City::CManager::GetCityAt(Hash)	tests/GameCore/Map/Instance.cpp city_manager	implemented	Live player mapping and city slots.

@@ -296,7 +296,7 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     // Standalone games without a host use the connected production path.
     if (auto* logging = Context::Globals::GetLogging(); logging && !logging->GetLogFile(0xcbf885acu))
         return true;
-    auto& owner = controller.manager().roster.player.world.cities.grants.game.players.at(city.GetOwner());
+    auto& owner = controller.manager().roster().player.world.cities.grants.game.players.at(city.GetOwner());
     auto& signals = owner.GetSignals();
     if (GetUnit() != UnitTypes{-1}) {
         m_unitCreatedHandle.Unsubscribe();
@@ -407,7 +407,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     }
     const int domain = row ? Simulation::NameToDomainType(row->GetDomainHash()) : definition.domain;
     if (domain == 0) {
-        const auto* terrain = controller.manager().roster.player.world.cities.terrain_builder;
+        const auto* terrain = controller.manager().roster().player.world.cities.terrain_builder;
         if (!terrain) return false;
         const auto& land = terrain->land;
         const auto& rules = land.builder.yields;

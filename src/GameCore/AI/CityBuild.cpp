@@ -16,6 +16,7 @@
 #include "GameCore/Definition/Improvement.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "GameCore/Message/Functions.hpp"
+#include "GameCore/Message/ISignal.hpp"
 #include "GameCore/AI/Control/Handle.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 #include "GameCore/AI/CityBuild.hpp"
@@ -82,7 +83,7 @@ Int sub(Int a, Int b) {
 }
 
 const PlayerTurn& owner(const GameCore::AI::CityManager& manager) {
-    return manager.operations.Turns().players.at(manager.roster.player.owner);
+    return manager.operations.value().Turns().players.at(manager.roster().player.owner);
 }
 
 void run(Step step, GameCore::AI::CityBuild& build) {
@@ -91,7 +92,7 @@ void run(Step step, GameCore::AI::CityBuild& build) {
 
 bool start(GameCore::AI::CityBuild& build, const BuildRequest& request, Int value) {
     auto& queue = build.city().queue;
-    auto& ops = build.manager().operations;
+    auto& ops = build.manager().operations.value();
     if (!ops.CanStart(queue, request)) return false;
     // The second admission check inside Add can fail. XP2 still records
     // the value and returns success after calling the command manager.
@@ -106,8 +107,9 @@ bool start(GameCore::AI::CityBuild& build, const BuildRequest& request, Int valu
 
 namespace GameCore::AI {
 
-GameCore::Phase::Processor& CityManager::TurnProcessor() const {
-    return roster.player.world.cities.grants.game.processor;
+Simulation::CityTransfer::Roster& CityManager::roster() const {
+    if (!m_pkPlayer || !m_pkPlayer->roster) throw std::logic_error("city AI requires a player roster");
+    return *m_pkPlayer->roster;
 }
 
 CityManager& CityBuild::manager() const {
@@ -126,7 +128,7 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
         bindCityListeners();
         return;
     }
-    if ((m_pCity && m_pCity != &record) || record.GetOwner() != manager().roster.player.owner ||
+    if ((m_pCity && m_pCity != &record) || record.GetOwner() != manager().roster().player.owner ||
         (record.m_pCityBuildAI && record.m_pCityBuildAI != this))
         throw std::logic_error("conflicting city AI binding");
     const bool attached = m_pCity == &record;
@@ -139,7 +141,7 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
     if (attached) return;
     if (restoring && m_eventTrees.m_value.empty()) eventTrees().assign(6, Simulation::AICities::none);
     yields = record.yields ? &*record.yields : nullptr;
-    auto& grants = manager().roster.player.world.cities.grants;
+    auto& grants = manager().roster().player.world.cities.grants;
     auto& game = grants.game;
     if (record.yields && (game.IsMinor(record.GetOwner()) || game.IsBarbarian(record.GetOwner()) ||
                           game.IsFreeCities(record.GetOwner()))) {
@@ -153,7 +155,7 @@ void CityBuild::BindCity(GameCore::City::Instance& record, bool restoring) {
 }
 
 void CityBuild::bindCityListeners() {
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     const auto id = city().GetOwner();
     auto& owner = game.players.at(id);
     m_cityPlanner = owner.grand_strategic_ai ? &owner.GetGrandStrategicAI().GetCityPlanner() : nullptr;
@@ -186,21 +188,16 @@ void CityBuild::bindCityListeners() {
 }
 
 CityBuild& CityManager::allocateBuild() {
-    const bool recycled = !slots.released.empty();
-    const auto id = slots.Allocate(builds.size());
-    try {
-        auto [it, inserted] = builds.try_emplace(id);
-        if (!inserted) throw std::logic_error("occupied city AI slot");
-        it->second.attach(*this, id);
-        return it->second;
-    } catch (...) {
-        if (recycled) slots.released.push_back(static_cast<std::uint16_t>(id));
-        throw;
-    }
+    CityBuild* build = nullptr;
+    const auto id = m_cityAis.Add(&build);
+    if (!build) throw std::length_error("city AI pool exhausted");
+    build->attach(*this, id);
+    return *build;
 }
 
 CityBuild& CityManager::state(Simulation::AICities::Id id) {
-    auto& player = roster.player;
+    auto& player = roster().player;
+    if (!operations) operations.emplace(player.world.cities.grants.game.processor, player.owner);
     auto& record = player.world.cities.players.at(player.owner).cities.at(id);
     if (auto* build = record.m_pCityBuildAI) {
         if (build->pool != this) throw std::logic_error("another manager owns this city AI");
@@ -220,13 +217,28 @@ CityBuild& CityManager::state(Simulation::AICities::Id id) {
 
 std::vector<CityBuild*> CityManager::ordered() {
     std::vector<CityBuild*> result;
-    for (auto id : roster.CityOrder()) result.push_back(&state(id));
+    for (auto id : roster().CityOrder()) result.push_back(&state(id));
     return result;
 }
 
 } // namespace GameCore::AI
 
 namespace Simulation::AICities {
+
+struct TurnSignals final : GameCore::Message::ISignal {
+    enum Slot : std::size_t { start, offTurn, activate, turn, deactivate };
+    std::array<std::function<void()>, 5> disconnect;
+
+    GameCore::Message::Handle bind(Slot index, std::function<void()> remove) {
+        disconnect[index] = std::move(remove);
+        return {index + 1, this};
+    }
+    bool Unsubscribe(GameCore::Message::Handle& handle) override {
+        auto remove = std::move(disconnect.at(handle.clear() - 1));
+        remove();
+        return true;
+    }
+};
 
 namespace {
 
@@ -266,70 +278,91 @@ std::function<void()> subscribe(GameCore::AI::Control::Manager& control, List& l
 
 namespace GameCore::AI {
 
-namespace {
-void clearBuilds(CityManager& manager) {
-    // RecycledIDContainer::Clear walks each block in increasing slot order.
-    while (!manager.builds.empty()) manager.builds.erase(manager.builds.begin());
-    manager.slots = {};
-}
+// Linux XP2 RVA 0x1fcf640
+CityManager::CityManager(Player::Instance* player)
+    : signals(std::make_unique<Simulation::AICities::TurnSignals>()),
+      m_pkPlayer(player), m_eState(InitializationState::UNINITIALIZED) {}
+
+// Standalone analyses can use the bound city operations without turn listeners.
+CityManager::CityManager(Simulation::CityTransfer::Roster& owner)
+    : CityManager(&owner.player.world.cities.grants.game.players.at(owner.player.owner)) {
+    operations.emplace(owner.player.world.cities.grants.game.processor, owner.player.owner);
 }
 
 // Linux XP2 RVA 0x1fcf700
 CityManager::~CityManager() {
-    clearBuilds(*this);
-    receiver_lifetime.reset();
-    for (auto index : {2, 1, 0, 4, 3})
-        if (disconnect[index]) disconnect[index]();
-    if (roster.city_manager == this) roster.city_manager = nullptr;
+    if (m_pkPlayer && m_pkPlayer->roster && m_pkPlayer->roster->city_manager == this)
+        m_pkPlayer->roster->city_manager = nullptr;
 }
 
 // Linux XP2 RVA 0x1fcf740
+void CityManager::Initialize(Player::Instance* player) {
+    if (!player || !player->roster || !player->ai_control)
+        throw std::logic_error("city AI requires a roster and control manager");
+    initialize(*player, player->GetAiControlManager());
+}
+
 void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
-    init_state = Initialization::initializing;
-    clearBuilds(*this);
-    roster.city_manager = this;
-    roster.manager.ai_control = &next;
-    next.player = roster.player.owner;
-    auto& game = roster.player.world.cities.grants.game;
+    if (!m_pkPlayer || !m_pkPlayer->roster) throw std::logic_error("city AI requires a player roster");
+    initialize(*m_pkPlayer, next);
+}
+
+void CityManager::initialize(Player::Instance& player, Control::Manager& next) {
+    m_eState = InitializationState::INITIALIZING;
+    m_cityAis.Clear();
+    if (m_pkPlayer && m_pkPlayer != &player && m_pkPlayer->roster && m_pkPlayer->roster->city_manager == this)
+        m_pkPlayer->roster->city_manager = nullptr;
+    m_pkPlayer = &player;
+    auto& current = roster();
+    current.city_manager = this;
+    current.manager.ai_control = &next;
+    next.player = current.player.owner;
+    auto& game = current.player.world.cities.grants.game;
     next.players = game.player_view.storage;
-    next.owner = &game.players.at(next.player);
+    if (!operations || operations->turns != &game.processor || operations->owner != next.player)
+        operations.emplace(game.processor, next.player);
+    next.owner = m_pkPlayer;
     economy.m_player = next.owner;
     next.human = Simulation::AICities::owner(*this).human;
     std::weak_ptr<CityManager> self = std::shared_ptr<CityManager>(receiver_lifetime, this);
     // The standalone control stores city listeners directly. Resolve the
     // attached NPC strategy at dispatch because it can bind after this manager.
     const auto strategy = [](CityManager& manager) -> GrandStrategic* {
-        const auto id = manager.roster.player.owner;
-        auto& world = manager.roster.player.world.cities.grants.game;
+        const auto id = manager.roster().player.owner;
+        auto& world = manager.roster().player.world.cities.grants.game;
         if (Simulation::AICities::owner(manager).human ||
             (!world.IsMinor(id) && !world.IsBarbarian(id) && !world.IsFreeCities(id))) return nullptr;
         auto& player = world.players.at(id);
         auto* ai = player.grand_strategic_ai;
-        if (!ai || !player.external_targets || !manager.roster.grants.unit_manager) return nullptr;
+        if (!ai || !player.external_targets || !manager.roster().grants.unit_manager) return nullptr;
         if (ai->m_pPlayer && ai->m_pPlayer != &player) return nullptr;
         if (!ai->m_pPlayer) ai->bind(player);
         return ai;
     };
-    disconnect[0] = Simulation::AICities::subscribe(next, next.listeners, [self, strategy](Simulation::AICities::Int priority, bool first, GameCore::Random& gameplay) {
+    using Simulation::AICities::TurnSignals;
+    const auto bind = [&](TurnSignals::Slot slot, auto& list, auto callback) {
+        return signals->bind(slot, Simulation::AICities::subscribe(next, list, std::move(callback)));
+    };
+    m_turnActivatedSignal = bind(TurnSignals::activate, next.listeners, [self, strategy](Simulation::AICities::Int priority, bool first, GameCore::Random& gameplay) {
         if (auto m = self.lock()) {
             if (auto* ai = strategy(*m)) ai->DoTurnActivate(Control::ControlPriority{priority}, first);
             m->DoTurnActivate(priority, first, gameplay);
         }
     });
-    disconnect[1] = Simulation::AICities::subscribe(next, next.update, [self](Simulation::AICities::Int priority) {
+    m_turnSignal = bind(TurnSignals::turn, next.update, [self](Simulation::AICities::Int priority) {
         auto m = self.lock();
         return !m || m->DoTurn(priority);
     });
-    disconnect[2] = Simulation::AICities::subscribe(next, next.finish, [self](Simulation::AICities::Int priority) {
+    m_turnDeactivatedSignal = bind(TurnSignals::deactivate, next.finish, [self](Simulation::AICities::Int priority) {
         if (auto m = self.lock()) m->DoTurnDeactivate(priority);
     });
-    disconnect[3] = Simulation::AICities::subscribe(next, next.begin, [self, strategy](Simulation::AICities::Int priority) {
+    m_startTurnSignal = bind(TurnSignals::start, next.begin, [self, strategy](Simulation::AICities::Int priority) {
         auto m = self.lock();
         if (!m) return false;
         if (auto* ai = strategy(*m)) ai->BeginTurn(Control::ControlPriority(priority));
         return m->StartTurn(priority);
     });
-    disconnect[4] = Simulation::AICities::subscribe(next, next.off_turn, [self, strategy](Simulation::AICities::CheckTime check) {
+    m_offTurnSignal = bind(TurnSignals::offTurn, next.off_turn, [self, strategy](Simulation::AICities::CheckTime check) {
         auto m = self.lock();
         using Status = Simulation::AICities::Status;
         if (!m) return Status::idle;
@@ -344,8 +377,8 @@ void CityManager::Initialize(GameCore::AI::Control::Manager& next) {
         }
         return std::max(result, m->DoOffTurn(std::move(check)));
     });
-    yields_calculated = false;
-    init_state = Initialization::initialized;
+    m_cityYieldsCalculated = false;
+    m_eState = InitializationState::INITIALIZED;
 }
 
 // Linux XP2 RVA 0x1fcfbb0
@@ -354,15 +387,15 @@ bool CityManager::StartTurn(Simulation::AICities::Int) {
         build->setDoneOffTurn(false);
         build->evaluation.ResetTurn();
     }
-    yields_calculated = false;
+    m_cityYieldsCalculated = false;
     return true;
 }
 
 // Linux XP2 RVA 0x1fcffa0
 bool CityManager::IsDoneOffTurn() const {
     bool done = true;
-    for (auto id : roster.CityOrder()) {
-        auto* city = roster.player.world.Find({roster.player.owner, id});
+    for (auto id : roster().CityOrder()) {
+        auto* city = roster().player.world.Find({roster().player.owner, id});
         auto* build = city ? city->m_pCityBuildAI : nullptr;
         done &= build && build->pool == this && build->HasAnalyzedSurroundings();
     }
@@ -372,9 +405,9 @@ bool CityManager::IsDoneOffTurn() const {
 // Linux XP2 RVA 0x1fcfc60
 Simulation::AICities::Status CityManager::DoOffTurn(Simulation::AICities::CheckTime check) {
     if (IsDoneOffTurn()) return Simulation::AICities::Status::idle;
-    if (!yields_calculated) {
+    if (!m_cityYieldsCalculated) {
         for (auto* build : ordered()) build->CalculateYields();
-        yields_calculated = true;
+        m_cityYieldsCalculated = true;
     }
     auto result = Simulation::AICities::Status::idle;
     for (auto* build : ordered()) result = std::max(result, build->DoOffTurn(check));
@@ -441,7 +474,7 @@ void CityBuild::CalculateYields() {
     }
     const auto& record = city();
     const auto location = record.identity.location;
-    const auto& plots = manager().roster.player.world.cities.plots;
+    const auto& plots = manager().roster().player.world.cities.plots;
     rules.map.IterateNeighbors(location.x, location.y, 3, [&](const GameCore::Map::IInstance::Plot* plot) {
         const bool working = plots.at(plot->index).working == record.key;
         for (Simulation::AICities::Id i = 0; i < count; ++i) {
@@ -456,7 +489,7 @@ void CityBuild::CalculateYields() {
 // Linux XP2 RVA 0x1fd8cb0
 Simulation::AICities::Status CityBuild::DoOffTurn(Simulation::AICities::CheckTime check) {
     if (doneOffTurn()) return Simulation::AICities::Status::idle;
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     const auto& player = game.players.at(city().GetOwner());
     // A roster always owns diplomacy, including in isolated city checks.
     // Once the player has either tree, require all three live dependencies.
@@ -510,7 +543,7 @@ bool CityBuild::ReceiveContract(Simulation::AICities::Handle& contract) {
     contracts().push_back(contract);
     if (contract->value_q8 > m_defaultBuildPresentValue.m_value.GetRaw() &&
         static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(Simulation::CityTransfer::GetTurnCityFounded(city())) + 1) >=
-            manager().operations.Turns().turn) city().queue.Clear();
+            manager().operations.value().Turns().turn) city().queue.Clear();
     return true;
 }
 
@@ -537,20 +570,20 @@ bool CityBuild::IsUnderThreat() const { return GetCityThreat() >= 0; }
 // Linux XP2 RVA 0x1fdf250
 bool CityBuild::DefensiveBuildsOnly() const {
     return manager().war_footing || (IsUnderThreat() &&
-        (manager().roster.player.world.state(city()).garrison_damage > 0 || m_underAttack.m_value));
+        (manager().roster().player.world.state(city()).garrison_damage > 0 || m_underAttack.m_value));
 }
 
 // Linux XP2 RVA 0x1fdaa10
 void CityBuild::CheckGrowth() {
     auto& record = city();
-    auto& economic = manager().roster.player.world.cities.grants.economic;
+    auto& economic = manager().roster().player.world.cities.grants.economic;
     const Simulation::AICities::Int rate = yields ? yields->GetYield(food) : record.city.GetFoodYield(record.growth, record.citizens);
     const bool favor = GameCore::City::Growth::GetFoodSurplus(record.city, rate, economic) < 256 &&
         GameCore::City::Growth::GetHousing(record.growth) > record.city.GetPopulation();
-    Simulation::CityCommandContext context{manager().roster.player.world, record, focus};
+    Simulation::CityCommandContext context{manager().roster().player.world, record, focus};
     if (favor == context.IsYieldFavored(food)) return;
     context.report_focus = manager().report;
-    Simulation::CityCommandManager commands{manager().operations.Turns(), purchase, context.world.paused, &context};
+    Simulation::CityCommandManager commands{manager().operations.value().Turns(), purchase, context.world.paused, &context};
     Simulation::CityCommand request;
     GameCore::City::Commands::SetFocus::MakeRequest(commands.handlers, food, favor, request);
     commands.Start(request);
@@ -661,7 +694,7 @@ void CityBuild::UpdateBuildQueueForThreat() {
         current = std::max(current, BuildingValue(item.index, nullptr));
         break;
     case Simulation::AICities::Kind::district: {
-        const auto& map = *manager().roster.player.world.cities.grants.game.map;
+        const auto& map = *manager().roster().player.world.cities.grants.game.map;
         current = std::max(current, DistrictValue(item.index, map.GetPlot(queue.GetZoningPlot(item.index))));
         break;
     }
@@ -687,7 +720,7 @@ void CityBuild::UpdateBuildQueueForThreat() {
     }
     // War footing can cancel a contract, but clearing all orders also
     // requires this city to be threatened and damaged or under attack.
-    if (!IsUnderThreat() || (manager().roster.player.world.state(city()).garrison_damage <= 0 && !m_underAttack.m_value))
+    if (!IsUnderThreat() || (manager().roster().player.world.state(city()).garrison_damage <= 0 && !m_underAttack.m_value))
         return;
     if (working) working->FailContract();
     queue.RemoveAll();
@@ -699,7 +732,7 @@ void CityBuild::CheckForThreat() {
     if (!IsUnderThreat() || eventTrees().at(5) != Simulation::AICities::none ||
         eventHandles().size() <= 5 || eventHandles()[5].IsEmpty()) return;
     auto& record = city();
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     auto& player = game.players.at(record.GetOwner());
     if (!game.GetConfiguration(record.GetOwner()).IsMinor() || !player.military_ai) return;
     const auto location = record.identity.location;
@@ -718,7 +751,7 @@ void CityBuild::CheckForThreat() {
     if (known) {
         const auto& definitions = record.yields.value().rules.defs;
         const auto* production = record.GetBuildQueue().effects.buildings;
-        const auto& world = manager().roster.player.world;
+        const auto& world = manager().roster().player.world;
         value = definitions.CityValue(*known, &player, production ? production->definitions :
             std::span<const Simulation::BuildingDefinition>{}, world.pressure);
     }
@@ -729,7 +762,7 @@ void CityBuild::CheckForThreat() {
 // Linux XP2 RVA 0x1fdd100
 void CityBuild::DoTurnActivate(Simulation::AICities::Int at_priority, bool first, GameCore::Random& gameplay) {
     if (priority() != at_priority) return;
-    const auto& game = manager().roster.player.world.cities.grants.game;
+    const auto& game = manager().roster().player.world.cities.grants.game;
     if (game.config.slots.at(city().key.owner).level == Simulation::Initialization::free_cities) {
         m_cityThreat.edit() = CalculateIsUnderThreat();
         return;
@@ -828,10 +861,10 @@ Simulation::AICities::Int CityBuild::GetBestBuilding(Simulation::AICities::Int& 
                 static_cast<int>(purchaseYield->GetCollectionIndex()) == rates->rules.defs.types.faith :
                 manager().buildings[i].purchase_with_faith;
             if (mustPurchase && faith) {
-                auto& grants = manager().roster.player.world.cities.grants;
+                auto& grants = manager().roster().player.world.cities.grants;
                 const Simulation::Religion::FaithCity local{.id = m_cityId.m_value, .record = &record};
                 const Simulation::Religion::FaithInputs in{.world = grants.faith, .cities = {&local, 1}};
-                if (manager().roster.grants.religion.CanAffordBuilding(m_cityId.m_value, i, in, grants.faith_effects))
+                if (manager().roster().grants.religion.CanAffordBuilding(m_cityId.m_value, i, in, grants.faith_effects))
                     score = static_cast<int>(static_cast<unsigned>(score) * 5);
             }
             if (buildingPreference(m_cityPlanner, i) == BuildingPreference{1})
@@ -937,9 +970,9 @@ bool CityBuild::BuildBuilding(Simulation::AICities::Int building, Simulation::AI
     if (record.buildings.HasBuilding(building) && !record.buildings.IsPillaged(building)) return false;
     if (!record.queue.CanConstruct(building, -1)) return false;
     Simulation::BuildRequest request;
-    manager().operations.build.MakeBuilding(building, request);
+    manager().operations.value().build.MakeBuilding(building, request);
     if (location.IsValid() && request.parameters) {
-        const auto& map = *manager().roster.player.world.cities.grants.game.map;
+        const auto& map = *manager().roster().player.world.cities.grants.game.map;
         request.parameters->plot = map.GetPlotIndex(location);
     }
     return Simulation::AICities::start(*this, request, value);
@@ -949,7 +982,7 @@ bool CityBuild::BuildBuilding(Simulation::AICities::Int building, Simulation::AI
 bool CityBuild::BuildUnit(Simulation::AICities::Int unit, Simulation::AICities::Int value) {
     if (!city().queue.CanTrain(unit, 0, false)) return false;
     Simulation::BuildRequest request;
-    manager().operations.build.MakeUnit(unit, Simulation::AICities::GetBestFormationFor(city().queue, unit), request);
+    manager().operations.value().build.MakeUnit(unit, Simulation::AICities::GetBestFormationFor(city().queue, unit), request);
     return Simulation::AICities::start(*this, request, value);
 }
 
@@ -957,7 +990,7 @@ bool CityBuild::BuildUnit(Simulation::AICities::Int unit, Simulation::AICities::
 bool CityBuild::BuildProject(Simulation::AICities::Int project, Simulation::AICities::Int value) {
     if (!city().queue.CanAdvance(project, false)) return false;
     Simulation::BuildRequest request;
-    manager().operations.build.MakeProject(project, request);
+    manager().operations.value().build.MakeProject(project, request);
     return Simulation::AICities::start(*this, request, value);
 }
 
@@ -981,7 +1014,7 @@ void CityBuild::QueueNextBuild() {
         else it = contracts.erase(it);
     }
     const bool defense = manager().war_footing || (IsUnderThreat() &&
-        (manager().roster.player.world.state(city()).garrison_damage != 0 || m_underAttack.m_value));
+        (manager().roster().player.world.state(city()).garrison_damage != 0 || m_underAttack.m_value));
     Simulation::AICities::Int bv = 0, pv = 0, uv = 0;
     const Simulation::AICities::Int building = GetBestBuilding(bv, true, defense);
     const Simulation::AICities::Int project = defense ? -1 : GetBestProject(pv);
@@ -1000,8 +1033,8 @@ void CityBuild::QueueNextBuild() {
     const Simulation::AICities::Int fallback = GetBestUnitToBuild(-1);
     if (fallback != -1 && Simulation::AICities::owner(manager()).major) {
         Simulation::BuildRequest request;
-        manager().operations.build.MakeUnit(fallback, Simulation::AICities::GetBestFormationFor(queue, fallback), request);
-        manager().operations.Add(queue, request, Simulation::BuildInsertMode::back);
+        manager().operations.value().build.MakeUnit(fallback, Simulation::AICities::GetBestFormationFor(queue, fallback), request);
+        manager().operations.value().Add(queue, request, Simulation::BuildInsertMode::back);
     }
 }
 
@@ -1036,7 +1069,7 @@ namespace GameCore::AI {
 // Linux XP2 RVA 0x1fdbe10
 void CityBuild::CheckForUnitOrBuilding() {
     if (eventTrees().at(1) != Simulation::AICities::none || eventHandles().size() <= 1 || eventHandles()[1].IsEmpty()) return;
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     auto& record = city();
     auto& player = game.players.at(record.key.owner);
     if (!game.GetConfiguration(record.key.owner).IsMinor() || Simulation::AICities::owner(manager()).human || !player.behavior_trees)
@@ -1068,7 +1101,7 @@ void CityBuild::CheckForUnitOrBuilding() {
 
 // Linux XP2 RVA 0x1fdd0c0
 bool CityBuild::IsValidReservation(const Simulation::AICities::Reservation& reservation) const {
-    const auto* control = manager().roster.manager.ai_control;
+    const auto* control = manager().roster().manager.ai_control;
     return reservation.controller != Simulation::AICities::none && control && control->Find(reservation.controller);
 }
 
@@ -1092,7 +1125,7 @@ Simulation::AICities::Int CityBuild::GetBestDistrict(Simulation::PlotCoord& loca
 
 namespace {
 void startPlotTree(CityBuild& build, unsigned slot, const Map::IInstance::Plot& plot, GameModifierAnalysis& trigger) {
-    auto& game = build.manager().roster.player.world.cities.grants.game;
+    auto& game = build.manager().roster().player.world.cities.grants.game;
     auto& record = build.city();
     auto& player = game.players.at(record.GetOwner());
     if (!game.GetConfiguration(record.GetOwner()).IsMinor() || !player.behavior_trees || !game.map_instance) return;
@@ -1132,7 +1165,7 @@ Simulation::AICities::Int CityBuild::GetBestImprovementToMake() const { return i
 // Linux XP2 RVA 0x1fdc860
 const GameCore::Map::IInstance::Plot* CityBuild::GetBestLocationFor(Simulation::AICities::Int improvement, Simulation::AICities::Int resource, bool check_resource) const {
     if (improvement == -1) return nullptr;
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     const auto& map = *game.map;
     Simulation::PlotCoord best = Simulation::Initialization::invalid;
     Simulation::AICities::Int value = 0;
@@ -1208,7 +1241,7 @@ void CityBuild::CheckForWonder() {
     Simulation::PlotCoord location = Simulation::Initialization::invalid;
     const auto* catalog = city().queue.effects.buildings;
     if (!catalog) return;
-    const auto& player = manager().roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    const auto& player = *manager().m_pkPlayer;
     const auto count = hasPlotAnalyzers() ? m_numBuildings.m_value : manager().buildings.size();
     for (unsigned index = 0; index < count && index < catalog->definitions.size(); ++index) {
         const int i = static_cast<int>(index);
@@ -1248,7 +1281,7 @@ void CityBuild::CheckForWonder() {
     }
     if (best == -1) return;
     Simulation::AICities::Trigger trigger{Simulation::ProductionItem{Simulation::AICities::Kind::building, best}};
-    trigger.plot = manager().roster.player.world.cities.grants.game.map->GetPlot(location);
+    trigger.plot = manager().roster().player.world.cities.grants.game.map->GetPlot(location);
     trigger.wonder_value = value >> 8;
     Simulation::AICities::missing(trigger, *catalog);
     Simulation::AICities::trigger_tree(*this, eventHandles()[4].c_str(), 4, trigger);
@@ -1273,7 +1306,7 @@ bool Economic::TryPurchaseUnit(GameCore::City::Instance* limit, UnitTypes unit, 
         const Simulation::AICities::Int twice = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(cost) * 2);
         if (!(combined > cost && (military > cost / 2 || general > twice)) &&
             !(threat && balance().raw >= cost)) continue;
-        Simulation::CityCommandManager commands{manager.operations.Turns(), purchase, manager.roster.player.world.paused};
+        Simulation::CityCommandManager commands{manager.operations.value().Turns(), purchase, manager.roster().player.world.paused};
         Simulation::PurchaseRequest request;
         if (!commands.MakeUnit(int(unit), int(formation), purchase->center, Simulation::PurchaseYield::gold, request) ||
             !commands.CanStart(request)) continue;
@@ -2007,7 +2040,7 @@ void CityBuild::disconnectCityListeners() {
 CityBuild::~CityBuild() {
     disconnectCityListeners();
     if (m_pCity) {
-        auto& player = manager().roster.player.world.cities.grants.game.players.at(m_pCity->GetOwner());
+        auto& player = *manager().m_pkPlayer;
         if (player.behavior_trees) {
             auto& trees = player.GetBehaviorTreeManager();
             for (auto id : eventTrees())
@@ -2028,7 +2061,7 @@ void CityBuild::Initialize(GameCore::City::Instance * pCity, bool bIsPreUnserial
     BindCity(*pCity, false);
     setThreatState(Control::ControlPriority{-1}, false);
     m_desiredDefenders.edit() = 0;
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     const auto id = city().GetOwner();
     const bool definitions = Context::Globals::GetContext() && Context::Globals::GetDefinitions();
     const bool npc = game.IsMinor(id) || game.IsBarbarian(id) || game.IsFreeCities(id);
@@ -2080,7 +2113,7 @@ void CityBuild::ReconsiderWonderConstruction(City::Instance* source, BuildingTyp
     const auto* row = Definitions::GetBuildingDefinitions().At(static_cast<unsigned>(building));
     if (!row || !row->IsIsWonder() || source == m_pCity || source->GetOwner() != city().GetOwner()) return;
 
-    auto& player = manager().roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    auto& player = *manager().m_pkPlayer;
     if (!player.behavior_trees) return;
     auto& trees = player.GetBehaviorTreeManager();
     // XP2 repeats the same lookup per managed slot, even after a handle was released.
@@ -2092,7 +2125,7 @@ void CityBuild::ReconsiderWonderConstruction(City::Instance* source, BuildingTyp
 
 // Linux XP2 RVA 0x1fd80b0
 void CityBuild::InitializeLists() {
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     auto& player = game.players.at(city().GetOwner());
     auto* active = Context::Globals::GetGame();
     if (player.game && active && active->HasGlobalAi() && GlobalAi::HasAiPersonality(&player)) {
@@ -2113,7 +2146,7 @@ void CityBuild::InitializeLists() {
 
 // Linux XP2 RVA 0x1fd81c0
 void CityBuild::AddPlayerAgenda(AgendaTypes agenda) {
-    auto& player = manager().roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    auto& player = *manager().m_pkPlayer;
     auto& handler = Context::Globals::GetGame()->GetGlobalAi().GetCityEventHandler();
     handler.ExecuteAgendaQuery(eventHandles(), agenda, HandicapTypes{player.difficulty});
 }
@@ -2162,7 +2195,7 @@ GameCore::Player::ComponentID CityBuild::GetComponentID() const {
 
 // Linux XP2 RVA 0x1fd82e0
 void CityBuild::DoFoundCity() {
-    auto& game = manager().roster.player.world.cities.grants.game;
+    auto& game = manager().roster().player.world.cities.grants.game;
     const int id = city().GetOwner();
     auto& owner = game.players.at(id);
     if ((!game.IsMinor(id) && !game.IsBarbarian(id)) || Simulation::AICities::owner(manager()).human ||
@@ -2205,7 +2238,7 @@ GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield, bool 
     auto error = global.GetAverageYieldError(yield);
     error *= scale;
 
-    const auto& owner = manager().roster.player.world.cities.grants.game.players.at(city().GetOwner());
+    const auto& owner = *manager().m_pkPlayer;
     if (!owner.external_targets) throw std::logic_error("city yield advantage requires owner targets");
     const auto& knowledge = owner.GetTargets().GetKnowledgeBase();
     if (knowledge.NumKnownCities() >= global.GetNumStartingCities()) {
@@ -2221,7 +2254,7 @@ GameCore::FixedPoint CityBuild::YieldAdvantage(GameCore::YieldTypes yield, bool 
 
 // Linux XP2 RVA 0x1fd8e00
 void CityBuild::AnalyzeTerrain() {
-    const auto& grants = manager().roster.player.world.cities.grants;
+    const auto& grants = manager().roster().player.world.cities.grants;
     auto& game = grants.game;
     const auto& player = game.players.at(city().GetOwner());
     m_bestPlotToClear.edit() = PlotCoord::Default();
@@ -2627,7 +2660,7 @@ namespace {
 void setDefenderRole(CityManager& manager, Unit::Instance& unit, UnitAITypes role, int cityId) {
     unit.SetAIType(role);
     unit.SetBarbarianTribeIndex(cityId);
-    auto* control = manager.roster.manager.ai_control;
+    auto* control = manager.roster().manager.ai_control;
     auto* view = control ? control->findUnit(unit.GetID()) : nullptr;
     if (view && view->record == &unit) {
         view->controller = unit.GetAiController();
@@ -2640,7 +2673,7 @@ void setDefenderRole(CityManager& manager, Unit::Instance& unit, UnitAITypes rol
 // Linux XP2 RVA 0x1fdb870
 void CityBuild::CalculateDefendersNeeded() {
     auto& record = city();
-    auto& world = manager().roster.player.world.cities;
+    auto& world = manager().roster().player.world.cities;
     auto& player = world.grants.game.players.at(record.GetOwner());
     auto weight = ValueManager::NormalizePseudoYields(FixedPointT<8>{1},
         PseudoYieldTypes{ValueManager::PseudoYieldIndex("PSEUDOYIELD_STANDING_ARMY_NUMBER")}, &player, PlayerTypes{-1});
@@ -2696,7 +2729,7 @@ void CityBuild::CalculateDefendersNeeded() {
 GameCore::AI::Control::ControlPriority CityBuild::CalculateIsUnderThreat() {
     using Priority = Control::ControlPriority;
     auto& record = city();
-    auto& grants = manager().roster.player.world.cities.grants;
+    auto& grants = manager().roster().player.world.cities.grants;
     auto& game = grants.game;
     const int owner = record.GetOwner();
     const auto& player = game.players.at(owner);
@@ -2886,7 +2919,7 @@ void CityBuild::CalculateFoodCurve() {
 
     const auto& record = city();
     const auto& growth = record.GetGrowth();
-    const auto& economic = manager().roster.player.world.cities.grants.economic;
+    const auto& economic = manager().roster().player.world.cities.grants.economic;
     const auto* rates = yields;
     if (!rates && record.yields) rates = &*record.yields;
     const int foodYield = rates ? rates->GetYield(rates->rules.defs.types.food)
@@ -2967,7 +3000,7 @@ const Map::Plot::Instance* CityBuild::GetBestLocationFor(BuildingTypes building,
     if (!best) return nullptr;
     if (needsDistrict && districtLocation) *districtLocation = neighbor;
     if (currentValue) *currentValue = bestValue;
-    auto& world = manager().roster.player.world.cities;
+    auto& world = manager().roster().player.world.cities;
     auto& game = world.grants.game;
     auto* terrain = game.map_instance ? &game.map_instance->GetTerrainBuilder() : world.terrain_builder;
     const auto* site = game.map->GetPlot(best->GetEvaluation().Location);
@@ -3151,7 +3184,7 @@ bool CityBuild::BuildDistrict(GameCore::DistrictTypes district, Simulation::AICi
     const Simulation::AICities::Int type = static_cast<Simulation::AICities::Int>(district);
     if (!plot || !queue.CanZone(type, plot->index)) return false;
     Simulation::BuildRequest request;
-    manager().operations.build.MakeDistrict(type, plot->index, request);
+    manager().operations.value().build.MakeDistrict(type, plot->index, request);
     return Simulation::AICities::start(*this, request, presentValue);
 }
 
@@ -3292,7 +3325,7 @@ GameCore::ImprovementTypes CityBuild::GetBestImprovementFor(const GameCore::Plot
         // A repeated coordinate starts a new comparison at zero, but keeps
         // the previous result until another legal improvement wins.
         FixedPoint best{};
-        auto& game = manager().roster.player.world.cities.grants.game;
+        auto& game = manager().roster().player.world.cities.grants.game;
         const auto* rules = game.map_instance ? &game.map_instance->GetImprovementBuilder() : game.GetSignals().build;
         const auto* site = game.map->GetPlot(plot);
         if (!rules || !site) continue;
@@ -3376,7 +3409,7 @@ void CityBuild::GetBestImprovements(int numBestImprovements, FixedPoint minScore
     if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions()) return;
 
     const auto& improvements = Definitions::GetImprovementDefinitions();
-    const auto& grants = manager().roster.player.world.cities.grants;
+    const auto& grants = manager().roster().player.world.cities.grants;
     auto& game = grants.game;
     for (const auto& unit : Definitions::GetUnitDefinitions()) {
         if (unit->m_BuildCharges <= 0) continue;
@@ -3491,7 +3524,7 @@ void CityBuild::GetBestQueueItems(unsigned int numItems, FixedPoint minScore, Ha
         const auto value = center.ProjectPresentValue[i];
         if (value.raw > cutoff.raw && queue.CanAdvance(i, false)) offer(project, i, value);
     }
-    const auto* map = manager().roster.player.world.cities.grants.game.map;
+    const auto* map = manager().roster().player.world.cities.grants.game.map;
     for (const auto& evaluator : evaluators) {
         const auto& info = evaluator.GetEvaluation();
         if (info.Location == city().GetLocation() || !info.Owned) continue;
@@ -3824,86 +3857,22 @@ void CityManager::Read(Serialization::IStream & stream) {
     ::xp2::unimplemented(0x1fcf5a0);
 }
 
-// XP2 pending 0x1fcf640
-void CityManager::Construct(GameCore::Player::Instance * pkPlayer) {
-    /* XP2 assembly
-    0x1fcf640: push   rbp
-    0x1fcf641: push   r15
-    0x1fcf643: push   r14
-    0x1fcf645: push   r13
-    0x1fcf647: push   r12
-    0x1fcf649: push   rbx
-    0x1fcf64a: push   rax
-    0x1fcf64b: mov    rbx,rdi
-    0x1fcf64e: mov    QWORD PTR [rbx],rsi
-    0x1fcf651: mov    DWORD PTR [rbx+0x8],0x0
-    0x1fcf658: lea    r14,[rbx+0x10]
-    0x1fcf65c: mov    rdi,r14
-    0x1fcf65f: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x1fcf664: lea    r15,[rbx+0x20]
-    0x1fcf668: mov    rdi,r15
-    0x1fcf66b: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x1fcf670: lea    r13,[rbx+0x30]
-    0x1fcf674: mov    rdi,r13
-    0x1fcf677: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x1fcf67c: lea    rbp,[rbx+0x40]
-    0x1fcf680: mov    rdi,rbp
-    0x1fcf683: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x1fcf688: lea    r12,[rbx+0x50]
-    0x1fcf68c: mov    rdi,r12
-    0x1fcf68f: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x1fcf694: add    rbx,0x60
-    0x1fcf698: mov    rdi,rbx
-    0x1fcf69b: call   1f1c3e0 <RecycledIDContainer<GameCore::AI::CityBuild, 8u, 16u>::RecycledIDContainer()@plt>
-    0x1fcf6a0: add    rsp,0x8
-    0x1fcf6a4: pop    rbx
-    0x1fcf6a5: pop    r12
-    0x1fcf6a7: pop    r13
-    0x1fcf6a9: pop    r14
-    0x1fcf6ab: pop    r15
-    0x1fcf6ad: pop    rbp
-    0x1fcf6ae: ret
-    0x1fcf6af: mov    rbx,rax
-    0x1fcf6b2: mov    rdi,r12
-    0x1fcf6b5: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf6ba: jmp    1fcf6bf
-    0x1fcf6bc: mov    rbx,rax
-    0x1fcf6bf: mov    rdi,rbp
-    0x1fcf6c2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf6c7: jmp    1fcf6cc
-    0x1fcf6c9: mov    rbx,rax
-    0x1fcf6cc: mov    rdi,r13
-    0x1fcf6cf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf6d4: jmp    1fcf6d9
-    0x1fcf6d6: mov    rbx,rax
-    0x1fcf6d9: mov    rdi,r15
-    0x1fcf6dc: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf6e1: jmp    1fcf6e6
-    0x1fcf6e3: mov    rbx,rax
-    0x1fcf6e6: mov    rdi,r14
-    0x1fcf6e9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x1fcf6ee: mov    rdi,rbx
-    0x1fcf6f1: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x1fcf640);
-}
-
 // Linux XP2 RVA 0x1fcfe00
 void CityManager::AddPlayerAgenda(AgendaTypes agenda) {
-    for (auto& [id, build] : builds) build.AddPlayerAgenda(agenda);
+    for (auto& build : m_cityAis) build.AddPlayerAgenda(agenda);
 }
 
 // Linux XP2 RVA 0x1fcfe90
 void CityManager::Uninitialize() {
-    init_state = Initialization::uninitializing;
-    // Turn, activation, deactivation, start-turn, off-turn.
-    for (auto index : {1, 0, 2, 3, 4}) {
-        if (disconnect[index]) disconnect[index]();
-        disconnect[index] = {};
-    }
+    m_eState = InitializationState::UNINITIALIZING;
+    m_turnSignal.Unsubscribe();
+    m_turnActivatedSignal.Unsubscribe();
+    m_turnDeactivatedSignal.Unsubscribe();
+    m_startTurnSignal.Unsubscribe();
+    m_offTurnSignal.Unsubscribe();
     // The host can retain the pool past player signal teardown.
-    for (auto& [id, build] : builds) build.disconnectCityListeners();
-    init_state = Initialization::uninitialized;
+    for (auto& build : m_cityAis) build.disconnectCityListeners();
+    m_eState = InitializationState::UNINITIALIZED;
 }
 
 // Linux XP2 RVA 0x1fcff20
@@ -3913,14 +3882,13 @@ GameCore::AI::CityBuild * CityManager::Create() {
 
 // Linux XP2 RVA 0x1fcff70
 GameCore::AI::CityBuild * CityManager::Find(GameCore::IDType id) {
-    return Slots::Find(builds, id);
+    return m_cityAis.Find(id);
 }
 
 // Linux XP2 RVA 0x1fcff80
 void CityManager::Destroy(GameCore::AI::CityBuild * ai) {
     if (!ai || ai->pool != this) return;
-    const auto id = ai->GetComponentID().GetID();
-    if (builds.erase(id)) slots.released.push_back(static_cast<std::uint16_t>(id));
+    m_cityAis.Remove(ai->GetComponentID().GetID());
 }
 
 // XP2 pending 0x1fd0030
@@ -3989,7 +3957,7 @@ bool CityManager::DestroyCityBuildAi(FAutoArchiveHeader& destroyArchive) {
 
 // Linux XP2 RVA 0x1fd0700
 bool CityManager::IsInitialized() const {
-    return init_state == Initialization::initialized;
+    return m_eState == InitializationState::INITIALIZED;
 }
 
 } // namespace GameCore::AI
@@ -5958,7 +5926,7 @@ void Economic::AnalyzeIncome() {
 namespace {
 bool startPlotPurchase(Economic& economy, const CityBuild& build, const PlotCoord& location, FixedPoint cost) {
     auto& manager = build.manager();
-    Simulation::CityCommandManager commands{manager.operations.Turns(), build.purchase, manager.roster.player.world.paused};
+    Simulation::CityCommandManager commands{manager.operations.value().Turns(), build.purchase, manager.roster().player.world.paused};
     Simulation::PurchaseRequest request;
     if (!commands.MakePlot(location, request) || !commands.CanStart(request)) return false;
     // Native Start is void. Once validated, the accounts are charged even if annexation fails.
@@ -6022,7 +5990,7 @@ bool Economic::TryPurchaseBuilding(GameCore::City::Instance * city, GameCore::Bu
     if (!(half < account) && !(twice < slush)) return false;
 
     auto& manager = build.manager();
-    Simulation::CityCommandManager commands{manager.operations.Turns(), purchase, manager.roster.player.world.paused};
+    Simulation::CityCommandManager commands{manager.operations.value().Turns(), purchase, manager.roster().player.world.paused};
     Simulation::PurchaseRequest request;
     if (!commands.MakeBuilding(int(building), purchase->center, Simulation::PurchaseYield::gold, request) ||
         !commands.CanStart(request)) return false;

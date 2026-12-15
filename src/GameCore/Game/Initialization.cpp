@@ -1309,7 +1309,7 @@ void Initializer::InitializePlayer(Id id) {
     effects.Run(Step::player_ai, id);
     auto& player = players[id];
     if (player.military_ai || player.m_pkDiplomaticAi || player.m_pkHomelandAI || player.m_pkTacticalAI ||
-        player.culture_ai || player.research_ai || player.behavior_trees || player.GetCityManager() ||
+        player.culture_ai || player.research_ai || player.behavior_trees || (player.GetCityManager() && player.roster && player.ai_control) ||
         GameCore::AI::Governors::Find(player))
         player.InitializeAiSystems();
     players[id].InitializeCivilization();
@@ -1362,14 +1362,16 @@ namespace GameCore::Player {
 void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
     const auto* rules = game ? game->agenda_rules : nullptr;
     const bool external = rules && rules->ai_instanced && rules->ai_initialized && rules->notify;
-    const bool native = (military_ai || grand_strategic_ai || behavior_trees || GetCityManager()) &&
+    auto* cityManager = GetCityManager();
+    const bool cityAI = cityManager && cityManager->IsInitialized();
+    const bool native = (military_ai || grand_strategic_ai || behavior_trees || cityAI) &&
                         AI::GlobalAi::IsInstanced() && AI::GlobalAi::Get().IsInitialized();
     if (!external && !native) return;
     using enum Simulation::Initialization::PlayerPart;
     for (auto part : {city_manager, culture_ai, diplomatic, economic, grand_strategic,
                       homeland, military, research, tactical, behavior_trees}) {
-        if (native && part == city_manager && GetCityManager())
-            GetCityManager()->AddPlayerAgenda(AgendaTypes{agenda});
+        if (native && part == city_manager && cityAI)
+            cityManager->AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this))
             GetGrandStrategicAI().AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == military && military_ai && military_ai->boundTo(*this))
@@ -2533,8 +2535,9 @@ void Instance::InitializeAiSystems() {
     auto* cities = GetCityManager();
     const bool targetAI = external_targets && cities && cities->district_strength && districts &&
                           districts->sites && game && game->map_instance && game->visibility;
+    const bool startCities = cities && roster && !cities->IsInitialized();
     bool unitAI = false;
-    if (game && ai_control && (m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
+    if (game && ai_control && (startCities || m_pkHomelandAI || m_pkTacticalAI || targetAI || behavior_trees)) {
         const auto& slot = game->config.GetPlayerConfiguration(GetID());
         unitAI = !slot.IsHuman() && (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian ||
                                      IsFreeCities(game->config));
@@ -2544,6 +2547,7 @@ void Instance::InitializeAiSystems() {
             if (control.owner && control.owner != this) throw std::logic_error("foreign AI control manager");
             if (!control.IsInitialized()) control.Initialize(this);
             if (unit_planning) EditUnitPlanning().Initialize(this);
+            if (startCities) cities->Initialize(this);
         }
     }
     if (culture_ai && game && !culture_ai->boundTo(*this)) {
@@ -2556,7 +2560,7 @@ void Instance::InitializeAiSystems() {
         if (slot.IsMinor() || slot.level == Simulation::Initialization::barbarian || IsFreeCities(game->config))
             GetDiplomaticAI().Initialize(this);
     }
-    if (GetCityManager() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())
+    if (cities && cities->IsInitialized() && game && game->config.GetPlayerConfiguration(GetID()).IsMinor())
         GetEconomicAI().Initialize(this);
     // 0x2b30d62 accesses the AI component after Economic, before GrandStrategic.
     if (game) AI::Governors::Attach(*this);

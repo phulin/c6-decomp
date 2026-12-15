@@ -88,6 +88,11 @@ void RegionEvaluator<CitySettleSiteEvaluation, PlotEvaluation>::Execute(std::uin
 }
 
 namespace {
+bool cityTurns(Player::Instance& player) {
+    const auto* manager = player.GetCityManager();
+    return manager && manager->IsInitialized();
+}
+
 bool autonomousStrategy(const Player::Instance& owner) {
     if (!owner.game) return false;
     const auto& slot = owner.game->config.GetPlayerConfiguration(owner.GetID());
@@ -1229,17 +1234,17 @@ void GrandStrategic::InitializeSignals() {
     m_unitProduction.Reset();
     // CityManager already dispatches all three through its ordered control
     // listeners. Players without a city manager use the player's own signals.
-    if (m_pPlayer->GetCityManager() || !m_pPlayer->ai_control) return;
+    if (cityTurns(*m_pPlayer) || !m_pPlayer->ai_control) return;
     if (!m_pPlayer->player_signals) m_pPlayer->player_signals = std::make_unique<Player::Signals>();
     auto& signals = m_pPlayer->GetSignals();
     m_turnActivatedSignal = signals.turn_activate.SubscribeHandle([this](int priority, bool first) {
-        if (!m_pPlayer->GetCityManager()) DoTurnActivate(Control::ControlPriority{priority}, first);
+        if (!cityTurns(*m_pPlayer)) DoTurnActivate(Control::ControlPriority{priority}, first);
     });
     m_startTurnSignal = signals.start_new_turn.Subscribe([this](Control::ControlPriority priority) {
-        return !m_pPlayer->GetCityManager() && autonomousStrategy(*m_pPlayer) && BeginTurn(priority);
+        return !cityTurns(*m_pPlayer) && autonomousStrategy(*m_pPlayer) && BeginTurn(priority);
     });
     m_offTurnSignal = signals.off_turn_processing.Subscribe([this](ShouldContinueFunction poll) {
-        if (m_pPlayer->GetCityManager() || !autonomousStrategy(*m_pPlayer))
+        if (cityTurns(*m_pPlayer) || !autonomousStrategy(*m_pPlayer))
             return OffTurnProcessingStatus::NOT_PROCESSED;
         const auto result = DoOffTurn(poll);
         if (result == OffTurnProcessingStatus::PROCESSED_STOP) return result;

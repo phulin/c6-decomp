@@ -32,7 +32,7 @@ bool AdjustCityGrowthEffect::Analyze(GameModifierAnalysis& analysis, const Analy
         analysis.Yield = YieldTypes{-1};
         const auto& ai = city->GetCityBuildAI();
         const auto& growth = city->GetGrowth();
-        const auto& economic = ai.manager().roster.player.world.cities.grants.economic;
+        const auto& economic = ai.manager().roster().player.world.cities.grants.economic;
         const auto* rates = ai.yields;
         if (!rates && city->yields) rates = &*city->yields;
         const int yield = rates ? rates->GetYield(rates->rules.defs.types.food)

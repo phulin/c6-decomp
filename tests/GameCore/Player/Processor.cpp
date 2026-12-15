@@ -4675,8 +4675,10 @@ void test_hotseat_contexts() {
                 auto& owner = players.at(id);
                 check(&Simulation::Modifiers::CityEffectOwner(id) == &owner, "city effect resolved another session");
                 auto* manager = owner.GetCityManager();
-                check(id < 2 ? !manager : manager && manager->IsInitialized() && &manager->roster == owner.roster,
-                      "city AI belongs to the NPC roster");
+                check(manager && manager == owner.m_pkCityAIManager && manager->m_pkPlayer == &owner &&
+                      manager->IsInitialized() == (id >= 2) && &manager->roster() == owner.roster &&
+                      (id >= 2 || (!manager->Create() && manager->m_cityAis.empty())),
+                      "only NPC city managers activate in their owning session");
             }
         };
         int visits = 0;

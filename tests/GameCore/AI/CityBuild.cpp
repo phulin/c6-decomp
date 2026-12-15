@@ -786,7 +786,7 @@ void cityBuildArchive() {
     };
     bool rejected = false;
     try { (void)f.ai(); } catch (const std::runtime_error&) { rejected = true; }
-    check(rejected && f.manager.builds.empty() && !f.record.HasCityBuildAI(), "failed binding releases the city slot");
+    check(rejected && f.manager.m_cityAis.empty() && !f.record.HasCityBuildAI(), "failed binding releases the city slot");
     f.manager.configure = configure;
     auto& live = f.ai();
     auto& active = live.GetAutoArchive();
@@ -831,10 +831,10 @@ void jobs() {
     check(job.IsUpdated() && !f.evaluations[0].GetEvaluation().Location.IsValid(),
           "uninitialized plot evaluators return before accessing map services");
     a.setDoneOffTurn(true);
-    m.yields_calculated = true;
+    m.m_cityYieldsCalculated = true;
     check(a.HasAnalyzedSurroundings() && m.IsDoneOffTurn(), "submitted and updated");
     check(m.StartTurn(-1) && !m.IsDoneOffTurn() && !job.IsUpdated() && !a.doneOffTurn() &&
-          !m.yields_calculated, "start resets every preparation flag");
+          !m.m_cityYieldsCalculated, "start resets every preparation flag");
     for (auto* flag : {&m.tech_ready, &m.policy_ready, &m.diplomacy_ready}) {
         check(a.DoOffTurn({}) == Status::more && !a.doneOffTurn() && f.steps.empty(), "readiness gate");
         *flag = true;
@@ -857,7 +857,7 @@ void jobs() {
     auto& b = m.state(other.key.id);
     std::vector<GameCore::AI::CityEvaluationJob*> submitted;
     m.submit = [&](GameCore::AI::CityEvaluationJob& pending) {
-        check(m.yields_calculated && b.GetCityYield(GameCore::YieldTypes{1}).raw != 0, "all city yields precede job submission");
+        check(m.m_cityYieldsCalculated && b.GetCityYield(GameCore::YieldTypes{1}).raw != 0, "all city yields precede job submission");
         submitted.push_back(&pending);
     };
     Int polls = 0;
@@ -11698,6 +11698,109 @@ void sites() {
           "preferred wonder wins tie, skips reservations and reports whole value");
 }
 
+void cityManagerStartup() {
+    UnitDefinitions definitions;
+    Fixture f;
+    auto& owner = f.game.players[1];
+    auto& slot = f.config.slots[1];
+    owner.Construct(f.game, 1);
+    auto* manager = owner.GetCityManager();
+    check(manager && manager->m_pkPlayer == &owner && !owner.roster && !manager->IsInitialized(),
+          "player construction precedes city AI activation");
+    CityTransfer::Player player{f.world, 1};
+    CityTransfer::Roster roster{player};
+    GameCore::AI::Control::Manager control;
+    owner.ai_control = &control;
+    slot.level = init::barbarian;
+    slot.SetAsAI();
+    owner.InitializeAiSystems();
+    check(!manager->IsInitialized() && !control.IsInitialized(), "city AI waits for global startup");
+    definitions.catalog.global_ai.m_eState = GameCore::AI::InitializationState::INITIALIZED;
+    slot.level = init::major;
+    owner.InitializeAiSystems();
+    slot.level = init::free_cities;
+    slot.SetAsHuman();
+    owner.InitializeAiSystems();
+    check(!manager->IsInitialized() && !control.IsInitialized(), "major and human decisions stay external");
+    slot.SetAsAI();
+    owner.InitializeAiSystems();
+    auto* build = manager->Create();
+    owner.InitializeAiSystems();
+    check(build && manager->IsInitialized() && control.IsInitialized() && roster.city_manager == manager &&
+          manager->Find(0) == build && control.update.size() == 1 && control.finish.size() == 1,
+          "repeated NPC startup keeps the active city pool and subscriptions");
+    owner.initialized = true;
+    f.game.UninitializePlayerInstance(1);
+    check(!control.IsInitialized() && control.update.empty() && control.finish.empty() && !manager->IsInitialized() &&
+          !owner.player_signals && manager->Find(0) == build, "shutdown detaches control and retains the pool");
+    owner.Destroy();
+    check(!owner.GetCityManager() && !roster.city_manager && !f.gameplay.calls,
+          "player disposal removes the surviving AI borrower without gameplay draws");
+}
+
+void cityManagerPool() {
+    Fixture f;
+    auto& owner = f.game.players[0];
+    GameCore::AI::Control::Manager control;
+    owner.ai_control = &control;
+    std::vector<unsigned> released;
+    struct Release final : GameCore::AI::Control::Contract {
+        std::vector<unsigned>& released;
+        unsigned slot;
+        Release(std::vector<unsigned>& order, unsigned slot) : released(order), slot(slot) {}
+        ~Release() override { released.push_back(slot); }
+    };
+    {
+        GameCore::AI::CityManager manager{&owner};
+        auto& pool = manager.m_cityAis;
+        const auto handles = [&](bool subscribed) {
+            for (auto* handle : {&manager.m_startTurnSignal, &manager.m_offTurnSignal, &manager.m_turnActivatedSignal,
+                                 &manager.m_turnSignal, &manager.m_turnDeactivatedSignal})
+                if (bool(handle->get()) != subscribed) return false;
+            return true;
+        };
+        check(manager.m_pkPlayer == &owner && owner.GetCityManager() == &f.manager && handles(false) &&
+              !manager.IsInitialized() && !manager.Create() && !pool.Capacity() && pool.FirstFree() == UINT32_MAX,
+              "construction borrows the player without registering or allocating city slots");
+        manager.Initialize(&owner);
+        check(owner.GetCityManager() == &manager && manager.IsInitialized() && handles(true) &&
+              control.owner == &owner && &manager.roster() == &f.roster, "activation publishes the pool and five listeners");
+        for (unsigned i = 0; i < 10; ++i) {
+            auto* build = manager.Create();
+            check(build && build->GetComponentID().GetID() == ((i + 1) << 16 | i) &&
+                  manager.Find(i) == build && &build->manager() == &manager, "city AI generation across blocks");
+        }
+        auto* first = manager.Find(0);
+        auto* ninth = manager.Find(8);
+        f.manager.Destroy(first);
+        manager.Destroy(nullptr);
+        manager.Destroy(manager.Find(3));
+        manager.Destroy(ninth);
+        check(pool.Capacity() == 16 && pool.size() == 8 && pool.FirstFree() == 8 && !manager.Find(3) &&
+              !manager.Find(8) && !manager.Find(UINT32_MAX) && manager.Find(0) == first,
+              "only the owning pool removes slots and the last vacancy is next");
+        check(manager.Create() == ninth && manager.Find(0x90008)->GetComponentID().GetID() == 0xb0008 &&
+              manager.Create()->GetComponentID().GetID() == 0xc0003 && pool.FirstFree() == 10,
+              "recycled storage keeps addresses and accepts stale generation lookups");
+        unsigned slot = 0;
+        for (auto& build : pool) {
+            check(&build == manager.Find(slot), "reinserted builds iterate in slot order");
+            build.workingContract().Subscribe(new Release(released, slot++));
+        }
+        manager.Uninitialize();
+        check(handles(false) && !manager.Create() && manager.Find(0) == first && released.empty(),
+              "uninitialization detaches all handles without clearing the pool");
+        manager.Initialize(&owner);
+        check(released == std::vector<unsigned>{0,1,2,3,4,5,6,7,8,9} && pool.empty() && pool.Capacity() == 16 &&
+              pool.FirstFree() == 0 && manager.Create() == first && first->GetComponentID().GetID() == 0x10000,
+              "reset destroys builds by slot, retains both blocks and restarts generation");
+    }
+    check(!owner.GetCityManager() && control.begin.empty() && control.off_turn.empty() && control.update.empty() &&
+          control.listeners.empty() && control.finish.empty() && !f.gameplay.calls,
+          "destruction retires the active pool and turn listeners without consuming gameplay RNG");
+    owner.ai_control = nullptr;
+}
+
 void registration() {
     Fixture f;
     auto& m = f.manager;
@@ -11714,7 +11817,7 @@ void registration() {
           m.Find(f.record.city_build_ai_id) == firstBuild && f.record.HasCityBuildAI(),
           "uninitialization removes manager subscriptions while retaining the city pool");
     m.Initialize(control);
-    check(!f.record.HasCityBuildAI() && m.builds.empty() && count(control, 1),
+    check(!f.record.HasCityBuildAI() && m.m_cityAis.empty() && count(control, 1),
           "reinitialization clears the retained pool before resubscribing");
     bool initializing = false;
     struct ObserveRelease final : GameCore::AI::Control::Contract {
@@ -11722,15 +11825,15 @@ void registration() {
         bool& released;
         ObserveRelease(GameCore::AI::CityManager& manager, bool& released) : manager(manager), released(released) {}
         ~ObserveRelease() override {
-            released = manager.init_state == GameCore::AI::CityManager::Initialization::initializing;
+            released = manager.m_eState == GameCore::AI::InitializationState::INITIALIZING;
         }
     };
     f.ai().workingContract().Subscribe(new ObserveRelease(m, initializing));
-    m.yields_calculated = true;
+    m.m_cityYieldsCalculated = true;
     f.turns.players[0].human = true;
     m.Initialize(control);
-    check(initializing && m.init_state == GameCore::AI::CityManager::Initialization::initialized && m.builds.empty() &&
-          !m.yields_calculated && control.player == 0 && control.human && count(control, 2),
+    check(initializing && m.m_eState == GameCore::AI::InitializationState::INITIALIZED && m.m_cityAis.empty() &&
+          !m.m_cityYieldsCalculated && control.player == 0 && control.human && count(control, 2),
           "initialization clears the pool and overwrites handles without unsubscribing");
 
     {
@@ -11743,9 +11846,9 @@ void registration() {
         other.off_turn.emplace_back([&](CheckTime) { order += 'z'; return Status::idle; });
         other.check_time = [&] { order += 't'; return Status::stop; };
         m.tech_ready = m.policy_ready = m.diplomacy_ready = true;
-        m.yields_calculated = true;
+        m.m_cityYieldsCalculated = true;
         other.BeginTurn();
-        check(order == "b" && !m.yields_calculated && other.HasOutOfTurnProcessing(),
+        check(order == "b" && !m.m_cityYieldsCalculated && other.HasOutOfTurnProcessing(),
               "start dispatch runs every listener even after true");
         other.DoTurn(false, f.gameplay);
         check(order == "bat" && other.HasOutOfTurnProcessing() && m.IsDoneOffTurn(),
@@ -12218,7 +12321,7 @@ void activation() {
     f.config.slots[0].level = init::major;
     m.tech_ready = m.policy_ready = m.diplomacy_ready = true;
     ai.BeginTurn();
-    check(ai.HasOutOfTurnProcessing() && !m.yields_calculated, "begin listener");
+    check(ai.HasOutOfTurnProcessing() && !m.m_cityYieldsCalculated, "begin listener");
     ai.DoTurn(false, f.gameplay);
     check(m.IsDoneOffTurn() && a.doneOffTurn() && f.steps.empty(), "off-turn job");
     ai.DoTurnActivate(true, f.gameplay);
@@ -12232,7 +12335,7 @@ void activation() {
     check(ai.IsDoneTurn() && f.queue.Front()->item == unit && f.gameplay.calls == 0, "forced priority drain");
     f.game.players[0].city_order.clear();
     f.cities.players[0].cities.erase(first);
-    check(m.DoTurn(2) && m.builds.empty() && m.IsDoneOffTurn(), "removed cities leave no stale AI entry");
+    check(m.DoTurn(2) && m.m_cityAis.empty() && m.IsDoneOffTurn(), "removed cities leave no stale AI entry");
 }
 
 } // namespace
@@ -13163,6 +13266,8 @@ int main(int argc, char** argv) {
     GameCore::AI::StrategicLifetimeTest::cityLists();
     GameCore::AI::StrategicLifetimeTest::strategicArchive();
     GameCore::AI::StrategicLifetimeTest::settlementRegions();
+    cityManagerStartup();
+    cityManagerPool();
     registration();
     cityBuildArchive();
     jobs();
@@ -13254,7 +13359,6 @@ int main(int argc, char** argv) {
 
 // XP2 test 0x1fcf530 CityManager::Write
 // XP2 test 0x1fcf5a0 CityManager::Read
-// XP2 test 0x1fcf640 CityManager::CityManager
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x2018bd0 Contract::GetStatusString
 // XP2 test 0x2018be0 Contract::Read
