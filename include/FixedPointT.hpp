@@ -30,6 +30,31 @@ struct FixedPointT {
     constexpr bool operator==(const FixedPointT&) const = default;
     // Linux XP2 RVA 0x1fe4bb0
     constexpr bool operator<(const FixedPointT& other) const { return raw < other.raw; }
+    // Linux XP2 RVA 0x1fe2b30
+    constexpr bool operator>(const FixedPointT& other) const { return raw > other.raw; }
+    // Linux XP2 RVA 0x1fceae0
+    constexpr FixedPointT operator+(const FixedPointT& other) const {
+        return FromRaw(static_cast<Raw>(static_cast<std::uint32_t>(raw) + other.raw));
+    }
+    // Linux XP2 RVA 0x1fe4aa0
+    constexpr FixedPointT operator-(const FixedPointT& other) const {
+        return FromRaw(static_cast<Raw>(static_cast<std::uint32_t>(raw) - other.raw));
+    }
+    // Linux XP2 RVA 0x1fe5580
+    constexpr FixedPointT operator-() const {
+        return FromRaw(static_cast<Raw>(0u - raw));
+    }
+    // Linux XP2 RVA 0x1fe55e0
+    constexpr FixedPointT operator/(const FixedPointT& other) const {
+        return FromRaw(static_cast<Raw>((std::int64_t{raw} * scale) / other.raw));
+    }
+    // Linux XP2 RVA 0x2003760
+    constexpr FixedPointT Abs() const {
+        if (raw >= 0) return *this;
+        auto result = *this;
+        result *= FixedPointT(-1);
+        return result;
+    }
     // Linux XP2 RVA 0x1fe5330
     constexpr FixedPointT& operator+=(const FixedPointT& other) {
         raw = static_cast<Raw>(static_cast<std::uint32_t>(raw) + other.raw);

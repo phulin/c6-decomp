@@ -4481,6 +4481,7 @@ rva	operation	archetype
 0x24399c0		FactoryRepository.Find
 0x241b900		FactoryRepository.Register
 0x241b8b0		FactoryRepository.~FactoryRepository
+0x2003760		FixedPointT.Abs
 0x294ae50		FixedPointT.AddClamped
 0x1fccdb0		FixedPointT.AsInt
 0x1fcc8b0		FixedPointT.FixedPointT
@@ -4490,11 +4491,16 @@ rva	operation	archetype
 0x206f400		FixedPointT.Round
 0x21c1020		FixedPointT.SetRaw
 0x1fe2590		FixedPointT.operator*=
+0x1fceae0		FixedPointT.operator+
 0x1fe5330		FixedPointT.operator+=
+0x1fe4aa0		FixedPointT.operator-
+0x1fe5580		FixedPointT.operator-
 0x20037f0		FixedPointT.operator-=
+0x1fe55e0		FixedPointT.operator/
 0x1fe4bb0		FixedPointT.operator<
 0x1fcdc10		FixedPointT.operator=
 0x1fceb70		FixedPointT.operator=
+0x1fe2b30		FixedPointT.operator>
 0x29eb740		GameCore.AutoRegister.AutoRegister
 0x29eb830		GameCore.AutoRegister.AutoRegister
 0x29eb880		GameCore.AutoRegister.AutoRegister

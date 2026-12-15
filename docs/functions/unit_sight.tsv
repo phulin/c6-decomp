@@ -1,4 +1,10 @@
 rva	implementation	test	status	limits
+0x1fceae0	FixedPointT<8>::operator+	tests/GameCore/Unit/Sight/Manager.cpp displaced_arithmetic	implemented	GNU objdump adds raw words modulo 2^32.
+0x1fe2b30	FixedPointT<8>::operator>	tests/GameCore/Unit/Sight/Manager.cpp displaced_arithmetic	implemented	Signed raw comparison (setg).
+0x1fe4aa0	FixedPointT<8>::operator-(const FixedPointT&)	tests/GameCore/Unit/Sight/Manager.cpp displaced_arithmetic	implemented	Subtract raw words modulo 2^32.
+0x1fe5580	FixedPointT<8>::operator-()	tests/GameCore/Unit/Sight/Manager.cpp displaced_arithmetic	implemented	Subtract the raw word from zero, wrapping INT32_MIN.
+0x1fe55e0	FixedPointT<8>::operator/	tests/GameCore/Unit/Sight/Manager.cpp displaced_arithmetic	implemented	Sign extend the numerator before shifting by eight. Signed idiv truncates toward zero, retaining the low word. Requires nonzero divisor.
+0x2003760	FixedPointT<8>::Abs	tests/GameCore/Unit/Sight/Manager.cpp displaced_arithmetic	implemented	Nonnegative copy or signed Q8 multiplication by -1. INT32_MIN wraps.
 0x20df400	GameCore::Unit::Instance::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
 0x20e1c00	GameCore::Unit::SightModifiers::GetSightRange	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
 0x2b35a80	GameCore::Unit::Instance::GetSightPlots	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Ordered cache on game-sized maps
@@ -19,6 +25,7 @@ rva	implementation	test	status	limits
 0x2c46c40	GameCore::Unit::Sight::Manager::GetSightThroughDistanceModifer	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	Loaded terrain and feature definitions
 0x2c46cf0	GameCore::Unit::Sight::Manager::IsInSightPlots	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Game-sized maps, terrain included on extra ring
 0x2c47940	GameCore::Unit::Sight::Manager::CanSeePlot	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	Actual location and range select cache
+0x2c47a60	GameCore::Unit::Sight::Manager::CanSeeDisplacedPlot	tests/GameCore/Unit/Sight/Manager.cpp displaced	implemented	DWARF static signature. GNU 0x2c47a60 uses current map and terrain definitions, wrapped endpoint distance, supplied axial deltas, signed sight height and Q8 steps. Strict bounds around 0.5f (0x2dfc354) by one raw unit. Odd steps retry half axes. At 0x2c47e54 a missing first diagonal fails but at 0x2c47ec9 a missing second passes. Player and flags unused. Requires current context, valid terrain rows and origin for non-null destination. No inbound direct calls in pinned graph. Synthetic checks only.
 0x2c47fb0	GameCore::Unit::Sight::Manager::MatchesPlot	tests/GameCore/Unit/Sight/Manager.cpp queries	implemented	-
 0x2c48010	GameCore::Unit::Instance::CanSeeThroughFeatures	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-
 0x2c48020	GameCore::Unit::Instance::CanSeeThroughTerrain	tests/GameCore/Unit/Sight/Manager.cpp modifiers	implemented	-

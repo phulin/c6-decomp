@@ -1,4 +1,8 @@
 #include "BehaviorTreeGame.hpp"
+#include "DefinitionContext.hpp"
+#include "FixedPointT.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Unit/Sight/Manager.hpp"
 #include "GameCore/Player/Discovery.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
@@ -134,6 +138,125 @@ void modifiers() {
     check(u.sight == 0 && u.vision.see_hidden == -1 && u.CanSeeThroughTerrain() &&
           p.plot == 0x80000001 && p.distance == 3 && u.GetSightPlots().at(0) == p,
           "reset leaves cache and flags intact");
+}
+
+void displaced_arithmetic() {
+    using Fixed = FixedPointT<8>;
+    constexpr auto minimum = Fixed::FromRaw(INT32_MIN);
+    constexpr auto maximum = Fixed::FromRaw(INT32_MAX);
+    constexpr auto epsilon = Fixed::FromRaw(1);
+    check(maximum + epsilon == minimum && minimum - epsilon == maximum &&
+          -minimum == minimum && minimum.Abs() == minimum, "Q8 wrapping and signed minimum");
+    check((Fixed(-1) / Fixed(3)).GetRaw() == -85 && (Fixed(1) / Fixed(-3)).AsInt() == -1 &&
+          (maximum / epsilon).GetRaw() == -256, "signed wide quotient and low word");
+    check(Fixed(-2).Abs() == Fixed(2) && Fixed(0).Abs() == Fixed(0) &&
+          epsilon > minimum && !(epsilon > epsilon), "signed Q8 magnitude and strict comparison");
+}
+
+void displaced() {
+    using Manager = GameCore::Unit::Sight::Manager;
+    using Player = GameCore::PlayerTypes;
+    Fixture f;
+    GameCore::Game::Religion religion{f.map, f};
+    GameCore::City::Placement cities{f.units, religion};
+    GameCore::Map::Improvement::Builder build{cities, f.tiles};
+    Wonders::World land{build};
+    Harvest::World harvest{build, f.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    f.game.map_instance = &map;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    auto context = std::make_unique<Test::DefinitionContext>(f.game);
+    context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& rows = const_cast<GameCore::Definition::TerrainCollection&>(GameCore::Definitions::GetTerrainDefinitions());
+    for (int height : {0, 1, -1}) {
+        auto row = std::make_unique<GameCore::Definition::Terrain>();
+        row->hash = rows.size();
+        row->sight_modifier = height;
+        row->sight_through_modifier = 9;
+        rows.push_back(std::move(row));
+    }
+    for (auto& tile : f.tiles.plots) tile.terrain = 0;
+    const auto center = map.View(60);
+    const auto delta = [&](int x, int y) {
+        return f.map.GetPlotFromDelta(center.plot.GetLocation(), x, y)->index;
+    };
+    const auto see = [&](int x, int y) {
+        const auto target = map.View(delta(x, y));
+        return Manager::CanSeeDisplacedPlot(Player(0), &center, &target, x, y, false, false);
+    };
+    check(Manager::CanSeeDisplacedPlot(Player(-1), nullptr, nullptr, 0, 0, true, true) &&
+          see(0, 0) && see(1, 0), "null destination, self and neighbor succeed");
+
+    auto& eye = f.tiles.plots[60];
+    auto& east = f.tiles.plots[delta(1, 0)];
+    east.feature = 0;
+    f.tiles.plots[delta(3, 0)].terrain = 1;
+    check(see(3, 0), "ignore feature, sight-through and destination height");
+    east.terrain = 1;
+    PlotYield::DistrictState fort{0};
+    fort.defensible = true;
+    eye.district = &fort;
+    const auto target = map.View(delta(3, 0));
+    check(!see(3, 0) && !Manager::CanSeeDisplacedPlot(Player(1), &center, &target, 3, 0, true, true),
+          "a taller intermediate blocks across players and flags, including defensible origins");
+    eye.terrain = 1;
+    check(see(3, 0), "equal height is passable");
+    eye.terrain = 2;
+    east.terrain = 0;
+    check(!see(3, 0), "signed negative origin");
+    eye.terrain = 0;
+    east.terrain = 2;
+    check(see(3, 0), "signed negative intermediate");
+    east.terrain = 0;
+    f.tiles.plots[delta(2, 0)].terrain = 1;
+    check(!see(3, 0), "last intermediate is still tested");
+    f.tiles.plots[delta(2, 0)].terrain = 0;
+
+    auto& north = f.tiles.plots[delta(0, 1)];
+    east.terrain = 1;
+    check(see(1, 1), "both half steps can pass on the Y side");
+    north.terrain = 1;
+    check(!see(1, 1), "both diagonal candidates blocked");
+    east.terrain = 0;
+    check(see(1, 1), "clear X candidate is sufficient");
+    north.terrain = 0;
+    f.tiles.plots[delta(1, 1)].terrain = 1;
+    check(!see(2, 2), "even half-step sample has no alternative");
+    f.tiles.plots[delta(1, 1)].terrain = 0;
+
+    auto& south = f.tiles.plots[delta(0, -1)];
+    auto& southeast = f.tiles.plots[delta(1, -1)];
+    auto& west = f.tiles.plots[delta(-1, 0)];
+    auto& northwest = f.tiles.plots[delta(-1, 1)];
+    south.terrain = west.terrain = 1;
+    check(see(1, -2) && see(-2, 1), "advance only the half-step axis on a blocked odd plot");
+    southeast.terrain = northwest.terrain = 1;
+    check(!see(1, -2) && !see(-2, 1), "both single-axis retries blocked");
+    south.terrain = west.terrain = southeast.terrain = 0;
+    check(!see(-1, 3), "negative third floors to minus one at the first step");
+    northwest.terrain = 0;
+    check(see(-1, 3), "negative third clears after terrain change");
+
+    const auto seam = map.View(f.map.GetPlot(10, 5)->index);
+    const auto across = map.View(f.map.GetPlot(1, 5)->index);
+    const auto wrapped = [&] {
+        return Manager::CanSeeDisplacedPlot(Player(0), &seam, &across, 2, 0, false, true);
+    };
+    check(wrapped(), "wrapped distance crosses the seam");
+    f.tiles.plots[f.map.GetPlot(0, 5)->index].terrain = 1;
+    check(!wrapped(), "wrapped intermediate blocks");
+
+    // A supplied displacement is independent of the endpoint used for distance.
+    const auto edge = [&](int y, int dx, int dy) {
+        const auto start = map.View(f.map.GetPlot(5, y)->index);
+        const auto end = map.View(f.map.GetPlot(7, y)->index);
+        return Manager::CanSeeDisplacedPlot(Player(0), &start, &end, dx, dy, false, false);
+    };
+    f.tiles.plots[f.map.GetPlot(6, 10)->index].terrain = 1;
+    check(edge(10, 1, 1) && !edge(10, 2, 1), "missing Y candidate passes only in the two-axis case");
+    check(!edge(0, 1, -1) && !edge(0, 0, -2), "missing first diagonal or ordinary sample blocks");
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
 }
 
 void plots() {
@@ -475,6 +598,8 @@ void changes() {
 int main() {
     try {
         ::modifiers();
+        displaced_arithmetic();
+        displaced();
         plots();
         queries();
         apply();
@@ -487,8 +612,6 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2c47a60 Manager::CanSeeDisplacedPlot
 
 // XP2 test 0x2c38670 PlotEntry::PlotEntry
 // XP2 test 0x2c45990 PlotEntry::toString

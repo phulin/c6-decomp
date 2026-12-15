@@ -93,6 +93,9 @@ struct Manager {
                                       Simulation::UnitSight::Id target) const;
     static bool MatchesPlot(Simulation::UnitSight::Index target, const PlotEntry& entry);
     [[nodiscard]] bool CanSeePlot(const Simulation::UnitSight::Unit*, Simulation::UnitSight::Id owner, Simulation::UnitSight::Id range, Simulation::PlotCoord from, Simulation::PlotCoord to) const;
+    static bool CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance* origin,
+                                    const GameCore::Map::Plot::Instance* destination, int dX, int dY,
+                                    bool firstPlot, bool outerRing);
     void PolulateSight(Simulation::UnitSight::Unit&, Simulation::PlotCoord);
     void DoUpdateMap(Simulation::UnitSight::Unit&, Simulation::PlotCoord, std::span<const PlotEntry>, bool add);
     void UpdateMap(Simulation::UnitSight::Unit&, Simulation::PlotCoord, bool add);
@@ -101,10 +104,6 @@ struct Manager {
     void SetSeeHiddenType(Simulation::UnitSight::Unit&, Simulation::UnitSight::Id);
     void SetCanSeeThroughFeatures(Simulation::UnitSight::Unit&, bool);
     void SetCanSeeThroughTerrain(Simulation::UnitSight::Unit&, bool);
-
-public:
-    // XP2 declaration 0x2c47a60
-    static bool CanSeeDisplacedPlot(GameCore::PlayerTypes ePlayer, const GameCore::Map::Plot::Instance * origin, const GameCore::Map::Plot::Instance * destination, int dX, int dY, bool firstPlot, bool outerRing);
 };
 
 } // namespace GameCore::Unit::Sight

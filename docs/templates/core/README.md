@@ -17,6 +17,7 @@ The three Q8 constructors bring the total to 7,984. Signed comparison, compound
 addition and compound multiplication bring it to 7,987. The governor list
 constructor and destructor bring the total to 7,989. Ten feature layout pool
 methods bring the total to 7,999. Q8 compound subtraction brings it to 8,000.
+The six Q8 methods used in displaced sight bring the total to 8,006.
 
 * `addresses.tsv` maps each RVA to one named operation. A dash selects an existing
   separately tagged adapter. Otherwise the definition has a matching Linux XP2 template
@@ -26,9 +27,9 @@ methods bring the total to 7,999. Q8 compound subtraction brings it to 8,000.
   signature, instruction, owner and address under that operation. Re-run with
   `--write` only after reviewing changes. `inline_assembly.py` checks these digests even
   when refreshing pending blocks.
-* `target/templates/assembly.txt` gives a parameterized example for each of the 246
+* `target/templates/assembly.txt` gives a parameterized example for each of the 251
   named operations. `instances.tsv` resolves each RVA to its exact variant.
-  `variants.tsv` and `variants.txt` retain all 509 strict variants and their overloads.
+  `variants.tsv` and `variants.txt` retain all 515 strict variants and their overloads.
   Use `python3 -B tools/xp2.py 0x...` for original instruction addresses.
   Local labels replace PCs. $Self, $T0, $N and $Args denote the class, argument zero,
   inline capacity and dispatch pack. Indirect calls, cleanup, offsets, immediates,
@@ -57,6 +58,11 @@ the raw words. Addition at `0x1fe5330` wraps in 32 bits. Multiplication at
 `0x1fe2590` sign-extends both inputs, multiplies at 64 bits, shifts right eight
 and stores the low word. The tree analysis checks cover Q8 negative products
 and overflow in both compound operations.
+Displaced sight uses signed greater-than at `0x1fe2b30`, wrapping addition at
+`0x1fceae0` and both subtraction overloads at `0x1fe4aa0` and `0x1fe5580`.
+Division at `0x1fe55e0` sign-extends and shifts the numerator left eight bits
+before signed division. It keeps the low word of the quotient. Absolute value
+at `0x2003760` multiplies negative inputs by Q8 minus one, preserving INT32_MIN.
 Enclosing layouts and native calling conventions remain unchecked.
 
 ## Operation review
@@ -86,7 +92,7 @@ in the variant index. No class needed an explicit specialization in this set.
 | CoreComponent | 2 | 2 | Existing parent attachment and destruction paths retain their own markers. |
 | CoreComponentContainer | 10 | 7 | Count, index lookup and editing differ by owner type. Registration and name lookup use the existing component adapters. |
 | FAutoVariable | 14 | 8 | Reset and discard temporaries call type-specific construction and destruction. Stream operators differ by argument type. Delta forwarding stays with each existing owner. |
-| FixedPointT | 14 | 11 | Zero initialization, integer and float construction and assignment, raw access, signed comparison, wrapping sums and differences, widened Q8 products, signed shifts, rounding and sticky overflow. |
+| FixedPointT | 20 | 16 | Zero initialization, integer and float construction and assignment, raw access, signed comparison, wrapping sums and differences, widened Q8 products and quotients, absolute value, signed shifts, rounding and sticky overflow. |
 | RecycledIDContainer | 60 | 20 | Governor and feature layout blocks own eight in-place objects each. Live links follow slot order. Feature placement takes the free head and removal returns a slot to the head. Raw layout lookup checks the full index before selecting a slot. |
 | SparseAttributeTable | 21 | 18 | Existing typed table keeps index and coordinate overloads distinct. Const and mutable views share the same range. |
 | Vector | 2 | 1 | Existing erase adapters return the successor. |
