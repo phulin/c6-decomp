@@ -161,27 +161,7 @@ Simulation::Int Instance::GetResourcePowerProvidedChange() const {
 
 } // namespace GameCore::Governor
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23ce540
-bool AdjustChangeResourcePowerProvidedGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x23ce5c0
-bool AdjustChangeResourcePowerProvidedGovernor::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeResourcePowerProvidedChange(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x23ce5e0
-bool AdjustChangeResourcePowerProvidedGovernor::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeResourcePowerProvidedChange(Simulation::subtract(0, amount));
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace GameCore::Player {
 

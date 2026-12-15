@@ -11,6 +11,7 @@
 
 #include "GameCore/City/Commands/Manager.hpp"
 #include "GameCore/Player/Governors.hpp"
+#include "GameEffects/Effects/Governors.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Processor.hpp"
 

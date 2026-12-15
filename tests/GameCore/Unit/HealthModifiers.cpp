@@ -3,6 +3,7 @@
 #include "HealingFixture.hpp"
 
 #include "GameCore/Player/Governors.hpp"
+#include "GameEffects/Effects/Governors.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "AmountEffectFixture.hpp"
 

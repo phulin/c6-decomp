@@ -290,27 +290,7 @@ Simulation::Int Instance::GetExtraHeal() const { return extra_heal; }
 
 } // namespace GameCore::Governor
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23d0300
-bool AdjustExtraHealGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x23d0380
-bool AdjustExtraHealGovernor::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeExtraHeal(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x23d03a0
-bool AdjustExtraHealGovernor::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeExtraHeal(Simulation::negate(amount));
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation::Combat {
 

@@ -813,29 +813,7 @@ bool CityPurchase::GetCanFaithPurchaseDistricts(const GameCore::Governor::Instan
 
 }
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23a2bc0
-bool AdjustCityCanPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
-    enabled = can_purchase.value_or(false);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a2c20
-bool AdjustCityCanPurchaseDistricts::Apply(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
-    if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
-    site.purchase->SetCanPurchaseDistricts(enabled);
-    return true;
-}
-
-// Linux XP2 RVA 0x23a2c40
-bool AdjustCityCanPurchaseDistricts::Remove(GameCore::Player::Governors&, Simulation::Governors::Site& site) const {
-    if (!site.purchase) throw std::logic_error("district purchase effect needs city purchase binding");
-    site.purchase->SetCanPurchaseDistricts(!enabled);
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace GameCore::Governor {
 
@@ -851,27 +829,7 @@ bool Instance::GetCanFaithPurchaseDistricts() const {
 
 } // namespace GameCore::Governor
 
-namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x23ce460
-bool AdjustCanFaithPurchaseDistricts::Initialize(std::optional<bool> can_purchase) {
-    enabled = can_purchase.value_or(false);
-    return true;
-}
-
-// Linux XP2 RVA 0x23ce4c0
-bool AdjustCanFaithPurchaseDistricts::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeFaithPurchaseDistricts(enabled ? 1 : -1);
-    return true;
-}
-
-// Linux XP2 RVA 0x23ce4f0
-bool AdjustCanFaithPurchaseDistricts::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeFaithPurchaseDistricts(enabled ? -1 : 1);
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation {
 

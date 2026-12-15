@@ -237,6 +237,7 @@ set_source_files_properties(
     src/GameEffects/Effects/EnvoyOrders.cpp
     src/GameEffects/Effects/Eras.cpp
     src/GameEffects/Effects/Espionage.cpp
+    src/GameEffects/Effects/Governors.cpp
     src/GameEffects/Effects/GrantTourismPerExcessLuxuries.cpp
     src/GameEffects/Effects/GrantYieldPerExcessLuxuries.cpp
     src/GameEffects/Effects/GrantYieldPerFeatureTypeInCity.cpp
