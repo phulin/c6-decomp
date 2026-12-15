@@ -26,6 +26,7 @@ public:
     static const GameCore::Tag::Repository * GetTags();
     // XP2 declaration 0x290b920
     static GameCore::Player::Manager & GetPlayerManager();
+    static GameCore::Player::Instance& GetPlayer(GameCore::PlayerTypes);
     static GameCore::Player::Instance & EditPlayer(GameCore::PlayerTypes ePlayer);
     // XP2 declaration 0x290b970
     static bool IsPlayerHuman(GameCore::PlayerTypes ePlayer);

@@ -2,7 +2,6 @@ rva	implementation	test	status	limits
 0x1fefe20	Simulation::Initialization::PlayerImprovementsStream::ReadPlots	tests/Serialization/PlayerQuestsStream.cpp sequences	implemented	Clear before count. Append before each read. Local storage grows on demand.
 0x1feff10	Simulation::Initialization::PlayerImprovementsStream::WritePlots	tests/Serialization/PlayerQuestsStream.cpp sequences	implemented	Unsigned count and signed plot words in stored order.
 0x27dcaf0	GameCore::Player::Improvements::GetImprovementPlotListSize	tests/Serialization/PlayerQuestsStream.cpp improvement_state	implemented	Vector length is independent of the trailing save field.
-0x290b930	Simulation::Initialization::PlayerQuestsStream::GetPlayer	tests/Serialization/PlayerQuestsStream.cpp quests_owner	implemented	Current game supplied by the stream. Delegates to the game player manager.
 0x2b1cd70	Simulation::Initialization::PlayerImprovementsStream::WriteImprovements	tests/Serialization/PlayerQuestsStream.cpp improvement_state, player_body, archived	implemented	Version 1. Preserves the separate unsigned size field.
 0x2b1cdc0	Simulation::Initialization::PlayerImprovementsStream::ReadImprovements	tests/Serialization/PlayerQuestsStream.cpp improvement_state, player_body, archived	implemented	No version gate or reset. Archive synchronization excluded.
 0x2b1cff0	GameCore::Player::Improvements::Uninitialize	tests/Serialization/PlayerQuestsStream.cpp improvement_state, player_body	implemented	Disable archive without clearing the parent or list.

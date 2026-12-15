@@ -16,9 +16,10 @@ public:
     void ReadParameterData(Serialization::IStream & loadFrom, GameCore::Quests::QuestData & data) override;
 private:
     friend struct QuestLifetimeTest;
-    // XP2 declaration 0x2c967a0
-    virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
-    virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
+    bool IsValidToStartQuest_Impl(PlayerTypes client, PlayerTypes actor) const override;
+    void StartQuest_Impl(QuestData&, PlayerTypes client, PlayerTypes actor) override;
+    void CompleteQuest_Impl(QuestData&) override;
+    void CancelQuest_Impl(QuestData&) override;
 public:
     const char* GetTypeName() const override;
 private:

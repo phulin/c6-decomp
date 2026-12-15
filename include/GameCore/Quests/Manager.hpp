@@ -9,7 +9,7 @@
 #include "GameCore/Player/Influence.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameEffects/Requirements/Player.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Quests/QuestData.hpp"
 
 #include <array>
 #include <bitset>
@@ -32,7 +32,6 @@ namespace Simulation::Quests {
 
 using Id = std::int32_t;
 using Hash = std::uint32_t;
-using World::Quest;
 inline constexpr Id none = -1;
 
 }
@@ -120,7 +119,7 @@ struct District {
 
 enum class EraSignal { disabled, game, player };
 
-[[nodiscard]] Quest NewQuest();
+Id SelectTarget(std::vector<Id> choices, GameCore::Random& gameplay);
 Id RemoveAtRandom(std::vector<Id>& choices, GameCore::Random& gameplay);
 
 }
@@ -134,7 +133,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
     Manager(GameCore::Random&, Simulation::Influence::EnvoyEffects&);
     [[nodiscard]] static const Manager* Get(const Simulation::Components::Game&);
     [[nodiscard]] Simulation::Components::Game* EditParent();
-    [[nodiscard]] std::vector<Simulation::World::Quest>& GetCurrentQuestData();
+    [[nodiscard]] std::vector<QuestData>& GetCurrentQuestData();
     [[nodiscard]] std::uint32_t size() const;
     [[nodiscard]] std::uint32_t GetCount() const;
 
@@ -144,7 +143,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
     void CleanupFinishedQuests();
     void DoTurn() override;
 
-    std::vector<Simulation::World::Quest> current, completed;
+    std::vector<QuestData> current, completed;
     GameCore::Random& gameplay;
     Simulation::Influence::EnvoyEffects& envoys;
     Simulation::Quests::Id assigned = 0, turn = 0;
@@ -170,8 +169,8 @@ struct Manager final : GameCore::Game::Component::IInstance {
     Simulation::Quests::Id camp = Simulation::Quests::none;
     std::span<const Simulation::Quests::Id> improvements{}; // Indexed by plot
     std::function<Simulation::Quests::Id(Simulation::Quests::Id from, Simulation::Quests::Id to)> outgoing_routes{};
-    std::function<void(const Simulation::World::Quest&)> report{}; // 0xd7111ffd
-    std::function<void(const Simulation::World::Quest&)> notify{}; // Start or completion
+    std::function<void(const QuestData&)> report{}; // 0xd7111ffd
+    std::function<void(const QuestData&)> notify{}; // Start or completion
 
     void Initialize(std::vector<Simulation::Quests::Hash> collection, bool present, Simulation::Components::Game* owner = nullptr);
     void Initialize(std::vector<Simulation::Quests::Kind> collection);
@@ -193,18 +192,11 @@ struct Manager final : GameCore::Game::Component::IInstance {
     void OnGameEraChanged(Simulation::Quests::Id old_era, Simulation::Quests::Id new_era);
     void OnPlayerChangeEra(Simulation::Quests::Id actor, Simulation::Quests::Id old_era, Simulation::Quests::Id new_era);
 
-    [[nodiscard]] bool IsValidToStartQuest(Simulation::Quests::Kind, Simulation::Quests::Id client, Simulation::Quests::Id actor) const;
-    void StartQuest(Simulation::Quests::Kind, Simulation::World::Quest&, Simulation::Quests::Id client, Simulation::Quests::Id actor, Simulation::Quests::Id id);
-    bool CompleteQuest(Simulation::World::Quest&);
-    void GiveQuestReward(const Simulation::World::Quest&);
-    void CancelQuest(Simulation::World::Quest&);
     void OnWarDeclared(Simulation::Quests::Kind, Simulation::Quests::Id first, Simulation::Quests::Id second);
     void OnPlayerDestroyed(Simulation::Quests::Kind, Simulation::Quests::Id player);
 
     [[nodiscard]] bool IsTradeRouteValid(Simulation::Quests::Id client, Simulation::Quests::Id actor) const;
     void OnTradeRouteStarted(Simulation::Quests::Id origin_owner, Simulation::Quests::Id destination_owner);
-    [[nodiscard]] bool IsConversionValid(Simulation::Quests::Id client, Simulation::Quests::Id actor) const;
-    void StartConversion(Simulation::World::Quest&, Simulation::Quests::Id actor) const;
     void OnCityChangesReligion(Simulation::Quests::Id owner, bool capital, Simulation::Quests::Id religion);
     [[nodiscard]] Simulation::Quests::Id GetMaximumCampDistance() const;
     [[nodiscard]] Simulation::PlotCoord GetClientLocation(Simulation::Quests::Id client) const;
@@ -215,13 +207,11 @@ struct Manager final : GameCore::Game::Component::IInstance {
     [[nodiscard]] bool IsTechBoostValid(Simulation::Quests::Id actor, Simulation::Quests::Id technology) const;
     [[nodiscard]] bool IsAnyTechBoostValid(Simulation::Quests::Id actor) const;
     [[nodiscard]] std::vector<Simulation::Quests::Id> FindValidTechBoosts(Simulation::Quests::Id actor) const;
-    void StartTechBoost(Simulation::World::Quest&, Simulation::Quests::Id actor);
     void OnTechnologyBoosted(Simulation::Quests::Id actor, Simulation::Quests::Id technology);
     void OnTechnologyResearched(Simulation::Quests::Id actor, Simulation::Quests::Id technology);
     [[nodiscard]] bool IsCivicBoostValid(Simulation::Quests::Id actor, Simulation::Quests::Id civic) const;
     [[nodiscard]] bool IsAnyCivicBoostValid(Simulation::Quests::Id actor) const;
     [[nodiscard]] std::vector<Simulation::Quests::Id> FindValidCivicBoosts(Simulation::Quests::Id actor) const;
-    void StartCivicBoost(Simulation::World::Quest&, Simulation::Quests::Id actor);
     void OnCivicBoosted(Simulation::Quests::Id actor, Simulation::Quests::Id civic);
     void OnCivicCulturevated(Simulation::Quests::Id actor, Simulation::Quests::Id civic);
 
@@ -229,23 +219,22 @@ struct Manager final : GameCore::Game::Component::IInstance {
     [[nodiscard]] bool IsUnitValid(Simulation::Quests::Id actor, Simulation::Quests::Id unit) const;
     [[nodiscard]] bool IsAnyUnitValid(Simulation::Quests::Id actor) const;
     [[nodiscard]] std::vector<Simulation::Quests::Id> FindValidUnits(Simulation::Quests::Id actor) const;
-    void StartTrainUnit(Simulation::World::Quest&, Simulation::Quests::Id actor);
     void OnUnitCreated(Simulation::Quests::Id actor, Simulation::Quests::Id unit);
     void OnTrainUnitTechnologyResearched(Simulation::Quests::Id actor, Simulation::Quests::Id technology);
     void OnTrainUnitCivicCulturevated(Simulation::Quests::Id actor, Simulation::Quests::Id civic);
     [[nodiscard]] bool IsDistrictValid(Simulation::Quests::Id actor, Simulation::Quests::Id district) const;
     [[nodiscard]] bool IsAnyDistrictValid(Simulation::Quests::Id actor) const;
     [[nodiscard]] std::vector<Simulation::Quests::Id> FindValidDistricts(Simulation::Quests::Id actor) const;
-    void StartDistrict(Simulation::World::Quest&, Simulation::Quests::Id actor);
     void OnDistrictConstructed(Simulation::Quests::Id actor, Simulation::Quests::Id district);
     [[nodiscard]] bool IsClassValid(Simulation::Quests::Id actor, Simulation::Quests::Id person_class) const;
     [[nodiscard]] bool IsAnyClassValid(Simulation::Quests::Id actor) const;
     [[nodiscard]] std::vector<Simulation::Quests::Id> FindValidClasses(Simulation::Quests::Id actor) const;
-    void StartGreatPerson(Simulation::World::Quest&, Simulation::Quests::Id actor);
     void OnGreatPersonCreated(Simulation::Quests::Id owner, bool great_person, Simulation::Quests::Id person_class);
 
     GameCore::Game::Signals* game_signals();
+    int CurrentTurn();
 private:
+    Logic::BaseQuest& RegisteredLogic(QuestTypes type);
     void cancel_upgraded_units(Simulation::Quests::Id actor);
 
 public:

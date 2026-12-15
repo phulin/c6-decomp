@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/ZoneDistrictType.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -198,30 +200,20 @@ void ZoneDistrictType::GetDescription(const GameCore::Quests::QuestData & kQuest
     xp2::unimplemented(0x2c9a150);
 }
 
-// XP2 pending 0x2c9a380
-bool ZoneDistrictType::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
-    /* XP2 assembly
-    0x2c9a380: mov    esi,edx
-    0x2c9a382: jmp    1e068d0 <GameCore::Quests::Logic::ZoneDistrictType::IsAnyDistrictValid(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x2c9a380);
+// Linux XP2 RVA 0x2c9a380
+bool ZoneDistrictType::IsValidToStartQuest_Impl(PlayerTypes, PlayerTypes actor) const {
+    return GetManager().IsAnyDistrictValid(int(actor));
 }
 
-// XP2 pending 0x2c9a520
-void ZoneDistrictType::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c9a520: push   rbx
-    0x2c9a521: mov    rbx,rsi
-    0x2c9a524: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c9a527: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2c9a52c: mov    rdi,rax
-    0x2c9a52f: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c9a534: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c9a537: mov    rdi,rax
-    0x2c9a53a: pop    rbx
-    0x2c9a53b: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c9a520);
+// Linux XP2 RVA 0x2c9a3f0
+void ZoneDistrictType::StartQuest_Impl(QuestData& q, PlayerTypes, PlayerTypes actor) {
+    auto& manager = GetManager();
+    q.m_iPrimaryParameter = Simulation::Quests::SelectTarget(manager.FindValidDistricts(int(actor)), manager.gameplay);
+}
+
+// Linux XP2 RVA 0x2c9a520
+void ZoneDistrictType::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::EditPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c9a540

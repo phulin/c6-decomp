@@ -2,6 +2,15 @@
 
 namespace GameCore::Quests {
 
+// Linux XP2 RVA 0x2c9aa60
+QuestData::QuestData() : QuestData(0, -1, -1, -1, -1, -1, -1, -1, -1) {}
+
+QuestData::QuestData(int state, int client, int actor, int type, int id, int started,
+                     int completed, int primary, int secondary)
+    : m_eState(QuestStates(state)), m_eClient(PlayerTypes(client)), m_eActor(PlayerTypes(actor)),
+      m_eType(QuestTypes(type)), m_iID(id), m_iTurnStarted(started), m_iTurnCompleted(completed),
+      m_iPrimaryParameter(primary), m_iSecondaryParameter(secondary) {}
+
 // XP2 pending 0x2c9aa80
 AutoVariableString QuestData::toString() const {
     /* XP2 assembly

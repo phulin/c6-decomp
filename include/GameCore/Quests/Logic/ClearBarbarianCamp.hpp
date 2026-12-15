@@ -12,13 +12,10 @@ public:
     ~ClearBarbarianCamp() override;
 private:
     friend struct QuestLifetimeTest;
-    // XP2 declaration 0x2c96020
-    virtual bool IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const;
-    // XP2 declaration 0x2c960f0
-    virtual void StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor);
-    // XP2 declaration 0x2c96100
-    virtual void CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData);
-    virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
+    bool IsValidToStartQuest_Impl(PlayerTypes client, PlayerTypes actor) const override;
+    void StartQuest_Impl(QuestData&, PlayerTypes client, PlayerTypes actor) override;
+    void CompleteQuest_Impl(QuestData&) override;
+    void CancelQuest_Impl(QuestData&) override;
 public:
     const char* GetTypeName() const override;
     // XP2 declaration 0x2c96360

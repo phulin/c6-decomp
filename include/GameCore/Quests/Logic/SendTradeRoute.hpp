@@ -12,9 +12,10 @@ public:
     ~SendTradeRoute() override;
 private:
     friend struct QuestLifetimeTest;
-    // XP2 declaration 0x2c97a60
-    virtual void StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor);
-    virtual void CancelQuest_Impl(GameCore::Quests::QuestData & kQuestData);
+    bool IsValidToStartQuest_Impl(PlayerTypes client, PlayerTypes actor) const override;
+    void StartQuest_Impl(QuestData&, PlayerTypes client, PlayerTypes actor) override;
+    void CompleteQuest_Impl(QuestData&) override;
+    void CancelQuest_Impl(QuestData&) override;
 public:
     const char* GetTypeName() const override;
     // XP2 declaration 0x2c97af0

@@ -1,5 +1,8 @@
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/WorldBuilder/Manager.hpp"
 #include "GameCore/Interfaces/Functions.hpp"
@@ -113,13 +116,30 @@ GameCore::Player::Manager & Globals::GetPlayerManager() {
     xp2::unimplemented(0x290b920);
 }
 
-// Linux XP2 RVA 0x290b950
-GameCore::Player::Instance & Globals::EditPlayer(GameCore::PlayerTypes ePlayer) {
-    auto* context = GetContext();
-    if (!context) throw std::logic_error("no active player context");
-    auto* player = context->stream.game.GameGetPlayer(static_cast<int>(ePlayer));
+namespace {
+
+GameCore::Player::Instance& CurrentPlayer(PlayerTypes id) {
+    auto* game = Globals::GetGame();
+    auto* registry = game ? game->components : nullptr;
+    auto* context = Globals::GetContext();
+    auto* current = registry && registry->state ? &registry->state->game :
+                    context ? &context->stream.game : nullptr;
+    if (!current) throw std::logic_error("no active player context");
+    auto* player = current->GameGetPlayer(int(id));
     if (!player) throw std::logic_error("unallocated player slot");
     return *player;
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x290b930
+GameCore::Player::Instance& Globals::GetPlayer(PlayerTypes id) {
+    return CurrentPlayer(id);
+}
+
+// Linux XP2 RVA 0x290b950
+GameCore::Player::Instance& Globals::EditPlayer(PlayerTypes id) {
+    return CurrentPlayer(id);
 }
 
 // XP2 pending 0x290b970

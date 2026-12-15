@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -53,21 +55,24 @@ void ConvertCapitalToReligion::ReadParameterData(Serialization::IStream & loadFr
     xp2::unimplemented(0x2c96560);
 }
 
-// XP2 pending 0x2c967a0
-void ConvertCapitalToReligion::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c967a0: push   rbx
-    0x2c967a1: mov    rbx,rsi
-    0x2c967a4: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c967a7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2c967ac: mov    rdi,rax
-    0x2c967af: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c967b4: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c967b7: mov    rdi,rax
-    0x2c967ba: pop    rbx
-    0x2c967bb: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c967a0);
+// Linux XP2 RVA 0x2c966f0
+bool ConvertCapitalToReligion::IsValidToStartQuest_Impl(PlayerTypes client, PlayerTypes actor) const {
+    const auto& players = GetManager().players;
+    const auto& player = players.at(int(actor));
+    const auto& capital = players.at(int(client)).capital;
+    return player.created_religion && player.religion != Simulation::Quests::none &&
+           capital && capital->majority != player.religion;
+}
+
+// Linux XP2 RVA 0x2c96770
+void ConvertCapitalToReligion::StartQuest_Impl(QuestData& q, PlayerTypes, PlayerTypes actor) {
+    const auto religion = GetManager().players.at(int(actor)).religion;
+    if (religion != Simulation::Quests::none) q.m_iPrimaryParameter = religion;
+}
+
+// Linux XP2 RVA 0x2c967a0
+void ConvertCapitalToReligion::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::GetPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c967c0

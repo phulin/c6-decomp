@@ -335,19 +335,6 @@ struct Religion {
     [[nodiscard]] bool CanFoundPantheonThisTurn(Id player) const noexcept;
 };
 
-struct Quest {
-    Id state;
-    Id client;
-    Id actor;
-    Id type;
-    Id id;
-    std::int32_t started;
-    std::int32_t completed;
-    Id primary;
-    Id secondary;
-    bool operator==(const Quest&) const = default;
-};
-
 struct PossibleEvent {
     Id type = -1;
     Id severity = -1;

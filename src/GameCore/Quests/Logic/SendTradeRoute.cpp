@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/SendTradeRoute.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -8,12 +10,17 @@ SendTradeRoute::~SendTradeRoute() {
     m_OnTradeRouteStartedHandle.Unsubscribe();
 }
 
-// XP2 pending 0x2c97a60
-void SendTradeRoute::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) {
-    /* XP2 assembly
-    0x2c97a60: ret
-    */
-    xp2::unimplemented(0x2c97a60);
+// Linux XP2 RVA 0x2c97a20
+bool SendTradeRoute::IsValidToStartQuest_Impl(PlayerTypes client, PlayerTypes actor) const {
+    return GetManager().IsTradeRouteValid(int(client), int(actor));
+}
+
+// Linux XP2 RVA 0x2c97a60
+void SendTradeRoute::StartQuest_Impl(QuestData&, PlayerTypes, PlayerTypes) {}
+
+// Linux XP2 RVA 0x2c97a70
+void SendTradeRoute::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::GetPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c97a90

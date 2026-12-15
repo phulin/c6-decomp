@@ -488,7 +488,7 @@ void world_registry() {
           "world turn resolves the registered managers");
     check(routes.turn == 8 && routes.ever_alive == game.GetWasEverAlive() && quests.turn == 8 &&
           quests.ever_alive == game.GetWasEverAlive() && quests.current.empty() &&
-          quests.completed.front().id == 4 && events->alive_players == game.GetAlive() &&
+          quests.completed.front().m_iID == 4 && events->alive_players == game.GetAlive() &&
           events->alive_majors == game.GetAliveMajors() && climate.EditValues().realism == 3 &&
           event_state.GetExpectedGameTurns() == 500 && world.congress.era == 0 &&
           session.alive_majors == game.GetAliveMajors(), "current player lists and game settings");

@@ -4,5 +4,3 @@
 // XP2 test 0x2c97d40 TrainUnitType::ReadParameterData
 // XP2 test 0x2c97d80 TrainUnitType::GetName
 // XP2 test 0x2c97e70 TrainUnitType::GetDescription
-// XP2 test 0x2c982e0 TrainUnitType::IsValidToStartQuest_Impl
-// XP2 test 0x2c98480 TrainUnitType::CompleteQuest_Impl

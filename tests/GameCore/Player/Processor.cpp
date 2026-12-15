@@ -36,6 +36,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameEffects/Effects/CityOwner.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
@@ -622,10 +623,10 @@ void test_world_quests() {
     GameCore::Random random;
     EraHost effects;
     GameCore::Quests::Manager q{random, effects};
-    const world::Quest done{2, 0, 1, 2, 3, 4, 5, 6, 7}, other{2, 7, 6, 5, 4, 3, 2, 1, 0};
-    const world::Quest dropped{3, 0, 1, 9, 8, 1, 3, 2, 5}, live{1, 0, 1, 3, 6, 0, -1, 6, 9};
+    const GameCore::Quests::QuestData done{2, 0, 1, 2, 3, 4, 5, 6, 7}, other{2, 7, 6, 5, 4, 3, 2, 1, 0};
+    const GameCore::Quests::QuestData dropped{3, 0, 1, 9, 8, 1, 3, 2, 5}, live{1, 0, 1, 3, 6, 0, -1, 6, 9};
     auto unknown = live;
-    unknown.state = 7;
+    unknown.m_eState = GameCore::Quests::QuestStates(7);
     q.completed = {other};
     q.current = {live, done, dropped, other, unknown, dropped};
     q.CleanupFinishedQuests();
@@ -2356,7 +2357,20 @@ void test_era_quest_trade() {
     GameCore::Player::Influence influence;
     Influence::Player major{0, true, Influence::CivilizationLevel{true, false}};
     Influence::Player minor{1, true, Influence::CivilizationLevel{false, true}};
-    GameCore::Quests::Manager missions{m.gameplay, effects};
+    Components::Context context;
+    Components::Game registry{context, {}, config, w.f.game.map, effects};
+    registry.state->game.InitializePlayerManager();
+    registry.state->game.AllocateInstance(0);
+    registry.state->game.AllocateInstance(1);
+    GameCore::Game::Instance active;
+    active.components = &registry;
+    struct RestoreGame {
+        GameCore::Game::Instance* previous;
+        ~RestoreGame() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
+    } restore{std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active)};
+    registry.quests_index = registry.GetComponentCount();
+    registry.AddComponent(GameCore::Quests::Manager::CreateComponent(m.gameplay, effects), "GameQuests");
+    auto& missions = *GameCore::Quests::Manager::Edit(registry);
     m.quest_manager = &missions;
     missions.players[0].quests.Initialize(major, true);
     missions.players[1].quests.Initialize(minor, true);
@@ -2377,7 +2391,7 @@ void test_era_quest_trade() {
     m.DoBeginTurn(3);
     check(m.congress.era == 1 && !m.congress.segments.disabled[1] &&
           culture.current_era == 1 && science.current_era == 1 && m.gameplay.calls == 1 &&
-          missions.current.size() == 1 && missions.current[0].started == 3,
+          missions.current.size() == 1 && missions.current[0].m_iTurnStarted == 3,
           "single era change shares gameplay stream and opens Congress");
     GameCore::Map::IInstance map{8, 6, false, false};
     GameCore::Trade::Manager routes{map};
@@ -2396,7 +2410,7 @@ void test_era_quest_trade() {
     GameCore::Unit::Trade trader{{0,7},0};
     check(!routes.StartRoute(trader, from, to, 4) && effects.received == 0 &&
           routes.StartRoute(trader, from, to, -1) && effects.received == 1 &&
-          missions.current[0].completed == 3 && missions.completed.empty(),
+          missions.current[0].m_iTurnCompleted == 3 && missions.completed.empty(),
           "accepted trade route grants a free envoy before quest archival");
     game.SetCurrentGameTurn(4);
     m.DoBeginTurn(4);

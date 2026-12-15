@@ -4,5 +4,3 @@
 // XP2 test 0x2c96a10 RecruitGreatPersonClass::ReadParameterData
 // XP2 test 0x2c96a50 RecruitGreatPersonClass::GetName
 // XP2 test 0x2c96b40 RecruitGreatPersonClass::GetDescription
-// XP2 test 0x2c96dc0 RecruitGreatPersonClass::IsValidToStartQuest_Impl
-// XP2 test 0x2c96f70 RecruitGreatPersonClass::CompleteQuest_Impl

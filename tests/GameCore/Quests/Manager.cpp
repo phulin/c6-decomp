@@ -8,7 +8,10 @@
 #include "Simulation/NotificationUpdate.hpp"
 #include "Simulation/PlayerDecisions.hpp"
 #include "GameEffects/Effects/Quests.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
 #include "GameCore/Quests/Logic/ConvertCapitalToReligion.hpp"
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
@@ -36,6 +39,20 @@
 #include <type_traits>
 
 namespace GameCore::Quests::Logic {
+
+struct QuestCallbackTest {
+    static bool Valid(const BaseQuest& logic, int client, int actor) {
+        return logic.IsValidToStartQuest_Impl(PlayerTypes(client), PlayerTypes(actor));
+    }
+
+    static void Start(BaseQuest& logic, QuestData& data) {
+        logic.StartQuest_Impl(data, PlayerTypes(1), PlayerTypes(0));
+    }
+
+    static void Complete(BaseQuest& logic, QuestData& data) {
+        logic.CompleteQuest_Impl(data);
+    }
+};
 
 struct QuestLifetimeTest {
     // Decline each unsubscribe so the subsequent Handle destructor remains observable.
@@ -71,6 +88,7 @@ struct QuestLifetimeTest {
 
     static void run() {
         static_assert(std::is_abstract_v<BaseQuest>);
+        static_assert(sizeof(BaseQuest) == 0x28 && sizeof(QuestData) == 0x24);
         check(&ClearBarbarianCamp::m_OnImprovementDestroyedByUnit);
         check(&ConvertCapitalToReligion::m_OnCityChangesReligionHandle);
         check(&RecruitGreatPersonClass::m_OnGreatPersonCreated);
@@ -86,6 +104,10 @@ struct QuestLifetimeTest {
 
 namespace {
 using namespace Simulation::Quests;
+using GameCore::PlayerTypes;
+using GameCore::QuestTypes;
+using GameCore::Quests::QuestData;
+using enum GameCore::Quests::QuestStates;
 using namespace GameCore::Quests::Logic;
 using Simulation::Influence::CivilizationLevel;
 
@@ -109,17 +131,40 @@ struct Envoys : Simulation::Influence::EnvoyEffects {
     void LogTokenGiven(Id, Id, bool) override { order += 'E'; }
 };
 
+struct ActiveGame {
+    GameCore::Game::Instance game;
+    GameCore::Game::Instance* previous;
+    explicit ActiveGame(Simulation::Components::Game& owner)
+        : previous(std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game)) {
+        game.components = &owner;
+    }
+    ~ActiveGame() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
+};
+
 struct Game {
     GameCore::Random rng;
     Envoys envoys;
-    GameCore::Quests::Manager m{rng, envoys};
+    Simulation::Components::Context context;
+    Simulation::Test::ConstructionFixture fixture;
+    Simulation::Components::Game registry{context, {}, fixture.config, fixture.map_rng, fixture};
+    ActiveGame active{registry};
+    GameCore::Quests::Manager& m;
     Simulation::Influence::Player owners[4]{};
     GameCore::Player::Influence influence{};
     Player& actor = m.players[0];
     Player& client = m.players[1];
 
-    Game() {
+    GameCore::Quests::Manager& Register() {
+        using GameCore::Quests::Manager;
+        registry.quests_index = registry.GetComponentCount();
+        registry.AddComponent(Manager::CreateComponent(rng, envoys), "GameQuests");
+        return *Manager::Edit(registry);
+    }
+
+    Game() : m(Register()) {
+        registry.state->game.InitializePlayerManager();
         for (Id i = 0; i < 4; ++i) {
+            registry.state->game.AllocateInstance(i);
             owners[i] = {i, true, CivilizationLevel{i % 2 == 0, i % 2 != 0}};
             auto& p = m.players[i];
             p.quests.Initialize(owners[i], true);
@@ -179,6 +224,7 @@ void TestRegisteredGame() {
     Simulation::Test::ConstructionFixture fixture;
     cc::Context context;
     cc::Game owner{context, {}, fixture.config, fixture.map_rng, fixture};
+    ActiveGame active{owner};
     auto& state = *owner.state;
     state.game.signals = Simulation::Initialization::make_signals();
     auto& live = state.game.GetSignals();
@@ -196,7 +242,18 @@ void TestRegisteredGame() {
     Simulation::Influence::Player client{1, true, CivilizationLevel{false, true}};
     GameCore::Player::Influence influence;
     m.players[0].quests.Initialize(actor, true);
-    m.players[0].influence = &influence;
+    state.game.InitializePlayerManager();
+    auto* player = state.game.AllocateInstance(0);
+    state.game.AllocateInstance(1);
+    GameCore::Player::Techs research{fixture.techs};
+    GameCore::Player::Culture culture{fixture.culture};
+    GameCore::Player::Treasury treasury{0};
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    Simulation::PlayerUpkeep upkeep{fixture.techs, research, treasury, fixture.culture, culture,
+                                    influence, resources};
+    player->upkeep = &upkeep;
+    Check(&GameCore::Context::Globals::GetPlayer(PlayerTypes(0)) == player &&
+          &GameCore::Context::Globals::EditPlayer(PlayerTypes(0)) == player, "active roster lookup");
     m.players[1].quests.Initialize(client, true);
     m.players[0].met.set(1);
     m.players[1].met.set(0);
@@ -211,14 +268,31 @@ void TestRegisteredGame() {
           dynamic_cast<TriggerTechBoost*>(m.logic[2].get()) &&
           dynamic_cast<TriggerCivicBoost*>(m.logic[3].get()), "registered concrete quest types");
     auto& list = m.current;
+    std::vector<QuestData> reports;
+    m.report = [&](const QuestData& row) { reports.push_back(row); };
+    m.notify = [&](const QuestData& row) {
+        Check(!reports.empty() && reports.back() == row && !envoys.received,
+              "notification sees the reported record before reward");
+    };
+    GameCore::Player::Quests liveQuests;
+    liveQuests.Initialize(client, true);
+    upkeep.quests = &liveQuests;
     state.game.SetCurrentGameTurn(9);
     live.players_met.Emit(1, 0);
-    Check(list.size() == 1 && list[0].type == 0 && list[0].state == 1 &&
+    Check(list.empty() && reports.empty() && !state.gameplay.calls,
+          "the actor's live quest component rejects a non-completing role before selection");
+    liveQuests.Initialize(actor, true);
+    live.players_met.Emit(1, 0);
+    Check(list.size() == 1 && list[0].m_eType == QuestTypes(0) && list[0].m_eState == ACTIVE &&
           state.gameplay.calls == 1, "contact selects the only eligible live quest");
     state.game.SetCurrentGameTurn(10);
     live.route_started.Emit({0, 9}, {1, 4});
-    Check(list[0].state == 2 && envoys.received == 1 && list[0].started == 9 &&
-          list[0].completed == 10, "live trade route gives one envoy on the current turn");
+    Check(list[0].m_eState == COMPLETED && envoys.received == 1 && list[0].m_iTurnStarted == 9 &&
+          list[0].m_iTurnCompleted == 10 && influence.parent == player, "live trade route gives one envoy on the current turn");
+    Check(reports == std::vector<QuestData>{{1,1,0,0,0,9,-1,-1,-1}, {2,1,0,0,0,9,10,-1,-1}},
+          "start and completion report the live actor, client, ID and turn");
+    m.report = {};
+    m.notify = {};
     m.DoTurn();
     Check(list.empty() && m.completed.size() == 1, "world archives the live result");
     for (Id type : {1, 2, 3}) list.push_back({1,1,0,type,type,4,-1,5,-1});
@@ -226,31 +300,31 @@ void TestRegisteredGame() {
     live.unit_created.Emit(&unit, nullptr);
     live.tech_researched.Emit(0, 5);
     live.civic_culturevated.Emit(0, 5);
-    Check(list[0].state == 2 && list[1].state == 3 && list[2].state == 3 &&
+    Check(list[0].m_eState == COMPLETED && list[1].m_eState == CANCELLED && list[2].m_eState == CANCELLED &&
           envoys.received == 2 && state.gameplay.calls == 1, "unit reward then acquisition cancellations");
-    list[1].state = 1;
+    list[1].m_eState = ACTIVE;
     live.war_declared.Emit(0, 1, 0, false);
-    Check(list[1].state == 3, "live war cancels");
-    list[2].state = 1;
+    Check(list[1].m_eState == CANCELLED, "live war cancels");
+    list[2].m_eState = ACTIVE;
     live.player_destroyed.Emit(1);
-    Check(list[2].state == 3, "live destruction cancels");
+    Check(list[2].m_eState == CANCELLED, "live destruction cancels");
     list.push_back({1,1,0,4,4,4,-1,2,-1});
     Simulation::PlotYield::DistrictState district_state{2};
     Simulation::DistrictWork district{district_state, fixture.p->index};
     live.district_constructed.Emit(&district, false);
-    Check(list.back().state == 2 && envoys.received == 3, "live district uses plot ownership");
+    Check(list.back().m_eState == COMPLETED && envoys.received == 3, "live district uses plot ownership");
     list.push_back({1,1,0,5,5,4,-1,-1,-1});
     m.map = &fixture.map;
     m.players[1].capital = Capital{{5,6}, none};
     m.camp = 2;
     unit.operations.location = fixture.p->location;
     live.improvement_destroyed_by_unit.Emit(2, &unit);
-    Check(list.back().state == 2 && envoys.received == 4 && state.gameplay.calls == 1,
+    Check(list.back().m_eState == COMPLETED && envoys.received == 4 && state.gameplay.calls == 1,
           "live unit clears camp near client");
     state.game.lists.ever_alive = {1, 0};
     m.completed.clear();
     live.player_era_changed.Emit(0, 0, 1);
-    Check(list.size() == 6 && list.back().state == 1 && state.gameplay.calls == 2,
+    Check(list.size() == 6 && list.back().m_eState == ACTIVE && state.gameplay.calls == 2,
           "player era event reads the current ever-alive list");
     owner.UninitializeComponents();
     Check(live.players_met.Empty() && live.player_era_changed.Empty() && live.unit_created.Empty() &&
@@ -261,13 +335,14 @@ void TestRegisteredGame() {
     state.game.InitializeBaseComponents();
     Check(!live.game_era_changed.Empty() && live.player_era_changed.Empty(), "world era component wins");
     live.game_era_changed.Emit(0, 1);
-    Check(list.size() == 1 && list.front().actor == 0 && state.gameplay.calls == 3,
+    Check(list.size() == 1 && list.front().m_eActor == PlayerTypes(0) && state.gameplay.calls == 3,
           "world era event reads the current roster");
     {
         auto temporary = GameCore::Quests::Manager::CreateComponent(state.gameplay, envoys);
         temporary->Initialize(&owner);
         Check(temporary->meeting_signal, "temporary manager connects to the game");
     }
+    player->upkeep = nullptr;
     owner.quests_index = 1;
     Check(!GameCore::Quests::Manager::Get(owner), "unrelated component rejected");
     owner.UninitializeComponents();
@@ -275,18 +350,14 @@ void TestRegisteredGame() {
 }
 
 void TestLiveTargets() {
-    Simulation::Test::ConstructionFixture fixture;
-    Simulation::Components::Context context;
-    Simulation::Components::Game owner{context, {}, fixture.config, fixture.map_rng, fixture};
-    owner.state->game.signals = Simulation::Initialization::make_signals();
-    auto& live = owner.state->game.GetSignals();
     Game g;
-    g.m.parent = &owner;
+    g.registry.state->game.signals = Simulation::Initialization::make_signals();
+    auto& live = g.registry.state->game.GetSignals();
+    g.m.parent = &g.registry;
     g.m.Initialize({Kind::conversion, Kind::tech_boost, Kind::civic_boost});
     auto& list = g.m.current;
     for (Id i = 0; i < 3; ++i) list.push_back({1,1,0,i,i,0,-1,3,-1});
-    GameCore::Player::Instance actor;
-    actor.id = 0;
+    auto& actor = GameCore::Context::Globals::GetPlayer(PlayerTypes(0));
     GameCore::Player::Religion religion{1};
     GameCore::City::Instance city{{1, 65536}, religion};
     live.city_changes_religion.Emit(&city, 0, 3);
@@ -326,7 +397,7 @@ void TestRegistration() {
     Check(m.logic.size() == 8 && !m.fallback && m.archive_id == 0x8ffffu,
           "one slot per definition");
     std::vector<Id> reports;
-    m.report = [&](const Quest& q) { reports.push_back(q.type); };
+    m.report = [&](const QuestData& q) { reports.push_back(int(q.m_eType)); };
     for (Id i = 0; i < 8; ++i) {
         Check(m.logic[i] && MakeHash(m.logic[i]->GetTypeName()) == collection[i], "assignment by index");
         list.push_back({1,1,0,i,i,0,-1,0,-1});
@@ -334,7 +405,7 @@ void TestRegistration() {
     m.signals.war.Emit(0, 1);
     Check(reports == std::vector<Id>{7,6,5,4,3,2,1,0}, "war callbacks in registration order");
     m.ResetLogic();
-    for (auto& q : list) q.state = 1;
+    for (auto& q : list) q.m_eState = ACTIVE;
     m.signals.destroyed.Emit(1);
     Check(reports.size() == 8 && !m.logic[0] && !m.logic[7], "reset removes base listeners");
     m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(none));
@@ -360,9 +431,9 @@ void TestRegistration() {
     m.units = units;
     g.actor.trainable = {true,true};
     reports.clear();
-    for (auto& q : list) q.state = 1;
+    for (auto& q : list) q.m_eState = ACTIVE;
     m.signals.technology.Emit(0, 0);
-    list[4].state = 1;
+    list[4].m_eState = ACTIVE;
     m.signals.civic.Emit(0, 0);
     Check(reports == std::vector<Id>{4,2,4,1}, "unit cancellation precedes each boost cancellation");
 
@@ -388,6 +459,38 @@ void TestRegistration() {
     Check(rejected && !g.rng.calls && list.empty(), "unknown quest fails before selection");
 }
 
+void TestCallbacks() {
+    Game g;
+    auto& m = g.m;
+    m.Initialize({Kind::district, Kind::trade_route, Kind::conversion, Kind::tech_boost,
+                  Kind::train_unit, Kind::civic_boost, Kind::clear_camp, Kind::great_person});
+    g.client.influence = nullptr;
+    for (int i = 0; i < 8; ++i) {
+        auto& logic = *m.logic[i];
+        Check(logic.GetType() == QuestTypes(i), "callback follows collection order");
+        const QuestData original{2, 1, 0, i, 8, 9, 10, 11, 12};
+        auto q = original;
+        if (i == 1 || i == 6) {
+            QuestCallbackTest::Start(logic, q);
+            Check(q == original, "camp and trade leave both parameters untouched");
+        } else {
+            Check(!QuestCallbackTest::Valid(logic, 1, 0), "no eligible target");
+        }
+        g.client.blocked_from.set(0);
+        QuestCallbackTest::Complete(logic, q);
+        Check(g.envoys.received == i, "each reward checks recipient blocking");
+        g.client.blocked_from.reset(0);
+        QuestCallbackTest::Complete(logic, q);
+        Check(q == original && g.envoys.received == i + 1 && !g.rng.calls,
+              "each callback gives one envoy through actor influence without changing the record");
+    }
+    g.client.blocked_from.set(0);
+    m.current.push_back({1,1,0,4,9,10,-1,7,-1});
+    m.signals.unit.Emit(0, 7);
+    Check(m.current.front().m_eState == COMPLETED && m.current.front().m_iTurnCompleted == 11 &&
+          g.envoys.received == 8 && !g.rng.calls, "blocked envoy leaves completion intact");
+}
+
 void TestQuestListeners() {
     Game g;
     auto& m = g.m;
@@ -399,7 +502,7 @@ void TestQuestListeners() {
     Check(list.empty() && !m.meeting_signal && m.logic[1], "world builder keeps quest listeners");
     for (Id i = 0; i < 8; ++i) list.push_back({1,1,0,i,i,0,-1,3,-1});
     m.signals.trade_route.Emit(0, 1);
-    Check(list[1].state == 2, "quest listeners independent of manager subscriptions");
+    Check(list[1].m_eState == COMPLETED, "quest listeners independent of manager subscriptions");
     m.ResetLogic();
     const auto& signals = m.signals;
     Check(signals.war.Empty() && signals.destroyed.Empty() && signals.trade_route.Empty() &&
@@ -407,9 +510,9 @@ void TestQuestListeners() {
           signals.tech_boost.Empty() && signals.civic_boost.Empty() && signals.religion.Empty() &&
           signals.great_person.Empty() && signals.improvement.Empty() && signals.district.Empty(),
           "reset releases every quest subscription");
-    list[1].state = 1;
+    list[1].m_eState = ACTIVE;
     m.signals.trade_route.Emit(0, 1);
-    Check(list[1].state == 1, "specific listener released");
+    Check(list[1].m_eState == ACTIVE, "specific listener released");
     m.AllocateAndRegisterQuest<ConvertCapitalToReligion>(GameCore::QuestTypes(0));
     m.AllocateAndRegisterQuest<SendTradeRoute>(GameCore::QuestTypes(1));
     m.AllocateAndRegisterQuest<ClearBarbarianCamp>(GameCore::QuestTypes(2));
@@ -425,7 +528,7 @@ void TestQuestListeners() {
     GameCore::Game::GreatPeople people;
     m.people = &people;
     std::vector<Id> reports;
-    m.report = [&](const Quest& q) { reports.push_back(q.type); };
+    m.report = [&](const QuestData& q) { reports.push_back(int(q.m_eType)); };
     m.signals.religion.Emit(1, true, 3);
     m.signals.trade_route.Emit(0, 1);
     m.signals.improvement.Emit(4, 0, {1,2});
@@ -437,12 +540,12 @@ void TestQuestListeners() {
     Check(reports == std::vector<Id>{0,1,2,3,4,5,6,7} && g.envoys.received == 9 &&
           !g.rng.calls, "each specific listener completes its own quest without a draw");
     m.AllocateAndRegisterQuest<TrainUnitType>(GameCore::QuestTypes(3));
-    list[3].state = 1;
+    list[3].m_eState = ACTIVE;
     m.signals.war.Emit(1, 0);
-    Check(list[3].state == 3, "base registration restores war listener");
-    list[3].state = 1;
+    Check(list[3].m_eState == CANCELLED, "base registration restores war listener");
+    list[3].m_eState = ACTIVE;
     m.signals.unit.Emit(0, 3);
-    Check(list[3].state == 2, "base registration also restores unit listener");
+    Check(list[3].m_eState == COMPLETED, "base registration also restores unit listener");
 }
 
 struct EraGame : Simulation::Test::ConstructionFixture {
@@ -618,7 +721,7 @@ void TestSelection() {
     auto& m = g.m;
     auto& list = g.m.current;
     auto& history = g.m.completed;
-    Check(NewQuest() == Quest{0,-1,-1,-1,-1,-1,-1,-1,-1}, "blank record");
+    Check(QuestData{} == QuestData{0,-1,-1,-1,-1,-1,-1,-1,-1}, "blank record");
     std::vector<Id> choices{2, 3, 4};
     GameCore::Random r;
     r.Initialize(17);
@@ -630,9 +733,13 @@ void TestSelection() {
     g.actor.created_religion = true;
     g.actor.religion = 5;
     g.client.capital = Capital{{2, 2}, 2};
-    const auto legal = [&](Id a, Id b) { return m.IsValidToStartQuest(Kind::trade_route, a, b); };
+    const auto legal = [&](Id a, Id b) { return m.logic[1]->IsValidToStartQuest(PlayerTypes(a), PlayerTypes(b)); };
     Check(legal(1, 0) && !legal(0, 1) && !legal(1, 1) && !legal(none, 0) && !legal(1, none) &&
-          !legal(1, 3) && !m.IsValidToStartQuest(Kind::district, 1, 0), "base guards");
+          !legal(1, 3) && m.GetType(Kind::district) == none, "base guards");
+    const auto trade = m.definitions.back();
+    m.definitions.pop_back();
+    Check(!legal(1, 0), "missing definition rejects a registered quest");
+    m.definitions.push_back(trade);
     g.owners[0].alive = false;
     Check(!legal(1, 0), "actor dead");
     g.owners[0].alive = true;
@@ -647,12 +754,12 @@ void TestSelection() {
     history = {{2, 1, 0, 1, 7, 2, 3, -1, -1}, {2, 1, 0, 0, 5, 4, 8, 5, -1},
                {2, 1, 0, 1, 6, 1, 8, -1, -1}, {2, 3, 0, 1, 4, 2, 9, -1, -1}};
     m.assigned = 8;
-    m.report = [&](const Quest& q) {
-        Check(list.empty() && m.assigned == 9 && q.id == 8, "id before start, insert after report");
+    m.report = [&](const QuestData& q) {
+        Check(list.empty() && m.assigned == 9 && q.m_iID == 8, "id before start, insert after report");
     };
     m.AttemptNewQuests(1, 0);
     m.report = {};
-    Check(list == std::vector<Quest>{{1, 1, 0, 1, 8, 11, -1, -1, -1}} &&
+    Check(list == std::vector<QuestData>{{1, 1, 0, 1, 8, 11, -1, -1, -1}} &&
           g.rng.seed == 0x41c67ea6 && g.rng.calls == 1,
           "first latest tie excludes conversion and singleton still consumes RNG");
     Check(m.CountActiveQuestsFromPlayer(0, 1) == 1 && m.CountActiveQuestsFromPlayer(1, 0) == 0 &&
@@ -669,14 +776,14 @@ void TestSelection() {
         return count++;
     };
     m.AttemptNewQuests(1, 0);
-    Check(list == std::vector<Quest>{NewQuest()} && m.assigned == 1 && count == 2 &&
+    Check(list == std::vector<QuestData>{QuestData{}} && m.assigned == 1 && count == 2 &&
           g.rng.calls == 2, "revalidation failure appends blank record");
     m.outgoing_routes = {};
     m.Initialize({Kind::trade_route, Kind::conversion});
     m.assigned = std::numeric_limits<Id>::max();
     g.rng.Initialize(3);
     m.AttemptNewQuests(1, 0);
-    Check(list.front().type == 1 && list.front().primary == 5 && g.rng.seed == 0xc5531b80 &&
+    Check(list.front().m_eType == QuestTypes(1) && list.front().m_iPrimaryParameter == 5 && g.rng.seed == 0xc5531b80 &&
           m.assigned == std::numeric_limits<Id>::min(), "collection order and id wrap");
 }
 
@@ -700,35 +807,35 @@ void TestSignals() {
     Check(list.empty() && !g.rng.calls, "missing endpoint and major-major meeting");
     g.owners[0].level = g.owners[1].level = CivilizationLevel{true, true};
     m.signals.met.Emit(0, 1);
-    Check(list.size() == 2 && list[0].client == 0 && list[1].client == 1 &&
-          list[1].id == 1 && g.rng.calls == 2, "meeting attempts in both directions");
+    Check(list.size() == 2 && list[0].m_eClient == PlayerTypes(0) && list[1].m_eClient == PlayerTypes(1) &&
+          list[1].m_iID == 1 && g.rng.calls == 2, "meeting attempts in both directions");
     g.owners[0].level = CivilizationLevel{true, false};
     g.owners[1].level = CivilizationLevel{false, true};
     m.Initialize({Kind::trade_route});
     m.signals.game_era.Emit(2, 2);
     Check(list.empty(), "game era disconnected in player mode");
     m.signals.player_era.Emit(0, 2, 2);
-    Check(list.size() == 2 && list[0].client == 3 && list[1].client == 1 &&
-          list[0].actor == 0 && list[1].actor == 0, "only changing actor receives attempts");
+    Check(list.size() == 2 && list[0].m_eClient == PlayerTypes(3) && list[1].m_eClient == PlayerTypes(1) &&
+          list[0].m_eActor == PlayerTypes(0) && list[1].m_eActor == PlayerTypes(0), "only changing actor receives attempts");
     m.game_eras = true;
     m.Initialize({Kind::trade_route});
     m.signals.player_era.Emit(0, 2, 3);
     Check(list.empty(), "previous player era listener released");
     m.signals.game_era.Emit(3, 3);
-    Check(list.size() == 4 && list[0].client == 3 && list[0].actor == 2 &&
-          list[1].client == 3 && list[1].actor == 0 && list[2].client == 1 &&
-          list[2].actor == 2 && list[3].client == 1 && list[3].actor == 0 &&
+    Check(list.size() == 4 && list[0].m_eClient == PlayerTypes(3) && list[0].m_eActor == PlayerTypes(2) &&
+          list[1].m_eClient == PlayerTypes(3) && list[1].m_eActor == PlayerTypes(0) && list[2].m_eClient == PlayerTypes(1) &&
+          list[2].m_eActor == PlayerTypes(2) && list[3].m_eClient == PlayerTypes(1) && list[3].m_eActor == PlayerTypes(0) &&
           g.rng.calls == 8, "ever alive order, client outer loop");
     m.OnGameEraChanged(2, 3);
     m.OnPlayerChangeEra(0, 2, 3);
     Check(g.rng.calls == 8, "existing assignments block direct era callbacks");
     m.OnWarDeclared(Kind::trade_route, 0, 1);
     m.OnWarDeclared(Kind::trade_route, 3, 2);
-    Check(list[0].state == 3 && list[1].state == 1 && list[2].state == 1 &&
-          list[3].state == 3, "either war direction");
+    Check(list[0].m_eState == CANCELLED && list[1].m_eState == ACTIVE && list[2].m_eState == ACTIVE &&
+          list[3].m_eState == CANCELLED, "either war direction");
     m.OnPlayerDestroyed(Kind::trade_route, 3);
     m.OnPlayerDestroyed(Kind::trade_route, 2);
-    Check(list[1].state == 3 && list[2].state == 3, "either role destroyed");
+    Check(list[1].m_eState == CANCELLED && list[2].m_eState == CANCELLED, "either role destroyed");
     g.m.DoTurn();
     Check(list.empty() && g.m.completed.empty(), "cancelled records never enter history");
 }
@@ -737,41 +844,41 @@ void TestLifecycle() {
     Game g;
     auto& m = g.m;
     m.Initialize({Kind::trade_route});
-    auto q = NewQuest();
+    QuestData q;
     m.outgoing_routes = [](Id, Id) { return 1; };
-    Check(!m.IsTradeRouteValid(1, 0), "existing route");
-    m.StartQuest(Kind::trade_route, q, 1, 0, 3);
-    Check(q == NewQuest(), "invalid start leaves data intact");
+    Check(!QuestCallbackTest::Valid(*m.logic[0], 1, 0), "existing route");
+    m.logic[0]->StartQuest(q, PlayerTypes(1), PlayerTypes(0), 3);
+    Check(q == QuestData{}, "invalid start leaves data intact");
     m.outgoing_routes = {};
-    m.report = [&](const Quest& row) { g.envoys.order += char('0' + row.state); };
-    m.notify = [&](const Quest&) { g.envoys.order += 'N'; };
-    m.StartQuest(Kind::trade_route, q, 1, 0, 3);
-    m.StartQuest(Kind::trade_route, q, 1, 0, 4);
-    Check(q.id == 3 && q.state == 1 && g.envoys.order == "1N", "start once");
+    m.report = [&](const QuestData& row) { g.envoys.order += char('0' + int(row.m_eState)); };
+    m.notify = [&](const QuestData&) { g.envoys.order += 'N'; };
+    m.logic[0]->StartQuest(q, PlayerTypes(1), PlayerTypes(0), 3);
+    m.logic[0]->StartQuest(q, PlayerTypes(1), PlayerTypes(0), 4);
+    Check(q.m_iID == 3 && q.m_eState == ACTIVE && g.envoys.order == "1N", "start once");
     g.influence.duplicate_first_tokens = 1;
     m.turn = 23;
-    Check(m.CompleteQuest(q) && !m.CompleteQuest(q) && q.state == 2 && q.completed == 23 &&
+    Check(m.logic[0]->CompleteQuest(q) && !m.logic[0]->CompleteQuest(q) && q.m_eState == COMPLETED && q.m_iTurnCompleted == 23 &&
           g.envoys.received == 2 && g.envoys.order == "1N2NE" &&
           g.influence.tokens_to_give == 0, "report, notify, free envoy with first-token bonus");
-    m.CancelQuest(q);
-    Check(q.state == 2, "finished quests cannot be cancelled");
+    m.logic[0]->CancelQuest(q);
+    Check(q.m_eState == COMPLETED, "finished quests cannot be cancelled");
     g.client.blocked_from.set(0);
-    m.GiveQuestReward(q);
+    QuestCallbackTest::Complete(*m.logic[0], q);
     Check(g.envoys.received == 2, "blocked free token rejected");
     g.client.blocked_from.reset(0);
-    m.GiveQuestReward(q);
+    QuestCallbackTest::Complete(*m.logic[0], q);
     Check(g.envoys.received == 3, "recipient receives free token");
-    q.state = 1;
-    q.completed = none;
-    m.CancelQuest(q);
-    Check(q.state == 3 && q.completed == none && !m.CompleteQuest(q) &&
+    q.m_eState = ACTIVE;
+    q.m_iTurnCompleted = none;
+    m.logic[0]->CancelQuest(q);
+    Check(q.m_eState == CANCELLED && q.m_iTurnCompleted == none && !m.logic[0]->CompleteQuest(q) &&
           g.envoys.order == "1N2NEE3", "cancel only reports");
     m.signals.met.Emit(0, 1);
     m.OnTradeRouteStarted(1, 0);
     m.OnTradeRouteStarted(0, none);
-    Check(g.m.current.front().state == 1, "wrong destination");
+    Check(g.m.current.front().m_eState == ACTIVE, "wrong destination");
     m.OnTradeRouteStarted(0, 1);
-    Check(g.m.current.front().state == 2 && g.m.completed.empty() &&
+    Check(g.m.current.front().m_eState == COMPLETED && g.m.completed.empty() &&
           g.envoys.received == 4, "reward before cleanup");
     g.m.DoTurn();
     m.OnPlayersMet(1, 0);
@@ -784,23 +891,23 @@ void TestConversionAndCamp() {
     auto& m = g.m;
     auto& list = g.m.current;
     m.Initialize({Kind::conversion, Kind::clear_camp});
-    auto q = NewQuest();
-    m.StartConversion(q, 0);
-    Check(q.primary == none && !m.IsConversionValid(1, 0), "no religion");
+    QuestData q;
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(q.m_iPrimaryParameter == none && !QuestCallbackTest::Valid(*m.logic[0], 1, 0), "no religion");
     g.actor.created_religion = true;
     g.actor.religion = 4;
-    Check(!m.IsConversionValid(1, 0) && !m.GetClientLocation(1).IsValid(), "no capital");
+    Check(!QuestCallbackTest::Valid(*m.logic[0], 1, 0) && !m.GetClientLocation(1).IsValid(), "no capital");
     g.client.capital = Capital{{1, 7}, 4};
-    Check(!m.IsConversionValid(1, 0), "already converted");
+    Check(!QuestCallbackTest::Valid(*m.logic[0], 1, 0), "already converted");
     g.client.capital->majority = 5;
-    m.StartConversion(q, 0);
-    Check(m.IsConversionValid(1, 0) && q.primary == 4, "target is actor religion");
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(QuestCallbackTest::Valid(*m.logic[0], 1, 0) && q.m_iPrimaryParameter == 4, "target is actor religion");
     m.AttemptNewQuests(1, 0);
     m.OnCityChangesReligion(1, false, 4);
     m.OnCityChangesReligion(1, true, 3);
-    Check(list.front().state == 1, "need matching capital and religion");
+    Check(list.front().m_eState == ACTIVE, "need matching capital and religion");
     m.OnCityChangesReligion(1, true, 4);
-    Check(list.front().state == 2 && g.envoys.received == 1, "capital conversion");
+    Check(list.front().m_eState == COMPLETED && g.envoys.received == 1, "capital conversion");
 
     m.Initialize({Kind::clear_camp});
     const GameCore::Map::IInstance map{20, 16, true, false};
@@ -815,20 +922,22 @@ void TestConversionAndCamp() {
     Check(m.IsCampNearClient(1, near) && !m.IsCampNearClient(1, far) &&
           !m.IsAnyCampNearClient(1), "wrapped radius five");
     plots[map.GetPlotIndex(near)] = 9;
+    Check(QuestCallbackTest::Valid(*m.logic[0], 1, 0) &&
+          !QuestCallbackTest::Valid(*m.logic[0], 0, 1), "camp depends on the client capital");
     Check(m.IsAnyCampNearClient(1), "nearby camp");
     m.AttemptNewQuests(1, 0);
     m.OnImprovementDestroyedByUnit(9, 2, near);
     m.OnImprovementDestroyedByUnit(8, 0, near);
     m.OnImprovementDestroyedByUnit(9, 0, far);
-    Check(list.front().state == 1, "other camp remains");
+    Check(list.front().m_eState == ACTIVE, "other camp remains");
     plots[map.GetPlotIndex(near)] = none;
     m.OnImprovementDestroyedByUnit(9, 2, near);
-    Check(list.front().state == 3, "rival cleared last nearby camp");
+    Check(list.front().m_eState == CANCELLED, "rival cleared last nearby camp");
     plots[map.GetPlotIndex(near)] = 9;
     m.AttemptNewQuests(1, 0);
     plots[map.GetPlotIndex(near)] = none;
     m.OnImprovementDestroyedByUnit(9, 0, near);
-    Check(list.back().state == 2 && g.envoys.received == 2, "actor completion precedes rescan");
+    Check(list.back().m_eState == COMPLETED && g.envoys.received == 2, "actor completion precedes rescan");
 }
 
 void TestBoosts() {
@@ -859,60 +968,64 @@ void TestBoosts() {
     g.actor.culture = &culture;
     research.acquired[1] = culture.acquired[1] = true;
     research.boost_triggered[4] = culture.boost_triggered[4] = true;
+    Check(QuestCallbackTest::Valid(*m.logic[0], 1, 0) &&
+          !QuestCallbackTest::Valid(*m.logic[0], 0, 1), "tech eligibility uses the actor");
     Check(m.IsTechBoostValid(0, 3) && !m.IsTechBoostValid(0, 2) &&
           m.IsAnyTechBoostValid(0) && m.FindValidTechBoosts(0) == std::vector<Id>{0, 3},
           "Eureka definition order, excludes known, triggered, missing, wrong era");
+    Check(QuestCallbackTest::Valid(*m.logic[1], 1, 0) &&
+          !QuestCallbackTest::Valid(*m.logic[1], 0, 1), "civic eligibility uses the actor");
     Check(m.IsCivicBoostValid(0, 3) && !m.IsCivicBoostValid(0, 4) &&
           m.IsAnyCivicBoostValid(0) && m.FindValidCivicBoosts(0) == std::vector<Id>{0, 3},
           "inspiration uses same era rule");
-    auto q = NewQuest();
-    m.StartTechBoost(q, 0);
-    Check(q.primary == 0 && g.rng.calls == 1, "direct tech roll");
-    m.StartCivicBoost(q, 0);
-    Check(q.primary == 3 && g.rng.calls == 2, "direct civic roll");
+    QuestData q;
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(q.m_iPrimaryParameter == 0 && g.rng.calls == 1, "direct tech roll");
+    QuestCallbackTest::Start(*m.logic[1], q);
+    Check(q.m_iPrimaryParameter == 3 && g.rng.calls == 2, "direct civic roll");
     g.rng.Initialize(1);
     m.AttemptNewQuests(1, 0);
-    Check(list.front() == Quest{1,1,0,0,0,11,-1,3,-1} &&
+    Check(list.front() == QuestData{1,1,0,0,0,11,-1,3,-1} &&
           g.rng.seed == 0x967eb0e7 && g.rng.calls == 2, "type then target RNG");
     m.OnTechnologyBoosted(2, 3);
     m.OnTechnologyResearched(0, 0);
-    Check(list.front().state == 1, "match actor and tech");
+    Check(list.front().m_eState == ACTIVE, "match actor and tech");
     // A successful tech subscriber starts its scan over. Make a previously
     // skipped record match during the first award, without resizing the vector.
-    list.insert(list.begin(), Quest{1,1,0,0,91,10,-1,2,-1});
-    m.report = [&](const Quest& row) {
-        if (row.id == 0 && row.state == 2) list[0].primary = 3;
+    list.insert(list.begin(), QuestData{1,1,0,0,91,10,-1,2,-1});
+    m.report = [&](const QuestData& row) {
+        if (row.m_iID == 0 && row.m_eState == COMPLETED) list[0].m_iPrimaryParameter = 3;
     };
     Simulation::Research::ResearchEffects effects;
     effects.dispatch = [&](Simulation::Research::ResearchStep step, Id id) {
         if (step == Simulation::Research::ResearchStep::game_boosted) m.signals.tech_boost.Emit(0, id);
     };
     research.TriggerBoost(techs, 3, 0, effects);
-    Check(list.front().state == 2 && list.back().state == 2 && g.envoys.received == 2 &&
+    Check(list.front().m_eState == COMPLETED && list.back().m_eState == COMPLETED && g.envoys.received == 2 &&
           g.rng.calls == 2 && !m.IsTechBoostValid(0, 3), "Eureka subscriber restarts");
     m.report = {};
     list.push_back({1,1,0,0,92,10,-1,0,-1});
     m.OnTechnologyResearched(0, 0);
-    Check(list.back().state == 3, "acquisition without Eureka cancels");
+    Check(list.back().m_eState == CANCELLED, "acquisition without Eureka cancels");
     g.m.DoTurn();
     m.AttemptNewQuests(1, 0);
-    Check(list.front().type == 1 && list.front().primary == 3 && g.rng.calls == 4 &&
+    Check(list.front().m_eType == QuestTypes(1) && list.front().m_iPrimaryParameter == 3 && g.rng.calls == 4 &&
           g.rng.seed == 0xc46b9b3d, "history excludes tech, inspiration target rolled");
     m.OnCivicBoosted(0, 0);
     m.OnCivicCulturevated(2, 3);
-    Check(list.front().state == 1, "unrelated civic signals");
+    Check(list.front().m_eState == ACTIVE, "unrelated civic signals");
     culture.TriggerBoost(civics, 3);
     m.OnCivicBoosted(0, 3);
-    Check(list.front().state == 2 && g.envoys.received == 3 &&
+    Check(list.front().m_eState == COMPLETED && g.envoys.received == 3 &&
           !m.IsCivicBoostValid(0, 3), "inspiration completes");
     list.push_back({1,1,0,1,93,10,-1,0,-1});
     m.OnCivicCulturevated(0, 0);
-    Check(list.back().state == 3, "acquisition without inspiration cancels");
+    Check(list.back().m_eState == CANCELLED, "acquisition without inspiration cancels");
     g.actor.era = none;
-    m.StartTechBoost(q, 0);
-    Check(!m.IsAnyTechBoostValid(0) && q.primary == none, "missing era no tech");
-    m.StartCivicBoost(q, 0);
-    Check(!m.IsAnyCivicBoostValid(0) && q.primary == none && g.rng.calls == 4,
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(!m.IsAnyTechBoostValid(0) && q.m_iPrimaryParameter == none, "missing era no tech");
+    QuestCallbackTest::Start(*m.logic[1], q);
+    Check(!m.IsAnyCivicBoostValid(0) && q.m_iPrimaryParameter == none && g.rng.calls == 4,
           "missing era no civic, no additional draws");
 }
 
@@ -937,31 +1050,33 @@ void TestUnits() {
                           {true,0,0,0,1}, {false,1,0,0,1}, {true,0,2,0,1}};
     m.units = units;
     g.actor.trainable = {true,true,true,true,false};
+    Check(QuestCallbackTest::Valid(*m.logic[0], 1, 0) &&
+          !QuestCallbackTest::Valid(*m.logic[0], 0, 1), "unit eligibility uses the actor");
     Check(m.IsAnyUnitValid(0) && m.IsUnitValid(0, 0) &&
           m.FindValidUnits(0) == std::vector<Id>{0} && !m.IsUnitUpgradeAvailable(0, 0),
           "actor trainability, combat, era and upgrade gates");
-    auto q = NewQuest();
-    m.StartTrainUnit(q, 0);
-    Check(q.primary == 0 && g.rng.calls == 1, "single unit draw");
+    QuestData q;
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(q.m_iPrimaryParameter == 0 && g.rng.calls == 1, "single unit draw");
     m.AttemptNewQuests(1, 0);
     research.acquired[0] = true;
     m.OnTrainUnitTechnologyResearched(0, 0);
-    Check(list.front().state == 1, "upgrade needs both prerequisites");
+    Check(list.front().m_eState == ACTIVE, "upgrade needs both prerequisites");
     culture.acquired[0] = true;
     m.OnTrainUnitCivicCulturevated(0, 7);
-    Check(m.IsUnitUpgradeAvailable(0, 0) && list.front().state == 3 &&
+    Check(m.IsUnitUpgradeAvailable(0, 0) && list.front().m_eState == CANCELLED &&
           !m.IsAnyUnitValid(0), "any civic rechecks upgrades");
     research.acquired[0] = false;
     m.AttemptNewQuests(1, 0);
     research.acquired[0] = true;
     m.OnTrainUnitTechnologyResearched(0, 8);
-    Check(list.back().state == 3, "any technology rechecks upgrades");
+    Check(list.back().m_eState == CANCELLED, "any technology rechecks upgrades");
     g.actor.trainable[1] = false;
     m.AttemptNewQuests(1, 0);
     m.OnUnitCreated(2, 0);
-    Check(list.back().state == 1, "wrong owner");
+    Check(list.back().m_eState == ACTIVE, "wrong owner");
     m.OnUnitCreated(0, 0);
-    Check(list.back().state == 2 && g.envoys.received == 1, "matching unit");
+    Check(list.back().m_eState == COMPLETED && g.envoys.received == 1, "matching unit");
 }
 
 void TestLiveGreatPerson() {
@@ -981,8 +1096,8 @@ void TestLiveGreatPerson() {
     GameCore::Unit::Instance ordinary{0, 0, 11};
     signal.Emit(nullptr, 0, -1, 0);
     signal.Emit(&ordinary, 0, -1, 0);
-    Check(g.m.current.front().state == 1, "only a live Great Person completes the quest");
-    Check(f.people.CreatePerson(0, 0, f.p->location) && g.m.current.front().state == 2 &&
+    Check(g.m.current.front().m_eState == ACTIVE, "only a live Great Person completes the quest");
+    Check(f.people.CreatePerson(0, 0, f.p->location) && g.m.current.front().m_eState == COMPLETED &&
           g.envoys.received == 1 && !g.rng.calls && !f.gameplay.calls, "direct award completes a class quest");
     g.m.Uninitialize();
     Check(signal.Empty(), "teardown releases the live subscription");
@@ -1001,16 +1116,18 @@ void TestDistrictsAndPeople() {
     m.districts = districts;
     g.actor.zoneable = {true,true,true,true,true,true,false};
     g.actor.district_counts = {1,4,0,0,1,0,0};
+    Check(QuestCallbackTest::Valid(*m.logic[0], 1, 0) &&
+          !QuestCallbackTest::Valid(*m.logic[0], 0, 1), "district eligibility uses the actor");
     Check(m.IsDistrictValid(0, 0) && !m.IsDistrictValid(0, 4) && m.IsAnyDistrictValid(0) &&
           m.FindValidDistricts(0) == std::vector<Id>{0,1}, "specialty, era, fractional cap");
-    auto q = NewQuest();
-    m.StartDistrict(q, 0);
-    Check(q.primary == 0 && g.rng.calls == 1, "district choice");
+    QuestData q;
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(q.m_iPrimaryParameter == 0 && g.rng.calls == 1, "district choice");
     m.AttemptNewQuests(1, 0);
     m.OnDistrictConstructed(0, 4);
-    Check(list.front().state == 1, "wrong district");
+    Check(list.front().m_eState == ACTIVE, "wrong district");
     m.OnDistrictConstructed(0, 0);
-    Check(list.front().state == 2 && g.envoys.received == 1, "matching district");
+    Check(list.front().m_eState == COMPLETED && g.envoys.received == 1, "matching district");
 
     m.Initialize({Kind::great_person});
     people.classes.resize(4);
@@ -1023,24 +1140,26 @@ void TestDistrictsAndPeople() {
     GameCore::Player::GreatPeoplePoints points{people, &player};
     g.actor.points = &points;
     m.people = &people;
+    Check(QuestCallbackTest::Valid(*m.logic[0], 1, 0) &&
+          !QuestCallbackTest::Valid(*m.logic[0], 0, 1), "person class eligibility uses the actor");
     Check(m.IsClassValid(0, 1) && !m.IsClassValid(0, 2) && m.IsAnyClassValid(0) &&
           m.FindValidClasses(0) == std::vector<Id>{0,1}, "through next era, spawn required");
-    m.StartGreatPerson(q, 0);
-    Check(q.primary == 1 && g.rng.calls == 4, "person class choice");
+    QuestCallbackTest::Start(*m.logic[0], q);
+    Check(q.m_iPrimaryParameter == 1 && g.rng.calls == 4, "person class choice");
     m.AttemptNewQuests(1, 0);
-    const auto target = list.front().primary;
+    const auto target = list.front().m_iPrimaryParameter;
     m.OnGreatPersonCreated(2, true, target);
-    Check(list.front().state == 1, "rival and class still available");
+    Check(list.front().m_eState == ACTIVE, "rival and class still available");
     people.present[target] = {};
     m.OnGreatPersonCreated(0, false, target);
-    Check(list.front().state == 1, "ordinary unit ignored");
+    Check(list.front().m_eState == ACTIVE, "ordinary unit ignored");
     m.OnGreatPersonCreated(2, true, 3);
-    Check(list.front().state == 3, "any class triggers availability check");
+    Check(list.front().m_eState == CANCELLED, "any class triggers availability check");
     m.AttemptNewQuests(1, 0);
-    const auto remaining = list.back().primary;
+    const auto remaining = list.back().m_iPrimaryParameter;
     people.present[remaining] = {};
     m.OnGreatPersonCreated(0, true, remaining);
-    Check(list.back().state == 2 && g.envoys.received == 2, "match precedes availability");
+    Check(list.back().m_eState == COMPLETED && g.envoys.received == 2, "match precedes availability");
 }
 } // namespace
 
@@ -1053,6 +1172,7 @@ int main() {
         TestCommemorationRequirement();
         TestCommemorationEffects();
         TestRegistration();
+        TestCallbacks();
         TestQuestListeners();
         TestSelection();
         TestSignals();

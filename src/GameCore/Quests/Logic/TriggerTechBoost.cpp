@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/TriggerTechBoost.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -199,30 +201,20 @@ void TriggerTechBoost::GetDescription(const GameCore::Quests::QuestData & kQuest
     xp2::unimplemented(0x2c99800);
 }
 
-// XP2 pending 0x2c99b40
-bool TriggerTechBoost::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
-    /* XP2 assembly
-    0x2c99b40: mov    esi,edx
-    0x2c99b42: jmp    1e8a7e0 <GameCore::Quests::Logic::TriggerTechBoost::IsAnyBoostValid(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x2c99b40);
+// Linux XP2 RVA 0x2c99b40
+bool TriggerTechBoost::IsValidToStartQuest_Impl(PlayerTypes, PlayerTypes actor) const {
+    return GetManager().IsAnyTechBoostValid(int(actor));
 }
 
-// XP2 pending 0x2c99ce0
-void TriggerTechBoost::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c99ce0: push   rbx
-    0x2c99ce1: mov    rbx,rsi
-    0x2c99ce4: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c99ce7: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2c99cec: mov    rdi,rax
-    0x2c99cef: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c99cf4: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c99cf7: mov    rdi,rax
-    0x2c99cfa: pop    rbx
-    0x2c99cfb: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c99ce0);
+// Linux XP2 RVA 0x2c99bb0
+void TriggerTechBoost::StartQuest_Impl(QuestData& q, PlayerTypes, PlayerTypes actor) {
+    auto& manager = GetManager();
+    q.m_iPrimaryParameter = Simulation::Quests::SelectTarget(manager.FindValidTechBoosts(int(actor)), manager.gameplay);
+}
+
+// Linux XP2 RVA 0x2c99ce0
+void TriggerTechBoost::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::EditPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c99d00

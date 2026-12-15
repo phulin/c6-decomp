@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/TriggerCivicBoost.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -199,30 +201,20 @@ void TriggerCivicBoost::GetDescription(const GameCore::Quests::QuestData & kQues
     xp2::unimplemented(0x2c98ed0);
 }
 
-// XP2 pending 0x2c991e0
-bool TriggerCivicBoost::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
-    /* XP2 assembly
-    0x2c991e0: mov    esi,edx
-    0x2c991e2: jmp    1ec32d0 <GameCore::Quests::Logic::TriggerCivicBoost::IsAnyBoostValid(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x2c991e0);
+// Linux XP2 RVA 0x2c991e0
+bool TriggerCivicBoost::IsValidToStartQuest_Impl(PlayerTypes, PlayerTypes actor) const {
+    return GetManager().IsAnyCivicBoostValid(int(actor));
 }
 
-// XP2 pending 0x2c99380
-void TriggerCivicBoost::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c99380: push   rbx
-    0x2c99381: mov    rbx,rsi
-    0x2c99384: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c99387: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2c9938c: mov    rdi,rax
-    0x2c9938f: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c99394: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c99397: mov    rdi,rax
-    0x2c9939a: pop    rbx
-    0x2c9939b: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c99380);
+// Linux XP2 RVA 0x2c99250
+void TriggerCivicBoost::StartQuest_Impl(QuestData& q, PlayerTypes, PlayerTypes actor) {
+    auto& manager = GetManager();
+    q.m_iPrimaryParameter = Simulation::Quests::SelectTarget(manager.FindValidCivicBoosts(int(actor)), manager.gameplay);
+}
+
+// Linux XP2 RVA 0x2c99380
+void TriggerCivicBoost::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::EditPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c993a0

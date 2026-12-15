@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/TrainUnitType.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -200,30 +202,20 @@ void TrainUnitType::GetDescription(const GameCore::Quests::QuestData & kQuestDat
     xp2::unimplemented(0x2c97e70);
 }
 
-// XP2 pending 0x2c982e0
-bool TrainUnitType::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
-    /* XP2 assembly
-    0x2c982e0: mov    esi,edx
-    0x2c982e2: jmp    1ee8210 <GameCore::Quests::Logic::TrainUnitType::IsAnyUnitValid(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x2c982e0);
+// Linux XP2 RVA 0x2c982e0
+bool TrainUnitType::IsValidToStartQuest_Impl(PlayerTypes, PlayerTypes actor) const {
+    return GetManager().IsAnyUnitValid(int(actor));
 }
 
-// XP2 pending 0x2c98480
-void TrainUnitType::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c98480: push   rbx
-    0x2c98481: mov    rbx,rsi
-    0x2c98484: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c98487: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2c9848c: mov    rdi,rax
-    0x2c9848f: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c98494: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c98497: mov    rdi,rax
-    0x2c9849a: pop    rbx
-    0x2c9849b: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c98480);
+// Linux XP2 RVA 0x2c98350
+void TrainUnitType::StartQuest_Impl(QuestData& q, PlayerTypes, PlayerTypes actor) {
+    auto& manager = GetManager();
+    q.m_iPrimaryParameter = Simulation::Quests::SelectTarget(manager.FindValidUnits(int(actor)), manager.gameplay);
+}
+
+// Linux XP2 RVA 0x2c98480
+void TrainUnitType::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::EditPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c984a0

@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/ClearBarbarianCamp.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -8,37 +10,17 @@ ClearBarbarianCamp::~ClearBarbarianCamp() {
     m_OnImprovementDestroyedByUnit.Unsubscribe();
 }
 
-// XP2 pending 0x2c96020
-bool ClearBarbarianCamp::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
-    /* XP2 assembly
-    0x2c96020: jmp    1e19f80 <GameCore::Quests::Logic::ClearBarbarianCamp::IsAnyCampNearClient(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x2c96020);
+// Linux XP2 RVA 0x2c96020
+bool ClearBarbarianCamp::IsValidToStartQuest_Impl(PlayerTypes client, PlayerTypes) const {
+    return GetManager().IsAnyCampNearClient(int(client));
 }
 
-// XP2 pending 0x2c960f0
-void ClearBarbarianCamp::StartQuest_Impl(GameCore::Quests::QuestData & kQuestData, GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) {
-    /* XP2 assembly
-    0x2c960f0: ret
-    */
-    xp2::unimplemented(0x2c960f0);
-}
+// Linux XP2 RVA 0x2c960f0
+void ClearBarbarianCamp::StartQuest_Impl(QuestData&, PlayerTypes, PlayerTypes) {}
 
-// XP2 pending 0x2c96100
-void ClearBarbarianCamp::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c96100: push   rbx
-    0x2c96101: mov    rbx,rsi
-    0x2c96104: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c96107: call   1f4fc50 <GameCore::Context::Globals::EditPlayer(GameCore::PlayerTypes)@plt>
-    0x2c9610c: mov    rdi,rax
-    0x2c9610f: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c96114: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c96117: mov    rdi,rax
-    0x2c9611a: pop    rbx
-    0x2c9611b: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c96100);
+// Linux XP2 RVA 0x2c96100
+void ClearBarbarianCamp::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::EditPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c96120

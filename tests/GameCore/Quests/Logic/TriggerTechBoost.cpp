@@ -4,5 +4,3 @@
 // XP2 test 0x2c996d0 TriggerTechBoost::ReadParameterData
 // XP2 test 0x2c99710 TriggerTechBoost::GetName
 // XP2 test 0x2c99800 TriggerTechBoost::GetDescription
-// XP2 test 0x2c99b40 TriggerTechBoost::IsValidToStartQuest_Impl
-// XP2 test 0x2c99ce0 TriggerTechBoost::CompleteQuest_Impl

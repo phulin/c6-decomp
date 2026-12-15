@@ -13,7 +13,10 @@ rva	implementation	test	status	limits
 0x242ddb0	Simulation::Quests::CommemorationEffects::Find	tests/GameCore/Quests/Manager.cpp:TestCommemorationEffects	implemented	Linear scan of unique type hashes
 0x25b90d0	GameEffects::Requirements::PlayerAlwaysAllowedCommemorationQuest::PlayerAlwaysAllowedCommemorationQuest	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Player queries and signal supplied
 0x26a6e50	GameCore::Quests::Manager::Get	tests/GameCore/Quests/Manager.cpp:TestRegisteredGame	implemented	Explicit game registry. Returns null for missing or mismatched slot
+0x26a6f10	GameCore::Quests::Manager::CreateComponent	tests/GameCore/Quests/Manager.cpp TestRegisteredGame, tests/Serialization/GameStream.cpp world_reload	implemented	Owns both record vectors and uses the gameplay stream. Envoy effects and quest definitions are external. The stream test supplies scalar record bodies.
 0x26a6f80	GameCore::Quests::Manager::Manager	tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Owns current and completed quest records and borrows gameplay RNG and envoy effects. Sync archive represented by ID
+0x26a71e0	GameCore::Quests::Manager::~Manager	tests/GameCore/Quests/Manager.cpp TestRegisteredGame	implemented	Virtual C++ destruction releases local members and handles. Native archive tracking and allocator instrumentation omitted.
+0x26a7260	GameCore::Quests::Manager::~Manager	tests/GameCore/Quests/Manager.cpp TestRegisteredGame	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.
 0x26a7280	GameCore::Quests::Manager::Initialize	tests/GameCore/Quests/Manager.cpp:TestRegistration, tests/Serialization/GameStream.cpp world_registry	implemented	Quest definition hashes in collection order and bound game state supplied
 0x26a7400	GameCore::Quests::Manager::Reset	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	-
 0x26a7460	GameCore::Quests::Manager::SubscribeToSignals	tests/GameCore/Quests/Manager.cpp:TestSignals, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals
@@ -21,7 +24,7 @@ rva	implementation	test	status	limits
 0x26a76c0	GameCore::Quests::Manager::UnsubscribeFromSignals	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	-
 0x26a77d0	GameCore::Quests::Manager::HasActiveQuestFromPlayer	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	-
 0x26a7850	GameCore::Quests::Manager::CountActiveQuestsFromPlayer	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	-
-0x26a7cb0	GameCore::Quests::Manager::AttemptNewQuests	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	-
+0x26a7cb0	GameCore::Quests::Manager::AttemptNewQuests	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	Uses registered logic in definition order and active game context. Unknown definition slots throw before drawing.
 0x26a7fc0	GameCore::Quests::Manager::OnPlayersMet	tests/GameCore/Quests/Manager.cpp:TestSignals	implemented	Absent endpoints represented by -1
 0x26a8030	GameCore::Quests::Manager::OnGameEraChanged	tests/GameCore/Quests/Manager.cpp:TestSignals, TestRegisteredGame	implemented	Game roster or supplied ever-alive order
 0x26a80e0	GameCore::Quests::Manager::OnPlayerChangeEra	tests/GameCore/Quests/Manager.cpp:TestSignals, TestRegisteredGame	implemented	Game roster or supplied ever-alive order
@@ -46,6 +49,7 @@ rva	implementation	test	status	limits
 0x26ab3a0	GameCore::Quests::Logic::RecruitGreatPersonClass::RecruitGreatPersonClass	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Implicit constructor. Base then one handle
 0x26ab430	GameCore::Quests::Manager::ResetLogic	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	-
 0x26ab520	GameCore::Quests::Manager::GetCount	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	-
+0x290b930	GameCore::Context::Globals::GetPlayer	tests/GameCore/Quests/Manager.cpp:TestRegisteredGame	implemented	GameGetPlayer on the active game registry or the supplied context stream. Missing initializer or player slot cannot supply a reference.
 0x2958ff0	GameCore::Quests::Manager::GetTypeIndex	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	-
 0x295cda0	GameCore::Quests::Manager::Find	tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Linear scan of unique type hashes
 0x295d410	Simulation::Quests::CommemorationEffects::At	tests/GameCore/Quests/Manager.cpp:TestCommemorationEffects	implemented	Dense commemoration definitions supplied
@@ -60,20 +64,23 @@ rva	implementation	test	status	limits
 0x2c94c30	GameCore::Quests::Logic::BaseQuest::BaseQuest	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Abstract base. War then destruction handles
 0x2c94c80	GameCore::Quests::Logic::BaseQuest::~BaseQuest	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction
 0x2c94cf0	GameCore::Quests::Logic::BaseQuest::~BaseQuest	tools/quest_lifetimes.py	implemented	Unreachable abstract deleting slot traps (ud2)
-0x2c94d00	GameCore::Quests::Manager::GetType	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	Collection indices are vector positions
+0x2c94d00	GameCore::Quests::Logic::BaseQuest::GetType	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestSelection	implemented	Uses registered quest hashes and collection positions in the active game.
 0x2c94f80	GameCore::Quests::Logic::BaseQuest::SubscribeToSignals	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals. Manager supplied explicitly in place of global lookup
 0x2c950f0	GameCore::Quests::Manager::OnWarDeclared	tests/GameCore/Quests/Manager.cpp:TestSignals	implemented	One registered kind per signal slot
 0x2c951a0	GameCore::Quests::Manager::OnPlayerDestroyed	tests/GameCore/Quests/Manager.cpp:TestSignals	implemented	One registered kind per signal slot
-0x2c95230	GameCore::Quests::Manager::IsValidToStartQuest	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	Supplied diplomacy and game inputs
-0x2c95310	GameCore::Quests::Manager::StartQuest	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Reporting and notification hooks
-0x2c95530	GameCore::Quests::Manager::CompleteQuest	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Reporting and notification hooks
-0x2c95710	GameCore::Quests::Manager::CancelQuest	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Reporting hook
-0x2c958b0	GameCore::Quests::Manager::GetCurrentQuestData	tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Returns mutable world vector. Archive dirty tracking omitted
+0x2c95230	GameCore::Quests::Logic::BaseQuest::IsValidToStartQuest	tests/GameCore/Quests/Manager.cpp:TestSelection, TestRegisteredGame	implemented	Current roster and player quest components when bound. Supplied role, life, contact and war inputs. Virtual eligibility at 0x2c95308.
+0x2c95310	GameCore::Quests::Logic::BaseQuest::StartQuest	tests/GameCore/Quests/Manager.cpp:TestLifecycle, TestSelection	implemented	Revalidate then dispatch at 0x2c9538b before reporting and notification hooks. Localization and UI excluded.
+0x2c95530	GameCore::Quests::Logic::BaseQuest::CompleteQuest	tests/GameCore/Quests/Manager.cpp:TestLifecycle, TestRegisteredGame	implemented	State and turn precede report and notification hooks then dispatch at 0x2c95693. Localization and UI excluded.
+0x2c95710	GameCore::Quests::Logic::BaseQuest::CancelQuest	tests/GameCore/Quests/Manager.cpp:TestLifecycle, TestRegistration	implemented	Cancel callback at 0x2c95729 precedes report hook. No notification or reward.
+0x2c958b0	GameCore::Quests::Manager::GetCurrentQuestData	tests/GameCore/Quests/Manager.cpp:TestConstructors	implemented	Returns mutable QuestData vector. Archive dirty tracking omitted.
 0x2c95dd0	GameCore::Quests::Logic::ClearBarbarianCamp::~ClearBarbarianCamp	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c95e30	GameCore::Quests::Logic::ClearBarbarianCamp::~ClearBarbarianCamp	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c95e50	GameCore::Quests::Logic::ClearBarbarianCamp::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals. Manager supplied explicitly in place of global lookup
 0x2c95ef0	GameCore::Quests::Manager::OnImprovementDestroyedByUnit	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Post-destruction improvement state
+0x2c96020	GameCore::Quests::Logic::ClearBarbarianCamp::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Client only. Capital, camp ID and per-plot improvement IDs supplied to the map scan.
 0x2c96030	GameCore::Quests::Manager::IsAnyCampNearClient	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Map improvements supplied
+0x2c960f0	GameCore::Quests::Logic::ClearBarbarianCamp::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp, TestCallbacks	implemented	No writes or draws.
+0x2c96100	GameCore::Quests::Logic::ClearBarbarianCamp::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestConversionAndCamp	implemented	EditPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c96130	GameCore::Quests::Manager::IsCampNearClient	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Valid map coordinates
 0x2c961a0	GameCore::Quests::Manager::GetMaximumCampDistance	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	-
 0x2c961b0	GameCore::Quests::Manager::GetClientLocation	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	-
@@ -81,31 +88,37 @@ rva	implementation	test	status	limits
 0x2c96500	GameCore::Quests::Logic::ConvertCapitalToReligion::~ConvertCapitalToReligion	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c96590	GameCore::Quests::Logic::ConvertCapitalToReligion::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestLiveTargets	implemented	Bound game signals or local fixture events. Producers outside this check. Manager supplied explicitly in place of global lookup
 0x2c96650	GameCore::Quests::Manager::OnCityChangesReligion	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Capital status supplied
-0x2c966f0	GameCore::Quests::Manager::IsConversionValid	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Capital and religion state supplied
-0x2c96770	GameCore::Quests::Manager::StartConversion	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	-
+0x2c966f0	GameCore::Quests::Logic::ConvertCapitalToReligion::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Supplied actor religion and client capital majority.
+0x2c96770	GameCore::Quests::Logic::ConvertCapitalToReligion::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestConversionAndCamp	implemented	Supplied actor religion. No write if absent.
+0x2c967a0	GameCore::Quests::Logic::ConvertCapitalToReligion::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestConversionAndCamp	implemented	GetPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c96940	GameCore::Quests::Logic::RecruitGreatPersonClass::~RecruitGreatPersonClass	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c969a0	GameCore::Quests::Logic::RecruitGreatPersonClass::~RecruitGreatPersonClass	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c96c40	GameCore::Quests::Logic::RecruitGreatPersonClass::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestLiveGreatPerson	implemented	Live game event when the Great People manager is bound. Manager supplied explicitly in place of global lookup
 0x2c96ce0	GameCore::Quests::Manager::OnGreatPersonCreated	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Resolved unit owner, class and Great Person flag
+0x2c96dc0	GameCore::Quests::Logic::RecruitGreatPersonClass::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Actor only. Uses supplied Great People definitions, points and era.
 0x2c96dd0	GameCore::Quests::Manager::IsAnyClassValid	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
-0x2c96e30	GameCore::Quests::Manager::StartGreatPerson	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
+0x2c96e30	GameCore::Quests::Logic::RecruitGreatPersonClass::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Selects from actor targets on the manager gameplay stream. Empty choices store -1 without a draw.
 0x2c96ed0	GameCore::Quests::Manager::FindValidClasses	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
+0x2c96f70	GameCore::Quests::Logic::RecruitGreatPersonClass::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestDistrictsAndPeople	implemented	GetPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c96fa0	GameCore::Quests::Manager::IsClassValid	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Dense Great Person class definitions
 0x2c97820	GameCore::Quests::Logic::SendTradeRoute::~SendTradeRoute	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c97880	GameCore::Quests::Logic::SendTradeRoute::~SendTradeRoute	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c978a0	GameCore::Quests::Logic::SendTradeRoute::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals. Manager supplied explicitly in place of global lookup
 0x2c97960	GameCore::Quests::Manager::OnTradeRouteStarted	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	-
-0x2c97a20	GameCore::Quests::Manager::IsTradeRouteValid	tests/GameCore/Quests/Manager.cpp:TestLifecycle, tests/Serialization/GameStream.cpp world_reload	implemented	Registered games query the directed Trade graph. Standalone quest tests supply outgoing counts.
-0x2c97a70	GameCore::Quests::Manager::GiveQuestReward	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Shared stock free envoy behavior, recipient effects supplied
+0x2c97a20	GameCore::Quests::Logic::SendTradeRoute::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestLifecycle	implemented	Directed actor-to-client count from registered trade graph or supplied route counts.
+0x2c97a60	GameCore::Quests::Logic::SendTradeRoute::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestLifecycle, TestCallbacks	implemented	No writes or draws.
+0x2c97a70	GameCore::Quests::Logic::SendTradeRoute::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestLifecycle	implemented	GetPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c97c30	GameCore::Quests::Logic::TrainUnitType::~TrainUnitType	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c97cd0	GameCore::Quests::Logic::TrainUnitType::~TrainUnitType	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c97f60	GameCore::Quests::Logic::TrainUnitType::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestRegisteredGame	implemented	Game signals when bound, otherwise local signals. Manager supplied explicitly in place of global lookup
 0x2c980e0	GameCore::Quests::Manager::OnUnitCreated	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	-
 0x2c98180	GameCore::Quests::Manager::OnTrainUnitTechnologyResearched	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	-
 0x2c98230	GameCore::Quests::Manager::OnTrainUnitCivicCulturevated	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	-
+0x2c982e0	GameCore::Quests::Logic::TrainUnitType::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	Actor only. Uses supplied unit definitions, trainability and era inputs.
 0x2c982f0	GameCore::Quests::Manager::IsAnyUnitValid	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	-
-0x2c98350	GameCore::Quests::Manager::StartTrainUnit	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	-
+0x2c98350	GameCore::Quests::Logic::TrainUnitType::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	Selects from actor targets on the manager gameplay stream. Empty choices store -1 without a draw.
 0x2c983f0	GameCore::Quests::Manager::FindValidUnits	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	-
+0x2c98480	GameCore::Quests::Logic::TrainUnitType::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestUnits	implemented	EditPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c984b0	GameCore::Quests::Manager::IsUnitUpgradeAvailable	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	CanEverTrain and references supplied
 0x2c98630	GameCore::Quests::Manager::IsUnitValid	tests/GameCore/Quests/Manager.cpp:TestUnits	implemented	CanEverTrain and prerequisite era supplied
 0x2c98cc0	GameCore::Quests::Logic::TriggerCivicBoost::~TriggerCivicBoost	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
@@ -113,31 +126,34 @@ rva	implementation	test	status	limits
 0x2c98fc0	GameCore::Quests::Logic::TriggerCivicBoost::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestLiveTargets	implemented	Bound game signals or local fixture events. Producers outside this check. Manager supplied explicitly in place of global lookup
 0x2c990c0	GameCore::Quests::Manager::OnCivicCulturevated	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
 0x2c99150	GameCore::Quests::Manager::OnCivicBoosted	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
+0x2c991e0	GameCore::Quests::Logic::TriggerCivicBoost::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	Actor only. Uses bound civic graph, culture, boost and era inputs.
 0x2c991f0	GameCore::Quests::Manager::IsAnyCivicBoostValid	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
-0x2c99250	GameCore::Quests::Manager::StartCivicBoost	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
+0x2c99250	GameCore::Quests::Logic::TriggerCivicBoost::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	Selects from actor targets on the manager gameplay stream. Empty choices store -1 without a draw.
 0x2c992f0	GameCore::Quests::Manager::FindValidCivicBoosts	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
+0x2c99380	GameCore::Quests::Logic::TriggerCivicBoost::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestBoosts	implemented	EditPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c993b0	GameCore::Quests::Manager::IsCivicBoostValid	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	Boost presence from resolved civic definitions
 0x2c995f0	GameCore::Quests::Logic::TriggerTechBoost::~TriggerTechBoost	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c99660	GameCore::Quests::Logic::TriggerTechBoost::~TriggerTechBoost	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c998f0	GameCore::Quests::Logic::TriggerTechBoost::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestLiveTargets	implemented	Bound game signals or local fixture events. Producers outside this check. Manager supplied explicitly in place of global lookup
 0x2c999f0	GameCore::Quests::Manager::OnTechnologyResearched	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
 0x2c99a80	GameCore::Quests::Manager::OnTechnologyBoosted	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
+0x2c99b40	GameCore::Quests::Logic::TriggerTechBoost::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	Actor only. Uses bound technology graph, research, boost and era inputs.
 0x2c99b50	GameCore::Quests::Manager::IsAnyTechBoostValid	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
-0x2c99bb0	GameCore::Quests::Manager::StartTechBoost	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
+0x2c99bb0	GameCore::Quests::Logic::TriggerTechBoost::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	Selects from actor targets on the manager gameplay stream. Empty choices store -1 without a draw.
 0x2c99c50	GameCore::Quests::Manager::FindValidTechBoosts	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	-
+0x2c99ce0	GameCore::Quests::Logic::TriggerTechBoost::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestBoosts	implemented	EditPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c99d10	GameCore::Quests::Manager::IsTechBoostValid	tests/GameCore/Quests/Manager.cpp:TestBoosts	implemented	Boost presence from resolved technology definitions
 0x2c99f50	GameCore::Quests::Logic::ZoneDistrictType::~ZoneDistrictType	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestConstructors, TestRegistration	implemented	Unsubscribe in declaration order, reverse handle destruction then base
 0x2c99fb0	GameCore::Quests::Logic::ZoneDistrictType::~ZoneDistrictType	tools/quest_lifetimes.py, tests/GameCore/Quests/Manager.cpp:TestRegistration	implemented	Complete destructor then unsized delete
 0x2c9a240	GameCore::Quests::Logic::ZoneDistrictType::SubscribeToSignals_Impl	tests/GameCore/Quests/Manager.cpp:TestQuestListeners, TestRegisteredGame	implemented	Live district ownership requires the game signal builder binding. Manager supplied explicitly in place of global lookup
 0x2c9a2e0	GameCore::Quests::Manager::OnDistrictConstructed	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
+0x2c9a380	GameCore::Quests::Logic::ZoneDistrictType::IsValidToStartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Actor only. Uses supplied zoning permissions, specialty, era and district counts.
 0x2c9a390	GameCore::Quests::Manager::IsAnyDistrictValid	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
-0x2c9a3f0	GameCore::Quests::Manager::StartDistrict	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
+0x2c9a3f0	GameCore::Quests::Logic::ZoneDistrictType::StartQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Selects from actor targets on the manager gameplay stream. Empty choices store -1 without a draw.
 0x2c9a490	GameCore::Quests::Manager::FindValidDistricts	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	-
+0x2c9a520	GameCore::Quests::Logic::ZoneDistrictType::CompleteQuest_Impl	tests/GameCore/Quests/Manager.cpp:TestCallbacks, TestDistrictsAndPeople	implemented	EditPlayer on actor then EditInfluence and a free token to client. Supplied influence if upkeep absent. Recipient state and envoy effects supplied.
 0x2c9a550	GameCore::Quests::Manager::IsDistrictValid	tests/GameCore/Quests/Manager.cpp:TestDistrictsAndPeople	implemented	Zoneability, district counts and prerequisite era supplied
-0x2c9aa60	Simulation::Quests::NewQuest	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	-
+0x2c9aa60	GameCore::Quests::QuestData::QuestData	tests/GameCore/Quests/Manager.cpp:TestSelection	implemented	Nine 32-bit fields shared by live callbacks and archive history.
 0x2d2ac40	GameCore::Reporting::Notification::CommemorationAvailable::IsExpired	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	-
 0x2d2ac90	GameCore::Reporting::Notification::CommemorationAvailable::IsValidForPhase	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	-
 0x2d2acf0	GameCore::Reporting::Notification::CommemorationAvailable::Unregister	tests/GameCore/Quests/Manager.cpp:TestCommemorationRequirement	implemented	Notification pool supplied explicitly
-0x26a6f10	GameCore::Quests::Manager::CreateComponent	tests/GameCore/Quests/Manager.cpp TestRegisteredGame, tests/Serialization/GameStream.cpp world_reload	implemented	Owns both record vectors and uses the gameplay stream. Envoy effects and quest definitions are external. The stream test supplies scalar record bodies.
-0x26a71e0	GameCore::Quests::Manager::~Manager	tests/GameCore/Quests/Manager.cpp TestRegisteredGame	implemented	Virtual C++ destruction releases local members and handles. Native archive tracking and allocator instrumentation omitted.
-0x26a7260	GameCore::Quests::Manager::~Manager	tests/GameCore/Quests/Manager.cpp TestRegisteredGame	implemented	Virtual C++ destruction releases local members and handles. Compiler-generated deleting destructor. Native archive tracking and allocator instrumentation omitted.

@@ -4,5 +4,3 @@
 // XP2 test 0x2c98da0 TriggerCivicBoost::ReadParameterData
 // XP2 test 0x2c98de0 TriggerCivicBoost::GetName
 // XP2 test 0x2c98ed0 TriggerCivicBoost::GetDescription
-// XP2 test 0x2c991e0 TriggerCivicBoost::IsValidToStartQuest_Impl
-// XP2 test 0x2c99380 TriggerCivicBoost::CompleteQuest_Impl

@@ -1,4 +1,6 @@
 #include "GameCore/Quests/Logic/RecruitGreatPersonClass.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Quests/Manager.hpp"
 
 namespace GameCore::Quests::Logic {
 
@@ -203,30 +205,20 @@ void RecruitGreatPersonClass::GetDescription(const GameCore::Quests::QuestData &
     xp2::unimplemented(0x2c96b40);
 }
 
-// XP2 pending 0x2c96dc0
-bool RecruitGreatPersonClass::IsValidToStartQuest_Impl(GameCore::PlayerTypes eClient, GameCore::PlayerTypes eActor) const {
-    /* XP2 assembly
-    0x2c96dc0: mov    esi,edx
-    0x2c96dc2: jmp    1f7ce60 <GameCore::Quests::Logic::RecruitGreatPersonClass::IsAnyClassValid(GameCore::PlayerTypes) const@plt>
-    */
-    xp2::unimplemented(0x2c96dc0);
+// Linux XP2 RVA 0x2c96dc0
+bool RecruitGreatPersonClass::IsValidToStartQuest_Impl(PlayerTypes, PlayerTypes actor) const {
+    return GetManager().IsAnyClassValid(int(actor));
 }
 
-// XP2 pending 0x2c96f70
-void RecruitGreatPersonClass::CompleteQuest_Impl(GameCore::Quests::QuestData & kQuestData) {
-    /* XP2 assembly
-    0x2c96f70: push   rbx
-    0x2c96f71: mov    rbx,rsi
-    0x2c96f74: mov    edi,DWORD PTR [rbx+0x8]
-    0x2c96f77: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2c96f7c: mov    rdi,rax
-    0x2c96f7f: call   1fb6a90 <GameCore::Player::Instance::EditInfluence()@plt>
-    0x2c96f84: mov    esi,DWORD PTR [rbx+0x4]
-    0x2c96f87: mov    rdi,rax
-    0x2c96f8a: pop    rbx
-    0x2c96f8b: jmp    1e903f0 <GameCore::Player::Influence::GiveFreeTokenToPlayer(GameCore::PlayerTypes)@plt>
-    */
-    xp2::unimplemented(0x2c96f70);
+// Linux XP2 RVA 0x2c96e30
+void RecruitGreatPersonClass::StartQuest_Impl(QuestData& q, PlayerTypes, PlayerTypes actor) {
+    auto& manager = GetManager();
+    q.m_iPrimaryParameter = Simulation::Quests::SelectTarget(manager.FindValidClasses(int(actor)), manager.gameplay);
+}
+
+// Linux XP2 RVA 0x2c96f70
+void RecruitGreatPersonClass::CompleteQuest_Impl(QuestData& q) {
+    GiveFreeToken(Context::Globals::GetPlayer(q.m_eActor), q.m_eClient);
 }
 
 // Linux XP2 RVA 0x2c96f90

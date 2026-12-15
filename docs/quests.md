@@ -3,25 +3,25 @@
 The player and world have different responsibilities. `GameCore::Player::Quests` borrows
 a stable `Simulation::Influence::Player`, holds the archive ID and delegates the two
 eligibility queries. Its turn and reset methods do nothing. `GameCore::Quests::Manager`
-keeps the lifetime assignment count and borrows the current and completed
-vectors in `Simulation::World::Quests`. The existing world turn archives state 2 and
-discards state 3 in vector order. State 1 is active.
+owns the lifetime assignment count and both vectors of `GameCore::Quests::QuestData`.
+The world turn archives completed records and discards cancelled records in vector order.
 
 ## Binding and event order
 
-Construct `Manager` with the world's quest storage, gameplay `Random` and
-`Simulation::Influence::EnvoyEffects`. Construction and initialization both clear the
-borrowed history. Restore records afterward. For a registered game, populate
-`definitions` with quest hashes in live index order and register a
-`Simulation::Components::QuestsComponent` factory under `GameQuests`. Component
-initialization binds its owner and subscribes to the game's signals.
-`Manager::Get` looks up that same manager by index. Standalone fixtures
-can call `Initialize` with the hashes and game presence flag, or pass a
-vector of known kinds. Keep `assigned` separately from both vectors,
-since cancelled assignments consume IDs. Populate `players` by ID, bind each `quests.Initialize` to its
-owner and bind each actor's `influence` to its live influence component. Keep
-contacts, wars and recipient blocks current. A bound game supplies the
-turn and ever-alive list. Standalone fixtures supply both directly.
+Register `Manager::CreateComponent` under `GameQuests` with the gameplay
+`Random` and `Simulation::Influence::EnvoyEffects`. Populate `definitions`
+with quest hashes in live index order. Component initialization binds the
+owner, clears the assignment count and both vectors, registers the quest
+objects and subscribes to the game's signals. Restore records afterward.
+Keep `assigned` separately since cancelled assignments consume IDs.
+
+The active game exposes the same manager through its component registry.
+Player lookups use its allocated roster. Standalone checks scope that
+game while supplying the turn, ever-alive list and local signals directly.
+Populate `players` by ID, bind each `quests.Initialize` to its owner, and keep
+contacts, wars and recipient blocks current. Player upkeep provides the
+actor's influence component when available. Supply the component through
+the manager's player entry when upkeep is absent.
 
 Initialization resolves all eight names before allocating any quest.
 Each registered quest occupies its collection index and owns its signal
@@ -39,8 +39,8 @@ it listens for player era changes. World Builder suppresses both manager
 subscriptions. Registered quests receive war, destruction, trade route,
 camp clearance, unit creation, Great Person creation, and technology and
 civic acquisition events on the game signals. Bind `GameCore::Game::Signals::build`
-before initialization for live district owner lookup. Religion changes,
-boosts, and districts without a builder still use `Manager::signals`.
+before initialization for live district owner lookup. Religion changes and
+boosts use game signals. Districts without a builder use `Manager::signals`.
 Standalone fixtures use the local signals, with live Great Person delivery
 when the Great People manager supplies a game. Emit `met` after contact
 is visible. Each quest listens for `war` and `destroyed` followed by its
@@ -49,19 +49,21 @@ Callbacks for a shared signal run in the registration order listed in
 `Kind`. Technology and civic acquisition each have separate unit-upgrade
 and boost subscribers. The unit subscriber runs first. Deliver the boost
 event before any acquisition it causes. `TestBoosts` connects
-`ResearchEffects::dispatch` to `signals.tech_boost`. The culture trigger
-needs external event delivery.
+`ResearchEffects::dispatch` to `signals.tech_boost`. The culture trigger uses
+the corresponding civic signal.
 
 Attempts scan completed history for the directed pair, excluding only the
 type with the strictly latest completion turn. A tie keeps the first record.
 One active quest blocks the pair. A nonempty list always draws once, using
 the low 16 bits of its length as the bound. Selection increments the counter
-before passing the old ID to start. Start rechecks eligibility and reports
-before insertion. A failed second check still appends a blank record.
+before passing the old ID to start. `BaseQuest::StartQuest` rechecks eligibility,
+calls the registered start callback, reports and notifies before insertion.
+A failed second check still appends a blank record.
 Completion writes the turn, reports, notifies and calls the actor's free
 envoy path. An influence rejection leaves the quest completed. Cancellation
-sets state 3 and reports without changing the completion turn. Only the
-technology boost handler restarts its scan on successful completion.
+sets state 3, invokes the cancellation callback and reports without changing
+the completion turn. Only the technology boost handler restarts its scan
+on successful completion.
 
 | Kind | Eligibility and outcome |
 | --- | --- |
@@ -113,8 +115,9 @@ at `0x1fe5240`, the eight registration calls starting at `0x26a738a`
 and the two era signal targets at `0x26a751d` and `0x26a7576`.
 The eight reward implementations at `0x2c96100`, `0x2c967a0`, `0x2c96f70`,
 `0x2c97a70`, `0x2c98480`, `0x2c99380`, `0x2c99ce0` and `0x2c9a520` all call
-`GiveFreeTokenToPlayer`. The shared reward method records one representative
-address. The tests use synthetic inputs. `TestRegisteredGame` exercises a bound
+`GiveFreeTokenToPlayer`. The camp, unit, district and boost callbacks resolve
+the actor through `Globals::EditPlayer`. The other three use `Globals::GetPlayer`.
+Both paths call `EditInfluence` and pass the client as recipient. The tests use synthetic inputs. `TestRegisteredGame` exercises a bound
 game component from contact and a single selection draw to an envoy award
 and world cleanup. No original-engine quest comparison was run.
 

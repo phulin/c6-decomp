@@ -12,8 +12,7 @@ namespace Simulation::Initialization {
 using MessageStream::Read;
 using MessageStream::Write;
 
-// The supplied game is the current context.
-// Linux XP2 RVA 0x290b930
+// A stream can validate a nullable player slot before binding its owner.
 const GameCore::Player::Instance* PlayerQuestsStream::GetPlayer(Id id) const {
     return game.GameGetPlayer(id);
 }
