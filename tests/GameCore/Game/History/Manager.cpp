@@ -230,6 +230,20 @@ void dispatcher_listeners() {
         }
     }
     check(released == std::vector<int>{4, 3, 2, 1, 0}, "deleting destructor releases callbacks in reverse order");
+
+    // Reset can release the old signal table before dispatcher shutdown.
+    released.clear();
+    {
+        Simulation::Requirements::Signal<> temporary;
+        for (int i = 0; i < 2; ++i) {
+            auto release = std::shared_ptr<void>(nullptr, [&, i](void*) { released.push_back(i); });
+            ordered.Listen(temporary, [release] {});
+        }
+    }
+    check(released.empty(), "dispatcher retains endpoints after the signal disappears");
+    ordered.Shutdown();
+    ordered.Shutdown();
+    check(released == std::vector<int>{0, 1}, "detached endpoints are released once in registration order");
     f.verify_rng();
 }
 
