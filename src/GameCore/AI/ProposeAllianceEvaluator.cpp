@@ -11,7 +11,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/SecretSocietyManager.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include <stdexcept>
 

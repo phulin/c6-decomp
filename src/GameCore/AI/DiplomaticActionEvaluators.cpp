@@ -27,7 +27,7 @@
 #include "GameCore/Definition/Alliance.hpp"
 #include "GameCore/Definition/DiplomaticAction.hpp"
 #include "GameCore/Definition/DiplomaticAction_XP1.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 namespace GameCore::AI {
 

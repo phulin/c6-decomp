@@ -1,7 +1,7 @@
 #include "GameCore/AI/MoveList.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include <algorithm>
 

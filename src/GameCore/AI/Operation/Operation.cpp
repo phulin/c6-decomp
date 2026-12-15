@@ -6,7 +6,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"

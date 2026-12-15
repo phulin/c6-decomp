@@ -18,7 +18,7 @@
 
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "Platform/CriticalSection.hpp"
 #include "Platform/JobSet.hpp"
 

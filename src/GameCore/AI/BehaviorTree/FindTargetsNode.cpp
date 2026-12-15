@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/FindTargetsNode.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/NearestCityJob.hpp"

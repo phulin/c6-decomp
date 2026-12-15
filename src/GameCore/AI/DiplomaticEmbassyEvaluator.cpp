@@ -3,7 +3,7 @@
 #include "GameCore/AI/DiploActions/Functions.hpp"
 #include "GameCore/AI/DiplomaticDelegationEvaluator.hpp"
 #include "GameCore/City/Transfer.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include <algorithm>
 

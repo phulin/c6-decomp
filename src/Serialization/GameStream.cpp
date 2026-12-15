@@ -1,4 +1,5 @@
 #include "Serialization/GameStream.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 
 #include "GameCore/Diplomacy/Deal/Instance.hpp"

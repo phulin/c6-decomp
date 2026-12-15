@@ -1,4 +1,5 @@
 #include "GameCore/AI/CivicAnalysis.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/CultureAi.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/Game/Instance.hpp"

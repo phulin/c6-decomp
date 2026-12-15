@@ -1,4 +1,5 @@
 #include "GameCore/AI/CityPlotEvaluation.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include <optional>
 

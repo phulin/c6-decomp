@@ -1,4 +1,5 @@
 #include "GameCore/AI/DeclareWarEvaluator.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"
 #include "GameCore/AI/DiplomaticActionHandler.hpp"

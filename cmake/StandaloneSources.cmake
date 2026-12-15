@@ -2,6 +2,7 @@
 set_source_files_properties(
     src/Data/TypedVariant.cpp
     src/GameCore/AI/CityBuild.cpp
+    src/GameCore/AI/GlobalAi.cpp
     src/GameCore/Barbarian/ClansManager.cpp
     src/GameCore/Barbarian/Conversion.cpp
     src/GameCore/Barbarian/Instance.cpp

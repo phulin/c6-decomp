@@ -1,5 +1,6 @@
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "CombatParticipants.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "CampAttackRules.hpp"
 #include "CityTreeRules.hpp"

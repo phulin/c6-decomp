@@ -1,5 +1,6 @@
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 
 // XP2 test 0x214ee60 Operation::SetIsEmergency

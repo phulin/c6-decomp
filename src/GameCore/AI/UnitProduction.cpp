@@ -1,7 +1,7 @@
 #include "GameCore/AI/UnitProduction.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
 #include "GameCore/Definition/Unit.hpp"

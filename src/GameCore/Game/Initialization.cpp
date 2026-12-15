@@ -1,4 +1,5 @@
 #include "GameCore/Utilities/MakeHash.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"

@@ -1,4 +1,5 @@
 #include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "AssaultRules.hpp"
 #include "CampAttackRules.hpp"
 #include "GameCore/City/Transfer.hpp"

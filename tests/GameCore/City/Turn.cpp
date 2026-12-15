@@ -1,4 +1,5 @@
 #include "GameCore/City/Turn.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameEffects/Requirements/City.hpp"
 #include "GameCore/Messages/CityOperation.hpp"
 #include "Serialization/BuildQueueStream.hpp"

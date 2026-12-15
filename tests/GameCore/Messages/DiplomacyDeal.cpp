@@ -1,4 +1,5 @@
 #include "GameCore/Messages/DiplomacyDeal.hpp"
+#include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"

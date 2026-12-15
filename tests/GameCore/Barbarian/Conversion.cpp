@@ -1,4 +1,5 @@
 #include "GameCore/Barbarian/Conversion.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Map/Improvement/Builder.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Player/Diplomacy/Contact.hpp"

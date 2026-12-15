@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/OperationProtectUnits.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"

@@ -14,7 +14,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/VictoryManager.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"

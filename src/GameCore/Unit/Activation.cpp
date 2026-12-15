@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Activation.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Unit/Operations/ExecuteScript.hpp"
 
 #include "GameCore/City/Transfer.hpp"

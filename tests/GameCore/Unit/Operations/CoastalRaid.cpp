@@ -1,4 +1,5 @@
 #include "GameCore/Unit/Operations/CoastalRaid.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Barbarian/ClansManager.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
 #include "GameCore/Player/Stats/Score.hpp"

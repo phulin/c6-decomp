@@ -1,4 +1,5 @@
 #include "Simulation/Hotseat.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "Simulation/CityWorkers.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"
 #include "Simulation/CampLocation.hpp"

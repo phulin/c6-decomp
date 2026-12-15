@@ -18,7 +18,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Leader.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 namespace GameCore::AI {
 

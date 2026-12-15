@@ -7,7 +7,7 @@
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include <stdexcept>
 

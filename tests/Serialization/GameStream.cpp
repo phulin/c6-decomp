@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/CityFounding.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Game/WorldTurn.hpp"
 #include "GameCore/Game/Culture.hpp"

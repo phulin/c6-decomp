@@ -5,7 +5,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include <algorithm>
 

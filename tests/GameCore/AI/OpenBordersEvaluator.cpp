@@ -1,4 +1,5 @@
 #include "GameCore/AI/OpenBordersEvaluator.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 // XP2 test 0x208a570 OpenBordersEvaluator::IsReady
 // XP2 test 0x208a580 OpenBordersEvaluator::TakeAction

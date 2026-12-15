@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Control/Factory.hpp"

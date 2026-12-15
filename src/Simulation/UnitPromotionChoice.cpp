@@ -1,4 +1,5 @@
 #include "Simulation/UnitPromotionChoice.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/ModifierAnalyzer.hpp"

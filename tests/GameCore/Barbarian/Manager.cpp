@@ -1,5 +1,6 @@
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "Database/Sqlite.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "DefinitionContext.hpp"
 #include "ConstructionFixture.hpp"
 #include "AssaultRules.hpp"

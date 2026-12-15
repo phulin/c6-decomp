@@ -1,5 +1,6 @@
 #include "ResearchFixture.hpp"
 #include "Database/Sqlite.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/EffectParameters.hpp"
 #include "GameEffects/Factories/EffectFactory.hpp"
 #include "GameCore/AI/AiMapChange.hpp"

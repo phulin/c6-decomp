@@ -5,7 +5,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/Era.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Player/Stats.hpp"
 
 namespace GameCore::AI {

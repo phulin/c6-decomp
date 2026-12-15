@@ -1,4 +1,5 @@
 #include "GameCore/AI/MinorCivWarEvaluator.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"
 

@@ -1,4 +1,5 @@
 #include "Simulation/Hotseat/Scouts.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "Simulation/BarbarianUnitEnd.hpp"
 #include "Database/Sqlite.hpp"
 #include "GameCore/AI/CityBuild.hpp"

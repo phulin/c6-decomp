@@ -1,4 +1,5 @@
 #include "GameCore/AI/DiplomaticActionEvaluators.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 // XP2 test 0x208e670 DiplomaticActionEvaluators::IsReady
 // XP2 test 0x208e6f0 DiplomaticActionEvaluators::PrepareForAction

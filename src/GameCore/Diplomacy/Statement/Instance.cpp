@@ -1,4 +1,5 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
+#include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/Congress/Manager.hpp"

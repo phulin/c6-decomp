@@ -1,4 +1,5 @@
 #include "GameCore/Messages/Manager.hpp"
+#include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Messages/CityCommand.hpp"
 #include "GameCore/Messages/CityOperation.hpp"

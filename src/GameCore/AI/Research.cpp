@@ -1,4 +1,5 @@
 #include "GameCore/AI/Research.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Definition/Collections.hpp"

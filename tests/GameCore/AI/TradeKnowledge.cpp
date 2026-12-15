@@ -1,4 +1,5 @@
 #include "GameCore/AI/TradeKnowledge.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 // XP2 test 0x2000360 TradeKnowledge::toString
 

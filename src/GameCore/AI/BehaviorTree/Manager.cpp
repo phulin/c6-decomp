@@ -10,7 +10,7 @@
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Player/EventManager.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "RecycledIDContainer.hpp"

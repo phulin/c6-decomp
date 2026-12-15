@@ -1,4 +1,5 @@
 #include "GameCore/Player/Religion.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/ProposedCombat.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "ConstructionFixture.hpp"

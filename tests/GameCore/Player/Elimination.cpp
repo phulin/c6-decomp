@@ -1,4 +1,5 @@
 #include "GameCore/Player/Elimination.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"

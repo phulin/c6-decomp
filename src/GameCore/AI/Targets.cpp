@@ -1,4 +1,5 @@
 #include "GameCore/AI/Targets.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Districts.hpp"

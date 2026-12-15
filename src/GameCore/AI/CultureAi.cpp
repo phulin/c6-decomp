@@ -20,7 +20,7 @@
 #include "GameCore/Definition/Unit.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/AI/CityBuild.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 

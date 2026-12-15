@@ -6,7 +6,7 @@
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitAbilityModifier.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/Instance.hpp"
 #include "Simulation/YieldAnalysis.hpp"
 

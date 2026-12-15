@@ -18,7 +18,7 @@
 #include "GameCore/Game/Eras.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Map/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/AI/Trade/Player.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/AI/GameModifierAnalysis.hpp"

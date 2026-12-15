@@ -3,7 +3,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/AI/DiplomaticTransition.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"

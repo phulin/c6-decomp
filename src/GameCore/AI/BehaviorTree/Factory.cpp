@@ -6,7 +6,7 @@
 #include "GameCore/AI/BehaviorTree/Functions.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "String/Basic.hpp"
 #include <cstdlib>

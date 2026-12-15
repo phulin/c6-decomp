@@ -1,4 +1,5 @@
 #include "GameCore/AI/SurpriseWarEvaluator.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/WarEvaluation.hpp"
 

@@ -12,7 +12,7 @@
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Types/Functions.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 

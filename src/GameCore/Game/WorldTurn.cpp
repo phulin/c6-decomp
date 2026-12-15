@@ -1,4 +1,5 @@
 #include "GameCore/Game/WorldTurn.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Game/Eras.hpp"
 

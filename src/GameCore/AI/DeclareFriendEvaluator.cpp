@@ -5,7 +5,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 namespace GameCore::AI {
 

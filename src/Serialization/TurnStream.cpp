@@ -1,4 +1,5 @@
 #include "GameCore/Player/Processor.hpp"
+#include "Simulation/TurnEffects.hpp"
 
 #include "GameCore/Game/Initialization.hpp"
 #include "Serialization/MessageStream.hpp"

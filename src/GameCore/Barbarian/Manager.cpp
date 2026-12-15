@@ -1,4 +1,5 @@
 #include "GameCore/Rules/Cities/Instance.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/AI/CityBuild.hpp"

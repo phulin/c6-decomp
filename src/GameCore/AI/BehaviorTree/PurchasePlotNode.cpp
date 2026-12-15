@@ -3,6 +3,7 @@
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "GameCore/AI/Control/Factory.hpp"
 #include "GameCore/AI/Control/PurchasePlotContract.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Instance.hpp"

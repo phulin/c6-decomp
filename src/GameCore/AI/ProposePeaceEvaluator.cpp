@@ -5,7 +5,7 @@
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/AI/ProposeDealEvaluator.hpp"
 

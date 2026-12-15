@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Context/Globals.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "Serialization/GameStream.hpp"

@@ -1,4 +1,5 @@
 #include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Utilities/WeightedVector.hpp"

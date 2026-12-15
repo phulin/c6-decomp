@@ -1,4 +1,5 @@
 #include "GameCore/AI/Control/UnitRequestContract.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Serialization/GameStream.hpp"

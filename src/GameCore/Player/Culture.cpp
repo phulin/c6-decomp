@@ -1,4 +1,5 @@
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "Serialization/GameStream.hpp"

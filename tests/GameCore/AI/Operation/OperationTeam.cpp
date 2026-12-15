@@ -1,4 +1,5 @@
 #include "GameCore/AI/Operation/OperationTeam.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Game/Instance.hpp"
 
 // XP2 test 0x215cd50 OperationTeam::toString

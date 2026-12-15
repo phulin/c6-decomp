@@ -1,4 +1,5 @@
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "Simulation/Hotseat.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"

@@ -4,7 +4,7 @@
 #include "GameCore/Game/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "Platform/JobSet.hpp"
 

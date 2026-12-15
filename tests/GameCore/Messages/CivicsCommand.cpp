@@ -1,5 +1,6 @@
 #include "ResearchFixture.hpp"
 #include "GameCore/Cache/Player/Techs.hpp"
+#include "Simulation/TurnEffects.hpp"
 #include "GameCore/Cache/Player/Culture.hpp"
 #include "GameCore/Cache/PlayerCulture/EventStream/Entry.hpp"
 #include "GameCore/Messages/CivicsCommand.hpp"

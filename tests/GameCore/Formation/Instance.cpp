@@ -1,5 +1,6 @@
 #include "ResearchFixture.hpp"
 #include "GameCore/AI/Functions.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "TacticalRules.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "Simulation/CampLocation.hpp"

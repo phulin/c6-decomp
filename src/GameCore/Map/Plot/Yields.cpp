@@ -1,4 +1,5 @@
 #include "GameCore/AI/WarEvaluation.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "ASL/StdLib/Sort.hpp"
 #include "GameCore/Quests/Upkeep.hpp"

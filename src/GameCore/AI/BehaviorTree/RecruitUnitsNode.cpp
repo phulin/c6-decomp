@@ -1,4 +1,5 @@
 #include "GameCore/AI/BehaviorTree/RecruitUnitsNode.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/BehaviorTree/OpRecruitEvaluator.hpp"
 #include "GameCore/AI/Control/Factory.hpp"

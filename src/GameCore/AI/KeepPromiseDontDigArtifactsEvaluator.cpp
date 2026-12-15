@@ -1,7 +1,7 @@
 #include "GameCore/AI/KeepPromiseDontDigArtifactsEvaluator.hpp"
 
 #include "GameCore/AI/DiploActions/Functions.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 namespace GameCore::AI {
 

@@ -1,4 +1,5 @@
 #include "GameCore/AI/ProposeDealEvaluator.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Player/Diplomacy.hpp"

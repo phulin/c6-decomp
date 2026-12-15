@@ -1,4 +1,5 @@
 #include "Database/Sqlite.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/BoostSupport.hpp"
 #include "GameCore/AI/Functions.hpp"
 #include "GameCore/Definition/AiEvent.hpp"

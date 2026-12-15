@@ -2,6 +2,7 @@
 
 #include "FixedPointT.hpp"
 #include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/Espionage.hpp"

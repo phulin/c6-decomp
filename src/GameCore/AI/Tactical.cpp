@@ -1,4 +1,5 @@
 #include "GameCore/AI/Tactical.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "RecycledIDContainer.hpp"
 #include "GameCore/AI/CombatOrders.hpp"
 #include "GameCore/Map/Instance.hpp"

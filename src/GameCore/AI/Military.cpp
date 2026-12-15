@@ -16,7 +16,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/NameManager.hpp"
 #include "GameCore/Unit/Operations/Fortify.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "GameCore/AI/Operation/Operation.hpp"
 #include "GameCore/Game/Initialization.hpp"

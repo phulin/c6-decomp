@@ -16,7 +16,7 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include <algorithm>
 
 namespace GameCore::AI {

@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Ranged.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"

@@ -7,7 +7,7 @@
 #include "GameCore/Definition/DiplomaticStateTransition.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Game/Instance.hpp"
-#include "GameCore/Player/Processor.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 
 #include "Serialization/GameStream.hpp"
 

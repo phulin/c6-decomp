@@ -1,4 +1,5 @@
 #include "GameCore/Definition/IProperties.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/Definition/BoostName.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
