@@ -65,6 +65,7 @@
 #include "GameCore/Definition/Government_XP2.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameCore/Definition/Policy_XP1.hpp"
+#include "GameCore/Definition/AppealHousingChange.hpp"
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/Definition/District_Adjacency.hpp"
@@ -10059,8 +10060,13 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
         (row->IsCoast() && plot->terrain.land.IsLake(plot->plot)) ||
         plot->tile().floodplain_river || plot->terrain.volcano_by_plot.contains(plot->plot.index) ||
         (extra && (extra->IsPreventsFloods() || extra->IsCanal())) || row->GetHitPoints() ||
-        row->GetHousing() > 0 || row->IsAqueduct() || row->m_Appeal || !row->m_MilitaryDomain.empty() ||
-        row->GetProjectCollection().GetCount()) return invalid;
+        row->m_Appeal || row->GetProjectCollection().GetCount()) return invalid;
+    if (!row->m_MilitaryDomain.empty()) {
+        // A completed city center satisfies NO_DOMAIN. XP2 then skips both
+        // the first-domain income and the military unit/resource valuation.
+        const int domain = Simulation::NameToDomainType(row->GetMilitaryDomainHash());
+        if (domain != -1 || !work->HasDistrictOfMilitaryDomain(domain)) return invalid;
+    }
     for (const auto* building : row->GetBuildingCollectionReference())
         if (building && building->GetRegionalRange() > 0) return invalid;
 
@@ -10137,7 +10143,7 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     }
     increase(adjacency[type]);
     const int best = *std::max_element(adjacency.begin(), adjacency.end());
-    if (best > adjacency[type]) increase(multiply(best, -1));
+    if (best > adjacency[type] && !row->IsAqueduct()) increase(multiply(best, -1));
     const auto* era = Definitions::GetEraDefinitions().At(player.GetEra());
     if (!era || (row->IsRequiresPopulation() && !work->sites)) return invalid;
     const int eraValue = multiply_q8(base.GetRaw(), q8(era->GetChronologyIndex()));
@@ -10161,6 +10167,25 @@ FixedPointT<8> ValueManager::Value(GameCore::DistrictTypes district, FixedPointT
     const auto start = DiscountIncomeStream(income, discountRate, startTurn);
     FixedPointT<8> value;
     value.SetRaw(add(end.GetRaw(), multiply(start.GetRaw(), -1)));
+    int housing = row->GetHousing();
+    if (row->IsAqueduct()) {
+        const auto* parameters = Context::Globals::GetParameters();
+        if (!parameters) return invalid;
+        housing = add(housing, parameters->CITY_POPULATION_AQUEDUCT_BOOST());
+    }
+    if (housing > 0) {
+        if (!city.m_pCityBuildAI || !Definitions::GetYieldDefinitions().At(defs.types.food)) return invalid;
+        std::vector<Simulation::AppealHousingChange> bands;
+        for (const auto* band : row->GetAppealHousingChangeReference()) {
+            if (!band) return invalid;
+            bands.push_back({band->GetMinimumValue(), band->GetAppealChange()});
+        }
+        if (!plot->tile().IsOwned() && !rules.unowned_appeal && !bands.empty()) return invalid;
+        const int appeal = bands.empty() ? 0 : rules.GetAppeal(plot->plot);
+        const int adjusted = city.GetGrowth().AdjustHousingForAppeal({housing, false, false, appeal, bands});
+        value += HousingModifierValue(city.GetCityBuildAI(), city.GetGrowth(), discountRate,
+                                      city.city.GetPopulation(), adjusted, startTurn, endTurn);
+    }
     if (player.GetCulture()->IsDistrictCultureBombTrigger(work->player, static_cast<int>(district))) {
         const auto bonus = CultureBombValue(discountRate, startTurn, endTurn, plot, city);
         if (bonus == invalid) return invalid;

@@ -1,46 +1,27 @@
 #include "GameCore/AI/PlotAdjacentToRiverRequirement.hpp"
 
+#include "GameCore/AI/GameModifierAnalysis.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameCore/Map/Instance.hpp"
+
 namespace GameCore::AI {
 
-// XP2 pending 0x20ee5f0
-GameCore::AI::GameRequirementAnalysis::DataPtr PlotAdjacentToRiverRequirement::InitializeData(const GameEffects::Arguments & arguments, const GameEffects::ArgumentList & newArguments) const {
-    /* XP2 assembly
-    0x20ee5f0: xor    eax,eax
-    0x20ee5f2: ret
-    */
-    xp2::unimplemented(0x20ee5f0);
+// Linux XP2 RVA 0x20ee5f0
+GameRequirementAnalysis::DataPtr PlotAdjacentToRiverRequirement::InitializeData(
+    const GameEffects::Arguments&, const GameEffects::ArgumentList&) const {
+    return nullptr;
 }
 
-// XP2 pending 0x20ee600
-bool PlotAdjacentToRiverRequirement::MeetsRequirement(GameCore::AI::GameModifierAnalysis & analysis, GameCore::AI::GameRequirementAnalysis::DataPtr data, GameCore::AI::AiMapChanges & changes) const {
-    /* XP2 assembly
-    0x20ee600: push   rax
-    0x20ee601: mov    rdi,QWORD PTR [rsi+0x88]
-    0x20ee608: test   rdi,rdi
-    0x20ee60b: je     20ee613
-    0x20ee60d: pop    rax
-    0x20ee60e: jmp    1fb8de0 <GameCore::Map::Plot::Instance::IsRiver() const@plt>
-    0x20ee613: mov    rdi,QWORD PTR [rsi+0x78]
-    0x20ee617: test   rdi,rdi
-    0x20ee61a: je     20ee628
-    0x20ee61c: call   1fa72e0 <GameCore::District::Instance::GetPlot() const@plt>
-    0x20ee621: test   rax,rax
-    0x20ee624: jne    20ee63b
-    0x20ee626: jmp    20ee644
-    0x20ee628: mov    rdi,QWORD PTR [rsi+0x70]
-    0x20ee62c: test   rdi,rdi
-    0x20ee62f: je     20ee644
-    0x20ee631: call   1f8bf40 <GameCore::City::IInstance::GetPlot() const@plt>
-    0x20ee636: test   rax,rax
-    0x20ee639: je     20ee644
-    0x20ee63b: mov    rdi,rax
-    0x20ee63e: pop    rax
-    0x20ee63f: jmp    1fb8de0 <GameCore::Map::Plot::Instance::IsRiver() const@plt>
-    0x20ee644: xor    eax,eax
-    0x20ee646: pop    rcx
-    0x20ee647: ret
-    */
-    xp2::unimplemented(0x20ee600);
+// Linux XP2 RVA 0x20ee600
+bool PlotAdjacentToRiverRequirement::MeetsRequirement(GameModifierAnalysis& analysis, DataPtr, AiMapChanges&) const {
+    if (analysis.Plot) return analysis.Plot->IsRiver();
+    const auto* map = Context::Globals::GetMap();
+    if (!map || (!analysis.DistrictInstance && !analysis.City)) return false;
+    const auto* site = analysis.DistrictInstance ? analysis.DistrictInstance->GetPlot(map->grid)
+                                                 : analysis.City->GetPlot(map->grid);
+    return site && map->BorrowPlot(site->index)->IsRiver();
 }
 
 } // namespace GameCore::AI

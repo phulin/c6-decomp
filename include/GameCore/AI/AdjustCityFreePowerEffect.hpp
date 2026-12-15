@@ -8,21 +8,16 @@ namespace GameCore::AI {
 class AdjustCityFreePowerEffect : public GameCore::AI::GameEffectAnalysis {
 public:
     class FreePowerData;
-    // XP2 declaration 0x20c0c50
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20c0d40
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
 class AdjustCityFreePowerEffect::FreePowerData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
 public:
-    // XP2 declaration 0x20ddc80
     FreePowerData();
-    // XP2 declaration 0x20e0f50
-    virtual ~FreePowerData();
-private:
+    ~FreePowerData() override;
     int m_amount;  // 0x8
 };
 

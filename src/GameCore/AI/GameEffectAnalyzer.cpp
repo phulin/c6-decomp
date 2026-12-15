@@ -54,6 +54,16 @@
 #include "GameCore/AI/PlotHasDistrict.hpp"
 #include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
 #include "GameCore/AI/PlotFeatureRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToCoastRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToLakeRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToRiverRequirement.hpp"
+#include "GameCore/AI/PlotIsCoastRequirement.hpp"
+#include "GameCore/AI/PlotIsHillsRequirement.hpp"
+#include "GameCore/AI/AdjustCityFreePowerEffect.hpp"
+#include "GameCore/AI/MountainTunnelEffect.hpp"
+#include "GameCore/AI/PlotHasImprovement.hpp"
+#include "GameCore/AI/PlotResourceVisibleRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToFeatureRequirement.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
@@ -3069,7 +3079,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION"), nullptr);
     static AdjustCityExtraAmenityForLuxuryDiversityEffect cityExtraAmenityForLuxuryDiversity;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_EXTRA_AMENITY_FOR_LUXURY_DIVERSITY"), &cityExtraAmenityForLuxuryDiversity);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_FREE_POWER"), nullptr);
+    static AdjustCityFreePowerEffect freePower;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_FREE_POWER"), &freePower);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GREAT_PERSON_POINTS_MODIFIER"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_GOLD_FROM_CITIZENS"), nullptr);
     static AdjustCityGrowthEffect cityGrowth;
@@ -3305,7 +3316,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_UNIT_IN_CITY"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_YIELD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_GRANT_YIELD_BASED_ON_CURRENT_YIELD_RATE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_MOUNTAIN_PORTAL"), nullptr);
+    static MountainTunnelEffect mountainTunnel;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_MOUNTAIN_PORTAL"), &mountainTunnel);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_TERRAIN_ADJACENCY"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CAPITAL_CITIES"), nullptr);
     m_collectionAnalyzers.emplace(Utilities::MakeHash("COLLECTION_ALL_CAPITAL_DISTRICTS"), nullptr);
@@ -3400,15 +3412,19 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_GOLDEN_AGE"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLAYER_HAS_PANTHEON"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_DISTRICT_TYPE_MATCHES"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_COAST"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_LAKE"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES"), nullptr);
+    static PlotAdjacentToCoastRequirement plotAdjacentToCoast;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_COAST"), &plotAdjacentToCoast);
+    static PlotAdjacentToLakeRequirement plotAdjacentToLake;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_LAKE"), &plotAdjacentToLake);
+    static PlotAdjacentToFeatureRequirement adjacentFeature;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES"), &adjacentFeature);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_IMPROVEMENT_TYPE_MATCHES"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
     static PlotAdjacentToOwnerRequirement adjacentOwner;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_OWNER"), &adjacentOwner);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_WONDER"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_RIVER"), nullptr);
+    static PlotAdjacentToRiverRequirement plotAdjacentToRiver;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_ADJACENT_TO_RIVER"), &plotAdjacentToRiver);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_DISTRICT_TAG_MATCHES"), nullptr);
     static PlotDistrictTypeRequirement plotDistrictType;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_DISTRICT_TYPE_MATCHES"), &plotDistrictType);
@@ -3416,19 +3432,23 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_FEATURE_TYPE_MATCHES"), &plotFeature);
     static PlotHasDistrict plotDistrictExists;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_HAS_ANY_DISTRICT"), &plotDistrictExists);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT"), nullptr);
+    static PlotHasImprovement plotImprovementExists;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT"), &plotImprovementExists);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TAG_MATCHES"), nullptr);
     static PlotImprovementTypeRequirement plotImprovementType;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVEMENT_TYPE_MATCHES"), &plotImprovementType);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_APPEAL_BETWEEN"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_COAST"), nullptr);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_HILLS"), nullptr);
+    static PlotIsCoastRequirement plotIsCoast;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_COAST"), &plotIsCoast);
+    static PlotIsHillsRequirement plotIsHills;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IS_HILLS"), &plotIsHills);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_IMPROVED_RESOURCE_CLASS_TYPE_MATCHES"), nullptr);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TAG_MATCHES"), nullptr);
     static PlotResourceTypeRequirement plotResourceType;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_TYPE_MATCHES"), &plotResourceType);
-    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_VISIBLE"), nullptr);
+    static PlotResourceVisibleRequirement plotResourceVisible;
+    m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_RESOURCE_VISIBLE"), &plotResourceVisible);
     static PlotTerrainMatchRequirement plotTerrainMatch;
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES"), &plotTerrainMatch);
     m_requirementAnalyzers.emplace(Utilities::MakeHash("REQUIREMENT_TRADE_ROUTE_BETWEEN_ALLIANCE_PARTNERS"), nullptr);
@@ -3644,7 +3664,10 @@ const GameRequirementSetAnalyzer* GameEffectAnalyzer::FindSubjectRequirements(un
 
 static bool IsOwnerImprovement(const ModifierAnalyzer& analyzer) {
     if (!dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
-    if (dynamic_cast<const AdjustImprovementHousingEffect*>(analyzer.EffectAnalyzer))
+    if (dynamic_cast<const MountainTunnelEffect*>(analyzer.EffectAnalyzer))
+        return !analyzer.EffectAnalyzerData;
+    if (dynamic_cast<const AdjustCityFreePowerEffect*>(analyzer.EffectAnalyzer) ||
+        dynamic_cast<const AdjustImprovementHousingEffect*>(analyzer.EffectAnalyzer))
         return analyzer.EffectAnalyzerData != nullptr;
     return !analyzer.EffectAnalyzerData && dynamic_cast<const AdjustImprovementAmenityEffect*>(analyzer.EffectAnalyzer);
 }
@@ -3679,6 +3702,8 @@ bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyz
 
 static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
     const bool owner = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer);
+    if (owner && dynamic_cast<const AdjustCityFreePowerEffect*>(analyzer.EffectAnalyzer))
+        return analyzer.EffectAnalyzerData != nullptr;
     if (owner && dynamic_cast<const AdjustTradeRouteCapacityEffect*>(analyzer.EffectAnalyzer)) return true;
     if (dynamic_cast<const CityTrainedUnitsAnalyzer*>(analyzer.CollectionAnalyzer))
         return dynamic_cast<const GrantAbilityEffect*>(analyzer.EffectAnalyzer);

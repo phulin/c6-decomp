@@ -107,6 +107,17 @@
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/AI/PlotTerrainMatchRequirement.hpp"
 #include "GameCore/AI/PlotFeatureRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToCoastRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToLakeRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToRiverRequirement.hpp"
+#include "GameCore/AI/PlotIsCoastRequirement.hpp"
+#include "GameCore/AI/PlotIsHillsRequirement.hpp"
+#include "GameCore/AI/PlotAdjacentToFeatureRequirement.hpp"
+#include "GameCore/AI/PlotHasImprovement.hpp"
+#include "GameCore/AI/PlotResourceVisibleRequirement.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Definition/AppealHousingChange.hpp"
+#include "HealingFixture.hpp"
 #include "GameCore/AI/PlotImprovementTypeRequirement.hpp"
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
@@ -2686,6 +2697,75 @@ void traderValues() {
     check(!value(), "zero net fuel clears the stream");
     stock.ChangeAccumulatedResourcesPerTurn(0, 1);
     check(value() == expected && !f.gameplay.calls && f.queue.IsEmpty(), "positive fuel without RNG or orders");
+    {
+        using GameCore::Utilities::MakeHash;
+        using Routes = GameCore::Map::Route::Manager;
+        definitions.append(GetImprovementDefinitions()).SetImprovementType("IMPROVEMENT_MOUNTAIN_TUNNEL");
+        definitions.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
+        GameEffects::ObjectPool objects;
+        Modifiers::EffectBindings bindings;
+        auto collection = std::make_shared<Modifiers::CollectionFactory>();
+        collection->type = MakeHash("COLLECTION_OWNER");
+        auto effect = std::make_shared<Modifiers::EffectFactory>();
+        effect->type = MakeHash("EFFECT_MOUNTAIN_PORTAL");
+        bindings.modifiers.collections.push_back(collection);
+        bindings.modifiers.effects.push_back(effect);
+        bindings.modifiers.rows.push_back({collection->type, effect->type, MakeHash("MODIFIER_MOUNTAIN_PORTAL")});
+        GameEffects::Instance effects(objects, std::move(bindings));
+        definitions.active.effects = &effects;
+        auto& global = definitions.catalog.global_ai;
+        GlobalAi::ImprovementModifiers improvements;
+        global.m_improvementModifiers = &improvements;
+        auto& mod = improvements.emplace_back().emplace_back();
+        auto row = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        row->id = "MOUNTAIN_PORTAL";
+        row->type = MakeHash("MODIFIER_MOUNTAIN_PORTAL");
+        check(!global.GetEffectAnalyzer().InitializeModifierAnalysis(std::make_shared<Modifiers::DefinitionRef>(row), mod) &&
+              !mod.EffectAnalyzerData && GameEffectAnalyzer::SupportsImprovementModifier(mod) &&
+              !GameEffectAnalyzer::SupportsBuildingModifier(mod), "tunnel retains its stateless analyzer");
+
+        healing_tests::Log health;
+        UnitPillage::World pillage{city.builder, health};
+        ResourceClimate climate;
+        GameCore::Map::Route::Builder roads{pillage, climate};
+        Wonders::World land{city.builder};
+        Harvest::World harvest{city.builder, city.visibility};
+        harvest.routes = &roads;
+        GameCore::Map::Terrain::Builder terrain{harvest, land};
+        GameCore::Map::Instance map{f.map, terrain};
+        definitions.catalog.game.map_instance = f.game.map_instance = &map;
+        registry.map = registry.CreateMap();
+        Routes::RegisterComponent(*registry.map, "Route", [&](auto&) { return Routes::CreateComponent(&map); });
+        registry.map->CreateComponents();
+        auto& portals = *Routes::Edit(f.game);
+        portals.Initialize(f.map, [](std::string_view) {});
+        const auto* site = map.BorrowPlot(f.map.GetPlotIndex(18, 8));
+        auto& mountain = f.rules.plots.at(f.map.GetPlotIndex(17, 8));
+        auto& road = pillage.routes.at(f.map.GetPlotIndex(19, 8));
+        AiMapChanges changes;
+        changes.emplace_back().PlotIndex = f.local.center;
+        GameModifierAnalysis analysis;
+        analysis.ExpectedBonusValue = 3;
+        check(mod.EffectAnalyzer->Analyze(analysis, nullptr, changes) && analysis.ExpectedBonusValue == 3,
+              "tunnel without subjects preserves accumulated value");
+        const auto bid = [&] {
+            return ValueManager::Value(GameCore::ImprovementTypes{0}, {}, 1, 5, site, f.record, changes).raw;
+        };
+        road.type = 0;
+        road.movement.pillaged = true;
+        check(bid() == 4 * 256, "road alone gives no tunnel bonus");
+        mountain.terrain = 2;
+        check(bid() == 8 * 256, "one route counts even when pillaged, earning half the best trade city");
+        portals.AddPortalAtPlot({17, 8}, {17, 8});
+        check(bid() == 4 * 256, "adjacent portal blocks a second tunnel");
+        pillage.routes.at(f.map.GetPlotIndex(17, 8)).type = 1;
+        check(bid() == 12 * 256 && changes.size() == 1 && !f.gameplay.calls,
+              "a road takes precedence over a portal on the same mountain");
+        global.m_improvementModifiers = nullptr;
+        definitions.active.effects = nullptr;
+        definitions.catalog.game.map_instance = f.game.map_instance = nullptr;
+        registry.map.reset();
+    }
     owner.external_targets = nullptr;
     f.roster.manager.upkeep = nullptr;
     // An explorer shares the spy mission era bonus, independently of trade route capacity.
@@ -7391,6 +7471,251 @@ void districtYieldModifiers() {
     rules.defs.catalog.game.map_instance = nullptr;
 }
 
+void powerPlotValuation() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    using GameCore::Utilities::MakeHash;
+    constexpr auto power = "MODIFIER_SINGLE_CITY_ADJUST_FREE_POWER";
+    constexpr auto yield = "MODIFIER_CITY_PLOT_YIELDS_ADJUST_PLOT_YIELD";
+    constexpr auto amenity = "MODIFIER_PLAYER_DISTRICT_ADJUST_DISTRICT_AMENITY";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_FREE_POWER", power},
+        {"COLLECTION_CITY_PLOT_YIELDS", "EFFECT_ADJUST_PLOT_YIELD", yield},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DISTRICT_AMENITY", amenity},
+    });
+    auto& defs = rules.defs;
+    GameCore::Game::GlobalParameters parameters;
+    GameCore::Context::Globals::ms_pkParameters = &parameters;
+    defs.addWeight("PSEUDOYIELD_IMPROVEMENT", 1);
+    defs.addWeight("PSEUDOYIELD_DISTRICT", 2);
+    defs.addWeight("PSEUDOYIELD_HAPPINESS", 1.5f);
+    defs.append(GetEraDefinitions()).SetChronologyIndex(0);
+    defs.append(GetTerrainDefinitions(), [](auto& row) { row.SetTerrainType("TERRAIN_COAST"); });
+    defs.append(GetFeatureDefinitions(), [](auto& row) { row.SetFeatureType("FEATURE_GEOTHERMAL_FISSURE"); });
+    auto& aqueductRow = defs.append(GetDistrictDefinitions(), [](auto& row) {
+        row.SetDistrictType("DISTRICT_AQUEDUCT");
+        row.SetIsAqueduct(true);
+        row.SetMilitaryDomain("NO_DOMAIN");
+    });
+    for (const auto* name : {"BUILDING_HYDROELECTRIC_DAM", "BUILDING_SHIPYARD", "BUILDING_AQUARIUM"})
+        defs.append(GetBuildingDefinitions(), [&](auto& row) { row.SetBuildingType(name); });
+    auto& system = rules.effects->GetRequirementSystem();
+    const auto leaf = [&](const char* id, const char* type, const char* key = nullptr, const char* value = nullptr,
+                          bool inverse = false) {
+        auto row = std::make_shared<GameEffects::SimpleRequirementDefinition>(id, MakeHash(type));
+        if (key) row->arguments.emplace_back(key, value);
+        row->inverse = inverse;
+        system.AddRequirementDefinition(row);
+    };
+    const auto all = [&](const char* name, std::vector<std::string> ids) {
+        system.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+            std::move(ids), name, MakeHash("REQUIREMENTSET_TEST_ALL")));
+    };
+    constexpr auto governor = "CITY_HAS_GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY";
+    leaf("MERCHANT", "REQUIREMENT_CITY_HAS_SPECIFIC_GOVERNOR_PROMOTION_TYPE",
+         "GovernorPromotionType", "GOVERNOR_PROMOTION_MERCHANT_RENEWABLE_ENERGY");
+    all(governor, {"MERCHANT"});
+    leaf("COAST", "REQUIREMENT_PLOT_TERRAIN_TYPE_MATCHES", "TerrainType", "TERRAIN_COAST");
+    leaf("EMPTY", "REQUIREMENT_PLOT_HAS_ANY_IMPROVEMENT", nullptr, nullptr, true);
+    leaf("VISIBLE", "REQUIREMENT_PLOT_RESOURCE_VISIBLE");
+    all("PLOT_HAS_UNIMPROVED_COAST_REQUIREMENTS", {"COAST", "EMPTY"});
+    all("STAVE_CHURCH_SEA_RESOURCE_REQUIREMENTS", {"COAST", "VISIBLE"});
+    leaf("FISSURE", "REQUIREMENT_PLOT_ADJACENT_FEATURE_TYPE_MATCHES", "FeatureType", "FEATURE_GEOTHERMAL_FISSURE");
+    leaf("AQUEDUCT", "REQUIREMENT_DISTRICT_TYPE_MATCHES", "DistrictType", "DISTRICT_AQUEDUCT");
+    all("DISTRICT_IS_AQUEDUCT_ADJACENT_TO_GEOTHERMAL", {"FISSURE", "AQUEDUCT"});
+
+    Fixture f;
+    for (const auto& row : GetBuildingDefinitions())
+        f.building_defs[row->GetCollectionIndex()].rules.type_hash = row->GetBuildingTypeHash();
+    MinorCityCenter city(f);
+    f.cities.players.at(0).slot_capacity = 8;
+    f.defs.districts.push_back({301});
+    f.record.growth.amenities.civics = 1;
+    f.record.growth.housing.coastal_land = true;
+    f.rates.effects[0].change = 9;
+    auto& ai = f.ai();
+    ai.InitializePlotAnalyzers();
+    ai.CalculateFoodCurve();
+    auto& owner = f.game.players[0];
+    Wonders::World land{city.builder};
+    Harvest::World harvest{city.builder, city.visibility};
+    GameCore::Map::Terrain::Builder terrain{harvest, land};
+    GameCore::Map::Instance map{f.map, terrain};
+    defs.catalog.game.map_instance = f.game.map_instance = &map;
+    f.cities.terrain_builder = &terrain;
+    const auto* site = map.BorrowPlot(f.map.GetPlotIndex(13, 8));
+    auto& tile = f.rules.plots.at(site->plot.index);
+    tile.owner = 0;
+    tile.city_id = first;
+    tile.terrain = 0;
+    f.rules.plots.at(f.local.center).terrain = 1;
+
+    auto& global = defs.catalog.global_ai;
+    GlobalAi::ImprovementModifiers improvements;
+    global.m_improvementModifiers = &improvements;
+    GlobalAi::BuildingModifiers buildings;
+    global.m_buildingModifiers = &buildings;
+    GlobalAi::DistrictModifiers districts;
+    global.m_districtModifiers = &districts;
+    AiMapChanges changes;
+    changes.emplace_back().PlotIndex = f.local.center;
+    const auto building = [&](int i) {
+        return ValueManager::Value(GameCore::BuildingTypes(i), {}, 2, 12, owner, f.record, PlotCoord::Default(), changes).raw;
+    };
+    buildings.reserve(3);
+    auto& dam = buildings.emplace_back();
+    dam.reserve(2);
+    check(rules.initialize(dam.emplace_back(), "HYDROELECTRIC_DAM_FREE_POWER", power, "6",
+                           "FREE_POWER_SOURCE_WATER", "", "SourceType") &&
+          rules.initialize(dam.emplace_back(), "MERCHANT_RENEWABLE_ENERGY_HYDROELECTRIC_DAM_FREE_POWER",
+                           power, "2", "FREE_POWER_SOURCE_WATER", governor, "SourceType") &&
+          building(0) == invalid_value, "missing scientist weight invalidates power bids");
+    defs.addWeight("PSEUDOYIELD_GPP_SCIENTIST", 1.5f);
+    check(building(0) == 120 * 256, "XP2 AI skips the unregistered governor promotion leaf on the dam bonus");
+    ModifierAnalyzer zero;
+    GameModifierAnalysis analysis;
+    analysis.ExpectedBonusValue = 7;
+    const auto* effect = dam[0].EffectAnalyzer;
+    check(!rules.initialize(zero, "ZERO", power, "0.5", "", "", nullptr) &&
+          !effect->Analyze(analysis, nullptr, changes) && !effect->Analyze(analysis, dam[0].EffectAnalyzerData, changes),
+          "free power needs a whole amount and a player");
+    analysis.Player = &owner;
+    check(effect->Analyze(analysis, dam[0].EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 7,
+          "player without city leaves power score unchanged");
+    analysis.City = &f.record;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    check(effect->Analyze(analysis, dam[0].EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 97,
+          "free power accumulates the discounted value");
+    struct Renewable { const char* type; const char* modifier; const char* source; int power; };
+    const Renewable rows[]{
+        {"IMPROVEMENT_SOLAR_FARM", "SOLAR_FARM_GENERATE_POWER", "FREE_POWER_SOURCE_SOLAR", 2},
+        {"IMPROVEMENT_WIND_FARM", "WIND_FARM_GENERATE_POWER", "FREE_POWER_SOURCE_WIND", 2},
+        {"IMPROVEMENT_GEOTHERMAL_PLANT", "GEOTHERMAL_GENERATE_POWER", "FREE_POWER_SOURCE_GEOTHERMAL", 4},
+        {"IMPROVEMENT_OFFSHORE_WIND_FARM", "OFFSHORE_WIND_FARM_GENERATE_POWER", "FREE_POWER_SOURCE_WIND", 2},
+    };
+    improvements.reserve(4);
+    for (const auto& row : rows) {
+        const auto type = GameCore::ImprovementTypes(defs.append(GetImprovementDefinitions(),
+            [&](auto& def) { def.SetImprovementType(row.type); }).GetCollectionIndex());
+        auto& list = improvements.emplace_back();
+        list.reserve(2);
+        const auto bonus = std::string("MERCHANT_RENEWABLE_ENERGY_") + row.modifier;
+        check(rules.initialize(list.emplace_back(), row.modifier, power, std::to_string(row.power).c_str(),
+                               row.source, "", "SourceType") &&
+              rules.initialize(list.emplace_back(), bonus.c_str(), power, "2", row.source, governor, "SourceType") &&
+              ValueManager::Value(type, {}, 2, 12, site, f.record, changes).raw == (10 + (row.power + 2) * 15) * 256,
+              "both renewable modifier links reach the live improvement bid");
+    }
+
+    check(rules.initialize(buildings.emplace_back().emplace_back(), "SHIPYARD_UNIMPROVED_COAST_PRODUCTION",
+                           yield, "1", "YIELD_PRODUCTION", "PLOT_HAS_UNIMPROVED_COAST_REQUIREMENTS") &&
+          rules.initialize(buildings.emplace_back().emplace_back(), "AQUARIUM_SEARESOURCE_SCIENCE",
+                           yield, "1", "YIELD_SCIENCE", "STAVE_CHURCH_SEA_RESOURCE_REQUIREMENTS"),
+          "stock coast yield analyzers");
+    PlotHasImprovement improved;
+    PlotResourceVisibleRequirement visible;
+    check(!improved.InitializeData({}, {}) && !visible.InitializeData({}, {}) &&
+          !improved.MeetsRequirement(analysis, nullptr, changes) && !visible.MeetsRequirement(analysis, nullptr, changes),
+          "stateless requirements need a plot");
+    analysis.Plot = site;
+    check(building(1) == 5 * 256 && building(2) == 5 * 256, "empty coast and nonzero revealed sentinel");
+    city.visibility.SetRevealedResourceType(0, site->plot.index, 0);
+    changes.emplace_back().PlotIndex = site->plot.index;
+    auto& planned = changes.emplace_back();
+    planned.PlotIndex = site->plot.index;
+    planned.AddedImprovement = GameCore::ImprovementTypes{0};
+    check(!building(2) && building(1) == 5 * 256, "resource zero fails, first matching proposal wins");
+    changes[1].AddedImprovement = GameCore::ImprovementTypes{1};
+    city.visibility.SetRevealedResourceType(0, site->plot.index, 1);
+    check(!building(1) && building(2) == 5 * 256, "planned improvement and positive revealed resource");
+    changes[1].AddedImprovement = GameCore::ImprovementTypes{-1};
+    tile.improvement = 0;
+    tile.pillaged = true;
+    check(!building(1), "first proposal falls back to the live pillaged improvement");
+    tile.improvement = -1;
+    tile.pillaged = false;
+
+    districts.emplace_back();
+    auto& aqueduct = districts.emplace_back();
+    check(rules.initialize(aqueduct.emplace_back(), "AQUEDUCT_ADDAMENITIES", amenity,
+                           "1", "", "DISTRICT_IS_AQUEDUCT_ADJACENT_TO_GEOTHERMAL", nullptr),
+          "aqueduct combines district and feature conditions");
+    PlotAdjacentToFeatureRequirement adjacent;
+    using Data = std::unique_ptr<const GameRequirementAnalysis::AnalysisData>;
+    Data data(adjacent.InitializeData({{"FeatureType", "FEATURE_GEOTHERMAL_FISSURE"}}, {}));
+    check(data && !adjacent.InitializeData({}, {}) && !adjacent.InitializeData({{"FeatureType", "MISSING"}}, {}),
+          "adjacent feature requires an exact catalog name");
+    const Data copy(adjacent.clone(data.get()));
+    data.reset();
+    analysis.District = GameCore::DistrictTypes{1};
+    tile.feature = 0;
+    check(!adjacent.MeetsRequirement(analysis, copy.get(), changes) &&
+          !ValueManager::ModifierValue(analysis, aqueduct, changes).raw, "center feature is outside the first ring");
+    tile.feature = -1;
+    f.rules.plots.at(f.local.center).feature = 0;
+    check(adjacent.MeetsRequirement(analysis, copy.get(), changes) &&
+          ValueManager::ModifierValue(analysis, aqueduct, changes).raw == 15 * 256,
+          "adjacent fissure grants a local amenity to an explicit aqueduct subject");
+    const auto housing = ValueManager::HousingModifierValue(ai, f.record.GetGrowth(), {}, 1, 2, 2, 12);
+    check(housing.raw && ValueManager::Value(analysis.District, {}, 2, 12, site, f.record, changes).raw ==
+          20 * 256 + housing.raw && changes.size() == 3 && !f.gameplay.calls && f.queue.IsEmpty(),
+          "XP2 district bid includes aqueduct housing but passes no plot to the owner requirement");
+    GameCore::Definition::AppealHousingChange band;
+    band.SetMinimumValue(3);
+    band.SetAppealChange(-2);
+    aqueductRow.m_AppealHousingChangeReference.push_back(&band);
+    tile.appeal = 3;
+    // The positive-housing gate precedes the appeal adjustment. Even a zero
+    // adjustment result runs the food boundary forecast, including its final loss.
+    const auto adjusted = ValueManager::HousingModifierValue(ai, f.record.GetGrowth(), {}, 1, 0, 2, 12);
+    check(adjusted.raw == -9 * 256 &&
+          ValueManager::Value(analysis.District, {}, 2, 12, site, f.record, changes).raw == 20 * 256 + adjusted.raw,
+          "inclusive appeal threshold adjusts housing before the food forecast");
+    PlotAdjacentToCoastRequirement byCoast;
+    PlotAdjacentToLakeRequirement byLake;
+    PlotAdjacentToRiverRequirement byRiver;
+    PlotIsHillsRequirement hills;
+    PlotIsCoastRequirement coast;
+    GameModifierAnalysis subject;
+    for (const GameRequirementAnalysis* test : std::array<const GameRequirementAnalysis*, 5>{
+             &byCoast, &byLake, &byRiver, &hills, &coast})
+        check(!test->InitializeData({}, {}) && !test->MeetsRequirement(subject, nullptr, changes),
+              "stateless plot tests reject missing subjects");
+    subject.Plot = site;
+    f.defs.terrains[0].hills = true;
+    f.defs.terrains[1].water = true;
+    f.defs.terrains[1].shallow_water = true;
+    f.cities.plots.at(f.local.center).landmass = 27;
+    f.cities.landmass_sizes[27] = 1;
+    const auto meets = [&](const GameRequirementAnalysis& test) {
+        return test.MeetsRequirement(subject, nullptr, changes);
+    };
+    check(meets(hills) && !meets(coast) && meets(byCoast) && meets(byLake),
+          "adjacent shallow lake satisfies both water requirements");
+    f.cities.landmass_sizes[27] = 20;
+    check(!meets(byLake) && meets(byCoast), "large water body is coast only");
+    subject.Plot = map.BorrowPlot(f.local.center);
+    check(meets(coast) && !meets(hills) && !meets(byCoast), "center excluded from coast ring");
+    terrain.edges[f.local.center].river_count = 1;
+    subject.City = &f.record;
+    subject.Plot = site;
+    check(!meets(byRiver), "explicit plot precedes city river");
+    subject.Plot = nullptr;
+    check(meets(byRiver), "city river fallback");
+    DistrictConstruction::Placed district{f.rules, site->plot, 0};
+    district.work.SetLocation(f.map, 13, 8);
+    subject.DistrictInstance = &district.instance;
+    check(!meets(byRiver), "district precedes city");
+    terrain.edges[site->plot.index].river_count = 1;
+    check(meets(byRiver), "live district river");
+    global.m_districtModifiers = nullptr;
+    global.m_buildingModifiers = nullptr;
+    global.m_improvementModifiers = nullptr;
+    defs.catalog.game.map_instance = f.game.map_instance = nullptr;
+    f.cities.terrain_builder = nullptr;
+}
+
 void plotYieldRequirements() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -10892,6 +11217,7 @@ int main() {
     tradeInfluenceValues();
     cityYieldModifiers();
     districtYieldModifiers();
+    powerPlotValuation();
     plotYieldRequirements();
     districtScoreModifiers();
     archivedOpeningProduction();
