@@ -19,29 +19,10 @@
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
+#include "Simulation/Village/Utilities.hpp"
+
 #include <algorithm>
 #include <stdexcept>
-
-namespace Simulation::Village {
-namespace {
-template<class T>
-T& required(T* manager) {
-    if (!manager) throw std::logic_error("unbound goody hut manager");
-    return *manager;
-}
-
-bool available(const GameCore::Player::Goody_Hut& hut, Int player, const GameCore::Map::Improvement::Yields& rules, Int id) {
-    static const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
-    if (rules.defs.resources[id].class_hash != strategic) return false;
-    const auto& viewer = required(rules.players.GetValidPlayer(player));
-    if (!rules.IsResourceVisible(viewer, id)) return false;
-    const auto& stock = required(hut.resources.at(player));
-    const Int cap = stock.GetResourceStockpileCap(id);
-    return stock.GetResourceAmount(id, ResourceOwnership::Owned, true) < cap;
-}
-} // namespace
-
-}
 
 namespace GameCore::Player {
 

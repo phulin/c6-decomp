@@ -1,6 +1,6 @@
 # Tribal villages
 
-The [function records](functions/village.tsv) cover the player component, selection, activation and reward handlers in [Goody_Hut.cpp](../src/GameCore/Player/Goody_Hut.cpp). Evidence comes from the pinned Linux XP2 library, the local inventory and the player component review in `c6-re/docs/linux-player-components.md`. The three Scout entries below use existing original captures. No new engine run was made.
+The [function records](functions/village.tsv) cover the [player component, selection and activation](../src/GameCore/Player/Goody_Hut.cpp) and [reward effects](../src/GameEffects/Effects/GoodyHut.cpp). Evidence comes from the pinned Linux XP2 library, the local inventory and the player component review in `c6-re/docs/linux-player-components.md`. The three Scout entries below use existing original captures. No new engine run was made.
 
 ## Ownership and selection
 

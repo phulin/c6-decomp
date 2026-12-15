@@ -36,10 +36,6 @@ public:
     static void Construct();
 };
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2433060
 struct AdjustUnitGrantExperience {
     Simulation::Village::Int amount = 0;
@@ -121,10 +117,6 @@ public:
     static void Construct();
 };
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x2437b80
 struct AdjustMostAdvancedStrategicResourceCount {
     Simulation::Village::Int amount = 0;
@@ -140,10 +132,6 @@ public:
     // XP2 declaration 0x25f8950
     static void Construct();
 };
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24337e0
 struct AdjustUnitUpgradeGoodyHut {
@@ -161,10 +149,6 @@ public:
     static void Construct();
 };
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x24313a0
 struct AdjustCityPopulation {
     Simulation::Village::Int amount = 0;
@@ -179,10 +163,6 @@ public:
     // XP2 declaration 0x2475d80
     static void Construct();
 };
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24345c0
 struct GrantFreeUnitInCity {

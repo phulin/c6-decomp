@@ -17,28 +17,10 @@
 #include "GameCore/City/Training.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Manager.hpp"
+#include "Simulation/Village/Utilities.hpp"
+
 #include <algorithm>
 #include <stdexcept>
-
-namespace Simulation::Village {
-namespace {
-template<class T>
-T& required(T* manager) {
-    if (!manager) throw std::logic_error("unbound goody hut manager");
-    return *manager;
-}
-
-bool available(const GameCore::Player::Goody_Hut& hut, Int player, const GameCore::Map::Improvement::Yields& rules, Int id) {
-    static const auto strategic = GameCore::Utilities::MakeHash("RESOURCECLASS_STRATEGIC");
-    if (rules.defs.resources[id].class_hash != strategic) return false;
-    const auto& viewer = required(rules.players.GetValidPlayer(player));
-    if (!rules.IsResourceVisible(viewer, id)) return false;
-    const auto& stock = required(hut.resources.at(player));
-    const Int cap = stock.GetResourceStockpileCap(id);
-    return stock.GetResourceAmount(id, ResourceOwnership::Owned, true) < cap;
-}
-} // namespace
-}
 
 namespace GameEffects::Effects {
 
@@ -88,10 +70,6 @@ bool GrantYieldBasedOnCurrentYieldRate::Remove() const { return false; }
 
 // Linux XP2 RVA 0x236ef00
 bool GrantYieldBasedOnCurrentYieldRate::SupportsRemove() const { return false; }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2357bd0
 bool AdjustUnitGrantExperience::Initialize(Simulation::Village::Int amount_q8) {
@@ -184,10 +162,6 @@ bool AdjustPlayerRandomCivicBoostGoodyHut::Remove() const { return false; }
 // Linux XP2 RVA 0x234fde0
 bool AdjustPlayerRandomCivicBoostGoodyHut::SupportsRemove() const { return false; }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x236ba50
 bool GrantInfluenceToken::Initialize(Simulation::Village::Int amount_q8) {
     amount = amount_q8 >> 8;
@@ -205,10 +179,6 @@ bool GrantInfluenceToken::Remove() const { return false; }
 
 // Linux XP2 RVA 0x236bb00
 bool GrantInfluenceToken::SupportsRemove() const { return false; }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23d1ed0
 bool AdjustMostAdvancedStrategicResourceCount::Initialize(Simulation::Village::Int amount_q8) {
@@ -243,10 +213,6 @@ bool AdjustMostAdvancedStrategicResourceCount::Remove() const { return false; }
 // Linux XP2 RVA 0x23d2190
 bool AdjustMostAdvancedStrategicResourceCount::SupportsRemove() const { return false; }
 
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
-
 // Linux XP2 RVA 0x235be40
 bool AdjustUnitUpgradeGoodyHut::Initialize(Simulation::Village::Int amount_q8) {
     count = amount_q8 >> 8;
@@ -265,10 +231,6 @@ bool AdjustUnitUpgradeGoodyHut::Remove() const { return false; }
 
 // Linux XP2 RVA 0x235bf20
 bool AdjustUnitUpgradeGoodyHut::SupportsRemove() const { return false; }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2347350
 bool AdjustCityPopulation::Initialize(Simulation::Village::Int amount_q8) {
@@ -331,10 +293,6 @@ bool GrantFreeUnitByClass::operator()(Simulation::Village::CityRecord& city) con
     return unit == -1 || view.live.CreateUnit(view.units, view.districts, unit,
                                               city.identity.location, 0, false);
 }
-
-} // namespace GameEffects::Effects
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2347330
 const char* AdjustCityPopulation::GetTypeName() { return "EFFECT_ADJUST_CITY_POPULATION"; }
