@@ -1,9 +1,209 @@
 #include "GameCore/AI/BehaviorTree/NodeData.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Difficulty.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "Serialization/Hash.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include <stdexcept>
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26e9ff0
+namespace {
+// The v33 dispatch writes named fields, including some handles out of
+// declaration order. Only selected definition types travel as hashes.
+template<class T, class Payload>
+auto& nodeArm(Payload& payload) {
+    if constexpr (std::is_const_v<Payload>) return std::get<T>(payload);
+    else return payload.template emplace<T>();
+}
+
+template<class Stream, class Payload>
+void nodeFields(Stream& stream, NODE_TYPE node, Payload& payload) {
+    constexpr bool reading = std::is_same_v<Stream, Serialization::IStream>;
+    auto field = [&](auto& value) {
+        if constexpr (requires { value.DataType(); }) {
+            if constexpr (reading) value.Read(stream.bytes);
+            else value.Write(stream.bytes);
+        } else if constexpr (reading) Simulation::MessageStream::Read(stream.bytes, value);
+        else Simulation::MessageStream::Write(stream.bytes, value);
+    };
+    auto fields = [&](auto&... values) { (field(values), ...); };
+    auto hash = [&](auto& value, const auto& definitions) {
+        if constexpr (reading)
+            value = static_cast<std::remove_reference_t<decltype(value)>>(Serialization::ReadHashToIndex(stream.bytes, definitions));
+        else Serialization::WriteIndexToHash(stream.bytes, unsigned(value), definitions);
+    };
+    using enum NODE_TYPE;
+    switch (node) {
+    case NT_PRIORITY: case NT_NOT: case NT_CITY_CAN_ALPHA: case NT_OPERATION_GARRISON_CITY:
+    case NT_CITY_THREATENED: case NT_NAVAL_PATROL: case NT_OPERATION_IS_READY:
+    case NT_OPERATION_CITY_ATTACK: case NT_OPERATION_SIEGE_CITY: case NT_NAVAL_PILLAGE:
+        if constexpr (reading) payload.template emplace<std::monostate>();
+        return;
+    case NT_CONCURRENT: {
+        auto& d = nodeArm<ConcurrentNodeData>(payload);
+        return fields(d.MaxFailures, d.ExitOnSuccess, d.CurrentFailures, d.LastChildIndex);
+    }
+    case NT_SEQUENCE: return fields(nodeArm<SequenceNodeData>(payload).Looping);
+    case NT_ADDGOALTECH: {
+        auto& d = nodeArm<AddGoalTechData>(payload);
+        return fields(d.GoalUnits, d.GoalBuildings, d.GoalImprovements, d.GoalPlot, d.GoalTechs,
+                      d.PassAll, d.GoalCivics, d.ContractIds, d.PresentValue, d.PresentValueAlreadyIncluded,
+                      d.TechContract, d.TechToResearch, d.CivicContract, d.CivicToResearch, d.ContractOwner);
+    }
+    case NT_BARBARIAN_RAID: {
+        auto& d = nodeArm<BarbarianRaidingScoreData>(payload);
+        return fields(d.TribeNumber, d.NeededScore, d.SignalAtStart, d.HasSignaled);
+    }
+    case NT_BUILD_FROM_CITY: {
+        auto& d = nodeArm<BuildFromCityData>(payload);
+        return fields(d.DesiredUnits, d.DesiredBuildings, d.DesiredDistricts, d.DesiredLocation, d.PresentValue,
+                      d.RequiredCity, d.ReleaseUnitWhenBuilt, d.ContractId, d.ContractPriority, d.UnitContract,
+                      d.ChosenCity, d.MakeContract, d.ContractOwner);
+    }
+    case NT_NAVAL_CHOOSE_TARGET: {
+        auto& d = nodeArm<NavalChooseTargetData>(payload);
+        return fields(d.DomainString, d.FailIfNoTarget, d.ActualDomain, d.FoundValidTarget);
+    }
+    case NT_OPERATION_ATTACK: {
+        auto& d = nodeArm<OperationAttackUnitsData>(payload);
+        return fields(d.LineOfMarch, d.NearbyUnits, d.EnemiesNear);
+    }
+    case NT_OPERATION_MOVE_ATTACK: {
+        auto& d = nodeArm<OperationAttackUnitsData>(payload);
+        return fields(d.NearbyUnits, d.LineOfMarch, d.AllowUnequalAttacks, d.AlwaysRunning, d.NearTarget, d.EnemiesNear);
+    }
+    case NT_OPERATION_CHANGE_TARGET: {
+        auto& d = nodeArm<OperationChangeTargetData>(payload);
+        return fields(d.StrengthWithBackup, d.StrengthForFailure, d.FailOnInvalid, d.RequiredAiTag,
+                      d.AlwaysSwap, d.Fighting, d.SwapTarget);
+    }
+    case NT_OPERATION_PILLAGE: {
+        auto& d = nodeArm<OperationPillageData>(payload);
+        return fields(d.PillageDistricts, d.PillageImprovements, d.GoodyHuts);
+    }
+    case NT_OPERATION_PROTECT: {
+        auto& d = nodeArm<OperationProtectUnitsData>(payload);
+        return fields(d.ProtectPercent, d.ProtectOutsideRange, d.EndangeredUnits);
+    }
+    case NT_OPERATION_MOVE: {
+        auto& d = nodeArm<OperationMoveData>(payload);
+        fields(d.MovePosition, d.NearestUnit, d.IgnoreNewRecruits, d.InterUnitDistance,
+               d.LeaderUnitTag, d.AlwaysRunning, d.CanExplore, d.GoodPosition, d.RequestId, d.VerifyRequestId);
+        return hash(d.LeaderAiType, Definitions::GetUnitAiTypeDefinitions());
+    }
+    case NT_CONTRACT_DECORATOR: {
+        auto& d = nodeArm<ContractData>(payload);
+        return fields(d.Contract, d.MultiContracts, d.TurnsUntilRun, d.BlockWhileRunning, d.TurnsRemaining, d.TurnsRunning);
+    }
+    case NT_DECODE_TRIGGER: {
+        auto& d = nodeArm<DecodeTriggerData>(payload);
+        return fields(d.OutputUnits, d.OutputBuildings, d.OutputImprovements, d.OutputDistricts,
+                      d.OutputCity, d.OutputLocation, d.OutputTech, d.OutputCivic, d.OutputPresentValue);
+    }
+    case NT_FINDUNIT: {
+        auto& d = nodeArm<FindUnitsData>(payload);
+        return fields(d.NeededUnits, d.UpgradeableUnits, d.GoalLocation, d.LocatedUnits, d.UnitTypeName);
+    }
+    case NT_NOTIFY_OWNER: return fields(nodeArm<NotifyOwnerData>(payload).ExtraData);
+    case NT_BARBARIAN_SPAWN: {
+        auto& d = nodeArm<BarbarianSpawnRateData>(payload);
+        return fields(d.TribeNumber, d.NewRate, d.RaidingForce);
+    }
+    case NT_PLAYER_ABILITY_DECORATOR: {
+        auto& d = nodeArm<HasPlayerAbilityData>(payload);
+        return fields(d.FailIfNone, d.BuildersMakeWonders, d.BuildersMakeDistricts, d.HasPassed);
+    }
+    case NT_RECRUIT_UNITS: {
+        auto& d = nodeArm<RecruitUnitsData>(payload);
+        fields(d.OperationInProgress, d.LastNumUnits, d.CurNumUnits, d.RecruitedToReady, d.UnitContract,
+               d.AllowedRange, d.AllowCreation, d.RecruitValue, d.TimeLimit, d.AllowStealing, d.AllowLevying);
+        return hash(d.UnitToMake, Definitions::GetUnitDefinitions());
+    }
+    case NT_RESERVE_PLOT: {
+        auto& d = nodeArm<ReservePlotData>(payload);
+        return fields(d.PlotToCheck, d.ActualCity, d.ReservationValue, d.ReservationTag, d.CityId, d.ReservedLoc);
+    }
+    case NT_BUILDIMPROVEMENT: {
+        auto& d = nodeArm<BuildImprovementData>(payload);
+        return fields(d.WorkerList, d.ImprovementList, d.ImprovementLocation, d.Release, d.BuilderLocation,
+                      d.ChosenBuilder, d.ChosenImprovement, d.Repairing);
+    }
+    case NT_BUILDPRODUCTION: {
+        auto& d = nodeArm<BuildProductionData>(payload);
+        return fields(d.Location, d.Release, d.ChosenBuilder);
+    }
+    case NT_LOCK_UNITS: {
+        auto& d = nodeArm<LockUnitsData>(payload);
+        return fields(d.Lock, d.SendReadySignal);
+    }
+    case NT_MAKE_FORMATION: {
+        auto& d = nodeArm<MakeFormationData>(payload);
+        return fields(d.DestroyFormation, d.CombatUnitTag, d.CivilianUnitTag, d.SupportUnitTag, d.NavalUnitTag);
+    }
+    case NT_MOVEUNIT: {
+        auto& d = nodeArm<MoveUnitData>(payload);
+        return fields(d.UnitList, d.Location, d.Release, d.AllowDanger, d.ChosenUnit, d.Range);
+    }
+    case NT_PROTECT_UNIT: {
+        auto& d = nodeArm<ProtectUnitData>(payload);
+        return fields(d.UnitList, d.DamagePercentage, d.NumUnitsToProtect);
+    }
+    case NT_PURCHASE_PLOT: {
+        auto& d = nodeArm<PurchasePlotData>(payload);
+        return fields(d.ActualCity, d.Position, d.Contract, d.PlotContract, d.MakeContract, d.ContractOwner);
+    }
+    case NT_TURNLIMIT_DECORATOR: {
+        auto& d = nodeArm<TurnLimitData>(payload);
+        return fields(d.TurnLimit, d.FailAtLimit, d.TurnLimitIsMinimum, d.NumTurns);
+    }
+    case NT_CANCEL_CONTRACT: return fields(nodeArm<CancelContractData>(payload).ContractId);
+    case NT_DIFFICULTY_DECORATOR: {
+        auto& d = nodeArm<InDifficultyData>(payload);
+        fields(d.LowEndDifficulty, d.HighEndDifficulty, d.ApplyToOpponent, d.FailIfOutside);
+        const auto& rows = Definitions::GetDifficultyDefinitions();
+        hash(d.LowDifficulty, rows);
+        return hash(d.HighDifficulty, rows);
+    }
+    case NT_CHECK_PLOT: {
+        auto& d = nodeArm<CheckPlotData>(payload);
+        return fields(d.PlotToCheck, d.DistrictToCheck, d.BuildingsToCheck, d.ImprovementsToCheck,
+                      d.HarvestResource, d.BuilderList, d.PlotToMove, d.BuilderType, d.BlockingFeature);
+    }
+    case NT_CLEAR_PLOT: {
+        auto& d = nodeArm<ClearPlotData>(payload);
+        return fields(d.BuilderUnit, d.ReleaseWhenDone, d.PlotToClear, d.ResourceHarvesting, d.ChosenBuilder);
+    }
+    case NT_BARBARIAN_RECRUIT: {
+        auto& d = nodeArm<BarbarianRecruitData>(payload);
+        return fields(d.TribeNumber, d.NumMelee, d.NumRanged, d.NumSiege, d.NumSupport, d.RaidingParty);
+    }
+    case NT_INTERVAL_DECORATOR: {
+        auto& d = nodeArm<IntervalData>(payload);
+        return fields(d.IntervalDuration, d.LastGoodUpdate);
+    }
+    case NT_CITY_ATTACK_UNITS: {
+        auto& d = nodeArm<CityAttackUnitsData>(payload);
+        fields(d.PreferredTag, d.TagHash);
+        return hash(d.AttackedUnit, Definitions::GetUnitDefinitions());
+    }
+    case NT_IS_AT_WAR: {
+        auto& d = nodeArm<IsAtWarData>(payload);
+        return fields(d.MinimumNeeded, d.IncludeBarbarians, d.WithOperationTarget, d.SkipMinors, d.CurrentWars);
+    }
+    case NT_FIND_TARGETS: {
+        auto& d = nodeArm<FindTargetsData>(payload);
+        return fields(d.NearestOwnedCity, d.District, d.Buildings, d.ContractValue, d.JobNumber);
+    }
+    case NT_UPGRADE_UNITS: return fields(nodeArm<UpgradeUnitsData>(payload).CanDelete);
+    default: throw std::invalid_argument("unsupported XP2 node payload");
+    }
+}
+} // namespace
+
+// Linux XP2 RVA 0x26e9ff0
 void NodeData::WriteNodeData(Serialization::OStream & stream, GameCore::AI::BehaviorTree::NODE_TYPE node) const {
     /* XP2 assembly
     0x26e9ff0: push   rbp
@@ -995,10 +1195,11 @@ void NodeData::WriteNodeData(Serialization::OStream & stream, GameCore::AI::Beha
     0x26eaf58: je     26ea458
     0x26eaf5e: jmp    26ea15b
     */
-    xp2::unimplemented(0x26e9ff0);
+    Simulation::MessageStream::Write(stream.bytes, 33);
+    nodeFields(stream, node, value);
 }
 
-// XP2 pending 0x26eb070
+// Linux XP2 RVA 0x26eb070
 void NodeData::ReadNodeData(Serialization::IStream & stream, GameCore::AI::BehaviorTree::NODE_TYPE node) {
     /* XP2 assembly
     0x26eb070: push   rbp
@@ -2350,7 +2551,10 @@ void NodeData::ReadNodeData(Serialization::IStream & stream, GameCore::AI::Behav
     0x26ec62c: mov    DWORD PTR [rsp],0x11
     0x26ec633: jmp    26eb60c
     */
-    xp2::unimplemented(0x26eb070);
+    int version;
+    Simulation::MessageStream::Read(stream.bytes, version);
+    if (version != 33) throw std::invalid_argument("unsupported XP2 node data version");
+    nodeFields(stream, node, value);
 }
 
 // XP2 pending 0x26ec780
@@ -3207,6 +3411,7 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     case NT_NAVAL_PILLAGE: case NT_OPERATION_IS_READY: case NT_OPERATION_CITY_ATTACK:
     case NT_OPERATION_SIEGE_CITY:
         return;
+    case NT_INTERVAL_DECORATOR: return rebind(get<IntervalData>().IntervalDuration);
     case NT_SEQUENCE: return rebind(get<SequenceNodeData>().Looping);
     case NT_CONCURRENT: {
         auto& d = get<ConcurrentNodeData>();

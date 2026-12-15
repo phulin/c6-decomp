@@ -64,7 +64,8 @@ public:
     // Linux XP2 template SharedData.Reinit
     void Reinit(Blackboard& board) {
         auto& slot = handle().data;
-        slot.m_storage = slot.m_dataType == -1 ? nullptr : board.GetList<T>(static_cast<DataTypes>(slot.m_dataType));
+        slot.m_storage = slot.m_index == UINT32_MAX || slot.m_dataType == -1
+            ? nullptr : board.GetList<T>(static_cast<DataTypes>(slot.m_dataType));
     }
 
     // Linux XP2 template SharedData.Release

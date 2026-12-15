@@ -1,3 +1,7 @@
+#include "Serialization/BehaviorTreeStream.hpp"
+#include "Serialization/RecycledStream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -126,259 +130,113 @@ bool BehaviorTree::CanRecruit() const {
     return m_allowRecruiting.m_value;
 }
 
-// XP2 pending 0x26b38d0
-void BehaviorTree::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x26b38d0: push   r14
-    0x26b38d2: push   rbx
-    0x26b38d3: push   rax
-    0x26b38d4: mov    rbx,rsi
-    0x26b38d7: mov    r14,rdi
-    0x26b38da: mov    DWORD PTR [rsp+0x4],0x5
-    0x26b38e2: lea    rsi,[rsp+0x4]
-    0x26b38e7: mov    rdi,rbx
-    0x26b38ea: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x26b38ef: lea    rsi,[r14+0x98]
-    0x26b38f6: mov    rdi,rbx
-    0x26b38f9: call   1e22f20 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b38fe: mov    rdi,QWORD PTR [r14+0x230]
-    0x26b3905: call   1e3e7a0 <GameCore::AI::BehaviorTree::Manager::GetOwner()@plt>
-    0x26b390a: mov    rdi,rax
-    0x26b390d: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26b3912: mov    DWORD PTR [rsp],eax
-    0x26b3915: mov    rsi,rsp
-    0x26b3918: mov    rdi,rbx
-    0x26b391b: call   1e8d360 <Serialization::operator<<(Serialization::OStream&, GameCore::PlayerTypes const&)@plt>
-    0x26b3920: lea    rsi,[r14+0x1a8]
-    0x26b3927: mov    rdi,rbx
-    0x26b392a: call   1e22f20 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b392f: lea    rsi,[r14+0x130]
-    0x26b3936: mov    rdi,rbx
-    0x26b3939: call   1e3ed80 <Serialization::OStream& operator<< <bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b393e: lea    rsi,[r14+0x148]
-    0x26b3945: mov    rdi,rbx
-    0x26b3948: call   1e3ed80 <Serialization::OStream& operator<< <bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b394d: lea    rsi,[r14+0x160]
-    0x26b3954: mov    rdi,rbx
-    0x26b3957: call   1e3ed80 <Serialization::OStream& operator<< <bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b395c: lea    rsi,[r14+0x178]
-    0x26b3963: mov    rdi,rbx
-    0x26b3966: call   1e3ed80 <Serialization::OStream& operator<< <bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b396b: lea    rsi,[r14+0x190]
-    0x26b3972: mov    rdi,rbx
-    0x26b3975: call   1e3ed80 <Serialization::OStream& operator<< <bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b397a: lea    rsi,[r14+0x260]
-    0x26b3981: mov    rdi,rbx
-    0x26b3984: call   1f57d40 <Serialization::OStream& operator<< <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b3989: lea    rsi,[r14+0x248]
-    0x26b3990: mov    rdi,rbx
-    0x26b3993: call   1f57d40 <Serialization::OStream& operator<< <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b3998: lea    rsi,[r14+0x1d8]
-    0x26b399f: mov    rdi,rbx
-    0x26b39a2: call   1f16dc0 <void Serialization::EnumToStream<FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree> >(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b39a7: lea    rsi,[r14+0x1f0]
-    0x26b39ae: mov    rdi,rbx
-    0x26b39b1: call   1f16dc0 <void Serialization::EnumToStream<FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree> >(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b39b6: lea    rsi,[r14+0x1c0]
-    0x26b39bd: mov    rdi,rbx
-    0x26b39c0: call   1e22f20 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b39c5: lea    rsi,[r14+0x368]
-    0x26b39cc: mov    rdi,rbx
-    0x26b39cf: call   1e22f20 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b39d4: lea    rsi,[r14+0x208]
-    0x26b39db: mov    rdi,rbx
-    0x26b39de: call   1fb1120 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b39e3: lea    rsi,[r14+0x278]
-    0x26b39ea: mov    rdi,rbx
-    0x26b39ed: call   1f518f0 <Serialization::OStream& operator<< <GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b39f2: lea    rsi,[r14+0x100]
-    0x26b39f9: mov    rdi,rbx
-    0x26b39fc: call   1f9aff0 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b3a01: lea    rsi,[r14+0xd8]
-    0x26b3a08: mov    rdi,rbx
-    0x26b3a0b: call   1e9a320 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b3a10: lea    rsi,[r14+0xb0]
-    0x26b3a17: mov    rdi,rbx
-    0x26b3a1a: call   1ed8cd0 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b3a1f: lea    rsi,[r14+0x380]
-    0x26b3a26: mov    rdi,rbx
-    0x26b3a29: call   1fa6ae0 <Serialization::OStream& operator<< <Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::OStream&, FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree> const&)@plt>
-    0x26b3a2e: add    rsp,0x8
-    0x26b3a32: pop    rbx
-    0x26b3a33: pop    r14
-    0x26b3a35: ret
-    */
-    xp2::unimplemented(0x26b38d0);
+// Linux XP2 RVA 0x26b38d0
+void BehaviorTree::Write(Serialization::OStream& stream) const {
+    using Simulation::MessageStream::Write;
+    using Simulation::MessageStream::WriteString;
+    auto& out = stream.bytes;
+    if (!m_treeManager || !manager().GetOwner()) throw std::invalid_argument("unbound XP2 tree");
+    Write(out, 5u);
+    Write(out, m_numNodes.m_value);
+    Simulation::Initialization::WritePlayerID(out, manager().GetOwner()->GetID());
+    Write(out, m_controlId.m_value);
+    Write(out, m_isActive.m_value);
+    Write(out, m_isTemporary.m_value);
+    Write(out, m_markForDestroy.m_value);
+    Write(out, m_allowRecruiting.m_value);
+    Write(out, m_actionsTaken.m_value);
+    for (const auto* name : {&m_name.m_value, &m_ownerName.m_value})
+        WriteString(out, {name->c_str(), name->GetLength()});
+    Write(out, m_requestPriority.m_value);
+    Write(out, m_recruitPriority.m_value);
+    Write(out, m_treeId.m_value);
+    Write(out, m_operationId.m_value);
+    Write(out, m_presentValue.m_value.raw);
+    stream << m_trigger.m_value;
+    auto list = [&](const auto& values) {
+        if (values.size() > UINT32_MAX) throw std::length_error("oversized XP2 tree vector");
+        Write(out, unsigned(values.size()));
+        for (const auto& value : values) stream << value;
+    };
+    list(m_actionStates.m_value);
+    list(m_decisionStates.m_value);
+    list(m_definitions.m_value);
+    list(m_managedContracts.m_value);
 }
 
-// XP2 pending 0x26b3a60
-void BehaviorTree::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x26b3a60: push   rbp
-    0x26b3a61: push   r15
-    0x26b3a63: push   r14
-    0x26b3a65: push   r12
-    0x26b3a67: push   rbx
-    0x26b3a68: sub    rsp,0x20
-    0x26b3a6c: mov    r14,rsi
-    0x26b3a6f: mov    rbx,rdi
-    0x26b3a72: call   1f447f0 <GameCore::AI::BehaviorTree::BehaviorTree::Uninitialize()@plt>
-    0x26b3a77: lea    rsi,[rsp+0xc]
-    0x26b3a7c: mov    rdi,r14
-    0x26b3a7f: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x26b3a84: lea    rsi,[rsp+0x1c]
-    0x26b3a89: mov    rdi,r14
-    0x26b3a8c: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x26b3a91: lea    rsi,[rsp+0x18]
-    0x26b3a96: mov    rdi,r14
-    0x26b3a99: call   1e592e0 <void Serialization::EnumFromStream<GameCore::PlayerTypes>(Serialization::IStream&, GameCore::PlayerTypes&)@plt>
-    0x26b3a9e: mov    edi,DWORD PTR [rsp+0x18]
-    0x26b3aa2: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x26b3aa7: mov    r15,rax
-    0x26b3aaa: mov    ebp,DWORD PTR [rsp+0x1c]
-    0x26b3aae: mov    rdi,r15
-    0x26b3ab1: call   1e762e0 <GameCore::Player::Instance::GetBehaviorTreeManager()@plt>
-    0x26b3ab6: xor    ecx,ecx
-    0x26b3ab8: mov    rdi,rbx
-    0x26b3abb: mov    esi,ebp
-    0x26b3abd: mov    rdx,rax
-    0x26b3ac0: call   1e81b50 <GameCore::AI::BehaviorTree::BehaviorTree::Initialize(unsigned int, GameCore::AI::BehaviorTree::Manager&, bool)@plt>
-    0x26b3ac5: lea    rbp,[rbx+0x1a8]
-    0x26b3acc: mov    rdi,r14
-    0x26b3acf: mov    rsi,rbp
-    0x26b3ad2: call   1e62c90 <Serialization::IStream& operator>><unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3ad7: lea    rsi,[rip+0x850266]        # 2f03d44 <GameCore::INVALID_ID>
-    0x26b3ade: mov    rdi,rbp
-    0x26b3ae1: call   1e92ff0 <FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>::operator!=(unsigned int const&) const@plt>
-    0x26b3ae6: test   al,al
-    0x26b3ae8: je     26b3b1a
-    0x26b3aea: mov    rdi,r15
-    0x26b3aed: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x26b3af2: mov    esi,DWORD PTR [rbx+0x1b8]
-    0x26b3af8: mov    rdi,rax
-    0x26b3afb: call   1e870d0 <GameCore::AI::Control::Manager::Find(unsigned int)@plt>
-    0x26b3b00: test   rax,rax
-    0x26b3b03: je     26b3b1a
-    0x26b3b05: mov    esi,DWORD PTR [rbx+0x1b8]
-    0x26b3b0b: lea    rdx,[rbx+0x220]
-    0x26b3b12: mov    rdi,rax
-    0x26b3b15: call   1e8be50 <GameCore::AI::Control::Instance::Initialize(unsigned int, GameCore::AI::Control::Callbacks*)@plt>
-    0x26b3b1a: lea    rsi,[rbx+0x130]
-    0x26b3b21: mov    rdi,r14
-    0x26b3b24: call   1f37a50 <Serialization::IStream& operator>><bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3b29: lea    rsi,[rbx+0x148]
-    0x26b3b30: mov    rdi,r14
-    0x26b3b33: call   1f37a50 <Serialization::IStream& operator>><bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3b38: lea    rsi,[rbx+0x160]
-    0x26b3b3f: mov    rdi,r14
-    0x26b3b42: call   1f37a50 <Serialization::IStream& operator>><bool, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3b47: lea    rsi,[rbx+0x178]
-    0x26b3b4e: mov    edx,DWORD PTR [rsp+0xc]
-    0x26b3b52: mov    DWORD PTR [rsp+0x8],0x2
-    0x26b3b5a: mov    BYTE PTR [rsp+0x10],0x1
-    0x26b3b5f: lea    rcx,[rsp+0x8]
-    0x26b3b64: lea    r8,[rsp+0x10]
-    0x26b3b69: mov    rdi,r14
-    0x26b3b6c: call   1ec0680 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>, bool>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>&, int, int&&, bool&&)@plt>
-    0x26b3b71: lea    rsi,[rbx+0x190]
-    0x26b3b78: mov    edx,DWORD PTR [rsp+0xc]
-    0x26b3b7c: mov    DWORD PTR [rsp+0x8],0x5
-    0x26b3b84: mov    BYTE PTR [rsp+0x10],0x0
-    0x26b3b89: lea    rcx,[rsp+0x8]
-    0x26b3b8e: lea    r8,[rsp+0x10]
-    0x26b3b93: mov    rdi,r14
-    0x26b3b96: call   1ec0680 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>, bool>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::BehaviorTree::BehaviorTree>&, int, int&&, bool&&)@plt>
-    0x26b3b9b: lea    rsi,[rbx+0x260]
-    0x26b3ba2: mov    rdi,r14
-    0x26b3ba5: call   1f74a90 <Serialization::IStream& operator>><String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3baa: lea    rsi,[rbx+0x248]
-    0x26b3bb1: mov    rdi,r14
-    0x26b3bb4: call   1f74a90 <Serialization::IStream& operator>><String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3bb9: lea    rdi,[rbx+0x1d8]
-    0x26b3bc0: call   1e1b1e0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b3bc5: mov    rdi,r14
-    0x26b3bc8: mov    rsi,rax
-    0x26b3bcb: call   1fb0a10 <void Serialization::EnumFromStream<GameCore::AI::Control::ControlPriority>(Serialization::IStream&, GameCore::AI::Control::ControlPriority&)@plt>
-    0x26b3bd0: lea    rdi,[rbx+0x1f0]
-    0x26b3bd7: call   1e1b1e0 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b3bdc: mov    rdi,r14
-    0x26b3bdf: mov    rsi,rax
-    0x26b3be2: call   1fb0a10 <void Serialization::EnumFromStream<GameCore::AI::Control::ControlPriority>(Serialization::IStream&, GameCore::AI::Control::ControlPriority&)@plt>
-    0x26b3be7: lea    rsi,[rbx+0x1c0]
-    0x26b3bee: mov    rdi,r14
-    0x26b3bf1: call   1e62c90 <Serialization::IStream& operator>><unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3bf6: lea    r12,[rbx+0x368]
-    0x26b3bfd: mov    rdi,r12
-    0x26b3c00: call   1e3ff30 <FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b3c05: mov    edx,DWORD PTR [rsp+0xc]
-    0x26b3c09: mov    DWORD PTR [rsp+0x8],0x3
-    0x26b3c11: lea    r8,[rip+0x85012c]        # 2f03d44 <GameCore::INVALID_ID>
-    0x26b3c18: lea    rcx,[rsp+0x8]
-    0x26b3c1d: mov    rdi,r14
-    0x26b3c20: mov    rsi,rax
-    0x26b3c23: call   1e556a0 <Serialization::IStream& Serialization::ReadVersioned<unsigned int, unsigned int const&>(Serialization::IStream&, unsigned int&, int, int&&, unsigned int const&)@plt>
-    0x26b3c28: mov    esi,DWORD PTR [rbx+0x1d0]
-    0x26b3c2e: mov    rdi,rbx
-    0x26b3c31: call   1f69160 <GameCore::AI::BehaviorTree::BehaviorTree::InitializeTreeId(unsigned int)@plt>
-    0x26b3c36: cmp    DWORD PTR [rsp+0xc],0x2
-    0x26b3c3b: ja     26b3c78
-    0x26b3c3d: mov    rdi,r15
-    0x26b3c40: call   1e126b0 <GameCore::Player::Instance::GetMilitaryAI()@plt>
-    0x26b3c45: mov    esi,DWORD PTR [rbx+0x1b8]
-    0x26b3c4b: mov    rdi,rax
-    0x26b3c4e: call   1f43200 <GameCore::AI::Military::GetOperationForTree(unsigned int)@plt>
-    0x26b3c53: test   rax,rax
-    0x26b3c56: je     26b3c62
-    0x26b3c58: mov    rdi,rax
-    0x26b3c5b: call   1e0b8c0 <GameCore::AI::Operation::Operation::GetControlId() const@plt>
-    0x26b3c60: jmp    26b3c67
-    0x26b3c62: mov    eax,0xffffffff
-    0x26b3c67: mov    DWORD PTR [rsp+0x8],eax
-    0x26b3c6b: lea    rsi,[rsp+0x8]
-    0x26b3c70: mov    rdi,r12
-    0x26b3c73: call   1f3a110 <FAutoVariable<unsigned int, GameCore::AI::BehaviorTree::BehaviorTree>::operator=(unsigned int&&)@plt>
-    0x26b3c78: lea    rdi,[rbx+0x208]
-    0x26b3c7f: call   1f1a940 <FAutoVariable<FixedPointT<8u>, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b3c84: mov    rbp,rax
-    0x26b3c87: mov    r15d,DWORD PTR [rsp+0xc]
-    0x26b3c8c: mov    DWORD PTR [rsp+0x8],0x4
-    0x26b3c94: lea    r12,[rsp+0x10]
-    0x26b3c99: xor    esi,esi
-    0x26b3c9b: mov    rdi,r12
-    0x26b3c9e: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x26b3ca3: lea    rcx,[rsp+0x8]
-    0x26b3ca8: mov    rdi,r14
-    0x26b3cab: mov    rsi,rbp
-    0x26b3cae: mov    edx,r15d
-    0x26b3cb1: mov    r8,r12
-    0x26b3cb4: call   1e19e40 <Serialization::IStream& Serialization::ReadVersioned<FixedPointT<8u>, FixedPointT<8u> >(Serialization::IStream&, FixedPointT<8u>&, int, int&&, FixedPointT<8u>&&)@plt>
-    0x26b3cb9: lea    rsi,[rbx+0x278]
-    0x26b3cc0: mov    rdi,r14
-    0x26b3cc3: call   1f1d640 <Serialization::IStream& operator>><GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<GameCore::AI::GameModifierAnalysis, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3cc8: lea    rsi,[rbx+0x100]
-    0x26b3ccf: mov    rdi,r14
-    0x26b3cd2: call   1e7a470 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::ACTION_STATE, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3cd7: lea    rsi,[rbx+0xd8]
-    0x26b3cde: mov    rdi,r14
-    0x26b3ce1: call   1f5e7c0 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::DecisionState, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3ce6: lea    rsi,[rbx+0xb0]
-    0x26b3ced: mov    rdi,r14
-    0x26b3cf0: call   1e03dc0 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3cf5: mov    rdi,rbx
-    0x26b3cf8: call   1e093e0 <GameCore::AI::BehaviorTree::BehaviorTree::SyncDefsToBlackboard()@plt>
-    0x26b3cfd: add    rbx,0x380
-    0x26b3d04: mov    rdi,r14
-    0x26b3d07: mov    rsi,rbx
-    0x26b3d0a: call   1ee8fe0 <Serialization::IStream& operator>><Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>(Serialization::IStream&, FAutoVariable<Types::Vector<GameCore::AI::Control::Handle, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>&)@plt>
-    0x26b3d0f: add    rsp,0x20
-    0x26b3d13: pop    rbx
-    0x26b3d14: pop    r12
-    0x26b3d16: pop    r14
-    0x26b3d18: pop    r15
-    0x26b3d1a: pop    rbp
-    0x26b3d1b: ret
-    */
-    xp2::unimplemented(0x26b3a60);
+// Linux XP2 RVA 0x26b3a60
+void BehaviorTree::Read(Serialization::IStream& stream) {
+    using Simulation::MessageStream::Read;
+    using Simulation::RecycledStream::word;
+    Uninitialize();
+    auto& in = stream.bytes;
+    if (word(in) != 5) throw std::invalid_argument("unsupported XP2 tree version");
+    const auto count = word(in);
+    // Bound the eager allocation made by Initialize before the first node.
+    if (count > (16u << 20) / sizeof(NodeDefinition)) throw std::length_error("oversized XP2 tree");
+    PlayerTypes player;
+    Read(in, player);
+    if (unsigned(player) >= 64) throw std::invalid_argument("invalid XP2 tree player");
+    auto& owner = Context::Globals::GetPlayer(player);
+    if (!owner.game || !owner.ai_control || !owner.behavior_trees || !owner.player_signals ||
+        owner.behavior_trees->GetOwner() != &owner)
+        throw std::invalid_argument("unbound XP2 tree player");
+    // XP2 publishes its callback before reading the node payload. If the
+    // record ends early, detach it without destroying the saved controller.
+    struct PendingRead {
+        BehaviorTree* tree;
+        Control::Instance* controller = nullptr;
+        ~PendingRead() {
+            if (!tree) return;
+            if (controller) controller->callbacks = nullptr;
+            tree->Uninitialize();
+        }
+    } pending{this};
+    Initialize(count, owner.GetBehaviorTreeManager(), false);
+    Read(in, m_controlId.edit());
+    if (m_controlId.m_value != UINT32_MAX) {
+        if (auto* controller = owner.GetAiControlManager().Find(m_controlId.m_value)) {
+            if (controller->IsValid()) throw std::invalid_argument("occupied XP2 tree controller");
+            pending.controller = controller;
+            controller->Initialize(m_controlId.m_value, &m_callbacks);
+        }
+    }
+    Read(in, m_isActive.edit());
+    Read(in, m_isTemporary.edit());
+    Read(in, m_markForDestroy.edit());
+    Read(in, m_allowRecruiting.edit());
+    Read(in, m_actionsTaken.edit());
+    for (auto* name : {&m_name, &m_ownerName}) {
+        std::string text;
+        Simulation::MessageStream::ReadString(in, text);
+        name->edit().Assign(text.data(), text.size());
+    }
+    Read(in, m_requestPriority.edit());
+    Read(in, m_recruitPriority.edit());
+    Read(in, m_treeId.edit());
+    Read(in, m_operationId.edit());
+    InitializeTreeId(m_treeId.m_value);
+    Read(in, m_presentValue.edit().raw);
+    stream >> m_trigger.edit();
+    auto nodes = [&](auto& values) {
+        if (word(in) != count) throw std::invalid_argument("inconsistent XP2 tree node count");
+        for (auto& value : values) stream >> value;
+    };
+    nodes(m_actionStates.edit());
+    nodes(m_decisionStates.edit());
+    nodes(m_definitions.edit());
+    SyncDefsToBlackboard();
+    auto& handles = m_managedContracts.edit();
+    const auto countHandles = word(in);
+    if (countHandles > (16u << 20) / sizeof(Control::Handle)) throw std::length_error("oversized XP2 tree handle list");
+    // A Handle copy subscribes immediately. Construct the entire array in
+    // place so pending player/ID pairs survive until InitializePostLoad.
+    handles.reserve(countHandles);
+    for (unsigned i = 0; i < countHandles; ++i) {
+        handles.emplace_back(*owner.game);
+        stream >> handles.back();
+    }
+    pending.tree = nullptr;
 }
 
 bool BehaviorTree::s_UpdateFunctionsInitialized = false;
@@ -1797,7 +1655,7 @@ void BehaviorTree::Uninitialize() {
         auto& control = owner.GetAiControlManager();
         if (m_controlId.m_value != UINT32_MAX) {
             auto* controller = control.Find(m_controlId.m_value);
-            if (controller && &controller->GetCallbacks() == &m_callbacks)
+            if (controller && controller->IsValid() && &controller->GetCallbacks() == &m_callbacks)
                 control.DestroyController(m_controlId.m_value);
         }
         owner.GetSignals().request_units.Unsubscribe(m_onRequestUnitHandle);

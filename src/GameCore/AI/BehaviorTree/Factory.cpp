@@ -45,7 +45,7 @@ Factory* Factory::CreateComponent() {
 }
 
 // Linux XP2 RVA 0x26e0350
-Factory::Factory() = default;
+Factory::Factory() { nodeIndices.fill(NODE_TYPE::NT_INVALID_NODE); }
 
 // Linux XP2 RVA 0x26e03b0
 // Linux XP2 RVA 0x26e0430
@@ -254,6 +254,18 @@ void Factory::Initialize() {
 namespace {
 struct UnsupportedTreeNode {};
 void validateField(const Factory::FactoryNodeData& data, const NodeDefinition& definition);
+}
+
+NODE_TYPE Factory::nodeType(int collectionIndex) const {
+    const auto slot = std::ranges::find(nodeIndices, NODE_TYPE(collectionIndex));
+    if (collectionIndex < 0 || slot == nodeIndices.end()) return NODE_TYPE::NT_INVALID_NODE;
+    return NODE_TYPE(slot - nodeIndices.begin());
+}
+
+int Factory::definitionIndex(NODE_TYPE type) const {
+    const int index = int(nodeIndices.at(unsigned(type)));
+    if (index < 0) throw std::invalid_argument("unresolved XP2 node type");
+    return index;
 }
 
 void Factory::loadPrototypes() {
@@ -714,13 +726,13 @@ void Factory::CreateBehaviorTree(GameCore::AI::BehaviorTree::BehaviorTree & tree
         }
         actions[index] = ACTION_STATE::BT_READY;
         auto& def = definitions[index];
-        const auto slot = std::ranges::find(nodeIndices, static_cast<NODE_TYPE>(row.NodeType));
-        if (slot == nodeIndices.end()) throw UnsupportedTreeNode{};
-        def.NodeType = static_cast<NODE_TYPE>(slot - nodeIndices.begin());
+        def.NodeType = nodeType(row.NodeType);
+        if (def.NodeType == NODE_TYPE::NT_INVALID_NODE) throw UnsupportedTreeNode{};
         def.NodeShape = static_cast<NODE_SHAPE>(row.NodeShape);
         def.NumSharedData = 0;
         using enum NODE_TYPE;
         switch (def.NodeType) {
+        case NT_INTERVAL_DECORATOR: def.Data.value.emplace<IntervalData>(); break;
         case NT_SEQUENCE: def.Data.value.emplace<SequenceNodeData>(); break;
         case NT_CONCURRENT: def.Data.value.emplace<ConcurrentNodeData>(); break;
         case NT_NOTIFY_OWNER: def.Data.value.emplace<NotifyOwnerData>(); break;

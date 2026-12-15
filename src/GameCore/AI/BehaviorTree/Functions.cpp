@@ -476,6 +476,7 @@ void InitializeBehaviorTreeNodeIndices() {
     bind(NT_DIFFICULTY_DECORATOR, "In Difficulty Range");
     bind(NT_BARBARIAN_RECRUIT, "Barbarian Recruit");
     bind(NT_OPERATION_PROTECT, "Operation Defend Units");
+    bind(NT_INTERVAL_DECORATOR, "Interval");
     bind(NT_TURNLIMIT_DECORATOR, "Turn Limiter");
     bind(NT_OPERATION_CITY_ATTACK, "Operation Attack City");
     bind(NT_LOCK_UNITS, "Lock Units");

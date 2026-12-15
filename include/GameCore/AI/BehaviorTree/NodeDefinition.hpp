@@ -19,6 +19,7 @@ public:
         unsigned index = UINT32_MAX;
     };
     std::array<Slot, 9> sharedSlots() const;
+    void validateSharedTypes() const;
 
     NODE_SHAPE NodeShape{};
     NODE_TYPE NodeType{NODE_TYPE::NT_INVALID_NODE};

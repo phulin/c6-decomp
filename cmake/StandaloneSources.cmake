@@ -363,6 +363,7 @@ set_source_files_properties(
     src/GameEffects/Requirements/UnitHasAbility.cpp
     src/GameEffects/Requirements/Victory.cpp
     src/GameEffects/Validation.cpp
+    src/Serialization/BehaviorTreeStream.cpp
     src/Serialization/BuildQueueStream.cpp
     src/Serialization/CityStream.cpp
     src/Serialization/ClimateStream.cpp

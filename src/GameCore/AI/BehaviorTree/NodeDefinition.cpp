@@ -221,6 +221,15 @@ constexpr DataTypes fieldKind() {
 
 } // namespace
 
+void NodeDefinition::validateSharedTypes() const {
+    // Reinit casts through the blackboard's untyped list index. Check the
+    // serialized type before binding any handles, including sparse slots.
+    visitHandles(Data, [&]<class T>(const SharedData<T>& field) {
+        if (field.Index() != UINT32_MAX && field.DataType() != int(fieldKind<StoredValue<T>>()))
+            throw std::invalid_argument("incorrect XP2 blackboard type");
+    });
+}
+
 std::array<NodeDefinition::Slot, 9> NodeDefinition::sharedSlots() const {
     std::array<Slot, 9> slots{};
     unsigned i = 0;

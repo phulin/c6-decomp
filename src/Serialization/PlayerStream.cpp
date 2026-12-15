@@ -1,3 +1,5 @@
+#include "Serialization/BehaviorTreeStream.hpp"
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "RecycledIDContainer.hpp"
@@ -697,6 +699,11 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
             if (!player.m_pkHomelandAI || !player.m_pkHomelandAI->boundTo(player)) throw std::invalid_argument("missing Homeland binding");
             Serialization::OStream stream{out, *records.movement_definitions, {}};
             stream << *player.m_pkHomelandAI;
+        } else if (part == PlayerPart::behavior_trees && records.tree_definitions) {
+            if (!player.behavior_trees || player.behavior_trees->GetOwner() != &player)
+                throw std::invalid_argument("missing behavior tree manager binding");
+            Serialization::OStream stream{out, *records.tree_definitions, {}};
+            stream << *player.behavior_trees;
         } else if (part == PlayerPart::properties && records.property_stream)
             records.property_stream->WriteProperties(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
@@ -815,6 +822,11 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
             if (!player.m_pkHomelandAI) throw std::invalid_argument("missing Homeland binding");
             Serialization::IStream stream{in, *records.movement_definitions, {}};
             stream >> *player.m_pkHomelandAI;
+        } else if (part == PlayerPart::behavior_trees && records.tree_definitions) {
+            if (!player.behavior_trees)
+                throw std::invalid_argument("missing behavior tree manager binding");
+            Serialization::IStream stream{in, *records.tree_definitions, {}};
+            stream >> *player.behavior_trees;
         } else if (part == PlayerPart::properties && records.property_stream)
             records.property_stream->ReadProperties(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");

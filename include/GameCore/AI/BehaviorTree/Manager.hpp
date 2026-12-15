@@ -2,6 +2,7 @@
 
 #include "GameCore/AI/BehaviorTree/BehaviorTree.hpp"
 #include "RecycledIDContainer.hpp"
+#include "Serialization/BehaviorTreeStream.hpp"
 
 namespace Simulation::CityCommandRequests { struct World; }
 namespace Simulation::Initialization { struct StartingGrants; }
@@ -24,9 +25,9 @@ public:
     GameCore::AI::BehaviorTree::Blackboard & EditBlackboard();
     const GameCore::AI::BehaviorTree::Blackboard & GetBlackboard() const;
 private:
-    // XP2 declaration 0x26e4060
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Manager&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Manager&);
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x26e40e0
     void Read(Serialization::IStream & stream);
 public:
     Manager();

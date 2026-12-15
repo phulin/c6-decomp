@@ -264,9 +264,7 @@ struct BuildFromCityData {
 
 class NodeData {
 public:
-    // XP2 declaration 0x26e9ff0
     void WriteNodeData(Serialization::OStream & stream, GameCore::AI::BehaviorTree::NODE_TYPE node) const;
-    // XP2 declaration 0x26eb070
     void ReadNodeData(Serialization::IStream & stream, GameCore::AI::BehaviorTree::NODE_TYPE node);
     // XP2 declaration 0x26ec780
     // DWARF: AutoVariableString ToStringNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node) const;

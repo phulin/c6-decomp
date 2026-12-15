@@ -1,3 +1,12 @@
+#include "Serialization/BehaviorTreeStream.hpp"
+#include "Serialization/RecycledStream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Player/Techs.hpp"
+#include "GameCore/Player/Culture.hpp"
 #include <algorithm>
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
@@ -18,6 +27,63 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/AI/BehaviorTree/Functions.hpp"
+
+namespace Serialization {
+using TreeSlots = RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8, 16>;
+
+// Linux XP2 RVA 0x26e6370
+OStream& operator<<(OStream& stream, const TreeSlots& slots) {
+    using Simulation::MessageStream::Write;
+    auto& out = stream.bytes;
+    Write(out, 0x10001u);
+    Write(out, 16u);
+    Write(out, slots.Capacity());
+    Write(out, slots.size());
+    for (const auto& tree : slots) {
+        const auto id = tree.GetTreeId();
+        if (slots.Find(id) != &tree) throw std::invalid_argument("tree ID differs from slot");
+        Write(out, int(slots.Slot(id)));
+        stream << tree;
+    }
+    Write(out, slots.Generation());
+    const auto free = slots.FreeIndices();
+    Write(out, unsigned(free.size()));
+    Write(out, slots.FirstFree());
+    Write(out, free.empty() ? UINT32_MAX : free.back());
+    for (auto index : free) Write(out, index);
+    return stream;
+}
+
+// Linux XP2 RVA 0x26e61c0
+IStream& operator>>(IStream& stream, TreeSlots& slots) {
+    using namespace Simulation::RecycledStream;
+    auto& in = stream.bytes;
+    if (word(in) != 0x10001 || word(in) != 16)
+        throw std::invalid_argument("unsupported XP2 tree container");
+    const auto capacity = word(in);
+    if (capacity > slots.limit || capacity % 8) throw std::invalid_argument("invalid tree capacity");
+    if (capacity != slots.Capacity()) {
+        slots.Destroy();
+        slots.Reserve(capacity);
+    }
+    const auto count = word(in);
+    if (count > capacity) throw std::invalid_argument("invalid tree count");
+    std::vector<bool> used(capacity);
+    for (unsigned i = 0; i < count; ++i) {
+        const auto index = word(in);
+        if (index >= capacity || used[index]) throw std::invalid_argument("invalid tree slot");
+        used[index] = true;
+        auto& tree = *slots.AddAt(index);
+        stream >> tree;
+        if (tree.GetTreeId() == UINT32_MAX || slots.Slot(tree.GetTreeId()) != index)
+            throw std::invalid_argument("tree ID differs from slot");
+    }
+    slots.Generation() = generation(in);
+    slots.RestoreFreeIndices(links(in, used, count, slots.size()));
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::AI::BehaviorTree {
 
@@ -74,71 +140,59 @@ const Blackboard & Manager::GetBlackboard() const {
     return m_blackboard.m_value;
 }
 
-// XP2 pending 0x26e4060
-void Manager::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x26e4060: push   r14
-    0x26e4062: push   rbx
-    0x26e4063: push   rax
-    0x26e4064: mov    rbx,rsi
-    0x26e4067: mov    r14,rdi
-    0x26e406a: mov    DWORD PTR [rsp+0x4],0x1
-    0x26e4072: lea    rsi,[rsp+0x4]
-    0x26e4077: mov    rdi,rbx
-    0x26e407a: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x26e407f: mov    rdi,QWORD PTR [r14+0x338]
-    0x26e4086: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x26e408b: mov    DWORD PTR [rsp],eax
-    0x26e408e: mov    rsi,rsp
-    0x26e4091: mov    rdi,rbx
-    0x26e4094: call   1e8d360 <Serialization::operator<<(Serialization::OStream&, GameCore::PlayerTypes const&)@plt>
-    0x26e4099: lea    rsi,[r14+0x110]
-    0x26e40a0: mov    rdi,rbx
-    0x26e40a3: call   1f15fa0 <Serialization::OStream& operator<< <GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager>(Serialization::OStream&, FAutoVariable<GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager> const&)@plt>
-    0x26e40a8: lea    rsi,[r14+0x358]
-    0x26e40af: mov    rdi,rbx
-    0x26e40b2: call   1f193a0 <Serialization::OStream& Serialization::operator<< <GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>(Serialization::OStream&, RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u> const&)@plt>
-    0x26e40b7: add    rsp,0x8
-    0x26e40bb: pop    rbx
-    0x26e40bc: pop    r14
-    0x26e40be: ret
-    */
-    xp2::unimplemented(0x26e4060);
+namespace {
+struct BoardCatalogs {
+    std::array<std::vector<unsigned>, dataTypeCount> hashes;
+    Blackboard::Catalogs lists{};
+
+    BoardCatalogs() {
+        using namespace Definitions;
+        using enum DataTypes;
+        if (!Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+            throw std::invalid_argument("missing XP2 blackboard definitions");
+        auto add = [&](DataTypes type, const auto& definitions) {
+            auto& keys = hashes[unsigned(type)];
+            for (const auto& row : definitions) keys.push_back(row->GetTypeHash());
+            lists[unsigned(type)] = keys;
+        };
+        add(UNIT_LIST, GetUnitDefinitions());
+        add(TECH_LIST, GetTechnologyDefinitions());
+        add(BUILDING_LIST, GetBuildingDefinitions());
+        add(IMPROVEMENT_LIST, GetImprovementDefinitions());
+        add(DISTRICT_LIST, GetDistrictDefinitions());
+        add(CIVICS_LIST, GetCivicDefinitions());
+    }
+};
+} // namespace
+
+// Linux XP2 RVA 0x26e4060
+void Manager::Write(Serialization::OStream& stream) const {
+    if (!m_player) throw std::invalid_argument("unbound XP2 behavior tree manager");
+    Simulation::MessageStream::Write(stream.bytes, 1u);
+    Simulation::Initialization::WritePlayerID(stream.bytes, m_player->GetID());
+    GetBlackboard().Write(stream.bytes, BoardCatalogs{}.lists);
+    stream << m_behaviorTrees;
 }
 
-// XP2 pending 0x26e40e0
-void Manager::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x26e40e0: push   r14
-    0x26e40e2: push   rbx
-    0x26e40e3: push   rax
-    0x26e40e4: mov    r14,rsi
-    0x26e40e7: mov    rbx,rdi
-    0x26e40ea: lea    rsi,[rsp+0x4]
-    0x26e40ef: mov    rdi,r14
-    0x26e40f2: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x26e40f7: mov    rsi,rsp
-    0x26e40fa: mov    rdi,r14
-    0x26e40fd: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x26e4102: mov    edi,DWORD PTR [rsp]
-    0x26e4105: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x26e410a: mov    QWORD PTR [rbx+0x338],rax
-    0x26e4111: lea    rsi,[rbx+0x110]
-    0x26e4118: mov    rdi,r14
-    0x26e411b: call   1f406a0 <Serialization::IStream& operator>><GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager>(Serialization::IStream&, FAutoVariable<GameCore::AI::BehaviorTree::Blackboard, GameCore::AI::BehaviorTree::Manager>&)@plt>
-    0x26e4120: lea    rsi,[rbx+0x358]
-    0x26e4127: mov    rdi,r14
-    0x26e412a: call   1e65510 <Serialization::IStream& Serialization::operator>><GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>(Serialization::IStream&, RecycledIDContainer<GameCore::AI::BehaviorTree::BehaviorTree, 8u, 16u>&)@plt>
-    0x26e412f: mov    rdi,rbx
-    0x26e4132: call   1e00f40 <GameCore::AI::BehaviorTree::Manager::InitializeLists()@plt>
-    0x26e4137: mov    rdi,rbx
-    0x26e413a: call   1f23e60 <GameCore::AI::BehaviorTree::Manager::InitializeArchive()@plt>
-    0x26e413f: add    rsp,0x8
-    0x26e4143: pop    rbx
-    0x26e4144: pop    r14
-    0x26e4146: ret
-    */
-    xp2::unimplemented(0x26e40e0);
+// Linux XP2 RVA 0x26e40e0
+void Manager::Read(Serialization::IStream& stream) {
+    using Simulation::RecycledStream::word;
+    if (word(stream.bytes) != 1) throw std::invalid_argument("unsupported XP2 tree manager version");
+    int id;
+    Simulation::MessageStream::Read(stream.bytes, id);
+    if (unsigned(id) >= 64) throw std::invalid_argument("invalid XP2 tree manager player");
+    auto& player = Context::Globals::GetPlayer(PlayerTypes{id});
+    if (player.behavior_trees != this || !player.game || !player.ai_control ||
+        player.ai_control->owner != &player || (m_player && m_player != &player))
+        throw std::invalid_argument("foreign XP2 tree manager");
+    // Existing trees release shared slots on teardown. Retire them while
+    // those handles still address the old board, before replacing its lists.
+    Reset();
+    m_player = &player;
+    EditBlackboard().Read(stream.bytes, BoardCatalogs{}.lists);
+    stream >> m_behaviorTrees;
+    InitializeLists();
+    InitializeArchive();
 }
 
 // Linux XP2 RVA 0x26e4150

@@ -76,6 +76,8 @@ struct PlayerRecords {
     const GameCore::AI::ValueManager* strategic_definitions = nullptr;
     // Bind both movement receivers on the player and restore Control first.
     const GameCore::AI::ValueManager* movement_definitions = nullptr;
+    // Live tree manager after Control. Node and trigger hashes use the active repository.
+    const GameCore::AI::ValueManager* tree_definitions = nullptr;
 };
 
 struct PlayerStream {

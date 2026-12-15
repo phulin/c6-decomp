@@ -12,6 +12,8 @@ class Factory : public GameCore::Game::Component::IInstance {
 public:
     // Bind resolved prototypes in collection-index order for focused simulator fixtures.
     Manager& prototypeManager();
+    NODE_TYPE nodeType(int collectionIndex) const;
+    int definitionIndex(NODE_TYPE type) const;
     std::span<BehaviorTree> configure(const Definition::BehaviorTreeCollection& rows);
     struct FactoryNodeData;
     struct FactoryNodeDefinition;

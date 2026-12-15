@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Homeland.hpp"
@@ -2091,7 +2092,7 @@ void test_player_body() {
     Simulation::Regions::KnownRegions known;
     known.insert(0x81000123u);
     strategic.CreateTertiaryRegions(known);
-    for (bool historical : {true, false}) {
+    for (bool historical : {false, true}) {
         f.game.turn_state(5).alive = false;
         p.ever_alive = historical;
         p.era = 1;
@@ -2295,6 +2296,39 @@ void test_player_body() {
         catch (const std::invalid_argument&) { rejected = true; }
         expect(rejected && old.tellg() == 4 && p.score == 123 && calls.empty() && !f.saw(listeners) &&
                !f.gameplay.calls && !f.map_random.calls, "unsupported player stops at version word");
+        if (historical) {
+            // Bind the final participant component on the same player. A controller
+            // with no active nodes still owns a callback and an archive ID.
+            GameCore::AI::BehaviorTree::Manager trees;
+            p.behavior_trees = &trees;
+            trees.Initialize(&p);
+            records.tree_definitions = &values;
+            auto& tree = trees.install(0x20004, "Minor", 0, GameCore::AI::Control::ControlPriority{2});
+            const auto controller = tree.GetControlId();
+            std::stringstream body;
+            codec.WritePlayer(body, p, records, [](Part part, std::ostream& out, const auto&) {
+                MessageStream::Write(out, part);
+                return part != Part::behavior_trees;
+            });
+            body.put('!');
+            trees.Uninitialize();
+            GameCore::AI::BehaviorTree::Manager incoming;
+            p.behavior_trees = &incoming;
+            codec.ReadPlayer(body, p, records, [](Part part, std::istream& in, auto&) {
+                Part seen;
+                MessageStream::Read(in, seen);
+                return seen == part && part != Part::behavior_trees;
+            });
+            const auto* restored = incoming.FindById(0x20004);
+            expect(body.get() == '!' && incoming.GetOwner() == &p && restored && restored->GetControlId() == controller &&
+                   manager.Find(controller) && manager.Find(controller)->IsValid() &&
+                   &manager.Find(controller)->GetCallbacks().GetName() == &restored->GetTreeName() &&
+                   !f.gameplay.calls && !f.map_random.calls,
+                   "player v47 loads controller before the behavior tree and rebinds its name callback");
+            incoming.Uninitialize();
+            p.behavior_trees = nullptr;
+            records.tree_definitions = nullptr;
+        }
     }
 }
 

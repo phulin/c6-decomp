@@ -388,6 +388,14 @@ fn native() {
 }
 
 #[test]
+#[ignore = "Requires the Linux camp pantheon player record"]
+fn captured_tree_stream() {
+    run(Command::new("python3")
+        .arg("tests/tree_stream.py")
+        .arg(build().join("check_behavior_tree_execution")));
+}
+
+#[test]
 #[ignore = "Requires the Linux international trade completion player record"]
 fn captured_strategic_stream() {
     run(Command::new("python3")

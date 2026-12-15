@@ -31,9 +31,7 @@ public:
     GameCore::AI::Control::ControlPriority GetRequestPriority() const;
     bool CanRecruit() const;
 
-    // XP2 declaration 0x26b38d0
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x26b3a60
     void Read(Serialization::IStream & stream);
 
     BehaviorTree();

@@ -1,3 +1,4 @@
+#include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "XP2/Types.hpp"
@@ -353,7 +354,9 @@ void Instance::InitializePostLoad() {
         auto* context = Context::Globals::GetContext();
         for (auto step : {targets, behavior_trees, culture, diplomatic, economic, grand_strategic,
                           religious, research, control}) {
-            if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
+            if (step == behavior_trees && this->behavior_trees && this->behavior_trees->GetOwner() == this)
+                this->behavior_trees->InitializePostLoad();
+            else if (step == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this) &&
                 !grants.game.IsHuman(GetID()) && (grants.game.IsMinor(GetID()) ||
                 grants.game.IsBarbarian(GetID()) || grants.game.IsFreeCities(GetID())))
                 grand_strategic_ai->InitializePostLoad();

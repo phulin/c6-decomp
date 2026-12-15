@@ -1,3 +1,9 @@
+#include "GameCore/Map/Instance.hpp"
+#include <iostream>
+#include "Serialization/BehaviorTreeStream.hpp"
+#include "GameCore/AI/BehaviorTree/Functions.hpp"
+#include "GameCore/Definition/NodeDefinition.hpp"
+#include <sstream>
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -37,8 +43,6 @@
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 
-// XP2 test 0x26b38d0 BehaviorTree::Write
-// XP2 test 0x26b3a60 BehaviorTree::Read
 // XP2 test 0x26b74f0 BehaviorTree::LogNode
 // XP2 test 0x26b8bb0 BehaviorTree::DefaultLogFunction
 
@@ -85,6 +89,8 @@ struct JobDispatchTest {
 };
 
 } // namespace Platform
+
+extern "C" int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
 
 namespace {
 using namespace GameCore::AI::BehaviorTree;
@@ -1832,6 +1838,220 @@ void AvailableUnits(World& w) {
     w.game.components = nullptr;
 }
 
+void capturedTree(const char* path) {
+    sqlite3* raw{};
+    check(sqlite3_open_v2(path, &raw, 1, nullptr) == 0);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    auto w = std::make_unique<Simulation::Test::ConstructionFixture>(0x10000);
+    auto context = std::make_unique<Simulation::Test::DefinitionContext>(w->game);
+    context->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+    context->context.StartupGame();
+    Simulation::Test::BehaviorTreeGame active;
+    InitializeBehaviorTreeNodeIndices();
+
+    // The archived trigger borrows player 0's city 0x10000, plot 457 and
+    // a live barbarian unit at 0x10000. No other map state is compared.
+    auto& game = w->game;
+    GameCore::Map::IInstance grid{44, 26, true, false};
+    game.map = &grid;
+    GameCore::Map::Improvement::Yields yields{grid, w->defs};
+    GameCore::Map::Improvement::Builder builder{w->cities, yields};
+    Simulation::Wonders::World land{builder};
+    GameCore::Map::Instance map{grid, land};
+    game.map_instance = &map;
+    game.config.slots[63].level = Simulation::Initialization::barbarian;
+    game.turn_state(63).valid = true;
+    auto& player = game.players[63];
+    player.game = &game;
+    player.id = 63;
+    player.ever_alive = true;
+    Simulation::CityTransfer::World transfers{w->cities};
+    game.turn_state(0).valid = true;
+    game.player_to_index[0] = 0;
+    game.players[0].initialized = true;
+    game.players[0].game = &game;
+    game.players[0].id = 0;
+    Simulation::CityTransfer::Player capital{transfers, 0};
+    Simulation::CityTransfer::Roster cities{capital};
+    Simulation::CityTransfer::Player owner{transfers, 63};
+    Simulation::CityTransfer::Roster roster{owner};
+    auto& unit = roster.grants.units.try_emplace(0x10000, 63, 0, 0x10000).first->second;
+    GameCore::AI::Control::Manager control;
+    Manager trees;
+    player.ai_control = &control;
+    player.behavior_trees = &trees;
+    Serialization::IStream input{std::cin, w->defs, {}};
+    Serialization::OStream output{std::cout, w->defs, {}};
+    for (int i = 0; i < 4; ++i) {
+        control.Read(input);
+        auto* controller = control.Find(0x30002);
+        check(controller && !controller->IsValid());
+        input >> trees;
+        trees.InitializePostLoad();
+        control.InitializePostLoad();
+        auto* tree = trees.FindById(0x10000);
+        check(tree && tree->nodeCount() == 6 && tree->GetTreeName() == "Barbarian Found City" &&
+              tree->GetControlId() == controller->GetID() && controller->IsValid() &&
+              &controller->GetCallbacks().GetName() == &tree->GetTreeName());
+        check(tree->GetTrigger().City == &w->city);
+        check(tree->GetTrigger().Unit == &unit);
+        check(tree->GetTrigger().Plot == map.BorrowPlot(457));
+        auto& nodes = tree->editDefinitions();
+        auto& trigger = nodes[1].Data.get<DecodeTriggerData>();
+        check(trigger.OutputLocation.Get() && trigger.OutputLocation.Get() == nodes[4].Data.get<MoveUnitData>().Location.Get() &&
+              trigger.OutputPresentValue.Get() && trigger.OutputPresentValue.Get() == nodes[5].Data.get<NotifyOwnerData>().ExtraData.Get());
+        check(player.GetSignals().request_units.count == 1 && !w->gameplay.calls && !w->map_rng.calls);
+        control.Write(output);
+        output << trees;
+    }
+    check(std::cin.peek() == EOF);
+    trees.Uninitialize();
+    game.map_instance = nullptr;
+}
+
+void TreeRestore(World& w) {
+    using namespace Simulation::Test;
+    using GameCore::Context::Globals;
+    struct RestoreContext {
+        GameCore::Context::Instance* previous = Globals::GetContext();
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    auto context = std::make_unique<DefinitionContext>(w.game);
+    context->context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& repo = *context->context.m_pkDefinitions;
+    BehaviorTreeGame active;
+    auto& nodes = const_cast<GameCore::Definition::NodeDefinitionCollection&>(repo.GetNodeDefinitionDefinitions());
+    for (const auto* name : {"Notify Owner", "Turn Limiter"}) {
+        auto row = std::make_unique<GameCore::Definition::NodeDefinition>();
+        row->SetNodeType(name);
+        row->SetCollectionIndex(nodes.size());
+        nodes.push_back(std::move(row));
+    }
+    InitializeBehaviorTreeNodeIndices();
+    w.game.turn_state(0).valid = true;
+    w.game.player_to_index[0] = 0;
+    w.config.slots[0].status = 1;
+    w.config.slots[0].level = Simulation::Religion::minor_level;
+    w.control.Initialize(&w.player);
+
+    auto& tree = w.trees.install(0x30005, "Reload", 2, normal);
+    const auto id = tree.GetControlId();
+    tree.ChangeOwnerName("Camp");
+    tree.SetPresentValue(FixedPointT<8>::FromRaw(-987));
+    tree.SetRecruitPriority(high);
+    tree.SetAllowRecruiting(false);
+    tree.editDefinitions()[0] = {NS_DECORATOR, NT_TURNLIMIT_DECORATOR, {TurnLimitData{}}, 3};
+    tree.editDefinitions()[1] = {NS_LEAF, NT_NOTIFY_OWNER, {NotifyOwnerData{}}, 1};
+    tree.editDecisions()[0] = {0, 2, 1, 1};
+    auto& timer = tree.editDefinitions()[0].Data.get<TurnLimitData>();
+    w.bind(timer.TurnLimit, INT_DATA, 1);
+    w.bind(timer.TurnLimitIsMinimum, BOOL_DATA, true);
+    w.bind(tree.editDefinitions()[1].Data.get<NotifyOwnerData>().ExtraData, INT_DATA, 37);
+    auto& trigger = tree.editTrigger();
+    trigger.ExpectedBonusValue = -111;
+    trigger.UnitList = {0x10003, 0x20003};
+    trigger.DiscountRate = -0.875f;
+    trigger.Player = &w.player;
+    trigger.CollectionIndex.FoundItem = true;
+    trigger.CollectionIndex.IteratorIndex = 123;
+    tree.editContracts().reserve(2);
+    for (unsigned key : {11, 12}) tree.editContracts().emplace_back(w.game).Subscribe(GameCore::PlayerTypes{0}, key);
+
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, w.defs, {}};
+    w.control.Write(out);
+    const auto board = bytes.tellp();
+    out << w.trees;
+    const auto saved = bytes.str();
+    const auto before = w.gameplay.GetCallCount();
+    for (int pass = 0; pass < 2; ++pass) {
+        std::istringstream input(saved + '!');
+        Serialization::IStream in{input, w.defs, {}};
+        w.control.Read(in);
+        auto* controller = w.control.Find(id);
+        check(input.tellg() == board && controller && !controller->IsValid());
+        in >> w.trees;
+        auto* loaded = w.trees.FindById(0x30005);
+        check(input.get() == '!' && loaded && !w.trees.FindById(5) && loaded->GetControlId() == id);
+        check(&loaded->manager() == &w.trees && w.trees.GetOwner() == &w.player);
+        check(controller->IsValid() && &controller->GetCallbacks().GetName() == &loaded->GetTreeName());
+        check(loaded->GetTreeName() == "Reload" && loaded->ownerName() == "Camp" &&
+              loaded->GetPresentValue().raw == -987 && !loaded->CanRecruit() && loaded->GetRecruitPriority() == high);
+        check(loaded->GetTrigger().UnitList == std::vector<unsigned>{0x10003, 0x20003} &&
+              loaded->GetTrigger().Player == &w.player && loaded->GetTrigger().ExpectedBonusValue == -111 &&
+              loaded->GetTrigger().DiscountRate == -0.875f && loaded->GetTrigger().CollectionIndex.IteratorIndex == 123);
+        auto& extra = loaded->editDefinitions()[1].Data.get<NotifyOwnerData>().ExtraData;
+        check(extra.Get() && *extra.Get() == 37 && w.signals.request_units.count == 1);
+        check(loaded->definitions()[0].NumSharedData == 3 && loaded->decisions()[0].FirstChild == 1 &&
+              loaded->decisions()[0].Jump == 2 && loaded->contracts().size() == 2);
+        std::ostringstream copy;
+        Serialization::OStream rewrite{copy, w.defs, {}};
+        w.control.Write(rewrite);
+        rewrite << w.trees;
+        check(copy.str() == saved);
+    }
+    GameCore::AI::Control::Handle request;
+    request.Subscribe(new GameCore::AI::Control::Contract);
+    request->editPlayer() = GameCore::PlayerTypes{0};
+    request->editId() = 11;
+    request->instance = &w.player;
+    w.control.DirectlyAddContract(request.get());
+    w.trees.InitializePostLoad();
+    w.trees.InitializePostLoad();
+    auto* loaded = w.trees.FindById(0x30005);
+    check(loaded->contracts()[0].get() == request.get() && !loaded->contracts()[1].get());
+    w.control.InitializePostLoad();
+    std::vector<std::pair<unsigned, int>> notices;
+    auto disconnect = w.signals.behavior_tree_notification.Subscribe([&](unsigned key, int value) {
+        notices.emplace_back(key, value);
+    });
+    w.control.DoTurnActivate(true, w.gameplay);
+    w.control.DoTurn(true, w.gameplay);
+    check(notices == decltype(notices){{0x30005, 37}} && loaded->GetActionState() == BT_RUNNING);
+    disconnect();
+
+    // A second receiver cannot take an already occupied ID.
+    std::stringstream duplicate;
+    Serialization::OStream occupied{duplicate, w.defs, {}};
+    occupied << *loaded;
+    BehaviorTree other;
+    Serialization::IStream second{duplicate, w.defs, {}};
+    bool rejected = false;
+    try { second >> other; }
+    catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && w.signals.request_units.count == 1 &&
+          &w.control.Find(id)->GetCallbacks().GetName() == &loaded->GetTreeName());
+
+    // A stale full ID must leave the incumbent callback in the reused slot alone.
+    std::stringstream single;
+    Serialization::OStream record{single, w.defs, {}};
+    loaded->editControlId() = id + 0x10000;
+    record << *loaded;
+    loaded->editControlId() = id;
+    BehaviorTree stale;
+    Serialization::IStream read{single, w.defs, {}};
+    read >> stale;
+    check(stale.GetControlId() == id + 0x10000 && !w.control.Find(stale.GetControlId()) &&
+          &w.control.Find(id)->GetCallbacks().GetName() == &loaded->GetTreeName());
+    stale.Uninitialize();
+    check(w.signals.request_units.count == 1 && w.control.Find(id));
+    w.trees.Uninitialize();
+    check(!w.signals.request_units.count && !w.control.Find(id));
+
+    // Truncate immediately after the controller ID. The installed callback
+    // and signal must both detach, leaving the original controller intact.
+    std::istringstream controlOnly(saved);
+    Serialization::IStream restoreControl{controlOnly, w.defs, {}};
+    w.control.Read(restoreControl);
+    std::istringstream truncated(duplicate.str().substr(0, 16));
+    Serialization::IStream incomplete{truncated, w.defs, {}};
+    rejected = false;
+    try { incomplete >> other; }
+    catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && !w.signals.request_units.count && w.control.Find(id) && !w.control.Find(id)->IsValid());
+    check(w.gameplay.GetCallCount() == before && w.gameplay.GetSeed() == 321);
+}
+
 void Turns(World& w) {
     auto& m = w.trees;
     w.control.listeners.clear();
@@ -1880,12 +2100,17 @@ void Turns(World& w) {
 }
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
+    if (argc == 3 && std::string_view(argv[1]) == "--captured-tree") {
+        capturedTree(argv[2]);
+        return 0;
+    }
     JobDispatch();
     auto world = std::make_unique<World>();
     TreeArchive(*std::make_unique<World>());
     ArchiveLifetime(*std::make_unique<World>());
     PostLoad(*std::make_unique<World>());
+    TreeRestore(*std::make_unique<World>());
     Creation(*std::make_unique<World>());
     AvailableUnits(*std::make_unique<World>());
     Trigger();
