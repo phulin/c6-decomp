@@ -1,3 +1,5 @@
+#include "GameEffects/Effects/Growth.hpp"
+#include "UnitAmountEffectFixture.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
@@ -2714,11 +2716,14 @@ void capture_religion() {
     const auto adjacent = f.map.GetAdjacentPlotLocation(center, 3);
     auto& unit = f.grants.State(2).units.try_emplace(78, GameCore::Unit::Instance{2, 0, 78}).first->second;
     f.grants.occupants.AddUnit({PlayerTypes(2), 78, ComponentID::UNIT}, adjacent, 4, f.map);
-    GameEffects::Effects::AdjustCityReligionOnCapture effect;
+    f.turns.players[2].valid = true;
+    Test::UnitAmountFixture live{f.cities, unit};
+    auto effect = Test::CreateAmount<GameEffects::Effects::AdjustCityReligionOnCapture>(live, nullptr);
     unit.SetDominantOnConquer(true);
-    check(effect.Initialize() && !effect.Apply(unit) && !unit.IsDominantOnConquer(), "missing Enable clears");
-    check(effect.Initialize(true) && !effect.Apply(unit) && unit.IsDominantOnConquer() &&
-          !effect.SupportsRemove() && !effect.Remove(unit) && unit.IsDominantOnConquer(),
+    check(!effect->Apply(live.subject, 0) && !unit.IsDominantOnConquer(), "missing Enable clears");
+    live.definition->arguments = {{"Enable", "true"}};
+    check(effect->Initialize(live.params) && !effect->Apply(live.subject, 0) && unit.IsDominantOnConquer() &&
+          !effect->SupportsRemove() && !effect->Remove(live.subject, 0) && unit.IsDominantOnConquer(),
           "dominance persists despite false Apply and Remove");
     const Int expected = 2 * old.faith.PressureNeededForMajority(2);
     auto* result = f.world.Transfer(old, 1, CityTransfer::combat);
@@ -2848,8 +2853,18 @@ void captured_rules() {
     auto& rules = w.city_rules[1];
     check(rules.CityPopulationAfterConquest(1, w.rules) == 1 &&
           rules.CityPopulationAfterConquest(7, w.rules) == 5, "float retention and minimum");
-    rules.SetPopulationAfterConquest(40);
-    rules.SetPopulationAfterConquest(0);
+    {
+        CityTransfer::Player recipient{w, 1};
+        Roster roster{recipient};
+        f.game.player_to_index[1] = f.game.player_to_id[1] = f.game.players[1].id = 1;
+        f.turns.players[1].valid = true;
+        Modifiers::Events::Objects objects{f.cities, f.plots, {}};
+        auto subject = objects.MakeObject(f.game.GetPlayer(1));
+        Test::YieldEffectFixture args{};
+        auto effect = Test::CreateAmount<GameEffects::Effects::AdjustPopulationAfterConquest>(args, "40.5", "Percent");
+        check(effect->Apply(subject, 0) && effect->Remove(subject, 0) && !w.city_rules[0].population_after_conquest,
+              "only the recipient receives the override");
+    }
     check(rules.CityPopulationAfterConquest(3, w.rules) == 1 &&
           rules.CityPopulationAfterConquest(7, w.rules) == 2, "zero leaves override unchanged");
     c.city.population = 7;

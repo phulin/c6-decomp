@@ -1,4 +1,7 @@
-#include "GameCore/Player/CultureRows.hpp"
+#include "GrowthProductFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -33,8 +36,6 @@
 #include <stdexcept>
 
 namespace {
-using Simulation::Test::CultureRows::Trigger;
-
 using namespace Simulation;
 using namespace Simulation::Builder;
 namespace init = Simulation::Initialization;
@@ -1436,8 +1437,13 @@ void culture_bombs() {
     check(notified == std::vector<Id>{-1} && acquired.empty() && f.adjacent(0).owner == 0,
           "unowned annexation skips diplomacy but requests notification");
     bomb.BindImprovements();
-    GameEffects::Effects::AddCultureBombTrigger trigger;
-    check(trigger.Initialize(Trigger(-1, -1, plantation)) && trigger.Apply(f.roster().culture), "builder effect");
+    Test::GrantAmountFixture live{f};
+    Test::DefinitionContext catalog{f.game};
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Test::AddGrowthDefinition(GameCore::Definitions::GetImprovementDefinitions(), plantation,
+                              &GameCore::Definition::Improvement::SetImprovementType, "PLANTATION");
+    auto trigger = Test::CreateAmount<GameEffects::Effects::AddCultureBombTrigger>(live, "PLANTATION", "ImprovementType");
+    check(trigger->Apply(live.recipient, 0), "builder effect");
     auto m = f.manager();
     ops::StartData data;
     f.handler.Start(m, GameCore::Unit::Operations::Node{f.request(plantation)}, data);
@@ -1557,12 +1563,17 @@ void construction_bombs() {
     buildings.OnConstructionComplete(city.queue, 0, f.p.index, false);
     check(notified == std::vector<Id>{-1} && history.empty() && f.adjacent(2).owner == 0 &&
           !state.GetNumTilesCultureBombed(1), "building acquires unowned plot without rival events");
-    GameEffects::Effects::AllDistrictsCultureBomb effect;
+    Test::GrantAmountFixture live{f};
+    Test::DefinitionContext catalog{f.game};
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Test::AddGrowthDefinition(GameCore::Definitions::GetDistrictDefinitions(), 1,
+                              &GameCore::Definition::District::SetDistrictType, "SPECIALTY");
+    auto effect = Test::CreateAmount<GameEffects::Effects::AllDistrictsCultureBomb>(live, nullptr);
     prior.buildings.SetBuildingLocation(0, target(1)->index);
     check(!bomb.AcquireCultureBombTile(city, target(1)->location, f.p.location) &&
           f.adjacent(1).owner == 1 && history.empty() && q.GetSize() == 2, "completed wonder is protected");
     prior.buildings.SetBuildingLocation(0, -1);
-    check(effect.Apply(culture, rows) && city.queue.PostCreateDistrict(1, f.p.index, true),
+    check(effect->Apply(live.recipient, 0) && city.queue.PostCreateDistrict(1, f.p.index, true),
           "district completion uses the live trigger list");
     check(history == std::vector<Id>{-1, 0} && notified == std::vector<Id>{-1, 1} &&
           !q.Front() && !q.districts_q8[1] && !q.buildings_q8[0] && !rival.GetCount() &&

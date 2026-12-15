@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x20de340	GameCore::Player::Culture::IsDominantOver	tests/GameCore/Player/Culture.cpp CheckDominance, CheckActivation	implemented	-
 0x21895d0	GameCore::Player::Techs::GetTurnsLeft	tests/GameCore/Player/Techs.cpp CheckTurnsLeft	implemented	Specific technology using supplied science sources.
 0x21d5ae0	Simulation::Policies::PlayerPolicies::GetGovernmentUsageCount	tests/GameCore/Player/Culture/Policies.cpp ArchivedChoices	implemented	-
-0x2343a00	GameEffects::Effects::AddCultureBombTrigger::Initialize	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	Resolved building, district, improvement and CaptureOwnedTerritory arguments.
+0x2343a00	GameEffects::Effects::AddCultureBombTrigger::Initialize	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	Resolve BuildingType, DistrictType and ImprovementType. CaptureOwnedTerritory defaults true.
 0x2343b30	GameEffects::Effects::AddCultureBombTrigger::Apply	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	First non-sentinel type wins.
 0x2343ba0	GameEffects::Effects::AddCultureBombTrigger::Remove	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	-
 0x2343bb0	GameEffects::Effects::AddCultureBombTrigger::SupportsRemove	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	-
@@ -19,7 +19,7 @@ rva	implementation	test	status	limits
 0x23d0bf0	GameEffects::Effects::AdjustGovernmentSlots::Apply	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Uses the subject’s active policy context or matching starting grants. Rejects unbound policy state. XP2 assumes a matching amount for every slot. The host throws on a missing amount.
 0x23d0cb0	GameEffects::Effects::AdjustGovernmentSlots::Remove	tests/GameCore/Player/Culture/Policies.cpp GovernmentModifiers	implemented	Uses the subject’s active policy context or matching starting grants. Rejects unbound policy state. XP2 assumes a matching amount for every slot. The host throws on a missing amount.
 0x23d8ae0	GameEffects::Effects::AllDistrictsCultureBomb::Initialize	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	No arguments read.
-0x23d8b00	GameEffects::Effects::AllDistrictsCultureBomb::Apply	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	Supply district definitions with internal and city center flags.
+0x23d8b00	GameEffects::Effects::AllDistrictsCultureBomb::Apply	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	Use current district definitions and their collection indices. Skip internal and city center rows.
 0x23d8b80	GameEffects::Effects::AllDistrictsCultureBomb::Remove	tests/GameEffects/Effects/Culture.cpp CheckCultureBombEffects	implemented	Reads current definition flags and removes one true trigger per eligible type.
 0x2420870	GameCore::Player::Culture::ChangeModifiedBoost	tests/GameCore/Player/Culture.cpp CheckBoosts	implemented	-
 0x2420a90	GameCore::Player::Culture::SetCultureBombConvertsCity	tests/GameCore/Player/Culture.cpp CheckCultureBombTriggers	implemented	-

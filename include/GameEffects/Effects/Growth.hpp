@@ -1,26 +1,13 @@
 #pragma once
+
 #include "GameEffects/Effects/Attachment.hpp"
-#include "GameEffects/Effects/PlayerEffect.hpp"
-
-#include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
-
-#include "GameCore/City/Turn.hpp"
-#include "GameCore/Player/Goody_Hut.hpp"
-
-#include <memory>
-#include <string>
-
-namespace Simulation::CityTransfer { struct CityRules; }
-namespace GameEffects::Objects { struct ModifierObject; }
-namespace Simulation::Wonders { struct World; }
+#include "GameEffects/Effects/PlayerEffect.hpp"
+#include "XP2/Types.hpp"
 
 namespace Simulation::GrowthEffects {
 
 using Id = std::int32_t;
-
-// Numeric values come from the argument processor in signed Q8. Definition
-// arguments are resolved indices, with -1 for an absent definition.
 
 }
 
@@ -116,19 +103,20 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431260
-struct AdjustCityEntertainmentFromWonderAdjacentNextToLake {
-    Simulation::GrowthEffects::Id building = -1;
-    bool Initialize(Simulation::GrowthEffects::Id building_type = -1);
-    bool Apply(GameCore::City::Instance& city, const Simulation::Wonders::World& world) const;
-    bool Remove(GameCore::City::Instance&) const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431260 0x2472790
+struct AdjustCityEntertainmentFromWonderAdjacentNextToLake : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2472790
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::BuildingTypes m_eBuildingType;
 };
 
 // Linux XP2 RVA 0x24312c0 0x24737b0
@@ -146,19 +134,21 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431300
-struct AdjustCityHappinessYield {
-    Simulation::Happiness happiness = Simulation::Happiness::None;
-    Simulation::GrowthEffects::Id yield = -1, amount = 0;
-    bool Initialize(Simulation::Happiness level = Simulation::Happiness::None, Simulation::GrowthEffects::Id yield_type = -1, Simulation::GrowthEffects::Id amount_q8 = 0);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2431300 0x24742a0
+struct AdjustCityHappinessYield : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24742a0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::HappinessTypes m_eHappiness;
+    GameCore::YieldTypes m_eYieldType;
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2431320 0x2474800
@@ -337,22 +327,19 @@ namespace Simulation::GrowthEffects {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2432830 0x2432860
-struct AdjustPopulationFromPlot {
-    Simulation::GrowthEffects::Id amount = 0;
-    std::shared_ptr<GameEffects::Objects::ModifierObject> owner{};
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0, std::shared_ptr<GameEffects::Objects::ModifierObject> object = {});
-    // A missing location represents a missing plot interface.
-    bool Apply(const GameCore::Map::Improvement::Builder& world, std::optional<Simulation::PlotCoord> location,
-               const std::function<const Simulation::PopulationEffects*(GameCore::City::Instance&)>& effects = {}) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+// Linux XP2 RVA 0x2432830 0x2432860 0x24a8420
+struct AdjustPopulationFromPlot : BaseEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a8420
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
+    GameEffects::ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x24338a0 0x24cd100
@@ -385,18 +372,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435c50
-struct AdjustCitySettlerConsumePop {
-    bool enabled = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2435c50 0x257e310
+struct AdjustCitySettlerConsumePop : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257e310
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    bool b_Consume;
 };
 
 // Linux XP2 RVA 0x2435e70 0x2582f70
@@ -474,18 +462,20 @@ private:
     GameCore::FreePowerSourceTypes m_SourceType;
 };
 
-// Linux XP2 RVA 0x24376d0
-struct AdjustCityPopulationCreateUnit {
-    Simulation::GrowthEffects::Id amount = 0, unit = -1;
-    bool Initialize(Simulation::GrowthEffects::Id amount_q8 = 0, Simulation::GrowthEffects::Id unit_type = -1);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x24376d0 0x25ec520
+struct AdjustCityPopulationCreateUnit : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ec520
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
+    GameCore::UnitTypes m_UnitType;
 };
 
 // Linux XP2 RVA 0x2437730 0x25ed500
@@ -535,32 +525,35 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x24381c0
-struct AdjustPopulationAfterConquest {
-    Simulation::GrowthEffects::Id percent = 0;
-    bool Initialize(Simulation::GrowthEffects::Id percent_q8 = 0);
-    bool Apply(Simulation::CityTransfer::CityRules& rules) const;
-    bool Remove(Simulation::CityTransfer::CityRules& rules) const;
+// Linux XP2 RVA 0x24381c0 0x2609200
+struct AdjustPopulationAfterConquest : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2609200
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Percent;
 };
 
-// Linux XP2 RVA 0x2438240
-struct AdjustReligionAmenitiesForMinimumFollowers {
-    Simulation::GrowthEffects::Id amenities = 0, followers = 0;
-    bool Initialize(Simulation::GrowthEffects::Id amenities_q8 = 0, Simulation::GrowthEffects::Id followers_q8 = 0);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2438240 0x260a780
+struct AdjustReligionAmenitiesForMinimumFollowers : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260a780
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amenities;
+    int m_Followers;
 };
 
 } // namespace GameEffects::Effects

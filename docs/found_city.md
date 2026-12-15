@@ -99,7 +99,7 @@ priority and candidate selection. See the [function records](functions/game_name
 
 ## Territory and capture effects
 
-The [effects](../include/GameEffects/Effects/CityFounding.hpp) take resolved arguments.
+The [effects](../include/GameEffects/Effects/CityFounding.hpp) read EffectParameters through ArgumentProcessor.
 AdjustDisableSettling writes Disabled, default false, to the player's
 unit manager. Removal writes its inverse. FoundCity checks that same flag.
 AdjustBorderExpansion takes the whole part of signed Q8 Amount by arithmetic
@@ -110,8 +110,8 @@ after multiple applications.
 Two permanent effects return false after acting and have no removal.
 GrantPlot uses the unit's map position and the [nearest city](harvest.md)
 lookup with owning-city preference. It calls AnnexPlot directly, including
-for an already claimed plot. Supply matching builder, plot and founding
-state and worker inputs. AdjustCityReligionOnCapture sets the unit's
+for an already claimed plot. The unit roster supplies the live map, which binds
+the builder, founding state and worker inputs. AdjustCityReligionOnCapture sets the unit's
 dominance flag from Enable, default false. The [transfer](city_transfer.md)
 scan reads that flag even for a neighboring third player's unit.
 

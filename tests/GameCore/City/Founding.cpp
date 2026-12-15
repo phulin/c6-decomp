@@ -759,11 +759,11 @@ void test_border_effects() {
     auto change = Test::CreateAmount<GameEffects::Effects::AdjustBorderExpansion>(f, "25.49609375");
     check(Test::ApplyAmount(f, change, "m_kCulture") &&
           culture.GetBorderExpansionModifier() == 25, "whole percentage from Q8 Amount");
-    GameEffects::Effects::NoCultureBorderExpansion stop;
-    check(stop.Initialize() && stop.Apply(city) && stop.Apply(city), "disable cultural annexation");
+    auto stop = Test::CreateAmount<GameEffects::Effects::NoCultureBorderExpansion>(f, nullptr);
+    check(Test::ApplyAmount(f, stop, "m_kCulture") && stop->Apply(f.subject, 0), "disable cultural annexation");
     const auto calls = f.gameplay.calls;
     culture.DoBorderExpansion(border, f.grants.economic);
-    check(!culture.stored_q8 && stop.Remove(city) && !culture.GetNoCultureBorderExpansion(),
+    check(!culture.stored_q8 && Test::RemoveAmount(f, stop, "m_kCulture") && !culture.GetNoCultureBorderExpansion(),
           "gate skips culture and removal clears even after repeated applications");
     culture.DoBorderExpansion(border, f.grants.economic);
     check(culture.stored_q8 == 320 && Test::RemoveAmount(f, change, "m_kCulture") && !culture.GetBorderExpansionModifier(),

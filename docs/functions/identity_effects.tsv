@@ -9,35 +9,35 @@ rva	implementation	test	status	limits
 0x23a31c0	GameEffects::Effects::AdjustCityIdentityPerTurn::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers, tests/GameEffects/Effects/Growth.cpp registeredCityEffects	implemented	EditCulturalIdentity and assign the archived signed Q8 sum. Event subscribers supplied by the city placement.
 0x23a3200	GameEffects::Effects::AdjustCityIdentityPerTurn::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers, tests/GameEffects/Effects/Growth.cpp registeredCityEffects	implemented	EditCulturalIdentity and assign the archived signed Q8 sum. Event subscribers supplied by the city placement.
 0x23a3240	GameEffects::Effects::AdjustCityIdentityPerTurn::SupportsRemove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers, tests/GameEffects/Effects/Growth.cpp registeredCityEffects	implemented	-
-0x23a3270	GameEffects::Effects::AdjustCityIdentityPressure::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a3270	GameEffects::Effects::AdjustCityIdentityPressure::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Floor signed Q8 Amount.
 0x23a32f0	GameEffects::Effects::AdjustCityIdentityPressure::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
 0x23a3330	GameEffects::Effects::AdjustCityIdentityPressure::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
-0x23a3390	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a3390	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	Floor signed Q8 Amount.
 0x23a3410	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
 0x23a3450	GameEffects::Effects::AdjustCityIdentityPressureFromAges::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCityModifiers	implemented	-
 0x23a5bc0	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a5c40	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeExtraCapitalPressureRadius receives Amount.
 0x23a5c60	GameEffects::Effects::AdjustPlayerCulturalIdentityPressureRadiusFromCapital::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeExtraCapitalPressureRadius receives the 32-bit negation of Amount.
-0x23a77c0	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a77c0	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	Keep signed Q8 Amount.
 0x23a7850	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
 0x23a7890	GameEffects::Effects::AdjustPlayerIdentityPerTurnForDomesticTradeRouteOrigin::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	-
 0x23a79d0	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a7a50	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeMartialLawModifier receives Amount.
 0x23a7a70	GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestOrigin	implemented	EditCulturalIdentity()->ChangeMartialLawModifier receives the 32-bit negation of Amount.
-0x23a7b80	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a7b80	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Floor Amount and AdditionalGoldenAge separately. AffectLocal defaults true.
 0x23a7c80	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
 0x23a7cd0	GameEffects::Effects::AdjustPlayerPostCombatLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
-0x23a7dd0	GameEffects::Effects::AdjustPlayerPostPillageLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23a7dd0	GameEffects::Effects::AdjustPlayerPostPillageLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	Floor Amount. AffectLocal defaults true.
 0x23a7e80	GameEffects::Effects::AdjustPlayerPostPillageLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
 0x23a7ec0	GameEffects::Effects::AdjustPlayerPostPillageLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestRewards	implemented	-
-0x23ae100	GameEffects::Effects::GrantCityLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Resolved effect arguments with signed Q8 numeric values
-0x23ae190	GameEffects::Effects::GrantCityLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	One-shot grant. Returns false
+0x23ae100	GameEffects::Effects::GrantCityLoyalty::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Keep signed Q8 Amount.
+0x23ae190	GameEffects::Effects::GrantCityLoyalty::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	Uses the current placement identity context. Returns false after changing loyalty.
 0x23ae1d0	GameEffects::Effects::GrantCityLoyalty::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	One-shot grant. Returns false
 0x23ae1e0	GameEffects::Effects::GrantCityLoyalty::SupportsRemove	tests/GameEffects/Effects/CulturalIdentity.cpp TestLoyalty	implemented	One-shot grant. Returns false
-0x23d1710	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23d1710	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyGreatWorks::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Keep signed Q8 Amount. DomesticCities and ForeignCities default false.
 0x23d17f0	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyGreatWorks::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
 0x23d1870	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyGreatWorks::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
-0x23d1910	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Resolved effect arguments with signed Q8 numeric values
+0x23d1910	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Keep signed Q8 Amount. DomesticCities and ForeignCities default false.
 0x23d19f0	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Apply	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
 0x23d1a70	GameEffects::Effects::AdjustIdentityPerTurnFromNearbyWonders::Remove	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	Returns false even when pressure changes
 0x23d1d00	GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier::Initialize	tests/GameEffects/Effects/CulturalIdentity.cpp TestCollections	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.

@@ -117,7 +117,10 @@ def verify_constructors(native, layouts, tables, got, imports):
     diplomacy = {row["implementation"].split("::")[-1]: row["rva"]
                  for row in read_tsv(ROOT / "docs/functions/diplomacy_products.tsv")}
     require(len(diplomacy) == 22, "diplomacy constructor coverage")
-    for name, address in (constructors | diplomacy).items():
+    growth = {row["implementation"].split("::")[-1]: row["rva"]
+              for row in read_tsv(ROOT / "docs/functions/growth_products.tsv")}
+    require(len(growth) == 21, "growth constructor coverage")
+    for name, address in (constructors | diplomacy | growth).items():
         owner = NS + name
         layout = layouts[name]
         base, = layout["bases"]
@@ -126,15 +129,18 @@ def verify_constructors(native, layouts, tables, got, imports):
         methods = {m["name"]: hex(m["rva"]) for m in layout["members"] if m.get("rva") and
                    (name not in UNIT_COPIES or m["name"] not in ("Apply", "Remove") or
                     "ModifierObjectReference" in m["decl"])}
+        if name == "GrantPlot":
+            methods["Initialize"] = "0x2327cd0"  # Inherited BaseEffect implementation.
         require(base["offset"] == 0 and methods[name] == address and table["0x0"] == methods["Initialize"], name)
         if name in UNIT_COPIES:
             require(parent == "GameEffects::IModifierEffect" and "0x68" not in table, name)
             slots = ("0x28", "0x30")
-        elif name == "AlliancePlayersShareSuzerain":
+        elif name in ("AlliancePlayersShareSuzerain", "AdjustPopulationFromPlot"):
             require(parent == NS + BASE and "0x68" not in table, name)
             slots = ("0x28", "0x30")
         else:
             dispatch = {NS + "AllianceEffect": ("0x23a9f50", "0x23a9fd0"),
+                        NS + "UnitEffect": ("0x2371be0", "0x2371c20"),
                         NS + "CityEffect": ("0x235eb40", "0x235eb80"),
                         NS + "PlayerEffect": ("0x2370dc0", "0x2370e00")}
             require((table["0x28"], table["0x30"]) == dispatch[parent], name)
@@ -146,27 +152,40 @@ def verify_constructors(native, layouts, tables, got, imports):
         tail = ["add rax,0x10", "mov QWORD PTR [rbx],rax"]
         for offset, kind in fields(layout):
             tail.extend(("xorps xmm0,xmm0", f"movups XMMWORD PTR [rbx+{offset:#x}],xmm0"))
-            if name in diplomacy:
+            if name == "AdjustPopulationFromPlot":
+                require(kind == "shared_ptr" and offset == 16, name)
+            elif name in diplomacy:
                 require(kind == "shared_ptr" and offset == 8, name)
             else:
                 require(kind == "basic_string", name)
                 tail.append(f"mov QWORD PTR [rbx+{offset + 16:#x}],0x0")
+        fixed = [m["offset"] for m in layout["members"] if m.get("type") in
+                 ("GameCore::FixedPoint", "GameEffects::ArgumentNumeric") and "offset" in m]
+        if fixed:
+            offset, = fixed
+            tail.extend((f"add rbx,{offset:#x}", *RESTORE, "jmp 1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>"))
+            imports[0x1e4f8f0] = "_ZN11FixedPointTILj8EEC2Ev"
+        else:
+            tail.extend(("pop rbx", "ret"))
         require(load and load[2] == owner and got[int(load[1], 16)] == "_ZTV" + entry[2:-4] + "E" and
                 code[2].endswith(f"<{parent}::{parent.split('::')[-1]}()@plt>") and
-                code == SAVE + code[2:4] + tuple(tail) + ("pop rbx", "ret"), name)
+                code == SAVE + code[2:4] + tuple(tail), name)
         imports[int(code[2].split()[1], 16)] = symbol(parent, "C2")
         factory = native.body(factories[name])
         # Value initialization covers the complete product following libc++'s shared control block.
+        # The four fixed-point products keep the control block in r15.
+        start, reg = (24, "r15") if fixed else (25, "r13")
         chunks, remainder = divmod(layout["size"], 16)
-        stores = [f"movups XMMWORD PTR [r13+{24 + 16 * i:#x}],xmm0" for i in reversed(range(chunks))]
+        stores = [f"movups XMMWORD PTR [{reg}+{24 + 16 * i:#x}],xmm0" for i in reversed(range(chunks))]
         if remainder:
             require(remainder == 8, name)
-            stores.append(f"mov QWORD PTR [r13+{24 + 16 * chunks:#x}],0x0")
+            stores.append(f"mov QWORD PTR [{reg}+{24 + 16 * chunks:#x}],0x0")
         if chunks:
             stores.insert(0, "xorps xmm0,xmm0")
-        call = factory[31 + len(stores)]
-        require(factory[25:27] == ("mov rbx,r13", "add rbx,0x18") and
-                factory[30:31 + len(stores)] == (*stores, "mov rdi,rbx") and
+        end = start + 6 + len(stores)
+        call = factory[end]
+        require(factory[start:start + 2] == (f"mov rbx,{reg}", "add rbx,0x18") and
+                factory[start + 5:end] == (*stores, "mov rdi,rbx") and
                 call.endswith(f"<{owner}::{name}()@plt>"), name)
         imports[int(call.split()[1], 16)] = entry
 
@@ -454,7 +473,7 @@ extern "C" void end_adapter_{base}(Adapter_{base}* p) {{ p->Adapter_{base}::~Ada
                       "AdjustUnitDomainProduction", "AdjustUnitTagEraProduction"):
             require(release == virtual and members == ["basic_string"], name)
             kinds.append(BASE)
-        elif name.startswith("AlliancePlayer") or name in ("AllianceGrantSharedVis", "AdjustUnitPillageDistrictModifier", "AddFavor"):
+        elif name.startswith("AlliancePlayer") or name in ("AllianceGrantSharedVis", "AdjustUnitPillageDistrictModifier", "AddFavor", "AdjustPopulationFromPlot"):
             require(release == virtual and members == ["shared_ptr"], name)
             kinds.append(BASE)
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierEffect",

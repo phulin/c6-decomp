@@ -1,3 +1,5 @@
+#include "GameCore/Map/Instance.hpp"
+#include "UnitAmountEffectFixture.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
@@ -375,8 +377,12 @@ void capture() {
 
 void grant_plot() {
     Fixture f;
-    GameEffects::Effects::GrantPlot effect;
     auto& unit = f.unit();
+    Wonders::World land{f.build};
+    GameCore::Map::Instance map{f.map, land};
+    f.game.map_instance = &map;
+    Test::UnitAmountFixture live{f.cities, unit};
+    auto effect = Test::CreateAmount<GameEffects::Effects::GrantPlot>(live, nullptr);
     f.cities.workers = [](GameCore::City::Instance& city) {
         WorkerInputs inputs{city.key};
         inputs.food_surplus_q8 = [] { return 0; };
@@ -386,21 +392,21 @@ void grant_plot() {
     auto& distant = f.add_city(131073, {26, 11});
     f.plot.city_id = distant.key.id;
     f.game.map = nullptr;
-    check(!effect.Apply(f.w, unit) && !tile.purchased, "missing map");
+    check(!effect->Apply(live.subject, 0) && !tile.purchased, "missing map");
     f.game.map = &f.map;
     unit.operations.location = init::invalid;
-    check(!effect.Apply(f.w, unit) && !tile.purchased, "unplaced unit");
+    check(!effect->Apply(live.subject, 0) && !tile.purchased, "unplaced unit");
     unit.operations.location = site;
-    check(!effect.Apply(f.w, unit) && tile.purchased == distant.key && tile.working == distant.key &&
+    check(!effect->Apply(live.subject, 0) && tile.purchased == distant.key && tile.working == distant.key &&
           distant.turn.culture.plots_acquired == 1, "prefer current owning city even at a distance");
-    check(!effect.SupportsRemove() && !effect.Remove(unit) && tile.purchased == distant.key,
+    check(!effect->SupportsRemove() && !effect->Remove(live.subject, 0) && tile.purchased == distant.key,
           "grant is permanent");
     f.plot.owner = -1;
-    check(!effect.Apply(f.w, unit) && tile.purchased == f.city().key &&
+    check(!effect->Apply(live.subject, 0) && tile.purchased == f.city().key &&
           f.city().turn.culture.plots_acquired == 1 && !distant.turn.culture.plots_acquired,
           "closest city receives the annexation when the owning city shortcut fails");
     unit.owner = 2;
-    check(!effect.Apply(f.w, unit) && tile.purchased == f.city().key && f.gameplay.calls == 601,
+    check(!effect->Apply(live.subject, 0) && tile.purchased == f.city().key && f.gameplay.calls == 601,
           "no city for unit owner leaves plot and RNG intact");
 }
 

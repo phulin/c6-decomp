@@ -1733,12 +1733,24 @@ void victory_loyalty() {
     auto& city = f.create();
     check(&f.transfers.pressure.player(0).GetPlayer() == &f.game.players[0] &&
           city.identity.trade_city == &city.GetTrade(), "transfer views bind player and city trade");
-    GameEffects::Effects::AdjustPlayerPostCombatLoyalty local, foreign;
-    local.Initialize(5 * 256, true, 2 * 256);
-    foreign.Initialize(-3 * 256, false);
+    CityTransfer::Player attacker{f.transfers, 0}, defender{f.transfers, 1};
+    CityTransfer::Roster first{attacker}, second{defender};
+    for (int id : {0, 1}) {
+        f.game.player_to_index[id] = f.game.player_to_id[id] = f.game.players[id].id = id;
+        f.game.processor.players[id].valid = true;
+    }
+    Modifiers::Events::Objects objects{f.cities, f.tiles, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(definition), {}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerPostCombatLoyalty> factory;
+    definition->arguments = {{"Amount", "5"}, {"AdditionalGoldenAge", "2"}};
+    auto local = factory.Create(params);
+    definition->arguments = {{"Amount", "-3"}, {"AffectLocal", "false"}};
+    auto foreign = factory.Create(params);
+    auto subject = objects.MakeObject(f.game.GetPlayer(0));
+    check(local && foreign && local->Apply(subject, 0) && foreign->Apply(subject, 1), "live victory modifiers");
     auto& bonuses = f.transfers.loyalty.at(0);
-    local.Apply(bonuses);
-    foreign.Apply(bonuses);
     check(bonuses.GetPostCombatLocalLoyalty() == 5 && bonuses.GetPostCombatForeignLoyalty() == -3 &&
           bonuses.GetAdditionalGoldenAgePostCombatLoyalty() == 2, "independent loyalty fields");
     Score::Eras scores;
@@ -1765,7 +1777,7 @@ void victory_loyalty() {
     f.a.unit.health.damage = 100;
     f.d.unit.health.damage = 0;
     f.d.move.owner = 1;
-    local.Apply(f.transfers.loyalty.at(1));
+    check(local->Apply(objects.MakeObject(f.game.GetPlayer(1)), 2), "defender receives the same local modifier");
     w.AwardPostCombatEffects(r);
     check(city.identity.loyalty_q8 == 53 * 256, "defender victory recovers local loyalty");
 }

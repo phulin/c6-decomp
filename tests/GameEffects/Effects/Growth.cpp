@@ -1,3 +1,9 @@
+#include "GrowthProductFixture.hpp"
+#include "GameCore/Definition/Happiness.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "YieldEffectFixture.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Definition/Building_XP2.hpp"
 #include "DistrictAmountEffectFixture.hpp"
@@ -79,16 +85,17 @@ void amenities() {
     counter<GameEffects::Effects::AdjustTraitAmenity>(f, a.traits, "trait amenity");
     counter<GameEffects::Effects::AdjustNaturalWonderAmenity>(f, a.natural_wonders, "natural wonder amenity");
     check(GameEffects::Effects::AdjustNaturalWonderAmenity{}.SupportsRemove(), "natural wonder removal");
-    GameEffects::Effects::AdjustReligionAmenitiesForMinimumFollowers religion;
+    auto religion = Test::CreateGrowthProduct<GameEffects::Effects::AdjustReligionAmenitiesForMinimumFollowers>(
+        f, {{"Amenities", "2.00390625"}, {"Followers", "3.125"}});
     const std::array followers{3, 2, 8};
     a.followers = followers;
-    check(religion.Initialize(513, 800) && religion.Apply(city) && a.per_qualifying_religion == 2 &&
+    check(Test::ApplyAmount(f, religion, "m_kGrowth") && a.per_qualifying_religion == 2 &&
           a.minimum_followers == 3 && GameCore::City::Growth::GetAmenitiesFromReligion(a) == 4,
           "two qualifying religions, including exact minimum");
     auto show = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityEntertainment>(f, "1.99609375");
     check(!show->SupportsRemove() && !show->Apply(f.subject, 0) &&
           GameCore::City::Growth::GetAmenities(city.growth, Economic{100}) == 5, "false result after entertainment change");
-    check(!show->Remove(f.subject, 0) && !a.entertainment_adjustment && religion.Remove(city) &&
+    check(!show->Remove(f.subject, 0) && !a.entertainment_adjustment && Test::RemoveAmount(f, religion, "m_kGrowth") &&
           !a.minimum_followers && !a.per_qualifying_religion, "both removal mutations");
 }
 
@@ -164,9 +171,16 @@ void districts() {
 }
 
 void lake() {
-    Test::ConstructionFixture f;
-    GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake effect;
-    check(!effect.Initialize() && effect.Initialize(0) && !effect.Apply(f.city, f.world), "no building site");
+    Test::CityProductionFixture f;
+    GameCore::Map::Instance map{f.map, f.world};
+    f.game.map_instance = &map;
+    using Bonus = GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake;
+    GameEffects::Factories::EffectFactory<Bonus> factory;
+    check(!factory.Create(f.params), "missing building rejects the product");
+    Test::AddGrowthDefinition(GameCore::Definitions::GetBuildingDefinitions(), 0,
+                              &GameCore::Definition::Building::SetBuildingType, "BUILDING_TEST");
+    auto effect = Test::CreateAmount<Bonus>(f, "BUILDING_TEST", "BuildingType");
+    check(!effect->Apply(f.subject, 0), "no building site");
     f.city.buildings.SetBuildingLocation(0, f.p->index, nullptr);
     f.cities.landmass_sizes = {{7, 9}, {8, 10}};
     auto water = [&](const GameCore::Map::IInstance::Plot* plot, int mass) {
@@ -177,12 +191,12 @@ void lake() {
     water(f.neighbor(0), 7);
     water(f.neighbor(5), 7);
     water(f.neighbor(4), 8);
-    check(effect.Apply(f.city, f.world) && f.city.growth.amenities.entertainment_adjustment == 3,
+    check(Test::ApplyAmount(f, effect, "m_kGrowth") && f.city.growth.amenities.entertainment_adjustment == 3,
           "counts lake site and two adjacent lake tiles, skips sea");
-    check(!effect.SupportsRemove() && !effect.Remove(f.city) &&
+    check(!effect->SupportsRemove() && !effect->Remove(f.subject, 0) &&
           f.city.growth.amenities.entertainment_adjustment == 3, "lake bonus persists");
     f.city.buildings.SetBuildingLocation(0, 0, nullptr);
-    check(effect.Apply(f.city, f.world) && f.city.growth.amenities.entertainment_adjustment == 3,
+    check(Test::ApplyAmount(f, effect, "m_kGrowth") && f.city.growth.amenities.entertainment_adjustment == 3,
           "polar map edge with no lakes still succeeds");
 }
 
@@ -203,21 +217,25 @@ void growth() {
 }
 
 void happiness() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     f.cities.BindPlotYields(f.yields);
     f.cities.Initialize(f.city, {});
     auto& rates = f.city.yields.value();
-    GameEffects::Effects::AdjustCityHappinessYield effect;
-    check(effect.Initialize() && effect.happiness == Happiness::None && effect.yield == -1 &&
-          !effect.amount, "missing definition defaults");
-    check(effect.Initialize(Happiness::Happy, 2, 513) && effect.Apply(f.city) &&
+    Test::YieldEffectFixture::SetYields({"FOOD", "PRODUCTION", "GOLD"});
+    Test::AddGrowthDefinition(GameCore::Definitions::GetHappinessDefinitions(), int(Happiness::Happy),
+                              &GameCore::Definition::Happiness::SetHappinessType, "HAPPY");
+    auto effect = Test::CreateGrowthProduct<GameEffects::Effects::AdjustCityHappinessYield>(f, {});
+    check(effect->Apply(f.subject, 0) && rates.happiness_modifiers.empty(), "missing definitions and amount");
+    f.definition->arguments = {{"HappinessType", "HAPPY"}, {"YieldType", "GOLD"}, {"Amount", "2.00390625"}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) &&
           rates.GetHappinessNonFoodYieldModifier(Happiness::Happy, 2) == 12 * 256 &&
           rates.GetCityHappinessYieldModifier(Happiness::Happy, 3) == 0 &&
           rates.happiness_modifiers.front().person_class == -1, "filtered yield and happiness row");
-    check(effect.Remove(f.city) && rates.happiness_modifiers.size() == 1,
+    check(effect->Remove(f.subject, 0) && rates.happiness_modifiers.size() == 1,
           "positive Remove passes unchanged amount to the negative-only helper");
-    check(effect.Initialize(Happiness::Happy, 2, -1) && effect.Apply(f.city) &&
-          rates.happiness_modifiers.size() == 1 && effect.Remove(f.city) && rates.happiness_modifiers.empty(),
+    f.definition->arguments = {{"HappinessType", "HAPPY"}, {"YieldType", "GOLD"}, {"Amount", "-0.00390625"}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) &&
+          rates.happiness_modifiers.size() == 1 && effect->Remove(f.subject, 0) && rates.happiness_modifiers.empty(),
           "negative removal reaches the shared city helper");
 }
 
@@ -233,10 +251,6 @@ void population() {
               "citizen update before signal");
         deltas.push_back(delta);
     };
-    auto bind = [&](GameCore::City::Instance& record) {
-        check(&record == &city, "callback resolved owning city");
-        return &effects;
-    };
     PlayerUnitProduction costs;
     UnitTraining units{{}, costs, &city.city};
     units.population_effects = &effects;
@@ -250,34 +264,43 @@ void population() {
           "player validity and occupied city slot independent of serial");
     check(EditCity(f.builder, city.GetComponentID()) == &city && !EditCity(f.builder, {}) &&
           !EditCity(f.builder, {GameCore::PlayerTypes(0), UINT32_MAX, GameCore::Player::ComponentID::CITY}), "component validity");
-    GameEffects::Effects::AdjustPopulationFromPlot plot;
+    GameCore::Map::Instance map{f.map, f.world};
+    const auto subject = [&](int index) {
+        GameEffects::ImprovementReference reference;
+        reference.plot = index;
+        return std::make_shared<GameEffects::Objects::Improvement>(f.objects, reference);
+    };
+    auto target = subject(f.p->index);
     auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(7);
     const std::weak_ptr<GameEffects::Objects::ModifierObject> retained = owner;
-    check(plot.Initialize(-257, owner) && plot.amount == -2, "resolved plot delta");
+    f.params.Owner = owner;
+    auto plot = Test::CreateAmount<GameEffects::Effects::AdjustPopulationFromPlot>(f, "-1.00390625");
+    f.params.Owner = f.owner;
     owner.reset();
-    check(!retained.expired() && !plot.Apply(f.builder, std::nullopt, bind) &&
-          plot.Apply(f.builder, PlotCoord::Default(), bind) && plot.Apply(f.builder, PlotCoord{3, -2}, bind) &&
-          plot.Apply(f.builder, f.neighbor(0)->location, bind) && deltas.size() == 2,
-          "only missing interface fails, missing location and owner are no-ops");
-    check(plot.Apply(f.builder, f.p->location, bind) && city.city.population == 1 &&
-          plot.Apply(f.builder, f.p->location, bind) && city.city.population == 1 &&
+    check(!retained.expired() && !plot->Apply({}, 0) && plot->Apply(subject(-1), 0) &&
+          plot->Apply(target, 0) && deltas.size() == 2, "missing interface fails, absent plot succeeds");
+    f.game.map_instance = &map;
+    check(plot->Apply(subject(f.neighbor(0)->index), 0) && deltas.size() == 2,
+          "unowned plot succeeds without changing population");
+    check(plot->Apply(target, 0) && city.city.population == 1 &&
+          plot->Apply(target, 0) && city.city.population == 1 &&
           deltas == std::vector{1, -1, -2}, "population cannot fall through zero");
-    check(!plot.Remove() && !plot.SupportsRemove() && plot.Initialize() && retained.expired(),
+    check(!plot->Remove(target, 0) && !plot->SupportsRemove() && plot->Initialize(f.params) && retained.expired(),
           "no undo and replacement drops retained modifier reference");
 
     auto& player = f.cities.players.at(0);
     auto start = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent>(f, "3.00390625");
     check(start->Apply(f.recipient, 0) && player.GetExtraStartingPopulationOffHomeContinent() == 3 &&
           start->Remove(f.recipient, 0) && !player.GetExtraStartingPopulationOffHomeContinent(), "new city adjustment");
-    CityTransfer::CityRules rules;
-    GameEffects::Effects::AdjustPopulationAfterConquest capture;
-    check(capture.Initialize(60 * 256 + 1) && capture.Apply(rules) &&
-          rules.CityPopulationAfterConquest(8, {}) == 4 && capture.Remove(rules) &&
+    auto& rules = f.transfers.city_rules.at(0);
+    auto capture = Test::CreateAmount<GameEffects::Effects::AdjustPopulationAfterConquest>(f, "60.00390625", "Percent");
+    check(capture->Apply(f.recipient, 0) && !f.transfers.city_rules.at(1).population_after_conquest &&
+          rules.CityPopulationAfterConquest(8, {}) == 4 && capture->Remove(f.recipient, 0) &&
           rules.population_after_conquest == 60, "conquest removal calls setter with ignored zero");
 }
 
 void training() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     auto& record = f.city;
     auto& queue = record.queue;
     record.city.population = 3;
@@ -296,19 +319,22 @@ void training() {
         BuildProgressStatus status;
         check(queue.CheckIfUnitFinished({1}, status) && status.finished, "unit completion");
     };
-    GameEffects::Effects::AdjustCitySettlerConsumePop settler;
-    GameEffects::Effects::AdjustCityPopulationCreateUnit grant;
-    check(grant.Initialize() && grant.unit == -1 && !grant.amount &&
-          grant.Initialize(513, 1) && grant.Apply(record) && units.GetPopulationUnitCreated(1) == 2 &&
+    Test::AddGrowthDefinition(GameCore::Definitions::GetUnitDefinitions(), 1,
+                              &GameCore::Definition::Unit::SetUnitType, "SETTLER");
+    auto settler = Test::CreateAmount<GameEffects::Effects::AdjustCitySettlerConsumePop>(f, nullptr);
+    auto grant = Test::CreateGrowthProduct<GameEffects::Effects::AdjustCityPopulationCreateUnit>(
+        f, {{"UnitType", "SETTLER"}, {"Amount", "2.00390625"}});
+    check(grant->Apply(f.subject, 0) && units.GetPopulationUnitCreated(1) == 2 &&
           units.GetPopulationUnitCreated(0) == 0, "per-unit adjustment and default definition");
-    check(settler.Initialize() && settler.Apply(record) && !record.GetSettlerConsumePop() &&
+    check(settler->Apply(f.subject, 0) && !record.GetSettlerConsumePop() &&
           !units.SettlerConsumesPopulation(), "bound training sees disabled settler cost");
     finish();
-    check(record.city.population == 5 && grant.Remove(record) && !units.GetPopulationUnitCreated(1) &&
-          settler.Remove(record) && units.SettlerConsumesPopulation(), "grant without cost, then undo");
+    check(record.city.population == 5 && grant->Remove(f.subject, 0) && !units.GetPopulationUnitCreated(1) &&
+          settler->Remove(f.subject, 0) && units.SettlerConsumesPopulation(), "grant without cost, then undo");
     finish();
     check(record.city.population == 4, "population cost restored on next completion");
-    check(settler.Initialize(true) && settler.Apply(record) && settler.Remove(record) &&
+    f.definition->arguments = {{"Enabled", "true"}};
+    check(settler->Initialize(f.params) && settler->Apply(f.subject, 0) && settler->Remove(f.subject, 0) &&
           !record.GetSettlerConsumePop(), "removal stores inverse");
 
     GameCore::Player::Treasury treasury{0};
@@ -318,9 +344,9 @@ void training() {
     player.entries[1].cost = 41;
     units.create_unit = [](Id, Id) { return 12u; };
     const PurchaseRequest request{GameCore::City::BuildQueueNode{{ProductionKind::unit, 1}}, PurchaseYield::gold};
-    check(grant.Apply(record) && purchase.Start(request) && record.city.population == 6,
+    check(grant->Apply(f.subject, 0) && purchase.Start(request) && record.city.population == 6,
           "purchase sees the live per-unit change and waived settler cost");
-    check(grant.Remove(record) && settler.Apply(record) && purchase.Start(request) &&
+    check(grant->Remove(f.subject, 0) && settler->Apply(f.subject, 0) && purchase.Start(request) &&
           record.city.population == 5 && !f.gameplay.calls, "purchase after changing both effects");
 }
 
@@ -423,9 +449,11 @@ void registeredCityEffects() {
                                AdjustCityFreePower::GetTypeName());
     const auto requiredPower = row("MODIFIER_SINGLE_CITY_ADJUST_REQUIRED_POWER", "COLLECTION_OWNER",
                                    AdjustCityRequiredPower::GetTypeName());
+    const auto pressure = row("TEST_CITY_PRESSURE", "COLLECTION_PLAYER_CITIES",
+                              AdjustCityIdentityPressure::GetTypeName());
     Modifiers::RegisterEffects(registry, live.effects);
     Modifiers::RegisterEffects(registry, live.effects);
-    check(registry.effects.size() == 6, "one registered factory per product");
+    check(registry.effects.size() == 7, "one registered factory per product");
     auto& system = live.effects.GetModifierSystem();
     system.Initialize(registry);
     auto attach = [&](const Modifiers::Object& owner, const char* name, std::uint32_t type, Modifiers::ModifierArguments args) {
@@ -442,6 +470,10 @@ void registeredCityEffects() {
     const auto& identity = f.city.GetCulturalIdentity();
     check(identity.GetIdentityPerTurnFromModifiers() == 256 && identity.GetExtraIdentityPerTurnPerCitizen() == 128,
           "monument and golden age use independent counters");
+    auto modifier = attach(player, "PRESSURE", pressure, {{"Amount", "-0.125"}});
+    check(identity.GetIdentityPressureFromModifiers(1) == -256, "registered pressure floors before scaling");
+    modifier->Deactivate();
+    check(!identity.GetIdentityPressureFromModifiers(1), "deactivation reverses pressure");
     golden->Deactivate();
     auto dark = attach(player, "DARK_AGE_CITY_IDENTITY", age, {{"Amount", "-0.5"}});
     check(identity.GetExtraIdentityPerTurnPerCitizen() == -128, "dark age retains fractional penalty");
@@ -493,17 +525,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
-
-// XP2 test 0x24742a0 AdjustCityHappinessYield::AdjustCityHappinessYield
-
-// XP2 test 0x25ec520 AdjustCityPopulationCreateUnit::AdjustCityPopulationCreateUnit
-
-// XP2 test 0x257e310 AdjustCitySettlerConsumePop::AdjustCitySettlerConsumePop
-
-// XP2 test 0x2609200 AdjustPopulationAfterConquest::AdjustPopulationAfterConquest
-
-// XP2 test 0x24a8420 AdjustPopulationFromPlot::AdjustPopulationFromPlot
-
-// XP2 test 0x260a780 AdjustReligionAmenitiesForMinimumFollowers::AdjustReligionAmenitiesForMinimumFollowers

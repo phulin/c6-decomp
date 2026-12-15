@@ -3,13 +3,11 @@
 #include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "XP2/Types.hpp"
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/UnitEffect.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <string>
-
-namespace Simulation::Harvest { struct World; }
 
 namespace GameEffects::Effects {
 
@@ -28,17 +26,16 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438be0
-struct NoCultureBorderExpansion {
-    bool Initialize();
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2438be0 0x2620160
+struct NoCultureBorderExpansion : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2620160
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 };
 
 // Linux XP2 RVA 0x2435dc0 0x2581930
@@ -57,32 +54,32 @@ private:
     bool m_bDisable;
 };
 
-// Linux XP2 RVA 0x2431480
-struct AdjustCityReligionOnCapture {
-    bool enable = false;
-    bool Initialize(bool value = false);
-    bool Apply(GameCore::Unit::Instance&) const;
-    bool Remove(GameCore::Unit::Instance&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2431480 0x2478490
+struct AdjustCityReligionOnCapture : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2478490
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_bReligionCapture;
 };
 
-// Linux XP2 RVA 0x2434750
-struct GrantPlot {
-    bool Apply(Simulation::Harvest::World&, const GameCore::Unit::Instance&) const;
-    bool Remove(const GameCore::Unit::Instance&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434750 0x24ec210
+struct GrantPlot : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ec210
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 };
 
 } // namespace GameEffects::Effects

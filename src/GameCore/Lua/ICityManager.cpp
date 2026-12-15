@@ -1,4 +1,5 @@
 #include "GameCore/Lua/ICityManager.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Lua/ICity.hpp"
 #include "GameCore/Lua/IDistrict.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"

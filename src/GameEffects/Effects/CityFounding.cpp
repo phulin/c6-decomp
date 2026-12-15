@@ -1,3 +1,5 @@
+#include "GameCore/Map/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -146,17 +148,20 @@ Simulation::Modifiers::Effect AdjustPlotYield::Bind() const {
 }
 
 // Linux XP2 RVA 0x23dd480
-bool NoCultureBorderExpansion::Initialize() { return true; }
+bool NoCultureBorderExpansion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    return true;
+}
 
 // Linux XP2 RVA 0x23dd4a0
-bool NoCultureBorderExpansion::Apply(GameCore::City::Instance& city) const {
-    city.EditCulture().SetNoCultureBorderExpansion(true);
+bool NoCultureBorderExpansion::Apply(CityReference city) {
+    city->EditCulture().SetNoCultureBorderExpansion(true);
     return true;
 }
 
 // Linux XP2 RVA 0x23dd4c0
-bool NoCultureBorderExpansion::Remove(GameCore::City::Instance& city) const {
-    city.EditCulture().SetNoCultureBorderExpansion(false);
+bool NoCultureBorderExpansion::Remove(CityReference city) {
+    city->EditCulture().SetNoCultureBorderExpansion(false);
     return true;
 }
 
@@ -183,39 +188,43 @@ bool AdjustDisableSettling::Remove(PlayerReference player) {
 bool AdjustDisableSettling::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x2347a80
-bool AdjustCityReligionOnCapture::Initialize(bool value) {
-    enable = value;
+bool AdjustCityReligionOnCapture::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bReligionCapture = args.GetBooleanValue("Enable", false);
     return true;
 }
 
 // Linux XP2 RVA 0x2347af0
-bool AdjustCityReligionOnCapture::Apply(GameCore::Unit::Instance& unit) const {
-    unit.SetDominantOnConquer(enable);
+bool AdjustCityReligionOnCapture::Apply(UnitReference unit) {
+    unit->SetDominantOnConquer(m_bReligionCapture != 0);
     return false;
 }
 
 // Linux XP2 RVA 0x2347b10
-bool AdjustCityReligionOnCapture::Remove(GameCore::Unit::Instance&) const { return false; }
+bool AdjustCityReligionOnCapture::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x2347b20
 bool AdjustCityReligionOnCapture::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x236c560
-bool GrantPlot::Apply(Simulation::Harvest::World& world, const GameCore::Unit::Instance& unit) const {
-    auto& cities = world.build.game;
-    const Simulation::FoundCity::Id owner = unit.GetOwner();
-    const auto* map = cities.grants.game.map;
-    if (!map) return false;
-    const auto* plot = unit.GetPlot(*map);
+bool GrantPlot::Apply(UnitReference unit) {
+    const auto owner = unit->GetOwner();
+    if (!unit->roster) return false;
+    auto& game = unit->roster->game;
+    if (!game.map || !game.map_instance) return false;
+    const auto* plot = unit->GetPlot(*game.map);
     if (plot) {
-        if (auto* city = world.FindClosest(owner, *plot, true, owner))
-            cities.AnnexPlot(*city, plot->location);
+        auto& world = game.map_instance->GetTerrainBuilder().world;
+        if (auto* city = world.FindClosest(owner, *plot, true, owner)) {
+            (void)city->EditCulture();
+            world.build.game.AnnexPlot(*city, plot->location);
+        }
     }
     return false;
 }
 
 // Linux XP2 RVA 0x236c600
-bool GrantPlot::Remove(const GameCore::Unit::Instance&) const { return false; }
+bool GrantPlot::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236c610
 bool GrantPlot::SupportsRemove() const { return false; }
@@ -251,21 +260,6 @@ const char* AdjustCityReligionOnCapture::GetTypeName() { return "EFFECT_ADJUST_C
 // Linux XP2 RVA 0x2347a70
 void AdjustCityReligionOnCapture::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2478490
-void AdjustCityReligionOnCapture::Construct() {
-    /* XP2 assembly
-    0x2478490: push   rbx
-    0x2478491: mov    rbx,rdi
-    0x2478494: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2478499: mov    rax,QWORD PTR [rip+0x169ff20]        # 3b183c0 <vtable for GameEffects::Effects::AdjustCityReligionOnCapture+0xdcdc8>
-    0x24784a0: add    rax,0x10
-    0x24784a4: mov    QWORD PTR [rbx],rax
-    0x24784a7: pop    rbx
-    0x24784a8: ret
-    */
-    ::xp2::unimplemented(0x2478490);
-}
-
 // Linux XP2 RVA 0x23a4930
 const char* AdjustDisableSettling::GetTypeName() { return "EFFECT_ADJUST_DISABLE_SETTLING"; }
 
@@ -296,41 +290,11 @@ const char* GrantPlot::GetTypeName() { return "EFFECT_GRANT_PLOT"; }
 // Linux XP2 RVA 0x236c550
 void GrantPlot::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ec210
-void GrantPlot::Construct() {
-    /* XP2 assembly
-    0x24ec210: push   rbx
-    0x24ec211: mov    rbx,rdi
-    0x24ec214: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24ec219: mov    rax,QWORD PTR [rip+0x1629fe0]        # 3b16200 <vtable for GameEffects::Effects::GrantPlot+0xcd3f8>
-    0x24ec220: add    rax,0x10
-    0x24ec224: mov    QWORD PTR [rbx],rax
-    0x24ec227: pop    rbx
-    0x24ec228: ret
-    */
-    ::xp2::unimplemented(0x24ec210);
-}
-
 // Linux XP2 RVA 0x23dd460
 const char* NoCultureBorderExpansion::GetTypeName() { return "EFFECT_ADJUST_CITY_NO_CULTURE_BORDER_EXPANSION"; }
 
 // Linux XP2 RVA 0x23dd470
 void NoCultureBorderExpansion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2620160
-void NoCultureBorderExpansion::Construct() {
-    /* XP2 assembly
-    0x2620160: push   rbx
-    0x2620161: mov    rbx,rdi
-    0x2620164: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2620169: mov    rax,QWORD PTR [rip+0x14e8438]        # 3b085a8 <vtable for GameEffects::Effects::NoCultureBorderExpansion+0xa9700>
-    0x2620170: add    rax,0x10
-    0x2620174: mov    QWORD PTR [rbx],rax
-    0x2620177: pop    rbx
-    0x2620178: ret
-    */
-    ::xp2::unimplemented(0x2620160);
-}
 
 } // namespace GameEffects::Effects
 

@@ -15,15 +15,15 @@ rva	implementation	test	status	limits
 0x2344de0	GameEffects::Effects::AdjustBorderExpansion::Initialize	tests/GameCore/City/Founding.cpp test_border_effects	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x2344e60	GameEffects::Effects::AdjustBorderExpansion::Apply	tests/GameCore/City/Founding.cpp test_border_effects	implemented	EditCulture marks the archive and adjusts the whole culture expansion rate.
 0x2344e80	GameEffects::Effects::AdjustBorderExpansion::Remove	tests/GameCore/City/Founding.cpp test_border_effects	implemented	EditCulture marks the archive and adjusts the whole culture expansion rate.
-0x2347a80	GameEffects::Effects::AdjustCityReligionOnCapture::Initialize	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2347af0	GameEffects::Effects::AdjustCityReligionOnCapture::Apply	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2347b10	GameEffects::Effects::AdjustCityReligionOnCapture::Remove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
-0x2347b20	GameEffects::Effects::AdjustCityReligionOnCapture::SupportsRemove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Resolved Enable defaults false. Live unit flag. No removal
+0x2347a80	GameEffects::Effects::AdjustCityReligionOnCapture::Initialize	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Enable defaults false and is stored as an int.
+0x2347af0	GameEffects::Effects::AdjustCityReligionOnCapture::Apply	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Live unit dominance flag. No removal.
+0x2347b10	GameEffects::Effects::AdjustCityReligionOnCapture::Remove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Live unit dominance flag. No removal.
+0x2347b20	GameEffects::Effects::AdjustCityReligionOnCapture::SupportsRemove	tests/GameCore/City/Transfer.cpp capture_religion	implemented	Live unit dominance flag. No removal.
 0x2352f80	GameEffects::Effects::AdjustPlotYield::Initialize	tests/GameEffects/Requirements/Plot.cpp stock_plot_yields	implemented	Processes Amount before YieldType. Appends resolved entries on repeated initialization.
 0x2353110	GameEffects::Effects::AdjustPlotYield::Apply	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections, tests/GameEffects/PlotEvents.cpp plot_yield_events	implemented	Queries IPlotYieldsInterface and edits the subject once. One amount broadcasts across yields. Uses wrapping 32-bit negation for removal.
 0x23531c0	GameEffects::PlotYieldData::ChangePlotYield	tests/GameCore/City/Founding.cpp test_yield_objects	implemented	-
 0x2353270	GameEffects::Effects::AdjustPlotYield::Remove	tests/GameCore/City/Founding.cpp test_yield_objects, test_yield_collections, tests/GameEffects/PlotEvents.cpp plot_yield_events	implemented	Queries IPlotYieldsInterface and edits the subject once. One amount broadcasts across yields. Uses wrapping 32-bit negation for removal.
-0x236c560	GameEffects::Effects::GrantPlot::Apply	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
+0x236c560	GameEffects::Effects::GrantPlot::Apply	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Requires the unit roster and live map for nearest-city lookup and annexation. Returns false even after acquisition.
 0x236c600	GameEffects::Effects::GrantPlot::Remove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
 0x236c610	GameEffects::Effects::GrantPlot::SupportsRemove	tests/GameCore/Unit/Operations/HarvestResource.cpp grant_plot	implemented	Live nearest-city lookup and founding territory. No removal
 0x23a4950	GameEffects::Effects::AdjustDisableSettling::Initialize	tests/GameCore/City/Founding.cpp test_preview	implemented	ArgumentProcessor reads Disabled, default false. See tools/amount_effects.py.

@@ -1,3 +1,6 @@
+#include "GameEffects/Effects/Growth.hpp"
+#include "AmountEffectFixture.hpp"
+#include "YieldEffectFixture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -912,6 +915,7 @@ void versions() {
         else if (v >= 5) bytes += '\1';
         if (v >= 7 && v <= 9) bytes += '\1';
         if (v >= 8) bytes += words({Hash(-7)});
+        const auto conquestOffset = bytes.size();
         if (v >= 13) bytes += words({12});
         if (v >= 11) {
             bytes += words({2, buildings[1], buildings[1], 1, districts[1]});
@@ -936,6 +940,18 @@ void versions() {
               "override migration and construction table");
         if (v == 15) {
             check(f.save() == bytes, "current player city layout");
+            CityTransfer::Player owner{f.transfer, 0};
+            CityTransfer::Roster roster{owner};
+            f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+            f.turns.players[0].valid = true;
+            Modifiers::Events::Objects objects{f.cities, f.plots, {}};
+            Test::YieldEffectFixture args{};
+            auto subject = objects.MakeObject(&f.player);
+            auto effect = Test::CreateAmount<GameEffects::Effects::AdjustPopulationAfterConquest>(args, "35.75", "Percent");
+            check(effect->Apply(subject, 0) && effect->Remove(subject, 0), "conquest override dispatch");
+            auto revised = bytes;
+            revised.replace(conquestOffset, 4, words({35}));
+            check(f.save() == revised, "only the conquest field changes in the live city manager stream");
             f.overrides.RemoveBuildingReplacementOverride(0, 1);
             check(f.production.GetBuildBuilding(0) == 1, "duplicate override remains active");
             f.overrides.RemoveBuildingReplacementOverride(0, 1);

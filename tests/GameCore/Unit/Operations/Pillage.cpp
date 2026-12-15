@@ -1,3 +1,5 @@
+#include "GrowthProductFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -865,11 +867,12 @@ void post_effects() {
     w.ExecutePostPillageEffects(&unit, raid);
     check(f.city().identity.loyalty_q8 == 96 * 256 && unit.health.damage == 0 &&
           f.heals == std::vector<std::pair<Id, Id>>{{20, 15}}, "post-pillage loyalty and clamped heal signal");
-    GameCore::Player::CulturalIdentity raider{{}, 0};
-    GameEffects::Effects::AdjustPlayerPostPillageLoyalty effect_loyalty;
-    effect_loyalty.Initialize(-5 * 256, false);
-    effect_loyalty.Apply(raider);
-    identity.alive = {&raider, 1};
+    Test::GrantAmountFixture live{f};
+    live.transfers.loyalty = {{{}, 0}};
+    identity.alive = live.transfers.loyalty;
+    auto loyalty = Test::CreateGrowthProduct<GameEffects::Effects::AdjustPlayerPostPillageLoyalty>(
+        live, {{"Amount", "-5"}, {"AffectLocal", "false"}});
+    check(loyalty->Apply(live.recipient, 0), "apply foreign loyalty to the raider");
     auto m = f.manager();
     unit.health.damage = 85;
     w.on_pillage = [&](GameCore::Unit::Instance& actor_unit, Id improvement, Id building, Id district, Id index) {

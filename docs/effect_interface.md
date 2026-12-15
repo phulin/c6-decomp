@@ -455,3 +455,24 @@ tables. The city levy requires dismissal and ownership services, and the
 terrain, feature and natural wonder awards require a plot and player yield
 services. The linked checks use synthetic subjects and definitions. They
 do not compare a live XP2 game or establish raid stream coverage.
+
+## Founding, growth, loyalty and culture
+
+The [21 constructors](functions/growth_products.tsv) use the base and fields
+from Linux XP2 DWARF. The native constructors install the derived vptr after
+the base call. Four products then construct Q8 members. AdjustPopulationFromPlot
+starts with an empty shared owner and replaces it on each Initialize. Its
+Apply reads the subject plot and the current city slot, independently of
+the retained owner. Population callbacks use the city's training component.
+
+The transfer roster supplies cultural identity and the conquest population
+override. The [city transfer](../tests/GameCore/City/Transfer.cpp) and
+[player cities stream](../tests/Serialization/PlayerCitiesStream.cpp) checks
+exercise the same override, including the setter's ignored zero on removal.
+Nearby works and wonders, loyalty grants, unit religion on capture and plot
+grants can change state and return false. Culture bomb triggers resolve the
+current definitions, including collection indices and district flags.
+
+These are computed checks with synthetic rules. They require bound rosters,
+placement, map and definition services for effects that use them. No new
+live XP2 gameplay comparison was made.

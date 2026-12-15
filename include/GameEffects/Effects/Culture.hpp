@@ -1,38 +1,39 @@
 #pragma once
 
-#include "GameCore/Player/Culture.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
-#include "GameEffects/TypeInfo.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameEffects::Effects {
 
-// Argument processor results. Missing definition references resolve to -1.
-// Linux XP2 RVA 0x2430e50
-struct AddCultureBombTrigger {
-    GameCore::Player::CultureBombTrigger trigger{};
-    bool Initialize(const GameCore::Player::CultureBombTrigger& arguments = {});
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2430e50 0x2468ff0
+struct AddCultureBombTrigger : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2468ff0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::BuildingTypes m_eBuilding;
+    GameCore::DistrictTypes m_eDistrict;
+    GameCore::ImprovementTypes m_eImprovement;
+    bool m_bCaptureOwned;
 };
 
-// Linux XP2 RVA 0x2438720
-struct AllDistrictsCultureBomb {
-    bool Initialize();
-    bool Apply(GameCore::Player::Culture&, std::span<const Simulation::ZoningDefinition>) const;
-    bool Remove(GameCore::Player::Culture&, std::span<const Simulation::ZoningDefinition>) const;
+// Linux XP2 RVA 0x2438720 0x2616910
+struct AllDistrictsCultureBomb : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2616910
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 };
 
 } // namespace GameEffects::Effects

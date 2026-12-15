@@ -74,7 +74,7 @@ def check_registrations(native):
     order = list(registrations(native))
     require(len(order) == len(set(order)) == 771, "effect startup coverage")
     docs = ROOT / "docs/functions"
-    tables = ("diplomacy_products", "religion_effects", "religious_actions", "apostle_operations",
+    tables = ("growth_products", "diplomacy_products", "religion_effects", "religious_actions", "apostle_operations",
               "tourism_dispatch", "production_effects", "amount_effects", "eras", "index_effects", "movement_effects",
               "unit_modifiers", "unit_dispatch", "movement_grant_dispatch", "research_dispatch", "world_dispatch", "spy_governor_dispatch", "village_effects", "city_components", "resource_effects", "resource_dispatch", "city_combat_state",
               "plot_effects", "envoy_orders", "player_bonuses", "trade_grants", "trade_dispatch", "congress")
