@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
@@ -58,18 +58,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2436ce0
-struct GovernorAdjustIdentityPerTitle {
-    Simulation::Governors::Int amount;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2436ce0 0x25a0450
+struct GovernorAdjustIdentityPerTitle : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a0450
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int iIdentity;
 };
 
 // Linux XP2 RVA 0x2437b00
@@ -101,18 +102,19 @@ private:
     int m_iGovernorPointDelta;
 };
 
-// Linux XP2 RVA 0x2437570
-struct AdjustChangeResourcePowerProvidedGovernor {
-    Simulation::Governors::Int amount = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2437570 0x25e8a00
+struct AdjustChangeResourcePowerProvidedGovernor : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e8a00
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2435a50 0x2578cd0
@@ -144,46 +146,49 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24378f0
-struct AdjustExtraHealGovernor {
-    Simulation::Governors::Int amount = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x24378f0 0x25f2040
+struct AdjustExtraHealGovernor : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f2040
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437910
-struct AdjustFeatureNoImprovementAppealGovernor {
-    Simulation::Governors::Int amount = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2437910 0x25f25a0
+struct AdjustFeatureNoImprovementAppealGovernor : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f25a0
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436ca0
-struct GovernorAdjustCityTokensGranted {
-    Simulation::Governors::Int amount = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2436ca0 0x259f990
+struct GovernorAdjustCityTokensGranted : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x259f990
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int iNumTokens;
 };
 
 // Linux XP2 RVA 0x2436cc0
@@ -226,18 +231,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24379e0
-struct AdjustGovernorAlliancePoints {
-    Simulation::Governors::Int amount = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x24379e0 0x25f42f0
+struct AdjustGovernorAlliancePoints : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f42f0
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Spelling follows the XP2 effect class.

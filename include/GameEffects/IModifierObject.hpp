@@ -111,7 +111,6 @@ template<> IAllianceInterface* IModifierObject::QueryInterface<IAllianceInterfac
 // XP2 declaration 0x2427ef0
 template<> IEmergencyInterface* IModifierObject::QueryInterface<IEmergencyInterface>();
 
-// XP2 declaration 0x2429510
 template<> IGovernorInterface* IModifierObject::QueryInterface<IGovernorInterface>();
 
 // XP2 declaration 0x24296b0

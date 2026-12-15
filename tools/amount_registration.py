@@ -41,6 +41,7 @@ def subject_interfaces(native):
     for name, ctor, optional, required in (
             ("ICityInterface", "0x242fc20", "0x241ee30", "0x241f180"),
             ("IDistrictInterface", "0x242fcb0", "0x241ee70", "0x2423a20"),
+            ("IGovernorInterface", "0x242fd80", None, "0x2429510"),
             ("IPlayerInterface", "0x242fc30", "0x241eeb0", "0x241f3a0"),
             ("IUnitInterface", "0x24300f0", "0x241eef0", "0x241f420")):
         owner = "GameEffects::" + name
@@ -50,6 +51,8 @@ def subject_interfaces(native):
         require((entry, 15) in native.raw[ctor] and f"<vtable for {owner}+" in load and
                 code[entry] == ("mov " + target, *tail), name)
         for addr, flag in ((optional, "xor edx,edx"), (required, "mov edx,0x1")):
+            if addr is None:
+                continue
             (query, _), = native.raw[addr]
             xp2 = native.body(addr)
             host = code[query]
@@ -58,7 +61,7 @@ def subject_interfaces(native):
                     xp2[10:13] == (flag, "mov rdi,rbx", "call r14") and
                     host[3] == f"call _ZN11GameEffects{len(name)}{name}18GetInterfaceTypeIdEv" and
                     host[9:11] == (flag, "call QWORD PTR [rax+0x18]"), addr)
-    print("Verified city, district, player and unit interface constructors, GUID calls, report flags and query slots")
+    print("Verified city, district, governor, player and unit interface constructors, GUID calls, report flags and query slots")
 
 
 def check():

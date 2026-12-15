@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x208e9e0	Simulation::PowerCity::IsValidID	tests/GameCore/City/Power.cpp sources	implemented	Same component ID sentinel check as the blocking record. Owner is narrowed to 16 bits.
 0x20b3ce0	GameCore::Player::CityID::operator=	tests/GameCore/City/Power.cpp power_snapshot	implemented	Uses the simulator ComponentID base value semantics.
 0x21c1450	GameCore::Player::Resources::GetPowerResourceDemandPerTurn	tests/GameCore/City/Power.cpp fuel_order	implemented	Dense resource indices. Invalid indices return zero.
-0x23ce540	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Initialize	tests/GameCore/City/Power.cpp governor	implemented	Supply the resolved optional Amount argument in Q8.
+0x23ce540	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Initialize	tests/GameCore/City/Power.cpp governor	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23ce5c0	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Apply	tests/GameCore/City/Power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
 0x23ce5e0	GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor::Remove	tests/GameCore/City/Power.cpp governor	implemented	Live governor supplied by the existing modifier dispatcher.
 0x242b250	GameCore::Governor::Instance::ChangeResourcePowerProvidedChange	tests/GameCore/City/Power.cpp governor	implemented	-

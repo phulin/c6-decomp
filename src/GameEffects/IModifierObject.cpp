@@ -478,28 +478,9 @@ template<> ICombatResultsInterface* IModifierObject::TryQueryInterface<ICombatRe
     xp2::unimplemented(0x2429290);
 }
 
-// XP2 pending 0x2429510
+// Linux XP2 RVA 0x2429510
 template<> IGovernorInterface* IModifierObject::QueryInterface<IGovernorInterface>() {
-    /* XP2 assembly
-    0x2429510: push   r14
-    0x2429512: push   rbx
-    0x2429513: sub    rsp,0x18
-    0x2429517: mov    rbx,rdi
-    0x242951a: mov    rax,QWORD PTR [rbx]
-    0x242951d: mov    r14,QWORD PTR [rax+0x18]
-    0x2429521: call   1f89bb0 <GameEffects::IGovernorInterface::GetInterfaceTypeId()@plt>
-    0x2429526: mov    QWORD PTR [rsp+0x8],rax
-    0x242952b: mov    QWORD PTR [rsp+0x10],rdx
-    0x2429530: lea    rsi,[rsp+0x8]
-    0x2429535: mov    edx,0x1
-    0x242953a: mov    rdi,rbx
-    0x242953d: call   r14
-    0x2429540: add    rsp,0x18
-    0x2429544: pop    rbx
-    0x2429545: pop    r14
-    0x2429547: ret
-    */
-    xp2::unimplemented(0x2429510);
+    return static_cast<IGovernorInterface*>(QueryInterface(IGovernorInterface::GetInterfaceTypeId(), true));
 }
 
 // XP2 pending 0x24296b0

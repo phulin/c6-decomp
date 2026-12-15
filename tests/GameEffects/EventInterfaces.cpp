@@ -41,7 +41,6 @@ int main() {
 
 // XP2 test 0x2424970 IGameInterface::IGameInterface
 
-// XP2 test 0x242fd80 IGovernorInterface::IGovernorInterface
 
 // XP2 test 0x2424980 IPlotInterface::IPlotInterface
 

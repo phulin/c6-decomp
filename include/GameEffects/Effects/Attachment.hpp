@@ -150,16 +150,13 @@ struct DistrictEffect : BaseEffect {
 };
 
 // Linux XP2 RVA 0x2436d00
-struct GovernorEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
-    virtual bool Apply(GameCore::Governor::Instance&) = 0;
-    virtual bool Remove(GameCore::Governor::Instance&) = 0;
-
-public:
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    // XP2 declaration 0x25834f0
-    static void Construct();
+struct GovernorEffect : BaseEffect {
+    GovernorEffect();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    virtual bool Apply(GovernorReference) = 0;
+    bool Remove(const ModifierObjectReference&, int) override;
+    virtual bool Remove(GovernorReference) = 0;
 };
 
 // Linux XP2 RVA 0x2436f10

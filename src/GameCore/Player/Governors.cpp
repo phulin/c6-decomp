@@ -245,7 +245,9 @@ void Governors::Reset() {
 }
 
 GameCore::Governor::Instance* Governors::AddAt(Simulation::Governors::Hash id) {
-    return m_aPlayerGovernors.AddAt(id, rules);
+    auto* governor = m_aPlayerGovernors.AddAt(id, rules);
+    if (governor) governor->manager_ = this;
+    return governor;
 }
 
 } // namespace GameCore::Player
@@ -517,9 +519,14 @@ void Instance::EditIdentityPressureForeignOncePerCity(GameCore::Player::Governor
     Simulation::Governors::change(m, *this, foreign_once, delta);
 }
 
+GameCore::Player::Governors& Instance::Manager() const {
+    if (!manager_) throw std::logic_error("governor has no owning roster");
+    return *manager_;
+}
+
 // Linux XP2 RVA 0x2a375b0
-void Instance::ChangeIdentityPerTitle(GameCore::Player::Governors& m, Simulation::Governors::Int delta) {
-    Simulation::Governors::change(m, *this, per_title, delta);
+void Instance::ChangeIdentityPerTitle(int delta) {
+    Simulation::Governors::change(Manager(), *this, per_title, delta);
 }
 
 // Linux XP2 RVA 0x242bf00
@@ -1037,6 +1044,8 @@ bool ApplyGovernorRow(GameCore::Player::Governors& m, GameCore::Governor::Instan
         using Effect = std::decay_t<decltype(row)>;
         if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifier>) {
             return city && city->ApplyYieldModifier(m, row, remove);
+        } else if constexpr (std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::GovernorEffect>>) {
+            return row && (remove ? row->Remove(&g) : row->Apply(&g));
         } else if constexpr (std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>> ||
                              std::is_same_v<Effect, std::shared_ptr<GameEffects::Effects::AdjustCityCanPurchaseDistricts>>) {
             if (!city || !city->city || !row) return false;

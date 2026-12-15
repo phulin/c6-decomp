@@ -212,17 +212,17 @@ bool DistrictEffect::Remove(const ModifierObjectReference& object, int) {
 bool DistrictEffect::Remove(DistrictReference) { return false; }
 
 // Linux XP2 RVA 0x23adf10
-bool GovernorEffect::Apply(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<GameEffects::Objects::Governor*>(object.get());
-    auto* target = owner ? owner->EditGovernor() : nullptr;
-    return target && Apply(*target);
+bool GovernorEffect::Apply(const ModifierObjectReference& object, int) {
+    auto* subject = object ? object->QueryInterface<IGovernorInterface>() : nullptr;
+    auto* governor = subject ? subject->EditGovernor() : nullptr;
+    return governor && Apply(governor);
 }
 
 // Linux XP2 RVA 0x23adf50
-bool GovernorEffect::Remove(const Simulation::Modifiers::Object& object) {
-    auto* owner = dynamic_cast<GameEffects::Objects::Governor*>(object.get());
-    auto* target = owner ? owner->EditGovernor() : nullptr;
-    return target && Remove(*target);
+bool GovernorEffect::Remove(const ModifierObjectReference& object, int) {
+    auto* subject = object ? object->QueryInterface<IGovernorInterface>() : nullptr;
+    auto* governor = subject ? subject->EditGovernor() : nullptr;
+    return governor && Remove(governor);
 }
 
 // Linux XP2 RVA 0x23af6c0
@@ -694,22 +694,10 @@ void DoNothing::Construct() {
 }
 
 // Linux XP2 RVA 0x23adf00
-bool GovernorEffect::Initialize(const Simulation::Modifiers::Definition&) { return true; }
+bool GovernorEffect::Initialize(const EffectParameters&) { return true; }
 
-// XP2 pending 0x25834f0
-void GovernorEffect::Construct() {
-    /* XP2 assembly
-    0x25834f0: push   rbx
-    0x25834f1: mov    rbx,rdi
-    0x25834f4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25834f9: mov    rax,QWORD PTR [rip+0x1584f90]        # 3b08490 <vtable for GameEffects::Effects::GovernorEffect+0xb3258>
-    0x2583500: add    rax,0x10
-    0x2583504: mov    QWORD PTR [rbx],rax
-    0x2583507: pop    rbx
-    0x2583508: ret
-    */
-    ::xp2::unimplemented(0x25834f0);
-}
+// Linux XP2 RVA 0x25834f0
+GovernorEffect::GovernorEffect() = default;
 
 // Linux XP2 RVA 0x23710a0
 void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}

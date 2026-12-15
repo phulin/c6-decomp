@@ -28,22 +28,6 @@
 #include <stdexcept>
 #include <type_traits>
 
-namespace Simulation {
-namespace {
-using Int = std::int32_t;
-
-Int negate(Int value) {
-    return static_cast<Int>(-static_cast<std::int64_t>(value));
-}
-
-Int subtract(Int a, Int b) {
-    return static_cast<Int>(static_cast<std::int64_t>(a) - b);
-}
-
-Int negative(Int n) { return Int(0u - std::uint32_t(n)); }
-} // namespace
-}
-
 namespace Simulation::Governors {
 namespace {
 Int negate(Int a) { return static_cast<Int>(0u - static_cast<std::uint32_t>(a)); }
@@ -110,20 +94,21 @@ bool AdjustGovernorIdentityPressure::Remove(GameCore::Player::Governors& m, Game
 }
 
 // Linux XP2 RVA 0x23ade40
-bool GovernorAdjustIdentityPerTitle::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool GovernorAdjustIdentityPerTitle::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    iIdentity = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23adec0
-bool GovernorAdjustIdentityPerTitle::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
-    g.ChangeIdentityPerTitle(m, amount);
+bool GovernorAdjustIdentityPerTitle::Apply(GovernorReference governor) {
+    governor->ChangeIdentityPerTitle(iIdentity);
     return true;
 }
 
 // Linux XP2 RVA 0x23adee0
-bool GovernorAdjustIdentityPerTitle::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
-    g.ChangeIdentityPerTitle(m, Simulation::Governors::negate(amount));
+bool GovernorAdjustIdentityPerTitle::Remove(GovernorReference governor) {
+    governor->ChangeIdentityPerTitle(Simulation::Governors::negate(iIdentity));
     return true;
 }
 
@@ -146,20 +131,21 @@ bool AdjustIgnoreIdentityPressure::Remove(GameCore::Player::Governors& m, GameCo
 }
 
 // Linux XP2 RVA 0x23d0d90
-bool AdjustGovernorAlliancePoints::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustGovernorAlliancePoints::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d0e10
-bool AdjustGovernorAlliancePoints::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
-    g.ChangeAlliancePoints(amount);
+bool AdjustGovernorAlliancePoints::Apply(GovernorReference governor) {
+    governor->ChangeAlliancePoints(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d0e30
-bool AdjustGovernorAlliancePoints::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& g) const {
-    g.ChangeAlliancePoints(Simulation::Governors::negate(amount));
+bool AdjustGovernorAlliancePoints::Remove(GovernorReference governor) {
+    governor->ChangeAlliancePoints(Simulation::Governors::negate(m_Amount));
     return true;
 }
 
@@ -261,22 +247,25 @@ bool AdjustCityAmenitiesFromGovernors::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23adb00
-bool GovernorAdjustCityTokensGranted::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool GovernorAdjustCityTokensGranted::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    iNumTokens = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23adb80
-bool GovernorAdjustCityTokensGranted::Apply(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
-    if (auto city = Simulation::Governors::recipient(m, g))
-        m.envoys->ChangeVirtualTokensReceived(*city, g.GetOwner(), amount);
+bool GovernorAdjustCityTokensGranted::Apply(GovernorReference governor) {
+    auto& manager = governor->Manager();
+    if (auto city = Simulation::Governors::recipient(manager, *governor))
+        manager.envoys->ChangeVirtualTokensReceived(*city, governor->GetOwner(), iNumTokens);
     return true;
 }
 
 // Linux XP2 RVA 0x23adc00
-bool GovernorAdjustCityTokensGranted::Remove(GameCore::Player::Governors& m, GameCore::Governor::Instance& g) const {
-    if (auto city = Simulation::Governors::recipient(m, g))
-        m.envoys->ChangeVirtualTokensReceived(*city, g.GetOwner(), Simulation::Governors::negate(amount));
+bool GovernorAdjustCityTokensGranted::Remove(GovernorReference governor) {
+    auto& manager = governor->Manager();
+    if (auto city = Simulation::Governors::recipient(manager, *governor))
+        manager.envoys->ChangeVirtualTokensReceived(*city, governor->GetOwner(), Simulation::Governors::negate(iNumTokens));
     return true;
 }
 
@@ -361,21 +350,6 @@ const char* AdjustChangeResourcePowerProvidedGovernor::GetTypeName() { return "E
 // Linux XP2 RVA 0x23ce530
 void AdjustChangeResourcePowerProvidedGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e8a00
-void AdjustChangeResourcePowerProvidedGovernor::Construct() {
-    /* XP2 assembly
-    0x25e8a00: push   rbx
-    0x25e8a01: mov    rbx,rdi
-    0x25e8a04: call   1f7ee20 <GameEffects::Effects::GovernorEffect::GovernorEffect()@plt>
-    0x25e8a09: mov    rax,QWORD PTR [rip+0x152c8f0]        # 3b15300 <vtable for GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor+0xbcb98>
-    0x25e8a10: add    rax,0x10
-    0x25e8a14: mov    QWORD PTR [rbx],rax
-    0x25e8a17: pop    rbx
-    0x25e8a18: ret
-    */
-    ::xp2::unimplemented(0x25e8a00);
-}
-
 // Linux XP2 RVA 0x23a29a0
 const char* AdjustCityAmenitiesFromGovernors::GetTypeName() { return "EFFECT_ADJUST_CITY_AMENITIES_FROM_GOVERNORS"; }
 
@@ -417,62 +391,17 @@ const char* AdjustExtraHealGovernor::GetTypeName() { return "EFFECT_ADJUST_EXTRA
 // Linux XP2 RVA 0x23d02f0
 void AdjustExtraHealGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25f2040
-void AdjustExtraHealGovernor::Construct() {
-    /* XP2 assembly
-    0x25f2040: push   rbx
-    0x25f2041: mov    rbx,rdi
-    0x25f2044: call   1f7ee20 <GameEffects::Effects::GovernorEffect::GovernorEffect()@plt>
-    0x25f2049: mov    rax,QWORD PTR [rip+0x152adb8]        # 3b1ce08 <vtable for GameEffects::Effects::AdjustExtraHealGovernor+0xc3540>
-    0x25f2050: add    rax,0x10
-    0x25f2054: mov    QWORD PTR [rbx],rax
-    0x25f2057: pop    rbx
-    0x25f2058: ret
-    */
-    ::xp2::unimplemented(0x25f2040);
-}
-
 // Linux XP2 RVA 0x23d03c0
 const char* AdjustFeatureNoImprovementAppealGovernor::GetTypeName() { return "EFFECT_ADJUST_FEATURE_NO_IMPROVEMENT_APPEAL_GOVERNOR"; }
 
 // Linux XP2 RVA 0x23d03d0
 void AdjustFeatureNoImprovementAppealGovernor::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25f25a0
-void AdjustFeatureNoImprovementAppealGovernor::Construct() {
-    /* XP2 assembly
-    0x25f25a0: push   rbx
-    0x25f25a1: mov    rbx,rdi
-    0x25f25a4: call   1f7ee20 <GameEffects::Effects::GovernorEffect::GovernorEffect()@plt>
-    0x25f25a9: mov    rax,QWORD PTR [rip+0x152d568]        # 3b1fb18 <vtable for GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor+0xc61b0>
-    0x25f25b0: add    rax,0x10
-    0x25f25b4: mov    QWORD PTR [rbx],rax
-    0x25f25b7: pop    rbx
-    0x25f25b8: ret
-    */
-    ::xp2::unimplemented(0x25f25a0);
-}
-
 // Linux XP2 RVA 0x23d0d70
 const char* AdjustGovernorAlliancePoints::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_ALLIANCE_POINTS"; }
 
 // Linux XP2 RVA 0x23d0d80
 void AdjustGovernorAlliancePoints::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25f42f0
-void AdjustGovernorAlliancePoints::Construct() {
-    /* XP2 assembly
-    0x25f42f0: push   rbx
-    0x25f42f1: mov    rbx,rdi
-    0x25f42f4: call   1f7ee20 <GameEffects::Effects::GovernorEffect::GovernorEffect()@plt>
-    0x25f42f9: mov    rax,QWORD PTR [rip+0x1527590]        # 3b1b890 <vtable for GameEffects::Effects::AdjustGovernorAlliancePoints+0xc1c08>
-    0x25f4300: add    rax,0x10
-    0x25f4304: mov    QWORD PTR [rbx],rax
-    0x25f4307: pop    rbx
-    0x25f4308: ret
-    */
-    ::xp2::unimplemented(0x25f42f0);
-}
 
 // Linux XP2 RVA 0x23d0e50
 const char* AdjustGovernorGrievenceScore::GetTypeName() { return "EFFECT_ADJUST_GOVERNOR_GRIEVENCE_SCORE"; }
@@ -632,21 +561,6 @@ const char* GovernorAdjustCityTokensGranted::GetTypeName() { return "EFFECT_GOVE
 // Linux XP2 RVA 0x23adaf0
 void GovernorAdjustCityTokensGranted::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x259f990
-void GovernorAdjustCityTokensGranted::Construct() {
-    /* XP2 assembly
-    0x259f990: push   rbx
-    0x259f991: mov    rbx,rdi
-    0x259f994: call   1f7ee20 <GameEffects::Effects::GovernorEffect::GovernorEffect()@plt>
-    0x259f999: mov    rax,QWORD PTR [rip+0x157c1d0]        # 3b1bb70 <vtable for GameEffects::Effects::GovernorAdjustCityTokensGranted+0xc6b18>
-    0x259f9a0: add    rax,0x10
-    0x259f9a4: mov    QWORD PTR [rbx],rax
-    0x259f9a7: pop    rbx
-    0x259f9a8: ret
-    */
-    ::xp2::unimplemented(0x259f990);
-}
-
 // Linux XP2 RVA 0x23adc80
 const char* GovernorAdjustCityTokensGrantedModifier::GetTypeName() { return "EFFECT_GOVERNOR_ADJUST_CITY_TOKENS_GRANTED_MODIFIER"; }
 
@@ -674,54 +588,41 @@ const char* GovernorAdjustIdentityPerTitle::GetTypeName() { return "EFFECT_GOVER
 // Linux XP2 RVA 0x23ade30
 void GovernorAdjustIdentityPerTitle::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25a0450
-void GovernorAdjustIdentityPerTitle::Construct() {
-    /* XP2 assembly
-    0x25a0450: push   rbx
-    0x25a0451: mov    rbx,rdi
-    0x25a0454: call   1f7ee20 <GameEffects::Effects::GovernorEffect::GovernorEffect()@plt>
-    0x25a0459: mov    rax,QWORD PTR [rip+0x157c228]        # 3b1c688 <vtable for GameEffects::Effects::GovernorAdjustIdentityPerTitle+0xc74f0>
-    0x25a0460: add    rax,0x10
-    0x25a0464: mov    QWORD PTR [rbx],rax
-    0x25a0467: pop    rbx
-    0x25a0468: ret
-    */
-    ::xp2::unimplemented(0x25a0450);
-}
-
 // Linux XP2 RVA 0x23d0300
-bool AdjustExtraHealGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustExtraHealGovernor::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d0380
-bool AdjustExtraHealGovernor::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeExtraHeal(amount);
+bool AdjustExtraHealGovernor::Apply(GovernorReference governor) {
+    governor->ChangeExtraHeal(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d03a0
-bool AdjustExtraHealGovernor::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeExtraHeal(Simulation::negate(amount));
+bool AdjustExtraHealGovernor::Remove(GovernorReference governor) {
+    governor->ChangeExtraHeal(Simulation::Governors::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce540
-bool AdjustChangeResourcePowerProvidedGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustChangeResourcePowerProvidedGovernor::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce5c0
-bool AdjustChangeResourcePowerProvidedGovernor::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeResourcePowerProvidedChange(amount);
+bool AdjustChangeResourcePowerProvidedGovernor::Apply(GovernorReference governor) {
+    governor->ChangeResourcePowerProvidedChange(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce5e0
-bool AdjustChangeResourcePowerProvidedGovernor::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeResourcePowerProvidedChange(Simulation::subtract(0, amount));
+bool AdjustChangeResourcePowerProvidedGovernor::Remove(GovernorReference governor) {
+    governor->ChangeResourcePowerProvidedChange(Simulation::Governors::negate(m_Amount));
     return true;
 }
 
@@ -763,20 +664,21 @@ bool AdjustCanFaithPurchaseDistricts::Remove(GameCore::Player::Governors&, GameC
 }
 
 // Linux XP2 RVA 0x23d03e0
-bool AdjustFeatureNoImprovementAppealGovernor::Initialize(std::optional<Simulation::Governors::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustFeatureNoImprovementAppealGovernor::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d0460
-bool AdjustFeatureNoImprovementAppealGovernor::Apply(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeFeatureNoImprovementAppealModifier(amount);
+bool AdjustFeatureNoImprovementAppealGovernor::Apply(GovernorReference governor) {
+    governor->ChangeFeatureNoImprovementAppealModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d0480
-bool AdjustFeatureNoImprovementAppealGovernor::Remove(GameCore::Player::Governors&, GameCore::Governor::Instance& governor) const {
-    governor.ChangeFeatureNoImprovementAppealModifier(Simulation::negative(amount));
+bool AdjustFeatureNoImprovementAppealGovernor::Remove(GovernorReference governor) {
+    governor->ChangeFeatureNoImprovementAppealModifier(Simulation::Governors::negate(m_Amount));
     return true;
 }
 

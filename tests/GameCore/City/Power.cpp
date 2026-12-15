@@ -1,3 +1,4 @@
+#include "GovernorEffectFixture.hpp"
 #include "GameCore/Cache/City/Power.hpp"
 #include "GameCore/City/Power.hpp"
 
@@ -418,16 +419,22 @@ void governor() {
     Identity::Context world;
     Governors::Rules rules;
     GameCore::Player::Governors manager{player, world, rules};
-    auto& governor = manager.instances[0];
+    auto& governor = *manager.Add();
+    governor.owner = 0;
     governor.assigned = nearby;
     grid.network.governors = &manager;
 
-    GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor effect;
-    check(effect.Initialize(-1) && effect.amount == -1 && effect.Initialize(std::nullopt)
-          && !effect.amount && effect.Initialize(511) && effect.amount == 1, "resolved Amount with signed Q8 floor");
+    Test::GovernorEffectFixture effects(manager, governor);
+    using PowerEffect = GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor;
+    auto negative = effects.Create<PowerEffect>("-0.00390625");
+    auto zero = effects.Create<PowerEffect>(nullptr);
+    check(negative->Apply(effects.subject, 2) && zero->Apply(effects.subject, 3) &&
+          governor.GetResourcePowerProvidedChange() == -1 && negative->Remove(effects.subject, 2) &&
+          zero->Remove(effects.subject, 3), "signed Q8 floor and missing Amount");
+    auto effect = effects.Create<PowerEffect>("1.99609375");
     governor.ChangeResourcePowerProvidedChange(-1);
-    check(governor.GetResourcePowerProvidedChange() == -1 && effect.Apply(manager, governor)
-          && !governor.GetResourcePowerProvidedChange() && effect.Remove(manager, governor)
+    check(governor.GetResourcePowerProvidedChange() == -1 && effect->Apply(effects.subject, 4)
+          && !governor.GetResourcePowerProvidedChange() && effect->Remove(effects.subject, 4)
           && governor.GetResourcePowerProvidedChange() == -1, "governor modifier applies and removes");
     governor.ChangeResourcePowerProvidedChange(1);
     City city{1, 0};

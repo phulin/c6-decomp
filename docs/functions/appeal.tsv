@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x238f0c0	GameEffects::Requirements::PlotRequirement::OnInitialize	tests/GameCore/Rules/Appeal/Instance.cpp requirement	implemented	Caller resolves assigned unit movement signal.
 0x238f1c0	GameEffects::Requirements::PlotRequirement::PlotRequirement_OnInitialize	tests/GameCore/Rules/Appeal/Instance.cpp requirement	implemented	-
 0x238f1d0	GameEffects::Requirements::PlotRequirement::Test	tests/GameCore/Rules/Appeal/Instance.cpp requirement	implemented	Caller supplies current subject plot.
-0x23d03e0	GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp governor	implemented	Resolved numeric argument in Q8.
+0x23d03e0	GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor::Initialize	tests/GameCore/Rules/Appeal/Instance.cpp governor	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23d0460	GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor::Apply	tests/GameCore/Rules/Appeal/Instance.cpp governor	implemented	-
 0x23d0480	GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor::Remove	tests/GameCore/Rules/Appeal/Instance.cpp governor	implemented	-
 0x2406f50	GameEffects::Requirements::PlotIsAppealBetween::PlotRequirement_OnInitialize appeal callback	tests/GameCore/Rules/Appeal/Instance.cpp requirement	implemented	-

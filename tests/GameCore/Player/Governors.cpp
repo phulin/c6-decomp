@@ -1,6 +1,6 @@
+#include "GovernorEffectFixture.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Governors.hpp"
-#include "GovernorEffectFixture.hpp"
 
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -176,7 +176,7 @@ void TestCapture() {
     };
     checkpoint(0, false, 0, 640, 332);
     check(!m.AppointGovernor(educator), "no points");
-    Simulation::Test::GovernorEffectFixture live{m};
+    Simulation::Test::PlayerGovernorEffectFixture live{m};
     auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, "1", "Delta");
     check(grant->Apply(live.recipient, 0), "title grant effect");
     f.expect({blocking, 0x77af5297, blocking, points}, "grant order");
@@ -323,7 +323,7 @@ void TestTitles() {
     m.ChangeGovernorPoints(-9);
     check(m.considered && m.points == 0 && f.payload == std::vector<Int>{0, -9}, "nonpositive");
     f.expect({points, points}, "signed reports");
-    Simulation::Test::GovernorEffectFixture live{m};
+    Simulation::Test::PlayerGovernorEffectFixture live{m};
     auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, "2.99609375", "Delta");
     check(grant->Apply(live.recipient, 0) && grant->Remove(live.recipient, 0) &&
         m.points == 2 && f.payload == std::vector<Int>{2, -2}, "removing positive grant only reports");
@@ -451,14 +451,18 @@ void TestAlliance() {
     auto& g = *f.m.Add();
     constexpr auto max = std::numeric_limits<Int>::max();
     g.ChangeAlliancePoints(max);
-    GameEffects::Effects::AdjustGovernorAlliancePoints effect;
-    check(effect.Initialize(511) && effect.amount == 1 && effect.Apply(f.m, g) &&
-          g.GetAlliancePoints() == std::numeric_limits<Int>::min() &&
-          effect.Remove(f.m, g) && g.GetAlliancePoints() == max, "signed alliance point wrapping");
-    check(effect.Initialize(-257) && effect.amount == -2 && effect.Apply(f.m, g) &&
-          g.GetAlliancePoints() == max - 2 && effect.Remove(f.m, g) && g.GetAlliancePoints() == max,
-          "negative Q8 alliance adjustment");
-    check(effect.Initialize({}) && !effect.amount && f.order.empty(), "zero default and silent edits");
+    g.owner = 0;
+    Simulation::Test::GovernorEffectFixture effects(f.m, g);
+    using Points = GameEffects::Effects::AdjustGovernorAlliancePoints;
+    auto effect = effects.Create<Points>("1.99609375");
+    check(effect->Apply(effects.subject, 9) && g.GetAlliancePoints() == std::numeric_limits<Int>::min() &&
+          effect->Remove(effects.subject, 9) && g.GetAlliancePoints() == max, "signed alliance point wrapping");
+    effect = effects.Create<Points>("-1.00390625");
+    check(effect->Apply(effects.subject, 9) && g.GetAlliancePoints() == max - 2 &&
+          effect->Remove(effects.subject, 9) && g.GetAlliancePoints() == max, "negative Q8 alliance adjustment");
+    effect = effects.Create<Points>(nullptr);
+    check(effect->Apply(effects.subject, 9) && g.GetAlliancePoints() == max && f.order.empty(),
+          "zero default and silent edits");
 }
 
 void TestGrievances() {
@@ -705,29 +709,29 @@ void TestEnvoys() {
     check(!m.CanAssignGovernor(1, minor, &reasons) &&
           reasons.at(0x87150719) == "LOC_DIPLOMACY_AT_WAR_WITH_CS", "live war");
     war = -1;
-    GameEffects::Effects::GovernorAdjustCityTokensGranted tokens;
+    Simulation::Test::GovernorEffectFixture effects(m, g);
+    auto tokens = effects.Create<GameEffects::Effects::GovernorAdjustCityTokensGranted>("2.99609375");
     GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier extra;
     GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport luxuries;
     GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport strategics;
-    check(tokens.Initialize({}) && !tokens.amount && tokens.Initialize(767) && tokens.amount == 2 &&
-          extra.Initialize({}) && !extra.percent && extra.Initialize(50*256+1) && extra.percent == 50 &&
+    check(extra.Initialize({}) && !extra.percent && extra.Initialize(50*256+1) && extra.percent == 50 &&
           luxuries.Initialize() && strategics.Initialize(), "influence arguments");
-    check(tokens.Apply(m,g) && extra.Apply(m,g) && luxuries.Apply(m,g) && strategics.Apply(m,g) &&
+    check(tokens->Apply(effects.subject, 3) && extra.Apply(m,g) && luxuries.Apply(m,g) && strategics.Apply(m,g) &&
           !orders.GetTokensReceived(2,0) && !target.copy_luxuries[0] && !target.copy_strategics[0],
           "unassigned is a successful no-op");
     check(m.CanAssignGovernor(1, minor), "revealed contacted city state");
     m.AssignGovernor(1, minor);
-    check(tokens.Apply(m,g) && orders.GetVirtualTokensReceived(2,0) == 2 &&
+    check(tokens->Apply(effects.subject, 3) && orders.GetVirtualTokensReceived(2,0) == 2 &&
           extra.Apply(m,g) && orders.GetTokensReceived(2,0) == 3 && orders.GetSuzerain(2) == 0 &&
           luxuries.Apply(m,g) && strategics.Apply(m,g) &&
           target.copy_luxuries[0] == 1 && orders.GetCopyStrategicsCount(2,0) == 1,
           "virtual tokens cross suzerain threshold and copy counters use recipient first");
     target.blocked_from.set(0);
-    check(tokens.Remove(m,g) && extra.Remove(m,g) && luxuries.Remove(m,g) && strategics.Remove(m,g) &&
+    check(tokens->Remove(effects.subject, 3) && extra.Remove(m,g) && luxuries.Remove(m,g) && strategics.Remove(m,g) &&
           orders.GetTokensReceived(2,0) == 3 && target.copy_luxuries[0] && target.copy_strategics[0],
           "removal rechecks influence");
     target.blocked_from.reset(0);
-    check(extra.Remove(m,g) && orders.GetSuzerain(2) == -1 && tokens.Remove(m,g) &&
+    check(extra.Remove(m,g) && orders.GetSuzerain(2) == -1 && tokens->Remove(effects.subject, 3) &&
           luxuries.Remove(m,g) && strategics.Remove(m,g) && !orders.GetTokensReceived(2,0) &&
           !target.copy_luxuries[0] && !target.copy_strategics[0], "remove individual effects");
     f.r.modifiers = {{6,tokens}, {7,extra}, {6,luxuries}, {7,strategics}};
@@ -813,7 +817,7 @@ void TestPressure() {
     m.AssignGovernor(7, foreign);
     f.order.clear();
     g.EditIdentityPressure(m, -2);
-    g.ChangeIdentityPerTitle(m, 3);
+    g.ChangeIdentityPerTitle(3);
     check(g.GetIdentityPressure() == 9 && f.a.GetIdentityPerTurnFromGovernor() == 9 * 256,
         "title on direct city");
     g.EditIdentityPressureDomestic(m, 1);
@@ -854,9 +858,10 @@ void TestPressure() {
     check(GameEffects::Effects::AdjustGovernorIdentityPressure{3}.Apply(m, g), "empty selection succeeds");
     f.expect({}, "no selection, no reports");
     check(m.PromoteGovernor(0, 1) && f.a.assigned_governor_pressure == 12, "refresh on promotion");
-    GameEffects::Effects::GovernorAdjustIdentityPerTitle title{2};
-    check(title.Apply(m, g) && f.a.assigned_governor_pressure == 16 &&
-        title.Remove(m, g) && f.a.assigned_governor_pressure == 12, "per-title effect");
+    Simulation::Test::GovernorEffectFixture effects(m, g);
+    auto title = effects.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("2");
+    check(title->Apply(effects.subject, 8) && f.a.assigned_governor_pressure == 16 &&
+        title->Remove(effects.subject, 8) && f.a.assigned_governor_pressure == 12, "per-title effect");
     GameEffects::Effects::AdjustIgnoreIdentityPressure enabled{true}, disabled{false};
     check(enabled.Apply(m, g) && disabled.Apply(m, g) && !g.GetIgnoreIdentityPressure() &&
         disabled.Remove(m, g) && g.GetIgnoreIdentityPressure() &&
@@ -869,11 +874,10 @@ void TestCityEffects() {
     Fixture f;
     auto& m = f.m;
     Site& site = f.sites[0];
-    Simulation::Test::GovernorEffectFixture live{m};
+    Simulation::Test::PlayerGovernorEffectFixture live{m};
     site.city = &live.city;
     auto& growth = live.city.growth.amenities;
     GameEffects::Effects::AdjustGovernorIdentityPressure pressure{};
-    GameEffects::Effects::GovernorAdjustIdentityPerTitle per_title{};
     GameEffects::Effects::AdjustIgnoreIdentityPressure ignore{};
     auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, nullptr);
     check(grant->Apply(live.recipient, 0) && !m.points && f.payload == std::vector<Int>{0}, "missing Delta reports zero");
@@ -884,7 +888,6 @@ void TestCityEffects() {
           !pressure.amount && !pressure.domestic && pressure.foreign && !pressure.once_per_city,
           "resolved domestic, foreign and once arguments");
     check(ignore.Initialize(true) && ignore.enabled && ignore.Initialize({}) && !ignore.enabled &&
-          per_title.Initialize(-257) && per_title.amount == -2 && per_title.Initialize({}) && !per_title.amount &&
           grant->Initialize(live.params),
           "signed Q8 and default arguments");
     GameEffects::Effects::AdjustCityYieldModifier pair;

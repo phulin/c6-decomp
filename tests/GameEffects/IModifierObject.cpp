@@ -18,7 +18,6 @@
 // XP2 test 0x2427cf0 IModifierObject::QueryInterface
 // XP2 test 0x2427ef0 IModifierObject::QueryInterface
 // XP2 test 0x2429290 IModifierObject::TryQueryInterface
-// XP2 test 0x2429510 IModifierObject::QueryInterface
 // XP2 test 0x24296b0 IModifierObject::QueryInterface
 // XP2 test 0x242acf0 IModifierObject::TryQueryInterface
 // XP2 test 0x2be2280 IModifierObject::TryQueryInterface

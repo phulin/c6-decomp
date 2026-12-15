@@ -2,6 +2,7 @@
 
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/EventInterfaces.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 
 #include <stdexcept>
 
@@ -59,7 +60,7 @@ Simulation::Modifiers::ObjectTypeId Governor::GetTypeId() const {
 // Linux XP2 RVA 0x23ebd30
 Simulation::Modifiers::Events::ObjectInterface* Governor::QueryInterface(const Simulation::Modifiers::ObjectTypeId& type, bool report) {
     using namespace Simulation::Modifiers::Events;
-    if (type == GameEffects::IGovernorInterface::GetInterfaceTypeId()) return static_cast<Simulation::Governors::GovernorInterface*>(this);
+    if (type == GameEffects::IGovernorInterface::GetInterfaceTypeId()) return static_cast<IGovernorInterface*>(this);
     if (type == GameEffects::ICityInterface::GetInterfaceTypeId()) return static_cast<GameEffects::ICityInterface*>(this);
     if (type == GameEffects::IGameInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::GameInterface*>(this);
     if (type == GameEffects::IPlayerInterface::GetInterfaceTypeId()) return static_cast<Simulation::Modifiers::Events::PlayerInterface*>(this);
@@ -129,12 +130,14 @@ GameCore::Player::ComponentID Governor::GetCityComponentId() const {
 }
 
 // Linux XP2 RVA 0x23ec470
-Simulation::Governors::CityID Governor::GetGovernorComponentId() const { return component_; }
+GameCore::Player::ComponentID Governor::GetGovernorComponentId() const {
+    return {static_cast<std::int16_t>(component_.owner), 0x4d, component_.id};
+}
 
 // Linux XP2 RVA 0x23ec4b0
-Simulation::Governors::Int Governor::GetGovernorType() const {
+GameCore::GovernorTypes Governor::GetGovernorType() const {
     const auto* governor = GetGovernor();
-    return governor ? governor->GetType() : -1;
+    return GameCore::GovernorTypes(governor ? governor->GetType() : -1);
 }
 
 // Linux XP2 RVA 0x23ec500
@@ -223,6 +226,11 @@ GovernorEffects::GovernorEffects(GameCore::Player::Governors& manager, std::vect
         const auto it = std::ranges::find(names_, definition->GetId());
         if (it == names_.end()) return {};
         const auto row = static_cast<std::size_t>(it - names_.begin());
+        if (const auto* product = std::get_if<std::shared_ptr<GameEffects::Effects::GovernorEffect>>(
+                &manager_.rules.modifiers.at(row).effect)) {
+            if (!*product) return {};
+            return Modifiers::BindEffect(*product);
+        }
         Modifiers::Effect effect;
         effect.apply = [row](const auto& obj, Int) { return Dispatch(obj, row, false); };
         effect.remove = [row](const auto& obj, Int) { return Dispatch(obj, row, true); };

@@ -17,7 +17,7 @@ rva	implementation	test	status	limits
 0x23ec3a0	GameEffects::Objects::Governor::GetCityComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	Returns the live city component ID or the default ComponentID when absent.
 0x23ec410	GameEffects::Objects::Governor::EditGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
 0x23ec430	GameEffects::Objects::Governor::GetGame	tests/GameEffects/Objects/Governor.cpp live_owner	implemented	Game supplied through societies, game eras or the live player parent.
-0x23ec470	GameEffects::Objects::Governor::GetGovernorComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x23ec470	GameEffects::Objects::Governor::GetGovernorComponentId	tests/GameEffects/Objects/Governor.cpp identity	implemented	ComponentID from the stored owner and generation ID. Governor type 0x4d from GovernorID constructors 0x242fdb0 and 0x243d320.
 0x23ec4b0	GameEffects::Objects::Governor::GetGovernorType	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec500	GameEffects::Objects::Governor::GetPlayerId	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x23ec520	GameEffects::Objects::Governor::GetPlot	tests/GameEffects/Objects/Governor.cpp identity	implemented	Simulator governor sites expose a plot location even without a bound City::Instance.
@@ -34,3 +34,6 @@ rva	implementation	test	status	limits
 0x2b0a0d0	GameCore::Player::Governors::EditGovernorByID	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x2b0c8b0	GameCore::Player::Governors::GetAssignedCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
 0x2b0c8e0	GameCore::Player::Governors::EditAssignedCity	tests/GameEffects/Objects/Governor.cpp identity	implemented	-
+0x242fd80	GameEffects::IGovernorInterface::IGovernorInterface	tests/GameEffects/Objects/Governor.cpp identity, tools/amount_registration.py	implemented	Interface construction installs the vptr. DWARF gives the empty IModifierObjectInterface base and EditGovernor at slot zero.
+0x2429510	GameEffects::IModifierObject::QueryInterface<GameEffects::IGovernorInterface>	tests/GameEffects/Objects/Governor.cpp registered_amount, tools/amount_registration.py	implemented	Governor GUID through slot 0x18 with report=true. The result borrows the subject.
+0x25834f0	GameEffects::Effects::GovernorEffect::GovernorEffect	tests/GameEffects/Effects/Owner.cpp main, tools/effect_lifetimes.py	implemented	DWARF size 8. BaseEffect constructor then GovernorEffect vptr. Both typed operations are pure virtual. Computed checks only.

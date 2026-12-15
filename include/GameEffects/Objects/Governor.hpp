@@ -6,27 +6,16 @@
 
 #include <string>
 
-namespace Simulation::Governors {
-
-struct GovernorInterface : Modifiers::Events::ObjectInterface {
-    virtual GameCore::Governor::Instance* EditGovernor() = 0;
-    virtual const GameCore::Governor::Instance* GetGovernor() const = 0;
-    virtual CityID GetGovernorComponentId() const = 0;
-    virtual Int GetGovernorType() const = 0;
-};
-
-}
-
 namespace GameEffects::Objects {
 
 // Governor and city IDs each have a fixed component type at this boundary.
-class Governor final : public ModifierObject, public Simulation::Governors::GovernorInterface,
+class Governor final : public ModifierObject, public IGovernorInterface,
         public GameEffects::ICityInterface, public Simulation::Modifiers::Events::GameInterface,
         public Simulation::Modifiers::Events::PlayerInterface, public Simulation::Modifiers::Events::TeamInterface,
         public Simulation::Modifiers::Events::PlotInterface {
 public:
     Governor(GameCore::Player::Governors& manager, const GameCore::Governor::Instance* governor, Simulation::Governors::Int subtype, Simulation::Governors::Int subvalue);
-    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report);
+    Simulation::Modifiers::Events::ObjectInterface* QueryInterface(const Simulation::Modifiers::ObjectTypeId&, bool report) override;
     Simulation::Modifiers::ObjectTypeId GetTypeId() const override;
     bool Less(const ModifierObject& other) const override;
     bool Equal(const ModifierObject& other) const override;
@@ -34,7 +23,7 @@ public:
     GameCore::Governor::Instance* EditGovernor() override;
     const GameCore::City::Instance* GetCity() const override;
     GameCore::City::Instance* EditCity() override;
-    Simulation::Governors::Int GetGovernorType() const override;
+    GameCore::GovernorTypes GetGovernorType() const override;
     Simulation::Governors::Int GetGovernorSubType() const;
     Simulation::Governors::Int GetGovernorSubValue() const;
     GameCore::PlayerTypes GetPlayerId() const override;
@@ -45,7 +34,7 @@ public:
     Simulation::Governors::Int GetTeam() const override;
     const std::vector<Simulation::Governors::Int>* GetTeamPlayers() const override;
     Simulation::PlotCoord GetPlotLocation() const override;
-    Simulation::Governors::CityID GetGovernorComponentId() const override;
+    GameCore::Player::ComponentID GetGovernorComponentId() const override;
     GameCore::Player::ComponentID GetCityComponentId() const override;
     bool IsTemporary() const;
     bool IsFixedLocation() const;

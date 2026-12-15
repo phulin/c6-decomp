@@ -1,3 +1,4 @@
+#include "GovernorEffectFixture.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Functions.hpp"
 #include "Simulation/Modifiers/EffectFactory.hpp"
@@ -159,12 +160,6 @@ struct Route final : GameEffects::Effects::TradeRouteEffect {
     bool Remove(GameCore::Trade::Route& route) override { return &route == expected; }
 };
 
-struct Governor final : GameEffects::Effects::GovernorEffect {
-    GameCore::Governor::Instance* expected{};
-    bool Apply(GameCore::Governor::Instance& governor) override { return &governor == expected; }
-    bool Remove(GameCore::Governor::Instance& governor) override { return &governor == expected; }
-};
-
 void dispatch(Simulation::Modifiers::ObjectEffectAdapter& effect, const Simulation::Modifiers::Object& owner, bool removable = true) {
     check(effect.Apply(owner) && effect.Remove(owner) == removable, "dispatch to typed owner");
     auto wrong = std::make_shared<GameEffects::Objects::ModifierObject>(7);
@@ -228,16 +223,22 @@ int main() {
     routes.graph.RemoveRouteByCityPair(start, end, removed);
     missing(route, link);
 
-    Governor governor;
-    check(governor.Initialize({}), "governor base accepts empty parameters");
     GameCore::Player::CulturalIdentity player{.id = 0};
     Identity::Context world{.map = &f.map};
     Governors::Rules rules;
     GameCore::Player::Governors manager{player, world, rules, {}};
-    governor.expected = manager.Add();
-    governor.expected->owner = 0;
-    auto official = std::make_shared<GameEffects::Objects::Governor>(manager, governor.expected, 0, 0);
-    dispatch(governor, official);
+    auto& governor = *manager.Add();
+    governor.owner = 0;
+    Simulation::Test::GovernorEffectFixture effects(manager, governor);
+    auto product = effects.Create<GameEffects::Effects::AdjustGovernorAlliancePoints>("3");
+    check(product->GovernorEffect::Initialize({effects.game, {}, effects.subject}), "base ignores parameters");
+    check(product->Apply(effects.subject, 6) && governor.GetAlliancePoints() == 3, "live governor editor");
     player.id = 1;
-    missing(governor, official);
+    check(!product->Apply(effects.subject, 6) && !product->Remove(effects.subject, 6) &&
+          governor.GetAlliancePoints() == 3, "stale governor rejects both calls");
+    player.id = 0;
+    check(product->Remove(effects.subject, 6) && governor.GetAlliancePoints() == 0, "resolve again on removal");
+    std::weak_ptr<GameEffects::IModifierObject> subject = effects.subject;
+    effects.subject.reset();
+    check(subject.expired(), "product does not retain its governor");
 }

@@ -5767,6 +5767,7 @@ using ArgumentString = std::string;
 using Arguments = std::unordered_map<std::string, std::string>;
 using BeliefReference = std::tuple<GameCore::BeliefTypes, std::tuple<GameCore::PlayerTypes, GameCore::ReligionTypes>>;
 using CityReference = GameCore::City::Instance*;
+using GovernorReference = GameCore::Governor::Instance*;
 using CollectionTypeId = std::uint32_t;
 using DistrictReference = GameCore::District::Instance*;
 using EffectTypeId = std::uint32_t;

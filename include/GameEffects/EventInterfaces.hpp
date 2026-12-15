@@ -65,10 +65,13 @@ struct IGameInterface {
     static void Construct();
 };
 
-struct IGovernorInterface {
-    static Simulation::Modifiers::ObjectTypeId GetInterfaceTypeId();
-    // XP2 declaration 0x242fd80
-    static void Construct();
+struct IGovernorInterface : IModifierObjectInterface {
+    IGovernorInterface();
+    static ModifierObjectInterfaceTypeId GetInterfaceTypeId();
+    virtual GameCore::Governor::Instance* EditGovernor() = 0;
+    virtual const GameCore::Governor::Instance* GetGovernor() const = 0;
+    virtual GameCore::Player::ComponentID GetGovernorComponentId() const = 0;
+    virtual GameCore::GovernorTypes GetGovernorType() const = 0;
 };
 
 struct IPlotInterface {

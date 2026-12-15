@@ -1,3 +1,4 @@
+#include "GovernorEffectFixture.hpp"
 #include "GameEffects/Effects/Appeal.hpp"
 #include "GameEffects/Effects/Governors.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
@@ -320,7 +321,8 @@ void adjacent() {
 
 void governor() {
     Fixture f;
-    auto& governor = f.governors.instances[0];
+    auto& governor = *f.governors.Add();
+    governor.owner = 0;
     auto& other = f.other(4);
     other.owner = 0;
     other.city_id = 42;
@@ -328,9 +330,9 @@ void governor() {
     governor.assigned = f.city.key;
     governor.ChangeFeatureNoImprovementAppealModifier(-1);
     check(governor.GetFeatureNoImprovementAppealModifier() == -1, "signed governor change");
-    GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor effect;
-    check(effect.Initialize({}) && !effect.amount && effect.Initialize(3 * 256 + 255) &&
-          effect.Apply(f.governors, governor) && governor.GetFeatureNoImprovementAppealModifier() == 2,
+    Test::GovernorEffectFixture effects(f.governors, governor);
+    auto effect = effects.Create<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>("3.99609375");
+    check(effect->Apply(effects.subject, 1) && governor.GetFeatureNoImprovementAppealModifier() == 2,
           "initialized governor amount");
     check(!f.rules.GetAppeal(*f.p), "governor in transit");
     governor.established = true;
@@ -342,7 +344,7 @@ void governor() {
     check(!f.rules.GetAppeal(*f.p), "no feature");
     other.feature = 90;
     check(f.rules.GetAppeal(*f.p) == 2, "governor checks raw ID");
-    check(effect.Remove(f.governors, governor) && !f.rules.GetAppeal(*f.p), "negative ignored");
+    check(effect->Remove(effects.subject, 1) && !f.rules.GetAppeal(*f.p), "negative ignored");
     f.governor_defs.modifiers.push_back({0, effect});
     check(Governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, false) &&
           f.rules.GetAppeal(*f.p) == 2 && Governors::ApplyGovernorRow(f.governors, governor, nullptr, 0, true)

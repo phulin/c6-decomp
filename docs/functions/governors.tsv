@@ -20,16 +20,16 @@ rva	implementation	test	status	limits
 0x23ad9f0	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	-
 0x23ada00	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23ada70	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
-0x23adb00	GameEffects::Effects::GovernorAdjustCityTokensGranted::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23adb00	GameEffects::Effects::GovernorAdjustCityTokensGranted::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23adb80	GameEffects::Effects::GovernorAdjustCityTokensGranted::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23adc00	GameEffects::Effects::GovernorAdjustCityTokensGranted::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23adca0	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23add20	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23adda0	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
-0x23ade40	GameEffects::Effects::GovernorAdjustIdentityPerTitle::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23ade40	GameEffects::Effects::GovernorAdjustIdentityPerTitle::Initialize	tests/GameCore/Player/Governors.cpp TestPressure	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23adec0	GameEffects::Effects::GovernorAdjustIdentityPerTitle::Apply	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x23adee0	GameEffects::Effects::GovernorAdjustIdentityPerTitle::Remove	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
-0x23d0d90	GameEffects::Effects::AdjustGovernorAlliancePoints::Initialize	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	Resolved optional arguments
+0x23d0d90	GameEffects::Effects::AdjustGovernorAlliancePoints::Initialize	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23d0e10	GameEffects::Effects::AdjustGovernorAlliancePoints::Apply	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	-
 0x23d0e30	GameEffects::Effects::AdjustGovernorAlliancePoints::Remove	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	-
 0x23d0e70	GameEffects::Effects::AdjustGovernorGrievenceScore::Initialize	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	Resolved optional arguments
@@ -90,7 +90,7 @@ rva	implementation	test	status	limits
 0x2a374f0	GameCore::Governor::Instance::EditIdentityPressureForeign	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x2a37530	GameCore::Governor::Instance::EditIdentityPressureDomesticOncePerCity	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x2a37570	GameCore::Governor::Instance::EditIdentityPressureForeignOncePerCity	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
-0x2a375b0	GameCore::Governor::Instance::ChangeIdentityPerTitle	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
+0x2a375b0	GameCore::Governor::Instance::ChangeIdentityPerTitle	tests/GameCore/Player/Governors.cpp TestPressure	implemented	Roster-owned governors borrow their manager for city synchronization and the owner/type report. Standalone copies require a live source roster.
 0x2a375f0	GameCore::Governor::Instance::AddModifiedGrievancePoints	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	-
 0x2a37610	GameCore::Governor::Instance::RemoveModifiedGrievancePoints	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	-
 0x2a376b0	GameCore::Governor::Instance::GetModifiedGrievancePointsCalculated	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	Supplied current turn. Invalid signed division raises an exception

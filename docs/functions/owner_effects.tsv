@@ -7,8 +7,8 @@ rva	implementation	test	status	limits
 0x23694e0	GameEffects::Effects::DistrictEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23a9f50	GameEffects::Effects::AllianceEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23a9fd0	GameEffects::Effects::AllianceEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23adf10	GameEffects::Effects::GovernorEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
-0x23adf50	GameEffects::Effects::GovernorEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
+0x23adf10	GameEffects::Effects::GovernorEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Required IGovernorInterface query then EditGovernor and typed slot 0x68 or 0x70. Missing interface or target returns false. The simulator also rejects empty references. Modifier ID unused.
+0x23adf50	GameEffects::Effects::GovernorEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Required IGovernorInterface query then EditGovernor and typed slot 0x68 or 0x70. Missing interface or target returns false. The simulator also rejects empty references. Modifier ID unused.
 0x23af6c0	GameEffects::Effects::TradeRouteEffect::Apply	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x23af700	GameEffects::Effects::TradeRouteEffect::Remove	tests/GameEffects/Effects/Owner.cpp main	implemented	Uses typed C++ interface dispatch. Modifier ID unused by XP2.
 0x2480e50	GameEffects::Effects::DistrictEffect::DistrictEffect	tests/GameEffects/Effects/Owner.cpp main, tools/effect_lifetimes.py	implemented	DWARF size 8, BaseEffect constructor and DistrictEffect vptr. Slots 0x68 and 0x70 dispatch to DistrictReference.

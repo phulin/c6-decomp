@@ -79,7 +79,7 @@ rva	implementation	test	status	limits
 0x23ca920	GameEffects::ProposedCombat::ProposedCombat	tests/GameCore/Combat/Manager.cpp check_proposal, check_proposal_effects	implemented	Unit versus unit overload.
 0x23cab00	GameEffects::ProposedCombat::GetPostCombatYields	tests/GameCore/Combat/Manager.cpp check_proposal_effects	implemented	-
 0x23cab20	GameEffects::ProposedCombat::AddPostCombatYield	tests/GameCore/Combat/Manager.cpp check_proposal_effects	implemented	-
-0x23d0300	GameEffects::Effects::AdjustExtraHealGovernor::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	Resolved arguments
+0x23d0300	GameEffects::Effects::AdjustExtraHealGovernor::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23d0380	GameEffects::Effects::AdjustExtraHealGovernor::Apply	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x23d03a0	GameEffects::Effects::AdjustExtraHealGovernor::Remove	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x24228e0	Simulation::Combat::MeleeUnit::ChangeFlankingBonusModifier	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	-

@@ -1,3 +1,4 @@
+#include "GovernorEffectFixture.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -802,9 +803,11 @@ void TestOccupation() {
     governor.id = 0x20002;
     governor.assigned = site.key();
     g.sources[1].governors = &governors;
-    const GameEffects::Effects::AdjustGovernorAlliancePoints points{5};
+    governor.owner = 1;
+    Simulation::Test::GovernorEffectFixture effects(governors, governor);
+    auto points = effects.Create<GameEffects::Effects::AdjustGovernorAlliancePoints>("5");
     const GameEffects::Effects::AdjustGovernorGrievenceScore score{7, 2};
-    points.Apply(governors, governor);
+    points->Apply(effects.subject, 6);
     score.Apply(governors, governor);
     governor.AddModifiedGrievancePoints(-1, 3);
     check(governor.GetModifiedGrievancePointsCalculated(6) == 6 &&
@@ -815,7 +818,7 @@ void TestOccupation() {
     governor.established = true;
     check(g.ComputeGrievanceChangePerTurn(1, 0, 6) == -3 && g.GetAlliancePointsPerTurn(0, 1, {}) == 5,
           "established governor at holder capital");
-    points.Remove(governors, governor);
+    points->Remove(effects.subject, 6);
     score.Remove(governors, governor);
     check(g.ComputeGrievanceChangePerTurn(0, 1, 6) == 4 && !g.GetAlliancePointsPerTurn(0, 1, {}),
           "live removal leaves the independent negative score");

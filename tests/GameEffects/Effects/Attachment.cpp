@@ -547,6 +547,5 @@ int main() {
 
 // XP2 test 0x243fdf0 DoNothing::DoNothing
 
-// XP2 test 0x25834f0 GovernorEffect::GovernorEffect
 
 // XP2 test 0x2592790 TradeRouteEffect::TradeRouteEffect

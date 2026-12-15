@@ -81,14 +81,13 @@ namespace Simulation::Governors {
 struct Modifier {
     Int promotion;
     std::variant<GameEffects::Effects::AdjustCityYieldModifier, GameEffects::Effects::AdjustGovernorIdentityPressure,
-        GameEffects::Effects::GovernorAdjustIdentityPerTitle, GameEffects::Effects::AdjustIgnoreIdentityPressure,
-        GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor,
+        GameEffects::Effects::AdjustIgnoreIdentityPressure,
         std::shared_ptr<GameEffects::Effects::AdjustCityCanPurchaseDistricts>,
-        GameEffects::Effects::AdjustCanFaithPurchaseDistricts, GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor,
+        GameEffects::Effects::AdjustCanFaithPurchaseDistricts,
         GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>,
-        GameEffects::Effects::GovernorAdjustCityTokensGranted, GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier,
+        std::shared_ptr<GameEffects::Effects::GovernorEffect>, GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier,
         GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport, GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport,
-        GameEffects::Effects::AdjustExtraHealGovernor, GameEffects::Effects::AdjustGovernorAlliancePoints, GameEffects::Effects::AdjustGovernorGrievenceScore,
+        GameEffects::Effects::AdjustGovernorGrievenceScore,
         GameEffects::Effects::AdjustPreventStructuralDamage> effect;
     std::string id{}; // Optional explicit join to the modifier library.
 };
@@ -217,6 +216,12 @@ struct CityOrder {
 namespace GameCore::Governor {
 
 struct Instance {
+private:
+    friend struct GameCore::Player::Governors;
+    // The owning roster supplies the player services used by governor effects.
+    GameCore::Player::Governors* manager_ = nullptr;
+
+public:
     Simulation::Governors::Hash id = 0xffffffffu;
     Simulation::Governors::Int owner = -1, type = -1;
     std::string name{};
@@ -297,7 +302,8 @@ struct Instance {
     void EditIdentityPressureForeign(GameCore::Player::Governors&, Simulation::Governors::Int);
     void EditIdentityPressureDomesticOncePerCity(GameCore::Player::Governors&, Simulation::Governors::Int);
     void EditIdentityPressureForeignOncePerCity(GameCore::Player::Governors&, Simulation::Governors::Int);
-    void ChangeIdentityPerTitle(GameCore::Player::Governors&, Simulation::Governors::Int);
+    void ChangeIdentityPerTitle(int delta);
+    GameCore::Player::Governors& Manager() const;
     void ChangeIgnoreIdentityPressure(GameCore::Player::Governors&, Simulation::Governors::Int);
     [[nodiscard]] bool GetIgnoreIdentityPressure() const;
 

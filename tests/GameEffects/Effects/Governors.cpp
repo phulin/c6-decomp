@@ -1,15 +1,9 @@
 // XP2 test 0x25e84a0 AdjustCanFaithPurchaseDistricts::AdjustCanFaithPurchaseDistricts
-// XP2 test 0x25e8a00 AdjustChangeResourcePowerProvidedGovernor::AdjustChangeResourcePowerProvidedGovernor
 // XP2 test 0x257f360 AdjustCityYieldModifierPerGovernorTitle::AdjustCityYieldModifierPerGovernorTitle
-// XP2 test 0x25f2040 AdjustExtraHealGovernor::AdjustExtraHealGovernor
-// XP2 test 0x25f25a0 AdjustFeatureNoImprovementAppealGovernor::AdjustFeatureNoImprovementAppealGovernor
-// XP2 test 0x25f42f0 AdjustGovernorAlliancePoints::AdjustGovernorAlliancePoints
 // XP2 test 0x25f4850 AdjustGovernorGrievenceScore::AdjustGovernorGrievenceScore
 // XP2 test 0x25834d0 AdjustGovernorIdentityPressure::AdjustGovernorIdentityPressure
 // XP2 test 0x25f73d0 AdjustIgnoreIdentityPressure::AdjustIgnoreIdentityPressure
 // XP2 test 0x2609760 AdjustPreventStructuralDamage::AdjustPreventStructuralDamage
 // XP2 test 0x259f430 GovernorAdjustCityCopyLuxuriesForImport::GovernorAdjustCityCopyLuxuriesForImport
 // XP2 test 0x261e500 GovernorAdjustCityCopyStrategicsForImport::GovernorAdjustCityCopyStrategicsForImport
-// XP2 test 0x259f990 GovernorAdjustCityTokensGranted::GovernorAdjustCityTokensGranted
 // XP2 test 0x259fef0 GovernorAdjustCityTokensGrantedModifier::GovernorAdjustCityTokensGrantedModifier
-// XP2 test 0x25a0450 GovernorAdjustIdentityPerTitle::GovernorAdjustIdentityPerTitle

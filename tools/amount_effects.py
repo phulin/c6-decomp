@@ -79,7 +79,7 @@ def verify_amounts(native, layouts, headers):
         base, = layout["bases"]
         parent = base["name"]
         kind = "bool" if name in BOOLEAN_KEYS else "int"
-        require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "PlayerEffect", NS + "UnitEffect") and
+        require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "GovernorEffect", NS + "PlayerEffect", NS + "UnitEffect") and
                 base["offset"] == 0 and base["access"] == "public" and layout["size"] == 16 and
                 [(m["type"], m["offset"]) for m in layout["members"] if "offset" in m] == [(kind, 8)], owner)
         methods = {m["name"]: m for m in layout["members"] if "rva" in m}
@@ -160,7 +160,7 @@ def candidates(native):
             name = t["short_name"]
             kind = "bool" if name in BOOLEAN_KEYS else "int"
             if (t["name"] != NS + t["short_name"] or len(t["bases"]) != 1 or
-                    t["bases"][0]["name"] not in (NS + "CityEffect", NS + "PlayerEffect", NS + "UnitEffect") or
+                    t["bases"][0]["name"] not in (NS + "CityEffect", NS + "GovernorEffect", NS + "PlayerEffect", NS + "UnitEffect") or
                     [(m["offset"], m["type"]) for m in t["members"] if "offset" in m] != [(8, kind)]):
                 continue
             methods = {m["name"]: hex(m["rva"]) for m in t["members"] if m.get("rva")}
@@ -192,6 +192,15 @@ def boolean_pair(native, layout, methods, source, field):
         require(f"bool {name}::{method}({subject}Reference {subject.lower()}) {{\n    {statement}\n    return true;" in source, name)
 
 
+GOVERNOR_CHANGES = {
+    "GovernorAdjustIdentityPerTitle": "1e1d850 <GameCore::Governor::Instance::ChangeIdentityPerTitle(int)@plt>",
+    "AdjustChangeResourcePowerProvidedGovernor": "1e87ee0 <GameCore::Governor::Instance::ChangeResourcePowerProvidedChange(int)@plt>",
+    "AdjustExtraHealGovernor": "1f230a0 <GameCore::Governor::Instance::ChangeExtraHeal(int)@plt>",
+    "AdjustFeatureNoImprovementAppealGovernor": "1ec3570 <GameCore::Governor::Instance::ChangeFeatureNoImprovementAppealModifier(int)@plt>",
+    "AdjustGovernorAlliancePoints": "1ee32e0 <GameCore::Governor::Instance::ChangeAlliancePoints(int)@plt>",
+}
+
+
 def special_pair(native, name, methods):
     for remove, method in enumerate(("Apply", "Remove")):
         body = native.body(methods[method])
@@ -208,6 +217,26 @@ def special_pair(native, name, methods):
             expected[3] = "call 1ea2c10 <GameCore::Player::Governors::Edit(GameCore::Player::IInstance*)@plt>"
             expected[-4] = "call 1fb8ce0 <GameCore::Player::Governors::ChangeGovernorPoints(int)@plt>"
             require(body == tuple(expected), name)
+        elif name in GOVERNOR_CHANGES:
+            neg = ("neg eax",) if remove else ()
+            require(body == ("push rax", "mov eax,DWORD PTR [rdi+0x8]", *neg, "mov rdi,rsi", "mov esi,eax",
+                             "call " + GOVERNOR_CHANGES[name], "mov al,0x1", "pop rcx", "ret"), name)
+        elif name == "GovernorAdjustCityTokensGranted":
+            calls = [op.partition("<")[2] for op in body if op.startswith("call ")]
+            require(calls == [target + "@plt>" for target in (
+                "GameCore::Governor::Instance::EditAssignedCity()",
+                "GameCore::Player::Manager::GetInstance()",
+                "GameCore::City::IInstance::GetOwner() const",
+                "GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)",
+                "GameCore::Player::Instance::EditInfluence()",
+                "GameCore::Governor::Instance::GetOwner() const",
+                "GameCore::Player::Influence::CanReceiveInfluenceFrom(GameCore::PlayerTypes) const",
+                "GameCore::Governor::Instance::GetOwner() const",
+                "GameCore::Player::Influence::ChangeVirtualTokensReceived(GameCore::PlayerTypes, int)")], name)
+            delta = ("xor edx,edx", "sub edx,DWORD PTR [r14+0x8]") if remove else ("mov edx,DWORD PTR [r14+0x8]",)
+            skip = "je 23adc71" if remove else "je 23adbef"
+            require(body[10:12] == ("test rbx,rbx", skip) and body[27:29] == ("test al,al", skip) and
+                    body[31:31 + len(delta)] == delta and body[-7] == "mov al,0x1", name)
         elif name == "AdjustCityEntertainment":
             expected = list(native.body(("0x2344f40", "0x2344f60")[remove]))
             expected[-4:-2] = ["call 1e46060 <GameCore::City::Growth::ChangeAmenitiesFromEntertainmentModified(int)@plt>",
@@ -285,10 +314,10 @@ def check(discover):
             special_pair(native, name, methods)
         layouts.append(layout)
     require(len(layouts) == len(records) and booleans == BOOLEAN_KEYS.keys() and
-            standard == len(layouts) - len(booleans) - 4 - len(CITY_COUNTERS),
+            standard == len(layouts) - len(booleans) - 5 - len(CITY_COUNTERS) - len(GOVERNOR_CHANGES),
             "scalar effect coverage")
     verify_amounts(native, layouts, {row["header"] for row in records.values()})
-    print(f"Verified {len(booleans)} Boolean setter and {standard} editor/counter pairs plus city counters, governor points, entertainment and growth")
+    print(f"Verified {len(booleans)} Boolean setter and {standard} editor/counter pairs plus city counters, governor points, six governor effects, entertainment and growth")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+#include "GovernorEffectFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Requirements/Governor.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -54,7 +56,7 @@ void identity() {
     };
     auto* governor = obj.QueryInterface(GameEffects::IGovernorInterface::GetInterfaceTypeId(), true);
     auto* city = obj.QueryInterface(GameEffects::ICityInterface::GetInterfaceTypeId(), true);
-    check(governor == static_cast<GovernorInterface*>(&obj) && city == static_cast<GameEffects::ICityInterface*>(&obj) &&
+    check(governor == static_cast<GameEffects::IGovernorInterface*>(&obj) && city == static_cast<GameEffects::ICityInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IGameInterface::GetInterfaceTypeId(), true) == static_cast<event::GameInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlayerInterface::GetInterfaceTypeId(), true) == static_cast<event::PlayerInterface*>(&obj) &&
           obj.QueryInterface(GameEffects::IPlotInterface::GetInterfaceTypeId(), true) == static_cast<event::PlotInterface*>(&obj) &&
@@ -62,9 +64,9 @@ void identity() {
           "governor exposes six distinct interfaces even before assignment");
     check(!obj.QueryInterface(obj.GetTypeId(), false) && !misses &&
           !obj.QueryInterface(obj.GetTypeId(), true) && misses == 1, "optional unsupported interface report");
-    check(obj.GetGovernorComponentId() == g.GetComponentID() && int(obj.GetPlayerId()) == 0 &&
+    check(obj.GetGovernorComponentId() == GameCore::Player::ComponentID{0, 0x4d, g.id} && int(obj.GetPlayerId()) == 0 &&
           obj.GetGovernorSubType() == 1 && obj.GetGovernorSubValue() == -2 &&
-          obj.GetGovernorType() == 0 && !obj.IsFixedLocation() && !obj.IsTemporary(), "owner properties");
+          int(obj.GetGovernorType()) == 0 && !obj.IsFixedLocation() && !obj.IsTemporary(), "owner properties");
     check(obj.Equal(same) && !obj.Less(same) && !obj.Equal(variant) &&
           before.Less(obj) && obj.Less(variant) && !variant.Less(obj), "signed object comparison");
     struct Other : GameEffects::Objects::ModifierObject {
@@ -90,14 +92,14 @@ void identity() {
           !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} && !obj.GetPlot() &&
           obj.GetPlotIndex() == -1, "unassigned owner");
     g.assigned = f.site.key();
-    check(static_cast<GovernorInterface*>(governor)->EditGovernor() == &g &&
+    check(static_cast<GameEffects::IGovernorInterface*>(governor)->EditGovernor() == &g &&
           !static_cast<GameEffects::ICityInterface*>(city)->GetCity(), "site alone exposes no native city");
     check(m.GetAssignedCity(&g) == &f.site && m.EditAssignedCity(&g) == &f.site &&
           !obj.GetCity() && !obj.EditCity() && obj.GetCityComponentId() == GameCore::Player::ComponentID{} &&
           obj.GetPlot() == f.map.GetPlot(4,5) && obj.GetPlotIndex() == f.map.GetPlotIndex(4,5),
           "resolve at read time");
     m.instances.Clear();
-    check(!obj.GetGovernor() && !obj.EditGovernor() && obj.GetGovernorType() == -1 && !obj.GetCity(),
+    check(!obj.GetGovernor() && !obj.EditGovernor() && int(obj.GetGovernorType()) == -1 && !obj.GetCity(),
           "expired component");
 }
 
@@ -139,6 +141,36 @@ void live_owner() {
     check(!empty.GetPlayer() && !empty.EditPlayer(), "invalid component");
 }
 
+void registered_amount() {
+    Fixture f;
+    auto& manager = f.manager;
+    auto& subject = *f.g;
+    auto& source = *manager.Add();
+    source.owner = 0;
+    source.type = 1;
+    auto owner = std::make_shared<GameEffects::Objects::Governor>(manager, &source, 0, 0);
+    Simulation::Test::GovernorEffectFixture effects(manager, subject);
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->arguments = {{"Amount", "-1.00390625"}};
+    mods::ModifierRegistry registry;
+    auto hash = GameCore::Utilities::MakeHash(GameEffects::Effects::GovernorAdjustIdentityPerTitle::GetTypeName());
+    registry.rows.push_back({0, hash, 17});
+    mods::RegisterEffects(registry, effects.game);
+    auto factory = registry.effects.at(0);
+    check(factory->type == hash && !factory->validate(definition) && !factory->create({}, owner),
+          "registered governor factory and missing definition");
+    auto product = factory->create(definition, owner);
+    std::weak_ptr<GameEffects::IModifierObject> weak = owner;
+    owner.reset();
+    definition.reset();
+    check(weak.expired() && product && product->apply(effects.subject, 17) &&
+          subject.per_title == -2 && !source.per_title, "dispatch to subject after owner release");
+    check(product->remove(effects.subject, 17) && !subject.per_title, "signed title reversal");
+    manager.Reset();
+    check(!product->apply(effects.subject, 17) && !product->remove(effects.subject, 17),
+          "expired governor ID cannot be edited");
+}
+
 void selection() {
     Fixture f;
     auto& m = f.manager;
@@ -146,9 +178,10 @@ void selection() {
     g.assigned = f.site.key();
     f.rules.governors[0].hash = 0x81234567;
     f.rules.governors[0].societies = {3};
-    f.rules.modifiers = {{-1, GameEffects::Effects::GovernorAdjustIdentityPerTitle{100}, "invalid"},
-                         {0, GameEffects::Effects::GovernorAdjustIdentityPerTitle{100}, "missing"},
-                         {0, GameEffects::Effects::GovernorAdjustIdentityPerTitle{2}, "titles"},
+    Simulation::Test::GovernorEffectFixture products(m, g);
+    f.rules.modifiers = {{-1, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("100"), "invalid"},
+                         {0, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("100"), "missing"},
+                         {0, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("2"), "titles"},
                          {1, GameEffects::Effects::AdjustIgnoreIdentityPressure{true}, "ignore"},
                          {0, GameEffects::Effects::AdjustGovernorIdentityPressure{4,true}, "pressure"}};
     auto definition = [](std::string id) {
@@ -223,7 +256,8 @@ void governor_bonuses() {
     f.rules.promotions.resize(3);
     g.Initialize(f.rules);
     g.SetPromotion(0);
-    f.rules.modifiers = {{0, GameEffects::Effects::AdjustGovernorAlliancePoints{2}},
+    Simulation::Test::GovernorEffectFixture products(m, g);
+    f.rules.modifiers = {{0, products.Create<GameEffects::Effects::AdjustGovernorAlliancePoints>("2")},
                          {1, GameEffects::Effects::AdjustGovernorGrievenceScore{1, 1}},
                          {2, GameEffects::Effects::AdjustPreventStructuralDamage{true}}};
     auto definition = [](std::string id) {
@@ -252,8 +286,9 @@ void attachment() {
     Fixture f;
     auto& m = f.manager;
     auto& g = *f.g;
+    Simulation::Test::GovernorEffectFixture products(m, g);
     f.rules.modifiers = {{0, GameEffects::Effects::AdjustGovernorIdentityPressure{4,true}},
-                         {1, GameEffects::Effects::GovernorAdjustIdentityPerTitle{2}}};
+                         {1, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("2")}};
     auto base = std::make_shared<GameEffects::SimpleModifierDefinition>();
     base->id = "pressure";
     base->subject_set = "eligible";
@@ -313,6 +348,7 @@ int main() {
     try {
         identity();
         live_owner();
+        registered_amount();
         selection();
         governor_bonuses();
         attachment();

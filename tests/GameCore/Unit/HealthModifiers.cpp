@@ -1,3 +1,4 @@
+#include "GovernorEffectFixture.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 #include "HealingFixture.hpp"
@@ -103,11 +104,12 @@ void city_healing() {
     expect(0, "a stale location cannot heal a unit removed from the map");
     context.has_plot = true;
     expect(15, "no assigned governor");
-    auto& governor = manager.instances[0];
+    auto& governor = *manager.Add();
+    governor.owner = 0;
     governor.SetAssignedCityID(f.city.key);
-    GameEffects::Effects::AdjustExtraHealGovernor bonus;
-    check(bonus.Initialize({}) && !bonus.amount && bonus.Initialize(6 * 256 + 255) &&
-          bonus.Apply(manager, governor) && governor.GetExtraHeal() == 6, "governor modifier applied");
+    Test::GovernorEffectFixture effects(manager, governor);
+    auto bonus = effects.Create<GameEffects::Effects::AdjustExtraHealGovernor>("6.99609375");
+    check(bonus->Apply(effects.subject, 14) && governor.GetExtraHeal() == 6, "governor modifier applied");
     expect(15, "assigned governor still travelling");
     governor.established = true;
     expect(21, "established governor");
@@ -162,7 +164,7 @@ void city_healing() {
     unit.naval_domain = true;
     expect(20, "naval excludes governor and religion");
     check(Test::RemoveAmount(f, city, "m_kReligion") && !f.city.faith.GetExtraReligiousHeal() &&
-          bonus.Remove(manager, governor) && !governor.GetExtraHeal(), "reversible live bonuses");
+          bonus->Remove(effects.subject, 14) && !governor.GetExtraHeal(), "reversible live bonuses");
     rules.modifiers.push_back({0, bonus});
     governor.type = governor.owner = 0;
     governor.promotions = {1};

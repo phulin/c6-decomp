@@ -214,12 +214,15 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
         RegisterEffect<GameEffects::Effects::DiplomacyRandomEffect>(registry, game);
         RegisterEffect<GameEffects::Effects::DiplomacyTradeRelations>(registry, game);
     }
+    RegisterEffect<GameEffects::Effects::GovernorAdjustCityTokensGranted>(registry, game);
+    RegisterEffect<GameEffects::Effects::GovernorAdjustIdentityPerTitle>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatHolySiteAsHolyCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentLevyCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksTourismModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAllGreatWorksYieldsModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustChangeResourcePowerProvidedGovernor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityEntertainment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulate>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity>(registry, game);
@@ -230,6 +233,9 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityNationalParkTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityTourismPerFeature>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustExtraHealGovernor>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustFeatureNoImprovementAppealGovernor>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustGovernorAlliancePoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceDecay>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustGrievanceGeneration>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustLoyaltyFromGreatWorksCitizenModifier>(registry, game);
