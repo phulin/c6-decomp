@@ -244,6 +244,11 @@ void test_alive() {
     f.processor.alive_order.clear();
     host.SetAlive(0, false);
     check(f.processor.alive_order == f.game.lists.alive, "unchanged state still rebuilds lists");
+    auto handle = f.game.GetSignals().player_revived.SubscribeHandle([&](const auto* player) {
+        check(player == &f.game.players[0] && host.IsAlive(0) && p.turn_complete &&
+              f.game.GetAliveIDs() == f.processor.alive_order, "live revival after roster and processor");
+        f.trace.emplace_back("player");
+    });
     auto unsubscribe = host.SubscribePlayer([&](const Victory::Player& player) {
         check(&player == zero && player.alive && !p.needs_activation &&
               p.turn_complete && p.automation_processed && f.completions == 4 &&
@@ -253,7 +258,7 @@ void test_alive() {
     host.SetAlive(0, true);
     host.SetAlive(0, true);
     check(f.completions == 4 && f.trace == std::vector<std::string>{
-        "configuration", "dead", "configuration", "configuration", "revived", "alive",
+        "configuration", "dead", "configuration", "configuration", "player", "revived", "alive",
         "configuration"}, "life transition reports only changes");
     unsubscribe();
     check(f.victory.GetDefeatRequirements(0, 0) != nullptr, "revival registers stock defeat");

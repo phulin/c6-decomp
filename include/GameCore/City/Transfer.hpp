@@ -160,6 +160,8 @@ private:
     GameCore::Message::Handle m_warEndedSignal; // 0x130
     GameCore::Message::Handle m_denouncementHandle; // 0x160
     GameCore::Message::Handle m_denouncementEndedHandle; // 0x170
+    GameCore::Message::Handle m_playerRevivedSignal; // 0x1d0
+    GameCore::Message::Handle m_changedDiplomaticStateSignal; // 0x1f0
     FAutoVariable<bool, Diplomatic> m_doneOffTurn; // 0x230
     using Scores = ::Types::InlineVector<FixedPoint, 64>;
     FAutoVariable<Scores, Diplomatic> m_diplomaticScores; // 0x248
@@ -186,6 +188,8 @@ private:
         value.m_value = PlayerTypes{-1};
         return value;
     }(); // 0x6188
+    FAutoVariable<FixedPoint, Diplomatic> m_minForceToNotice; // 0x61b8
+    FAutoVariable<FixedPoint, Diplomatic> m_minTroublingForce; // 0x61d0
     bool m_tradeWithHuman = false; // 0x61e8
     TreeModifierList m_influenceModifiers; // 0x61f0
 public:
@@ -219,7 +223,6 @@ public:
     void Initialize(GameCore::Player::Instance * pPlayer);
     void Uninitialize();
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
-    // XP2 declaration 0x205fd60
     void AdjustAllianceCosts();
     GameCore::AI::DiplomaticPreference GetPartnerActionPreference(GameCore::PlayerTypes opponent, GameCore::AI::DiplomaticActions action) const;
     // XP2 declaration 0x20602e0
@@ -232,7 +235,6 @@ public:
     // XP2 declaration 0x20612d0
     bool ReceiveContract(GameCore::AI::Control::Handle & contract);
     void OnHasMet(GameCore::Player::Instance * player1, GameCore::Player::Instance * player2);
-    // XP2 declaration 0x2061510
     void ReinitializeStates(const GameCore::Player::Instance * revivedPlayer);
     // XP2 declaration 0x20617f0
     // DWARF: virtual std::__1::vector<std::__1::pair<FixedPointT<8>, Localization::String>, std::__1::allocator<std::__1::pair<FixedPointT<8>, Localization::String> > > GetDiplomaticModifiers(GameCore::PlayerTypes player) const;
@@ -253,7 +255,6 @@ public:
     void OnAlliance(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c);
     // XP2 declaration 0x2062330
     void OnAllianceEnded(const GameCore::Player::Instance * first, const GameCore::Player::Instance * second, unsigned int c);
-    // XP2 declaration 0x20623f0
     void OnChangedDiplomaticState(GameCore::PlayerTypes opponent, int oldState, int newState);
     // XP2 declaration 0x2062500
     void OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes eReason);
@@ -340,9 +341,7 @@ public:
     bool IsMajorThreat(GameCore::PlayerTypes opponent) const;
     int GetKnownDiplomaticScore(GameCore::PlayerTypes player, GameCore::DiplomaticVisibilityTypes vis) const;
     bool WantsToBefriend(GameCore::PlayerTypes player) const;
-    // XP2 declaration 0x206f9e0
     GameCore::FixedPoint GetMinimalForceStrengthToWatch() const;
-    // XP2 declaration 0x206fa00
     GameCore::FixedPoint GetMinimalForceStrengthToWorry() const;
     int GetDiplomaticScore(GameCore::PlayerTypes player) const;
     GameCore::FixedPoint GetThreatValue(GameCore::PlayerTypes opponent) const;
@@ -352,7 +351,6 @@ public:
     bool GetTradeWithHuman() const;
     void ClearRequestedItems();
     const TreeModifierList& GetInfluenceModifiers() const;
-    // XP2 declaration 0x20a09a0
     GameCore::AI::ActionEvalVector & EditDiploActionEvaluators();
     // DWARF: GameCore::AI::AllianceIndexType<GameCore::AI::DiplomaticPreference> & EditAlliancePreferences();
     AllianceIndexType<DiplomaticPreference> & EditAlliancePreferences();

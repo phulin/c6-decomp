@@ -52,6 +52,7 @@
 #include "GameCore/AI/CityBuild.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameEffects/Effects/BuildingOverrides.hpp"
 #include "GameEffects/Requirements/Conquest.hpp"
 #include "GameEffects/RequirementSystem.hpp"
@@ -315,6 +316,77 @@ void influenceReligion(Fixture& f, Influence::EnvoyOrders& envoys, GameEffects::
     owner.roster->manager.upkeep = nullptr;
 }
 
+void diplomaticDefense() {
+    using GameCore::FixedPoint;
+    using GameCore::AI::Control::ControlPriority;
+    Fixture f;
+    Test::DefinitionContext context(f.game);
+    context.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& owner = f.game.players[0];
+    owner.id = 0;
+    owner.game = &f.game;
+    f.config.slots[0].SetAsHuman();
+    Roster roster{f.source};
+    GameCore::AI::CityManager manager{roster};
+    roster.city_manager = &manager;
+    auto& ai = owner.GetDiplomaticAI();
+    ai.Initialize(&owner);
+    auto& grants = roster.grants;
+    grants.max_melee = 24;
+    auto& guard = grants.units.try_emplace(first, GameCore::Unit::Instance{0, 0, first}).first->second;
+    auto& move = grants.movement.units[first];
+    move.owner = 0;
+    move.domain = 2;
+    guard.health.combat = move.combat = 20;
+    guard.health.damage = 25;
+    GameCore::Formation::Instance formation;
+    GameCore::Rules::Players::Shared::Instance placement{f.map, formation, grants.movement.units, 0, 0};
+    std::vector<const Movement::Unit*> occupants{&move};
+    placement.occupants = [&](PlotCoord position, int) -> Movement::Occupants {
+        if (position == center) return occupants;
+        return {};
+    };
+    placement.delayed_death = [](const auto&) { return false; };
+    int bonuses[]{0};
+    CityRangeAttack::DistrictStrength strength{f.grants, placement, {}, bonuses};
+    manager.district_strength = &strength;
+    auto& a = f.create();
+    auto& b = f.create(0, {20, 8});
+    GameCore::Player::Districts districts{{}, {}};
+    PlotYield::DistrictState firstState{0, true}, secondState{0, true};
+    DistrictWork home{firstState, f.map.GetPlotIndex(a.GetLocation())};
+    DistrictWork away{secondState, f.map.GetPlotIndex(b.GetLocation())};
+    GameCore::District::Combat homeCombat{200}, awayCombat{200};
+    home.defenses = &homeCombat;
+    away.defenses = &awayCombat;
+    GameCore::City::Districts homeSites{districts, f.plots, {&home}};
+    GameCore::City::Districts awaySites{districts, f.plots, {&away}};
+    a.queue.effects.districts = &homeSites;
+    b.queue.effects.districts = &awaySites;
+    const auto activate = [&] { ai.DoTurnActivate(ControlPriority{3}, true); };
+    ai.DoTurnActivate(ControlPriority{2}, true);
+    ai.DoTurnActivate(ControlPriority{3}, false);
+    check(!ai.GetMinimalForceStrengthToWatch().raw && !ai.GetMinimalForceStrengthToWorry().raw,
+          "defense scan waits for priority three and first activation");
+    activate();
+    check(ai.GetMinimalForceStrengthToWatch() == FixedPoint{14} &&
+          ai.GetMinimalForceStrengthToWorry().raw == 17 * 256 + 128,
+          "human maintenance retains the wounded garrison's fractional Q8 defense");
+    homeCombat.hit_points = 0;
+    activate();
+    check(ai.GetMinimalForceStrengthToWatch() == FixedPoint{14} &&
+          ai.GetMinimalForceStrengthToWorry() == FixedPoint{14}, "initial zero is an unset minimum");
+    grants.max_melee = 8;
+    activate();
+    check(ai.GetMinimalForceStrengthToWatch() == FixedPoint{-2} && !ai.GetMinimalForceStrengthToWorry().raw,
+          "negative militia lowers watch while worry starts at zero each turn");
+    a.queue.effects.districts = b.queue.effects.districts = nullptr;
+    activate();
+    check(!ai.GetMinimalForceStrengthToWatch().raw && !ai.GetMinimalForceStrengthToWorry().raw,
+          "missing city centers reset both thresholds");
+    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
+}
+
 void diplomaticValues() {
     namespace def = GameCore::Definition;
     namespace rows = GameCore::Definitions;
@@ -547,6 +619,12 @@ void diplomaticValues() {
         f.game.GetSignals().players_met.Emit(1, 0);
         check(handler.GetWarCost() == FixedPoint{47} && handler.GetAllianceValue().raw == -1000,
               "repeat meetings in either order preserve the first pass");
+        owner.GetSignals().changed_diplomatic_state.Emit(-1, 0, 1);
+        owner.GetSignals().changed_diplomatic_state.Emit(1, 1, -1);
+        check(handler.GetWarCost() == FixedPoint{47}, "invalid player and cleared state skip evaluation");
+        owner.GetSignals().changed_diplomatic_state.Emit(1, 0, 0);
+        check(handler.GetWarCost() == FixedPoint{83} && !handlers.IsReady(),
+              "even an unchanged nonnegative state refreshes one handler without completing the job");
         actionJob->Execute(3);
         check(actionJob->IsReady() && separate.GetAllianceValue() == FixedPoint{-20} && separate.GetWarCost() == FixedPoint{83} &&
               cost(separate) == FixedPoint{10}, "explicit pass recomputes values and clamps trust");
@@ -658,7 +736,8 @@ void diplomaticValues() {
     check(!owner.m_pkDiplomaticAi && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
           f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty() &&
           f.game.GetSignals().peace_declared.Empty() && f.game.GetSignals().player_denounced.Empty() &&
-          f.game.GetSignals().denounce_ended.Empty() && owner.GetSignals().turn_activate.Empty() &&
+          f.game.GetSignals().denounce_ended.Empty() && f.game.GetSignals().player_revived.Empty() &&
+          owner.GetSignals().changed_diplomatic_state.Empty() && owner.GetSignals().turn_activate.Empty() &&
           !owner.GetSignals().start_new_turn.GetSubscriptionCount() &&
           !owner.GetSignals().off_turn_processing.GetSubscriptionCount(),
           "teardown releases signals, player and opponent states");
@@ -697,7 +776,7 @@ void diplomaticValues() {
         check(ai.GetDiploActionEvaluators()[1].IsInitialized(),
               "Free Cities as owner still evaluates the ordinary opponent");
 
-        GameCore::Game::DiplomaticRelations world{3};
+        GameCore::Game::DiplomaticRelations world{4};
         GameCore::Diplomacy::Manager sessions;
         Contact::Manager contacts{f.game, world, sessions, 0};
         Deals::Context deals;
@@ -706,7 +785,7 @@ void diplomaticValues() {
         Diplomacy::DiplomacyState diplomacy{contacts, proposals};
         f.game.player_lifecycle.diplomacy = &diplomacy;
         f.game.lists.majors = {2, 1};
-        std::array<GameCore::Player::Diplomacy, 3> players;
+        std::array<GameCore::Player::Diplomacy, 4> players;
         for (int id : {0, 1, 2}) {
             auto& person = f.game.players[id];
             person.game = &f.game;
@@ -745,6 +824,47 @@ void diplomaticValues() {
         players[0].visibility[2] = 0;
         ai.AnalyzeDiplomaticPartners();
         check(!ai.WantsToBefriend(major), "a nonpositive final budget clears the best candidate");
+        auto& ally = f.game.players[1];
+        auto& enemy = f.game.players[2];
+        auto& barbarian = f.game.players[3];
+        barbarian.id = players[3].player = 3;
+        f.config.slots[3].level = init::barbarian;
+        world.players[3] = &players[3];
+        ally.ever_alive = enemy.ever_alive = true;
+        ally.GetDiplomaticAI().InitializeLists(&ally);
+        enemy.GetDiplomaticAI().InitializeLists(&enemy);
+        ai.InitializeLists(&owner);
+        ai.InitializeLists(&owner);
+        f.game.lists.alive = {0, 2, 3, 1};
+        world.SetHasMet(0, 3, 1);
+        players[0].met[2] = players[2].met[0] = false;
+        auto& slots = ai.EditDiploActionEvaluators();
+        slots[1].Uninitialize();
+        f.game.GetSignals().player_revived.Emit(&enemy);
+        check(!slots[1].IsInitialized() && !slots[2].IsInitialized(), "unmet revival ignores both contacts");
+        f.game.GetSignals().player_revived.Emit(&ally);
+        check(slots[1].IsInitialized() && ally.GetDiplomaticAI().GetDiploActionEvaluators()[0].IsInitialized() &&
+              !enemy.GetDiplomaticAI().GetDiploActionEvaluators()[1].IsInitialized(),
+              "reviving a met partner restores both sides only");
+        slots[1].Uninitialize();
+        world.SetPermanentAlliance(0, 1, 2);
+        world.war_types[world.index(1, 2)] = int(Diplomacy::War::formal);
+        world.war_types[world.index(1, 3)] = int(Diplomacy::War::surprise);
+        Deals::Treaties treaties{world};
+        deals.treaties = &treaties;
+        int declarations = 0;
+        wars.declared = [&](int from, int to, unsigned type, bool joint) {
+            check(from == 0 && to == 2 && type == Diplomacy::War::formal && !joint &&
+                  slots[1].IsInitialized() && !slots[2].IsInitialized() && world.IsAtWar(0, 2),
+                  "permanent ally contact restored before forced individual war on unmet enemy");
+            ++declarations;
+            f.game.GetSignals().war_declared.Emit(from, to, type, joint);
+            f.game.GetSignals().player_revived.Emit(&enemy);
+        };
+        f.game.GetSignals().player_revived.Emit(&owner);
+        check(declarations == 1 && slots[2].IsInitialized() && !slots[3].IsInitialized() &&
+              !world.IsAtWar(0, 3) && world.GetWarType(0, 2) == int(Diplomacy::War::formal),
+              "one subscription across rebinds, nested revival sees new contact, barbarian excluded");
         for (int id : {1, 2}) {
             f.game.players[id].GetDiplomaticAI().Uninitialize();
             f.game.players[id].m_pkDiplomaticAi = nullptr;
@@ -1009,6 +1129,47 @@ void stockContact() {
               "turn reset reopens score calculation and preserves contacts");
         check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
               "contact evaluation and activation preserve gameplay RNG");
+        auto& humanHandler = ai.EditDiploActionEvaluators()[1];
+        auto& aiHandler = ai.EditDiploActionEvaluators()[2];
+        auto& other = f.game.players[2];
+        other.m_pkDiplomaticAi = &f.world.diplomacy.at(2);
+        other.GetDiplomaticAI().Initialize(&other);
+        auto& reverse = other.GetDiplomaticAI().EditDiploActionEvaluators()[0];
+        reverse.Initialize(PlayerTypes{2}, PlayerTypes{0});
+        f.config.slots[2].SetAsAI();
+        const auto research = DiplomaticActions{32};
+        const auto militaryAction = DiplomaticActions{33};
+        const auto cultural = DiplomaticActions{35};
+        const auto peak = FixedPoint::FromRaw(1025);
+        const auto lower = FixedPoint::FromRaw(800);
+        for (auto* slot : {&humanHandler, &aiHandler, &reverse}) {
+            for (unsigned i = 32; i <= 36; ++i) slot->ClearAction(static_cast<DiplomaticActions>(i));
+            slot->ChangeCost(research, FixedPoint{-1});
+        }
+        alliances.m_Definitions[0]->m_ActionCollection.push_back(nullptr);
+        ai.AdjustAllianceCosts();
+        check(DiplomaticContactTest::cached(humanHandler, 32, -1, 0), "no positive maximum leaves costs alone");
+        for (auto* slot : {&humanHandler, &aiHandler}) {
+            slot->ChangeDesirability(research, peak);
+            slot->ChangeDesirability(cultural, peak);
+            slot->ChangeCost(cultural, FixedPoint{-2});
+            slot->ChangeDesirability(militaryAction, lower);
+        }
+        reverse.ChangeCost(militaryAction, lower + FixedPoint::FromRaw(1));
+        reverse.ChangeCost(cultural, peak);
+        ai.AdjustAllianceCosts();
+        check(DiplomaticContactTest::cached(humanHandler, 32, -1, peak) &&
+              DiplomaticContactTest::cached(humanHandler, 35, 50, peak) &&
+              DiplomaticContactTest::cached(humanHandler, 33, FixedPoint::FromRaw(225), FixedPoint::FromRaw(575)),
+              "first positive maximum exempt, tied negative cost becomes fifty, fractional gap preserved");
+        check(DiplomaticContactTest::cached(aiHandler, 33, FixedPoint::FromRaw(225), 0) &&
+              DiplomaticContactTest::cached(aiHandler, 35, 50, peak) &&
+              DiplomaticContactTest::cached(aiHandler, 34, peak, -peak),
+              "reverse AI cost must strictly exceed the original value to cancel adjusted desirability");
+        check(f.gameplay.GetSeed() == seed && f.gameplay.GetCallCount() == draws,
+              "both alliance passes preserve gameplay RNG");
+        other.GetDiplomaticAI().Uninitialize();
+        other.m_pkDiplomaticAi = nullptr;
         ai.Uninitialize();
         owner.military_ai = nullptr;
         owner.EditWMDs().Uninitialize();
@@ -4181,6 +4342,7 @@ int main() {
         TestDiplomaticAccessEvaluators();
         checkProposeDealEvaluator();
         checkProposePeaceEvaluator();
+        diplomaticDefense();
         diplomaticValues();
         stockContact();
         warEvaluators();
@@ -4243,11 +4405,9 @@ int main() {
 // XP2 test 0x205d5a0 Diplomatic::Diplomatic
 // XP2 test 0x205e370 Diplomatic::~Diplomatic
 // XP2 test 0x205e600 Diplomatic::~Diplomatic
-// XP2 test 0x205fd60 Diplomatic::AdjustAllianceCosts
 // XP2 test 0x20602e0 Diplomatic::LogDiplomaticScores
 // XP2 test 0x20605d0 Diplomatic::LogActionScores
 // XP2 test 0x20612d0 Diplomatic::ReceiveContract
-// XP2 test 0x2061510 Diplomatic::ReinitializeStates
 // XP2 test 0x20617f0 Diplomatic::GetDiplomaticModifiers
 // XP2 test 0x2061fb0 Diplomatic::OnDealEnacted
 // XP2 test 0x2062020 Diplomatic::OnDealReneged
@@ -4255,7 +4415,6 @@ int main() {
 // XP2 test 0x2062230 Diplomatic::OnDeclaredFriendEnded
 // XP2 test 0x20622b0 Diplomatic::OnAlliance
 // XP2 test 0x2062330 Diplomatic::OnAllianceEnded
-// XP2 test 0x20623f0 Diplomatic::OnChangedDiplomaticState
 // XP2 test 0x2062500 Diplomatic::OnPlayerIntroduced
 // XP2 test 0x2062510 Diplomatic::OnEmergencyAllianceOffered
 // XP2 test 0x2062670 Diplomatic::OnEmergencyAllianceStarted
@@ -4286,7 +4445,4 @@ int main() {
 // XP2 test 0x2069740 Diplomatic::ProcessActionResult
 // XP2 test 0x206e300 Diplomatic::GetPlayer
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
-// XP2 test 0x206f9e0 Diplomatic::GetMinimalForceStrengthToWatch
-// XP2 test 0x206fa00 Diplomatic::GetMinimalForceStrengthToWorry
-// XP2 test 0x20a09a0 Diplomatic::EditDiploActionEvaluators
 // XP2 test 0x2c70430 Diplomatic::TrackTradedFavor

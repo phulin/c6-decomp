@@ -147,10 +147,10 @@ void World::SetAlive(Id id, bool alive) {
     game.InitializeAliveState(id, alive);
     game.InitializeLists();
     transfers.RefreshViews();
-    const auto* player = GetValidPlayer(id);
+    (void)GetValidPlayer(id); // Refresh the persistent victory view even on death.
     if (alive && changed) {
         game.processor.SetPlayerRevived(id, turns);
-        revived_.Emit(*player);
+        game.GetSignals().player_revived.Emit(&game.players.at(id));
     }
     if (changed && report_alive) report_alive(id, slot.alive);
 }
@@ -269,7 +269,9 @@ void World::RequestSession(Id player, Id local, Hash statement) {
 }
 
 Unsubscribe World::SubscribePlayer(std::function<void(const Player&)> fn) {
-    return revived_.Subscribe(std::move(fn));
+    return game.GetSignals().player_revived.Subscribe([this, fn = std::move(fn)](const auto* revived) {
+        if (const auto* player = GetValidPlayer(revived->GetID())) fn(*player);
+    });
 }
 
 Unsubscribe World::SubscribeCityDestroyed(std::function<void(const Victory::DefeatCity*)> fn) {

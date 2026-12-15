@@ -9,7 +9,7 @@ rva	implementation	test	status	limits
 0x2af3f00	Simulation::Elimination::CapturedSpy::OwnedBy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
 0x2b30140	Simulation::Elimination::World::OnCityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	-
 0x2b30170	Simulation::Elimination::World::OnPlayerDefeated	tests/GameCore/Player/Elimination.cpp test_defeat	implemented	-
-0x2b304e0	Simulation::Elimination::World::SetAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners
+0x2b304e0	Simulation::Elimination::World::SetAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners. SetPlayerRevived precedes one game player_revived dispatch at 0x2b30546, before life reporting. Victory projects the same event into its persistent player view.
 0x2b52740	Simulation::Elimination::World::IsAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Includes the scratch entry.
 0x2b52780	Simulation::Elimination::World::WasEverAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Includes the scratch entry.
 0x2bf1460	Simulation::Elimination::World::CityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	Existing palace placement, caller supplies liberation signal

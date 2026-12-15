@@ -83,6 +83,7 @@ public:
 private:
     friend struct TargetsTest;
     friend struct CityBuild;
+    friend struct Diplomatic;
     friend struct FreeCities::Instance;
     friend class Tactical;
     friend class Homeland;

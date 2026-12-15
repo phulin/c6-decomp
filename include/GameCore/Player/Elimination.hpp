@@ -159,7 +159,6 @@ struct World final : Victory::VictoryEffects, Victory::DefeatEffects {
     void RequestSession(Id, Id, Hash) override;
 
 private:
-    Signal<const Player&> revived_;
     Signal<const Victory::DefeatCity*> city_destroyed_;
     Signal<const Victory::DefeatUnit*> unit_destroyed_;
     mutable std::array<Player, 64> players_{};
