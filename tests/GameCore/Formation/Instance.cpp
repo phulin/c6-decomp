@@ -718,6 +718,7 @@ void influenceGeneration() {
     check(influence.GetInfluence(here) == 1 && influence.GetInfluence(near) == 3,
           "own defense clears center and floors covered danger before features");
     sites.players.clear();
+    f.cities.players.at(1).cities.erase(friendly.GetID());
     enemy.districts = nullptr;
     f.other(0).feature = -1;
     f.other(0).owner = -1;
