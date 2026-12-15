@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/Visibility.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 

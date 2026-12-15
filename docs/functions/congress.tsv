@@ -142,10 +142,10 @@ rva	implementation	test	status	limits
 0x2371690	GameEffects::Effects::TooltippedTrackedValue::Initialize	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Resolved effect arguments.
 0x2371890	GameEffects::Effects::TooltippedTrackedValue::UpdateTrackedValue	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Top-level diplomatic point steps, excluding localization.
 0x2371940	GameEffects::Effects::TooltippedTrackedValue::GetChangeAmount	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	-
-0x23cc800	GameEffects::Effects::AddFavor::Initialize	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	Supplied Q8 amount and emergency interface query.
-0x23cc8d0	GameEffects::Effects::AddFavor::Apply	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	Context query supplied by caller. Also exercised by tests/GameCore/Player/Goody_Hut.cpp favor.
-0x23cc970	GameEffects::Effects::AddFavor::Remove	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
-0x23cc980	GameEffects::Effects::AddFavor::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
+0x23cc800	GameEffects::Effects::AddFavor::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Supplied Q8 amount and emergency interface query.
+0x23cc8d0	GameEffects::Effects::AddFavor::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Context query supplied by caller. Also exercised by tests/GameCore/Player/Goody_Hut.cpp favor.
+0x23cc970	GameEffects::Effects::AddFavor::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
+0x23cc980	GameEffects::Effects::AddFavor::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x23d0910	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Initialize	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	Resolved effect arguments.
 0x23d09d0	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Apply	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
 0x23d0a00	GameEffects::Effects::AdjustGovernmentSlotTypeGrantFavor::Remove	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
@@ -164,10 +164,10 @@ rva	implementation	test	status	limits
 0x23d32f0	GameEffects::Effects::AdjustPlayerDiplomaticVP::Apply	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Caller binds player stats and signal listeners.
 0x23d3380	GameEffects::Effects::AdjustPlayerDiplomaticVP::Remove	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	-
 0x23d3390	GameEffects::Effects::AdjustPlayerDiplomaticVP::Initialize	tests/GameCore/Congress/Manager.cpp test_victory_effect	implemented	Resolved effect arguments.
-0x23d3430	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Initialize	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	Resolved effect arguments.
-0x23d3510	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Apply	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
-0x23d3570	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Remove	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
-0x23d35d0	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::SupportsRemove	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
+0x23d3430	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Initialize	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	Resolved effect arguments.
+0x23d3510	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Apply	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
+0x23d3570	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::Remove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
+0x23d35d0	GameEffects::Effects::AdjustPlayerEmergencyFavorModifier::SupportsRemove	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x23d3730	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Initialize	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	Resolved effect arguments.
 0x23d37b0	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Apply	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
 0x23d37e0	GameEffects::Effects::AdjustPlayerExtraFavorPerTurn::Remove	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
@@ -207,12 +207,12 @@ rva	implementation	test	status	limits
 0x23dd6c0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Initialize	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Resolved amount and emergency hash
 0x23dd780	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Apply	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	Host supplies target treasury lookup
 0x23dd8f0	GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType::Remove	tests/GameCore/Congress/Manager.cpp test_emergency_gold	implemented	-
-0x242ad30	GameCore::Player::Congress::GetEmergencyMemberFavorModifier	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
+0x242ad30	GameCore::Player::Congress::GetEmergencyMemberFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x242b8a0	GameCore::Player::Congress::ChangeFavorFromGovernmentSlots	tests/GameCore/Congress/Manager.cpp test_culture_effects	implemented	-
 0x242c010	GameCore::Player::Congress::ChangeAllianceFavorMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestDiplomaticFavor	implemented	-
 0x242c1b0	GameCore::Player::Congress::ChangeBidCostModifier	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
-0x242c2e0	GameCore::Player::Congress::ChangeEmergencyMemberFavorModifier	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
-0x242c300	GameCore::Player::Congress::ChangeEmergencyTargetFavorModifier	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
+0x242c2e0	GameCore::Player::Congress::ChangeEmergencyMemberFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
+0x242c300	GameCore::Player::Congress::ChangeEmergencyTargetFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x242c340	GameCore::Player::Congress::ChangeExtraFavorPerTurn	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
 0x242c460	GameCore::Definition::Resolution::GetEffects	tests/GameCore/Congress/Manager.cpp test_definition_access	implemented	Supplied definition fields, names borrowed from the row.
 0x242c8f0	GameCore::Player::Congress::ChangeSuzerainFavorByBonusType	tests/GameCore/Congress/Manager.cpp test_favor_effects	implemented	-
@@ -271,7 +271,7 @@ rva	implementation	test	status	limits
 0x2b59790	GameCore::Player::Congress::SetCongressCompletedTurn	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	-
 0x2be5250	Simulation::Congress::Rules::GetFavorCostOfVotes	tests/GameCore/Congress/Manager.cpp test_costs	implemented	Supported Economic speeds
 0x2be5280	Simulation::Congress::Rules::GetMaxVoteswithFavor	tests/GameCore/Congress/Manager.cpp test_costs	implemented	Supported Economic speeds
-0x2be5c60	GameCore::Player::Congress::GetEmergencyTargetFavorModifier	tests/GameCore/Congress/Manager.cpp test_emergency_favor	implemented	-
+0x2be5c60	GameCore::Player::Congress::GetEmergencyTargetFavorModifier	tests/GameEffects/Effects/Congress.cpp test_emergency_favor	implemented	-
 0x2c0d770	GameCore::Player::Congress::GetSendTradeRouteByBonusTypeModifier	tests/GameCore/Congress/Manager.cpp test_lifecycle	implemented	Valid bonus type in initialized table.
 0x2c49cc0	GameCore::Congress::Manager::Get	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Per-game registry, missing or mismatched slots return null.
 0x2c49df0	GameCore::Congress::Manager::Manager	tests/GameCore/Congress/Manager.cpp test_registered_congress	implemented	Gameplay state only. Engine logging and synchronization services excluded.

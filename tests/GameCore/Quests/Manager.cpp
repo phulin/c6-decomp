@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/Quests.hpp"
 #include "GameCore/Quests/Manager.hpp"
 #include "GameCore/Reporting/Notification/DecisionExpiry.hpp"
 #include "GameCore/Player/Culture.hpp"
@@ -974,5 +975,3 @@ int main() {
 // XP2 test 0x2d2aca0 CommemorationAvailable::Create
 // XP2 test 0x2d2acc0 CommemorationAvailable::Register
 // XP2 test 0x2d2ad80 CommemorationAvailable::~CommemorationAvailable
-
-// XP2 test 0x2586010 AdjustPlayerAlwaysAllowCommemorationQuestCount::AdjustPlayerAlwaysAllowCommemorationQuestCount

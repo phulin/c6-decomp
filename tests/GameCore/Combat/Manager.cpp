@@ -264,38 +264,6 @@ void check_live_support()
     check(GetFlankingBonus(unit, context) == 0, "missing target excludes flanking");
 }
 
-void check_flanking_promotion()
-{
-    using namespace Simulation::Combat;
-    MeleeUnit unit{};
-    unit.ChangeFlankingBonusModifier(i32_min);
-    unit.ChangeFlankingBonusModifier(-1);
-    check(unit.flanking_percent == i32_max, "Flanking percentage wraps");
-    unit.flanking_percent = 0;
-    GameEffects::Effects::AdjustUnitFlankingBonusModifier effect;
-    check(effect.Initialize(-257) && effect.amount == -2, "Flanking signed Percent");
-    check(effect.Apply(unit) && unit.flanking_percent == -2, "Flanking promotion applies");
-    check(effect.Remove(unit) && unit.flanking_percent == -2, "Flanking nonzero removal adds zero");
-    check(effect.Initialize({}) && effect.Remove(unit) && unit.flanking_percent == -1,
-          "Flanking absent amount defaults to zero, removal adds one");
-}
-
-void check_support_promotion()
-{
-    using namespace Simulation::Combat;
-    MeleeUnit unit{};
-    unit.ChangeSupportBonusModifier(i32_min);
-    unit.ChangeSupportBonusModifier(-1);
-    check(unit.support_percent == i32_max, "Support percentage wraps");
-    unit.support_percent = 0;
-    GameEffects::Effects::AdjustUnitSupportBonusModifier effect;
-    check(effect.Initialize(-257) && effect.amount == -2, "Support signed Percent");
-    check(effect.Apply(unit) && unit.support_percent == -2, "Support promotion applies");
-    check(effect.Remove(unit) && unit.support_percent == -2, "Support nonzero removal adds zero");
-    check(effect.Initialize({}) && effect.Remove(unit) && unit.support_percent == -1,
-          "Support absent amount defaults to zero, removal adds one");
-}
-
 void check_proposal()
 {
     using namespace Simulation::Combat;
@@ -1124,8 +1092,6 @@ int main()
         check_landing();
         check_terrain();
         check_live_support();
-        check_flanking_promotion();
-        check_support_promotion();
         check_proposal();
         check_proposal_lifetime();
         check_air_support();

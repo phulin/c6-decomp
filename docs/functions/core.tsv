@@ -37,9 +37,9 @@ rva	implementation	test	status	limits
 0x21a38c0	GameCore::Map::IInstance::GetPlotDistance(int32_t, int32_t)	tests/GameCore/Map/IInstance.cpp direction	implemented	-
 0x21a3ee0	GameCore::Map::IInstance::GetPlotXY	tests/GameCore/Map/IInstance.cpp lookup	implemented	-
 0x23508b0	GameEffects::ProposedCombat::AdjustPlayerStrengthModifier	tests/GameCore/Combat/Manager.cpp check_proposal	implemented	-
-0x2357770	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Initialize	tests/GameCore/Combat/Manager.cpp check_flanking_promotion	implemented	Resolved Percent argument.
-0x23577f0	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Apply	tests/GameCore/Combat/Manager.cpp check_flanking_promotion	implemented	-
-0x2357810	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Remove	tests/GameCore/Combat/Manager.cpp check_flanking_promotion	implemented	-
+0x2357770	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Initialize	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	Resolved Percent argument.
+0x23577f0	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Apply	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	-
+0x2357810	GameEffects::Effects::AdjustUnitFlankingBonusModifier::Remove	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	-
 0x2358080	GameEffects::Effects::AdjustUnitHeal::Initialize	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	Resolved arguments
 0x2358100	GameEffects::Effects::AdjustUnitHeal::Apply	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	-
 0x2358140	GameEffects::Effects::AdjustUnitHeal::Remove	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	-
@@ -53,9 +53,9 @@ rva	implementation	test	status	limits
 0x235a150	GameEffects::Effects::AdjustUnitPostCombatHeal::Initialize	tests/GameCore/Combat/Melee.cpp aftermath	implemented	Resolved arguments
 0x235a1d0	GameEffects::Effects::AdjustUnitPostCombatHeal::Apply	tests/GameCore/Combat/Melee.cpp aftermath	implemented	-
 0x235a1f0	GameEffects::Effects::AdjustUnitPostCombatHeal::Remove	tests/GameCore/Combat/Melee.cpp aftermath	implemented	-
-0x235b870	GameEffects::Effects::AdjustUnitSupportBonusModifier::Initialize	tests/GameCore/Combat/Manager.cpp check_support_promotion	implemented	Resolved Percent argument.
-0x235b8f0	GameEffects::Effects::AdjustUnitSupportBonusModifier::Apply	tests/GameCore/Combat/Manager.cpp check_support_promotion	implemented	-
-0x235b910	GameEffects::Effects::AdjustUnitSupportBonusModifier::Remove	tests/GameCore/Combat/Manager.cpp check_support_promotion	implemented	-
+0x235b870	GameEffects::Effects::AdjustUnitSupportBonusModifier::Initialize	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	Resolved Percent argument.
+0x235b8f0	GameEffects::Effects::AdjustUnitSupportBonusModifier::Apply	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	-
+0x235b910	GameEffects::Effects::AdjustUnitSupportBonusModifier::Remove	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	-
 0x236b9c0	GameEffects::Effects::GrantHealAfterAction::Apply	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	-
 0x236b9e0	GameEffects::Effects::GrantHealAfterAction::Remove	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	-
 0x236ba00	GameEffects::Effects::GrantHealAfterAction::SupportsRemove	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	-
@@ -82,9 +82,9 @@ rva	implementation	test	status	limits
 0x23d0300	GameEffects::Effects::AdjustExtraHealGovernor::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	Resolved arguments
 0x23d0380	GameEffects::Effects::AdjustExtraHealGovernor::Apply	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x23d03a0	GameEffects::Effects::AdjustExtraHealGovernor::Remove	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
-0x24228e0	Simulation::Combat::MeleeUnit::ChangeFlankingBonusModifier	tests/GameCore/Combat/Manager.cpp check_flanking_promotion	implemented	-
+0x24228e0	Simulation::Combat::MeleeUnit::ChangeFlankingBonusModifier	tests/GameEffects/ProposedCombat.cpp check_flanking_promotion	implemented	-
 0x2422dd0	Simulation::Combat::ChangePostCombatHeal	tests/GameCore/Combat/Melee.cpp aftermath	implemented	-
-0x2423150	Simulation::Combat::MeleeUnit::ChangeSupportBonusModifier	tests/GameCore/Combat/Manager.cpp check_support_promotion	implemented	-
+0x2423150	Simulation::Combat::MeleeUnit::ChangeSupportBonusModifier	tests/GameEffects/ProposedCombat.cpp check_support_promotion	implemented	-
 0x2423e70	Simulation::Combat::SetHealAfterAction	tests/GameCore/Unit/HealthModifiers.cpp instant_and_action	implemented	-
 0x2424340	Simulation::Hexspace::Direction::TurnAround	tests/GameCore/Map/IInstance.cpp turns	implemented	-
 0x2426a30	GameCore::Map::IInstance::GetAdjacentPlotLocation	tests/GameCore/Map/IInstance.cpp direction	implemented	Directions -1 through 5

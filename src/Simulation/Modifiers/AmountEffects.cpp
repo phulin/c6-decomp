@@ -7,7 +7,7 @@
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Player/Influence/EnvoyOrders.hpp"
 #include "GameCore/Player/Treasury.hpp"
-#include "GameCore/Rules/Appeal/Instance.hpp"
+#include "GameEffects/Effects/Appeal.hpp"
 #include "GameCore/Unit/Espionage.hpp"
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameCore/Unit/Operations/ReligiousActions.hpp"

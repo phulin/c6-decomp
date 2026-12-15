@@ -17421,8 +17421,8 @@ rva	module	origin
 0x2346110	GameEffects/Effects/Growth	method
 0x23461e0	GameEffects/Effects/Growth	method
 0x23461f0	GameEffects/Effects/Growth	method
-0x23462c0	GameCore/Rules/Appeal/Instance	method
-0x23462d0	GameCore/Rules/Appeal/Instance	method
+0x23462c0	GameEffects/Effects/Appeal	method
+0x23462d0	GameEffects/Effects/Appeal	method
 0x23463a0	GameEffects/Effects/Production	method
 0x23463b0	GameEffects/Effects/Production	method
 0x2346700	GameEffects/Effects/Growth	method
@@ -17580,8 +17580,8 @@ rva	module	origin
 0x234bf60	GameEffects/Effects/Production	method
 0x234bf70	GameEffects/Effects/Religion	method
 0x234bf80	GameEffects/Effects/Religion	method
-0x234c050	GameCore/Rules/Appeal/Instance	method
-0x234c060	GameCore/Rules/Appeal/Instance	method
+0x234c050	GameEffects/Effects/Appeal	method
+0x234c060	GameEffects/Effects/Appeal	method
 0x234c170	GameEffects/Effects/Player	method
 0x234c180	GameEffects/Effects/Player	method
 0x234c290	GameCore/Player/Bonuses	method
@@ -17843,8 +17843,8 @@ rva	module	origin
 0x23555c0	GameCore/Unit/CombatModifiers	method
 0x2355890	GameCore/Unit/Progression	method
 0x23558a0	GameCore/Unit/Progression	method
-0x2355950	GameCore/Combat/Ranged	method
-0x2355960	GameCore/Combat/Ranged	method
+0x2355950	GameEffects/Effects/Ranged	method
+0x2355960	GameEffects/Effects/Ranged	method
 0x2355a40	GameCore/Unit/CombatModifiers	method
 0x2355a50	GameCore/Unit/CombatModifiers	method
 0x2355b10	GameCore/Unit/CombatModifiers	method
@@ -19399,10 +19399,10 @@ rva	module	origin
 0x23a57f0	GameCore/Game/DiplomaticRelations	method
 0x23a58c0	GameCore/Game/DiplomaticRelations	method
 0x23a58d0	GameCore/Game/DiplomaticRelations	method
-0x23a59a0	GameCore/Map/Player/Visibility/Instance	method
-0x23a59b0	GameCore/Map/Player/Visibility/Instance	method
-0x23a5a70	GameCore/Quests/Manager	method
-0x23a5a80	GameCore/Quests/Manager	method
+0x23a59a0	GameEffects/Effects/Visibility	method
+0x23a59b0	GameEffects/Effects/Visibility	method
+0x23a5a70	GameEffects/Effects/Quests	method
+0x23a5a80	GameEffects/Effects/Quests	method
 0x23a5ba0	GameEffects/Effects/CulturalIdentity	method
 0x23a5bb0	GameEffects/Effects/CulturalIdentity	method
 0x23a5c80	GameEffects/Effects/AdjustPlayerEraScore	method
@@ -19517,8 +19517,8 @@ rva	module	origin
 0x23a9ce0	GameEffects/Effects/Movement	method
 0x23a9e70	GameCore/Player/Treasury	method
 0x23a9e80	GameCore/Player/Treasury	method
-0x23aa050	GameCore/Map/Player/Visibility/Instance	method
-0x23aa060	GameCore/Map/Player/Visibility/Instance	method
+0x23aa050	GameEffects/Effects/Visibility	method
+0x23aa060	GameEffects/Effects/Visibility	method
 0x23aa1d0	GameCore/Game/DiplomaticRelations	method
 0x23aa1e0	GameCore/Game/DiplomaticRelations	method
 0x23aa340	GameCore/Game/DiplomaticRelations	method
@@ -20349,8 +20349,8 @@ rva	module	origin
 0x23d7cb0	GameEffects/Effects/Combat	method
 0x23d7d70	GameCore/Unit/CombatModifiers	method
 0x23d7d80	GameCore/Unit/CombatModifiers	method
-0x23d7e50	GameCore/Combat/Ranged	method
-0x23d7e60	GameCore/Combat/Ranged	method
+0x23d7e50	GameEffects/Effects/Ranged	method
+0x23d7e60	GameEffects/Effects/Ranged	method
 0x23d7f40	GameCore/Unit/CombatModifiers	method
 0x23d7f50	GameCore/Unit/CombatModifiers	method
 0x23d8010	GameCore/Player/Bonuses	method
@@ -22123,7 +22123,7 @@ rva	module	origin
 0x2431190	GameEffects/Effects/Growth	method
 0x24311b0	GameEffects/Effects/Growth	method
 0x24311d0	GameEffects/Effects/Growth	method
-0x24311f0	GameCore/Rules/Appeal/Instance	method
+0x24311f0	GameEffects/Effects/Appeal	method
 0x2431210	GameEffects/Effects/Production	method
 0x2431240	GameEffects/Effects/Production	method
 0x2431260	GameEffects/Effects/Growth	method
@@ -22199,7 +22199,7 @@ rva	module	origin
 0x2431bb0	GameEffects/Effects/Production	method
 0x2431bd0	GameEffects/Effects/Production	method
 0x2431bf0	GameEffects/Effects/Religion	method
-0x2431c10	GameCore/Rules/Appeal/Instance	method
+0x2431c10	GameEffects/Effects/Appeal	method
 0x2431c30	GameEffects/Effects/Player	method
 0x2431c50	GameCore/Player/Bonuses	method
 0x2431c70	GameEffects/Effects/Attachment	method
@@ -22326,7 +22326,7 @@ rva	module	origin
 0x2432bf0	GameCore/Unit/CombatModifiers	method
 0x2432c10	GameCore/Unit/Progression	method
 0x2432c40	GameCore/Unit/Progression	method
-0x2432c60	GameCore/Combat/Ranged	method
+0x2432c60	GameEffects/Effects/Ranged	method
 0x2432c80	GameCore/Unit/CombatModifiers	method
 0x2432ca0	GameCore/Unit/CombatModifiers	method
 0x2432cc0	GameCore/Unit/CombatModifiers	method
@@ -22726,8 +22726,8 @@ rva	module	origin
 0x2435f10	GameCore/Game/DiplomaticRelations	method
 0x2435f30	GameCore/Game/DiplomaticRelations	method
 0x2435f50	GameCore/Game/DiplomaticRelations	method
-0x2435f70	GameCore/Map/Player/Visibility/Instance	method
-0x2435f90	GameCore/Quests/Manager	method
+0x2435f70	GameEffects/Effects/Visibility	method
+0x2435f90	GameEffects/Effects/Quests	method
 0x2435fb0	GameEffects/Effects/CulturalIdentity	method
 0x2435fd0	GameEffects/Effects/AdjustPlayerEraScore	method
 0x2435ff0	GameCore/Game/Eras	method
@@ -22783,8 +22783,8 @@ rva	module	origin
 0x2436660	GameEffects/Effects/Movement	method
 0x2436680	GameCore/Player/Treasury	method
 0x24366a0	GameEffects/Effects/Attachment	method
-0x24366b0	GameCore/Map/Player/Visibility/Instance	method
-0x24366e0	GameCore/Map/Player/Visibility/Instance	method
+0x24366b0	GameEffects/Effects/Visibility	method
+0x24366e0	GameEffects/Effects/Visibility	method
 0x2436700	GameCore/Game/DiplomaticRelations	method
 0x2436730	GameCore/Game/DiplomaticRelations	method
 0x2436750	GameCore/Game/DiplomaticRelations	method
@@ -23022,7 +23022,7 @@ rva	module	origin
 0x2438530	GameEffects/Effects/AdjustUnitEnableWallAttackWholeGame	method
 0x2438550	GameEffects/Effects/Combat	method
 0x2438570	GameCore/Unit/CombatModifiers	method
-0x2438590	GameCore/Combat/Ranged	method
+0x2438590	GameEffects/Effects/Ranged	method
 0x24385b0	GameCore/Unit/CombatModifiers	method
 0x24385d0	GameCore/Player/Bonuses	method
 0x24385f0	GameEffects/Effects/Religion	method
@@ -24516,7 +24516,7 @@ rva	module	origin
 0x2471b80	GameEffects/Memory/Allocator	method
 0x2471bb0	GameEffects/Memory/Allocator	method
 0x2471bd0	GameEffects/Memory/Allocator	method
-0x2471ca0	GameCore/Rules/Appeal/Instance	method
+0x2471ca0	GameEffects/Effects/Appeal	method
 0x2471cf0	GameEffects/Memory/Allocator	method
 0x2471d00	GameEffects/Registry	method
 0x2471d70	GameEffects/Factories/EffectFactory	method
@@ -25697,7 +25697,7 @@ rva	module	origin
 0x24893c0	GameEffects/Memory/Allocator	method
 0x24893f0	GameEffects/Memory/Allocator	method
 0x2489410	GameEffects/Memory/Allocator	method
-0x24894e0	GameCore/Rules/Appeal/Instance	method
+0x24894e0	GameEffects/Effects/Appeal	method
 0x2489530	GameEffects/Memory/Allocator	method
 0x2489540	GameEffects/Registry	method
 0x24895b0	GameEffects/Factories/EffectFactory	method
@@ -27730,7 +27730,7 @@ rva	module	origin
 0x24b2060	GameEffects/Memory/Allocator	method
 0x24b2080	GameEffects/Memory/Allocator	method
 0x24b2150	GameEffects/Memory/Allocator	method
-0x24b2160	GameCore/Combat/Ranged	method
+0x24b2160	GameEffects/Effects/Ranged	method
 0x24b21b0	GameEffects/Memory/Allocator	method
 0x24b21c0	GameEffects/Registry	method
 0x24b2230	GameEffects/Factories/EffectFactory	method
@@ -35870,7 +35870,7 @@ rva	module	origin
 0x25859b0	GameEffects/Memory/Allocator	method
 0x25859d0	GameEffects/Memory/Allocator	method
 0x2585aa0	GameEffects/Memory/Allocator	method
-0x2585ab0	GameCore/Map/Player/Visibility/Instance	method
+0x2585ab0	GameEffects/Effects/Visibility	method
 0x2585b00	GameEffects/Memory/Allocator	method
 0x2585b10	GameEffects/Registry	method
 0x2585b80	GameEffects/Factories/EffectFactory	method
@@ -35887,7 +35887,7 @@ rva	module	origin
 0x2585ef0	GameEffects/Memory/Allocator	method
 0x2585f20	GameEffects/Memory/Allocator	method
 0x2585f40	GameEffects/Memory/Allocator	method
-0x2586010	GameCore/Quests/Manager	method
+0x2586010	GameEffects/Effects/Quests	method
 0x2586060	GameEffects/Memory/Allocator	method
 0x2586070	GameEffects/Registry	method
 0x25860e0	GameEffects/Factories/EffectFactory	method
@@ -36771,7 +36771,7 @@ rva	module	origin
 0x25977e0	GameEffects/Memory/Allocator	method
 0x2597810	GameEffects/Memory/Allocator	method
 0x2597830	GameEffects/Memory/Allocator	method
-0x2597910	GameCore/Map/Player/Visibility/Instance	method
+0x2597910	GameEffects/Effects/Visibility	method
 0x2597930	GameEffects/Effects/Attachment	method
 0x2597980	GameEffects/Memory/Allocator	method
 0x2597990	GameEffects/Registry	method
@@ -41677,7 +41677,7 @@ rva	module	origin
 0x2612cc0	GameEffects/Memory/Allocator	method
 0x2612cf0	GameEffects/Memory/Allocator	method
 0x2612d10	GameEffects/Memory/Allocator	method
-0x2612de0	GameCore/Combat/Ranged	method
+0x2612de0	GameEffects/Effects/Ranged	method
 0x2612e30	GameEffects/Memory/Allocator	method
 0x2612e40	GameEffects/Registry	method
 0x2612eb0	GameEffects/Factories/EffectFactory	method

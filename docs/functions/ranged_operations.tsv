@@ -2,14 +2,14 @@ rva	implementation	test	status	limits
 0x20e9c60	Simulation::RangedOperations::PromotionClasses::Find	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Loaded hashes in collection order. Index lookup precedes hash lookup.
 0x2167880	Simulation::RangedOperations::Actor::IsBypassWalls	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
 0x2167890	Simulation::RangedOperations::Actor::IsEnableWallAttack	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Unit flag.
-0x2355970	GameEffects::Effects::AdjustUnitBypassCombatUnit::Initialize	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Decoded Bypass argument.
-0x23559e0	GameEffects::Effects::AdjustUnitBypassCombatUnit::Apply	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x2355a10	GameEffects::Effects::AdjustUnitBypassCombatUnit::Remove	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x23d7e70	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Initialize	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Decoded CanFight argument.
-0x23d7ee0	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Apply	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x23d7f10	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Remove	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x24225d0	Simulation::RangedOperations::SetBypassCombatUnits	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
-0x242cef0	Simulation::RangedOperations::SetFightWhileEmbarked	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x2355970	GameEffects::Effects::AdjustUnitBypassCombatUnit::Initialize	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Decoded Bypass argument.
+0x23559e0	GameEffects::Effects::AdjustUnitBypassCombatUnit::Apply	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
+0x2355a10	GameEffects::Effects::AdjustUnitBypassCombatUnit::Remove	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
+0x23d7e70	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Initialize	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Decoded CanFight argument.
+0x23d7ee0	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Apply	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
+0x23d7f10	GameEffects::Effects::AdjustUnitFightWhileEmbarked::Remove	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
+0x24225d0	Simulation::RangedOperations::SetBypassCombatUnits	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
+0x242cef0	Simulation::RangedOperations::SetFightWhileEmbarked	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Stored on the movement unit.
 0x26b0d90	Simulation::RangedOperations::Actor::GetAttacksRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
 0x26f92d0	Simulation::RangedOperations::CityWalls::GetPreventBypassOuterDefenses	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive city counter.
 0x26f92e0	Simulation::RangedOperations::CityWalls::GetPreventMeleeAttackOuterDefenses	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Positive city counter.
@@ -37,8 +37,8 @@ rva	implementation	test	status	limits
 0x28d5590	GameCore::Combat::Manager::ResolveRangedCombat	tests/GameCore/Combat/Ranged.cpp dispatch, district_strike	implemented	All three matchups across city and unit managers. Bind district strikes and the live defender.
 0x28d89a0	GameCore::Combat::Manager::ResolveRangedUnitVsUnitCombat	tests/GameCore/Combat/Ranged.cpp resolution	implemented	Supply delayed death, joint war XP, capture, relic, reporting and death notification subscribers.
 0x28d9280	GameCore::Combat::Manager::ResolveRangedUnitVsDistrictCombat	tests/GameCore/Combat/Ranged.cpp districts	implemented	Supply district state, city end effects and joint war XP.
-0x28e04e0	Simulation::RangedOperations::CanBypassCombatUnits	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	-
-0x28e0500	Simulation::RangedOperations::CanFightWhileEmbarked(Unit)	tests/GameCore/Combat/Ranged.cpp priority_modifiers	implemented	Combat modifier getter.
+0x28e04e0	Simulation::RangedOperations::CanBypassCombatUnits	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	-
+0x28e0500	Simulation::RangedOperations::CanFightWhileEmbarked(Unit)	tests/GameEffects/Effects/Ranged.cpp priority_modifiers	implemented	Combat modifier getter.
 0x28e0800	Simulation::RangedOperations::Actor::GetCanMoveAfterAttacking	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
 0x293d400	Simulation::RangedOperations::Actor::SyncMovesRemaining	tests/GameCore/Combat/Ranged.cpp actor_fields	implemented	-
 0x295b170	Simulation::RangedOperations::PromotionClasses::GetTypeIndex	tests/GameCore/Combat/Melee.cpp wall_modifiers	implemented	Collection index or hash above 0x7ff.

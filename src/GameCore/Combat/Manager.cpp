@@ -680,36 +680,6 @@ void MeleeUnit::ChangeFlankingBonusModifier(std::int32_t delta)
     flanking_percent = add(flanking_percent, delta);
 }
 
-} // namespace Simulation::Combat
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x2357770
-bool AdjustUnitFlankingBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
-{
-    amount = percent_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x23577f0
-bool AdjustUnitFlankingBonusModifier::Apply(Simulation::Combat::MeleeUnit& unit) const
-{
-    unit.ChangeFlankingBonusModifier(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x2357810
-bool AdjustUnitFlankingBonusModifier::Remove(Simulation::Combat::MeleeUnit& unit) const
-{
-    // XP2 uses sete after comparing the stored amount with zero.
-    unit.ChangeFlankingBonusModifier(amount == 0);
-    return true;
-}
-
-} // namespace GameEffects::Effects
-
-namespace Simulation::Combat {
-
 // Linux XP2 RVA 0x2423150
 void MeleeUnit::ChangeSupportBonusModifier(std::int32_t delta)
 {
@@ -717,32 +687,6 @@ void MeleeUnit::ChangeSupportBonusModifier(std::int32_t delta)
 }
 
 } // namespace Simulation::Combat
-
-namespace GameEffects::Effects {
-
-// Linux XP2 RVA 0x235b870
-bool AdjustUnitSupportBonusModifier::Initialize(std::optional<std::int32_t> percent_q8)
-{
-    amount = percent_q8.value_or(0) >> 8;
-    return true;
-}
-
-// Linux XP2 RVA 0x235b8f0
-bool AdjustUnitSupportBonusModifier::Apply(Simulation::Combat::MeleeUnit& unit) const
-{
-    unit.ChangeSupportBonusModifier(amount);
-    return true;
-}
-
-// Linux XP2 RVA 0x235b910
-bool AdjustUnitSupportBonusModifier::Remove(Simulation::Combat::MeleeUnit& unit) const
-{
-    // XP2 uses sete after comparing the stored amount with zero.
-    unit.ChangeSupportBonusModifier(amount == 0);
-    return true;
-}
-
-} // namespace GameEffects::Effects
 
 namespace Simulation {
 

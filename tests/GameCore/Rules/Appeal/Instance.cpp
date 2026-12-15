@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/Appeal.hpp"
 #include "GameCore/Rules/Appeal/Instance.hpp"
 
 #include "GameCore/Map/Route/Builder.hpp"
@@ -679,5 +680,3 @@ int main() {
 // XP2 test 0x2bd3560 Instance::Write
 // XP2 test 0x2bd3590 Instance::Uninitialize
 // XP2 test 0x2bd3dc0 Instance::~Instance
-
-// XP2 test 0x24894e0 AdjustFeatureAppealModifier::AdjustFeatureAppealModifier

@@ -220,6 +220,7 @@ set_source_files_properties(
     src/GameEffects/Collections/Roster.cpp
     src/GameEffects/Collections/Trade.cpp
     src/GameEffects/DatabaseWriter.cpp
+    src/GameEffects/Effects/Appeal.cpp
     src/GameEffects/Effects/Attachment.cpp
     src/GameEffects/Effects/BuildingOverrides.cpp
     src/GameEffects/Effects/CityCombat.cpp
@@ -241,6 +242,8 @@ set_source_files_properties(
     src/GameEffects/Effects/Production.cpp
     src/GameEffects/Effects/Purchase.cpp
     src/GameEffects/Effects/PurchaseProductionInCity.cpp
+    src/GameEffects/Effects/Quests.cpp
+    src/GameEffects/Effects/Ranged.cpp
     src/GameEffects/Effects/Religion.cpp
     src/GameEffects/Effects/Research.cpp
     src/GameEffects/Effects/Resources.cpp
@@ -248,6 +251,7 @@ set_source_files_properties(
     src/GameEffects/Effects/Tourism.cpp
     src/GameEffects/Effects/Trade.cpp
     src/GameEffects/Effects/UnitTeleport.cpp
+    src/GameEffects/Effects/Visibility.cpp
     src/GameEffects/Effects/World.cpp
     src/GameEffects/Effects/Yields.cpp
     src/GameEffects/EventInterfaces.cpp

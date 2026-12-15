@@ -1,6 +1,6 @@
 # Unit ranged attacks
 
-[Function records](functions/ranged_operations.tsv) identify the Linux XP2 entries and direct checks in [Ranged.cpp](../tests/GameCore/Combat/Ranged.cpp). This path covers a unit initiating ranged or bombard combat against another unit or a defensible district. The [air order](air_operations.md) shares the dispatcher and uses separate support, generation and resolution paths. City strikes have a different attacker.
+[Function records](functions/ranged_operations.tsv) link Linux XP2 entries to [combat checks](../tests/GameCore/Combat/Ranged.cpp) and [effect checks](../tests/GameEffects/Effects/Ranged.cpp). This path covers a unit initiating ranged or bombard combat against another unit or a defensible district. The [air order](air_operations.md) shares the dispatcher and uses separate support, generation and resolution paths. City strikes have a different attacker.
 
 ## Binding an order
 

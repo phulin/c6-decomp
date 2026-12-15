@@ -488,7 +488,3 @@ int main() {
 // XP2 test 0x2bbab20 Layer::WriteCountData
 
 // XP2 test 0x2bc1430 Manager::toString
-
-// XP2 test 0x2585ab0 AdjustPlayerAllAlliancesProvideSharedVis::AdjustPlayerAllAlliancesProvideSharedVis
-
-// XP2 test 0x2597910 AllianceGrantSharedVis::AllianceGrantSharedVis
