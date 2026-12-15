@@ -212,6 +212,25 @@ of use by one of these players. Verify player-type guards and the actual
 dispatch target before following a shared path. Sampled stacks can omit
 intermediate calls and cannot establish which branch ran.
 
+### AI interface lifetimes
+
+`GameCore::AI::IDiplomatic` and `PlayerComponent` are abstract bases. Their
+DWARF records show one vtable pointer, no data members or bases, and the pure
+virtual methods declared in the headers. The [interface lifetime record](functions/npc_ai_interface_lifetimes.tsv)
+is checked by `python3 -B tools/npc_ai_interface_lifetimes.py`. It covers the
+native C2 constructor and D2 base destructor entries, ABI aliases, vptr writes,
+and emitted derived construction and destruction callers against explicit
+empty bodies. The inspected native derived classes are `Diplomatic` and
+`Governors`, respectively.
+
+Both native deleting destructor entries are `ud2`. The abstract base's D0
+slot cannot handle a valid complete object: constructors replace the base
+vptr before completion, and virtual deletion dispatches to the derived D0.
+The direct XP2 callers destroy the base subobjects through D2. The local
+compiler emits an operator-delete path for abstract base D0, so those two
+addresses remain pending with their original listings and provenance. This
+does not verify invalid direct calls to those D0 entries.
+
 ### Configured behavior trees
 
 [Tree creation](functions/tree_creation.tsv) uses a shared game factory.

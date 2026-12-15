@@ -1,0 +1,5 @@
+rva	implementation	test	status	limits	assembly
+0x206c530	GameCore::AI::IDiplomatic::IDiplomatic	tools/npc_ai_interface_lifetimes.py verify	implemented	The vtable-only C2 constructor has native caller 0x205d5b4. The abstract D0 entry at 0x206faa0 remains pending.	-
+0x206fa90	GameCore::AI::IDiplomatic::~IDiplomatic	tools/npc_ai_interface_lifetimes.py verify	implemented	The return-only D2 base destructor has callers 0x205e352 and 0x205e5f7. The abstract D0 entry at 0x206faa0 remains pending.	-
+0x2824740	GameCore::AI::PlayerComponent::PlayerComponent	tools/npc_ai_interface_lifetimes.py verify	implemented	The vtable-only C2 constructor has native caller 0x2116d81. The abstract D0 entry at 0x2824760 remains pending.	-
+0x2824750	GameCore::AI::PlayerComponent::~PlayerComponent	tools/npc_ai_interface_lifetimes.py verify	implemented	D1 and D2 alias the return-only destructor, called at 0x2116f60 and 0x211702f. The abstract D0 entry at 0x2824760 remains pending.	-
