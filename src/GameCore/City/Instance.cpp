@@ -321,16 +321,28 @@ void Instance::ChangePopulationUnitCreated(Simulation::FoundCity::Id delta, Simu
 }
 
 // Linux XP2 RVA 0x242b3f0
-void Instance::SetPreventBypassOuterDefenses() { prevent_bypass = Simulation::FoundCity::add(prevent_bypass, 1); }
+void Instance::SetPreventBypassOuterDefenses() {
+    MarkEdited(&prevent_bypass);
+    prevent_bypass = Simulation::FoundCity::add(prevent_bypass, 1);
+}
 
 // Linux XP2 RVA 0x242b410
-void Instance::RemovePreventBypassOuterDefenses() { prevent_bypass = Simulation::FoundCity::add(prevent_bypass, -1); }
+void Instance::RemovePreventBypassOuterDefenses() {
+    MarkEdited(&prevent_bypass);
+    prevent_bypass = Simulation::FoundCity::add(prevent_bypass, -1);
+}
 
 // Linux XP2 RVA 0x242b440
-void Instance::SetPreventMeleeAttackOuterDefenses() { prevent_melee = Simulation::FoundCity::add(prevent_melee, 1); }
+void Instance::SetPreventMeleeAttackOuterDefenses() {
+    MarkEdited(&prevent_melee);
+    prevent_melee = Simulation::FoundCity::add(prevent_melee, 1);
+}
 
 // Linux XP2 RVA 0x242b460
-void Instance::RemovePreventMeleeAttackOuterDefenses() { prevent_melee = Simulation::FoundCity::add(prevent_melee, -1); }
+void Instance::RemovePreventMeleeAttackOuterDefenses() {
+    MarkEdited(&prevent_melee);
+    prevent_melee = Simulation::FoundCity::add(prevent_melee, -1);
+}
 
 // Linux XP2 RVA 0x24202c0
 void Instance::ChangeBuildingProductionBonus(Simulation::FoundCity::Id delta) {

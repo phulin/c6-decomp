@@ -16,21 +16,26 @@ Int negate(Int value) noexcept { return Int(0u - std::uint32_t(value)); }
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2345900
-bool AdjustCitiesUrbanDefenses::Initialize(std::optional<Simulation::CityCombat::Int> defense_value_q8) {
-    defense_value = defense_value_q8.value_or(0) >> 8;
+bool AdjustCitiesUrbanDefenses::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDefenseValue = GameCore::FixedPoint::AsInt(args.GetNumericValue("DefenseValue", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2345980
-bool AdjustCitiesUrbanDefenses::Apply(Simulation::CityTransfer::CityRules& rules, const Simulation::FoundCity::Player& player) const {
-    rules.SetCityUrbanDefenses(player, defense_value);
+bool AdjustCitiesUrbanDefenses::Apply(PlayerReference player) {
+    auto& cities = *player->EditCities();
+    auto& owner = player->roster->player;
+    owner.world.city_rules.at(owner.owner).SetCityUrbanDefenses(cities, m_iDefenseValue);
     return true;
 }
 
 // Linux XP2 RVA 0x23459a0
-bool AdjustCitiesUrbanDefenses::Remove(Simulation::CityTransfer::CityRules& rules, const Simulation::FoundCity::Player& player) const {
+bool AdjustCitiesUrbanDefenses::Remove(PlayerReference player) {
+    auto& cities = *player->EditCities();
+    auto& owner = player->roster->player;
     // XP2 writes the logical inverse even though DefenseValue is an integer.
-    rules.SetCityUrbanDefenses(player, !defense_value);
+    owner.world.city_rules.at(owner.owner).SetCityUrbanDefenses(cities, !m_iDefenseValue);
     return true;
 }
 
@@ -74,32 +79,32 @@ bool AdjustCitySiegeProtection::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23cf220
-bool AdjustCityPreventBypassOuterDefenses::Initialize() { return true; }
+bool AdjustCityPreventBypassOuterDefenses::Initialize(const EffectParameters&) { return true; }
 
 // Linux XP2 RVA 0x23cf230
-bool AdjustCityPreventBypassOuterDefenses::Apply(GameCore::City::Instance& city) const {
-    city.SetPreventBypassOuterDefenses();
+bool AdjustCityPreventBypassOuterDefenses::Apply(CityReference city) {
+    city->SetPreventBypassOuterDefenses();
     return true;
 }
 
 // Linux XP2 RVA 0x23cf240
-bool AdjustCityPreventBypassOuterDefenses::Remove(GameCore::City::Instance& city) const {
-    city.RemovePreventBypassOuterDefenses();
+bool AdjustCityPreventBypassOuterDefenses::Remove(CityReference city) {
+    city->RemovePreventBypassOuterDefenses();
     return true;
 }
 
 // Linux XP2 RVA 0x23cf270
-bool AdjustCityPreventMeleeAttackOuterDefenses::Initialize() { return true; }
+bool AdjustCityPreventMeleeAttackOuterDefenses::Initialize(const EffectParameters&) { return true; }
 
 // Linux XP2 RVA 0x23cf280
-bool AdjustCityPreventMeleeAttackOuterDefenses::Apply(GameCore::City::Instance& city) const {
-    city.SetPreventMeleeAttackOuterDefenses();
+bool AdjustCityPreventMeleeAttackOuterDefenses::Apply(CityReference city) {
+    city->SetPreventMeleeAttackOuterDefenses();
     return true;
 }
 
 // Linux XP2 RVA 0x23cf290
-bool AdjustCityPreventMeleeAttackOuterDefenses::Remove(GameCore::City::Instance& city) const {
-    city.RemovePreventMeleeAttackOuterDefenses();
+bool AdjustCityPreventMeleeAttackOuterDefenses::Remove(CityReference city) {
+    city->RemovePreventMeleeAttackOuterDefenses();
     return true;
 }
 
@@ -262,21 +267,6 @@ const char* AdjustCitiesUrbanDefenses::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23458f0
 void AdjustCitiesUrbanDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24701a0
-void AdjustCitiesUrbanDefenses::Construct() {
-    /* XP2 assembly
-    0x24701a0: push   rbx
-    0x24701a1: mov    rbx,rdi
-    0x24701a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24701a9: mov    rax,QWORD PTR [rip+0x169d6c0]        # 3b0d870 <vtable for GameEffects::Effects::AdjustCitiesUrbanDefenses+0xd3178>
-    0x24701b0: add    rax,0x10
-    0x24701b4: mov    QWORD PTR [rbx],rax
-    0x24701b7: pop    rbx
-    0x24701b8: ret
-    */
-    ::xp2::unimplemented(0x24701a0);
-}
-
 // Linux XP2 RVA 0x23a24c0
 const char* AdjustCityAirDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_AIR_DEFENSE_BONUS"; }
 
@@ -340,41 +330,11 @@ const char* AdjustCityPreventBypassOuterDefenses::GetTypeName() { return "EFFECT
 // Linux XP2 RVA 0x23cf210
 void AdjustCityPreventBypassOuterDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25eca60
-void AdjustCityPreventBypassOuterDefenses::Construct() {
-    /* XP2 assembly
-    0x25eca60: push   rbx
-    0x25eca61: mov    rbx,rdi
-    0x25eca64: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25eca69: mov    rax,QWORD PTR [rip+0x1532500]        # 3b1ef70 <vtable for GameEffects::Effects::AdjustCityPreventBypassOuterDefenses+0xc6098>
-    0x25eca70: add    rax,0x10
-    0x25eca74: mov    QWORD PTR [rbx],rax
-    0x25eca77: pop    rbx
-    0x25eca78: ret
-    */
-    ::xp2::unimplemented(0x25eca60);
-}
-
 // Linux XP2 RVA 0x23cf250
 const char* AdjustCityPreventMeleeAttackOuterDefenses::GetTypeName() { return "EFFECT_ADJUST_CITY_PREVENT_MELEE_ATTACK_OUTER_DEFENSES"; }
 
 // Linux XP2 RVA 0x23cf260
 void AdjustCityPreventMeleeAttackOuterDefenses::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25ecfa0
-void AdjustCityPreventMeleeAttackOuterDefenses::Construct() {
-    /* XP2 assembly
-    0x25ecfa0: push   rbx
-    0x25ecfa1: mov    rbx,rdi
-    0x25ecfa4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25ecfa9: mov    rax,QWORD PTR [rip+0x152d2a8]        # 3b1a258 <vtable for GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses+0xc12e0>
-    0x25ecfb0: add    rax,0x10
-    0x25ecfb4: mov    QWORD PTR [rbx],rax
-    0x25ecfb7: pop    rbx
-    0x25ecfb8: ret
-    */
-    ::xp2::unimplemented(0x25ecfa0);
-}
 
 // Linux XP2 RVA 0x23478a0
 const char* AdjustCityRangedStrike::GetTypeName() { return "EFFECT_ADJUST_CITY_RANGED_STRIKE"; }

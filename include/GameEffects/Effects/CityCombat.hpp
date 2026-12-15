@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GameCore/City/Combat.hpp"
-#include "GameEffects/Effects/CityEffect.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include <cstdint>
 #include <optional>
@@ -9,18 +9,19 @@
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2431120
-struct AdjustCitiesUrbanDefenses {
-    Simulation::CityCombat::Int defense_value = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> defense_value_q8 = {});
-    bool Apply(Simulation::CityTransfer::CityRules&, const Simulation::FoundCity::Player&) const;
-    bool Remove(Simulation::CityTransfer::CityRules&, const Simulation::FoundCity::Player&) const;
+// Linux XP2 RVA 0x2431120 0x24701a0
+struct AdjustCitiesUrbanDefenses : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24701a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iDefenseValue;
 };
 
 // Linux XP2 RVA 0x2435a30
@@ -52,30 +53,28 @@ private:
     bool b_Protected;
 };
 
-// Linux XP2 RVA 0x24376f0
-struct AdjustCityPreventBypassOuterDefenses {
-    bool Initialize();
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x24376f0 0x25eca60
+struct AdjustCityPreventBypassOuterDefenses : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25eca60
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 };
 
-// Linux XP2 RVA 0x2437710
-struct AdjustCityPreventMeleeAttackOuterDefenses {
-    bool Initialize();
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2437710 0x25ecfa0
+struct AdjustCityPreventMeleeAttackOuterDefenses : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ecfa0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 };
 
 // District::EditCity may fail. Its result is the input to the two effect methods.

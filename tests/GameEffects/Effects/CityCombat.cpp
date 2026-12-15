@@ -43,29 +43,31 @@ void numeric_effects() {
 }
 
 void walls() {
-    Test::ConstructionFixture f;
-    auto& city = f.city;
-    RangedOperations::CityWalls walls{city};
-    GameEffects::Effects::AdjustCityPreventBypassOuterDefenses bypass;
-    GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses melee;
-    check(bypass.Initialize() && melee.Initialize(), "argument-free protection effects");
-    check(bypass.Apply(city) && bypass.Apply(city) && melee.Apply(city) &&
-          bypass.Remove(city) && walls.GetPreventBypassOuterDefenses() &&
-          walls.GetPreventMeleeAttackOuterDefenses(), "stacked city protections feed the live wall view");
-    check(bypass.Remove(city) && !walls.GetPreventBypassOuterDefenses() &&
-          walls.GetPreventMeleeAttackOuterDefenses(), "independent protections");
-    check(melee.Remove(city) && melee.Remove(city) && city.prevent_melee == -1 &&
-          !walls.GetPreventMeleeAttackOuterDefenses(), "signed count below zero");
+    Test::CityProductionFixture f;
+    RangedOperations::CityWalls walls{f.city};
+    auto bypass = Test::CreateAmount<GameEffects::Effects::AdjustCityPreventBypassOuterDefenses>(f, nullptr);
+    auto melee = Test::CreateAmount<GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses>(f, "0");
+    constexpr auto bypassField = "m_iPreventBypassOuterDefenses";
+    constexpr auto meleeField = "m_iPreventMeleeAttackOuterDefenses";
+    Test::ComponentDirty(f, meleeField) = false;
+    check(Test::ApplyAmount(f, bypass, bypassField) && !Test::ComponentDirty(f, meleeField) &&
+          Test::ApplyAmount(f, bypass, bypassField) && Test::ApplyAmount(f, melee, meleeField) &&
+          Test::RemoveAmount(f, bypass, bypassField) && walls.GetPreventBypassOuterDefenses() &&
+          walls.GetPreventMeleeAttackOuterDefenses(), "independent archive edits and stacked protections");
+    check(Test::RemoveAmount(f, bypass, bypassField) && !walls.GetPreventBypassOuterDefenses() &&
+          walls.GetPreventMeleeAttackOuterDefenses(), "last bypass protection removed");
+    check(Test::RemoveAmount(f, melee, meleeField) && Test::RemoveAmount(f, melee, meleeField) &&
+          f.city.prevent_melee == -1 && !walls.GetPreventMeleeAttackOuterDefenses(), "signed count below zero");
 }
 
 void urban() {
     Test::CityProductionFixture f;
     auto& player = f.cities.players.at(0);
-    player.owner = &f.game.players.at(0);
     player.owner->id = 0;
+    auto subject = f.objects.MakeObject(player.owner);
     PlayerBuildingProduction buildings;
-    CityTransfer::CityRules rules;
-    rules.buildings = &buildings;
+    auto& rules = f.transfers.city_rules.at(0);
+    player.production = &buildings;
     BuildingProduction production{};
     production.player = &buildings;
     f.queue.effects.buildings = &production;
@@ -79,20 +81,22 @@ void urban() {
               "urban write before report");
         reports.push_back(value);
     };
-    GameEffects::Effects::AdjustCitiesUrbanDefenses effect;
     auto hit = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityHitPoints>(f, "2");
     check(hit->Apply(f.subject, 0) && outer() == 102, "building plus city modifier");
-    check(effect.Initialize(400 * 256 + 255) && effect.defense_value == 400 &&
-          effect.Apply(rules, player) && outer() == 402, "urban defenses replace building sum");
+    auto effect = Test::CreateAmount<GameEffects::Effects::AdjustCitiesUrbanDefenses>(
+        f, "400.99609375", "DefenseValue");
+    f.definition->arguments.clear();
+    check(effect->Apply(subject, 1) && outer() == 402, "urban defenses replace building sum");
     defenses.free_cities = true;
     defenses.free_city_defenses = 30;
     check(outer() == 32, "free cities use local defenses");
     defenses.free_cities = false;
-    check(effect.Remove(rules, player) && outer() == 102 &&
-          effect.Initialize() && effect.Apply(rules, player) && effect.Remove(rules, player) &&
-          outer() == 3, "removing zero gives one");
-    check(effect.Initialize(-1) && effect.Apply(rules, player) && outer() == 102 &&
-          effect.Remove(rules, player) && reports == std::vector<Int>{400, 0, 0, 1, -1, 0},
+    check(effect->Remove(subject, 1) && outer() == 102 &&
+          effect->Initialize(f.params) && effect->Apply(subject, 2) && effect->Remove(subject, 2) &&
+          outer() == 3, "missing DefenseValue resets to zero and removing zero gives one");
+    f.definition->arguments = {{"DefenseValue", "-0.00390625"}};
+    check(effect->Initialize(f.params) && effect->Apply(subject, 3) && outer() == 102 &&
+          effect->Remove(subject, 3) && reports == std::vector<Int>{400, 0, 0, 1, -1, 0},
           "negative urban defense falls back to buildings and clears on removal");
 }
 
@@ -183,12 +187,6 @@ int main() {
     }
 }
 
-// XP2 test 0x24701a0 AdjustCitiesUrbanDefenses::AdjustCitiesUrbanDefenses
-
 // XP2 test 0x2578770 AdjustCityAttacksPerTurn::AdjustCityAttacksPerTurn
-
-// XP2 test 0x25eca60 AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses
-
-// XP2 test 0x25ecfa0 AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses
 
 // XP2 test 0x25f0ac0 AdjustDistrictAttackRange::AdjustDistrictAttackRange

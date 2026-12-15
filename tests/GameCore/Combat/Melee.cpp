@@ -1,3 +1,5 @@
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Effects/CityCombat.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Combat/Melee.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
@@ -549,15 +551,27 @@ void wall_damage() {
     const auto inner = [&] { return w.CalculateDamage(r, TurnDistrict::garrison, nullptr); };
     const auto outer = [&] { return w.CalculateDamage(r, TurnDistrict::outer, nullptr); };
     check(inner() == 30 && outer() == 30, "adjacent attacker can supply its own effects");
-    city.prevent_bypass = 1;
-    check(w.GetDefenseType(d, a) == TurnDistrict::garrison && inner() == 1 && outer() == 30,
-          "bypass prevention affects damage independently of target defense");
-    city.prevent_bypass = 0;
-    city.prevent_melee = 1;
-    check(inner() == 30 && outer() == 4, "melee prevention does not prevent bypass");
-    city.prevent_melee = 0;
+    GameEffects::ObjectPool pool;
+    GameEffects::Instance effects{pool};
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    GameEffects::EffectParameters params{effects, std::make_shared<Modifiers::DefinitionRef>(definition), {}};
+    GameEffects::Effects::AdjustCityPreventBypassOuterDefenses bypass;
+    GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses melee;
+    check(bypass.Initialize(params) && bypass.Apply(&city) && w.GetDefenseType(d, a) == TurnDistrict::garrison &&
+          inner() == 1 && outer() == 30, "bypass prevention affects damage independently of target defense");
+    check(bypass.Remove(&city) && melee.Initialize(params) && melee.Apply(&city) &&
+          inner() == 30 && outer() == 4, "melee prevention does not prevent bypass");
+    check(melee.Remove(&city) && inner() == 30 && outer() == 30, "restored wall support");
+    CityTransfer::Player defenderPlayer{f.transfers, 1};
+    CityTransfer::Roster roster{defenderPlayer};
     PlayerBuildingProduction buildings;
     w.wall_effects[1].buildings = &buildings;
+    f.transfers.city_rules.at(1).buildings = &buildings;
+    definition->arguments = {{"DefenseValue", "400"}};
+    GameEffects::Effects::AdjustCitiesUrbanDefenses steel;
+    check(steel.Initialize(params) && steel.Apply(&f.game.players[1]) && inner() == 1 && outer() == 4 &&
+          steel.Remove(&f.game.players[1]) && inner() == 30 && outer() == 30,
+          "Steel suppresses both forms of wall support until removed");
     buildings.urban_defenses = -1;
     check(inner() == 1 && outer() == 4, "any nonzero urban value suppresses both effects");
     d.free_cities = true;

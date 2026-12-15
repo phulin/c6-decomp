@@ -1,3 +1,5 @@
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Effects/CityCombat.hpp"
 #include "GameEffects/Effects/Ranged.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameEffects/Instance.hpp"
@@ -2111,10 +2113,18 @@ void operation_siege() {
     config.status = 1;
     a.move.bombard_combat = 30;
     a.actor.bypass_walls = true;
-    city.prevent_melee = 1;
+    GameEffects::ObjectPool effectPool;
+    GameEffects::Instance effects{effectPool};
+    const GameEffects::EffectParameters params{effects, {}, {}};
+    GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses castle;
+    GameEffects::Effects::AdjustCityPreventBypassOuterDefenses fort;
+    check(castle.Initialize(params) && castle.Apply(&city), "Castle prevents wall attacks");
     execute();
     check(queue.empty() && !a.unit.HasProcessedTurn(), "protected walls and bombard exclusion");
-    city.prevent_melee = 0;
+    check(castle.Remove(&city) && fort.Initialize(params) && fort.Apply(&city), "Star Fort prevents bypass");
+    execute();
+    check(queue.empty() && support.unit.operations.queue.empty() && !a.unit.HasProcessedTurn() &&
+          !support.unit.HasProcessedTurn(), "bypass protection also blocks both wall approaches");
     const CityWalls defenses{city};
     f.district.walls = &defenses;
     lifetime.districts.erase(index);
@@ -2131,14 +2141,13 @@ void operation_siege() {
     check(queue.empty() && !a.unit.HasProcessedTurn() && support.unit.operations.queue.empty() &&
           !support.unit.HasProcessedTurn(), "free city defenses block both approaches at the owning city");
     record.alive = false;
-    city.prevent_bypass = 1;
     execute();
     f.config.slots[barbarian].level = previousLevel;
     f.combat_world.free_cities = nullptr;
     f.district.walls = nullptr;
     lifetime.districts.emplace(index, UnitLifetime::District{city.key, f.damage});
     city.identity.location = to;
-    city.prevent_bypass = 0;
+    check(fort.Remove(&city), "remove Star Fort bypass protection");
     check(a.unit.HasProcessedTurn() && queue.size() == 1 && !queue.front().flags &&
           queue.front().parameters->target == approach, "wall bypass moves first without coverage flags");
     const auto& secondQueue = support.unit.operations.queue;

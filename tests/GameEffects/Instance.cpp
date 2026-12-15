@@ -117,6 +117,32 @@ void stockOwnerEffects(sqlite3* db) {
         INSERT INTO BuildingModifiers VALUES ('BUILDING_BARRACKS','BARRACKS_ADJUST_RESOURCE_STOCKPILE_CAP');
         CREATE TABLE PolicyModifiers(PolicyType, ModifierId);
         INSERT INTO PolicyModifiers VALUES ('POLICY_EQUESTRIAN_ORDERS','EQUESTRIAN_ORDERS_ADDITIONAL_IRON_EXTRACTION');
+        INSERT INTO Types VALUES ('MODIFIER_PLAYER_GRANT_CITIES_URBAN_DEFENSES', 1953710195),
+                                 ('EFFECT_ADJUST_CITIES_HAS_URBAN_DEFENSES', -1235662573),
+                                 ('MODIFIER_SINGLE_CITY_ADJUST_PREVENT_MELEE_ATTACK_OUTER_DEFENSES', 1337180383),
+                                 ('EFFECT_ADJUST_CITY_PREVENT_MELEE_ATTACK_OUTER_DEFENSES', -1889519164),
+                                 ('MODIFIER_SINGLE_CITY_ADJUST_PREVENT_BYPASS_OUTER_DEFENSE', -469764712),
+                                 ('EFFECT_ADJUST_CITY_PREVENT_BYPASS_OUTER_DEFENSES', -512838676);
+        INSERT INTO DynamicModifiers VALUES
+            ('MODIFIER_PLAYER_GRANT_CITIES_URBAN_DEFENSES','COLLECTION_OWNER','EFFECT_ADJUST_CITIES_HAS_URBAN_DEFENSES'),
+            ('MODIFIER_SINGLE_CITY_ADJUST_PREVENT_MELEE_ATTACK_OUTER_DEFENSES','COLLECTION_OWNER',
+             'EFFECT_ADJUST_CITY_PREVENT_MELEE_ATTACK_OUTER_DEFENSES'),
+            ('MODIFIER_SINGLE_CITY_ADJUST_PREVENT_BYPASS_OUTER_DEFENSE','COLLECTION_OWNER',
+             'EFFECT_ADJUST_CITY_PREVENT_BYPASS_OUTER_DEFENSES');
+        INSERT INTO Modifiers VALUES
+            ('CASTLE_PREVENT_MELEE_ATTACK_OUTER_DEFENSES',
+             'MODIFIER_SINGLE_CITY_ADJUST_PREVENT_MELEE_ATTACK_OUTER_DEFENSES',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('STAR_FORT_PREVENT_MELEE_ATTACK_OUTER_DEFENSES',
+             'MODIFIER_SINGLE_CITY_ADJUST_PREVENT_MELEE_ATTACK_OUTER_DEFENSES',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('STAR_FORT_PREVENT_BYPASS_OUTER_DEFENSE',
+             'MODIFIER_SINGLE_CITY_ADJUST_PREVENT_BYPASS_OUTER_DEFENSE',0,0,0,0,NULL,NULL,NULL,NULL),
+            ('STEEL_UNLOCK_URBAN_DEFENSES','MODIFIER_PLAYER_GRANT_CITIES_URBAN_DEFENSES',0,0,0,0,NULL,NULL,NULL,NULL);
+        INSERT INTO ModifierArguments VALUES ('STEEL_UNLOCK_URBAN_DEFENSES','DefenseValue','400','ARGTYPE_IDENTITY',NULL,NULL);
+        INSERT INTO BuildingModifiers VALUES ('BUILDING_CASTLE','CASTLE_PREVENT_MELEE_ATTACK_OUTER_DEFENSES'),
+                                              ('BUILDING_STAR_FORT','STAR_FORT_PREVENT_MELEE_ATTACK_OUTER_DEFENSES'),
+                                              ('BUILDING_STAR_FORT','STAR_FORT_PREVENT_BYPASS_OUTER_DEFENSE');
+        CREATE TABLE TechnologyModifiers(TechnologyType, ModifierId);
+        INSERT INTO TechnologyModifiers VALUES ('TECH_STEEL','STEEL_UNLOCK_URBAN_DEFENSES');
     )", nullptr, nullptr, nullptr), "stock owner effect rows");
     auto fixture = std::make_unique<Simulation::Test::PlayerAmountFixture>();
     fixture->catalog.context.m_pGameplayDatabase = std::make_unique<Database::SQLiteConnection>(db);
@@ -192,6 +218,33 @@ void stockOwnerEffects(sqlite3* db) {
     auto& loyalty = fixture->transfers.loyalty.emplace_back();
     loyalty.id = 0;
     auto player = fixture->objects.MakeObject(&fixture->game.players[0]);
+    Simulation::PlayerBuildingProduction defenseProduction;
+    fixture->transfers.city_rules.at(0).buildings = &defenseProduction;
+    auto& utility = game.GetDatabaseUtility();
+    auto castleRows = utility.GetModifierDefinitions(utility.GetBuildingModifiersSql(), "BUILDING_CASTLE");
+    auto fortRows = utility.GetModifierDefinitions(utility.GetBuildingModifiersSql(), "BUILDING_STAR_FORT");
+    auto steelRows = utility.GetModifierDefinitions(utility.GetTechModifiersSql(), "TECH_STEEL");
+    check(castleRows.size() == 1 && fortRows.size() == 2 && steelRows.size() == 1, "stock defense sources");
+    auto castle = system.AttachModifier(city, castleRows[0], true);
+    auto bypass = system.AttachModifier(city, fortRows[0], true);
+    auto fort = system.AttachModifier(city, fortRows[1], true);
+    auto steel = system.AttachModifier(player, steelRows[0], true);
+    check(castle.modifier && fort.modifier && bypass.modifier && steel.modifier &&
+          fixture->city.prevent_melee == 2 && fixture->city.prevent_bypass == 1 &&
+          defenseProduction.GetCityUrbanDefenses() == 400, "Castle, Star Fort and Steel owner effects");
+    auto release = [&](auto& grant) {
+        system.ClearModifier(grant.modifier);
+        grant.modifier.reset();
+    };
+    release(fort);
+    release(bypass);
+    check(fixture->city.prevent_melee == 1 && !fixture->city.prevent_bypass &&
+          defenseProduction.GetCityUrbanDefenses() == 400, "removing Star Fort leaves Castle and Steel");
+    release(castle);
+    release(steel);
+    check(!fixture->city.prevent_melee && !defenseProduction.GetCityUrbanDefenses() &&
+          city->GetOwnedModifiers().empty() && player->GetOwnedModifiers().empty(), "last defense grants removed");
+
     auto harvest = system.AttachModifier(player, "TRAIT_MAORI_PREVENT_HARVEST", true);
     auto skip = system.AttachModifier(player, "SKIP_FREE_CITY", true);
     check(!harvest.code && harvest.modifier && !skip.code && skip.modifier &&
@@ -225,7 +278,6 @@ void stockOwnerEffects(sqlite3* db) {
         rule->SetCollectionIndex(rules.size());
         rules.push_back(std::move(rule));
     }
-    auto& utility = game.GetDatabaseUtility();
     const auto buildings = utility.GetModifierDefinitions(utility.GetBuildingModifiersSql(), "BUILDING_BARRACKS");
     const auto policies = utility.GetModifierDefinitions(utility.GetPolicyModifiersSql(), "POLICY_EQUESTRIAN_ORDERS");
     check(buildings.size() == 1 && policies.size() == 1, "Barracks and Equestrian Orders catalog links");

@@ -1632,8 +1632,9 @@ void CityRules::Uninitialize(FoundCity::Player& manager, std::span<const Buildin
 
 // Linux XP2 RVA 0x2a5b460
 void CityRules::SetCityUrbanDefenses(const FoundCity::Player& manager, Int value) {
-    if (!buildings) throw std::logic_error("missing building production manager");
-    buildings->urban_defenses = value;
+    auto* production = manager.production ? manager.production : buildings;
+    if (!production) throw std::logic_error("missing building production manager");
+    production->urban_defenses = value;
     if (report) report(0x93556d2d, manager.GetPlayer().GetID(), value);
 }
 

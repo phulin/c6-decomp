@@ -75,6 +75,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustBuildingSpreadCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustBuildingYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCitiesFreshWaterBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCitiesUrbanDefenses>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAllMilitaryUnitsProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>(registry, game);
@@ -361,6 +362,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityGreenEnergyTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityImprovementTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityNationalParkTourism>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityPreventBypassOuterDefenses>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityRequiredPower>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityTourismPerFeature>(registry, game);

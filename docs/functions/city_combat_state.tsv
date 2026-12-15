@@ -2,9 +2,9 @@ rva	implementation	test	status	limits
 0x2343800	GameEffects::Effects::AdjustCityHitPoints::Initialize	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2343880	GameEffects::Effects::AdjustCityHitPoints::Apply	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
 0x23438a0	GameEffects::Effects::AdjustCityHitPoints::Remove	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
-0x2345900	GameEffects::Effects::AdjustCitiesUrbanDefenses::Initialize	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	Resolved DefenseValue in Q8.
-0x2345980	GameEffects::Effects::AdjustCitiesUrbanDefenses::Apply	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	Supply player city rules and production bindings.
-0x23459a0	GameEffects::Effects::AdjustCitiesUrbanDefenses::Remove	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	Supply player city rules and production bindings.
+0x2345900	GameEffects::Effects::AdjustCitiesUrbanDefenses::Initialize	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	DefenseValue via ArgumentProcessor and signed Q8 AsInt with zero default.
+0x2345980	GameEffects::Effects::AdjustCitiesUrbanDefenses::Apply	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	PlayerEffect dispatch requires the subject roster and its building production manager.
+0x23459a0	GameEffects::Effects::AdjustCitiesUrbanDefenses::Remove	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	Writes logical !m_iDefenseValue, including one for zero.
 0x2347190	GameEffects::Effects::AdjustCityInnerDefense::Initialize	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2347210	GameEffects::Effects::AdjustCityInnerDefense::Apply	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
 0x2347230	GameEffects::Effects::AdjustCityInnerDefense::Remove	tests/GameEffects/Effects/CityCombat.cpp numeric_effects	implemented	-
@@ -45,6 +45,9 @@ rva	implementation	test	status	limits
 0x2428520	GameCore::City::Combat::ChangeCityCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
 0x242b330	GameCore::City::Combat::ChangeCityFriendlyCombatBonus	tests/GameCore/City/Combat.cpp state	implemented	-
 0x242b690	GameCore::City::Combat::ChangeAttackRangeModifier	tests/GameCore/City/Combat.cpp state	implemented	-
+0x24701a0	GameEffects::Effects::AdjustCitiesUrbanDefenses::AdjustCitiesUrbanDefenses	tests/GameEffects/Effects/CityCombat.cpp urban	implemented	Implicit PlayerEffect construction and derived vptr. Stock owner attachment in tests/GameEffects/Instance.cpp stockOwnerEffects.
+0x25eca60	GameEffects::Effects::AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses	tests/GameEffects/Effects/CityCombat.cpp walls	implemented	Implicit CityEffect construction and derived vptr. Stock owner attachment in tests/GameEffects/Instance.cpp stockOwnerEffects.
+0x25ecfa0	GameEffects::Effects::AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses	tests/GameEffects/Effects/CityCombat.cpp walls	implemented	Implicit CityEffect construction and derived vptr. Stock owner attachment in tests/GameEffects/Instance.cpp stockOwnerEffects.
 0x2871b60	GameCore::City::Combat::Initialize	tests/GameCore/City/Combat.cpp state	implemented	-
 0x2871fe0	GameCore::City::Combat::SetSiegeProtection	tests/GameEffects/Effects/CityCombat.cpp siege	implemented	Writes protection before siege recomputation. Simulation resolves the center via the game unit manager and requires a bound district world and center entry.
 0x28720e0	GameCore::City::Combat::EditCity	tests/GameCore/City/Combat.cpp state	implemented	-
