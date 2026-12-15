@@ -410,38 +410,11 @@ void Homeland::DoTurnEnd(Control::ControlPriority) {
     }
 }
 
-// XP2 pending 0x2135460
-void Homeland::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x2135460: push   rbp
-    0x2135461: push   r15
-    0x2135463: push   r14
-    0x2135465: push   rbx
-    0x2135466: push   rax
-    0x2135467: mov    r14d,esi
-    0x213546a: mov    rbx,rdi
-    0x213546d: lea    rbp,[rbx+0x160]
-    0x2135474: mov    rdi,rbp
-    0x2135477: call   1e82d00 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>::edit()@plt>
-    0x213547c: mov    r15,rax
-    0x213547f: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2135486: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x213548b: mov    edx,0x1
-    0x2135490: mov    rdi,r15
-    0x2135493: mov    esi,r14d
-    0x2135496: mov    ecx,eax
-    0x2135498: call   1f11800 <GameCore::AI::MoveList::Modify(GameCore::AgendaTypes, GameCore::AI::MoveListType, GameCore::HandicapTypes)@plt>
-    0x213549d: mov    rdi,rbp
-    0x21354a0: call   1e82d00 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Homeland>::edit()@plt>
-    0x21354a5: mov    rdi,rax
-    0x21354a8: add    rsp,0x8
-    0x21354ac: pop    rbx
-    0x21354ad: pop    r14
-    0x21354af: pop    r15
-    0x21354b1: pop    rbp
-    0x21354b2: jmp    1f167f0 <GameCore::AI::MoveList::Update()@plt>
-    */
-    xp2::unimplemented(0x2135460);
+// Linux XP2 RVA 0x2135460
+void Homeland::AddPlayerAgenda(AgendaTypes agenda) {
+    m_prioritizedMoves.edit().Modify(agenda, MoveListType::HOMELAND_MOVE_LIST,
+                                    HandicapTypes{m_pPlayer->difficulty});
+    m_prioritizedMoves.edit().Update();
 }
 
 // Linux XP2 RVA 0x21354c0

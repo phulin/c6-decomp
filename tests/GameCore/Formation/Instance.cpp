@@ -1,4 +1,5 @@
 #include "Simulation/Religion/Types.hpp"
+#include "GameCore/Definition/Agenda.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "GameCore/Rules/Movement/Instance.hpp"
@@ -7374,6 +7375,53 @@ void builderResourceGrab(Test::DefinitionContext& definitions) {
     check(f.plot.improvement == 0 && unit.build_charges == 2 && !a.operations.unit.CanMove(),
           "ring four plantation consumes one charge and ends movement");
 
+    // Supply an agenda after the stock minor turns. Both receivers must modify
+    // their own existing priorities and re-sort before the next activation.
+    check(!sqlite3_exec(raw, R"(
+        INSERT INTO Difficulties VALUES ('EASY'), ('HARD');
+        INSERT INTO AgendaTraits VALUES ('AGENDA_MOVES','TRAIT_MOVES');
+        INSERT INTO AiLists VALUES ('Adjust HL',NULL,'Homeland','HARD',NULL,'TRAIT_MOVES'),
+                                  ('Adjust TA',NULL,'Tactics','HARD',NULL,'TRAIT_MOVES');
+        INSERT INTO AiFavoredItems(ListType,Item,Value) VALUES
+            ('Adjust HL','First Turn Settler',1), ('Adjust TA','Promotion',4),
+            ('Adjust TA','Move to Safety',5);
+    )", nullptr, nullptr, nullptr), "movement agenda registrations");
+    auto& agendas = const_cast<AgendaCollection&>(GameCore::Definitions::GetAgendaDefinitions());
+    auto agenda = std::make_unique<Agenda>();
+    const int index = agendas.GetCount();
+    agenda->SetCollectionIndex(index);
+    agenda->SetAgendaType("AGENDA_MOVES");
+    agendas.push_back(std::move(agenda));
+    AI::Tactical tactical;
+    check(tactical.Initialize(&player), "agenda tactical receiver");
+    const auto types = [](const AI::MoveList& list) {
+        std::vector<int> result;
+        for (const auto& move : list) result.push_back(int(move.GetType()));
+        return result;
+    };
+    AI::MoveList unchanged;
+    unchanged = tactical.priorities();
+    unchanged.Modify(GameCore::AgendaTypes{index}, AI::MoveListType{-1}, GameCore::HandicapTypes{1});
+    unchanged.Update();
+    check(types(unchanged) == types(tactical.priorities()), "unknown move list ignores the agenda");
+    const auto seed = f.gameplay.GetSeed();
+    const auto level = std::exchange(player.difficulty, 0);
+    player.InitializeAgenda(index);
+    check(types(homeland.priorities()) == order && int(tactical.priorities().begin()->GetType()) == -1,
+          "both movement handlers reject an agenda above player difficulty");
+    player.difficulty = 1;
+    player.InitializeAgenda(index);
+    check(types(homeland.priorities()) == order &&
+          types(tactical.priorities()) == std::vector<int>{3, 1, -1, -1, -1},
+          "equal priorities keep collection order and the tactical list receives separate additions");
+    player.InitializeAgenda(-1);
+    check(types(homeland.priorities()) == order, "missing agenda leaves the tied priorities alone");
+    player.InitializeAgenda(index);
+    check(types(homeland.priorities()) == std::vector<int>{1, 0, 3, 4, 2} &&
+          !f.gameplay.calls && f.gameplay.GetSeed() == seed, "agenda additions accumulate without RNG");
+    player.difficulty = level;
+    tactical.Uninitialize();
+    agendas.clear();
     homeland.Uninitialize();
     control.Uninitialize();
     global.Uninitialize();

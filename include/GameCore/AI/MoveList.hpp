@@ -37,7 +37,6 @@ public:
     MoveList();
     ~MoveList();
     void Initialize(const char * leaderName, GameCore::CivilizationTypes civ, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty);
-    // XP2 declaration 0x215a6f0
     void Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty);
     void Update();
 private:

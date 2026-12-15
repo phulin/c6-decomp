@@ -44,7 +44,6 @@ public:
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     bool DoTurn(GameCore::AI::Control::ControlPriority priority);
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
-    // XP2 declaration 0x2135460
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     bool boundTo(const Player::Instance& player) const;
     bool IsInitialized() const;

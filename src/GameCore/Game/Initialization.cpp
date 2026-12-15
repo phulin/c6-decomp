@@ -1374,7 +1374,8 @@ void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
     const bool external = rules && rules->ai_instanced && rules->ai_initialized && rules->notify;
     auto* cityManager = GetCityManager();
     const bool cityAI = cityManager && cityManager->IsInitialized();
-    const bool native = (military_ai || grand_strategic_ai || behavior_trees || cityAI) &&
+    const bool native = (military_ai || grand_strategic_ai || behavior_trees || cityAI ||
+                         m_pkHomelandAI || m_pkTacticalAI) &&
                         AI::GlobalAi::IsInstanced() && AI::GlobalAi::Get().IsInitialized();
     if (!external && !native) return;
     using enum Simulation::Initialization::PlayerPart;
@@ -1384,8 +1385,12 @@ void Instance::InitializeAgenda(Simulation::Initialization::Id agenda) {
             cityManager->AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == grand_strategic && grand_strategic_ai && grand_strategic_ai->boundTo(*this))
             GetGrandStrategicAI().AddPlayerAgenda(AgendaTypes{agenda});
+        else if (native && part == homeland && m_pkHomelandAI && m_pkHomelandAI->boundTo(*this))
+            GetHomelandAI().AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == military && military_ai && military_ai->boundTo(*this))
             GetMilitaryAI().AddPlayerAgenda(AgendaTypes{agenda});
+        else if (native && part == tactical && m_pkTacticalAI && m_pkTacticalAI->boundTo(*this))
+            GetTacticalAI().AddPlayerAgenda(AgendaTypes{agenda});
         else if (native && part == behavior_trees && this->behavior_trees &&
                  GetBehaviorTreeManager().GetOwner() == this)
             GetBehaviorTreeManager().AddPlayerAgenda(AgendaTypes{agenda});

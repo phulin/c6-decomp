@@ -1,6 +1,5 @@
 #include "GameCore/AI/Tactical.hpp"
 
-// XP2 test 0x2196310 Tactical::AddPlayerAgenda
 // XP2 test 0x2196920 Tactical::PlotBarbarianCampMoves
 // XP2 test 0x21977f0 Tactical::PlotGoodyHutMoves
 // XP2 test 0x21987b0 Tactical::PlotWanderMoves

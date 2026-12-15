@@ -51,7 +51,6 @@ public:
 private:
     void OnTurnDeactivate(GameCore::AI::Control::ControlPriority);
 public:
-    // XP2 declaration 0x2196310
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
     bool boundTo(const Player::Instance& player) const;
     bool IsInitialized() const;

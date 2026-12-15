@@ -144,44 +144,18 @@ void MoveList::Initialize(const char* leaderName, CivilizationTypes civ, MoveLis
     }
 }
 
-// XP2 pending 0x215a6f0
-void MoveList::Modify(GameCore::AgendaTypes agenda, GameCore::AI::MoveListType listType, GameCore::HandicapTypes difficulty) {
-    /* XP2 assembly
-    0x215a6f0: push   rbp
-    0x215a6f1: push   r14
-    0x215a6f3: push   rbx
-    0x215a6f4: mov    r14d,ecx
-    0x215a6f7: mov    ebp,esi
-    0x215a6f9: mov    rbx,rdi
-    0x215a6fc: cmp    edx,0x1
-    0x215a6ff: je     215a71c
-    0x215a701: test   edx,edx
-    0x215a703: jne    215a745
-    0x215a705: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x215a70a: mov    rdi,rax
-    0x215a70d: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x215a712: mov    rdi,rax
-    0x215a715: call   1e349f0 <GameCore::AI::GlobalAi::GetTacticsMoveHandler()@plt>
-    0x215a71a: jmp    215a731
-    0x215a71c: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x215a721: mov    rdi,rax
-    0x215a724: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x215a729: mov    rdi,rax
-    0x215a72c: call   1e080b0 <GameCore::AI::GlobalAi::GetHomelandMoveHandler()@plt>
-    0x215a731: mov    rdi,rax
-    0x215a734: mov    rsi,rbx
-    0x215a737: mov    edx,ebp
-    0x215a739: mov    ecx,r14d
-    0x215a73c: pop    rbx
-    0x215a73d: pop    r14
-    0x215a73f: pop    rbp
-    0x215a740: jmp    1ee0eb0 <GameCore::AI::Lists::Handler<int>::ExecuteAgendaQuery(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >&, GameCore::AgendaTypes, GameCore::HandicapTypes)@plt>
-    0x215a745: pop    rbx
-    0x215a746: pop    r14
-    0x215a748: pop    rbp
-    0x215a749: ret
-    */
-    xp2::unimplemented(0x215a6f0);
+// Linux XP2 RVA 0x215a6f0
+void MoveList::Modify(AgendaTypes agenda, MoveListType listType, HandicapTypes difficulty) {
+    switch (listType) {
+    case MoveListType::TACTICAL_MOVE_LIST:
+        Context::Globals::GetGame()->GetGlobalAi().GetTacticsMoveHandler().ExecuteAgendaQuery(
+            m_baseMoves, agenda, difficulty);
+        break;
+    case MoveListType::HOMELAND_MOVE_LIST:
+        Context::Globals::GetGame()->GetGlobalAi().GetHomelandMoveHandler().ExecuteAgendaQuery(
+            m_baseMoves, agenda, difficulty);
+        break;
+    }
 }
 
 // Linux XP2 RVA 0x215a750

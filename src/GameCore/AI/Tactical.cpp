@@ -400,38 +400,11 @@ void Tactical::OnTurnDeactivate(GameCore::AI::Control::ControlPriority) {
     }
 }
 
-// XP2 pending 0x2196310
-void Tactical::AddPlayerAgenda(GameCore::AgendaTypes agenda) {
-    /* XP2 assembly
-    0x2196310: push   rbp
-    0x2196311: push   r15
-    0x2196313: push   r14
-    0x2196315: push   rbx
-    0x2196316: push   rax
-    0x2196317: mov    r14d,esi
-    0x219631a: mov    rbx,rdi
-    0x219631d: lea    rbp,[rbx+0xa8]
-    0x2196324: mov    rdi,rbp
-    0x2196327: call   1ef8860 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>::edit()@plt>
-    0x219632c: mov    r15,rax
-    0x219632f: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x2196336: call   1ec16c0 <GameCore::Player::Instance::GetHandicap() const@plt>
-    0x219633b: xor    edx,edx
-    0x219633d: mov    rdi,r15
-    0x2196340: mov    esi,r14d
-    0x2196343: mov    ecx,eax
-    0x2196345: call   1f11800 <GameCore::AI::MoveList::Modify(GameCore::AgendaTypes, GameCore::AI::MoveListType, GameCore::HandicapTypes)@plt>
-    0x219634a: mov    rdi,rbp
-    0x219634d: call   1ef8860 <FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>::edit()@plt>
-    0x2196352: mov    rdi,rax
-    0x2196355: add    rsp,0x8
-    0x2196359: pop    rbx
-    0x219635a: pop    r14
-    0x219635c: pop    r15
-    0x219635e: pop    rbp
-    0x219635f: jmp    1f167f0 <GameCore::AI::MoveList::Update()@plt>
-    */
-    xp2::unimplemented(0x2196310);
+// Linux XP2 RVA 0x2196310
+void Tactical::AddPlayerAgenda(AgendaTypes agenda) {
+    m_prioritizedMoves.edit().Modify(agenda, MoveListType::TACTICAL_MOVE_LIST,
+                                    HandicapTypes{m_pPlayer->difficulty});
+    m_prioritizedMoves.edit().Update();
 }
 
 // Linux XP2 RVA 0x2196370
