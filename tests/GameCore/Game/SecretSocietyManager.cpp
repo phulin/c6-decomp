@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -116,6 +117,7 @@ void component() {
         GameCore::XP2::Game::Instance registry{context, [](auto, auto) -> Components::Factory {
             return [] { return std::make_unique<Components::Component>(); };
         }};
+        registry.resolve_game = Simulation::Test::GameFactory;
         registry.RegisterComponents();
         check(registry.society_index == 23 && registry.society_hash == GameCore::Utilities::MakeHash("SecretSocietyManager") &&
               !GameCore::Game::SecretSocietyManager::Edit(registry) && !GameCore::Game::SecretSocietyManager::Get(registry), "registry before creation");
@@ -124,13 +126,13 @@ void component() {
             check(!manager->GetParent() && manager->societies.empty() && manager->archive_id == 0x59ffff,
                   "manager defaults");
             manager->session = &f.game;
-            return manager;
+            return manager.release();
         });
         registry.resolve_map = Simulation::Test::MapFactory;
         registry.CreateComponents();
         auto* manager = GameCore::Game::SecretSocietyManager::Edit(registry);
         check(manager && GameCore::Game::SecretSocietyManager::Get(registry) == manager && manager->EditParent() == &f.game &&
-              manager->GetParent() == &f.game && registry.factories.size() == 34, "registry identity");
+              manager->GetParent() == &f.game && registry.m_kComponentRegistry.size() == 34, "registry identity");
         manager->Initialize(&registry);
         check(manager->parent == &registry && !signals.governor_appointed.Empty() && !signals.game_era_changed.Empty() &&
               !signals.find_wonder.Empty() && !signals.improvement_destroyed_by_unit.Empty() &&
@@ -296,7 +298,7 @@ void requirements() {
     Components::Context context;
     Components::Game components{context, {}, f.config, f.map_rng, f};
     components.state->game.signals = f.game.signals;
-    Manager::RegisterComponent(components, "SecretSocietyManager", Manager::CreateComponent);
+    Manager::RegisterComponent(components, "SecretSocietyManager", [] { return Manager::CreateComponent().release(); });
     components.AddComponent(Manager::CreateComponent(), "SecretSocietyManager");
     auto& manager = *Manager::Edit(components);
     manager.session = &f.game;
@@ -306,13 +308,11 @@ void requirements() {
 
     Modifiers::Events::Objects objects{f.cities, f.yields, {}};
     GameEffects::Instance effects(objects.pool);
-    GameCore::Game::Instance active;
-    active.components = &components;
-    active.effects = &effects;
+    components.effects = &effects;
     struct Restore {
         GameCore::Game::Instance* previous;
         ~Restore() { Globals::ms_pkCurrentGame = previous; }
-    } restore{std::exchange(Globals::ms_pkCurrentGame, &active)};
+    } restore{std::exchange(Globals::ms_pkCurrentGame, &components)};
     auto& signals = f.game.GetSignals();
     check(&effects.GetSignals() == &signals && &std::as_const(effects).GetSignals() == &signals,
           "both effects accessors return the active game's signal bus");

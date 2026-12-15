@@ -1,6 +1,5 @@
 #include "Simulation/Component.hpp"
 #include "Simulation/Rule.hpp"
-#include "Simulation/Components/Entry.hpp"
 #include <utility>
 
 namespace Simulation::Components {
@@ -34,8 +33,5 @@ void Rule::ReleaseInstance() {
     if (auto slot = owner.lock(); slot && slot->instance.get() == this)
         slot->instance.reset();
 }
-
-Entry::Entry(Hash hash, std::string name, Factory create)
-    : hash(hash), name(std::move(name)), create(std::move(create)) {}
 
 } // namespace Simulation::Components

@@ -238,8 +238,6 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     // The immutable catalog must outlive the factory's prepared statements.
     std::optional<Rules::Catalog> gameplayCatalog;
     GameCore::Context::Instance definitions{stream};
-    Components::Context component_context;
-    Components::Game components{component_context, {}};
 
     // Current game and definition accessors in XP2 are process-wide. Scope
     // these bindings to one synchronous call, including nested sessions.
@@ -782,13 +780,12 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
     context.broadcast = [this](std::string_view bytes) { context.QueueMessage(turns.local_player, bytes); };
     if (barbarian_end) scouts.emplace(definitions, context, *liveMap, sites, *barbarian_end);
     source.global_ai = &global_ai;
-    source.components = &components;
     try {
         global_ai.Initialize();
         using Factory = GameCore::AI::BehaviorTree::Factory;
         Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);
-        for (auto& entry : components.factories)
-            components.AddComponent(entry.create(), entry.name.c_str());
+        for (const auto& entry : source.m_kComponentRegistry)
+            source.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
         {
             // The camp catalog has no behavior trees. Keep it out of
             // tree loading and restore it before scout initialization or teardown.
@@ -813,8 +810,9 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         global_ai.InitializeAiSystems();
     } catch (...) {
         scouts.reset();
-        components.UninitializeComponents();
-        source.components = nullptr;
+        source.UninitializeComponents();
+        while (!source.m_kComponentRegistry.empty()) source.m_kComponentRegistry.pop_back();
+        while (!source.live.empty()) source.live.pop_back();
         global_ai.Uninitialize();
         source.global_ai = nullptr;
         throw;
@@ -1218,8 +1216,7 @@ GameSession::~GameSession() {
     }
     live->game.GetSignals().build = nullptr;
     live->game.visibility = nullptr;
-    live->components.UninitializeComponents();
-    game.components = nullptr;
+    game.UninitializeComponents();
     live->global_ai.Uninitialize();
     game.global_ai = nullptr;
     // Destroy effects and the NPC managers while their owner lookups still

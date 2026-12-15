@@ -2,6 +2,7 @@
 
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
+#include "XP2/Types.hpp"
 
 #include <vector>
 #include <cstdint>
@@ -20,7 +21,7 @@ struct Manager : GameCore::Game::Component::IInstance {
     using Simulation::Components::Component::Update;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     virtual void RegisterNotifications();
     virtual void UnregisterNotifications();

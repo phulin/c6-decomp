@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/ProductionDiagnostics.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -151,6 +152,7 @@ void TestComponent() {
         GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
             return [] { return std::make_unique<Components::Component>(); };
         }};
+        game.resolve_game = Simulation::Test::GameFactory;
         game.RegisterComponents();
         check(game.economic_hash == GameCore::Utilities::MakeHash("GameEconomic") && game.economic_index == 31 &&
               !GameCore::Game::Economic::Manager::Get(game) && !GameCore::Game::Economic::Manager::Edit(game), "economic registration before creation");
@@ -160,13 +162,13 @@ void TestComponent() {
             result->cities = &f.transfers;
             result->capability = f.manager.capability;
             result->allowance = f.manager.allowance;
-            return result;
+            return result.release();
         });
         game.resolve_map = Simulation::Test::MapFactory;
         game.CreateComponents();
         auto* m = GameCore::Game::Economic::Manager::Edit(game);
         check(m && m == GameCore::Game::Economic::Manager::Get(game) && m->archive_id == 0x56ffff &&
-              game.factories.size() == 34 && m->map_resources.empty(), "economic component identity");
+              game.m_kComponentRegistry.size() == 34 && m->map_resources.empty(), "economic component identity");
         m->Initialize(&game);
         f.deposit(1, 1, 0);
         signals.tile_resource_visibility_changed.Emit(&f.game.players[1], 0);

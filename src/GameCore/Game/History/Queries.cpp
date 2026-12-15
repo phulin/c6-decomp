@@ -29,7 +29,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x29d9f40
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
     game.history_index = game.RegisterComponent(name, std::move(factory));
     game.history_hash = GameCore::Utilities::MakeHash(name);
 }

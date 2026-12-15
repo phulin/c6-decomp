@@ -674,7 +674,7 @@ enum class Signal { regular_start, regular_ready, special_start, special_ready, 
 namespace GameCore::Congress {
 
 struct Manager final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     static Manager* Edit(Simulation::Components::Game&);
     void Initialize(GameCore::Game::IInstance*) override;

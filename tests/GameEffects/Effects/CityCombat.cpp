@@ -142,9 +142,9 @@ void siege() {
     Components::Context context;
     Components::Game game{context, {}};
     GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
-        return GameCore::Unit::Manager::CreateComponent(f.cities);
+        return GameCore::Unit::Manager::CreateComponent(f.cities).release();
     });
-    game.AddComponent(game.factories.front().create(), "UnitManager");
+    game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "UnitManager");
     f.game.components = &game;
     f.city.EditDistricts().Initialize(f.city, f.cities);
     auto& manager = *GameCore::Unit::Manager::Edit(game);

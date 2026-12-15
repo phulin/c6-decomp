@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -61,7 +62,7 @@ void test_registered_congress() {
     GameCore::XP2::Game::Instance game(context, {});
     check(!GameCore::Congress::Manager::Get(game), "missing game slot");
     game.congress_index = 1;
-    game.AddComponent(std::make_unique<cc::Component>(), "Other");
+    game.AddComponent(std::make_unique<Simulation::Test::GameComponent>(), "Other");
     game.AddComponent(std::move(instance), "WorldCongress");
     check(GameCore::Congress::Manager::Get(game) == &session, "live world congress");
 

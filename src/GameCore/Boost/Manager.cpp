@@ -204,7 +204,7 @@ Techs* Techs::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x2a2c430
-void Techs::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Techs::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.techs_index = game.RegisterComponent(name, std::move(create));
     game.techs_hash = GameCore::Utilities::MakeHash(name);
 }
@@ -590,7 +590,7 @@ void Culture::InitializeNewGame(GameCore::Random& gameplay, bool game_present) {
 namespace GameCore::Boost {
 
 // Linux XP2 RVA 0x283ea60
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.boost_index = game.RegisterComponent(name, std::move(create));
     game.boost_hash = GameCore::Utilities::MakeHash(name);
 }

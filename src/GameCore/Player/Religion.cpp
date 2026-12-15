@@ -558,7 +558,7 @@ Religion* Religion::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x2a15c70
 void Religion::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                Simulation::Components::Factory factory) {
+                                GameCore::Game::CreateComponentFunc factory) {
     game.religion_index = game.RegisterComponent(name, std::move(factory));
     game.religion_hash = GameCore::Utilities::MakeHash(name);
 }

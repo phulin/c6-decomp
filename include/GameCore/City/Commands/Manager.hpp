@@ -103,7 +103,7 @@ struct Manager : GameCore::Game::Component::IInstance {
     Manager();
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;

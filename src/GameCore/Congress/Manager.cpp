@@ -1050,7 +1050,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x2c49d00
 void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                Simulation::Components::Factory factory) {
+                                GameCore::Game::CreateComponentFunc factory) {
     game.congress_index = game.RegisterComponent(name, std::move(factory));
     game.congress_hash = GameCore::Utilities::MakeHash(name);
 }

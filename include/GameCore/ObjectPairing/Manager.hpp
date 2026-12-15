@@ -27,7 +27,7 @@ namespace GameCore::ObjectPairing {
 struct Manager : public GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     Manager();
     ~Manager() override;

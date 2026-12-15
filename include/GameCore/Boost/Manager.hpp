@@ -164,7 +164,7 @@ namespace GameCore::Boost {
 // Registered managers bind the live research components. Standalone callers
 // can supply a BoostWorld and retain ownership of its players and effects.
 struct Manager final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char* name, GameCore::Game::CreateComponentFunc);
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
 

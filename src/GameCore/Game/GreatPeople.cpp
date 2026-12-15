@@ -49,7 +49,7 @@ GreatPeople& GreatPeople::Edit() {
 
 // Linux XP2 RVA 0x29ce180
 void GreatPeople::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                    Simulation::Components::Factory factory) {
+                                    GameCore::Game::CreateComponentFunc factory) {
     game.great_people_index = game.RegisterComponent(name, std::move(factory));
     game.great_people_hash = GameCore::Utilities::MakeHash(name);
 }

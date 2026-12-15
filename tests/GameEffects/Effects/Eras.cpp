@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -49,13 +50,11 @@ void TestScoreModifiers() {
 
     Components::Context context;
     Components::Game registry(context, {});
-    registry.AddComponent(std::make_unique<Components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<Simulation::Test::GameComponent>(), "Other");
     registry.AddComponent(std::move(f.component), "GameEras");
     registry.eras_index = 1;
-    GameCore::Game::Instance game;
-    game.components = &registry;
     auto& active = GameCore::Context::Globals::ms_pkCurrentGame;
-    auto* previous = std::exchange(active, &game);
+    auto* previous = std::exchange(active, &registry);
     check(&GameCore::Game::Eras::Edit() == &w, "active game's indexed eras component");
     auto& factories = GameEffects::Registry<GameEffects::IModifierEffectFactory>::GetTypes();
     const auto count = factories.size();
@@ -80,7 +79,7 @@ void TestScoreModifiers() {
         active = nullptr;
         check(!effect->Apply(subject, 1) && !effect->Remove(subject, 1) &&
               !fresh.Apply(nullptr) && !fresh.Remove(nullptr), "no game before player dereference");
-        active = &game;
+        active = &registry;
         check(!effect->Apply(owner, 1) && !effect->Remove(owner, 1), "non-player subject rejected");
         player.id = 64;
         check(fresh.Apply(&player) && !(w.*get)(64), "upper player bound");

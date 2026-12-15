@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
 #include "Simulation/Components/Context.hpp"
@@ -30,12 +31,13 @@ void test_lifecycle() {
     GameCore::XP2::Game::Instance registry{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    registry.resolve_game = Simulation::Test::GameFactory;
     registry.RegisterComponents();
     check(registry.fallout_index == 8 && registry.fallout_hash == GameCore::Utilities::MakeHash("FalloutManager") &&
           !GameCore::Game::Fallout::Manager::Get(registry) && !GameCore::Game::Fallout::Manager::Edit(registry) && !GameCore::Game::Fallout::Manager::GetInstance(registry),
           "stock registration before creation");
     GameCore::Game::Fallout::Manager::RegisterComponent(registry, "FalloutManager", [&] {
-        return GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game);
+        return GameCore::Game::Fallout::Manager::CreateComponent(f.map, f.game).release();
     });
     registry.resolve_map = Simulation::Test::MapFactory;
     registry.CreateComponents();

@@ -945,18 +945,13 @@ void Initializer::InitializeProcessor() {
     InitializeAutoplay();
 }
 
-// Linux XP2 RVA 0x26614e0
 void Initializer::InitializeBaseComponents() {
-    for (Hash i = 0; i < (components ? components->GetComponentCount() : effects.ComponentCount()); ++i) {
-        if (!components) {
-            effects.Run(Step::initialize_component, static_cast<Id>(i));
-            continue;
-        }
-        auto* component = components->EditComponentByIndex(i);
-        if (auto* instance = dynamic_cast<GameCore::Game::Component::IInstance*>(component))
-            instance->Initialize(components);
-        else component->Initialize();
+    if (components) {
+        components->InitializeComponents();
+        return;
     }
+    for (Hash i = 0; i < effects.ComponentCount(); ++i)
+        effects.Run(Step::initialize_component, static_cast<Id>(i));
 }
 
 // Linux XP2 RVA 0x2d77d80

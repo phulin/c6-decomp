@@ -156,7 +156,7 @@ DiplomaticRelations* DiplomaticRelations::Edit(Simulation::Components::Game& gam
 }
 
 // Linux XP2 RVA 0x2980f50
-void DiplomaticRelations::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void DiplomaticRelations::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.relations_index = game.RegisterComponent(name, std::move(create));
     game.relations_hash = GameCore::Utilities::MakeHash(name);
 }

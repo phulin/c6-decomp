@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "MapComponentFixture.hpp"
@@ -264,13 +265,13 @@ void component_constructors() {
     Components::Game owner(context, {});
     check(!GameCore::FreeCities::Manager::Get(owner) && !GameCore::FreeCities::Manager::Edit(owner), "missing free cities");
     using FreeCities = GameCore::FreeCities::Manager;
-    FreeCities::RegisterComponent(owner, "FreeCitiesManager", &FreeCities::CreateComponent);
+    FreeCities::RegisterComponent(owner, "FreeCitiesManager", [] { return FreeCities::CreateComponent().release(); });
     check(owner.free_cities_index == 0 && owner.free_cities_hash == GameCore::Utilities::MakeHash("FreeCitiesManager") &&
           !FreeCities::Get(owner), "registration records index and hash before creation");
     auto fresh = FreeCities::CreateComponent();
     check(!fresh->player && !fresh->game && fresh->control_priority == 4 && fresh->cities.empty() &&
           std::ranges::none_of(fresh->handles, [](auto& h) { return h.get(); }), "manager defaults");
-    owner.AddComponent(owner.factories.front().create(), owner.factories.front().name.c_str());
+    owner.AddComponent(owner.m_kComponentRegistry.front().m_kCreator(), owner.m_kComponentRegistry.front().m_szID.c_str());
     auto* manager = GameCore::FreeCities::Manager::Edit(owner);
     check(manager && GameCore::FreeCities::Manager::Get(owner) == manager, "shared game component");
     manager->player = &f.player;
@@ -729,10 +730,11 @@ void component_and_state() {
         return [] { return std::make_unique<Components::Component>(); };
     }};
     check(!GameCore::Barbarian::Manager::Get(game) && !GameCore::Barbarian::Manager::Edit(game), "no component yet");
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     check(game.barbarian_index == 13 && game.barbarian_hash == GameCore::Utilities::MakeHash("BarbarianManager"),
           "XP2 registration order and name");
-    GameCore::Barbarian::Manager::RegisterComponent(game, "BarbarianManager", GameCore::Barbarian::Manager::CreateComponent);
+    GameCore::Barbarian::Manager::RegisterComponent(game, "BarbarianManager", [] { return GameCore::Barbarian::Manager::CreateComponent().release(); });
     auto fresh = GameCore::Barbarian::Manager::CreateComponent();
     check(fresh && !fresh->player && fresh->control_priority == 4 && !fresh->desired_camps &&
           !fresh->total_camps_placed && fresh->improvement == -1, "empty component defaults");

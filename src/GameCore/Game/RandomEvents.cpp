@@ -90,7 +90,7 @@ RandomEvents* RandomEvents::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x2a0efc0
 void RandomEvents::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                     Simulation::Components::Factory factory) {
+                                     GameCore::Game::CreateComponentFunc factory) {
     game.events_index = game.RegisterComponent(name, std::move(factory));
     game.events_hash = GameCore::Utilities::MakeHash(name);
 }

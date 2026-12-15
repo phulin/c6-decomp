@@ -290,7 +290,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x292a3d0
 void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                Simulation::Components::Factory factory) {
+                                GameCore::Game::CreateComponentFunc factory) {
     game.emergency_index = game.RegisterComponent(name, std::move(factory));
     game.emergency_hash = GameCore::Utilities::MakeHash(name);
 }

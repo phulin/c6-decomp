@@ -1328,7 +1328,7 @@ HeroesManager* HeroesManager::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x2654ba0
 void HeroesManager::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                      Simulation::Components::Factory factory) {
+                                      GameCore::Game::CreateComponentFunc factory) {
     game.heroes_index = game.RegisterComponent(name, std::move(factory));
     game.heroes_hash = GameCore::Utilities::MakeHash(name);
 }

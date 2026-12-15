@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/GrowthSources.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Rules/Economic/Instance.hpp"
@@ -236,7 +237,7 @@ void TestConstruction() {
     Components::Context context;
     Components::Game registry(context, {});
     check(!GameCore::Game::Eras::Get(registry), "missing era component");
-    registry.AddComponent(std::make_unique<Components::Component>(), "Other");
+    registry.AddComponent(std::make_unique<Simulation::Test::GameComponent>(), "Other");
     registry.AddComponent(std::move(component), "GameEras");
     registry.eras_index = 1;
     check(GameCore::Game::Eras::Get(registry) == &ages, "registered game era manager");

@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "Simulation/DecisionType.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
@@ -227,7 +228,7 @@ struct InstanceHost : Fixture {
             auto relations = GameCore::Game::DiplomaticRelations::CreateComponent();
             state->history_relations = &queries.emplace(*relations, state->processor.turn,
                 std::span<const Id>{}, std::function<bool(Id)>{});
-            return relations;
+            return relations.release();
         });
     }
 
@@ -253,13 +254,16 @@ struct Envoys final : Influence::EnvoyEffects {
     void LogTokenGiven(Id, Id, bool) override {}
 };
 
-Components::Factory world_factory(Components::Group group, std::string_view name) {
-    if (group == Components::Group::game &&
-        (name == "TradeManager" || name == "GameQuests" || name == "GameEras" || name == "GameStats" ||
-         name == "NameManager" || name == "GreatPeople" || name == "HistoryManager" ||
-         name == "SecretSocietyManager" || name == "HeroesManager" ||
-         name == "GameReligion" || name == "EmergencyManager" || name == "WorldCongress")) return {};
+Components::Factory world_factory(Components::Group, std::string_view) {
     return [] { return std::make_unique<Components::Component>(); };
+}
+
+GameCore::Game::CreateComponentFunc world_component(std::string_view name) {
+    if (name == "TradeManager" || name == "GameQuests" || name == "GameEras" || name == "GameStats" ||
+        name == "NameManager" || name == "GreatPeople" || name == "HistoryManager" ||
+        name == "SecretSocietyManager" || name == "HeroesManager" ||
+        name == "GameReligion" || name == "EmergencyManager" || name == "WorldCongress") return {};
+    return Test::GameFactory(name);
 }
 
 void npc_service_registry() {
@@ -274,13 +278,13 @@ void npc_service_registry() {
     InstanceHost f;
     NpcGame services;
     GameCore::XP2::Context::Instance context;
-    GameCore::XP2::Game::Instance owner(context, [](Components::Group group, std::string_view name) -> Components::Factory {
-        if (group == Components::Group::game &&
-            (name == "UnitManager" || name == "Notifications" || name == "CityCommands" || name == "CityOperations" ||
-             name == "BarbarianManager" || name == "DiplomaticRelations" || name == "GossipManager" ||
-             name == "FreeCitiesManager")) return {};
-        return [] { return std::make_unique<Components::Component>(); };
-    }, f.config, f.map_rng, f);
+    GameCore::XP2::Game::Instance owner(context, world_factory, f.config, f.map_rng, f);
+    owner.resolve_game = [](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "UnitManager" || name == "Notifications" || name == "CityCommands" || name == "CityOperations" ||
+            name == "BarbarianManager" || name == "DiplomaticRelations" || name == "GossipManager" ||
+            name == "FreeCitiesManager") return {};
+        return Test::GameFactory(name);
+    };
     auto& state = *owner.state;
     f.Attach(state);
     auto& game = state.game;
@@ -367,15 +371,14 @@ void world_registry() {
     Test::DistrictEffects defenses;
     Relics::Rules rules;
     GameCore::XP2::Context::Instance parent;
-    auto factory = [](cc::Group group, std::string_view name) -> cc::Factory {
-        if (group == cc::Group::game &&
-            (name == "UnitManager" || name == "DiplomaticRelations" || name == "Culture" || name == "Techs" ||
-             name == "GameNationalParks" || name == "GameArchaeology" ||
-             name == "GameClimate" || name == "RandomEvents" || name == "FalloutManager" ||
-             name == "GameEconomic" || name == "BoostManager")) return {};
-        return world_factory(group, name);
+    GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
+    owner.resolve_game = [](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "UnitManager" || name == "DiplomaticRelations" || name == "Culture" || name == "Techs" ||
+            name == "GameNationalParks" || name == "GameArchaeology" ||
+            name == "GameClimate" || name == "RandomEvents" || name == "FalloutManager" ||
+            name == "GameEconomic" || name == "BoostManager") return {};
+        return world_component(name);
     };
-    GameCore::XP2::Game::Instance owner(parent, factory, f.config, f.map_rng, f);
     auto& state = *owner.state;
     auto& game = state.game;
     auto& turns = state.processor;
@@ -385,7 +388,7 @@ void world_registry() {
     check(f.TurnEffects::world == &world && &world.gameplay == &game.gameplay, "owned world binding");
     const auto untouched = rng(game.gameplay);
     owner.RegisterComponents();
-    const auto registered = owner.factories.size();
+    const auto registered = owner.m_kComponentRegistry.size();
     state.quest_envoys = &envoys;
     game.diplomacy_setup = &setup;
     state.emergency_events = &emergency_events;
@@ -414,7 +417,7 @@ void world_registry() {
           !GameCore::Congress::Manager::Get(owner) && owner.religion_index == 10 &&
           owner.religion_hash == MakeHash("GameReligion") && owner.emergency_index == 20 &&
           owner.emergency_hash == MakeHash("EmergencyManager") && owner.congress_index == 29 &&
-          owner.congress_hash == MakeHash("WorldCongress") && owner.factories.size() == registered,
+          owner.congress_hash == MakeHash("WorldCongress") && owner.m_kComponentRegistry.size() == registered,
           "religion, emergency and congress are registered before creation");
 
     cc::Map empty{owner};
@@ -622,7 +625,8 @@ void world_registry() {
         log.emplace_back("era");
     };
     auto& economy = *GameCore::Game::Economic::Manager::Edit(owner);
-    auto replacement = owner.factories.at(owner.heroes_index).create();
+    std::unique_ptr<GameCore::Game::Component::IInstance> replacement(
+        owner.m_kComponentRegistry.at(owner.heroes_index).m_kCreator());
     auto& next_heroes = dynamic_cast<GameCore::Game::HeroesManager&>(*replacement);
     economy.capability = [&](Hash) {
         check(emergencies.signals.empty() && session.players[1].favor == 2 &&
@@ -746,6 +750,7 @@ void world_reload() {
     ResearchComponents graphs{f.culture, f.techs, 9, 25};
     GameCore::XP2::Context::Instance parent;
     GameCore::XP2::Game::Instance owner(parent, world_factory, f.config, f.map_rng, f);
+    owner.resolve_game = world_component;
     auto& state = *owner.state;
     auto& game = state.game;
     f.Attach(state);
@@ -911,7 +916,7 @@ void instance_lifetime() {
         check(game.components == &owner && &owner.GetParent() == &parent &&
               &game.processor == &state.processor && &game.gameplay == &state.gameplay &&
               &game.map_random == &f.map_rng && !owner.map && !owner.ActiveManager() &&
-              !owner.GetComponentCount() && owner.factories.empty(), "base game binds fresh storage");
+              !owner.GetComponentCount() && owner.m_kComponentRegistry.empty(), "base game binds fresh storage");
         check(state.archive_id == 0x4ffff && game.GetCurrentGameTurn() == 1 && !game.GetMaxGameTurns() &&
               game.GetDynamicProperties().empty() && !state.pause.IsPaused() && !game.IsInitialized() &&
               !game.initializing && !game.IsUninitializing() && !game.game_state_locks &&
@@ -929,11 +934,12 @@ void instance_lifetime() {
         check(!registry->Geometry().GetPlotCount(), "map interface after grid release");
         const auto untouched = rng(state.gameplay);
         state.OnMapInitialized(nullptr);
-        check(owner.RegisterComponent(nullptr, {}) == -1 && !game.initialized &&
+        check(owner.RegisterComponent(nullptr, {}) == UINT32_MAX && !game.initialized &&
               !game.signals && rng(state.gameplay) == untouched, "map callback and rejected registration");
     }
 
     GameCore::XP2::Game::Instance owner(parent, factory, f.config, f.map_rng, f);
+    owner.resolve_game = Test::GameFactory;
     auto& state = *owner.state;
     auto& game = state.game;
     check(&owner.GetParent() == &parent && game.components == &owner && state.archive_id == 0x4ffff &&
@@ -1061,6 +1067,12 @@ void instance_destruction() {
         ~Release() override { log.push_back(name); }
         void Uninitialize() override { log.push_back("shutdown"); }
     };
+    struct GameRelease final : GameCore::Game::Component::IInstance {
+        Release release;
+        GameRelease(Log& log, const char* name) : release(log, name) {}
+        void Initialize(GameCore::Game::IInstance* owner) override { parent = owner; }
+        void Uninitialize() override { release.Uninitialize(); }
+    };
     auto resolve = [&](Components::Group, std::string_view name) -> Components::Factory {
         return [&, text = std::string(name)] { return std::make_unique<Release>(log, text); };
     };
@@ -1070,7 +1082,7 @@ void instance_destruction() {
         Components::Game owner(parent, resolve, f.config, f.map_rng, f);
         for (const auto* name : {"one", "two"}) {
             auto held = std::make_shared<Release>(log, std::string("factory ") + name);
-            owner.RegisterComponent(name, [&, name, held] { return std::make_unique<Release>(log, name); });
+            owner.RegisterComponent(name, [&, name, held] { return new GameRelease(log, name); });
         }
         struct Route final : GameCore::Map::Component::IInstance {
             Release release;
@@ -1099,8 +1111,8 @@ void instance_destruction() {
     struct Rejected {};
     try {
         Components::Game owner(parent, resolve, f.config, f.map_rng, f);
-        owner.RegisterComponent("first", resolve(Components::Group::game, "first"));
-        owner.RegisterComponent("reject", []() -> std::unique_ptr<Components::Component> { throw Rejected{}; });
+        owner.RegisterComponent("first", [&] { return new GameRelease(log, "first"); });
+        owner.RegisterComponent("reject", []() -> GameCore::Game::Component::IInstance* { throw Rejected{}; });
         owner.CreateComponents();
         throw std::runtime_error("component factory failure ignored");
     } catch (Rejected) {}
@@ -1407,10 +1419,10 @@ void terrain_climate_roundtrip() {
     Components::Context context;
     Components::Game registry{context, {}};
     ClimateManager::RegisterComponent(registry, "GameClimate", [&] {
-        return ClimateManager::CreateComponent(fuel);
+        return ClimateManager::CreateComponent(fuel).release();
     });
-    auto& entry = registry.factories.front();
-    registry.AddComponent(entry.create(), entry.name.c_str());
+    auto& entry = registry.m_kComponentRegistry.front();
+    registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
     f.game.components = &registry;
     f.start();
     auto& climate = *ClimateManager::Edit(registry);
@@ -1479,10 +1491,10 @@ void manager_history() {
     Components::Context context;
     Components::Game registry{context, {}};
     GameCore::Game::History::Manager::RegisterComponent(registry, "HistoryManager", [&] {
-        return GameCore::Game::History::Manager::CreateComponent(ages, lookup, queries, keys);
+        return GameCore::Game::History::Manager::CreateComponent(ages, lookup, queries, keys).release();
     });
-    auto& entry = registry.factories.front();
-    registry.AddComponent(entry.create(), entry.name.c_str());
+    auto& entry = registry.m_kComponentRegistry.front();
+    registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
     f.game.components = &registry;
     f.config.eras = {{111, 1}, {222, 2}};
     f.start();

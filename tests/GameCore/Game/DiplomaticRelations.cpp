@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "MapComponentFixture.hpp"
@@ -91,13 +92,14 @@ void TestRelationComponent() {
         return [] { return std::make_unique<component::Component>(); };
     }};
     world.rules->world = {&planting, &sites, &units, &reports, &f.yields};
+    world.resolve_game = Simulation::Test::GameFactory;
     world.RegisterComponents();
     check(world.relations_index == 14 &&
           world.relations_hash == GameCore::Utilities::MakeHash("DiplomaticRelations") &&
           !GameCore::Game::DiplomaticRelations::Get(world) && !GameCore::Game::DiplomaticRelations::Edit(world),
           "XP2 registers the relations position and hash before creation");
-    GameCore::Game::DiplomaticRelations::RegisterComponent(world, "DiplomaticRelations", GameCore::Game::DiplomaticRelations::CreateComponent);
-    check(world.relations_index == 14 && world.factories.size() == 34, "replace relation factory in place");
+    GameCore::Game::DiplomaticRelations::RegisterComponent(world, "DiplomaticRelations", [] { return GameCore::Game::DiplomaticRelations::CreateComponent().release(); });
+    check(world.relations_index == 14 && world.m_kComponentRegistry.size() == 34, "replace relation factory in place");
     world.resolve_map = Simulation::Test::MapFactory;
     world.CreateComponents();
     auto* live = GameCore::Game::DiplomaticRelations::Edit(world);

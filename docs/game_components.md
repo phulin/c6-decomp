@@ -1,6 +1,6 @@
 # Game startup and component lifetime
 
-[Function records](functions/game_components.tsv) · [Game registry](../include/Simulation/Components/Game.hpp) · [Rules](../include/GameCore/Rules/Manager.hpp) · [Tests](../tests/GameCore/Game/Components.cpp)
+[Function records](functions/game_components.tsv) · [Game registry](../include/GameCore/Game/Instance.hpp) · [Rules](../include/GameCore/Rules/Manager.hpp) · [Tests](../tests/GameCore/Game/Components.cpp)
 
 ## Construct and release a game
 
@@ -12,6 +12,7 @@ map random stream, parent context and host services must outlive the game.
 GameCore::XP2::Game::Instance owner(parent, resolve, config, map_random, effects);
 auto& state = *owner.state;
 auto& game = state.game;
+owner.resolve_game = resolve_game;
 owner.RegisterComponents();
 owner.CreateComponents();
 state.BindWorldTurn(turns);
@@ -34,6 +35,12 @@ lock counts are zero. The game archive key is `0x4ffff` from player −1, type
 identifies the wrapper edit. The simulator tracks this one changed variable
 on game access. [World turns](turn.md#game-owned-world-turns) also track
 draws by managers that borrow the stream. Other raw references still bypass tracking.
+
+The service-backed game derives from `GameCore::Game::Instance`. Its
+archive and initializer refer to the native instance's gameplay stream.
+The hotseat session also uses the same instance for its command state
+and component registry. Copying the synthetic command state copies the
+random streams and cities while keeping component ownership local.
 
 The game registers the current turn, maximum turns, gameplay RNG, keyed
 parameters, dynamic properties and pause flag with its own archive in that
@@ -72,11 +79,33 @@ exercise dispatch mutation and the live map. The evidence comes from static
 inspection of the pinned XP2 constructor, destructor, initialization and
 map signal calls, plus synthetic tests. No original engine was run.
 
+## Game component registration
+
+DWARF places `GameCore::Game::Instance::m_kComponentRegistry` at offset
+`0x230`. Each row owns its full `String::BasicA` identifier and a
+`std::function<GameCore::Game::Component::IInstance*()>`. Registration
+copies the creator and replaces the first matching hash without disturbing
+live components. The XP2 vector growth path moves the new row at
+`0x2694e76` and copies previously registered rows at `0x269504b`.
+The simulator uses its host standard library for callable and vector
+storage. It does not assume the XP2 libc++ object sizes.
+
+Creation transfers each returned pointer to the live container. The
+initialization pass calls `Initialize(this)` in slot order and rechecks
+the count after every callback. Shutdown walks the live array in reverse.
+The computed ObjectPairing test creates a manager through this registry,
+keeps a parent and child linked across creator replacement, and checks
+that explicit shutdown clears the pair without consuming gameplay RNG.
+
 ## Standalone registry
 
-Construct `GameCore::XP2::Game::Instance` with a parent context and a resolver that
-returns a factory for each group and name. Register components, then call
-`CreateComponents`. Bind the resulting game through
+Construct `GameCore::XP2::Game::Instance` with a parent context and a rule and service
+resolver. Use `resolve_game` to supply a typed creator by name when a manager
+needs host inputs. An empty creator selects the built-in binding where available.
+The UnitOperations and UnitUpgrade slots need supplied creators for their
+definition and training inputs. Other built-in bindings may require world
+services on `GameState` before the creation pass. Register components, then
+call `CreateComponents`. Bind the resulting game through
 `Simulation::Initialization::Initializer::components` before calling
 `InitializeGameInstance`. This path dispatches rule initialization,
 game initialization and the new-game pass. The research graph bindings
@@ -94,7 +123,7 @@ The game and map class names here refer to component ownership. The
 map interface exposes zero dimensions, latitudes of +90 and −90, no wrap
 and an unset size before allocation. Once bound, `Geometry()` returns the
 initializer's live grid.
-Factories can return adapters over existing managers. Use `resolve_map`
+Use `resolve_map`
 for factories that need the live map receiver. All game components must
 exist during initialization and shutdown. Rule factories may return null.
 The host supplies managers and service implementations, including any

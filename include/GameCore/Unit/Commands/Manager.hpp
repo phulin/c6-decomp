@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GameCore/Game/Component/IInstance.hpp"
+#include "XP2/Types.hpp"
 
 #include <cstdint>
 #include <map>
@@ -19,7 +20,7 @@ class Manager : public GameCore::Game::Component::IInstance {
 public:
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     Manager();
     ~Manager() override;

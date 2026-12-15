@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Reporting/Notification/PoolType.hpp"
 #include "GameCore/City/Districts/Production.hpp"
@@ -132,12 +133,9 @@ struct Envoys : Simulation::Influence::EnvoyEffects {
 };
 
 struct ActiveGame {
-    GameCore::Game::Instance game;
     GameCore::Game::Instance* previous;
     explicit ActiveGame(Simulation::Components::Game& owner)
-        : previous(std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game)) {
-        game.components = &owner;
-    }
+        : previous(std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &owner)) {}
     ~ActiveGame() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
 };
 
@@ -231,10 +229,10 @@ void TestRegisteredGame() {
     live.build = &fixture.builder;
     Envoys envoys;
     GameCore::Quests::Manager::RegisterComponent(owner, "GameQuests", [&] {
-        return GameCore::Quests::Manager::CreateComponent(state.gameplay, envoys);
+        return GameCore::Quests::Manager::CreateComponent(state.gameplay, envoys).release();
     });
     Check(!GameCore::Quests::Manager::Get(owner), "factory alone is not a component");
-    owner.AddComponent(owner.factories.at(owner.quests_index).create(), "GameQuests");
+    owner.AddComponent(owner.m_kComponentRegistry.at(owner.quests_index).m_kCreator(), "GameQuests");
     auto& m = *GameCore::Quests::Manager::Edit(owner);
     Check(!m.EditParent(), "new manager is detached");
     state.gameplay.Initialize(7);
@@ -331,7 +329,7 @@ void TestRegisteredGame() {
           live.tech_researched.Empty() && live.civic_culturevated.Empty() && live.war_declared.Empty() &&
           live.player_destroyed.Empty() && live.route_started.Empty() && live.district_constructed.Empty() &&
           live.improvement_destroyed_by_unit.Empty(), "component teardown disconnects");
-    owner.AddComponent(std::make_unique<cc::Component>(), "GameEras");
+    owner.AddComponent(std::make_unique<Simulation::Test::GameComponent>(), "GameEras");
     state.game.InitializeBaseComponents();
     Check(!live.game_era_changed.Empty() && live.player_era_changed.Empty(), "world era component wins");
     live.game_era_changed.Emit(0, 1);

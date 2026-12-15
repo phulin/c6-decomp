@@ -5936,9 +5936,9 @@ void strategicUnitPolicies() {
     Components::Context componentContext;
     Components::Game components{componentContext, {}};
     GameCore::Unit::Manager::RegisterComponent(components, "UnitManager", [&] {
-        return GameCore::Unit::Manager::CreateComponent(f.cities);
+        return GameCore::Unit::Manager::CreateComponent(f.cities).release();
     });
-    components.AddComponent(components.factories.front().create(), "UnitManager");
+    components.AddComponent(components.m_kComponentRegistry.front().m_kCreator(), "UnitManager");
     f.game.components = &components;
     f.unit_defs[0].domain = 2;
     f.unit_defs[1].domain = 0;
@@ -9459,9 +9459,9 @@ void stockModifierCatalog(const char* path) {
             ResourceClimate fuel;
             Components::Game registry{parent, {}};
             GameCore::Game::Climate::Manager::RegisterComponent(registry, "GameClimate", [&] {
-                return GameCore::Game::Climate::Manager::CreateComponent(fuel);
+                return GameCore::Game::Climate::Manager::CreateComponent(fuel).release();
             });
-            registry.AddComponent(registry.factories.front().create(), "GameClimate");
+            registry.AddComponent(registry.m_kComponentRegistry.front().m_kCreator(), "GameClimate");
             auto& climate = *GameCore::Game::Climate::Manager::Edit(registry);
             climate.map = &f.rules;
             f.game.components = &registry;

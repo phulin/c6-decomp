@@ -274,7 +274,7 @@ void CheckCatalogRequirements() {
     fixture.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
     Simulation::Components::Context context;
     Simulation::Components::Game components{context, {}};
-    GameCore::Game::Culture::RegisterComponent(components, "Culture", [] { return std::make_unique<GameCore::Game::Culture>(); });
+    GameCore::Game::Culture::RegisterComponent(components, "Culture", [] { return new GameCore::Game::Culture(); });
     components.AddComponent(std::make_unique<GameCore::Game::Culture>(), "Culture");
     fixture.game.components = &components;
     auto& game = *GameCore::Game::Culture::Edit(components);

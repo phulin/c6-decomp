@@ -407,7 +407,7 @@ public:
     using Simulation::Components::Component::DoTurn;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent(Simulation::ResourceClimate&);
     explicit Manager(Simulation::ResourceClimate& fuel, GameCore::Map::Improvement::Yields* rules = nullptr,
                      std::span<Simulation::Movement::Plot> plots = {});

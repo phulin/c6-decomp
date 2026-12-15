@@ -135,7 +135,7 @@ struct Events {
 namespace GameCore::Emergency {
 
 struct Manager final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent(GameCore::Diplomacy::Manager& diplomacy);
     static Manager* Edit(Simulation::Components::Game&);
     void Initialize(GameCore::Game::IInstance*) override;

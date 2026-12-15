@@ -126,7 +126,7 @@ Manager* Manager::Edit(Simulation::Components::Game& instance) {
 }
 
 // Linux XP2 RVA 0x282dd40
-void Manager::RegisterComponent(Simulation::Components::Game& instance, const char* name, Simulation::Components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& instance, const char* name, GameCore::Game::CreateComponentFunc factory) {
     instance.barbarian_index = instance.RegisterComponent(name, std::move(factory));
     instance.barbarian_hash = GameCore::Utilities::MakeHash(name);
 }
@@ -585,7 +585,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x294dd90
-void Manager::RegisterComponent(Simulation::Components::Game& instance, const char* name, Simulation::Components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& instance, const char* name, GameCore::Game::CreateComponentFunc factory) {
     instance.free_cities_index = instance.RegisterComponent(name, std::move(factory));
     instance.free_cities_hash = Utilities::MakeHash(name);
 }

@@ -2,6 +2,7 @@
 #include "FAutoVariable.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Game/Instance.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 #include "GameCore/Combat/Manager.hpp"
 #include "GameCore/Player/Processor.hpp"
@@ -110,6 +111,16 @@ void write_snapshot(std::ostream& output, const GameCore::Game::Instance& game) 
     output << snapshot.str() << '\n';
 }
 
+// Setup and restore replace the command snapshot without transferring live component parents.
+void install_snapshot(GameCore::Game::Instance& game, GameCore::Game::Instance&& snapshot) {
+    game.gameplay = snapshot.gameplay;
+    game.map = snapshot.map;
+    game.policy = snapshot.policy;
+    game.cities = std::move(snapshot.cities);
+    game.initialized = true;
+    game.gameplay_changed = snapshot.gameplay_changed;
+}
+
 void restore_snapshot(std::istream& input, GameCore::Game::Instance& game) {
     if (read_token(input, "snapshot version") != snapshot_version) {
         throw std::invalid_argument("unsupported game snapshot version");
@@ -123,8 +134,7 @@ void restore_snapshot(std::istream& input, GameCore::Game::Instance& game) {
         add_city(restored, read_city(input));
     }
     require_end(input);
-    restored.initialized = true;
-    game = std::move(restored);
+    install_snapshot(game, std::move(restored));
 }
 
 void setup(std::istream& input, GameCore::Game::Instance& game) {
@@ -137,8 +147,7 @@ void setup(std::istream& input, GameCore::Game::Instance& game) {
     configured.map.Initialize(read_number<std::uint32_t>(input, "map seed"));
     configured.policy.Initialize(read_number<std::uint32_t>(input, "policy seed"));
     require_end(input);
-    configured.initialized = true;
-    game = std::move(configured);
+    install_snapshot(game, std::move(configured));
 }
 
 City apply_growth(std::istream& input, GameCore::Game::Instance& game) {
@@ -173,12 +182,12 @@ namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2662460
 GameCore::Random& Instance::EditSyncRandom() noexcept {
-    return Simulation::SyncRandomVariable{gameplay, &gameplay_changed}.edit();
+    return Simulation::SyncRandomVariable{gameplay, gameplay_dirty}.edit();
 }
 
 // Linux XP2 RVA 0x28e8af0
 GameCore::Random& Instance::GetSyncRandom() noexcept {
-    return Simulation::SyncRandomVariable{gameplay, &gameplay_changed}.edit();
+    return Simulation::SyncRandomVariable{gameplay, gameplay_dirty}.edit();
 }
 
 // Linux XP2 RVA 0x2d7b4d0
@@ -221,9 +230,17 @@ const GameCore::Game::GlobalParameters& Instance::GetParameters() {
     return parameters;
 }
 
-Instance::Instance(const Instance& other) {
+Instance::~Instance() {
+    while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
+}
+
+Instance::Instance(const Instance& other)
+    : parameters(other.parameters), cities(other.cities), initialized(other.initialized),
+      gameplay_changed(other.gameplay_changed) {
     // Random's copy constructor clears locks. Game copies preserve the full state.
-    *this = other;
+    gameplay = other.gameplay;
+    map = other.map;
+    policy = other.policy;
 }
 
 } // namespace GameCore::Game
@@ -603,58 +620,50 @@ const GameCore::GameSummary::Instance & Instance::GetGameSummary() const {
     ::xp2::unimplemented(0x2d7b500);
 }
 
-// XP2 pending 0x2662420
-Instance::ComponentEntry::ComponentEntry() {
-    /* XP2 assembly
-    0x2662420: push   rbx
-    0x2662421: mov    rbx,rdi
-    0x2662424: lea    rdi,[rbx+0x8]
-    0x2662428: call   1f90560 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT()@plt>
-    0x266242d: mov    QWORD PTR [rbx+0x30],0x0
-    0x2662435: pop    rbx
-    0x2662436: ret
-    */
-    ::xp2::unimplemented(0x2662420);
+// Linux XP2 RVA 0x2662420
+Instance::ComponentEntry::ComponentEntry() = default;
+
+// Linux XP2 RVA 0x2662440
+Instance::ComponentEntry::~ComponentEntry() = default;
+
+// Linux XP2 RVA 0x2694ec0
+Instance::ComponentEntry::ComponentEntry(ComponentEntry&&) = default;
+
+// Linux XP2 RVA 0x26950f0
+Instance::ComponentEntry::ComponentEntry(const ComponentEntry&) = default;
+
+// Linux XP2 RVA 0x2660e80
+unsigned int Instance::RegisterComponent(const char* pszComponentName, CreateComponentFunc kFunc) {
+    if (!pszComponentName) return UINT32_MAX;
+    const auto hash = Utilities::MakeHash(pszComponentName);
+    unsigned int index = 0;
+    for (auto& entry : m_kComponentRegistry) {
+        if (entry.m_uiID == hash) {
+            entry.m_uiID = hash;
+            entry.m_szID = pszComponentName;
+            entry.m_kCreator = kFunc;
+            return index;
+        }
+        ++index;
+    }
+    ComponentEntry entry;
+    entry.m_uiID = hash;
+    entry.m_szID = pszComponentName;
+    entry.m_kCreator = kFunc;
+    m_kComponentRegistry.push_back(std::move(entry));
+    return index;
 }
 
-// XP2 pending 0x2662440
-Instance::ComponentEntry::~ComponentEntry() {
-    /* XP2 assembly
-    0x2662440: push   rbx
-    0x2662441: mov    rbx,rdi
-    0x2662444: lea    rdi,[rbx+0x10]
-    0x2662448: call   1ebae00 <std::__1::function<GameCore::Game::Component::IInstance* ()>::~function()@plt>
-    0x266244d: add    rbx,0x8
-    0x2662451: mov    rdi,rbx
-    0x2662454: pop    rbx
-    0x2662455: jmp    1fb9720 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::~BasicT()@plt>
-    */
-    ::xp2::unimplemented(0x2662440);
+// Linux XP2 RVA 0x26614e0
+void Instance::InitializeComponents() {
+    for (unsigned int i = 0; i < GetComponentCount(); ++i)
+        EditComponentByIndex(i)->Initialize(this);
 }
 
-// XP2 pending 0x2694ec0
-Instance::ComponentEntry::ComponentEntry(Instance::ComponentEntry &&) {
-    /* XP2 assembly
-    0x2694ec0: push   r14
-    0x2694ec2: push   rbx
-    0x2694ec3: push   rax
-    0x2694ec4: mov    r14,rsi
-    0x2694ec7: mov    rbx,rdi
-    0x2694eca: mov    eax,DWORD PTR [r14]
-    0x2694ecd: mov    DWORD PTR [rbx],eax
-    0x2694ecf: lea    rdi,[rbx+0x8]
-    0x2694ed3: lea    rsi,[r14+0x8]
-    0x2694ed7: call   1ebedb0 <String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>::BasicT(String::BasicT<Platform::StaticHeapAllocator<5, 0>, (String::Encoding)0>&&)@plt>
-    0x2694edc: add    rbx,0x10
-    0x2694ee0: add    r14,0x10
-    0x2694ee4: mov    rdi,rbx
-    0x2694ee7: mov    rsi,r14
-    0x2694eea: add    rsp,0x8
-    0x2694eee: pop    rbx
-    0x2694eef: pop    r14
-    0x2694ef1: jmp    1f88990 <std::__1::function<GameCore::Game::Component::IInstance* ()>::function(std::__1::function<GameCore::Game::Component::IInstance* ()>&&)@plt>
-    */
-    ::xp2::unimplemented(0x2694ec0);
+// Linux XP2 RVA 0x2661540
+void Instance::UninitializeComponents() {
+    for (auto count = GetComponentCount(); count > 0; --count)
+        EditComponentByIndex(count - 1)->Uninitialize();
 }
 
 } // namespace GameCore::Game

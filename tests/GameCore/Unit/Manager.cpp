@@ -119,18 +119,18 @@ void test_component() {
     GameCore::XP2::Game::Instance xp2(context, [](auto, auto) { return Components::Factory{}; });
     xp2.RegisterComponents();
     check(xp2.unit_manager_index == 0 && xp2.unit_manager_hash == GameCore::Utilities::MakeHash("UnitManager") &&
-          xp2.factories.at(xp2.unit_manager_index).hash == xp2.unit_manager_hash,
+          xp2.m_kComponentRegistry.at(xp2.unit_manager_index).m_uiID == xp2.unit_manager_hash,
           "XP2 registration records the unit factory");
     Components::Game game(context, {});
     check(!GameCore::Unit::Manager::Get(game) && !GameCore::Unit::Manager::Edit(game) && !f.manager.parent, "no registered manager");
     game.RegisterComponent("Other", {});
-    GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] { return GameCore::Unit::Manager::CreateComponent(f.cities); });
+    GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] { return GameCore::Unit::Manager::CreateComponent(f.cities).release(); });
     check(game.unit_manager_index == 1 && game.unit_manager_hash == GameCore::Utilities::MakeHash("UnitManager") &&
           !GameCore::Unit::Manager::Get(game), "register captures hash and actual component index");
     auto created = GameCore::Unit::Manager::CreateComponent(f.cities);
     check(created && !created->parent && &created->world == &f.cities, "factory binds world");
     game.AddComponent(nullptr, "Other");
-    game.AddComponent(game.factories[1].create(), "UnitManager");
+    game.AddComponent(game.m_kComponentRegistry[1].m_kCreator(), "UnitManager");
     auto* manager = GameCore::Unit::Manager::Edit(game);
     check(manager && GameCore::Unit::Manager::Get(game) == manager, "both lookups resolve the same object");
     manager->Initialize(&game);

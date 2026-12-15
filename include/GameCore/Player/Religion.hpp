@@ -532,7 +532,7 @@ struct Rules {
 namespace GameCore::Game {
 
 struct Religion final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Religion> CreateComponent(const GameCore::Map::IInstance& map, Simulation::Religion::Effects& effects,
         Simulation::World::Religion& selector);
     static Religion* Edit(Simulation::Components::Game&);

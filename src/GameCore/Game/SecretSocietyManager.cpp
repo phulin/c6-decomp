@@ -74,7 +74,7 @@ SecretSocietyManager* SecretSocietyManager::Edit(Simulation::Components::Game& g
 }
 
 // Linux XP2 RVA 0x2dcbd40
-void SecretSocietyManager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
+void SecretSocietyManager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
     game.society_index = game.RegisterComponent(name, std::move(factory));
     game.society_hash = GameCore::Utilities::MakeHash(name);
 }

@@ -82,7 +82,7 @@ struct Manager : CManager, Simulation::Combat::DeathEffects {
     [[nodiscard]] virtual EraTypes GetEra(Definition::UnitReference) const;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent(GameCore::City::Placement&);
     void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;

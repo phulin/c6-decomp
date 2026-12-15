@@ -1135,10 +1135,14 @@ void test_player_components() {
 }
 
 void test_component_startup() {
-    struct Listener final : Components::Component {
+    struct Listener final : GameCore::Game::Component::IInstance {
         std::vector<std::string>& events;
         std::string name;
         Listener(std::vector<std::string>& events, std::string name) : events(events), name(name) {}
+        void Initialize(GameCore::Game::IInstance* game) override {
+            parent = game;
+            Initialize();
+        }
         void Initialize() override { events.push_back("init " + name); }
         void InitializeNewGame() override { events.push_back("start " + name); }
         void Uninitialize() override { events.push_back("end " + name); }
@@ -1151,6 +1155,9 @@ void test_component_startup() {
             return std::make_unique<Listener>(events,text);
         };
     });
+    game.resolve_game = [&](std::string_view name) {
+        return [&, text = std::string(name)] { return new Listener(events, text); };
+    };
     game.RegisterComponents();
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();

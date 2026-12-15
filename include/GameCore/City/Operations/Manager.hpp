@@ -2,6 +2,7 @@
 
 #include "GameCore/City/Operations/Operation.hpp"
 #include "GameCore/Game/Component/IInstance.hpp"
+#include "XP2/Types.hpp"
 
 #include <cstdint>
 #include <map>
@@ -89,7 +90,7 @@ struct Manager : GameCore::Game::Component::IInstance {
     [[nodiscard]] const GameCore::Phase::Processor& Turns() const;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     void Initialize(GameCore::Game::IInstance*) override;
     void Uninitialize() override;

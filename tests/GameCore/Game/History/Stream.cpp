@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/XP2/Context/Instance.hpp"
 #include "GameCore/XP2/Game/Instance.hpp"
@@ -78,11 +79,12 @@ void lifecycle() {
     GameCore::XP2::Game::Instance registry{context, [&](Components::Group, std::string_view) {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    registry.resolve_game = Simulation::Test::GameFactory;
     registry.RegisterComponents();
     check(registry.history_index == 22 && registry.history_hash == GameCore::Utilities::MakeHash("HistoryManager") &&
           !GameCore::Game::History::Manager::Get(registry) && !GameCore::Game::History::Manager::Edit(registry), "XP2 history registration");
     GameCore::Game::History::Manager::RegisterComponent(registry, "HistoryManager", [&] {
-        return GameCore::Game::History::Manager::CreateComponent(f.ages, f.lookup, f.queries, f.keys);
+        return GameCore::Game::History::Manager::CreateComponent(f.ages, f.lookup, f.queries, f.keys).release();
     });
     check(registry.history_index == 22, "factory replacement moved component");
     registry.resolve_map = Simulation::Test::MapFactory;

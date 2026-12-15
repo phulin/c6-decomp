@@ -16,7 +16,7 @@
 namespace GameCore::ObjectPairing {
 
 // Linux XP2 RVA 0x2696480
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.pairing_index = game.RegisterComponent(name, std::move(create));
     game.pairing_hash = GameCore::Utilities::MakeHash(name);
 }

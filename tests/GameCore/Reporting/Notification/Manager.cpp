@@ -661,10 +661,10 @@ void test_forwarding() {
     Components::Context context;
     Components::Game game(context, {});
     expect(!GameCore::Reporting::Notification::Manager::Get(game) && !GameCore::Reporting::Notification::Manager::Edit(game), "unbound notifications");
-    GameCore::Reporting::Notification::Manager::RegisterComponent(game, "Notifications", GameCore::Reporting::Notification::Manager::CreateComponent);
+    GameCore::Reporting::Notification::Manager::RegisterComponent(game, "Notifications", [] { return GameCore::Reporting::Notification::Manager::CreateComponent().release(); });
     expect(game.notifications_index == 0 && game.notifications_hash == GameCore::Utilities::MakeHash("Notifications"),
            "registry index and hash");
-    game.AddComponent(game.factories.front().create(), "Notifications");
+    game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "Notifications");
     auto* manager = GameCore::Reporting::Notification::Manager::Edit(game);
     expect(manager && GameCore::Reporting::Notification::Manager::Get(game) == manager, "manager slot");
     expect(!manager->IsInitialized() && !manager->parent && !manager->base_pool, "factory defers initialization");

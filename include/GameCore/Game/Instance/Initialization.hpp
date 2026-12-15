@@ -61,7 +61,7 @@ struct GameState {
     GameState& operator=(const GameState&) = delete;
 
     GameCore::Phase::Processor processor;
-    GameCore::Random gameplay;
+    GameCore::Random& gameplay;
     VariantKeys default_variants;
     KeyedParameters keyed_parameters{default_variants};
     Messages::PauseState pause;

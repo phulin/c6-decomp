@@ -324,7 +324,7 @@ struct Techs final : GameCore::Game::Component::IInstance {
     std::int32_t after_era_percent_change = 20;
     std::int32_t before_era_percent_change = -20;
 
-    static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char* name, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Techs> CreateComponent();
     static const Techs* Get(const Simulation::Components::Game&);
     static Techs* Edit(Simulation::Components::Game&);

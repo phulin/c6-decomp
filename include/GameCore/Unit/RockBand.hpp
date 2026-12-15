@@ -68,7 +68,7 @@ struct NationalParks final : GameCore::Game::Component::IInstance {
     Simulation::Requirements::Signal<Simulation::CultureOperations::Id, Simulation::PlotCoord> park_constructed{}, park_removed{};
 
     ~NationalParks() override;
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     explicit NationalParks(GameCore::Map::Improvement::Builder&);
     [[nodiscard]] static std::unique_ptr<NationalParks> CreateComponent(GameCore::Map::Improvement::Builder&);
     [[nodiscard]] static const NationalParks* Get(const Simulation::Components::Game&);

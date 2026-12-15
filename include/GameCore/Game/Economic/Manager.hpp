@@ -108,7 +108,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
     std::uint64_t archive_id;
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     // The builder and city transfer managers must share the same founding world.
     GameCore::Map::Improvement::Builder* world = nullptr;

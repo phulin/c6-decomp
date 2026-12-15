@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -30,12 +31,13 @@ void game_components() {
 
     Test::ConstructionFixture fixture;
     GameCore::XP2::Context::Instance context;
-    auto resolve = [](Components::Group, std::string_view name) -> Components::Factory {
-        if (name == "GameStats") return {};
-        if (name == "FreeCitiesManager") return [] { return std::make_unique<GameCore::FreeCities::Manager>(); };
+    GameCore::XP2::Game::Instance game(context, [](Components::Group, std::string_view) {
         return [] { return std::make_unique<Components::Component>(); };
+    }, fixture.config, fixture.map_rng, fixture);
+    game.resolve_game = [](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "GameStats" || name == "FreeCitiesManager") return {};
+        return Test::GameFactory(name);
     };
-    GameCore::XP2::Game::Instance game(context, resolve, fixture.config, fixture.map_rng, fixture);
     game.RegisterComponents();
     check(game.stats_index == 24 && game.stats_hash == GameCore::Utilities::MakeHash("GameStats") &&
           !GameCore::Game::Stats::Get(game) && !GameCore::Game::Stats::Edit(game), "slot before construction");

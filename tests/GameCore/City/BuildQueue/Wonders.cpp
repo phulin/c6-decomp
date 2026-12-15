@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Unit/Activation.hpp"
@@ -736,9 +737,10 @@ void coastal_sites() {
     GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
-        return GameCore::Game::Climate::Manager::CreateComponent(resources);
+        return GameCore::Game::Climate::Manager::CreateComponent(resources).release();
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();

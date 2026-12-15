@@ -1,3 +1,4 @@
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "GameCore/Rules/Diplomacy/Functions.hpp"
 #include "CostGroupFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -74,6 +75,16 @@ struct Recorder final : GameCore::Player::Component::IInstance {
     void Uninitialize() override { log.push_back("end " + name); }
 };
 
+struct GameRecorder final : GameCore::Game::Component::IInstance {
+    Recorder record;
+    GameRecorder(Log& log, std::string name) : record(log, std::move(name)) {}
+    void Initialize(GameCore::Game::IInstance* game) override {
+        parent = game;
+        record.Initialize();
+    }
+    void Uninitialize() override { record.Uninitialize(); }
+};
+
 struct MapRecorder final : GameCore::Map::Component::IInstance {
     Recorder record;
     MapRecorder(GameCore::Map::IInstance* map, Log& log, std::string name)
@@ -93,6 +104,11 @@ struct Fixture {
     Log log;
     std::vector<Group> groups;
     Parent parent;
+    std::size_t game_requests = 0;
+    GameCore::Game::CreateComponentFunc game_factory(std::string_view name) {
+        ++game_requests;
+        return [this, text = std::string(name)] { return new GameRecorder(log, text); };
+    }
     Resolve resolve = [&](Group kind, std::string_view name) -> Factory {
         groups.push_back(kind);
         return [&, text = std::string(name)] { return std::make_unique<Recorder>(log,text); };
@@ -286,9 +302,7 @@ void player_default_factories() {
           GameCore::Player::Governors::Get(manager, slot) && GameCore::Player::Congress::Get(manager, slot) &&
           &GameCore::AI::Governors::Get(slot) == slot.GetAIComponentByIndex(0),
           "XP2 defaults create all four products before initialization and preserve bonus definition order");
-    GameCore::Game::Instance live;
-    live.components = &game;
-    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &live);
+    auto* previous = std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &game);
     const auto id = GameCore::PlayerTypes{3};
     const auto* byId = &GameCore::AI::Governors::Get(id);
     auto* edit = &GameCore::AI::Governors::Edit(id);
@@ -304,27 +318,106 @@ void player_default_factories() {
     init.components = nullptr;
 }
 
+void game_registry_entries() {
+    using Instance = GameCore::Game::Instance;
+    using Pairing = GameCore::ObjectPairing::Manager;
+    using Product = GameCore::Game::Component::IInstance;
+    static_assert(std::is_same_v<decltype(&Instance::RegisterComponent),
+                  unsigned int (Instance::*)(const char*, GameCore::Game::CreateComponentFunc)>);
+    static_assert(std::is_same_v<decltype(Instance::ComponentEntry::m_kCreator), std::function<Product*()>>);
+
+    Fixture f;
+    Game game(f.parent, f.resolve);
+    check(game.RegisterComponent(nullptr, {}) == UINT32_MAX && game.m_kComponentRegistry.empty(),
+          "a missing identifier leaves the game registry empty");
+    Instance::ComponentEntry fresh;
+    check(fresh.m_szID.IsEmpty() && !fresh.m_kCreator, "entry starts with empty name and creator");
+
+    int calls = 0;
+    std::weak_ptr<int> lifetime;
+    {
+        auto held = std::make_shared<int>(1);
+        lifetime = held;
+        Pairing::RegisterComponent(game, "ObjectPairing", [held, &calls] {
+            calls += *held;
+            return Pairing::CreateComponent().release();
+        });
+    }
+    {
+        const auto& row = game.m_kComponentRegistry.front();
+        Instance::ComponentEntry copy(row);
+        const auto* text = copy.m_szID.c_str();
+        Instance::ComponentEntry moved(std::move(copy));
+        check(row.m_uiID == MakeHash("ObjectPairing") && moved.m_uiID == row.m_uiID &&
+              row.m_szID.c_str() != text && moved.m_szID.c_str() == text && copy.m_szID.IsEmpty() &&
+              moved.m_szID == row.m_szID && !calls, "copy owns a distinct string and move transfers it");
+        std::unique_ptr<Product> probe(moved.m_kCreator());
+        check(dynamic_cast<Pairing*>(probe.get()) && calls == 1, "moved creator constructs a real pairing manager");
+    }
+    game.resolve_map = [&](std::string_view name) {
+        return [&, text = std::string(name)](auto* parent) { return std::make_unique<MapRecorder>(parent, f.log, text); };
+    };
+    game.CreateComponents();
+    auto* pairs = Pairing::Edit(game);
+    check(calls == 2 && pairs && !pairs->parent && game.GetComponentByName("ObjectPairing") == pairs,
+          "registered creator remains independent of the moved copy");
+    game.InitializeComponents();
+    const Pairing::Key parent{GameCore::PlayerTypes(2), 36, Pairing::Key::UNIT};
+    const Pairing::Key child{GameCore::PlayerTypes(2), 8, Pairing::Key::CITY};
+    check(pairs->parent == &game && pairs->AddChild(parent, child) && !pairs->AddChild(parent, child) &&
+          pairs->GetParent(child) == parent, "typed initialization and live pairing");
+    check(game.RegisterComponent("ObjectPairing", {}) == 0 && lifetime.expired() &&
+          game.m_kComponentRegistry.size() == 1 && !game.m_kComponentRegistry.front().m_kCreator &&
+          Pairing::Get(game) == pairs && pairs->GetNumChildren(parent) == 1,
+          "replacing the creator releases its capture without touching the existing pair");
+    game.UninitializeComponents();
+    check(!pairs->GetNumChildren(parent) && pairs->GetParent(child) == Pairing::invalid &&
+          !game.gameplay.calls, "shutdown resets live pairs without drawing gameplay RNG");
+}
+
+void game_registry_replacement() {
+    using Instance = GameCore::Game::Instance;
+    using Product = GameCore::Game::Component::IInstance;
+    // Distinct names with the same XP2 CRC.
+    const char* first = "Gamef80df1102775edc2";
+    const char* second = "Game1f9e8162634104d8";
+    check(MakeHash(first) == 0x9f890f15 && MakeHash(second) == MakeHash(first), "collision fixture");
+    Fixture f;
+    Instance game;
+    check(game.RegisterComponent(first, f.game_factory("original")) == 0, "first registration");
+    struct Rejected {};
+    struct ThrowOnCopy {
+        ThrowOnCopy() = default;
+        ThrowOnCopy(const ThrowOnCopy&) { throw Rejected{}; }
+        ThrowOnCopy(ThrowOnCopy&&) = default;
+        Product* operator()() const { return nullptr; }
+    };
+    for (const auto* name : {second, "another"}) {
+        try {
+            game.RegisterComponent(name, ThrowOnCopy{});
+            throw std::runtime_error("registration moved the supplied creator instead of copying it");
+        } catch (Rejected) {}
+    }
+    const auto& row = game.m_kComponentRegistry.front();
+    check(game.m_kComponentRegistry.size() == 1 && row.m_szID == second && row.m_uiID == MakeHash(first),
+          "failed replacement writes the name first and failed insertion leaves no new slot");
+    std::unique_ptr<Product> product(row.m_kCreator());
+    product->DoTurn();
+    product->Update();
+    check(f.log == Log{"+original"}, "original creator survives failed copy and default callbacks are empty");
+    check(game.RegisterComponent(first, f.game_factory("new")) == 0 && row.m_szID == first,
+          "a collision reuses the slot and restores the full registration name");
+    std::unique_ptr<Product> replacement(row.m_kCreator());
+    check(f.log == Log{"+original", "+new"}, "replacement keeps the prior product alive");
+}
+
 void registry_copies() {
     Fixture f;
     Game game(f.parent, f.resolve);
-    const auto make = f.resolve(Group::game, "copy");
-    game.RegisterComponent("original", make);
+    const auto make = f.resolve(Group::rule, "copy");
     auto& rules = GameCore::Rules::Manager::Get(game);
     rules.Register("original", make);
     rules.CreateRules();
-    const auto verify = [&](auto& source) {
-        const auto copy = source;
-        source.name.clear();
-        source.hash = 0;
-        source.create = {};
-        check(copy.hash == MakeHash("original") && copy.name == "original" && copy.create,
-              "registration keeps a separate name and factory");
-        auto product = copy.create();
-        product->DoTurn();
-        product->Update();
-        check(f.log.back() == "+copy", "default turn and update leave the component alone");
-    };
-    verify(game.factories.front());
     auto& source = rules.entries.front();
     const RuleEntry copy = source;
     source.name.clear();
@@ -560,8 +653,8 @@ void game_container() {
         Context context;
         std::unique_ptr<GameCore::Game::IInstance> game = std::make_unique<Game>(context, Resolve{});
         check(game->live.empty(), "game interface starts with an empty component array");
-        game->AddComponent(std::make_unique<Recorder>(log, "one"), "First");
-        game->AddComponent(std::make_unique<Recorder>(log, "two"), "Second");
+        game->AddComponent(std::make_unique<GameRecorder>(log, "one"), "First");
+        game->AddComponent(std::make_unique<GameRecorder>(log, "two"), "Second");
         log.clear();
         std::unique_ptr<GameCore::Interfaces::ICore> core = std::move(game);
         core.reset();
@@ -569,10 +662,10 @@ void game_container() {
         log.clear();
     }
     {
-        CoreComponentContainer<Component> components;
+        CoreComponentContainer<GameCore::Game::Component::IInstance> components;
         check(components.live.empty() && !components.GetComponentByName("missing"), "empty container");
         auto add = [&](const char* name, const char* tag) {
-            components.AddComponent(std::make_unique<Recorder>(log, tag), name);
+            components.AddComponent(std::make_unique<GameRecorder>(log, tag), name);
         };
         add(nullptr, "anonymous");
         add("A", "first");
@@ -647,7 +740,9 @@ void archive_lifetime() {
               state.game.properties.empty() && !state.pause.paused && state.gameplay.sync &&
               !state.gameplay.calls, "ordered archive binds live game fields without a draw");
         state.gameplay_changed = false;
-        check(!fields[2].dirty, "gameplay dirty bit belongs to the registered field");
+        check(!fields[2].dirty && &owner.EditSyncRandom() == &state.gameplay && fields[2].dirty,
+              "native game edits the archived gameplay stream");
+        state.gameplay_changed = false;
         Simulation::Initialization::EditGameplay(state.game);
         check(fields[2].dirty && !fields[3].dirty && !state.gameplay.calls, "editing marks only RNG");
         auto payload = [&](std::string label) {
@@ -660,7 +755,7 @@ void archive_lifetime() {
               state.keyed_parameters.scalars[7].bits == 123 && state.keyed_parameters.arrays[7].entries,
               "ordinary scalar and array values can share the same key");
         state.game.properties[1].entries = payload("typed");
-        owner.AddComponent(std::make_unique<Recorder>(sync.trace, "component"), "live");
+        owner.AddComponent(std::make_unique<GameRecorder>(sync.trace, "component"), "live");
     }
     check(sync.trace == Log{"Game::Instance", "m_iCurrentTurn", "m_iMaxTurns", "m_kSyncRandom",
           "m_kKeyedParameters", "m_kProperties", "m_gamePaused", "ID", "+component",
@@ -925,10 +1020,10 @@ void base() {
     map->CreateComponents();
     check(f.log == Log{"+new route"}, "map creation");
     game.UninitializeComponents();
-    check(game.RegisterComponent(nullptr,{}) == -1 &&
-          game.RegisterComponent("x",f.resolve(Group::game,"old")) == 0 &&
-          game.RegisterComponent("y",f.resolve(Group::game,"y")) == 1 &&
-          game.RegisterComponent("x",f.resolve(Group::game,"x")) == 0, "stable component indices");
+    check(game.RegisterComponent(nullptr,{}) == UINT32_MAX &&
+          game.RegisterComponent("x",f.game_factory("old")) == 0 &&
+          game.RegisterComponent("y",f.game_factory("y")) == 1 &&
+          game.RegisterComponent("x",f.game_factory("x")) == 0, "stable component indices");
     f.log.clear();
     game.CreateComponents();
     check(f.log == Log{"+GlobalParameters","+x","+y","+Route","+GlobalAi","+VictoryManager",
@@ -943,16 +1038,20 @@ void base() {
 void expansion() {
     Fixture f;
     GameCore::XP2::Game::Instance game(f.parent,f.resolve);
+    game.resolve_game = [&](std::string_view name) {
+        check(f.groups.size() == (f.game_requests < 34 ? 0 : 20), "register game slots before rules");
+        return f.game_factory(name);
+    };
     game.RegisterComponents();
     game.RegisterComponents();
-    check(game.factories.size() == 34 && game.factories[0].name == "UnitManager" &&
-          game.factories[9].name == "Culture" && game.factories[25].name == "Techs" &&
-          game.free_cities_index == 19 && game.factories[19].name == "FreeCitiesManager" &&
-          game.free_cities_hash == game.factories[19].hash &&
-          game.factories.back().name == "BoostManager" && game.rules->entries.size() == 20 &&
+    check(game.m_kComponentRegistry.size() == 34 && game.m_kComponentRegistry[0].m_szID == "UnitManager" &&
+          game.m_kComponentRegistry[9].m_szID == "Culture" && game.m_kComponentRegistry[25].m_szID == "Techs" &&
+          game.free_cities_index == 19 && game.m_kComponentRegistry[19].m_szID == "FreeCitiesManager" &&
+          game.free_cities_hash == game.m_kComponentRegistry[19].m_uiID &&
+          game.m_kComponentRegistry.back().m_szID == "BoostManager" && game.rules->entries.size() == 20 &&
           game.rules->entries[7].name == "DISTRICTS" && game.rules->entries.back().name == "YIELDS" &&
           f.log.empty(), "XP2 registrations retain indices without construction");
-    check(f.groups.size() == 108 && f.groups[33] == Group::game && f.groups[34] == Group::rule,
+    check(f.game_requests == 68 && f.groups.size() == 40 && f.groups.front() == Group::rule,
           "game registrations precede rules");
     auto& players = game.CreatePlayerManager();
     check(game.players.GetInstance() == &players && players.entries.size() == 3 &&
@@ -988,6 +1087,8 @@ int main() {
     try {
         economic_rules();
         emergency_favor();
+        game_registry_entries();
+        game_registry_replacement();
         registry_copies();
         player_registry_entries();
         player_default_factories();

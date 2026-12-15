@@ -105,7 +105,7 @@ void Civic::SetUITreeRow(const std::optional<Simulation::Civics::Int>& value) { 
 namespace GameCore::Game {
 
 // Linux XP2 RVA 0x2977300
-void Culture::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Culture::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.culture_index = game.RegisterComponent(name, std::move(create));
     game.culture_hash = GameCore::Utilities::MakeHash(name);
 }

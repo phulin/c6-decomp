@@ -77,7 +77,7 @@ struct SecretSocietyManager final : GameCore::Game::Component::IInstance {
     SecretSocietyManager& operator=(const SecretSocietyManager&) = delete;
     static const SecretSocietyManager* Get(const Simulation::Components::Game&);
     static SecretSocietyManager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<SecretSocietyManager> CreateComponent();
 
     std::uint64_t archive_id;

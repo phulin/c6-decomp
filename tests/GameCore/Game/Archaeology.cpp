@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -398,6 +399,7 @@ void components_setup() {
         return [] { return std::make_unique<Components::Component>(); };
     }};
     f.game.components = &game;
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     f.culture.works.emplace_back(0, 1, "", 1);
     game.RegisterComponent("Culture", [&] {
@@ -405,29 +407,29 @@ void components_setup() {
         c->works = &f.culture;
         c->slot_index = [](Hash) { return -1; };
         c->object_index = [](Hash key) { return key == GameCore::Utilities::MakeHash("GREATWORKOBJECT_ARTIFACT") ? 4 : -1; };
-        return c;
+        return c.release();
     });
     using Sites = GameCore::Game::Archaeology;
     const auto sites = game.archaeology_index;
-    check(sites < game.factories.size() && game.factories[sites].name == "GameArchaeology" &&
+    check(sites < game.m_kComponentRegistry.size() && game.m_kComponentRegistry[sites].m_szID == "GameArchaeology" &&
           game.archaeology_hash == GameCore::Utilities::MakeHash("GameArchaeology") &&
           !Sites::Get(game) && !Sites::Edit(game), "archaeology slot before creation");
     Sites::RegisterComponent(game, "GameArchaeology", [&] {
         auto component = Sites::CreateComponent(f.harvest, f.culture, artifact);
         component->records = f.w.records;
         component->unit_name = f.w.unit_name;
-        return component;
+        return component.release();
     });
     using People = GameCore::Game::GreatPeople;
     const auto slot = game.great_people_index;
-    check(slot < game.factories.size() && game.factories[slot].name == "GreatPeople" &&
+    check(slot < game.m_kComponentRegistry.size() && game.m_kComponentRegistry[slot].m_szID == "GreatPeople" &&
           game.great_people_hash == GameCore::Utilities::MakeHash("GreatPeople") &&
           !People::Get(game) && !People::Edit(game), "registered slot before creation");
     People::RegisterComponent(game, "GreatPeople", [&] {
         auto people = People::CreateComponent();
         people->session = &f.game;
         people->classes.resize(2);
-        return people;
+        return people.release();
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
@@ -649,7 +651,7 @@ void registered_history() {
     }};
     f.game.components = &game;
     GameCore::Game::History::Manager::RegisterComponent(game, "HistoryManager", [&] {
-        return GameCore::Game::History::Manager::CreateComponent(eras, lookup, queries, keys);
+        return GameCore::Game::History::Manager::CreateComponent(eras, lookup, queries, keys).release();
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();

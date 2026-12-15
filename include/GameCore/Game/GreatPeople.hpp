@@ -269,7 +269,7 @@ struct GreatPeople final : Component::IInstance {
     ~GreatPeople() override;
     static const GreatPeople* Get(const Simulation::Components::Game&);
     static GreatPeople* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<GreatPeople> CreateComponent();
 
     std::uint64_t archive_id;

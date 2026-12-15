@@ -586,7 +586,7 @@ struct Manager : GameCore::Game::Component::IInstance {
     Manager();
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     void InitializePostLoad() override;
     [[nodiscard]] const std::vector<Instance>& GetTribes() const;
@@ -804,7 +804,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
     void DoTurnActivate(std::int32_t priority, bool first, GameCore::Random& gameplay);
 
 public:
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent();
     ~Manager() override;
     [[nodiscard]] const Simulation::NpcPlayer& GetPlayer() const;

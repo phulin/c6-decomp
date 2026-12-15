@@ -307,7 +307,7 @@ NameManager* NameManager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x29ff8b0
-void NameManager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
+void NameManager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
     game.name_manager_index = game.RegisterComponent(name, std::move(factory));
     game.name_manager_hash = GameCore::Utilities::MakeHash(name);
 }

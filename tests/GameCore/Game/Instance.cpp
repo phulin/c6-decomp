@@ -1284,6 +1284,3 @@ int main() {
 // XP2 test 0x27a1060 Instance::GetAnalysisManager
 // XP2 test 0x290d950 Instance::GetGameSummary
 // XP2 test 0x2d7b500 Instance::GetGameSummary
-// XP2 test 0x2662420 ComponentEntry::ComponentEntry
-// XP2 test 0x2662440 ComponentEntry::~ComponentEntry
-// XP2 test 0x2694ec0 ComponentEntry::ComponentEntry

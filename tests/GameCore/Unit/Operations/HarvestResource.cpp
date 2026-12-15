@@ -676,9 +676,9 @@ void impassable_units() {
     Components::Context context;
     Components::Game game(context, {});
     GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
-        return GameCore::Unit::Manager::CreateComponent(f.cities);
+        return GameCore::Unit::Manager::CreateComponent(f.cities).release();
     });
-    game.AddComponent(game.factories.front().create(), "UnitManager");
+    game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "UnitManager");
     GameCore::Unit::Manager::Edit(game)->Initialize(&game);
     f.game.components = &game;
     w.lifetime = nullptr;

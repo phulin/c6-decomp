@@ -258,7 +258,7 @@ public:
     static const Registry* Get(const Components::Game&);
     static Registry* Edit(Components::Game&);
 
-    static void RegisterComponent(Components::Game&, const char*, Components::Factory);
+    static void RegisterComponent(Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Registry> CreateComponent(const Definitions&);
     static std::unique_ptr<Registry> CreateComponent(Definitions&&) = delete;
     explicit Registry(const Definitions&);

@@ -78,7 +78,7 @@ struct Archaeology final : GameCore::Game::Component::IInstance {
     ~Archaeology() override;
     static const Archaeology* Get(const Simulation::Components::Game&);
     static Archaeology* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Archaeology> CreateComponent(Simulation::Harvest::World&, Simulation::Relics::Culture&,
                                                         Simulation::Archaeology::Id artifact_object);
     Archaeology(Simulation::Harvest::World&, Simulation::Relics::Culture&, Simulation::Archaeology::Id artifact_object);

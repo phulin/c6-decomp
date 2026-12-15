@@ -45,7 +45,7 @@ struct RandomEvents final : Component::IInstance {
     ~RandomEvents() override;
     static const RandomEvents* Get(const Simulation::Components::Game&);
     static RandomEvents* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<RandomEvents> CreateComponent(Climate::Manager&, GameCore::Map::Improvement::Builder&,
         GameCore::Unit::Manager&, Simulation::Combat::HealthEffects&, Simulation::CityEndEffects&);
     void Initialize(GameCore::Game::IInstance*) override;

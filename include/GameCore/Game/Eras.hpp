@@ -154,7 +154,7 @@ struct EraListeners {
 namespace GameCore::Game {
 
 struct Eras final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static Eras* Edit(Simulation::Components::Game&);
     void Initialize(GameCore::Game::IInstance*) override;
     enum class EraScoreTypes : int;

@@ -56,7 +56,7 @@ struct Manager final : GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
     static Manager* GetInstance(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent(const GameCore::Map::IInstance&, Simulation::Initialization::Initializer&);
     explicit Manager(const GameCore::Map::IInstance&);
     ~Manager() override;

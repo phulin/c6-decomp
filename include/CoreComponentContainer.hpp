@@ -35,10 +35,14 @@ struct CoreComponentContainer {
         while (!live.empty()) live.pop_back();
     }
 
-    // Linux XP2 RVA 0x2662330, 0x2a45c70
     void AddComponent(std::unique_ptr<Component> instance, const char* name) {
+        AddComponent(instance.release(), name);
+    }
+
+    // Linux XP2 RVA 0x2662330, 0x2a45c70
+    void AddComponent(Component* instance, const char* name) {
         ComponentEntry entry;
-        entry.instance = std::move(instance);
+        entry.instance.reset(instance);
         const std::string_view text{name ? name : "Unknown"};
         std::ranges::copy(text.substr(0, entry.name.size() - 1), entry.name.begin());
         entry.hash = name ? GameCore::Utilities::MakeHash(name) : 0;

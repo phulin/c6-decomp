@@ -4417,7 +4417,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x2822b70
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
     game.city_operations_index = game.RegisterComponent(name, std::move(factory));
     game.city_operations_hash = GameCore::Utilities::MakeHash(name);
 }

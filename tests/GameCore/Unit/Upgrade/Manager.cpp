@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -740,14 +741,17 @@ void registered_managers() {
     using Upgrades = GameCore::Unit::Upgrade::Manager;
     const auto hash = Operation::GetOperationHash();
     const UnitOperations::Definitions rows({{hash}, {0x77777777}, {ops::skip_hash}, {ops::move_to_hash}});
-    GameCore::XP2::Game::Instance game{context, [&](Components::Group, std::string_view name) -> Components::Factory {
-        if (name == "ObjectPairing" || name == "UnitCommands") return {};
-        if (name == "UnitOperations") return [&] { return Operations::CreateComponent(rows); };
-        if (name == "UnitUpgrade") return [&] {
-            return Upgrades::CreateComponent(f.lifetime, f.training, f.live, f.climate, f, f, f.manager.experience);
-        };
+    GameCore::XP2::Game::Instance game{context, [](Components::Group, std::string_view) {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    game.resolve_game = [&](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+        if (name == "ObjectPairing" || name == "UnitCommands") return {};
+        if (name == "UnitOperations") return [&] { return Operations::CreateComponent(rows).release(); };
+        if (name == "UnitUpgrade") return [&] {
+            return Upgrades::CreateComponent(f.lifetime, f.training, f.live, f.climate, f, f, f.manager.experience).release();
+        };
+        return Test::GameFactory(name);
+    };
     game.RegisterComponents();
     using GameCore::Utilities::MakeHash;
     check(game.pairing_index == 2 && game.unit_commands_index == 3 && game.unit_operations_index == 4 &&

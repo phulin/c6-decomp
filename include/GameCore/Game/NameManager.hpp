@@ -83,7 +83,7 @@ struct NameManager final : GameCore::Game::Component::IInstance {
 
     static const NameManager* Get(const Simulation::Components::Game&);
     static NameManager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<NameManager> CreateComponent(GameCore::City::Placement&, const Simulation::Components::NameCatalog&);
     ~NameManager() override;
 };

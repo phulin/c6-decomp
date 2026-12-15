@@ -195,8 +195,8 @@ void registration() {
     Components::Context parent;
     Components::Game game(parent, {});
     check(!GameCore::City::Commands::Manager::Get(game) && !GameCore::City::Commands::Manager::Edit(game), "unbound commands");
-    GameCore::City::Commands::Manager::RegisterComponent(game, "CityCommands", GameCore::City::Commands::Manager::CreateComponent);
-    game.AddComponent(game.factories.front().create(), "CityCommands");
+    GameCore::City::Commands::Manager::RegisterComponent(game, "CityCommands", [] { return GameCore::City::Commands::Manager::CreateComponent().release(); });
+    game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "CityCommands");
     auto* live = GameCore::City::Commands::Manager::Edit(game);
     check(live && live == GameCore::City::Commands::Manager::Get(game) &&
         game.city_commands_hash == GameCore::Utilities::MakeHash("CityCommands"), "live command factory");

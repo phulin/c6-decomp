@@ -34,7 +34,7 @@ Archaeology* Archaeology::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x295ecf0
 void Archaeology::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                    Simulation::Components::Factory factory) {
+                                    GameCore::Game::CreateComponentFunc factory) {
     game.archaeology_index = game.RegisterComponent(name, std::move(factory));
     game.archaeology_hash = GameCore::Utilities::MakeHash(name);
 }

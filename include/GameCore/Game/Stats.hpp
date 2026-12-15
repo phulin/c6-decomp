@@ -28,7 +28,7 @@ struct Stats final : Component::IInstance {
     static const Stats* Get(const Simulation::Components::Game&);
     static Stats* Edit(Simulation::Components::Game&);
     Simulation::Components::Game* EditParent();
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Stats> CreateComponent();
     void Initialize(GameCore::Game::IInstance*) override;
 

@@ -36,9 +36,7 @@ Factory& Factory::Edit() {
 void Factory::RegisterComponent(const char* pszComponentID, Game::CreateComponentFunc kFunc) {
     auto* game = Game::GetInstance().components;
     if (!game) throw std::logic_error("missing game component registry");
-    game->behavior_tree_factory_index = game->RegisterComponent(pszComponentID, [create = std::move(kFunc)] {
-        return std::unique_ptr<Game::Component::IInstance>(create());
-    });
+    game->behavior_tree_factory_index = game->RegisterComponent(pszComponentID, std::move(kFunc));
 }
 
 // Linux XP2 RVA 0x26e02e0

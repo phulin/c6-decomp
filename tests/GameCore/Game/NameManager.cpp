@@ -177,13 +177,13 @@ void registry() {
     Components::Context context;
     Components::Game game(context, {});
     check(!GameCore::Game::NameManager::Get(game) && !GameCore::Game::NameManager::Edit(game), "no registered manager");
-    game.RegisterComponent("Earlier", [] { return std::make_unique<Components::Component>(); });
+    game.RegisterComponent("Earlier", [] { return nullptr; });
     GameCore::Game::NameManager::RegisterComponent(game, "NameManager", [&] {
-        return GameCore::Game::NameManager::CreateComponent(f.cities, f.rows);
+        return GameCore::Game::NameManager::CreateComponent(f.cities, f.rows).release();
     });
     check(game.name_manager_index == 1 && game.name_manager_hash == GameCore::Utilities::MakeHash("NameManager") &&
           !GameCore::Game::NameManager::Get(game), "registered index precedes construction");
-    for (auto& entry : game.factories) game.AddComponent(entry.create(), entry.name.c_str());
+    for (auto& entry : game.m_kComponentRegistry) game.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
     auto* n = GameCore::Game::NameManager::Edit(game);
     check(n && GameCore::Game::NameManager::Get(game) == n && &n->world == &f.cities && &n->catalog == &f.rows &&
           n->archive_id == 0x47ffff, "factory and accessors share live state");

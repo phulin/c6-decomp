@@ -1,6 +1,7 @@
 #pragma once
 
-#include "GameCore/Game/Instance.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/Components/Context.hpp"
 
 #include <memory>
 
@@ -18,13 +19,15 @@ namespace Initialization { struct StartingGrants; }
 // Local driver for the two-capital scenario. References into the game, player
 // managers and city rosters remain stable for the lifetime of this session.
 class GameSession {
+    Components::Context component_context;
+    Components::Game owner{component_context, {}};
 public:
     GameSession();
     ~GameSession();
     GameSession(const GameSession&) = delete;
     GameSession& operator=(const GameSession&) = delete;
 
-    GameCore::Game::Instance game;
+    GameCore::Game::Instance& game = owner;
     [[nodiscard]] const GameCore::Phase::Processor& turns() const;
     [[nodiscard]] const Initialization::StartingGrants& units() const;
     [[nodiscard]] const PlayerUpkeep& player(std::int32_t id) const;

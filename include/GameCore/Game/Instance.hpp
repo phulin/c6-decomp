@@ -5,10 +5,12 @@
 #include "GameCore/City/Growth.hpp"
 #include "GameCore/Random.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Game/IInstance.hpp"
 
 #include <cstdint>
 #include <iosfwd>
 #include <map>
+#include <vector>
 
 namespace GameEffects { class Instance; }
 namespace GameCore::Phase { class Processor; }
@@ -28,7 +30,7 @@ struct SyncRandomVariable {
 
 namespace GameCore::Game {
 
-struct Instance {
+struct Instance : IInstance {
     GameCore::Game::GlobalParameters parameters;
     [[nodiscard]] const GameCore::Game::GlobalParameters& GetParameters();
 
@@ -41,6 +43,9 @@ struct Instance {
     std::map<std::uint32_t, Simulation::City> cities;
     bool initialized = false;
     bool gameplay_changed = false;
+protected:
+    bool* gameplay_dirty = &gameplay_changed; // Rebound to the archive when the game owns one.
+public:
 
     GameCore::Random& EditSyncRandom() noexcept;
     GameCore::Random& GetSyncRandom() noexcept;
@@ -55,11 +60,17 @@ struct Instance {
 
     Instance() = default;
     Instance(const Instance& other);
-    Instance& operator=(const Instance&) = default;
-    Instance& operator=(Instance&&) noexcept = default;
+    ~Instance() override;
+    Instance& operator=(const Instance&) = delete;
 
 public:
-    class ComponentEntry;
+    struct ComponentEntry;
+    using ComponentRegistry = std::vector<ComponentEntry>;
+    ComponentRegistry m_kComponentRegistry;
+
+    unsigned int RegisterComponent(const char* pszComponentName, CreateComponentFunc kFunc);
+    virtual void InitializeComponents();
+    virtual void UninitializeComponents();
     GameCore::AI::GlobalAi & GetGlobalAi();
     const GameCore::AI::GlobalAi & GetGlobalAi() const;
     GameCore::AI::GlobalAi & EditGlobalAi();
@@ -104,18 +115,15 @@ void game_command(std::istream& input, std::ostream& output, GameCore::Game::Ins
 
 namespace GameCore::Game {
 
-class Instance::ComponentEntry {
-public:
-    // XP2 declaration 0x2662420
+struct Instance::ComponentEntry {
     ComponentEntry();
-    // XP2 declaration 0x2662440
     ~ComponentEntry();
-    // XP2 declaration 0x2694ec0
-    ComponentEntry(Instance::ComponentEntry &&);
-private:
-    unsigned int m_uiID;  // 0x0
-    String::BasicA m_szID;  // 0x8
-    GameCore::Game::CreateComponentFunc m_kCreator;  // 0x10
+    ComponentEntry(ComponentEntry&&);
+    ComponentEntry(const ComponentEntry&);
+
+    unsigned int m_uiID;
+    String::BasicA m_szID;
+    CreateComponentFunc m_kCreator;
 };
 
 } // namespace GameCore::Game

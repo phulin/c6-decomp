@@ -161,7 +161,7 @@ struct DiplomaticRelations : GameCore::Game::Component::IInstance, Simulation::M
     explicit DiplomaticRelations(Simulation::Diplomacy::Int slots);
     static const DiplomaticRelations* Get(const Simulation::Components::Game&);
     static DiplomaticRelations* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<DiplomaticRelations> CreateComponent();
     std::uint64_t archive_id = UINT32_MAX;
     std::array<GameCore::Player::Diplomacy*, 64> players{};

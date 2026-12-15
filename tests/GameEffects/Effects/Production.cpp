@@ -540,9 +540,9 @@ void CheckUnitFilters() {
     Components::Context context;
     Components::Game game{context, {}};
     GameCore::Unit::Manager::RegisterComponent(game, "UnitManager", [&] {
-        return GameCore::Unit::Manager::CreateComponent(live.cities);
+        return GameCore::Unit::Manager::CreateComponent(live.cities).release();
     });
-    game.AddComponent(game.factories.front().create(), "UnitManager");
+    game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "UnitManager");
     live.game.components = &game;
     using namespace GameCore::Definition;
     auto& rows = const_cast<UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());

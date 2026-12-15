@@ -21,7 +21,7 @@
 namespace GameCore::Unit::Upgrade {
 
 // Linux XP2 RVA 0x2c48a60
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.unit_upgrade_index = game.RegisterComponent(name, std::move(create));
     game.unit_upgrade_hash = GameCore::Utilities::MakeHash(name);
 }

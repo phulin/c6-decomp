@@ -505,7 +505,7 @@ namespace GameCore::Map::Route { struct Builder; }
 namespace GameCore::Trade {
 
 struct Manager final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static Manager* Edit(Simulation::Components::Game&);
     void Initialize(GameCore::Game::IInstance*) override;
     explicit Manager(const GameCore::Map::IInstance& world);

@@ -222,7 +222,7 @@ struct Culture final : GameCore::Game::Component::IInstance {
     static std::unique_ptr<Culture> CreateComponent();
     explicit Culture(std::int32_t speed_percent = 100);
 
-    static void RegisterComponent(Simulation::Components::Game&, const char* name, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char* name, GameCore::Game::CreateComponentFunc);
     static const Culture* Get(const Simulation::Components::Game&);
     static Culture* Edit(Simulation::Components::Game&);
 

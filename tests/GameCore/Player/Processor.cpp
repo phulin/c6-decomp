@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "GameCore/Player/SpyRecords.hpp"
 #include "MapComponentFixture.hpp"
@@ -963,9 +964,10 @@ void test_congress() {
     GameCore::XP2::Game::Instance components{parent, [](auto, auto) -> Simulation::Components::Factory {
         return [] { return std::make_unique<Simulation::Components::Component>(); };
     }};
+    components.resolve_game = Simulation::Test::GameFactory;
     components.RegisterComponents();
     GameCore::Game::DiplomaticRelations::RegisterComponent(components, "DiplomaticRelations",
-        GameCore::Game::DiplomaticRelations::CreateComponent);
+        [] { return GameCore::Game::DiplomaticRelations::CreateComponent().release(); });
     components.rules->Register("DIPLOMACY", [] {
         auto rules = std::make_unique<GameCore::Rules::Diplomacy::Instance>();
         rules->max_time_between_meetings = 4;
@@ -1129,8 +1131,8 @@ void test_visibility_deactivation() {
     using Gossip = GameCore::Game::Gossip::Manager;
     Components::Context context;
     Components::Game registry(context, {});
-    Gossip::RegisterComponent(registry, "GossipManager", Gossip::CreateComponent);
-    registry.AddComponent(registry.factories.front().create(), "GossipManager");
+    Gossip::RegisterComponent(registry, "GossipManager", [] { return Gossip::CreateComponent().release(); });
+    registry.AddComponent(registry.m_kComponentRegistry.front().m_kCreator(), "GossipManager");
     auto& records = *Gossip::Edit(registry);
     records.Initialize(&registry);
     Deals::Context deals;
@@ -2383,12 +2385,10 @@ void test_era_quest_trade() {
     registry.state->game.InitializePlayerManager();
     registry.state->game.AllocateInstance(0);
     registry.state->game.AllocateInstance(1);
-    GameCore::Game::Instance active;
-    active.components = &registry;
     struct RestoreGame {
         GameCore::Game::Instance* previous;
         ~RestoreGame() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
-    } restore{std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &active)};
+    } restore{std::exchange(GameCore::Context::Globals::ms_pkCurrentGame, &registry)};
     registry.quests_index = registry.GetComponentCount();
     registry.AddComponent(GameCore::Quests::Manager::CreateComponent(m.gameplay, effects), "GameQuests");
     auto& missions = *GameCore::Quests::Manager::Edit(registry);

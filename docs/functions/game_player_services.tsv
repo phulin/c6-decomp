@@ -4,9 +4,8 @@ rva	implementation	test	status	limits
 0x2660660	Simulation::Components::Game::IsInstanced	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Tests the context's game pointer, independent of startup completion.
 0x2662470	GameCore::Game::Signals::Signals	tests/GameCore/Player/EventManager.cpp lifecycle	implemented	All 276 DWARF channels in order. Existing producers retain local payload adapters. Constructing a channel supplies no producer or subscriber.
 0x2667830	Simulation::Components::Game::EditAnalysisManager	tests/Serialization/GameStream.cpp instance_lifetime	implemented	Returns the owned service. The host supplies its implementation.
-0x26950f0	Simulation::Components::Entry::Entry	tests/GameCore/Game/Components.cpp registry_copies	implemented	Identifier, name and callable copied by value.
-0x2976d70	Simulation::Components::Component::DoTurn	tests/GameCore/Game/Components.cpp registry_copies	implemented	Empty virtual default.
-0x2976d80	Simulation::Components::Component::Update	tests/GameCore/Game/Components.cpp registry_copies	implemented	Empty virtual default.
+0x2976d70	Simulation::Components::Component::DoTurn	tests/GameCore/Game/Components.cpp game_registry_replacement	implemented	Empty virtual default.
+0x2976d80	Simulation::Components::Component::Update	tests/GameCore/Game/Components.cpp game_registry_replacement	implemented	Empty virtual default.
 0x29962e0	GameCore::Game::Eras::UnsubscribeFromSignals	tests/GameCore/Game/Eras.cpp TestScoreSignals	implemented	Detached parent represented by the game attachment flag. Two Great Person sources share one native event and the logging-only channel is absent.
 0x29ff9a0	GameCore::Game::NameManager::NameManager	tests/GameCore/Game/NameManager.cpp lifecycle	implemented	Game component ID and blank name tables. Sync archive transport is external.
 0x2a56620	GameCore::Player::Bonuses::Bonuses	tests/GameCore/Game/Components.cpp player_default_factories	implemented	PlayerBonuses archive and m_iFlatBonuses field names at 0x2f56a15 and 0x2f56a23. Without a catalog the vector starts empty.

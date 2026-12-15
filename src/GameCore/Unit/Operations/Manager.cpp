@@ -40,7 +40,7 @@
 namespace Simulation::UnitOperations {
 
 // Linux XP2 RVA 0x2da12a0
-void Registry::RegisterComponent(Components::Game& game, const char* name, Components::Factory create) {
+void Registry::RegisterComponent(Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.unit_operations_index = game.RegisterComponent(name, std::move(create));
     game.unit_operations_hash = GameCore::Utilities::MakeHash(name);
 }

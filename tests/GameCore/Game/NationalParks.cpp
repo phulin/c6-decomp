@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/Player/CultureRows.hpp"
 #include "GameCore/City/Growth.hpp"
 #include "MapComponentFixture.hpp"
@@ -31,9 +32,7 @@ struct Fixture : Test::ConstructionFixture {
     Harvest::World harvest{builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, world};
     GameCore::XP2::Context::Instance context;
-    GameCore::XP2::Game::Instance registry{context, [&](Components::Group group, std::string_view name) -> Components::Factory {
-        if (group == Components::Group::game && name == "GameNationalParks")
-            return [this] { return GameCore::Game::NationalParks::CreateComponent(builder); };
+    GameCore::XP2::Game::Instance registry{context, [&](Components::Group, std::string_view) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
     Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(1),
@@ -43,6 +42,11 @@ struct Fixture : Test::ConstructionFixture {
     PlotConditions conditions{terrain, {}};
 
     Fixture() {
+        registry.resolve_game = [this](std::string_view name) -> GameCore::Game::CreateComponentFunc {
+            if (name == "GameNationalParks")
+                return [this] { return GameCore::Game::NationalParks::CreateComponent(builder).release(); };
+            return Test::GameFactory(name);
+        };
         registry.RegisterComponents();
         check(!GameCore::Game::NationalParks::Get(registry) && !GameCore::Game::NationalParks::Edit(registry), "no manager before creation");
         registry.resolve_map = Simulation::Test::MapFactory;

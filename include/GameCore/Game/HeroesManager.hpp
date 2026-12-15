@@ -262,7 +262,7 @@ public:
     explicit HeroesManager(const Simulation::Identity::Context&);
     ~HeroesManager() override;
     static HeroesManager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     void Initialize(GameCore::Game::IInstance*) override;
     void SubscribeToSignals();
     // XP2 declaration 0x2655c50

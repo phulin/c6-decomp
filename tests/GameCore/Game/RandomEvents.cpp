@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "ConstructionFixture.hpp"
 #include "CombatParticipants.hpp"
 #include "HealingFixture.hpp"
@@ -80,14 +81,15 @@ void lifecycle() {
     GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     check(!Component::Get(game) && !Component::Edit(game) && game.events_index == 28 &&
           game.events_hash == GameCore::Utilities::MakeHash("RandomEvents"), "event component identity");
-    Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(climate, host.builder, units, health, defenses); });
+    Component::RegisterComponent(game, "RandomEvents", [&] { return Component::CreateComponent(climate, host.builder, units, health, defenses).release(); });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* c = Component::Edit(game);
-    check(c && Component::Get(game) == c && c->archive_id == 0x50ffff && game.factories.size() == 34,
+    check(c && Component::Get(game) == c && c->archive_id == 0x50ffff && game.m_kComponentRegistry.size() == 34,
           "registered event component and archive ID");
     auto& world = c->world;
     auto& events = c->events;

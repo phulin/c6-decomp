@@ -25,7 +25,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x2d8b400
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.unit_commands_index = game.RegisterComponent(name, std::move(create));
     game.unit_commands_hash = GameCore::Utilities::MakeHash(name);
 }

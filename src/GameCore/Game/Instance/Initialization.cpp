@@ -31,7 +31,8 @@ bool& RegisterGameFields(GameState& state) {
 } // namespace
 
 GameState::GameState(Components::Game& owner, GameCore::Configuration::Game::Instance& config, GameCore::Random& map_random, Effects& host)
-    : game{.config = config, .processor = processor, .gameplay = gameplay, .map_random = map_random,
+    : gameplay(owner.gameplay),
+      game{.config = config, .processor = processor, .gameplay = gameplay, .map_random = map_random,
            .effects = host, .capability_manager = &GameCore::Game::Capabilities::Manager::Edit(&owner.EditParent()),
            .components = &owner, .signals = {}},
       archive(&owner, "Game::Instance", owner.EditParent().sync),
@@ -52,6 +53,7 @@ GameCore::Random& EditGameplay(Initializer& game) noexcept {
 namespace Simulation::Components {
 
 Game::Game(Context& context, Resolve resolver) : parent(context), resolve(std::move(resolver)) {
+    components = this;
     GameCore::Rules::Manager::Create(*this);
 }
 
@@ -60,7 +62,9 @@ Game::Game(Context& context, Resolve resolver, GameCore::Configuration::Game::In
            GameCore::Random& map_random, Initialization::Effects& host)
     : parent(context), resolve(std::move(resolver)),
       state(std::make_unique<Initialization::GameState>(*this, config, map_random, host)) {
+    components = this;
     GameCore::Rules::Manager::Create(*this);
+    gameplay_dirty = &state->gameplay_changed;
     state->processor.auto_player_game = true;
     Initialization::EditGameplay(state->game).SetSynchronous(true);
     state->archive.SetID(GameCore::Player::ComponentID{GameCore::PlayerTypes(-1), 0, GameCore::Player::ComponentID::GAME}.GetBits());
@@ -85,9 +89,9 @@ Game::~Game() {
     players.SetInstance(nullptr);
     base_player_manager.reset();
     map.reset();
-    global_ai.reset();
+    global_ai_service.reset();
     victory.reset();
-    parameters.reset();
+    parameters_service.reset();
     summary.reset();
     if (state) {
         state->map_initialized.Unsubscribe();
@@ -95,8 +99,9 @@ Game::~Game() {
         state->game.game_effects = nullptr;
         state->effects.reset();
     }
-    while (!factories.empty()) factories.pop_back();
+    while (!m_kComponentRegistry.empty()) m_kComponentRegistry.pop_back();
     if (state) {
+        gameplay_dirty = &gameplay_changed;
         auto& archive = state->archive;
         archive.ReleaseLast(); // pause
         archive.ReleaseLast(); // properties

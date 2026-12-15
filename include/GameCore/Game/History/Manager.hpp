@@ -220,7 +220,7 @@ struct GovernmentEnactedMomentDispatcher : IHistoricMomentDispatcher {
 struct Manager final : GameCore::Game::Component::IInstance {
     static const Manager* Get(const Simulation::Components::Game&);
     static Manager* Edit(Simulation::Components::Game&);
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static std::unique_ptr<Manager> CreateComponent(GameCore::Game::Eras&, const Simulation::TeleportOperations::World&,
                                                    const Simulation::Requirements::RelationQueries&, Simulation::VariantKeys&);
     std::uint64_t archive_id;

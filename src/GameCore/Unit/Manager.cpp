@@ -70,7 +70,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x26aed20
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory factory) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc factory) {
     game.unit_manager_index = game.RegisterComponent(name, std::move(factory));
     game.unit_manager_hash = GameCore::Utilities::MakeHash(name);
 }

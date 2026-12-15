@@ -183,7 +183,7 @@ void Eras::PlayerChoices::Reset() {
 
 // Linux XP2 RVA 0x29948f0
 void Eras::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                Simulation::Components::Factory factory) {
+                                GameCore::Game::CreateComponentFunc factory) {
     game.eras_index = game.RegisterComponent(name, std::move(factory));
     game.eras_hash = GameCore::Utilities::MakeHash(name);
 }

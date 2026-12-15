@@ -127,7 +127,7 @@ Id RemoveAtRandom(std::vector<Id>& choices, GameCore::Random& gameplay);
 namespace GameCore::Quests {
 
 struct Manager final : GameCore::Game::Component::IInstance {
-    static void RegisterComponent(Simulation::Components::Game&, const char*, Simulation::Components::Factory);
+    static void RegisterComponent(Simulation::Components::Game&, const char*, GameCore::Game::CreateComponentFunc);
     static Manager* Edit(Simulation::Components::Game&);
     void Initialize(GameCore::Game::IInstance*) override;
     Manager(GameCore::Random&, Simulation::Influence::EnvoyEffects&);

@@ -1042,7 +1042,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x2d2ec80
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.notifications_index = game.RegisterComponent(name, std::move(create));
     game.notifications_hash = GameCore::Utilities::MakeHash(name);
 }

@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -143,11 +144,12 @@ void lifecycle() {
         return [] { return std::make_unique<Components::Component>(); };
     }};
     check(!GameCore::Game::Climate::Manager::Get(game) && !GameCore::Game::Climate::Manager::Edit(game), "no climate before registration");
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     check(game.climate_index == 27 && game.climate_hash == GameCore::Utilities::MakeHash("GameClimate") &&
           !GameCore::Game::Climate::Manager::Get(game), "XP2 climate slot registered before creation");
     GameCore::Game::Climate::Manager::RegisterComponent(game, "GameClimate", [&] {
-        return GameCore::Game::Climate::Manager::CreateComponent(resources);
+        return GameCore::Game::Climate::Manager::CreateComponent(resources).release();
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();

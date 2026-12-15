@@ -154,7 +154,7 @@ Manager* Manager::Edit(Simulation::Components::Game& game) {
 }
 
 // Linux XP2 RVA 0x29b1410
-void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, Simulation::Components::Factory create) {
+void Manager::RegisterComponent(Simulation::Components::Game& game, const char* name, GameCore::Game::CreateComponentFunc create) {
     game.gossip_index = game.RegisterComponent(name, std::move(create));
     game.gossip_hash = GameCore::Utilities::MakeHash(name);
 }

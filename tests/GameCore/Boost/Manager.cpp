@@ -1,3 +1,4 @@
+#include "GameComponentFixture.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings.hpp"
@@ -105,11 +106,12 @@ void tech_component() {
     GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     expect(game.techs_index == 25 && game.techs_hash == GameCore::Utilities::MakeHash("Techs") &&
            !GameCore::Game::Techs::Get(game) && !GameCore::Game::Techs::Edit(game), "typed access before creation");
-    GameCore::Game::Techs::RegisterComponent(game, "Techs", GameCore::Game::Techs::CreateComponent);
-    expect(game.techs_index == 25 && game.factories.size() == 34, "replace factory in place");
+    GameCore::Game::Techs::RegisterComponent(game, "Techs", [] { return GameCore::Game::Techs::CreateComponent().release(); });
+    expect(game.techs_index == 25 && game.m_kComponentRegistry.size() == 34, "replace factory in place");
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* t = GameCore::Game::Techs::Edit(game);
@@ -155,6 +157,7 @@ void culture_component() {
     GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     std::vector<std::uint32_t> hashes;
     const auto index = [&](std::uint32_t key) {
@@ -173,7 +176,7 @@ void culture_component() {
                    "resolve slots before objects");
             return index(key);
         };
-        return component;
+        return component.release();
     });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
@@ -543,10 +546,11 @@ void boost_component() {
     GameCore::XP2::Game::Instance game{context, [](auto, auto) -> Components::Factory {
         return [] { return std::make_unique<Components::Component>(); };
     }};
+    game.resolve_game = Simulation::Test::GameFactory;
     game.RegisterComponents();
     expect(game.boost_index == 33 && game.boost_hash == GameCore::Utilities::MakeHash("BoostManager")
            && !GameCore::Boost::Manager::Get(game) && !GameCore::Boost::Manager::Edit(game), "boost registration");
-    GameCore::Boost::Manager::RegisterComponent(game, "BoostManager", GameCore::Boost::Manager::CreateComponent);
+    GameCore::Boost::Manager::RegisterComponent(game, "BoostManager", [] { return GameCore::Boost::Manager::CreateComponent().release(); });
     game.resolve_map = Simulation::Test::MapFactory;
     game.CreateComponents();
     auto* live = GameCore::Boost::Manager::Edit(game);

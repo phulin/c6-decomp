@@ -91,7 +91,7 @@ NationalParks* NationalParks::Edit(Simulation::Components::Game& game) {
 
 // Linux XP2 RVA 0x2a04bf0
 void NationalParks::RegisterComponent(Simulation::Components::Game& game, const char* name,
-                                      Simulation::Components::Factory create) {
+                                      GameCore::Game::CreateComponentFunc create) {
     game.national_parks_index = game.RegisterComponent(name, std::move(create));
     game.national_parks_hash = GameCore::Utilities::MakeHash(name);
 }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Game/Stats.hpp"
+
 #include "GameCore/AI/BehaviorTree/Factory.hpp"
 #include "Simulation/Components/Context.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -13,7 +15,7 @@ namespace Simulation::Test {
 struct BehaviorTreeGame {
     Components::Context context;
     Components::Game components{context, {}};
-    GameCore::Game::Instance game;
+    GameCore::Game::Instance& game = components;
     struct RestoreGame {
         GameCore::Game::Instance* previous;
         ~RestoreGame() { GameCore::Context::Globals::ms_pkCurrentGame = previous; }
@@ -21,12 +23,11 @@ struct BehaviorTreeGame {
 
     explicit BehaviorTreeGame(GameCore::AI::GlobalAi* ai = nullptr) {
         using Factory = GameCore::AI::BehaviorTree::Factory;
-        game.components = &components;
         game.global_ai = ai;
-        components.RegisterComponent("GameStats", [] { return std::make_unique<Components::Component>(); });
+        components.RegisterComponent("GameStats", [] { return new GameCore::Game::Stats; });
         Factory::RegisterComponent("BehaviorTreeFactory", &Factory::CreateComponent);
-        for (auto& entry : components.factories)
-            components.AddComponent(entry.create(), entry.name.c_str());
+        for (const auto& entry : game.m_kComponentRegistry)
+            game.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
     }
 };
 

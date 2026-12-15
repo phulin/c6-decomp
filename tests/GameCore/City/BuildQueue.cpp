@@ -2724,8 +2724,8 @@ void CheckOperationRegistry() {
     Simulation::Components::Context parent;
     Simulation::Components::Game game(parent, {});
     Check(!Manager::Get(game) && !Manager::Edit(game), "operation registry initially absent");
-    Manager::RegisterComponent(game, "CityOperations", Manager::CreateComponent);
-    game.AddComponent(game.factories.front().create(), "CityOperations");
+    Manager::RegisterComponent(game, "CityOperations", [] { return Manager::CreateComponent().release(); });
+    game.AddComponent(game.m_kComponentRegistry.front().m_kCreator(), "CityOperations");
     auto* service = Manager::Edit(game);
     Check(service && Manager::Get(game) == service && game.city_operations_index == 0 &&
           game.city_operations_hash == GameCore::Utilities::MakeHash("CityOperations"), "operation component identity");

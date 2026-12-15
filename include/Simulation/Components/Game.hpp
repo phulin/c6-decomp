@@ -1,7 +1,6 @@
 #pragma once
 
-#include "GameCore/Game/IInstance.hpp"
-#include "Simulation/Components/Entry.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "Simulation/Components/Map.hpp"
 #include "Simulation/Components/PlayerManager.hpp"
 
@@ -19,7 +18,10 @@ namespace Simulation::Components {
 
 struct Context;
 
-struct Game : GameCore::Game::IInstance {
+enum class Group { rule, service };
+using Resolve = std::function<Factory(Group, std::string_view)>;
+
+struct Game : GameCore::Game::Instance {
     // The two-argument form supports registries with externally managed gameplay.
     Game(Context&, Resolve);
     Game(Context&, Resolve, GameCore::Configuration::Game::Instance&, GameCore::Random& map_random, Initialization::Effects&);
@@ -30,7 +32,7 @@ struct Game : GameCore::Game::IInstance {
     Resolve resolve;
     std::function<MapFactory(std::string_view)> resolve_map;
     std::unique_ptr<Initialization::GameState> state;
-    std::vector<Entry> factories;
+    std::function<GameCore::Game::CreateComponentFunc(std::string_view)> resolve_game;
     Hash free_cities_index = UINT32_MAX, free_cities_hash = 0;
     Hash stats_index = UINT32_MAX, stats_hash = 0;
     Hash barbarian_index = UINT32_MAX, barbarian_hash = 0;
@@ -68,7 +70,7 @@ struct Game : GameCore::Game::IInstance {
     PlayerSlot players;
     std::unique_ptr<PlayerManager> base_player_manager;
     std::unique_ptr<Map> map;
-    std::unique_ptr<Component> parameters, global_ai, victory, analysis, summary;
+    std::unique_ptr<Component> parameters_service, global_ai_service, victory, analysis, summary;
 
     Hash name_manager_index = UINT32_MAX, name_manager_hash = 0;
 
@@ -78,13 +80,11 @@ struct Game : GameCore::Game::IInstance {
     [[nodiscard]] Component& EditAnalysisManager();
     [[nodiscard]] Context& EditParent();
     [[nodiscard]] const Context& GetParent() const;
-    Id RegisterComponent(const char*, Factory);
     virtual void RegisterComponents();
     virtual PlayerManager& CreatePlayerManager();
     [[nodiscard]] PlayerManager* ActiveManager() const;
     virtual std::unique_ptr<Map> CreateMap();
-    void CreateComponents();
-    void UninitializeComponents();
+    virtual void CreateComponents();
 };
 
 } // namespace Simulation::Components
