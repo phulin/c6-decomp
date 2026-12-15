@@ -4,7 +4,7 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/City/Gold.hpp"
-#include "ConstructionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 
 #include <array>
 #include <iostream>
@@ -19,50 +19,56 @@ void check(bool ok, const char* reason) {
 }
 
 template<class Effect>
-void counter(GameCore::City::Instance& city, Id& field, const char* reason) {
-    Effect effect;
+void counter(Test::CityProductionFixture& f, Id& field, const char* reason) {
+    auto effect = Test::CreateAmount<Effect>(f, "-1.00390625");
     field = 7;
-    check(effect.Initialize(-257) && effect.amount == -2 && effect.Apply(city) && field == 5, reason);
-    check(effect.Apply(city) && field == 3 && effect.Remove(city) && field == 5, reason);
-    check(effect.Remove(city) && field == 7 && effect.Initialize() && !effect.amount, reason);
+    auto& dirty = Test::ComponentDirty(f, "m_kGrowth");
+    dirty = false;
+    constexpr bool edits_growth = !std::is_same_v<Effect, GameEffects::Effects::AdjustCityHousingPerDistrict>;
+    check(effect->Apply(f.subject, 0) && field == 5 && dirty == edits_growth, reason);
+    check(effect->Apply(f.subject, 0) && field == 3 && effect->Remove(f.subject, 0) && field == 5, reason);
+    dirty = false;
+    check(effect->Remove(f.subject, 0) && field == 7 && dirty == edits_growth, reason);
+    f.definition->arguments.clear();
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) && field == 7, reason);
     field = 0;
 }
 
 void housing() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     auto& city = f.city;
     auto& h = city.growth.housing;
-    counter<GameEffects::Effects::AdjustBuildingHousing>(city, h.building_adjustment, "building housing");
-    counter<GameEffects::Effects::AdjustImprovementHousing>(city, h.improvement_adjustment, "improvement housing");
-    counter<GameEffects::Effects::AdjustCityHousingFromGreatPeople>(city, h.great_people, "Great Person housing");
-    counter<GameEffects::Effects::AdjustCityHousingFromGreatWorks>(city, h.great_works, "Great Work housing");
-    counter<GameEffects::Effects::AdjustPolicyHousing>(city, h.civics, "policy housing");
-    counter<GameEffects::Effects::AdjustWaterHousing>(city, h.water_adjustment, "water housing");
-    counter<GameEffects::Effects::AdjustCityHousingPerDistrict>(city, h.housing_per_district, "housing per district");
+    counter<GameEffects::Effects::AdjustBuildingHousing>(f, h.building_adjustment, "building housing");
+    counter<GameEffects::Effects::AdjustImprovementHousing>(f, h.improvement_adjustment, "improvement housing");
+    counter<GameEffects::Effects::AdjustCityHousingFromGreatPeople>(f, h.great_people, "Great Person housing");
+    counter<GameEffects::Effects::AdjustCityHousingFromGreatWorks>(f, h.great_works, "Great Work housing");
+    counter<GameEffects::Effects::AdjustPolicyHousing>(f, h.civics, "policy housing");
+    counter<GameEffects::Effects::AdjustWaterHousing>(f, h.water_adjustment, "water housing");
+    counter<GameEffects::Effects::AdjustCityHousingPerDistrict>(f, h.housing_per_district, "housing per district");
     city.ChangeHousingPerDistrict(INT32_MAX);
     city.ChangeHousingPerDistrict(1);
     check(city.GetHousingPerDistrict() == INT32_MIN, "per district wraps");
     city.ChangeHousingPerDistrict(INT32_MIN);
     h.district_count = 3;
-    GameEffects::Effects::AdjustCityHousingPerDistrict districts;
-    GameEffects::Effects::AdjustCityHousingFromGreatPeople grant;
-    check(districts.Initialize(511) && districts.Apply(city) && grant.Initialize(512) && grant.Apply(city) &&
+    auto districts = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityHousingPerDistrict>(f, "1.99609375");
+    auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityHousingFromGreatPeople>(f, "2");
+    check(districts->Apply(f.subject, 0) && grant->Apply(f.subject, 0) &&
           GameCore::City::Growth::GetHousing(city.growth) == 7, "dry city with three districts and a Great Person");
-    check(districts.Remove(city) && grant.Remove(city) && GameCore::City::Growth::GetHousing(city.growth) == 2,
+    check(districts->Remove(f.subject, 0) && grant->Remove(f.subject, 0) && GameCore::City::Growth::GetHousing(city.growth) == 2,
           "remove contributions");
 }
 
 void amenities() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     auto& city = f.city;
     auto& a = city.growth.amenities;
-    counter<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(city, a.city_states, "city-state amenities");
-    counter<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>(city, a.great_people, "Great Person amenities");
-    counter<GameEffects::Effects::AdjustCityAmenitiesFromReligion>(city, a.religion, "religious amenities");
-    counter<GameEffects::Effects::AdjustPolicyAmenity>(city, a.civics, "policy amenity");
-    counter<GameEffects::Effects::AdjustImprovementAmenity>(city, a.improvements, "improvement amenity");
-    counter<GameEffects::Effects::AdjustTraitAmenity>(city, a.traits, "trait amenity");
-    counter<GameEffects::Effects::AdjustNaturalWonderAmenity>(city, a.natural_wonders, "natural wonder amenity");
+    counter<GameEffects::Effects::AdjustCityAmenitiesFromCityStates>(f, a.city_states, "city-state amenities");
+    counter<GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople>(f, a.great_people, "Great Person amenities");
+    counter<GameEffects::Effects::AdjustCityAmenitiesFromReligion>(f, a.religion, "religious amenities");
+    counter<GameEffects::Effects::AdjustPolicyAmenity>(f, a.civics, "policy amenity");
+    counter<GameEffects::Effects::AdjustImprovementAmenity>(f, a.improvements, "improvement amenity");
+    counter<GameEffects::Effects::AdjustTraitAmenity>(f, a.traits, "trait amenity");
+    counter<GameEffects::Effects::AdjustNaturalWonderAmenity>(f, a.natural_wonders, "natural wonder amenity");
     check(GameEffects::Effects::AdjustNaturalWonderAmenity{}.SupportsRemove(), "natural wonder removal");
     GameEffects::Effects::AdjustReligionAmenitiesForMinimumFollowers religion;
     const std::array followers{3, 2, 8};
@@ -70,10 +76,10 @@ void amenities() {
     check(religion.Initialize(513, 800) && religion.Apply(city) && a.per_qualifying_religion == 2 &&
           a.minimum_followers == 3 && GameCore::City::Growth::GetAmenitiesFromReligion(a) == 4,
           "two qualifying religions, including exact minimum");
-    GameEffects::Effects::AdjustCityEntertainment show;
-    check(show.Initialize(511) && !show.SupportsRemove() && !show.Apply(city) &&
+    auto show = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityEntertainment>(f, "1.99609375");
+    check(!show->SupportsRemove() && !show->Apply(f.subject, 0) &&
           GameCore::City::Growth::GetAmenities(city.growth, Economic{100}) == 5, "false result after entertainment change");
-    check(!show.Remove(city) && !a.entertainment_adjustment && religion.Remove(city) &&
+    check(!show->Remove(f.subject, 0) && !a.entertainment_adjustment && religion.Remove(city) &&
           !a.minimum_followers && !a.per_qualifying_religion, "both removal mutations");
 }
 
@@ -160,18 +166,19 @@ void lake() {
 }
 
 void growth() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     auto& city = f.city;
     city.city.population = 1;
-    GameEffects::Effects::AdjustCityGrowth bonus;
+    auto bonus = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityGrowth>(f, "10.99609375");
     const GrowthInputs inputs{3 * 256, 5, 1};
-    check(bonus.Initialize(10 * 256 + 255) && bonus.amount == 10 && bonus.Apply(city) &&
+    check(bonus->Apply(f.subject, 0) &&
           city.GetGrowth().other_growth_q8 == 25 &&
           GameCore::City::Growth::GetOverallGrowthModifier(city.city, inputs, Economic{100}) == 281,
           "percent converted through float after arithmetic shift");
-    check(bonus.Remove(city) && city.GetGrowth().other_growth_q8 == -1, "negative percent rounds down");
-    check(bonus.Initialize(-1) && bonus.Apply(city) && city.GetGrowth().other_growth_q8 == -4 &&
-          bonus.Remove(city) && city.GetGrowth().other_growth_q8 == -2, "fractional negative Amount");
+    check(bonus->Remove(f.subject, 0) && city.GetGrowth().other_growth_q8 == -1, "negative percent rounds down");
+    f.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(bonus->Initialize(f.params) && bonus->Apply(f.subject, 0) && city.GetGrowth().other_growth_q8 == -4 &&
+          bonus->Remove(f.subject, 0) && city.GetGrowth().other_growth_q8 == -2, "fractional negative Amount");
 }
 
 void happiness() {
@@ -352,31 +359,13 @@ int main() {
 
 // XP2 test 0x246c5b0 AdjustAddAmenityPerAdjacentLuxury::AdjustAddAmenityPerAdjacentLuxury
 
-// XP2 test 0x246e090 AdjustBuildingHousing::AdjustBuildingHousing
-
 // XP2 test 0x246fc40 AdjustCitiesFreshWaterBonus::AdjustCitiesFreshWaterBonus
-
-// XP2 test 0x2470c80 AdjustCityAmenitiesFromCityStates::AdjustCityAmenitiesFromCityStates
-
-// XP2 test 0x24711e0 AdjustCityAmenitiesFromGreatPeople::AdjustCityAmenitiesFromGreatPeople
-
-// XP2 test 0x2471740 AdjustCityAmenitiesFromReligion::AdjustCityAmenitiesFromReligion
-
-// XP2 test 0x25e8f60 AdjustCityEntertainment::AdjustCityEntertainment
 
 // XP2 test 0x2472790 AdjustCityEntertainmentFromWonderAdjacentNextToLake::AdjustCityEntertainmentFromWonderAdjacentNextToLake
 
 // XP2 test 0x25eaa40 AdjustCityFreePower::AdjustCityFreePower
 
-// XP2 test 0x24737b0 AdjustCityGrowth::AdjustCityGrowth
-
 // XP2 test 0x24742a0 AdjustCityHappinessYield::AdjustCityHappinessYield
-
-// XP2 test 0x2474800 AdjustCityHousingFromGreatPeople::AdjustCityHousingFromGreatPeople
-
-// XP2 test 0x2474d60 AdjustCityHousingFromGreatWorks::AdjustCityHousingFromGreatWorks
-
-// XP2 test 0x257a250 AdjustCityHousingPerDistrict::AdjustCityHousingPerDistrict
 
 // XP2 test 0x25ec520 AdjustCityPopulationCreateUnit::AdjustCityPopulationCreateUnit
 
@@ -396,26 +385,12 @@ int main() {
 
 // XP2 test 0x2582f70 AdjustExtraStartingPopulationOffHomeContinent::AdjustExtraStartingPopulationOffHomeContinent
 
-// XP2 test 0x2583a70 AdjustImprovementAmenity::AdjustImprovementAmenity
-
-// XP2 test 0x2490620 AdjustImprovementHousing::AdjustImprovementHousing
-
 // XP2 test 0x25f83f0 AdjustModifiedFreePowerInCity::AdjustModifiedFreePowerInCity
 
-// XP2 test 0x25f8eb0 AdjustNaturalWonderAmenity::AdjustNaturalWonderAmenity
-
 // XP2 test 0x2491be0 AdjustNoFreshWaterHousing::AdjustNoFreshWaterHousing
-
-// XP2 test 0x24a7960 AdjustPolicyAmenity::AdjustPolicyAmenity
-
-// XP2 test 0x24a7ec0 AdjustPolicyHousing::AdjustPolicyHousing
 
 // XP2 test 0x2609200 AdjustPopulationAfterConquest::AdjustPopulationAfterConquest
 
 // XP2 test 0x24a8420 AdjustPopulationFromPlot::AdjustPopulationFromPlot
 
 // XP2 test 0x260a780 AdjustReligionAmenitiesForMinimumFollowers::AdjustReligionAmenitiesForMinimumFollowers
-
-// XP2 test 0x2593840 AdjustTraitAmenity::AdjustTraitAmenity
-
-// XP2 test 0x24cd100 AdjustWaterHousing::AdjustWaterHousing

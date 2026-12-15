@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x1fe2420	GameCore::City::BuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
 0x1fe6b80	GameCore::City::BuildQueue::GetQueue	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Const overload. Standalone queue uses an ordered vector.
 0x1fe6ee0	GameCore::City::BuildQueue::GetQueue	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
-0x2344930	GameEffects::Effects::AdjustAllDistrictProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2344930	GameEffects::Effects::AdjustAllDistrictProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23449b0	GameEffects::Effects::AdjustAllDistrictProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x23449d0	GameEffects::Effects::AdjustAllDistrictProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x2344a10	GameEffects::Effects::AdjustAllDistrictsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
@@ -59,7 +59,7 @@ rva	implementation	test	status	limits
 0x2353ee0	GameEffects::Effects::AdjustRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x2353f60	GameEffects::Effects::AdjustRiverDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x2353f80	GameEffects::Effects::AdjustRiverDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x2353fc0	GameEffects::Effects::AdjustRiverWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x2353fc0	GameEffects::Effects::AdjustRiverWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2354040	GameEffects::Effects::AdjustRiverWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x2354060	GameEffects::Effects::AdjustRiverWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x23540a0	GameEffects::Effects::AdjustSpaceRaceProjectsProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckProjects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
@@ -86,7 +86,7 @@ rva	implementation	test	status	limits
 0x235c720	GameEffects::Effects::AdjustWonderEraProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x235c840	GameEffects::Effects::AdjustWonderEraProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
 0x235c9f0	GameEffects::Effects::AdjustWonderEraProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckEras	implemented	Loaded era definitions and resolved prerequisite era indices.
-0x235cbd0	GameEffects::Effects::AdjustWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x235cbd0	GameEffects::Effects::AdjustWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x235cc50	GameEffects::Effects::AdjustWonderProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x235cc70	GameEffects::Effects::AdjustWonderProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x2369e00	GameEffects::Effects::GrantCityYieldBuildingCreated::Initialize	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	Resolved argument processor values.
@@ -120,7 +120,7 @@ rva	implementation	test	status	limits
 0x23a16b0	GameEffects::Effects::AdjustAllBuildingProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x23a1760	GameEffects::Effects::AdjustAllBuildingProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x23a1790	GameEffects::Effects::AdjustAllBuildingProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23a1980	GameEffects::Effects::AdjustAllUnitProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23a1980	GameEffects::Effects::AdjustAllUnitProductionModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a1a00	GameEffects::Effects::AdjustAllUnitProductionModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x23a1a20	GameEffects::Effects::AdjustAllUnitProductionModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x23a8300	GameEffects::Effects::AdjustPlayerUnitProjectPercent::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
@@ -132,13 +132,13 @@ rva	implementation	test	status	limits
 0x23aecd0	GameEffects::Effects::PlayerUnitBuildDisabled::Initialize	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Resolved argument processor values. Numeric amounts are signed Q8.
 0x23aed40	GameEffects::Effects::PlayerUnitBuildDisabled::Apply	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Writes a boolean on the original unit. A missing index is skipped.
 0x23aed70	GameEffects::Effects::PlayerUnitBuildDisabled::Remove	tests/GameEffects/Effects/Production.cpp CheckUnitEffects	implemented	Writes a boolean on the original unit. A missing index is skipped.
-0x23cceb0	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cceb0	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23ccf30	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x23ccf50	GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23ccf90	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23ccf90	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23cd010	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x23cd030	GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
-0x23cf430	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
+0x23cf430	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Initialize	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23cf4b0	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Apply	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x23cf4d0	GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier::Remove	tests/GameEffects/Effects/Production.cpp CheckPlotEffects	implemented	-
 0x23cfce0	GameEffects::Effects::AdjustDistrictAdjacentNaturalWonderProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckFeatures	implemented	Argument processor values supplied. Numeric inputs use signed Q8.

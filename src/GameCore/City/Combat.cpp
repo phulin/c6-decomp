@@ -1,4 +1,5 @@
 #include "GameCore/City/Combat.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 
 #include "GameCore/City/Commands/RangeAttack.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -259,128 +260,135 @@ bool AdjustDistrictAttackRange::Remove(GameCore::City::Instance* city) const {
 }
 
 // Linux XP2 RVA 0x2343800
-bool AdjustCityHitPoints::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityHitPoints::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2343880
-bool AdjustCityHitPoints::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeHitPointsModifier(amount);
+bool AdjustCityHitPoints::Apply(CityReference city) {
+    city->EditCombat().ChangeHitPointsModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23438a0
-bool AdjustCityHitPoints::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeHitPointsModifier(Simulation::negate(amount));
+bool AdjustCityHitPoints::Remove(CityReference city) {
+    city->EditCombat().ChangeHitPointsModifier(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2347190
-bool AdjustCityInnerDefense::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityInnerDefense::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2347210
-bool AdjustCityInnerDefense::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeInnerDefenseStrengthModifier(amount);
+bool AdjustCityInnerDefense::Apply(CityReference city) {
+    city->EditCombat().ChangeInnerDefenseStrengthModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347230
-bool AdjustCityInnerDefense::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeInnerDefenseStrengthModifier(Simulation::negate(amount));
+bool AdjustCityInnerDefense::Remove(CityReference city) {
+    city->EditCombat().ChangeInnerDefenseStrengthModifier(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2347270
-bool AdjustCityOuterDefense::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityOuterDefense::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23472f0
-bool AdjustCityOuterDefense::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeOuterDefenseStrengthModifier(amount);
+bool AdjustCityOuterDefense::Apply(CityReference city) {
+    city->EditCombat().ChangeOuterDefenseStrengthModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347310
-bool AdjustCityOuterDefense::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeOuterDefenseStrengthModifier(Simulation::negate(amount));
+bool AdjustCityOuterDefense::Remove(CityReference city) {
+    city->EditCombat().ChangeOuterDefenseStrengthModifier(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23478c0
-bool AdjustCityRangedStrike::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityRangedStrike::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2347940
-bool AdjustCityRangedStrike::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeRangedStrikeStrengthModifier(amount);
+bool AdjustCityRangedStrike::Apply(CityReference city) {
+    city->EditCombat().ChangeRangedStrikeStrengthModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347960
-bool AdjustCityRangedStrike::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeRangedStrikeStrengthModifier(Simulation::negate(amount));
+bool AdjustCityRangedStrike::Remove(CityReference city) {
+    city->EditCombat().ChangeRangedStrikeStrengthModifier(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a24e0
-bool AdjustCityAirDefenseBonus::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityAirDefenseBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2560
-bool AdjustCityAirDefenseBonus::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeAntiAirDefenseBonus(amount);
+bool AdjustCityAirDefenseBonus::Apply(CityReference city) {
+    city->EditCombat().ChangeAntiAirDefenseBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2580
-bool AdjustCityAirDefenseBonus::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeAntiAirDefenseBonus(Simulation::negate(amount));
+bool AdjustCityAirDefenseBonus::Remove(CityReference city) {
+    city->EditCombat().ChangeAntiAirDefenseBonus(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2c90
-bool AdjustCityCombatBonus::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a2d10
-bool AdjustCityCombatBonus::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeCityCombatBonus(amount);
+bool AdjustCityCombatBonus::Apply(CityReference city) {
+    city->EditCombat().ChangeCityCombatBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a2d30
-bool AdjustCityCombatBonus::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeCityCombatBonus(Simulation::negate(amount));
+bool AdjustCityCombatBonus::Remove(CityReference city) {
+    city->EditCombat().ChangeCityCombatBonus(Simulation::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ced80
-bool AdjustCityFriendlyCombatBonus::Initialize(std::optional<Simulation::CityCombat::Int> amount_q8) {
-    amount = amount_q8.value_or(0) >> 8;
+bool AdjustCityFriendlyCombatBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cee00
-bool AdjustCityFriendlyCombatBonus::Apply(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeCityFriendlyCombatBonus(amount);
+bool AdjustCityFriendlyCombatBonus::Apply(CityReference city) {
+    city->EditCombat().ChangeCityFriendlyCombatBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cee20
-bool AdjustCityFriendlyCombatBonus::Remove(GameCore::City::Instance& city) const {
-    city.EditCombat().ChangeCityFriendlyCombatBonus(Simulation::negate(amount));
+bool AdjustCityFriendlyCombatBonus::Remove(CityReference city) {
+    city->EditCombat().ChangeCityFriendlyCombatBonus(Simulation::negate(m_Amount));
     return true;
 }
 
@@ -411,21 +419,6 @@ const char* AdjustCityAirDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23a24d0
 void AdjustCityAirDefenseBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2576730
-void AdjustCityAirDefenseBonus::Construct() {
-    /* XP2 assembly
-    0x2576730: push   rbx
-    0x2576731: mov    rbx,rdi
-    0x2576734: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2576739: mov    rax,QWORD PTR [rip+0x159ceb0]        # 3b135f0 <vtable for GameEffects::Effects::AdjustCityAirDefenseBonus+0xc3298>
-    0x2576740: add    rax,0x10
-    0x2576744: mov    QWORD PTR [rbx],rax
-    0x2576747: pop    rbx
-    0x2576748: ret
-    */
-    ::xp2::unimplemented(0x2576730);
-}
-
 // Linux XP2 RVA 0x23a2a80
 const char* AdjustCityAttacksPerTurn::GetTypeName() { return "EFFECT_ADJUST_CITY_ATTACKS_PER_TURN"; }
 
@@ -453,41 +446,11 @@ const char* AdjustCityCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_CO
 // Linux XP2 RVA 0x23a2c80
 void AdjustCityCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2579230
-void AdjustCityCombatBonus::Construct() {
-    /* XP2 assembly
-    0x2579230: push   rbx
-    0x2579231: mov    rbx,rdi
-    0x2579234: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2579239: mov    rax,QWORD PTR [rip+0x15a4608]        # 3b1d848 <vtable for GameEffects::Effects::AdjustCityCombatBonus+0xccff0>
-    0x2579240: add    rax,0x10
-    0x2579244: mov    QWORD PTR [rbx],rax
-    0x2579247: pop    rbx
-    0x2579248: ret
-    */
-    ::xp2::unimplemented(0x2579230);
-}
-
 // Linux XP2 RVA 0x23ced60
 const char* AdjustCityFriendlyCombatBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_FRIENDLY_COMBAT_BONUS"; }
 
 // Linux XP2 RVA 0x23ced70
 void AdjustCityFriendlyCombatBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25eafa0
-void AdjustCityFriendlyCombatBonus::Construct() {
-    /* XP2 assembly
-    0x25eafa0: push   rbx
-    0x25eafa1: mov    rbx,rdi
-    0x25eafa4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25eafa9: mov    rax,QWORD PTR [rip+0x152bbc0]        # 3b16b70 <vtable for GameEffects::Effects::AdjustCityFriendlyCombatBonus+0xbdfb8>
-    0x25eafb0: add    rax,0x10
-    0x25eafb4: mov    QWORD PTR [rbx],rax
-    0x25eafb7: pop    rbx
-    0x25eafb8: ret
-    */
-    ::xp2::unimplemented(0x25eafa0);
-}
 
 // Linux XP2 RVA 0x23437e0
 const char* AdjustCityHitPoints::GetTypeName() { return "EFFECT_ADJUST_CITY_HIT_POINTS"; }
@@ -495,62 +458,17 @@ const char* AdjustCityHitPoints::GetTypeName() { return "EFFECT_ADJUST_CITY_HIT_
 // Linux XP2 RVA 0x23437f0
 void AdjustCityHitPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24684f0
-void AdjustCityHitPoints::Construct() {
-    /* XP2 assembly
-    0x24684f0: push   rbx
-    0x24684f1: mov    rbx,rdi
-    0x24684f4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24684f9: mov    rax,QWORD PTR [rip+0x16b86f8]        # 3b20bf8 <vtable for GameEffects::Effects::AdjustCityHitPoints+0xe73e0>
-    0x2468500: add    rax,0x10
-    0x2468504: mov    QWORD PTR [rbx],rax
-    0x2468507: pop    rbx
-    0x2468508: ret
-    */
-    ::xp2::unimplemented(0x24684f0);
-}
-
 // Linux XP2 RVA 0x2347170
 const char* AdjustCityInnerDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_INNER_DEFENSE"; }
 
 // Linux XP2 RVA 0x2347180
 void AdjustCityInnerDefense::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24752c0
-void AdjustCityInnerDefense::Construct() {
-    /* XP2 assembly
-    0x24752c0: push   rbx
-    0x24752c1: mov    rbx,rdi
-    0x24752c4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24752c9: mov    rax,QWORD PTR [rip+0x1699a90]        # 3b0ed60 <vtable for GameEffects::Effects::AdjustCityInnerDefense+0xd3d08>
-    0x24752d0: add    rax,0x10
-    0x24752d4: mov    QWORD PTR [rbx],rax
-    0x24752d7: pop    rbx
-    0x24752d8: ret
-    */
-    ::xp2::unimplemented(0x24752c0);
-}
-
 // Linux XP2 RVA 0x2347250
 const char* AdjustCityOuterDefense::GetTypeName() { return "EFFECT_ADJUST_CITY_OUTER_DEFENSE"; }
 
 // Linux XP2 RVA 0x2347260
 void AdjustCityOuterDefense::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2475820
-void AdjustCityOuterDefense::Construct() {
-    /* XP2 assembly
-    0x2475820: push   rbx
-    0x2475821: mov    rbx,rdi
-    0x2475824: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2475829: mov    rax,QWORD PTR [rip+0x1690df0]        # 3b06620 <vtable for GameEffects::Effects::AdjustCityOuterDefense+0xcb528>
-    0x2475830: add    rax,0x10
-    0x2475834: mov    QWORD PTR [rbx],rax
-    0x2475837: pop    rbx
-    0x2475838: ret
-    */
-    ::xp2::unimplemented(0x2475820);
-}
 
 // Linux XP2 RVA 0x23cf200
 const char* AdjustCityPreventBypassOuterDefenses::GetTypeName() { return "EFFECT_ADJUST_CITY_PREVENT_BYPASS_OUTER_DEFENSES"; }
@@ -599,21 +517,6 @@ const char* AdjustCityRangedStrike::GetTypeName() { return "EFFECT_ADJUST_CITY_R
 
 // Linux XP2 RVA 0x23478b0
 void AdjustCityRangedStrike::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24779d0
-void AdjustCityRangedStrike::Construct() {
-    /* XP2 assembly
-    0x24779d0: push   rbx
-    0x24779d1: mov    rbx,rdi
-    0x24779d4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24779d9: mov    rax,QWORD PTR [rip+0x169fa90]        # 3b17470 <vtable for GameEffects::Effects::AdjustCityRangedStrike+0xdbfb8>
-    0x24779e0: add    rax,0x10
-    0x24779e4: mov    QWORD PTR [rbx],rax
-    0x24779e7: pop    rbx
-    0x24779e8: ret
-    */
-    ::xp2::unimplemented(0x24779d0);
-}
 
 // Linux XP2 RVA 0x23a3b40
 const char* AdjustCitySiegeProtection::GetTypeName() { return "EFFECT_ADJUST_CITY_SIEGE_PROTECTION"; }

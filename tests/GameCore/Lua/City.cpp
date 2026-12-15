@@ -10,6 +10,10 @@
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameEffects/Effects/Growth.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/Factories/EffectFactory.hpp"
+#include "GameEffects/Instance.hpp"
 
 extern "C" {
 lua_State* luaL_newstate();
@@ -209,7 +213,8 @@ void exercise() {
     f.game.turn_state(1).valid = true;
     f.game.player_to_index[1] = 1;
     mod::Events::Objects objects{f.cities, f.yields, {}};
-    GameEffects::ModifierSystem modifiers;
+    GameEffects::Instance effects{objects.pool};
+    auto& modifiers = effects.GetModifierSystem();
     f.game.game_effects = &modifiers;
     host.objects = &objects;
     modifiers.SetNextModifierId(53);
@@ -217,6 +222,7 @@ void exercise() {
     definition->id = "district_housing";
     definition->type = 20;
     definition->owner_limit = 1;
+    definition->arguments = {{"Amount", "2"}};
     auto collection = std::make_shared<mod::CollectionFactory>();
     collection->type = 21;
     collection->create = [](const mod::Object& primary) {
@@ -226,15 +232,14 @@ void exercise() {
     };
     auto effect = std::make_shared<mod::EffectFactory>();
     effect->type = 22;
-    effect->create = [&](const mod::Definition&, const mod::Object& primary) {
+    effect->create = [&](const mod::Definition& def, const mod::Object& primary) {
         check(primary && primary == city.GetModifierObject(), "live modifier owner");
-        GameEffects::Effects::AdjustCityHousingPerDistrict housing;
-        housing.Initialize(512);
+        GameEffects::EffectParameters params{effects, std::make_shared<mod::DefinitionRef>(def), primary};
+        GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustCityHousingPerDistrict> factory;
+        auto housing = factory.Create(params);
         mod::Effect change;
-        change.apply = [housing, &city](const mod::Object& target, int) {
-            return target == city.GetModifierObject() && housing.Apply(city);
-        };
-        change.remove = [housing, &city](const mod::Object&, int) { return housing.Remove(city); };
+        change.apply = [housing](const mod::Object& target, int id) { return housing->Apply(target, id); };
+        change.remove = [housing](const mod::Object& target, int id) { return housing->Remove(target, id); };
         return change;
     };
     modifiers.GetLibrary().Register(20, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(

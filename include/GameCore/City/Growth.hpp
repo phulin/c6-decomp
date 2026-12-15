@@ -528,7 +528,6 @@ struct AmenitySources : AmenityModifiers {
     void ChangeAmenitiesFromNaturalWonders(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromTraits(std::int32_t delta) noexcept;
     void ChangeAddAmenityPerAdjacentLuxury(std::int32_t delta) noexcept;
-    void ChangeExtraAmenityModifier(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromReligionAmenitiesFollowers(std::int32_t delta) noexcept;
     void ChangeAmenitiesFromReligionMinimumFollowers(std::int32_t delta) noexcept;
 };

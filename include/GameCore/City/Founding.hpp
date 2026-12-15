@@ -181,7 +181,7 @@ struct Resources {
     Resources(const Simulation::WorkerCityID&, const std::optional<Simulation::CityYields>&);
     const Simulation::WorkerCityID& city;
     const std::optional<Simulation::CityYields>& rates;
-    const Instance* parent = nullptr;
+    Instance* parent = nullptr;
     Simulation::FoundCity::Id harvest_bonus = 0, extra = 0, diversity_bonus = 0;
     std::vector<Simulation::FoundCity::Id> terrain_modifiers{}, specific_modifiers{};
     Simulation::YieldIndexList by_count{}, by_type{};
@@ -196,6 +196,7 @@ struct Resources {
     [[nodiscard]] Simulation::FoundCity::Id GetYieldByNumberOfResources(Simulation::FoundCity::Id yield) const;
     [[nodiscard]] Simulation::FoundCity::Id GetHarvestBonusModifier() const;
     void ChangeHarvestBonusModifier(Simulation::FoundCity::Id delta);
+    void ChangeExtraAmenityModifier(int delta);
     void ChangeExtraAccumulationModifier(Simulation::FoundCity::Id delta);
     void ChangeExtraAccumulationForStrategicDiversityModifier(Simulation::FoundCity::Id delta);
     void ChangeExtraAccumulationSpecificResourceModifier(Simulation::FoundCity::Id resource, Simulation::FoundCity::Id delta);

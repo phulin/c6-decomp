@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameCore/City/Turn.hpp"
 #include "GameCore/Combat/Manager.hpp"
@@ -118,102 +119,109 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2430e10
-struct AdjustCityHitPoints {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2430e10 0x24684f0
+struct AdjustCityHitPoints : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24684f0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431360
-struct AdjustCityInnerDefense {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2431360 0x24752c0
+struct AdjustCityInnerDefense : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24752c0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431380
-struct AdjustCityOuterDefense {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2431380 0x2475820
+struct AdjustCityOuterDefense : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2475820
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431440
-struct AdjustCityRangedStrike {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2431440 0x24779d0
+struct AdjustCityRangedStrike : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24779d0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435970
-struct AdjustCityAirDefenseBonus {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2435970 0x2576730
+struct AdjustCityAirDefenseBonus : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2576730
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435a70
-struct AdjustCityCombatBonus {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2435a70 0x2579230
+struct AdjustCityCombatBonus : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2579230
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437650
-struct AdjustCityFriendlyCombatBonus {
-    Simulation::CityCombat::Int amount = 0;
-    bool Initialize(std::optional<Simulation::CityCombat::Int> amount_q8 = {});
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x2437650 0x25eafa0
+struct AdjustCityFriendlyCombatBonus : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25eafa0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

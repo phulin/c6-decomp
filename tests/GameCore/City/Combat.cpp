@@ -3,7 +3,7 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameCore/Unit/Manager.hpp"
-#include "ConstructionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -45,15 +45,16 @@ void state() {
 }
 
 void numeric_effects() {
-    Test::ConstructionFixture f;
-    auto& city = f.city;
-    const auto& c = city.GetCombat();
-    const auto test = [&](auto effect, auto get) {
-        check(effect.Initialize(-257) && effect.amount == -2, "arithmetic Q8 shift");
-        check(effect.Apply(city) && effect.Apply(city) && (c.*get)() == -4, "stack signed amount");
-        check(effect.Remove(city) && (c.*get)() == -2 && effect.Remove(city) && (c.*get)() == 0,
+    Test::CityProductionFixture f;
+    const auto& c = f.city.GetCombat();
+    const auto test = [&]<class Effect>(Effect, auto get) {
+        auto effect = Test::CreateAmount<Effect>(f, "-1.00390625");
+        check(effect->Apply(f.subject, 0) && (c.*get)() == -2, "arithmetic Q8 shift");
+        check(effect->Apply(f.subject, 0) && (c.*get)() == -4, "stack signed amount");
+        check(effect->Remove(f.subject, 0) && (c.*get)() == -2 && effect->Remove(f.subject, 0) && !(c.*get)(),
               "remove each grant independently");
-        check(effect.Initialize() && !effect.amount && effect.Apply(city) && !(c.*get)(),
+        f.definition->arguments.clear();
+        check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) && !(c.*get)(),
               "missing amount resets to zero");
     };
     test(GameEffects::Effects::AdjustCityHitPoints{}, &GameCore::City::Combat::GetHitPointsModifier);
@@ -82,7 +83,7 @@ void walls() {
 }
 
 void urban() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     auto& player = f.cities.players.at(0);
     player.owner = &f.game.players.at(0);
     player.owner->id = 0;
@@ -103,8 +104,8 @@ void urban() {
         reports.push_back(value);
     };
     GameEffects::Effects::AdjustCitiesUrbanDefenses effect;
-    GameEffects::Effects::AdjustCityHitPoints hit;
-    check(hit.Initialize(2 * 256) && hit.Apply(f.city) && outer() == 102, "building plus city modifier");
+    auto hit = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityHitPoints>(f, "2");
+    check(hit->Apply(f.subject, 0) && outer() == 102, "building plus city modifier");
     check(effect.Initialize(400 * 256 + 255) && effect.defense_value == 400 &&
           effect.Apply(rules, player) && outer() == 402, "urban defenses replace building sum");
     defenses.free_cities = true;
@@ -120,7 +121,7 @@ void urban() {
 }
 
 void attacks() {
-    Test::ConstructionFixture f;
+    Test::CityProductionFixture f;
     GameCore::District::Combat first{200}, second{100};
     const std::uint32_t ids[] = {2, 4};
     CityDefenses defs{.urban_defenses = 30, .max_ranged_strength_trained = 10, .districts = ids,
@@ -144,10 +145,10 @@ void attacks() {
           !c.GetAttackRangeModifier(), "missing district city rejects effect");
     check(range.Apply(&f.city) && center.GetAttackRange() == 3 && other.GetAttackRange() == 4,
           "one city range shared by both districts");
-    GameEffects::Effects::AdjustCityRangedStrike strength;
-    check(strength.Initialize(-10 * 256) && strength.Apply(f.city) && !center.Strength() &&
+    auto strength = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityRangedStrike>(f, "-10");
+    check(strength->Apply(f.subject, 0) && !center.Strength() &&
           !center.GetAttackRange() && !other.GetAttackRange(), "strength gates modified range");
-    check(strength.Remove(f.city) && range.Remove(&f.city) && center.Strength() == 10 * 256 &&
+    check(strength->Remove(f.subject, 0) && range.Remove(&f.city) && center.Strength() == 10 * 256 &&
           center.GetAttackRange() == 2 && other.GetAttackRange() == 3, "restored definition ranges");
 }
 
@@ -267,25 +268,11 @@ int main() {
 
 // XP2 test 0x24701a0 AdjustCitiesUrbanDefenses::AdjustCitiesUrbanDefenses
 
-// XP2 test 0x2576730 AdjustCityAirDefenseBonus::AdjustCityAirDefenseBonus
-
 // XP2 test 0x2578770 AdjustCityAttacksPerTurn::AdjustCityAttacksPerTurn
-
-// XP2 test 0x2579230 AdjustCityCombatBonus::AdjustCityCombatBonus
-
-// XP2 test 0x25eafa0 AdjustCityFriendlyCombatBonus::AdjustCityFriendlyCombatBonus
-
-// XP2 test 0x24684f0 AdjustCityHitPoints::AdjustCityHitPoints
-
-// XP2 test 0x24752c0 AdjustCityInnerDefense::AdjustCityInnerDefense
-
-// XP2 test 0x2475820 AdjustCityOuterDefense::AdjustCityOuterDefense
 
 // XP2 test 0x25eca60 AdjustCityPreventBypassOuterDefenses::AdjustCityPreventBypassOuterDefenses
 
 // XP2 test 0x25ecfa0 AdjustCityPreventMeleeAttackOuterDefenses::AdjustCityPreventMeleeAttackOuterDefenses
-
-// XP2 test 0x24779d0 AdjustCityRangedStrike::AdjustCityRangedStrike
 
 // XP2 test 0x257e870 AdjustCitySiegeProtection::AdjustCitySiegeProtection
 

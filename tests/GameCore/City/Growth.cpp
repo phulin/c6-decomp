@@ -804,7 +804,10 @@ void CheckContributionChanges() {
     check_delta(a, a.natural_wonders, &AmenitySources::ChangeAmenitiesFromNaturalWonders);
     check_delta(a, a.traits, &AmenitySources::ChangeAmenitiesFromTraits);
     check_delta(a, a.add_per_adjacent_luxury, &AmenitySources::ChangeAddAmenityPerAdjacentLuxury);
-    check_delta(a, a.extra_per_local_luxury, &AmenitySources::ChangeExtraAmenityModifier);
+    const GameCore::Player::Religion player{0};
+    GameCore::City::Instance record{{0, 65537}, player};
+    check_delta(record.EditResources(), record.growth.amenities.extra_per_local_luxury,
+                &GameCore::City::Resources::ChangeExtraAmenityModifier);
     check_delta(a, a.per_qualifying_religion,
         &AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers);
     check_delta(a, a.minimum_followers, &AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers);
@@ -1181,7 +1184,7 @@ void CheckGrowthPlots() {
     auto& amenities = record.growth.amenities;
     amenities.area = &area;
     amenities.ChangeAddAmenityPerAdjacentLuxury(2);
-    amenities.ChangeExtraAmenityModifier(3);
+    record.EditResources().ChangeExtraAmenityModifier(3);
     Check(GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities) == 7,
         "four adjacent plots and one local luxury type, excluding the center from the ring");
     owner.unlocked[1] = true;

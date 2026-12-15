@@ -211,8 +211,9 @@ def check():
     verify_host(records, cleanup, abstract)
 
 
-def emitted(headers, names):
+def emitted(headers, names, extra=()):
     source = [f'#include "{h}"' for h in sorted(headers)]
+    source.extend(extra)
     if SIMPLE in names:
         for _, field in STRINGS:
             source.append(f'extern "C" const void* addr_{field}({NS}{SIMPLE}* p) {{ return &p->{field}; }}')
@@ -259,8 +260,12 @@ def check_strings(code):
 def verify_host(records, cleanup, abstract):
     headers = {r["header"] for r in records.values()}
     source = {h: (ROOT / "include" / h).read_text() for h in headers}
+    inherited = set()
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
+        if not cleanup[owner] and re.search(r"struct " + owner + r" : (City|Player)Effect \{",
+                                           source[record["header"]]):
+            inherited.add(owner)
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
                    + (r"    virtual ~" + owner if owner in (BASE, DIPLO, UNIT_PRODUCTION) else r"(?:class|struct) " + owner + r"\b"))
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
@@ -290,6 +295,9 @@ def verify_host(records, cleanup, abstract):
                         RESTORE + ("jmp _ZdlPv", "ret"))
         require(drop == expected and release in (virtual, end), f"{name}: unexpected callers {drop}, {release}")
         require(name not in abstract or release == virtual, name)
+        if name in inherited:
+            require(end == code["end_" + BASE] and release == virtual and not members,
+                    f"{name}: expected inherited BaseEffect cleanup")
         calls = host_cleanup(code, end)
         kinds = [library[k] for k in members]
         if name in ("AddFavor", "AdjustUnitBuildCharges"):

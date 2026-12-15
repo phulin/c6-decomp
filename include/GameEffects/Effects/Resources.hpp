@@ -1,6 +1,7 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 #include "GameCore/Player/Resources.hpp"
 
@@ -28,46 +29,49 @@ struct Arguments {
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2435c30
-struct AdjustCityResourceHarvestBonus {
-    Simulation::ResourceModifiers::Id amount = 0;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2435c30 0x257ddb0
+struct AdjustCityResourceHarvestBonus : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257ddb0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24375b0
-struct AdjustCityExtraAccumulate {
-    Simulation::ResourceModifiers::Id amount = 0;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x24375b0 0x25e94c0
+struct AdjustCityExtraAccumulate : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e94c0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24375d0
-struct AdjustCityExtraAccumulateForStrategicDiversity {
-    Simulation::ResourceModifiers::Id amount = 0;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x24375d0 0x25e9a20
+struct AdjustCityExtraAccumulateForStrategicDiversity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e9a20
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24375f0
@@ -84,18 +88,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2437610
-struct AdjustCityExtraAmenityForLuxuryDiversity {
-    Simulation::ResourceModifiers::Id amount = 0;
-    bool Initialize(const Simulation::ResourceModifiers::Arguments&);
-    bool Apply(GameCore::City::Instance& city) const;
-    bool Remove(GameCore::City::Instance& city) const;
+// Linux XP2 RVA 0x2437610 0x25ea4e0
+struct AdjustCityExtraAmenityForLuxuryDiversity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25ea4e0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24378d0

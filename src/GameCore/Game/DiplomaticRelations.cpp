@@ -1,4 +1,5 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -752,38 +753,40 @@ Simulation::Diplomacy::Int Diplomacy::CalcFavorPerTurnFromAlliances(const GameCo
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x23dd500
-bool PlayerAdjustFavorFromDelegations::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool PlayerAdjustFavorFromDelegations::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23dd580
-bool PlayerAdjustFavorFromDelegations::Apply(GameCore::Player::Diplomacy& owner) const {
-    owner.ChangeFavorPerDelegation(amount);
+bool PlayerAdjustFavorFromDelegations::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeFavorPerDelegation(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23dd5a0
-bool PlayerAdjustFavorFromDelegations::Remove(GameCore::Player::Diplomacy& owner) const {
-    owner.ChangeFavorPerDelegation(Simulation::Diplomacy::negate(amount));
+bool PlayerAdjustFavorFromDelegations::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeFavorPerDelegation(Simulation::Diplomacy::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23dd5e0
-bool PlayerAdjustFavorFromEmbassies::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = amount_q8 >> 8;
+bool PlayerAdjustFavorFromEmbassies::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23dd660
-bool PlayerAdjustFavorFromEmbassies::Apply(GameCore::Player::Diplomacy& owner) const {
-    owner.ChangeFavorPerEmbassy(amount);
+bool PlayerAdjustFavorFromEmbassies::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeFavorPerEmbassy(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23dd680
-bool PlayerAdjustFavorFromEmbassies::Remove(GameCore::Player::Diplomacy& owner) const {
-    owner.ChangeFavorPerEmbassy(Simulation::Diplomacy::negate(amount));
+bool PlayerAdjustFavorFromEmbassies::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeFavorPerEmbassy(Simulation::Diplomacy::negate(m_Amount));
     return true;
 }
 
@@ -1132,74 +1135,78 @@ bool AdjustWarWeariness::Remove(GameCore::Player::Diplomacy& target) const {
 }
 
 // Linux XP2 RVA 0x23a5720
-bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_AlliancePoints = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a57a0
-bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliancePointsForCommonEnemyModifier(amount);
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliancePointsForCommonEnemyModifier(m_AlliancePoints);
     return true;
 }
 
 // Linux XP2 RVA 0x23a57c0
-bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliancePointsForCommonEnemyModifier(Simulation::Diplomacy::negate(amount));
+bool AdjustPlayerAlliancePointsForCommonEnemyModifier::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliancePointsForCommonEnemyModifier(Simulation::Diplomacy::negate(m_AlliancePoints));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5800
-bool AdjustPlayerAlliancePointsForModifier::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustPlayerAlliancePointsForModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_AlliancePoints = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5880
-bool AdjustPlayerAlliancePointsForModifier::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliancePointsModifier(amount);
+bool AdjustPlayerAlliancePointsForModifier::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliancePointsModifier(m_AlliancePoints);
     return true;
 }
 
 // Linux XP2 RVA 0x23a58a0
-bool AdjustPlayerAlliancePointsForModifier::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliancePointsModifier(Simulation::Diplomacy::negate(amount));
+bool AdjustPlayerAlliancePointsForModifier::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliancePointsModifier(Simulation::Diplomacy::negate(m_AlliancePoints));
     return true;
 }
 
 // Linux XP2 RVA 0x23a58e0
-bool AdjustPlayerAlliancePointsForTradeModifier::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustPlayerAlliancePointsForTradeModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_AlliancePoints = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a5960
-bool AdjustPlayerAlliancePointsForTradeModifier::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliancePointsForTradeModifier(amount);
+bool AdjustPlayerAlliancePointsForTradeModifier::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliancePointsForTradeModifier(m_AlliancePoints);
     return true;
 }
 
 // Linux XP2 RVA 0x23a5980
-bool AdjustPlayerAlliancePointsForTradeModifier::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliancePointsForTradeModifier(Simulation::Diplomacy::negate(amount));
+bool AdjustPlayerAlliancePointsForTradeModifier::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliancePointsForTradeModifier(Simulation::Diplomacy::negate(m_AlliancePoints));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1510
-bool AdjustGrievanceDecay::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustGrievanceDecay::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d1590
-bool AdjustGrievanceDecay::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeGrievanceDecayModifier(amount);
+bool AdjustGrievanceDecay::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeGrievanceDecayModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d15b0
-bool AdjustGrievanceDecay::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeGrievanceDecayModifier(Simulation::Diplomacy::negate(amount));
+bool AdjustGrievanceDecay::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeGrievanceDecayModifier(Simulation::Diplomacy::negate(m_Amount));
     return true;
 }
 
@@ -1209,20 +1216,21 @@ bool AdjustGrievanceDecay::SupportsRemove() const {
 }
 
 // Linux XP2 RVA 0x23d1620
-bool AdjustGrievanceGeneration::Initialize(Simulation::Diplomacy::Int amount_q8) {
-    amount = Simulation::PlayerEffects::AsInt(amount_q8);
+bool AdjustGrievanceGeneration::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d16a0
-bool AdjustGrievanceGeneration::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeGrievanceGenerationModifier(amount);
+bool AdjustGrievanceGeneration::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeGrievanceGenerationModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d16c0
-bool AdjustGrievanceGeneration::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeGrievanceGenerationModifier(Simulation::Diplomacy::negate(amount));
+bool AdjustGrievanceGeneration::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeGrievanceGenerationModifier(Simulation::Diplomacy::negate(m_Amount));
     return true;
 }
 
@@ -3417,21 +3425,6 @@ void AdjustGrievanceDecay::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x25f5dd0
-void AdjustGrievanceDecay::Construct() {
-    /* XP2 assembly
-    0x25f5dd0: push   rbx
-    0x25f5dd1: mov    rbx,rdi
-    0x25f5dd4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f5dd9: mov    rax,QWORD PTR [rip+0x1519780]        # 3b0f560 <vtable for GameEffects::Effects::AdjustGrievanceDecay+0xb55b8>
-    0x25f5de0: add    rax,0x10
-    0x25f5de4: mov    QWORD PTR [rbx],rax
-    0x25f5de7: pop    rbx
-    0x25f5de8: ret
-    */
-    ::xp2::unimplemented(0x25f5dd0);
-}
-
 // Linux XP2 RVA 0x23d15e0
 const char* AdjustGrievanceGeneration::GetTypeName() { return "EFFECT_ADJUST_PLAYER_GRIEVANCE_GENERATION"; }
 
@@ -3442,41 +3435,11 @@ void AdjustGrievanceGeneration::GetTypeInfo(GameEffects::TypeInfo& info) {
         .IsRequired();
 }
 
-// XP2 pending 0x25f6330
-void AdjustGrievanceGeneration::Construct() {
-    /* XP2 assembly
-    0x25f6330: push   rbx
-    0x25f6331: mov    rbx,rdi
-    0x25f6334: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f6339: mov    rax,QWORD PTR [rip+0x151cad8]        # 3b12e18 <vtable for GameEffects::Effects::AdjustGrievanceGeneration+0xb8dd0>
-    0x25f6340: add    rax,0x10
-    0x25f6344: mov    QWORD PTR [rbx],rax
-    0x25f6347: pop    rbx
-    0x25f6348: ret
-    */
-    ::xp2::unimplemented(0x25f6330);
-}
-
 // Linux XP2 RVA 0x23a5700
 const char* AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeName() { return "EFFECT_ADJUST_ALLIANCE_POINTS_FOR_COMMON_ENEMY_MODIFIER"; }
 
 // Linux XP2 RVA 0x23a5710
 void AdjustPlayerAlliancePointsForCommonEnemyModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2584a90
-void AdjustPlayerAlliancePointsForCommonEnemyModifier::Construct() {
-    /* XP2 assembly
-    0x2584a90: push   rbx
-    0x2584a91: mov    rbx,rdi
-    0x2584a94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2584a99: mov    rax,QWORD PTR [rip+0x15828f0]        # 3b07390 <vtable for GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier+0xb55f8>
-    0x2584aa0: add    rax,0x10
-    0x2584aa4: mov    QWORD PTR [rbx],rax
-    0x2584aa7: pop    rbx
-    0x2584aa8: ret
-    */
-    ::xp2::unimplemented(0x2584a90);
-}
 
 // Linux XP2 RVA 0x23a57e0
 const char* AdjustPlayerAlliancePointsForModifier::GetTypeName() { return "EFFECT_ADJUST_ALLIANCE_POINTS_FOR_MODIFIER"; }
@@ -3484,41 +3447,11 @@ const char* AdjustPlayerAlliancePointsForModifier::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23a57f0
 void AdjustPlayerAlliancePointsForModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2584ff0
-void AdjustPlayerAlliancePointsForModifier::Construct() {
-    /* XP2 assembly
-    0x2584ff0: push   rbx
-    0x2584ff1: mov    rbx,rdi
-    0x2584ff4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2584ff9: mov    rax,QWORD PTR [rip+0x158bf60]        # 3b10f60 <vtable for GameEffects::Effects::AdjustPlayerAlliancePointsForModifier+0xbf128>
-    0x2585000: add    rax,0x10
-    0x2585004: mov    QWORD PTR [rbx],rax
-    0x2585007: pop    rbx
-    0x2585008: ret
-    */
-    ::xp2::unimplemented(0x2584ff0);
-}
-
 // Linux XP2 RVA 0x23a58c0
 const char* AdjustPlayerAlliancePointsForTradeModifier::GetTypeName() { return "EFFECT_ADJUST_ALLIANCE_POINTS_FOR_TRADE_MODIFIER"; }
 
 // Linux XP2 RVA 0x23a58d0
 void AdjustPlayerAlliancePointsForTradeModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2585550
-void AdjustPlayerAlliancePointsForTradeModifier::Construct() {
-    /* XP2 assembly
-    0x2585550: push   rbx
-    0x2585551: mov    rbx,rdi
-    0x2585554: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2585559: mov    rax,QWORD PTR [rip+0x158a7e0]        # 3b0fd40 <vtable for GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier+0xbde68>
-    0x2585560: add    rax,0x10
-    0x2585564: mov    QWORD PTR [rbx],rax
-    0x2585567: pop    rbx
-    0x2585568: ret
-    */
-    ::xp2::unimplemented(0x2585550);
-}
 
 // Linux XP2 RVA 0x234dfc0
 const char* AdjustPlayerAlliedWarWarmongerDiscount::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ALLIED_WAR_DISCOUNT"; }
@@ -3865,40 +3798,10 @@ const char* PlayerAdjustFavorFromDelegations::GetTypeName() { return "EFFECT_PLA
 // Linux XP2 RVA 0x23dd4f0
 void PlayerAdjustFavorFromDelegations::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x26206c0
-void PlayerAdjustFavorFromDelegations::Construct() {
-    /* XP2 assembly
-    0x26206c0: push   rbx
-    0x26206c1: mov    rbx,rdi
-    0x26206c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x26206c9: mov    rax,QWORD PTR [rip+0x14eee20]        # 3b0f4f0 <vtable for GameEffects::Effects::PlayerAdjustFavorFromDelegations+0xb05a8>
-    0x26206d0: add    rax,0x10
-    0x26206d4: mov    QWORD PTR [rbx],rax
-    0x26206d7: pop    rbx
-    0x26206d8: ret
-    */
-    ::xp2::unimplemented(0x26206c0);
-}
-
 // Linux XP2 RVA 0x23dd5c0
 const char* PlayerAdjustFavorFromEmbassies::GetTypeName() { return "EFFECT_PLAYER_ADJUST_FAVOR_FROM_EMBASSIES"; }
 
 // Linux XP2 RVA 0x23dd5d0
 void PlayerAdjustFavorFromEmbassies::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2620c20
-void PlayerAdjustFavorFromEmbassies::Construct() {
-    /* XP2 assembly
-    0x2620c20: push   rbx
-    0x2620c21: mov    rbx,rdi
-    0x2620c24: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2620c29: mov    rax,QWORD PTR [rip+0x14ecc58]        # 3b0d888 <vtable for GameEffects::Effects::PlayerAdjustFavorFromEmbassies+0xae8a0>
-    0x2620c30: add    rax,0x10
-    0x2620c34: mov    QWORD PTR [rbx],rax
-    0x2620c37: pop    rbx
-    0x2620c38: ret
-    */
-    ::xp2::unimplemented(0x2620c20);
-}
 
 } // namespace GameEffects::Effects

@@ -5,7 +5,7 @@
 #include "GameCore/Unit/Commands/Production.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
-#include "CityProductionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Unit.hpp"
 #include "GameCore/Unit/Promotions.hpp"
@@ -25,7 +25,8 @@ void Check(bool value, const char* reason) {
 }
 
 struct Fixture {
-    GameCore::City::BuildQueue queue{};
+    GameCore::City::BuildQueue standalone{};
+    GameCore::City::BuildQueue& queue;
     GameCore::Map::IInstance map{44, 26, true, false};
     GameCore::AI::ValueManager defs{{0, 1, 2, 3, 4, 5}};
     GameCore::Map::Improvement::Yields world{map, defs};
@@ -49,7 +50,7 @@ struct Fixture {
     UnitTraining training{units, unit_player, &city};
     GameCore::Configuration::Game::Instance config{};
 
-    Fixture() {
+    explicit Fixture(GameCore::City::BuildQueue* live = nullptr) : queue(live ? *live : standalone) {
         config.eras = {{101, 4}, {102, 7}, {103, 5}, {104, 7}};
         config.start_era = 0;
         defs.yields = {{PlotYield::food}, {PlotYield::production}};
@@ -126,7 +127,8 @@ void CheckFactors() {
 }
 
 void CheckCityYields() {
-    Fixture f;
+    Test::CityProductionFixture live;
+    Fixture f{&live.queue};
     auto& y = f.yields;
     auto& q = f.queue;
     y.ChangeBuildingProductionBonus(1);
@@ -144,11 +146,11 @@ void CheckCityYields() {
         y.GetBuildingProductionBonus() == 3 && y.GetDistrictProductionBonus() == 5 &&
         y.GetUnitProductionBonus() == 4, "null city succeeds, fractional flat bonus discarded");
     GameEffects::Effects::AdjustAllBuildingProductionModifier buildings;
-    GameEffects::Effects::AdjustAllUnitProductionModifier units;
-    GameEffects::Effects::AdjustAllDistrictProductionModifier districts;
+    auto units = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllUnitProductionModifier>(live, "25");
+    auto districts = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllDistrictProductionModifier>(live, "-24.00390625");
     Check(buildings.Initialize({.amount_q8 = 50 * 256}) && buildings.is_wonder && buildings.Apply(q) &&
-        units.Initialize({.amount_q8 = 25 * 256}) && units.Apply(q) &&
-        districts.Initialize({.amount_q8 = -24 * 256 - 1}) && districts.Apply(q), "category bonuses");
+        units->Apply(live.subject, 0) &&
+        districts->Apply(live.subject, 0), "category bonuses");
     const auto b = y.CalculateProductionSpecificYield(1, 0xd8a30267u);
     const auto u = y.CalculateProductionSpecificYield(1, 0x15d11e18u);
     const auto d = y.CalculateProductionSpecificYield(1, 0x080d3734u);
@@ -156,7 +158,7 @@ void CheckCityYields() {
         u.base.Value() == 1024 && u.modifier.Value() == 25 * 256 &&
         d.base.Value() == 1280 && d.modifier.Value() == -25 * 256 &&
         y.CalculateProductionSpecificYield(1, 0).Value() == 0, "queue-driven production excludes generic carry");
-    Check(buildings.Remove(q) && units.Remove(q) && districts.Remove(q) && q.building_q8 == 256 &&
+    Check(buildings.Remove(q) && units->Remove(live.subject, 0) && districts->Remove(live.subject, 0) && q.building_q8 == 256 &&
         q.city_unit_q8 == 256 && q.district_q8 == 256, "remove city factors");
     Check(buildings.Initialize({.amount_q8 = 25 * 256, .is_wonder = false}) && buildings.Apply(q) &&
         q.non_wonder_q8 == 320 && q.building_q8 == 256 && buildings.Remove(q) && q.non_wonder_q8 == 256,
@@ -170,22 +172,23 @@ void CheckCityYields() {
 }
 
 void CheckPlotEffects() {
-    Fixture f;
+    Test::CityProductionFixture live;
+    Fixture f{&live.queue};
     auto& q = f.queue;
     GameEffects::Effects::AdjustRiverDistrictProduction river;
-    GameEffects::Effects::AdjustRiverWonderProduction river_wonder;
-    GameEffects::Effects::AdjustWonderProduction wonder;
-    GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction crossing;
-    GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction district_crossing;
-    GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier resources;
+    auto river_wonder = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustRiverWonderProduction>(live, "25.00390625");
+    auto wonder = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustWonderProduction>(live, "25.00390625");
+    auto crossing = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(live, "25.00390625");
+    auto district_crossing = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction>(live, "25.00390625");
+    auto resources = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier>(live, "25.00390625");
     const Arguments quarter{.amount_q8 = 25 * 256 + 1};
     Check(river.Initialize(quarter) && river.Apply(q) && q.river_district_q8 == 320 &&
-        river_wonder.Initialize(quarter) && river_wonder.Apply(q) && q.river_wonder_q8 == 320 &&
-        wonder.Initialize(quarter) && wonder.Apply(q) && q.wonder_q8 == 320 &&
-        resources.Initialize(quarter) && resources.Apply(q) && q.strategic_resource_modifier_q8 == 64,
+        river_wonder->Apply(live.subject, 0) && q.river_wonder_q8 == 320 &&
+        wonder->Apply(live.subject, 0) && q.wonder_q8 == 320 &&
+        resources->Apply(live.subject, 0) && q.strategic_resource_modifier_q8 == 64,
         "river, wonder and resource targets");
-    Check(crossing.Initialize(quarter) && crossing.Apply(q) &&
-        district_crossing.Initialize(quarter) && district_crossing.Apply(q) &&
+    Check(crossing->Apply(live.subject, 0) &&
+        district_crossing->Apply(live.subject, 0) &&
         q.GetAdjacentCityRiverDistrictProductionMultiplier() == 320 &&
         q.GetAdjacentCityRiverBuildingProductionMultiplier() == 320, "two city edge factors");
     int calls = 0;
@@ -213,10 +216,10 @@ void CheckPlotEffects() {
     update.amount_q8 = 256;
     q.UpdateBuildingProgress({item}, {.wonder = true}, update, nullptr);
     Check(update.amount_q8 == 480 && q.buildings_q8[3] == 1080, "wonder skips ordinary edge and non-wonder bonuses");
-    Check(crossing.Remove(q) && district_crossing.Remove(q) &&
+    Check(crossing->Remove(live.subject, 0) && district_crossing->Remove(live.subject, 0) &&
         q.GetAdjacentCityRiverBuildingProductionMultiplierCalculated(3) == 256 && calls == 4 &&
         q.GetAdjacentCityRiverDistrictProductionMultiplier() == 256, "neutral factor bypasses crossing queries");
-    Check(river.Remove(q) && river_wonder.Remove(q) && wonder.Remove(q) && resources.Remove(q) &&
+    Check(river.Remove(q) && river_wonder->Remove(live.subject, 0) && wonder->Remove(live.subject, 0) && resources->Remove(live.subject, 0) &&
         q.river_district_q8 == 256 && q.river_wonder_q8 == 256 && q.wonder_q8 == 256 &&
         q.strategic_resource_modifier_q8 == 0, "remove river, wonder and resource targets");
 }
@@ -1227,19 +1230,11 @@ int main() {
     }
 }
 
-// XP2 test 0x25e2e60 AdjustAdjacentCityRiverBuildingProduction::AdjustAdjacentCityRiverBuildingProduction
-
-// XP2 test 0x25e33c0 AdjustAdjacentCityRiverDistrictProduction::AdjustAdjacentCityRiverDistrictProduction
-
 // XP2 test 0x2573c10 AdjustAllBuildingProductionModifier::AdjustAllBuildingProductionModifier
-
-// XP2 test 0x246cb10 AdjustAllDistrictProductionModifier::AdjustAllDistrictProductionModifier
 
 // XP2 test 0x246d070 AdjustAllDistrictsProduction::AdjustAllDistrictsProduction
 
 // XP2 test 0x246d5d0 AdjustAllProjectsProduction::AdjustAllProjectsProduction
-
-// XP2 test 0x25746d0 AdjustAllUnitProductionModifier::AdjustAllUnitProductionModifier
 
 // XP2 test 0x2470710 AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction
 
@@ -1252,8 +1247,6 @@ int main() {
 // XP2 test 0x2476840 AdjustCityProductionDistrict::AdjustCityProductionDistrict
 
 // XP2 test 0x2476da0 AdjustCityProductionUnit::AdjustCityProductionUnit
-
-// XP2 test 0x25eda60 AdjustCityStrategicResourceRequirementModifier::AdjustCityStrategicResourceRequirementModifier
 
 // XP2 test 0x25f0560 AdjustDistrictAdjacentNaturalWonderProduction::AdjustDistrictAdjacentNaturalWonderProduction
 
@@ -1281,8 +1274,6 @@ int main() {
 
 // XP2 test 0x24aaf20 AdjustRiverDistrictProduction::AdjustRiverDistrictProduction
 
-// XP2 test 0x24ab480 AdjustRiverWonderProduction::AdjustRiverWonderProduction
-
 // XP2 test 0x24ab9e0 AdjustSpaceRaceProjectsProduction::AdjustSpaceRaceProjectsProduction
 
 // XP2 test 0x24b51f0 AdjustUnitDomainProduction::AdjustUnitDomainProduction
@@ -1295,8 +1286,6 @@ int main() {
 // XP2 test 0x2615e60 AdjustWonderAdjacentNaturalWonderProduction::AdjustWonderAdjacentNaturalWonderProduction
 
 // XP2 test 0x24cd660 AdjustWonderEraProduction::AdjustWonderEraProduction
-
-// XP2 test 0x24cdbc0 AdjustWonderProduction::AdjustWonderProduction
 
 // XP2 test 0x24e39a0 GrantCityYieldBuildingCreated::GrantCityYieldBuildingCreated
 

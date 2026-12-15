@@ -1,0 +1,199 @@
+"""Check XP2 scalar Amount effects and their default- and value-initializing callers."""
+import argparse
+import json
+import re
+import struct
+
+from class_assembly import read_tsv
+from effect_lifetimes import NS, SAVE, emitted
+from handler_assembly import check_plt, symbol
+from inventory import ROOT, digest, require
+from row_lifetimes import TYPES
+from special_members import Native, objdump
+
+
+def normalized(native, address):
+    # Retain the resolved literal and the exact relative unwind destination.
+    return tuple(re.sub(r"\[rip\+0x[0-9a-f]+\]", "[rip]", op)
+                 if not re.fullmatch(r"jmp [0-9a-f]+", op)
+                 else f"jmp +{int(op[4:], 16) - int(address, 16):#x}"
+                 for op in native.body(address))
+
+
+def verify_amounts(native, layouts, headers):
+    layouts = list(layouts)
+    factories = {}
+    for address, labels in native.symbols.items():
+        for label in labels:
+            match = re.match(r"std::__1::shared_ptr<GameEffects::Effects::(\w+)> .*::allocate_shared<", label)
+            if match:
+                factories[match[1]] = address
+    got = {int(addr, 16): name for addr, name in re.findall(
+        r"^(\w+)\s+R_X86_64_GLOB_DAT\s+(\S+)$", objdump(native.image, "-R"), re.M)}
+    source = []
+    imports = {}
+    expected = {}
+    template = normalized(native, "0x2344ec0")
+    tail = ("add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret")
+    for layout in layouts:
+        name = layout["short_name"]
+        owner = NS + name
+        base, = layout["bases"]
+        parent = base["name"]
+        require(layout["name"] == owner and parent in (NS + "CityEffect", NS + "PlayerEffect") and
+                base["offset"] == 0 and base["access"] == "public" and layout["size"] == 16 and
+                [(m["type"], m["offset"]) for m in layout["members"] if "offset" in m] == [("int", 8)], owner)
+        methods = {m["name"]: m for m in layout["members"] if "rva" in m}
+        ctor = methods[name]
+        init = methods["Initialize"]
+        require(ctor["artificial"] and ctor["decl"] == name + "();" and init["virtual"] and
+                normalized(native, hex(init["rva"])) == template, owner)
+        body = native.body(hex(ctor["rva"]))
+        callee = parent.split("::")[-1]
+        call = re.fullmatch(r"call (\w+) <" + parent + "::" + callee + r"\(\)@plt>", body[2])
+        load = re.fullmatch(r"mov rax,QWORD PTR \[rip\+0x\w+\] # (\w+) <vtable for " + owner + r"\+0x\w+>", body[3])
+        entry = symbol(owner, "C2")
+        table = "_ZTV" + entry[2:-4] + "E"
+        require(call and load and got[int(load[1], 16)] == table and body == SAVE + body[2:4] + tail and
+                ctor["linkage"] == entry, owner)
+        imports[int(call[1], 16)] = symbol(parent, "C2")
+        # libc++ places the product immediately after its 24-byte control block.
+        factory = native.body(factories[name])
+        index, = [i for i, op in enumerate(factory) if f"<{owner}::{name}()@plt>" in op]
+        require(factory[index - 3:index] == ("xorps xmm0,xmm0", "movups XMMWORD PTR [r13+0x18],xmm0",
+                                            "mov rdi,rbx") and factory[25:27] == ("mov rbx,r13", "add rbx,0x18"),
+                f"{owner}: expected zeroed factory product")
+        imports[int(factory[index].split()[1], 16)] = entry
+        source.append(f"""static_assert(sizeof({owner}) == 16 && std::is_convertible_v<{owner}*, {parent}*>);
+extern "C" void construct_{name}(void* p) {{ new (p) {owner}; }}
+extern "C" void value_{name}(void* p) {{ new (p) {owner}(); }}""")
+        expected[entry] = SAVE + ("call " + symbol(parent, "C2"), "mov " + table) + tail
+        expected["construct_" + name] = ("jmp " + entry,)
+        expected["value_" + name] = ("xorps xmm0,xmm0", "movups XMMWORD PTR [rdi],xmm0", "jmp " + entry)
+    with native.image.open("rb") as image:
+        image.seek(0x2e98bb6)
+        require(image.read(7) == b"Amount\0", "wrong argument key")
+        check_plt(native, image, imports)
+    code = emitted(headers, [], source)
+    for name, body in expected.items():
+        require(code[name] == body, f"{name}: unexpected emitted body {code[name]}")
+    print(f"Verified {len(layouts)} Amount initializers, constructors, factory sites and Clang caller pairs")
+
+
+def edit_change(native, methods):
+    """Return the exact editor and counter names only for the standard XP2 pair."""
+    pair = None
+    for method, template in (("Apply", "0x2344f40"), ("Remove", "0x2344f60")):
+        body = native.body(methods[method])
+        if len(body) != len(native.body(template)):
+            return None
+        expected = list(native.body(template))
+        editor = re.fullmatch(r"call \w+ <GameCore::(City|Player)::Instance::(Edit\w+)\(\)@plt>", body[3])
+        change = re.fullmatch(r"call \w+ <GameCore::(City|Player)::(\w+)::(Change\w+)\(int\)@plt>", body[-4])
+        if not editor or not change or editor[1] != change[1]:
+            return None
+        expected[3], expected[-4] = body[3], body[-4]
+        calls = body[3], body[-4]
+        if body != tuple(expected) or (pair and pair != calls):
+            return None
+        pair = calls
+    return editor[2], change[3]
+
+
+def candidates(native):
+    types = native.folder / "types.jsonl"
+    require(digest(types) == TYPES, "wrong DWARF types")
+    template = normalized(native, "0x2344ec0")
+    with types.open() as stream:
+        for line in stream:
+            if NS not in line:
+                continue
+            t = json.loads(line)
+            if (t["name"] != NS + t["short_name"] or len(t["bases"]) != 1 or
+                    t["bases"][0]["name"] not in (NS + "CityEffect", NS + "PlayerEffect") or
+                    [(m["offset"], m["type"]) for m in t["members"] if "offset" in m] != [(8, "int")]):
+                continue
+            methods = {m["name"]: hex(m["rva"]) for m in t["members"] if m.get("rva")}
+            if ({"Initialize", "Apply", "Remove", t["short_name"]} <= methods.keys() and
+                    normalized(native, methods["Initialize"]) == template):
+                yield t, methods
+
+
+def special_pair(native, name, methods):
+    for remove, method in enumerate(("Apply", "Remove")):
+        body = native.body(methods[method])
+        if name == "AdjustCityEntertainment":
+            expected = list(native.body(("0x2344f40", "0x2344f60")[remove]))
+            expected[-4:-2] = ["call 1e46060 <GameCore::City::Growth::ChangeAmenitiesFromEntertainmentModified(int)@plt>",
+                               "xor eax,eax"]
+            require(body == tuple(expected), name)
+        elif name == "AdjustCityHousingPerDistrict":
+            neg = ("neg eax",) if remove else ()
+            require(body == ("push rax", "mov eax,DWORD PTR [rdi+0x8]", *neg, "mov rdi,rsi", "mov esi,eax",
+                             "call 1f385b0 <GameCore::City::Instance::ChangeHousingPerDistrict(int)@plt>",
+                             "mov al,0x1", "pop rcx", "ret"), name)
+        elif name == "AdjustCityGrowth":
+            address = (0x2dfdb84, 0x2e0addc)[remove]
+            with native.image.open("rb") as image:
+                image.seek(address)
+                require(image.read(4) == struct.pack("<f", -0.01 if remove else 0.01), name)
+            require(body[8].startswith("mulss xmm0,DWORD PTR [rip+") and f"# {address:x} " in body[8] and
+                    body == ("push r14", "push rbx", "push rax", "mov rbx,rdi", "mov rdi,rsi",
+                             "call 1faab00 <GameCore::City::Instance::EditGrowth()@plt>",
+                             "cvtsi2ss xmm0,DWORD PTR [rbx+0x8]", "mov rbx,rax", body[8], "mov r14,rsp",
+                             "mov rdi,r14", "call 1f2cc60 <FixedPointT<8u>::FixedPointT(float)@plt>",
+                             "mov rdi,rbx", "mov rsi,r14",
+                             "call 1e53a30 <GameCore::City::Growth::ChangeOtherGrowthModifier(FixedPointT<8u>)@plt>",
+                             "mov al,0x1", "add rsp,0x8", "pop rbx", "pop r14", "ret"), name)
+        else:
+            raise ValueError(f"{name}: unexpected mutation pair")
+
+
+def check(discover):
+    native = Native()
+    docs = ROOT / "docs/functions"
+    if discover:
+        headers = {r["implementation"].split("::")[-2]: r["header"]
+                   for r in read_tsv(docs / "effect_lifetimes.tsv")}
+        for layout, methods in candidates(native):
+            name = layout["short_name"]
+            header = headers.get(name)
+            pair = edit_change(native, methods)
+            if header and pair and "// XP2 declaration " + methods[name] in (ROOT / "include" / header).read_text():
+                print(header, name, methods[name], *pair)
+        return
+
+    records = {r["rva"]: r for r in read_tsv(docs / "amount_effects.tsv")}
+    layouts = []
+    standard = 0
+    for layout, methods in candidates(native):
+        name = layout["short_name"]
+        address = methods[name]
+        if address not in records:
+            continue
+        row = records[address]
+        require(row["implementation"] == NS + name + "::" + name, name)
+        header = (ROOT / "include" / row["header"]).read_text()
+        require(re.search(r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\nstruct " + name + r" :", header), name)
+        pair = edit_change(native, methods)
+        if pair:
+            standard += 1
+            editor, change = pair
+            # XP2 spells three Housing Modifier symbols as Modifer.
+            change = change.replace("Modifer", "Modifier")
+            source = (ROOT / "src" / row["header"]).with_suffix(".cpp").read_text()
+            for method in ("Apply", "Remove"):
+                match = re.search(r"bool " + name + "::" + method + r"\(.*?\{([^}]+)\}", source, re.S)
+                require(match and editor + "()" in match[1] and change + "(" in match[1], name)
+        else:
+            special_pair(native, name, methods)
+        layouts.append(layout)
+    require(len(layouts) == len(records) and standard == len(layouts) - 3, "Amount effect coverage")
+    verify_amounts(native, layouts, {row["header"] for row in records.values()})
+    print(f"Verified {standard} editor/counter pairs plus entertainment, growth and housing per district")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--discover", action="store_true", help="list pending constructors with matching XP2 methods")
+    check(parser.parse_args().discover)

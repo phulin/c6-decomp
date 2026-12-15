@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
 #include "GameCore/Diplomacy/Manager.hpp"
 #include "GameCore/Game/Eras.hpp"
@@ -143,32 +144,34 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-// Linux XP2 RVA 0x2438c00
-struct PlayerAdjustFavorFromDelegations {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2438c00 0x26206c0
+struct PlayerAdjustFavorFromDelegations : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26206c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2438c20
-struct PlayerAdjustFavorFromEmbassies {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2438c20 0x2620c20
+struct PlayerAdjustFavorFromEmbassies : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2620c20
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431f80
@@ -242,76 +245,81 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2435f10
-struct AdjustPlayerAlliancePointsForCommonEnemyModifier {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2435f10 0x2584a90
+struct AdjustPlayerAlliancePointsForCommonEnemyModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2584a90
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_AlliancePoints;
 };
 
-// Linux XP2 RVA 0x2435f30
-struct AdjustPlayerAlliancePointsForModifier {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2435f30 0x2584ff0
+struct AdjustPlayerAlliancePointsForModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2584ff0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_AlliancePoints;
 };
 
-// Linux XP2 RVA 0x2435f50
-struct AdjustPlayerAlliancePointsForTradeModifier {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2435f50 0x2585550
+struct AdjustPlayerAlliancePointsForTradeModifier : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2585550
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_AlliancePoints;
 };
 
-// Linux XP2 RVA 0x2437a80
-struct AdjustGrievanceDecay {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437a80 0x25f5dd0
+struct AdjustGrievanceDecay : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f5dd0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437aa0
-struct AdjustGrievanceGeneration {
-    Simulation::Diplomacy::Int amount = 0;
-    bool Initialize(Simulation::Diplomacy::Int amount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437aa0 0x25f6330
+struct AdjustGrievanceGeneration : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f6330
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2438ae0

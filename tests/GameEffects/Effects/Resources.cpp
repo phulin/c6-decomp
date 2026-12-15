@@ -1,5 +1,5 @@
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "ConstructionFixture.hpp"
+#include "AmountEffectFixture.hpp"
 #include "GameCore/Diplomacy/Deal/Instance.hpp"
 #include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameEffects/Effects/Resources.hpp"
@@ -21,7 +21,7 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
-struct Fixture : Test::ConstructionFixture {
+struct Fixture : Test::CityProductionFixture {
     Fixture() {
         defs.resources = {{400, bonus, "bonus"}, {401, strategic, "strategic"}, {402, luxury, "luxury"},
                           {403, py::artifact_class, "artifact"}, {404, 99, "other"}};
@@ -64,7 +64,7 @@ void city_state() {
     r.ChangeExtraAccumulationSpecificResourceModifier(1, 4);
     r.ChangeExtraAccumulationSpecificResourceModifier(1, -9);
     r.ChangeExtraAccumulationTerrainModifier(2, 75);
-    c.growth.amenities.ChangeExtraAmenityModifier(3);
+    r.ChangeExtraAmenityModifier(3);
     check(r.GetHarvestBonusModifier() == INT32_MIN && r.extra == -2 && r.diversity_bonus == 6 &&
           r.specific_modifiers == std::vector{0, -5, 0, 0, 0} && r.terrain_modifiers == std::vector{0, 0, 75},
           "signed counters and independent modifier slots");
@@ -112,15 +112,18 @@ void local_counts() {
     r.by_type[0] = 3;
     check(y.GetCalculatedResourceYieldByCount(0) == 10 && y.GetCalculatedYieldByNumberOfResources(0) == 6,
           "two improved bonus deposits and one luxury contribute squared and distinct counts");
-    GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity extra;
+    auto extra = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity>(f, "2.99609375");
     auto& amenities = f.city.growth.amenities;
-    check(extra.Initialize({.amount_q8 = 767}) && extra.Apply(f.city) &&
+    auto& dirty = Test::ComponentDirty(f, "m_kResources");
+    dirty = false;
+    check(extra->Apply(f.subject, 0) && dirty &&
           GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities) == 2, "one improved local luxury");
     lux.pillaged = true;
     check(y.GetCalculatedResourceYieldByCount(0) == 8 && y.GetCalculatedYieldByNumberOfResources(0) == 3 &&
           counts.DestinationLuxury() == 2 && !GameCore::City::Growth::GetAmenitiesFromLuxuries(amenities),
           "pillage changes improvement queries while trade retains the visible class");
-    check(extra.Remove(f.city) && !amenities.GetExtraAmenityModifier(), "remove luxury modifier");
+    dirty = false;
+    check(extra->Remove(f.subject, 0) && dirty && !amenities.GetExtraAmenityModifier(), "remove luxury modifier");
     f.city.identity.location = {0, 0};
     check(!r.CountLocalResources(luxury), "missing clipped plots are skipped");
 }
@@ -146,12 +149,13 @@ void harvest_effects() {
     check(allow.Apply(player) && harvest.CanPlayerHarvestResource(f.p, 0, true, true) &&
           allow.Remove(player) && player.IsPreventHarvestResource() && block.Remove(player) &&
           !player.IsPreventHarvestResource(), "false Enable subtracts a count and removal restores it");
-    GameEffects::Effects::AdjustCityResourceHarvestBonus effect;
-    check(effect.Initialize({.amount_q8 = 25 * 256 + 1}) && effect.Apply(f.city) &&
-          harvest.CalculateHarvestYield(20, 0, *f.p) == 25 && effect.Remove(f.city) &&
+    auto effect = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityResourceHarvestBonus>(f, "25.00390625");
+    check(effect->Apply(f.subject, 0) &&
+          harvest.CalculateHarvestYield(20, 0, *f.p) == 25 && effect->Remove(f.subject, 0) &&
           harvest.CalculateHarvestYield(20, 0, *f.p) == 20, "harvest scales from live city amount");
-    check(effect.Initialize({.amount_q8 = -1}) && effect.Apply(f.city) &&
-          harvest.CalculateHarvestYield(20, 0, *f.p) == 19 && effect.Remove(f.city),
+    f.definition->arguments = {{"Amount", "-0.00390625"}};
+    check(effect->Initialize(f.params) && effect->Apply(f.subject, 0) &&
+          harvest.CalculateHarvestYield(20, 0, *f.p) == 19 && effect->Remove(f.subject, 0),
           "negative Q8 fraction rounds down before applying the percentage");
     check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "no preview draw");
 }
@@ -160,12 +164,12 @@ void extraction() {
     Fixture f;
     auto& c = f.city;
     auto& tile = f.place(1, 1, 2);
-    GameEffects::Effects::AdjustCityExtraAccumulate common;
-    GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity diversity;
+    auto common = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityExtraAccumulate>(f, "1");
+    auto diversity = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity>(f, "2");
     GameEffects::Effects::AdjustCityExtraAccumulateSpecificResource specific;
     GameEffects::Effects::AdjustExtraAccumaltionTerrainModifier terrain;
-    check(common.Initialize({.amount_q8 = 256}) && common.Apply(c) &&
-          diversity.Initialize({.amount_q8 = 512}) && diversity.Apply(c) &&
+    check(common->Apply(f.subject, 0) &&
+          diversity->Apply(f.subject, 0) &&
           specific.Initialize({.amount_q8 = 768, .resource_type = 1}) && specific.Apply(c) &&
           terrain.Initialize({.amount_q8 = 50 * 256, .terrain_type = 2}) && terrain.Apply(c),
           "install general, diversity, specific and terrain amounts");
@@ -187,8 +191,8 @@ void extraction() {
     tile.pillaged = true;
     player.DoTurnActivate({&view, 1});
     check(player.GetResourceAccumulationPerTurn(1) == 11 * 256, "second activation uses updated diversity");
-    check(all.Remove(player) && common.Remove(c) && specific.Remove(c) && terrain.Remove(c) &&
-          diversity.Remove(c) && !view.GetExtraAccumulationForStrategicDiversityModifier() &&
+    check(all.Remove(player) && common->Remove(f.subject, 0) && specific.Remove(c) && terrain.Remove(c) &&
+          diversity->Remove(f.subject, 0) && !view.GetExtraAccumulationForStrategicDiversityModifier() &&
           !player.GetExtraAccumulationModifier(4), "undo all modifiers");
     player.DoTurnActivate({&view, 1});
     check(player.GetResourceAccumulationPerTurn(1) == 512 && player.GetAvailableResourceAmount(1) == 27,
@@ -367,15 +371,7 @@ int main() {
     }
 }
 
-// XP2 test 0x25e94c0 AdjustCityExtraAccumulate::AdjustCityExtraAccumulate
-
-// XP2 test 0x25e9a20 AdjustCityExtraAccumulateForStrategicDiversity::AdjustCityExtraAccumulateForStrategicDiversity
-
 // XP2 test 0x25e9f80 AdjustCityExtraAccumulateSpecificResource::AdjustCityExtraAccumulateSpecificResource
-
-// XP2 test 0x25ea4e0 AdjustCityExtraAmenityForLuxuryDiversity::AdjustCityExtraAmenityForLuxuryDiversity
-
-// XP2 test 0x257ddb0 AdjustCityResourceHarvestBonus::AdjustCityResourceHarvestBonus
 
 // XP2 test 0x25f1ae0 AdjustExtraAccumaltionTerrainModifier::AdjustExtraAccumaltionTerrainModifier
 

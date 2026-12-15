@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Resources.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
 #include "GameCore/Map/Improvement/Builder.hpp"
@@ -114,6 +115,13 @@ Simulation::FoundCity::Id Resources::GetHarvestBonusModifier() const { return ha
 // Linux XP2 RVA 0x24286c0
 void Resources::ChangeHarvestBonusModifier(Simulation::FoundCity::Id delta) {
     harvest_bonus = Simulation::FoundCity::add(harvest_bonus, delta);
+}
+
+// Linux XP2 RVA 0x242b2f0
+void Resources::ChangeExtraAmenityModifier(int delta) {
+    // The simulator stores this resource contribution with the growth inputs.
+    auto& bonus = parent->growth.amenities.extra_per_local_luxury;
+    bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x242b280
@@ -246,56 +254,59 @@ bool GrantFreeResourceVisibility::Remove() const { return false; }
 bool GrantFreeResourceVisibility::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x23a39c0
-bool AdjustCityResourceHarvestBonus::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustCityResourceHarvestBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a3a40
-bool AdjustCityResourceHarvestBonus::Apply(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeHarvestBonusModifier(amount);
+bool AdjustCityResourceHarvestBonus::Apply(CityReference city) {
+    city->EditResources().ChangeHarvestBonusModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a3a60
-bool AdjustCityResourceHarvestBonus::Remove(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeHarvestBonusModifier(Simulation::ResourceModifiers::negate(amount));
+bool AdjustCityResourceHarvestBonus::Remove(CityReference city) {
+    city->EditResources().ChangeHarvestBonusModifier(Simulation::ResourceModifiers::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce710
-bool AdjustCityExtraAccumulate::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustCityExtraAccumulate::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce790
-bool AdjustCityExtraAccumulate::Apply(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeExtraAccumulationModifier(amount);
+bool AdjustCityExtraAccumulate::Apply(CityReference city) {
+    city->EditResources().ChangeExtraAccumulationModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce7b0
-bool AdjustCityExtraAccumulate::Remove(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeExtraAccumulationModifier(Simulation::ResourceModifiers::negate(amount));
+bool AdjustCityExtraAccumulate::Remove(CityReference city) {
+    city->EditResources().ChangeExtraAccumulationModifier(Simulation::ResourceModifiers::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce7f0
-bool AdjustCityExtraAccumulateForStrategicDiversity::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustCityExtraAccumulateForStrategicDiversity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce870
-bool AdjustCityExtraAccumulateForStrategicDiversity::Apply(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(amount);
+bool AdjustCityExtraAccumulateForStrategicDiversity::Apply(CityReference city) {
+    city->EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce890
-bool AdjustCityExtraAccumulateForStrategicDiversity::Remove(GameCore::City::Instance& city) const {
-    city.EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(Simulation::ResourceModifiers::negate(amount));
+bool AdjustCityExtraAccumulateForStrategicDiversity::Remove(CityReference city) {
+    city->EditResources().ChangeExtraAccumulationForStrategicDiversityModifier(Simulation::ResourceModifiers::negate(m_Amount));
     return true;
 }
 
@@ -319,20 +330,21 @@ bool AdjustCityExtraAccumulateSpecificResource::Remove(GameCore::City::Instance&
 }
 
 // Linux XP2 RVA 0x23ce9f0
-bool AdjustCityExtraAmenityForLuxuryDiversity::Initialize(const Simulation::ResourceModifiers::Arguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
+bool AdjustCityExtraAmenityForLuxuryDiversity::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cea70
-bool AdjustCityExtraAmenityForLuxuryDiversity::Apply(GameCore::City::Instance& city) const {
-    city.growth.amenities.ChangeExtraAmenityModifier(amount);
+bool AdjustCityExtraAmenityForLuxuryDiversity::Apply(CityReference city) {
+    city->EditResources().ChangeExtraAmenityModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cea90
-bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(GameCore::City::Instance& city) const {
-    city.growth.amenities.ChangeExtraAmenityModifier(Simulation::ResourceModifiers::negate(amount));
+bool AdjustCityExtraAmenityForLuxuryDiversity::Remove(CityReference city) {
+    city->EditResources().ChangeExtraAmenityModifier(Simulation::ResourceModifiers::negate(m_Amount));
     return true;
 }
 
@@ -603,41 +615,11 @@ const char* AdjustCityExtraAccumulate::GetTypeName() { return "EFFECT_ADJUST_CIT
 // Linux XP2 RVA 0x23ce700
 void AdjustCityExtraAccumulate::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e94c0
-void AdjustCityExtraAccumulate::Construct() {
-    /* XP2 assembly
-    0x25e94c0: push   rbx
-    0x25e94c1: mov    rbx,rdi
-    0x25e94c4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25e94c9: mov    rax,QWORD PTR [rip+0x15271b8]        # 3b10688 <vtable for GameEffects::Effects::AdjustCityExtraAccumulate+0xb7de0>
-    0x25e94d0: add    rax,0x10
-    0x25e94d4: mov    QWORD PTR [rbx],rax
-    0x25e94d7: pop    rbx
-    0x25e94d8: ret
-    */
-    ::xp2::unimplemented(0x25e94c0);
-}
-
 // Linux XP2 RVA 0x23ce7d0
 const char* AdjustCityExtraAccumulateForStrategicDiversity::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION_FOR_STRATEGIC_DIVERSITY"; }
 
 // Linux XP2 RVA 0x23ce7e0
 void AdjustCityExtraAccumulateForStrategicDiversity::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e9a20
-void AdjustCityExtraAccumulateForStrategicDiversity::Construct() {
-    /* XP2 assembly
-    0x25e9a20: push   rbx
-    0x25e9a21: mov    rbx,rdi
-    0x25e9a24: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25e9a29: mov    rax,QWORD PTR [rip+0x1537030]        # 3b20a60 <vtable for GameEffects::Effects::AdjustCityExtraAccumulateForStrategicDiversity+0xc8118>
-    0x25e9a30: add    rax,0x10
-    0x25e9a34: mov    QWORD PTR [rbx],rax
-    0x25e9a37: pop    rbx
-    0x25e9a38: ret
-    */
-    ::xp2::unimplemented(0x25e9a20);
-}
 
 // Linux XP2 RVA 0x23ce8b0
 const char* AdjustCityExtraAccumulateSpecificResource::GetTypeName() { return "EFFECT_ADJUST_CITY_EXTRA_ACCUMULATION_SPECIFIC_RESOURCE"; }
@@ -666,41 +648,11 @@ const char* AdjustCityExtraAmenityForLuxuryDiversity::GetTypeName() { return "EF
 // Linux XP2 RVA 0x23ce9e0
 void AdjustCityExtraAmenityForLuxuryDiversity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25ea4e0
-void AdjustCityExtraAmenityForLuxuryDiversity::Construct() {
-    /* XP2 assembly
-    0x25ea4e0: push   rbx
-    0x25ea4e1: mov    rbx,rdi
-    0x25ea4e4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25ea4e9: mov    rax,QWORD PTR [rip+0x151d8c8]        # 3b07db8 <vtable for GameEffects::Effects::AdjustCityExtraAmenityForLuxuryDiversity+0xaf330>
-    0x25ea4f0: add    rax,0x10
-    0x25ea4f4: mov    QWORD PTR [rbx],rax
-    0x25ea4f7: pop    rbx
-    0x25ea4f8: ret
-    */
-    ::xp2::unimplemented(0x25ea4e0);
-}
-
 // Linux XP2 RVA 0x23a39a0
 const char* AdjustCityResourceHarvestBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_RESOURCE_HARVEST_BONUS"; }
 
 // Linux XP2 RVA 0x23a39b0
 void AdjustCityResourceHarvestBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x257ddb0
-void AdjustCityResourceHarvestBonus::Construct() {
-    /* XP2 assembly
-    0x257ddb0: push   rbx
-    0x257ddb1: mov    rbx,rdi
-    0x257ddb4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x257ddb9: mov    rax,QWORD PTR [rip+0x159ff28]        # 3b1dce8 <vtable for GameEffects::Effects::AdjustCityResourceHarvestBonus+0xccbd0>
-    0x257ddc0: add    rax,0x10
-    0x257ddc4: mov    QWORD PTR [rbx],rax
-    0x257ddc7: pop    rbx
-    0x257ddc8: ret
-    */
-    ::xp2::unimplemented(0x257ddb0);
-}
 
 // Linux XP2 RVA 0x23d01c0
 const char* AdjustExtraAccumaltionTerrainModifier::GetTypeName() { return "EFFECT_ADJUST_EXTRA_ACCUMALATION_TERRAIN"; }

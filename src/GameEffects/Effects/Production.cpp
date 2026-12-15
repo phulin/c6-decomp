@@ -23,6 +23,8 @@
 namespace Simulation::ProductionModifiers {
 namespace {
 
+int negate(int value) { return static_cast<int>(0u - static_cast<unsigned>(value)); }
+
 template<class T>
 T& Bound(T* value) {
     if (!value) throw std::invalid_argument("missing production effect binding");
@@ -177,20 +179,21 @@ Index GetEra(const TrainingDefinition* unit, const GameCore::Configuration::Game
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2344930
-bool AdjustAllDistrictProductionModifier::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustAllDistrictProductionModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23449b0
-bool AdjustAllDistrictProductionModifier::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeDistrictProductionModifier(amount);
+bool AdjustAllDistrictProductionModifier::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeDistrictProductionModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23449d0
-bool AdjustAllDistrictProductionModifier::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeDistrictProductionModifier(-amount);
+bool AdjustAllDistrictProductionModifier::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeDistrictProductionModifier(Simulation::ProductionModifiers::negate(m_Amount));
     return true;
 }
 
@@ -213,110 +216,116 @@ bool AdjustRiverDistrictProduction::Remove(GameCore::City::BuildQueue& queue) co
 }
 
 // Linux XP2 RVA 0x2353fc0
-bool AdjustRiverWonderProduction::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustRiverWonderProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2354040
-bool AdjustRiverWonderProduction::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeRiverWonderProductionModifier(amount);
+bool AdjustRiverWonderProduction::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeRiverWonderProductionModifier(m_amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354060
-bool AdjustRiverWonderProduction::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeRiverWonderProductionModifier(-amount);
+bool AdjustRiverWonderProduction::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeRiverWonderProductionModifier(Simulation::ProductionModifiers::negate(m_amount));
     return true;
 }
 
 // Linux XP2 RVA 0x235cbd0
-bool AdjustWonderProduction::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustWonderProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x235cc50
-bool AdjustWonderProduction::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeWonderProductionModifier(amount);
+bool AdjustWonderProduction::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeWonderProductionModifier(m_amount);
     return true;
 }
 
 // Linux XP2 RVA 0x235cc70
-bool AdjustWonderProduction::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeWonderProductionModifier(-amount);
+bool AdjustWonderProduction::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeWonderProductionModifier(Simulation::ProductionModifiers::negate(m_amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23a1980
-bool AdjustAllUnitProductionModifier::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustAllUnitProductionModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a1a00
-bool AdjustAllUnitProductionModifier::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeCityUnitProductionModifier(amount);
+bool AdjustAllUnitProductionModifier::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeCityUnitProductionModifier(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23a1a20
-bool AdjustAllUnitProductionModifier::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeCityUnitProductionModifier(-amount);
+bool AdjustAllUnitProductionModifier::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeCityUnitProductionModifier(Simulation::ProductionModifiers::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23cceb0
-bool AdjustAdjacentCityRiverBuildingProduction::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustAdjacentCityRiverBuildingProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23ccf30
-bool AdjustAdjacentCityRiverBuildingProduction::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeAdjacentCityRiverBuildingProductionModifier(amount);
+bool AdjustAdjacentCityRiverBuildingProduction::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeAdjacentCityRiverBuildingProductionModifier(m_ProductionModifier);
     return true;
 }
 
 // Linux XP2 RVA 0x23ccf50
-bool AdjustAdjacentCityRiverBuildingProduction::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeAdjacentCityRiverBuildingProductionModifier(-amount);
+bool AdjustAdjacentCityRiverBuildingProduction::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeAdjacentCityRiverBuildingProductionModifier(Simulation::ProductionModifiers::negate(m_ProductionModifier));
     return true;
 }
 
 // Linux XP2 RVA 0x23ccf90
-bool AdjustAdjacentCityRiverDistrictProduction::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustAdjacentCityRiverDistrictProduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_ProductionModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cd010
-bool AdjustAdjacentCityRiverDistrictProduction::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeAdjacentCityRiverDistrictProductionModifier(amount);
+bool AdjustAdjacentCityRiverDistrictProduction::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeAdjacentCityRiverDistrictProductionModifier(m_ProductionModifier);
     return true;
 }
 
 // Linux XP2 RVA 0x23cd030
-bool AdjustAdjacentCityRiverDistrictProduction::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeAdjacentCityRiverDistrictProductionModifier(-amount);
+bool AdjustAdjacentCityRiverDistrictProduction::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeAdjacentCityRiverDistrictProductionModifier(Simulation::ProductionModifiers::negate(m_ProductionModifier));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf430
-bool AdjustCityStrategicResourceRequirementModifier::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityStrategicResourceRequirementModifier::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iDelta = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23cf4b0
-bool AdjustCityStrategicResourceRequirementModifier::Apply(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeStrategicResourceRequirementModifier(amount);
+bool AdjustCityStrategicResourceRequirementModifier::Apply(CityReference city) {
+    city->EditBuildQueue().ChangeStrategicResourceRequirementModifier(m_iDelta);
     return true;
 }
 
 // Linux XP2 RVA 0x23cf4d0
-bool AdjustCityStrategicResourceRequirementModifier::Remove(GameCore::City::BuildQueue& queue) const {
-    queue.ChangeStrategicResourceRequirementModifier(-amount);
+bool AdjustCityStrategicResourceRequirementModifier::Remove(CityReference city) {
+    city->EditBuildQueue().ChangeStrategicResourceRequirementModifier(Simulation::ProductionModifiers::negate(m_iDelta));
     return true;
 }
 
@@ -1435,41 +1444,11 @@ const char* AdjustAdjacentCityRiverBuildingProduction::GetTypeName() { return "E
 // Linux XP2 RVA 0x23ccea0
 void AdjustAdjacentCityRiverBuildingProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e2e60
-void AdjustAdjacentCityRiverBuildingProduction::Construct() {
-    /* XP2 assembly
-    0x25e2e60: push   rbx
-    0x25e2e61: mov    rbx,rdi
-    0x25e2e64: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25e2e69: mov    rax,QWORD PTR [rip+0x1531830]        # 3b146a0 <vtable for GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction+0xbc9c8>
-    0x25e2e70: add    rax,0x10
-    0x25e2e74: mov    QWORD PTR [rbx],rax
-    0x25e2e77: pop    rbx
-    0x25e2e78: ret
-    */
-    ::xp2::unimplemented(0x25e2e60);
-}
-
 // Linux XP2 RVA 0x23ccf70
 const char* AdjustAdjacentCityRiverDistrictProduction::GetTypeName() { return "EFFECT_ADJUST_ADJACENT_CITY_RIVER_DISTRICT_PRODUCTION"; }
 
 // Linux XP2 RVA 0x23ccf80
 void AdjustAdjacentCityRiverDistrictProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e33c0
-void AdjustAdjacentCityRiverDistrictProduction::Construct() {
-    /* XP2 assembly
-    0x25e33c0: push   rbx
-    0x25e33c1: mov    rbx,rdi
-    0x25e33c4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25e33c9: mov    rax,QWORD PTR [rip+0x1525dc8]        # 3b09198 <vtable for GameEffects::Effects::AdjustAdjacentCityRiverDistrictProduction+0xb1420>
-    0x25e33d0: add    rax,0x10
-    0x25e33d4: mov    QWORD PTR [rbx],rax
-    0x25e33d7: pop    rbx
-    0x25e33d8: ret
-    */
-    ::xp2::unimplemented(0x25e33c0);
-}
 
 // Linux XP2 RVA 0x23a1690
 const char* AdjustAllBuildingProductionModifier::GetTypeName() { return "EFFECT_ADJUST_ALL_BUILDING_PRODUCTION_MODIFIER"; }
@@ -1497,21 +1476,6 @@ const char* AdjustAllDistrictProductionModifier::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x2344920
 void AdjustAllDistrictProductionModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x246cb10
-void AdjustAllDistrictProductionModifier::Construct() {
-    /* XP2 assembly
-    0x246cb10: push   rbx
-    0x246cb11: mov    rbx,rdi
-    0x246cb14: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x246cb19: mov    rax,QWORD PTR [rip+0x16af768]        # 3b1c288 <vtable for GameEffects::Effects::AdjustAllDistrictProductionModifier+0xe21f0>
-    0x246cb20: add    rax,0x10
-    0x246cb24: mov    QWORD PTR [rbx],rax
-    0x246cb27: pop    rbx
-    0x246cb28: ret
-    */
-    ::xp2::unimplemented(0x246cb10);
-}
 
 // Linux XP2 RVA 0x23449f0
 const char* AdjustAllDistrictsProduction::GetTypeName() { return "EFFECT_ADJUST_ALL_DISTRICTS_PRODUCTION"; }
@@ -1560,21 +1524,6 @@ const char* AdjustAllUnitProductionModifier::GetTypeName() { return "EFFECT_ADJU
 
 // Linux XP2 RVA 0x23a1970
 void AdjustAllUnitProductionModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25746d0
-void AdjustAllUnitProductionModifier::Construct() {
-    /* XP2 assembly
-    0x25746d0: push   rbx
-    0x25746d1: mov    rbx,rdi
-    0x25746d4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25746d9: mov    rax,QWORD PTR [rip+0x1593a38]        # 3b08118 <vtable for GameEffects::Effects::AdjustAllUnitProductionModifier+0xb8160>
-    0x25746e0: add    rax,0x10
-    0x25746e4: mov    QWORD PTR [rbx],rax
-    0x25746e7: pop    rbx
-    0x25746e8: ret
-    */
-    ::xp2::unimplemented(0x25746d0);
-}
 
 // Linux XP2 RVA 0x2344f80
 const char* AdjustBuildingProduction::GetTypeName() { return "EFFECT_ADJUST_BUILDING_PRODUCTION"; }
@@ -1726,21 +1675,6 @@ void AdjustCityStrategicResourceRequirementModifier::GetTypeInfo(GameEffects::Ty
         .Description("The integer percent value of discount on strategic resources required for unit production")
         .ArgumentType("int")
         .DefaultValue(nullptr);
-}
-
-// XP2 pending 0x25eda60
-void AdjustCityStrategicResourceRequirementModifier::Construct() {
-    /* XP2 assembly
-    0x25eda60: push   rbx
-    0x25eda61: mov    rbx,rdi
-    0x25eda64: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x25eda69: mov    rax,QWORD PTR [rip+0x1526f28]        # 3b14998 <vtable for GameEffects::Effects::AdjustCityStrategicResourceRequirementModifier+0xbb8e0>
-    0x25eda70: add    rax,0x10
-    0x25eda74: mov    QWORD PTR [rbx],rax
-    0x25eda77: pop    rbx
-    0x25eda78: ret
-    */
-    ::xp2::unimplemented(0x25eda60);
 }
 
 // Linux XP2 RVA 0x23cfcc0
@@ -2043,21 +1977,6 @@ const char* AdjustRiverWonderProduction::GetTypeName() { return "EFFECT_ADJUST_R
 // Linux XP2 RVA 0x2353fb0
 void AdjustRiverWonderProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ab480
-void AdjustRiverWonderProduction::Construct() {
-    /* XP2 assembly
-    0x24ab480: push   rbx
-    0x24ab481: mov    rbx,rdi
-    0x24ab484: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24ab489: mov    rax,QWORD PTR [rip+0x1660a48]        # 3b0bed8 <vtable for GameEffects::Effects::AdjustRiverWonderProduction+0xcabf0>
-    0x24ab490: add    rax,0x10
-    0x24ab494: mov    QWORD PTR [rbx],rax
-    0x24ab497: pop    rbx
-    0x24ab498: ret
-    */
-    ::xp2::unimplemented(0x24ab480);
-}
-
 // Linux XP2 RVA 0x2354080
 const char* AdjustSpaceRaceProjectsProduction::GetTypeName() { return "EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"; }
 
@@ -2210,21 +2129,6 @@ const char* AdjustWonderProduction::GetTypeName() { return "EFFECT_ADJUST_WONDER
 
 // Linux XP2 RVA 0x235cbc0
 void AdjustWonderProduction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24cdbc0
-void AdjustWonderProduction::Construct() {
-    /* XP2 assembly
-    0x24cdbc0: push   rbx
-    0x24cdbc1: mov    rbx,rdi
-    0x24cdbc4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24cdbc9: mov    rax,QWORD PTR [rip+0x164de78]        # 3b1ba48 <vtable for GameEffects::Effects::AdjustWonderProduction+0xd67c0>
-    0x24cdbd0: add    rax,0x10
-    0x24cdbd4: mov    QWORD PTR [rbx],rax
-    0x24cdbd7: pop    rbx
-    0x24cdbd8: ret
-    */
-    ::xp2::unimplemented(0x24cdbc0);
-}
 
 // Linux XP2 RVA 0x2369de0
 const char* GrantCityYieldBuildingCreated::GetTypeName() { return "EFFECT_GRANT_CITY_YIELD_PERCENT_BUILDING_CREATED_COST"; }

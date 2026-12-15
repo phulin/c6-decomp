@@ -3,35 +3,35 @@ rva	implementation	test	status	limits
 0x2344850	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved AddAmenity.
 0x23448b0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
 0x23448e0	GameEffects::Effects::AdjustAddAmenityPerAdjacentLuxury::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
-0x2344ec0	GameEffects::Effects::AdjustBuildingHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x2344ec0	GameEffects::Effects::AdjustBuildingHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2344f40	GameEffects::Effects::AdjustBuildingHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2344f60	GameEffects::Effects::AdjustBuildingHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2345830	GameEffects::Effects::AdjustCitiesFreshWaterBonus::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved HasBonus.
 0x2345890	GameEffects::Effects::AdjustCitiesFreshWaterBonus::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
 0x23458b0	GameEffects::Effects::AdjustCitiesFreshWaterBonus::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
-0x2346040	GameEffects::Effects::AdjustCityAmenitiesFromCityStates::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x2346040	GameEffects::Effects::AdjustCityAmenitiesFromCityStates::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23460c0	GameEffects::Effects::AdjustCityAmenitiesFromCityStates::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23460e0	GameEffects::Effects::AdjustCityAmenitiesFromCityStates::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
-0x2346120	GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x2346120	GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23461a0	GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23461c0	GameEffects::Effects::AdjustCityAmenitiesFromGreatPeople::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
-0x2346200	GameEffects::Effects::AdjustCityAmenitiesFromReligion::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x2346200	GameEffects::Effects::AdjustCityAmenitiesFromReligion::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2346280	GameEffects::Effects::AdjustCityAmenitiesFromReligion::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23462a0	GameEffects::Effects::AdjustCityAmenitiesFromReligion::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x2346720	GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Initialize	tests/GameEffects/Effects/Growth.cpp lake	implemented	Resolved BuildingType.
 0x23467b0	GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Apply	tests/GameEffects/Effects/Growth.cpp lake	implemented	Uses bound map and landmass sizes. Includes the wonder tile.
 0x2346880	GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::Remove	tests/GameEffects/Effects/Growth.cpp lake	implemented	-
 0x2346890	GameEffects::Effects::AdjustCityEntertainmentFromWonderAdjacentNextToLake::SupportsRemove	tests/GameEffects/Effects/Growth.cpp lake	implemented	-
-0x2346bd0	GameEffects::Effects::AdjustCityGrowth::Initialize	tests/GameEffects/Effects/Growth.cpp growth	implemented	Resolved Amount in Q8.
-0x2346c50	GameEffects::Effects::AdjustCityGrowth::Apply	tests/GameEffects/Effects/Growth.cpp growth	implemented	-
-0x2346c90	GameEffects::Effects::AdjustCityGrowth::Remove	tests/GameEffects/Effects/Growth.cpp growth	implemented	-
+0x2346bd0	GameEffects::Effects::AdjustCityGrowth::Initialize	tests/GameEffects/Effects/Growth.cpp growth	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x2346c50	GameEffects::Effects::AdjustCityGrowth::Apply	tests/GameEffects/Effects/Growth.cpp growth	implemented	Independent signed float percentage to Q8 conversion on apply and removal.
+0x2346c90	GameEffects::Effects::AdjustCityGrowth::Remove	tests/GameEffects/Effects/Growth.cpp growth	implemented	Independent signed float percentage to Q8 conversion on apply and removal.
 0x2346e60	GameEffects::Effects::AdjustCityHappinessYield::Initialize	tests/GameEffects/Effects/Growth.cpp happiness	implemented	Resolved HappinessType, YieldType and Amount.
 0x2346f50	GameEffects::Effects::AdjustCityHappinessYield::Apply	tests/GameEffects/Effects/Growth.cpp happiness	implemented	Requires bound city yields.
 0x2346f80	GameEffects::Effects::AdjustCityHappinessYield::Remove	tests/GameEffects/Effects/Growth.cpp happiness	implemented	Passes the original signed amount to bound city yields.
-0x2346fd0	GameEffects::Effects::AdjustCityHousingFromGreatPeople::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x2346fd0	GameEffects::Effects::AdjustCityHousingFromGreatPeople::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2347050	GameEffects::Effects::AdjustCityHousingFromGreatPeople::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2347070	GameEffects::Effects::AdjustCityHousingFromGreatPeople::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
-0x23470b0	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x23470b0	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2347130	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2347150	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2347350	GameEffects::Effects::AdjustCityPopulation::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount in Q8.
@@ -51,26 +51,26 @@ rva	implementation	test	status	limits
 0x234a7a0	GameEffects::Effects::AdjustDistrictHousing::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
 0x234a820	GameEffects::Effects::AdjustDistrictHousing::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
 0x234a850	GameEffects::Effects::AdjustDistrictHousing::Remove	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.
-0x234d750	GameEffects::Effects::AdjustImprovementHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x234d750	GameEffects::Effects::AdjustImprovementHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x234d7d0	GameEffects::Effects::AdjustImprovementHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x234d7f0	GameEffects::Effects::AdjustImprovementHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x234dd50	GameEffects::Effects::AdjustNoFreshWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp flags	implemented	Resolved NoHousing.
 0x234ddb0	GameEffects::Effects::AdjustNoFreshWaterHousing::Apply	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
 0x234dde0	GameEffects::Effects::AdjustNoFreshWaterHousing::Remove	tests/GameEffects/Effects/Growth.cpp flags	implemented	-
-0x2353340	GameEffects::Effects::AdjustPolicyAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x2353340	GameEffects::Effects::AdjustPolicyAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23533c0	GameEffects::Effects::AdjustPolicyAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23533e0	GameEffects::Effects::AdjustPolicyAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
-0x2353420	GameEffects::Effects::AdjustPolicyHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x2353420	GameEffects::Effects::AdjustPolicyHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23534a0	GameEffects::Effects::AdjustPolicyHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x23534c0	GameEffects::Effects::AdjustPolicyHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2353500	GameEffects::Effects::AdjustPopulationFromPlot::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount and retained modifier object.
 0x23535d0	GameEffects::Effects::AdjustPopulationFromPlot::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	Supplied plot interface and optional population subscribers.
 0x2353680	GameEffects::Effects::AdjustPopulationFromPlot::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
 0x2353690	GameEffects::Effects::AdjustPopulationFromPlot::SupportsRemove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
-0x235c640	GameEffects::Effects::AdjustWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x235c640	GameEffects::Effects::AdjustWaterHousing::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x235c6c0	GameEffects::Effects::AdjustWaterHousing::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x235c6e0	GameEffects::Effects::AdjustWaterHousing::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
-0x23a2f30	GameEffects::Effects::AdjustCityHousingPerDistrict::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	Resolved Amount in Q8.
+0x23a2f30	GameEffects::Effects::AdjustCityHousingPerDistrict::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a2fb0	GameEffects::Effects::AdjustCityHousingPerDistrict::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x23a2fd0	GameEffects::Effects::AdjustCityHousingPerDistrict::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x23a3aa0	GameEffects::Effects::AdjustCitySettlerConsumePop::Initialize	tests/GameEffects/Effects/Growth.cpp training	implemented	Resolved Enabled.
@@ -79,13 +79,13 @@ rva	implementation	test	status	limits
 0x23a5060	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount in Q8.
 0x23a50e0	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Apply	tests/GameEffects/Effects/Growth.cpp population	implemented	-
 0x23a5100	GameEffects::Effects::AdjustExtraStartingPopulationOffHomeContinent::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	-
-0x23a5440	GameEffects::Effects::AdjustImprovementAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23a5440	GameEffects::Effects::AdjustImprovementAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a54c0	GameEffects::Effects::AdjustImprovementAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23a54e0	GameEffects::Effects::AdjustImprovementAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
-0x23a8f50	GameEffects::Effects::AdjustTraitAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23a8f50	GameEffects::Effects::AdjustTraitAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23a8fd0	GameEffects::Effects::AdjustTraitAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23a8ff0	GameEffects::Effects::AdjustTraitAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
-0x23ce620	GameEffects::Effects::AdjustCityEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23ce620	GameEffects::Effects::AdjustCityEntertainment::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23ce6a0	GameEffects::Effects::AdjustCityEntertainment::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Writes the counter and returns false.
 0x23ce6c0	GameEffects::Effects::AdjustCityEntertainment::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Writes the counter and returns false.
 0x23ce6e0	GameEffects::Effects::AdjustCityEntertainment::SupportsRemove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
@@ -102,7 +102,7 @@ rva	implementation	test	status	limits
 0x23d1e60	GameEffects::Effects::AdjustModifiedFreePowerInCity::Apply	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
 0x23d1e80	GameEffects::Effects::AdjustModifiedFreePowerInCity::Remove	tests/GameEffects/Effects/Growth.cpp power	implemented	Bound rules and power subscribers.
 0x23d1ea0	GameEffects::Effects::AdjustModifiedFreePowerInCity::SupportsRemove	tests/GameEffects/Effects/Growth.cpp power	implemented	-
-0x23d21c0	GameEffects::Effects::AdjustNaturalWonderAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	Resolved Amount in Q8.
+0x23d21c0	GameEffects::Effects::AdjustNaturalWonderAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp amenities	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x23d2240	GameEffects::Effects::AdjustNaturalWonderAmenity::Apply	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23d2260	GameEffects::Effects::AdjustNaturalWonderAmenity::Remove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-
 0x23d2280	GameEffects::Effects::AdjustNaturalWonderAmenity::SupportsRemove	tests/GameEffects/Effects/Growth.cpp amenities	implemented	-

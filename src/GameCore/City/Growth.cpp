@@ -1161,11 +1161,6 @@ void AmenitySources::ChangeAddAmenityPerAdjacentLuxury(std::int32_t delta) noexc
     add_per_adjacent_luxury = AddPoints(add_per_adjacent_luxury, delta);
 }
 
-// Linux XP2 RVA 0x242b2f0
-void AmenitySources::ChangeExtraAmenityModifier(std::int32_t delta) noexcept {
-    extra_per_local_luxury = AddPoints(extra_per_local_luxury, delta);
-}
-
 // Linux XP2 RVA 0x242cb50
 void AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers(std::int32_t delta) noexcept {
     per_qualifying_religion = AddPoints(per_qualifying_religion, delta);

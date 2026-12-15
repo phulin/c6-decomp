@@ -7,7 +7,8 @@
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
-#include "ConstructionFixture.hpp"
+#include "AmountEffectFixture.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
 
 #include <iostream>
 #include <limits>
@@ -218,8 +219,32 @@ void TestRelationSetup() {
     check(!manager.GetTurnsUntilNextNormalSession(world), "updated interval clamps the forecast");
 }
 
+struct PlayerEffects : Simulation::Test::CityProductionFixture {
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources resources{Simulation::Economic{100}, {}};
+    Simulation::PlayerUpkeep upkeep{techs, roster.grants.techs, roster.grants.treasury, culture,
+                                    roster.grants.culture, influence, resources};
+    Simulation::PlayerUpkeep other{techs, grants.State(1).techs, grants.State(1).treasury, culture,
+                                   grants.State(1).culture, influence, resources};
+    GameEffects::ModifierObjectReference first, second;
+
+    explicit PlayerEffects(Fixture& f) {
+        game.player_to_index[1] = game.player_to_id[1] = 1;
+        processor.players[1].valid = true;
+        game.players[0].id = 0;
+        game.players[1].id = 1;
+        roster.manager.upkeep = &upkeep;
+        game.players[1].upkeep = &other;
+        upkeep.diplomacy = &f.p[0];
+        other.diplomacy = &f.p[1];
+        first = std::make_shared<GameEffects::Objects::Player>(objects, game.GetPlayer(0), 0, 0);
+        second = std::make_shared<GameEffects::Objects::Player>(objects, game.GetPlayer(1), 0, 0);
+    }
+};
+
 void TestDiplomaticFavor() {
     Fixture f;
+    PlayerEffects live{f};
     auto& g = f.game;
     auto& a = f.p[0];
     GameCore::Congress::Manager m;
@@ -245,11 +270,11 @@ void TestDiplomaticFavor() {
     check(a.GetFavorPerDelegation() == -1 && a.GetFavorPerEmbassy() == -2 &&
           !a.CalculateFavorPerDelegation(g, missing) && !a.CalculateFavorPerEmbassy(g, missing),
           "nonpositive rates skip traversal");
-    GameEffects::Effects::PlayerAdjustFavorFromDelegations delegation;
-    GameEffects::Effects::PlayerAdjustFavorFromEmbassies embassy;
-    check(delegation.Initialize(4 * 256 + 255) && delegation.Apply(a) && a.GetFavorPerDelegation() == 3 &&
+    auto delegation = Simulation::Test::CreateAmount<GameEffects::Effects::PlayerAdjustFavorFromDelegations>(live, "4.99609375");
+    auto embassy = Simulation::Test::CreateAmount<GameEffects::Effects::PlayerAdjustFavorFromEmbassies>(live, "7.00390625");
+    check(delegation->Apply(live.first, 0) && a.GetFavorPerDelegation() == 3 &&
           a.CalculateFavorPerDelegation(g, m.alive_majors) == 6, "only incoming delegations");
-    check(embassy.Initialize(7 * 256 + 1) && embassy.Apply(a) && a.GetFavorPerEmbassy() == 5 &&
+    check(embassy->Apply(live.first, 0) && a.GetFavorPerEmbassy() == 5 &&
           a.CalculateFavorPerEmbassy(g, m.alive_majors) == 5, "only incoming embassies");
 
     g.SetIsAllied(0, 1, 0, 4);
@@ -268,8 +293,8 @@ void TestDiplomaticFavor() {
           rate.steps_q8.at(11) == std::pair{Source::delegation, 6 * 256} &&
           rate.steps_q8.at(12) == std::pair{Source::embassy, 5 * 256}, "live diplomacy in favor order");
     check(alliance.Remove(owner) && owner.GetAllianceFavorMultiplier() == 10 &&
-          delegation.Remove(a) && a.GetFavorPerDelegation() == -1 &&
-          embassy.Remove(a) && a.GetFavorPerEmbassy() == -2, "restore original modifiers");
+          delegation->Remove(live.first, 0) && a.GetFavorPerDelegation() == -1 &&
+          embassy->Remove(live.first, 0) && a.GetFavorPerEmbassy() == -2, "restore original modifiers");
     g.SetIsAllied(0, 2, -1, 7);
     m.rules.alliance = 3;
     check(owner.GetDiplomaticFavorPerTurn(m, false).value_q8 == 256, "refresh live treaties and rates");
@@ -426,6 +451,7 @@ void TestWarModifiers() {
 
 void TestAllianceModifiers() {
     Fixture f;
+    PlayerEffects live{f};
     auto& g = f.game;
     auto& a = f.p[0];
     auto& b = f.p[1];
@@ -436,17 +462,16 @@ void TestAllianceModifiers() {
     a.ChangeAlliancePointsModifier(2);
     b.ChangeAlliancePointsForCommonEnemyModifier(-3);
     b.ChangeAlliancePointsForTradeModifier(5);
-    GameEffects::Effects::AdjustPlayerAlliancePointsForModifier flat;
-    GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier enemy;
-    GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier trade;
-    check(flat.Initialize(257) && flat.amount == 1 && flat.Apply(a) && a.GetAlliancePointsModifier() == 3 &&
-          enemy.Initialize(1024) && enemy.amount == 4 && enemy.Apply(b) &&
-          b.GetAlliancePointsForCommonEnemyModifier() == 1 && trade.Initialize(-1) && trade.amount == -1 &&
-          trade.Apply(b) && b.GetAlliancePointsForTradeModifier() == 4, "three separate effect amounts");
+    auto flat = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerAlliancePointsForModifier>(live, "1.00390625");
+    auto enemy = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerAlliancePointsForCommonEnemyModifier>(live, "4");
+    auto trade = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerAlliancePointsForTradeModifier>(live, "-0.00390625");
+    check(flat->Apply(live.first, 0) && a.GetAlliancePointsModifier() == 3 &&
+          enemy->Apply(live.second, 0) &&
+          b.GetAlliancePointsForCommonEnemyModifier() == 1 && trade->Apply(live.second, 0) && b.GetAlliancePointsForTradeModifier() == 4, "three separate effect amounts");
     g.war_types.at(g.index(0, 2)) = g.war_types.at(g.index(1, 2)) = 1;
     const Int living[]{0, 1, 2};
-    check(g.GetAlliancePointsPerTurn(0, 1, living) == 4 && flat.Remove(a) && enemy.Remove(b) &&
-          trade.Remove(b) && g.GetAlliancePointsPerTurn(0, 1, living) == -1 &&
+    check(g.GetAlliancePointsPerTurn(0, 1, living) == 4 && flat->Remove(live.first, 0) && enemy->Remove(live.second, 0) &&
+          trade->Remove(live.second, 0) && g.GetAlliancePointsPerTurn(0, 1, living) == -1 &&
           b.GetAlliancePointsForTradeModifier() == 5, "effect removal feeds turn calculation");
 
     check(g.GetAllianceModifierType(0, 1) == -1 && g.GetAllianceModifierAmount(1, 0) == 0, "pair defaults");
@@ -474,14 +499,14 @@ void TestAllianceModifiers() {
 
 void TestGrievanceModifiers() {
     Fixture f;
+    PlayerEffects live{f};
     auto& g = f.game;
     auto& a = f.p[0];
     auto& b = f.p[1];
     a.ChangeGrievanceGenerationModifier(5);
     b.ChangeGrievanceGenerationModifier(-10);
-    GameEffects::Effects::AdjustGrievanceGeneration generation;
-    check(generation.SupportsRemove() && generation.Initialize(30 * 256 + 15) && generation.amount == 30 &&
-          generation.Apply(a) && a.GetGrievanceGenerationModifier() == 35, "generation effect");
+    auto generation = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustGrievanceGeneration>(live, "30.05859375");
+    check(generation->SupportsRemove() && generation->Apply(live.first, 0) && a.GetGrievanceGenerationModifier() == 35, "generation effect");
     a.ApplyGrievancesFromPlayer(1, 0, g, 3, "ignored");
     check(g.grievance_log.empty() && f.reports.empty(), "zero input returns before applying");
     g.effects.report = [&](Id event, Int first, Int second, Int) {
@@ -496,9 +521,9 @@ void TestGrievanceModifiers() {
           "both generation rates contribute before truncation");
     g.grievance_decay_rate = 4;
     a.ChangeGrievanceDecayModifier(5);
-    GameEffects::Effects::AdjustGrievanceDecay decay;
+    auto decay = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustGrievanceDecay>(live, "45");
     GameEffects::Effects::DisableGrievanceDecay stop;
-    check(decay.SupportsRemove() && decay.Initialize(45 * 256) && decay.amount == 45 && decay.Apply(a) &&
+    check(decay->SupportsRemove() && decay->Apply(live.first, 0) &&
           a.GetGrievanceDecayModifier() == 50 && g.ComputeGrievanceChangePerTurn(0, 1, 5) == -6,
           "holder decay modifier");
     b.SetGrievanceDecayDisabled(false);
@@ -506,14 +531,14 @@ void TestGrievanceModifiers() {
           !g.ComputeGrievanceChangePerTurn(0, 1, 5) && stop.Remove(b) && !b.IsGrievanceDecayDisabled() &&
           stop.Initialize(false) && stop.Apply(b) && stop.Remove(b) && b.IsGrievanceDecayDisabled(),
           "disable defaults true and removes by inversion");
-    check(decay.Remove(a) && a.GetGrievanceDecayModifier() == 5, "remove decay");
+    check(decay->Remove(live.first, 0) && a.GetGrievanceDecayModifier() == 5, "remove decay");
     b.ForgiveGrievancesFromPlayer(0, 100, g, 6, "reverse");
     a.ForgiveGrievancesFromPlayer(1, 4, g, 7, "reduce");
     check(g.grievance_log.size() == 2 && g.grievance_log.back().amount == -5 &&
           g.grievance_log.back().detail.empty() && g.GetGrievanceScore(0, 1) == 8, "forgiveness sign and direction");
     a.ForgiveGrievancesFromPlayer(1, 100, g, 8, "end");
     check(g.GetGrievanceScore(0, 1) == 0 && g.GetTensionScore(0, 1) == 13 &&
-          g.grievance_log.back().amount == -8 && generation.Remove(a) && a.GetGrievanceGenerationModifier() == 5,
+          g.grievance_log.back().amount == -8 && generation->Remove(live.first, 0) && a.GetGrievanceGenerationModifier() == 5,
           "forgiveness limited to held grievances and leaves tension alone");
     a.ApplyGrievancesFromPlayer(1, 1, g, 10, "round");
     check(!g.grievance_log.back().amount && g.pairs.at(g.index(0, 1)).grievance_turn == 10,
@@ -1012,16 +1037,6 @@ int main() {
 
 // XP2 test 0x25e7480 AdjustBlockEntryUnitType::AdjustBlockEntryUnitType
 
-// XP2 test 0x25f5dd0 AdjustGrievanceDecay::AdjustGrievanceDecay
-
-// XP2 test 0x25f6330 AdjustGrievanceGeneration::AdjustGrievanceGeneration
-
-// XP2 test 0x2584a90 AdjustPlayerAlliancePointsForCommonEnemyModifier::AdjustPlayerAlliancePointsForCommonEnemyModifier
-
-// XP2 test 0x2584ff0 AdjustPlayerAlliancePointsForModifier::AdjustPlayerAlliancePointsForModifier
-
-// XP2 test 0x2585550 AdjustPlayerAlliancePointsForTradeModifier::AdjustPlayerAlliancePointsForTradeModifier
-
 // XP2 test 0x24926a0 AdjustPlayerAlliedWarWarmongerDiscount::AdjustPlayerAlliedWarWarmongerDiscount
 
 // XP2 test 0x24946e0 AdjustPlayerEnforceBorders::AdjustPlayerEnforceBorders
@@ -1051,7 +1066,3 @@ int main() {
 // XP2 test 0x2599970 AlliancePlayerTourismSharingWithAlly::AlliancePlayerTourismSharingWithAlly
 
 // XP2 test 0x261d500 DisableGrievanceDecay::DisableGrievanceDecay
-
-// XP2 test 0x26206c0 PlayerAdjustFavorFromDelegations::PlayerAdjustFavorFromDelegations
-
-// XP2 test 0x2620c20 PlayerAdjustFavorFromEmbassies::PlayerAdjustFavorFromEmbassies

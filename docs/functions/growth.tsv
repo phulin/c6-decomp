@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x24284b0	Simulation::AmenitySources::ChangeAmenitiesFromGovernors	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x2428990	Simulation::AmenitySources::ChangeAmenitiesFromImprovements	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x2428ee0	Simulation::AmenitySources::ChangeAmenitiesFromTraits	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
-0x242b2f0	Simulation::AmenitySources::ChangeExtraAmenityModifier	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
+0x242b2f0	GameCore::City::Resources::ChangeExtraAmenityModifier	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x242bfb0	Simulation::AmenitySources::ChangeAmenitiesFromNaturalWonders	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x242cb50	Simulation::AmenitySources::ChangeAmenitiesFromReligionAmenitiesFollowers	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
 0x242cb60	Simulation::AmenitySources::ChangeAmenitiesFromReligionMinimumFollowers	tests/GameCore/City/Growth.cpp CheckContributionChanges	implemented	-
