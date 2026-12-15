@@ -295,6 +295,12 @@ modifier references. A missing handle returns an empty list. A matching handle
 requires a bound modifier system. Holding a copy can postpone effect cleanup
 until the last reference is released.
 
+The three plot yield collections borrow the native registry pointer. In the
+simulator, a collection can outlive its placement. A separate shared owner
+keeps the signal alive through message handle cleanup. Reinitialization
+unsubscribes and releases that owner even if the new target is invalid.
+This does not extend the lifetime of the placement, city or map.
+
 `GetPlotYields(handle)` borrows the subject’s data. Its `GetCity()` returns
 the city supplied when the subject was added. The subject’s city interface
 resolves the current purchasing city instead. The data borrows a plot from

@@ -948,6 +948,7 @@ bool CityPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
 bool CityPlotYields::OnInitialize() {
     m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
     m_PlotYields = nullptr;
+    signal_owner_.reset();
     m_CityId.Reset();
     if (city) {
         if (const auto key = city(GetOwner())) m_CityId.Set(key->owner, key->id, 2);
@@ -955,8 +956,8 @@ bool CityPlotYields::OnInitialize() {
         m_CityId = target->GetCityComponentId();
     }
     if (!m_CityId.IsValid()) return false;
-    world_.PlotModifiers();
-    m_PlotYields = world_.plot_modifiers;
+    m_PlotYields = &world_.PlotModifiers();
+    signal_owner_ = world_.plot_modifiers;
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
         [this](const auto& item) { ItemAdded(item); });
     return true;
@@ -987,12 +988,13 @@ bool PlayerPlotYields::GetItems(Simulation::Modifiers::Objects& out) {
 bool PlayerPlotYields::OnInitialize() {
     m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
     m_PlotYields = nullptr;
+    signal_owner_.reset();
     const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlayerInterface*>(GetOwner().get());
     m_ePlayer = player ? GameCore::PlayerTypes(player(GetOwner())) :
                 target ? target->GetPlayerId() : GameCore::PlayerTypes(-1);
     if (int(m_ePlayer) == -1) return false;
-    world_.PlotModifiers();
-    m_PlotYields = world_.plot_modifiers;
+    m_PlotYields = &world_.PlotModifiers();
+    signal_owner_ = world_.plot_modifiers;
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
         [this](const auto& item) { ItemAdded(item); });
     return true;
@@ -1023,12 +1025,13 @@ bool SinglePlotYields::GetItems(Simulation::Modifiers::Objects& out) {
 bool SinglePlotYields::OnInitialize() {
     m_OnPlotYieldsCollectionItemAddedEventHandle.Unsubscribe();
     m_PlotYields = nullptr;
+    signal_owner_.reset();
     // The missing-interface path retains the initial index of zero.
     const auto* target = dynamic_cast<Simulation::Modifiers::Events::PlotInterface*>(GetOwner().get());
     m_PlotIndex = plot ? plot(GetOwner()).value_or(0) : target ? target->GetPlotIndex() : 0;
     if (m_PlotIndex < 0) return false;
-    world_.PlotModifiers();
-    m_PlotYields = world_.plot_modifiers;
+    m_PlotYields = &world_.PlotModifiers();
+    signal_owner_ = world_.plot_modifiers;
     m_OnPlotYieldsCollectionItemAddedEventHandle = m_PlotYields->GetCollectionItemAddedEvent().SubscribeHandle(
         [this](const auto& item) { ItemAdded(item); });
     return true;

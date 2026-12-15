@@ -213,7 +213,8 @@ struct CityPlotYields final : SimpleCollection {
 
 private:
     GameCore::City::Placement& world_;
-    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
+    std::shared_ptr<GameEffects::PlotYields> signal_owner_;
+    GameEffects::PlotYields* m_PlotYields = nullptr;
     GameCore::Player::ComponentID m_CityId{-1, 0, UINT32_MAX};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
@@ -231,7 +232,8 @@ struct PlayerPlotYields final : SimpleCollection {
 
 private:
     GameCore::City::Placement& world_;
-    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
+    std::shared_ptr<GameEffects::PlotYields> signal_owner_;
+    GameEffects::PlotYields* m_PlotYields = nullptr;
     GameCore::PlayerTypes m_ePlayer{};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };
@@ -249,7 +251,8 @@ struct SinglePlotYields final : SimpleCollection {
 
 private:
     GameCore::City::Placement& world_;
-    std::shared_ptr<GameEffects::PlotYields> m_PlotYields;
+    std::shared_ptr<GameEffects::PlotYields> signal_owner_;
+    GameEffects::PlotYields* m_PlotYields = nullptr;
     GameEffects::PlotIndex m_PlotIndex{};
     GameCore::Message::Handle m_OnPlotYieldsCollectionItemAddedEventHandle;
 };

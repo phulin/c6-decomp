@@ -1882,6 +1882,18 @@ void test_yield_collections() {
     }
     check(added.Empty(), "virtual deletion detaches plot yield event");
     {
+        auto other = std::make_unique<Fixture>();
+        GameEffects::Collections::SinglePlotYields observer(other->w);
+        check(observer.Initialize(owner), "bind before replacing the registry");
+        std::weak_ptr<GameEffects::PlotYields> registry = other->w.plot_modifiers;
+        other->w.plot_modifiers.reset();
+        check(!registry.expired(), "subscription protects the old signal");
+        observer.plot = [](const auto&) { return -1; };
+        Modifiers::Objects items;
+        check(!observer.OnInitialize() && registry.expired() && observer.GetItems(items) && items.empty(),
+              "rejected rebind releases the old registry immediately and clears the borrowed pointer");
+    }
+    {
         std::weak_ptr<GameEffects::PlotYields> registry;
         std::unique_ptr<GameEffects::Collections::SinglePlotYields> observer;
         {
