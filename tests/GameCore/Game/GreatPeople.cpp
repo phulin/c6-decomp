@@ -279,7 +279,7 @@ void candidates() {
     game.InitializeTimeline(false);
     check(reports == 1 && game.GetAvailablePersonByClass(0) == 1 &&
           game.GetAvailablePersonEraByClass(0) == 1 && game.present[0].cost == 75 &&
-          !game.IsClassAvailable(1) && game.GetAvailablePersonByClass(2) == 4 &&
+          !game.IsClassAvailable(GameCore::GreatPersonClassTypes(1)) && game.GetAvailablePersonByClass(2) == 4 &&
           rng.calls == 2 && rng.seed == 0x1bc3e5b9, "era fallback and singleton both draw");
     check(!game.RollNewPerson(2, 0, false, none).IsValid() && rng.calls == 2,
           "exhausted world cap uses no RNG");
@@ -295,7 +295,7 @@ void candidates() {
           "replacement skips earlier era");
     check(game.rejections.size() == 2 && game.rejections[0].individual == 4 &&
           game.rejections[1].individual == 4, "compaction retains untrimmed tail");
-    check(game.RemoveAndReplacePerson(game.present[0]) && !game.IsClassAvailable(0) &&
+    check(game.RemoveAndReplacePerson(game.present[0]) && !game.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) &&
           game.present[0].person_class == 0 && rng.calls == 3, "empty replacement keeps class");
 }
 
@@ -313,7 +313,9 @@ void eligibility() {
           !game.EditAvailablePersonForClass(2) && game.GetAvailablePerson(1) == row &&
           game.EditAvailablePerson(1) == row && !game.GetAvailablePerson(0) &&
           !game.EditAvailablePerson(0), "class and individual lookups");
-    check(game.IsClassAvailable(0) && !game.IsClassAvailable(1) && !game.IsClassAvailable(2) &&
+    check(game.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) &&
+          !game.IsClassAvailable(GameCore::GreatPersonClassTypes(1)) &&
+          !game.IsClassAvailable(GameCore::GreatPersonClassTypes(2)) &&
           game.GetAvailablePersonByClass(1) == none && game.GetAvailablePersonEraByClass(2) == none &&
           game.GetClassOfIndividual(1) == 0 && game.GetClassOfIndividual(0) == none &&
           game.GetClassOfIndividual(9) == none, "class and era sentinels");
@@ -424,7 +426,7 @@ void claims() {
     game.turn = 45;
     game.RejectPerson(a, 0);
     check(game.past.timeline.back().turn == 45 && game.past.timeline.back().player == none &&
-          !game.IsClassAvailable(0), "last eligible player passes and retires candidate");
+          !game.IsClassAvailable(GameCore::GreatPersonClassTypes(0)), "last eligible player passes and retires candidate");
 }
 } // namespace
 

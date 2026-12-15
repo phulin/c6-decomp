@@ -246,7 +246,7 @@ std::istream& operator>>(std::istream& in, Stats& stats) {
 // Linux XP2 RVA 0x2993d70
 std::ostream& operator<<(std::ostream& out, const Eras& eras) {
     Write(out, eras_version);
-    Simulation::History::EraArchive{eras.game}.WriteEra(out, eras.GetCurrentEra());
+    Simulation::History::EraArchive{eras.game}.WriteEra(out, int(eras.GetCurrentEra()));
     Write(out, eras.start_turn);
     Write(out, eras.countdown);
     Write(out, eras.player_eras_changed);
@@ -271,8 +271,8 @@ std::istream& operator>>(std::istream& in, Eras& eras) {
     version(in, eras_version);
     // Restore all views without firing the era transition signals.
     Simulation::History::EraArchive{eras.game}.ReadEra(in, eras.people.current_era);
-    if (eras.technologies) eras.technologies->current_era = eras.GetCurrentEra();
-    if (eras.civics) eras.civics->current_era = eras.GetCurrentEra();
+    if (eras.technologies) eras.technologies->current_era = int(eras.GetCurrentEra());
+    if (eras.civics) eras.civics->current_era = int(eras.GetCurrentEra());
     Read(in, eras.start_turn);
     Read(in, eras.countdown);
     Read(in, eras.player_eras_changed);

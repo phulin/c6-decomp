@@ -1,3 +1,4 @@
+#include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Definition/Era.hpp"
@@ -220,14 +221,9 @@ int32_t IGameGreatPeople::lGrantPerson(lua_State* L) {
     return 0;
 }
 
-// XP2 pending 0x2cbd890
-int32_t IGameGreatPeople::lIsClassAvailable(lua_State * L) {
-    /* XP2 assembly
-    0x2cbd890: mov    rsi,QWORD PTR [rip+0xe58b29]        # 3b163c0 <GameCore::Game::GreatPeople::IsClassAvailable(GameCore::GreatPersonClassTypes) const+0x1147840>
-    0x2cbd897: xor    edx,edx
-    0x2cbd899: jmp    1e2a620 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IGameGreatPeople, GameCore::Game::GreatPeople>::BasicLuaMethod<bool, GameCore::GreatPersonClassTypes>(lua_State*, bool (GameCore::Game::GreatPeople::*)(GameCore::GreatPersonClassTypes) const)@plt>
-    */
-    xp2::unimplemented(0x2cbd890);
+// Linux XP2 RVA 0x2cbd890
+int32_t IGameGreatPeople::lIsClassAvailable(lua_State* L) {
+    return BasicLuaMethod(L, &Game::GreatPeople::IsClassAvailable);
 }
 
 // XP2 pending 0x2cbd8a0

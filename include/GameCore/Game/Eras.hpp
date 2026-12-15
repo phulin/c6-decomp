@@ -292,7 +292,7 @@ public:
     // Call once for a fresh game, after resolving speed and global parameters.
     void Reset();
     [[nodiscard]] Simulation::Eras::Int GetFirstEra() const;
-    [[nodiscard]] Simulation::Eras::Int GetCurrentEra() const;
+    [[nodiscard]] GameCore::EraTypes GetCurrentEra() const;
     void SetCurrentEra(Simulation::Eras::Int era, Simulation::Eras::Int turn);
     [[nodiscard]] Simulation::Eras::Int GetCurrentEraStartTurn() const;
     [[nodiscard]] Simulation::Eras::Int GetCurrentEraMinimumEndTurn() const;

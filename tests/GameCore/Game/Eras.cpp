@@ -225,7 +225,7 @@ void TestConstruction() {
     Initialization::ResearchComponents graphs{f.civics, f.tech, 0, 1};
     auto component = GameCore::Game::Eras::CreateComponent(f.game, f.people, &graphs);
     auto& ages = *component;
-    check(ages.GetCurrentEra() == -1 && f.tech.current_era == -1 && f.civics.current_era == -1 &&
+    check(ages.GetCurrentEra() == GameCore::EraTypes(-1) && f.tech.current_era == -1 && f.civics.current_era == -1 &&
           ages.start_turn == -1 && ages.countdown == -1 && !ages.player_eras_changed &&
           !ages.thresholds_calculated && ages.golden.empty() && ages.dark.empty() &&
           ages.credits.empty() && ages.always_allowed.empty() && ages.older_scores.empty() &&
@@ -328,7 +328,7 @@ void TestScoreSignals() {
     auto& w = f.world;
     f.scores.current[0].vEraScores[4] = 12;
     w.Initialize(signals);
-    check(w.listeners.handles.size() == 26 && w.GetCurrentEra() == 1 &&
+    check(w.listeners.handles.size() == 26 && w.GetCurrentEra() == GameCore::EraTypes(1) &&
           w.GetCurrentEraStartTurn() == 4 && f.scores.GetPlayerCurrentScore(0) == 0,
           "initialize resets the scores, subscribes and applies the starting era");
     f.game.game_attached = false;
@@ -442,7 +442,7 @@ void TestScoreSignals() {
     w.Initialize(signals);
     w.ChangePlayerEraScorePerTechBoost(0, 2);
     signals.tech_boost.Emit(0);
-    check(w.listeners.handles.empty() && w.GetCurrentEra() == -1 &&
+    check(w.listeners.handles.empty() && w.GetCurrentEra() == GameCore::EraTypes(-1) &&
           !f.scores.GetPlayerCurrentScore(0), "detached initialization removes old subscriptions");
 }
 
@@ -620,7 +620,7 @@ void TestShifts() {
     check(w.countdown == -1 && !w.thresholds_calculated && !w.player_eras_changed &&
           w.older_scores.size() == 64 && w.choices.size() == 64 &&
           f.scores.GetPlayerCurrentScore(0) == 0 && f.scores.GetMinScoreForExtraEraScore(63) == 1 &&
-          w.GetCurrentEra() == -1 && w.GetCurrentEraStartTurn() == -1, "fresh world reset");
+          w.GetCurrentEra() == GameCore::EraTypes(-1) && w.GetCurrentEraStartTurn() == -1, "fresh world reset");
     f.tech.definitions = {{5, 1}, {5, 0}, {5, 2}, {5, 0}, {5, -1}};
     Simulation::Test::SetResearchNodes(f.tech, {{0}, {1}, {2}, {3}, {4}});
     f.civics.definitions = {{5, 1}, {5, 0}, {5, 2}, {5, 3}, {5, -1}};
@@ -672,7 +672,7 @@ void TestTiming() {
     check(w.GetCurrentEraMaximumEndTurn() == 103, "fallback game end");
     w.SetCurrentEra(1, 9);
     w.SetCurrentEra(1, 10);
-    check(w.GetCurrentEra() == 1 && w.GetCurrentEraStartTurn() == 4 &&
+    check(w.GetCurrentEra() == GameCore::EraTypes(1) && w.GetCurrentEraStartTurn() == 4 &&
           f.reports == Reports{{0xf50673b7, -1, 1}} && f.tech.current_era == 1 &&
           f.civics.current_era == 1 && f.people.current_era == 1, "configured start, one signal");
     check(w.GetCurrentEraMinimumEndTurn() == 44 && w.GetCurrentEraMaximumEndTurn() == 64,
@@ -689,7 +689,7 @@ void TestTiming() {
     check(!w.IsReadyForTransition(500) && w.GetCurrentEraMaximumEndTurn() == std::numeric_limits<Int>::max(),
           "no parent");
     w.SetCurrentEra(2, 80);
-    check(w.GetCurrentEra() == 2 && w.start_turn == 44 && f.reports.size() == 2, "detached era write");
+    check(w.GetCurrentEra() == GameCore::EraTypes(2) && w.start_turn == 44 && f.reports.size() == 2, "detached era write");
 }
 
 void TestChoices() {
@@ -902,10 +902,10 @@ void TestTransition() {
     };
     w.enabled = false;
     advance(4);
-    check(!w.thresholds_calculated && w.GetCurrentEra() == -1, "capability guard");
+    check(!w.thresholds_calculated && w.GetCurrentEra() == GameCore::EraTypes(-1), "capability guard");
     w.enabled = true;
     advance(4);
-    check(w.GetCurrentEra() == 1 && w.thresholds_calculated && w.countdown == -1 &&
+    check(w.GetCurrentEra() == GameCore::EraTypes(1) && w.thresholds_calculated && w.countdown == -1 &&
           w.GetPlayerDarkAgeThreshold(0) == 11 && w.GetPlayerGoldenAgeThreshold(1) == 25 &&
           f.reports == Reports{{0x788b7534, 1, {}}, {0x788b7534, 0, {}}, {0xf50673b7, -1, 1}},
           "opening thresholds before era assignment");
@@ -916,7 +916,7 @@ void TestTransition() {
           "countdown broadcast before first decrement");
     f.game.players[1].era = 1;
     for (Int turn = 35; turn <= 43; ++turn) advance(turn);
-    check(w.countdown == 0 && w.GetCurrentEra() == 1 && f.gameplay.calls == 0, "zero waits one turn");
+    check(w.countdown == 0 && w.GetCurrentEra() == GameCore::EraTypes(1) && f.gameplay.calls == 0, "zero waits one turn");
     f.config.random_agendas = {{0, 1, {1}, 0}, {2, 1, {1}, 0}};
     f.scores.previous[0].vEraScores[0] = 10;
     f.scores.ChangeEraScore(0, 25, 0);
@@ -942,7 +942,7 @@ void TestTransition() {
         order.push_back(type == 0x403ba153 ? 2 : type == 0x23ec7eff ? 3 : -1);
     };
     w.effects.era_changed = [&](Int before, Int after) {
-        check(before == 1 && after == 0 && f.agendas == Ids{0} && w.GetCurrentEra() == 0 &&
+        check(before == 1 && after == 0 && f.agendas == Ids{0} && w.GetCurrentEra() == GameCore::EraTypes(0) &&
               w.start_turn == 44 && w.HasHeroicGoldenAge(0), "era signal after ages and agendas");
         order.push_back(4);
     };
@@ -964,15 +964,15 @@ void TestTransition() {
     w.ages_enabled = false;
     w.countdown = 0;
     advance(84);
-    check(w.GetCurrentEra() == 2 && w.HasGoldenAge(0) && w.choices[0].iNumAllowedCommemorations == 1 &&
+    check(w.GetCurrentEra() == GameCore::EraTypes(2) && w.HasGoldenAge(0) && w.choices[0].iNumAllowedCommemorations == 1 &&
           f.agendas == Ids{0} && w.older_scores[0].GetTotalScore() == 25,
           "age capability gates ages and agendas only");
     advance(999);
-    check(w.countdown == -1 && w.GetCurrentEra() == 2, "last era");
+    check(w.countdown == -1 && w.GetCurrentEra() == GameCore::EraTypes(2), "last era");
     w.Reset();
     w.configuration_present = false;
     advance(1);
-    check(w.GetCurrentEra() == 1 && w.GetCurrentEraStartTurn() == -1, "configuration fallback");
+    check(w.GetCurrentEra() == GameCore::EraTypes(1) && w.GetCurrentEraStartTurn() == -1, "configuration fallback");
 }
 
 } // namespace

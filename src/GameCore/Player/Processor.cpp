@@ -1339,7 +1339,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     if (registry) game_eras = GameCore::Game::Eras::Edit(*registry);
     if (game_eras) {
         game_eras->DoTurn();
-        congress.era = game_eras->GetCurrentEra();
+        congress.era = int(game_eras->GetCurrentEra());
     } else effects.Run(eras);
 
     auto* emergencies = registry ? GameCore::Emergency::Manager::Edit(*registry)

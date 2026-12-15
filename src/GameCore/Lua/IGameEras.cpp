@@ -1,3 +1,4 @@
+#include "GameCore/Game/Eras.hpp"
 #include "GameCore/Lua/IGameEras.hpp"
 
 namespace GameCore::Lua {
@@ -48,14 +49,9 @@ int32_t IGameEras::lChangePlayerEraScore(lua_State * L) {
 // Linux XP2 RVA 0x2cbd1c0
 IGameEras::IGameEras() = default;
 
-// XP2 pending 0x2cbd1e0
-int32_t IGameEras::lGetCurrentEra(lua_State * L) {
-    /* XP2 assembly
-    0x2cbd1e0: mov    rsi,QWORD PTR [rip+0xe57da9]        # 3b14f90 <GameCore::Game::Eras::GetCurrentEra() const+0x1a36ba0>
-    0x2cbd1e7: xor    edx,edx
-    0x2cbd1e9: jmp    1edeee0 <int GameCore::Lua::MethodWrapper<GameCore::Lua::IGameEras, GameCore::Game::Eras>::BasicLuaMethod<GameCore::EraTypes>(lua_State*, GameCore::EraTypes (GameCore::Game::Eras::*)() const)@plt>
-    */
-    xp2::unimplemented(0x2cbd1e0);
+// Linux XP2 RVA 0x2cbd1e0
+int32_t IGameEras::lGetCurrentEra(lua_State* L) {
+    return BasicLuaMethod(L, &Game::Eras::GetCurrentEra);
 }
 
 // Linux XP2 RVA 0x2cbd0f0

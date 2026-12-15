@@ -44,7 +44,7 @@ int AdjustUnitCombatStrengthForEra::GetEraAmount(UnitReference unit) const {
     auto& game = services->grants.game;
     auto* eras = game.components ? GameCore::Game::Eras::Edit(*game.components) : nullptr;
     if (!eras) throw std::logic_error("era strength requires game eras");
-    auto index = eras->GetCurrentEra();
+    auto index = int(eras->GetCurrentEra());
     if (index == -1 || index == 0) index = eras->GetFirstEra();
     if (std::uint32_t(index) >= game.config.eras.size()) return 0;
     switch (game.config.eras[index].type) {

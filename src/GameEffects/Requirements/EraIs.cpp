@@ -38,7 +38,7 @@ EraIs::~EraIs() { Disconnect(handles_); }
 
 // Linux XP2 RVA 0x23798e0
 GameEffects::RequirementState EraIs::Test() {
-    const auto* current = data_.era_definitions->At(data_.world.transfers.eras->GetCurrentEra());
+    const auto* current = data_.era_definitions->At(int(data_.world.transfers.eras->GetCurrentEra()));
     return current && current->GetChronologyIndex() == m_EraChronologyIndex ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
 }
 

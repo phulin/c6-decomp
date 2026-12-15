@@ -750,7 +750,7 @@ void world_registry() {
           &quests.gameplay == &state.gameplay && &quests.envoys == &envoys && quests.map == game.map &&
           quests.techs == &graphs.techs && quests.culture == &graphs.culture && quests.people == &people &&
           &eras.game == &game && &eras.people == &people && eras.technologies == &graphs.techs &&
-          eras.civics == &graphs.culture && eras.GetCurrentEra() == 0 && !eras.listeners.handles.empty() &&
+          eras.civics == &graphs.culture && eras.GetCurrentEra() == GameCore::EraTypes(0) && !eras.listeners.handles.empty() &&
           quests.era_signal == Quests::EraSignal::game && !game.GetSignals().unit_destroyed.Empty() && game.GetSignals().trade == &routes,
           "base initialization connects world managers to the same game and graph storage");
     boosts.world->definitions = {{4}};
@@ -1328,7 +1328,7 @@ void stats_eras() {
     std::swap(f.config.eras[0], f.config.eras[1]);
     saved >> eras;
     const auto& loaded = eras.choices[63];
-    check(saved.get() == '!' && !eras.GetCurrentEra() && !f.techs.current_era && !f.culture.current_era &&
+    check(saved.get() == '!' && eras.GetCurrentEra() == GameCore::EraTypes(0) && !f.techs.current_era && !f.culture.current_era &&
           eras.start_turn == 23 && eras.countdown == 6 && eras.player_eras_changed && eras.thresholds_calculated &&
           eras.HasDarkAge(63) && eras.HasGoldenAge(0) &&
           loaded.vCommemorateOptions == GameCore::Game::Eras::CommemorateOptions{Choice(0), Choice(1)} &&
@@ -1474,7 +1474,7 @@ void people_religion() {
     add_definition(repo.classes, &def::GreatPersonClass::m_GreatPersonClassTypeHash, 501);
     people.Reset();
     bytes >> people;
-    check(bytes.peek() == EOF && people.timeline_initialized && !people.IsClassAvailable(0) &&
+    check(bytes.peek() == EOF && people.timeline_initialized && !people.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) &&
           people.GetAvailablePersonByClass(1) == 0 && people.present.at(1).person_class == 1 &&
           people.present.at(1).cost == 45 && people.present.at(1).turn == 21 &&
           people.GetNumActiveClaims(3) == 1 && !people.GetNumActiveClaims(4) &&
@@ -4418,7 +4418,7 @@ void npc_managers() {
           "registered NPC records precede synchronized random and bypass both delegates");
     check(std::ranges::find(f.records, R::stats) == f.records.end() &&
           std::ranges::find(f.records, R::eras) == f.records.end() &&
-          stats.GetNumUnitsConstructed(0) == 1 && ages.GetCurrentEra() == 1,
+          stats.GetNumUnitsConstructed(0) == 1 && ages.GetCurrentEra() == GameCore::EraTypes(1),
           "registered Stats and Eras restore alongside NPC unit masks");
     const auto* loaded = manager.GetMomentByID(0);
     check(std::ranges::find(f.records, R::history) == f.records.end() &&

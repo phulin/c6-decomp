@@ -272,7 +272,7 @@ void Instance::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x2be51e0
 Simulation::Components::Id Instance::GetGoldPerPlayerForEmergency(const GameCore::Game::Eras& eras, Simulation::Components::Id gold_per_member_per_era) const {
-    const auto era = eras.GetCurrentEra();
+    const auto era = int(eras.GetCurrentEra());
     if (static_cast<Simulation::Components::Hash>(era) >= eras.people.eras.size()) return 0;
     const auto whole = static_cast<Simulation::Components::Hash>(eras.people.eras[era].chronology) * gold_per_member_per_era;
     return static_cast<Simulation::Components::Id>(whole << 8);

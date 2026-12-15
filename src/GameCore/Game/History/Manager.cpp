@@ -66,7 +66,7 @@ void Moment::SetExtraData(Simulation::History::Hash key, Simulation::History::Id
 void Moment::SetGameData(const GameCore::Game::Eras* world) {
     if (!world) return;
     turn = world->game.GetCurrentGameTurn();
-    era = world->GetCurrentEra();
+    era = int(world->GetCurrentEra());
 }
 
 // Linux XP2 RVA 0x29dfd60
@@ -284,7 +284,7 @@ void Manager::HandleMoment(Moment& moment) {
     const auto row = definitions.find(moment.GetType());
     if (row == definitions.end()) return;
     const auto& def = row->second;
-    const Simulation::History::Id current = eras.GetCurrentEra();
+    const Simulation::History::Id current = int(eras.GetCurrentEra());
     if (!eras.configuration_present) return;
     const auto& config = game.config;
     if (def.minimum != -1 && def.minimum != current &&
@@ -912,7 +912,7 @@ void BuildingConstructedMomentDispatcher::OnBuildingConstructed(
     if (def.rules.wonder) {
         const Simulation::History::Id era = signals.GetEraOfPrereqs(building, game.config);
         const bool current = era != -1 && Simulation::GreatPeople::GetMaxEra(
-            game.config.eras, manager.eras.GetCurrentEra(), era) == era;
+            game.config.eras, int(manager.eras.GetCurrentEra()), era) == era;
         Moment moment(current ? 0xd26a4edd : 0xd455d571, owner, city->GetLocation());
         moment.SetExtraData(Simulation::History::building_type, building);
         HandleMoment(moment);

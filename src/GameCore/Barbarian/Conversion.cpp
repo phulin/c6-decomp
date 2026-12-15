@@ -110,7 +110,7 @@ void TribeConversion::OnTribeCreated(const GameCore::Barbarian::Instance* tribe)
 
 // Linux XP2 RVA 0x263a190
 Simulation::Initialization::Id TribeConversion::GetCurrentEra() const {
-    const auto era = eras.GetCurrentEra();
+    const auto era = int(eras.GetCurrentEra());
     return era == -1 || era == 0 ? eras.GetFirstEra() : era;
 }
 

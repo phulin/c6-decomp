@@ -379,7 +379,7 @@ void Eras::OnBuildingConstructed(Simulation::Eras::Int player, const Simulation:
 
 // Linux XP2 RVA 0x299d0c0
 void Eras::OnTeamVictorious() {
-    if (GetCurrentEra() != people.GetLastEra()) return;
+    if (int(GetCurrentEra()) != people.GetLastEra()) return;
     for (auto id : game.GetAliveMajorIDs()) {
         if (!Simulation::Eras::valid(choices, id)) continue;
         UncommemorateAll(id);
@@ -427,13 +427,13 @@ Simulation::Eras::Int Eras::GetFirstEra() const {
 }
 
 // Linux XP2 RVA 0x20de3f0
-Simulation::Eras::Int Eras::GetCurrentEra() const {
-    return people.current_era;
+GameCore::EraTypes Eras::GetCurrentEra() const {
+    return GameCore::EraTypes(people.current_era);
 }
 
 // Linux XP2 RVA 0x29961d0
 void Eras::SetCurrentEra(Simulation::Eras::Int era, Simulation::Eras::Int turn) {
-    const Simulation::Eras::Int previous = GetCurrentEra();
+    const Simulation::Eras::Int previous = int(GetCurrentEra());
     if (era == previous) return;
     people.current_era = technologies->current_era = civics->current_era = era;
     if (!game.game_attached || !configuration_present) return;
@@ -450,7 +450,7 @@ Simulation::Eras::Int Eras::GetCurrentEraStartTurn() const {
 
 // Linux XP2 RVA 0x2996430
 Simulation::Eras::Int Eras::GetCurrentEraMinimumEndTurn() const {
-    const auto era = GetCurrentEra();
+    const auto era = int(GetCurrentEra());
     if (GetCurrentEraStartTurn() < 0 || !Simulation::Eras::valid(people.eras, era) || !Simulation::Eras::valid(durations, era)
         || !durations[era].minimum) return 0;
     return Simulation::Eras::add(start_turn, people.AdjustForGameSpeed(*durations[era].minimum));
@@ -459,7 +459,7 @@ Simulation::Eras::Int Eras::GetCurrentEraMinimumEndTurn() const {
 // Linux XP2 RVA 0x29964f0
 Simulation::Eras::Int Eras::GetCurrentEraMaximumEndTurn() const {
     if (!game.game_attached) return Simulation::Eras::maximum;
-    const auto era = GetCurrentEra();
+    const auto era = int(GetCurrentEra());
     if (GetCurrentEraStartTurn() < 0 || !Simulation::Eras::valid(people.eras, era) || !Simulation::Eras::valid(durations, era)
         || !durations[era].maximum) return game.GetGameEndTurn();
     return Simulation::Eras::add(start_turn, people.AdjustForGameSpeed(*durations[era].maximum));
@@ -467,7 +467,7 @@ Simulation::Eras::Int Eras::GetCurrentEraMaximumEndTurn() const {
 
 // Linux XP2 RVA 0x2996610
 Simulation::Eras::Int Eras::GetCurrentEraNumPlayersMoreAdvanced() const {
-    const auto era = GetCurrentEra();
+    const auto era = int(GetCurrentEra());
     if (era == -1) return 0;
     Simulation::Eras::Int count = 0;
     for (Simulation::Eras::Int id : game.lists.majors) {
@@ -1027,16 +1027,16 @@ void Eras::DoGoldenAgesAndDarkAges(Simulation::Eras::Int previous, Simulation::E
 void Eras::DoTurn() {
     if (!enabled) return;
     const auto turn = game.GetCurrentGameTurn();
-    if (GetCurrentEra() == -1 || !thresholds_calculated) {
-        Simulation::Eras::Int first = GetCurrentEra();
+    if (int(GetCurrentEra()) == -1 || !thresholds_calculated) {
+        Simulation::Eras::Int first = int(GetCurrentEra());
         if (first == -1) first = configuration_present ? Simulation::Eras::starting_era(game.config) : GetFirstEra();
         if (!thresholds_calculated) {
             for (Simulation::Eras::Int id : game.lists.majors) RecalculateThresholdShifts(id, first);
         }
         thresholds_calculated = true;
-        if (GetCurrentEra() == -1) SetCurrentEra(first, turn);
+        if (int(GetCurrentEra()) == -1) SetCurrentEra(first, turn);
     }
-    if (GetCurrentEra() == people.GetLastEra()) return;
+    if (int(GetCurrentEra()) == people.GetLastEra()) return;
     if (countdown == -1 && IsReadyForTransition(turn)) {
         countdown = rules.countdown;
         for (Simulation::Eras::Int id : game.lists.majors) {
@@ -1045,7 +1045,7 @@ void Eras::DoTurn() {
     }
     if (countdown < 0 || countdown-- > 0) return;
     countdown = -1;
-    const Simulation::Eras::Int previous = GetCurrentEra();
+    const Simulation::Eras::Int previous = int(GetCurrentEra());
     const Simulation::Eras::Int next = people.GetNextEra(previous);
     if (previous == next) return;
     older_scores = scores.previous;
@@ -1163,7 +1163,7 @@ Simulation::Eras::Int Eras::CalculateEra() const {
 // Linux XP2 RVA 0x2aeea80
 void Eras::DoTurnActivate() {
     world.game.SetEra(id, static_cast<Simulation::Eras::Hash>(CalculateEra()));
-    world.game.players.at(id).game_era = world.GetCurrentEra();
+    world.game.players.at(id).game_era = int(world.GetCurrentEra());
 }
 
 } // namespace GameCore::Player

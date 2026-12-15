@@ -11,7 +11,9 @@ rva	implementation	test	status	limits	assembly
 0x2cb2b90	GameCore::Lua::IGame::lGetGreatPeople	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
 0x2cb2c20	GameCore::Lua::IGame::lGetFalloutManager	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
 0x2cb2d10	GameCore::Lua::IGame::lGetReligion	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Uses the initialized game component registry. Missing components push nil.	-
+0x2cbd1e0	GameCore::Lua::IGameEras::lGetCurrentEra	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	BasicLuaMethod pushes the live EraTypes value as a signed index. Stock Urban Development checked in tests/GameCore/Scripting/Manager.cpp restore with C6_ASSETS_DIR.	-
 0x2cbd770	GameCore::Lua::IGameGreatPeople::lGrantPerson	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Active definition collections and live grant roster required. Missing rows safely resolve to -1. Out-of-roster player IDs raise a host error. Slot 7 is read and discarded.	-
+0x2cbd890	GameCore::Lua::IGameGreatPeople::lIsClassAvailable	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	BasicLuaMethod reads GreatPersonClassTypes from slot 2. Stock Patronage checked in tests/GameCore/Scripting/Manager.cpp restore with C6_ASSETS_DIR.	-
 0x2cbef50	GameCore::Lua::IGameReligion::lGetReligions	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	One-based snapshots. GNU objdump field strings at 0x2e33f2b, 0x2f52e56, 0x2f0f554 and 0x2e36c81.	-
 0x2cbf0e0	GameCore::Lua::IGameReligion::lFoundPantheonHash	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Find by hash and pass collection index. Missing definition or grant player ignored safely.	-
 0x2cbf150	GameCore::Lua::IGameReligion::lAddBeliefHash	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Requires active definitions and live founding effects. A missing definition resolves to -1 safely.	-
@@ -27,5 +29,6 @@ rva	implementation	test	status	limits	assembly
 0x2cbf270	GameCore::Lua::IGameReligion::lAddBuilding	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Append to live religion when present.	-
 0x2cc90b0	GameCore::Lua::IMapPlot::GetPlotIndex	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
 0x2ce7c20	GameCore::Lua::Utility::GetPlotIndex	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
+0x2cea490	GameCore::Lua::XP1::IGame::lGetEras	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Uses the bound game registry for Eras::Edit. Missing component pushes nil.	-
 0x2ceae40	GameCore::Lua::XP2::IGameFalloutManager::lGetReactorByIndex	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-
 0x2ceb0b0	GameCore::Lua::XP2::IGameFalloutManager::lGetReactorCount	tests/GameCore/Lua/GlobalRules.cpp exercise	implemented	Lua 5.1 ABI on the bound live game.	-

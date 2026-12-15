@@ -272,7 +272,7 @@ void GreatPeople::CheckGuarantees(Simulation::GreatPeople::Int era, Simulation::
         const auto type = row.person_class;
         if (row.era == era && (player == Simulation::GreatPeople::none || row.player == player)) {
             if (era == Simulation::GreatPeople::none && past.CountPeopleReceivedByPlayer(type, row.player) > 0) continue;
-            if (IsClassAvailable(type)) {
+            if (IsClassAvailable(GameCore::GreatPersonClassTypes(type))) {
                 if (GetMaximumPeopleAllowedInTimeline(type, false) == CountPeopleAnywhereInTimeline(type)
                     && AwardFreePersonByClass(row.player, type)) continue;
             } else {
@@ -315,7 +315,7 @@ void OnGreatPersonCreated::HandleSignal(const GameCore::Unit::Instance* unit, Id
     Hash type;
     if (percent >= 50 && yield == grants.defs.types.faith) type = 0x3434e197;
     else if (percent >= 50 && yield == grants.defs.types.gold) type = 0x26d374e9;
-    else if (GreatPeople::GetMaxEra(people.eras, grants.eras.GetCurrentEra(), row->era) == row->era)
+    else if (GreatPeople::GetMaxEra(people.eras, int(grants.eras.GetCurrentEra()), row->era) == row->era)
         type = 0xa5b11314;
     else type = 0xb793f6ff;
     handle_moment(type, unit->GetOwner(), unit->GetLocation(), 0xe6d72764, person);

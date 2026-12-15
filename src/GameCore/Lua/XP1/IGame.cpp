@@ -1,3 +1,6 @@
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Initialization.hpp"
+#include "GameCore/Lua/IGameEras.hpp"
 #include "GameCore/Lua/XP1/IGame.hpp"
 
 namespace GameCore::Lua::XP1 {
@@ -14,30 +17,12 @@ void IGame::RegisterMembers(lua_State* L) {
     RegisterMethod(L, lGetEras, "GetEras");
 }
 
-// XP2 pending 0x2cea490
-int32_t IGame::lGetEras(lua_State * L) {
-    /* XP2 assembly
-    0x2cea490: push   rbp
-    0x2cea491: push   rbx
-    0x2cea492: push   rax
-    0x2cea493: mov    rbx,rdi
-    0x2cea496: xor    ebp,ebp
-    0x2cea498: xor    esi,esi
-    0x2cea49a: call   1f19d60 <GameCore::Lua::IGame::GetInstance(lua_State*, int)@plt>
-    0x2cea49f: test   rax,rax
-    0x2cea4a2: je     2cea4b9
-    0x2cea4a4: call   1f724a0 <GameCore::Game::Eras::Edit()@plt>
-    0x2cea4a9: mov    rdi,rbx
-    0x2cea4ac: mov    rsi,rax
-    0x2cea4af: call   1e538b0 <GameCore::Lua::ScopedVirtualInstance<GameCore::Lua::IGameEras, GameCore::Game::Eras>::Push(lua_State*, GameCore::Game::Eras*)@plt>
-    0x2cea4b4: mov    ebp,0x1
-    0x2cea4b9: mov    eax,ebp
-    0x2cea4bb: add    rsp,0x8
-    0x2cea4bf: pop    rbx
-    0x2cea4c0: pop    rbp
-    0x2cea4c1: ret
-    */
-    xp2::unimplemented(0x2cea490);
+// Linux XP2 RVA 0x2cea490
+int32_t IGame::lGetEras(lua_State* L) {
+    auto* game = GetInstance(L, 0);
+    if (!game) return 0;
+    IGameEras::Push(L, game->components ? Game::Eras::Edit(*game->components) : nullptr);
+    return 1;
 }
 
 // Linux XP2 RVA 0x2cea4d0

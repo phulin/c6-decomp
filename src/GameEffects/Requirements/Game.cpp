@@ -272,7 +272,7 @@ bool GameEraAtLeastExpansion::OnInitialize(const Simulation::Requirements::Param
 
 // Linux XP2 RVA 0x23b4fb0
 GameEffects::RequirementState GameEraAtLeastExpansion::Test() {
-    const auto current = data_.Chronology(data_.eras.GetCurrentEra());
+    const auto current = data_.Chronology(int(data_.eras.GetCurrentEra()));
     return current && *current >= target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
@@ -299,7 +299,7 @@ bool GameEraAtMostExpansion::OnInitialize(const Simulation::Requirements::Parame
 
 // Linux XP2 RVA 0x23b5230
 GameEffects::RequirementState GameEraAtMostExpansion::Test() {
-    const auto current = data_.Chronology(data_.eras.GetCurrentEra());
+    const auto current = data_.Chronology(int(data_.eras.GetCurrentEra()));
     return current && *current <= target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 
@@ -326,7 +326,7 @@ bool GameEraIs::OnInitialize(const Simulation::Requirements::Parameters& p) {
 
 // Linux XP2 RVA 0x23b54b0
 GameEffects::RequirementState GameEraIs::Test() {
-    const auto current = data_.Chronology(data_.eras.GetCurrentEra());
+    const auto current = data_.Chronology(int(data_.eras.GetCurrentEra()));
     return current && *current == target_ ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NotMet;
 }
 

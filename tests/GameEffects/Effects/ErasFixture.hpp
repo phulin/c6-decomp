@@ -93,7 +93,7 @@ struct ErasFixture : Simulation::Initialization::Effects {
     ErasInt EngineLocalPlayer() const override { return -1; }
     ErasInt HistoricalAgenda(ErasInt) const override { return -1; }
     void SelectRandomAgendas(const Simulation::Initialization::RandomAgenda& row, ErasInt id) override {
-        CheckErasFixture(id == -1 && world.GetCurrentEra() == 1 && world.HasGoldenAge(0), "agenda order");
+        CheckErasFixture(id == -1 && world.GetCurrentEra() == GameCore::EraTypes(1) && world.HasGoldenAge(0), "agenda order");
         agendas.push_back(row.era);
         (void)gameplay.Get(8);
     }

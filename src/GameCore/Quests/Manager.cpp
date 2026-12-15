@@ -869,7 +869,7 @@ void Manager::OnGreatPersonCreated(Simulation::Quests::Id owner, bool great_pers
         if (q.m_eType != QuestTypes(type)) continue;
         if (q.m_eActor == PlayerTypes(owner) && q.m_iPrimaryParameter == person_class)
             RegisteredLogic(q.m_eType).CompleteQuest(q);
-        else if (!people->IsClassAvailable(q.m_iPrimaryParameter))
+        else if (!people->IsClassAvailable(GameCore::GreatPersonClassTypes(q.m_iPrimaryParameter)))
             RegisteredLogic(q.m_eType).CancelQuest(q);
     }
 }

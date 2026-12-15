@@ -22,7 +22,8 @@
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
 #include "GameCore/Definition/GreatPersonIndividual.hpp"
-#include "GameCore/Lua/IGame.hpp"
+#include "GameCore/Lua/IGameEras.hpp"
+#include "GameCore/Lua/XP1/IGame.hpp"
 #include "GameCore/Lua/IMap.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
 #include "GameCore/Lua/Utility/Functions.hpp"
@@ -161,7 +162,7 @@ void game_state() {
     luaL_openlibs(L);
     host.Bind(L);
     lua::IPlayer::Register(L);
-    lua::IGame::Register(L);
+    lua::XP1::IGame::Register(L);
 
     lua::IMap::Register(L);
     GameCore::Unit::Manager units{f.cities};
@@ -312,9 +313,11 @@ void exercise() {
     luaL_openlibs(L);
     host.Bind(L);
     lua::IMap::Register(L);
-    lua::IGame::Register(L);
+    lua::XP1::IGame::Register(L);
+    lua::IGameEras::Register(L);
     lua::XP2::IGameFalloutManager::Register(L);
     run(L, R"(
+        assert(select('#', Game.GetEras()) == 1 and Game.GetEras() == nil)
         assert(select('#', Game.GetGreatPeople()) == 1 and Game.GetGreatPeople() == nil)
         assert(Game.GetReligion() == nil and Game.GetFalloutManager() == nil)
     )");
@@ -474,10 +477,19 @@ void exercise() {
     people.individuals = {{0,0,3},{0,0,2}};
     people.eras = {{0,50}};
     Score::Eras scores;
-    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    registry.eras_index = registry.GetComponentCount();
+    registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
+    auto& eras = *GameCore::Game::Eras::Edit(registry);
     GreatPeople::GreatGrants grants{f.grants, eras, f.defs};
     people.grants = &grants;
     people.turn = 17;
+    people.current_era = -1;
+    run(L, R"(
+        eras = Game.GetEras()
+        assert(eras.TypeName == 'GameEras' and eras == Game.GetEras())
+        assert(select('#', eras:GetCurrentEra()) == 1 and eras:GetCurrentEra() == -1)
+        assert(not pcall(eras.GetCurrentEra, Game.GetGreatPeople()))
+    )");
     people.start_era = people.current_era = 0;
     people.gameplay = &f.gameplay;
     people.present = {{0,-1,0,0,42}};
@@ -495,6 +507,10 @@ void exercise() {
     });
     run(L, R"(
         local g = Game.GetGreatPeople()
+        assert(eras:GetCurrentEra() == 0)
+        assert(select('#', g:IsClassAvailable(0)) == 1 and g:IsClassAvailable('0') == true)
+        assert(g:IsClassAvailable(-1) == false and g:IsClassAvailable(1) == false)
+        assert(not pcall(g.IsClassAvailable, eras, 0))
         assert(g == Game.GetGreatPeople() and not pcall(g.GrantPerson,0,0,0,0,0))
         assert(not pcall(g.GrantPerson,g,0,0,0,0,-1))
         g:GrantPerson('MISSING',0,0,0,0)

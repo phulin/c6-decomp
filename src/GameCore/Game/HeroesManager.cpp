@@ -275,7 +275,7 @@ namespace GameCore::Player {
 // Linux XP2 RVA 0x269c8d0
 Simulation::Heroes::Int Heroes::GetCurrentEra() const {
     if (const auto* eras = manager.world->eras) {
-        const Simulation::Heroes::Int current = eras->GetCurrentEra();
+        const Simulation::Heroes::Int current = int(eras->GetCurrentEra());
         return current == -1 || current == 0 ? eras->GetFirstEra() : current;
     }
     const auto current = manager.world->cities.game_era;

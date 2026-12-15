@@ -850,8 +850,8 @@ Simulation::GreatPeople::Entry* GreatPeople::EditAvailablePerson(Simulation::Gre
 }
 
 // Linux XP2 RVA 0x29ceb80
-bool GreatPeople::IsClassAvailable(Simulation::GreatPeople::Int type) const {
-    const auto* row = GetAvailablePersonForClass(type);
+bool GreatPeople::IsClassAvailable(GameCore::GreatPersonClassTypes eClass) const {
+    const auto* row = GetAvailablePersonForClass(int(eClass));
     return row && row->IsValid();
 }
 
@@ -906,7 +906,7 @@ Simulation::GreatPeople::Int GreatPeople::GetClassOfIndividual(Simulation::Great
 
 // Linux XP2 RVA 0x29d05c0
 bool GreatPeople::CanEverEarnClass(const GameCore::Player::GreatPeoplePoints& points, Simulation::GreatPeople::Int type, bool spawn) const {
-    if (!IsClassAvailable(type) || !Simulation::GreatPeople::valid(classes, type)) return false;
+    if (!IsClassAvailable(GameCore::GreatPersonClassTypes(type)) || !Simulation::GreatPeople::valid(classes, type)) return false;
     bool eligible = points.CanEarnPoints();
     const auto* player = points.GetPlayer();
     if (!player) return false;

@@ -345,7 +345,7 @@ struct GreatPeople final : Component::IInstance {
     [[nodiscard]] Simulation::GreatPeople::Entry* EditAvailablePersonForClass(Simulation::GreatPeople::Int type);
     [[nodiscard]] const Simulation::GreatPeople::Entry* GetAvailablePerson(Simulation::GreatPeople::Int person) const;
     [[nodiscard]] Simulation::GreatPeople::Entry* EditAvailablePerson(Simulation::GreatPeople::Int person);
-    [[nodiscard]] bool IsClassAvailable(Simulation::GreatPeople::Int type) const;
+    [[nodiscard]] bool IsClassAvailable(GameCore::GreatPersonClassTypes eClass) const;
     [[nodiscard]] Simulation::GreatPeople::Int GetAvailablePersonByClass(Simulation::GreatPeople::Int type) const;
     [[nodiscard]] Simulation::GreatPeople::Int GetAvailablePersonEraByClass(Simulation::GreatPeople::Int type) const;
     [[nodiscard]] Simulation::GreatPeople::Int GetNumActiveClaims(Simulation::GreatPeople::Int player) const;

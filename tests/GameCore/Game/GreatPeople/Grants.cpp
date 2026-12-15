@@ -663,7 +663,7 @@ void grant() {
     game.individuals[1].birth_modifiers = true;
     game.present[0].player = 7;
     check(game.AwardFreePersonByClass(0, 0) && f.trace == "A" &&
-          game.past.timeline.back().player == 0 && !game.IsClassAvailable(0) && f.gameplay.calls == 1,
+          game.past.timeline.back().player == 0 && !game.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) && f.gameplay.calls == 1,
           "free award bypasses claim, obsolete passive triggers AI and exhaustion skips RNG");
 }
 
@@ -776,7 +776,7 @@ void world_guarantee() {
           "world turn awards the last available person once");
     f.people.Reset();
     turns.GreatPeopleDoTurn();
-    check(f.people.timeline_initialized && f.people.IsClassAvailable(0) && f.people.IsClassAvailable(1) &&
+    check(f.people.timeline_initialized && f.people.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) && f.people.IsClassAvailable(GameCore::GreatPersonClassTypes(1)) &&
           f.gameplay.calls == 2 && f.gameplay.seed == 0x1bc3e5b9, "reset restarts first turn rolls");
 }
 
@@ -877,7 +877,7 @@ void guarantees() {
     check(game.guarantees.size() == 2 && game.past.timeline.empty(), "wait for last available person");
     game.map_limits = {{0, 1}, {1, 1}};
     game.CheckGuarantees(none, 0);
-    check(game.past.timeline.size() == 1 && !game.IsClassAvailable(0) && game.guarantees.size() == 1 &&
+    check(game.past.timeline.size() == 1 && !game.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) && game.guarantees.size() == 1 &&
           !f.gameplay.calls, "last person granted at cap");
     game.AddGuarantee(0, 0, none);
     game.CheckGuarantees(none, 0);
@@ -891,7 +891,7 @@ void guarantees() {
     check(game.guarantees.empty() && !f.gameplay.calls, "obsolete religion drops founder guarantee");
     game.AddGuarantee(0, 0, 2);
     game.CheckGuarantees(2, 0);
-    check(game.guarantees.empty() && game.past.timeline.size() == 2 && !game.IsClassAvailable(0) &&
+    check(game.guarantees.empty() && game.past.timeline.size() == 2 && !game.IsClassAvailable(GameCore::GreatPersonClassTypes(0)) &&
           game.past.timeline[1].individual == 1 && f.gameplay.calls == 1 && f.gameplay.seed == 0xc5531b80,
           "era guarantee ignores map cap and prior receipt, appends rolled candidate without replacement");
 

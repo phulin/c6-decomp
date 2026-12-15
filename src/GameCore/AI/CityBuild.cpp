@@ -5064,7 +5064,7 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     }
     bool available = false;
     for (unsigned i = 0; i < people->classes.size(); ++i)
-        if (people->IsClassAvailable(i)) {
+        if (people->IsClassAvailable(GameCore::GreatPersonClassTypes(i))) {
             available = true;
             break;
         }

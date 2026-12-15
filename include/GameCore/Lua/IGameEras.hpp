@@ -16,7 +16,6 @@ protected:
 public:
     IGameEras();
 protected:
-    // XP2 declaration 0x2cbd1e0
     static int32_t lGetCurrentEra(lua_State * L);
 public:
     static const char* GetTypeName();

@@ -20,7 +20,6 @@ protected:
 public:
     static void HandleMissingInstance(lua_State* L);
 protected:
-    // XP2 declaration 0x2cbd890
     static int32_t lIsClassAvailable(lua_State * L);
     // XP2 declaration 0x2cbd8a0
     static int32_t lGetRecruitCost(lua_State * L);

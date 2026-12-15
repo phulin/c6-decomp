@@ -723,7 +723,7 @@ bool Governors::CanEarnPromotion(const GameCore::Governor::Instance* g, Simulati
     // The accumulator starts false, including for an empty prerequisite list.
     bool allowed = std::ranges::any_of(def.prerequisites, [&](Simulation::Governors::Int p) { return g->HasPromotion(p); });
     for (Simulation::Governors::Int earliest : def.earliest_eras) {
-        const Simulation::Governors::Int current = game_eras ? game_eras->GetCurrentEra() : era;
+        const Simulation::Governors::Int current = game_eras ? int(game_eras->GetCurrentEra()) : era;
         if (earliest == current) continue;
         const Simulation::Governors::Int later = game_eras ? Simulation::GreatPeople::GetMaxEra(game_eras->people.eras, earliest, current)
             : max_era ? max_era(earliest, current) : std::max(earliest, current);

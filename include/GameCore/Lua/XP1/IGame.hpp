@@ -10,7 +10,6 @@ public:
     static void Register(lua_State * L);
     virtual void RegisterMembers(lua_State * L);
 protected:
-    // XP2 declaration 0x2cea490
     static int32_t lGetEras(lua_State * L);
 public:
     IGame();

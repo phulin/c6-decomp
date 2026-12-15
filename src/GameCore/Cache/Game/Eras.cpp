@@ -96,7 +96,7 @@ void Eras::Initialize(const GameCore::Game::Eras* pkEras, bool bInitializeChildO
 void Eras::Fill(const GameCore::Game::Eras* pkEras, Values& kValues, bool bUpdateChildObjects) {
     if (!pkEras) return;
     auto& v = kValues.m_kVariants;
-    v.m_eCurrentEra = EraTypes(pkEras->GetCurrentEra());
+    v.m_eCurrentEra = pkEras->GetCurrentEra();
     v.m_iCurrentEraStartTurn = pkEras->GetCurrentEraStartTurn();
     v.m_iCurrentEraMinimumEndTurn = pkEras->GetCurrentEraMinimumEndTurn();
     v.m_iCurrentEraMaximumEndTurn = pkEras->GetCurrentEraMaximumEndTurn();

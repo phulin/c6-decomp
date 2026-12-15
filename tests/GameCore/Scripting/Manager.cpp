@@ -1,3 +1,6 @@
+#include "GameCore/Game/Eras.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Scripting/Manager.hpp"
 #include "GameCore/Exports/ScriptSystemUtility.hpp"
 #include "GameCore/Lua/ScriptMap.hpp"
@@ -180,7 +183,20 @@ void restore(const char* assets) {
     lua_getfield(grid, GameCore::Lua::detail::globals, "result");
     check(lua_tointeger(grid, -1) == 20, "gameplay module ran against bound map");
     lua_settop(grid, 0);
+    Score::Eras scores;
+    Components::Context parent;
+    Components::Game registry{parent, {}};
     if (assets) {
+        f.game.components = &registry;
+        registry.great_people_index = registry.GetComponentCount();
+        registry.AddComponent(GameCore::Game::GreatPeople::CreateComponent(), "GreatPeople");
+        auto& people = *GameCore::Game::GreatPeople::Edit(registry);
+        registry.eras_index = registry.GetComponentCount();
+        registry.AddComponent(std::make_unique<GameCore::Game::Eras>(f.game, people, f.techs, f.culture, scores), "GameEras");
+        auto& eras = *GameCore::Game::Eras::Edit(registry);
+        people.present = {{0,-1,7,1}, {1,-1,-1,1}};
+        eras.SetCurrentEra(1, 0);
+        const auto draws = f.gameplay.calls;
         scripts.paths = {L"Scripts/WorldCongress.lua"};
         // Supply the app's GameEvents.Add surface and a small rules fixture.
         scripts.sources[scripts.paths[0]] = R"(
@@ -199,11 +215,46 @@ void restore(const char* assets) {
             callbacks.CanUseResolutions(args)
             assert(before ~= args.Resolutions and #args.Resolutions == 2
                    and args.Resolutions[1] == 94 and args.Resolutions[2] == 22)
+            local function rows(data)
+                local lookup = {}
+                for _, row in ipairs(data) do lookup[row.Hash] = row end
+                return setmetatable(lookup, {__call = function()
+                    local i = 0
+                    return function() i = i + 1; return data[i] end
+                end})
+            end
+            GameInfo.Eras = {[1]={ChronologyIndex=0}, [0]={ChronologyIndex=1}}
+            GameInfo.Civics = {LATE={EraType=0}}
+            GameInfo.Technologies = {EARLY={EraType=1}}
+            GameInfo.Districts = rows{
+                {Hash=81, DistrictType='DISTRICT_HOLY_SITE', PrereqCivic='LATE'},
+                {Hash=42, DistrictType='DISTRICT_CAMPUS', PrereqTech='EARLY'}
+            }
+            GameInfo.GreatPersonClasses = rows{{Index=1, Hash=91}, {Index=0, Hash=72}}
+            function validate(districts, classes)
+                local options = {}
+                callbacks.WC_Validate_UrbanDevelopment(0, 0, options)
+                assert(table.concat(options.ResolutionOptions, ',') == districts)
+                options = {}
+                callbacks.WC_Validate_Patronage(0, 0, options)
+                assert(table.concat(options.ResolutionOptions, ',') == classes)
+            end
+            validate('42', '72')
         )";
         check(context.GetScripting().LoadGameplayScripts() && scripts.states.size() == 2,
               "stock Expansion2Scripts callback registration and dispatch");
+        eras.SetCurrentEra(0, 10);
+        people.present[0].individual = -1;
+        people.present[1].individual = 8;
+        auto* L = scripts.states.begin()->first;
+        if (L == grid) L = scripts.states.rbegin()->first;
+        check(!luaL_loadstring(grid, "assert(validate == nil and result == 20)") &&
+              !lua_pcall(grid, 0, 0, 0), "Congress globals are isolated from the grid state");
+        check(!luaL_loadstring(L, "validate('81,42', '91')") && !lua_pcall(L, 0, 0, 0) &&
+              lua_gettop(L) == 0 && f.gameplay.calls == draws, "stock validators reread live managers without draws");
     }
     context.ShutdownGame();
+    f.game.components = nullptr;
     check(scripts.states.empty(), "context shutdown frees gameplay VMs");
 }
 } // namespace
