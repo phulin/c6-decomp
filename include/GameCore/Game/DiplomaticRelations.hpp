@@ -69,9 +69,9 @@ struct DiplomaticRelationship {
 using AllianceRelationship = DiplomaticRelationship<GameCore::AllianceTypes>;
 
 struct Relationship : AllianceRelationship {
-    bool defensive_pact = false;
+    bool met = false, defensive_pact = false;
     Int met_turn = -1, permanent_turn = -1, pact_turn = -1;
-    Int grievance = 0, holder = -1, grievance_turn = -1;
+    Int grievance = 0, holder = -1, grievance_turn = -1, holder_turn = -1;
     Int research_tech = -1, research_turn = -1;
     Int modifier_type = -1, modifier_amount = 0;
     Int joint_target = -1, joint_turn = -1;

@@ -10,6 +10,8 @@
 #include "Serialization/GlobalAiStream.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "Serialization/GamePeopleReligionStream.hpp"
+#include "Serialization/GameDiplomaticRelationsStream.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Religion.hpp"
 #include "Serialization/MapStream.hpp"
@@ -201,6 +203,13 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     using enum GameRecord;
     const auto& game = stream.game;
     auto save = [&](GameRecord record) {
+        if (record == relations && game.components) {
+            if (const auto* live = GameCore::Game::DiplomaticRelations::Get(*game.components)) {
+                Serialization::OStream bytes{out, {}, {}};
+                bytes << *live;
+                return;
+            }
+        }
         if (record == religion && game.components) {
             if (auto* live = GameCore::Game::Religion::Get(*game.components)) {
                 out << *live;
@@ -443,6 +452,13 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     using enum GameRecord;
     auto& game = stream.game;
     auto load = [&](GameRecord record) {
+        if (record == relations && game.components) {
+            if (auto* live = GameCore::Game::DiplomaticRelations::Edit(*game.components)) {
+                Serialization::IStream bytes{in, {}, {}};
+                bytes >> *live;
+                return;
+            }
+        }
         if (record == religion && game.components) {
             if (auto* live = GameCore::Game::Religion::Edit(*game.components)) {
                 in >> *live;

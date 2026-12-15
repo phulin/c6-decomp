@@ -408,7 +408,7 @@ void CheckLiveTrade(ConstructionFixture& world, GameCore::AI::Targets& targets, 
         auto* previousDiplomacy = std::exchange(game.player_lifecycle.diplomacy, &lifecycle);
         diplomacy.at_war[1] = false;
         if (allowed()) throw std::runtime_error("relation table overrides stale contact");
-        participants[0].met[1] = true;
+        relations.SetHasMet(0, 1, 1);
         if (!allowed()) throw std::runtime_error("live contact permits route");
         relations.war_types[0] = 0;
         if (allowed()) throw std::runtime_error("relation table overrides stale peace");

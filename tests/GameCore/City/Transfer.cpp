@@ -859,7 +859,7 @@ void diplomaticValues() {
         ai.InitializeLists(&owner);
         f.game.lists.alive = {0, 2, 3, 1};
         world.SetHasMet(0, 3, 1);
-        players[0].met[2] = players[2].met[0] = false;
+        world.pairs.at(world.index(0, 2)).met = players[0].met[2] = players[2].met[0] = false;
         auto& slots = ai.EditDiploActionEvaluators();
         slots[1].Uninitialize();
         f.game.GetSignals().player_revived.Emit(&enemy);

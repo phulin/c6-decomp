@@ -4,6 +4,7 @@
 #include "GameCore/Definition/NamedVolcano.hpp"
 #include "GameCore/Definition/RandomEvent.hpp"
 #include "GameComponentFixture.hpp"
+#include "Database/Sqlite.hpp"
 #include "Simulation/DecisionType.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
@@ -72,6 +73,11 @@
 #include "GameCore/Definition/Yield.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "Serialization/GamePeopleReligionStream.hpp"
+#include "Serialization/GameDiplomaticRelationsStream.hpp"
+#include "GameCore/Diplomacy/Deal/Item/Agreements.hpp"
+#include "GameCore/Definition/Alliance.hpp"
+#include "GameCore/Definition/War.hpp"
+#include "GameCore/Player/Techs.hpp"
 #include "GameCore/Definition/Belief.hpp"
 #include "GameCore/Definition/Era.hpp"
 #include "GameCore/Definition/GreatPersonClass.hpp"
@@ -96,9 +102,15 @@
 #include "GameCore/Player/EventManager.hpp"
 
 #include <algorithm>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
 
 namespace GameCore::Definition {
 struct RepositoryTest {
@@ -122,6 +134,9 @@ struct RepositoryTest {
             0xf485d35e, 0xf709410a});
     }
 
+    WarCollection& wars;
+    TechnologyCollection& technologies;
+    AllianceCollection& alliances;
     UnitCollection& units;
     BuildingCollection& buildings;
     CommemorationTypeCollection& options;
@@ -135,7 +150,8 @@ struct RepositoryTest {
     YieldCollection& yields;
 
     explicit RepositoryTest(Repository& repo)
-        : units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
+        : wars(repo.m_WarDefinitions), technologies(repo.m_TechnologyDefinitions),
+          alliances(repo.m_AllianceDefinitions), units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
           options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
           religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions),
@@ -861,6 +877,208 @@ GameCore::Definition::RepositoryTest stream_definitions(Fixture& f) {
     return GameCore::Definition::RepositoryTest{*f.context.m_pkDefinitions};
 }
 
+using GameRelations = GameCore::Game::DiplomaticRelations;
+
+std::string relation_bytes(const GameRelations& relations) {
+    std::ostringstream bytes;
+    Serialization::OStream out{bytes, {}, {}};
+    out << relations;
+    return bytes.str();
+}
+
+void diplomatic_relations() {
+    Fixture f;
+    auto repo = stream_definitions(f);
+    namespace def = GameCore::Definition;
+    add_definition(repo.wars, &def::War::m_WarTypeHash, 0xaabbccddu);
+    add_definition(repo.alliances, &def::Alliance::m_AllianceTypeHash, 777);
+    add_definition(repo.technologies, &def::Technology::hash, 888);
+
+    GameRelations game{3};
+    GameCore::Player::Diplomacy players[3];
+    for (Id id : {0, 1, 2}) {
+        players[id].player = id;
+        game.players[id] = &players[id];
+    }
+    auto& context = f.deal_context;
+    Deals::Treaties treaties{game};
+    context.treaties = &treaties;
+    GameCore::Player::Treasury money{0};
+    TreasuryInputs gold;
+    GameCore::Player::Resources stock{Economic{100}, {}};
+    for (Id id : {0, 1, 2}) context.players.emplace(id, Deals::Player{money, gold, stock});
+    context.players.at(2).major = false;
+    context.players.at(2).suzerain = 1;
+    const auto before = rng(f.gameplay);
+    const auto empty = relation_bytes(game);
+    context.turn = 7;
+    treaties.SetAtWar(context, 0, 2, 0); // Ordinal resolves to the War type hash.
+    context.turn = 14;
+    treaties.SetAtWar(context, 1, 0, 0);
+    game.SetHasMet(1, 2, 3);
+    game.SetIsAllied(1, 2, 0, 11);
+    game.SetPermanentAlliance(1, 2, 5);
+    game.SetResearchAgreementTech(1, 2, 0, 9);
+    game.SetAllianceModifierAmount(1, 2, 0, -8);
+    game.SetSharesSuzerain(1, 2, true, 10);
+    game.SetJointWarTarget(1, 2, 0, 13);
+    game.ChangeGrievanceAndTension(2, 0, 31, 4);
+    game.pairs.at(game.index(2, 0)).holder_turn = 8;
+    game.SetAlliesShareVisFlag(false);
+    game.grievance_log.emplace_back(2, 0, 4, -31, "WHY", "ARG");
+    game.grievance_log.emplace_back(1, 2, 6, 22, "", "");
+    const auto saved = relation_bytes(game);
+    std::ostringstream log;
+    for (int field : {2, 16, 2, 0, -31, 4, 3}) Write(log, field);
+    log << "WHY";
+    Write(log, 3);
+    log << "ARG";
+    for (int field : {16, 1, 2, 22, 6, 0, 0}) Write(log, field);
+    check(empty.size() == 360 && saved.substr(356) == log.str(), "v16 pair widths and grievance order");
+    auto load = [&](const std::string& data) {
+        std::istringstream bytes(data);
+        Serialization::IStream in{bytes, {}, {}};
+        in >> game;
+        check(bytes.peek() == EOF, "diplomacy boundary");
+    };
+    int signals = 0;
+    game.effects.signal = [&](auto, int, int, int) { ++signals; };
+    load(empty);
+    check(!game.HasMet(2, 0) && !players[0].met[2] && !players[1].allied[2] && !players[2].at_war[0] &&
+          game.grievance_log.empty(), "empty reload clears both player views and log");
+    load(saved);
+    load(saved);
+    check(!signals && relation_bytes(game) == saved && players[0].HasMet(2, game) && game.GetMetTurn(1, 2) == 3 &&
+          players[1].allied[2] && players[0].at_war[1] && game.IsPermanentlyAllied(2, 1) &&
+          game.GetDeclaredFriendshipTurn(2, 1) == 5 && game.GetDeclaredAllianceTurn(2, 1) == 11 &&
+          game.GetAllianceModifierAmount(2, 1) == -8 && game.GetSharesSuzerainTurn(1, 2) == 10 &&
+          game.GetJointWarTarget(2, 1) == 0 && game.GetGrievanceScore(0, 2) == -31 &&
+          game.GetLastTensionIncreaseTurn(0, 2) == 4 && game.pairs[0].holder_turn == 8 &&
+          !game.GetAlliesShareVisFlag() && game.grievance_log.size() == 2 &&
+          game.grievance_log[0].detail == "ARG", "repeated load replaces the game tables without events");
+
+    auto reject = [&](const std::string& data) {
+        try { load(data); }
+        catch (const std::runtime_error&) {
+            check(relation_bytes(game) == saved, "rejected diplomatic data changed the live tables");
+            return;
+        }
+        throw std::runtime_error("accepted malformed diplomatic record");
+    };
+    for (auto index : {0, 4, 8, 12, 144, 196, 328, 356, 360}) {
+        auto damaged = saved;
+        damaged[index] = char(127);
+        reject(damaged);
+    }
+    reject(saved.substr(0, saved.size() - 1));
+
+    repo.technologies.clear();
+    repo.alliances.clear();
+    for (Hash key : {889, 888}) add_definition(repo.technologies, &def::Technology::hash, key);
+    for (Hash key : {778, 777}) add_definition(repo.alliances, &def::Alliance::m_AllianceTypeHash, key);
+    load(saved);
+    check(game.GetAllianceType(1, 2) == 1 && game.GetAllianceModifierType(2, 1) == 1 &&
+          game.GetResearchAgreementTech(2, 1) == 1 && Hash(game.GetWarType(0, 2)) == 0xaabbccddu &&
+          game.StartedWarWith(1, 0) && relation_bytes(game) == saved, "definition remapping and stable hashes");
+    context.turn = 23;
+    treaties.IndividualMakePeaceWith(context, 0, 2, true);
+    treaties.IndividualMakePeaceWith(context, 0, 1, false);
+    check(context.AtWar(0, 2) && context.AtWar(1, 0) && !signals, "minor protected by suzerain and recent war");
+    context.turn = 24;
+    treaties.IndividualMakePeaceWith(context, 0, 1, false);
+    treaties.IndividualMakePeaceWith(context, 0, 2, false);
+    check(!context.AtWar(0, 1) && !context.AtWar(0, 2) && !players[2].at_war[0] &&
+          !game.StartedWarWith(1, 0) && game.GetWarChangedTurn(2, 0) == 24 && signals == 2 &&
+          rng(f.gameplay) == before, "making peace with suzerain unlocks minor peace without RNG");
+    repo.wars.clear();
+    repo.technologies.clear();
+    repo.alliances.clear();
+    load(saved);
+    check(!game.IsAtWar(0, 1) && !game.IsAllied(1, 2) && game.GetResearchAgreementTech(2, 1) == -1 &&
+          game.GetWarChangedTurn(1, 0) == 14, "missing definitions become absent without losing turn stamps");
+}
+
+// ff31 owner trace, call 175316. The standalone archive check can also
+// use the three observed war keys and five alliance keys in catalog order.
+void archived_relations(std::istream& in, const char* catalog, const char* war_capture) {
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> database(nullptr, sqlite3_close);
+    auto fixture = std::make_unique<Fixture>();
+    if (catalog) {
+        sqlite3* raw{};
+        const auto status = sqlite3_open_v2(catalog, &raw, 1, nullptr);
+        database.reset(raw);
+        check(!status, "open diplomacy gameplay catalog read-only");
+        fixture->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+        fixture->context.StartupGame();
+    } else {
+        auto repo = stream_definitions(*fixture);
+        namespace def = GameCore::Definition;
+        for (Hash hash : {1133958949u, Hash(-82274681), 1348783716u})
+            add_definition(repo.wars, &def::War::m_WarTypeHash, hash);
+        for (Hash hash : {Hash(-768844443), 1086560305u, 1591607776u, Hash(-945164097), Hash(-686676514)})
+            add_definition(repo.alliances, &def::Alliance::m_AllianceTypeHash, hash);
+    }
+    constexpr std::streamoff start = 72493107, end = 72688728;
+    in.seekg(start);
+    GameRelations game;
+    GameCore::Player::Diplomacy first, second;
+    first.player = 2;
+    second.player = 63;
+    game.players[2] = &first;
+    game.players[63] = &second;
+    Serialization::IStream stream{in, {}, {}};
+    stream >> game;
+    check(in.tellg() == end && game.player_count == 64 && game.pairs.size() == 2016 &&
+          game.HasMet(63, 0) && game.StartedWarWith(63, 2) && game.GetWarType(2, 63) == 1133958949 &&
+          game.GetWarChangedTurn(63, 1) == 334 && !game.IsAtWar(1, 63) &&
+          game.GetGrievanceScore(2, 63) == 140 && game.GetTensionScore(63, 2) == 290 &&
+          game.GetLastTensionIncreaseTurn(2, 63) == 362 && game.HasDeclaredFriendship(7, 16) &&
+          game.IsInDefensivePact(7, 16) && game.GetAllianceType(7, 16) == 1 &&
+          game.SharesSuzerain(0, 12) && game.GetSharesSuzerainTurn(12, 0) == 571 &&
+          game.GetAllianceModifierAmount(8, 9) == -1 && game.grievance_log.empty(),
+          "archived reverse triangular slots, signed grievances and independent changed turns");
+    std::string bytes(end - start, 0);
+    in.seekg(start);
+    in.read(bytes.data(), bytes.size());
+    check(relation_bytes(game) == bytes, "archived DiplomaticRelations bytes");
+    std::cout << "Matched 195,621 DiplomaticRelations bytes.\n";
+    if (!war_capture) return;
+
+    GameCore::Player::Diplomacy sender, receiver;
+    sender.player = 0;
+    receiver.player = 1;
+    game.players[0] = &sender;
+    game.players[1] = &receiver;
+    const auto before = rng(fixture->gameplay);
+    auto compare = [&](bool war) {
+        const auto name = war ? "after-core.bin" : "before-core.bin";
+        std::ifstream capture(std::filesystem::path(war_capture) / name, std::ios::binary);
+        const auto offset = war ? 1123719 : 1123765;
+        std::string body(war ? 195685 : 195621, 0);
+        capture.seekg(offset);
+        capture.read(body.data(), body.size());
+        check(capture.get() == 3, "trade-war diplomacy boundary before Gossip v3");
+        std::istringstream input(body);
+        Serialization::IStream reader{input, {}, {}};
+        reader >> game;
+        check(input.peek() == EOF && relation_bytes(game) == body && sender.HasMet(1, game) &&
+              game.IsAtWar(0, 1) == war && sender.at_war[1] == war && receiver.at_war[0] == war &&
+              game.StartedWarWith(0, 1) == war && game.GetGrievanceScore(1, 0) == (war ? 150 : 0) &&
+              game.GetTensionScore(0, 1) == (war ? 150 : 0) && game.GetNumGrievanceLogEntries() == int(war) &&
+              rng(fixture->gameplay) == before, "trade-war archive replaces live player relations and log");
+        if (war) {
+            const auto& entry = game.grievance_log.front();
+            check(entry.player == 1 && entry.other == 0 && entry.amount == 150 && entry.turn == 1 &&
+                  entry.reason == "LOC_DIPLO_GRIEVANCE_LOG_WAR_DECLARED" && entry.detail.empty(),
+                  "recorded declaration grievance");
+        }
+    };
+    compare(false);
+    compare(true);
+    compare(false);
+    std::cout << "Matched trade-war diplomacy before and after declaration and on reload.\n";
+}
+
 void stats_eras() {
     Fixture f;
     auto repo = stream_definitions(f);
@@ -1423,6 +1641,7 @@ void world_reload() {
     capabilities.Initialize(Capabilities::Rules{{0x82ef2304u, SecretSocieties::capability}});
     game.capability_manager = &capabilities;
     heroes.classes[0] = {};
+    auto& relations = *GameRelations::Edit(owner);
     auto definitions = stream_definitions(f);
     add_hero(definitions.heroes, "HERO_A");
     add_society(definitions.societies, "SOCIETY_A");
@@ -1482,6 +1701,8 @@ void world_reload() {
     old->war_declared.Emit(0, 1, 0, false);
     check(!trade.HasOutgoingRoute(from, to) && quests.IsTradeRouteValid(1, 0),
           "live war removes the registered route");
+    relations.ChangeGrievanceAndTension(1, 0, 38, 22);
+    relations.SetSharesSuzerain(1, 2, true, 12);
     trade.next_id = 9;
     quests.assigned = 3;
     stats.IncrementNumUnitsConstructed(0);
@@ -1490,7 +1711,7 @@ void world_reload() {
     GameStream stream{game, f, state.pause, f.deals};
     stream.run = [](S step) { check(step != S::heroes, "registered heroes handle post-load"); };
     stream.write = [&](R record, std::ostream& out) {
-        check(record != R::heroes && record != R::societies && record != R::religion &&
+        check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager writers");
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
         if (record == R::congress) Write(out, session.last_special);
@@ -1499,7 +1720,7 @@ void world_reload() {
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream& in) {
-        check(record != R::heroes && record != R::societies && record != R::religion &&
+        check(record != R::relations && record != R::heroes && record != R::societies && record != R::religion &&
               record != R::great_people, "live manager readers");
         if (record == R::emergencies) {
             check(session.emergencies.entries.empty(), "emergency initialization cleared the Congress records");
@@ -1537,6 +1758,9 @@ void world_reload() {
           old->great_person_points.Empty() && old->diplomatic_visibility_changed.Empty() && old->game_started.Empty() &&
           !game.GetSignals().great_person_points.Empty() && !game.GetSignals().diplomatic_visibility_changed.Empty() &&
           !game.GetSignals().game_started.Empty(), "reload keeps service identity and replaces signal subscriptions");
+    check(GameRelations::Edit(owner) == &relations && relations.GetGrievanceScore(0, 1) == -38 &&
+          relations.GetTensionScore(1, 0) == 38 && relations.SharesSuzerain(2, 1),
+          "Game v22 restored the live diplomatic component");
     check(bytes.get() == '!' && GameCore::Trade::Manager::Get(owner) == &trade && trade.next_id == 9 &&
           GameCore::Quests::Manager::Get(owner) == &quests && quests.assigned == 3 &&
           GameCore::Game::Stats::Get(owner) == &stats && stats.GetNumUnitsConstructed(0) == 1 &&
@@ -3170,7 +3394,7 @@ void archived_victory(std::istream& in, Fixture& f, std::streamoff offset) {
     std::cout << "Matched 16 VictoryManager bytes at " << offset << ".\n";
 }
 
-void archive(const char* path, bool current) {
+void archive(const char* path, bool current, const char* catalog = nullptr, const char* war_capture = nullptr) {
     std::ifstream in(path, std::ios::binary);
     check(bool(in), "missing archive");
     Fixture f;
@@ -3213,6 +3437,7 @@ void archive(const char* path, bool current) {
         archived_plot_records(in, f);
         archived_stats_eras(in, f);
         archived_global_ai(in, f);
+        archived_relations(in, catalog, war_capture);
     }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
     archived_victory(in, f, current ? 80653714 : 76554507);
@@ -3226,13 +3451,14 @@ int main(int argc, char** argv) try {
         map_prefix();
         return 0;
     }
-    if (argc == 3) {
-        archive(argv[1], true);
+    if (argc == 3 || argc == 5) {
+        archive(argv[1], true, argc == 5 ? argv[3] : nullptr, argc == 5 ? argv[4] : nullptr);
         archive(argv[2], false);
         return 0;
     }
     npc_service_registry();
     world_registry();
+    diplomatic_relations();
     stats_eras();
     heroes_societies();
     people_religion();

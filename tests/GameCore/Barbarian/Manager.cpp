@@ -2194,6 +2194,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         world.config.slots[1].level = oldLevel;
         freeStats.history.military = oldStrength;
         relationsByPlayer[1].met[2] = relationsByPlayer[2].met[1] = false;
+        relations.pairs.at(relations.index(2, 1)).met = false;
         relations.pairs.at(relations.index(2, 1)).met_turn = -1;
         cityDiplomacy.CalculateThreatAndTrust();
         check(!cityDiplomacy.GetNumMajorsMet() && !cityDiplomacy.GetThreatValue(PlayerTypes{1}).raw,

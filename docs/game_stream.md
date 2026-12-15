@@ -32,6 +32,12 @@ Climate v28 restores resource and sequestration rows, climate counters, two 64-p
 
 The optional current capture check below also compares 43,074 bytes from offset 71,530,029 through the end of RandomEvents at 71,573,103. The boundary was located using the climate version, nested resource rows, emission counts and following National Parks version. The compact test catalog resolves the observed hashes for 20 resource rows, 95 storms and 329 historical events. This comparison checks isolated records. The registered game roundtrip, droughts, one-offs, carbon sequestration, malformed records and resumed turn use synthetic inputs.
 
+## Diplomatic relations
+
+[DiplomaticRelations v16](functions/game_diplomatic_relations_stream.tsv) follows ObjectPairing and precedes Gossip. ObjectPairing owns separate component parent and child maps. The diplomacy record restores fourteen reverse triangular vectors, the allied visibility option and the grievance log. Each pair retains both words, including the independent grievance-holder turn and the amount stored in the alliance modifier's turn field. Technology and alliance hashes resolve to collection indices. War hashes resolve to the matching definition's hash. Missing definitions yield -1.
+
+Bind the active definition repository and the player diplomacy views before loading. The reader replaces the game tables after validating their shapes and reading the log, then refreshes contact, war and alliance flags on bound players without firing diplomacy events. Synthetic checks include repeated and malformed loads, reordered and missing definitions, and peace with a city-state after its suzerain makes peace.
+
 ## Secret Societies and Heroes
 
 Registered Secret Societies v1 and Heroes v3 follow Fallout and precede Economy. Each society stores a type hash, level, founding turn and plot, then separate ordered lists of members and aware players. Duplicate entries survive reload. Heroes stores claimant IDs and validity flags in two arrays keyed by hero class hash. Reset sizes the arrays before reading. An unknown hash consumes its value without updating a destination. Post-load rebuilds validity before validating player discovery orders. The manager records leave player-owned discoveries and personal claim histories to the player stream.
@@ -52,12 +58,14 @@ The second local-player selection sees the restored roster. Working plots regain
 
 The pinned Linux module supplied the function bodies, virtual targets, class members and constants. The local research notes `linux-context-versions.md`, `linux-game-header-versions.md` and `linux-game-random-wire.md` identify the record boundaries. [Function records](functions/game_stream.tsv) separate reconstructed calls from missing behavior.
 
-The optional offline check takes two local files. The prefix check stops at keyed parameters, with the seven turn segment hashes supplied by the fixture. An independent check reads the current capture from offset 80,653,730 to EOF and matches all 3,732 re-encoded tutorial and achievement bytes.
+The optional offline check takes two local saves. Supply the last two arguments to check diplomacy with a full gameplay catalog and a second capture. The prefix check stops at keyed parameters, with the seven turn segment hashes supplied by the fixture. An independent check reads the current capture from offset 80,653,730 to EOF and matches all 3,732 re-encoded tutorial and achievement bytes.
 
 ```sh
 target/cpp/check_game_stream \
   /home/phulin/c6-re/artifacts/linux-placement-metadata/native-1/before.bin \
-  /home/phulin/c6-re/artifacts/saves/xp2-gamecore-stream.bin
+  /home/phulin/c6-re/artifacts/saves/xp2-gamecore-stream.bin \
+  /home/phulin/c6-re/artifacts/linux-international-trade-completion/native-1/rules/gameplay.sqlite \
+  /home/phulin/c6-re/artifacts/linux-trade-war/native-1/action
 ```
 
 The Context 5, Game 22 archive beginning with SHA-256 `ff31f4c543e0` matched all 1,876 re-encoded prefix bytes. The Context 4, Game 19 archive beginning with `a66736f0423e` consumed 1,779 bytes. Its 1,767 bytes from Rules through local player matched the current writer. The first 12 bytes contain older version headers.
@@ -69,6 +77,8 @@ The [Religion and Great People checks](functions/game_people_religion_stream.tsv
 The GlobalAi check reads and re-encodes 368,461 bytes at offset 70,566,134. It supplies player slots and definition hashes from the capture, with 43 owners in each manager and 59 belief entries per religious AI. It checks both NPC lookups, yield statistics, mayhem, the next contract ID and player 34’s managed handle against a supplied request. A synthetic Game reload checks reversed yield keys, repeated restoration and the next gameplay draw.
 
 The current capture also checks the 1,840 Stats bytes at offset 71,573,526 and 46,358 Eras bytes at offset 72,439,167 on either side of History. The fixture takes unit and building definition order from the archived keys and supplies the observed era and commemoration hashes. It checks selected building counts, scores and thresholds independently of re-encoding. See the [function records](functions/game_stats_eras_stream.tsv).
+
+The diplomacy check uses owner trace call 175316 at offset 72,493,107. It compares 195,621 bytes and checks individual wars, alliances, changed turns, shared suzerainty, grievances and tension. The trade-war check loads 195,621 bytes from offset 1,123,765 before the declaration, 195,685 bytes from offset 1,123,719 afterwards and the earlier record again. It checks both player views and the 150-point grievance against the captured records. The two trade-war offsets follow empty ObjectPairing maps and end at Gossip v3. The compact check uses observed definition keys when the database is omitted.
 
 The [Secret Societies and Heroes checks](functions/game_heroes_societies_stream.tsv) compare 8 and 12 bytes respectively at offset 73,282,899 in the current archive. Both managers have empty collections in that capture. Synthetic checks cover populated rows, shifted definition indices, repeated loads, truncated payloads, claim tracking and the next society discovery roll.
 

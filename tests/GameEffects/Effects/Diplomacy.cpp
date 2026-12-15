@@ -397,7 +397,7 @@ void Simple() {
     f.sessions.players[0].ai = false;
     Check(!effect.CanSendStatement(other_player, 7), "human owner");
     f.sessions.players[0].ai = true;
-    f.p[0].met[1] = false;
+    f.relations.pairs.at(f.relations.index(0, 1)).met = f.p[0].met[1] = false;
     Check(!effect.CanSendStatement(other_player, 7) && effect.Remove(f.other, 7) && !effect.GetCurrentValue(other_player), "unmet and removal");
 }
 
@@ -537,9 +537,9 @@ void StatementGate(Id type, bool skip_start) {
     f.sessions.players[0].ai = false;
     Check(!effect.CanSendStatement(other_player, 7), "human sender");
     f.sessions.players[0].ai = true;
-    f.p[0].met[1] = false;
+    f.relations.pairs.at(f.relations.index(0, 1)).met = f.p[0].met[1] = false;
     Check(!effect.CanSendStatement(other_player, 7), "unmet sender");
-    f.p[0].met[1] = true;
+    f.relations.pairs.at(f.relations.index(0, 1)).met = f.p[0].met[1] = true;
     f.game.start_turn = f.game.turn;
     Check(effect.CanSendStatement(other_player, 7) == !skip_start, "only settlement blocks start turn");
     f.sessions.players[0].alive = false;

@@ -4135,10 +4135,10 @@ void test_bound_congress() {
     GameCore::Player::Diplomacy a, b;
     a.player = 0;
     b.player = 1;
-    a.met[1] = b.met[0] = true;
     GameCore::Game::DiplomaticRelations relations{64};
     relations.players[0] = &a;
     relations.players[1] = &b;
+    relations.SetHasMet(0, 1, 1);
     relations.ever_alive_majors = {0, 1};
     relations.grievance_decay_rate = 4;
     relations.ChangeGrievanceScore(0, 1, 11, 0);

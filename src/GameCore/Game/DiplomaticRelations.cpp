@@ -235,13 +235,14 @@ Simulation::Diplomacy::Int DiplomaticRelations::GetLastTurnPlayerWasOfferedDeal(
 
 // Linux XP2 RVA 0x2983bc0
 bool DiplomaticRelations::HasMet(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b) const {
-    return a == b || player(std::min(a, b)).met.at(std::max(a, b));
+    return a == b || pairs.at(index(a, b)).met;
 }
 
 // Linux XP2 RVA 0x2983c70
 void DiplomaticRelations::SetHasMet(Simulation::Diplomacy::Int a, Simulation::Diplomacy::Int b, Simulation::Diplomacy::Int turn) {
     auto& pair = pairs.at(index(a, b));
     player(a).met.at(b) = player(b).met.at(a) = true;
+    pair.met = true;
     pair.met_turn = turn;
 }
 

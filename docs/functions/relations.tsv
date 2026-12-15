@@ -96,7 +96,7 @@ rva	implementation	test	status	limits
 0x29838e0	GameCore::Game::DiplomaticRelations::SetHasDeclaredFriendship	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Signals and event delivery supplied
 0x2983b60	GameCore::Game::DiplomaticRelations::GetDeclaredAllianceTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Invalid and self return -1
 0x2983b80	GameCore::Game::DiplomaticRelations::GetAllianceType	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Reverse triangular alliance type
-0x2983bc0	GameCore::Game::DiplomaticRelations::HasMet	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Self always met. Other pairs read the low ID contact flag
+0x2983bc0	GameCore::Game::DiplomaticRelations::HasMet	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Self always met. Other pairs read the symmetric game contact flag, including unbound slots.
 0x2983be0	GameCore::Game::DiplomaticRelations::DecayGrievanceScore	tests/GameCore/Game/DiplomaticRelations.cpp TestScores	implemented	Clamp to zero and clear holder without restamping
 0x2983c70	GameCore::Game::DiplomaticRelations::SetHasMet	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Writes contact and turn on repeated calls. No diagnostics
 0x2983e70	GameCore::Game::DiplomaticRelations::GetMetTurn	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationships	implemented	Invalid and self return -1
