@@ -8,6 +8,10 @@
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameEffects/Collections/Roster.hpp"
+#include "Database/Sqlite.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include <ranges>
 
@@ -15,6 +19,11 @@
 #include <iostream>
 #include <limits>
 #include <stdexcept>
+
+extern "C" {
+int sqlite3_open_v2(const char*, sqlite3**, int, const char*);
+int sqlite3_close(sqlite3*);
+}
 
 namespace {
 using namespace Simulation;
@@ -214,22 +223,30 @@ void changes() {
           && selected.Apply(&c) && selected.Remove(&c) && events.size() == 8,
           "reinitialization clears both ranges and accepts empty arguments");
 
-    GameEffects::Effects::AdjustCityAllYieldsChange all;
+    Test::YieldEffectFixture args;
+    auto all = Test::CreateAmount<GameEffects::Effects::AdjustCityAllYieldsChange>(args, "-1.00390625");
+    auto subject = std::make_shared<Subject>();
+    subject->city = &c;
     events.clear();
-    check(all.Initialize({.amount_q8 = -257}) && all.amount == -2 && all.Apply(c)
-          && events == std::vector<Id>{0, 1, 2, 3, 4, 5} && y.GetYield(food) == -512,
-          "all yield definitions in order");
+    check(all->Apply(subject, 1) && events == std::vector<Id>{0, 1, 2, 3, 4, 5}
+          && y.GetYield(food) == -512, "all yield definitions in order");
     events.clear();
-    check(all.Remove(c) && events == std::vector<Id>{0, 1, 2, 3, 4, 5}
+    check(all->Remove(subject, 1) && events == std::vector<Id>{0, 1, 2, 3, 4, 5}
           && y.GetYield(food) == 0 && y.effects[faith].change == 0, "all yields removed");
+    auto& rows = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    rows.clear();
+    for (int index : {gold, -1, production, gold}) {
+        auto row = std::make_unique<GameCore::Definition::Yield>();
+        row->SetCollectionIndex(index);
+        rows.push_back(std::move(row));
+    }
     events.clear();
-    const std::array indices{gold, -1, production, gold};
-    check(all.Apply(c, indices) && y.GetYield(gold) == -1024 && all.Remove(c, indices)
+    check(all->Apply(subject, 1) && y.GetYield(gold) == -1024 && all->Remove(subject, 1)
           && events == std::vector<Id>{gold, production, gold, gold, production, gold},
           "skip invalid indices and retain repeated collection entries");
-    f.defs.yields.clear();
+    rows.clear();
     events.clear();
-    check(all.Apply(c) && all.Remove(c) && events.empty(), "empty definition collection");
+    check(all->Apply(subject, 1) && all->Remove(subject, 1) && events.empty(), "empty definition collection");
 
     check(GameEffects::Effects::AdjustPlotYield::WholeAmount(-257) == -2 && GameEffects::Effects::AdjustPlotYield::WholeAmount(511) == 1
           && GameEffects::Effects::AdjustPlotYield::YieldIndex(0xffffffffu) == -1 && GameEffects::Effects::AdjustPlotYield::YieldIndex(4) == 4,
@@ -250,16 +267,16 @@ void city_bonuses() {
     check(districts->Apply(&c) && c.fallback.per_district == 1 && districts->Remove(&c)
           && !c.fallback.per_district, "district yield and fallback reversed");
 
-    GameEffects::Effects::AdjustCityYieldPerPopulation population;
-    check(population.Initialize({production, -65}) && population.Apply(c)
-          && y.GetYield(production) == -195 && population.Remove(c)
+    using Population = GameEffects::Effects::AdjustCityYieldPerPopulation;
+    auto population = args.Create<Population>("YIELD_PRODUCTION", "-0.25390625");
+    check(population->Apply(&c) && y.GetYield(production) == -195 && population->Remove(&c)
           && !c.GetExtraYieldPerPopulation(production), "fractional population bonus");
-    check(population.Initialize({food, 0x1000001}) && population.Apply(c)
-          && c.GetExtraYieldPerPopulation(food) == 0x1000000 && population.Remove(c)
+    population = args.Create<Population>("YIELD_FOOD", "65536.00390625");
+    check(population->Apply(&c) && c.GetExtraYieldPerPopulation(food) == 0x1000000 && population->Remove(&c)
           && !c.GetExtraYieldPerPopulation(food), "population amount passes through single precision");
-    check(population.Initialize({food, std::numeric_limits<Id>::max()}) && population.Apply(c)
-          && c.GetExtraYieldPerPopulation(food) == std::numeric_limits<Id>::min()
-          && population.Remove(c) && !c.GetExtraYieldPerPopulation(food), "signed Q8 wraps");
+    population = args.Create<Population>("YIELD_FOOD", "-8388608");
+    check(population->Apply(&c) && c.GetExtraYieldPerPopulation(food) == std::numeric_limits<Id>::min()
+          && population->Remove(&c) && !c.GetExtraYieldPerPopulation(food), "signed Q8 wraps");
 
     auto offset = args.Create<GameEffects::Effects::AdjustCityYieldModifierFromFaith>("YIELD_FOOD", "25.5");
     c.ChangeYieldModifierFromFaithCity(GameCore::YieldTypes(-1), -7);
@@ -338,9 +355,6 @@ void buildings() {
     auto& c = f.city;
     auto& y = *c.yields;
     std::array<BuildingDefinition, 4> definitions{};
-    definitions[0].rules.prerequisite_district = 3;
-    definitions[1].rules.prerequisite_district = 4;
-    definitions[2].rules.prerequisite_district = 3;
     PlayerBuildingProduction owner{{1, 1, -1, 3}};
     BuildingProduction production_rules{definitions};
     production_rules.player = &owner;
@@ -349,36 +363,82 @@ void buildings() {
     y.buildings[1].changes = {{production, 2}};
     y.buildings[1].replaces = {0};
 
-    GameEffects::Effects::AdjustBuildingYieldModifier percent;
-    check(!percent.Initialize({.building = 1}) && !percent.Initialize({.yield = production})
-          && percent.Initialize({production, 50 * 256 + 12, 0}) && percent.Apply(c)
-          && y.GetYield(production) == 3 * 256, "require both indices and use generic building");
-    GameEffects::Effects::AdjustBuildingYieldChange flat;
-    check(flat.Initialize({production, 767, 0}) && flat.Apply(c) && flat.building == 1
-          && y.GetYield(production) == 6 * 256, "owner replacement before local adjustment");
-    GameEffects::Effects::AdjustBuildingYieldChange envoy;
-    check(envoy.Initialize({.yield = production, .amount_q8 = 2 * 256, .building = 0,
-                            .city_states_only = true}) && envoy.Apply(c) && envoy.building == 1
-          && y.GetYield(production) == 8 * 256, "city-state component after percentage");
-    check(envoy.Remove(c) && y.city_states.empty() && flat.Remove(c) && y.adjustments.empty()
-          && percent.Remove(c) && y.modifiers.empty() && y.GetYield(production) == 2 * 256,
-          "separate components reversed");
-    check(flat.Initialize({production, 256, 2}) && flat.Apply(c) && flat.building == -1
-          && flat.Remove(c) && y.adjustments.empty(), "unavailable replacement is a successful no-op");
-    check(flat.Initialize({production, 256, 0}) && flat.Apply(c), "resolve once on apply");
+    using namespace GameEffects::Effects;
+    using namespace GameCore::Definition;
+    static_assert(sizeof(AdjustBuildingYieldModifier) == 24 && sizeof(AdjustBuildingYieldChange) == 24 &&
+                  sizeof(AdjustBuildingYieldModifiersForDistrict) == 24 && sizeof(AdjustCityAllYieldsChange) == 16);
+    Test::YieldEffectFixture args;
+    auto& district_rows = const_cast<DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions());
+    auto district = std::make_unique<GameCore::Definition::District>();
+    district->SetDistrictType("DISTRICT_CAMPUS");
+    district->SetCollectionIndex(3);
+    district_rows.push_back(std::move(district));
+    auto& building_rows = const_cast<BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions());
+    for (int i : {0, -1, 2, 1}) {
+        auto row = std::make_unique<GameCore::Definition::Building>();
+        row->SetBuildingType(i == 0 ? "BUILDING_LIBRARY" : i == 2 ? "BUILDING_UNIVERSITY" : "OTHER");
+        row->SetCollectionIndex(i);
+        if (i != 1) {
+            row->SetPrereqDistrict("DISTRICT_CAMPUS");
+            row->SetPrereqDistrictReference(district_rows.At(0));
+        }
+        building_rows.push_back(std::move(row));
+    }
+    GameEffects::Factories::EffectFactory<AdjustBuildingYieldModifier> percent;
+    GameEffects::Factories::EffectFactory<AdjustBuildingYieldChange> flat;
+    GameEffects::Factories::EffectFactory<AdjustBuildingYieldModifiersForDistrict> group;
+    auto subject = std::make_shared<Subject>();
+    subject->city = &c;
+    args.definition->arguments = {{"YieldType", "YIELD_PRODUCTION"}};
+    check(!percent.Create(args.params) && !group.Create(args.params), "require building or district index");
+    auto unknown = flat.Create(args.params);
+    const auto field = std::ranges::find(c.archive.variables, "m_kBuildings", &FAutoArchive::Variable::name);
+    check(field != c.archive.variables.end(), "building archive field");
+    field->dirty = false;
+    check(unknown && unknown->Apply(subject, 0) && unknown->Remove(subject, 0) && !field->dirty,
+          "flat change accepts an unresolved building without editing");
+    args.definition->arguments = {{"BuildingType", "BUILDING_LIBRARY"}, {"DistrictType", "DISTRICT_CAMPUS"},
+                                  {"YieldType", "UNKNOWN"}, {"Amount", "50.046875"}};
+    check(!percent.Create(args.params) && !group.Create(args.params), "both percentages require a yield");
+    args.definition->arguments[2].value = "YIELD_PRODUCTION";
+    auto modifier = percent.Create(args.params);
+    check(modifier && !modifier->Apply(args.owner, 0) && !field->dirty && modifier->Apply(subject, 0) &&
+          field->dirty && y.GetYield(production) == 3 * 256, "percentage uses generic building and edits archive");
+    args.definition->arguments[3].value = "2.99609375";
+    auto local = flat.Create(args.params);
+    check(local && local->Apply(subject, 1) && y.GetYieldChange(1, production) == 2 &&
+          y.GetYield(production) == 6 * 256, "owner replacement before local adjustment");
+    args.definition->arguments.emplace_back("CityStatesOnly", "1");
+    auto envoy = flat.Create(args.params);
+    check(envoy && envoy->Apply(subject, 2) && y.city_states.size() == 1 && y.city_states[0].building == 1 &&
+          y.GetYield(production) == 8 * 256, "city-state component after percentage");
+    field->dirty = false;
+    check(envoy->Remove(subject, 2) && field->dirty && y.city_states.empty() && local->Remove(subject, 1) &&
+          y.adjustments.empty() && modifier->Remove(subject, 0) && y.modifiers.empty() &&
+          y.GetYield(production) == 2 * 256, "separate components reversed");
+    args.definition->arguments[0].value = "BUILDING_UNIVERSITY";
+    args.definition->arguments.back().value = "false";
+    field->dirty = false;
+    auto unavailable = flat.Create(args.params);
+    check(unavailable && unavailable->Apply(subject, 0) && unavailable->Remove(subject, 0) && !field->dirty,
+          "unavailable replacement is a successful no-op");
+    args.definition->arguments[0].value = "BUILDING_LIBRARY";
+    args.definition->arguments[3].value = "1";
+    check(local->Initialize(args.params) && local->Apply(subject, 1), "resolve once on apply");
     owner.build_buildings[1] = 3;
-    check(flat.Remove(c) && flat.building == 3 && y.GetYieldChange(1, production) == 1
+    check(local->Remove(subject, 1) && y.GetYieldChange(1, production) == 1
           && y.GetYieldChange(3, production) == -1, "remove resolves the retained type again");
 
-    GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict group;
-    check(!group.Initialize({.district = 3}) && !group.Initialize({.yield = food})
-          && group.Initialize({.yield = food, .amount_q8 = -257, .district = 3}) && group.Apply(c)
-          && y.modifiers.size() == 2 && y.modifiers[0].building == 0 && y.modifiers[1].building == 2
-          && y.modifiers[1].amount == -2, "visit matching prerequisites including unowned definitions");
-    check(group.Remove(c) && y.modifiers.empty(), "group removal rechecks definition prerequisites");
-    const std::array indices{-1, 0, 3, 2};
-    check(group.Apply(c, indices) && y.modifiers.size() == 1 && y.modifiers.front().building == 3
-          && group.Remove(c, indices) && y.modifiers.empty(), "skip unresolved building indices");
+    args.definition->arguments[2].value = "YIELD_FOOD";
+    args.definition->arguments[3].value = "-1.00390625";
+    auto district_effect = group.Create(args.params);
+    check(district_effect && district_effect->Apply(subject, 3) && y.modifiers.size() == 2 &&
+          y.modifiers[0].building == 0 && y.modifiers[1].building == 2 && y.modifiers[1].amount == -2,
+          "visit matching prerequisites including unowned definitions and skip unresolved indices");
+    check(district_effect->Remove(subject, 3) && y.modifiers.empty(), "reverse district changes");
+    building_rows.m_Definitions[0]->SetCollectionIndex(3);
+    check(district_effect->Apply(subject, 3) && y.modifiers.front().building == 3 &&
+          district_effect->Remove(subject, 3) && y.modifiers.empty(), "re-read the live collection on dispatch");
 }
 
 void building_bonuses() {
@@ -388,12 +448,12 @@ void building_bonuses() {
     c.buildings.entries[0] = {22, 0, false};
     y.buildings[0].wonder = true;
     y.buildings[0].powered = {{gold, 1}, {gold, 2}};
-    GameEffects::Effects::AdjustWonderYieldChange wonder;
-    check(wonder.Initialize({gold, 511}) && wonder.Apply(c) && y.GetYield(gold) == 256
-          && wonder.Remove(c) && !y.GetYield(gold) && y.wonder_changes.size() == 1,
+    Test::YieldEffectFixture args;
+    auto wonder = args.Create<GameEffects::Effects::AdjustWonderYieldChange>("YIELD_GOLD", "1.99609375");
+    check(wonder->Apply(&c) && y.GetYield(gold) == 256
+          && wonder->Remove(&c) && !y.GetYield(gold) && y.wonder_changes.size() == 1,
           "wonder amount returns to zero and keeps its row");
 
-    Test::YieldEffectFixture args;
     auto powered = args.Create<GameEffects::Effects::AdjustCityYieldFromPoweredBuilding>("YIELD_GOLD", "2");
     check(powered->Apply(&c) && !y.GetYield(gold),
           "unpowered rows contribute nothing");
@@ -436,6 +496,15 @@ void district_pairs() {
     RegisterEffects(registry, live.effects);
     check(registry.effects.size() == names.size(), "one district yield factory per type");
     const auto& d = live.site.instance;
+    live.definition->arguments = {{"YieldTypeToGrant", "YIELD_GOLD"}, {"YieldTypeToMirror", "UNKNOWN"}};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus> mirror;
+    auto grant = mirror.Create(live.params);
+    auto& edited = live.Dirty("m_aYieldAdjacencyMirrors");
+    check(grant && !grant->Apply(f.objects.MakeObject(&f.city), 0) && !edited &&
+          grant->Apply(live.subject, 0) && edited && d.AdjacencyMirrors().size() == 1 &&
+          int(d.AdjacencyMirrors().front().m_eYieldToMirror) == -1 &&
+          int(d.AdjacencyMirrors().front().m_eYieldToGrant) == gold &&
+          grant->Remove(live.subject, 0) && d.AdjacencyMirrors().empty(), "mirror preserves unknown source index");
     const auto read = [&](int index) {
         const auto type = GameCore::YieldTypes(index);
         return std::array{d.GetBaseYieldChange(type), d.GetExtraRegionalYield(type),
@@ -498,28 +567,29 @@ void districts() {
     auto& state = site.state;
     state.type = 0;
     state.complete = true;
-    auto& rates = site.yields;
     c.plot_state.districts.push_back(&state);
     Test::YieldEffectFixture args;
     auto base = args.Create<GameEffects::Effects::AdjustDistrictBaseYieldChange>("YIELD_PRODUCTION", "4.25");
     auto flat = args.Create<GameEffects::Effects::AdjustDistrictYieldChange>("YIELD_PRODUCTION", "-0.25");
     auto percent = args.Create<GameEffects::Effects::AdjustDistrictYieldModifier>("YIELD_PRODUCTION", "50");
     GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus mirror;
+    static_assert(sizeof(mirror) == 16);
+    args.definition->arguments = {{"YieldTypeToMirror", "YIELD_PRODUCTION"}, {"YieldTypeToGrant", "YIELD_GOLD"}};
     check(base->Apply(&site.instance) && flat->Apply(&site.instance) && percent->Apply(&site.instance)
           && y.GetYield(production) == 5 * 256, "percentage excludes ordinary district changes");
-    check(mirror.Initialize({.yield_to_mirror = production, .yield_to_grant = gold})
-          && mirror.Apply(rates) && mirror.Apply(rates) && rates.mirrors[0].count == 2
+    check(mirror.Initialize(args.params) && mirror.Apply(&site.instance) && mirror.Apply(&site.instance)
+          && site.instance.AdjacencyMirrors().front().m_iMirrorCount == 2
           && y.GetYield(gold) == 6 * 256, "mirror grants only the modified adjacency once");
     state.pillaged = true;
     check(!y.GetYield(production) && !y.GetYield(gold), "pillage suppresses both district paths");
     state.pillaged = false;
-    check(mirror.Remove(rates) && y.GetYield(gold) == 6 * 256 && mirror.Remove(rates)
+    check(mirror.Remove(&site.instance) && y.GetYield(gold) == 6 * 256 && mirror.Remove(&site.instance)
           && !y.GetYield(gold) && percent->Remove(&site.instance) && y.GetYield(production) == 3 * 256
           && base->Remove(&site.instance) && y.GetYield(production) == -256
           && flat->Remove(&site.instance) && !y.GetYield(production), "independent reversals");
     base = args.Create<GameEffects::Effects::AdjustDistrictBaseYieldChange>("UNKNOWN", "1");
-    check(base->Apply(&site.instance) && rates.GetBaseYieldChange(7) == 1
-          && base->Remove(&site.instance) && !rates.GetBaseYieldChange(-1), "missing district yield uses fallback");
+    check(base->Apply(&site.instance) && site.yields.GetBaseYieldChange(7) == 1
+          && base->Remove(&site.instance) && !site.yields.GetBaseYieldChange(-1), "missing district yield uses fallback");
 }
 
 void regional() {
@@ -572,10 +642,151 @@ void appeal_bonus() {
           && bonus.Remove(city) && bonus.Initialize({}) && bonus.description.empty() && bonus.tiles == 1 && bonus.Apply(city)
           && bonus.Remove(city) && city.dynamic_adjacency.empty(), "negative threshold or missing district");
 }
+
+void registered_yields() {
+    using namespace Simulation::Modifiers;
+    using GameCore::Utilities::MakeHash;
+    Test::CityProductionFixture f;
+    Test::YieldEffectFixture::SetYields({"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD"});
+    auto& city = f.city;
+    city.yields.emplace(CityYields{city.city, city.citizens, city.queue, f.yields, city.plot_state});
+    auto row = std::make_unique<GameCore::Definition::Building>();
+    row->SetBuildingType("BUILDING_SHRINE");
+    row->SetCollectionIndex(2);
+    const_cast<GameCore::Definition::BuildingCollection&>(GameCore::Definitions::GetBuildingDefinitions())
+        .push_back(std::move(row));
+    constexpr std::array names{
+        "EFFECT_ADJUST_BUILDING_YIELD_MODIFIER", "EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_ADJACENCY_BONUS",
+        "EFFECT_ADJUST_WONDER_YIELD_CHANGE", "EFFECT_ADJUST_BUILDING_YIELD_CHANGE",
+        "EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT", "EFFECT_ADJUST_CITY_ALL_YIELDS_CHANGE",
+        "EFFECT_ADJUST_CITY_YIELD_PER_POPULATION"
+    };
+    ModifierRegistry registrations;
+    for (auto name : names | std::views::reverse)
+        registrations.rows.push_back({MakeHash("COLLECTION_OWNER"), MakeHash(name), MakeHash(name)});
+    RegisterEffects(registrations, f.effects);
+    RegisterEffects(registrations, f.effects);
+    check(registrations.effects.size() == names.size(), "one registration per yield effect");
+    for (unsigned i = 0; i < names.size(); ++i)
+        check(registrations.effects[i]->type == MakeHash(names[i]), "XP2 yield startup order");
+    const auto type = MakeHash("MODIFIER_BUILDING_YIELD_CHANGE");
+    EffectBindings bindings;
+    bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"), MakeHash("EFFECT_ADJUST_BUILDING_YIELD_CHANGE"), type});
+    GameEffects::Instance game(f.objects.pool, std::move(bindings));
+    auto& system = game.GetModifierSystem();
+    auto subject = f.objects.MakeObject(&city);
+    f.definition->id = "FEED_THE_WORLD_SHRINE_FOOD3_MODIFIER";
+    f.definition->type = type;
+    f.definition->arguments = {{"BuildingType", "BUILDING_SHRINE"}, {"YieldType", "YIELD_FOOD"}, {"Amount", "3"}};
+    system.AddModifierDefinition(f.definition);
+    const auto& changes = city.yields->adjustments;
+    auto result = system.AttachModifier(subject, f.definition->id, true);
+    check(!result.code && result.modifier && result.modifier->GetSubjects() == Objects{subject} &&
+          changes.size() == 1 && changes[0].building == 2 && changes[0].yield == food && changes[0].amount == 3,
+          "native building change dispatched to city owner");
+    system.ClearModifier(result.modifier);
+    check(!changes.empty(), "retained modifier owns the effect");
+    result.modifier.reset();
+    check(changes.empty() && subject->GetOwnedModifiers().empty(), "last release reverses building changes");
+}
+
+void stock(const char* path) {
+    using namespace Simulation::Modifiers;
+    using GameCore::Utilities::MakeHash;
+    sqlite3* raw = nullptr;
+    const auto rc = sqlite3_open_v2(path, &raw, 1, nullptr);
+    std::unique_ptr<sqlite3, decltype(&sqlite3_close)> db(raw, sqlite3_close);
+    check(!rc, "open gameplay rules read-only");
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentContext;
+    Test::CityProductionFixture f;
+    Test::DistrictAmountFixture live(f);
+    auto& context = f.catalog.context;
+    context.m_pkDefinitions.reset();
+    context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
+    context.StartupGame();
+    {
+        Collections::Roster roster;
+        EffectBindings bindings;
+        for (const char* name : {"COLLECTION_PLAYER_CITIES", "COLLECTION_PLAYER_DISTRICTS", "COLLECTION_ALL_DISTRICTS"}) {
+            auto factory = roster.Factory(MakeHash(name), name);
+            bindings.modifiers.collections.push_back(std::make_shared<CollectionFactory>(factory.value()));
+        }
+        GameEffects::Instance game(f.objects.pool, std::move(bindings));
+        auto& system = game.GetModifierSystem();
+        auto city = f.objects.MakeObject(&f.city);
+        auto player = f.objects.MakeObject(&f.game.players[0]);
+        f.city.yields.emplace(CityYields{f.city.city, f.city.citizens, f.city.queue, f.yields, f.city.plot_state});
+        auto& y = *f.city.yields;
+        y.buildings.resize(GameCore::Definitions::GetBuildingDefinitions().size());
+        // These rows include conditional effects. Exercise their products on chosen
+        // subjects separately from eligibility and collection enumeration.
+        auto rows = game.GetDatabaseUtility().GetModifierDefinitions(R"(
+            SELECT ModifierId FROM Modifiers JOIN DynamicModifiers USING (ModifierType)
+            WHERE EffectType IN (
+                'EFFECT_ADJUST_BUILDING_YIELD_CHANGE', 'EFFECT_ADJUST_BUILDING_YIELD_MODIFIER',
+                'EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT', 'EFFECT_ADJUST_CITY_ALL_YIELDS_CHANGE',
+                'EFFECT_ADJUST_CITY_YIELD_PER_POPULATION', 'EFFECT_ADJUST_WONDER_YIELD_CHANGE',
+                'EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_ADJACENCY_BONUS')
+            ORDER BY Modifiers.rowid)");
+        check(rows.size() == 67, "stock yield definition count");
+        const auto calls = f.gameplay.GetCallCount();
+        for (const auto& row : rows) {
+            auto factory = system.GetLibrary().GetModifierFactoryByType(row->GetTypeId());
+            check(factory && factory->effect, row->GetId().c_str());
+            auto type = factory->GetEffectTypeId();
+            auto subject = type == MakeHash("EFFECT_ADJUST_DISTRICT_YIELD_BASED_ON_ADJACENCY_BONUS")
+                ? live.subject : city;
+            auto product = factory->effect->create(row, factory->collection ? player : subject);
+            check(product && product->apply(subject, 0), row->GetId().c_str());
+            const auto* id = row->GetId().c_str();
+            if (type == MakeHash("EFFECT_ADJUST_BUILDING_YIELD_CHANGE")) {
+                const bool envoy = std::ranges::any_of(row->GetArguments(), [](const auto& arg) {
+                    return arg.name == "CityStatesOnly" && arg.value == "1";
+                });
+                const auto& change = envoy ? y.city_states : y.adjustments;
+                check(change.size() == 1 && change.front().amount > 0 && change.front().yield >= 0, id);
+            } else if (type == MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIER")) {
+                check(y.modifiers.size() == 1 && y.modifiers.front().amount == 100, id);
+            } else if (type == MakeHash("EFFECT_ADJUST_BUILDING_YIELD_MODIFIERS_FOR_DISTRICT")) {
+                check(!y.modifiers.empty() && std::ranges::all_of(y.modifiers,
+                      [](const auto& item) { return item.amount == 50; }), id);
+            } else if (type == MakeHash("EFFECT_ADJUST_CITY_ALL_YIELDS_CHANGE")) {
+                check(std::ranges::all_of(y.effects, [](const auto& item) { return item.change == 1; }), id);
+            } else if (type == MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_POPULATION")) {
+                const int amount = row->GetId() == "COMMUNISM_PRODUCTIVE_PEOPLE" ? 153 :
+                                   row->GetId() == "THEOCRACY_RELIGIOUS_PEOPLE" ? 128 : 256;
+                check(std::ranges::count(y.effects, amount, &CityYieldEffects::extra_per_population_q8) == 1, id);
+            } else if (type == MakeHash("EFFECT_ADJUST_WONDER_YIELD_CHANGE")) {
+                check(y.wonder_changes.size() == 1 && y.wonder_changes.front().amount == 4, id);
+            } else {
+                const auto& mirrors = live.site.instance.AdjacencyMirrors();
+                check(mirrors.size() == 1 && int(mirrors.front().m_eYieldToMirror) >= 0 &&
+                      int(mirrors.front().m_eYieldToGrant) >= 0 && mirrors.front().m_iMirrorCount == 1, id);
+            }
+            check(product->remove(subject, 0) && y.adjustments.empty() && y.city_states.empty() &&
+                  y.modifiers.empty() && live.site.instance.AdjacencyMirrors().empty() &&
+                  std::ranges::all_of(y.effects, [](const auto& item) {
+                      return !item.change && !item.extra_per_population_q8;
+                  }) && std::ranges::all_of(y.wonder_changes, [](const auto& item) { return !item.amount; }), id);
+        }
+        auto attached = system.AttachModifier(city, "FEED_THE_WORLD_SHRINE_FOOD3_MODIFIER", true);
+        check(!attached.code && attached.modifier && y.adjustments.size() == 1 &&
+              y.adjustments.front().amount == 3, "stock shrine food modifier");
+        system.ClearModifier(attached.modifier);
+        attached.modifier.reset();
+        check(y.adjustments.empty(), "stock shrine effect removed");
+        check(f.gameplay.GetCallCount() == calls, "stock yield effects consume no gameplay random draws");
+    }
+    context.ShutdownGame();
+    context.Uninitialize();
+    GameCore::Context::Globals::ms_pkCurrentContext = previous;
+}
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     try {
+        if (argc == 2) stock(argv[1]);
+        registered_yields();
         changes();
         city_bonuses();
         terrain_bonuses();
@@ -595,37 +806,13 @@ int main() {
     }
 }
 
-// XP2 test 0x2575c70 AdjustBuildingYieldChange::AdjustBuildingYieldChange
-
-// XP2 test 0x246f6e0 AdjustBuildingYieldModifier::AdjustBuildingYieldModifier
-
-// XP2 test 0x25761d0 AdjustBuildingYieldModifiersForDistrict::AdjustBuildingYieldModifiersForDistrict
-
-// XP2 test 0x2576c90 AdjustCityAllYieldsChange::AdjustCityAllYieldsChange
-
 // XP2 test 0x2577750 AdjustCityAllowedIncomingRegionalStacking::AdjustCityAllowedIncomingRegionalStacking
-
-
-
-
-// XP2 test 0x257f8d0 AdjustCityYieldPerPopulation::AdjustCityYieldPerPopulation
-
 
 // XP2 test 0x247f2d0 AdjustCityYieldPerTerrainType::AdjustCityYieldPerTerrainType
 
-
-
-// XP2 test 0x2485430 AdjustDistrictYieldBasedOnAdjacencyBonus::AdjustDistrictYieldBasedOnAdjacencyBonus
-
 // XP2 test 0x2582490 AdjustDistrictYieldBasedOnAppeal::AdjustDistrictYieldBasedOnAppeal
 
-
-
-
-
 // XP2 test 0x24aa9c0 AdjustResourceYieldByCount::AdjustResourceYieldByCount
-
-// XP2 test 0x24ce120 AdjustWonderYieldChange::AdjustWonderYieldChange
 
 // XP2 test 0x24ce680 AdjustYieldByNumberOfResources::AdjustYieldByNumberOfResources
 

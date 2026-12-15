@@ -66,6 +66,7 @@ DistrictConstruction::Placed::Placed(const GameCore::Map::Improvement::Yields& r
 namespace GameCore::District {
 
 void Instance::ResetYieldLists(std::size_t count) {
+    m_aYieldAdjacencyMirrors.m_value.clear();
     for (auto* list : {&m_aYieldChanges.m_value, &m_aBaseYieldChanges.m_value,
                        &m_aYieldAdjacencyModifiers.m_value, &m_aExtraRegionalYields.m_value,
                        &m_aTourismAdjacencyYieldModifier.m_value}) {

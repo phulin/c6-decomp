@@ -18,8 +18,8 @@ struct DistrictStream {
     Hashes yields, person_classes, features;
     Hashes improvements{}, abilities{}, promotion_classes{}, techs{}, civics{};
 
-    std::ostream& WriteMirror(std::ostream&, const AdjacencyBonusMirror&) const;
-    std::istream& ReadMirror(std::istream&, AdjacencyBonusMirror&) const;
+    std::ostream& WriteMirror(std::ostream&, const GameCore::District::AdjacencyBonusMirror&) const;
+    std::istream& ReadMirror(std::istream&, GameCore::District::AdjacencyBonusMirror&) const;
     std::istream& ReadAppeal(std::istream&, DistrictAppeal&) const;
     static FAutoArchive* LoadArchive(GameCore::Player::Districts&, GameCore::Player::ComponentID, Serialization::IStream&);
     static void DestroyArchive(GameCore::Player::Districts&, DistrictWork&);

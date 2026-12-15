@@ -79,19 +79,19 @@ void check_slot(std::vector<bool>& used, Hash slot) {
 } // namespace
 
 // Linux XP2 RVA 0x291cc10
-Out& DistrictStream::WriteMirror(Out& out, const AdjacencyBonusMirror& row) const {
+Out& DistrictStream::WriteMirror(Out& out, const GameCore::District::AdjacencyBonusMirror& row) const {
     Write(out, instance_version);
-    Write(out, hash(yields, row.old_yield));
-    Write(out, hash(yields, row.new_yield));
-    return Write(out, row.count);
+    Write(out, hash(yields, int(row.m_eYieldToMirror)));
+    Write(out, hash(yields, int(row.m_eYieldToGrant)));
+    return Write(out, row.m_iMirrorCount);
 }
 
 // Linux XP2 RVA 0x291cc70
-In& DistrictStream::ReadMirror(In& in, AdjacencyBonusMirror& row) const {
+In& DistrictStream::ReadMirror(In& in, GameCore::District::AdjacencyBonusMirror& row) const {
     take(in);
-    row.old_yield = index(yields, take<Hash>(in));
-    row.new_yield = index(yields, take<Hash>(in));
-    return Read(in, row.count);
+    row.m_eYieldToMirror = GameCore::YieldTypes(index(yields, take<Hash>(in)));
+    row.m_eYieldToGrant = GameCore::YieldTypes(index(yields, take<Hash>(in)));
+    return Read(in, row.m_iMirrorCount);
 }
 
 // Linux XP2 RVA 0x291cd20
@@ -127,7 +127,7 @@ Out& DistrictStream::WriteInstance(Out& out, const DistrictConstruction::Placed&
     write_array(out, yields, site.instance.StreamValue(site.instance.m_aExtraRegionalYields).values);
     write_array(out, yields, site.instance.StreamValue(site.instance.m_aTourismAdjacencyYieldModifier).values);
     Write(out, site.instance.GetTourismChange());
-    write_list(out, site.yields.mirrors, [&](const auto& row) { WriteMirror(out, row); });
+    write_list(out, site.instance.AdjacencyMirrors(), [&](const auto& row) { WriteMirror(out, row); });
     const auto& points = site.instance.PointChanges();
     if (person_classes.size() != points.size()) throw std::invalid_argument("district class count mismatch");
     Write(out, Hash(points.size()));
@@ -205,7 +205,8 @@ DistrictWork& DistrictStream::ReadInstance(In& in, Storage& storage, DistrictWor
     if (version >= 2) read_array(in, yields, site.instance.StreamValue(site.instance.m_aExtraRegionalYields).values);
     if (version >= 14) read_array(in, yields, site.instance.StreamValue(site.instance.m_aTourismAdjacencyYieldModifier).values);
     if (version >= 3) Read(in, site.instance.StreamValue(site.instance.m_iTourismChange));
-    if (version >= 4) read_list(in, site.yields.mirrors, [&](auto& row) { ReadMirror(in, row); });
+    if (version >= 4) read_list(in, site.instance.StreamValue(site.instance.m_aYieldAdjacencyMirrors),
+                                [&](auto& row) { ReadMirror(in, row); });
     if (version >= 5) {
         for (auto n = take<Hash>(in); n; --n) {
             const auto type = index(person_classes, take<Hash>(in));
@@ -634,7 +635,8 @@ FAutoArchive* DistrictStream::LoadArchive(GameCore::Player::Districts& roster, G
     array(instance.m_aYieldChanges);
     array(instance.m_aBaseYieldChanges);
     array(instance.m_aYieldAdjacencyModifiers);
-    read_list(in, site.yields.mirrors, [&](auto& row) { stream.ReadMirror(in, row); });
+    read_list(in, instance.StreamValue(instance.m_aYieldAdjacencyMirrors),
+              [&](auto& row) { stream.ReadMirror(in, row); });
     read_list(in, site.yields.appeal, [&](auto& row) { stream.ReadAppeal(in, row); });
     read_list(in, instance.StreamValue(instance.m_aGreatPersonPointChanges),
               [&](auto& value) { value = GameCore::FixedPoint::FromRaw(take(in)); });

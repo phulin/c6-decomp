@@ -115,22 +115,24 @@ database at runtime or compare results against a running engine.
 
 ## Applying yield effects
 
-The [effect records](functions/yield_effects.tsv) cover 24 sets of
-`Initialize`, `Apply` and `Remove` plus ten supporting functions.
-[These effects](../include/GameEffects/Effects/Yields.hpp) take the argument processor's
-resolved definition indices and signed Q8 amounts. Call them on the stable
-city record, placed district or player that owns the affected component.
-The caller supplies effect dispatch, argument parsing and initialized rules.
-For example, with a founded city and a bound yield view, this adds half a
-point of production per citizen.
+The [effect records](functions/yield_effects.tsv) identify which products
+use native factories. During initialization, `GameEffects::Instance` registers
+the supported products selected by the dynamic modifier rows. The factories
+read argument strings through `ArgumentProcessor` and look up indices in the
+active definition repository. Collection bindings supply the subjects.
+Some standalone effects still accept pre-resolved indices and Q8 amounts.
+
+For example, given an initialized repository, a founded city with a yield
+view and effect parameters containing `YieldType=YIELD_PRODUCTION` and
+`Amount=0.5`, this adds half a point of production per citizen.
 
 ```cpp
 GameEffects::Effects::AdjustCityYieldPerPopulation bonus;
 const auto production = city.yields.value().rules.defs.types.production;
-bonus.Initialize({production, 128});
-bonus.Apply(city);
-const auto rate = city.yields->GetYield(production);
-bonus.Remove(city);
+if (bonus.Initialize(parameters) && bonus.Apply(&city)) {
+    const auto rate = city.yields->GetYield(production);
+    bonus.Remove(&city);
+}
 ```
 
 * At `0x2348dd0`, the two processor ranges each hold at most 32 entries.
@@ -143,10 +145,14 @@ bonus.Remove(city);
   The isolated view accepts a replacement map with identity for missing
   keys. Both `0x23a2150` and `0x23a21c0` replace the effect's own building
   index before dispatch. The city-state branch adds after percentages.
-  District-wide modifiers scan production definitions even for unowned
-  buildings. For that scan and all-yield changes, definition positions
-  supply dense collection indices unless the caller supplies indices in
-  iteration order. Both loops skip index −1.
+  District-wide modifiers scan every building definition and compare
+  the prerequisite district reference, including for unowned buildings.
+  Both that scan and all-yield changes walk the active collection in
+  iteration order, use each row’s collection index and skip index −1.
+* Placed districts track ordered yield pairs and counts in the archived
+  `m_aYieldAdjacencyMirrors` vector. Adding or removing a grant marks the
+  vector dirty even if the removal finds no pair. Detached calculations
+  use local rows.
 * The feature change at `0x2865a00` appends nonnegative amounts with valid
   references. Its negative branch builds a temporary prefix, then destroys
   that vector at `0x2865ad2` without assigning it back. Removing a positive
@@ -164,8 +170,12 @@ The evidence is offline inspection of the same pinned Linux module,
 including symbols absent from the active-rule worklist, after consulting
 the city and plot yield research above. The [effect tests](../tests/GameEffects/Effects/Yields.cpp)
 and [player upkeep test](../tests/GameCore/City/Transfer.cpp) use synthetic state.
-They check mutations, removal, live yield queries and reports. They do
-not establish live-engine parity. These paths contain no gameplay RNG calls.
+They check mutations, removal, live yield queries and reports. Passing
+the pinned gameplay SQLite path to `check_yield_effects` also exercises
+67 stock building, city, wonder and district mirror definitions on chosen
+subjects and checks the gameplay RNG call count. The shrine food check
+uses full owner attachment and release. The 67 product checks bypass
+collection enumeration and eligibility. These are simulator checks only.
 
 ## Inputs and evidence limits
 
@@ -177,8 +187,8 @@ replacements, district instances, and the actual working city IDs for terrain
 effects. Bind `district_yield` for completed districts or building district
 copies. `DistrictYields` implements pillage, appeal, mirrored adjacency and
 district modifiers. Supply initialized definition rows, city bonuses,
-visibility, district state and the corresponding map. Effect registration
-and event dispatch remain external.
+visibility, district state and the corresponding map. Standalone yield
+views require a separate modifier system for event dispatch.
 
 Supply [live Great Work yields](tourism.md) through `great_work_source`
 or set the whole amounts on the yield rows. A bound [resource component](stockpile.md)
@@ -188,8 +198,8 @@ calculations and counts, city and queue effects,
 current era, power, governor,
 diplomacy, happiness and loyalty. The religion component provides majority
 and followers. The worship callback resolves the founder and worship building.
-Empty trade callbacks signify no applicable routes. Localized breakdowns and
-archive dirty flags are omitted. This component draws no random numbers.
+Empty trade callbacks signify no applicable routes. Localized breakdowns and full
+archive dirty tracking remain incomplete. This component draws no random numbers.
 External providers retain responsibility for their side effects.
 
 `CheckGranary` uses the three plots from `tests/GameCore/Map/Plot/Yields.cpp`, live citizen

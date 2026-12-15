@@ -56,8 +56,10 @@ a raw end order.
 * The [gameplay event handlers](functions/gameplay_events.tsv) attach and retract
   city modifiers. God King gives +1 gold and +1 faith in the capital.
   Urban Planning gives +1 production. Autocracy gives +1 to each of the
-  six yields from the Palace. The scenario supplies the resolved effect
-  arguments, Palace condition, and collection views.
+  six yields from the Palace. The scenario supplies the Palace condition,
+  collection views, modifier rows and six yield definitions in archive order.
+  The [native yield factories](functions/yield_effects.tsv) resolve the
+  textual amounts and yield names and dispatch through city interfaces.
   Unit, wonder and government plaza building effects are outside this binding.
 * Reuse starts three turns of anarchy. Research and tax run before
   culture checks for expiry. On the restoration turn, culture, faith and

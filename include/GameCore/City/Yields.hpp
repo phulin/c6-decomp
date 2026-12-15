@@ -1,6 +1,7 @@
 #pragma once
 
 #include "TrackedAttributes.hpp"
+#include "GameCore/District/AdjacencyBonusMirror.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Player/Religion.hpp"
 
@@ -52,12 +53,6 @@ struct YieldIndexList {
 
 };
 
-struct AdjacencyBonusMirror {
-    std::int32_t old_yield, new_yield, count = 1;
-    [[nodiscard]] bool MatchesAddition(std::int32_t from, std::int32_t to) const;
-    [[nodiscard]] bool MatchesRemoval(std::int32_t from, std::int32_t to) const;
-};
-
 // Whole units. Changes and modifiers are indexed by the initialized yield collection.
 struct DistrictYields {
     using Index = std::int32_t;
@@ -69,7 +64,7 @@ struct DistrictYields {
     YieldIndexList base_changes{std::vector<Index>(changes.values.size())};
     YieldIndexList adjacency_percent{std::vector<Index>(changes.values.size())};
     std::vector<DistrictAppeal> appeal{};
-    std::vector<AdjacencyBonusMirror> mirrors{};
+    std::vector<GameCore::District::AdjacencyBonusMirror> mirrors{};
 
     void AddAppealYieldChange(Index yield, Index minimum, Index amount);
     void RemoveAppealYieldChange(Index yield, Index minimum, Index amount);

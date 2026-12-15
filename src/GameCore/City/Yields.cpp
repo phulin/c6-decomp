@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <array>
+#include <span>
 #include <tuple>
 
 namespace Simulation {
@@ -474,36 +475,59 @@ Index DistrictYields::GetAdjacencyYieldModifier(Index yield) const {
     return adjacency_percent[yield];
 }
 
-// Linux XP2 RVA 0x2920ba0
-bool AdjacencyBonusMirror::MatchesAddition(Index from, Index to) const {
-    return old_yield == from && new_yield == to;
+namespace {
+
+void add_mirror(auto& rows, GameCore::YieldTypes from, GameCore::YieldTypes to) {
+    const auto found = std::find_if(rows.begin(), rows.end(),
+        // Linux XP2 RVA 0x2920ba0
+        [from, to](const GameCore::District::AdjacencyBonusMirror& row) {
+            return row.m_eYieldToMirror == from && row.m_eYieldToGrant == to;
+        });
+    if (found != rows.end()) found->m_iMirrorCount = add(found->m_iMirrorCount, 1);
+    else rows.push_back(GameCore::District::AdjacencyBonusMirror{from, to, 1});
 }
+
+void remove_mirror(auto& rows, GameCore::YieldTypes from, GameCore::YieldTypes to) {
+    const auto found = std::find_if(rows.begin(), rows.end(),
+        // Linux XP2 RVA 0x2920bc0
+        [from, to](const GameCore::District::AdjacencyBonusMirror& row) {
+            return row.m_eYieldToMirror == from && row.m_eYieldToGrant == to;
+        });
+    if (found == rows.end()) return;
+    const auto previous = found->m_iMirrorCount;
+    found->m_iMirrorCount = add(previous, -1);
+    if (previous <= 1) rows.erase(found);
+}
+
+} // namespace
+} // namespace Simulation
+
+namespace GameCore::District {
 
 // Linux XP2 RVA 0x291efb0
-void DistrictYields::AddYieldAdjacencyBonusMirror(Index from, Index to) {
-    for (auto& row : mirrors) {
-        if (row.MatchesAddition(from, to)) {
-            row.count = add(row.count, 1);
-            return;
-        }
-    }
-    mirrors.push_back({from, to, 1});
-}
-
-// Linux XP2 RVA 0x2920bc0
-bool AdjacencyBonusMirror::MatchesRemoval(Index from, Index to) const {
-    return old_yield == from && new_yield == to;
+void Instance::AddYieldAdjacencyBonusMirror(GameCore::YieldTypes from, GameCore::YieldTypes to) {
+    Simulation::add_mirror(m_aYieldAdjacencyMirrors.edit(), from, to);
 }
 
 // Linux XP2 RVA 0x291f0b0
+void Instance::RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes from, GameCore::YieldTypes to) {
+    Simulation::remove_mirror(m_aYieldAdjacencyMirrors.edit(), from, to);
+}
+
+} // namespace GameCore::District
+
+namespace Simulation {
+
+void DistrictYields::AddYieldAdjacencyBonusMirror(Index from, Index to) {
+    if (const auto* district = state.instance; district && district->native)
+        district->native->AddYieldAdjacencyBonusMirror(GameCore::YieldTypes(from), GameCore::YieldTypes(to));
+    else add_mirror(mirrors, GameCore::YieldTypes(from), GameCore::YieldTypes(to));
+}
+
 void DistrictYields::RemoveYieldAdjacencyBonusMirror(Index from, Index to) {
-    for (auto it = mirrors.begin(); it != mirrors.end(); ++it) {
-        if (it->MatchesRemoval(from, to)) {
-            if (it->count > 1) --it->count;
-            else mirrors.erase(it);
-            return;
-        }
-    }
+    if (const auto* district = state.instance; district && district->native)
+        district->native->RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes(from), GameCore::YieldTypes(to));
+    else remove_mirror(mirrors, GameCore::YieldTypes(from), GameCore::YieldTypes(to));
 }
 
 // Linux XP2 RVA 0x291f1a0
@@ -547,11 +571,16 @@ Index DistrictYields::GetAdjacencyYield(Index yield, bool modified) const {
 Index DistrictYields::GetBaseYield(Index yield) const {
     if (state.pillaged) return 0;
     auto base = GetYieldChange(yield);
-    for (const auto& row : mirrors) {
-        if (row.new_yield == yield) {
+    std::span<const GameCore::District::AdjacencyBonusMirror> rows = mirrors;
+    if (const auto* district = state.instance; district && district->native) {
+        const auto& archive = district->native->AdjacencyMirrors();
+        rows = {archive.data(), archive.size()};
+    }
+    for (const auto& row : rows) {
+        if (int(row.m_eYieldToGrant) == yield) {
             // The native loop repeats the modified adjacency calculation
             // for the source yield. It never follows another mirror.
-            base = add(base, GetAdjacencyYield(row.old_yield, true));
+            base = add(base, GetAdjacencyYield(int(row.m_eYieldToMirror), true));
         }
     }
     return base;

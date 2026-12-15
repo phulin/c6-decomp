@@ -265,22 +265,17 @@ void CheckDistrictModifiers() {
     district.AddYieldAdjacencyBonusMirror(science, production);
     district.AddYieldAdjacencyBonusMirror(science, production);
     district.AddYieldAdjacencyBonusMirror(science, gold);
-    const auto& mirror = district.mirrors.front();
-    Check(mirror.MatchesAddition(science, production) && !mirror.MatchesAddition(gold, production)
-        && !mirror.MatchesAddition(science, gold), "add matches both ordered yields independently of count");
-    Check(mirror.MatchesRemoval(science, production) && !mirror.MatchesRemoval(gold, production)
-        && !mirror.MatchesRemoval(science, gold), "remove matches both ordered yields independently of count");
-    Check(district.mirrors.size() == 2 && district.mirrors.front().count == 2
+    Check(district.mirrors.size() == 2 && district.mirrors.front().m_iMirrorCount == 2
         && district.GetBaseYield(production) == 7 && district.GetYield(science) == 12,
         "two grants mirror just one copy of modified science adjacency");
     district.RemoveYieldAdjacencyBonusMirror(production, science);
     district.RemoveYieldAdjacencyBonusMirror(science, production);
-    Check(district.mirrors.front().count == 1 && district.GetBaseYield(production) == 7,
+    Check(district.mirrors.front().m_iMirrorCount == 1 && district.GetBaseYield(production) == 7,
         "missing and non-final removals preserve the mirror");
     f.neighbor(0).terrain = -1;
     Check(district.GetBaseYield(production) == 5, "mirror reads the live map");
     district.RemoveYieldAdjacencyBonusMirror(science, production);
-    Check(district.mirrors.size() == 1 && district.mirrors.front().new_yield == gold
+    Check(district.mirrors.size() == 1 && district.mirrors.front().m_eYieldToGrant == GameCore::YieldTypes(gold)
         && district.GetBaseYield(production) == 1, "last grant removal erases matching pair");
 }
 } // namespace

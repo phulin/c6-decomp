@@ -50,7 +50,8 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
-#include "GameEffects/Effects/Yields.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/YieldMonitor/Instance.hpp"
 
 #include <algorithm>
@@ -424,8 +425,8 @@ struct GameSession::Hotseat final : Services, orders::Effects {
     Modifiers::Collections::Roster subjects;
     std::array<Modifiers::Collections::Player, 2> yield_players{};
     std::array<Modifiers::Collections::City, 2> yield_cities{};
-    GameEffects::ModifierSystem government_modifiers;
-    Modifiers::Events::GameplayEvents events{objects, government_modifiers};
+    std::optional<GameEffects::Instance> policy_effects;
+    std::optional<Modifiers::Events::GameplayEvents> events;
 
     Hotseat(GameCore::Game::Instance&, Hash first, Hash second, const std::string& catalog,
             std::optional<CampRules> camps);
@@ -656,6 +657,14 @@ GameSession::Hotseat::Hotseat(GameCore::Game::Instance& source, Hash first, Hash
         techs.InitializeNewGame(source.gameplay);
     }
     defs.yields = {{py::food}, {py::production}, {py::gold}, {py::science}, {py::culture}, {py::faith}};
+    // Match this scenario's plot yield indices even with a supplied research catalog.
+    auto& yield_rows = const_cast<GameCore::Definition::YieldCollection&>(definitions.m_pkDefinitions->GetYieldDefinitions());
+    for (const char* name : {"YIELD_FOOD", "YIELD_PRODUCTION", "YIELD_GOLD", "YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
+        auto row = std::make_unique<GameCore::Definition::Yield>();
+        row->SetYieldType(name);
+        row->SetCollectionIndex(yield_rows.GetCount());
+        yield_rows.push_back(std::move(row));
+    }
     defs.terrains = {{111}, {112}, {113}};
     defs.terrain_changes = {{111, {py::food, 1}}, {112, {py::food, 2}}, {112, {py::production, 1}},
                             {113, {py::food, 2}}, {113, {py::production, 1}}};
@@ -981,19 +990,11 @@ void GameSession::Hotseat::bind_government(Id id) {
 // GameplayEvents retains one modifier owner per government or policy.
 void GameSession::Hotseat::bind_policy_yields() {
     namespace m = Modifiers;
-    namespace col = m::Collections;
     using m::Events::Source;
-    for (auto& [id, capital] : capitals) {
-        auto& city = capital.city;
-        auto& subject = yield_cities[id];
-        subject = {objects.MakeObject(&city), city.key, city.IsCapital(), city.IsDelayedDeath()};
-        yield_players[id] = {.object = objects.MakeObject(&game.players[id]), .id = id, .cities = {&subject}};
-    }
-    subjects.player = [this](Id id) { return &yield_players.at(id); };
-
     // The Palace is present throughout the scenario. Resolve its requirement
-    // at setup. Use the two native city collections and resolved +1 amounts.
-    m::ModifierRegistry library;
+    // at setup. The native factories resolve both the yield names and amounts.
+    m::EffectBindings bindings;
+    auto& library = bindings.modifiers;
     const auto owned = GameCore::Utilities::MakeHash("COLLECTION_PLAYER_CITIES");
     const auto capital = GameCore::Utilities::MakeHash("COLLECTION_PLAYER_CAPITAL_CITY");
     const auto one = GameCore::Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE");
@@ -1006,43 +1007,17 @@ void GameSession::Hotseat::bind_policy_yields() {
         std::make_shared<m::CollectionFactory>(subjects.Factory(owned, GameEffects::Collections::PlayerCities::GetTypeName()).value()),
         std::make_shared<m::CollectionFactory>(subjects.Factory(capital, GameEffects::Collections::PlayerCapitalCity::GetTypeName()).value())
     };
-    const auto city = [this](const m::Object& subject) -> GameCore::City::Instance& {
-        const auto key = dynamic_cast<GameEffects::Objects::City&>(*subject).GetCityComponentId();
-        auto& target = capitals.at(key.owner).city;
-        if (key != target.GetComponentID()) throw std::logic_error("unexpected policy subject");
-        return target;
-    };
-    const auto factory = [&](Hash type, auto initialize) {
-        auto f = std::make_shared<m::EffectFactory>();
-        f->type = type;
-        f->create = [city, initialize](const m::Definition& def, const m::Object&) {
-            auto effect = initialize(*def);
-            m::Effect result;
-            if constexpr (std::is_same_v<decltype(effect), GameEffects::Effects::AdjustCityYieldChange>) {
-                auto change = std::make_shared<decltype(effect)>(std::move(effect));
-                result.apply = [city, change](const m::Object& target, Id) { return change->Apply(&city(target)); };
-                result.remove = [city, change](const m::Object& target, Id) { return change->Remove(&city(target)); };
-            } else {
-                result.apply = [city, effect](const m::Object& target, Id) { return effect.Apply(city(target)); };
-                result.remove = [city, effect](const m::Object& target, Id) { return effect.Remove(city(target)); };
-            }
-            return result;
-        };
-        library.effects.push_back(f);
-    };
-    factory(one, [this](const GameEffects::SimpleModifierDefinition& def) {
-        GameEffects::Effects::AdjustCityYieldChange effect;
-        const auto hash = GameCore::Utilities::MakeHash(def.GetArguments().at(0).value.c_str());
-        YieldEffects::SetResolvedArguments(effect, std::array{defs.types.NameToYieldType(hash)}, std::array{256});
-        return effect;
-    });
-    factory(all, [](const auto&) {
-        GameEffects::Effects::AdjustCityAllYieldsChange effect;
-        effect.Initialize({.amount_q8 = 256});
-        return effect;
-    });
-    government_modifiers.Initialize(library);
-    const auto add = [this](Source source, Id index, const char* name, Hash type, const char* yield = nullptr) {
+    auto& government_modifiers = policy_effects.emplace(objects.pool, std::move(bindings)).GetModifierSystem();
+    events.emplace(objects, government_modifiers);
+    for (auto& [id, capital] : capitals) {
+        auto& city = capital.city;
+        auto& subject = yield_cities[id];
+        subject = {objects.MakeObject(&city), city.key, city.IsCapital(), city.IsDelayedDeath()};
+        yield_players[id] = {.object = objects.MakeObject(&game.players[id]), .id = id, .cities = {&subject}};
+    }
+    subjects.player = [this](Id id) { return &yield_players.at(id); };
+
+    const auto add = [this, &government_modifiers](Source source, Id index, const char* name, Hash type, const char* yield = nullptr) {
         auto& rule = objects.rules[{source, index}];
         rule.hash = source == Source::policy ? policies.policies[index].hash : policies.governments[index].hash;
         rule.modifiers.emplace_back(name);
@@ -1050,6 +1025,7 @@ void GameSession::Hotseat::bind_policy_yields() {
         def->id = name;
         def->type = type;
         if (yield) def->EditArguments().emplace_back("YieldType", yield);
+        def->EditArguments().emplace_back("Amount", "1");
         government_modifiers.AddModifierDefinition(def);
     };
     add(Source::policy, god_king, "GOD_KING_GOLD", capital_bonus, "YIELD_GOLD");
@@ -1069,10 +1045,10 @@ void GameSession::Hotseat::policy_effect(Id id, Policies::Signal event, Id value
     u.science.in_anarchy = u.gold.in_anarchy = anarchy;
     u.culture_turn.yield.in_anarchy = u.faith->inputs.in_anarchy = anarchy;
     const auto* player = &game.players[id];
-    if (event == PolicyAdded) events.OnPolicyEnacted_AttachGameEffects(player, value);
-    if (event == PolicyRemoved || event == PolicyObsoleted) events.OnPolicyRetracted_DetachGameEffects(player, value);
-    if (event == GovernmentAdded) events.OnGovernmentEnacted_AttachGameEffects(player, value);
-    if (event == GovernmentRemoved) events.OnGovernmentRetracted_DetachGameEffects(player, value);
+    if (event == PolicyAdded) events->OnPolicyEnacted_AttachGameEffects(player, value);
+    if (event == PolicyRemoved || event == PolicyObsoleted) events->OnPolicyRetracted_DetachGameEffects(player, value);
+    if (event == GovernmentAdded) events->OnGovernmentEnacted_AttachGameEffects(player, value);
+    if (event == GovernmentRemoved) events->OnGovernmentRetracted_DetachGameEffects(player, value);
 }
 
 CivicsCommands::Cache GameSession::Hotseat::policy_cache(Id id) {

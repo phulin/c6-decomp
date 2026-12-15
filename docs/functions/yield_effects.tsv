@@ -1,11 +1,11 @@
 rva	implementation	test	status	limits
-0x23456b0	GameEffects::Effects::AdjustBuildingYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23457b0	GameEffects::Effects::AdjustBuildingYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
-0x23457e0	GameEffects::Effects::AdjustBuildingYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	-
-0x2348dd0	GameEffects::Effects::AdjustCityYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	YieldType uses the current definition collection. Amount uses signed Q8. Independent 32-entry buffers. Hotseat and governor adapters accept resolved arguments.
+0x23456b0	GameEffects::Effects::AdjustBuildingYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Signed Q8 floor. Reject unresolved BuildingType or YieldType.
+0x23457b0	GameEffects::Effects::AdjustBuildingYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Generic building index. EditBuildings marks the archive before changing parent CityYields.
+0x23457e0	GameEffects::Effects::AdjustBuildingYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Generic building index. EditBuildings marks the archive before changing parent CityYields.
+0x2348dd0	GameEffects::Effects::AdjustCityYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	YieldType uses the current definition collection. Amount uses signed Q8. Independent 32-entry buffers. Hotseat uses the native factory with a synthetic yield collection.
 0x2348f30	GameEffects::Effects::AdjustCityYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
 0x2348fc0	GameEffects::Effects::AdjustCityYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	-
-0x23491f0	GameEffects::Effects::AdjustCityYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	YieldType uses the current definition collection. Amount uses signed Q8. Independent 32-entry buffers. Hotseat and governor adapters accept resolved arguments.
+0x23491f0	GameEffects::Effects::AdjustCityYieldModifier::Initialize	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	YieldType uses the current definition collection. Amount uses signed Q8. Independent 32-entry buffers. Governor adapter accepts resolved arguments.
 0x2349350	GameEffects::Effects::AdjustCityYieldModifier::Apply	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Applies each matched amount in yield order.
 0x23493e0	GameEffects::Effects::AdjustCityYieldModifier::Remove	tests/GameEffects/Effects/Yields.cpp native_city_yields	implemented	Negates each matched amount in yield order.
 0x2349490	GameEffects::Effects::AdjustCityYieldModifierFromFaith::Initialize	tests/GameEffects/Effects/Yields.cpp city_pairs	implemented	Amount then YieldType. Signed Q8 floor, yield fallback -1.
@@ -23,9 +23,9 @@ rva	implementation	test	status	limits
 0x234a680	GameEffects::Effects::AdjustDistrictExtraRegionalYield::Initialize	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Amount then YieldType. Signed Q8 floor, yield fallback -1.
 0x234a740	GameEffects::Effects::AdjustDistrictExtraRegionalYield::Apply	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictReference dispatch to ChangeExtraRegionalYield.
 0x234a760	GameEffects::Effects::AdjustDistrictExtraRegionalYield::Remove	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictReference dispatch to ChangeExtraRegionalYield.
-0x234aed0	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x234af80	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
-0x234afa0	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	-
+0x234aed0	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Initialize	tests/GameEffects/Effects/Yields.cpp districts	implemented	YieldTypeToMirror then YieldTypeToGrant. Both default to -1.
+0x234af80	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Apply	tests/GameEffects/Effects/Yields.cpp districts	implemented	DistrictReference dispatch edits the archived ordered pair list.
+0x234afa0	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::Remove	tests/GameEffects/Effects/Yields.cpp districts	implemented	DistrictReference dispatch edits the archived ordered pair list.
 0x234afe0	GameEffects::Effects::AdjustDistrictYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Amount then YieldType. Signed Q8 floor, yield fallback -1.
 0x234b0a0	GameEffects::Effects::AdjustDistrictYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictReference dispatch to ChangeYieldChange.
 0x234b0c0	GameEffects::Effects::AdjustDistrictYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictReference dispatch to ChangeYieldChange.
@@ -41,30 +41,30 @@ rva	implementation	test	status	limits
 0x2353dc0	GameEffects::Effects::AdjustResourceYieldByCount::Initialize	tests/GameEffects/Effects/Yields.cpp resources	implemented	Resolved arguments. Numeric inputs in signed Q8.
 0x2353e80	GameEffects::Effects::AdjustResourceYieldByCount::Apply	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
 0x2353ea0	GameEffects::Effects::AdjustResourceYieldByCount::Remove	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
-0x235ccb0	GameEffects::Effects::AdjustWonderYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x235cd70	GameEffects::Effects::AdjustWonderYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x235cd90	GameEffects::Effects::AdjustWonderYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
+0x235ccb0	GameEffects::Effects::AdjustWonderYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Signed Q8 floor. YieldType defaults to -1.
+0x235cd70	GameEffects::Effects::AdjustWonderYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	EditBuildings marks the archive before changing parent CityYields. Zero rows retained.
+0x235cd90	GameEffects::Effects::AdjustWonderYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	EditBuildings marks the archive before changing parent CityYields. Zero rows retained.
 0x235cdd0	GameEffects::Effects::AdjustYieldByNumberOfResources::Initialize	tests/GameEffects/Effects/Yields.cpp resources	implemented	Resolved arguments. Numeric inputs in signed Q8.
 0x235ce90	GameEffects::Effects::AdjustYieldByNumberOfResources::Apply	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
 0x235ceb0	GameEffects::Effects::AdjustYieldByNumberOfResources::Remove	tests/GameEffects/Effects/Yields.cpp resources	implemented	-
 0x235e9f0	GameEffects::Effects::CityAdjustBuildingFeatureYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	Resolved arguments. Numeric inputs in signed Q8.
 0x235eae0	GameEffects::Effects::CityAdjustBuildingFeatureYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
 0x235eb10	GameEffects::Effects::CityAdjustBuildingFeatureYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp building_bonuses	implemented	-
-0x23a2030	GameEffects::Effects::AdjustBuildingYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a2150	GameEffects::Effects::AdjustBuildingYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Player replacement from production or supplied map. Retains replacement.
-0x23a21c0	GameEffects::Effects::AdjustBuildingYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Player replacement from production or supplied map. Retains replacement.
-0x23a2250	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a2350	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Building production definitions in collection order.
-0x23a2400	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Building production definitions in collection order.
-0x23a25c0	GameEffects::Effects::AdjustCityAllYieldsChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Resolved arguments. Numeric inputs in signed Q8.
-0x23a2640	GameEffects::Effects::AdjustCityAllYieldsChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	Loaded yield definitions or explicit collection indices.
-0x23a26c0	GameEffects::Effects::AdjustCityAllYieldsChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	Loaded yield definitions or explicit collection indices.
+0x23a2030	GameEffects::Effects::AdjustBuildingYieldChange::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Amount, BuildingType, YieldType and CityStatesOnly (default false). Unknown references retained.
+0x23a2150	GameEffects::Effects::AdjustBuildingYieldChange::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Retains replacement via bound player production or simulation replacement map. EditBuildings marks the archive before changing parent CityYields.
+0x23a21c0	GameEffects::Effects::AdjustBuildingYieldChange::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Retains replacement via bound player production or simulation replacement map. EditBuildings marks the archive before changing parent CityYields.
+0x23a2250	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Initialize	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Signed Q8 floor. Reject unresolved DistrictType or YieldType.
+0x23a2350	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Apply	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Ordered building definitions and live prerequisite references. Skip dangling host references. EditBuildings marks the archive before changing parent CityYields.
+0x23a2400	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::Remove	tests/GameEffects/Effects/Yields.cpp buildings	implemented	Ordered building definitions and live prerequisite references. Skip dangling host references. EditBuildings marks the archive before changing parent CityYields.
+0x23a25c0	GameEffects::Effects::AdjustCityAllYieldsChange::Initialize	tests/GameEffects/Effects/Yields.cpp changes	implemented	Amount defaults to zero. Signed Q8 floor.
+0x23a2640	GameEffects::Effects::AdjustCityAllYieldsChange::Apply	tests/GameEffects/Effects/Yields.cpp changes	implemented	Live yield collection order, retaining duplicates and skipping -1. Hotseat supplies a synthetic six-row collection.
+0x23a26c0	GameEffects::Effects::AdjustCityAllYieldsChange::Remove	tests/GameEffects/Effects/Yields.cpp changes	implemented	Live yield collection order, retaining duplicates and skipping -1. Hotseat supplies a synthetic six-row collection.
 0x23a2830	GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking::Initialize	tests/GameEffects/Effects/Yields.cpp regional	implemented	Resolved arguments. Numeric inputs in signed Q8.
 0x23a28a0	GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking::Apply	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
 0x23a28c0	GameEffects::Effects::AdjustCityAllowedIncomingRegionalStacking::Remove	tests/GameEffects/Effects/Yields.cpp regional	implemented	-
-0x23a4050	GameEffects::Effects::AdjustCityYieldPerPopulation::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Resolved Q8 amount converted to single precision.
-0x23a4110	GameEffects::Effects::AdjustCityYieldPerPopulation::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
-0x23a4150	GameEffects::Effects::AdjustCityYieldPerPopulation::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	-
+0x23a4050	GameEffects::Effects::AdjustCityYieldPerPopulation::Initialize	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Amount converted from Q8 to float before YieldType lookup.
+0x23a4110	GameEffects::Effects::AdjustCityYieldPerPopulation::Apply	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Float to Q8 through FixedPointT. Negate before conversion on removal.
+0x23a4150	GameEffects::Effects::AdjustCityYieldPerPopulation::Remove	tests/GameEffects/Effects/Yields.cpp city_bonuses	implemented	Float to Q8 through FixedPointT. Negate before conversion on removal.
 0x23a4c40	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Initialize	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Resolved arguments. Localized description omitted.
 0x23a4e70	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Apply	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
 0x23a4f20	GameEffects::Effects::AdjustDistrictYieldBasedOnAppeal::Remove	tests/GameEffects/Effects/Yields.cpp appeal_bonus	implemented	Apply to the city entry in plot rules. Description omitted.
@@ -96,3 +96,10 @@ rva	implementation	test	status	limits
 0x2485990	GameEffects::Effects::AdjustDistrictYieldChange::AdjustDistrictYieldChange	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictEffect construction. Initialize before dispatch.
 0x2485ef0	GameEffects::Effects::AdjustDistrictYieldModifier::AdjustDistrictYieldModifier	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	DistrictEffect construction. Initialize before dispatch.
 0x24a4b50	GameEffects::Effects::AdjustPlayerYieldChange::AdjustPlayerYieldChange	tests/GameEffects/Effects/Yields.cpp player_pairs	implemented	PlayerEffect construction. Initialize before dispatch.
+0x246f6e0	GameEffects::Effects::AdjustBuildingYieldModifier::AdjustBuildingYieldModifier	tests/GameEffects/Effects/Yields.cpp buildings, registered_yields, stock	implemented	CityEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.
+0x2485430	GameEffects::Effects::AdjustDistrictYieldBasedOnAdjacencyBonus::AdjustDistrictYieldBasedOnAdjacencyBonus	tests/GameEffects/Effects/Yields.cpp districts, registered_yields, stock	implemented	DistrictEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.
+0x24ce120	GameEffects::Effects::AdjustWonderYieldChange::AdjustWonderYieldChange	tests/GameEffects/Effects/Yields.cpp building_bonuses, registered_yields, stock	implemented	CityEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.
+0x2575c70	GameEffects::Effects::AdjustBuildingYieldChange::AdjustBuildingYieldChange	tests/GameEffects/Effects/Yields.cpp buildings, registered_yields, stock	implemented	CityEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.
+0x25761d0	GameEffects::Effects::AdjustBuildingYieldModifiersForDistrict::AdjustBuildingYieldModifiersForDistrict	tests/GameEffects/Effects/Yields.cpp buildings, registered_yields, stock	implemented	CityEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.
+0x2576c90	GameEffects::Effects::AdjustCityAllYieldsChange::AdjustCityAllYieldsChange	tests/GameEffects/Effects/Yields.cpp changes, registered_yields, stock	implemented	CityEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.
+0x257f8d0	GameEffects::Effects::AdjustCityYieldPerPopulation::AdjustCityYieldPerPopulation	tests/GameEffects/Effects/Yields.cpp city_bonuses, registered_yields, stock	implemented	CityEffect construction. Initialize before dispatch. Optional stock check exercises products on supplied subjects, independent of eligibility.

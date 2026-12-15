@@ -85,7 +85,8 @@ struct Fixture : Test::ConstructionFixture {
         d->native->ChangeBaseYieldChange(GameCore::YieldTypes(2), 10);
         d->native->ChangeAdjacencyYieldModifier(GameCore::YieldTypes(3), 11);
         d->yields->appeal.push_back({1, 2, 3});
-        d->yields->mirrors.push_back({1, 2, 3});
+        for (int i = 0; i < 3; ++i)
+            d->native->AddYieldAdjacencyBonusMirror(GameCore::YieldTypes(1), GameCore::YieldTypes(2));
         d->native->ChangeExtraRegionalYield(GameCore::YieldTypes(4), -8);
         d->native->ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes(5), 39);
         d->native->ChangeTourismChange(-20);
@@ -122,7 +123,7 @@ void entries() {
     Fixture f;
     const auto& s = f.stream;
     std::stringstream wire, expected;
-    s.WriteMirror(wire, {4, 2, -7});
+    s.WriteMirror(wire, {GameCore::YieldTypes(4), GameCore::YieldTypes(2), -7});
     s.WriteYield(wire, {1, 5, -30, true, false, 0});
     s.WriteUnit(wire, {0, 0xeffeeffa});
     s.WriteAbility(wire, {0, 1, 0});
@@ -131,7 +132,7 @@ void entries() {
     put(expected, 15, 105, 103, -7, 1, types[1], 106, -30, true, false, 401,
         1, types[0], 0xeffeeffa, 1, 501, types[1], 601, 1, types[1], 701, 1, types[0], 801);
     check(wire.str() == expected.str(), "record versions, hash order and packed flags");
-    AdjacencyBonusMirror mirror{};
+    GameCore::District::AdjacencyBonusMirror mirror{};
     DistrictCreateYield award{};
     DistrictCreationUnit unit{};
     init::DistrictManager::AbilityGrant ability{};
@@ -142,7 +143,7 @@ void entries() {
     s.ReadAbility(wire, ability);
     s.ReadTech(wire, tech);
     s.ReadCivic(wire, civic);
-    check(mirror.old_yield == 4 && mirror.new_yield == 2 && mirror.count == -7 &&
+    check(int(mirror.m_eYieldToMirror) == 4 && int(mirror.m_eYieldToGrant) == 2 && mirror.m_iMirrorCount == -7 &&
           award.district == 1 && award.yield == 5 && award.amount == -30 && award.per_appeal &&
           !award.require_improvement && award.improvement == 0 && unit.district == 0 && unit.unit == 0xeffeeffa &&
           ability.district == 1 && !ability.ability && !ability.promotion_class &&
@@ -150,7 +151,7 @@ void entries() {
           "district grant rows");
     put(wire, 9, 998, 0, 75);
     s.ReadMirror(wire, mirror);
-    check(mirror.old_yield == -1 && mirror.new_yield == 0 && mirror.count == 75, "unknown and direct indices");
+    check(int(mirror.m_eYieldToMirror) == -1 && int(mirror.m_eYieldToGrant) == 0 && mirror.m_iMirrorCount == 75, "unknown and direct indices");
 }
 
 void district_archive() {
@@ -214,7 +215,7 @@ void district_archive() {
           instance.GetDynamicProperties().at(505).AsInt() == -17, "archive damage, properties and completion");
     const auto& appeal = d->yields->appeal.at(0);
     check(instance.GetYieldChange(Yield(0)) == 8 && instance.GetBaseYieldChange(Yield(1)) == 9 &&
-          instance.GetAdjacencyYieldModifier(Yield(2)) == 10 && d->yields->mirrors.at(0).count == 7 &&
+          instance.GetAdjacencyYieldModifier(Yield(2)) == 10 && instance.AdjacencyMirrors().at(0).m_iMirrorCount == 7 &&
           appeal.yield == 2 && appeal.minimum == -1 && appeal.amount == 17 &&
           instance.PointChanges().at(0).GetRaw() == -513 && instance.PointChanges().at(1).GetRaw() == 257 &&
           d->native->GetGreatPersonPointMultiplier() == 11 && d->native->GetGreatPersonPointAdjuster() == -4 && instance.GetTourismChange() == 20 &&
@@ -276,7 +277,7 @@ void instance() {
           "district identity and shared combat state");
     check(work.native->GetYieldChange(GameCore::YieldTypes(1)) == 9 && work.native->GetBaseYieldChange(GameCore::YieldTypes(2)) == 10 &&
           work.native->GetAdjacencyYieldModifier(GameCore::YieldTypes(3)) == 11 && work.native->GetExtraRegionalYield(GameCore::YieldTypes(4)) == -8 &&
-          work.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(5)) == 39 && work.yields->mirrors.at(0).count == 3 &&
+          work.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(5)) == 39 && work.native->AdjacencyMirrors().at(0).m_iMirrorCount == 3 &&
           work.native->GetTourismChange() == -20 && work.native->GetExtraRegionalRange() == 3 && work.native->GetExtraRegionalEntertainment() == -2 &&
           work.native->GetExtraEntertainment() == 9 && work.native->PointChanges()[0].GetRaw() == 257 &&
           work.native->PointChanges()[1].GetRaw() == -1 && work.native->GetGreatPersonPointMultiplier() == 11 &&
@@ -321,7 +322,7 @@ void instance_versions() {
               d.native->GetAdjacencyYieldModifier(GameCore::YieldTypes(0)) == 8 && d.native->GetExtraRegionalRange() == (v >= 2 ? 2 : 0) &&
               d.native->GetExtraRegionalEntertainment() == (v >= 2 ? 4 : 0) && d.native->GetExtraEntertainment() == (v >= 10 ? 10 : 0) &&
               d.native->GetExtraRegionalYield(GameCore::YieldTypes(0)) == (v >= 2 ? 12 : 0) && d.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(0)) == (v >= 14 ? 14 : 0) &&
-              d.native->GetTourismChange() == (v >= 3 ? -3 : 0) && d.yields->mirrors.size() == std::size_t(v >= 4) &&
+              d.native->GetTourismChange() == (v >= 3 ? -3 : 0) && d.native->AdjacencyMirrors().size() == std::size_t(v >= 4) &&
               d.native->PointChanges()[1].GetRaw() == (v >= 5 ? -515 : 0) && d.native->GetGreatPersonPointMultiplier() == (v >= 11 ? 11 : 0) &&
               d.native->GetGreatPersonPointAdjuster() == (v >= 12 ? -12 : 0) && d.native->GetAirSlotsModifier() == (v >= 6 ? -6 : 0) &&
               d.native->GetWithinOneHexEspionageDefenseBonus() == (v >= 15 ? 15 : 0) && d.combat->besieged == (v >= 7) &&

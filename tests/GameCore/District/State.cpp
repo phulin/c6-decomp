@@ -185,7 +185,23 @@ void district_archive() {
     check(&instance == &f.sites.placed.at(f.p->index).instance && archive.owner == &instance &&
           archive.GetID() == d.GetComponentID(f.yields).GetBits(), "district archive ownership");
     auto& points = instance.PointChanges();
-    auto& field = archive.variables.at(3);
+    auto& mirrors = archive.variables.at(3);
+    check(mirrors.name == "m_aYieldAdjacencyMirrors" && mirrors.value == &instance.AdjacencyMirrors() &&
+          !mirrors.dirty, "registered adjacency mirrors");
+    using Yield = GameCore::YieldTypes;
+    instance.AddYieldAdjacencyBonusMirror(Yield(2), Yield(1));
+    instance.AddYieldAdjacencyBonusMirror(Yield(2), Yield(1));
+    instance.AddYieldAdjacencyBonusMirror(Yield(1), Yield(2));
+    check(mirrors.dirty && instance.AdjacencyMirrors().size() == 2 &&
+          instance.AdjacencyMirrors().front().m_iMirrorCount == 2, "ordered mirror grants stack");
+    mirrors.dirty = false;
+    instance.RemoveYieldAdjacencyBonusMirror(Yield(2), Yield(3));
+    check(mirrors.dirty && instance.AdjacencyMirrors().size() == 2, "missing mirror still edits archive");
+    instance.RemoveYieldAdjacencyBonusMirror(Yield(2), Yield(1));
+    instance.RemoveYieldAdjacencyBonusMirror(Yield(2), Yield(1));
+    check(instance.AdjacencyMirrors().size() == 1 && instance.AdjacencyMirrors().front().m_eYieldToMirror == Yield(1),
+          "last grant removes the matching pair only");
+    auto& field = archive.variables.at(4);
     check(field.name == "m_aGreatPersonPointChanges" && field.value == &points && !field.dirty,
           "registered class array");
     using Class = GameCore::GreatPersonClassTypes;
@@ -332,7 +348,7 @@ void reset() {
           !d.combat->besieged && !d.combat->pillaged &&
           d.GetLastTurnDamaged() == -100 && !d.GetCombat()->attacks_remaining &&
           !d.GetCombat()->damage && !d.GetCombat()->outer_damage, "reset combat");
-    check(d.marked_for_delete && y.appeal.size() == 1 && y.mirrors.empty() &&
+    check(d.marked_for_delete && y.appeal.size() == 1 && d.native->AdjacencyMirrors().empty() &&
           d.native->YieldCount() == 4 && !y.GetYieldChange(1) && !y.GetBaseYieldChange(2) &&
           !y.GetAdjacencyYieldModifier(1) && !d.GetExtraRegionalYield(1) &&
           !d.native->GetTourismAdjacencyYieldModifier(GameCore::YieldTypes(1)), "selective reset");

@@ -44,6 +44,9 @@ public:
     int GetBaseYieldChange(GameCore::YieldTypes yield) const;
     void ChangeAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta);
     int GetAdjacencyYieldModifier(GameCore::YieldTypes yield) const;
+    void AddYieldAdjacencyBonusMirror(GameCore::YieldTypes from, GameCore::YieldTypes to);
+    void RemoveYieldAdjacencyBonusMirror(GameCore::YieldTypes from, GameCore::YieldTypes to);
+    const auto& AdjacencyMirrors() const { return m_aYieldAdjacencyMirrors.m_value; }
     void ChangeExtraRegionalYield(GameCore::YieldTypes yield, int delta);
     int GetExtraRegionalYield(GameCore::YieldTypes yield) const;
     void ChangeTourismAdjacencyYieldModifier(GameCore::YieldTypes yield, int delta);
@@ -91,7 +94,7 @@ private:
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldChanges{"m_aYieldChanges", m_syncArchive};  // 0x100
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aBaseYieldChanges{"m_aBaseYieldChanges", m_syncArchive};  // 0x130
     ::FAutoVariable<GameCore::YieldIndexList<int>, GameCore::District::Instance> m_aYieldAdjacencyModifiers{"m_aYieldAdjacencyModifiers", m_syncArchive};  // 0x160
-    ::FAutoVariable<eastl::vector<GameCore::District::AdjacencyBonusMirror>, GameCore::District::Instance> m_aYieldAdjacencyMirrors;  // 0x190
+    ::FAutoVariable<eastl::vector<GameCore::District::AdjacencyBonusMirror>, GameCore::District::Instance> m_aYieldAdjacencyMirrors{"m_aYieldAdjacencyMirrors", m_syncArchive};  // 0x190
     ::FAutoVariable<eastl::vector<GameCore::District::AppealYieldChange>, GameCore::District::Instance> m_aAppealYieldChanges;  // 0x1c0
     ::FAutoVariable<eastl::vector<::FixedPointT<8>>, GameCore::District::Instance> m_aGreatPersonPointChanges{"m_aGreatPersonPointChanges", m_syncArchive};  // 0x1f0
     ::FAutoVariable<int, GameCore::District::Instance> m_iGreatPersonPointMultiplier{"m_iGreatPersonPointMultiplier", m_syncArchive};  // 0x220

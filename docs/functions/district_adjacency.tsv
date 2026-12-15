@@ -13,8 +13,8 @@ rva	implementation	test	status	limits
 0x2898c80	Simulation::PlotYield::CityState::GetDynamicAdjacencyBonuses	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Resolved district replacements.
 0x2899520	Simulation::PlotYield::DynamicAdjacencyBonus::MatchesDynamic	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Removal predicate.
 0x2899570	Simulation::PlotYield::DynamicAdjacencyBonus::MatchesImprovement	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckBonuses	implemented	Removal predicate.
-0x291efb0	Simulation::DistrictYields::AddYieldAdjacencyBonusMirror	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
-0x291f0b0	Simulation::DistrictYields::RemoveYieldAdjacencyBonusMirror	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDistrictModifiers	implemented	No archive dirty tracking.
+0x291efb0	GameCore::District::Instance::AddYieldAdjacencyBonusMirror	tests/GameCore/District/State.cpp district_archive	implemented	Edit the archived vector even for a missing pair. Detached calculations use local storage.
+0x291f0b0	GameCore::District::Instance::RemoveYieldAdjacencyBonusMirror	tests/GameCore/District/State.cpp district_archive	implemented	Edit the archived vector even for a missing pair. Detached calculations use local storage.
 0x29218c0	GameCore::District::Instance::GetAdjacencyYieldModifier	tests/GameEffects/Effects/Yields.cpp district_pairs	implemented	Archived yield list. Invalid indices share the list fallback.
 0x2a3e910	GameCore::Map::Improvement::Yields::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckDynamicDistricts	implemented	XY lookup passes the AI map changes through to the district plot overload.
 0x2a3e980	GameCore::Map::Improvement::Yields::GetDistrictYieldFrom	tests/GameCore/Map/Plot/DistrictAdjacency.cpp CheckCampus, CheckResources	implemented	Plot pointer overload.
