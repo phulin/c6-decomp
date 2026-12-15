@@ -109,9 +109,10 @@ struct Catalog {
                 ('Wander Near Camp',19,0,1), ('Coastal Raid',22,0,1), ('Plunder Trader',23,1,1),
                 ('Barbarian Rampage',32,0,1);
 
-            CREATE TABLE Units(UnitType, PseudoYieldType);
-            INSERT INTO Units VALUES ('UNIT_SPEARMAN',NULL), ('UNIT_SCOUT','PSEUDOYIELD_UNIT_EXPLORER'),
-                ('UNIT_WARRIOR',NULL), ('UNIT_SLINGER',NULL);
+            -- Base/assets/gameplay/data/units.xml, camp unit production costs.
+            CREATE TABLE Units(UnitType, PseudoYieldType, Cost);
+            INSERT INTO Units VALUES ('UNIT_SPEARMAN',NULL,65), ('UNIT_SCOUT','PSEUDOYIELD_UNIT_EXPLORER',30),
+                ('UNIT_WARRIOR',NULL,40), ('UNIT_SLINGER',NULL,35);
             CREATE TABLE PseudoYields(PseudoYieldType, DefaultValue);
             INSERT INTO PseudoYields VALUES ('PSEUDOYIELD_UNIT_EXPLORER',1.0);
             CREATE TABLE UnitAiTypes(AiType, Priority, TypeValue);
@@ -153,7 +154,7 @@ struct Catalog {
         }
         auto& units = const_cast<UnitCollection&>(GetUnitDefinitions());
         std::unique_ptr<Database::IDatabaseQuery1> query(connection->Query(
-            "SELECT rowid, PseudoYieldType FROM Units WHERE UnitType = ?", -1));
+            "SELECT rowid, PseudoYieldType, Cost FROM Units WHERE UnitType = ?", -1));
         if (!query) throw std::runtime_error("cannot read camp unit roles");
         for (const auto& row : barbarian.definitions) {
             query->Bind(1, row.name.c_str(), true);
@@ -161,6 +162,7 @@ struct Catalog {
             auto unit = std::make_unique<GameCore::Definition::Unit>();
             unit->SetDatabaseRowId(query->GetInt(0));
             unit->SetPseudoYieldType(query->GetText(1));
+            unit->SetCost(query->GetInt(2));
             query->Reset();
             unit->SetUnitType(row.name.c_str());
             unit->SetCollectionIndex(units.GetCount());
@@ -243,7 +245,7 @@ struct HotseatScouts::World final : ops::Effects {
         Experience(Unit& unit, GameCore::Random& random)
             : promotions{random, 5, {}, {}}, state(GameCore::Unit::Experience::Create(unit, promotions, ready, notify)) {}
     };
-    std::map<Hash, Experience> experience;
+    std::map<std::pair<Id, Hash>, Experience> experience;
 
     struct Actor {
         Unit& unit;
@@ -340,14 +342,14 @@ void HotseatScouts::World::initialize() {
     for (unsigned i = 0; i < rows.size(); ++i)
         if (!handlers.GetHandler(i)) throw std::logic_error("missing camp unit operation");
     grants.experience = [this](Unit& unit) -> auto& {
-        return experience.try_emplace(unit.id, unit, game.gameplay).first->second.state;
+        return experience.try_emplace(std::pair{unit.owner, unit.id}, unit, game.gameplay).first->second.state;
     };
     start.Bind(roster, messages.effects);
     end.removed = [this](Hash id) {
         start.actors.erase(id);
         std::erase(control.units, &end.views.at(id));
         actors.erase(id);
-        experience.erase(id);
+        experience.erase({player.id, id});
         pillage.players.at(player.id).units.erase(id);
         capture.modifiers.erase({player.id, id});
     };

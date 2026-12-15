@@ -23,6 +23,7 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
+#include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/BuildQueue.hpp"
@@ -590,6 +591,15 @@ void test_hotseat_camps() {
                   &raid->world.capture.Effects(patrol) == &raid->world.capture.modifiers.at({63, patrol.id}) &&
                   !raid->world.capture.Effects(patrol).CanConductRaid() && !actor.CanStart(request),
                   "restored land patrol can pillage and cannot conduct a coastal raid");
+            const auto beforeScore = session.game.gameplay;
+            GameCore::AI::WarKnowledge war;
+            war.KilledEnemyUnit(&patrol);
+            constexpr int costs[] = {65, 30, 40, 35};
+            const auto cost = costs[patrol.GetType()];
+            const auto level = session.units().GetExperience(patrol).GetLevel();
+            check(war.CurrentWarScore().raw == 256 * (cost / 4 + (level - 1) * (cost / 16)) &&
+                  same_random(beforeScore, session.game.gameplay),
+                  "camp patrol scoring uses the live experience and production definition");
             tactical_rng = session.game.gameplay;
             ready = true;
         });
@@ -605,6 +615,11 @@ void test_hotseat_camps() {
               patrol.GetAiController() == UINT32_MAX && !patrol.GetAiPlanner() &&
               stats->score->tiles_pillaged == 1 && same_random(map_rng, session.game.map),
               "autonomous farm pillage heals the patrol, spends movement and releases its controller");
+        auto* rival = game.players.at(0).EditUnits()->CreateAt(patrol.GetID());
+        check(rival && rival->GetID() == patrol.GetID() && rival->GetOwner() == 0 &&
+              &session.units().GetExperience(*rival).unit == rival &&
+              &session.units().GetExperience(patrol).unit == &patrol,
+              "per-player unit IDs cannot alias the other side's experience");
     }
     // Use the same terrain, sight and seed with and without a trainable defender.
     unsigned scoutReveals = 0;
