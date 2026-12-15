@@ -147,6 +147,7 @@ struct MilitaryOffTurnTest {
     static auto Run(Military& military, ShouldContinueFunction poll) {
         return military.UpdateOffTurn(std::move(poll));
     }
+    static void Analyze(Military& military) { military.AnalyzeForces(); }
     static const auto& Defenses(Military& military) {
         military.AnalyzeDefenses();
         return military.m_civDefense;
@@ -1885,6 +1886,50 @@ void treeJobs() {
     scheduler.DoTurnDeactivate(true);
     check(signals.needs_unit_efficiency.Dispatch(GameCore::UnitTypes{0}),
           "deactivation publishes durations for researchable units");
+
+    {
+        // Use the duration published by Research itself to admit a locked
+        // unit into the production estimates for the following military pass.
+        for (auto name : {"PSEUDOYIELD_UNIT_EXPLORER", "PSEUDOYIELD_UNIT_NAVAL_COMBAT",
+                          "PSEUDOYIELD_UNIT_COMBAT", "PSEUDOYIELD_NUCLEAR_WEAPON",
+                          "PSEUDOYIELD_STANDING_ARMY_VALUE"})
+            definitions.addWeight(name, 1);
+        GameCore::Player::Congress congress;
+        auto stats = GameCore::Player::Stats::Construct(units, congress);
+        upkeep.stats = &stats;
+        Targets targets;
+        owner.external_targets = &targets;
+        Military military;
+        owner.military_ai = &military;
+        military.bind(owner);
+        military.pseudoYieldPreferences().resize(GetPseudoYieldDefinitions().GetCount());
+        auto& production = city.strategy.GetUnitProduction();
+        production.Initialize(&owner);
+        f.unit_defs[0].technology = 1;
+        f.unit_defs[0].hash = unit.GetUnitTypeHash();
+        auto* grants = std::exchange(f.game.grants, nullptr);
+        for (bool naval : {true, false}) {
+            unit.SetDomain(naval ? "DOMAIN_SEA" : "DOMAIN_LAND");
+            production.CalculateBestUnits();
+            check(production.IsReady() && !production.begin()->CanBuild &&
+                  production.begin()->EfficiencyAgainstAllEnemies.raw == 256,
+                  "research duration admits the locked unit with neutral efficiency");
+            MilitaryOffTurnTest::Analyze(military);
+            check(military.GetDesiredTech() == GameCore::TechTypes{naval ? -1 : 1},
+                  "military analysis uses active research rules for land units only");
+        }
+        f.techs.nodes[1].prerequisites = {2};
+        MilitaryOffTurnTest::Analyze(military);
+        check(military.GetDesiredTech() == GameCore::TechTypes{-1} && !f.gameplay.calls,
+              "a missing prerequisite clears the prior choice without a gameplay draw");
+        f.techs.nodes[1].prerequisites.clear();
+        f.game.grants = grants;
+        f.unit_defs[0].technology = -1;
+        production.Uninitialize();
+        owner.military_ai = nullptr;
+        owner.external_targets = nullptr;
+        upkeep.stats = nullptr;
+    }
 
     auto& factory = global.GetControlFactory();
     auto raw = factory.CreateContract(Control::ContractType::ResearchTech);

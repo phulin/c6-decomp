@@ -3713,7 +3713,12 @@ void Military::AnalyzeForces() {
     for (const auto& row : production) {
         if (row.CanBuild || row.EfficiencyAgainstAllEnemies.raw <= best.raw || row.IsNaval) continue;
         const auto* tech = definitions.At(unsigned(row.UnitType))->GetPrereqTechReference();
-        if (!tech || !m_player->GetTechs()->CanResearch(game.grants->techs, tech->GetCollectionIndex())) continue;
+        if (!tech) continue;
+        const auto* upkeep = m_player->active_upkeep();
+        const auto* rules = upkeep ? &upkeep->tech_rules : game.grants ? &game.grants->techs : nullptr;
+        const auto* techs = m_player->GetTechs();
+        if (!rules || !techs) throw std::logic_error("missing military research state");
+        if (!techs->CanResearch(*rules, tech->GetCollectionIndex())) continue;
         m_mostDesiredTech = TechTypes(tech->GetCollectionIndex());
         best = row.EfficiencyAgainstAllEnemies;
     }
