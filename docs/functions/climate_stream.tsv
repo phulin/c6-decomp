@@ -1,0 +1,17 @@
+rva	implementation	test	status	limits
+0x2966b00	Serialization::write_storm	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	Climate v28 only.
+0x2966ba0	Serialization::read_storm	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	Climate v28 only.
+0x2966ce0	Serialization::write_drought	tests/Serialization/GameStream.cpp climate_events	implemented	Climate v28 only.
+0x2966d70	Serialization::read_one_off	tests/Serialization/GameStream.cpp climate_events	implemented	Climate v28 only.
+0x2966e00	Serialization::write_one_off	tests/Serialization/GameStream.cpp climate_events	implemented	Climate v28 only.
+0x2966e70	Serialization::read_drought	tests/Serialization/GameStream.cpp climate_events	implemented	Climate v28 only.
+0x2966f40	Serialization::write_consumption	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	Climate v28 only.
+0x2966fb0	Serialization::read_consumption	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	Climate v28 only.
+0x29670c0	Serialization::write_carbon	tests/Serialization/GameStream.cpp climate_events	implemented	Climate v28 only. Existing gameplay Carbon row supplies CarbonSequestered fields.
+0x2967100	Serialization::read_carbon	tests/Serialization/GameStream.cpp climate_events	implemented	Climate v28 only. Existing gameplay Carbon row supplies CarbonSequestered fields.
+0x2967140	Serialization::Write Climate::Manager	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	Climate v28 only.
+0x2967380	Serialization::Read Climate::Manager	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	Climate v28 only. Requires fixed emissions lengths 4, 64, 64. Rebuilds active lists and clears usage.
+0x2a0db90	Serialization::write_history	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	HistoricalEvent v4 only.
+0x2a0dc70	Serialization::read_history	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	HistoricalEvent v4 only.
+0x2a0dda0	Serialization::Write RandomEvents	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	RandomEvents v8 only.
+0x2a0dea0	Serialization::Read RandomEvents	tests/Serialization/GameStream.cpp climate_events, archive_climate	implemented	RandomEvents v8 only. Reuses gameplay compiler and its supplied rules. Archive check uses empty gameplay definitions and zero chance counters.

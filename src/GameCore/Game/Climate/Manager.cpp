@@ -1,3 +1,6 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
+#include "GameCore/Definition/Repository.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/Movement/Plot.hpp"
@@ -203,6 +206,17 @@ OneOff* ClimateDataHandler::EditOneOffByID(Simulation::Climate::Int id) {
     return static_cast<Simulation::Climate::Hash>(id) < one_offs.size() ? &one_offs[id] : nullptr;
 }
 
+namespace {
+void project_droughts(ClimateData& data, GameCore::Map::Improvement::Yields& map) {
+    auto& rows = map.climate.droughts;
+    rows.clear();
+    for (auto& site : data.droughts) {
+        site.yield_index = rows.size();
+        rows.push_back(Simulation::PlotYield::Drought{site.type, site.active, site.plots});
+    }
+}
+} // namespace
+
 // Linux XP2 RVA 0x2968950
 void ClimateData::InitializeLists(Simulation::Weather::Context* weather, Int turn) {
     active_storms.clear();
@@ -218,18 +232,20 @@ void ClimateData::InitializeLists(Simulation::Weather::Context* weather, Int tur
     for (Int i = 0; i < std::ssize(one_offs); ++i) {
         const auto& site = one_offs[i];
         const auto* row = weather ? Simulation::RandomEvents::Detail::find_event(weather->events, site.type) : nullptr;
-        if (row && narrow(Wide{site.start_turn} + row->duration) > next)
-            active_one_offs.push_back(i);
+        Int duration;
+        if (row) duration = row->duration;
+        else {
+            using GameCore::Context::Globals;
+            const auto* repo = Globals::GetContext() ? Globals::GetDefinitions() : nullptr;
+            const auto* definition = repo ? repo->GetRandomEventDefinitions().Find(Hash(site.type)) : nullptr;
+            if (!definition) continue;
+            duration = definition->GetDuration();
+        }
+        if (narrow(Wide{site.start_turn} + duration) > next) active_one_offs.push_back(i);
     }
     // The yield manager holds a projection of these same drought records.
-    if (auto* map = weather ? weather->events.climate.map : nullptr) {
-        auto& rows = map->climate.droughts;
-        rows.clear();
-        for (auto& site : droughts) {
-            site.yield_index = rows.size();
-            rows.push_back(Simulation::PlotYield::Drought{site.type, site.active, site.plots});
-        }
-    }
+    if (auto* map = weather ? weather->events.climate.map : nullptr)
+        project_droughts(*this, *map);
     resources.co2_by_usage.fill(0);
 }
 
@@ -329,7 +345,9 @@ GameCore::Game::Climate::ClimateData& Manager::EditValues() {
 
 // Linux XP2 RVA 0x2972150
 void Manager::InitializeLists(Simulation::Climate::Int turn) {
-    m_kValues.EditValues().InitializeLists(weather, turn);
+    auto& data = m_kValues.EditValues();
+    data.InitializeLists(weather, turn);
+    if (!weather && map) project_droughts(data, *map);
 }
 
 // Linux XP2 RVA 0x2967930

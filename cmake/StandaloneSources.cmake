@@ -365,6 +365,7 @@ set_source_files_properties(
     src/GameEffects/Validation.cpp
     src/Serialization/BuildQueueStream.cpp
     src/Serialization/CityStream.cpp
+    src/Serialization/ClimateStream.cpp
     src/Serialization/DistrictStream.cpp
     src/Serialization/EconomicStream.cpp
     src/Serialization/GamePeopleReligionStream.cpp

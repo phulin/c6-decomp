@@ -1,3 +1,5 @@
+#include "Serialization/ClimateStream.hpp"
+#include "GameCore/Game/RandomEvents/Damage.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
@@ -195,7 +197,17 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
             }
         }
         if (game.components) {
-            if (record == stats) {
+            if (record == climate) {
+                if (auto* live = GameCore::Game::Climate::Manager::Get(*game.components)) {
+                    Serialization::Write(out, *live);
+                    return;
+                }
+            } else if (record == random_events) {
+                if (auto* live = GameCore::Game::RandomEvents::Get(*game.components)) {
+                    Serialization::Write(out, *live);
+                    return;
+                }
+            } else if (record == stats) {
                 if (const auto* live = GameCore::Game::Stats::Get(*game.components)) {
                     out << *live;
                     return;
@@ -387,7 +399,17 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
             }
         }
         if (game.components) {
-            if (record == stats) {
+            if (record == climate) {
+                if (auto* live = GameCore::Game::Climate::Manager::Edit(*game.components)) {
+                    Serialization::Read(in, *live, game.GetCurrentGameTurn());
+                    return;
+                }
+            } else if (record == random_events) {
+                if (auto* live = GameCore::Game::RandomEvents::Edit(*game.components)) {
+                    Serialization::Read(in, *live, game);
+                    return;
+                }
+            } else if (record == stats) {
                 if (auto* live = GameCore::Game::Stats::Edit(*game.components)) {
                     in >> *live;
                     return;
@@ -405,9 +427,6 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
             }
         }
         stream.read(record, in);
-        if (record == GameRecord::climate && game.components)
-            if (auto* live = GameCore::Game::Climate::Manager::Edit(*game.components))
-                live->PostUnserialize(game.GetCurrentGameTurn());
     };
     stream.Reset();
     Id version, local;

@@ -1,3 +1,4 @@
+#include "Simulation/EventInputs.hpp"
 #include "GameCore/Game/Gossip/Manager.hpp"
 #include "GameCore/Rules/Players/Shared/Instance.hpp"
 #include "Simulation/TurnUnit.hpp"
@@ -1233,7 +1234,9 @@ struct WorldDraws {
     }
 };
 
-void update_event_inputs(Initialization::Initializer& game, World::RandomEvents& events) {
+} // namespace
+
+void UpdateEventInputs(Initialization::Initializer& game, World::RandomEvents& events) {
     events.capabilities = game.capability_manager;
     const auto& config = game.config;
     if (events.capabilities ? events.capabilities->HasCapability(0x72ce2afbu) : events.enabled) {
@@ -1254,7 +1257,7 @@ void update_event_inputs(Initialization::Initializer& game, World::RandomEvents&
     }
 }
 
-void update_climate_players(Initialization::Initializer& game, GameCore::Game::Climate::Manager& manager) {
+void UpdateClimatePlayers(Initialization::Initializer& game, GameCore::Game::Climate::Manager& manager) {
     manager.ever_alive = game.GetWasEverAlive();
     manager.EditValues().ever_alive_majors = game.GetWasEverAliveMajors();
     manager.alive_barbarians.clear();
@@ -1263,8 +1266,6 @@ void update_climate_players(Initialization::Initializer& game, GameCore::Game::C
             if (auto* stats = owner->GetStats()) manager.alive_barbarians.push_back(stats);
     }
 }
-
-} // namespace
 
 // Linux XP2 RVA 0x2d77fa0
 void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
@@ -1279,7 +1280,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     auto& settings = event_slot ? event_slot->world : random_events;
     if (settings.manager && (!registry || !atmosphere)) atmosphere = &settings.manager->climate;
     if (atmosphere) {
-        if (game) update_climate_players(*game, *atmosphere);
+        if (game) UpdateClimatePlayers(*game, *atmosphere);
         atmosphere->DoTurn(turn, effects.AliveMajors(), settings.GetRealism());
     } else effects.Run(climate);
 
@@ -1317,7 +1318,7 @@ void WorldTurnManager::DoBeginTurn(std::int32_t turn) {
     auto* slot = registry ? GameCore::Game::RandomEvents::Edit(*registry) : nullptr;
     auto& events = slot ? slot->world : random_events;
     if (slot) events.manager = &slot->events;
-    if (game) update_event_inputs(*game, events);
+    if (game) UpdateEventInputs(*game, events);
     if (auto* manager = events.manager) {
         if (registry) manager->fallout = GameCore::Game::Fallout::Manager::Edit(*registry);
         else if (fallout) manager->fallout = fallout;

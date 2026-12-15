@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x2539b40	GameEffects::Requirements::PlotRequirement::PlotRequirement	tests/GameCore/Rules/Appeal/Instance.cpp requirement, tests/GameEffects/Requirements/Plot.cpp mobile_lake	implemented	Native default construction leaves movement disconnected. The simulator also accepts plot queries for other plot rules.
 0x2545160	GameEffects::Requirements::PlotIsAppealBetween::PlotIsAppealBetween	tests/GameCore/Rules/Appeal/Instance.cpp requirement	implemented	Rules and optional arguments are supplied. No subscription until initialization.
-0x2967930	GameCore::Game::Climate::Manager::PostUnserialize	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/Serialization/GameStream.cpp terrain_climate_roundtrip	implemented	The stream supplies the current turn after loading climate records. Payload decoding remains external.
+0x2967930	GameCore::Game::Climate::Manager::PostUnserialize	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/Serialization/GameStream.cpp terrain_climate_roundtrip	implemented	The stream supplies the current turn after loading climate records. The registered climate reader decodes the v28 payload.
 0x2a42660	GameCore::Map::Component::IInstance::IInstance	tests/GameCore/Game/Components.cpp map_storage	implemented	Forwards the borrowed parent to the core component.
 0x2a42680	GameCore::Map::Component::IInstance::~IInstance	tests/GameCore/Game/Components.cpp map_storage	implemented	Complete base teardown through the core component.
 0x2a42690	GameCore::Map::Component::IInstance::~IInstance	tests/GameCore/Game/Components.cpp map_storage	implemented	The abstract deleting entry is ud2. The pure virtual destructor prevents direct instantiation. No trap is executed.

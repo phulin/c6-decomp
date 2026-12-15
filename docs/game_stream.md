@@ -12,6 +12,14 @@ GameStream serializes each registered Stats, [History](history_stream.md) and Er
 
 Supply `read_player` and `write_player` for the contents of individual players. Reading must bind the city and unit roster of each historical player before post-load. The manager handles allocation order and player IDs. Supply a shared `Step::deals` initialization hook and bind message receivers after message initialization. The game stream handles active deal records itself. The host owns script startup and the remaining lifecycle hooks in `RestoreStep`. Bind the external leader lookup for each living player and an elimination world if a leader can be missing.
 
+## Climate and random events
+
+Game v22 writes the registered Climate and RandomEvents components after Emergencies and before National Parks. A missing component leaves that section with the host. The [stream functions](functions/climate_stream.tsv) use the active definition repository for resource, deforestation, random event, named river, named volcano and feature hashes. Supply the matching gameplay rules and bind the weather context to both managers for continuation.
+
+Climate v28 restores resource and sequestration rows, climate counters, two 64-player emissions vectors and ordered weather histories. PostUnserialize rebuilds active lists and drought yield indices at the loaded game turn and clears the four usage totals. RandomEvents v8 reads eight raw fixed-point values, the v4 event history, four more fixed-point values and the signed realism override. The reader recompiles the live choices with the raw override, including -1. The climate model uses effective realism. Recompilation replaces the saved chance counters without drawing from the gameplay RNG. The stream rejects other record versions and mismatched emissions vector lengths. Short input can leave partial mutations.
+
+The optional current capture check below also compares 43,074 bytes from offset 71,530,029 through the end of RandomEvents at 71,573,103. The boundary was located using the climate version, nested resource rows, emission counts and following National Parks version. The compact test catalog resolves the observed hashes for 20 resource rows, 95 storms and 329 historical events. This comparison checks isolated records. The registered game roundtrip, droughts, one-offs, carbon sequestration, malformed records and resumed turn use synthetic inputs.
+
 ## Restore order
 
 Context rejects an outer version above 5, a newer major or a mismatched nonempty GUID with result 2 before resetting gameplay. The typed map reader consumes unrelated entries and uses the existing variant conversions for version fields. The Linux host parser at `0x3c3c3fb` accepts spaces, opening braces and hyphens between GUID fields. Its wrapper at `0x3c3c68f` returns the empty GUID on failure. Interrupted reads retain the loading flag and prior mutations.

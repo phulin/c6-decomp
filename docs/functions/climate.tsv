@@ -36,7 +36,7 @@ rva	implementation	test	status	limits
 0x295b870	Simulation::Climate::CoastalLowlandTypeIndex	tests/GameCore/Game/Climate/Manager.cpp register_lowland	implemented	Supply dense collection indices and unique hashes.
 0x2967940	GameCore::Game::Climate::ClimateData::ClimateData	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	Borrows ResourceClimate. Fixed-size emission arrays. Archive registration omitted.
 0x29686e0	GameCore::Game::Climate::ClimateData::Initialize	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
-0x2968950	GameCore::Game::Climate::ClimateData::InitializeLists	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather storage and turn. Refreshes the yield map projection.
+0x2968950	GameCore::Game::Climate::ClimateData::InitializeLists	tests/GameCore/Game/Climate/Manager.cpp initialize, tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Weather definitions or active repository with supplied turn. Refreshes the yield map projection.
 0x2968b00	GameCore::Game::Climate::ClimateData::GetClimateChangeLevel	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2968b20	GameCore::Game::Climate::ClimateData::GetClimateChangeFromRealism	tests/GameCore/Game/Climate/Manager.cpp models	implemented	Supplied realism index and lookup.
 0x2968b60	GameCore::Game::Climate::ClimateData::GetClimateChangeFromTemperature	tests/GameCore/Game/Climate/Manager.cpp temperature	implemented	-
@@ -64,7 +64,7 @@ rva	implementation	test	status	limits
 0x296bc30	GameCore::Game::Climate::Manager::GetCurrentTurnDeforestationPoints	tests/GameCore/Game/Climate/Manager.cpp deforestation	implemented	Supplied ever-alive roster and live Barbarian Stats.
 0x296c380	GameCore::Game::Climate::Manager::SequesterCarbon	tests/GameCore/Game/Climate/Manager.cpp consumption, tests/GameCore/Game/RandomEvents/Damage.cpp apocalypse_operations	implemented	Supplied major status and optional reporting subscriber. Computed operation check includes storm production in the signed net footprint.
 0x296c600	GameCore::Game::Climate::Manager::TriggerEvent	tests/GameCore/Game/Climate/Manager.cpp sea_level, tests/GameCore/City/BuildQueue/Wonders.cpp coastal_sites	implemented	Sea-level branch. Weather manager handles other operators.
-0x2972150	GameCore::Game::Climate::Manager::InitializeLists	tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied weather component and game turn.
+0x2972150	GameCore::Game::Climate::Manager::InitializeLists	tests/GameCore/Game/Climate/ClimateData.cpp rebuild	implemented	Supplied game turn. Projects droughts into the bound map even without a weather context.
 0x29735b0	GameCore::Game::Climate::Manager::EditValues	tests/GameCore/Game/Climate/Manager.cpp lifecycle	implemented	-
 0x2973ee0	GameCore::Game::Climate::ClimateData::GetCO2FootprintModifier	tests/GameCore/Game/Climate/Manager.cpp models	implemented	-
 0x2974190	GameCore::Game::Climate::ClimateDataHandler::ClimateDataHandler	tests/GameCore/Game/Climate/Manager.cpp climate_storage	implemented	The complete handler constructs default climate data with supplied fuel and passes the archive only to the model base. No registration in this path.

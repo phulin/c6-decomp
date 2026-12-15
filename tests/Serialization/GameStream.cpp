@@ -1,5 +1,9 @@
+#include "Serialization/ClimateStream.hpp"
+#include "GameCore/Definition/DeforestationLevel.hpp"
+#include "GameCore/Definition/NamedRiver.hpp"
+#include "GameCore/Definition/NamedVolcano.hpp"
+#include "GameCore/Definition/RandomEvent.hpp"
 #include "GameComponentFixture.hpp"
-#include "GameCore/Context/Globals.hpp"
 #include "Simulation/DecisionType.hpp"
 #include "GameCore/Utilities.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
@@ -80,6 +84,26 @@
 
 namespace GameCore::Definition {
 struct RepositoryTest {
+    // Compact catalog of observed keys with synthetic indices.
+    static void climate(Repository& repo, auto rows) {
+        rows(repo.m_ResourceDefinitions, &Resource::hash, {0x13cb7793, 0x64ec0edd, 0xa6573f0a});
+        rows(repo.m_DeforestationLevelDefinitions, &DeforestationLevel::m_DeforestationTypeHash, {0x7b0b2b4e});
+        rows(repo.m_FeatureDefinitions, &Feature::hash, {0x88307b8b});
+        rows(repo.m_RandomEventDefinitions, &RandomEvent::m_RandomEventTypeHash, {
+            0x00c97482, 0x0ad0d559, 0x0dbd1140, 0x111c3220, 0x386b619d, 0x38f6860c,
+            0x5a399df2, 0x6959c277, 0x76a2ffb3, 0x7aba21d6, 0x7dd7e5cf, 0x8e2aae85,
+            0x8ea4c6f3, 0x90ab3904, 0x93d984e3, 0x94b440fa, 0xaebe5e66, 0xb556e997,
+            0xbf737622, 0xd9b96ef0, 0xdaf10199, 0xe3b3706c});
+        rows(repo.m_NamedRiverDefinitions, &NamedRiver::m_NamedRiverTypeHash, {
+            0x0afe2902, 0x0e7355b0, 0x5210abf6, 0x6d9f3dd5, 0x8a91cbba,
+            0xdb6f4683, 0xe0ef3437, 0xe6321061, 0xea3d2dd2, 0xf2c84b02});
+        rows(repo.m_NamedVolcanoDefinitions, &NamedVolcano::m_NamedVolcanoTypeHash, {
+            0x0c93abe6, 0x178c117d, 0x37ac9034, 0x400dea0a, 0x52b219cc, 0x59f64938,
+            0x5cd63179, 0x61f464d0, 0x6a13631b, 0x6db98b31, 0x7859c9fa, 0x88075c6c,
+            0x89ae42b7, 0x99fa7a39, 0xa17ccc24, 0xb48c9f21, 0xd228c991, 0xd8bd68f5,
+            0xf485d35e, 0xf709410a});
+    }
+
     UnitCollection& units;
     BuildingCollection& buildings;
     CommemorationTypeCollection& options;
@@ -1819,6 +1843,186 @@ void context() {
     }
 }
 
+struct ClimateFixture : Fixture {
+    ResourceClimate fuel;
+    GameCore::Unit::Manager units{cities};
+    healing_tests::Log health;
+    Test::DistrictEffects defenses;
+    Components::Context components_context;
+    Components::Game registry{components_context, {}};
+    using Climate = GameCore::Game::Climate::Manager;
+    using Events = GameCore::Game::RandomEvents;
+
+    ClimateFixture() {
+        stream_definitions(*this);
+        GameCore::Definition::RepositoryTest::climate(*context.m_pkDefinitions,
+            [](auto& defs, auto field, std::initializer_list<Hash> hashes) {
+                for (auto hash : hashes) add_definition(defs, field, hash);
+            });
+        Climate::RegisterComponent(registry, "GameClimate", [&] {
+            auto climate = Climate::CreateComponent(fuel);
+            climate->map = &yields;
+            return climate.release();
+        });
+        Events::RegisterComponent(registry, "RandomEvents", [&] {
+            return Events::CreateComponent(*Climate::Edit(registry), builder, units, health, defenses).release();
+        });
+        for (auto& entry : registry.m_kComponentRegistry)
+            registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+        game.components = &registry;
+        start();
+    }
+};
+
+void climate_events() {
+    ClimateFixture f;
+    auto& slot = *ClimateFixture::Events::Edit(f.registry);
+    auto& events = slot.events;
+    auto& climate = events.climate;
+    auto& data = climate.EditValues();
+    Weather::Context weather{events};
+    climate.weather = events.weather = &weather;
+    events.definitions = {
+        {.type = 0, .effect_operator = RandomEvents::drought, .frequencies = {{3, 1.f}}},
+        {.type = 1, .effect_operator = RandomEvents::one_off, .duration = 3},
+        {.type = 2, .effect_operator = RandomEvents::storm, .unit_triggered = true, .frequencies = {{3, 1.f}}}
+    };
+    slot.world.enabled = true;
+    slot.world.realism = 3;
+    slot.world.configured_realism = 1;
+    f.fuel.consumed.emplace_back(1, 2, 257, 128, 1027, 515);
+    f.fuel.co2_by_usage = {5, 6, 7, 8};
+    climate.SequesterCarbon(1, 79, true);
+    data.this_co2[63] = 111;
+    data.last_co2[5] = 222;
+    data.halt_flood_fertility = true;
+    data.fertility_removal_chance = 31;
+    data.storms.emplace_back(2, 329, 2, 3, 4, 1, std::vector<Id>{2, 3}, std::vector<Id>{4}, "Storm");
+    data.droughts.emplace_back(0, 330, 6, 334, 7, 2, std::vector<Id>{6, 7}, "Dry");
+    data.one_offs.emplace_back(1, 331, 5, 3, std::vector<Id>{5}, "Old");
+    data.one_offs.emplace_back(1, 332, 8, 2, std::vector<Id>{8, 9}, "Live");
+    auto& row = events.history.emplace_back();
+    row.type = 0;
+    row.start_turn = 333;
+    row.start_plot = 6;
+    row.damage = {2, 3, 4};
+    row.fertility_added = 5;
+    row.name = "Dry";
+    row.river = 1;
+    row.feature = 0;
+    row.volcano = 2;
+    events.storms = {1, 5};
+    events.droughts = {2, 6};
+    events.floods = {3, 7};
+    events.eruptions = {4, 8};
+    events.fires = {9, 11};
+    events.one_offs = {10, 12};
+    std::stringstream event_bytes;
+    Serialization::Write(event_bytes, slot);
+    std::ostringstream expected, suffix;
+    for (int word : {8, 1, 2, 3, 4, 5, 6, 7, 8, 1, 4}) Write(expected, word);
+    for (int word : {9, 10, 11, 12, 3}) Write(suffix, word);
+    check(event_bytes.str().starts_with(expected.str()) && event_bytes.str().ends_with(suffix.str()),
+          "raw Q8 fields straddle the history vector");
+    const auto state = rng(f.gameplay);
+    std::stringstream bytes;
+    bytes << f.stream;
+    bytes.put('!');
+    climate.Reset();
+    slot.Reset();
+    slot.world.choices.events = {{42}};
+    f.gameplay.Reseed(123);
+    f.processor.turn = 1;
+    // The map component has already restored these sites when Climate arrives.
+    auto read = f.stream.read;
+    f.stream.read = [&](R record, std::istream& in) {
+        read(record, in);
+        if (record != R::map) return;
+        climate.ice = {{17, 1}};
+        slot.world.volcanoes.normal.emplace_back(2, 15, 3);
+    };
+    bytes >> f.stream;
+    check(climate.GetIceLossEvent(17) == 1 && slot.world.volcanoes.GetNumVolcanoes() == 1 &&
+          slot.world.volcanoes.normal.front().plot == 15, "climate load preserves the map-owned records");
+    check(bytes.get() == '!' && std::ranges::find(f.records, R::climate) == f.records.end() &&
+          std::ranges::find(f.records, R::random_events) == f.records.end() && rng(f.gameplay) == state,
+          "registered game streams consume both records once without draws");
+    check(data.GetPlayerCarbonSequestered(1) == 79 && data.GetPlayerRawResourceConsumption(1, 2, false) == 4 &&
+          f.fuel.consumed.at(0).turn_amount_q8 == 515 && f.fuel.co2_by_usage == std::array<int, 4>{} &&
+          data.this_co2[63] == 111 && data.last_co2[5] == 222 && data.halt_flood_fertility &&
+          !data.halt_storm_fertility && data.fertility_removal_chance == 31, "restored emissions and fertility");
+    check(weather.HaveActiveStorm() && weather.storms.at(0).GetTurnEndPlot() == 3 &&
+          weather.HaveActiveDrought() && weather.droughts.at(0).end_turn == 334 &&
+          weather.active_one_offs == std::vector<Id>{1} && weather.one_offs.at(1).name == "Live" &&
+          weather.one_offs.at(1).plots == std::vector<Id>{8, 9} && f.yields.climate.droughts.at(0)->active,
+          "active indices follow restored turn, durations and flags");
+    const auto* loaded = events.GetCurrentTurnEventAtPlot(333, 6);
+    check(loaded && loaded->damage.units == 4 && loaded->name == "Dry" && loaded->river == 1 &&
+          loaded->feature == 0 && loaded->volcano == 2 && loaded->fertility_added == 5 &&
+          slot.world.GetRealism() == 3 && data.realism == 3 && events.triggerable.at(0).type == 2 &&
+          slot.world.choices.events.at(0).type == 0 && slot.world.choices.weights.at(0).weight == 10 &&
+          events.storms.percent_q8 == 0, "history, override and recompiled choices replace stale state");
+
+    weather.SetStormInactive(GameCore::StormID{0});
+    WorldEffects effects(f.game);
+    slot.world.DoTurn(335, f.gameplay, effects);
+    check(!weather.HaveActiveDrought() && !f.yields.climate.droughts.at(0)->active &&
+          weather.active_one_offs.empty() && events.history.size() == 1 &&
+          f.gameplay.seed == 0x98ec3688 && f.gameplay.calls == std::get<1>(state) + 1,
+          "resumed weather expires and the restored seed selects no event in one draw");
+
+    auto missing = event_bytes.str();
+    missing.replace(44, 4, 4, char(0xfe));
+    missing.replace(missing.size() - 4, 4, 4, char(0xff));
+    std::istringstream unknown(missing);
+    slot.world.configured_realism = 3;
+    Serialization::Read(unknown, slot, f.game);
+    check(events.history.at(0).type == -1 && events.history.at(0).river == 1 &&
+          slot.world.realism == -1 && slot.world.GetRealism() == 3 &&
+          slot.world.choices.events.empty() && events.triggerable.empty(),
+          "unknown types resolve to the sentinel and compilation receives the raw override");
+
+    auto reject = [&](std::string raw, bool climate_record) {
+        std::istringstream in(raw);
+        try {
+            if (climate_record) Serialization::Read(in, climate, 333);
+            else Serialization::Read(in, slot, f.game);
+        } catch (const std::runtime_error&) { return; }
+        throw std::runtime_error("invalid climate or event record accepted");
+    };
+    reject(std::string(4, '\0'), true);
+    reject(std::string("\x1c\0\0\0\0\0\0\0\x05\0\0\0", 12), true);
+    auto invalid = event_bytes.str();
+    invalid.at(40) = 5;
+    reject(invalid, false);
+    reject(event_bytes.str().substr(0, event_bytes.str().size() - 1), false);
+    check(events.storms.percent_q8 == 1 && events.fires.climate_increase_q8 == 11,
+          "incomplete override leaves read fields in place without recompilation");
+}
+
+void archive_climate(std::istream& in) {
+    ClimateFixture f;
+    auto& slot = *ClimateFixture::Events::Edit(f.registry);
+    auto& climate = slot.events.climate;
+    f.game.SetCurrentGameTurn(592);
+    const auto state = rng(f.gameplay);
+    in.seekg(71530029);
+    Serialization::Read(in, climate, 592);
+    check(in.tellg() == 71552818 && f.fuel.consumed.size() == 20 && climate.GetValues().storms.size() == 95 &&
+          climate.GetValues().last_co2[2] == 1216800, "captured climate record");
+    Serialization::Read(in, slot, f.game);
+    check(in.tellg() == 71573103 && slot.events.history.size() == 329 && slot.world.realism == -1 &&
+          slot.events.history.front().current_plot == 3654 && rng(f.gameplay) == state, "captured event record");
+    std::ostringstream out;
+    Serialization::Write(out, climate);
+    Serialization::Write(out, slot);
+    in.seekg(71530029);
+    std::string raw(43074, 0);
+    in.read(raw.data(), raw.size());
+    check(out.str() == raw, "captured climate and events bytes");
+    std::cout << "Matched " << raw.size() << " climate and random event bytes.\n";
+}
+
 void terrain_climate_roundtrip() {
     using ClimateManager = GameCore::Game::Climate::Manager;
     Fixture f;
@@ -1840,8 +2044,7 @@ void terrain_climate_roundtrip() {
     rows = {{3, 7}};
     climate.SetFlooded(7, true);
 
-    // GameStream delegates both record bodies. Exercise one plot and the
-    // independent climate counter across those boundaries with fixture data.
+    // Map still delegates the coastal rows. Climate owns the counter.
     auto write = f.stream.write;
     f.stream.write = [&](R record, std::ostream& out) {
         write(record, out);
@@ -1850,7 +2053,6 @@ void terrain_climate_roundtrip() {
             Write(out, rows.front().plot);
             Write(out, rows.front().flooded);
         }
-        if (record == R::climate) Write(out, climate.GetValues().GetTilesFlooded());
     };
     auto read = f.stream.read;
     f.stream.read = [&](R record, std::istream& in) {
@@ -1862,11 +2064,9 @@ void terrain_climate_roundtrip() {
             MessageStream::Read(in, plot.plot);
             MessageStream::Read(in, plot.flooded);
         }
-        if (record == R::climate) {
-            check(terrain.IsFlooded(7), "map rows arrive before climate");
-            MessageStream::Read(in, climate.EditValues().tiles_flooded);
-            climate.EditValues().active_droughts = {99};
-        }
+        if (record == R::random_events)
+            check(terrain.IsFlooded(7) && climate.GetValues().GetTilesFlooded() == 1,
+                  "map and climate precede random events");
     };
     const auto before = rng(f.gameplay);
     std::stringstream bytes;
@@ -2226,6 +2426,8 @@ void archive(const char* path, bool current) {
         check(out.str() == prefix, "current context and game prefix round trip");
         archived_people_religion(in, f);
         archive_trailers(in);
+        in.clear();
+        archive_climate(in);
         archived_stats_eras(in, f);
     }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
@@ -2256,6 +2458,7 @@ int main(int argc, char** argv) try {
     context();
     version_history();
     npc_managers();
+    climate_events();
     terrain_climate_roundtrip();
     post_load();
     graph_rng();
