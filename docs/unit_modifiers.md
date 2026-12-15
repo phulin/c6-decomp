@@ -2,7 +2,8 @@
 
 [Function records](functions/unit_modifiers.tsv) cover 72 state methods, 34
 effects with three methods each, and three combat strength queries. The
-[direct tests](../tests/GameCore/Unit/CombatModifiers.cpp) use synthetic units and effects.
+[state checks](../tests/GameCore/Unit/CombatModifiers.cpp) and
+[effect checks](../tests/GameEffects/Effects/UnitCombat.cpp) use synthetic units and effects.
 
 ## Shared state
 

@@ -15,7 +15,7 @@ aligned, including improvement ownership, district state and city queues.
 Supply the war query in both directions. District ownership defaults to the
 plot owner and can be resolved separately. Supply the district's defensibility
 flag, the first pillageable building and production cost. Bind clan dispersal
-when the mode is enabled. The two effects use already converted arguments
+when the mode is enabled. The two [raid effects](../tests/GameEffects/Effects/UnitActions.cpp) use already converted arguments
 CanRaid, Bonus in Q8 and UseAdvancedCoastalRaid. Removing the first effect
 inverts the permission it set and subtracts the bonus. Advanced permission
 uses a signed count.

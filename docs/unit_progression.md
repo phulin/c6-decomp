@@ -1,6 +1,6 @@
 # Unit progression effects
 
-The [function records](functions/unit_progression.tsv) cover 57 addresses on the Linux XP2 worklist and five supporting functions outside it. Two existing [village records](functions/village.tsv) already cover applying experience and upgrades. The [progression tests](../tests/GameCore/Unit/Progression.cpp) and [village tests](../tests/GameCore/Player/Goody_Hut.cpp) call the new entry points directly.
+The [function records](functions/unit_progression.tsv) cover 57 addresses on the Linux XP2 worklist and five supporting functions outside it. Two existing [village records](functions/village.tsv) already cover applying experience and upgrades. The [progression tests](../tests/GameCore/Unit/Progression.cpp), [effect tests](../tests/GameEffects/Effects/UnitProgression.cpp) and [village tests](../tests/GameCore/Player/Goody_Hut.cpp) call the new entry points directly.
 
 ## Evidence and bindings
 

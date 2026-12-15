@@ -98,7 +98,7 @@ skips the second key and revisits the last. This is an inference from
 disassembly. It assumes no external layer reallocation, stops on an empty
 grid entry and does not simulate freed storage.
 
-Tests cover the action and rejection paths, modifier application and
+Tests cover the action and rejection paths, [modifier application](../tests/GameEffects/Effects/ReligiousActions.cpp) and
 removal, unchanged RNG and a relic selection that consumes one gameplay
 draw. They use synthetic gameplay inputs. No original-engine action was
 run or compared. Modifier argument resolution, ability and visibility

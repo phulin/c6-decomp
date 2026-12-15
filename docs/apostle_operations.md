@@ -42,7 +42,7 @@ Evangelize and Launch set only the queue removal byte. Convert sets only
 the action byte, allowing normal operation continuation when the actor
 survives. All three consumption paths use delayed destruction.
 
-The charge modifier takes a resolved `Amount` in signed Q8, floors it
+The [charge modifier](../tests/GameEffects/Effects/ReligiousActions.cpp) takes a resolved `Amount` in signed Q8, floors it
 with an arithmetic shift and defaults to −1. Removal resets the sentinel.
 The conversion modifier takes a resolved boolean `Converts`, default false.
 Removal writes its inverse. Neither modifier keeps a stack of prior values.
