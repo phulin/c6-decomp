@@ -216,7 +216,10 @@ int main() {
     missing(alliance, pair);
 
     Route route;
-    check(route.Initialize({}), "route base accepts empty parameters");
+    static_assert(sizeof(GameEffects::Effects::TradeRouteEffect) == 8);
+    GameEffects::Instance route_effects{f.objects.pool};
+    GameEffects::IModifierEffect& dispatch_route = route;
+    check(dispatch_route.Initialize({route_effects, {}, {}}), "route base accepts empty parameters");
     GameCore::Trade::Manager routes(f.map);
     const Trade::CityID start{0, 7}, end{1, 9};
     GameCore::Trade::Route entry;
@@ -225,10 +228,11 @@ int main() {
     routes.graph.AddRoute(start, end, entry);
     route.expected = routes.EditRoute(start, end);
     auto link = std::make_shared<GameEffects::Objects::TradeRoute>(f.objects, routes, start, end);
-    dispatch(route, link);
+    check(dispatch_route.Apply(link, 1) && dispatch_route.Remove(link, 1) &&
+          !dispatch_route.Apply(pair, 1) && !dispatch_route.Remove({}, 1), "typed trade route dispatch");
     GameCore::Trade::CityRouteInfo removed;
     routes.graph.RemoveRouteByCityPair(start, end, removed);
-    missing(route, link);
+    check(!dispatch_route.Apply(link, 1) && !dispatch_route.Remove(link, 1), "expired route subject");
 
     GameCore::Player::CulturalIdentity player{.id = 0};
     Identity::Context world{.map = &f.map};

@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x23547f0	GameEffects::Effects::AdjustTradeRouteCapacity::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2354870	GameEffects::Effects::AdjustTradeRouteCapacity::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	EditTrade()->ChangeOutgoingRouteCapacity receives Amount.
 0x2354890	GameEffects::Effects::AdjustTradeRouteCapacity::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	EditTrade()->ChangeOutgoingRouteCapacity receives the 32-bit negation of Amount.
-0x2369cd0	GameEffects::Effects::GrantCityRoadToCapital::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Uses live city order and capital flags. Test supplies the path.
+0x2369cd0	GameEffects::Effects::GrantCityRoadToCapital::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Bound player trade manager and city roster. Resolves the capital in city order and places a route through the map builder.
 0x2369d40	GameEffects::Effects::GrantCityRoadToCapital::Remove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
 0x2369d50	GameEffects::Effects::GrantCityRoadToCapital::SupportsRemove	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Returns false.
 0x2369d80	GameEffects::Effects::GrantCityTradingPost::Apply	tests/GameCore/Map/Route/Builder.cpp grant_routes	implemented	Updates the city and matching manager view before the report.
@@ -32,10 +32,10 @@ rva	implementation	test	status	limits
 0x23d1ed0	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::Initialize	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x23d2180	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::Remove	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Returns false.
 0x23d2190	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Returns false.
-0x23dd190	GameEffects::Effects::GrantRouteInRadius::Initialize	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Decoded arguments with signed Q8 numeric values.
-0x23dd250	GameEffects::Effects::GrantRouteInRadius::Apply	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Resolved center or null. Live route rows and plot attributes.
+0x23dd190	GameEffects::Effects::GrantRouteInRadius::Initialize	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Signed Q8 Radius converted to whole tiles, then RouteType collection index or -1.
+0x23dd250	GameEffects::Effects::GrantRouteInRadius::Apply	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Looks up the route before querying IPlotInterface. Uses the live map builder and placement values. Invalid subjects return true.
 0x23dd450	GameEffects::Effects::GrantRouteInRadius::Remove	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Returns false and leaves routes in place.
-0x23dd920	GameEffects::Effects::TradeRouteDisable::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Decoded arguments with signed Q8 numeric values.
+0x23dd920	GameEffects::Effects::TradeRouteDisable::Initialize	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Reads InternationalMajors, InternationalMinors and Domestic in order with false defaults.
 0x23dd9e0	GameEffects::Effects::TradeRouteDisable::Apply	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
 0x23dda50	GameEffects::Effects::TradeRouteDisable::Remove	tests/GameEffects/Effects/Trade.cpp restrictions	implemented	Uses live trade counters and cancellation handlers.
 0x2489fa0	GameEffects::Effects::AdjustFlatBonus::AdjustFlatBonus	tests/GameCore/Player/Bonuses.cpp flat_bonus	implemented	Implicit PlayerEffect construction and derived vptr. Factory zeroes the 16-byte product before construction.

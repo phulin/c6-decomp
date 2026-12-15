@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x23abd10	GameEffects::Effects::DiplomacyCulturalId::Remove	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Delegates to simple removal then returns true.
 0x23abd80	GameEffects::Effects::DiplomacyCulturalId::DiplomacySimpleEffect_Initialize	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Resolved CityGainUpperBound, CityGainLowerBound and ScorePerCity default to 3, 0 and 3.
 0x23af630	GameEffects::Effects::TradeRouteCancel::Initialize	tests/GameEffects/Effects/World.cpp trade_traits	implemented	No arguments read.
-0x23af640	GameEffects::Effects::TradeRouteCancel::Apply	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Snapshots endpoints before cancelling via supplied trade manager. Simulator rejects mismatched route ownership.
+0x23af640	GameEffects::Effects::TradeRouteCancel::Apply	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Snapshots endpoints before cancellation through the active game trade component. Simulator rejects mismatched route ownership.
 0x23af6a0	GameEffects::Effects::TradeRouteCancel::Remove	tests/GameEffects/Effects/World.cpp trade_traits	implemented	No-op for a live subject. An expired route fails interface dispatch.
 0x23cdb20	GameEffects::Effects::AdjustAnyonePlunderFavor::Initialize	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Amount defaults to one and uses signed Q8 AsInt.
 0x23cdbb0	GameEffects::Effects::AdjustAnyonePlunderFavor::Apply	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Changes active player trade plunder favor.
@@ -48,7 +48,7 @@ rva	implementation	test	status	limits
 0x24dcb10	GameEffects::Effects::DiplomacyConvertCity::DiplomacyConvertCity	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
 0x25813d0	GameEffects::Effects::AdjustDisablePatronage::AdjustDisablePatronage	tests/GameEffects/Effects/World.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
 0x259baf0	GameEffects::Effects::DiplomacyCulturalId::DiplomacyCulturalId	tests/GameCore/Player/Diplomacy.cpp city_scores	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
-0x25a3b00	GameEffects::Effects::TradeRouteCancel::TradeRouteCancel	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
+0x25a3b00	GameEffects::Effects::TradeRouteCancel::TradeRouteCancel	tests/GameEffects/Effects/World.cpp trade_traits	implemented	TradeRouteEffect construction and derived vptr. No retained world binding.
 0x25e5990	GameEffects::Effects::AdjustAnyonePlunderFavor::AdjustAnyonePlunderFavor	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
 0x25e5ef0	GameEffects::Effects::AdjustAnyoneTradeToFavor::AdjustAnyoneTradeToFavor	tests/GameEffects/Effects/World.cpp trade_traits	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.
 0x25f4db0	GameEffects::Effects::AdjustGovernorUseFavor::AdjustGovernorUseFavor	tests/GameEffects/Effects/World.cpp governance_effects	implemented	Constructs the native effect base. Simulator supplies borrowed bindings where needed.

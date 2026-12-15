@@ -160,16 +160,13 @@ struct GovernorEffect : BaseEffect {
 };
 
 // Linux XP2 RVA 0x2436f10
-struct TradeRouteEffect : Simulation::Modifiers::ObjectEffectAdapter {
-    bool Apply(const Simulation::Modifiers::Object&) override;
-    bool Remove(const Simulation::Modifiers::Object&) override;
+struct TradeRouteEffect : BaseEffect {
+    TradeRouteEffect();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
     virtual bool Apply(GameCore::Trade::Route&) = 0;
+    bool Remove(const ModifierObjectReference&, int) override;
     virtual bool Remove(GameCore::Trade::Route&) = 0;
-
-public:
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    // XP2 declaration 0x2592790
-    static void Construct();
 };
 
 // Linux XP2 RVA 0x24366a0

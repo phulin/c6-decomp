@@ -261,3 +261,29 @@ Production and district checks use synthetic definitions and live simulator
 rosters. They exercise the XP2 false returns after successful free buildings
 and district registrations. These are computed checks without a live XP2
 comparison.
+
+## Trade dispatch
+
+The [trade constructor records](functions/trade_dispatch.tsv) cover eight
+CityEffect products, six PlayerEffect products, GrantRouteInRadius,
+AdjustTradeRouteYieldChange and its abstract base TradeRouteEffect.
+The constructors call the immediate base and install the derived vptr.
+The factory clears each product at control block offset 0x18 before
+construction. The road and post grants occupy eight bytes each. The four
+plot rate products and the two route products occupy 24 bytes each. The
+other nine products occupy 16 bytes. Initialization resolves definition indices,
+signed whole amounts and flags without retaining the owner or definition.
+
+TradeRouteEffect queries ITradeRouteInterface and calls EditRoute on every
+application and removal. The typed route slots are 0x68 and 0x70. The same
+dispatch serves TradeRouteCancel, which resolves the active game trade
+component and snapshots the endpoints before cancellation. The simulator
+also checks route identity against the manager.
+
+Computed checks exercise the city archive and player trade rates, including
+routes to city-states, both endpoint flags and the order of cancellations.
+Both route yield calculations read the origin bonus. The destination bonus
+remains stored separately. Road and post checks use a bound city roster,
+map builder and player upkeep. They cover placement order, signal timing
+and unchanged gameplay RNG. These checks use synthetic inputs without a
+live XP2 comparison.

@@ -226,6 +226,7 @@ def verify_native(native, records):
             "BeliefEffect": ("0x246b030", "0x235e8b0", "0x235e8f0", "0x235e930", 0x3b13ce0),
             "UnitEffect": ("0x2424860", "0x2371be0", "0x2371c20", "0x2371c60", 0x3b16490),
             "DistrictEffect": ("0x2480e50", "0x2369460", "0x23694a0", "0x23694e0", 0x3b09f70),
+            "TradeRouteEffect": ("0x2592790", "0x23af6c0", "0x23af700", "__cxa_pure_virtual", 0x3b09c70),
             "GovernorEffect": ("0x25834f0", "0x23adf10", "0x23adf50", "__cxa_pure_virtual", 0x3b08490),
         }
         if name in dispatch:
@@ -351,7 +352,7 @@ def verify_host(records, cleanup, abstract):
     inherited = set()
     for address, record in records.items():
         owner = record["implementation"].split("::~")[1]
-        if not cleanup[owner] and re.search(r"struct " + owner + r" : (Belief|City|District|Governor|Player|Unit)Effect \{",
+        if not cleanup[owner] and re.search(r"struct " + owner + r" : (Belief|City|District|Governor|Player|TradeRoute|Unit)Effect \{",
                                            source[record["header"]]):
             inherited.add(owner)
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
@@ -441,7 +442,7 @@ def verify_host(records, cleanup, abstract):
     for module in ("GameEffects/Effects/Attachment", "GameEffects/Effects/World"):
         adapters.update(emitted([ROOT / f"src/{module}.cpp"], []))
     adapters.update(emitted([ROOT / "src/GameEffects/Effects/Diplomacy.cpp"], []))
-    for name in ("BeliefEffect", "UnitEffect", "DistrictEffect", "GovernorEffect"):
+    for name in ("BeliefEffect", "UnitEffect", "DistrictEffect", "GovernorEffect", "TradeRouteEffect"):
         require(adapters[symbol(NS + name, "C2")] == SAVE + (
             "call " + symbol(NS + BASE, "C2"), f"mov _ZTVN11GameEffects7Effects{len(name)}{name}E",
             "add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret"), name)

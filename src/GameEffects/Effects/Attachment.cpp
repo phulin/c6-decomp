@@ -247,14 +247,14 @@ bool GovernorEffect::Remove(const ModifierObjectReference& object, int) {
 }
 
 // Linux XP2 RVA 0x23af6c0
-bool TradeRouteEffect::Apply(const Simulation::Modifiers::Object& object) {
+bool TradeRouteEffect::Apply(const ModifierObjectReference& object, int) {
     auto* owner = object ? object->QueryInterface<GameEffects::ITradeRouteInterface>() : nullptr;
     auto* target = owner ? owner->EditRoute() : nullptr;
     return target && Apply(*target);
 }
 
 // Linux XP2 RVA 0x23af700
-bool TradeRouteEffect::Remove(const Simulation::Modifiers::Object& object) {
+bool TradeRouteEffect::Remove(const ModifierObjectReference& object, int) {
     auto* owner = object ? object->QueryInterface<GameEffects::ITradeRouteInterface>() : nullptr;
     auto* target = owner ? owner->EditRoute() : nullptr;
     return target && Remove(*target);
@@ -700,21 +700,9 @@ GovernorEffect::GovernorEffect() = default;
 void RestoreUnitMovement::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23af6b0
-bool TradeRouteEffect::Initialize(const Simulation::Modifiers::Definition&) { return true; }
+bool TradeRouteEffect::Initialize(const EffectParameters&) { return true; }
 
-// XP2 pending 0x2592790
-void TradeRouteEffect::Construct() {
-    /* XP2 assembly
-    0x2592790: push   rbx
-    0x2592791: mov    rbx,rdi
-    0x2592794: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2592799: mov    rax,QWORD PTR [rip+0x15774d0]        # 3b09c70 <vtable for GameEffects::Effects::TradeRouteEffect+0xb4378>
-    0x25927a0: add    rax,0x10
-    0x25927a4: mov    QWORD PTR [rbx],rax
-    0x25927a7: pop    rbx
-    0x25927a8: ret
-    */
-    ::xp2::unimplemented(0x2592790);
-}
+// Linux XP2 RVA 0x2592790
+TradeRouteEffect::TradeRouteEffect() = default;
 
 } // namespace GameEffects::Effects

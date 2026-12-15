@@ -1,5 +1,7 @@
 #include "GameEffects/Effects/TradeRouteCancel.hpp"
 
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
 #include "GameCore/Player/Trade.hpp"
 
 namespace GameEffects::Effects {
@@ -11,13 +13,14 @@ const char* TradeRouteCancel::GetTypeName() { return "EFFECT_TRADE_ROUTE_CANCEL"
 void TradeRouteCancel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
 // Linux XP2 RVA 0x23af630
-bool TradeRouteCancel::Initialize(const Simulation::Modifiers::Definition&) {
+bool TradeRouteCancel::Initialize(const EffectParameters&) {
     return true;
 }
 
 // Linux XP2 RVA 0x23af640
 bool TradeRouteCancel::Apply(GameCore::Trade::Route& subject) {
-    auto* manager = data_.trade;
+    auto* game = GameCore::Context::Globals::EditGame();
+    auto* manager = game && game->components ? GameCore::Trade::Manager::Edit(*game->components) : nullptr;
     if (!manager) return false;
     const auto origin = subject.GetOriginCity();
     const auto destination = subject.GetDestinationCity();
@@ -35,7 +38,6 @@ bool TradeRouteCancel::Remove(GameCore::Trade::Route&) {
 TradeRouteCancel::~TradeRouteCancel() = default;
 
 // Linux XP2 RVA 0x25a3b00
-TradeRouteCancel::TradeRouteCancel(Simulation::Modifiers::WorldBindings& bindings)
-    : data_(bindings) {}
+TradeRouteCancel::TradeRouteCancel() = default;
 
 } // namespace GameEffects::Effects

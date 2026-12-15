@@ -1,14 +1,11 @@
 #pragma once
 
 #include "XP2/Types.hpp"
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
 #include "Types/Vector.hpp"
 
 #include "GameCore/Player/Trade.hpp"
-
-namespace GameEffects { class ArgumentProcessor; }
-namespace GameCore::Map::Route { struct Builder; }
-namespace GameCore::City { struct Instance; }
 
 namespace Simulation::TradeEffects {
 
@@ -18,11 +15,6 @@ using Trade::Int;
 struct Arguments {
     Int yield = -1, amount_q8 = 0;
     bool domestic = false;
-    bool origin = false, destination = false;
-    bool affect_origin = false, affect_destination = false;
-    Int improvement = -1, terrain = -1;
-    Int radius_q8 = 0, route = -1;
-    bool international_majors = false, international_minors = false;
 };
 
 }
@@ -62,18 +54,20 @@ private:
 };
 
 // Linux XP2 RVA 0x2432ab0
-struct AdjustTradeRouteWaterRange {
-    Simulation::TradeEffects::Int amount = 0;
-    bool Initialize(const GameEffects::ArgumentProcessor&);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
+struct AdjustTradeRouteWaterRange : PlayerEffect {
+    // Linux XP2 RVA 0x24adf80
+    AdjustTradeRouteWaterRange() = default;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24adf80
-    static void Construct();
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431cc0 0x248afc0
@@ -124,85 +118,96 @@ private:
 };
 
 // Linux XP2 RVA 0x2438c60
-struct TradeRouteDisable {
-    bool majors = false, minors = false, domestic = false;
-    bool Initialize(const Simulation::TradeEffects::Arguments&);
-    bool Apply(GameCore::Player::Trade&, GameCore::Trade::Manager&) const;
-    bool Remove(GameCore::Player::Trade&, GameCore::Trade::Manager&) const;
+struct TradeRouteDisable : PlayerEffect {
+    // Linux XP2 RVA 0x2621740
+    TradeRouteDisable() = default;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2621740
-    static void Construct();
+private:
+    bool m_DisableInternationalMajor;
+    bool m_DisableInternationalMinor;
+    bool m_DisableDomestic;
 };
 
 // Linux XP2 RVA 0x24343b0
-struct GrantCityRoadToCapital {
-    bool Apply(const GameCore::City::Instance&, GameCore::Trade::Manager&, GameCore::Map::Route::Builder&) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e2f00
-    static void Construct();
+struct GrantCityRoadToCapital : CityEffect {
+    // Linux XP2 RVA 0x24e2f00
+    GrantCityRoadToCapital() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 };
 
 // Linux XP2 RVA 0x24343d0
-struct GrantCityTradingPost {
-    bool Apply(GameCore::City::Instance&, GameCore::Trade::Manager*) const;
-    bool Remove() const;
-    bool SupportsRemove() const;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e3440
-    static void Construct();
+struct GrantCityTradingPost : CityEffect {
+    // Linux XP2 RVA 0x24e3440
+    GrantCityTradingPost() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 };
 
 // Linux XP2 RVA 0x2438bc0
-struct GrantRouteInRadius {
-    Simulation::TradeEffects::Int radius = 0, route = -1;
-    bool Initialize(const Simulation::TradeEffects::Arguments&);
-    bool Apply(const GameCore::Map::IInstance::Plot* center, GameCore::Map::Route::Builder&) const;
-    bool Remove() const;
+struct GrantRouteInRadius : BaseEffect {
+    // Linux XP2 RVA 0x261fa80
+    GrantRouteInRadius() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x261fa80
-    static void Construct();
+private:
+    int m_iRadius;
+    GameCore::RouteTypes m_eRoute;
 };
 
 // Linux XP2 RVA 0x2431520
-struct AdjustCityTradeRouteYieldForDomestic {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::City::Trade&) const;
-    bool Remove(GameCore::City::Trade&) const;
+struct AdjustCityTradeRouteYieldForDomestic : CityEffect {
+    // Linux XP2 RVA 0x2479f70
+    AdjustCityTradeRouteYieldForDomestic() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2479f70
-    static void Construct();
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431540
-struct AdjustCityTradeRouteYieldForInternational {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::City::Trade&) const;
-    bool Remove(GameCore::City::Trade&) const;
+struct AdjustCityTradeRouteYieldForInternational : CityEffect {
+    // Linux XP2 RVA 0x247a4d0
+    AdjustCityTradeRouteYieldForInternational() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247a4d0
-    static void Construct();
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431560
@@ -220,45 +225,54 @@ public:
 };
 
 // Linux XP2 RVA 0x2431580
-struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::City::Trade&) const;
-    bool Remove(GameCore::City::Trade&) const;
+struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic : CityEffect {
+    // Linux XP2 RVA 0x247afd0
+    AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247afd0
-    static void Construct();
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24315a0
-struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::City::Trade&) const;
-    bool Remove(GameCore::City::Trade&) const;
+struct AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational : CityEffect {
+    // Linux XP2 RVA 0x247b530
+    AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247b530
-    static void Construct();
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24315c0
-struct AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::City::Trade&) const;
-    bool Remove(GameCore::City::Trade&) const;
+struct AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic : CityEffect {
+    // Linux XP2 RVA 0x247ba90
+    AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247ba90
-    static void Construct();
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24315e0
@@ -304,17 +318,20 @@ public:
 };
 
 // Linux XP2 RVA 0x2431690
-struct AdjustCityYieldFromForeignTradeRoutesPassingThrough {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::City::Trade&) const;
-    bool Remove(GameCore::City::Trade&) const;
+struct AdjustCityYieldFromForeignTradeRoutesPassingThrough : CityEffect {
+    // Linux XP2 RVA 0x247d6d0
+    AdjustCityYieldFromForeignTradeRoutesPassingThrough() = default;
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247d6d0
-    static void Construct();
+private:
+    int m_iAmount;
+    GameCore::YieldTypes m_eYield;
 };
 
 // Linux XP2 RVA 0x2431740
@@ -361,18 +378,22 @@ public:
 };
 
 // Linux XP2 RVA 0x2436430
-struct AdjustTradeRouteYieldChange {
-    Simulation::TradeEffects::Int yield = -1, amount = 0;
-    bool origin = false, destination = false;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::Trade::Route&) const;
-    bool Remove(GameCore::Trade::Route&) const;
+struct AdjustTradeRouteYieldChange : TradeRouteEffect {
+    // Linux XP2 RVA 0x2592770
+    AdjustTradeRouteYieldChange() = default;
+    using TradeRouteEffect::Apply;
+    using TradeRouteEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GameCore::Trade::Route&) override;
+    bool Remove(GameCore::Trade::Route&) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2592770
-    static void Construct();
+private:
+    bool m_AffectOrigin;
+    bool m_AffectDestination;
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24314c0
@@ -642,62 +663,81 @@ private:
 };
 
 // Linux XP2 RVA 0x2432170
-struct AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity {
-    Simulation::TradeEffects::Int yield = -1, amount = 0, improvement = -1;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
+struct AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity : PlayerEffect {
+    // Linux XP2 RVA 0x24972c0
+    AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity() = default;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24972c0
-    static void Construct();
+private:
+    int m_Amount;
+    GameCore::YieldTypes m_YieldType;
+    GameCore::ImprovementTypes m_ImprovementType;
 };
 
 // Linux XP2 RVA 0x2432530
-struct AdjustPlayerTradeRouteYieldPerImprovementInTargetCity {
-    Simulation::TradeEffects::Int yield = -1, amount = 0, improvement = -1;
-    bool origin = false, destination = false;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
+struct AdjustPlayerTradeRouteYieldPerImprovementInTargetCity : PlayerEffect {
+    // Linux XP2 RVA 0x24a0c60
+    AdjustPlayerTradeRouteYieldPerImprovementInTargetCity() = default;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a0c60
-    static void Construct();
+private:
+    int m_Amount;
+    bool b_AffectsOrigin;
+    bool b_AffectsDestination;
+    GameCore::YieldTypes m_YieldType;
+    GameCore::ImprovementTypes m_ImprovementType;
 };
 
 // Linux XP2 RVA 0x2438140
-struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic {
-    Simulation::TradeEffects::Int yield = -1, amount = 0, terrain = -1;
-    bool origin = false, destination = false;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
+struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic : PlayerEffect {
+    // Linux XP2 RVA 0x2607c80
+    AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic() = default;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2607c80
-    static void Construct();
+private:
+    int m_Amount;
+    bool b_AffectsOrigin;
+    bool b_AffectsDestination;
+    GameCore::YieldTypes m_YieldType;
+    GameCore::TerrainTypes m_TerrainType;
 };
 
 // Linux XP2 RVA 0x2438160
-struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational {
-    Simulation::TradeEffects::Int yield = -1, amount = 0, terrain = -1;
-    bool origin = false, destination = false;
-    bool Initialize(const Simulation::TradeEffects::Arguments& args);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
+struct AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational : PlayerEffect {
+    // Linux XP2 RVA 0x26081e0
+    AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational() = default;
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26081e0
-    static void Construct();
+private:
+    int m_Amount;
+    bool b_AffectsOrigin;
+    bool b_AffectsDestination;
+    GameCore::YieldTypes m_YieldType;
+    GameCore::TerrainTypes m_TerrainType;
 };
 
 // Linux XP2 RVA 0x2436370

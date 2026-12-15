@@ -9,7 +9,6 @@
 namespace GameCore::Definition { struct Building_XP2; }
 namespace Simulation::Religion { struct FoundingEffects; }
 namespace Simulation::SpyOperations { struct CityMissionRules; }
-namespace GameCore::Trade { struct Manager; }
 namespace Simulation::World { struct Effects; }
 namespace GameCore::Game { struct Archaeology; }
 namespace GameCore::Game::Climate { struct Manager; }
@@ -35,7 +34,6 @@ struct WorldBindings {
     std::span<const GameCore::Definition::Governor* const> governors{};
     std::span<const GameCore::Definition::Policy* const> policies{};
     const SpyOperations::CityMissionRules* spy_rules = nullptr;
-    GameCore::Trade::Manager* trade = nullptr;
 
     GameCore::Player::Instance* EditSubject(const GameCore::Player::Instance&) const;
     std::optional<EffectFactory> Factory(std::uint32_t type, std::string_view name);

@@ -12,6 +12,8 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameEffects/ExternalTypes.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
@@ -554,34 +556,55 @@ void grant_routes() {
     capital.EditTrade().plot = f.target.index;
     f.game.players[0].city_order = {7, 9};
     game.Bind(f.cities);
-    GameEffects::Effects::GrantCityRoadToCapital road;
+    Test::DefinitionContext catalog{f.game};
+    f.game.map_instance = &f.mapInstance;
+    f.harvest.routes = &roads;
+    Test::GrantAmountFixture live{f};
+    GameCore::Player::Influence influence;
+    auto& owner = f.roster();
+    PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, f.stock};
+    live.roster.manager.upkeep = &upkeep;
+    upkeep.trade.emplace(game, 0);
+    auto city = live.objects.MakeObject(&source);
+    auto road = Test::CreateAmount<GameEffects::Effects::GrantCityRoadToCapital>(live, nullptr);
     game.players[0].Initialize(0, true, {});
     game.base_range = 8;
-    game.players[0].revealed = {f.source.index, f.target.index};
-    check(!road.Apply(source, game, roads) && game.graph.edges.empty(), "missing capital");
+    f.sight.EditVisibility(0).SetGroupRevealed(Visibility::own, f.source.index, true);
+    f.sight.EditVisibility(0).SetGroupRevealed(Visibility::own, f.target.index, true);
+    check(!road->Apply(city, 0) && game.graph.edges.empty(), "missing capital");
     capital.identity.capital = true;
-    f.game.map = nullptr;
-    check(!road.Apply(source, game, roads) && game.graph.edges.empty(), "missing map");
-    f.game.map = &f.map;
-    check(!road.Apply(source, game, roads) && game.HasExistingPath(source.key, capital.key) &&
-          !road.Remove() && !road.SupportsRemove() && f.pillage.routes.at(f.source.index).type == 0 &&
+    f.game.map_instance = nullptr;
+    check(!road->Apply(city, 0) && game.graph.edges.empty(), "missing map");
+    f.game.map_instance = &f.mapInstance;
+    check(!road->Apply(city, 0) && game.HasExistingPath(source.key, capital.key) &&
+          !road->Remove(city, 0) && !road->SupportsRemove() && f.pillage.routes.at(f.source.index).type == 0 &&
           f.pillage.routes.at(f.target.index).type == 0, "capital road persists");
 
-    GameEffects::Effects::GrantCityTradingPost post;
+    auto post = Test::CreateAmount<GameEffects::Effects::GrantCityTradingPost>(live, nullptr);
     Id changes = 0;
     game.effects.post_changed = [&](auto key, Id player, bool value) {
         check(key == source.key && !player && value && source.EditTrade().m_vbConstructedTradingPosts[0] &&
               game.FindCityTrade(source.key)->HasActiveTradingPost(0, game), "post before report");
         ++changes;
     };
-    check(!post.Apply(source, &game) && !post.Apply(source, &game) && !post.Remove() &&
-          !post.SupportsRemove() && source.EditTrade().m_vbConstructedTradingPosts[0] && !source.EditTrade().m_vbConstructedTradingPosts[1] &&
+    check(!post->Apply(city, 0) && !post->Apply(city, 0) && !post->Remove(city, 0) &&
+          !post->SupportsRemove() && source.EditTrade().m_vbConstructedTradingPosts[0] && !source.EditTrade().m_vbConstructedTradingPosts[1] &&
           changes == 1 && f.gameplay.GetCallCount() == 5, "post grant is permanent and idempotent");
 }
 
 void radius_routes() {
     Fixture f;
-    GameEffects::Effects::GrantRouteInRadius effect;
+    Test::DefinitionContext catalog{f.game};
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto& definitions = const_cast<GameCore::Definition::RouteCollection&>(GameCore::Definitions::GetRouteDefinitions());
+    f.game.map_instance = &f.mapInstance;
+    f.harvest.routes = &f.routes;
+    Test::GrantAmountFixture live{f};
+    GameEffects::ImprovementReference reference;
+    reference.plot = f.source.index;
+    auto subject = Modifiers::Events::MakeObject(live.objects, reference);
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::GrantRouteInRadius> factory;
+    auto effect = factory.Create(live.params);
     auto& roads = f.routes;
     auto& states = f.pillage.routes;
     std::vector<Id> order;
@@ -590,9 +613,16 @@ void radius_routes() {
         order.push_back(f.map.GetPlotIndex(at));
         f.plot.owner = 2;
     };
-    check(effect.Initialize({}) && effect.radius == 0 && effect.route == -1 &&
-          effect.Apply(&f.source, roads) && effect.Initialize({.radius_q8 = -1, .route = 1}) &&
-          effect.radius == -1 && effect.Apply(&f.source, roads) && order.empty(), "invalid type and empty range");
+    check(effect && effect->Apply(subject, 0) && order.empty(), "invalid route leaves plots unchanged");
+    for (auto [name, value] : {std::pair{"ROAD", 1}, std::pair{"RAIL", 3}, std::pair{"FAST", 4}}) {
+        auto row = std::make_unique<GameCore::Definition::Route>();
+        row->SetRouteType(name);
+        row->SetCollectionIndex(definitions.GetCount());
+        row->SetPlacementValue(value);
+        definitions.push_back(std::move(row));
+    }
+    live.definition->arguments = {{"Radius", "-0.25"}, {"RouteType", "RAIL"}};
+    check(effect->Initialize(live.params) && effect->Apply(subject, 0) && order.empty(), "negative radius");
     const auto index = [&](Id dx, Id dy) { return f.map.GetPlotFromDelta(home, dx, dy)->index; };
     const auto water = index(0, -1), pass = index(1, -1), blocked = index(-1, 0);
     const auto equal = index(1, 0), high = index(-1, 1), low = index(0, 1);
@@ -606,16 +636,17 @@ void radius_routes() {
     states.at(equal).movement.pillaged = true;
     states.at(high).type = 2;
     states.at(low).type = 0;
-    check(effect.Initialize({.radius_q8 = 511, .route = 1}) && effect.radius == 1 &&
-          effect.Apply(nullptr, roads) && order.empty() && effect.Apply(&f.source, roads) &&
-          order == std::vector<Id>{pass, f.source.index, low} && !effect.Remove(),
+    live.definition->arguments.front().value = "1.99609375";
+    check(effect->Initialize(live.params) && effect->Apply(live.owner, 0) &&
+          effect->Apply({}, 0) && order.empty() && effect->Apply(subject, 0) &&
+          order == std::vector<Id>{pass, f.source.index, low} && !effect->Remove(subject, 0),
           "land-valid water, center then lower road in row order, ignoring ordinary build restrictions");
     check(states.at(water).type == -1 && states.at(blocked).type == -1 &&
           states.at(equal).IsRoutePillaged() && states.at(high).type == 2 &&
           states.at(low).type == 1 && states.at(index(-1, -1)).type == -1, "range and placement filters");
     f.cities.plots.at(water).attributes = 1;
     f.cities.plots.at(water).valid_domains = 1;
-    check(effect.Apply(&f.source, roads) && order.size() == 3 && f.gameplay.GetCallCount() == 5,
+    check(effect->Apply(subject, 0) && order.size() == 3 && f.gameplay.GetCallCount() == 5,
           "sea-only city attributes do not admit a road");
 }
 

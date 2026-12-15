@@ -12,6 +12,8 @@
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Definition/Policy.hpp"
 #include "GameEffects/Objects/TradeRoute.hpp"
+#include "GameEffects/Effects/TradeRouteCancel.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GreatPeople/Grants.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Unit/Espionage.hpp"
@@ -594,7 +596,9 @@ void trade_traits() {
     GameCore::Player::Influence influence;
     GameCore::Player::Resources resources{Economic{100}, {}};
     PlayerUpkeep upkeep{f.techs, owner.techs, owner.treasury, f.culture, owner.culture, influence, resources};
-    GameCore::Trade::Manager manager{f.map};
+    f.component_registry.trade_index = f.component_registry.GetComponentCount();
+    f.component_registry.AddComponent(GameCore::Trade::Manager::CreateComponent(f.map), "Trade");
+    auto& manager = *GameCore::Trade::Manager::Edit(f.component_registry);
     f.game.players[0].upkeep = &upkeep;
     upkeep.trade.emplace(manager, 0);
     auto route = f.bindings.Factory(41, "EFFECT_ADJUST_PLAYER_IMPROVED_ROUTE_LEVEL");
@@ -615,23 +619,31 @@ void trade_traits() {
           !plunder.remove(f.player, 1) && trade.GetAnyonePlunderFavor() == 1 &&
           !incoming.remove(f.player, 1) && !trade.GetAnyoneTradeToFavor(), "trade removals mutate and return false");
 
-    auto cancel = create_effect(f, "EFFECT_TRADE_ROUTE_CANCEL");
+    static_assert(sizeof(GameEffects::Effects::TradeRouteCancel) == 24);
+    GameEffects::Instance effects{f.objects.pool};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::TradeRouteCancel> factory;
+    auto cancel = factory.Create({effects, std::make_shared<DefinitionRef>(definition()), f.world});
+    check(cancel && !cancel->Apply(f.invalid, 1) && !cancel->Remove(f.invalid, 1), "route interface required");
+    GameCore::Game::Instance active;
+    auto* previous = GameCore::Context::Globals::ms_pkCurrentGame;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
     const Trade::CityID from{0, 1}, to{1, 2};
     GameCore::Trade::Route entry;
     entry.Initialize(1, 1, {0, 1}, from, to, 1);
     manager.graph.AddPath(from, to, {0, 1});
     manager.graph.AddRoute(from, to, entry);
     auto link = std::make_shared<GameEffects::Objects::TradeRoute>(f.objects, manager, from, to);
-    check(!cancel.apply(link, 1) && manager.HasOutgoingRoute(from, to), "requires world manager");
-    f.bindings.trade = &manager;
+    check(!cancel->Apply(link, 1) && manager.HasOutgoingRoute(from, to), "requires world manager");
+    active.components = &f.component_registry;
     int ended = 0;
     manager.effects.ended = [&](const auto& removed, bool completed) {
         check(!completed && removed.GetOriginCity() == from && !manager.HasOutgoingRoute(from, to),
               "cancellation reports after graph removal");
         ++ended;
     };
-    check(cancel.remove(link, 1) && manager.HasOutgoingRoute(from, to) && cancel.apply(link, 1) &&
-          !cancel.apply(link, 1) && !cancel.remove(link, 1) && ended == 1, "removed route no longer resolves");
+    check(cancel->Remove(link, 1) && manager.HasOutgoingRoute(from, to) && cancel->Apply(link, 1) &&
+          !cancel->Apply(link, 1) && !cancel->Remove(link, 1) && ended == 1, "removed route no longer resolves");
+    GameCore::Context::Globals::ms_pkCurrentGame = previous;
     trade.ChangeImprovedRouteLevel(4);
     check(!satrapies->apply(f.world, 1) && satrapies->apply(f.player, 1) &&
           trade.GetImprovedRouteLevel() == 5 && satrapies->remove(f.player, 1) &&

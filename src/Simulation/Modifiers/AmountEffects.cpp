@@ -43,6 +43,7 @@
 #include "GameEffects/Effects/RockBand.hpp"
 #include "GameEffects/Effects/Tourism.hpp"
 #include "GameEffects/Effects/Trade.hpp"
+#include "GameEffects/Effects/TradeRouteCancel.hpp"
 #include "GameEffects/Effects/Treasury.hpp"
 #include "GameEffects/Effects/UnitCombat.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
@@ -107,7 +108,13 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCitySpyBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityStateTradeRouteDistrictYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityStateTradeRouteFlatYield>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityTradeRouteYieldForDomestic>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityTradeRouteYieldForInternational>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForDomestic>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityTradeRouteYieldPerDestinationStrategicResourceForInternational>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityTradeRouteYieldPerLocalBonusResourceForDomestic>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldChange>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityYieldFromForeignTradeRoutesPassingThrough>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldModifierFromFaith>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityYieldPerDistrict>(registry, game);
@@ -160,6 +167,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerFullAccessOneStrategic>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerJointWarExperience>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerJointWarPlunder>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLevyDiscount>(registry, game);
@@ -180,6 +188,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForAllyRoute>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteOriginYieldForSuzerainRoute>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteYieldPerImprovementInTargetCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitDistrictPercent>(registry, game);
@@ -204,6 +213,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustSpaceRaceProjectsProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustTradeRouteWaterRange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteYield>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteYieldForDomestic>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteYieldForInternational>(registry, game);
@@ -303,6 +313,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::EnableBuildingFaithPurchase>(registry, game);
     RegisterEffect<GameEffects::Effects::EnableUnitFaithPurchase>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantAbility>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantCityRoadToCapital>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantCityTradingPost>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantCityYieldBuildingCreated>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantCityYieldUnitCreated>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantCombatAdjacency>(registry, game);
@@ -403,6 +415,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitProjectPercent>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustProjectProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustReligionAwardsEnvoyReligiousPressure>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustTradeRouteYieldChange>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteYieldPerSpecialtyDistrictForInternational>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTraitAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustUnitCombatUnitCapture>(registry, game);
@@ -428,6 +441,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::GovernorAdjustIdentityPerTitle>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerUnitBuildDisabled>(registry, game);
     RegisterEffect<GameEffects::Effects::TerrainAdjacency>(registry, game);
+    RegisterEffect<GameEffects::Effects::TradeRouteCancel>(registry, game);
     RegisterEffect<GameEffects::Effects::TreatHolySiteAsHolyCity>(registry, game);
     RegisterEffect<GameEffects::Effects::AddFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustAdjacentCityRiverBuildingProduction>(registry, game);
@@ -505,6 +519,8 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFavor>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteByBonusTypeModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteReligiousPressure>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForDomestic>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteYieldPerTerrainInTargetCityForInternational>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCostTerrain>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNationalPark>(registry, game);
@@ -542,9 +558,11 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::GrantFreeResourceExtracted>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantInfluenceTokenLevyMilitary>(registry, game);
     RegisterEffect<GameEffects::Effects::GrantPlayerFreeResourceExtracted>(registry, game);
+    RegisterEffect<GameEffects::Effects::GrantRouteInRadius>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromDelegations>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerAdjustFavorFromEmbassies>(registry, game);
     RegisterEffect<GameEffects::Effects::PlayerSendOutGoldToEmergenciesOfType>(registry, game);
+    RegisterEffect<GameEffects::Effects::TradeRouteDisable>(registry, game);
 }
 
 } // namespace Simulation::Modifiers
