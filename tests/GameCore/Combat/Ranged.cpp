@@ -38,6 +38,9 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
 #include "DefinitionContext.hpp"
+#include "AssaultRules.hpp"
+#include "BehaviorTreeGame.hpp"
+#include "GameCore/AI/GrandStrategic.hpp"
 #include "TacticalRules.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -1935,7 +1938,7 @@ void operation_siege() {
     owner.external_targets = nullptr;
 }
 
-void operation_district() {
+void operation_district(bool stockTree) {
     Fixture f;
     auto& game = f.game;
     game.players[barbarian].id = barbarian;
@@ -2143,21 +2146,90 @@ void operation_district() {
     execute();
     f.a.unit.operations.delayed_death = false;
     check(tactical.usedUnits().empty() && f.gameplay.calls == 601, "dying attacker skipped at execution");
-    assault.m_teams.emplace_back().m_teamMembers = {archer};
     auto teardown = game.GetSignals().combat_occurred.Subscribe(
         [&](const GameCore::Combat::Results&) { assault.Uninitialize(); });
-    assault.m_target.Location = observed.m_location = campLocation;
-    tree.m_actionStates[0] = tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]);
-    check(tree.m_actionStates[0] == BT_RUNNING, "encampment dispatch before nearby district attack");
-    tree.DoGameCoreActions(tree.m_requestPriority);
-    check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
-          tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
-          f.gameplay.calls == 603, "ranged hit then final pass consume the turn with two combat draws");
-    check(assault.m_teams.empty() && tree.m_actionsTaken, "distance-three hit tears down teams during combat");
-    config.level = Initialization::barbarian;
-    assault.m_teams.emplace_back().m_teamMembers = {archer};
-    execute();
-    check(tactical.usedUnits().size() == 2 && f.gameplay.calls == 603, "exhausted team is skipped");
+    if (stockTree) {
+        // Run the full attack from the root with one archer already assigned
+        // and a known enemy city. A combat callback ends the operation while
+        // the city attack node is still executing.
+        tree.Uninitialize();
+        config.level = Initialization::barbarian;
+        control.initialized = true;
+        AI::InfluenceMap influence;
+        owner.influence_map = &influence;
+        AI::GrandStrategic strategic;
+        owner.grand_strategic_ai = &strategic;
+        f.grants.types.resize(1);
+        f.grants.types[0].ranged = f.a.move.ranged_combat;
+        const std::vector<NpcUnitDefinition> units{{"UNIT_ARCHER", {"CLASS_RANGED"}, 15}};
+        NpcPlayer tribePlayer{0, f.yields, units};
+        GameCore::Barbarian::Manager tribes;
+        tribes.player = &tribePlayer;
+        tribes.names = {{0}};
+        tribes.tribes.emplace_back().name = 0;
+        auto& type = tribes.types.emplace_back();
+        type.melee = "CLASS_MELEE";
+        type.ranged = "CLASS_RANGED";
+        type.siege = "CLASS_SIEGE";
+        type.support = "CLASS_SUPPORT";
+        manager.grants = &f.grants;
+        manager.barbarians = &tribes;
+        auto* attack = manager.CreateOneUseBehaviorTree("Barbarian City Attack", "Operation");
+        check(attack && attack->m_numNodes == 26, "loaded complete barbarian assault tree");
+        const auto id = attack->GetTreeId();
+        const AI::Control::ControlPriority priority{4};
+        attack->AddToAiControl(owner, priority);
+        attack->SetRecruitPriority(priority);
+        attack->AssignOperation(&assault);
+        AI::GameModifierAnalysis trigger;
+        trigger.City = &city;
+        attack->AssignTrigger(trigger);
+        assault.m_treeManagerId = id;
+        assault.m_treeControlId = attack->GetControlId();
+        assault.m_target.Enemy = GameCore::PlayerTypes{barbarian};
+        auto& team = assault.m_teams.front();
+        members.clear();
+        team.Initialize(&owner, assault.m_opDefinition.Teams.emplace_back());
+        assault.SetTargetAndRallyPoints(location, origin);
+        controlled.SetBarbarianTribeIndex(0);
+        check(assault.AssignToTeam(&f.a.unit, 0), "assign existing barbarian archer");
+        team.UpdateUnits(attack->GetControlId(), {}, &game.players[barbarian], true, true);
+        check(!assault.IsFinished() && assault.IsReady() && assault.IsActive() && team.size() == 1,
+              "known city and ready team before stock dispatch");
+        check(attack->Update(priority) && attack->GetActionState() == BT_RUNNING && attack->m_actionsTaken,
+              "assault remains running during city attack");
+        const auto& result = attack->m_actionStates;
+        check(result[8] == BT_SUCCESS && result[9] == BT_READY && result[13] == BT_SUCCESS &&
+              result[17] == BT_SUCCESS && result[19] == BT_SUCCESS && result[20] == BT_RUNNING &&
+              result[22] == BT_SUCCESS && result[23] == BT_SUCCESS && result[25] == BT_READY,
+              "stock recruitment, rally, siege and attack precede owner notification");
+        check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
+              tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
+              f.gameplay.calls == 603, "stock assault damages city with two combat draws");
+        check(assault.m_teams.empty() && !assault.IsActive() && attack->m_markForDestroy &&
+              controlled.controller == attack->GetControlId(), "combat retires teams before tree cleanup");
+        check(attack->CheckForDestroy(priority) && !manager.FindById(id) && !military.GetOperation(0x10003) &&
+              control.controllers.empty() && controlled.controller == UINT32_MAX &&
+              f.a.unit.GetAiController() == UINT32_MAX && f.gameplay.calls == 603,
+              "tree cleanup removes operation and returns archer without another draw");
+        owner.influence_map = nullptr;
+        owner.grand_strategic_ai = nullptr;
+        manager.barbarians = nullptr;
+    } else {
+        assault.m_teams.emplace_back().m_teamMembers = {archer};
+        assault.m_target.Location = observed.m_location = campLocation;
+        tree.m_actionStates[0] = tree.UpdateNode(0, owner, node, tree.m_decisionStates[0]);
+        check(tree.m_actionStates[0] == BT_RUNNING, "encampment dispatch before nearby district attack");
+        tree.DoGameCoreActions(tree.m_requestPriority);
+        check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
+              tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
+              f.gameplay.calls == 603, "ranged hit then final pass consume the turn with two combat draws");
+        check(assault.m_teams.empty() && tree.m_actionsTaken, "distance-three hit tears down teams during combat");
+        config.level = Initialization::barbarian;
+        assault.m_teams.emplace_back().m_teamMembers = {archer};
+        execute();
+        check(tactical.usedUnits().size() == 2 && f.gameplay.calls == 603, "exhausted team is skipped");
+    }
     definitions.clear();
     f.a.unit.SetAiPlanner(nullptr);
     game.commands = nullptr;
@@ -3487,7 +3559,14 @@ int main() {
             operation_units(AttackMode::nearTarget);
             operation_units(AttackMode::march);
             operation_units(AttackMode::unrestricted);
-            operation_district();
+            operation_district(false);
+            {
+                Test::BehaviorTreeGame active(&definitions.global_ai);
+                definitions.global_ai.Initialize();
+                Test::AssaultRules rules;
+                GameCore::AI::BehaviorTree::Factory::Edit().Initialize();
+                operation_district(true);
+            }
             operation_siege();
             camp_defense();
             camp_ranged(false);
