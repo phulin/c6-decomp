@@ -197,6 +197,8 @@ public:
     RequirementSystem& GetRequirementSystem() { return requirements_; }
     // Linux XP2 RVA 0x23291f0
     const RequirementSystem& GetRequirementSystem() const { return requirements_; }
+    GameCore::Game::Signals& GetSignals();
+    const GameCore::Game::Signals& GetSignals() const;
     // Linux XP2 RVA 0x2329220
     Simulation::Modifiers::GameEventHandler& GetGameEventHandler() { return events_; }
     // Linux XP2 RVA 0x2329230
@@ -237,10 +239,6 @@ private:
 public:
     // XP2 declaration 0x23284e0
     void Destruct();
-    // XP2 declaration 0x2329200
-    GameCore::Game::Signals & GetSignals();
-    // XP2 declaration 0x2329210
-    const GameCore::Game::Signals & GetSignals() const;
 };
 
 } // namespace GameEffects

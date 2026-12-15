@@ -1,5 +1,7 @@
 #include "GameEffects/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/Instance.hpp"
 
 #include "Database/Sqlite.hpp"
 #include "PlayerAmountEffectFixture.hpp"
@@ -7,6 +9,7 @@
 
 #include <stdexcept>
 #include <string_view>
+#include <utility>
 
 extern "C" {
 int sqlite3_open(const char*, sqlite3**);
@@ -18,6 +21,31 @@ namespace {
 using namespace Simulation::Modifiers;
 void check(bool value, const char* name) {
     if (!value) throw std::runtime_error(name);
+}
+
+void signals() {
+    using GameCore::Context::Globals;
+    Simulation::Components::Context parent;
+    Simulation::Components::Game components{parent, {}};
+    auto fixture = std::make_unique<Simulation::Test::PlayerAmountFixture>();
+    GameCore::Game::Instance active;
+    active.components = &components;
+    struct Restore {
+        GameCore::Game::Instance* previous;
+        ~Restore() { Globals::ms_pkCurrentGame = previous; }
+    } restore{std::exchange(Globals::ms_pkCurrentGame, &active)};
+    auto& effects = fixture->effects;
+    bool rejected = false;
+    try {
+        effects.GetSignals();
+    } catch (const std::logic_error&) {
+        rejected = true;
+    }
+    check(rejected, "unrelated context cannot supply active game signals");
+    fixture->game.components = &components;
+    auto& expected = fixture->game.GetSignals();
+    check(&effects.GetSignals() == &expected && &std::as_const(effects).GetSignals() == &expected,
+          "standalone initializer supplies both effects signal accessors");
 }
 
 void stockOwnerEffects(sqlite3* db) {
@@ -265,6 +293,7 @@ void catalog() {
 }
 
 int main() {
+    signals();
     catalog();
     using GameCore::Utilities::MakeHash;
     GameEffects::ObjectPool pool;
@@ -326,8 +355,6 @@ int main() {
 }
 
 // XP2 test 0x23284e0 Instance::~Instance
-// XP2 test 0x2329200 Instance::GetSignals
-// XP2 test 0x2329210 Instance::GetSignals
 
 // XP2 test 0x232eac0 MetaDataProvider::GetValue
 // XP2 test 0x232eb10 MetaDataProvider::GetValue

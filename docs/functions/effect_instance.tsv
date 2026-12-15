@@ -1,11 +1,13 @@
 rva	implementation	test	status	limits
-0x23282d0	GameEffects::Instance::Instance	tests/GameEffects/Instance.cpp main and stockOwnerEffects, tools/amount_registration.py	implemented	Host bindings take precedence. Dynamic rows select native scalar factories and, with a supplied context, non-agenda diplomacy factories. Other products and collection bindings remain host-supplied.
-0x2328480	GameEffects::Instance::Initialize	tests/GameEffects/Instance.cpp main and stockOwnerEffects, tools/amount_registration.py	implemented	Host bindings take precedence. Dynamic rows select native scalar factories and, with a supplied context, non-agenda diplomacy factories. Other products and collection bindings remain host-supplied.
+0x23282d0	GameEffects::Instance::Instance	tests/GameEffects/Instance.cpp main and stockOwnerEffects, tools/amount_registration.py	implemented	Host bindings take precedence. Dynamic rows select native scalar factories and, with a supplied context, non-agenda diplomacy factories. The two Ethiopia mode player society requirements use the active game. Other products and collection bindings remain host-supplied.
+0x2328480	GameEffects::Instance::Initialize	tests/GameEffects/Instance.cpp main and stockOwnerEffects, tools/amount_registration.py	implemented	Host bindings take precedence. Dynamic rows select native scalar factories and, with a supplied context, non-agenda diplomacy factories. The two Ethiopia mode player society requirements use the active game. Other products and collection bindings remain host-supplied.
 0x2328d60	GameEffects::DatabaseUtility::Initialize	tests/GameEffects/Instance.cpp catalog	implemented	Load modifiers, requirements and sets from the active gameplay database in order. Skip absent context or connection.
 0x23291c0	GameEffects::Instance::GetModifierSystem	tests/GameEffects/Instance.cpp main	implemented	-
 0x23291d0	GameEffects::Instance::GetModifierSystem	tests/GameEffects/Instance.cpp main	implemented	-
 0x23291e0	GameEffects::Instance::GetRequirementSystem	tests/GameEffects/Instance.cpp main	implemented	-
 0x23291f0	GameEffects::Instance::GetRequirementSystem	tests/GameEffects/Instance.cpp main	implemented	-
+0x2329200	GameEffects::Instance::GetSignals	tests/GameEffects/Instance.cpp signals, tests/GameCore/Game/SecretSocietyManager.cpp requirements	implemented	Requires active game registry with initialized signals in owned state or a matching standalone context.
+0x2329210	GameEffects::Instance::GetSignals const	tests/GameEffects/Instance.cpp signals, tests/GameCore/Game/SecretSocietyManager.cpp requirements	implemented	Requires active game registry with initialized signals in owned state or a matching standalone context.
 0x2329220	GameEffects::Instance::GetGameEventHandler	tests/GameEffects/Instance.cpp main	implemented	-
 0x2329230	GameEffects::Instance::GetGameEventHandler	tests/GameEffects/Instance.cpp main	implemented	-
 0x2329240	GameEffects::Instance::GetMetaDataProvider	tests/GameEffects/Instance.cpp main	implemented	-

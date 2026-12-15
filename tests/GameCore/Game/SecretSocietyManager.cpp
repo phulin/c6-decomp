@@ -8,10 +8,16 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
 #include "ConstructionFixture.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 
 #include <iostream>
 #include <stdexcept>
 #include <tuple>
+#include <utility>
 
 namespace {
 using namespace Simulation;
@@ -279,6 +285,93 @@ void chance() {
     check(m.IsAware(2, 0) && f.gameplay.seed == 0xfe1ce920, "invalid plot and missing count default to 50 each");
 }
 
+void requirements() {
+    using GameCore::Context::Globals;
+    using Manager = GameCore::Game::SecretSocietyManager;
+    Fixture f;
+    Components::Context context;
+    Components::Game components{context, {}, f.config, f.map_rng, f};
+    components.state->game.signals = f.game.signals;
+    Manager::RegisterComponent(components, "SecretSocietyManager", Manager::CreateComponent);
+    components.AddComponent(Manager::CreateComponent(), "SecretSocietyManager");
+    auto& manager = *Manager::Edit(components);
+    manager.parent = &f.game;
+    manager.relations = &f.relations;
+    manager.definitions = f.m.definitions;
+    manager.governors = f.m.governors;
+
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::Instance effects(objects.pool);
+    GameCore::Game::Instance active;
+    active.components = &components;
+    active.effects = &effects;
+    struct Restore {
+        GameCore::Game::Instance* previous;
+        ~Restore() { Globals::ms_pkCurrentGame = previous; }
+    } restore{std::exchange(Globals::ms_pkCurrentGame, &active)};
+    auto& signals = f.game.GetSignals();
+    check(&effects.GetSignals() == &signals && &std::as_const(effects).GetSignals() == &signals,
+          "both effects accessors return the active game's signal bus");
+
+    const auto owner = objects.MakeObject(&f.game.players[0]);
+    const auto other = objects.MakeObject(&f.game.players[1]);
+    const auto stranger = objects.MakeObject(&f.game.players[2]);
+    auto& system = effects.GetRequirementSystem();
+    // Ethiopia mode requirement IDs and the XP2 Types hashes.
+    const char* sameId = "REQUIRE_PLAYER_IS_SAME_SECRET_SOCIETY";
+    const char* differentId = "REQUIRE_PLAYER_IS_DIFFERENT_SECRET_SOCIETY";
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        sameId, static_cast<Hash>(-1808663958)));
+    system.AddRequirementDefinition(std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        differentId, static_cast<Hash>(-787293642)));
+    {
+        auto same = system.GetRequirement(owner, other, sameId);
+        check(same && !same->IsMet() && signals.society_discovered.Empty() &&
+              !signals.society_joined.Empty() && !signals.society_left.Empty(), "same listens to membership only");
+        auto different = system.GetRequirement(owner, stranger, differentId);
+        auto reverse = system.GetRequirement(stranger, owner, differentId);
+        check(different && reverse && !different->IsMet() && !reverse->IsMet() &&
+              !signals.society_discovered.Empty(), "different also listens for awareness");
+
+        manager.DiscoverSociety(0, 0, origin);
+        manager.DiscoverSociety(1, 0, origin);
+        manager.JoinSociety(0, 0);
+        check(!same->IsMet(), "awareness is insufficient");
+        manager.JoinSociety(1, 0);
+        check(same->IsMet(), "subject joins society zero");
+        manager.DiscoverSociety(2, 2, origin);
+        manager.JoinSociety(2, 2);
+        check(!different->IsMet() && !reverse->IsMet(), "unobserved membership");
+        manager.DiscoverSociety(0, 2, elsewhere);
+        check(different->IsMet() && !reverse->IsMet(), "only the context learned the other membership");
+
+        same->ForceState(GameEffects::NotMet);
+        different->ForceState(GameEffects::NotMet);
+        signals.society_discovered.Emit(1, 0);
+        signals.society_joined.Emit(2, 0);
+        check(!same->IsMet() && different->IsMet(), "ignore unrelated join and reevaluate the subject regardless of society");
+        different->ForceState(GameEffects::NotMet);
+        signals.society_left.Emit(1, 2);
+        check(same->IsMet() && !different->IsMet(), "unrelated leave does not invalidate different");
+        signals.society_joined.Emit(0, 2);
+        check(different->IsMet(), "context joins");
+        manager.LeaveSociety(0, 0);
+        check(!same->IsMet() && !different->IsMet(), "context leave sees the compacted membership");
+
+        auto missing = std::make_shared<GameEffects::Objects::ModifierObject>(99);
+        auto badContext = system.GetRequirement(missing, other, sameId);
+        auto badSubject = system.GetRequirement(owner, missing, differentId);
+        check(badContext && badSubject && !badContext->IsMet() && !badSubject->IsMet(), "missing player interfaces");
+        badContext->ForceState(GameEffects::Met);
+        badSubject->ForceState(GameEffects::Met);
+        signals.society_left.Emit(0, 2);
+        signals.society_joined.Emit(1, 2);
+        check(badContext->IsMet() && badSubject->IsMet(), "both player interfaces required for invalidation");
+    }
+    check(signals.society_discovered.Empty() && signals.society_joined.Empty() && signals.society_left.Empty() &&
+          !f.gameplay.calls, "leaf destruction disconnects all channels and checks use no gameplay draws");
+}
+
 void membership() {
     Fixture f;
     auto& m = f.m;
@@ -511,6 +604,7 @@ int main() {
         discovery();
         chance();
         membership();
+        requirements();
         eras_and_choices();
         envoys();
         visibility_change();

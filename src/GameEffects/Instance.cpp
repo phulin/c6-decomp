@@ -4,6 +4,13 @@
 #include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameEffects/Utilities.hpp"
+#include "GameEffects/Requirements/PlayerIsDifferentSecretSociety.hpp"
+#include "GameEffects/Requirements/PlayerIsSameSecretSociety.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Game/Instance/Initialization.hpp"
+#include "Serialization/GameStream.hpp"
+
+#include <stdexcept>
 
 namespace Simulation::Modifiers {
 
@@ -85,6 +92,13 @@ void Instance::Initialize() {
     }
     Simulation::Modifiers::RegisterEffects(registry, *this);
     modifiers_.Initialize(registry);
+    auto registerRequirement = [this]<class T>() {
+        const auto type = GameCore::Utilities::MakeHash(T::GetTypeName());
+        if (!requirements_.GetRequirementFactoryByType(type))
+            requirements_.leaf_types[type].create = [] { return std::make_shared<T>(); };
+    };
+    registerRequirement.operator()<Requirements::PlayerIsDifferentSecretSociety>();
+    registerRequirement.operator()<Requirements::PlayerIsSameSecretSociety>();
     requirements_.Initialize();
     database_.Initialize();
     if (bindings_.after_load) bindings_.after_load(validation);
@@ -531,31 +545,28 @@ void Instance::Destruct() {
     ::xp2::unimplemented(0x23284e0);
 }
 
-// XP2 pending 0x2329200
-GameCore::Game::Signals & Instance::GetSignals() {
-    /* XP2 assembly
-    0x2329200: push   rax
-    0x2329201: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2329206: mov    rdi,rax
-    0x2329209: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x232920e: pop    rcx
-    0x232920f: ret
-    */
-    ::xp2::unimplemented(0x2329200);
+namespace {
+GameCore::Game::Signals& CurrentGameSignals() {
+    using GameCore::Context::Globals;
+    auto* active = Globals::GetGame();
+    auto* components = active ? active->components : nullptr;
+    if (components && components->state) {
+        auto& game = components->state->game;
+        if (game.signals) return game.GetSignals();
+    } else if (auto* context = Globals::GetContext(); components && context) {
+        // Standalone initializers borrow a registry instead of owning its GameState.
+        auto& game = context->stream.game;
+        if (game.components == components && game.signals) return game.GetSignals();
+    }
+    throw std::logic_error("game effects require active game signals");
 }
+} // namespace
 
-// XP2 pending 0x2329210
-const GameCore::Game::Signals & Instance::GetSignals() const {
-    /* XP2 assembly
-    0x2329210: push   rax
-    0x2329211: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2329216: mov    rdi,rax
-    0x2329219: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x232921e: pop    rcx
-    0x232921f: ret
-    */
-    ::xp2::unimplemented(0x2329210);
-}
+// Linux XP2 RVA 0x2329200
+GameCore::Game::Signals& Instance::GetSignals() { return CurrentGameSignals(); }
+
+// Linux XP2 RVA 0x2329210
+const GameCore::Game::Signals& Instance::GetSignals() const { return CurrentGameSignals(); }
 
 // XP2 pending 0x232eac0
 bool MetaDataProvider::GetValue(GameEffects::ModifierReference & modifier, const std::string & fieldName, GameCore::FixedPoint & value) {

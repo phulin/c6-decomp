@@ -8,22 +8,16 @@ namespace GameEffects::Requirements {
 
 class PlayerIsSameSecretSociety : public GameEffects::Requirements::SimpleRequirement {
 public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-private:
-    // XP2 declaration 0x23bfa50
-    virtual bool OnInitialize(const GameEffects::RequirementParameters & parameters);
-public:
-    ~PlayerIsSameSecretSociety() override;
-private:
-    // XP2 declaration 0x23bfc00
-    virtual GameEffects::RequirementState Test();
-    // XP2 declaration 0x23bfc80
-    void OnSecretSocietyChanged(GameCore::PlayerTypes ePlayer, GameCore::SecretSocietyTypes eSecretSociety);
-public:
-    // XP2 declaration 0x25cae30
     PlayerIsSameSecretSociety();
+    ~PlayerIsSameSecretSociety() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+
 private:
+    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    GameEffects::RequirementState Test() override;
+    void OnSecretSocietyChanged(GameCore::PlayerTypes, GameCore::SecretSocietyTypes);
+
     GameCore::Message::Handle m_OnPlayerJoinedSecretSocietyHandle;  // 0x88
     GameCore::Message::Handle m_OnPlayerLeftSecretSocietyHandle;  // 0x98
 };
