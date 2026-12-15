@@ -8,6 +8,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameEffects/Effects/Espionage.hpp"
 
 #include <algorithm>
 #include <iostream>

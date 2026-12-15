@@ -1,4 +1,5 @@
 #include "GameEffects/Effects/Growth.hpp"
+#include "GameEffects/Effects/GoodyHut.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 
 #include "GameCore/City/Transfer.hpp"
