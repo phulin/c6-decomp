@@ -84,11 +84,16 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x233a400
 ConstRequirement::ConstRequirement() = default;
 
+// Linux XP2 RVA 0x233a4c0
 bool ConstRequirement::Initialize(const GameEffects::RequirementParameters& params) {
-    return Initialize(Simulation::Requirements::Parameters{params.Definition, params.Context, params.Subject});
+    parameters_ = {params.Definition, params.Context, params.Subject};
+    return OnInitialize(params);
 }
 
-// Linux XP2 RVA 0x233a4c0
+bool ConstRequirement::OnInitialize(const RequirementParameters&) {
+    return OnInitialize(parameters_);
+}
+
 bool ConstRequirement::Initialize(const Simulation::Requirements::Parameters& parameters) {
     parameters_ = parameters;
     return OnInitialize(parameters);

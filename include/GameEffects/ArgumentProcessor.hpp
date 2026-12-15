@@ -61,6 +61,7 @@ public:
 class ArgumentProcessor {
 public:
     explicit ArgumentProcessor(const EffectParameters&);
+    explicit ArgumentProcessor(const RequirementParameters&);
     ArgumentProcessor(const GameEffects::ArgumentList&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const Simulation::Modifiers::Definition&, const Simulation::Modifiers::Object&);
     ArgumentProcessor(const Simulation::Requirements::Parameters&,

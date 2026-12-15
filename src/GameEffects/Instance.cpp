@@ -1,4 +1,5 @@
 #include "GameEffects/Instance.hpp"
+#include "Simulation/Requirements/Factory.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "Simulation/Modifiers/AmountEffects.hpp"
@@ -64,9 +65,10 @@ void DatabaseUtility::Initialize() {
 
 // Linux XP2 RVA 0x23282d0
 Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindings)
-    : pool_(pool), bindings_(std::move(bindings)), modifiers_(*this), requirements_(std::move(bindings_.requirements)),
+    : pool_(pool), bindings_(std::move(bindings)), modifiers_(*this), requirements_(*this),
       database_(modifiers_, requirements_), metadata_(*this), text_(*this),
       combat_(&modifiers_), plots_(&modifiers_) {
+    requirements_.Register(std::move(bindings_.requirements));
     if (auto* grants = bindings_.unit_grants) {
         units_ = std::make_shared<Simulation::Modifiers::UnitServices>(*this, *grants);
         grants->unit_services = units_;
@@ -99,6 +101,8 @@ void Instance::Initialize() {
     };
     registerRequirement.operator()<Requirements::PlayerIsDifferentSecretSociety>();
     registerRequirement.operator()<Requirements::PlayerIsSameSecretSociety>();
+    Simulation::Requirements::RegisterCombatRequirements(requirements_.library);
+    Simulation::Requirements::RegisterUnitRequirements(requirements_.library);
     requirements_.Initialize();
     database_.Initialize();
     if (bindings_.after_load) bindings_.after_load(validation);

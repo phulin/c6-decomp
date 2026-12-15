@@ -1,5 +1,10 @@
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "Simulation/Modifiers/EffectFactory.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
 #include "GameCore/Definitions/Functions.hpp"
 #include "GameCore/Definition/Collections.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
@@ -134,7 +139,7 @@ bool AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove(Simulation::Initi
 namespace Simulation::Combat {
 
 namespace {
-GameEffects::ProposedCombat* proposal(const Object& subject) {
+GameEffects::ProposedCombat* proposal(const GameEffects::ModifierObjectReference& subject) {
     auto* object = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
     return object ? object->EditCombat() : nullptr;
 }
@@ -144,9 +149,10 @@ Id property(const PlotYield::PropertyMap& map, std::uint32_t key) {
     return row == map.end() ? 0 : row->second.AsInt();
 }
 
-Id stacked(const Object& subject, const std::string& name, Id amount, Id percent, bool removing = false) {
+Id stacked(const GameEffects::ModifierObjectReference& subject, const std::string& name, Id amount, Id percent, bool removing = false) {
     if (percent == 100) return amount;
-    Id count = GameEffects::ModifierSystem::GetModifierAffectedByCount(name, subject);
+    Id count = GameEffects::ModifierSystem::GetModifierAffectedByCount(
+        name, std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(subject));
     if (count <= Id(removing)) return amount;
     if (removing) --count;
     const float base = float(percent) * 0.01f * float(amount);
@@ -155,38 +161,45 @@ Id stacked(const Object& subject, const std::string& name, Id amount, Id percent
     return add(amount, power >= -0x1p31f && power < 0x1p31f ? Id(power) : INT32_MIN);
 }
 
-Id definition_index(const GameEffects::ArgumentProcessor& args, std::string_view key,
-                    const std::function<Id(std::string_view)>& resolve) {
-    std::string value;
-    return resolve && args.TryGetValue(key, value) ? resolve(value) : -1;
+const GameCore::Player::Instance* player_of(const GameEffects::ModifierObjectReference& owner) {
+    const auto* view = owner ? owner->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
+    return view ? view->GetPlayer() : nullptr;
 }
 
-template<class T>
-Modifiers::EffectFactory factory(const ProposalBindings& data, std::uint32_t type) {
-    return {type,
-        [&data](const Modifiers::Definition& def, const Object& owner) -> std::optional<Modifiers::Effect> {
-            auto effect = std::make_shared<T>(data, owner);
-            if (!effect->Initialize(def)) return {};
-            return Modifiers::BindEffect(effect);
-        },
-        [&data](const Modifiers::Definition& def) { return T(data).Initialize(def) ? 0 : 2; }};
+template<class... Effects>
+std::optional<Modifiers::EffectFactory> proposal_factory(GameEffects::Instance& game, std::uint32_t type,
+                                                         std::string_view name) {
+    std::shared_ptr<GameEffects::IModifierEffectFactory> factory;
+    const auto select = [&]<class T>() {
+        if (name != T::GetTypeName()) return false;
+        factory = std::make_shared<GameEffects::Factories::EffectFactory<T>>();
+        return true;
+    };
+    if (!(select.template operator()<Effects>() || ...)) return {};
+    auto binding = Modifiers::BindEffectFactory(game, factory);
+    binding.type = type;
+    return binding;
 }
 } // namespace
 
 std::optional<Modifiers::EffectFactory> ProposalBindings::Factory(std::uint32_t type, std::string_view name) const {
-    using GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity;
-    if (name == GameEffects::Effects::GrantStrengthPerAdjacentUnitType::GetTypeName())
-        return AdjacentUnitFactory(type);
-    if (name == AdjustUnitStrengthFromCulturalIdentity::GetTypeName())
-        return factory<AdjustUnitStrengthFromCulturalIdentity>(*this, type);
-    if (name == GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName()) return factory<GameEffects::Effects::AdjustPlayerStrengthModifier>(*this, type);
-    if (name == GameEffects::Effects::AdjustAttackerStrengthModifier::GetTypeName()) return factory<GameEffects::Effects::AdjustAttackerStrengthModifier>(*this, type);
-    if (name == GameEffects::Effects::AdjustDefenderStrengthModifier::GetTypeName()) return factory<GameEffects::Effects::AdjustDefenderStrengthModifier>(*this, type);
-    if (name == GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::GetTypeName())
-        return factory<GameEffects::Effects::AdjustAlliancePlayerStrengthModifier>(*this, type);
-    if (name == GameEffects::Effects::AdjustUnitCombatUnitCapture::GetTypeName()) return factory<GameEffects::Effects::AdjustUnitCombatUnitCapture>(*this, type);
-    if (name == GameEffects::Effects::AdjustUnitPostCombatYield::GetTypeName()) return factory<GameEffects::Effects::AdjustUnitPostCombatYield>(*this, type);
-    return {};
+    using namespace GameEffects::Effects;
+    if (name == GrantStrengthPerAdjacentUnitType::GetTypeName()) return AdjacentUnitFactory(type);
+    if (name == AdjustUnitStrengthFromCulturalIdentity::GetTypeName()) {
+        return Modifiers::EffectFactory{type,
+            [this](const Modifiers::Definition& def, const Object& owner) -> std::optional<Modifiers::Effect> {
+                auto effect = std::make_shared<AdjustUnitStrengthFromCulturalIdentity>(*this, owner);
+                if (!effect->Initialize(def)) return {};
+                return Modifiers::BindEffect(effect);
+            },
+            [this](const Modifiers::Definition& def) {
+                return AdjustUnitStrengthFromCulturalIdentity(*this).Initialize(def) ? 0 : 2;
+            }};
+    }
+    if (!effects) return {};
+    return proposal_factory<AdjustPlayerStrengthModifier, AdjustAlliancePlayerStrengthModifier,
+        AdjustAttackerStrengthModifier, AdjustDefenderStrengthModifier, AdjustUnitCombatUnitCapture,
+        AdjustUnitPostCombatYield>(*effects, type, name);
 }
 
 }
@@ -194,87 +207,91 @@ std::optional<Modifiers::EffectFactory> ProposalBindings::Factory(std::uint32_t 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2350280
-std::string_view AdjustPlayerStrengthModifier::GetTypeName() {
+const char* AdjustPlayerStrengthModifier::GetTypeName() {
     return "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER";
 }
 
 // Linux XP2 RVA 0x23502a0
-bool AdjustPlayerStrengthModifier::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, owner_};
-    args.functions = data_.functions;
-    modifier_id_ = def->GetId();
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
-    stack_percent_ = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
-    key_ = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
-    scalar_q8_ = args.GetNumericValue("Scalar", 256);
-    max_ = args.GetNumericValue("Max", -256) >> 8;
-    inverse_ = args.GetBooleanValue("InversePlayerScaling", false);
-    if (max_ == -1) max_ = INT32_MAX;
-    total_ = 0;
-    advanced_start_ = args.GetNumericValue("AdvancedStartMultiplier", 0) >> 8;
+bool AdjustPlayerStrengthModifier::Initialize(const EffectParameters& params) {
+    m_pGameEffects = &params.GameEffects;
+    m_Owner = params.Owner;
+    ArgumentProcessor args(params);
+    m_ModifierId = params.Definition->GetId();
+    m_Amount = args.GetNumericValue("Amount", 0) >> 8;
+    m_StackPercent = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
+    m_Key = GameCore::Utilities::MakeHash(args.GetStringValue("Key", "").c_str());
+    m_Scalar = GameCore::FixedPoint::FromRaw(args.GetNumericValue("Scalar", 256));
+    m_Max = args.GetNumericValue("Max", -256) >> 8;
+    m_bInversePlayerScaling = args.GetBooleanValue("InversePlayerScaling", false);
+    if (m_Max == -1) m_Max = INT32_MAX;
+    m_AmountApplied = 0;
+    m_AdvanceStartMultiplier = args.GetNumericValue("AdvancedStartMultiplier", 0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23505b0
-void AdjustPlayerStrengthModifier::AttachModifier(Id) {}
+void AdjustPlayerStrengthModifier::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x23505c0
-void AdjustPlayerStrengthModifier::DetachModifier(Id) {}
+void AdjustPlayerStrengthModifier::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x23505d0
-void AdjustPlayerStrengthModifier::BeforeUpdate(Id) {}
+void AdjustPlayerStrengthModifier::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x23505e0
-void AdjustPlayerStrengthModifier::AfterUpdate(Id) {}
+void AdjustPlayerStrengthModifier::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x23505f0
-bool AdjustPlayerStrengthModifier::Apply(const Object& subject) {
-    total_ = 0;
-    const auto* player = data_.player ? data_.player(owner_) : nullptr;
+bool AdjustPlayerStrengthModifier::Apply(const ModifierObjectReference& subject, int) {
+    m_AmountApplied = 0;
+    const auto* player = Simulation::Combat::player_of(m_Owner);
     auto* combat = Simulation::Combat::proposal(subject);
     if (!player || !combat) return true;
+    const auto* world = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(m_Owner.get());
+    const auto* game = world ? world->GetInitializer() : nullptr;
 
-    const auto adjust = [&](Id amount) {
+    const auto adjust = [&](int amount) {
         combat->AdjustPlayerStrengthModifier(player->GetID(), amount);
-        total_ = Simulation::Combat::add(total_, amount);
+        m_AmountApplied = Simulation::Combat::add(m_AmountApplied, amount);
     };
-    adjust(Simulation::Combat::stacked(subject, modifier_id_, amount_, stack_percent_));
-    Id turn_bonus = 0;
-    if (data_.game.GetGameEndTurn()) {
-        const Id product = Id(std::int64_t(advanced_start_) * data_.game.GetGameStartTurn());
-        const Id end = data_.game.GetGameEndTurn();
+    adjust(Simulation::Combat::stacked(subject, m_ModifierId, m_Amount, m_StackPercent));
+    int turn_bonus = 0;
+    if (game && game->GetGameEndTurn()) {
+        const int product = int(std::int64_t(m_AdvanceStartMultiplier) * game->GetGameStartTurn());
+        const int end = game->GetGameEndTurn();
         if (!end || (product == INT32_MIN && end == -1)) throw std::domain_error("invalid turn ratio");
         turn_bonus = product / end;
     }
     adjust(turn_bonus);
-    if (key_ == UINT32_MAX) return true;
+    if (m_Key == UINT32_MAX) return true;
 
-    Id value = 0;
-    const auto* unit = data_.unit ? data_.unit(owner_) : nullptr;
-    if (unit) value = Simulation::Combat::property(unit->GetDynamicProperties(), key_);
-    if (!value) value = Simulation::Combat::property(player->GetDynamicProperties(), key_);
-    const auto* game = data_.owner_game ? data_.owner_game(owner_) : nullptr;
-    if (!value && game) value = Simulation::Combat::property(game->GetDynamicProperties(), key_);
+    int value = 0;
+    const auto* view = m_Owner->QueryInterface<IUnitInterface>();
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    if (unit) value = Simulation::Combat::property(unit->GetDynamicProperties(), m_Key);
+    if (!value) value = Simulation::Combat::property(player->GetDynamicProperties(), m_Key);
+    if (!value && game && m_Owner->QueryInterface<IGameInterface>())
+        value = Simulation::Combat::property(game->GetDynamicProperties(), m_Key);
     if (!value) return true;
 
     // Keep the intermediate Q8 percentage, including the division remainder loss.
-    Id percent_q8 = Id(std::int64_t(scalar_q8_) * 100);
-    if (inverse_) {
-        const Id majors = Id(data_.game.GetPlayerManager().GetWasEverAliveMajorsCount());
+    int percent_q8 = int(std::int64_t(m_Scalar.raw) * 100);
+    if (m_bInversePlayerScaling) {
+        const int majors = game ? int(game->GetPlayerManager().GetWasEverAliveMajorsCount()) : 0;
         if (!majors) throw std::domain_error("inverse scaling requires a major player");
         percent_q8 /= majors;
     }
-    const Id value_q8 = Id(std::uint32_t(value) << 8);
-    const Id scaled_q8 = Id(std::int64_t(value_q8) * percent_q8 / (100 * 256));
-    adjust(std::min(max_, scaled_q8 >> 8));
+    const int value_q8 = int(std::uint32_t(value) << 8);
+    const int scaled_q8 = int(std::int64_t(value_q8) * percent_q8 / (100 * 256));
+    adjust(std::min(m_Max, scaled_q8 >> 8));
     return true;
 }
 
 // Linux XP2 RVA 0x23508d0
-bool AdjustPlayerStrengthModifier::Remove(const Object& subject) {
-    const auto* player = data_.player ? data_.player(owner_) : nullptr;
+bool AdjustPlayerStrengthModifier::Remove(const ModifierObjectReference& subject, int) {
+    const auto* player = Simulation::Combat::player_of(m_Owner);
     auto* combat = Simulation::Combat::proposal(subject);
-    if (player && combat) combat->AdjustPlayerStrengthModifier(player->GetID(), Simulation::Combat::negate(total_));
+    if (player && combat) combat->AdjustPlayerStrengthModifier(player->GetID(), Simulation::Combat::negate(m_AmountApplied));
     return true;
 }
 
@@ -282,184 +299,192 @@ bool AdjustPlayerStrengthModifier::Remove(const Object& subject) {
 bool AdjustPlayerStrengthModifier::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23a1a40
-std::string_view AdjustAlliancePlayerStrengthModifier::GetTypeName() {
+const char* AdjustAlliancePlayerStrengthModifier::GetTypeName() {
     return "EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER";
 }
 
 // Linux XP2 RVA 0x23a1a60
-bool AdjustAlliancePlayerStrengthModifier::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, context};
-    args.functions = data_.functions;
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+bool AdjustAlliancePlayerStrengthModifier::Initialize(const EffectParameters& params) {
+    m_Owner = params.Owner;
+    ArgumentProcessor args(params);
+    m_Amount = args.GetNumericValue("Amount", 0) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a1b40
-bool AdjustAlliancePlayerStrengthModifier::Apply(const Object& subject) {
-    const auto pair = data_.alliance ? data_.alliance(context) : std::nullopt;
+bool AdjustAlliancePlayerStrengthModifier::Apply(const ModifierObjectReference& subject, int) {
+    const auto* alliance = m_Owner ? m_Owner->QueryInterface<IAllianceInterface>() : nullptr;
     auto* combat = Simulation::Combat::proposal(subject);
-    if (pair && combat)
-        combat->AdjustPlayerStrengthModifier(combat->HasPlayer(pair->first) ? pair->first : pair->second, amount_);
+    if (alliance && combat) {
+        const auto [first, second, type] = alliance->GetAlliance();
+        combat->AdjustPlayerStrengthModifier(combat->HasPlayer(int(first)) ? int(first) : int(second), m_Amount);
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x23a1bc0
-bool AdjustAlliancePlayerStrengthModifier::Remove(const Object& subject) {
-    const auto pair = data_.alliance ? data_.alliance(context) : std::nullopt;
+bool AdjustAlliancePlayerStrengthModifier::Remove(const ModifierObjectReference& subject, int) {
+    const auto* alliance = m_Owner ? m_Owner->QueryInterface<IAllianceInterface>() : nullptr;
     auto* combat = Simulation::Combat::proposal(subject);
-    if (pair && combat)
-        combat->AdjustPlayerStrengthModifier(combat->HasPlayer(pair->first) ? pair->first : pair->second, Simulation::Combat::negate(amount_));
+    if (alliance && combat) {
+        const auto [first, second, type] = alliance->GetAlliance();
+        combat->AdjustPlayerStrengthModifier(combat->HasPlayer(int(first)) ? int(first) : int(second), Simulation::Combat::negate(m_Amount));
+    }
     return true;
 }
 
 // Linux XP2 RVA 0x23a1c40
-std::string_view AdjustAttackerStrengthModifier::GetTypeName() {
+const char* AdjustAttackerStrengthModifier::GetTypeName() {
     return "EFFECT_ADJUST_ATTACKER_STRENGTH_MODIFIER";
 }
 
 // Linux XP2 RVA 0x23a1c60
-bool AdjustAttackerStrengthModifier::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, context};
-    args.functions = data_.functions;
-    name_ = def->GetId();
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
-    stack_percent_ = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
+bool AdjustAttackerStrengthModifier::Initialize(const EffectParameters& params) {
+    m_pGameEffects = &params.GameEffects;
+    ArgumentProcessor args(params);
+    m_ModifierId = params.Definition->GetId();
+    m_Amount = args.GetNumericValue("Amount", 0) >> 8;
+    m_StackPercent = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a1d60
-bool AdjustAttackerStrengthModifier::Apply(const Object& subject) {
+bool AdjustAttackerStrengthModifier::Apply(const ModifierObjectReference& subject, int) {
     auto* combat = Simulation::Combat::proposal(subject);
     if (!combat) return true;
     auto player = combat->attacking_district_owner;
     if (!player && combat->attacker) player = combat->attacker->owner;
     if (!player) return false;
-    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::stacked(subject, name_, amount_, stack_percent_));
+    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::stacked(subject, m_ModifierId, m_Amount, m_StackPercent));
     return true;
 }
 
 // Linux XP2 RVA 0x23a1e20
-bool AdjustAttackerStrengthModifier::Remove(const Object& subject) {
+bool AdjustAttackerStrengthModifier::Remove(const ModifierObjectReference& subject, int) {
     auto* combat = Simulation::Combat::proposal(subject);
     if (!combat) return true;
     auto player = combat->attacking_district_owner;
     if (!player && combat->attacker) player = combat->attacker->owner;
     if (!player) return false;
-    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::negate(Simulation::Combat::stacked(subject, name_, amount_, stack_percent_, true)));
+    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::negate(Simulation::Combat::stacked(subject, m_ModifierId, m_Amount, m_StackPercent, true)));
     return true;
 }
 
 // Linux XP2 RVA 0x23a4340
-std::string_view AdjustDefenderStrengthModifier::GetTypeName() {
+const char* AdjustDefenderStrengthModifier::GetTypeName() {
     return "EFFECT_ADJUST_DEFENDER_STRENGTH_MODIFIER";
 }
 
 // Linux XP2 RVA 0x23a4360
-bool AdjustDefenderStrengthModifier::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, context};
-    args.functions = data_.functions;
-    name_ = def->GetId();
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
-    stack_percent_ = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
+bool AdjustDefenderStrengthModifier::Initialize(const EffectParameters& params) {
+    m_pGameEffects = &params.GameEffects;
+    ArgumentProcessor args(params);
+    m_ModifierId = params.Definition->GetId();
+    m_Amount = args.GetNumericValue("Amount", 0) >> 8;
+    m_StackPercent = args.GetNumericValue("StackPercent", 100 * 256) >> 8;
     return true;
 }
 
 // Linux XP2 RVA 0x23a4460
-bool AdjustDefenderStrengthModifier::Apply(const Object& subject) {
+bool AdjustDefenderStrengthModifier::Apply(const ModifierObjectReference& subject, int) {
     auto* combat = Simulation::Combat::proposal(subject);
     if (!combat) return true;
     auto player = combat->defending_district_owner;
     if (!player && combat->defender) player = combat->defender->owner;
     if (!player) return false;
-    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::stacked(subject, name_, amount_, stack_percent_));
+    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::stacked(subject, m_ModifierId, m_Amount, m_StackPercent));
     return true;
 }
 
 // Linux XP2 RVA 0x23a4520
-bool AdjustDefenderStrengthModifier::Remove(const Object& subject) {
+bool AdjustDefenderStrengthModifier::Remove(const ModifierObjectReference& subject, int) {
     auto* combat = Simulation::Combat::proposal(subject);
     if (!combat) return true;
     auto player = combat->defending_district_owner;
     if (!player && combat->defender) player = combat->defender->owner;
     if (!player) return false;
-    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::negate(Simulation::Combat::stacked(subject, name_, amount_, stack_percent_, true)));
+    combat->AdjustPlayerStrengthModifier(*player, Simulation::Combat::negate(Simulation::Combat::stacked(subject, m_ModifierId, m_Amount, m_StackPercent, true)));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9010
-std::string_view AdjustUnitCombatUnitCapture::GetTypeName() {
+const char* AdjustUnitCombatUnitCapture::GetTypeName() {
     return "EFFECT_ADJUST_UNIT_COMBAT_UNIT_CAPTURE";
 }
 
 // Linux XP2 RVA 0x23a9030
-bool AdjustUnitCombatUnitCapture::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, owner_};
-    modifier_id_ = def->GetId();
-    capture_ = args.GetBooleanValue("CanCapture", false);
-    type_ = Simulation::Combat::definition_index(args, "UnitType", data_.unit_type);
+bool AdjustUnitCombatUnitCapture::Initialize(const EffectParameters& params) {
+    m_pGameEffects = &params.GameEffects;
+    m_Owner = params.Owner;
+    ArgumentProcessor args(params);
+    m_ModifierId = params.Definition->GetId();
+    m_bCanCapture = args.GetBooleanValue("CanCapture", false);
+    m_eCapturedUnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23a9140
-bool AdjustUnitCombatUnitCapture::Apply(const Object& subject) {
-    const auto* player = data_.player ? data_.player(owner_) : nullptr;
+bool AdjustUnitCombatUnitCapture::Apply(const ModifierObjectReference& subject, int) {
+    const auto* player = Simulation::Combat::player_of(m_Owner);
     if (auto* combat = Simulation::Combat::proposal(subject)) {
         if (!player) throw std::invalid_argument("unit capture requires a player owner");
-        combat->SetCaptureCombatUnits(capture_);
-        combat->SetCaptureUnitType(type_);
+        combat->SetCaptureCombatUnits(m_bCanCapture);
+        combat->SetCaptureUnitType(int(m_eCapturedUnitType));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23a91a0
-bool AdjustUnitCombatUnitCapture::Remove(const Object& subject) {
-    if (data_.player) data_.player(owner_);
+bool AdjustUnitCombatUnitCapture::Remove(const ModifierObjectReference& subject, int) {
+    if (m_Owner) m_Owner->QueryInterface<IPlayerInterface>();
     if (auto* combat = Simulation::Combat::proposal(subject)) {
-        combat->SetCaptureCombatUnits(!capture_);
-        combat->SetCaptureUnitType(type_);
+        combat->SetCaptureCombatUnits(!m_bCanCapture);
+        combat->SetCaptureUnitType(int(m_eCapturedUnitType));
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23d83e0
-std::string_view AdjustUnitPostCombatYield::GetTypeName() {
+const char* AdjustUnitPostCombatYield::GetTypeName() {
     return "EFFECT_ADJUST_UNIT_POST_COMBAT_YIELD";
 }
 
 // Linux XP2 RVA 0x23d8400
-bool AdjustUnitPostCombatYield::Initialize(const Definition& def) {
-    GameEffects::ArgumentProcessor args{def, context};
-    args.functions = data_.functions;
-    yield_ = Simulation::Combat::definition_index(args, "YieldType", data_.yield_type);
-    percent_ = args.GetNumericValue("PercentDefeatedStrength", 0) >> 8;
-    earlier_ = args.GetBooleanValue("OnlyWhenDefeatedEarlierEraUnit", false);
-    religious_ = args.GetBooleanValue("ReligiousCombat", false);
+bool AdjustUnitPostCombatYield::Initialize(const EffectParameters& params) {
+    m_Owner = params.Owner;
+    ArgumentProcessor args(params);
+    m_eYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_iPercentDefeatedStrength = args.GetNumericValue("PercentDefeatedStrength", 0) >> 8;
+    m_bOnlyWhenDefeatedEarlierEraUnit = args.GetBooleanValue("OnlyWhenDefeatedEarlierEraUnit", false);
+    m_bReligiousCombat = args.GetBooleanValue("ReligiousCombat", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23d8560
-bool AdjustUnitPostCombatYield::Apply(const Object& subject) {
-    const auto* player = data_.player ? data_.player(context) : nullptr;
+bool AdjustUnitPostCombatYield::Apply(const ModifierObjectReference& subject, int) {
+    const auto* player = Simulation::Combat::player_of(m_Owner);
     auto* combat = Simulation::Combat::proposal(subject);
     if (player && combat)
-        combat->AddPostCombatYield(player->GetID(), yield_, percent_, earlier_, religious_);
+        combat->AddPostCombatYield(player->GetID(), int(m_eYield), m_iPercentDefeatedStrength, m_bOnlyWhenDefeatedEarlierEraUnit, m_bReligiousCombat);
     return false;
 }
 
 // Linux XP2 RVA 0x23d85e0
-void AdjustUnitPostCombatYield::AttachModifier(Id) {}
+void AdjustUnitPostCombatYield::AttachModifier(int) {}
 
 // Linux XP2 RVA 0x23d85f0
-void AdjustUnitPostCombatYield::DetachModifier(Id) {}
+void AdjustUnitPostCombatYield::DetachModifier(int) {}
 
 // Linux XP2 RVA 0x23d8600
-bool AdjustUnitPostCombatYield::Remove(const Object&) { return false; }
+bool AdjustUnitPostCombatYield::Remove(const ModifierObjectReference&, int) { return false; }
 
 // Linux XP2 RVA 0x23d8610
-void AdjustUnitPostCombatYield::BeforeUpdate(Id) {}
+void AdjustUnitPostCombatYield::BeforeUpdate(int) {}
 
 // Linux XP2 RVA 0x23d8620
-void AdjustUnitPostCombatYield::AfterUpdate(Id) {}
+void AdjustUnitPostCombatYield::AfterUpdate(int) {}
 
 // Linux XP2 RVA 0x2438650
 bool AdjustUnitPostCombatYield::SupportsRemove() const { return true; }
@@ -467,64 +492,20 @@ bool AdjustUnitPostCombatYield::SupportsRemove() const { return true; }
 // Linux XP2 RVA 0x23a1a50
 void AdjustAlliancePlayerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2574c30
-void AdjustAlliancePlayerStrengthModifier::Construct() {
-    /* XP2 assembly
-    0x2574c30: push   rbx
-    0x2574c31: mov    rbx,rdi
-    0x2574c34: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2574c39: mov    rax,QWORD PTR [rip+0x15a8aa8]        # 3b1d6e8 <vtable for GameEffects::Effects::AdjustAlliancePlayerStrengthModifier+0xcd690>
-    0x2574c40: add    rax,0x10
-    0x2574c44: mov    QWORD PTR [rbx],rax
-    0x2574c47: xorps  xmm0,xmm0
-    0x2574c4a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x2574c4e: pop    rbx
-    0x2574c4f: ret
-    */
-    ::xp2::unimplemented(0x2574c30);
-}
+// Linux XP2 RVA 0x2574c30
+AdjustAlliancePlayerStrengthModifier::AdjustAlliancePlayerStrengthModifier() = default;
 
 // Linux XP2 RVA 0x23a1c50
 void AdjustAttackerStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25751a0
-void AdjustAttackerStrengthModifier::Construct() {
-    /* XP2 assembly
-    0x25751a0: push   rbx
-    0x25751a1: mov    rbx,rdi
-    0x25751a4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25751a9: mov    rax,QWORD PTR [rip+0x159e3a0]        # 3b13550 <vtable for GameEffects::Effects::AdjustAttackerStrengthModifier+0xc3468>
-    0x25751b0: add    rax,0x10
-    0x25751b4: mov    QWORD PTR [rbx],rax
-    0x25751b7: xorps  xmm0,xmm0
-    0x25751ba: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x25751be: mov    QWORD PTR [rbx+0x20],0x0
-    0x25751c6: pop    rbx
-    0x25751c7: ret
-    */
-    ::xp2::unimplemented(0x25751a0);
-}
+// Linux XP2 RVA 0x25751a0
+AdjustAttackerStrengthModifier::AdjustAttackerStrengthModifier() = default;
 
 // Linux XP2 RVA 0x23a4350
 void AdjustDefenderStrengthModifier::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25803a0
-void AdjustDefenderStrengthModifier::Construct() {
-    /* XP2 assembly
-    0x25803a0: push   rbx
-    0x25803a1: mov    rbx,rdi
-    0x25803a4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25803a9: mov    rax,QWORD PTR [rip+0x159fec0]        # 3b20270 <vtable for GameEffects::Effects::AdjustDefenderStrengthModifier+0xced08>
-    0x25803b0: add    rax,0x10
-    0x25803b4: mov    QWORD PTR [rbx],rax
-    0x25803b7: xorps  xmm0,xmm0
-    0x25803ba: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x25803be: mov    QWORD PTR [rbx+0x20],0x0
-    0x25803c6: pop    rbx
-    0x25803c7: ret
-    */
-    ::xp2::unimplemented(0x25803a0);
-}
+// Linux XP2 RVA 0x25803a0
+AdjustDefenderStrengthModifier::AdjustDefenderStrengthModifier() = default;
 
 // Linux XP2 RVA 0x234de10
 const char* AdjustNumUnitsSupported::GetTypeName() { return "EFFECT_ADJUST_NUM_UNITS_SUPPORTED"; }
@@ -575,25 +556,8 @@ bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string &, GameEff
 // Linux XP2 RVA 0x2350980
 bool AdjustPlayerStrengthModifier::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
-// XP2 pending 0x249cfe0
-void AdjustPlayerStrengthModifier::Construct() {
-    /* XP2 assembly
-    0x249cfe0: push   rbx
-    0x249cfe1: mov    rbx,rdi
-    0x249cfe4: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x249cfe9: mov    rax,QWORD PTR [rip+0x1682fb8]        # 3b1ffa8 <vtable for GameEffects::Effects::AdjustPlayerStrengthModifier+0xe0630>
-    0x249cff0: add    rax,0x10
-    0x249cff4: mov    QWORD PTR [rbx],rax
-    0x249cff7: xorps  xmm0,xmm0
-    0x249cffa: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x249cffe: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x249d002: mov    QWORD PTR [rbx+0x30],0x0
-    0x249d00a: lea    rdi,[rbx+0x48]
-    0x249d00e: pop    rbx
-    0x249d00f: jmp    1e4f8f0 <FixedPointT<8u>::FixedPointT()@plt>
-    */
-    ::xp2::unimplemented(0x249cfe0);
-}
+// Linux XP2 RVA 0x249cfe0
+AdjustPlayerStrengthModifier::AdjustPlayerStrengthModifier() = default;
 
 // Linux XP2 RVA 0x23554d0
 const char* AdjustUnitAttackRange::GetTypeName() { return "EFFECT_ADJUST_UNIT_ATTACK_RANGE"; }
@@ -625,24 +589,8 @@ void AdjustUnitBypassWallsPromotionClass::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23a9020
 void AdjustUnitCombatUnitCapture::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2593db0
-void AdjustUnitCombatUnitCapture::Construct() {
-    /* XP2 assembly
-    0x2593db0: push   rbx
-    0x2593db1: mov    rbx,rdi
-    0x2593db4: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x2593db9: mov    rax,QWORD PTR [rip+0x15751e0]        # 3b08fa0 <vtable for GameEffects::Effects::AdjustUnitCombatUnitCapture+0xb55c8>
-    0x2593dc0: add    rax,0x10
-    0x2593dc4: mov    QWORD PTR [rbx],rax
-    0x2593dc7: xorps  xmm0,xmm0
-    0x2593dca: movups XMMWORD PTR [rbx+0x20],xmm0
-    0x2593dce: movups XMMWORD PTR [rbx+0x10],xmm0
-    0x2593dd2: mov    QWORD PTR [rbx+0x30],0x0
-    0x2593dda: pop    rbx
-    0x2593ddb: ret
-    */
-    ::xp2::unimplemented(0x2593db0);
-}
+// Linux XP2 RVA 0x2593db0
+AdjustUnitCombatUnitCapture::AdjustUnitCombatUnitCapture() = default;
 
 // Linux XP2 RVA 0x23d7af0
 const char* AdjustUnitEnableWallAttackPromotionClass::GetTypeName() { return "EFFECT_ADJUST_UNIT_ENABLE_WALL_ATTACK_PROMOTION_CLASS"; }
@@ -688,21 +636,7 @@ bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string &, GameEffect
 // Linux XP2 RVA 0x23d8650
 bool AdjustUnitPostCombatYield::GetMetaDataValue(const std::string &, GameEffects::ModifierObjectReference, int, std::string &) const { return false; }
 
-// XP2 pending 0x2614e40
-void AdjustUnitPostCombatYield::Construct() {
-    /* XP2 assembly
-    0x2614e40: push   rbx
-    0x2614e41: mov    rbx,rdi
-    0x2614e44: call   1efb440 <GameEffects::IModifierEffect::IModifierEffect()@plt>
-    0x2614e49: mov    rax,QWORD PTR [rip+0x14fc9b0]        # 3b11800 <vtable for GameEffects::Effects::AdjustUnitPostCombatYield+0xb3eb8>
-    0x2614e50: add    rax,0x10
-    0x2614e54: mov    QWORD PTR [rbx],rax
-    0x2614e57: xorps  xmm0,xmm0
-    0x2614e5a: movups XMMWORD PTR [rbx+0x8],xmm0
-    0x2614e5e: pop    rbx
-    0x2614e5f: ret
-    */
-    ::xp2::unimplemented(0x2614e40);
-}
+// Linux XP2 RVA 0x2614e40
+AdjustUnitPostCombatYield::AdjustUnitPostCombatYield() = default;
 
 } // namespace GameEffects::Effects

@@ -6,8 +6,8 @@ rva	implementation	test	status	limits
 0x2335e80	GameEffects::Objects::ModifierObject::CacheRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
 0x2335fb0	GameEffects::Objects::ModifierObject::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
 0x2336060	GameEffects::Objects::ModifierObject::GetRequirementSet	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-
-0x2336a40	GameEffects::RequirementSystem::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Factory registry supplied. Uses SimpleRequirement initialization.
-0x2337d00	GameEffects::RequirementSystem::RequirementSystem	tests/GameEffects/RequirementSystem.cpp lookup	implemented	Type tables populated by caller.
+0x2336a40	GameEffects::RequirementSystem::GetRequirement	tests/GameEffects/Requirements/Unit.cpp failed_requirement, registration	implemented	Native factory lookup precedes simulator factories for unconverted types. Validation diagnostics are not logged.
+0x2337d00	GameEffects::RequirementSystem::RequirementSystem	tests/GameEffects/Requirements/Combat.cpp barbarian_bonus	implemented	Instance initializes the library with converted combat and unit requirements.
 0x2337e90	GameEffects::RequirementSystem::AddRequirementDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	Factory registration hook supplied by caller.
 0x2337f30	GameEffects::RequirementSystem::GetRequirementDefinition	tests/GameEffects/RequirementSystem.cpp definitions	implemented	-
 0x2337fc0	GameEffects::RequirementSystem::GetRequirement	tests/GameEffects/RequirementSystem.cpp lookup	implemented	-

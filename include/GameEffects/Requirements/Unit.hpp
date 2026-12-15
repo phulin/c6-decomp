@@ -12,9 +12,8 @@ namespace Simulation::Initialization { struct StartingGrants; }
 namespace Simulation::Requirements {
 
 struct UnitArguments {
-    std::int32_t type = -1, era = -1;
-    std::string tag{}, domain{}, promotion_class{};
-    bool invert = false, water = false, friendly_city = false;
+    std::int32_t type = -1;
+    bool water = false, friendly_city = false;
 };
 
 struct UnitConditions {
@@ -22,7 +21,6 @@ struct UnitConditions {
     PlotConditions& plots;
     std::span<const std::string> domain_names{};
     std::function<UnitArguments(const Parameters&)> arguments{};
-    std::function<const Combat::ProposedCombat*(const Object&)> proposal{};
     std::function<bool(const Object&)> has_unit{};
     Signal<const PlotUnit&> formation_changed{}, levied{};
     Signal<const GameCore::City::Instance*, Int, Int> city_religion{};
@@ -32,7 +30,7 @@ struct UnitConditions {
     Initialization::StartingGrants& Grants() const;
     const PlotUnit* Unit(const Object&) const;
     bool HasUnit(const Object&) const;
-    const PlotUnit* Participant(const Object& context, const Object& subject) const;
+    const PlotUnit* Participant(const GameEffects::RequirementParameters&) const;
     UnitArguments Arguments(const Parameters&) const;
     bool Register(GameEffects::RequirementSystem&, std::uint32_t type, std::string_view name);
 };
@@ -84,27 +82,19 @@ public:
 };
 
 // Linux XP2 RVA 0x2435630
-struct UnitDomainMatches final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
+struct UnitDomainMatches final : ConstRequirement {
+    UnitDomainMatches();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2558460
-    static void Construct();
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2435650
-struct UnitEraTypeMatches final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
+struct UnitEraTypeMatches final : ConstRequirement {
+    UnitEraTypeMatches();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2558c40
-    static void Construct();
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2397190
@@ -151,15 +141,11 @@ public:
 };
 
 // Linux XP2 RVA 0x24356b0
-struct UnitIsBarbarian final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
+struct UnitIsBarbarian final : ConstRequirement {
+    UnitIsBarbarian();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x255c670
-    static void Construct();
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2397c90
@@ -211,39 +197,27 @@ public:
 };
 
 // Linux XP2 RVA 0x24356f0
-struct UnitPromotionClassMatches final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
+struct UnitPromotionClassMatches final : ConstRequirement {
+    UnitPromotionClassMatches();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x255eeb0
-    static void Construct();
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2435710
-struct UnitTagMatches final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
+struct UnitTagMatches final : ConstRequirement {
+    UnitTagMatches();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x255f690
-    static void Construct();
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x2435730
-struct UnitTypeMatches final : Simulation::Requirements::UnitConstant {
-    using Simulation::Requirements::UnitConstant::UnitConstant;
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
-
-public:
+struct UnitTypeMatches final : ConstRequirement {
+    UnitTypeMatches();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x255fe70
-    static void Construct();
+    bool OnInitialize(const RequirementParameters&) override;
 };
 
 // Linux XP2 RVA 0x23c9d60

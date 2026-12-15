@@ -1,3 +1,9 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Requirements/Unit.hpp"
 #include "GameEffects/Requirements/UnitHasPromotion.hpp"
 
@@ -10,7 +16,9 @@
 #include "GameCore/Map/Plot/Instance.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
-#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Requirements/Factory.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 namespace Simulation::Requirements {
@@ -25,10 +33,14 @@ bool UnitConditions::HasUnit(const Object& object) const {
     return has_unit ? has_unit(object) : Unit(object) != nullptr;
 }
 
-const PlotUnit* UnitConditions::Participant(const Object& context, const Object& subject) const {
-    if (HasUnit(subject)) return Unit(subject);
-    const auto owner = plots.player ? plots.player(context) : -1;
-    const auto* combat = proposal ? proposal(subject) : nullptr;
+const PlotUnit* UnitConditions::Participant(const GameEffects::RequirementParameters& params) const {
+    const auto* unit = params.Subject ? params.Subject->TryQueryInterface<GameEffects::IUnitInterface>() : nullptr;
+    if (unit) return unit->GetUnit();
+    const auto* player = params.Context ? params.Context->TryQueryInterface<GameEffects::IPlayerInterface>() : nullptr;
+    const auto* view = params.Subject ? params.Subject->TryQueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
+    const auto* instance = player ? player->GetPlayer() : nullptr;
+    const auto owner = instance ? instance->GetID() : -1;
+    const auto* combat = view ? view->GetCombat() : nullptr;
     if (owner == -1 || !combat) return nullptr;
     const auto* member = combat->PlayerIsAttacking(owner) ? combat->attacker : combat->defender;
     if (!member) return nullptr;
@@ -101,10 +113,10 @@ void UnitAdjacentToOwnerTerritory::OnUnitMoved(const Simulation::Requirements::P
 }
 
 // Linux XP2 RVA 0x23968c0
-std::string_view UnitDomainMatches::GetTypeName() { return "REQUIREMENT_UNIT_DOMAIN_MATCHES"; }
+const char* UnitDomainMatches::GetTypeName() { return "REQUIREMENT_UNIT_DOMAIN_MATCHES"; }
 
 // Linux XP2 RVA 0x2396a40
-std::string_view UnitEraTypeMatches::GetTypeName() { return "REQUIREMENT_UNIT_ERA_TYPE_MATCHES"; }
+const char* UnitEraTypeMatches::GetTypeName() { return "REQUIREMENT_UNIT_ERA_TYPE_MATCHES"; }
 
 // Linux XP2 RVA 0x23970a0
 std::string_view UnitInEnemyTerritory::GetTypeName() { return "REQUIREMENT_UNIT_IN_ENEMY_TERRITORY"; }
@@ -166,7 +178,7 @@ void UnitInOwnerTerritory::OnUnitMoved(const Simulation::Requirements::PlotUnit&
 }
 
 // Linux XP2 RVA 0x2397900
-std::string_view UnitIsBarbarian::GetTypeName() { return "REQUIREMENT_UNIT_IS_BARBARIAN"; }
+const char* UnitIsBarbarian::GetTypeName() { return "REQUIREMENT_UNIT_IS_BARBARIAN"; }
 
 // Linux XP2 RVA 0x2397a20
 std::string_view UnitNearReligiousCity::GetTypeName() { return "REQUIREMENT_NEAR_RELIGIOUS_CITY"; }
@@ -232,13 +244,13 @@ void UnitOnHomeContinent::OnUnitMoved(const Simulation::Requirements::PlotUnit& 
 }
 
 // Linux XP2 RVA 0x23984d0
-std::string_view UnitPromotionClassMatches::GetTypeName() { return "REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES"; }
+const char* UnitPromotionClassMatches::GetTypeName() { return "REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES"; }
 
 // Linux XP2 RVA 0x23986d0
-std::string_view UnitTagMatches::GetTypeName() { return "REQUIREMENT_UNIT_TAG_MATCHES"; }
+const char* UnitTagMatches::GetTypeName() { return "REQUIREMENT_UNIT_TAG_MATCHES"; }
 
 // Linux XP2 RVA 0x23988a0
-std::string_view UnitTypeMatches::GetTypeName() { return "REQUIREMENT_UNIT_TYPE_MATCHES"; }
+const char* UnitTypeMatches::GetTypeName() { return "REQUIREMENT_UNIT_TYPE_MATCHES"; }
 
 // Linux XP2 RVA 0x23c9c80
 std::string_view UnitEmbarked::GetTypeName() { return "REQUIREMENT_UNIT_EMBARKED"; }
@@ -427,29 +439,39 @@ GameEffects::RequirementState UnitIsLevied::Test() {
 }
 
 // Linux XP2 RVA 0x23968e0
-bool UnitDomainMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.Arguments(p);
-    const auto* unit = data_.Unit(GetSubject());
-    const auto* def = unit ? unit->GetDefinition(data_.Grants()) : nullptr;
-    const bool matches = def && std::uint32_t(def->domain) < data_.domain_names.size() &&
-                         data_.domain_names[def->domain] == args.domain;
+bool UnitDomainMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().units;
+    if (!data) return false;
+    const auto domain = ArgumentProcessor(params).GetStringValue("UnitDomain", "");
+    const auto* view = params.Subject ? params.Subject->QueryInterface<IUnitInterface>() : nullptr;
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    const auto* def = unit ? unit->GetDefinition(data->Grants()) : nullptr;
+    const bool matches = def && std::uint32_t(def->domain) < data->domain_names.size() &&
+                         data->domain_names[def->domain] == domain;
     SetState(matches ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2396a60
-bool UnitEraTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto era = data_.Arguments(p).era;
-    const auto* unit = data_.Unit(GetSubject());
-    SetState(unit && Simulation::RangedOperations::UnitEra(data_.Grants(), unit->GetType(), unit->GetOwner()) == era
+bool UnitEraTypeMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().units;
+    if (!data) return false;
+    const auto era = int(ArgumentProcessor(params).GetDefinitionIndex(
+        "EraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
+    const auto* view = params.Subject ? params.Subject->QueryInterface<IUnitInterface>() : nullptr;
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    SetState(unit && Simulation::RangedOperations::UnitEra(data->Grants(), unit->GetType(), unit->GetOwner()) == era
         ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x2397920
-bool UnitIsBarbarian::OnInitialize(const Simulation::Requirements::Parameters&) {
-    const auto* unit = data_.Unit(GetSubject());
-    SetState(unit && unit->IsBarbarian(data_.Grants().game) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+bool UnitIsBarbarian::OnInitialize(const RequirementParameters& params) {
+    const auto* view = params.Subject ? params.Subject->QueryInterface<IUnitInterface>() : nullptr;
+    const auto* unit = view ? view->GetUnit() : nullptr;
+    const auto* context = dynamic_cast<const Simulation::Modifiers::Events::GameContext*>(view);
+    const auto* game = context ? context->GetInitializer() : nullptr;
+    SetState(unit && game && unit->IsBarbarian(*game) ? RequirementState::AlwaysMet : RequirementState::NeverMet);
     return true;
 }
 
@@ -462,35 +484,43 @@ bool UnitIsCombat::OnInitialize(const Simulation::Requirements::Parameters&) {
 }
 
 // Linux XP2 RVA 0x23984f0
-bool UnitPromotionClassMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.Arguments(p);
-    const auto* unit = data_.Participant(GetContext(), GetSubject());
+bool UnitPromotionClassMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().units;
+    if (!data) return false;
+    const auto promotion_class = ArgumentProcessor(params).GetStringValue("UnitPromotionClass", "");
+    const auto* unit = data->Participant(params);
     if (!unit) return false;
-    const auto* def = unit->GetDefinition(data_.Grants());
-    SetState(def && def->promotion_class == args.promotion_class ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+    const auto* def = unit->GetDefinition(data->Grants());
+    SetState(def && def->promotion_class == promotion_class ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23986f0
-bool UnitTagMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.Arguments(p);
-    if (args.tag.empty()) return false;
-    const auto* unit = data_.Participant(GetContext(), GetSubject());
+bool UnitTagMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().units;
+    if (!data) return false;
+    const auto tag = ArgumentProcessor(params).GetStringValue("Tag", "");
+    if (tag.empty()) return false;
+    const auto* unit = data->Participant(params);
     if (!unit) return false;
-    const auto* def = unit->GetDefinition(data_.Grants());
-    const auto* tags = data_.plots.tags;
-    SetState(def && tags && tags->HasTag(def->hash, args.tag) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+    const auto* def = unit->GetDefinition(data->Grants());
+    const auto* tags = data->plots.tags;
+    SetState(def && tags && tags->HasTag(def->hash, tag) ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
 // Linux XP2 RVA 0x23988c0
-bool UnitTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.Arguments(p);
-    const auto* unit = data_.Participant(GetContext(), GetSubject());
+bool UnitTypeMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().units;
+    if (!data) return false;
+    const ArgumentProcessor args(params);
+    const auto type = int(args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
+    const bool invert = args.GetBooleanValue("Invert", false);
+    const auto* unit = data->Participant(params);
     if (!unit) return false;
-    const auto& player = data_.Grants().players.at(unit->GetOwner());
-    const bool match = unit->GetType() == args.type || unit->GetType() == player.GetBuildUnit(args.type);
-    SetState(match && !args.invert ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
+    const auto& player = data->Grants().players.at(unit->GetOwner());
+    const bool match = unit->GetType() == type || unit->GetType() == player.GetBuildUnit(type);
+    SetState(match && !invert ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet);
     return true;
 }
 
@@ -498,49 +528,27 @@ bool UnitTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p
 
 namespace Simulation::Requirements {
 
+namespace {
+using namespace GameEffects::Requirements;
+using UnitRequirements = NativeRequirements<
+        UnitDomainMatches, UnitEraTypeMatches, UnitIsBarbarian, UnitPromotionClassMatches, UnitTagMatches,
+        UnitTypeMatches>;
+} // namespace
+
+void RegisterUnitRequirements(GameEffects::RequirementLibrary& library) {
+    UnitRequirements::Register(library);
+}
+
 bool UnitConditions::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
-    GameEffects::RequirementSystem::Factory factory;
-    if (name == GameEffects::Requirements::GreatPersonTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::GreatPersonTypeMatches>(*this); };
-    else if (name == GameEffects::Requirements::UnitAdjacentToOwnerTerritory::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitAdjacentToOwnerTerritory>(*this); };
-    else if (name == GameEffects::Requirements::UnitDomainMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitDomainMatches>(*this); };
-    else if (name == GameEffects::Requirements::UnitEraTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitEraTypeMatches>(*this); };
-    else if (name == GameEffects::Requirements::UnitHasPromotion::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitHasPromotion>(*this); };
-    else if (name == GameEffects::Requirements::UnitInEnemyTerritory::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitInEnemyTerritory>(*this); };
-    else if (name == GameEffects::Requirements::UnitInFormation::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitInFormation>(*this); };
-    else if (name == GameEffects::Requirements::UnitInOwnerTerritory::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitInOwnerTerritory>(*this); };
-    else if (name == GameEffects::Requirements::UnitIsBarbarian::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitIsBarbarian>(*this); };
-    else if (name == GameEffects::Requirements::UnitNearReligiousCity::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitNearReligiousCity>(*this); };
-    else if (name == GameEffects::Requirements::UnitOnCoast::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitOnCoast>(*this); };
-    else if (name == GameEffects::Requirements::UnitOnHomeContinent::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitOnHomeContinent>(*this); };
-    else if (name == GameEffects::Requirements::UnitPromotionClassMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitPromotionClassMatches>(*this); };
-    else if (name == GameEffects::Requirements::UnitTagMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitTagMatches>(*this); };
-    else if (name == GameEffects::Requirements::UnitTypeMatches::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitTypeMatches>(*this); };
-    else if (name == GameEffects::Requirements::UnitEmbarked::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitEmbarked>(*this); };
-    else if (name == GameEffects::Requirements::UnitInEmergencyTargetTerritory::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitInEmergencyTargetTerritory>(*this); };
-    else if (name == GameEffects::Requirements::UnitIsLevied::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitIsLevied>(*this); };
-    else if (name == GameEffects::Requirements::UnitIsCombat::GetTypeName())
-        factory.create = [this] { return std::make_shared<GameEffects::Requirements::UnitIsCombat>(*this); };
-    else return false;
-    system.leaf_types[type] = std::move(factory);
-    return true;
+    using namespace GameEffects::Requirements;
+    if (UnitRequirements::Contains(type, name) || RegisterLeaf<
+        GreatPersonTypeMatches, UnitAdjacentToOwnerTerritory, UnitHasPromotion, UnitInEnemyTerritory,
+        UnitInFormation, UnitInOwnerTerritory, UnitNearReligiousCity, UnitOnCoast, UnitOnHomeContinent,
+        UnitEmbarked, UnitInEmergencyTargetTerritory, UnitIsLevied, UnitIsCombat>(system, type, name, *this)) {
+        system.units = this;
+        return true;
+    }
+    return false;
 }
 
 } // namespace Simulation::Requirements
@@ -556,20 +564,8 @@ void UnitAdjacentToOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23968d0
 void UnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2558460
-void UnitDomainMatches::Construct() {
-    /* XP2 assembly
-    0x2558460: push   rbx
-    0x2558461: mov    rbx,rdi
-    0x2558464: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2558469: mov    rax,QWORD PTR [rip+0x15b01a8]        # 3b08618 <vtable for GameEffects::Requirements::UnitDomainMatches+0xb97e0>
-    0x2558470: add    rax,0x10
-    0x2558474: mov    QWORD PTR [rbx],rax
-    0x2558477: pop    rbx
-    0x2558478: ret
-    */
-    ::xp2::unimplemented(0x2558460);
-}
+// Linux XP2 RVA 0x2558460
+UnitDomainMatches::UnitDomainMatches() = default;
 
 // Linux XP2 RVA 0x23c9c90
 void UnitEmbarked::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -577,20 +573,8 @@ void UnitEmbarked::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x2396a50
 void UnitEraTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2558c40
-void UnitEraTypeMatches::Construct() {
-    /* XP2 assembly
-    0x2558c40: push   rbx
-    0x2558c41: mov    rbx,rdi
-    0x2558c44: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2558c49: mov    rax,QWORD PTR [rip+0x15b9630]        # 3b12280 <vtable for GameEffects::Requirements::UnitEraTypeMatches+0xc3368>
-    0x2558c50: add    rax,0x10
-    0x2558c54: mov    QWORD PTR [rbx],rax
-    0x2558c57: pop    rbx
-    0x2558c58: ret
-    */
-    ::xp2::unimplemented(0x2558c40);
-}
+// Linux XP2 RVA 0x2558c40
+UnitEraTypeMatches::UnitEraTypeMatches() = default;
 
 // Linux XP2 RVA 0x23c9ea0
 void UnitInEmergencyTargetTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -607,20 +591,8 @@ void UnitInOwnerTerritory::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x2397910
 void UnitIsBarbarian::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x255c670
-void UnitIsBarbarian::Construct() {
-    /* XP2 assembly
-    0x255c670: push   rbx
-    0x255c671: mov    rbx,rdi
-    0x255c674: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x255c679: mov    rax,QWORD PTR [rip+0x15c33b0]        # 3b1fa30 <vtable for GameEffects::Requirements::UnitIsBarbarian+0xd07f8>
-    0x255c680: add    rax,0x10
-    0x255c684: mov    QWORD PTR [rbx],rax
-    0x255c687: pop    rbx
-    0x255c688: ret
-    */
-    ::xp2::unimplemented(0x255c670);
-}
+// Linux XP2 RVA 0x255c670
+UnitIsBarbarian::UnitIsBarbarian() = default;
 
 // Linux XP2 RVA 0x23979c0
 void UnitIsCombat::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -655,55 +627,19 @@ void UnitOnHomeContinent::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23984e0
 void UnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x255eeb0
-void UnitPromotionClassMatches::Construct() {
-    /* XP2 assembly
-    0x255eeb0: push   rbx
-    0x255eeb1: mov    rbx,rdi
-    0x255eeb4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x255eeb9: mov    rax,QWORD PTR [rip+0x15bec10]        # 3b1dad0 <vtable for GameEffects::Requirements::UnitPromotionClassMatches+0xce678>
-    0x255eec0: add    rax,0x10
-    0x255eec4: mov    QWORD PTR [rbx],rax
-    0x255eec7: pop    rbx
-    0x255eec8: ret
-    */
-    ::xp2::unimplemented(0x255eeb0);
-}
+// Linux XP2 RVA 0x255eeb0
+UnitPromotionClassMatches::UnitPromotionClassMatches() = default;
 
 // Linux XP2 RVA 0x23986e0
 void UnitTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x255f690
-void UnitTagMatches::Construct() {
-    /* XP2 assembly
-    0x255f690: push   rbx
-    0x255f691: mov    rbx,rdi
-    0x255f694: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x255f699: mov    rax,QWORD PTR [rip+0x15b21a0]        # 3b11840 <vtable for GameEffects::Requirements::UnitTagMatches+0xc2308>
-    0x255f6a0: add    rax,0x10
-    0x255f6a4: mov    QWORD PTR [rbx],rax
-    0x255f6a7: pop    rbx
-    0x255f6a8: ret
-    */
-    ::xp2::unimplemented(0x255f690);
-}
+// Linux XP2 RVA 0x255f690
+UnitTagMatches::UnitTagMatches() = default;
 
 // Linux XP2 RVA 0x23988b0
 void UnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x255fe70
-void UnitTypeMatches::Construct() {
-    /* XP2 assembly
-    0x255fe70: push   rbx
-    0x255fe71: mov    rbx,rdi
-    0x255fe74: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x255fe79: mov    rax,QWORD PTR [rip+0x15b8138]        # 3b17fb8 <vtable for GameEffects::Requirements::UnitTypeMatches+0xc89a0>
-    0x255fe80: add    rax,0x10
-    0x255fe84: mov    QWORD PTR [rbx],rax
-    0x255fe87: pop    rbx
-    0x255fe88: ret
-    */
-    ::xp2::unimplemented(0x255fe70);
-}
+// Linux XP2 RVA 0x255fe70
+UnitTypeMatches::UnitTypeMatches() = default;
 
 } // namespace GameEffects::Requirements

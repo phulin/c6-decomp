@@ -9,20 +9,25 @@ namespace Simulation::Modifiers {
 
 // Only the registry uses simulator callables. Creation, initialization and
 // dispatch all go through the native factory and the shared effect interface.
-inline void BindFactory(ModifierRegistry& registry, GameEffects::Instance& game,
-                        const std::shared_ptr<GameEffects::IModifierEffectFactory>& factory) {
-    auto binding = std::make_shared<EffectFactory>();
-    binding->type = factory->GetTypeId();
-    binding->create = [&game, factory](const Definition& definition, const Object& owner) -> std::optional<Effect> {
+inline EffectFactory BindEffectFactory(GameEffects::Instance& game,
+                                       const std::shared_ptr<GameEffects::IModifierEffectFactory>& factory) {
+    EffectFactory binding;
+    binding.type = factory->GetTypeId();
+    binding.create = [&game, factory](const Definition& definition, const Object& owner) -> std::optional<Effect> {
         if (!definition) return {};
         auto product = factory->Create({game, std::make_shared<DefinitionRef>(definition), owner});
         if (!product) return {};
         return BindEffect(product);
     };
-    binding->validate = [factory](const Definition& definition) {
+    binding.validate = [factory](const Definition& definition) {
         return int(factory->ValidateDefinition(definition ? std::make_shared<DefinitionRef>(definition) : nullptr));
     };
-    registry.effects.push_back(std::move(binding));
+    return binding;
+}
+
+inline void BindFactory(ModifierRegistry& registry, GameEffects::Instance& game,
+                        const std::shared_ptr<GameEffects::IModifierEffectFactory>& factory) {
+    registry.effects.push_back(std::make_shared<EffectFactory>(BindEffectFactory(game, factory)));
 }
 
 template<class Product>

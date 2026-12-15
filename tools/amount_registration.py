@@ -76,6 +76,8 @@ def check():
                 if (m := re.fullmatch(r"GameEffects::Effects::(\w+)::\1", r["implementation"]))}
     products.update({
         "AdjustPlayerTradeRouteReligiousPressure",
+        "AdjustPlayerStrengthModifier", "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",
+        "AdjustDefenderStrengthModifier", "AdjustUnitCombatUnitCapture", "AdjustUnitPostCombatYield",
         "AdjustUnitDamage", "RestoreUnitMovement", "AdjustUnitIgnoreResourceMaintenance",
         "AttachModifierIfPromotionClassMatches", "AdjustUnitCombatCapture", "AdjustUnitEraStrengthModifier",
         "AdjustUnitCombatStrengthForEra", "AdjustHealCharges", "AdjustUnitDisasterCharges",

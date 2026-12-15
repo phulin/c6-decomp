@@ -1,4 +1,11 @@
-#include "RequirementFixture.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameEffects/ProposedCombat.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "RegisteredRequirement.hpp"
 #include "GameEffects/Requirements/Unit.hpp"
 
 #include "GameCore/Congress/Manager.hpp"
@@ -7,7 +14,9 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 
@@ -23,13 +32,16 @@ void check(bool ok, const char* why) {
 }
 
 struct Fixture : Test::ConstructionFixture {
+    Modifiers::Events::Objects objects{cities, yields, {}};
     GameCore::Map::Player::Visibility::Manager sight{game};
     Harvest::World harvest{builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, world};
-    UnitArguments args{1, 1, "FIRST", "LAND", "A"};
+    UnitArguments args{1};
     std::string domains[3]{"SEA", "AIR", "LAND"};
-    Parameters params{std::make_shared<GameEffects::SimpleRequirementDefinition>(), std::make_shared<ModifierObject>(0),
-                      std::make_shared<ModifierObject>(1)};
+    std::shared_ptr<GameEffects::SimpleRequirementDefinition> definition =
+        std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    Parameters params{definition, std::make_shared<GameEffects::Objects::ModifierObject>(0),
+                      std::make_shared<GameEffects::Objects::ModifierObject>(1)};
     PlotUnit& a = grants.State(0).units.try_emplace(4, PlotUnit{0, 0, 4}).first->second;
     PlotUnit& b = grants.State(1).units.try_emplace(5, PlotUnit{1, 1, 5}).first->second;
     PlotUnit other_unit{1, 1, 0x10005};
@@ -43,7 +55,38 @@ struct Fixture : Test::ConstructionFixture {
         [&](const Object& obj) { return obj == params.context ? neighbor(0) : p; }, {}, {}}};
     UnitConditions data{plots, domains};
 
+    Test::DefinitionContext catalog{game};
+    GameEffects::Instance effects{objects.pool};
+    GameEffects::RequirementParameters native() {
+        return {effects, definition, std::const_pointer_cast<GameEffects::IModifierObject>(params.context),
+                std::const_pointer_cast<GameEffects::IModifierObject>(params.subject)};
+    }
+
     Fixture() {
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        auto& eras = const_cast<GameCore::Definition::EraCollection&>(GameCore::Definitions::GetEraDefinitions());
+        for (auto index : {1, 2}) {
+            auto row = std::make_unique<GameCore::Definition::Era>();
+            row->SetEraType(index == 1 ? "EARLY" : "LATE");
+            row->SetCollectionIndex(index);
+            eras.push_back(std::move(row));
+        }
+        effects.GetRequirementSystem().units = &data;
+        auto& rows = const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions());
+        for (auto index : {0, 2}) {
+            auto row = std::make_unique<GameCore::Definition::Unit>();
+            row->SetUnitType(index == 0 ? "BASE" : "ALTERNATE");
+            row->SetCollectionIndex(index);
+            rows.push_back(std::move(row));
+        }
+        definition->arguments = {{"UnitDomain", "LAND"}, {"EraType", "EARLY"}, {"Tag", "FIRST"},
+                                 {"UnitPromotionClass", "A"}, {"UnitType", "ALTERNATE"}, {"Invert", "0"}};
+        for (int id : {0, 1}) {
+            processor.players[id].valid = true;
+            game.player_to_index[id] = game.players[id].id = id;
+        }
+        params.context = objects.MakeObject(&a);
+        params.subject = objects.MakeObject(&b);
         techs.eras = {{1}, {0}};
         for (auto& row : yields.plots) row.terrain = 0;
         grants.types.resize(3);
@@ -57,7 +100,10 @@ struct Fixture : Test::ConstructionFixture {
         grants.State(0).build_units = {0, 1, 2};
         grants.State(1).build_units = {0, 1, 1};
         plots.unit = [&](const Object& obj) { return obj == params.context ? &a : &b; };
-        plots.player = [](const Object& obj) { return obj ? obj->GetInstanceId() : -1; };
+        plots.player = [](const Object& obj) {
+            const auto* player = dynamic_cast<const GameEffects::IPlayerInterface*>(obj.get());
+            return player ? int(player->GetPlayerId()) : -1;
+        };
         plots.tags = &tags;
         plots.relations = &relations;
         for (int i = 0; i < 3; ++i) {
@@ -69,34 +115,48 @@ struct Fixture : Test::ConstructionFixture {
     }
 
     void moved(const PlotUnit& unit) { plots.unit_moved.Emit(unit, {0, 1}, {1, 2}); }
-    template<class T> void registration(std::string_view name) {
-        GameEffects::RequirementSystem system;
-        check(T::GetTypeName() == name && data.Register(system, 6, name), "name");
-        auto leaf = system.leaf_types.at(6).create();
-        check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "typed initialization");
-    }
+
 };
+
+void failed_requirement() {
+    Fixture f;
+    auto& system = f.effects.GetRequirementSystem();
+    auto def = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    def->id = "unit-tag";
+    def->type = GameCore::Utilities::MakeHash(GameEffects::Requirements::UnitTagMatches::GetTypeName());
+    system.AddRequirementDefinition(def);
+    auto owner = f.objects.MakeObject(&f.a);
+    auto target = f.objects.MakeObject(&f.b);
+    check(!system.GetRequirement(owner, target, def->id) && system.GetAllRequirements().empty(),
+          "invalid tag rejected without caching");
+    def->arguments = {{"Tag", "FIRST"}};
+    auto leaf = system.GetRequirement(owner, target, def->id);
+    check(leaf && leaf->GetInstanceId() == 1 && leaf->IsMet(), "retry consumes first id");
+    leaf.reset();
+    check(system.GetAllRequirements().empty() && !target->GetRequirement(def->id, owner->GetInstanceId()),
+          "subject and system keep only weak references");
+}
 
 void registration() {
     Fixture f;
-    f.registration<GameEffects::Requirements::GreatPersonTypeMatches>("REQUIREMENT_GREAT_PERSON_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::UnitAdjacentToOwnerTerritory>("REQUIREMENT_UNIT_ADJACENT_TO_OWNER_TERRITORY");
-    f.registration<GameEffects::Requirements::UnitDomainMatches>("REQUIREMENT_UNIT_DOMAIN_MATCHES");
-    f.registration<GameEffects::Requirements::UnitEraTypeMatches>("REQUIREMENT_UNIT_ERA_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::UnitInEnemyTerritory>("REQUIREMENT_UNIT_IN_ENEMY_TERRITORY");
-    f.registration<GameEffects::Requirements::UnitInFormation>("REQUIREMENT_UNIT_IN_FORMATION");
-    f.registration<GameEffects::Requirements::UnitInOwnerTerritory>("REQUIREMENT_UNIT_IN_OWNER_TERRITORY");
-    f.registration<GameEffects::Requirements::UnitIsBarbarian>("REQUIREMENT_UNIT_IS_BARBARIAN");
-    f.registration<GameEffects::Requirements::UnitNearReligiousCity>("REQUIREMENT_NEAR_RELIGIOUS_CITY");
-    f.registration<GameEffects::Requirements::UnitOnCoast>("REQUIREMENT_UNIT_ON_COAST");
-    f.registration<GameEffects::Requirements::UnitOnHomeContinent>("REQUIREMENT_UNIT_ON_HOME_CONTINENT");
-    f.registration<GameEffects::Requirements::UnitPromotionClassMatches>("REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES");
-    f.registration<GameEffects::Requirements::UnitTagMatches>("REQUIREMENT_UNIT_TAG_MATCHES");
-    f.registration<GameEffects::Requirements::UnitTypeMatches>("REQUIREMENT_UNIT_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::UnitEmbarked>("REQUIREMENT_UNIT_EMBARKED");
-    f.registration<GameEffects::Requirements::UnitInEmergencyTargetTerritory>("REQUIREMENT_UNIT_IN_EMERGENCY_TARGET_TERRITORY");
-    f.registration<GameEffects::Requirements::UnitIsLevied>("REQUIREMENT_UNIT_IS_LEVIED");
-    f.registration<GameEffects::Requirements::UnitIsCombat>("REQUIREMENT_UNIT_IS_COMBAT");
+    Test::CheckRegistration<GameEffects::Requirements::GreatPersonTypeMatches>(f, "REQUIREMENT_GREAT_PERSON_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::UnitAdjacentToOwnerTerritory>(f, "REQUIREMENT_UNIT_ADJACENT_TO_OWNER_TERRITORY");
+    Test::CheckRegistration<GameEffects::Requirements::UnitDomainMatches>(f, "REQUIREMENT_UNIT_DOMAIN_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::UnitEraTypeMatches>(f, "REQUIREMENT_UNIT_ERA_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::UnitInEnemyTerritory>(f, "REQUIREMENT_UNIT_IN_ENEMY_TERRITORY");
+    Test::CheckRegistration<GameEffects::Requirements::UnitInFormation>(f, "REQUIREMENT_UNIT_IN_FORMATION");
+    Test::CheckRegistration<GameEffects::Requirements::UnitInOwnerTerritory>(f, "REQUIREMENT_UNIT_IN_OWNER_TERRITORY");
+    Test::CheckRegistration<GameEffects::Requirements::UnitIsBarbarian>(f, "REQUIREMENT_UNIT_IS_BARBARIAN");
+    Test::CheckRegistration<GameEffects::Requirements::UnitNearReligiousCity>(f, "REQUIREMENT_NEAR_RELIGIOUS_CITY");
+    Test::CheckRegistration<GameEffects::Requirements::UnitOnCoast>(f, "REQUIREMENT_UNIT_ON_COAST");
+    Test::CheckRegistration<GameEffects::Requirements::UnitOnHomeContinent>(f, "REQUIREMENT_UNIT_ON_HOME_CONTINENT");
+    Test::CheckRegistration<GameEffects::Requirements::UnitPromotionClassMatches>(f, "REQUIREMENT_UNIT_PROMOTION_CLASS_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::UnitTagMatches>(f, "REQUIREMENT_UNIT_TAG_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::UnitTypeMatches>(f, "REQUIREMENT_UNIT_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::UnitEmbarked>(f, "REQUIREMENT_UNIT_EMBARKED");
+    Test::CheckRegistration<GameEffects::Requirements::UnitInEmergencyTargetTerritory>(f, "REQUIREMENT_UNIT_IN_EMERGENCY_TARGET_TERRITORY");
+    Test::CheckRegistration<GameEffects::Requirements::UnitIsLevied>(f, "REQUIREMENT_UNIT_IS_LEVIED");
+    Test::CheckRegistration<GameEffects::Requirements::UnitIsCombat>(f, "REQUIREMENT_UNIT_IS_COMBAT");
     check(f.plots.unit_moved.Empty() && f.plots.annexed.Empty() && f.data.city_religion.Empty() &&
           f.data.conquered.Empty() && f.data.formation_changed.Empty() && f.data.levied.Empty(), "unsubscribed");
 }
@@ -139,14 +199,14 @@ void great_person() {
 
 void constants() {
     Fixture f;
-    GameEffects::Requirements::UnitDomainMatches domain(f.data);
-    GameEffects::Requirements::UnitEraTypeMatches era(f.data);
-    GameEffects::Requirements::UnitIsBarbarian barbarian(f.data);
+    GameEffects::Requirements::UnitDomainMatches domain;
+    GameEffects::Requirements::UnitEraTypeMatches era;
+    GameEffects::Requirements::UnitIsBarbarian barbarian;
     GameEffects::Requirements::UnitIsCombat combat(f.data);
     f.processor.players[1].valid = true;
     f.config.slots[1].level = Initialization::barbarian;
-    check(domain.Initialize(f.params) && domain.GetState() == GameEffects::RequirementState::AlwaysMet &&
-          era.Initialize(f.params) && era.IsMet() && barbarian.Initialize(f.params) && barbarian.IsMet() &&
+    check(domain.Initialize(f.native()) && domain.GetState() == GameEffects::RequirementState::AlwaysMet &&
+          era.Initialize(f.native()) && era.IsMet() && barbarian.Initialize(f.native()) && barbarian.IsMet() &&
           combat.Initialize(f.params) && combat.IsMet(), "domain, earliest era, owner and strength");
     f.grants.types[1].domain = 1;
     f.grants.types[1].class_all_eras = true;
@@ -154,38 +214,39 @@ void constants() {
     f.config.slots[1].level = Initialization::major;
     f.grants.State(1).movement.units[5].combat = 0;
     check(domain.IsMet() && era.IsMet() && combat.IsMet() && barbarian.IsMet(), "constant after changes");
-    check(domain.Initialize(f.params) && domain.GetState() == GameEffects::RequirementState::NeverMet &&
-          era.Initialize(f.params) && !era.IsMet() && combat.Initialize(f.params) && !combat.IsMet() &&
-          barbarian.Initialize(f.params) && !barbarian.IsMet(), "fresh constants");
+    check(domain.Initialize(f.native()) && domain.GetState() == GameEffects::RequirementState::NeverMet &&
+          era.Initialize(f.native()) && !era.IsMet() && combat.Initialize(f.params) && !combat.IsMet() &&
+          barbarian.Initialize(f.native()) && !barbarian.IsMet(), "fresh constants");
 }
 
 void participants() {
     Fixture f;
-    GameEffects::Requirements::UnitTagMatches tag(f.data);
-    GameEffects::Requirements::UnitPromotionClassMatches promotion(f.data);
-    GameEffects::Requirements::UnitTypeMatches type(f.data);
-    f.args.type = 2;
-    check(tag.Initialize(f.params) && tag.IsMet() && promotion.Initialize(f.params) && promotion.IsMet() &&
-          type.Initialize(f.params) && type.IsMet(), "subject unit and player replacement");
-    f.args.invert = true;
-    check(type.Initialize(f.params) && !type.IsMet(), "invert suppresses a match");
-    f.args.type = 0;
-    check(type.Initialize(f.params) && !type.IsMet(), "invert leaves mismatch false");
-    f.args.invert = false;
+    GameEffects::Requirements::UnitTagMatches tag;
+    GameEffects::Requirements::UnitPromotionClassMatches promotion;
+    GameEffects::Requirements::UnitTypeMatches type;
+    check(tag.Initialize(f.native()) && tag.IsMet() && promotion.Initialize(f.native()) && promotion.IsMet() &&
+          type.Initialize(f.native()) && type.IsMet(), "subject unit and player replacement");
+    Test::Argument(*f.definition, "Invert") = "1";
+    check(type.Initialize(f.native()) && !type.IsMet(), "invert suppresses a match");
+    Test::Argument(*f.definition, "UnitType") = "BASE";
+    check(type.Initialize(f.native()) && !type.IsMet(), "invert leaves mismatch false");
+    Test::Argument(*f.definition, "Invert") = "0";
+    f.params.subject.reset();
     f.plots.unit = {};
-    check(!tag.Initialize(f.params) && !promotion.Initialize(f.params) && !type.Initialize(f.params),
+    check(!tag.Initialize(f.native()) && !promotion.Initialize(f.native()) && !type.Initialize(f.native()),
           "missing unit and proposal");
-    Combat::ProposedCombat proposal{&f.a.health, {}, &f.b.health};
-    f.data.proposal = [&](const Object& o) { return o == f.params.subject ? &proposal : nullptr; };
-    check(tag.Initialize(f.params) && !tag.IsMet() && promotion.Initialize(f.params) && !promotion.IsMet() &&
-          type.Initialize(f.params) && type.IsMet(), "attacker from context player");
-    f.plots.player = [](const Object&) { return 1; };
-    check(tag.Initialize(f.params) && tag.IsMet() && promotion.Initialize(f.params) && promotion.IsMet() &&
-          type.Initialize(f.params) && !type.IsMet(), "defender from context player");
-    f.args.tag.clear();
-    check(!tag.Initialize(f.params), "no tag");
-    proposal.defender = nullptr;
-    check(!promotion.Initialize(f.params) && !type.Initialize(f.params), "defending district lacks unit");
+    auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(
+        GameEffects::ProposedCombat{f.a.health, f.b.health, f.p, Combat::CombatType::melee});
+    f.params.subject = subject;
+    check(tag.Initialize(f.native()) && !tag.IsMet() && promotion.Initialize(f.native()) && !promotion.IsMet() &&
+          type.Initialize(f.native()) && type.IsMet(), "attacker from context player");
+    f.params.context = f.objects.MakeObject(&f.b);
+    check(tag.Initialize(f.native()) && tag.IsMet() && promotion.Initialize(f.native()) && promotion.IsMet() &&
+          type.Initialize(f.native()) && !type.IsMet(), "defender from context player");
+    Test::Argument(*f.definition, "Tag").clear();
+    check(!tag.Initialize(f.native()), "no tag");
+    subject->EditCombat()->defender = nullptr;
+    check(!promotion.Initialize(f.native()) && !type.Initialize(f.native()), "defending district lacks unit");
 }
 
 void territory() {
@@ -331,6 +392,7 @@ void test_constructors() {
 int main() try {
     test_constructors();
     registration();
+    failed_requirement();
     great_person();
     constants();
     participants();
@@ -343,16 +405,4 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2558460 UnitDomainMatches::UnitDomainMatches
-
-// XP2 test 0x2558c40 UnitEraTypeMatches::UnitEraTypeMatches
-
-// XP2 test 0x255c670 UnitIsBarbarian::UnitIsBarbarian
-
 // XP2 test 0x255ce50 UnitIsCombat::UnitIsCombat
-
-// XP2 test 0x255eeb0 UnitPromotionClassMatches::UnitPromotionClassMatches
-
-// XP2 test 0x255f690 UnitTagMatches::UnitTagMatches
-
-// XP2 test 0x255fe70 UnitTypeMatches::UnitTypeMatches

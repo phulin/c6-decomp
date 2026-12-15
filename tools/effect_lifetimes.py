@@ -354,7 +354,9 @@ def verify_host(records, cleanup, abstract):
                     and body[9:] == RESTORE + ("jmp " + calls[2],), f"{name}: wrong member offsets")
             continue
         elif name in ("AdjustDiplomaticActionPreference", "AdjustPlotYield", "AttachModifierIfPromotionClassMatches",
-                      "AdjustAllUnitsPurchaseCost", "EnableUnitFaithPurchase"):
+                      "AdjustAllUnitsPurchaseCost", "EnableUnitFaithPurchase",
+                      "AdjustAlliancePlayerStrengthModifier", "AdjustAttackerStrengthModifier",
+                      "AdjustDefenderStrengthModifier", "AdjustUnitCombatUnitCapture"):
             kinds.append(BASE)
         elif end[0][4:] in contexts:
             kinds = ["__shared_ptr", BASE]

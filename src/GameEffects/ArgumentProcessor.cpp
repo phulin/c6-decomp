@@ -1,6 +1,7 @@
 #include "FixedPointT.hpp"
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/EffectParameters.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/Unit/Movement.hpp"
 
 #include <cctype>
@@ -51,6 +52,9 @@ void ArgumentFunction::Add(ArgumentFunction* fn) { GetFunctions().push_back(fn);
 void ArgumentFunction::Remove(ArgumentFunction* fn) { std::erase(GetFunctions(), fn); }
 
 // Linux XP2 RVA 0x2326200
+ArgumentProcessor::ArgumentProcessor(const RequirementParameters& parameters)
+    : arguments_(&parameters.Definition->GetArguments()), owner_(parameters.Context) {}
+
 ArgumentProcessor::ArgumentProcessor(const Simulation::Requirements::Parameters& params,
                                      const std::function<Simulation::Modifiers::Object(const Simulation::Requirements::Object&)>& resolve)
     : arguments_(&params.definition->GetArguments()), owner_(resolve(params.context)) {}

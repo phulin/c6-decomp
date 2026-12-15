@@ -227,6 +227,7 @@ public:
     ConstRequirement& operator=(const ConstRequirement&) = delete;
     bool Initialize(const GameEffects::RequirementParameters&) override;
     bool Initialize(const Simulation::Requirements::Parameters&) override;
+    virtual bool OnInitialize(const RequirementParameters&);
     virtual bool OnInitialize(const Simulation::Requirements::Parameters&);
     void Activate() override;
     void Deactivate() override;

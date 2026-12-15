@@ -6,6 +6,8 @@
 
 #include <unordered_map>
 
+namespace Simulation::Requirements { struct CombatConditions; struct UnitConditions; }
+
 namespace GameEffects {
 
 class RequirementSystem {
@@ -28,6 +30,8 @@ public:
     const Factory* GetRequirementFactoryByType(std::uint32_t type) const;
     const SetFactory* GetRequirementSetFactoryByType(std::uint32_t type) const;
     RequirementSystem();
+    explicit RequirementSystem(Instance&);
+    void Register(Registry);
     ~RequirementSystem();
     void Initialize();
     void AddRequirementDefinition(const LeafDefinition& definition);
@@ -54,6 +58,7 @@ public:
     Simulation::Modifiers::Resolve Resolver();
 
 private:
+    Instance* game_effects_ = nullptr;
     std::uint32_t next_ = 1;
     std::unordered_map<std::string, LeafDefinition> definitions_;
     std::unordered_map<std::string, SetDefinition> set_definitions_;
@@ -76,6 +81,10 @@ public:
     std::map<std::uint32_t, Factory> leaf_types;
     std::map<std::uint32_t, SetFactory> set_types;
     RequirementLibrary library;
+
+    // Borrowed world services used only during constant requirement initialization.
+    const Simulation::Requirements::CombatConditions* combat = nullptr;
+    const Simulation::Requirements::UnitConditions* units = nullptr;
 };
 
 } // namespace GameEffects

@@ -1,3 +1,9 @@
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Requirements/Combat.hpp"
 #include "GameEffects/TypeInfo.hpp"
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
@@ -8,7 +14,9 @@
 #include "GameEffects/Effects/Player.hpp"
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
-#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Requirements/Factory.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 
 #include <type_traits>
@@ -21,6 +29,29 @@ using RangedOperations::Slot;
 using Alliance = CombatConditions::Alliance;
 
 GameEffects::RequirementState constant(bool value) { return value ? GameEffects::RequirementState::AlwaysMet : GameEffects::RequirementState::NeverMet; }
+
+int player_id(const GameEffects::ModifierObjectReference& context) {
+    const auto* view = context ? context->QueryInterface<GameEffects::IPlayerInterface>() : nullptr;
+    const auto* player = view ? view->GetPlayer() : nullptr;
+    return player ? player->GetID() : -1;
+}
+
+const Initialization::Initializer* initializer(const GameEffects::ModifierObjectReference& context) {
+    const auto* view = dynamic_cast<const Modifiers::Events::GameContext*>(context.get());
+    return view ? view->GetInitializer() : nullptr;
+}
+
+const Proposal* proposed(const GameEffects::ModifierObjectReference& subject) {
+    const auto* view = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
+    return view ? view->GetCombat() : nullptr;
+}
+
+std::optional<Alliance> alliance(const GameEffects::ModifierObjectReference& context) {
+    const auto* view = context ? context->QueryInterface<GameEffects::IAllianceInterface>() : nullptr;
+    if (!view) return {};
+    const auto [a, b, type] = view->GetAlliance();
+    return Alliance{int(a), int(b)};
+}
 
 bool valid(const Initialization::Initializer& game, Int id) {
     return std::uint32_t(id) <= Initialization::Initializer::scratch_id && game.GetPlayer(id);
@@ -72,15 +103,15 @@ const PlotUnit* CombatConditions::Unit(const Combat::MeleeUnit* member) const {
     return found == players.end() ? nullptr : found->second.FindByID(member->id);
 }
 
-const PlotUnit* CombatConstant::OpponentUnit(const Parameters& p) const {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
-    return player != -1 && proposal ? data_.Unit(opponent(*proposal, player).unit) : nullptr;
+const PlotUnit* CombatConditions::OpponentUnit(const GameEffects::RequirementParameters& p) const {
+    const auto player = player_id(p.Context);
+    const auto* proposal = proposed(p.Subject);
+    return player != -1 && proposal ? Unit(opponent(*proposal, player).unit) : nullptr;
 }
 
-const Initialization::UnitType* CombatConstant::OpponentDefinition(const Parameters& p) const {
+const Initialization::UnitType* CombatConditions::OpponentDefinition(const GameEffects::RequirementParameters& p) const {
     const auto* unit = OpponentUnit(p);
-    return unit ? unit->GetDefinition(data_.units.Grants()) : nullptr;
+    return unit ? unit->GetDefinition(units.Grants()) : nullptr;
 }
 
 }
@@ -207,86 +238,93 @@ void AttackerPlotImprovementTypeMatches::OnImprovementConstructedOrDestroyed(con
 }
 
 // Linux XP2 RVA 0x2378070
-std::string_view CombatTypeMatches::GetTypeName() {
+const char* CombatTypeMatches::GetTypeName() {
     return "REQUIREMENT_COMBAT_TYPE_MATCHES";
 }
 
 // Linux XP2 RVA 0x2378090
-bool CombatTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto owner = std::dynamic_pointer_cast<GameEffects::Objects::ModifierObject>(
-        std::const_pointer_cast<GameEffects::IModifierObject>(p.context));
-    const GameEffects::ArgumentProcessor arguments(p.definition->GetArguments(), owner);
+bool CombatTypeMatches::OnInitialize(const RequirementParameters& params) {
+    const ArgumentProcessor arguments(params);
     const auto type = GameCore::Utilities::MakeHash(arguments.GetStringValue("CombatType", "").c_str());
-    const auto subject = std::const_pointer_cast<GameEffects::IModifierObject>(p.subject);
-    auto* queried = subject ? subject->QueryInterface<GameEffects::IProposedCombatInterface>() : nullptr;
-    const auto* proposal = queried ? queried->GetCombat() : nullptr;
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
     SetState(Simulation::Requirements::constant(proposal && std::uint32_t(proposal->type) == type));
     return true;
 }
 
 // Linux XP2 RVA 0x23795f0
-std::string_view DistrictTypeMatches::GetTypeName() {
+const char* DistrictTypeMatches::GetTypeName() {
     return "REQUIREMENT_DISTRICT_TYPE_MATCHES";
 }
 
 // Linux XP2 RVA 0x2379610
-bool DistrictTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto& plots = data_.units.plots;
-    const auto type = plots.arguments ? plots.arguments(p).district : -1;
-    const auto* district = data_.district ? data_.district(p.subject) : nullptr;
+bool DistrictTypeMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto& plots = data->units.plots;
+    const auto type = int(ArgumentProcessor(params).GetDefinitionIndex(
+        "DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    const auto* view = params.Subject ? params.Subject->QueryInterface<IDistrictInterface>() : nullptr;
+    const auto* district = view ? view->GetDistrict() : nullptr;
     SetState(Simulation::Requirements::constant(district && plots.terrain.world.build.yields.defs.AreSameOrReplacement(
         district->GetType(), type)));
     return true;
 }
 
 // Linux XP2 RVA 0x237b370
-std::string_view OpponentIsDistrict::GetTypeName() {
+const char* OpponentIsDistrict::GetTypeName() {
     return "REQUIREMENT_OPPONENT_IS_DISTRICT";
 }
 
 // Linux XP2 RVA 0x237b390
-bool OpponentIsDistrict::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
+bool OpponentIsDistrict::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
     SetState(Simulation::Requirements::constant(player != -1 && proposal && Simulation::Requirements::opponent(*proposal, player).district));
     return true;
 }
 
 // Linux XP2 RVA 0x237b420
-std::string_view OpponentIsFortified::GetTypeName() {
+const char* OpponentIsFortified::GetTypeName() {
     return "REQUIREMENT_OPPONENT_IS_FORTIFIED";
 }
 
 // Linux XP2 RVA 0x237b440
-bool OpponentIsFortified::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
+bool OpponentIsFortified::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
     const auto* unit = player != -1 && proposal && proposal->PlayerIsAttacking(player)
-        ? data_.Unit(proposal->defender) : nullptr;
+        ? data->Unit(proposal->defender) : nullptr;
     SetState(Simulation::Requirements::constant(unit && Simulation::Fortify::GetFortifyTurns(unit->operations) > 0));
     return true;
 }
 
 // Linux XP2 RVA 0x237b520
-std::string_view OpponentIsOtherReligion::GetTypeName() {
+const char* OpponentIsOtherReligion::GetTypeName() {
     return "REQUIREMENT_OPPONENT_IS_OTHER_RELIGION";
 }
 
 // Linux XP2 RVA 0x237b540
-bool OpponentIsOtherReligion::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
+bool OpponentIsOtherReligion::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
     const bool different = player != -1 && proposal && Simulation::Requirements::opponent(*proposal, player).Matches(
-        [&](Int other) { return ArePlayersFollowingDifferentReligions(player, other); });
+        [&](int other) {
+            return ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes(player), GameCore::PlayerTypes(other));
+        });
     SetState(different ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet);
     return true;
 }
 
 // Linux XP2 RVA 0x237b6a0
-bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(Int first, Int second) const {
-    const auto& world = data_.units.plots.terrain.world.build.game;
-    const auto following = [&](Int player) {
-        const auto& religion = world.grants.players.at(player).religion;
+bool OpponentIsOtherReligion::ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes first,
+                                                                     GameCore::PlayerTypes second) {
+    const auto* proposal = dynamic_cast<const Objects::ProposedCombat*>(GetSubject().get());
+    if (!proposal || !proposal->Objects()) return false;
+    const auto& world = proposal->Objects()->world;
+    const auto following = [&](GameCore::PlayerTypes player) {
+        const auto& religion = world.grants.players.at(int(player)).religion;
         const auto created = religion.GetReligionTypeCreated(world.religions);
         return created == -1 ? religion.GetReligionInMajorityOfCities(world.religions) : created;
     };
@@ -320,45 +358,51 @@ bool OpponentIsStronger::OnInitialize(const Simulation::Requirements::Parameters
 }
 
 // Linux XP2 RVA 0x237b9b0
-std::string_view OpponentUnitDomainMatches::GetTypeName() {
+const char* OpponentUnitDomainMatches::GetTypeName() {
     return "REQUIREMENT_OPPONENT_UNIT_DOMAIN_MATCHES";
 }
 
 // Linux XP2 RVA 0x237b9d0
-bool OpponentUnitDomainMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.units.Arguments(p);
-    const auto* def = OpponentDefinition(p);
-    const auto names = data_.units.domain_names;
-    SetState(Simulation::Requirements::constant(def && std::uint32_t(def->domain) < names.size() && names[def->domain] == args.domain));
+bool OpponentUnitDomainMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto domain = ArgumentProcessor(params).GetStringValue("UnitDomain", "");
+    const auto* def = data->OpponentDefinition(params);
+    const auto names = data->units.domain_names;
+    SetState(Simulation::Requirements::constant(def && std::uint32_t(def->domain) < names.size() && names[def->domain] == domain));
     return true;
 }
 
 // Linux XP2 RVA 0x237bb80
-std::string_view OpponentUnitPromotionClassMatches::GetTypeName() {
+const char* OpponentUnitPromotionClassMatches::GetTypeName() {
     return "REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES";
 }
 
 // Linux XP2 RVA 0x237bba0
-bool OpponentUnitPromotionClassMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.units.Arguments(p);
-    const auto* def = OpponentDefinition(p);
-    const bool present = def && (data_.has_promotion_class ? data_.has_promotion_class(*def)
+bool OpponentUnitPromotionClassMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto promotion_class = ArgumentProcessor(params).GetStringValue("UnitPromotionClass", "");
+    const auto* def = data->OpponentDefinition(params);
+    const bool present = def && (data->has_promotion_class ? data->has_promotion_class(*def)
                                                            : !def->promotion_class.empty());
-    SetState(Simulation::Requirements::constant(present && def->promotion_class == args.promotion_class));
+    SetState(Simulation::Requirements::constant(present && def->promotion_class == promotion_class));
     return true;
 }
 
 // Linux XP2 RVA 0x237bd50
-std::string_view OpponentUnitTagMatches::GetTypeName() {
+const char* OpponentUnitTagMatches::GetTypeName() {
     return "REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES";
 }
 
 // Linux XP2 RVA 0x237bd70
-bool OpponentUnitTagMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto args = data_.units.Arguments(p);
-    const auto* def = OpponentDefinition(p);
-    const auto* tags = data_.units.plots.tags;
-    SetState(Simulation::Requirements::constant(def && tags && tags->HasTag(def->hash, args.tag)));
+bool OpponentUnitTagMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto tag = ArgumentProcessor(params).GetStringValue("Tag", "");
+    const auto* def = data->OpponentDefinition(params);
+    const auto* tags = data->units.plots.tags;
+    SetState(Simulation::Requirements::constant(def && tags && tags->HasTag(def->hash, tag)));
     return true;
 }
 
@@ -370,24 +414,28 @@ std::string_view OpponentUnitTypeMatches::GetTypeName() {
 // Linux XP2 RVA 0x237bf00
 bool OpponentUnitTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
     const auto type = data_.units.Arguments(p).type;
-    const auto* unit = OpponentUnit(p);
+    const auto player = data_.Player(p.context);
+    const auto* proposal = data_.proposal(p.subject);
+    const auto* unit = player != -1 && proposal ? data_.Unit(Simulation::Requirements::opponent(*proposal, player).unit) : nullptr;
     SetState(Simulation::Requirements::constant(unit && unit->GetType() ==
         data_.units.Grants().players.at(unit->GetOwner()).GetBuildUnit(type)));
     return true;
 }
 
 // Linux XP2 RVA 0x23af830
-std::string_view AllianceAtWarWithCombatTarget::GetTypeName() {
+const char* AllianceAtWarWithCombatTarget::GetTypeName() {
     return "REQUIREMENT_ALLIANCE_AT_WAR_WITH_COMBAT_TARGET";
 }
 
 // Linux XP2 RVA 0x23af850
-bool AllianceAtWarWithCombatTarget::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto pair = data_.alliance ? data_.alliance(p.context) : std::nullopt;
-    const auto* proposal = pair ? data_.proposal(p.subject) : nullptr;
+bool AllianceAtWarWithCombatTarget::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto pair = Simulation::Requirements::alliance(params.Context);
+    const auto* proposal = pair ? Simulation::Requirements::proposed(params.Subject) : nullptr;
     bool at_war = false;
     if (proposal) {
-        const auto& game = data_.units.Grants().game;
+        const auto& game = data->units.Grants().game;
         const auto target = [&](Simulation::Requirements::Side participant) {
             const auto owner = participant.DistrictFirst();
             return Simulation::Requirements::outside(*pair, owner) && Simulation::Requirements::valid(game, owner) ? owner : -1;
@@ -396,7 +444,7 @@ bool AllianceAtWarWithCombatTarget::OnInitialize(const Simulation::Requirements:
         // The defending-unit path also checks for an attacking unit at 0x23af985.
         if (player == -1 && (proposal->defending_district_owner || proposal->attacker))
             player = target(Simulation::Requirements::side(*proposal, false));
-        const auto* relations = data_.units.plots.relations;
+        const auto* relations = data->units.plots.relations;
         at_war = player != -1 && (game.IsMinor(player) || game.IsMajor(player)) && relations &&
                  relations->IsAtWarWith(player, pair->first) && relations->IsAtWarWith(player, pair->second);
     }
@@ -405,42 +453,44 @@ bool AllianceAtWarWithCombatTarget::OnInitialize(const Simulation::Requirements:
 }
 
 // Linux XP2 RVA 0x23b4660
-std::string_view CombatAttackerIsPlayer::GetTypeName() {
+const char* CombatAttackerIsPlayer::GetTypeName() {
     return "REQUIREMENT_COMBAT_ATTACKER_IS_PLAYER";
 }
 
 // Linux XP2 RVA 0x23b4680
-bool CombatAttackerIsPlayer::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
-    SetState(Simulation::Requirements::constant(Simulation::Requirements::valid(data_.units.Grants().game, player) && proposal &&
+bool CombatAttackerIsPlayer::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
+    SetState(Simulation::Requirements::constant(player != -1 && proposal &&
                       Simulation::Requirements::side(*proposal, true).Owner() == player));
     return true;
 }
 
 // Linux XP2 RVA 0x23b4820
-std::string_view CombatDefenderIsPlayer::GetTypeName() {
+const char* CombatDefenderIsPlayer::GetTypeName() {
     return "REQUIREMENT_COMBAT_DEFENDER_IS_PLAYER";
 }
 
 // Linux XP2 RVA 0x23b4840
-bool CombatDefenderIsPlayer::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
-    SetState(Simulation::Requirements::constant(Simulation::Requirements::valid(data_.units.Grants().game, player) && proposal &&
+bool CombatDefenderIsPlayer::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
+    SetState(Simulation::Requirements::constant(player != -1 && proposal &&
                       Simulation::Requirements::side(*proposal, false).Owner() == player));
     return true;
 }
 
 // Linux XP2 RVA 0x23b48f0
-std::string_view AllianceNotCombatTargetReligion::GetTypeName() {
+const char* AllianceNotCombatTargetReligion::GetTypeName() {
     return "REQUIREMENT_COMBAT_ENEMY_NOT_ALLIANCE_RELIGION";
 }
 
 // Linux XP2 RVA 0x23b4910
-bool AllianceNotCombatTargetReligion::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto pair = data_.alliance ? data_.alliance(p.context) : std::nullopt;
-    const auto* proposal = pair ? data_.proposal(p.subject) : nullptr;
+bool AllianceNotCombatTargetReligion::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto pair = Simulation::Requirements::alliance(params.Context);
+    const auto* proposal = pair ? Simulation::Requirements::proposed(params.Subject) : nullptr;
     const Simulation::Combat::MeleeUnit* enemy = nullptr;
     if (proposal && proposal->type == Simulation::Combat::CombatType::religious && proposal->attacker) {
         if (Simulation::Requirements::outside(*pair, proposal->attacker->owner)) enemy = proposal->attacker;
@@ -448,7 +498,7 @@ bool AllianceNotCombatTargetReligion::OnInitialize(const Simulation::Requirement
     }
     GameEffects::RequirementState result = GameEffects::RequirementState::NeverMet;
     if (enemy) {
-        const auto& world = data_.units.plots.terrain.world.build.game;
+        const auto& world = data->units.plots.terrain.world.build.game;
         const auto& grants = world.grants;
         const auto& mover = grants.players.at(enemy->owner).movement.units.at(enemy->id);
         const auto type = GameCore::Unit::Religion::GetReligionType(mover);
@@ -491,36 +541,41 @@ bool CombatResultsUnitDied::OnInitialize(const Simulation::Requirements::Paramet
 }
 
 // Linux XP2 RVA 0x23b4c70
-std::string_view CombatVersusTypeMatches::GetTypeName() {
+const char* CombatVersusTypeMatches::GetTypeName() {
     return "REQUIREMENT_COMBAT_VERSUS_TYPE_MATCHES";
 }
 
 // Linux XP2 RVA 0x23b4c90
-bool CombatVersusTypeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto type = GameCore::Utilities::MakeHash(data_.Arguments(p).versus_type.c_str());
-    const auto* proposal = data_.proposal(p.subject);
+bool CombatVersusTypeMatches::OnInitialize(const RequirementParameters& params) {
+    const auto type = GameCore::Utilities::MakeHash(ArgumentProcessor(params).GetStringValue("CombatVersusType", "").c_str());
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
     SetState(Simulation::Requirements::constant(proposal && proposal->GetVersusType() == type));
     return true;
 }
 
 // Linux XP2 RVA 0x23b6220
-std::string_view OpponentEraAgeMatches::GetTypeName() {
+const char* OpponentEraAgeMatches::GetTypeName() {
     return "REQUIREMENT_OPPONENT_ERA_AGE_MATCHES";
 }
 
 // Linux XP2 RVA 0x23b62b0
-bool OpponentEraAgeMatches::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto age = data_.Arguments(p).age;
-    if (age != "NONE" && age != "DARK" && age != "GOLDEN") return false;
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
+bool OpponentEraAgeMatches::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    const auto age = ArgumentProcessor(params).GetStringValue("Type", "NONE");
+    if (age == "NONE") m_Type = -1;
+    else if (age == "DARK") m_Type = -2;
+    else if (age == "GOLDEN") m_Type = -3;
+    else return false;
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
     bool matches = false;
     if (player != -1 && proposal) {
         const auto other = Simulation::Requirements::opponent(*proposal, player);
         const auto id = other.DistrictFirst();
-        if (const auto* eras = data_.eras ? data_.eras(p.subject) : nullptr) {
-            if (age == "DARK") matches = eras->HasDarkAge(id);
-            else if (age == "GOLDEN") matches = eras->HasGoldenAge(id);
+        if (const auto* eras = data->eras ? data->eras(params.Subject) : nullptr) {
+            if (m_Type == -2) matches = eras->HasDarkAge(id);
+            else if (m_Type == -3) matches = eras->HasGoldenAge(id);
             else matches = !eras->HasGoldenAge(id) && !eras->HasDarkAge(id);
         }
     }
@@ -529,82 +584,93 @@ bool OpponentEraAgeMatches::OnInitialize(const Simulation::Requirements::Paramet
 }
 
 // Linux XP2 RVA 0x23b65c0
-std::string_view OpponentEraAtLeast::GetTypeName() {
+const char* OpponentEraAtLeast::GetTypeName() {
     return "REQUIREMENT_OPPONENT_ERA_AT_LEAST";
 }
 
 // Linux XP2 RVA 0x23b6640
-bool OpponentEraAtLeast::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto minimum = data_.Arguments(p).minimum_era_type;
-    const auto* unit = OpponentUnit(p);
+bool OpponentEraAtLeast::OnInitialize(const RequirementParameters& params) {
+    const auto* data = params.GameEffects.GetRequirementSystem().combat;
+    if (!data) return false;
+    m_MinimumEra = GameCore::EraTypes(ArgumentProcessor(params).GetDefinitionIndex(
+        "MinimumEraType", GameCore::Definitions::GetEraDefinitions(), UINT32_MAX));
+    const auto* unit = data->OpponentUnit(params);
     const auto type = unit ? unit->GetType() : -1;
-    const auto era = type != -1 ? Simulation::RangedOperations::GetEraOfPrereqs(data_.units.Grants(), type) : -1;
-    SetState(Simulation::Requirements::constant(era != -1 && era >= minimum));
+    const auto era = type != -1 ? Simulation::RangedOperations::GetEraOfPrereqs(data->units.Grants(), type) : -1;
+    SetState(Simulation::Requirements::constant(era != -1 && era >= int(m_MinimumEra)));
     return true;
 }
 
 // Linux XP2 RVA 0x23b6790
-std::string_view OpponentIsBarbarian::GetTypeName() {
+const char* OpponentIsBarbarian::GetTypeName() {
     return "REQUIREMENT_OPPONENT_IS_BARBARIAN";
 }
 
 // Linux XP2 RVA 0x23b67b0
-bool OpponentIsBarbarian::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
+bool OpponentIsBarbarian::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
     if (player == -1) return false;
-    const auto* proposal = data_.proposal(p.subject);
-    const auto* results = data_.results ? data_.results(p.subject) : nullptr;
-    const auto& game = data_.units.Grants().game;
+    if (!params.Subject) return false;
+    const auto* combat = params.Subject->TryQueryInterface<IProposedCombatInterface>();
+    const auto* record = params.Subject->TryQueryInterface<ICombatResultsInterface>();
+    const auto* proposal = combat ? combat->GetCombat() : nullptr;
+    const auto* game = Simulation::Requirements::initializer(params.Context);
+    if (!game) return false;
     if (proposal) {
-        SetState(Simulation::Requirements::constant(Simulation::Requirements::opponent(*proposal, player).Matches([&](Int id) { return game.IsBarbarian(id); })));
-    } else if (results) {
+        SetState(Simulation::Requirements::constant(Simulation::Requirements::opponent(*proposal, player).Matches([&](int id) { return game->IsBarbarian(id); })));
+    } else if (record && record->GetCombatResults()) {
+        const auto* results = record->GetCombatResults();
         const auto attacker = results->GetCombatMember(Simulation::RangedOperations::Slot::attacker)->GetPlayer();
         const auto defender = results->GetCombatMember(Simulation::RangedOperations::Slot::defender)->GetPlayer();
-        SetState(Simulation::Requirements::constant((player == attacker && game.IsBarbarian(defender)) ||
-                          (player == defender && game.IsBarbarian(attacker))));
+        SetState(Simulation::Requirements::constant((player == attacker && game->IsBarbarian(defender)) ||
+                          (player == defender && game->IsBarbarian(attacker))));
     } else return false;
     return true;
 }
 
 // Linux XP2 RVA 0x23b6a10
-std::string_view OpponentIsFreeCity::GetTypeName() {
+const char* OpponentIsFreeCity::GetTypeName() {
     return "REQUIREMENT_OPPONENT_IS_FREE_CITY";
 }
 
 // Linux XP2 RVA 0x23b6a30
-bool OpponentIsFreeCity::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
+bool OpponentIsFreeCity::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
     if (player == -1) return false;
-    const auto* proposal = data_.proposal(p.subject);
+    const auto* combat = params.Subject ? params.Subject->TryQueryInterface<IProposedCombatInterface>() : nullptr;
+    const auto* proposal = combat ? combat->GetCombat() : nullptr;
     if (!proposal) return false;
-    const auto& game = data_.units.Grants().game;
-    SetState(Simulation::Requirements::constant(Simulation::Requirements::opponent(*proposal, player).Matches([&](Int id) { return game.IsFreeCities(id); })));
+    const auto* game = Simulation::Requirements::initializer(params.Context);
+    if (!game) return false;
+    SetState(Simulation::Requirements::constant(Simulation::Requirements::opponent(*proposal, player).Matches([&](int id) { return game->IsFreeCities(id); })));
     return true;
 }
 
 // Linux XP2 RVA 0x23b6ba0
-std::string_view OpponentIsMinorCiv::GetTypeName() {
+const char* OpponentIsMinorCiv::GetTypeName() {
     return "REQUIREMENT_OPPONENT_IS_MINOR_CIV";
 }
 
 // Linux XP2 RVA 0x23b6bc0
-bool OpponentIsMinorCiv::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* proposal = data_.proposal(p.subject);
-    SetState(Simulation::Requirements::constant(player != -1 && proposal && Simulation::Requirements::opponent(*proposal, player).Matches(
-        [&](Int id) { return data_.units.Grants().game.IsMinor(id); })));
+bool OpponentIsMinorCiv::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* proposal = Simulation::Requirements::proposed(params.Subject);
+    const auto* game = Simulation::Requirements::initializer(params.Context);
+    SetState(Simulation::Requirements::constant(game && player != -1 && proposal && Simulation::Requirements::opponent(*proposal, player).Matches(
+        [&](int id) { return game->IsMinor(id); })));
     return true;
 }
 
 // Linux XP2 RVA 0x23b6ce0
-std::string_view OpponentWasKilled::GetTypeName() {
+const char* OpponentWasKilled::GetTypeName() {
     return "REQUIREMENT_OPPONENT_WAS_KILLED";
 }
 
 // Linux XP2 RVA 0x23b6d20
-bool OpponentWasKilled::OnInitialize(const Simulation::Requirements::Parameters& p) {
-    const auto player = data_.Player(p.context);
-    const auto* results = data_.results ? data_.results(p.subject) : nullptr;
+bool OpponentWasKilled::OnInitialize(const RequirementParameters& params) {
+    const auto player = Simulation::Requirements::player_id(params.Context);
+    const auto* record = params.Subject ? params.Subject->QueryInterface<ICombatResultsInterface>() : nullptr;
+    const auto* results = record ? record->GetCombatResults() : nullptr;
     const auto* a = results ? Simulation::Requirements::result_unit(results->GetUnit(Simulation::RangedOperations::Slot::attacker)) : nullptr;
     const auto* d = results ? Simulation::Requirements::result_unit(results->GetUnit(Simulation::RangedOperations::Slot::defender)) : nullptr;
     SetState(Simulation::Requirements::constant(player != -1 && a && d &&
@@ -617,32 +683,31 @@ bool OpponentWasKilled::OnInitialize(const Simulation::Requirements::Parameters&
 namespace Simulation::Requirements {
 
 namespace {
-template<class... Leaves, class Data>
-bool register_leaf(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name, Data& data) {
-    const auto bind = [&]<class T>() {
-        if (name != T::GetTypeName()) return false;
-        if constexpr (std::is_constructible_v<T, Data&>)
-            system.leaf_types[type].create = [&data] { return std::make_shared<T>(data); };
-        else
-            system.leaf_types[type].create = [] { return std::make_shared<T>(); };
-        return true;
-    };
-    return (bind.template operator()<Leaves>() || ...);
-}
+using namespace GameEffects::Requirements;
+using CombatRequirements = NativeRequirements<
+        CombatTypeMatches, DistrictTypeMatches, OpponentIsDistrict, OpponentIsFortified,
+        OpponentIsOtherReligion, OpponentUnitDomainMatches, OpponentUnitPromotionClassMatches,
+        OpponentUnitTagMatches, AllianceAtWarWithCombatTarget, CombatAttackerIsPlayer,
+        CombatDefenderIsPlayer, AllianceNotCombatTargetReligion, CombatVersusTypeMatches,
+        OpponentEraAgeMatches, OpponentEraAtLeast, OpponentIsBarbarian, OpponentIsFreeCity,
+        OpponentIsMinorCiv, OpponentWasKilled>;
 } // namespace
 
+void RegisterCombatRequirements(GameEffects::RequirementLibrary& library) {
+    CombatRequirements::Register(library);
+}
+
 bool CombatConditions::Register(GameEffects::RequirementSystem& system, std::uint32_t type, std::string_view name) {
-    if (register_leaf<GameEffects::Requirements::AttackerPlotImprovementDefenseStrength, GameEffects::Requirements::AttackerPlotImprovementTypeMatches,
-        GameEffects::Requirements::CombatTypeMatches, GameEffects::Requirements::DistrictTypeMatches, GameEffects::Requirements::OpponentIsDistrict, GameEffects::Requirements::OpponentIsFortified,
-        GameEffects::Requirements::OpponentIsOtherReligion, GameEffects::Requirements::OpponentIsStronger, GameEffects::Requirements::OpponentUnitDomainMatches,
-        GameEffects::Requirements::OpponentUnitPromotionClassMatches, GameEffects::Requirements::OpponentUnitTagMatches, GameEffects::Requirements::OpponentUnitTypeMatches,
-        GameEffects::Requirements::AllianceAtWarWithCombatTarget, GameEffects::Requirements::CombatAttackerIsPlayer, GameEffects::Requirements::CombatDefenderIsPlayer,
-        GameEffects::Requirements::AllianceNotCombatTargetReligion, GameEffects::Requirements::CombatResultsUnitDied, GameEffects::Requirements::CombatVersusTypeMatches,
-        GameEffects::Requirements::OpponentEraAgeMatches, GameEffects::Requirements::OpponentEraAtLeast, GameEffects::Requirements::OpponentIsBarbarian, GameEffects::Requirements::OpponentIsFreeCity,
-        GameEffects::Requirements::OpponentIsMinorCiv, GameEffects::Requirements::OpponentWasKilled>(system, type, name, *this)) return true;
-    return emergencies && register_leaf<GameEffects::Requirements::CombatAttackerIsEmergencyMember, GameEffects::Requirements::CombatDefenderIsEmergencyMember,
-        GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore, GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore>(
-            system, type, name, *emergencies);
+    using namespace GameEffects::Requirements;
+    if (CombatRequirements::Contains(type, name) || RegisterLeaf<
+        AttackerPlotImprovementDefenseStrength, AttackerPlotImprovementTypeMatches, OpponentIsStronger,
+        OpponentUnitTypeMatches, CombatResultsUnitDied>(system, type, name, *this)) {
+        system.combat = this;
+        return true;
+    }
+    return emergencies && RegisterLeaf<
+        CombatAttackerIsEmergencyMember, CombatDefenderIsEmergencyMember, CombatAttackerIsEmergencyMemberWithScore,
+        CombatDefenderIsEmergencyMemberWithScore>(system, type, name, *emergencies);
 }
 
 } // namespace Simulation::Requirements
@@ -652,38 +717,14 @@ namespace GameEffects::Requirements {
 // Linux XP2 RVA 0x23af840
 void AllianceAtWarWithCombatTarget::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25a47f0
-void AllianceAtWarWithCombatTarget::Construct() {
-    /* XP2 assembly
-    0x25a47f0: push   rbx
-    0x25a47f1: mov    rbx,rdi
-    0x25a47f4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25a47f9: mov    rax,QWORD PTR [rip+0x1566ab0]        # 3b0b2b0 <vtable for GameEffects::Requirements::AllianceAtWarWithCombatTarget+0xb5888>
-    0x25a4800: add    rax,0x10
-    0x25a4804: mov    QWORD PTR [rbx],rax
-    0x25a4807: pop    rbx
-    0x25a4808: ret
-    */
-    ::xp2::unimplemented(0x25a47f0);
-}
+// Linux XP2 RVA 0x25a47f0
+AllianceAtWarWithCombatTarget::AllianceAtWarWithCombatTarget() = default;
 
 // Linux XP2 RVA 0x23b4900
 void AllianceNotCombatTargetReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25b0d90
-void AllianceNotCombatTargetReligion::Construct() {
-    /* XP2 assembly
-    0x25b0d90: push   rbx
-    0x25b0d91: mov    rbx,rdi
-    0x25b0d94: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b0d99: mov    rax,QWORD PTR [rip+0x1562d10]        # 3b13ab0 <vtable for GameEffects::Requirements::AllianceNotCombatTargetReligion+0xbd9e8>
-    0x25b0da0: add    rax,0x10
-    0x25b0da4: mov    QWORD PTR [rbx],rax
-    0x25b0da7: pop    rbx
-    0x25b0da8: ret
-    */
-    ::xp2::unimplemented(0x25b0d90);
-}
+// Linux XP2 RVA 0x25b0d90
+AllianceNotCombatTargetReligion::AllianceNotCombatTargetReligion() = default;
 
 // Linux XP2 RVA 0x2374150
 void AttackerPlotImprovementDefenseStrength::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -694,38 +735,14 @@ void AttackerPlotImprovementTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 // Linux XP2 RVA 0x23b4670
 void CombatAttackerIsPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25af5f0
-void CombatAttackerIsPlayer::Construct() {
-    /* XP2 assembly
-    0x25af5f0: push   rbx
-    0x25af5f1: mov    rbx,rdi
-    0x25af5f4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25af5f9: mov    rax,QWORD PTR [rip+0x1564978]        # 3b13f78 <vtable for GameEffects::Requirements::CombatAttackerIsPlayer+0xbe150>
-    0x25af600: add    rax,0x10
-    0x25af604: mov    QWORD PTR [rbx],rax
-    0x25af607: pop    rbx
-    0x25af608: ret
-    */
-    ::xp2::unimplemented(0x25af5f0);
-}
+// Linux XP2 RVA 0x25af5f0
+CombatAttackerIsPlayer::CombatAttackerIsPlayer() = default;
 
 // Linux XP2 RVA 0x23b4830
 void CombatDefenderIsPlayer::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25b05b0
-void CombatDefenderIsPlayer::Construct() {
-    /* XP2 assembly
-    0x25b05b0: push   rbx
-    0x25b05b1: mov    rbx,rdi
-    0x25b05b4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b05b9: mov    rax,QWORD PTR [rip+0x1559710]        # 3b09cd0 <vtable for GameEffects::Requirements::CombatDefenderIsPlayer+0xb3ce8>
-    0x25b05c0: add    rax,0x10
-    0x25b05c4: mov    QWORD PTR [rbx],rax
-    0x25b05c7: pop    rbx
-    0x25b05c8: ret
-    */
-    ::xp2::unimplemented(0x25b05b0);
-}
+// Linux XP2 RVA 0x25b05b0
+CombatDefenderIsPlayer::CombatDefenderIsPlayer() = default;
 
 // Linux XP2 RVA 0x23b4a80
 void CombatResultsUnitDied::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -754,38 +771,14 @@ CombatTypeMatches::CombatTypeMatches() = default;
 // Linux XP2 RVA 0x23b4c80
 void CombatVersusTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25b1d50
-void CombatVersusTypeMatches::Construct() {
-    /* XP2 assembly
-    0x25b1d50: push   rbx
-    0x25b1d51: mov    rbx,rdi
-    0x25b1d54: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b1d59: mov    rax,QWORD PTR [rip+0x1567a10]        # 3b19770 <vtable for GameEffects::Requirements::CombatVersusTypeMatches+0xc34e8>
-    0x25b1d60: add    rax,0x10
-    0x25b1d64: mov    QWORD PTR [rbx],rax
-    0x25b1d67: pop    rbx
-    0x25b1d68: ret
-    */
-    ::xp2::unimplemented(0x25b1d50);
-}
+// Linux XP2 RVA 0x25b1d50
+CombatVersusTypeMatches::CombatVersusTypeMatches() = default;
 
 // Linux XP2 RVA 0x2379600
 void DistrictTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x250c3a0
-void DistrictTypeMatches::Construct() {
-    /* XP2 assembly
-    0x250c3a0: push   rbx
-    0x250c3a1: mov    rbx,rdi
-    0x250c3a4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x250c3a9: mov    rax,QWORD PTR [rip+0x1607da0]        # 3b14150 <vtable for GameEffects::Requirements::DistrictTypeMatches+0xc8898>
-    0x250c3b0: add    rax,0x10
-    0x250c3b4: mov    QWORD PTR [rbx],rax
-    0x250c3b7: pop    rbx
-    0x250c3b8: ret
-    */
-    ::xp2::unimplemented(0x250c3a0);
-}
+// Linux XP2 RVA 0x250c3a0
+DistrictTypeMatches::DistrictTypeMatches() = default;
 
 // Linux XP2 RVA 0x23b6230
 void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -801,20 +794,8 @@ void OpponentEraAgeMatches::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IGameInterface>();
 }
 
-// XP2 pending 0x25b5760
-void OpponentEraAgeMatches::Construct() {
-    /* XP2 assembly
-    0x25b5760: push   rbx
-    0x25b5761: mov    rbx,rdi
-    0x25b5764: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b5769: mov    rax,QWORD PTR [rip+0x1558318]        # 3b0da88 <vtable for GameEffects::Requirements::OpponentEraAgeMatches+0xb7590>
-    0x25b5770: add    rax,0x10
-    0x25b5774: mov    QWORD PTR [rbx],rax
-    0x25b5777: pop    rbx
-    0x25b5778: ret
-    */
-    ::xp2::unimplemented(0x25b5760);
-}
+// Linux XP2 RVA 0x25b5760
+OpponentEraAgeMatches::OpponentEraAgeMatches() = default;
 
 // Linux XP2 RVA 0x23b65d0
 void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo& info) {
@@ -829,128 +810,44 @@ void OpponentEraAtLeast::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::IGameInterface>();
 }
 
-// XP2 pending 0x25b5f40
-void OpponentEraAtLeast::Construct() {
-    /* XP2 assembly
-    0x25b5f40: push   rbx
-    0x25b5f41: mov    rbx,rdi
-    0x25b5f44: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b5f49: mov    rax,QWORD PTR [rip+0x1550050]        # 3b05fa0 <vtable for GameEffects::Requirements::OpponentEraAtLeast+0xaf9c8>
-    0x25b5f50: add    rax,0x10
-    0x25b5f54: mov    QWORD PTR [rbx],rax
-    0x25b5f57: pop    rbx
-    0x25b5f58: ret
-    */
-    ::xp2::unimplemented(0x25b5f40);
-}
+// Linux XP2 RVA 0x25b5f40
+OpponentEraAtLeast::OpponentEraAtLeast() = default;
 
 // Linux XP2 RVA 0x23b67a0
 void OpponentIsBarbarian::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25b6720
-void OpponentIsBarbarian::Construct() {
-    /* XP2 assembly
-    0x25b6720: push   rbx
-    0x25b6721: mov    rbx,rdi
-    0x25b6724: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b6729: mov    rax,QWORD PTR [rip+0x156a810]        # 3b20f40 <vtable for GameEffects::Requirements::OpponentIsBarbarian+0xca888>
-    0x25b6730: add    rax,0x10
-    0x25b6734: mov    QWORD PTR [rbx],rax
-    0x25b6737: pop    rbx
-    0x25b6738: ret
-    */
-    ::xp2::unimplemented(0x25b6720);
-}
+// Linux XP2 RVA 0x25b6720
+OpponentIsBarbarian::OpponentIsBarbarian() = default;
 
 // Linux XP2 RVA 0x237b380
 void OpponentIsDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2512e20
-void OpponentIsDistrict::Construct() {
-    /* XP2 assembly
-    0x2512e20: push   rbx
-    0x2512e21: mov    rbx,rdi
-    0x2512e24: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2512e29: mov    rax,QWORD PTR [rip+0x15f9d10]        # 3b0cb40 <vtable for GameEffects::Requirements::OpponentIsDistrict+0xc0dd8>
-    0x2512e30: add    rax,0x10
-    0x2512e34: mov    QWORD PTR [rbx],rax
-    0x2512e37: pop    rbx
-    0x2512e38: ret
-    */
-    ::xp2::unimplemented(0x2512e20);
-}
+// Linux XP2 RVA 0x2512e20
+OpponentIsDistrict::OpponentIsDistrict() = default;
 
 // Linux XP2 RVA 0x237b430
 void OpponentIsFortified::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2513600
-void OpponentIsFortified::Construct() {
-    /* XP2 assembly
-    0x2513600: push   rbx
-    0x2513601: mov    rbx,rdi
-    0x2513604: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2513609: mov    rax,QWORD PTR [rip+0x16057a0]        # 3b18db0 <vtable for GameEffects::Requirements::OpponentIsFortified+0xccf68>
-    0x2513610: add    rax,0x10
-    0x2513614: mov    QWORD PTR [rbx],rax
-    0x2513617: pop    rbx
-    0x2513618: ret
-    */
-    ::xp2::unimplemented(0x2513600);
-}
+// Linux XP2 RVA 0x2513600
+OpponentIsFortified::OpponentIsFortified() = default;
 
 // Linux XP2 RVA 0x23b6a20
 void OpponentIsFreeCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25b6f00
-void OpponentIsFreeCity::Construct() {
-    /* XP2 assembly
-    0x25b6f00: push   rbx
-    0x25b6f01: mov    rbx,rdi
-    0x25b6f04: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b6f09: mov    rax,QWORD PTR [rip+0x155adb8]        # 3b11cc8 <vtable for GameEffects::Requirements::OpponentIsFreeCity+0xbb530>
-    0x25b6f10: add    rax,0x10
-    0x25b6f14: mov    QWORD PTR [rbx],rax
-    0x25b6f17: pop    rbx
-    0x25b6f18: ret
-    */
-    ::xp2::unimplemented(0x25b6f00);
-}
+// Linux XP2 RVA 0x25b6f00
+OpponentIsFreeCity::OpponentIsFreeCity() = default;
 
 // Linux XP2 RVA 0x23b6bb0
 void OpponentIsMinorCiv::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25b76e0
-void OpponentIsMinorCiv::Construct() {
-    /* XP2 assembly
-    0x25b76e0: push   rbx
-    0x25b76e1: mov    rbx,rdi
-    0x25b76e4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b76e9: mov    rax,QWORD PTR [rip+0x1553a70]        # 3b0b160 <vtable for GameEffects::Requirements::OpponentIsMinorCiv+0xb48e8>
-    0x25b76f0: add    rax,0x10
-    0x25b76f4: mov    QWORD PTR [rbx],rax
-    0x25b76f7: pop    rbx
-    0x25b76f8: ret
-    */
-    ::xp2::unimplemented(0x25b76e0);
-}
+// Linux XP2 RVA 0x25b76e0
+OpponentIsMinorCiv::OpponentIsMinorCiv() = default;
 
 // Linux XP2 RVA 0x237b530
 void OpponentIsOtherReligion::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2513de0
-void OpponentIsOtherReligion::Construct() {
-    /* XP2 assembly
-    0x2513de0: push   rbx
-    0x2513de1: mov    rbx,rdi
-    0x2513de4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2513de9: mov    rax,QWORD PTR [rip+0x15fa748]        # 3b0e538 <vtable for GameEffects::Requirements::OpponentIsOtherReligion+0xc2610>
-    0x2513df0: add    rax,0x10
-    0x2513df4: mov    QWORD PTR [rbx],rax
-    0x2513df7: pop    rbx
-    0x2513df8: ret
-    */
-    ::xp2::unimplemented(0x2513de0);
-}
+// Linux XP2 RVA 0x2513de0
+OpponentIsOtherReligion::OpponentIsOtherReligion() = default;
 
 // Linux XP2 RVA 0x237b740
 void OpponentIsStronger::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -973,56 +870,20 @@ void OpponentIsStronger::Construct() {
 // Linux XP2 RVA 0x237b9c0
 void OpponentUnitDomainMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2515580
-void OpponentUnitDomainMatches::Construct() {
-    /* XP2 assembly
-    0x2515580: push   rbx
-    0x2515581: mov    rbx,rdi
-    0x2515584: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2515589: mov    rax,QWORD PTR [rip+0x15fac90]        # 3b10220 <vtable for GameEffects::Requirements::OpponentUnitDomainMatches+0xc4058>
-    0x2515590: add    rax,0x10
-    0x2515594: mov    QWORD PTR [rbx],rax
-    0x2515597: pop    rbx
-    0x2515598: ret
-    */
-    ::xp2::unimplemented(0x2515580);
-}
+// Linux XP2 RVA 0x2515580
+OpponentUnitDomainMatches::OpponentUnitDomainMatches() = default;
 
 // Linux XP2 RVA 0x237bb90
 void OpponentUnitPromotionClassMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2515d60
-void OpponentUnitPromotionClassMatches::Construct() {
-    /* XP2 assembly
-    0x2515d60: push   rbx
-    0x2515d61: mov    rbx,rdi
-    0x2515d64: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2515d69: mov    rax,QWORD PTR [rip+0x15f3478]        # 3b091e8 <vtable for GameEffects::Requirements::OpponentUnitPromotionClassMatches+0xbcf40>
-    0x2515d70: add    rax,0x10
-    0x2515d74: mov    QWORD PTR [rbx],rax
-    0x2515d77: pop    rbx
-    0x2515d78: ret
-    */
-    ::xp2::unimplemented(0x2515d60);
-}
+// Linux XP2 RVA 0x2515d60
+OpponentUnitPromotionClassMatches::OpponentUnitPromotionClassMatches() = default;
 
 // Linux XP2 RVA 0x237bd60
 void OpponentUnitTagMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2516540
-void OpponentUnitTagMatches::Construct() {
-    /* XP2 assembly
-    0x2516540: push   rbx
-    0x2516541: mov    rbx,rdi
-    0x2516544: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x2516549: mov    rax,QWORD PTR [rip+0x1606850]        # 3b1cda0 <vtable for GameEffects::Requirements::OpponentUnitTagMatches+0xd0a18>
-    0x2516550: add    rax,0x10
-    0x2516554: mov    QWORD PTR [rbx],rax
-    0x2516557: pop    rbx
-    0x2516558: ret
-    */
-    ::xp2::unimplemented(0x2516540);
-}
+// Linux XP2 RVA 0x2516540
+OpponentUnitTagMatches::OpponentUnitTagMatches() = default;
 
 // Linux XP2 RVA 0x237bef0
 void OpponentUnitTypeMatches::GetTypeInfo(GameEffects::TypeInfo&) {}
@@ -1050,19 +911,7 @@ void OpponentWasKilled::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.SubjectInterface<GameEffects::ICombatResultsInterface>();
 }
 
-// XP2 pending 0x25b7ed0
-void OpponentWasKilled::Construct() {
-    /* XP2 assembly
-    0x25b7ed0: push   rbx
-    0x25b7ed1: mov    rbx,rdi
-    0x25b7ed4: call   1e49240 <GameEffects::Requirements::ConstRequirement::ConstRequirement()@plt>
-    0x25b7ed9: mov    rax,QWORD PTR [rip+0x1553340]        # 3b0b220 <vtable for GameEffects::Requirements::OpponentWasKilled+0xb48c8>
-    0x25b7ee0: add    rax,0x10
-    0x25b7ee4: mov    QWORD PTR [rbx],rax
-    0x25b7ee7: pop    rbx
-    0x25b7ee8: ret
-    */
-    ::xp2::unimplemented(0x25b7ed0);
-}
+// Linux XP2 RVA 0x25b7ed0
+OpponentWasKilled::OpponentWasKilled() = default;
 
 } // namespace GameEffects::Requirements

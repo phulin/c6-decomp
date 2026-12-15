@@ -1,4 +1,16 @@
-#include "RequirementFixture.hpp"
+#include "GameEffects/Collections/Combat.hpp"
+#include "GameEffects/Effects/Combat.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
+#include "GameEffects/Objects/Alliance.hpp"
+#include "GameEffects/Objects/CombatResults.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/Era.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/District/Instance.hpp"
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "RegisteredRequirement.hpp"
 #include "GameEffects/Requirements/Combat.hpp"
 
 #include "GameEffects/ProposedCombat.hpp"
@@ -7,7 +19,9 @@
 #include "GameCore/Combat/Ranged.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
-#include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/RequirementParameters.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "ConstructionFixture.hpp"
 
@@ -26,17 +40,18 @@ void check(bool ok, const char* reason) {
 }
 
 struct Fixture : Test::ConstructionFixture {
+    Modifiers::Events::Objects objects{cities, yields, {}};
     GameCore::Map::Player::Visibility::Manager sight{game};
     Harvest::World harvest{builder, sight};
     GameCore::Map::Terrain::Builder terrain{harvest, world};
     PlotUnit& a = grants.State(0).units.try_emplace(4, PlotUnit{0, 0, 4}).first->second;
     PlotUnit& d = grants.State(1).units.try_emplace(5, PlotUnit{1, 1, 5}).first->second;
     std::shared_ptr<GameEffects::Objects::ProposedCombat> subject = std::make_shared<GameEffects::Objects::ProposedCombat>(
-        GameEffects::ProposedCombat{a.health, d.health, p, Type::melee});
+        GameEffects::ProposedCombat{a.health, d.health, p, Type::melee}, &objects);
     GameEffects::ProposedCombat& proposal = *subject->EditCombat();
     std::shared_ptr<GameEffects::SimpleRequirementDefinition> definition =
         std::make_shared<GameEffects::SimpleRequirementDefinition>();
-    Parameters params{definition, std::make_shared<ModifierObject>(0), subject};
+    Parameters params{definition, std::make_shared<GameEffects::Objects::ModifierObject>(0), subject};
     PlotConditions plots{terrain, {[this](const Object& obj) {
         return obj == subject ? subject->GeometryPlot() : nullptr;
     }}};
@@ -46,9 +61,9 @@ struct Fixture : Test::ConstructionFixture {
         return obj == subject ? subject->GetCombat() : nullptr;
     }};
     GameCore::Tag::Repository tags{{"UNIT"}, {"SPECIAL"}, {{101, 0}}, {{0, 0}}};
-    UnitArguments unit_args{0, -1, "SPECIAL", "LAND", "CLASS"};
+    UnitArguments unit_args{0};
     PlotArguments plot_args;
-    CombatArguments args{"COMBAT_MELEE", "COMBAT_UNIT_VS_UNIT"};
+    CombatArguments args;
     PlotYield::DistrictState state{2};
     DistrictWork district{state, neighbor(0)->index};
     GameCore::Game::GreatPeople people;
@@ -59,27 +74,51 @@ struct Fixture : Test::ConstructionFixture {
     int turn = 3;
     RelationQueries relations{diplomacy, turn, {}, [](int) { return true; }};
 
+    Test::DefinitionContext catalog{game};
+    GameEffects::Instance effects{objects.pool};
+    GameEffects::RequirementParameters native() {
+        return {effects, definition, std::const_pointer_cast<GameEffects::IModifierObject>(params.context),
+                std::const_pointer_cast<GameEffects::IModifierObject>(params.subject)};
+    }
+
     Fixture() {
-        definition->arguments.emplace_back("CombatType", "COMBAT_MELEE");
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+        auto& eras = const_cast<GameCore::Definition::EraCollection&>(GameCore::Definitions::GetEraDefinitions());
+        for (auto index : {1, 2}) {
+            auto row = std::make_unique<GameCore::Definition::Era>();
+            row->SetEraType(index == 1 ? "EARLY" : "LATE");
+            row->SetCollectionIndex(index);
+            eras.push_back(std::move(row));
+        }
+        effects.GetRequirementSystem().combat = &data;
+        auto district_row = std::make_unique<GameCore::Definition::District>();
+        district_row->SetDistrictType("DISTRICT_TEST");
+        district_row->SetCollectionIndex(1);
+        const_cast<GameCore::Definition::DistrictCollection&>(
+            GameCore::Definitions::GetDistrictDefinitions()).push_back(std::move(district_row));
+        definition->arguments = {{"CombatType", "COMBAT_MELEE"}, {"CombatVersusType", "COMBAT_UNIT_VS_UNIT"},
+                                 {"DistrictType", "DISTRICT_TEST"}, {"UnitDomain", "LAND"},
+                                 {"UnitPromotionClass", "CLASS"}, {"Tag", "SPECIAL"}};
         plots.tags = &tags;
-        plots.player = [](const Object& o) { return o ? o->GetInstanceId() : -1; };
+        plots.player = [](const Object& o) {
+            const auto* view = dynamic_cast<const GameEffects::IPlayerInterface*>(o.get());
+            return view ? int(view->GetPlayerId()) : -1;
+        };
         plots.relations = &relations;
         plots.arguments = [&](const Parameters&) { return plot_args; };
         units.arguments = [&](const Parameters&) { return unit_args; };
         data.arguments = [&](const Parameters&) { return args; };
         data.eras = [&](const Object& obj) { return obj == subject ? &ages : nullptr; };
         data.attacking_district = [&](const Object&) { return &district; };
-        data.alliance = [](const Object& obj) -> std::optional<CombatConditions::Alliance> {
-            if (!obj) return {};
-            return CombatConditions::Alliance{0, 2};
-        };
         for (int id = 0; id < 3; ++id) {
             game.players[id].id = players[id].player = id;
             diplomacy.players[id] = &players[id];
+            game.player_to_index[id] = id;
             processor.players[id].valid = true;
             config.slots[id].level = Initialization::major;
             grants.State(id).build_units = {id, 1};
         }
+        context(0);
         grants.types.resize(2);
         grants.types[0].domain = 0;
         grants.types[0].combat = 10;
@@ -97,16 +136,9 @@ struct Fixture : Test::ConstructionFixture {
         builder.definitions[1].defense_modifier = 4;
     }
 
-    void context(int id) { params.context = std::make_shared<ModifierObject>(id); }
+    void context(int id) { params.context = objects.MakeObject(&game.players[id]); }
 
-    template<class T> void registration(std::string_view name) {
-        GameEffects::RequirementSystem system;
-        check(name == T::GetTypeName() && data.Register(system, 6, name), "factory registration");
-        auto leaf = system.leaf_types.at(6).create();
-        check(std::dynamic_pointer_cast<T>(leaf) && leaf->Initialize(params), "factory result");
-        if constexpr (std::is_same_v<T, GameEffects::Requirements::CombatTypeMatches>)
-            check(leaf->GetState() == GameEffects::RequirementState::AlwaysMet, "factory native-path state");
-    }
+
 
     template<class T> GameEffects::RequirementState state_of() {
         if constexpr (std::is_constructible_v<T, CombatConditions&>) {
@@ -115,11 +147,66 @@ struct Fixture : Test::ConstructionFixture {
             return leaf.GetState();
         } else {
             T leaf;
-            check(leaf.Initialize(params), "expected successful initialization");
+            check(leaf.Initialize(native()), "expected successful initialization");
             return leaf.GetState();
         }
     }
 };
+
+void barbarian_bonus() {
+    Fixture f;
+    using GameCore::Utilities::MakeHash;
+    using Leaf = GameEffects::Requirements::OpponentIsBarbarian;
+    using Set = GameEffects::RequirementSets::TestAll;
+    namespace col = Modifiers::Collections;
+    auto& requirements = f.effects.GetRequirementSystem();
+    requirements.combat = nullptr;
+    auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    leaf->id = "REQUIRES_OPPONENT_IS_BARBARIAN";
+    leaf->type = MakeHash(Leaf::GetTypeName());
+    requirements.AddRequirementDefinition(leaf);
+    auto condition = std::make_shared<GameEffects::SimpleRequirementSetDefinition>();
+    condition->id = "REQUIREMENTS_OPPONENT_IS_BARBARIAN";
+    condition->type = MakeHash(Set::GetTypeName());
+    condition->members = {leaf->id};
+    requirements.set_types[condition->type] = [] { return std::make_shared<Set>(); };
+    requirements.AddRequirementSetDefinition(condition);
+
+    auto& system = f.effects.GetModifierSystem();
+    auto& proposals = f.effects.GetCombatProposals();
+    col::Roster players;
+    Congress::EmergencyStore store;
+    col::DiplomaticRoster groups{players, store, f.diplomacy};
+    col::CombatRoster roster{groups, proposals};
+    auto owner = f.objects.MakeObject(&f.a);
+    roster.unit = [&](const auto& obj) { return obj == owner ? &f.a.health : nullptr; };
+    const auto type = MakeHash("COLLECTION_UNIT_COMBAT");
+    auto collection = roster.Factory(type, "COLLECTION_UNIT_COMBAT");
+    auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    def->id = "TRAIT_BONUS_AGAINST_BARBS";
+    def->type = MakeHash("MODIFIER_UNIT_ADJUST_COMBAT_STRENGTH");
+    def->subject_set = condition->id;
+    def->arguments = {{"Amount", "10", "ARGTYPE_IDENTITY", "", ""}};
+    Modifiers::ModifierRegistry registry;
+    registry.resolve = requirements.Resolver();
+    registry.rows.push_back({type, MakeHash("EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER"), def->type});
+    registry.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(collection.value()));
+    Modifiers::RegisterEffects(registry, f.effects);
+    system.Initialize(registry);
+    auto result = system.AttachModifier(owner, def, true);
+    check(result.modifier && !result.code, "stock barbarian trait attaches");
+
+    Combat::MeleeContext ctx{};
+    ctx.proposals = &proposals;
+    for (bool barbarian : {false, true}) {
+        f.config.slots[1].level = barbarian ? Initialization::barbarian : Initialization::major;
+        ctx.proposal_id = proposals.ProposeCombat(f.proposal);
+        check(Combat::GetAttackStrengthModifier(f.a.health, f.d.health, ctx) == (barbarian ? 10 * 256 : 0) &&
+              !Combat::GetDefenseStrengthModifier(f.d.health, f.a.health, ctx), "stock barbarian bonus");
+        proposals.ForgetCombat(ctx.proposal_id);
+    }
+    system.ClearAllModifiers();
+}
 
 void registration() {
     Fixture f;
@@ -131,34 +218,34 @@ void registration() {
         [](const Object&) -> std::optional<Congress::EmergencyStore::Key> { return {}; },
         f.plots.player, f.data.proposal};
     f.data.emergencies = &queries;
-    f.registration<GameEffects::Requirements::AttackerPlotImprovementDefenseStrength>("REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_DEFENSE_STRENGTH");
-    f.registration<GameEffects::Requirements::AttackerPlotImprovementTypeMatches>("REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::CombatTypeMatches>("REQUIREMENT_COMBAT_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::DistrictTypeMatches>("REQUIREMENT_DISTRICT_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::OpponentIsDistrict>("REQUIREMENT_OPPONENT_IS_DISTRICT");
-    f.registration<GameEffects::Requirements::OpponentIsFortified>("REQUIREMENT_OPPONENT_IS_FORTIFIED");
-    f.registration<GameEffects::Requirements::OpponentIsOtherReligion>("REQUIREMENT_OPPONENT_IS_OTHER_RELIGION");
-    f.registration<GameEffects::Requirements::OpponentIsStronger>("REQUIREMENT_OPPONENT_IS_STRONGER");
-    f.registration<GameEffects::Requirements::OpponentUnitDomainMatches>("REQUIREMENT_OPPONENT_UNIT_DOMAIN_MATCHES");
-    f.registration<GameEffects::Requirements::OpponentUnitPromotionClassMatches>("REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES");
-    f.registration<GameEffects::Requirements::OpponentUnitTagMatches>("REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES");
-    f.registration<GameEffects::Requirements::OpponentUnitTypeMatches>("REQUIREMENT_OPPONENT_UNIT_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::AllianceAtWarWithCombatTarget>("REQUIREMENT_ALLIANCE_AT_WAR_WITH_COMBAT_TARGET");
-    f.registration<GameEffects::Requirements::CombatAttackerIsEmergencyMember>("REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER");
-    f.registration<GameEffects::Requirements::CombatAttackerIsPlayer>("REQUIREMENT_COMBAT_ATTACKER_IS_PLAYER");
-    f.registration<GameEffects::Requirements::CombatDefenderIsEmergencyMember>("REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER");
-    f.registration<GameEffects::Requirements::CombatDefenderIsPlayer>("REQUIREMENT_COMBAT_DEFENDER_IS_PLAYER");
-    f.registration<GameEffects::Requirements::AllianceNotCombatTargetReligion>("REQUIREMENT_COMBAT_ENEMY_NOT_ALLIANCE_RELIGION");
-    f.registration<GameEffects::Requirements::CombatResultsUnitDied>("REQUIREMENT_COMBAT_RESULTS_UNIT_DIED");
-    f.registration<GameEffects::Requirements::CombatVersusTypeMatches>("REQUIREMENT_COMBAT_VERSUS_TYPE_MATCHES");
-    f.registration<GameEffects::Requirements::OpponentEraAgeMatches>("REQUIREMENT_OPPONENT_ERA_AGE_MATCHES");
-    f.registration<GameEffects::Requirements::OpponentEraAtLeast>("REQUIREMENT_OPPONENT_ERA_AT_LEAST");
-    f.registration<GameEffects::Requirements::OpponentIsBarbarian>("REQUIREMENT_OPPONENT_IS_BARBARIAN");
-    f.registration<GameEffects::Requirements::OpponentIsFreeCity>("REQUIREMENT_OPPONENT_IS_FREE_CITY");
-    f.registration<GameEffects::Requirements::OpponentIsMinorCiv>("REQUIREMENT_OPPONENT_IS_MINOR_CIV");
-    f.registration<GameEffects::Requirements::OpponentWasKilled>("REQUIREMENT_OPPONENT_WAS_KILLED");
-    f.registration<GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore>("REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER_WITH_SCORE");
-    f.registration<GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore>("REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER_WITH_SCORE");
+    Test::CheckRegistration<GameEffects::Requirements::AttackerPlotImprovementDefenseStrength>(f, "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_DEFENSE_STRENGTH");
+    Test::CheckRegistration<GameEffects::Requirements::AttackerPlotImprovementTypeMatches>(f, "REQUIREMENT_ATTACKER_PLOT_IMPROVEMENT_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::CombatTypeMatches>(f, "REQUIREMENT_COMBAT_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::DistrictTypeMatches>(f, "REQUIREMENT_DISTRICT_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsDistrict>(f, "REQUIREMENT_OPPONENT_IS_DISTRICT");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsFortified>(f, "REQUIREMENT_OPPONENT_IS_FORTIFIED");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsOtherReligion>(f, "REQUIREMENT_OPPONENT_IS_OTHER_RELIGION");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsStronger>(f, "REQUIREMENT_OPPONENT_IS_STRONGER");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentUnitDomainMatches>(f, "REQUIREMENT_OPPONENT_UNIT_DOMAIN_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentUnitPromotionClassMatches>(f, "REQUIREMENT_OPPONENT_UNIT_PROMOTION_CLASS_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentUnitTagMatches>(f, "REQUIREMENT_OPPONENT_UNIT_TAG_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentUnitTypeMatches>(f, "REQUIREMENT_OPPONENT_UNIT_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::AllianceAtWarWithCombatTarget>(f, "REQUIREMENT_ALLIANCE_AT_WAR_WITH_COMBAT_TARGET");
+    Test::CheckRegistration<GameEffects::Requirements::CombatAttackerIsEmergencyMember>(f, "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER");
+    Test::CheckRegistration<GameEffects::Requirements::CombatAttackerIsPlayer>(f, "REQUIREMENT_COMBAT_ATTACKER_IS_PLAYER");
+    Test::CheckRegistration<GameEffects::Requirements::CombatDefenderIsEmergencyMember>(f, "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER");
+    Test::CheckRegistration<GameEffects::Requirements::CombatDefenderIsPlayer>(f, "REQUIREMENT_COMBAT_DEFENDER_IS_PLAYER");
+    Test::CheckRegistration<GameEffects::Requirements::AllianceNotCombatTargetReligion>(f, "REQUIREMENT_COMBAT_ENEMY_NOT_ALLIANCE_RELIGION");
+    Test::CheckRegistration<GameEffects::Requirements::CombatResultsUnitDied>(f, "REQUIREMENT_COMBAT_RESULTS_UNIT_DIED");
+    Test::CheckRegistration<GameEffects::Requirements::CombatVersusTypeMatches>(f, "REQUIREMENT_COMBAT_VERSUS_TYPE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentEraAgeMatches>(f, "REQUIREMENT_OPPONENT_ERA_AGE_MATCHES");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentEraAtLeast>(f, "REQUIREMENT_OPPONENT_ERA_AT_LEAST");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsBarbarian>(f, "REQUIREMENT_OPPONENT_IS_BARBARIAN");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsFreeCity>(f, "REQUIREMENT_OPPONENT_IS_FREE_CITY");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentIsMinorCiv>(f, "REQUIREMENT_OPPONENT_IS_MINOR_CIV");
+    Test::CheckRegistration<GameEffects::Requirements::OpponentWasKilled>(f, "REQUIREMENT_OPPONENT_WAS_KILLED");
+    Test::CheckRegistration<GameEffects::Requirements::CombatAttackerIsEmergencyMemberWithScore>(f, "REQUIREMENT_COMBAT_ATTACKER_IS_EMERGENCY_MEMBER_WITH_SCORE");
+    Test::CheckRegistration<GameEffects::Requirements::CombatDefenderIsEmergencyMemberWithScore>(f, "REQUIREMENT_COMBAT_DEFENDER_IS_EMERGENCY_MEMBER_WITH_SCORE");
     GameEffects::RequirementSystem system;
     f.data.emergencies = nullptr;
     check(!f.data.Register(system, 0, GameEffects::Requirements::CombatAttackerIsEmergencyMember::GetTypeName()) &&
@@ -243,7 +330,11 @@ void types_and_players() {
     check(f.state_of<GameEffects::Requirements::CombatTypeMatches>() == GameEffects::RequirementState::NeverMet && f.state_of<GameEffects::Requirements::CombatVersusTypeMatches>() == GameEffects::RequirementState::NeverMet &&
           f.state_of<GameEffects::Requirements::CombatDefenderIsPlayer>() == GameEffects::RequirementState::NeverMet, "missing subject");
     check(f.state_of<GameEffects::Requirements::DistrictTypeMatches>() == GameEffects::RequirementState::NeverMet, "no district interface");
-    f.data.district = [&](const Object&) { return &f.district; };
+    f.processor.players[0].valid = true;
+    f.other(0).owner = 0;
+    GameCore::District::Instance district(f.district, nullptr);
+    f.objects.district = [&](auto) { return &district; };
+    f.params.subject = f.objects.MakeObject(&district);
     check(f.state_of<GameEffects::Requirements::DistrictTypeMatches>() == GameEffects::RequirementState::NeverMet, "unrelated district");
     f.defs.districts[1].replaced_by.push_back(2);
     check(f.state_of<GameEffects::Requirements::DistrictTypeMatches>() == GameEffects::RequirementState::AlwaysMet, "unfinished replacement accepted");
@@ -270,12 +361,12 @@ void opponent_units() {
           f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::NeverMet &&
           f.state_of<GameEffects::Requirements::OpponentUnitTagMatches>() == GameEffects::RequirementState::NeverMet && f.state_of<GameEffects::Requirements::OpponentUnitTypeMatches>() == GameEffects::RequirementState::NeverMet,
           "defender context reads attacker but cannot claim fortification");
-    f.unit_args.promotion_class.clear();
+    Test::Argument(*f.definition, "UnitPromotionClass").clear();
     check(f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::NeverMet, "null promotion class");
     f.data.has_promotion_class = [](const auto&) { return true; };
     check(f.state_of<GameEffects::Requirements::OpponentUnitPromotionClassMatches>() == GameEffects::RequirementState::AlwaysMet, "present empty promotion class");
     f.grants.types[0].domain = -1;
-    f.unit_args.domain.clear();
+    Test::Argument(*f.definition, "UnitDomain").clear();
     check(f.state_of<GameEffects::Requirements::OpponentUnitDomainMatches>() == GameEffects::RequirementState::NeverMet, "absent domain");
     f.proposal = GameEffects::ProposedCombat{0, f.d.health, f.p, Type::ranged};
     check(f.state_of<GameEffects::Requirements::OpponentIsStronger>() == GameEffects::RequirementState::NeverMet &&
@@ -285,19 +376,19 @@ void opponent_units() {
 
 void religions() {
     Fixture f;
-    GameEffects::Requirements::OpponentIsOtherReligion religion(f.data);
+    GameEffects::Requirements::OpponentIsOtherReligion religion;
     auto& rows = f.religions.religions.Edit();
     rows.push_back({2, 1, {}});
-    check(!religion.ArePlayersFollowingDifferentReligions(0, 1) && religion.Initialize(f.params) &&
+    check(religion.Initialize(f.native()) && !religion.ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes(0), GameCore::PlayerTypes(1)) &&
           religion.GetState() == GameEffects::RequirementState::NotMet, "both players need a religion");
     f.city.faith.parent = &f.city.view;
     f.city.faith.majority = 3;
     GameCore::City::Religion* cities[]{&f.city.faith};
     f.religions.ever_alive_cities = cities;
-    check(religion.ArePlayersFollowingDifferentReligions(0, 1) && religion.GetState() == GameEffects::RequirementState::NotMet &&
-          religion.Initialize(f.params) && religion.GetState() == GameEffects::RequirementState::Met, "majority fallback and constant state");
+    check(religion.ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes(0), GameCore::PlayerTypes(1)) && religion.GetState() == GameEffects::RequirementState::NotMet &&
+          religion.Initialize(f.native()) && religion.GetState() == GameEffects::RequirementState::Met, "majority fallback and constant state");
     rows.push_back({2, 0, {}});
-    check(!religion.ArePlayersFollowingDifferentReligions(1, 0), "created religion overrides majority");
+    check(!religion.ArePlayersFollowingDifferentReligions(GameCore::PlayerTypes(1), GameCore::PlayerTypes(0)), "created religion overrides majority");
     rows.back().type = 3;
     f.proposal = GameEffects::ProposedCombat{0, f.d.health, f.p, Type::ranged};
     f.context(1);
@@ -308,6 +399,8 @@ void religions() {
 
 void alliances() {
     Fixture f;
+    f.params.context = std::make_shared<GameEffects::Objects::Alliance>(
+        f.objects, Modifiers::Collections::AllianceReference{0, 2, 4});
     auto& wars = f.diplomacy;
     wars.war_types[wars.index(1, 0)] = 0;
     check(f.state_of<GameEffects::Requirements::AllianceAtWarWithCombatTarget>() == GameEffects::RequirementState::NeverMet, "only one ally at war");
@@ -349,16 +442,16 @@ void era_checks() {
     check(f.state_of<GameEffects::Requirements::OpponentEraAgeMatches>() == GameEffects::RequirementState::AlwaysMet, "normal by default");
     f.ages.dark[1] = true;
     check(f.state_of<GameEffects::Requirements::OpponentEraAgeMatches>() == GameEffects::RequirementState::NeverMet, "dark excludes normal");
-    f.args.age = "DARK";
+    f.definition->arguments.emplace_back("Type", "DARK");
     check(f.state_of<GameEffects::Requirements::OpponentEraAgeMatches>() == GameEffects::RequirementState::AlwaysMet, "dark defender");
     f.context(1);
     f.proposal = GameEffects::ProposedCombat{0, f.d.health, f.p, Type::ranged};
-    f.args.age = "GOLDEN";
+    f.definition->arguments.back().value = "GOLDEN";
     f.ages.golden[0] = true;
     check(f.state_of<GameEffects::Requirements::OpponentEraAgeMatches>() == GameEffects::RequirementState::AlwaysMet, "golden attacking district");
-    f.args.age = "HEROIC";
-    GameEffects::Requirements::OpponentEraAgeMatches age(f.data);
-    check(!age.Initialize(f.params), "unknown age rejected");
+    f.definition->arguments.back().value = "HEROIC";
+    GameEffects::Requirements::OpponentEraAgeMatches age;
+    check(!age.Initialize(f.native()), "unknown age rejected");
     f.context(0);
     f.techs.eras = {{4}, {1}, {4}};
     auto& unit = f.grants.types[1];
@@ -370,11 +463,11 @@ void era_checks() {
     unit.tech = unit.civic = 0;
     f.techs.definitions = {{10, 1}};
     f.culture.definitions = {{10, 0}};
-    f.args.minimum_era_type = 1;
+    f.definition->arguments.emplace_back("MinimumEraType", "EARLY");
     check(GetEraOfPrereqs(f.grants, 1) == 0 && f.state_of<GameEffects::Requirements::OpponentEraAtLeast>() == GameEffects::RequirementState::NeverMet,
           "later chronology wins, threshold compares collection indices");
     f.techs.definitions[0].era = 2;
-    f.args.minimum_era_type = 2;
+    f.definition->arguments.back().value = "LATE";
     check(GetEraOfPrereqs(f.grants, 1) == 2 && f.state_of<GameEffects::Requirements::OpponentEraAtLeast>() == GameEffects::RequirementState::AlwaysMet,
           "technology wins ties and minimum is inclusive");
     f.techs.definitions[0].present = false;
@@ -396,14 +489,14 @@ void opponents() {
     check(f.state_of<GameEffects::Requirements::OpponentIsMinorCiv>() == GameEffects::RequirementState::AlwaysMet, "minor attacking district");
     f.config.slots[1].level = Initialization::free_cities;
     check(f.state_of<GameEffects::Requirements::OpponentIsFreeCity>() == GameEffects::RequirementState::AlwaysMet, "free city attacking district");
-    GameEffects::Requirements::OpponentIsBarbarian barb(f.data);
-    GameEffects::Requirements::OpponentIsFreeCity free(f.data);
+    GameEffects::Requirements::OpponentIsBarbarian barb;
+    GameEffects::Requirements::OpponentIsFreeCity free;
     f.params.context.reset();
-    check(!barb.Initialize(f.params) && !free.Initialize(f.params) && f.state_of<GameEffects::Requirements::OpponentIsMinorCiv>() == GameEffects::RequirementState::NeverMet,
+    check(!barb.Initialize(f.native()) && !free.Initialize(f.native()) && f.state_of<GameEffects::Requirements::OpponentIsMinorCiv>() == GameEffects::RequirementState::NeverMet,
           "context failure differs by requirement");
     f.context(0);
     f.params.subject.reset();
-    check(!barb.Initialize(f.params) && !free.Initialize(f.params), "unsupported subject rejected");
+    check(!barb.Initialize(f.native()) && !free.Initialize(f.native()), "unsupported subject rejected");
 }
 
 struct ResultActor : ops::Effects {
@@ -432,7 +525,7 @@ void results() {
     GameCore::Combat::Results result{&attack.actor, &defense.actor};
     result.attack.maximum = result.defense.maximum = 100;
     f.data.results = [&](const Object&) { return &result; };
-    f.params.subject = std::make_shared<ModifierObject>(8);
+    f.params.subject = Modifiers::Events::MakeObject(f.objects, &result);
     f.config.slots[1].level = Initialization::barbarian;
     check(f.state_of<GameEffects::Requirements::OpponentIsBarbarian>() == GameEffects::RequirementState::AlwaysMet &&
           f.state_of<GameEffects::Requirements::CombatResultsUnitDied>() == GameEffects::RequirementState::NeverMet &&
@@ -486,6 +579,7 @@ int main() {
     try {
         test_constructors();
         registration();
+        barbarian_bonus();
         attacker_plot();
         types_and_players();
         opponent_units();
@@ -500,44 +594,8 @@ int main() {
     }
 }
 
-// XP2 test 0x25a47f0 AllianceAtWarWithCombatTarget::AllianceAtWarWithCombatTarget
-
-// XP2 test 0x25b0d90 AllianceNotCombatTargetReligion::AllianceNotCombatTargetReligion
-
-// XP2 test 0x25af5f0 CombatAttackerIsPlayer::CombatAttackerIsPlayer
-
-// XP2 test 0x25b05b0 CombatDefenderIsPlayer::CombatDefenderIsPlayer
-
 // XP2 test 0x25b1570 CombatResultsUnitDied::CombatResultsUnitDied
-
-// XP2 test 0x25b1d50 CombatVersusTypeMatches::CombatVersusTypeMatches
-
-// XP2 test 0x250c3a0 DistrictTypeMatches::DistrictTypeMatches
-
-// XP2 test 0x25b5760 OpponentEraAgeMatches::OpponentEraAgeMatches
-
-// XP2 test 0x25b5f40 OpponentEraAtLeast::OpponentEraAtLeast
-
-// XP2 test 0x25b6720 OpponentIsBarbarian::OpponentIsBarbarian
-
-// XP2 test 0x2512e20 OpponentIsDistrict::OpponentIsDistrict
-
-// XP2 test 0x2513600 OpponentIsFortified::OpponentIsFortified
-
-// XP2 test 0x25b6f00 OpponentIsFreeCity::OpponentIsFreeCity
-
-// XP2 test 0x25b76e0 OpponentIsMinorCiv::OpponentIsMinorCiv
-
-// XP2 test 0x2513de0 OpponentIsOtherReligion::OpponentIsOtherReligion
 
 // XP2 test 0x25145c0 OpponentIsStronger::OpponentIsStronger
 
-// XP2 test 0x2515580 OpponentUnitDomainMatches::OpponentUnitDomainMatches
-
-// XP2 test 0x2515d60 OpponentUnitPromotionClassMatches::OpponentUnitPromotionClassMatches
-
-// XP2 test 0x2516540 OpponentUnitTagMatches::OpponentUnitTagMatches
-
 // XP2 test 0x2516d20 OpponentUnitTypeMatches::OpponentUnitTypeMatches
-
-// XP2 test 0x25b7ed0 OpponentWasKilled::OpponentWasKilled

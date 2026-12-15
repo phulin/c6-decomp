@@ -4,9 +4,9 @@ rva	implementation	test	status	limits
 0x2396050	GameEffects::Requirements::UnitAdjacentToOwnerTerritory::Test	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
 0x2396100	GameEffects::Requirements::UnitAdjacentToOwnerTerritory::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
 0x23968c0	GameEffects::Requirements::UnitDomainMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x23968e0	GameEffects::Requirements::UnitDomainMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23968e0	GameEffects::Requirements::UnitDomainMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	World services are borrowed from the requirement system.
 0x2396a40	GameEffects::Requirements::UnitEraTypeMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x2396a60	GameEffects::Requirements::UnitEraTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2396a60	GameEffects::Requirements::UnitEraTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	World services are borrowed from the requirement system.
 0x23970a0	GameEffects::Requirements::UnitInEnemyTerritory::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
 0x23970c0	GameEffects::Requirements::UnitInEnemyTerritory::OnInitialize	tests/GameEffects/Requirements/Unit.cpp territory	implemented	Caller supplies unit interfaces, resolved arguments and signals.
 0x2397210	GameEffects::Requirements::UnitInEnemyTerritory::Test	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
@@ -21,7 +21,7 @@ rva	implementation	test	status	limits
 0x2397840	GameEffects::Requirements::UnitInOwnerTerritory::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
 0x23978f0	GameEffects::Requirements::UnitInOwnerTerritory::OnPlotAnnexed	tests/GameEffects/Requirements/Unit.cpp territory	implemented	-
 0x2397900	GameEffects::Requirements::UnitIsBarbarian::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x2397920	GameEffects::Requirements::UnitIsBarbarian::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x2397920	GameEffects::Requirements::UnitIsBarbarian::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	-
 0x23979b0	GameEffects::Requirements::UnitIsCombat::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
 0x23979d0	GameEffects::Requirements::UnitIsCombat::OnInitialize	tests/GameEffects/Requirements/Unit.cpp constants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
 0x2397a20	GameEffects::Requirements::UnitNearReligiousCity::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
@@ -39,9 +39,9 @@ rva	implementation	test	status	limits
 0x23983d0	GameEffects::Requirements::UnitOnHomeContinent::Test	tests/GameEffects/Requirements/Unit.cpp coast	implemented	Reads the live city manager home continent.
 0x2398460	GameEffects::Requirements::UnitOnHomeContinent::OnUnitMoved	tests/GameEffects/Requirements/Unit.cpp coast	implemented	-
 0x23984d0	GameEffects::Requirements::UnitPromotionClassMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x23984f0	GameEffects::Requirements::UnitPromotionClassMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23984f0	GameEffects::Requirements::UnitPromotionClassMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	World services are borrowed from the requirement system.
 0x23986d0	GameEffects::Requirements::UnitTagMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
-0x23986f0	GameEffects::Requirements::UnitTagMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Caller supplies unit interfaces, resolved arguments and signals.
+0x23986f0	GameEffects::Requirements::UnitTagMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	World services are borrowed from the requirement system.
 0x23988a0	GameEffects::Requirements::UnitTypeMatches::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-
 0x23988c0	GameEffects::Requirements::UnitTypeMatches::OnInitialize	tests/GameEffects/Requirements/Unit.cpp participants	implemented	Invert rejects matches and leaves mismatches false.
 0x23c9c80	GameEffects::Requirements::UnitEmbarked::GetTypeName	tests/GameEffects/Requirements/Unit.cpp registration	implemented	-

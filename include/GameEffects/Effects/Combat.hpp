@@ -90,15 +90,9 @@ public:
 
 namespace Simulation::Combat {
 
-// Resolve the owner interfaces on each call. The global game provides the
-// calendar and player counts. Property fallback requires the owner's game.
 struct ProposalBindings {
     const Initialization::Initializer& game;
-    std::function<const GameCore::Player::Instance*(const Modifiers::Object&)> player{};
-    std::function<const GameCore::Unit::Instance*(const Modifiers::Object&)> unit{};
-    std::function<const Initialization::Initializer*(const Modifiers::Object&)> owner_game{};
-    std::function<std::optional<Modifiers::Collections::AllianceReference>(const Modifiers::Object&)> alliance{};
-    std::function<std::int32_t(std::string_view)> unit_type{}, yield_type{};
+    std::function<std::int32_t(std::string_view)> unit_type{};
     std::span<const GameEffects::ArgumentFunction> functions{};
     // Required by effects registered through the native IModifierEffectFactory.
     GameEffects::Instance* effects = nullptr;
@@ -123,137 +117,126 @@ protected:
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x24323a0 0x24323d0
-class AdjustPlayerStrengthModifier final : public Simulation::Combat::ProposalEffect {
+class AdjustPlayerStrengthModifier final : public IModifierEffect {
 public:
-    explicit AdjustPlayerStrengthModifier(const Simulation::Combat::ProposalBindings& bindings, const Object& owner = {})
-        : Simulation::Combat::ProposalEffect(bindings), owner_(owner) {}
-    static std::string_view GetTypeName();
-    bool Initialize(const Definition&) override;
-    void AttachModifier(Id) override;
-    void DetachModifier(Id) override;
-    void BeforeUpdate(Id) override;
-    void AfterUpdate(Id) override;
-    bool Apply(const Object&) override;
-    bool Remove(const Object&) override;
-    bool SupportsRemove() const override;
-private:
-    std::string modifier_id_;
-    Object owner_;
-    Id amount_ = 0, stack_percent_ = 100, max_ = INT32_MAX;
-    std::uint32_t key_ = UINT32_MAX;
-    Id scalar_q8_ = 256, advanced_start_ = 0;
-    bool inverse_ = false;
-    Id total_ = 0;
-
-public:
+    AdjustPlayerStrengthModifier();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    void BeforeUpdate(int) override;
+    void AfterUpdate(int) override;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x2350940
-    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x249cfe0
-    static void Construct();
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const override;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const override;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const override;
+    virtual ~AdjustPlayerStrengthModifier() = default;
+private:
+    Instance* m_pGameEffects;
+    ModifierId m_ModifierId;
+    ModifierObjectReference m_Owner;
+    int m_Amount;
+    int m_StackPercent;
+    int m_Max;
+    uint32_t m_Key;
+    GameCore::FixedPoint m_Scalar;
+    int m_AdvanceStartMultiplier;
+    bool m_bInversePlayerScaling;
+    int m_AmountApplied;
 };
 
 // Linux XP2 RVA 0x2435870 0x24358a0
-class AdjustAlliancePlayerStrengthModifier final : public Simulation::Combat::ProposalEffect {
+class AdjustAlliancePlayerStrengthModifier final : public BaseEffect {
 public:
-    using Simulation::Combat::ProposalEffect::ProposalEffect;
-    static std::string_view GetTypeName();
-    bool Initialize(const Definition&) override;
-    bool Apply(const Object&) override;
-    bool Remove(const Object&) override;
-private:
-    Id amount_ = 0;
-
-public:
+    AdjustAlliancePlayerStrengthModifier();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2574c30
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+private:
+    ModifierObjectReference m_Owner;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24358c0 0x24358f0
-class AdjustAttackerStrengthModifier final : public Simulation::Combat::ProposalEffect {
+class AdjustAttackerStrengthModifier final : public BaseEffect {
 public:
-    using Simulation::Combat::ProposalEffect::ProposalEffect;
-    static std::string_view GetTypeName();
-    bool Initialize(const Definition&) override;
-    bool Apply(const Object&) override;
-    bool Remove(const Object&) override;
-private:
-    std::string name_;
-    Id amount_ = 0, stack_percent_ = 100;
-
-public:
+    AdjustAttackerStrengthModifier();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25751a0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+private:
+    Instance* m_pGameEffects;
+    ModifierId m_ModifierId;
+    int m_Amount;
+    int m_StackPercent;
 };
 
 // Linux XP2 RVA 0x2435d10 0x2435d40
-class AdjustDefenderStrengthModifier final : public Simulation::Combat::ProposalEffect {
+class AdjustDefenderStrengthModifier final : public BaseEffect {
 public:
-    using Simulation::Combat::ProposalEffect::ProposalEffect;
-    static std::string_view GetTypeName();
-    bool Initialize(const Definition&) override;
-    bool Apply(const Object&) override;
-    bool Remove(const Object&) override;
-private:
-    std::string name_;
-    Id amount_ = 0, stack_percent_ = 100;
-
-public:
+    AdjustDefenderStrengthModifier();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25803a0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+private:
+    Instance* m_pGameEffects;
+    ModifierId m_ModifierId;
+    int m_Amount;
+    int m_StackPercent;
 };
 
 // Linux XP2 RVA 0x24364b0 0x24364e0
-class AdjustUnitCombatUnitCapture final : public Simulation::Combat::ProposalEffect {
+class AdjustUnitCombatUnitCapture final : public BaseEffect {
 public:
-    explicit AdjustUnitCombatUnitCapture(const Simulation::Combat::ProposalBindings& bindings, const Object& owner = {})
-        : Simulation::Combat::ProposalEffect(bindings), owner_(owner) {}
-    static std::string_view GetTypeName();
-    bool Initialize(const Definition&) override;
-    bool Apply(const Object&) override;
-    bool Remove(const Object&) override;
-private:
-    std::string modifier_id_;
-    Object owner_;
-    bool capture_ = false;
-    Id type_ = -1;
-
-public:
+    AdjustUnitCombatUnitCapture();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2593db0
-    static void Construct();
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+private:
+    Instance* m_pGameEffects;
+    ModifierId m_ModifierId;
+    ModifierObjectReference m_Owner;
+    bool m_bCanCapture;
+    GameCore::UnitTypes m_eCapturedUnitType;
 };
 
 // Linux XP2 RVA 0x2438660 0x2438680
-class AdjustUnitPostCombatYield final : public Simulation::Combat::ProposalEffect {
+class AdjustUnitPostCombatYield final : public IModifierEffect {
 public:
-    using Simulation::Combat::ProposalEffect::ProposalEffect;
-    static std::string_view GetTypeName();
-    bool Initialize(const Definition&) override;
-    bool Apply(const Object&) override;
-    void AttachModifier(Id) override;
-    void DetachModifier(Id) override;
-    bool Remove(const Object&) override;
-    void BeforeUpdate(Id) override;
-    void AfterUpdate(Id) override;
-    bool SupportsRemove() const override;
-private:
-    Id yield_ = -1, percent_ = 0;
-    bool earlier_ = false, religious_ = false;
-
-public:
+    AdjustUnitPostCombatYield();
+    static const char* GetTypeName();
     static void GetTypeInfo(GameEffects::TypeInfo & info);
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    void BeforeUpdate(int) override;
+    void AfterUpdate(int) override;
+    bool SupportsRemove() const override;
     // XP2 declaration 0x23d8630
-    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2614e40
-    static void Construct();
+    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const override;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const override;
+    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const override;
+    virtual ~AdjustUnitPostCombatYield() = default;
+private:
+    ModifierObjectReference m_Owner;
+    GameCore::YieldTypes m_eYield;
+    int m_iPercentDefeatedStrength;
+    bool m_bOnlyWhenDefeatedEarlierEraUnit;
+    bool m_bReligiousCombat;
 };
 
 } // namespace GameEffects::Effects

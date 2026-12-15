@@ -1,4 +1,5 @@
 #include "GameEffects/RequirementSystem.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 
 #include <bit>
@@ -86,8 +87,10 @@ Simulation::Modifiers::Set ModifierObject::GetRequirementSet(const std::string& 
 
 namespace GameEffects {
 
-// Linux XP2 RVA 0x2337d00
 RequirementSystem::RequirementSystem() = default;
+
+// Linux XP2 RVA 0x2337d00
+RequirementSystem::RequirementSystem(Instance& game) : game_effects_(&game) {}
 
 // Linux XP2 RVA 0x2337dd0
 RequirementSystem::~RequirementSystem() {
@@ -96,6 +99,10 @@ RequirementSystem::~RequirementSystem() {
 }
 
 RequirementSystem::RequirementSystem(Registry registered) {
+    Register(std::move(registered));
+}
+
+void RequirementSystem::Register(Registry registered) {
     for (auto& [name, factory] : registered.leaves)
         registered_leaves_.emplace(GameCore::Utilities::MakeHash(name.c_str()), std::move(factory));
     for (auto& [name, factory] : registered.sets)
@@ -162,10 +169,23 @@ Simulation::Requirements::Leaf RequirementSystem::GetRequirement(
     if (auto cached = subject->GetRequirement(name, context->GetInstanceId())) return cached;
     auto definition = GetRequirementDefinition(name);
     if (!definition) return {};
-    const auto* type = GetRequirementFactoryByType(definition->GetTypeId());
-    if (!type || !type->create) return {};
-    auto leaf = type->create();
-    if (!leaf || !leaf->Initialize({definition, context, subject})) return {};
+    Leaf leaf;
+    if (auto* factory = library.GetRequirementFactoryByType(definition->GetTypeId())) {
+        if (!game_effects_) return {};
+        RequirementParameters parameters(*game_effects_, std::const_pointer_cast<SimpleRequirementDefinition>(definition),
+                                         context, subject);
+        leaf = factory->Create(parameters);
+        if (!leaf) {
+            factory->ValidateDefinition(parameters.Definition);
+            return {};
+        }
+    } else {
+        // Unconverted requirements still take their world services at construction.
+        const auto* type = GetRequirementFactoryByType(definition->GetTypeId());
+        if (!type || !type->create) return {};
+        leaf = type->create();
+        if (!leaf || !leaf->Initialize({definition, context, subject})) return {};
+    }
     leaf->SetInstanceId(std::bit_cast<Simulation::Modifiers::Id>(next_++));
     subject->CacheRequirement(leaf);
     Simulation::Modifiers::Remember(leaves_, leaf);

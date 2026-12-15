@@ -1,4 +1,11 @@
 #include "ModifierObjectViews.hpp"
+#include "DefinitionContext.hpp"
+#include "DiplomaticSubjects.hpp"
+#include "GameCore/Definition/Repository.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameEffects/Instance.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
 #include "GameEffects/Effects/AdjustUnitStrengthFromCulturalIdentity.hpp"
 #include "GameEffects/Effects/Combat.hpp"
 #include "GameEffects/EventInterfaces.hpp"
@@ -68,12 +75,20 @@ std::shared_ptr<GameEffects::SimpleModifierDefinition> definition(ModifierArgume
 }
 
 struct Fixture : Simulation::Test::ConstructionFixture {
-    GameCore::Unit::Instance a{0, 1, 7}, d{1, 2, 8};
-    Object owner = std::make_shared<GameEffects::Objects::ModifierObject>(40);
+    GameCore::Unit::Instance& a = grants.State(0).units.try_emplace(7, GameCore::Unit::Instance{0, 1, 7}).first->second;
+    GameCore::Unit::Instance d{1, 2, 8};
+    Events::Objects objects{cities, yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    Object owner;
     Object subject = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{a.health, d.health, nullptr, CombatType::melee});
     GameEffects::ProposedCombat& info = *static_cast<GameEffects::Objects::ProposedCombat&>(*subject).EditCombat();
     GameCore::Player::Instance& player = game.players[0];
     ProposalBindings data{game};
+
+    GameEffects::EffectParameters parameters(const Definition& def, const Object& context) {
+        return {effects, std::make_shared<DefinitionRef>(def), context};
+    }
+    GameEffects::EffectParameters parameters(const Definition& def) { return parameters(def, owner); }
 
     void unchanged_rng() const {
         check(gameplay.GetSeed() == 117 && gameplay.GetCallCount() == 0 &&
@@ -84,11 +99,10 @@ struct Fixture : Simulation::Test::ConstructionFixture {
         gameplay.Initialize(117);
         map_rng.Initialize(339);
         player.id = 0;
-        data.player = [this](const Object& o) { return o == owner ? &player : nullptr; };
-        data.unit = [this](const Object& o) { return o == owner ? &a : nullptr; };
-        data.owner_game = [this](const Object& o) { return o == owner ? &game : nullptr; };
-        data.unit_type = [](std::string_view key) { return key == "recruit" ? 23 : -1; };
-        data.yield_type = [](std::string_view key) { return key == "gold" ? 3 : -1; };
+        processor.players[0].valid = true;
+        game.player_to_index[0] = 0;
+        data.effects = &effects;
+        owner = objects.MakeObject(&a);
     }
 };
 
@@ -154,7 +168,7 @@ void identity_strength() {
     auto bound = factory->create(definition({{"Amount", "-5"}}), owner);
     check(bound && bound->apply(subject, 0) && combat.attack == -4 &&
           bound->remove(subject, 0) && combat.attack == -2, "default threshold and signed division");
-    AdjustUnitStrengthFromCulturalIdentity invalid{f.data, f.owner};
+    AdjustUnitStrengthFromCulturalIdentity invalid{f.data, std::make_shared<GameEffects::Objects::ModifierObject>(5)};
     check(invalid.Initialize(definition({{"Amount", "10"}})) && invalid.Apply(subject) &&
           invalid.Remove(f.owner) && combat.attack == -2, "missing interfaces");
     f.unchanged_rng();
@@ -163,7 +177,7 @@ void identity_strength() {
 void proposal_owners() {
     Fixture f;
     for (auto name : {GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName(), GameEffects::Effects::AdjustUnitCombatUnitCapture::GetTypeName(),
-                      std::string_view(GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::GetTypeName())}) {
+                      GameEffects::Effects::AdjustUnitStrengthFromCulturalIdentity::GetTypeName()}) {
         auto factory = f.data.Factory(8, name);
         auto def = definition();
         def->id = "long proposal modifier identifier";
@@ -179,7 +193,7 @@ void proposal_owners() {
 
 void player_strength() {
     Fixture f;
-    GameEffects::Effects::AdjustPlayerStrengthModifier effect{f.data, f.owner};
+    GameEffects::Effects::AdjustPlayerStrengthModifier effect;
     const auto key = GameCore::Utilities::MakeHash("battles");
     f.game.lists.ever_majors = {0, 1, 2};
     f.config.turn_limit = 0x026a0850;
@@ -195,161 +209,170 @@ void player_strength() {
     f.a.EditDynamicProperties()[key].Set(-3);
     f.player.EditDynamicProperties()[key].Set(22);
     f.game.EditDynamicProperties()[key].Set(7);
-    check(effect.GetTypeName() == "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER" &&
-          effect.Initialize(def) && effect.SupportsRemove(), "strength parameters");
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_PLAYER_STRENGTH_MODIFIER" &&
+          effect.Initialize(f.parameters(def)) && effect.SupportsRemove(), "strength parameters");
     effect.AttachModifier(10);
     effect.BeforeUpdate(10);
     // -2 + (-1)^2 + trunc(15*25/100) + floor(-3*1.5/3)
-    check(effect.Apply(f.subject) && !f.info.attack && dates == 3, "unit property takes precedence");
+    check(effect.Apply(f.subject, 4) && !f.info.attack && dates == 3, "unit property takes precedence");
     f.a.EditDynamicProperties()[key].Set(0);
-    check(effect.Apply(f.subject) && f.info.attack == 6, "zero falls through to a capped player property");
+    check(effect.Apply(f.subject, 4) && f.info.attack == 6, "zero falls through to a capped player property");
     f.player.EditDynamicProperties().clear();
-    check(effect.Apply(f.subject) && f.info.attack == 11, "game property fallback");
+    check(effect.Apply(f.subject, 4) && f.info.attack == 11, "game property fallback");
     effect.AfterUpdate(10);
     effect.DetachModifier(10);
     f.game.EditDynamicProperties().clear();
-    check(effect.Remove(f.subject) && f.info.attack == 6 && effect.Remove(f.subject) &&
+    check(effect.Remove(f.subject, 4) && f.info.attack == 6 && effect.Remove(f.subject, 4) &&
           f.info.attack == 1 && dates == 9, "removal retains the latest total without re-evaluation");
-    check(effect.Apply(f.owner) && effect.Remove(f.subject) && f.info.attack == 1,
+    check(effect.Apply(f.owner, 4) && effect.Remove(f.subject, 4) && f.info.attack == 1,
           "non-proposal clears saved total");
-    GameEffects::Effects::AdjustPlayerStrengthModifier unowned{f.data};
-    check(unowned.Initialize(def) && unowned.Apply(f.subject) && unowned.Remove(f.subject) &&
+    GameEffects::Effects::AdjustPlayerStrengthModifier unowned;
+    check(unowned.Initialize(f.parameters(def, {})) && unowned.Apply(f.subject, 4) && unowned.Remove(f.subject, 4) &&
           f.info.attack == 1, "no owner player");
     f.config.turn_limit = init::none;
     f.player.id = 1;
     f.player.EditDynamicProperties()[key].Set(3);
-    check(effect.Initialize(definition({{"Amount", "10"}, {"Key", "battles"},
-          {"InversePlayerScaling", "1"}, {"AdvancedStartMultiplier", "80"}})) &&
-          effect.Apply(f.subject) && f.info.defense == 10 && dates == 10,
+    check(effect.Initialize(f.parameters(definition({{"Amount", "10"}, {"Key", "battles"},
+          {"InversePlayerScaling", "1"}, {"AdvancedStartMultiplier", "80"}}))) &&
+          effect.Apply(f.subject, 4) && f.info.defense == 10 && dates == 10,
           "Q8 one-third percentage loses a remainder before scaling three");
     f.game.lists.ever_majors.pop_back();
-    check(effect.Apply(f.subject) && f.info.defense == 21, "live major count");
-    check(effect.Initialize(definition()) && effect.Remove(f.subject) && effect.Apply(f.subject) &&
+    check(effect.Apply(f.subject, 4) && f.info.defense == 21, "live major count");
+    check(effect.Initialize(f.parameters(definition())) && effect.Remove(f.subject, 4) && effect.Apply(f.subject, 4) &&
           f.info.defense == 21, "default arguments reset saved amount and disable properties");
     f.unchanged_rng();
 }
 
+struct PlayerOnly final : GameEffects::Objects::ModifierObject, GameEffects::IPlayerInterface, Events::GameContext {
+    explicit PlayerOnly(init::Initializer& game) : game(game) {}
+    init::Initializer& game;
+    init::Initializer* GetInitializer() const override { return &game; }
+    GameCore::Player::Instance* EditPlayer() override { return &game.players[0]; }
+    const GameCore::Player::Instance* GetPlayer() const override { return &game.players[0]; }
+    GameCore::PlayerTypes GetPlayerId() const override { return GameCore::PlayerTypes(0); }
+    GameEffects::IModifierObjectInterface* QueryInterface(const GameEffects::ModifierObjectInterfaceTypeId& id,
+                                                        bool) override {
+        return id == IPlayerInterface::GetInterfaceTypeId() ? static_cast<IPlayerInterface*>(this) : nullptr;
+    }
+};
+
 void player_limits() {
     Fixture f;
-    GameEffects::Effects::AdjustPlayerStrengthModifier effect{f.data, f.owner};
+    GameEffects::Effects::AdjustPlayerStrengthModifier effect;
     const auto key = GameCore::Utilities::MakeHash("score");
     f.config.turn_limit = 0x026a0850;
     f.config.turn_from_date = [](auto...) { return 1024; };
     f.game.max_turns = 1024;
     f.game.EditDynamicProperties()[key].Set(12);
-    f.data.owner_game = {};
-    check(effect.Initialize(definition({{"AdvancedStartMultiplier", "4194305"}, {"Key", "score"}})) &&
-          effect.Apply(f.subject) && f.info.attack == 0,
+    f.owner = std::make_shared<PlayerOnly>(f.game);
+    check(effect.Initialize(f.parameters(definition({{"AdvancedStartMultiplier", "4194305"}, {"Key", "score"}}))) &&
+          effect.Apply(f.subject, 4) && f.info.attack == 0,
           "turn product wraps before division and missing game interface stops fallback");
     f.player.EditDynamicProperties()[key].Set(0x01000003);
-    check(effect.Apply(f.subject) && f.info.attack == 3, "property wraps on conversion to Q8");
+    check(effect.Apply(f.subject, 4) && f.info.attack == 3, "property wraps on conversion to Q8");
     f.subject->MarkAsAffected("stack", 1);
     f.subject->MarkAsAffected("stack", 2);
-    check(effect.Initialize(definition({{"Amount", "50000"}, {"StackPercent", "200"}})) &&
-          effect.Apply(f.subject) && f.info.attack == INT32_MIN + 50003 &&
-          effect.Remove(f.subject) && f.info.attack == 3, "overflowing power and wrapped removal");
+    check(effect.Initialize(f.parameters(definition({{"Amount", "50000"}, {"StackPercent", "200"}}))) &&
+          effect.Apply(f.subject, 4) && f.info.attack == INT32_MIN + 50003 &&
+          effect.Remove(f.subject, 4) && f.info.attack == 3, "overflowing power and wrapped removal");
 
     // Captured initialization parameters in player-strength-modifier-source.json.
     // Each receives an independent synthetic proposal without eligibility filtering.
     for (Id amount : {0, 0, 10, 5, 5, 10, 5, 100}) {
         auto subject = std::make_shared<GameEffects::Objects::ProposedCombat>(GameEffects::ProposedCombat{f.a.health, f.d.health, nullptr,
             CombatType::melee});
-        check(effect.Initialize(definition({{"Amount", std::to_string(amount)}})) &&
-              effect.Apply(subject) && subject->GetCombat()->attack == amount &&
-              effect.Remove(subject) && !subject->GetCombat()->attack, "default stack and property fields");
+        check(effect.Initialize(f.parameters(definition({{"Amount", std::to_string(amount)}}))) &&
+              effect.Apply(subject, 4) && subject->GetCombat()->attack == amount &&
+              effect.Remove(subject, 4) && !subject->GetCombat()->attack, "default stack and property fields");
     }
     f.unchanged_rng();
 }
 
 void sides() {
     Fixture f;
-    GameEffects::Effects::AdjustAttackerStrengthModifier attack{f.data};
-    GameEffects::Effects::AdjustDefenderStrengthModifier defense{f.data};
+    GameEffects::Effects::AdjustAttackerStrengthModifier attack;
+    GameEffects::Effects::AdjustDefenderStrengthModifier defense;
     auto def = definition({{"Amount", "5.5"}, {"StackPercent", "50"}});
-    check(attack.GetTypeName() == "EFFECT_ADJUST_ATTACKER_STRENGTH_MODIFIER" &&
-          defense.GetTypeName() == "EFFECT_ADJUST_DEFENDER_STRENGTH_MODIFIER" &&
-          attack.Initialize(def) && defense.Initialize(def), "side effects initialize");
-    check(attack.Apply(f.subject) && defense.Apply(f.subject) && f.info.attack == 5 && f.info.defense == 5,
+    check(std::string_view(attack.GetTypeName()) == "EFFECT_ADJUST_ATTACKER_STRENGTH_MODIFIER" &&
+          std::string_view(defense.GetTypeName()) == "EFFECT_ADJUST_DEFENDER_STRENGTH_MODIFIER" &&
+          attack.Initialize(f.parameters(def)) && defense.Initialize(f.parameters(def)), "side effects initialize");
+    check(attack.Apply(f.subject, 4) && defense.Apply(f.subject, 4) && f.info.attack == 5 && f.info.defense == 5,
           "zero stack count");
     f.subject->MarkAsAffected("stack", 1);
-    check(attack.Remove(f.subject) && defense.Remove(f.subject) && !f.info.attack && !f.info.defense,
+    check(attack.Remove(f.subject, 4) && defense.Remove(f.subject, 4) && !f.info.attack && !f.info.defense,
           "one stack removes only base");
     f.subject->MarkAsAffected("stack", 2);
-    check(attack.Apply(f.subject) && defense.Apply(f.subject) && f.info.attack == 11 && f.info.defense == 11 &&
-          attack.Remove(f.subject) && defense.Remove(f.subject) && f.info.attack == 4 && f.info.defense == 4,
+    check(attack.Apply(f.subject, 4) && defense.Apply(f.subject, 4) && f.info.attack == 11 && f.info.defense == 11 &&
+          attack.Remove(f.subject, 4) && defense.Remove(f.subject, 4) && f.info.attack == 4 && f.info.defense == 4,
           "application uses count and removal uses count minus one");
     f.info.attacker = f.info.defender = nullptr;
-    check(!attack.Apply(f.subject) && !attack.Remove(f.subject) && !defense.Apply(f.subject) &&
-          !defense.Remove(f.subject), "missing requested participants");
-    check(attack.Apply(f.owner) && attack.Remove(f.owner) && defense.Apply(f.owner) && defense.Remove(f.owner),
+    check(!attack.Apply(f.subject, 4) && !attack.Remove(f.subject, 4) && !defense.Apply(f.subject, 4) &&
+          !defense.Remove(f.subject, 4), "missing requested participants");
+    check(attack.Apply(f.owner, 4) && attack.Remove(f.owner, 4) && defense.Apply(f.owner, 4) && defense.Remove(f.owner, 4),
           "non-proposal subject");
     f.info.attacking_district_owner = 4;
     f.info.defending_district_owner = 5;
-    check(attack.Apply(f.subject) && defense.Apply(f.subject) && f.info.attack == 15 && f.info.defense == 15,
+    check(attack.Apply(f.subject, 4) && defense.Apply(f.subject, 4) && f.info.attack == 15 && f.info.defense == 15,
           "district owners");
     f.info.defending_district_owner = 4;
     f.info.defender = &f.d.health;
-    check(defense.Remove(f.subject) && f.info.attack == 8 && f.info.defense == 15,
+    check(defense.Remove(f.subject, 4) && f.info.attack == 8 && f.info.defense == 15,
           "district precedes unit and owner selects strength field");
-    check(attack.Initialize(definition({{"Amount", "50000"}, {"StackPercent", "200"}})) &&
-          attack.Apply(f.subject) && f.info.attack == INT32_MIN + 50008, "float conversion overflow");
+    check(attack.Initialize(f.parameters(definition({{"Amount", "50000"}, {"StackPercent", "200"}}))) &&
+          attack.Apply(f.subject, 4) && f.info.attack == INT32_MIN + 50008, "float conversion overflow");
     f.unchanged_rng();
 }
 
 void alliances() {
     Fixture f;
-    col::AllianceReference pair{1, 0, 4};
-    f.data.alliance = [&](const Object& o) -> std::optional<col::AllianceReference> {
-        if (o == f.owner) return pair;
-        return {};
-    };
-    GameEffects::Effects::AdjustAlliancePlayerStrengthModifier effect{f.data};
-    check(effect.GetTypeName() == "EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER" &&
-          effect.Initialize(definition({{"Amount", "-0.5"}})) && effect.Apply(f.subject) &&
+    auto owner = std::make_shared<Simulation::Test::AllianceSubject>(4, col::AllianceReference{1, 0, 4});
+    GameEffects::Effects::AdjustAlliancePlayerStrengthModifier effect;
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_ALLIANCE_PLAYER_STRENGTH_MODIFIER" &&
+          effect.Initialize(f.parameters(definition({{"Amount", "-0.5"}}))) && effect.Apply(f.subject, 4) &&
           !f.info.defense, "missing alliance");
-    effect.context = f.owner;
-    check(effect.Apply(f.subject) && f.info.defense == -1 && !f.info.attack, "first participant wins");
-    pair.first = 3;
-    check(effect.Remove(f.subject) && f.info.attack == 1 && f.info.defense == -1, "second ally on removal");
-    pair.second = 5;
-    check(effect.Apply(f.subject) && f.info.defense == -2 && effect.Remove(f.owner),
+    check(effect.Initialize(f.parameters(definition({{"Amount", "-0.5"}}), owner)), "alliance owner");
+    check(effect.Apply(f.subject, 4) && f.info.defense == -1 && !f.info.attack, "first participant wins");
+    owner->alliance.first = 3;
+    check(effect.Remove(f.subject, 4) && f.info.attack == 1 && f.info.defense == -1, "second ally on removal");
+    owner->alliance.second = 5;
+    check(effect.Apply(f.subject, 4) && f.info.defense == -2 && effect.Remove(f.owner, 4),
           "absent second member still reaches the defender fallback");
 }
 
 void capture() {
     Fixture f;
-    GameEffects::Effects::AdjustUnitCombatUnitCapture effect{f.data, f.owner};
-    check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_COMBAT_UNIT_CAPTURE" &&
-          effect.Initialize(definition({{"CanCapture", "true"}, {"UnitType", "recruit"}})) &&
-          effect.Apply(f.subject) && f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == 23,
+    GameEffects::Effects::AdjustUnitCombatUnitCapture effect;
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_UNIT_COMBAT_UNIT_CAPTURE" &&
+          effect.Initialize(f.parameters(definition({{"CanCapture", "true"}, {"UnitType", "recruit"}}))) &&
+          effect.Apply(f.subject, 4) && f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == 23,
           "capture proposal");
     f.info.SetCaptureUnitType(4);
-    check(effect.Remove(f.subject) && !f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == 23,
+    check(effect.Remove(f.subject, 4) && !f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == 23,
           "remove writes the original type with inverted flag");
-    check(effect.Initialize(definition()) && effect.Apply(f.owner) && effect.Remove(f.owner) &&
-          effect.Apply(f.subject) && !f.info.CanCaptureCombatUnits() && effect.Remove(f.subject) &&
+    check(effect.Initialize(f.parameters(definition())) && effect.Apply(f.owner, 4) && effect.Remove(f.owner, 4) &&
+          effect.Apply(f.subject, 4) && !f.info.CanCaptureCombatUnits() && effect.Remove(f.subject, 4) &&
           f.info.CanCaptureCombatUnits() && f.info.GetCaptureUnitType() == -1, "default capture fields");
 }
 
 void rewards() {
     Fixture f;
-    GameEffects::Effects::AdjustUnitPostCombatYield effect{f.data};
+    GameEffects::Effects::AdjustUnitPostCombatYield effect;
     auto def = definition({{"YieldType", "gold"}, {"PercentDefeatedStrength", "-2.25"},
         {"OnlyWhenDefeatedEarlierEraUnit", "true"}, {"ReligiousCombat", "1"}});
-    check(effect.GetTypeName() == "EFFECT_ADJUST_UNIT_POST_COMBAT_YIELD" && effect.SupportsRemove() &&
-          effect.Initialize(def) && !effect.Apply(f.subject) && f.info.attack_yields.empty(), "missing owner");
-    effect.context = f.owner;
+    check(std::string_view(effect.GetTypeName()) == "EFFECT_ADJUST_UNIT_POST_COMBAT_YIELD" && effect.SupportsRemove() &&
+          effect.Initialize(f.parameters(def, {})) && !effect.Apply(f.subject, 4) && f.info.attack_yields.empty(), "missing owner");
+    check(effect.Initialize(f.parameters(def)), "yield owner");
     effect.AttachModifier(4);
     effect.BeforeUpdate(4);
-    check(!effect.Apply(f.owner) && !effect.Apply(f.subject) && !effect.Apply(f.subject) &&
-          f.info.attack_yields.size() == 2 && !effect.Remove(f.subject), "always false after append");
+    check(!effect.Apply(f.owner, 4) && !effect.Apply(f.subject, 4) && !effect.Apply(f.subject, 4) &&
+          f.info.attack_yields.size() == 2 && !effect.Remove(f.subject, 4), "always false after append");
     effect.AfterUpdate(4);
     effect.DetachModifier(4);
     const auto& row = f.info.GetPostCombatYields(0).at(1);
     check(row.yield == 3 && row.percent_defeated_strength == -3 && row.earlier_era_only && row.religious,
           "removal and hooks leave the ordered rewards intact");
     f.player.id = 1;
-    check(effect.Initialize(definition()) && !effect.Apply(f.subject) && f.info.defense_yields.size() == 1,
+    check(effect.Initialize(f.parameters(definition())) && !effect.Apply(f.subject, 4) && f.info.defense_yields.size() == 1,
           "live owner selects defense");
     const auto& empty = f.info.GetPostCombatYields(1).front();
     check(empty.yield == -1 && !empty.percent_defeated_strength && !empty.earlier_era_only && !empty.religious,
@@ -370,28 +393,34 @@ void dispatch() {
     GameEffects::CombatProposals proposals{&system};
     col::CombatRoster roster{groups, proposals};
     auto collection = roster.Factory(1, "COLLECTION_PLAYER_COMBAT");
+    auto alliance = std::make_shared<GameEffects::Objects::Alliance>(owners, col::AllianceReference{0, 2, 4});
+    auto alliance_collection = roster.Factory(9, "COLLECTION_ALLIANCE_COMBATS");
+    ModifierRegistry registry;
     auto attach = [&](std::uint32_t type, std::string_view name, ModifierArguments args) {
         auto factory = f.data.Factory(type, name);
         auto def = definition(std::move(args));
         def->type = type;
         def->id = std::to_string(type);
         check(factory && factory->type == type && !factory->validate(def), "factory registration");
+        check(!factory->create({}, f.owner) && factory->validate({}) != 0, "missing definition");
+        const auto hash = GameCore::Utilities::MakeHash(name.data());
+        registry.rows.push_back({1, hash, type});
+        const bool allied = name == GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::GetTypeName();
+        const auto& source = allied ? alliance_collection : collection;
         system.GetLibrary().factories[type] = std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
-            Resolve{}, std::make_shared<CollectionFactory>(*collection), std::make_shared<EffectFactory>(*factory));
-        auto result = system.AttachModifier(f.owner, def, true);
+            Resolve{}, std::make_shared<CollectionFactory>(*source), std::make_shared<EffectFactory>(*factory));
+        auto result = system.AttachModifier(allied ? alliance : f.owner, def, true);
         check(result.modifier && !result.code, "attached to combat collection");
     };
-    check(!f.data.Factory(0, "unregistered") && collection, "unknown combat effect");
-    f.data.alliance = [&](const Object& owner) -> std::optional<col::AllianceReference> {
-        if (owner == f.owner) return col::AllianceReference{0, 2, 4};
-        return {};
-    };
+    check(!f.data.Factory(0, "unregistered") && collection && alliance_collection, "combat collections");
     attach(2, GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName(), {{"Amount", "4"}, {"StackPercent", "50"}});
     attach(3, GameEffects::Effects::AdjustDefenderStrengthModifier::GetTypeName(), {{"Amount", "-2"}});
     attach(4, GameEffects::Effects::AdjustUnitCombatUnitCapture::GetTypeName(), {{"CanCapture", "1"}, {"UnitType", "recruit"}});
     attach(5, GameEffects::Effects::AdjustUnitPostCombatYield::GetTypeName(), {{"YieldType", "gold"}});
     attach(6, GameEffects::Effects::AdjustAttackerStrengthModifier::GetTypeName(), {{"Amount", "5"}});
     attach(7, GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::GetTypeName(), {{"Amount", "3"}});
+    RegisterEffects(registry, f.effects);
+    check(registry.effects.size() == 6, "startup registry includes all six proposal effects");
     MeleeContext ctx{};
     ctx.proposals = &proposals;
     ctx.proposal_id = proposals.ProposeCombat(f.info);
@@ -411,6 +440,16 @@ void dispatch() {
 } // namespace
 
 int main() try {
+    Simulation::Test::DefinitionContext catalog;
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    auto unit = std::make_unique<GameCore::Definition::Unit>();
+    unit->SetUnitType("recruit");
+    unit->SetCollectionIndex(23);
+    const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions()).push_back(std::move(unit));
+    auto yield = std::make_unique<GameCore::Definition::Yield>();
+    yield->SetYieldType("gold");
+    yield->SetCollectionIndex(3);
+    const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(yield));
     support();
     proposal_interfaces();
     identity_strength();
@@ -427,22 +466,12 @@ int main() try {
     return 1;
 }
 
-// XP2 test 0x2574c30 AdjustAlliancePlayerStrengthModifier::AdjustAlliancePlayerStrengthModifier
-
-// XP2 test 0x25751a0 AdjustAttackerStrengthModifier::AdjustAttackerStrengthModifier
-
-// XP2 test 0x25803a0 AdjustDefenderStrengthModifier::AdjustDefenderStrengthModifier
-
 // XP2 test 0x2492140 AdjustNumUnitsSupported::AdjustNumUnitsSupported
 
 // XP2 test 0x2350940 AdjustPlayerStrengthModifier::PushTextArguments
-// XP2 test 0x249cfe0 AdjustPlayerStrengthModifier::AdjustPlayerStrengthModifier
 
 // XP2 test 0x24b1140 AdjustUnitAttackRange::AdjustUnitAttackRange
-
-// XP2 test 0x2593db0 AdjustUnitCombatUnitCapture::AdjustUnitCombatUnitCapture
 
 // XP2 test 0x2612320 AdjustUnitEnableWallAttackWholeGamePromotionClass::AdjustUnitEnableWallAttackWholeGamePromotionClass
 
 // XP2 test 0x23d8630 AdjustUnitPostCombatYield::PushTextArguments
-// XP2 test 0x2614e40 AdjustUnitPostCombatYield::AdjustUnitPostCombatYield

@@ -3,7 +3,7 @@ rva	implementation	test	status	limits
 0x234df00	GameEffects::Effects::AdjustNumUnitsSupported::Apply	tests/GameEffects/Effects/Combat.cpp support	implemented	Bind current owner building replacements.
 0x234df60	GameEffects::Effects::AdjustNumUnitsSupported::Remove	tests/GameEffects/Effects/Combat.cpp support	implemented	Bind current owner building replacements.
 0x2350280	GameEffects::Effects::AdjustPlayerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
-0x23502a0	GameEffects::Effects::AdjustPlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	Host supplies registered argument functions.
+0x23502a0	GameEffects::Effects::AdjustPlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
 0x23505b0	GameEffects::Effects::AdjustPlayerStrengthModifier::AttachModifier	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
 0x23505c0	GameEffects::Effects::AdjustPlayerStrengthModifier::DetachModifier	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
 0x23505d0	GameEffects::Effects::AdjustPlayerStrengthModifier::BeforeUpdate	tests/GameEffects/Effects/Combat.cpp player_strength, player_limits	implemented	-
@@ -14,19 +14,19 @@ rva	implementation	test	status	limits
 0x2355570	GameEffects::Effects::AdjustUnitAttackRange::Apply	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
 0x2355590	GameEffects::Effects::AdjustUnitAttackRange::Remove	tests/GameCore/Unit/CombatModifiers.cpp range_and_walls	implemented	-
 0x23a1a40	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp alliances	implemented	-
-0x23a1a60	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp alliances	implemented	Host supplies registered argument functions.
-0x23a1b40	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp alliances	implemented	Host resolves the current alliance.
-0x23a1bc0	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp alliances	implemented	Host resolves the current alliance.
+0x23a1a60	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp alliances	implemented	-
+0x23a1b40	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp alliances	implemented	-
+0x23a1bc0	GameEffects::Effects::AdjustAlliancePlayerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp alliances	implemented	-
 0x23a1c40	GameEffects::Effects::AdjustAttackerStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp sides	implemented	-
-0x23a1c60	GameEffects::Effects::AdjustAttackerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host supplies registered argument functions.
+0x23a1c60	GameEffects::Effects::AdjustAttackerStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp sides	implemented	-
 0x23a1d60	GameEffects::Effects::AdjustAttackerStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
 0x23a1e20	GameEffects::Effects::AdjustAttackerStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
 0x23a4340	GameEffects::Effects::AdjustDefenderStrengthModifier::GetTypeName	tests/GameEffects/Effects/Combat.cpp sides	implemented	-
-0x23a4360	GameEffects::Effects::AdjustDefenderStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host supplies registered argument functions.
+0x23a4360	GameEffects::Effects::AdjustDefenderStrengthModifier::Initialize	tests/GameEffects/Effects/Combat.cpp sides	implemented	-
 0x23a4460	GameEffects::Effects::AdjustDefenderStrengthModifier::Apply	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
 0x23a4520	GameEffects::Effects::AdjustDefenderStrengthModifier::Remove	tests/GameEffects/Effects/Combat.cpp sides	implemented	Host float power. Native library rounding unverified.
 0x23a9010	GameEffects::Effects::AdjustUnitCombatUnitCapture::GetTypeName	tests/GameEffects/Effects/Combat.cpp capture	implemented	-
-0x23a9030	GameEffects::Effects::AdjustUnitCombatUnitCapture::Initialize	tests/GameEffects/Effects/Combat.cpp capture	implemented	Host supplies definition lookup.
+0x23a9030	GameEffects::Effects::AdjustUnitCombatUnitCapture::Initialize	tests/GameEffects/Effects/Combat.cpp capture	implemented	-
 0x23a9140	GameEffects::Effects::AdjustUnitCombatUnitCapture::Apply	tests/GameEffects/Effects/Combat.cpp capture	implemented	Valid owner player for proposal application. Unused interface queries have no modeled side effects.
 0x23a91a0	GameEffects::Effects::AdjustUnitCombatUnitCapture::Remove	tests/GameEffects/Effects/Combat.cpp capture	implemented	Valid owner player for proposal application. Unused interface queries have no modeled side effects.
 0x23d78b0	GameEffects::Effects::AdjustUnitBypassWallsPromotionClass::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	PromotionClass in GetUnitPromotionClassDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.
@@ -39,7 +39,7 @@ rva	implementation	test	status	limits
 0x23d7d30	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass::Apply	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Valid promotion class index.
 0x23d7d50	GameEffects::Effects::AdjustUnitEnableWallAttackWholeGamePromotionClass::Remove	tests/GameCore/Combat/Melee.cpp district_generation	implemented	Valid promotion class index.
 0x23d83e0	GameEffects::Effects::AdjustUnitPostCombatYield::GetTypeName	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
-0x23d8400	GameEffects::Effects::AdjustUnitPostCombatYield::Initialize	tests/GameEffects/Effects/Combat.cpp rewards	implemented	Host supplies definition lookup.
+0x23d8400	GameEffects::Effects::AdjustUnitPostCombatYield::Initialize	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
 0x23d8560	GameEffects::Effects::AdjustUnitPostCombatYield::Apply	tests/GameEffects/Effects/Combat.cpp rewards	implemented	Returns false even after appending.
 0x23d85e0	GameEffects::Effects::AdjustUnitPostCombatYield::AttachModifier	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
 0x23d85f0	GameEffects::Effects::AdjustUnitPostCombatYield::DetachModifier	tests/GameEffects/Effects/Combat.cpp rewards	implemented	-
