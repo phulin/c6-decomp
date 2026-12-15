@@ -19,6 +19,8 @@ struct LayeredPlotCoord {
 
 namespace GameCore::Map {
 
+struct IInstance;
+
 struct SparseComponentIDGridEntry {
     unsigned m_uiID;
     SparseComponentIDGrid* m_pkGrid;

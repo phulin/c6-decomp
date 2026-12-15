@@ -1,4 +1,5 @@
 #include "GameCore/Map/UnitContainer.hpp"
+#include "GameCore/Map/IInstance.hpp"
 
 #include <array>
 #include <stdexcept>
