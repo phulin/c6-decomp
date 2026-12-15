@@ -1195,6 +1195,9 @@ namespace Simulation::Combat {
 
 std::int32_t MeleeUnit::combat_domain() const { return domain.value_or(naval_domain ? 0 : 2); }
 
-const PlayerHealing& HealingContext::restrictions() const { return player ? *player : *this; }
+const PlayerHealing& HealingContext::restrictions(const MeleeUnit& unit) const {
+    if (unit.owner_healing) return *unit.owner_healing;
+    return player ? *player : *this;
+}
 
 } // namespace Simulation::Combat

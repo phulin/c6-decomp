@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
 0x21435d0	Simulation::CoastalRaid::Modifiers::CanConductRaid	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
-0x235ae60	GameEffects::Effects::AdjustUnitRaiding::Initialize	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	Converted effect arguments.
+0x235ae60	GameEffects::Effects::AdjustUnitRaiding::Initialize	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
 0x235af10	GameEffects::Effects::AdjustUnitRaiding::Apply	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
 0x235af50	GameEffects::Effects::AdjustUnitRaiding::Remove	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
-0x23d7610	GameEffects::Effects::AdjustUnitAdvancedCoastalRaid::Initialize	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	Converted effect arguments.
+0x23d7610	GameEffects::Effects::AdjustUnitAdvancedCoastalRaid::Initialize	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
 0x23d7670	GameEffects::Effects::AdjustUnitAdvancedCoastalRaid::Apply	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
 0x23d76a0	GameEffects::Effects::AdjustUnitAdvancedCoastalRaid::Remove	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-
 0x2423050	Simulation::CoastalRaid::Modifiers::SetConductRaid	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	-

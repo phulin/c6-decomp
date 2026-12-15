@@ -1,8 +1,8 @@
 rva	implementation	test	status	limits
-0x23a9610	GameEffects::Effects::AdjustUnitParadropAbility::Initialize	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	Supplied decoded CanDrop boolean.
+0x23a9610	GameEffects::Effects::AdjustUnitParadropAbility::Initialize	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x23a9670	GameEffects::Effects::AdjustUnitParadropAbility::Apply	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x23a9690	GameEffects::Effects::AdjustUnitParadropAbility::Remove	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
-0x23d8230	GameEffects::Effects::AdjustUnitJumpAbility::Initialize	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	Supplied decoded Range in Q8.
+0x23d8230	GameEffects::Effects::AdjustUnitJumpAbility::Initialize	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x23d82b0	GameEffects::Effects::AdjustUnitJumpAbility::Apply	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x23d82d0	GameEffects::Effects::AdjustUnitJumpAbility::Remove	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-
 0x2429000	GameCore::Unit::MovementModifiers::SetCanParadrop	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	-

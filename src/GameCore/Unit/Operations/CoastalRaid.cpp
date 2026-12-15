@@ -76,9 +76,7 @@ bool Modifiers::CanCaptureCombatUnits() const { return capture_combat; }
 namespace Simulation::CoastalRaid {
 
 const Modifiers& Capture::Effects(const Unit& unit) const {
-    static const Modifiers empty{};
-    const auto it = modifiers.find({unit.owner, unit.id});
-    return it == modifiers.end() ? empty : it->second;
+    return unit.health.raid;
 }
 
 // Linux XP2 RVA 0x2be10c0

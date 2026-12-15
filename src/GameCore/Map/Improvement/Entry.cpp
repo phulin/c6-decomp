@@ -101,15 +101,15 @@ bool Initialization::UnitType::IsMakeTradeRoute() const {
     return trader;
 }
 
-// Linux XP2 RVA 0x263d2f0
-std::int32_t Initialization::GrantPlayer::GetModifiedGoody(Id improvement) const {
-    auto it = modified_goody.find(improvement);
-    return it == modified_goody.end() ? -1 : it->second;
-}
-
 }
 
 namespace GameCore::Player {
+
+// Linux XP2 RVA 0x263d2f0
+ImprovementTypes Instance::GetModifiedGoody(ImprovementTypes improvement) const {
+    return unsigned(improvement) < hut_replacements.size()
+        ? ImprovementTypes(hut_replacements[int(improvement)]) : ImprovementTypes(-1);
+}
 
 // Linux XP2 RVA 0x263dad0
 std::int32_t Treasury::GetGoldDispersalForImprovmenet(std::int32_t type) const {
@@ -235,8 +235,7 @@ bool Rules::UnitActivateImprovement(GameCore::Unit::Instance* unit, const Plot* 
     if (!definition.IsRemoveOnEntry() && (unit || type != camp)) return false;
     auto& player = grants.State(owner);
     const auto* live = grants.game.GetPlayer(owner);
-    const auto modified = live && static_cast<Hash>(type) < live->hut_replacements.size()
-        ? live->hut_replacements[type] : player.GetModifiedGoody(type);
+    const auto modified = live ? int(live->GetModifiedGoody(GameCore::ImprovementTypes(type))) : -1;
     const auto& defs = build.yields.defs;
     auto goody = [&] {
         return tile.IsGoodyHut(defs) || (modified != -1 && defs.improvements.at(modified).IsGoody());

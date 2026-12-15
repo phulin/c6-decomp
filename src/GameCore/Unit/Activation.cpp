@@ -49,8 +49,8 @@ Int penalty(Int missing, Int demand, Int maximum) {
 bool blocked(const TurnUnit& unit) {
     const auto& context = unit.healing;
     const auto territory = context.current_territory(unit.health.owner, unit.operations.location);
-    return (territory == Combat::Territory::enemy && context.restrictions().IsNoForeignHeal()) ||
-           (territory == Combat::Territory::neutral && context.restrictions().IsNoNeutralHeal());
+    return (territory == Combat::Territory::enemy && context.restrictions(unit.health).IsNoForeignHeal()) ||
+           (territory == Combat::Territory::neutral && context.restrictions(unit.health).IsNoNeutralHeal());
 }
 
 }  // namespace

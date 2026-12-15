@@ -39,25 +39,25 @@ rva	implementation	test	status	limits
 0x235bd30	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Initialize	tests/GameEffects/Effects/Movement.cpp immunity	implemented	ArgumentProcessor reads DomainType with empty fallback before the domain hash lookup.
 0x235bde0	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Apply	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Valid trade domain slot required.
 0x235be00	GameEffects::Effects::AdjustUnitTradeRoutePlunderImmunity::Remove	tests/GameEffects/Effects/Movement.cpp immunity	implemented	Valid trade domain slot required.
-0x236dda0	GameEffects::Effects::GrantUnitFeatureYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
+0x236dda0	GameEffects::Effects::GrantUnitFeatureYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
 0x236de90	GameEffects::Effects::GrantUnitFeatureYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
 0x236df90	GameEffects::Effects::GrantUnitFeatureYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
-0x236e3b0	GameEffects::Effects::GrantUnitNaturalWonderYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
+0x236e3b0	GameEffects::Effects::GrantUnitNaturalWonderYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
 0x236e470	GameEffects::Effects::GrantUnitNaturalWonderYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
 0x236e570	GameEffects::Effects::GrantUnitNaturalWonderYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
 0x236e580	GameEffects::Effects::GrantUnitNaturalWonderYield::SupportsRemove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
-0x236e5b0	GameEffects::Effects::GrantUnitTerrainYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	Decoded effect arguments.
+0x236e5b0	GameEffects::Effects::GrantUnitTerrainYield::Initialize	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
 0x236e6a0	GameEffects::Effects::GrantUnitTerrainYield::Apply	tests/GameEffects/Effects/Movement.cpp yields	implemented	Owned unit requires a live plot and player yield state.
 0x236e7a0	GameEffects::Effects::GrantUnitTerrainYield::Remove	tests/GameEffects/Effects/Movement.cpp yields	implemented	-
 0x23a9d70	GameEffects::Effects::AdjustUnitValidTerrain::Initialize	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	ArgumentProcessor reads TerrainType and Valid. Unknown terrain rejects creation.
 0x23a9e10	GameEffects::Effects::AdjustUnitValidTerrain::Apply	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Initialized terrain index required.
 0x23a9e30	GameEffects::Effects::AdjustUnitValidTerrain::Remove	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Initialized terrain index required.
-0x23cc9b0	GameEffects::Effects::AddMountainPortal::Apply	tests/GameEffects/Effects/Movement.cpp portals	implemented	Resolved plot interface and initialized routes.
-0x23ccac0	GameEffects::Effects::AddMountainPortal::Remove	tests/GameEffects/Effects/Movement.cpp portals	implemented	Resolved plot interface and initialized routes.
+0x23cc9b0	GameEffects::Effects::AddMountainPortal::Apply	tests/GameEffects/Effects/Movement.cpp portals	implemented	Queries the plot interface and uses the active map route manager.
+0x23ccac0	GameEffects::Effects::AddMountainPortal::Remove	tests/GameEffects/Effects/Movement.cpp portals	implemented	Queries the plot interface and uses the active map route manager.
 0x23fcac0	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::MatchesTerrain	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	-
 0x23fcb30	GameEffects::Effects::AdjustUnitIgnoreTerrainCost::MatchesFeature	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	-
-0x2419a70	GameEffects::Effects::AddMountainPortal::AddAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
-0x2419bc0	GameEffects::Effects::AddMountainPortal::RemoveAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
+0x2419a70	GameEffects::Effects::AddAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
+0x2419bc0	GameEffects::Effects::RemoveAt	tests/GameEffects/Effects/Movement.cpp portals	implemented	-
 0x2422b60	GameCore::Definition::Feature::IsForest	tests/GameEffects/Effects/Movement.cpp terrain_costs	implemented	Loaded definition.
 0x24b0680	GameEffects::Effects::AdjustUnitAttackAndMove::AdjustUnitAttackAndMove	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.
 0x24b7cf0	GameEffects::Effects::AdjustUnitExertZoc::AdjustUnitExertZoc	tests/GameEffects/Effects/Movement.cpp mobility	implemented	Implicit UnitEffect construction and derived vptr. Factory zeroes 16 bytes before construction.

@@ -423,7 +423,6 @@ void combat_adjustments() {
     check(health.strength_per_era == INT32_MIN, "strength delta wraps");
 
     Simulation::CoastalRaid::Capture capture{f.lifetime, f, f};
-    f.services.capture = &capture;
     f.grants.types[0].hash = GameCore::Utilities::MakeHash("UNIT_CAPTURE");
     f.grants.State(0).build_units = {1, -1};
     f.def->arguments = {{"CanCapture", "true"}, {"UnitType", "UNIT_CAPTURE"}};

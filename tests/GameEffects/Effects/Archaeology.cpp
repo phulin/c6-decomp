@@ -1,17 +1,13 @@
 #include "GameCore/Game/Archaeology.hpp"
 #include "GameEffects/Effects/Archaeology.hpp"
-
-#include <stdexcept>
+#include "UnitAmountEffectFixture.hpp"
+#include "UnitOwnerFixture.hpp"
 
 int main() {
-    Simulation::Archaeology::Unit unit;
-    GameEffects::Effects::AdjustUnitExtractSeaArtifacts effect;
-    if (!(effect.Initialize(true) && effect.Apply(unit) && unit.IsCanExtractSeaArtifacts() &&
-          effect.Remove(unit) && !unit.IsCanExtractSeaArtifacts()))
-        throw std::runtime_error("remove writes inverse");
-    if (!(effect.Initialize({}) && effect.Apply(unit) && !unit.IsCanExtractSeaArtifacts() &&
-          effect.Remove(unit) && unit.IsCanExtractSeaArtifacts()))
-        throw std::runtime_error("missing Extract defaults false");
+    owner_tests::Fixture f;
+    auto& actor = *f.grants.InitUnit(0, owner_tests::warrior, owner_tests::center);
+    Simulation::Test::UnitAmountFixture live{f.cities, actor};
+    Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustUnitExtractSeaArtifacts>(
+        live, live.subject, "Extract", false, [&] { return actor.GetArchaeology().IsCanExtractSeaArtifacts(); });
+    f.unchanged_rng();
 }
-
-// XP2 test 0x24b8d10 AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts

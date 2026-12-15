@@ -53,7 +53,7 @@ struct HealingContext : PlayerHealing {
     const PlayerHealing* player = nullptr;
     const HealingWorld* world = nullptr;
     PlotCoord location = PlotCoord::Default();
-    [[nodiscard]] const PlayerHealing& restrictions() const;
+    [[nodiscard]] const PlayerHealing& restrictions(const MeleeUnit&) const;
     [[nodiscard]] Territory current_territory(std::int32_t owner, PlotCoord current) const;
     [[nodiscard]] std::int32_t religious_rate(const MeleeUnit&, Territory current) const;
 };

@@ -1,0 +1,24 @@
+rva	implementation	test	status	limits
+0x2469ab0	GameEffects::Effects::AddExpendedGreatPersonTiles::AddExpendedGreatPersonTiles	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	Default CityEffect construction and derived vptr.
+0x247fda0	GameEffects::Effects::AdjustCorpsArmyPrereq::AdjustCorpsArmyPrereq	tests/GameCore/Unit/Progression.cpp formations	implemented	Default PlayerEffect construction and derived vptr.
+0x24900c0	GameEffects::Effects::AdjustImprovementGoodyHut::AdjustImprovementGoodyHut	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Default PlayerEffect construction and derived vptr.
+0x24a37e0	GameEffects::Effects::AdjustPlayerValidImprovement::AdjustPlayerValidImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Default PlayerEffect construction and derived vptr. Vector construction unwinds through the base on failure.
+0x24b1c00	GameEffects::Effects::AdjustUnitBuildCharges::AdjustUnitBuildCharges	tests/GameEffects/Effects/UnitProgression.cpp charges	implemented	Default UnitEffect construction and derived vptr. Empty modifier object reference.
+0x24b8d10	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::AdjustUnitExtractSeaArtifacts	tests/GameEffects/Effects/Archaeology.cpp	implemented	Default UnitEffect construction and derived vptr.
+0x24c2900	GameEffects::Effects::AdjustUnitNWDeferredCharges::AdjustUnitNWDeferredCharges	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Default UnitEffect construction and derived vptr. Empty modifier object reference.
+0x24c7010	GameEffects::Effects::AdjustUnitRaiding::AdjustUnitRaiding	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	Default UnitEffect construction and derived vptr.
+0x24d2a70	GameEffects::Effects::CityLevyUnitsInTerritory::CityLevyUnitsInTerritory	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Default CityEffect construction and derived vptr.
+0x24e0990	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::EnableSpecificBuildingFaithPurchase	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Default CityEffect construction and derived vptr.
+0x24ecd10	GameEffects::Effects::GrantPromotion::GrantPromotion	tests/GameEffects/Effects/UnitProgression.cpp promotions	implemented	Default UnitEffect construction and derived vptr. Vector construction unwinds through the base on failure.
+0x24f0510	GameEffects::Effects::GrantUnitFeatureYield::GrantUnitFeatureYield	tests/GameEffects/Effects/Movement.cpp yields	implemented	Default UnitEffect construction and derived vptr.
+0x24f0fd0	GameEffects::Effects::GrantUnitNaturalWonderYield::GrantUnitNaturalWonderYield	tests/GameEffects/Effects/Movement.cpp yields	implemented	Default UnitEffect construction and derived vptr.
+0x24f1530	GameEffects::Effects::GrantUnitTerrainYield::GrantUnitTerrainYield	tests/GameEffects/Effects/Movement.cpp yields	implemented	Default UnitEffect construction and derived vptr.
+0x257fe30	GameEffects::Effects::AdjustCorpsArmyModifiedStrength::AdjustCorpsArmyModifiedStrength	tests/GameCore/Unit/Progression.cpp formations	implemented	Default PlayerEffect construction and derived vptr.
+0x2580910	GameEffects::Effects::AdjustDisableHealing::AdjustDisableHealing	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	Default PlayerEffect construction and derived vptr.
+0x25958a0	GameEffects::Effects::AdjustUnitParadropAbility::AdjustUnitParadropAbility	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	Default UnitEffect construction and derived vptr.
+0x25e1e40	GameEffects::Effects::AddMountainPortal::AddMountainPortal	tests/GameEffects/Effects/Movement.cpp portals	implemented	Default BaseEffect construction and derived vptr.
+0x25e2900	GameEffects::Effects::AdjustAdditionalPillaging::AdjustAdditionalPillaging	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	Default PlayerEffect construction and derived vptr.
+0x25f9ed0	GameEffects::Effects::AdjustPlayerAddChopYield::AdjustPlayerAddChopYield	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Default PlayerEffect construction and derived vptr.
+0x25faed0	GameEffects::Effects::AdjustPlayerBanChop::AdjustPlayerBanChop	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Default PlayerEffect construction and derived vptr.
+0x260fd80	GameEffects::Effects::AdjustUnitAdvancedCoastalRaid::AdjustUnitAdvancedCoastalRaid	tests/GameEffects/Effects/UnitActions.cpp raid_modifiers	implemented	Default UnitEffect construction and derived vptr.
+0x2614360	GameEffects::Effects::AdjustUnitJumpAbility::AdjustUnitJumpAbility	tests/GameEffects/Effects/UnitActions.cpp modifiers	implemented	Default UnitEffect construction and derived vptr.

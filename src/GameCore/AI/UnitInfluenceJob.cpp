@@ -4,6 +4,7 @@
 
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/City/Districts.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"

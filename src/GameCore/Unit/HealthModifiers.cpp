@@ -224,8 +224,8 @@ void HealUnit(MeleeUnit* unit, const HealingContext& context, HealthEffects& eff
         eligible = CanAccessResourceForUnitHealing(resource) || resource.owned > 0;
     }
     const auto territory = context.current_territory(unit->owner, context.location);
-    if (territory == Territory::enemy && context.restrictions().IsNoForeignHeal()) return;
-    if (territory == Territory::neutral && context.restrictions().IsNoNeutralHeal()) return;
+    if (territory == Territory::enemy && context.restrictions(*unit).IsNoForeignHeal()) return;
+    if (territory == Territory::neutral && context.restrictions(*unit).IsNoNeutralHeal()) return;
     if (!eligible) return;
 
     Int rate = 0;

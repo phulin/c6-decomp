@@ -596,7 +596,7 @@ void test_hotseat_camps() {
             check(actor.context.registry == game.operations && &actor.operations == &patrol.operations &&
                   actor.CanStart(orders::Pillage::MakeRequest(actor.context)) &&
                   orders::CoastalRaid::MakeRequest(*game.operations, location, request) &&
-                  &raid->world.capture.Effects(patrol) == &raid->world.capture.modifiers.at({63, patrol.id}) &&
+                  &raid->world.capture.Effects(patrol) == &patrol.health.raid &&
                   !raid->world.capture.Effects(patrol).CanConductRaid() && !actor.CanStart(request),
                   "restored land patrol can pillage and cannot conduct a coastal raid");
             const auto beforeScore = session.game.gameplay;

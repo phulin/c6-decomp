@@ -8,8 +8,8 @@ rva	implementation	test	status	limits
 0x28df340	Simulation::UnitPillage::World::GetAdditionalPlunderAmounts	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	Supplied player rows and improvement percentage.
 0x28df520	Simulation::UnitPillage::World::ExecutePostPillageEffects	tests/GameCore/Unit/Operations/Pillage.cpp post_effects	implemented	Converted property, diplomacy and identity inputs. No presentation.
 0x2a39570	Simulation::UnitPillage::World::SetImprovementPillaged	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Early improvement listeners, notification and appeal callbacks. No presentation.
-0x2b32980	Simulation::UnitPillage::Player::GetAdditionalPillagingAmountImprovement	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
-0x2b32a30	Simulation::UnitPillage::Player::GetAdditionalPillagingAmountDistrict	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
+0x2b32980	GameCore::Player::Instance::GetAdditionalPillagingAmountImprovement	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
+0x2b32a30	GameCore::Player::Instance::GetAdditionalPillagingAmountDistrict	tests/GameCore/Unit/Operations/Pillage.cpp plunder	implemented	-
 0x2b709c0	Simulation::UnitPillage::World::OnImprovementRepaired	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
 0x2b70a40	Simulation::UnitPillage::World::OnImprovementPillaged	tests/GameCore/Unit/Operations/Pillage.cpp resources	implemented	Bound owner resource account and extraction queries.
 0x2bcd600	Simulation::UnitPillage::World::SetRoutePillaged(plot)	tests/GameCore/Unit/Operations/Pillage.cpp route_pillage	implemented	External connectivity calculation. No observer report.

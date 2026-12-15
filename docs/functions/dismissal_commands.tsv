@@ -1,7 +1,7 @@
 rva	implementation	test	status	limits
 0x208ec60	Simulation::DismissalCommands::Player::HasSuzerain	tests/GameCore/Unit/Commands/Dismissal.cpp costs	implemented	-
-0x235eee0	GameEffects::Effects::CityLevyUnitsInTerritory::Initialize	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Resolved definition and Q8 duration.
-0x235efa0	GameEffects::Effects::CityLevyUnitsInTerritory::Apply	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Requires owner initialization with levy flag.
+0x235eee0	GameEffects::Effects::CityLevyUnitsInTerritory::Initialize	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
+0x235efa0	GameEffects::Effects::CityLevyUnitsInTerritory::Apply	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	Bound city world, dismissal services and levy owner initialization.
 0x235f280	GameEffects::Effects::CityLevyUnitsInTerritory::Remove	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
 0x235f290	GameEffects::Effects::CityLevyUnitsInTerritory::SupportsRemove	tests/GameCore/Unit/Commands/Dismissal.cpp city_effect	implemented	-
 0x24304b0	Simulation::DismissalCommands::IsLevied	tests/GameCore/Unit/Commands/Dismissal.cpp deletion	implemented	-

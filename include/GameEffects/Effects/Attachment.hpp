@@ -11,7 +11,7 @@ namespace Simulation { struct CityTraining; }
 namespace Simulation::GreatPeople { struct DistrictGrant; }
 namespace Simulation::Modifiers::Events { struct Objects; }
 namespace Simulation::UnitOwner { struct Manager; }
-namespace Simulation::CoastalRaid { struct Capture; }
+namespace Simulation::DismissalCommands { struct State; }
 namespace Simulation::SkipTurn { struct Effects; }
 namespace GameCore::Unit { struct Manager; }
 namespace GameCore::Rules::Espionage::Shared { struct Instance; }
@@ -126,7 +126,7 @@ struct UnitServices {
     const GameCore::AI::ValueManager* yields = nullptr;
     GameCore::Unit::Manager* lifetime = nullptr;
     SkipTurn::Effects* unit_reports = nullptr;
-    CoastalRaid::Capture* capture = nullptr;
+    DismissalCommands::State* dismissal = nullptr;
     const GameCore::Unit::Operations::TeleportTo* teleport = nullptr;
     const GameCore::ObjectPairing::Manager* pairs = nullptr;
     GameCore::Rules::Espionage::Shared::Instance* spies = nullptr;

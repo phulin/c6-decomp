@@ -3,36 +3,36 @@ rva	implementation	test	status	limits
 0x2344110	GameEffects::Effects::AddPlayerProjectAvailability::Apply	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x2344130	GameEffects::Effects::AddPlayerProjectAvailability::Remove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Typed dispatch always succeeds after the editor call.
 0x2344150	GameEffects::Effects::AddPlayerProjectAvailability::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	-
-0x234d640	GameEffects::Effects::AdjustImprovementGoodyHut::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
+0x234d640	GameEffects::Effects::AdjustImprovementGoodyHut::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x234d6f0	GameEffects::Effects::AdjustImprovementGoodyHut::Apply	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x234d710	GameEffects::Effects::AdjustImprovementGoodyHut::Remove	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
-0x2352170	GameEffects::Effects::AdjustPlayerValidImprovement::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Caller supplies decoded modifier arguments.
-0x2352240	GameEffects::Effects::AdjustPlayerValidImprovement::Apply	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Target is the live player resolved by ID.
-0x23522a0	GameEffects::Effects::AdjustPlayerValidImprovement::Remove	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	Target is the live player resolved by ID.
-0x23ccce0	GameEffects::Effects::AdjustAdditionalPillaging::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	Caller supplies decoded modifier arguments.
+0x2352170	GameEffects::Effects::AdjustPlayerValidImprovement::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
+0x2352240	GameEffects::Effects::AdjustPlayerValidImprovement::Apply	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	The player lookup runs before mutation of the original subject.
+0x23522a0	GameEffects::Effects::AdjustPlayerValidImprovement::Remove	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	The player lookup runs before mutation of the original subject.
+0x23ccce0	GameEffects::Effects::AdjustAdditionalPillaging::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
 0x23cce50	GameEffects::Effects::AdjustAdditionalPillaging::Apply	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
 0x23cce70	GameEffects::Effects::AdjustAdditionalPillaging::Remove	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
-0x23d2460	GameEffects::Effects::AdjustPlayerAddChopYield::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Caller supplies decoded modifier arguments.
+0x23d2460	GameEffects::Effects::AdjustPlayerAddChopYield::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x23d2550	GameEffects::Effects::AdjustPlayerAddChopYield::Apply	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x23d2570	GameEffects::Effects::AdjustPlayerAddChopYield::Remove	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x23d2590	GameEffects::Effects::AdjustPlayerAddChopYield::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
-0x23d2740	GameEffects::Effects::AdjustPlayerBanChop::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Caller supplies decoded modifier arguments.
+0x23d2740	GameEffects::Effects::AdjustPlayerBanChop::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x23d27b0	GameEffects::Effects::AdjustPlayerBanChop::Apply	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x23d27d0	GameEffects::Effects::AdjustPlayerBanChop::Remove	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
 0x23d27f0	GameEffects::Effects::AdjustPlayerBanChop::SupportsRemove	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
-0x24213b0	Simulation::PlayerEffects::Grants::SetModifiedGoody	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
-0x24213e0	Simulation::PlayerEffects::Grants::RemoveModifiedGoody	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
+0x24213b0	GameCore::Player::Instance::SetModifiedGoody	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
+0x24213e0	GameCore::Player::Instance::RemoveModifiedGoody	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x285c2a0	Simulation::PlayerEffects::Grants::JustRemoveProject	tests/GameEffects/Effects/PlayerGrants.cpp queue_removal	implemented	City reporting callback and existing front/reservation handlers.
 0x285c460	Simulation::PlayerEffects::Grants::RemoveProject	tests/GameEffects/Effects/PlayerGrants.cpp queue_removal	implemented	City reporting callback and existing front/reservation handlers.
-0x2b31f80	Simulation::PlayerEffects::Grants::AddSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
-0x2b31fa0	Simulation::PlayerEffects::Grants::RemoveSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
-0x2b32080	Simulation::PlayerEffects::Grants::GetSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
+0x2b31f80	GameCore::Player::Instance::AddSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
+0x2b31fa0	GameCore::Player::Instance::RemoveSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
+0x2b32080	GameCore::Player::Instance::GetSpecialAllowedImprovement	tests/GameEffects/Effects/PlayerGrants.cpp improvements	implemented	-
 0x2b320e0	GameCore::Player::Instance::AddSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Uses the player IndexList fallback for invalid keys.
 0x2b32110	GameCore::Player::Instance::RemoveSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Uses the player IndexList fallback for invalid keys. Queue cleanup requires a bound city roster.
 0x2b321f0	GameCore::Player::Instance::GetSpecialAllowedProject	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	Uses the player IndexList fallback for invalid keys.
-0x2b32220	Simulation::PlayerEffects::Grants::AddChopFeatureBehavior	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
-0x2b32260	Simulation::PlayerEffects::Grants::RemoveChopFeatureBehavior	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Same feature with matching ban flag or matching yield drops all matching entries.
-0x2b32720	Simulation::PlayerEffects::Grants::AddAdditionalPillaging	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
-0x2b32770	Simulation::PlayerEffects::Grants::RemoveAdditionalPillaging	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
+0x2b32220	GameCore::Player::Instance::AddChopFeatureBehavior	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	-
+0x2b32260	GameCore::Player::Instance::RemoveChopFeatureBehavior	tests/GameEffects/Effects/PlayerGrants.cpp chopping	implemented	Same feature with matching ban flag or matching yield drops all matching entries.
+0x2b32720	GameCore::Player::Instance::AddAdditionalPillaging	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
+0x2b32770	GameCore::Player::Instance::RemoveAdditionalPillaging	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
 0x2b32860	Simulation::PlayerEffects::Grants::GetAdditionalPillagingPlunderTypesImprovement	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-
 0x2b328f0	Simulation::PlayerEffects::Grants::GetAdditionalPillagingPlunderTypesDistrict	tests/GameEffects/Effects/PlayerGrants.cpp pillage_grants	implemented	-

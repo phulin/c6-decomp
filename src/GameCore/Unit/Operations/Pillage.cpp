@@ -469,32 +469,6 @@ Id World::GetPlunderAmount(const GameCore::Unit::Instance& unit, const Plot& p, 
     return adjusted(amount, player.live ? player.live->modifiers.pillage_improvement : player.improvement_percent);
 }
 
-// Linux XP2 RVA 0x2b32980
-std::vector<Id> Player::GetAdditionalPillagingAmountImprovement(Id type, Plunder kind) const {
-    std::vector<Id> amounts;
-    if (live) {
-        for (const auto& row : live->additional_pillage)
-            if (row.improvement == type && row.plunder == static_cast<Id>(kind)) amounts.push_back(row.amount);
-        return amounts;
-    }
-    for (const auto& row : additional)
-        if (row.improvement == type && row.kind == kind) amounts.push_back(row.amount);
-    return amounts;
-}
-
-// Linux XP2 RVA 0x2b32a30
-std::vector<Id> Player::GetAdditionalPillagingAmountDistrict(Id type, Plunder kind) const {
-    std::vector<Id> amounts;
-    if (live) {
-        for (const auto& row : live->additional_pillage)
-            if (row.district == type && row.plunder == static_cast<Id>(kind)) amounts.push_back(row.amount);
-        return amounts;
-    }
-    for (const auto& row : additional)
-        if (row.district == type && row.kind == kind) amounts.push_back(row.amount);
-    return amounts;
-}
-
 // Linux XP2 RVA 0x28df340
 Id World::GetAdditionalPlunderAmounts(const GameCore::Unit::Instance* unit, const Plot& p, bool scaled,
                                       Plunder kind) const {
@@ -502,9 +476,11 @@ Id World::GetAdditionalPlunderAmounts(const GameCore::Unit::Instance* unit, cons
     const auto& plot = build.yields.plots.at(p.index);
     const auto& player = lookup(players, unit->owner);
     const Id district = plot.GetDistrictType();
+    const auto* owner = build.game.grants.game.GetPlayer(unit->owner);
+    if (!owner) return 0;
     const auto amounts = district == -1
-        ? player.GetAdditionalPillagingAmountImprovement(plot.improvement, kind)
-        : player.GetAdditionalPillagingAmountDistrict(district, kind);
+        ? owner->GetAdditionalPillagingAmountImprovement(plot.improvement, int(kind))
+        : owner->GetAdditionalPillagingAmountDistrict(district, int(kind));
     Hash total = 0;
     for (Id amount : amounts) {
         // Even district extras pass the improvement index to the scaled overload.

@@ -14,7 +14,7 @@ rva	implementation	test	status	limits
 0x2a3c4e0	Simulation::Wonders::World::CanHaveWonder(Plot*, Id, Id, Permissions, CityRecord*)	tests/GameCore/City/BuildQueue/Wonders.cpp ownership, land, features, district_and_resource, water, improvement	implemented	Resolved map, definitions, manager state and two canal queries.
 0x2a3d7e0	Simulation::Wonders::AdjacentImprovement::operator()	tests/GameCore/City/BuildQueue/Wonders.cpp improvement	implemented	Bind occupation state by adjacent plot owner.
 0x2a3e320	Simulation::Wonders::SetWonderType	tests/GameCore/City/BuildQueue/Wonders.cpp setter	implemented	-
-0x2b32350	Simulation::Wonders::World::IsChopBanned	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Ordered player feature rules.
+0x2b32350	Simulation::Wonders::World::IsChopBanned	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Uses the live player chop behaviors.
 0x2bc9ae0	Simulation::Wonders::World::IsLake	tests/GameCore/City/BuildQueue/Wonders.cpp water	implemented	Plot terrain supplies landmass water flag.
 0x2bcba70	Simulation::Wonders::World::CanCityAutoHarvestResource	tests/GameCore/City/BuildQueue/Wonders.cpp permissions	implemented	Delegates to the player query without diagnostics.
 0x2bcbb00	Simulation::Wonders::World::CanPlayerHarvestResource	tests/GameCore/City/BuildQueue/Wonders.cpp permissions, clearing_diagnostics	implemented	Bind harvest rows for ordered numeric yield messages. Supply localization.

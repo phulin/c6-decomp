@@ -1,26 +1,24 @@
 #pragma once
 
-#include "XP2/Types.hpp"
-
-#include <optional>
-
-namespace GameCore::Unit { struct Archaeology; }
-namespace Simulation::Archaeology { using Unit = GameCore::Unit::Archaeology; }
+#include "GameEffects/Effects/UnitEffect.hpp"
 
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2432f70
-struct AdjustUnitExtractSeaArtifacts {
-    bool extract = false;
-    bool Initialize(std::optional<bool> argument);
-    bool Apply(Simulation::Archaeology::Unit&) const;
-    bool Remove(Simulation::Archaeology::Unit&) const;
+struct AdjustUnitExtractSeaArtifacts : UnitEffect {
+    // Linux XP2 RVA 0x24b8d10
+    AdjustUnitExtractSeaArtifacts() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b8d10
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_Extract;
 };
 
 } // namespace GameEffects::Effects

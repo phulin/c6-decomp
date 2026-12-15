@@ -250,14 +250,15 @@ void faith() {
     check(Test::ApplyAmount(f, district, "m_kGold") && g.building_faith == std::vector<Int>{1, 0, 1} &&
           !g.IsBuildingFaithPurchaseEnabled(-1) && g.IsBuildingFaithPurchaseEnabled(0),
           "Valletta district grant skips buildings without a prerequisite");
-    GameEffects::Effects::EnableSpecificBuildingFaithPurchase single;
-    check(single.Initialize(2) && single.Apply(g) && g.building_faith == std::vector<Int>{1, 0, 2},
+    auto single = Test::CreateAmount<GameEffects::Effects::EnableSpecificBuildingFaithPurchase>(
+        f, "BUILDING_CASTLE", "BuildingType");
+    check(Test::ApplyAmount(f, single, "m_kGold") && g.building_faith == std::vector<Int>{1, 0, 2},
           "multiple building sources");
     check(Test::RemoveAmount(f, district, "m_kGold") && g.IsBuildingFaithPurchaseEnabled(2) &&
-          single.Remove(g) && !g.IsBuildingFaithPurchaseEnabled(2), "independent removal");
+          Test::RemoveAmount(f, single, "m_kGold") && !g.IsBuildingFaithPurchaseEnabled(2), "independent removal");
     f.definition->arguments.clear();
     check(district->Initialize(f.params) && district->Apply(f.subject, 0) && g.building_faith == std::vector<Int>(3) &&
-          single.Initialize() && single.building == -1, "missing definition defaults");
+          single->Initialize(f.params) && single->Apply(f.subject, 0) && g.building_faith == std::vector<Int>(3), "missing definition defaults");
 }
 
 void unit_purchase_cost() {
@@ -404,5 +405,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x24e0990 EnableSpecificBuildingFaithPurchase::EnableSpecificBuildingFaithPurchase

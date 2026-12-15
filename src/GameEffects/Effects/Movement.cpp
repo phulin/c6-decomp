@@ -1,3 +1,7 @@
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/Effects/Movement.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -459,28 +463,52 @@ bool AdjustUnitSight::Remove(UnitReference unit) {
     return true;
 }
 
+namespace {
+
 // Linux XP2 RVA 0x2419a70
-void AddMountainPortal::AddAt(Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot& plot) const {
+void AddAt(const GameCore::Map::Improvement::Yields& tiles, GameCore::Map::Route::Manager& routes,
+           Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot& plot) {
     const auto& tile = tiles.plots.at(plot.index);
     if (!Simulation::Stats::IsMountain(tile) && !tile.IsWater(tiles.defs))
         routes.AddPortalAtPlot(plot.GetLocation(), source);
 }
 
 // Linux XP2 RVA 0x2419bc0
-void AddMountainPortal::RemoveAt(Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot& plot) const {
+void RemoveAt(const GameCore::Map::Improvement::Yields& tiles, GameCore::Map::Route::Manager& routes,
+           Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot& plot) {
     if (!Simulation::Stats::IsMountain(tiles.plots.at(plot.index)))
         routes.RemovePortalAtPlot(plot.GetLocation(), source);
 }
 
+} // namespace
+
 // Linux XP2 RVA 0x23cc9b0
-bool AddMountainPortal::Apply(std::optional<Simulation::PlotCoord> source) const {
-    if (source) tiles.map.IterateNeighbors(*source, 1, [&](const GameCore::Map::IInstance::Plot* p) { AddAt(*source, *p); });
+bool AddMountainPortal::Apply(const ModifierObjectReference& object, int) {
+    const auto* plot = object ? object->QueryInterface<IPlotInterface>() : nullptr;
+    if (!plot) return false;
+    const auto source = plot->GetPlotLocation();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+    auto* routes = GameCore::Map::Route::Manager::Edit(map->game);
+    if (!routes) return false;
+    map->grid.IterateNeighbors(plot->GetPlotLocation(), 1, [&](const auto* tile) {
+        AddAt(map->GetImprovementYields(), *routes, source, *tile);
+    });
     return false;
 }
 
 // Linux XP2 RVA 0x23ccac0
-bool AddMountainPortal::Remove(std::optional<Simulation::PlotCoord> source) const {
-    if (source) tiles.map.IterateNeighbors(*source, 1, [&](const GameCore::Map::IInstance::Plot* p) { RemoveAt(*source, *p); });
+bool AddMountainPortal::Remove(const ModifierObjectReference& object, int) {
+    const auto* plot = object ? object->QueryInterface<IPlotInterface>() : nullptr;
+    if (!plot) return false;
+    const auto source = plot->GetPlotLocation();
+    const auto* map = GameCore::Context::Globals::GetMap();
+    if (!map) return false;
+    auto* routes = GameCore::Map::Route::Manager::Edit(map->game);
+    if (!routes) return false;
+    map->grid.IterateNeighbors(plot->GetPlotLocation(), 1, [&](const auto* tile) {
+        RemoveAt(map->GetImprovementYields(), *routes, source, *tile);
+    });
     return false;
 }
 
@@ -492,16 +520,16 @@ namespace {
 // Each grant can run gameplay listeners. Read the next tile after the previous
 // callback and preserve repeated neighbors on narrow, wrapping maps.
 template<class Matches>
-void grant_at_unit(UnitYield world, const GameCore::Unit::Instance& unit, int32_t yield, int32_t amount, Matches matches) {
+void grant_at_unit(Initialization::StartingGrants& grants, const GameCore::Map::Improvement::Yields& tiles,
+                    const GameCore::Unit::Instance& unit, int32_t yield, int32_t amount, Matches matches) {
     if (unit.GetOwner() == -1) return;
-    const auto& tiles = world.tiles;
     const auto* center = unit.GetPlot(tiles.map);
     if (!center) throw std::logic_error("yield grant requires a placed unit");
     const auto owner = unit.GetOwner();
     const auto grant = [&](const GameCore::Map::IInstance::Plot& plot) {
         if (matches(tiles.plots.at(plot.index))) {
             const auto q8 = static_cast<int32_t>(static_cast<std::uint32_t>(amount) << 8);
-            world.grants.GrantYield(owner, yield, q8, tiles.defs.types);
+            grants.GrantYield(owner, yield, q8, tiles.defs.types);
         }
     };
     grant(*center);
@@ -516,60 +544,74 @@ void grant_at_unit(UnitYield world, const GameCore::Unit::Instance& unit, int32_
 namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x236dda0
-bool GrantUnitFeatureYield::Initialize(int32_t feature_type, int32_t yield_type, int32_t amount_q8) {
-    feature = feature_type;
-    yield = yield_type;
-    amount = amount_q8 >> 8;
+bool GrantUnitFeatureYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_FeatureType = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236de90
-bool GrantUnitFeatureYield::Apply(Simulation::Movement::UnitYield world, const GameCore::Unit::Instance& unit) const {
-    Simulation::Movement::grant_at_unit(world, unit, yield, amount, [&](const Simulation::PlotYield::Plot& tile) {
-        return Simulation::TeleportOperations::GetFeatureType(tile) == feature;
-    });
+bool GrantUnitFeatureYield::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || !services->objects) return false;
+    const auto& tiles = services->objects->plots;
+    Simulation::Movement::grant_at_unit(services->grants, tiles, *unit, int(m_YieldType), m_Amount,
+        [&](const Simulation::PlotYield::Plot& tile) { return Simulation::TeleportOperations::GetFeatureType(tile) == int(m_FeatureType); });
     return false;
 }
 
 // Linux XP2 RVA 0x236df90
-bool GrantUnitFeatureYield::Remove(const GameCore::Unit::Instance&) const { return false; }
+bool GrantUnitFeatureYield::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236e5b0
-bool GrantUnitTerrainYield::Initialize(int32_t terrain_type, int32_t yield_type, int32_t amount_q8) {
-    terrain = terrain_type;
-    yield = yield_type;
-    amount = amount_q8 >> 8;
+bool GrantUnitTerrainYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_TerrainType = GameCore::TerrainTypes(
+        args.GetDefinitionIndex("TerrainType", GameCore::Definitions::GetTerrainDefinitions(), UINT32_MAX));
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236e6a0
-bool GrantUnitTerrainYield::Apply(Simulation::Movement::UnitYield world, const GameCore::Unit::Instance& unit) const {
-    Simulation::Movement::grant_at_unit(world, unit, yield, amount, [&](const Simulation::PlotYield::Plot& tile) {
-        return tile.GetTerrainType() == terrain;
-    });
+bool GrantUnitTerrainYield::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || !services->objects) return false;
+    const auto& tiles = services->objects->plots;
+    Simulation::Movement::grant_at_unit(services->grants, tiles, *unit, int(m_YieldType), m_Amount,
+        [&](const Simulation::PlotYield::Plot& tile) { return tile.GetTerrainType() == int(m_TerrainType); });
     return false;
 }
 
 // Linux XP2 RVA 0x236e7a0
-bool GrantUnitTerrainYield::Remove(const GameCore::Unit::Instance&) const { return false; }
+bool GrantUnitTerrainYield::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236e3b0
-bool GrantUnitNaturalWonderYield::Initialize(int32_t yield_type, int32_t amount_q8) {
-    yield = yield_type;
-    amount = amount_q8 >> 8;
+bool GrantUnitNaturalWonderYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_YieldType = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236e470
-bool GrantUnitNaturalWonderYield::Apply(Simulation::Movement::UnitYield world, const GameCore::Unit::Instance& unit) const {
-    Simulation::Movement::grant_at_unit(world, unit, yield, amount, [&](const Simulation::PlotYield::Plot& tile) {
-        return tile.IsNaturalWonder(world.tiles.defs);
-    });
+bool GrantUnitNaturalWonderYield::Apply(UnitReference unit) {
+    auto services = unit->unit_services.lock();
+    if (!services || !services->objects) return false;
+    const auto& tiles = services->objects->plots;
+    Simulation::Movement::grant_at_unit(services->grants, tiles, *unit, int(m_YieldType), m_Amount,
+        [&](const Simulation::PlotYield::Plot& tile) { return tile.IsNaturalWonder(tiles.defs); });
     return false;
 }
 
 // Linux XP2 RVA 0x236e570
-bool GrantUnitNaturalWonderYield::Remove(const GameCore::Unit::Instance&) const { return false; }
+bool GrantUnitNaturalWonderYield::Remove(UnitReference) { return false; }
 
 // Linux XP2 RVA 0x236e580
 bool GrantUnitNaturalWonderYield::SupportsRemove() const { return false; }
@@ -579,21 +621,6 @@ const char* AddMountainPortal::GetTypeName() { return "EFFECT_MOUNTAIN_PORTAL"; 
 
 // Linux XP2 RVA 0x23cc9a0
 void AddMountainPortal::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e1e40
-void AddMountainPortal::Construct() {
-    /* XP2 assembly
-    0x25e1e40: push   rbx
-    0x25e1e41: mov    rbx,rdi
-    0x25e1e44: call   1f92e60 <GameEffects::Effects::BaseEffect::BaseEffect()@plt>
-    0x25e1e49: mov    rax,QWORD PTR [rip+0x152f448]        # 3b11298 <vtable for GameEffects::Effects::AddMountainPortal+0xb9790>
-    0x25e1e50: add    rax,0x10
-    0x25e1e54: mov    QWORD PTR [rbx],rax
-    0x25e1e57: pop    rbx
-    0x25e1e58: ret
-    */
-    ::xp2::unimplemented(0x25e1e40);
-}
 
 // Linux XP2 RVA 0x234b4e0
 const char* AdjustEmbarkedUnitMovement::GetTypeName() { return "EFFECT_ADJUST_PLAYER_EMBARKED_UNIT_MOVEMENT"; }
@@ -696,61 +723,16 @@ const char* GrantUnitFeatureYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YIE
 // Linux XP2 RVA 0x236dd90
 void GrantUnitFeatureYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24f0510
-void GrantUnitFeatureYield::Construct() {
-    /* XP2 assembly
-    0x24f0510: push   rbx
-    0x24f0511: mov    rbx,rdi
-    0x24f0514: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24f0519: mov    rax,QWORD PTR [rip+0x1616720]        # 3b06c40 <vtable for GameEffects::Effects::GrantUnitFeatureYield+0xbd6d8>
-    0x24f0520: add    rax,0x10
-    0x24f0524: mov    QWORD PTR [rbx],rax
-    0x24f0527: pop    rbx
-    0x24f0528: ret
-    */
-    ::xp2::unimplemented(0x24f0510);
-}
-
 // Linux XP2 RVA 0x236e390
 const char* GrantUnitNaturalWonderYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YIELD_ADJACENT_NATURAL_WONDERS"; }
 
 // Linux XP2 RVA 0x236e3a0
 void GrantUnitNaturalWonderYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24f0fd0
-void GrantUnitNaturalWonderYield::Construct() {
-    /* XP2 assembly
-    0x24f0fd0: push   rbx
-    0x24f0fd1: mov    rbx,rdi
-    0x24f0fd4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24f0fd9: mov    rax,QWORD PTR [rip+0x162a160]        # 3b1b140 <vtable for GameEffects::Effects::GrantUnitNaturalWonderYield+0xd1a98>
-    0x24f0fe0: add    rax,0x10
-    0x24f0fe4: mov    QWORD PTR [rbx],rax
-    0x24f0fe7: pop    rbx
-    0x24f0fe8: ret
-    */
-    ::xp2::unimplemented(0x24f0fd0);
-}
-
 // Linux XP2 RVA 0x236e590
 const char* GrantUnitTerrainYield::GetTypeName() { return "EFFECT_GRANT_UNIT_YIELD_ADJACENT_TERRAINS"; }
 
 // Linux XP2 RVA 0x236e5a0
 void GrantUnitTerrainYield::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f1530
-void GrantUnitTerrainYield::Construct() {
-    /* XP2 assembly
-    0x24f1530: push   rbx
-    0x24f1531: mov    rbx,rdi
-    0x24f1534: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24f1539: mov    rax,QWORD PTR [rip+0x16220f8]        # 3b13638 <vtable for GameEffects::Effects::GrantUnitTerrainYield+0xc9ef0>
-    0x24f1540: add    rax,0x10
-    0x24f1544: mov    QWORD PTR [rbx],rax
-    0x24f1547: pop    rbx
-    0x24f1548: ret
-    */
-    ::xp2::unimplemented(0x24f1530);
-}
 
 } // namespace GameEffects::Effects

@@ -1,6 +1,6 @@
 #pragma once
+#include "GameEffects/Effects/PlayerEffect.hpp"
 
-#include "Simulation/Combat/Healing.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 
 namespace GameEffects::Effects {
@@ -70,18 +70,22 @@ private:
 };
 
 // Linux XP2 RVA 0x2435d60
-struct AdjustDisableHealing {
-    bool disable = false, foreign = false;
-    bool Initialize(std::optional<bool> disable, std::optional<bool> foreign);
-    bool Apply(Simulation::Combat::PlayerHealing&) const;
-    bool Remove(Simulation::Combat::PlayerHealing&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct AdjustDisableHealing : PlayerEffect {
+    // Linux XP2 RVA 0x2580910
+    AdjustDisableHealing() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2580910
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    bool m_bDisable;
+    bool m_bForeign;
 };
 
 // Linux XP2 RVA 0x2434630 0x24e8c50

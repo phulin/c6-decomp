@@ -167,17 +167,20 @@ private:
 };
 
 // Linux XP2 RVA 0x2434290
-struct EnableSpecificBuildingFaithPurchase {
-    Simulation::PurchaseEffects::Int building = -1;
-    bool Initialize(Simulation::PurchaseEffects::Int type = -1);
-    bool Apply(GameCore::City::Gold& gold) const;
-    bool Remove(GameCore::City::Gold& gold) const;
+struct EnableSpecificBuildingFaithPurchase : CityEffect {
+    // Linux XP2 RVA 0x24e0990
+    EnableSpecificBuildingFaithPurchase() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e0990
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::BuildingTypes m_eBuilding;
 };
 
 // Linux XP2 RVA 0x24342b0 0x24342e0

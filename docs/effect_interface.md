@@ -432,3 +432,26 @@ archaeology, map visibility, cliffs and sequestered carbon. The quest test
 attaches two commemoration modifiers and removes both when the owner is
 destroyed. These checks use synthetic rosters and definitions without
 a live XP2 comparison.
+
+## Movement, unit progression and player grants
+
+The [constructor records](functions/movement_grant_dispatch.tsv) cover
+eleven UnitEffect, eight PlayerEffect and three CityEffect products.
+AddMountainPortal inherits BaseEffect directly and queries IPlotInterface.
+Applying a portal skips water and mountain neighbors. Removal skips only
+mountains. Both calls return false after changing the route manager.
+
+The build charge product keeps its owner for attach and detach, which
+adjust the player's extra charges for future units. Apply and Remove
+change the subject's charges through the builder and delayed death paths.
+The deferred natural wonder charge product leaves its owner reference
+empty. The promotion and improvement products own their definition
+vectors and preserve argument order.
+
+Coastal raid operations read the unit's combat modifiers. Unit loading
+rebinds the owner's healing restrictions. Feature removal, wonders,
+pillaging, goody hut entry and barbarian clans read the affected player's
+tables. The city levy requires dismissal and ownership services, and the
+terrain, feature and natural wonder awards require a plot and player yield
+services. The linked checks use synthetic subjects and definitions. They
+do not compare a live XP2 game or establish raid stream coverage.

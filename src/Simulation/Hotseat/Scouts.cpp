@@ -351,7 +351,6 @@ void HotseatScouts::World::initialize() {
         actors.erase(id);
         experience.erase({player.id, id});
         pillage.players.at(player.id).units.erase(id);
-        capture.modifiers.erase({player.id, id});
     };
     // Both NPCs observe the same map through their own visibility and knowledge.
     const auto bindTargets = [&](GameCore::Player::Instance& owner, AI::InfluenceMap& cells, AI::Targets& list) {
@@ -470,7 +469,6 @@ HotseatScouts::World::Actor::Actor(World& w, Unit& unit)
       services{owner, w.roster}, manager{moving, unit.operations, &group.cache, context, w, &formation, &services},
       turn{moving, unit.health, unit.operations, {}, nullptr, unit.GetLocation(), unit.type, -1, true} {
     w.pillage.players.at(unit.owner).units.try_emplace(unit.id);
-    w.capture.modifiers.try_emplace({unit.owner, unit.id});
     w.handlers.Bind(context);
     context.map = &w.grid;
     context.disabled_operations = &*unit.disabled_operations;

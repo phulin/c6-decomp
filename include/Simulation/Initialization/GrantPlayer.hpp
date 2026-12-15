@@ -6,6 +6,7 @@
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Unit/Instance.hpp"
 #include "GameCore/Player/Units.hpp"
+#include "Simulation/Combat/Healing.hpp"
 #include "Simulation/PlayerRoster.hpp"
 
 #include <cstdint>
@@ -51,7 +52,7 @@ struct GrantPlayer {
     std::map<Hash, std::map<Hash, Hash>> on_district{};
     Id max_melee = 0, max_ranged = 0;
     std::uint32_t peak_units = 0;
-    std::map<Id, Id> modified_goody{};
+    Combat::PlayerHealing healing{};
     Id dispersal_healing = 0;
     // Indexed by non-naval domain and corps rank respectively.
     Id formation_strength[2][2]{};
@@ -94,7 +95,6 @@ struct GrantPlayer {
     enum class PromotionCopyLocation { above_storage, below_storage };
     bool ChangeBasePromotionCount(Id type, Id promotion, Id delta,
         PromotionCopyLocation location = PromotionCopyLocation::above_storage);
-    [[nodiscard]] Id GetModifiedGoody(Id improvement) const;
     [[nodiscard]] Id GetHealingFromDispersal() const;
 
     [[nodiscard]] static bool MatchesType(const GameCore::Unit::Instance&, Id type);

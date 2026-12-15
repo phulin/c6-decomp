@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x2369510	GameEffects::Effects::EnableBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	DistrictType name in the active catalog, fallback -1.
 0x2369590	GameEffects::Effects::EnableBuildingFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Change signed grants for resolved prerequisite districts.
 0x23695b0	GameEffects::Effects::EnableBuildingFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Change signed grants for resolved prerequisite districts.
-0x23695f0	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Decoded tag or definition index.
+0x23695f0	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
 0x2369670	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Apply	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
 0x2369690	GameEffects::Effects::EnableSpecificBuildingFaithPurchase::Remove	tests/GameEffects/Effects/Purchase.cpp faith	implemented	-
 0x23696d0	GameEffects::Effects::EnableUnitFaithPurchase::Initialize	tests/GameEffects/Effects/Purchase.cpp faith	implemented	Tag string, null fallback resolves to an empty string.

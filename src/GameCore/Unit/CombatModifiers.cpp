@@ -183,6 +183,7 @@ void CombatModifiers::Reset() {
     auto& move = turn.movement;
     unit.attack_per_luxury = 0;
     unit.plunder_percent = 0;
+    auto& raid = unit.raid;
     raid.bonus = 0;
     actor.post_combat_heal = 0;
     unit.versus_barbarian = 0;

@@ -1,4 +1,5 @@
 #pragma once
+#include "Types/Vector.hpp"
 #include "GameEffects/Effects/Attachment.hpp"
 
 #include "GameCore/Unit/Progression.hpp"
@@ -8,37 +9,44 @@ namespace Simulation::UnitOperations { struct Disabled; }
 
 namespace GameEffects::Effects {
 
-// Definition arguments are resolved collection indices. Numeric arguments are signed Q8.
 // Linux XP2 RVA 0x24317d0
-struct AdjustCorpsArmyPrereq {
-    bool corps = true;
-    Simulation::UnitProgression::Id domain = 2, civic = -1, tech = -1;
-    bool Initialize(bool is_corps = true, const std::string& domain_name = "DOMAIN_LAND",
-                    Simulation::UnitProgression::Id civic_type = -1, Simulation::UnitProgression::Id technology_type = -1);
-    bool Apply(Simulation::PlayerUnitProduction&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct AdjustCorpsArmyPrereq : PlayerEffect {
+    // Linux XP2 RVA 0x247fda0
+    AdjustCorpsArmyPrereq() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x247fda0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    bool m_bCorps;
+    GameCore::DomainTypes m_eDomain;
+    GameCore::CivicTypes m_eCivic;
+    GameCore::TechTypes m_eTech;
 };
 
 // Linux XP2 RVA 0x2435cf0
-struct AdjustCorpsArmyModifiedStrength {
-    bool corps = true;
-    Simulation::UnitProgression::Id domain = 2, amount = 0;
-    bool Initialize(bool is_corps = true, const std::string& domain_name = "DOMAIN_LAND", Simulation::UnitProgression::Id amount_q8 = 0);
-    bool Apply(Simulation::Initialization::GrantPlayer&) const;
-    bool Remove(Simulation::Initialization::GrantPlayer&) const;
+struct AdjustCorpsArmyModifiedStrength : PlayerEffect {
+    // Linux XP2 RVA 0x257fe30
+    AdjustCorpsArmyModifiedStrength() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x257fe30
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bCorps;
+    GameCore::DomainTypes m_eDomain;
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2432bb0 0x24b0be0
@@ -57,23 +65,24 @@ private:
 };
 
 // Linux XP2 RVA 0x2432c10 0x2432c40
-struct AdjustUnitBuildCharges {
-    // Query the retained modifier owner at attachment and detachment. A missing
-    // interface or player yields null. The affected unit may have a different owner.
-    using Owner = std::function<Simulation::Initialization::GrantPlayer*()>;
-    Owner owner{};
-    Simulation::UnitProgression::Id amount = 0, type = -1;
-    bool Initialize(const Simulation::Initialization::StartingGrants&, Owner, Simulation::UnitProgression::Id amount_q8 = 0, Simulation::UnitProgression::Id unit_type = -1);
-    void AttachModifier(Simulation::UnitProgression::Id) const;
-    void DetachModifier(Simulation::UnitProgression::Id) const;
-    bool Apply(Simulation::UnitProgression::Unit&, Simulation::SkipTurn::Effects&, GameCore::Unit::Manager&) const;
-    bool Remove(Simulation::UnitProgression::Unit&, Simulation::SkipTurn::Effects&, GameCore::Unit::Manager&) const;
+struct AdjustUnitBuildCharges : UnitEffect {
+    // Linux XP2 RVA 0x24b1c00
+    AdjustUnitBuildCharges() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24b1c00
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    GameCore::UnitTypes m_UnitTypeIndex;
+    GameEffects::ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2432f30 0x24b8250
@@ -124,18 +133,21 @@ private:
 };
 
 // Linux XP2 RVA 0x2433370 0x24333a0
-struct AdjustUnitNWDeferredCharges {
-    Simulation::UnitProgression::Id amount = 0;
-    const GameEffects::ModifierObjectReference owner{};
-    bool Initialize(Simulation::UnitProgression::Id amount_q8 = 0);
-    bool Apply(Simulation::UnitProgression::Unit&) const;
-    bool Remove(Simulation::UnitProgression::Unit&) const;
+struct AdjustUnitNWDeferredCharges : UnitEffect {
+    // Linux XP2 RVA 0x24c2900
+    AdjustUnitNWDeferredCharges() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24c2900
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_Amount;
+    const GameEffects::ModifierObjectReference m_Owner;
 };
 
 // Linux XP2 RVA 0x2433470 0x24c43e0
@@ -185,18 +197,21 @@ private:
 };
 
 // Linux XP2 RVA 0x2434790 0x24347c0
-struct GrantPromotion {
-    std::vector<Simulation::UnitProgression::Id> promotions{};
-    bool Initialize(std::span<const Simulation::UnitProgression::Id> indices = {});
-    bool Apply(GameCore::Unit::Experience&) const;
-    bool Remove() const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct GrantPromotion : UnitEffect {
+    // Linux XP2 RVA 0x24ecd10
+    GrantPromotion() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ecd10
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1, 0>> m_Promotions;
 };
 
 // Linux XP2 RVA 0x2434a10 0x24f1ff0

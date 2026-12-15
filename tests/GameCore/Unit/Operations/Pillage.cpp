@@ -377,7 +377,7 @@ void pillage_checks() {
     u.remaining_q8 = 511;
     check(!h.CanStart(m, {}, raid, false) && h.CanStart(m, {}, raid, true), "partial moves");
     Preview preview, base;
-    f.w.players[0].additional = {{Plunder::gold, farm, -1, 5}, {Plunder::heal, farm, -1, 3}};
+    f.game.players[0].additional_pillage = {{int(Plunder::gold), farm, -1, 5}, {int(Plunder::heal), farm, -1, 3}};
     check(!h.CanStart(m, raid, false, &preview) && preview.insufficient_moves &&
           preview.amounts == std::vector<std::pair<Plunder, Id>>{{Plunder::gold, 5}, {Plunder::heal, 53}} &&
           !h.BaseCanStart(m, raid, false, &base) && base.insufficient_moves &&
@@ -776,10 +776,10 @@ void plunder() {
     check(w.GetPlunderAmount(unit, f.p, false) == 20, "live improvement percentage");
     player.live = nullptr;
     player.improvement_percent = 50;
-    player.additional = {{Plunder::gold, farm, -1, 1}, {Plunder::gold, 0, 0, 2},
-                         {Plunder::gold, farm, -1, 1}, {Plunder::science, farm, -1, 9}};
-    check(player.GetAdditionalPillagingAmountImprovement(farm, Plunder::gold) == std::vector<Id>{1, 1} &&
-          player.GetAdditionalPillagingAmountDistrict(0, Plunder::gold) == std::vector<Id>{2},
+    f.game.players[0].additional_pillage = {{int(Plunder::gold), farm, -1, 1}, {int(Plunder::gold), 0, 0, 2},
+                         {int(Plunder::gold), farm, -1, 1}, {int(Plunder::science), farm, -1, 9}};
+    check(f.game.players[0].GetAdditionalPillagingAmountImprovement(farm, int(Plunder::gold)) == std::vector<Id>{1, 1} &&
+          f.game.players[0].GetAdditionalPillagingAmountDistrict(0, int(Plunder::gold)) == std::vector<Id>{2},
           "shared vector filters by target type and plunder kind");
     check(w.GetPlunderAmount(unit, f.p, false) == 15 && w.GetPlunderAmount(unit, f.p, true) == 82 &&
           w.GetAdditionalPlunderAmounts(&unit, f.p, true, Plunder::gold) == 15 &&
@@ -816,8 +816,8 @@ void plunder() {
     f.plot.improvement = farm;
     f.roster().techs.acquired[0] = false;
     player.improvement_percent = -25;
-    player.additional = {{Plunder::science, farm, -1, 7}, {Plunder::culture, farm, -1, 5},
-                         {Plunder::faith, farm, -1, 9}, {Plunder::heal, farm, -1, 1}};
+    f.game.players[0].additional_pillage = {{int(Plunder::science), farm, -1, 7}, {int(Plunder::culture), farm, -1, 5},
+                         {int(Plunder::faith), farm, -1, 9}, {int(Plunder::heal), farm, -1, 1}};
     check(district_faith->Remove(amounts.subject, 1) && !unit.religion.GetDistrictFaithOnPlunder() &&
           improvement_faith->Remove(amounts.subject, 2) && !unit.religion.GetImprovementFaithOnPlunder(), "remove plunder");
     improvement_faith = Test::CreateAmount<GameEffects::Effects::AdjustUnitFaithOnImprovementPlunder>(amounts, "2.00390625");

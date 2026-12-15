@@ -32,19 +32,10 @@ struct Feature {
     std::vector<PlotYield::Change> yields{};
 };
 
-struct ChopBehavior {
-    Id feature;
-    bool banned;
-    Id yield = -1, amount = 0;
-};
-
 struct Player {
     Id prevent_harvest = 0;
-    std::vector<ChopBehavior> behavior{};
     const GameCore::Player::Instance* live = nullptr;
     [[nodiscard]] bool IsPreventHarvestResource() const;
-    [[nodiscard]] bool IsChopBanned(Id feature) const;
-    [[nodiscard]] Id GetChopExtraYield(Id feature, Id yield) const;
 };
 
 struct FeaturePlot {

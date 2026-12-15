@@ -1,5 +1,5 @@
 rva	implementation	test	status	limits
-0x2343d90	GameEffects::Effects::AddExpendedGreatPersonTiles::Initialize	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	Resolved Amount in Q8
+0x2343d90	GameEffects::Effects::AddExpendedGreatPersonTiles::Initialize	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x2343e10	GameEffects::Effects::AddExpendedGreatPersonTiles::Apply	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x2343e30	GameEffects::Effects::AddExpendedGreatPersonTiles::Remove	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-
 0x241f8c0	Simulation::GreatPeople::ActivationCity::ChangeExpendedGreatPersonTiles	tests/GameCore/Unit/GreatPerson/Activation.cpp tiles	implemented	-

@@ -5,8 +5,8 @@ rva	implementation	test	status	limits
 0x291e6a0	Simulation::Harvest::IsCityCenter	tests/GameCore/Unit/Operations/HarvestResource.cpp impassable_city	implemented	Resolved parent city.
 0x2a597f0	Simulation::Harvest::World::FindClosest	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Requires occupied city slots with valid locations.
 0x2a5cc90	Simulation::Harvest::World::Find	tests/GameCore/Unit/Operations/HarvestResource.cpp closest_and_scaling	implemented	Occupied founding-world slots by owner.
-0x2b32350	Simulation::Harvest::Player::IsChopBanned	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Supplied behavior rows.
-0x2b323a0	Simulation::Harvest::Player::GetChopExtraYield	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Supplied behavior rows.
+0x2b32350	GameCore::Player::Instance::IsChopBanned	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Reads the live player table.
+0x2b323a0	GameCore::Player::Instance::GetChopExtraYield	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Reads the live player table.
 0x2bcbb00	Simulation::Harvest::World::CanPlayerHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	Numeric preview and resolved definitions. No localization.
 0x2bcbe60	Simulation::Harvest::World::CanUnitHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-
 0x2bcd360	Simulation::Harvest::Player::IsPreventHarvestResource	tests/GameCore/Unit/Operations/HarvestResource.cpp eligibility	implemented	-

@@ -19,7 +19,6 @@ namespace GameCore::Unit {
 // The actor's maintenance record supplies the turn, health and movement views.
 struct CombatModifiers {
     Simulation::RangedOperations::Actor& actor;
-    Simulation::CoastalRaid::Modifiers& raid;
     void Reset();
 
 public:

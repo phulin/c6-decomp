@@ -264,20 +264,22 @@ bool EnableBuildingFaithPurchase::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23695f0
-bool EnableSpecificBuildingFaithPurchase::Initialize(Simulation::PurchaseEffects::Int type) {
-    building = type;
+bool EnableSpecificBuildingFaithPurchase::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eBuilding = GameCore::BuildingTypes(
+        args.GetDefinitionIndex("BuildingType", GameCore::Definitions::GetBuildingDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2369670
-bool EnableSpecificBuildingFaithPurchase::Apply(GameCore::City::Gold& gold) const {
-    gold.SetBuildingFaithPurchaseEnabled(building, true);
+bool EnableSpecificBuildingFaithPurchase::Apply(CityReference city) {
+    city->EditGold().SetBuildingFaithPurchaseEnabled(int(m_eBuilding), true);
     return true;
 }
 
 // Linux XP2 RVA 0x2369690
-bool EnableSpecificBuildingFaithPurchase::Remove(GameCore::City::Gold& gold) const {
-    gold.SetBuildingFaithPurchaseEnabled(building, false);
+bool EnableSpecificBuildingFaithPurchase::Remove(CityReference city) {
+    city->EditGold().SetBuildingFaithPurchaseEnabled(int(m_eBuilding), false);
     return true;
 }
 
@@ -359,21 +361,6 @@ const char* EnableSpecificBuildingFaithPurchase::GetTypeName() { return "EFFECT_
 
 // Linux XP2 RVA 0x23695e0
 void EnableSpecificBuildingFaithPurchase::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24e0990
-void EnableSpecificBuildingFaithPurchase::Construct() {
-    /* XP2 assembly
-    0x24e0990: push   rbx
-    0x24e0991: mov    rbx,rdi
-    0x24e0994: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24e0999: mov    rax,QWORD PTR [rip+0x1635f88]        # 3b16928 <vtable for GameEffects::Effects::EnableSpecificBuildingFaithPurchase+0xcf0a0>
-    0x24e09a0: add    rax,0x10
-    0x24e09a4: mov    QWORD PTR [rbx],rax
-    0x24e09a7: pop    rbx
-    0x24e09a8: ret
-    */
-    ::xp2::unimplemented(0x24e0990);
-}
 
 // Linux XP2 RVA 0x23696b0
 const char* EnableUnitFaithPurchase::GetTypeName() { return "EFFECT_ENABLE_UNIT_FAITH_PURCHASE"; }

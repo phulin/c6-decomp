@@ -28,7 +28,8 @@ struct UnitManager {
     UnitTraining& training;
     PlayerPromotions& promotions;
     bool& no_settling = owner.no_settling;
-    bool no_foreign_heal = false, no_neutral_heal = false;
+    bool& no_foreign_heal = owner.healing.no_foreign_heal;
+    bool& no_neutral_heal = owner.healing.no_neutral_heal;
     Id extra_build = 0, extra_spread = 0, upgrade_on_conquest = 0;
     Id& embarked_modifier = owner.embarked_modifier;
     Id& wall_attack = owner.wall_attack;

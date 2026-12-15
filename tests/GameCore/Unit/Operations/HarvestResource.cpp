@@ -212,7 +212,7 @@ void requests() {
           BaseRemoveFeature::GetOperationType(base.context) == 0 &&
           dynamic_cast<BaseRemoveFeature*>(registry.GetHandler(0)) &&
           !dynamic_cast<GameCore::Unit::Operations::XP2::RemoveFeature*>(registry.GetHandler(0)), "base handler and request defaults");
-    base.w.players[0].behavior = {{forest, false, types.gold, 7}};
+    base.game.players[0].chop_behaviors = {{forest, false, types.gold, 7}};
     base.roster().religion.ChangeFaithHarvestModifier(33);
     check(base.execute(request) == ops::Result::continued && base.plot.feature == -1 &&
           base.city().queue.overflow_q8 == 21 * 256 && base.faith_changes == std::vector<Id>{21 * 84} &&
@@ -238,7 +238,7 @@ void requests() {
           from_hash == chop_request && GameCore::Unit::Operations::HarvestResource::GetOperationType(expansion.context) == 1 &&
           harvest_request == ops::Operation{1} && !harvest_request.append && !harvest_request.from_user,
           "XP2 replacement preserves base request and resolves resource index");
-    expansion.w.players[0].behavior = {{forest, true, types.gold, 7}};
+    expansion.game.players[0].chop_behaviors = {{forest, true, types.gold, 7}};
     expansion.w.SetResourceType(expansion.p, copper, 1);
     expansion.w.players[0].prevent_harvest = 1;
     check(expansion.execute(from_hash) == ops::Result::rejected_removed &&
@@ -246,7 +246,7 @@ void requests() {
           expansion.unit().build_charges == 3 && expansion.moving().remaining_q8 == 512 &&
           expansion.plot.feature == forest && expansion.plot.resource == copper &&
           expansion.unit().operations.queue.empty(), "registered bans preserve plot and unit");
-    expansion.w.players[0].behavior.front().banned = false;
+    expansion.game.players[0].chop_behaviors.front().ban = false;
     check(expansion.execute(from_hash) == ops::Result::continued && expansion.plot.feature == -1 &&
           expansion.city().queue.overflow_q8 == 21 * 256 && expansion.roster().treasury.GetGoldBalance() == 21 * 256,
           "base hash routes to XP2 extra gold");
@@ -325,14 +325,14 @@ void eligibility() {
           w.CanPlayerRemoveFeature(p, 0, true) && w.CanUnitHarvestResource(p, &unit, true),
           "live fallout permission follows the player");
     player.prevent_harvest = 1;
-    player.behavior = {{0, false, types.gold, 4}, {0, true, types.gold, 2}};
+    f.game.players[0].chop_behaviors = {{0, false, types.gold, 4}, {0, true, types.gold, 2}};
     Preview banned;
-    check(player.IsPreventHarvestResource() && player.IsChopBanned(0) && !player.IsChopBanned(1) &&
-          player.GetChopExtraYield(0, types.gold) == 4 && player.GetChopExtraYield(0, 5) == 0 &&
+    check(player.IsPreventHarvestResource() && f.game.players[0].IsChopBanned(0) && !f.game.players[0].IsChopBanned(1) &&
+          f.game.players[0].GetChopExtraYield(0, types.gold) == 4 && f.game.players[0].GetChopExtraYield(0, 5) == 0 &&
           !w.CanPlayerRemoveFeature(p, 0, false, &banned) && banned.banned &&
           !w.CanUnitHarvestResource(p, &unit, true), "first match for yield, any match for ban");
     player.prevent_harvest = -1;
-    player.behavior.clear();
+    f.game.players[0].chop_behaviors.clear();
     f.roster().techs.acquired[mining] = false;
     Preview a, b;
     check(!w.CanUnitHarvestResource(p, &unit, false, &a) && a.missing_tech == mining &&
@@ -821,13 +821,12 @@ void remove_start() {
     Fixture f;
     auto m = f.manager();
     ops::StartData data;
-    auto& player = f.w.players[0];
     Test::GrantAmountFixture live{f};
     auto harvest = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromHarvest>(live, "33");
     auto feature = Test::CreateAmount<GameEffects::Effects::GrantPlayerFaithFromRemoveFeature>(live, "60");
     check(!harvest->Apply(live.recipient, 1) && !feature->Apply(live.recipient, 1) &&
           f.roster().religion.faith_chop == 60, "both grants return false and persist");
-    player.behavior = {{forest, false, types.gold, 7}};
+    f.game.players[0].chop_behaviors = {{forest, false, types.gold, 7}};
     f.w.features[forest].yields = {{types.production, 10}, {types.food, 10}};
     f.remove.Start(m, {}, data);
     check(data.action && !data.remove && f.moving().remaining_q8 == 0 && f.unit().build_charges == 2 &&

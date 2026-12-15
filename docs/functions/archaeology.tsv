@@ -5,7 +5,7 @@ rva	implementation	test	status	limits
 0x203b910	GameCore::Game::Archaeology::GetGreatWorks	tests/GameCore/Game/Archaeology.cpp records	implemented	Shared Simulation::Relics::Culture list.
 0x203b930	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::At	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Unsigned position in the supplied Great Work catalog.
 0x22d8850	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::size	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Includes null definition slots.
-0x23576a0	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Initialize	tests/GameEffects/Effects/Archaeology.cpp	implemented	Supplied optional Extract argument.
+0x23576a0	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Initialize	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
 0x2357700	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Apply	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
 0x2357720	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Remove	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
 0x24228c0	GameCore::Unit::Archaeology::SetCanExtractSeaArtifacts	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-

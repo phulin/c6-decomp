@@ -1,3 +1,6 @@
+#include "EffectDefinition.hpp"
+#include "GameCore/Definition/UnitPromotion.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameEffects/Effects/UnitProgression.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/Buildings/Relics.hpp"
@@ -24,20 +27,24 @@ void promotions() {
     f.pool.selections = {{0, 1}, {1, 4}, {2, 3}};
     std::vector<Id> order;
     xp.promoted = [&](Id id) { order.push_back(id); };
-    GameEffects::Effects::GrantPromotion effect;
-    std::array<Id, 33> choices{};
-    choices[0] = 1;
-    choices[1] = 0;
-    choices[2] = 2;
-    choices[3] = 1;
-    choices[32] = 3;
-    check(effect.Initialize(choices) && effect.promotions.size() == 32 && !xp.CanEarnPromotion(0, false),
-          "bounded argument list with no proposal");
-    check(effect.Apply(xp) && order == std::vector<Id>{0, 1} && f.pool.selections[0].count == 2 &&
+    f.grants.experience = f.transfer.experience;
+    Test::EffectCatalog catalog{f.game};
+    Test::UnitAmountFixture live{f.cities, unit};
+    for (unsigned i = 0; i < 4; ++i)
+        Test::AddEffectDefinition(GameCore::Definitions::GetUnitPromotionDefinitions(),
+                                  &GameCore::Definition::UnitPromotion::SetUnitPromotionType,
+                                  ("PROMO_" + std::to_string(i)).c_str(), i);
+    std::string choices = "PROMO_1, PROMO_0, PROMO_2, PROMO_1";
+    for (int i = 4; i < 32; ++i) choices += ",PROMO_0";
+    choices += ",PROMO_3";
+    auto effect = Test::CreateAmount<GameEffects::Effects::GrantPromotion>(live, choices.c_str(), "PromotionType");
+    check(!xp.CanEarnPromotion(0, false), "bounded argument list with no proposal");
+    check(effect->Apply(live.subject, 1) && order == std::vector<Id>{0, 1} && f.pool.selections[0].count == 2 &&
           f.pool.selections[1].count == 5 && f.pool.selections[2].count == 3,
           "ignore proposals while enforcing class, order, prerequisites and duplicates");
-    check(!effect.SupportsRemove() && !effect.Remove() && unit.promotions == std::set<Id>{0, 1} &&
-          effect.Initialize() && effect.promotions.empty() && effect.Apply(xp) && order.size() == 2,
+    live.definition->arguments.clear();
+    check(!effect->SupportsRemove() && !effect->Remove(live.subject, 1) && unit.promotions == std::set<Id>{0, 1} &&
+          effect->Initialize(live.params) && effect->Apply(live.subject, 2) && order.size() == 2,
           "permanent promotions and empty reinitialization");
     f.unchanged_rng();
 }
@@ -46,40 +53,49 @@ void charges() {
     Fixture f;
     auto& player = f.grants.State(0);
     player.extra_build_by_type = {0, 1};
-    GameEffects::Effects::AdjustUnitBuildCharges effect;
-    check(effect.Initialize(f.grants, {}) && !effect.amount && effect.type == -1, "builder fallback missing");
-    effect.AttachModifier(1);
-    effect.DetachModifier(1);
-    f.grants.types[apostle].hash = GameCore::Utilities::MakeHash("UNIT_BUILDER");
-    GrantPlayer* target = &player;
-    const auto owner = [&] { return target; };
-    check(effect.Initialize(f.grants, owner, 767) && effect.type == apostle && effect.amount == 2,
-          "builder definition fallback");
-    effect.AttachModifier(2);
-    target = nullptr;
-    effect.DetachModifier(3);
-    check(player.extra_build_by_type == std::vector<Id>{2, 1}, "absent player at detach");
-    target = &player;
-    effect.DetachModifier(4);
-    check(!player.extra_build_by_type[0], "owner queried again");
-
     auto& builder = *f.grants.InitUnit(1, apostle, center);
-    check(effect.Initialize(f.grants, owner, 512, warrior) && effect.type == warrior,
-          "explicit unit index overrides fallback");
-    effect.AttachModifier(5);
-    check(player.extra_build_by_type[1] == 3 && !builder.build_charges && effect.Apply(builder, f, f.lifetime) &&
+    Test::GrantAmountFixture owner{f};
+    Test::UnitAmountFixture live{f.cities, builder};
+    Test::EffectCatalog catalog{f.game};
+    using Charges = GameEffects::Effects::AdjustUnitBuildCharges;
+    auto effect = Test::CreateAmount<Charges>(live, nullptr);
+    effect->AttachModifier(1);
+    effect->DetachModifier(1);
+    check(!effect->Apply(live.subject, 1) && !builder.build_charges, "unbound reports reject mutation");
+    live.effects.units()->unit_reports = &f;
+    live.effects.units()->lifetime = &f.lifetime;
+    const auto& definitions = GameCore::Definitions::GetUnitDefinitions();
+    Test::AddEffectDefinition(definitions, &GameCore::Definition::Unit::SetUnitType, "UNIT_BUILDER", apostle);
+    Test::AddEffectDefinition(definitions, &GameCore::Definition::Unit::SetUnitType, "UNIT_WARRIOR", warrior);
+    live.params.Owner = owner.recipient;
+    const auto refs = owner.recipient.use_count();
+    effect = Test::CreateAmount<Charges>(live, "2.99609375");
+    check(owner.recipient.use_count() == refs + 1, "retain modifier owner");
+    effect->AttachModifier(2);
+    f.processor.players[0].valid = false;
+    effect->DetachModifier(3);
+    check(player.extra_build_by_type == std::vector<Id>{2, 1}, "builder fallback and absent player at detach");
+    f.processor.players[0].valid = true;
+    effect->DetachModifier(4);
+    check(!player.extra_build_by_type[0], "owner queried again");
+    live.definition->arguments = {{"Amount", "2"}, {"UnitType", "UNIT_WARRIOR"}};
+    effect = GameEffects::Factories::EffectFactory<Charges>().Create(live.params);
+    effect->AttachModifier(5);
+    check(player.extra_build_by_type[1] == 3 && !builder.build_charges && effect->Apply(live.subject, 5) &&
           builder.build_charges == 2 && !builder.operations.IsDelayedDeath(), "separate player and unit changes");
-    check(effect.Remove(builder, f, f.lifetime) && builder.operations.IsDelayedDeath() &&
+    check(effect->Remove(live.subject, 5) && builder.operations.IsDelayedDeath() &&
           f.trace == "event event death sight " && f.events.back().first == 0,
           "last charge reports before delayed death");
-    effect.DetachModifier(5);
-    check(player.extra_build_by_type[1] == 1, "remove player count");
+    effect->DetachModifier(5);
+    effect.reset();
+    check(player.extra_build_by_type[1] == 1 && owner.recipient.use_count() == refs, "remove count and release owner");
     auto& fighter = *f.grants.InitUnit(0, warrior, center);
     fighter.health.embarked = true;
-    check(effect.Initialize(f.grants, owner, -4 * 256) && effect.Apply(fighter, f, f.lifetime) &&
+    effect = Test::CreateAmount<Charges>(live, "-4");
+    check(effect->Apply(live.objects.MakeObject(&fighter, 0, 0), 6) &&
           !fighter.build_charges && !fighter.operations.IsDelayedDeath(), "combat unit survives clamped charges");
     auto& civilian = *f.grants.InitUnit(0, apostle, {4, 4});
-    check(effect.Apply(civilian, f, f.lifetime) && civilian.operations.IsDelayedDeath(),
+    check(effect->Apply(live.objects.MakeObject(&civilian, 0, 0), 7) && civilian.operations.IsDelayedDeath(),
           "negative apply can also cause death");
     f.unchanged_rng();
 }
@@ -176,13 +192,3 @@ int main() {
     grant_unit();
     promotion_moves();
 }
-
-// XP2 test 0x257fe30 AdjustCorpsArmyModifiedStrength::AdjustCorpsArmyModifiedStrength
-
-// XP2 test 0x247fda0 AdjustCorpsArmyPrereq::AdjustCorpsArmyPrereq
-
-// XP2 test 0x24b1c00 AdjustUnitBuildCharges::AdjustUnitBuildCharges
-
-// XP2 test 0x24c2900 AdjustUnitNWDeferredCharges::AdjustUnitNWDeferredCharges
-
-// XP2 test 0x24ecd10 GrantPromotion::GrantPromotion

@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x2a3d0b0	GameCore::Map::Improvement::Builder::GetBarbarianCampImprovement	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
 0x2c27420	GameCore::Unit::Instance::IsBarbarian	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
 0x200ddf0	Simulation::Initialization::UnitType::IsMakeTradeRoute	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
-0x263d2f0	Simulation::Initialization::GrantPlayer::GetModifiedGoody	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
+0x263d2f0	GameCore::Player::Instance::GetModifiedGoody	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Reads the live player table.
 0x263dad0	GameCore::Player::Treasury::GetGoldDispersalForImprovmenet	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
 0x263d2e0	GameCore::Player::Religion::GetFaithFromDispersal	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.
 0x263d330	Simulation::Initialization::GrantPlayer::GetHealingFromDispersal	tests/GameCore/Map/Improvement/Entry.cpp properties	implemented	Resolved improvement, player or unit state.

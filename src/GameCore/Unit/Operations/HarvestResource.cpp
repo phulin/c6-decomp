@@ -67,28 +67,6 @@ bool Player::IsPreventHarvestResource() const {
     return prevent_harvest > 0;
 }
 
-// Linux XP2 RVA 0x2b32350
-bool Player::IsChopBanned(Id feature) const {
-    if (live) return std::ranges::any_of(live->chop_behaviors, [feature](const auto& row) {
-        return row.feature == feature && row.ban;
-    });
-    return std::ranges::any_of(behavior, [feature](const auto& row) {
-        return row.feature == feature && row.banned;
-    });
-}
-
-// Linux XP2 RVA 0x2b323a0
-Id Player::GetChopExtraYield(Id feature, Id yield) const {
-    if (live) {
-        for (const auto& row : live->chop_behaviors)
-            if (row.feature == feature && row.yield == yield) return row.amount;
-        return 0;
-    }
-    for (const auto& row : behavior)
-        if (row.feature == feature && row.yield == yield) return row.amount;
-    return 0;
-}
-
 const Player& World::State(Id player) const {
     return lookup(players, player);
 }
@@ -203,7 +181,8 @@ bool World::CanPlayerRemoveFeature(const Plot* p, Id player, bool, Preview* out)
         if (out) out->missing_tech = rule.tech;
         return false;
     }
-    if (State(player).IsChopBanned(feature)) {
+    const auto* owner = Game().GetPlayer(player);
+    if (owner && owner->IsChopBanned(feature)) {
         if (out) out->banned = true;
         return false;
     }
@@ -539,7 +518,8 @@ void RemoveFeature::Start(GameCore::Unit::Operations::Manager& manager, const Ga
     if (feature == -1) return;
     const Simulation::Harvest::Id total = ClearAndAward(manager, unit, feature);
     const auto gold = world.build.yields.defs.types.gold;
-    const auto extra = world.State(unit.owner).GetChopExtraYield(feature, gold);
+    const auto* owner = world.Game().GetPlayer(unit.owner);
+    const auto extra = owner ? owner->GetChopExtraYield(feature, gold) : 0;
     if (total > 0 && extra > 0)
         world.build.game.grants.players.at(unit.owner).treasury.ChangeGoldBalance(Simulation::Harvest::whole(total));
     world.Consume(manager, unit, true);

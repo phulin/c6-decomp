@@ -28,11 +28,6 @@ struct Reward {
     Id amount = 0;
 };
 
-struct Extra {
-    Plunder kind;
-    Id improvement, district, amount;
-};
-
 struct Partners {
     std::vector<Id> players{};
     Id percent = 0;
@@ -46,12 +41,9 @@ struct Player {
     GameCore::Player::Stats* stats = nullptr;
     Id improvement_percent = 0, district_percent = 0;
     Id local_loyalty = 0, foreign_loyalty = 0;
-    std::vector<Extra> additional{};
     std::map<Hash, Modifiers> units{};
     const GameCore::Player::Instance* live = nullptr;
 
-    [[nodiscard]] std::vector<Id> GetAdditionalPillagingAmountImprovement(Id, Plunder) const;
-    [[nodiscard]] std::vector<Id> GetAdditionalPillagingAmountDistrict(Id, Plunder) const;
 };
 
 struct Route {

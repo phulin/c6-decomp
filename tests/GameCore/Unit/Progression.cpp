@@ -1,3 +1,6 @@
+#include "PlayerAmountEffectFixture.hpp"
+#include "EffectDefinition.hpp"
+#include "GameCore/Unit/Promotions.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "ResearchFixture.hpp"
@@ -81,19 +84,31 @@ void formations() {
     training.creation = &f.live;
     training.has_civic = [](Id) -> bool { throw std::runtime_error("live civic query was overridden"); };
     training.has_tech = [](Id) -> bool { throw std::runtime_error("live technology query was overridden"); };
-    GameEffects::Effects::AdjustCorpsArmyPrereq unlock;
-    check(unlock.Initialize() && unlock.corps && unlock.domain == 2 && unlock.Apply(costs) &&
-          training.CanFormMilitaryFormation(2, 1), "empty land unlock");
-    check(unlock.Initialize(true, "DOMAIN_LAND", 4, 6) && unlock.Apply(costs) &&
-          !training.CanFormMilitaryFormation(2, 1) && training.CanFormMilitaryFormation(0, 1),
-          "land corps restricted");
-    check(!training.CanFormMilitaryFormation(2, 1), "technology also required");
+    Test::EffectCatalog catalog{f.game};
+    Test::GrantAmountFixture owner{f};
+    init::UnitManager manager{player, training, f.pool};
+    player.unit_manager = &manager;
+    using namespace GameCore::Definitions;
+    Test::AddEffectDefinition(GetCivicDefinitions(), &GameCore::Definition::Civic::SetCivicType, "C4", 4);
+    Test::AddEffectDefinition(GetCivicDefinitions(), &GameCore::Definition::Civic::SetCivicType, "C11", 11);
+    Test::AddEffectDefinition(GetTechnologyDefinitions(), &GameCore::Definition::Technology::SetTechnologyType, "T6", 6);
+    Test::AddEffectDefinition(GetTechnologyDefinitions(), &GameCore::Definition::Technology::SetTechnologyType, "T7", 7);
+    using Unlock = GameEffects::Effects::AdjustCorpsArmyPrereq;
+    auto unlock = Test::CreateAmount<Unlock>(owner, nullptr);
+    check(unlock->Apply(owner.recipient, 0) && training.CanFormMilitaryFormation(2, 1), "empty land unlock");
+    owner.definition->arguments = {{"CivicType", "C4"}, {"TechnologyType", "T6"}};
+    unlock = GameEffects::Factories::EffectFactory<Unlock>().Create(owner.params);
+    check(unlock && unlock->Apply(owner.recipient, 0) && !training.CanFormMilitaryFormation(2, 1) &&
+          training.CanFormMilitaryFormation(0, 1), "land corps restricted");
     grant_player.techs.acquired[6] = true;
-    check(training.CanFormMilitaryFormation(2, 1) && unlock.Initialize(true, "DOMAIN_LAND", -1, 7) &&
-          unlock.Apply(costs) && costs.GetCorpsArmyUnlockCivic(true, true) == 4 &&
+    unlock = Test::CreateAmount<Unlock>(owner, "T7", "TechnologyType");
+    check(training.CanFormMilitaryFormation(2, 1) && unlock->Apply(owner.recipient, 0) &&
+          costs.GetCorpsArmyUnlockCivic(true, true) == 4 &&
           !training.CanFormMilitaryFormation(2, 1), "unspecified prerequisite retained");
-    check(unlock.Initialize(false, "unknown", 11) && unlock.Apply(costs) && !unlock.Remove() &&
-          !unlock.SupportsRemove() && costs.GetCorpsArmyUnlockCivic(false, false) == 11,
+    owner.definition->arguments = {{"Corps", "false"}, {"Domain", "unknown"}, {"CivicType", "C11"}};
+    unlock = GameEffects::Factories::EffectFactory<Unlock>().Create(owner.params);
+    check(unlock && unlock->Apply(owner.recipient, 0) && !unlock->Remove(owner.recipient, 0) &&
+          !unlock->SupportsRemove() && costs.GetCorpsArmyUnlockCivic(false, false) == 11,
           "other domains target naval slot");
 
     check(NameToMilitaryFormationType(GameCore::Utilities::MakeHash("STANDARD_MILITARY_FORMATION")) == 0 &&
@@ -104,9 +119,10 @@ void formations() {
     live.effects.units()->training = &f.live;
     using Formation = GameEffects::Effects::AdjustUnitMilitaryFormation;
     auto formation = Test::CreateAmount<Formation>(live, nullptr);
-    GameEffects::Effects::AdjustCorpsArmyModifiedStrength strength;
+    using Strength = GameEffects::Effects::AdjustCorpsArmyModifiedStrength;
+    auto strength = Test::CreateAmount<Strength>(owner, nullptr);
     check(!static_cast<Formation&>(*formation).Apply(nullptr) &&
-          strength.Initialize() && strength.corps && strength.domain == 2 && !strength.amount,
+          strength->Apply(owner.recipient, 0) && !player.GetModifiedArmyCorpsStrength(true, true),
           "formation defaults and missing unit");
     f.live.formation_report = [&](Hash event, const Unit& subject) {
         check(event == 0x577efb25 && &subject == &unit && subject.health.GetCombat() == 30,
@@ -118,26 +134,33 @@ void formations() {
     check(formation->Apply(live.subject, 1) && !formation->Remove(live.subject, 1) &&
           !formation->SupportsRemove() && unit.military_formation == 1 &&
           f.trace == "report signal ", "permanent corps");
-    check(strength.Initialize(true, "DOMAIN_LAND", 3 * 256 + 1) && strength.Apply(player) &&
-          unit.health.GetCombat() == 33 && strength.Remove(player) && unit.health.GetCombat() == 30,
+    strength = Test::CreateAmount<Strength>(owner, "3.00390625");
+    check(strength->Apply(owner.recipient, 0) &&
+          unit.health.GetCombat() == 33 && strength->Remove(owner.recipient, 0) && unit.health.GetCombat() == 30,
           "formation combat refresh");
-    check(strength.Initialize(false, "DOMAIN_SEA", -1) && strength.Apply(player) &&
-          player.GetModifiedArmyCorpsStrength(false, false) == -1 && strength.Remove(player) &&
+    owner.definition->arguments = {{"Corps", "false"}, {"Domain", "DOMAIN_SEA"}, {"Amount", "-0.00390625"}};
+    strength = GameEffects::Factories::EffectFactory<Strength>().Create(owner.params);
+    check(strength && strength->Apply(owner.recipient, 0) &&
+          player.GetModifiedArmyCorpsStrength(false, false) == -1 && strength->Remove(owner.recipient, 0) &&
           !player.GetModifiedArmyCorpsStrength(false, false), "naval army adjustment");
     formation = Test::CreateAmount<Formation>(live, nullptr);
     check(formation->Apply(live.subject, 2) && unit.military_formation == -1 &&
           unit.health.GetCombat() == 20, "default resets rank");
+    player.unit_manager = nullptr;
     f.unchanged_rng();
 }
 
 void religion_and_owner() {
     Fixture f;
     auto& unit = *f.grants.InitUnit(barbarians, apostle, center);
-    GameEffects::Effects::AdjustUnitNWDeferredCharges charges;
-    check(&unit.EditReligion() == &unit.GetReligion() && charges.Initialize() && !charges.amount &&
-          charges.Initialize(-257) && charges.Apply(unit) && unit.GetReligion().GetNWDeferredCharges() == -2 &&
-          charges.Remove(unit) && unit.GetReligion().GetNWDeferredCharges() == 0, "deferred charges stay signed");
     Test::UnitAmountFixture live{f.cities, unit};
+    using Charges = GameEffects::Effects::AdjustUnitNWDeferredCharges;
+    auto charges = Test::CreateAmount<Charges>(live, nullptr);
+    check(charges->Apply(live.subject, 0) && !unit.GetReligion().GetNWDeferredCharges(), "default amount");
+    charges = Test::CreateAmount<Charges>(live, "-1.00390625");
+    check(&unit.EditReligion() == &unit.GetReligion() && charges->Apply(live.subject, 0) &&
+          unit.GetReligion().GetNWDeferredCharges() == -2 && charges->Remove(live.subject, 0) &&
+          !unit.GetReligion().GetNWDeferredCharges(), "deferred charges stay signed");
     using Relic = GameEffects::Effects::AdjustUnitRelicUponDeath;
     auto relic = Test::CreateAmount<Relic>(live, "RELIC_SOURCE_GOVERNOR", "RelicSource");
     unit.religion.SetRelicUponDeath(Relics::martyred_apostle);

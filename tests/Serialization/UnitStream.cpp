@@ -405,7 +405,7 @@ void live_stream() {
           &b.EditMovementModifiers() == &n.modifiers && &b.EditExperience() == &target.xp(b),
           "load resets the embedded band and preserves live unit editors");
     check(b.type == warrior && n.type == warrior && n.owner == 1 && n.original_owner == 0 &&
-          b.levied && n.movement_owner == &player && player.movement.GetFormation(b.id) == &group &&
+          b.levied && b.health.owner_healing == &player.healing && n.movement_owner == &player && player.movement.GetFormation(b.id) == &group &&
           b.GetLocation() == PlotCoord{4, 8} && b.controller == a.controller && b.goal == a.goal &&
           b.health.formation == Combat::MilitaryFormation::army && n.GetMaxMoves() == 2,
           "owner, definition, formation and location");
@@ -964,7 +964,8 @@ void player_units() {
     source.pool.proposed = {{2, a.id}};
     source.pool.unlimited = {0, 1};
     auto& m = source.manager;
-    m.no_settling = m.no_neutral_heal = true;
+    m.no_settling = true;
+    m.owner.healing.SetNoNeutralHeal(true);
     m.wall_attack_by_class = {-1, 6};
     m.extra_build_by_type = {4, 8};
     m.fuel_demands = {2, -13};
@@ -1032,7 +1033,7 @@ void player_units() {
           q.favored_modifier_q8 == 37 && q.free_passes == p.free_passes && q.unlock_civics == p.unlock_civics &&
           q.unlock_techs == p.unlock_techs && t.GetBuildUnit(0) == -1 && t.GetBuildUnit(1) == 1,
           "production, unlocks and rebuilt training table");
-    check(n.no_settling && !n.no_foreign_heal && n.no_neutral_heal && n.embark_passes == m.embark_passes &&
+    check(n.no_settling && !n.no_foreign_heal && n.no_neutral_heal && t.healing.IsNoNeutralHeal() && n.embark_passes == m.embark_passes &&
           t.on_district == m.owner.on_district && n.extra_build == 3 && n.extra_spread == -9 &&
           n.extra_build_by_type == m.extra_build_by_type && n.embarked_modifier == 5 &&
           n.upgrade_on_conquest == 2 && n.upgrade_cost_q8 == -11 && n.wall_attack == -7 && t.wall_attack == -7 &&

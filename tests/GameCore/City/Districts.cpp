@@ -378,7 +378,8 @@ void site_diagnostics() {
     f.builder.tiles.at(e).mountain = true;
     f.yields.plots.at(d).feature = 1;
     f.cities.features[1].removable = true;
-    f.world.chop_rules[0] = {{1, true}};
+    f.processor.players[0].valid = true;
+    f.game.players[0].chop_behaviors = {{1, true, -1, 0}};
     check(q.CanZone(1, -1, false, &out) && out.values.size() == 3 &&
           std::get<D::Plots>(out.values.at(D::mountains)) == D::Plots{c,e} &&
           std::get<D::Plots>(out.values.at(D::potential_sites)) == D::Plots{d} &&
@@ -394,7 +395,7 @@ void site_diagnostics() {
           "potential sites retained on failure");
     out = {};
     check(!q.CanZone(1, b, false, &out) && out.values.empty(), "explicit rejected site is silent");
-    f.world.chop_rules.clear();
+    f.game.players[0].chop_behaviors.clear();
     f.plot.improvement = 3;
     f.world.removable_improvements.insert(3);
     f.plot.resource = 0;
@@ -1014,9 +1015,10 @@ void production() {
     check(f.build.Allows(1, -1) && f.build.Probe(1, index).without_feature_removal, "queue override");
     q.RemoveModifierValidFeatureDistricts(1, 1);
     f.cities.features[1].removable = true;
-    f.world.chop_rules[0] = {{1, true}};
+    f.processor.players[0].valid = true;
+    f.game.players[0].chop_behaviors = {{1, true, -1, 0}};
     check(!q.CanZone(1, -1) && !f.sites.CanHaveDistrict(f.p, 1, 0, 42), "chop ban remains binding");
-    f.world.chop_rules.clear();
+    f.game.players[0].chop_behaviors.clear();
     auto conditions = f.build.Probe(1, index);
     check(conditions.allowed && !conditions.without_feature_removal && !conditions.without_harvest &&
           q.CanZone(1, -1) && operation.CanStart(q, request), "separate clearing probes");

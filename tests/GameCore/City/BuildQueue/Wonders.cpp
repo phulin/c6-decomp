@@ -330,14 +330,15 @@ void permissions() {
     check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, false, true) &&
           w.CanPlayerHarvestResource(f.p, 0, true, true), "removal research");
     f.grants.players.at(0).techs.acquired = {true};
-    w.chop_rules[0] = {{0, false}, {1, false}, {0, true}};
+    f.processor.players[0].valid = true;
+    f.game.players[0].chop_behaviors = {{0, false, -1, 0}, {1, false, -1, 0}, {0, true, -1, 0}};
     w.prevent_harvest[0] = 1;
     w.prevent_harvest[1] = -1;
     check(w.IsChopBanned(0, 0) && !w.IsChopBanned(0, 1) && !w.IsChopBanned(1, 0) &&
           w.IsPreventHarvestResource(0) && !w.IsPreventHarvestResource(1), "active bans only");
     check(!w.CanPlayerRemoveFeature(f.p, 0) && !w.CanPlayerHarvestResource(f.p, 0, true, true),
           "chop and harvest bans");
-    w.chop_rules.clear();
+    f.game.players[0].chop_behaviors.clear();
     w.prevent_harvest.clear();
     GameCore::Game::Fallout::Manager fallout{f.map};
     GameCore::Map::Player::Visibility::Instance local_visibility;
@@ -414,7 +415,8 @@ void clearing_diagnostics() {
           yields[2].arguments == std::vector{0} && std::get<D::Messages>(out.values.at(D::failure))[0].arguments ==
           std::vector{0}, "improvement loss precedes city bonus and removal names the resource");
     out = {};
-    harvest.players[0].behavior = {{0, true}};
+    f.processor.players[0].valid = true;
+    f.game.players[0].chop_behaviors = {{0, true, -1, 0}};
     check(!w.CanPlayerRemoveFeature(f.p, 0, true, &out) && out.values.size() == 1 &&
           std::get<D::Messages>(out.values.at(D::failure)) ==
               D::Messages{{"LOC_OPERATION_HARVEST_REQUIRES_TECH", {0}}}, "removal checks technology before ban");
@@ -424,7 +426,7 @@ void clearing_diagnostics() {
           out.values.size() == 1 && std::get<D::Messages>(out.values.at(D::description)) ==
               D::Messages{{"LOC_OPERATION_REMOVE_FEATURE_BANNED"}}, "first resource technology only, ban describes rejection");
     out.values.clear();
-    harvest.players[0].behavior.clear();
+    f.game.players[0].chop_behaviors.clear();
     harvest.players[0].prevent_harvest = 1;
     check(!w.CanPlayerHarvestResource(f.p, 0, true, true, &out) && out.values.empty(), "ban before bypass");
     harvest.players[0].prevent_harvest = 0;

@@ -1,3 +1,5 @@
+#include "EffectDefinition.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/BuildQueueNode.hpp"
 #include "GameCore/City/ProductionItem.hpp"
@@ -13,7 +15,6 @@
 #include "GameCore/Definition/District.hpp"
 #include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/Definition/UnitPromotionClass.hpp"
-#include "GameCore/Unit/Operations/HarvestResource.hpp"
 #include "GameCore/Unit/Operations/Pillage.hpp"
 
 #include <iostream>
@@ -222,70 +223,93 @@ void index_products() {
 }
 
 
+namespace def = GameCore::Definition;
+using namespace GameCore::Definitions;
+using GameCore::ImprovementTypes;
+using GameCore::FeatureTypes;
+using GameCore::YieldTypes;
+using GameCore::PlunderTypes;
+using GameCore::DistrictTypes;
+
 void improvements() {
-    GameCore::Player::Instance player;
-    Grants grants{player};
-    GameEffects::Effects::AdjustPlayerValidImprovement effect;
-    grants.AddSpecialAllowedImprovement(3);
-    check(effect.Initialize({.improvements = {2,3,4,3}}) && effect.Apply(grants) &&
-          grants.GetSpecialAllowedImprovement(3), "ordered duplicate grants");
-    grants.RemoveSpecialAllowedImprovement(3);
+    Test::PlayerAmountFixture live;
+    auto& player = live.game.players[0];
+    const auto& definitions = GetImprovementDefinitions();
+    for (int i : {1, 2, 3, 4})
+        Test::AddEffectDefinition(definitions, &def::Improvement::SetImprovementType, ("I" + std::to_string(i)).c_str(), i);
+    using Allow = GameEffects::Effects::AdjustPlayerValidImprovement;
+    auto effect = Test::CreateAmount<Allow>(live, "I2, I3, UNKNOWN, I4, I3", "ImprovementType");
+    player.AddSpecialAllowedImprovement(ImprovementTypes(3));
+    check(effect->Apply(live.recipient, 0) && player.GetSpecialAllowedImprovement(ImprovementTypes(3)),
+          "ordered duplicate grants");
+    player.RemoveSpecialAllowedImprovement(ImprovementTypes(3));
     check(player.allowed_improvements == List{2,3,4,3}, "first matching entry removed");
-    check(effect.Remove(grants) && !grants.GetSpecialAllowedImprovement(3) &&
-          player.allowed_improvements.empty() && effect.Initialize({}) && effect.Apply(grants) &&
+    live.definition->arguments.clear();
+    check(effect->Remove(live.recipient, 0) && !player.GetSpecialAllowedImprovement(ImprovementTypes(3)) &&
+          player.allowed_improvements.empty() && effect->Initialize(live.params) && effect->Apply(live.recipient, 1) &&
           player.allowed_improvements.empty(), "reset grant list");
     player.hut_replacements.resize(4, -1);
-    grants.SetModifiedGoody(1, 2);
-    GameEffects::Effects::AdjustImprovementGoodyHut change;
-    check(change.Initialize({.improvement = 1, .hut = 3}) && change.Apply(grants) &&
-          player.hut_replacements[1] == 3 && change.Remove(grants) &&
+    player.SetModifiedGoody(ImprovementTypes(1), ImprovementTypes(2));
+    using Goody = GameEffects::Effects::AdjustImprovementGoodyHut;
+    live.definition->arguments = {{"ImprovementType", "I1"}, {"GoodyHutImprovementType", "I3"}};
+    auto change = GameEffects::Factories::EffectFactory<Goody>().Create(live.params);
+    check(change && !change->Apply(live.owner, 0) && change->Apply(live.recipient, 0) &&
+          player.GetModifiedGoody(ImprovementTypes(1)) == ImprovementTypes(3) && change->Remove(live.recipient, 0) &&
           player.hut_replacements[1] == -1, "replacement clears without restoring overwritten entry");
-    grants.RemoveModifiedGoody(1);
+    player.RemoveModifiedGoody(ImprovementTypes(1));
     check(player.hut_replacements == List(4, -1), "removal idempotent");
 }
 
 void chopping() {
-    GameCore::Player::Instance player;
-    Grants grants{player};
-    Harvest::Player view;
-    view.live = &player;
-    GameEffects::Effects::AdjustPlayerAddChopYield bonus;
-    GameEffects::Effects::AdjustPlayerBanChop ban;
-    check(bonus.Initialize({.feature = 2, .yield = 3, .amount_q8 = 1025}) && bonus.SupportsRemove() &&
-          bonus.Apply(grants) && view.GetChopExtraYield(2, 3) == 4 && ban.Initialize({.feature = 2}) &&
-          ban.SupportsRemove() && ban.Apply(grants) && view.IsChopBanned(2), "live harvest bonuses");
-    grants.AddChopFeatureBehavior(2, false, 6, 14);
-    grants.AddChopFeatureBehavior(2, true, 3, 22);
-    grants.AddChopFeatureBehavior(0, false, 3, 18);
-    check(bonus.Remove(grants) && player.chop_behaviors.size() == 2 && view.IsChopBanned(2) &&
-          view.GetChopExtraYield(2, 3) == 0 && view.GetChopExtraYield(2, 6) == 0,
+    Test::PlayerAmountFixture live;
+    auto& player = live.game.players[0];
+    Test::AddEffectDefinition(GetFeatureDefinitions(), &def::Feature::SetFeatureType, "FOREST", 2);
+    Test::AddEffectDefinition(GetYieldDefinitions(), &def::Yield::SetYieldType, "SCIENCE", 3);
+    using Bonus = GameEffects::Effects::AdjustPlayerAddChopYield;
+    using Ban = GameEffects::Effects::AdjustPlayerBanChop;
+    live.definition->arguments = {{"FeatureType", "FOREST"}, {"YieldType", "SCIENCE"}, {"Amount", "4.00390625"}};
+    auto bonus = GameEffects::Factories::EffectFactory<Bonus>().Create(live.params);
+    auto ban = Test::CreateAmount<Ban>(live, "FOREST", "FeatureType");
+    check(bonus && bonus->SupportsRemove() && !bonus->Apply(live.owner, 0) &&
+          bonus->Apply(live.recipient, 0) && player.GetChopExtraYield(2, 3) == 4 &&
+          ban->SupportsRemove() && ban->Apply(live.recipient, 1) && player.IsChopBanned(2), "live harvest bonuses");
+    player.AddChopFeatureBehavior(FeatureTypes(2), false, YieldTypes(6), 14);
+    player.AddChopFeatureBehavior(FeatureTypes(2), true, YieldTypes(3), 22);
+    player.AddChopFeatureBehavior(FeatureTypes(0), false, YieldTypes(3), 18);
+    check(bonus->Remove(live.recipient, 0) && player.chop_behaviors.size() == 2 && player.IsChopBanned(2) &&
+          player.GetChopExtraYield(2, 3) == 0 && player.GetChopExtraYield(2, 6) == 0,
           "equal feature and either matching ban or matching yield");
-    check(ban.Remove(grants) && !view.IsChopBanned(2) && view.GetChopExtraYield(0, 3) == 18,
+    check(ban->Remove(live.recipient, 1) && !player.IsChopBanned(2) && player.GetChopExtraYield(0, 3) == 18,
           "other feature preserved");
-    grants.RemoveChopFeatureBehavior(0, true, 3);
+    player.RemoveChopFeatureBehavior(FeatureTypes(0), true, YieldTypes(3));
     check(player.chop_behaviors.empty(), "yield match alone on same feature");
 }
 
 void pillage_grants() {
     using UnitPillage::Plunder;
-    GameCore::Player::Instance player;
+    Test::PlayerAmountFixture live;
+    auto& player = live.game.players[0];
     Grants grants{player};
-    UnitPillage::Player view;
-    view.live = &player;
-    GameEffects::Effects::AdjustAdditionalPillaging bonus;
-    check(bonus.Initialize({.improvement = 4, .amount_q8 = -1, .district = 3,
-                            .plunder_type = "PLUNDER_GOLD"}) && bonus.Apply(grants), "plunder name");
-    grants.AddAdditionalPillaging(1, 4, 3, 5);
-    grants.AddAdditionalPillaging(2, 4, 7, 8);
-    grants.AddAdditionalPillaging(1, 4, 3, -1);
+    Test::AddEffectDefinition(GetImprovementDefinitions(), &def::Improvement::SetImprovementType, "MINE", 4);
+    Test::AddEffectDefinition(GetDistrictDefinitions(), &def::District::SetDistrictType, "PORT", 3);
+    using Pillage = GameEffects::Effects::AdjustAdditionalPillaging;
+    live.definition->arguments = {{"ImprovementType", "MINE"}, {"DistrictType", "PORT"},
+                                  {"Amount", "-0.00390625"}, {"PlunderType", "PLUNDER_GOLD"}};
+    auto bonus = GameEffects::Factories::EffectFactory<Pillage>().Create(live.params);
+    check(bonus && !bonus->Apply(live.owner, 0) && bonus->Apply(live.recipient, 0), "plunder name");
+    player.AddAdditionalPillaging(PlunderTypes(1), ImprovementTypes(4), DistrictTypes(3), 5);
+    player.AddAdditionalPillaging(PlunderTypes(2), ImprovementTypes(4), DistrictTypes(7), 8);
+    player.AddAdditionalPillaging(PlunderTypes(1), ImprovementTypes(4), DistrictTypes(3), -1);
     check(grants.GetAdditionalPillagingPlunderTypesDistrict(3) == List{1,1,1} &&
           grants.GetAdditionalPillagingPlunderTypesImprovement(4) == List{1,1,2,1},
           "preserve plunder type order and duplicates");
-    check(bonus.Remove(grants) && view.GetAdditionalPillagingAmountImprovement(4, Plunder::gold)
+    check(bonus->Remove(live.recipient, 0) && player.GetAdditionalPillagingAmountImprovement(4, int(Plunder::gold))
           == List{5,-1}, "remove only first exact match");
-    grants.RemoveAdditionalPillaging(1, 4, 3, 5);
-    check(view.GetAdditionalPillagingAmountDistrict(3, Plunder::gold) == List{-1} &&
-          bonus.Initialize({}) && bonus.plunder == -1, "district query and unknown plunder");
+    player.RemoveAdditionalPillaging(PlunderTypes(1), ImprovementTypes(4), DistrictTypes(3), 5);
+    bonus = Test::CreateAmount<Pillage>(live, nullptr);
+    check(player.GetAdditionalPillagingAmountDistrict(3, int(Plunder::gold)) == List{-1} &&
+          bonus->Apply(live.recipient, 1) && player.additional_pillage.back().plunder == -1,
+          "district query and unknown plunder");
 }
 } // namespace
 
@@ -301,13 +325,3 @@ int main() try {
     std::cerr << e.what() << '\n';
     return 1;
 }
-
-// XP2 test 0x25e2900 AdjustAdditionalPillaging::AdjustAdditionalPillaging
-
-// XP2 test 0x24900c0 AdjustImprovementGoodyHut::AdjustImprovementGoodyHut
-
-// XP2 test 0x25f9ed0 AdjustPlayerAddChopYield::AdjustPlayerAddChopYield
-
-// XP2 test 0x25faed0 AdjustPlayerBanChop::AdjustPlayerBanChop
-
-// XP2 test 0x24a37e0 AdjustPlayerValidImprovement::AdjustPlayerValidImprovement

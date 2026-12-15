@@ -1,4 +1,5 @@
 #pragma once
+#include "Types/Vector.hpp"
 
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/PlayerEffect.hpp"
@@ -27,25 +28,8 @@ struct Grants {
     [[nodiscard]] bool GetSpecialAllowedProject(Id) const;
     bool JustRemoveProject(GameCore::City::BuildQueue&, Id);
     bool RemoveProject(GameCore::City::BuildQueue&, Id);
-    void AddSpecialAllowedImprovement(Id);
-    void RemoveSpecialAllowedImprovement(Id);
-    [[nodiscard]] bool GetSpecialAllowedImprovement(Id) const;
-    void SetModifiedGoody(Id improvement, Id hut);
-    void RemoveModifiedGoody(Id improvement);
-    void AddChopFeatureBehavior(Id feature, bool banned, Id yield, Id amount);
-    void RemoveChopFeatureBehavior(Id feature, bool banned, Id yield);
-    void AddAdditionalPillaging(Id plunder, Id improvement, Id district, Id amount);
-    void RemoveAdditionalPillaging(Id plunder, Id improvement, Id district, Id amount);
     [[nodiscard]] std::vector<Id> GetAdditionalPillagingPlunderTypesDistrict(Id) const;
     [[nodiscard]] std::vector<Id> GetAdditionalPillagingPlunderTypesImprovement(Id) const;
-};
-
-// Decoded arguments in definition index space.
-struct GrantArguments {
-    Id improvement = -1, hut = -1, feature = -1;
-    Id yield = -1, amount_q8 = 0, district = -1;
-    std::string plunder_type{};
-    std::vector<Id> improvements{};
 };
 
 }
@@ -69,75 +53,96 @@ private:
 };
 
 // Linux XP2 RVA 0x2432630 0x2432660
-struct AdjustPlayerValidImprovement {
-    std::vector<Simulation::PlayerEffects::Id> improvements;
-    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
-    bool Apply(Simulation::PlayerEffects::Grants&) const;
-    bool Remove(Simulation::PlayerEffects::Grants&) const;
+struct AdjustPlayerValidImprovement : PlayerEffect {
+    // Linux XP2 RVA 0x24a37e0
+    AdjustPlayerValidImprovement() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a37e0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    Types::Vector<GameCore::ImprovementTypes, Types::LinearAlloc::Default<1, 0>> m_Improvements;
 };
 
 // Linux XP2 RVA 0x2431ea0
-struct AdjustImprovementGoodyHut {
-    Simulation::PlayerEffects::Id improvement = -1, hut = -1;
-    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
-    bool Apply(Simulation::PlayerEffects::Grants&) const;
-    bool Remove(Simulation::PlayerEffects::Grants&) const;
+struct AdjustImprovementGoodyHut : PlayerEffect {
+    // Linux XP2 RVA 0x24900c0
+    AdjustImprovementGoodyHut() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24900c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::ImprovementTypes m_Improvement;
+    GameCore::ImprovementTypes m_GoodyHutImprovement;
 };
 
 // Linux XP2 RVA 0x2437c00
-struct AdjustPlayerAddChopYield {
-    Simulation::PlayerEffects::Id amount = 0, yield = -1, feature = -1;
-    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
-    bool Apply(Simulation::PlayerEffects::Grants&) const;
-    bool Remove(Simulation::PlayerEffects::Grants&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct AdjustPlayerAddChopYield : PlayerEffect {
+    // Linux XP2 RVA 0x25f9ed0
+    AdjustPlayerAddChopYield() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f9ed0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    int m_iAmount;
+    GameCore::YieldTypes m_eYield;
+    GameCore::FeatureTypes m_eFeature;
 };
 
 // Linux XP2 RVA 0x2437c60
-struct AdjustPlayerBanChop {
-    Simulation::PlayerEffects::Id feature = -1;
-    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
-    bool Apply(Simulation::PlayerEffects::Grants&) const;
-    bool Remove(Simulation::PlayerEffects::Grants&) const;
-    [[nodiscard]] bool SupportsRemove() const;
+struct AdjustPlayerBanChop : PlayerEffect {
+    // Linux XP2 RVA 0x25faed0
+    AdjustPlayerBanChop() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25faed0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::FeatureTypes m_eFeature;
 };
 
 // Linux XP2 RVA 0x2437300
-struct AdjustAdditionalPillaging {
-    Simulation::PlayerEffects::Id amount = 0, district = -1, improvement = -1, plunder = -1;
-    bool Initialize(const Simulation::PlayerEffects::GrantArguments&);
-    bool Apply(Simulation::PlayerEffects::Grants&) const;
-    bool Remove(Simulation::PlayerEffects::Grants&) const;
+struct AdjustAdditionalPillaging : PlayerEffect {
+    // Linux XP2 RVA 0x25e2900
+    AdjustAdditionalPillaging() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e2900
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
+    GameCore::DistrictTypes m_DistrictType;
+    GameCore::ImprovementTypes m_ImprovementType;
+    GameCore::PlunderTypes m_PlunderType;
 };
 
 } // namespace GameEffects::Effects

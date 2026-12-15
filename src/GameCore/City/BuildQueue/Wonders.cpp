@@ -306,16 +306,8 @@ bool belongs_to(const PlotYield::Plot& plot, const CityRecord& city) {
 
 // Linux XP2 RVA 0x2b32350
 bool World::IsChopBanned(Id player, Id feature) const {
-    if (harvest) {
-        const auto it = harvest->players.find(player);
-        return it != harvest->players.end() && it->second.IsChopBanned(feature);
-    }
-    const auto it = chop_rules.find(player);
-    if (it == chop_rules.end()) return false;
-    for (const auto& [type, banned] : it->second) {
-        if (type == feature && banned) return true;
-    }
-    return false;
+    const auto* owner = builder.game.grants.game.GetPlayer(player);
+    return owner && owner->IsChopBanned(feature);
 }
 
 // Linux XP2 RVA 0x2bcd360

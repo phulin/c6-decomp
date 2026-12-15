@@ -444,6 +444,7 @@ void refresh_views(StartingGrants& grants, Unit& u, Moving& m) {
     auto& player = grants.players.at(u.owner);
     m.type = u.type;
     m.movement_owner = &player;
+    u.health.owner_healing = &player.healing;
     m.combat_unit_id = u.id;
     m.base_moves = def ? std::optional{def->base_moves} : std::nullopt;
     m.can_capture = def ? std::optional{def->capture} : std::nullopt;

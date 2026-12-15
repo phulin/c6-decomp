@@ -34,8 +34,7 @@ bool AdjustUnitCombatCapture::Initialize(const EffectParameters& parameters) {
 bool AdjustUnitCombatCapture::Apply(UnitReference unit) {
     auto services = unit->unit_services.lock();
     if (!services) return false;
-    if (!services->capture) throw std::logic_error("combat capture requires the live capture manager");
-    auto& modifiers = services->capture->modifiers[{unit->GetOwner(), unit->GetID()}];
+    auto& modifiers = unit->EditCombatModifiers().raid;
     Simulation::Combat::SetCaptureCombatUnits(modifiers, m_bCanCaptureCombatUnits);
     m_eCapturedUnitType = services->grants.players.at(unit->GetOwner()).GetBuildUnit(m_eCapturedUnitType);
     if (m_eCapturedUnitType != -1)
@@ -47,8 +46,7 @@ bool AdjustUnitCombatCapture::Apply(UnitReference unit) {
 bool AdjustUnitCombatCapture::Remove(UnitReference unit) {
     auto services = unit->unit_services.lock();
     if (!services) return false;
-    if (!services->capture) throw std::logic_error("combat capture requires the live capture manager");
-    auto& modifiers = services->capture->modifiers[{unit->GetOwner(), unit->GetID()}];
+    auto& modifiers = unit->EditCombatModifiers().raid;
     Simulation::Combat::SetCaptureCombatUnits(modifiers, !m_bCanCaptureCombatUnits);
     unit->EditCombatModifiers().SetCapturedCombatUnitType(-1);
     return true;

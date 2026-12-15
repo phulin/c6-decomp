@@ -521,7 +521,8 @@ void ClanDispersal::ClearCamp(PlotCoord at, Id player, Unit* unit) {
         auto& view = hut->experience(*unit);
         if (view.CanEarnExperience()) view.state.ChangeExperience(xp);
     }
-    const Id goody = owner.GetModifiedGoody(type);
+    const auto* live = grants.game.GetPlayer(player);
+    const Id goody = live ? int(live->GetModifiedGoody(GameCore::ImprovementTypes(type))) : -1;
     if (goody != -1 && build.yields.defs.improvements.at(goody).IsGoody()) {
         if (!hut) throw std::logic_error("missing clan village rewards");
         const Village::Plot site{at, tile.owner, tile.city_id};

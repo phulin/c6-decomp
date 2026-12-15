@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 #include "Simulation/Initialization/Types.hpp"
+#include "Simulation/Combat/MeleeUnit.hpp"
 
 #include "GameCore/Unit/Operations/Pillage.hpp"
 #include "GameCore/Unit/Manager.hpp"
@@ -17,29 +18,12 @@ using Unit = GameCore::Unit::Instance;
 using Registry = UnitOperations::Registry;
 using Plot = GameCore::Map::IInstance::Plot;
 
-struct Modifiers {
-    bool conduct = false, capture_combat = false;
-    Id bonus = 0, advanced = 0;
-    [[nodiscard]] bool CanConductRaid() const;
-    void SetConductRaid(bool);
-    [[nodiscard]] Id GetRaidBonus() const;
-    void ChangeRaidBonus(Id);
-    [[nodiscard]] bool GetAdvancedCoastalRaid() const;
-    void ChangeAdvancedCoastalRaid(Id);
-    [[nodiscard]] bool CanCaptureCombatUnits() const;
-};
-
-}
-
-namespace Simulation::CoastalRaid {
-
 // The combat manager also accepts ordinary melee/ranged captures. Bind the
 // first UnitCaptures row per victim type and any retreat-enabled definitions.
 struct Capture {
     GameCore::Unit::Manager& lifetime;
     Combat::HealthEffects& health;
     ops::Effects& effects;
-    std::map<std::pair<Id, Hash>, Modifiers> modifiers{};
     std::map<Id, Id> become{};
     std::set<Id> retreat_types{};
     Id base_difference = 20, max_hit_points = 100;

@@ -311,5 +311,3 @@ int main(int argc, char** argv) {
     if (argc > 1) stock_database(argv[1]);
     instant_and_action();
 }
-
-// XP2 test 0x2580910 AdjustDisableHealing::AdjustDisableHealing

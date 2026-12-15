@@ -5,7 +5,25 @@
 #include <cstdint>
 #include <optional>
 
+namespace Simulation::CoastalRaid {
+
+struct Modifiers {
+    bool conduct = false, capture_combat = false;
+    std::int32_t bonus = 0, advanced = 0;
+    [[nodiscard]] bool CanConductRaid() const;
+    void SetConductRaid(bool);
+    [[nodiscard]] std::int32_t GetRaidBonus() const;
+    void ChangeRaidBonus(std::int32_t);
+    [[nodiscard]] bool GetAdvancedCoastalRaid() const;
+    void ChangeAdvancedCoastalRaid(std::int32_t);
+    [[nodiscard]] bool CanCaptureCombatUnits() const;
+};
+
+}
+
 namespace Simulation::Combat {
+
+struct PlayerHealing;
 
 enum class MilitaryFormation { standard, corps, army };
 enum class FormationClass { land_combat, support, civilian, naval };
@@ -55,6 +73,8 @@ struct MeleeUnit {
     bool eligible_to_heal = false;
     bool naval_domain = false;
     std::int32_t religious_strength = 0;
+    CoastalRaid::Modifiers raid{};
+    const PlayerHealing* owner_healing = nullptr;
     GameCore::Unit::HealthModifiers healing{};
     GameCore::Unit::HealthReligionModifiers religious_healing{};
 

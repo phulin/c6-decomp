@@ -98,11 +98,12 @@ void properties() {
     check(def.IsBarbarianCamp() && def.IsRemoveOnEntry() && def.GetDispersalGold() == 6 &&
           def.GetImprovementOnRemoveHash() == 0x7002 && f.builder.GetBarbarianCampImprovement() == 1,
           "first camp in definition order");
-    f.player.modified_goody[1] = 2;
+    f.game.players[0].hut_replacements = {-1, 2, -1};
     f.player.dispersal_healing = 5;
     f.player.religion.dispersal_faith = 4;
     f.player.treasury.dispersal_gold_q8[1] = -1;
-    check(f.player.GetModifiedGoody(1) == 2 && f.player.GetModifiedGoody(2) == -1 &&
+    check(int(f.game.players[0].GetModifiedGoody(GameCore::ImprovementTypes(1))) == 2 &&
+          int(f.game.players[0].GetModifiedGoody(GameCore::ImprovementTypes(2))) == -1 &&
           f.player.GetHealingFromDispersal() == 5 && f.player.religion.GetFaithFromDispersal() == 4 &&
           f.player.treasury.GetGoldDispersalForImprovmenet(1) == -1 &&
           !f.player.treasury.GetGoldDispersalForImprovmenet(0), "sparse modifiers");
@@ -216,7 +217,7 @@ void activation() {
     live.initialized = true;
     live.modifiers.healing_from_dispersal = 9;
     live.hut_replacements.resize(3, -1);
-    PlayerEffects::Grants{live}.SetModifiedGoody(1, 2);
+    live.SetModifiedGoody(GameCore::ImprovementTypes(1), GameCore::ImprovementTypes(2));
     f.defs.improvements[2].goody = true;
     f.config.slots[0].level = init::barbarian;
     check(!r.UnitActivateImprovement(f.unit, f.p), "barbarian rejected");
@@ -304,7 +305,7 @@ void live_entry() {
     f.rules.clans_active = false;
     def.camp = false;
     def.remove_on_entry = true;
-    f.player.modified_goody[1] = 2;
+    f.game.players[0].hut_replacements = {-1, 2, -1};
     f.defs.improvements[2].goody = true;
     GameCore::Player::Goody_Hut hut{f.grants};
     hut.types = {{.weight=1, .improvement=2, .subtypes={{.index=3, .weight=1}}}};
@@ -389,7 +390,7 @@ void dispersal() {
     f.grants.economic = Economic{150};
     f.unit->health.damage = 8;
     f.defs.improvements[2].goody = true;
-    f.player.modified_goody[1] = 2;
+    f.game.players[0].hut_replacements = {-1, 2, -1};
     GameCore::Player::Goody_Hut hut{f.grants};
     f.rules.villages[0] = &hut;
     hut.types = {{1, 2, {{0, 1}}}};

@@ -155,7 +155,7 @@ namespace Simulation::Builder {
 static bool has_grant(const GameCore::Map::Improvement::Builder& world, Id player, Id type) {
     if (static_cast<Hash>(player) > Initialization::Initializer::scratch_id) return false;
     auto* instance = world.game.grants.game.GetPlayer(player);
-    return instance && PlayerEffects::Grants{*instance}.GetSpecialAllowedImprovement(type);
+    return instance && instance->GetSpecialAllowedImprovement(GameCore::ImprovementTypes(type));
 }
 
 }

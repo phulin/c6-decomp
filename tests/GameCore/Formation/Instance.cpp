@@ -851,7 +851,7 @@ void influenceGeneration() {
     influence.UpdateInfluenceMap();
     check(influence.GetInfluence(near) == 20 && !influence.GetInfluence(shore),
           "naval movement alone cannot project melee influence onto land");
-    auto& raid = capture.modifiers[{unit.GetOwner(), unit.GetID()}];
+    auto& raid = unit.health.raid;
     raid.SetConductRaid(true);
     influence.UpdateInfluenceMap();
     check(influence.GetInfluence(shore) == 20 && !influence.GetInfluence(sea) &&
@@ -2213,7 +2213,7 @@ void operationPillageCity(bool barbarian, bool raider = false) {
         a.operations.unit.domain = 0;
         f.plot.terrain = 1;
         plots.at(f.p->index).water = true;
-        capture.modifiers[{0, id}].SetConductRaid(true);
+        a.unit.health.raid.SetConductRaid(true);
         reject("a raider needs an adjacent approach for ordinary pillage targets");
         flags->at(fields.GoodyHuts.Index()) = true;
         list.clear();
@@ -4146,7 +4146,7 @@ void TacticalScenario::operationDistrictPillage() {
     };
     ImprovementEntry::Rules entry{f.builder, rules.relations, f};
     CoastalRaid::Capture capture{f.lifetime, f, f};
-    capture.modifiers[{0, unit.GetID()}].SetConductRaid(naval);
+    unit.health.raid.SetConductRaid(naval);
     CoastalRaid::World raid{pillage, entry, capture};
     MovementOrders orders{f, a, rules, influence, &pillage, nullptr, &raid};
     f.game.operations = &orders.registry;
@@ -4210,7 +4210,7 @@ void TacticalScenario::tacticalCoastalRaids(bool scheduled) {
     CoastalRaid::Capture capture{f.lifetime, f, f};
     CoastalRaid::World raid{pillage, entry, capture};
     MovementOrders orders{f, a, rules, influence, &pillage, nullptr, &raid};
-    auto& modifiers = capture.modifiers[{unit.GetOwner(), unit.GetID()}];
+    auto& modifiers = unit.health.raid;
     auto* view = control.findUnit(unit.GetID());
     view->SetAIType(3);
     AI::Tactical tactical;

@@ -1435,6 +1435,7 @@ bool StartingGrants::InitializeUnit(GameCore::Unit::Instance& unit, bool starts_
         unit.ai_type = int(GameCore::AI::UnitProduction::DefaultUnitAi(GameCore::UnitTypes(unit.GetType())));
     unit.military_formation = definition && definition->combat > 0 ? 0 : -1;
     unit.health = {.owner = unit.owner, .id = unit.id};
+    unit.health.owner_healing = &player.healing;
     unit.health.barbarian = unit.IsBarbarian(game);
     unit.operations.timer = unit.operations.fortify_turns = 0;
     unit.operations.SetNeedsMovementCompletion(false);

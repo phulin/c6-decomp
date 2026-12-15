@@ -69,7 +69,7 @@ rva	implementation	test	status	limits
 0x23a38e0	GameEffects::Effects::AdjustCityReligiousHeal::Initialize	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x23a3960	GameEffects::Effects::AdjustCityReligiousHeal::Apply	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
 0x23a3980	GameEffects::Effects::AdjustCityReligiousHeal::Remove	tests/GameCore/Unit/HealthModifiers.cpp city_healing	implemented	-
-0x23a4600	GameEffects::Effects::AdjustDisableHealing::Initialize	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	Resolved arguments
+0x23a4600	GameEffects::Effects::AdjustDisableHealing::Initialize	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	-
 0x23a4690	GameEffects::Effects::AdjustDisableHealing::Apply	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	-
 0x23a46d0	GameEffects::Effects::AdjustDisableHealing::Remove	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	-
 0x23a4720	GameEffects::Effects::AdjustDisableHealing::SupportsRemove	tests/GameCore/Unit/HealthModifiers.cpp prohibitions	implemented	-

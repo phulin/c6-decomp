@@ -1,3 +1,4 @@
+#include "UnitAmountEffectFixture.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -502,15 +503,19 @@ void unit_plots() {
 
 void tiles() {
     Fixture f;
+    f.processor.players[0].valid = true;
     GreatPeople::ActivationCity listener{f.city()};
-    GameEffects::Effects::AddExpendedGreatPersonTiles effect;
-    check(effect.Initialize({}) && effect.amount == 0 && effect.Initialize(511) && effect.amount == 1,
-          "Amount defaults to zero and floors");
+    Test::UnitAmountFixture live{f.world, *f.unit};
+    auto subject = live.objects.MakeObject(&f.city(), 0, 0);
+    using Tiles = GameEffects::Effects::AddExpendedGreatPersonTiles;
+    auto effect = Test::CreateAmount<Tiles>(live, nullptr);
+    check(effect->Apply(subject, 0) && !listener.GetExpendedGreatPersonTiles(), "Amount defaults to zero");
+    effect = Test::CreateAmount<Tiles>(live, "1.99609375");
     listener.ChangeExpendedGreatPersonTiles(-1);
-    check(effect.Apply(listener) && !listener.GetExpendedGreatPersonTiles(), "signed modifier");
+    check(effect->Apply(subject, 0) && !listener.GetExpendedGreatPersonTiles(), "signed modifier");
     auto calls = f.gameplay.calls;
     listener.OnGreatPersonExpended(f.world, *f.unit, 0);
-    check(effect.Apply(listener) && listener.GetExpendedGreatPersonTiles() == 1, "positive modifier");
+    check(effect->Apply(subject, 0) && listener.GetExpendedGreatPersonTiles() == 1, "positive modifier");
     listener.OnActivation(f.world, nullptr, 0);
     Unit other{1, 0, 9};
     listener.OnActivation(f.world, &other, 0);
@@ -526,7 +531,7 @@ void tiles() {
     check(f.trace == "etame" && f.world.plots[f.neighbor].purchased == f.city().key &&
           f.city().turn.culture.plots_acquired == 1 && f.gameplay.calls == calls + 1,
           "first charge triggers city acquisition through shared gameplay RNG");
-    check(effect.Remove(listener) && listener.GetExpendedGreatPersonTiles() == 0, "remove effect");
+    check(effect->Remove(subject, 0) && listener.GetExpendedGreatPersonTiles() == 0, "remove effect");
 }
 
 void works() {

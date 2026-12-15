@@ -1,3 +1,7 @@
+#include "GameEffects/Effects/Attachment.hpp"
+#include "UnitAmountEffectFixture.hpp"
+#include "EffectDefinition.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameEffects/Effects/UnitActions.hpp"
@@ -228,14 +232,23 @@ void manual_return() {
 void city_effect() {
     Game f;
     auto& city = f.city();
-    GameEffects::Effects::CityLevyUnitsInTerritory effect;
-    check(effect.Initialize({}, {}) && effect.type == -1 && !effect.duration &&
-          !effect.SupportsRemove() && !effect.Remove(city), "one-shot defaults");
-    check(effect.Initialize(warrior, 3 * 256 + 255) && effect.duration == 3, "duration floor");
+    city.districts.world = &f.cities;
+    auto* first = f.grants.InitUnit(1, warrior, center);
+    Test::UnitAmountFixture live{f.cities, *first};
+    f.game.player_to_index[0] = f.game.player_to_id[0] = f.game.players[0].id = 0;
+    live.effects.units()->dismissal = &f.state;
+    Test::EffectCatalog catalog{f.game};
+    Test::AddEffectDefinition(GameCore::Definitions::GetUnitDefinitions(), &GameCore::Definition::Unit::SetUnitType,
+                              "UNIT_WARRIOR", warrior);
+    auto subject = live.objects.MakeObject(&city, 0, 0);
+    using Levy = GameEffects::Effects::CityLevyUnitsInTerritory;
+    auto effect = Test::CreateAmount<Levy>(live, nullptr);
+    check(!effect->SupportsRemove() && !effect->Remove(subject, 0), "one-shot defaults");
+    live.definition->arguments = {{"UnitType", "UNIT_WARRIOR"}, {"Duration", "3.99609375"}};
+    effect = GameEffects::Factories::EffectFactory<Levy>().Create(live.params);
     const auto adjacent = f.map.GetAdjacentPlot(center, 1)->location;
     const auto other = f.map.GetAdjacentPlot(center, 2)->location;
     const auto skipped = f.map.GetAdjacentPlot(center, 3)->location;
-    auto* first = f.grants.InitUnit(1, warrior, center);
     auto* second = f.grants.InitUnit(1, warrior, adjacent);
     auto* wrong_city = f.grants.InitUnit(1, warrior, other);
     auto* wrong_type = f.grants.InitUnit(1, apostle, skipped);
@@ -253,7 +266,7 @@ void city_effect() {
               made.size() == f.reports.size(), "both properties before paired reports");
         made.push_back(next);
     };
-    check(effect.Apply(f.state, city) && made.size() == 2 && made[0]->levied &&
+    check(effect && effect->Apply(subject, 0) && made.size() == 2 && made[0]->levied &&
           made[0]->operations.location == center && made[1]->operations.IsDelayedDeath() &&
           first->operations.IsDelayedDeath() && second->operations.IsDelayedDeath() &&
           !wrong_city->operations.IsDelayedDeath() && !wrong_type->operations.IsDelayedDeath() &&
@@ -389,7 +402,7 @@ void military() {
     check(roster.size() == 2 && first->operations.IsDelayedDeath() && second->operations.IsDelayedDeath() &&
           !civilian->operations.IsDelayedDeath() && lender.counter == 0 && f.trace.ends_with("levied "),
           "army transferred with independent source deaths");
-    for (auto& [id, unit] : roster) {
+    for (auto [id, unit] : roster) {
         check(unit.levied && f.moving(unit).GetOriginalOwner() == 1 &&
               !GameCore::Unit::Commands::Unlevy(f.state).CanStart(&unit), "no individual return of military levy");
     }

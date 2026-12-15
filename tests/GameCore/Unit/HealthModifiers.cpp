@@ -4,6 +4,8 @@
 #include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Requirements/Combat.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "UnitOwnerFixture.hpp"
 #include "HealingFixture.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
@@ -52,30 +54,37 @@ void counters() {
 }
 
 void prohibitions() {
-    PlayerHealing player;
+    owner_tests::Fixture f;
+    Test::GrantAmountFixture live{f};
+    auto& player = f.grants.State(0).healing;
     player.SetNoForeignHeal(false);
     player.SetNoNeutralHeal(true);
     check(!player.IsNoForeignHeal() && player.IsNoNeutralHeal(), "independent prohibitions");
-    GameEffects::Effects::AdjustDisableHealing effect;
-    check(effect.SupportsRemove() && effect.Initialize({}, {}) && effect.Apply(player) &&
-          !player.IsNoNeutralHeal() && effect.Remove(player) && player.IsNoNeutralHeal(),
+    using Disable = GameEffects::Effects::AdjustDisableHealing;
+    auto effect = Test::CreateAmount<Disable>(live, nullptr);
+    check(effect->SupportsRemove() && effect->Apply(live.recipient, 0) &&
+          !player.IsNoNeutralHeal() && effect->Remove(live.recipient, 0) && player.IsNoNeutralHeal(),
           "missing arguments enable neutral, removal stores the inverse");
-    check(effect.Initialize(true, true) && effect.Apply(player) && player.IsNoForeignHeal() &&
+    live.definition->arguments = {{"Disable", "true"}, {"Foreign", "true"}};
+    effect = GameEffects::Factories::EffectFactory<Disable>().Create(live.params);
+    check(effect && effect->Apply(live.recipient, 0) && player.IsNoForeignHeal() &&
           player.IsNoNeutralHeal(), "foreign leaves neutral alone");
-    MeleeUnit unit{.damage = 15, .eligible_to_heal = true};
+    auto& unit = f.grants.InitUnit(0, owner_tests::warrior, owner_tests::center)->health;
+    unit.damage = 15;
+    unit.eligible_to_heal = true;
     HealingContext context;
     context.has_plot = true;
-    context.player = &player;
     Log log;
     context.territory = Territory::enemy;
     HealUnit(&unit, context, log);
     context.territory = Territory::neutral;
     HealUnit(&unit, context, log);
     check(unit.damage == 15 && log.calls.empty(), "shared player vetoes both heals");
-    check(effect.Remove(player) && !player.IsNoForeignHeal(), "remove foreign prohibition");
+    check(effect->Remove(live.recipient, 0) && !player.IsNoForeignHeal(), "remove foreign prohibition");
     context.territory = Territory::enemy;
     HealUnit(&unit, context, log);
     check(unit.damage == 10 && log.calls == "DH", "live change read by existing unit");
+    f.unchanged_rng();
 }
 
 void city_healing() {

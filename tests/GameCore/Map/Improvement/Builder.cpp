@@ -649,10 +649,9 @@ void eligibility() {
     f.viewer.civilization_traits->clear();
     check(!legal() && !w.CanBuildImprovement(plantation, 0, 0, false), "trait denial");
     auto* player = f.game.AllocateInstance(0);
-    PlayerEffects::Grants grants{*player};
-    grants.AddSpecialAllowedImprovement(plantation);
+    player->AddSpecialAllowedImprovement(GameCore::ImprovementTypes(plantation));
     check(legal() && w.CanBuildImprovement(plantation, 0, 0, false), "live grant overrides trait");
-    grants.RemoveSpecialAllowedImprovement(plantation);
+    player->RemoveSpecialAllowedImprovement(GameCore::ImprovementTypes(plantation));
     check(!legal() && !w.CanBuildImprovement(plantation, 0, 0, false), "live grant removed");
     w.players[0].city_allowed[second].insert(plantation);
     check(!legal() && w.CanBuildImprovement(plantation, 0, 0, false), "different city allows candidate");

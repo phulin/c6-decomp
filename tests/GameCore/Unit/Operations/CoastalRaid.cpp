@@ -80,7 +80,7 @@ struct Fixture : owner_tests::Fixture {
         culture.definitions.resize(1);
     }
 
-    CoastalRaid::Modifiers& modifiers() { return capture.modifiers[{0, actor->id}]; }
+    CoastalRaid::Modifiers& modifiers() { return actor->health.raid; }
     GameCore::Unit::Operations::Manager orders() { return {moving(*actor), actor->operations, &cache, context, *this}; }
     Unit& add(Id player = 1) { return *grants.InitUnit(player, civilian, site.location); }
     void start() {

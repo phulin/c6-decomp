@@ -48,7 +48,6 @@ struct World {
     std::function<bool(const Plot&)> can_have_canal{};
     std::function<Id(const Plot&)> canal_wonder_direction{};
     std::map<Id, Id> feature_remove_tech{}, first_harvest_tech{};
-    std::map<Id, std::vector<std::pair<Id, bool>>> chop_rules{}; // Player to ordered (feature, banned)
     std::map<Id, Id> prevent_harvest{}; // Player to modifier count
     Harvest::World* harvest = nullptr; // Shared harvest rows, modifiers, previews and terrain updates.
     UnitPillage::World* pillage = nullptr;

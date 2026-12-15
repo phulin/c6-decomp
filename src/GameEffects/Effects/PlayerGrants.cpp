@@ -1,4 +1,9 @@
 #include "GameCore/Player/Instance.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Map/Plot/Yields.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definition/District.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameEffects/Effects/PlayerGrants.hpp"
@@ -97,61 +102,99 @@ bool Grants::RemoveProject(GameCore::City::BuildQueue& queue, Id project) {
     return removed;
 }
 
+} // namespace Simulation::PlayerEffects
+
+namespace GameCore::Player {
+
 // Linux XP2 RVA 0x2b31f80
-void Grants::AddSpecialAllowedImprovement(Id improvement) {
-    player.allowed_improvements.push_back(improvement);
+void Instance::AddSpecialAllowedImprovement(ImprovementTypes improvement) {
+    allowed_improvements.push_back(int(improvement));
 }
 
 // Linux XP2 RVA 0x2b31fa0
-void Grants::RemoveSpecialAllowedImprovement(Id improvement) {
-    auto& entries = player.allowed_improvements;
-    auto match = std::ranges::find(entries, improvement);
+void Instance::RemoveSpecialAllowedImprovement(ImprovementTypes improvement) {
+    auto& entries = allowed_improvements;
+    auto match = std::ranges::find(entries, int(improvement));
     if (match != entries.end()) entries.erase(match);
 }
 
 // Linux XP2 RVA 0x2b32080
-bool Grants::GetSpecialAllowedImprovement(Id improvement) const {
-    const auto& entries = player.allowed_improvements;
-    return std::ranges::find(entries, improvement) != entries.end();
+bool Instance::GetSpecialAllowedImprovement(ImprovementTypes improvement) const {
+    const auto& entries = allowed_improvements;
+    return std::ranges::find(entries, int(improvement)) != entries.end();
 }
 
 // Linux XP2 RVA 0x24213b0
-void Grants::SetModifiedGoody(Id improvement, Id hut) {
-    player.hut_replacements.at(improvement) = hut;
+void Instance::SetModifiedGoody(ImprovementTypes improvement, ImprovementTypes hut) {
+    hut_replacements.at(int(improvement)) = int(hut);
 }
 
 // Linux XP2 RVA 0x24213e0
-void Grants::RemoveModifiedGoody(Id improvement) {
-    player.hut_replacements.at(improvement) = -1;
+void Instance::RemoveModifiedGoody(ImprovementTypes improvement) {
+    hut_replacements.at(int(improvement)) = -1;
+}
+
+// Linux XP2 RVA 0x2b32350
+bool Instance::IsChopBanned(int feature) const {
+    return std::ranges::any_of(chop_behaviors, [feature](const Chop& row) {
+        return row.feature == feature && row.ban;
+    });
+}
+
+// Linux XP2 RVA 0x2b323a0
+int Instance::GetChopExtraYield(int feature, int yield) const {
+    for (const auto& row : chop_behaviors)
+        if (row.feature == feature && row.yield == yield) return row.amount;
+    return 0;
+}
+
+// Linux XP2 RVA 0x2b32980
+std::vector<int> Instance::GetAdditionalPillagingAmountImprovement(int type, int kind) const {
+    std::vector<int> amounts;
+    for (const auto& row : additional_pillage)
+        if (row.improvement == type && row.plunder == kind) amounts.push_back(row.amount);
+    return amounts;
+}
+
+// Linux XP2 RVA 0x2b32a30
+std::vector<int> Instance::GetAdditionalPillagingAmountDistrict(int type, int kind) const {
+    std::vector<int> amounts;
+    for (const auto& row : additional_pillage)
+        if (row.district == type && row.plunder == kind) amounts.push_back(row.amount);
+    return amounts;
 }
 
 // Linux XP2 RVA 0x2b32220
-void Grants::AddChopFeatureBehavior(Id feature, bool banned, Id yield, Id amount) {
-    player.chop_behaviors.push_back({feature, banned, yield, amount});
+void Instance::AddChopFeatureBehavior(FeatureTypes feature, bool banned, YieldTypes yield, int amount) {
+    chop_behaviors.push_back({int(feature), banned, int(yield), amount});
 }
 
 // Linux XP2 RVA 0x2b32260
-void Grants::RemoveChopFeatureBehavior(Id feature, bool banned, Id yield) {
+void Instance::RemoveChopFeatureBehavior(FeatureTypes feature, bool banned, YieldTypes yield) {
     // Both equalities jump over the copy at 0x2b322e4, independently.
-    std::erase_if(player.chop_behaviors, [=](const GameCore::Player::Instance::Chop& entry) {
-        return entry.feature == feature && (entry.ban == banned || entry.yield == yield);
+    std::erase_if(chop_behaviors, [=](const GameCore::Player::Instance::Chop& entry) {
+        return entry.feature == int(feature) && (entry.ban == banned || entry.yield == int(yield));
     });
 }
 
 // Linux XP2 RVA 0x2b32720
-void Grants::AddAdditionalPillaging(Id plunder, Id improvement, Id district, Id amount) {
-    player.additional_pillage.push_back({plunder, improvement, district, amount});
+void Instance::AddAdditionalPillaging(PlunderTypes plunder, ImprovementTypes improvement, DistrictTypes district, int amount) {
+    additional_pillage.push_back({int(plunder), int(improvement), int(district), amount});
 }
 
 // Linux XP2 RVA 0x2b32770
-void Grants::RemoveAdditionalPillaging(Id plunder, Id improvement, Id district, Id amount) {
-    auto& entries = player.additional_pillage;
+void Instance::RemoveAdditionalPillaging(PlunderTypes plunder, ImprovementTypes improvement, DistrictTypes district, int amount) {
+    auto& entries = additional_pillage;
     const auto match = std::ranges::find_if(entries, [=](const GameCore::Player::Instance::Pillage& entry) {
-        return entry.plunder == plunder && entry.improvement == improvement &&
-               entry.district == district && entry.amount == amount;
+        return entry.plunder == int(plunder) && entry.improvement == int(improvement) &&
+               entry.district == int(district) && entry.amount == amount;
     });
     if (match != entries.end()) entries.erase(match);
 }
+
+} // namespace GameCore::Player
+
+namespace Simulation::PlayerEffects {
 
 // Linux XP2 RVA 0x2b32860
 std::vector<Id> Grants::GetAdditionalPillagingPlunderTypesImprovement(Id improvement) const {
@@ -197,61 +240,73 @@ bool AddPlayerProjectAvailability::Remove(PlayerReference player) {
 bool AddPlayerProjectAvailability::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x2352170
-bool AdjustPlayerValidImprovement::Initialize(const Simulation::PlayerEffects::GrantArguments& args) {
-    improvements.clear();
-    improvements.reserve(32);
-    for (Simulation::PlayerEffects::Id id : args.improvements) improvements.push_back(id);
+bool AdjustPlayerValidImprovement::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    ArgumentProcessor::ArgumentIndexList indices;
+    const auto end = args.GetDefinitionIndices("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), indices);
+    m_Improvements.clear();
+    m_Improvements.reserve(indices.size());
+    for (auto it = indices.begin(); it != end; ++it)
+        m_Improvements.push_back(GameCore::ImprovementTypes(*it));
     return true;
 }
 
 // Linux XP2 RVA 0x2352240
-bool AdjustPlayerValidImprovement::Apply(Simulation::PlayerEffects::Grants& target) const {
-    for (Simulation::PlayerEffects::Id id : improvements) target.AddSpecialAllowedImprovement(id);
+bool AdjustPlayerValidImprovement::Apply(PlayerReference player) {
+    (void)GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes(player->GetID()));
+    for (auto type : m_Improvements) player->AddSpecialAllowedImprovement(type);
     return true;
 }
 
 // Linux XP2 RVA 0x23522a0
-bool AdjustPlayerValidImprovement::Remove(Simulation::PlayerEffects::Grants& target) const {
-    for (Simulation::PlayerEffects::Id id : improvements) target.RemoveSpecialAllowedImprovement(id);
+bool AdjustPlayerValidImprovement::Remove(PlayerReference player) {
+    (void)GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes(player->GetID()));
+    for (auto type : m_Improvements) player->RemoveSpecialAllowedImprovement(type);
     return true;
 }
 
 // Linux XP2 RVA 0x234d640
-bool AdjustImprovementGoodyHut::Initialize(const Simulation::PlayerEffects::GrantArguments& args) {
-    improvement = args.improvement;
-    hut = args.hut;
+bool AdjustImprovementGoodyHut::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Improvement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    m_GoodyHutImprovement = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("GoodyHutImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x234d6f0
-bool AdjustImprovementGoodyHut::Apply(Simulation::PlayerEffects::Grants& target) const {
-    target.SetModifiedGoody(improvement, hut);
+bool AdjustImprovementGoodyHut::Apply(PlayerReference player) {
+    player->SetModifiedGoody(m_Improvement, m_GoodyHutImprovement);
     return true;
 }
 
 // Linux XP2 RVA 0x234d710
-bool AdjustImprovementGoodyHut::Remove(Simulation::PlayerEffects::Grants& target) const {
-    target.RemoveModifiedGoody(improvement);
+bool AdjustImprovementGoodyHut::Remove(PlayerReference player) {
+    player->RemoveModifiedGoody(m_Improvement);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2460
-bool AdjustPlayerAddChopYield::Initialize(const Simulation::PlayerEffects::GrantArguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    yield = args.yield;
-    feature = args.feature;
+bool AdjustPlayerAddChopYield::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_eYield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
+    m_eFeature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d2550
-bool AdjustPlayerAddChopYield::Apply(Simulation::PlayerEffects::Grants& target) const {
-    target.AddChopFeatureBehavior(feature, false, yield, amount);
+bool AdjustPlayerAddChopYield::Apply(PlayerReference player) {
+    player->AddChopFeatureBehavior(m_eFeature, false, m_eYield, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d2570
-bool AdjustPlayerAddChopYield::Remove(Simulation::PlayerEffects::Grants& target) const {
-    target.RemoveChopFeatureBehavior(feature, false, yield);
+bool AdjustPlayerAddChopYield::Remove(PlayerReference player) {
+    player->RemoveChopFeatureBehavior(m_eFeature, false, m_eYield);
     return true;
 }
 
@@ -259,20 +314,22 @@ bool AdjustPlayerAddChopYield::Remove(Simulation::PlayerEffects::Grants& target)
 bool AdjustPlayerAddChopYield::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23d2740
-bool AdjustPlayerBanChop::Initialize(const Simulation::PlayerEffects::GrantArguments& args) {
-    feature = args.feature;
+bool AdjustPlayerBanChop::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eFeature = GameCore::FeatureTypes(
+        args.GetDefinitionIndex("FeatureType", GameCore::Definitions::GetFeatureDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x23d27b0
-bool AdjustPlayerBanChop::Apply(Simulation::PlayerEffects::Grants& target) const {
-    target.AddChopFeatureBehavior(feature, true, -1, 0);
+bool AdjustPlayerBanChop::Apply(PlayerReference player) {
+    player->AddChopFeatureBehavior(m_eFeature, true, GameCore::YieldTypes(-1), 0);
     return true;
 }
 
 // Linux XP2 RVA 0x23d27d0
-bool AdjustPlayerBanChop::Remove(Simulation::PlayerEffects::Grants& target) const {
-    target.RemoveChopFeatureBehavior(feature, true, -1);
+bool AdjustPlayerBanChop::Remove(PlayerReference player) {
+    player->RemoveChopFeatureBehavior(m_eFeature, true, GameCore::YieldTypes(-1));
     return true;
 }
 
@@ -280,23 +337,27 @@ bool AdjustPlayerBanChop::Remove(Simulation::PlayerEffects::Grants& target) cons
 bool AdjustPlayerBanChop::SupportsRemove() const { return true; }
 
 // Linux XP2 RVA 0x23ccce0
-bool AdjustAdditionalPillaging::Initialize(const Simulation::PlayerEffects::GrantArguments& args) {
-    amount = Simulation::PlayerEffects::AsInt(args.amount_q8);
-    district = args.district;
-    improvement = args.improvement;
-    plunder = static_cast<Simulation::PlayerEffects::Id>(Simulation::UnitPillage::NameToPlunderType(GameCore::Utilities::MakeHash(args.plunder_type.c_str())));
+bool AdjustAdditionalPillaging::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_DistrictType = GameCore::DistrictTypes(
+        args.GetDefinitionIndex("DistrictType", GameCore::Definitions::GetDistrictDefinitions(), UINT32_MAX));
+    m_ImprovementType = GameCore::ImprovementTypes(
+        args.GetDefinitionIndex("ImprovementType", GameCore::Definitions::GetImprovementDefinitions(), UINT32_MAX));
+    const auto type = args.GetStringValue("PlunderType", "");
+    m_PlunderType = GameCore::PlunderTypes(Simulation::UnitPillage::NameToPlunderType(GameCore::Utilities::MakeHash(type.c_str())));
     return true;
 }
 
 // Linux XP2 RVA 0x23cce50
-bool AdjustAdditionalPillaging::Apply(Simulation::PlayerEffects::Grants& target) const {
-    target.AddAdditionalPillaging(plunder, improvement, district, amount);
+bool AdjustAdditionalPillaging::Apply(PlayerReference player) {
+    player->AddAdditionalPillaging(m_PlunderType, m_ImprovementType, m_DistrictType, m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23cce70
-bool AdjustAdditionalPillaging::Remove(Simulation::PlayerEffects::Grants& target) const {
-    target.RemoveAdditionalPillaging(plunder, improvement, district, amount);
+bool AdjustAdditionalPillaging::Remove(PlayerReference player) {
+    player->RemoveAdditionalPillaging(m_PlunderType, m_ImprovementType, m_DistrictType, m_Amount);
     return true;
 }
 
@@ -312,41 +373,11 @@ const char* AdjustAdditionalPillaging::GetTypeName() { return "EFFECT_ADJUST_ADD
 // Linux XP2 RVA 0x23cccd0
 void AdjustAdditionalPillaging::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25e2900
-void AdjustAdditionalPillaging::Construct() {
-    /* XP2 assembly
-    0x25e2900: push   rbx
-    0x25e2901: mov    rbx,rdi
-    0x25e2904: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25e2909: mov    rax,QWORD PTR [rip+0x1527b68]        # 3b0a478 <vtable for GameEffects::Effects::AdjustAdditionalPillaging+0xb2840>
-    0x25e2910: add    rax,0x10
-    0x25e2914: mov    QWORD PTR [rbx],rax
-    0x25e2917: pop    rbx
-    0x25e2918: ret
-    */
-    ::xp2::unimplemented(0x25e2900);
-}
-
 // Linux XP2 RVA 0x234d620
 const char* AdjustImprovementGoodyHut::GetTypeName() { return "EFFECT_ADJUST_IMPROVEMENT_GOODY_HUT"; }
 
 // Linux XP2 RVA 0x234d630
 void AdjustImprovementGoodyHut::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24900c0
-void AdjustImprovementGoodyHut::Construct() {
-    /* XP2 assembly
-    0x24900c0: push   rbx
-    0x24900c1: mov    rbx,rdi
-    0x24900c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24900c9: mov    rax,QWORD PTR [rip+0x167e6d0]        # 3b0e7a0 <vtable for GameEffects::Effects::AdjustImprovementGoodyHut+0xd05d8>
-    0x24900d0: add    rax,0x10
-    0x24900d4: mov    QWORD PTR [rbx],rax
-    0x24900d7: pop    rbx
-    0x24900d8: ret
-    */
-    ::xp2::unimplemented(0x24900c0);
-}
 
 // Linux XP2 RVA 0x23d2440
 const char* AdjustPlayerAddChopYield::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ADD_CHOP_YIELD"; }
@@ -354,72 +385,16 @@ const char* AdjustPlayerAddChopYield::GetTypeName() { return "EFFECT_ADJUST_PLAY
 // Linux XP2 RVA 0x23d2450
 void AdjustPlayerAddChopYield::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25f9ed0
-void AdjustPlayerAddChopYield::Construct() {
-    /* XP2 assembly
-    0x25f9ed0: push   rbx
-    0x25f9ed1: mov    rbx,rdi
-    0x25f9ed4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25f9ed9: mov    rax,QWORD PTR [rip+0x150eef0]        # 3b08dd0 <vtable for GameEffects::Effects::AdjustPlayerAddChopYield+0xae6a8>
-    0x25f9ee0: add    rax,0x10
-    0x25f9ee4: mov    QWORD PTR [rbx],rax
-    0x25f9ee7: pop    rbx
-    0x25f9ee8: ret
-    */
-    ::xp2::unimplemented(0x25f9ed0);
-}
-
 // Linux XP2 RVA 0x23d2720
 const char* AdjustPlayerBanChop::GetTypeName() { return "EFFECT_ADJUST_PLAYER_BAN_CHOP"; }
 
 // Linux XP2 RVA 0x23d2730
 void AdjustPlayerBanChop::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x25faed0
-void AdjustPlayerBanChop::Construct() {
-    /* XP2 assembly
-    0x25faed0: push   rbx
-    0x25faed1: mov    rbx,rdi
-    0x25faed4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x25faed9: mov    rax,QWORD PTR [rip+0x151d9d0]        # 3b188b0 <vtable for GameEffects::Effects::AdjustPlayerBanChop+0xbdfa8>
-    0x25faee0: add    rax,0x10
-    0x25faee4: mov    QWORD PTR [rbx],rax
-    0x25faee7: pop    rbx
-    0x25faee8: ret
-    */
-    ::xp2::unimplemented(0x25faed0);
-}
-
 // Linux XP2 RVA 0x2352150
 const char* AdjustPlayerValidImprovement::GetTypeName() { return "EFFECT_ADJUST_PLAYER_VALID_IMPROVEMENT"; }
 
 // Linux XP2 RVA 0x2352160
 void AdjustPlayerValidImprovement::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a37e0
-void AdjustPlayerValidImprovement::Construct() {
-    /* XP2 assembly
-    0x24a37e0: push   r14
-    0x24a37e2: push   rbx
-    0x24a37e3: push   rax
-    0x24a37e4: mov    rbx,rdi
-    0x24a37e7: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a37ec: mov    rax,QWORD PTR [rip+0x1673c05]        # 3b173f8 <vtable for GameEffects::Effects::AdjustPlayerValidImprovement+0xd6eb0>
-    0x24a37f3: add    rax,0x10
-    0x24a37f7: mov    QWORD PTR [rbx],rax
-    0x24a37fa: lea    rdi,[rbx+0x8]
-    0x24a37fe: call   1ee75b0 <Types::Vector<GameCore::ImprovementTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x24a3803: add    rsp,0x8
-    0x24a3807: pop    rbx
-    0x24a3808: pop    r14
-    0x24a380a: ret
-    0x24a380b: mov    r14,rax
-    0x24a380e: mov    rdi,rbx
-    0x24a3811: call   1f72000 <GameEffects::Effects::BaseEffect::~BaseEffect()@plt>
-    0x24a3816: mov    rdi,r14
-    0x24a3819: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x24a37e0);
-}
 
 } // namespace GameEffects::Effects

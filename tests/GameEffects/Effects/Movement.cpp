@@ -1,3 +1,6 @@
+#include "EffectDefinition.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameEffects/Effects/Movement.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "UnitAmountEffectFixture.hpp"
@@ -383,9 +386,25 @@ void stock(const char* path) {
 }
 
 void portals() {
-    Fixture f;
-    GameCore::AI::ValueManager defs{};
-    GameCore::Map::Improvement::Yields tiles{f.map, defs};
+    Test::CityProductionFixture f;
+    GameCore::Map::Instance map{f.map, f.world};
+    f.game.map_instance = &map;
+    Components::Context context;
+    Components::Game game(context, {});
+    f.game.components = &game;
+    game.map = game.CreateMap();
+    using RoutesManager = GameCore::Map::Route::Manager;
+    Routes::Area area;
+    area.mountains = true;
+    RoutesManager::RegisterComponent(*game.map, "Route", [&](auto*) {
+        return std::make_unique<RoutesManager>(f.map, Routes::Layers{[&](const auto&) { return &area; }});
+    });
+    game.map->CreateComponents();
+    auto& routes = *RoutesManager::Edit(f.game);
+    routes.Initialize(f.map, [](auto) {});
+    auto& tiles = f.yields;
+    const auto center = f.city.GetLocation();
+    f.game.players[0].id = 0;
     const auto* mountain = f.map.GetPlot(center);
     tiles.plots.at(mountain->index).terrain = 2;
     const auto* coast = f.map.GetAdjacentPlot(center, 0);
@@ -394,42 +413,33 @@ void portals() {
     const auto* opposite = f.map.GetAdjacentPlot(center, 5);
     tiles.plots.at(coast->index).terrain = 15;
     tiles.plots.at(peak->index).terrain = 8;
-    Routes::Area area;
-    area.mountains = true;
-    GameCore::Map::Route::Manager routes{f.map, {[&](const auto&) { return &area; }}};
-    routes.Initialize(f.map, [](auto) {});
-    GameEffects::Effects::AddMountainPortal portal{tiles, routes};
-    portal.AddAt(center, *coast);
-    portal.AddAt(center, *peak);
-    check(!routes.GetIndexedPortal(0), "water and mountains cannot be entrances");
-    portal.AddAt(center, *land);
-    check(routes.GetPortalAtPlot(land)->HasSourceAt(center), "source stored at neighboring entrance");
-    tiles.plots.at(land->index).terrain = 2;
-    portal.RemoveAt(center, *land);
-    check(routes.GetPortalAtPlot(land), "removal skips current mountain");
-    tiles.plots.at(land->index).terrain = 15;
-    portal.RemoveAt(center, *land);
-    check(!routes.GetPortalAtPlot(land), "removal includes water");
-    tiles.plots.at(land->index).terrain = 0;
-    check(!portal.Apply({}) && !routes.GetIndexedPortal(0) && !portal.Apply(center)
-          && routes.GetIndexedPortal(3) && !routes.GetIndexedPortal(4)
+    auto portal = CreateAmount<AddMountainPortal>(f, nullptr);
+    check(!portal->Apply(f.subject, 1) && routes.GetIndexedPortal(3) && !routes.GetIndexedPortal(4)
           && !routes.GetPortalAtPlot(coast) && !routes.GetPortalAtPlot(peak), "four eligible entrances");
-    check(routes.GetPortalAtPlot(land->location)->HasExitAt(opposite->location),
-          "new link available to pathfinder");
-    check(!portal.Remove({}) && routes.GetPortalAtPlot(land) && !portal.Remove(center)
-          && !routes.GetPortalAtPlot(land->location) && !routes.GetIndexedPortal(0),
-          "live portal lookup follows removal");
-    f.unchanged_rng();
+    check(routes.GetPortalAtPlot(land)->HasSourceAt(center) &&
+          routes.GetPortalAtPlot(land)->HasExitAt(opposite->location), "new link available to pathfinder");
+    tiles.plots.at(land->index).terrain = 2;
+    check(!portal->Remove(f.subject, 1) && routes.GetPortalAtPlot(land), "removal skips current mountain");
+    tiles.plots.at(land->index).terrain = 15;
+    check(!portal->Remove(f.subject, 1) && !routes.GetPortalAtPlot(land) && !routes.GetIndexedPortal(0),
+          "removal includes water");
+    check(!f.gameplay.GetCallCount() && !f.map_rng.GetCallCount(), "portal consumes no RNG");
+    f.game.components = nullptr;
 }
 
 void yields() {
     Fixture f;
     auto& unit = *f.grants.InitUnit(0, warrior, center);
-    GameCore::AI::ValueManager defs{};
-    defs.types = {0, 1, 2, 3, 4, 5};
-    defs.features = {{.hash = 1}, {.hash = 2, .natural_wonder = true}};
-    GameCore::Map::Improvement::Yields tiles{f.map, defs};
-    mv::UnitYield world{f.grants, tiles};
+    UnitAmountFixture live{f.cities, unit};
+    live.effects.units()->objects = &live.objects;
+    Test::EffectCatalog catalog{f.game};
+    namespace def = GameCore::Definition;
+    using namespace GameCore::Definitions;
+    Test::AddEffectDefinition(GetYieldDefinitions(), &def::Yield::SetYieldType, "GOLD", 2);
+    Test::AddEffectDefinition(GetFeatureDefinitions(), &def::Feature::SetFeatureType, "GROVE", 1);
+    Test::AddEffectDefinition(GetTerrainDefinitions(), &def::Terrain::SetTerrainType, "RIDGE", 3);
+    live.values.features = {{.hash = 1}, {.hash = 2, .natural_wonder = true}};
+    auto& tiles = live.plots;
     auto& treasury = f.grants.State(0).treasury;
     auto& origin = tiles.plots.at(f.map.GetPlotIndex(center));
     const auto adjacent = [&](int dir) -> auto& {
@@ -444,29 +454,31 @@ void yields() {
         if (signals.size() == 1) adjacent(0).feature = 1;
         if (signals.size() == 2) adjacent(1).feature = 0;
     };
-    GameEffects::Effects::GrantUnitFeatureYield feature;
-    check(feature.Initialize(1, 2, 511) && feature.amount == 1 && !feature.Apply(world, unit)
-          && !feature.Remove(unit) && signals == std::vector{1, 2} && treasury.GetGoldBalance() == 512,
+    live.definition->arguments = {{"FeatureType", "GROVE"}, {"YieldType", "GOLD"}, {"Amount", "1.99609375"}};
+    auto feature = GameEffects::Factories::EffectFactory<GrantUnitFeatureYield>().Create(live.params);
+    check(feature && !feature->Apply(live.subject, 1) && !feature->Remove(live.subject, 1) &&
+          signals == std::vector{1, 2} && treasury.GetGoldBalance() == 512,
           "grant center first then read adjacent features in direction order");
     origin.terrain = adjacent(5).terrain = 3;
     adjacent(4).terrain = 3;
-    GameEffects::Effects::GrantUnitTerrainYield terrain;
-    check(terrain.Initialize(3, 2, 512) && !terrain.Apply(world, unit) && !terrain.Remove(unit)
-          && signals == std::vector{1, 2, 4, 6, 8}, "one grant per matching terrain");
+    live.definition->arguments = {{"TerrainType", "RIDGE"}, {"YieldType", "GOLD"}, {"Amount", "2"}};
+    auto terrain = GameEffects::Factories::EffectFactory<GrantUnitTerrainYield>().Create(live.params);
+    check(terrain && !terrain->Apply(live.subject, 2) && !terrain->Remove(live.subject, 2) &&
+          signals == std::vector{1, 2, 4, 6, 8}, "one grant per matching terrain");
     adjacent(2).feature = 1;
-    GameEffects::Effects::GrantUnitNaturalWonderYield wonder;
-    check(wonder.Initialize(2, -1) && wonder.amount == -1 && !wonder.SupportsRemove()
-          && !wonder.Apply(world, unit) && !wonder.Remove(unit) && treasury.GetGoldBalance() == 5 * 256
-          && signals == std::vector{1, 2, 4, 6, 8, 7, 6, 5}, "each natural wonder tile counts");
-    const GameCore::Unit::Instance missing{-1, 0, 0};
-    check(!feature.Apply(world, missing) && !terrain.Apply(world, missing)
-          && !wonder.Apply(world, missing) && signals.size() == 8, "owner veto precedes plot lookup");
+    live.definition->arguments = {{"YieldType", "GOLD"}, {"Amount", "-0.00390625"}};
+    auto wonder = GameEffects::Factories::EffectFactory<GrantUnitNaturalWonderYield>().Create(live.params);
+    check(wonder && !wonder->SupportsRemove() && !wonder->Apply(live.subject, 3) &&
+          !wonder->Remove(live.subject, 3) && treasury.GetGoldBalance() == 5 * 256 &&
+          signals == std::vector{1, 2, 4, 6, 8, 7, 6, 5}, "each natural wonder tile counts");
+    check(!feature->Apply(live.owner, 0) && !terrain->Apply(live.owner, 0) &&
+          !wonder->Apply(live.owner, 0) && signals.size() == 8, "reject missing unit before plot lookup");
     unit.operations.location = {1, 0};
     for (auto& tile : tiles.plots) tile.terrain = 3;
-    check(!terrain.Apply(world, unit) && signals.size() == 13, "skip missing neighbors at map edge");
-    check(feature.Initialize() && feature.feature == -1 && feature.yield == -1
-          && terrain.Initialize() && terrain.terrain == -1 && terrain.amount == 0
-          && wonder.Initialize() && wonder.yield == -1, "default inputs still initialize");
+    check(!terrain->Apply(live.subject, 4) && signals.size() == 13, "skip missing neighbors at map edge");
+    live.definition->arguments.clear();
+    check(feature->Initialize(live.params) && terrain->Initialize(live.params) && wonder->Initialize(live.params),
+          "default inputs still initialize");
     f.unchanged_rng();
 }
 
@@ -487,11 +499,3 @@ int main(int argc, char** argv) {
         return 1;
     }
 }
-
-// XP2 test 0x25e1e40 AddMountainPortal::AddMountainPortal
-
-// XP2 test 0x24f0510 GrantUnitFeatureYield::GrantUnitFeatureYield
-
-// XP2 test 0x24f0fd0 GrantUnitNaturalWonderYield::GrantUnitNaturalWonderYield
-
-// XP2 test 0x24f1530 GrantUnitTerrainYield::GrantUnitTerrainYield

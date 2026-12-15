@@ -252,79 +252,72 @@ private:
     int m_Amount;
 };
 
-// The optional source represents the modifier object's plot interface.
 // Linux XP2 RVA 0x24372c0
-struct AddMountainPortal {
-    const GameCore::Map::Improvement::Yields& tiles;
-    GameCore::Map::Route::Manager& routes;
-    void AddAt(Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot&) const;
-    void RemoveAt(Simulation::PlotCoord source, const GameCore::Map::IInstance::Plot&) const;
-    bool Apply(std::optional<Simulation::PlotCoord> source) const;
-    bool Remove(std::optional<Simulation::PlotCoord> source) const;
+struct AddMountainPortal : BaseEffect {
+    // Linux XP2 RVA 0x25e1e40
+    AddMountainPortal() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e1e40
-    static void Construct();
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
 };
-
-} // namespace GameEffects::Effects
-
-namespace Simulation::Movement {
-
-struct UnitYield {
-    Initialization::StartingGrants& grants;
-    const GameCore::Map::Improvement::Yields& tiles;
-};
-
-}
-
-namespace GameEffects::Effects {
 
 // Linux XP2 RVA 0x2434970
-struct GrantUnitFeatureYield {
-    std::int32_t feature = -1, yield = -1, amount = 0;
-    bool Initialize(std::int32_t feature_type = -1, std::int32_t yield_type = -1,
-                    std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::UnitYield, const GameCore::Unit::Instance&) const;
-    bool Remove(const GameCore::Unit::Instance&) const;
+struct GrantUnitFeatureYield : UnitEffect {
+    // Linux XP2 RVA 0x24f0510
+    GrantUnitFeatureYield() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f0510
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::FeatureTypes m_FeatureType;
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24349d0
-struct GrantUnitTerrainYield {
-    std::int32_t terrain = -1, yield = -1, amount = 0;
-    bool Initialize(std::int32_t terrain_type = -1, std::int32_t yield_type = -1,
-                    std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::UnitYield, const GameCore::Unit::Instance&) const;
-    bool Remove(const GameCore::Unit::Instance&) const;
+struct GrantUnitTerrainYield : UnitEffect {
+    // Linux XP2 RVA 0x24f1530
+    GrantUnitTerrainYield() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f1530
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::TerrainTypes m_TerrainType;
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x24349b0
-struct GrantUnitNaturalWonderYield {
-    std::int32_t yield = -1, amount = 0;
-    bool Initialize(std::int32_t yield_type = -1, std::int32_t amount_q8 = 0);
-    bool Apply(Simulation::Movement::UnitYield, const GameCore::Unit::Instance&) const;
-    bool Remove(const GameCore::Unit::Instance&) const;
-    bool SupportsRemove() const;
+struct GrantUnitNaturalWonderYield : UnitEffect {
+    // Linux XP2 RVA 0x24f0fd0
+    GrantUnitNaturalWonderYield() = default;
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f0fd0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+    bool SupportsRemove() const override;
+
+private:
+    GameCore::YieldTypes m_YieldType;
+    int m_Amount;
 };
 
 } // namespace GameEffects::Effects

@@ -1,3 +1,4 @@
+#include "GameCore/Unit/HealthModifiers.hpp"
 #include "GameEffects/Effects/UnitHealing.hpp"
 
 #include "GameCore/City/Transfer.hpp"
@@ -132,23 +133,28 @@ bool AdjustCityReligiousHeal::Remove(CityReference city) {
 }
 
 // Linux XP2 RVA 0x23a4600
-bool AdjustDisableHealing::Initialize(std::optional<bool> disabled, std::optional<bool> abroad) {
-    disable = disabled.value_or(false);
-    foreign = abroad.value_or(false);
+bool AdjustDisableHealing::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bDisable = args.GetBooleanValue("Disable", false);
+    m_bForeign = args.GetBooleanValue("Foreign", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23a4690
-bool AdjustDisableHealing::Apply(Simulation::Combat::PlayerHealing& player) const {
-    if (foreign) player.SetNoForeignHeal(disable);
-    else player.SetNoNeutralHeal(disable);
+bool AdjustDisableHealing::Apply(PlayerReference player) {
+    auto* units = player->EditUnits();
+    if (!units) return false;
+    if (m_bForeign) units->healing.SetNoForeignHeal(m_bDisable);
+    else units->healing.SetNoNeutralHeal(m_bDisable);
     return true;
 }
 
 // Linux XP2 RVA 0x23a46d0
-bool AdjustDisableHealing::Remove(Simulation::Combat::PlayerHealing& player) const {
-    if (foreign) player.SetNoForeignHeal(!disable);
-    else player.SetNoNeutralHeal(!disable);
+bool AdjustDisableHealing::Remove(PlayerReference player) {
+    auto* units = player->EditUnits();
+    if (!units) return false;
+    if (m_bForeign) units->healing.SetNoForeignHeal(!m_bDisable);
+    else units->healing.SetNoNeutralHeal(!m_bDisable);
     return true;
 }
 
@@ -204,21 +210,6 @@ const char* AdjustDisableHealing::GetTypeName() { return "EFFECT_ADJUST_DISABLE_
 
 // Linux XP2 RVA 0x23a45f0
 void AdjustDisableHealing::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2580910
-void AdjustDisableHealing::Construct() {
-    /* XP2 assembly
-    0x2580910: push   rbx
-    0x2580911: mov    rbx,rdi
-    0x2580914: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2580919: mov    rax,QWORD PTR [rip+0x15917f0]        # 3b12110 <vtable for GameEffects::Effects::AdjustDisableHealing+0xc0b18>
-    0x2580920: add    rax,0x10
-    0x2580924: mov    QWORD PTR [rbx],rax
-    0x2580927: pop    rbx
-    0x2580928: ret
-    */
-    ::xp2::unimplemented(0x2580910);
-}
 
 // Linux XP2 RVA 0x2358060
 const char* AdjustUnitHeal::GetTypeName() { return "EFFECT_ADJUST_UNIT_HEAL"; }
