@@ -62,6 +62,9 @@ struct Manager {
     CheckTime check_time{};
     // A registration may outlive its control. Both remain at stable addresses.
     std::shared_ptr<void> signal_lifetime = std::make_shared<int>();
+    // Copies of cached callbacks expire together on reload or teardown.
+    std::shared_ptr<void> turn_cache{};
+    void clearTurns();
     [[nodiscard]] bool DispatchOffTurn(bool activating = false);
     [[nodiscard]] Instance* Find(GameCore::IDType id);
     [[nodiscard]] const Instance* Find(GameCore::IDType id) const;

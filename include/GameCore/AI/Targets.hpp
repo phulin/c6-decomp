@@ -82,6 +82,7 @@ public:
     int NumUnrevealedTiles() const;
 private:
     friend struct TargetsTest;
+    friend struct Control::Manager;
     friend struct CityBuild;
     friend struct Diplomatic;
     friend struct FreeCities::Instance;

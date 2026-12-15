@@ -627,6 +627,10 @@ void religious_ai() {
     manager.OnPlayerIntroduced(PlayerTypes{-1});
     manager.OnPlayerIntroduced(PlayerTypes{4});
     check(&ai == &minor.GetReligiousAI() && control.update.size() == 1, "duplicate introduction keeps the original object");
+    control.InitializePostLoad();
+    control.InitializePostLoad();
+    check(control.listeners.size() == 2 && control.update.size() == 1 && control.finish.empty(),
+          "one cached religious activation and poll plus the espionage activation");
     ai.SetFavoredReligion(ReligionTypes{9});
     ai.yieldPriorityBoosts()[5].raw = 35;
     ai.yieldPriorityBoosts()[1].raw = -24;
@@ -646,8 +650,14 @@ void religious_ai() {
     check(tribe.DoTurn(Priority{2}) && !tribe.YieldBonus(YieldTypes{5}).raw, "barbarian ends before major orders");
     auto poll = control.update.front();
     manager.Destroy();
-    check(manager.empty() && control.update.empty() && minor.GetSignals().do_turn.empty() &&
-          minor.GetSignals().turn_activate.Empty() && poll(2), "teardown revokes cached and player slots");
+    check(manager.empty() && control.update.empty() && minor.GetSignals().do_turn.empty() && poll(2) &&
+          !minor.GetSignals().turn_activate.Empty() && minor.GetSignals().start_new_turn.count == 1,
+          "religious teardown revokes its cached slots while leaving espionage connected");
+    control.BeginTurn();
+    check(control.HasOutOfTurnProcessing(), "espionage start callback reports work after religious teardown");
+    global.GetEspionageManager().Destroy();
+    check(minor.GetSignals().turn_activate.Empty() && !minor.GetSignals().start_new_turn.count,
+          "espionage teardown releases the remaining player slots");
     auto& rows = const_cast<Definition::BeliefCollection&>(context.context.m_pkDefinitions->GetBeliefDefinitions());
     Definition::BeliefClass type;
     type.SetCollectionIndex(3);
@@ -662,6 +672,7 @@ void religious_ai() {
           moved.GetBonus().raw == -256 && !moved.IsTaken() && analysis.GetBelief() == BeliefTypes{-1},
           "belief owner initialization and move retain class, default bonus and availability");
     global.OnPlayerIntroduced(&minor, PlayerIntroductionTypes{0});
+    control.InitializePostLoad();
     control.DoTurnActivate(true, game.gameplay);
     check(!minor.GetReligiousAI().IsReligionComplete() && poll(2) && control.update.size() == 1,
           "available belief keeps the reintroduced owner incomplete");

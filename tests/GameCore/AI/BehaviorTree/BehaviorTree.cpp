@@ -1845,7 +1845,7 @@ void capturedTree(const char* path) {
     auto w = std::make_unique<Simulation::Test::ConstructionFixture>(0x10000);
     auto context = std::make_unique<Simulation::Test::DefinitionContext>(w->game);
     context->context.Initialize(nullptr, std::make_unique<Database::SQLiteConnection>(raw));
-    context->context.StartupGame();
+    context->context.LoadCatalogs();
     Simulation::Test::BehaviorTreeGame active;
     InitializeBehaviorTreeNodeIndices();
 
@@ -1889,6 +1889,9 @@ void capturedTree(const char* path) {
         input >> trees;
         trees.InitializePostLoad();
         control.InitializePostLoad();
+        control.InitializePostLoad();
+        check(control.turn_cache && control.listeners.size() == 1 && control.update.size() == 1 &&
+              control.finish.size() == 1);
         auto* tree = trees.FindById(0x10000);
         check(tree && tree->nodeCount() == 6 && tree->GetTreeName() == "Barbarian Found City" &&
               tree->GetControlId() == controller->GetID() && controller->IsValid() &&
@@ -1903,6 +1906,8 @@ void capturedTree(const char* path) {
         check(player.GetSignals().request_units.count == 1 && !w->gameplay.calls && !w->map_rng.calls);
         control.Write(output);
         output << trees;
+        control.DoTurnActivate(true, w->gameplay);
+        check(controller->IsValid() && !w->gameplay.calls && !w->map_rng.calls);
     }
     check(std::cin.peek() == EOF);
     trees.Uninitialize();

@@ -10,7 +10,6 @@
 #include <utility>
 
 // XP2 test 0x20b1dd0 Espionage::GetBestOpFor
-// XP2 test 0x20b2040 Espionage::DoTurnActivate
 // XP2 test 0x20b2a90 Espionage::NoteCapturedSpy
 // XP2 test 0x20b2c70 Espionage::DoOffTurn
 
@@ -62,6 +61,27 @@ void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::C
     auto& minor = game.players[0];
     auto& ai = minor.GetEspionageAI();
     auto& archive = ai.GetAutoArchive();
+    using Memory = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    using CityIds = ::Types::Vector<Player::CityID, ::Types::LinearAlloc::Default<1, 0>>;
+    auto& ids = *static_cast<CityIds*>(const_cast<void*>(archive.variables.at(2).value));
+    auto& captures = *static_cast<Memory*>(const_cast<void*>(archive.variables.at(3).value));
+    auto& turns = *static_cast<Memory*>(const_cast<void*>(archive.variables.at(4).value));
+    global.m_valueHorizons = {5, 21, 50, 100};
+    const auto cutoff = game.GetCurrentGameTurn() - 21;
+    for (int offset : {-2, -1, 0, 1}) {
+        ids.push_back(Player::CityID{PlayerTypes{0}, unsigned(10 + offset)});
+        captures.push_back(20 + offset);
+        turns.push_back(cutoff + offset);
+    }
+    const auto draws = game.gameplay.GetCallCount();
+    ai.DoTurnActivate(AI::Control::ControlPriority{1}, true);
+    ai.DoTurnActivate(AI::Control::ControlPriority{2}, false);
+    check(turns.size() == 4, "spy memory requires the first activation at the assigned priority");
+    ai.DoTurnActivate(AI::Control::ControlPriority{2}, true);
+    check(ids.size() == 2 && captures.size() == 2 && turns.size() == 2 && ids[0].GetID() == 10 &&
+          captures[0] == 20 && turns[0] == cutoff && turns[1] == cutoff + 1,
+          "consecutive expired entries removed in lockstep and the horizon boundary retained");
+    check(draws == game.gameplay.GetCallCount(), "no spy promotion or assignment draw for the minor");
     check(ai.GetOwner() == PlayerTypes{0} && &std::as_const(minor).GetEspionageAI() == &ai &&
           &std::as_const(manager).GetEspionageAi(PlayerTypes{0}) == &ai &&
           manager.GetEspionageAi(PlayerTypes{-1}).GetOwner() == PlayerTypes{1} &&

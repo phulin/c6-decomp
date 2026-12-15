@@ -39,6 +39,7 @@ rva	implementation	test	status	limits	assembly
 0x206da20	GameCore::AI::ActionEvalVector::IsReady	tests/GameCore/City/Transfer.cpp diplomaticValues	implemented	The action job result is distinct from off-turn readiness.	-
 0x206df60	GameCore::AI::DiplomaticState::GetStateName	tests/GameCore/City/Transfer.cpp diplomaticValues	implemented	Borrow the cached state string.	-
 0x206e000	GameCore::AI::DiplomaticState::GetDiplomaticBonus	tests/GameCore/City/Transfer.cpp diplomaticValues	implemented	Copy the Q8 field at 0x14 regardless of activation.	-
+0x206e300	GameCore::AI::Diplomatic::GetPlayer const	tests/GameCore/City/Transfer.cpp diplomaticValues	implemented	Borrow the player at +0xa0, including null after teardown.	-
 0x206f370	GameCore::AI::Diplomatic::IsMajorThreat	tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Read opponent critical victory flag.	-
 0x206f940	GameCore::AI::DiplomaticState::GetResponseActions	tests/GameCore/City/Transfer.cpp diplomaticValues	implemented	Borrow sorted responses at +0x40 even when inactive.	-
 0x206f9a0	GameCore::AI::Diplomatic::GetKnownDiplomaticScore	tests/GameCore/Barbarian/Manager.cpp evaluate_operations	implemented	Arithmetic shift of selected visibility score.	-

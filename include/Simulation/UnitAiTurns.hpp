@@ -7,9 +7,9 @@
 
 namespace Simulation {
 
-// XP2 subscribes to player signals at startup. The priority loop calls cached
-// poll and finish slots (0x201ec2b, 0x201ec7b). Activation already goes through
-// the player's channel in the simulator, so it must only be registered there.
+// XP2 subscribes to player signals at startup. The priority loop uses
+// cached slots after InitializePostLoad. Both routes share the receiver's
+// lifetime, including a reload at the same address.
 template<class Receiver> struct UnitAiTurns final : GameCore::Message::ISignal {
     using Manager = GameCore::AI::Control::Manager;
     using Priority = GameCore::AI::Control::ControlPriority;
@@ -31,6 +31,11 @@ template<class Receiver> struct UnitAiTurns final : GameCore::Message::ISignal {
                 player->ai_control != manager.get() ||
                 (binding && player->*binding != ai.get()) || (manager->owner && manager->owner != player)) return {};
             return ai;
+        }
+    };
+    struct Activate : Slot {
+        void operator()(int priority, bool first, GameCore::Random&) const {
+            if (auto ai = this->active()) ai->DoTurnActivate(Priority{priority}, first);
         }
     };
     struct Poll : Slot {
@@ -97,7 +102,13 @@ template<class Receiver> struct UnitAiTurns final : GameCore::Message::ISignal {
         };
         auto manager = slot.control.lock();
         switch (handle.clear()) {
-        case activation: disconnectActivate(); break;
+        case activation:
+            disconnectActivate();
+            if (manager) std::erase_if(manager->listeners, [&](const auto& entry) {
+                const auto* fn = std::get_if<Manager::Listener>(&entry);
+                return fn && mine(fn->template target<Activate>());
+            });
+            break;
         case poll: {
             auto match = [&](const auto& fn) { return mine(fn.template target<Poll>()); };
             if (auto* p = player(); p && p->player_signals) std::erase_if(p->GetSignals().do_turn, match);

@@ -19,7 +19,12 @@ def compare(root, check, camp, free, name):
     trace = checked(root / "linux-save-normalization/checkpoint-203-owners" /
                     f"trace-{name}-1.jsonl.gz", camp["trace_sha256"])
     names = {}
+    controls = {}
     for line in trace.splitlines():
+        if b'"GameCore::AI::Control::Manager"' in line:
+            row = json.loads(line)
+            if row["event"] == "owner" and row["save"] == 1 and row["owner"] == "GameCore::AI::Control::Manager":
+                controls[unpack(data, row["start"] + 4)] = data[row["start"]:row["end"]]
         if b'"GameCore::Barbarian::Instance"' not in line:
             continue
         row = json.loads(line)
@@ -40,10 +45,10 @@ def compare(root, check, camp, free, name):
         catalogs.append([unpack(data, offset + 4 + 5 * i) for i in range(count)])
         offset += 4 + 5 * count
     payload = b"".join(struct.pack(f"<{len(rows)+1}I", len(rows), *rows) for rows in catalogs)
-    records = data[camp["start"]:free["end"]]
+    records = b"".join(controls[player] for player in (36, 62, 63)) + data[camp["start"]:free["end"]]
     if subprocess.check_output([check, "--archive"], input=payload + records) != records:
         raise ValueError(f"NPC manager bytes differ in {name}")
-    print(f"{name} matched 197 tribes and 55 free cities ({len(records)} bytes)")
+    print(f"{name} matched three control records, 197 tribes and 55 free cities ({len(records)} bytes)")
 
 
 if __name__ == "__main__":

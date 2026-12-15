@@ -1,4 +1,8 @@
 #include "GameCore/AI/Espionage.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Definition/Collections.hpp"
@@ -336,6 +340,20 @@ void Espionage::InitializeSignals() {
     0x20aff24: mov    rdi,rbx
     0x20aff27: call   1f76d40 <_Unwind_Resume@plt>
     */
+    m_startTurnSignal.Unsubscribe();
+    m_turnActivatedSignal.Unsubscribe();
+    if (m_player->ai_control && m_player->game && !m_player->game->GetConfiguration(m_player->GetID()).IsMajor()) {
+        if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
+        auto& turns = m_player->GetSignals();
+        // Linux XP2 RVA 0x20b3160
+        m_startTurnSignal = turns.start_new_turn.Subscribe([this](Control::ControlPriority) {
+            m_doneOffTurn.edit() = false;
+            return true;
+        });
+        m_turnActivatedSignal = turns.turn_activate.SubscribeHandle([this](int priority, bool first) {
+            DoTurnActivate(Control::ControlPriority{priority}, first);
+        }, &activationEndpoint);
+    }
     const auto* worlds = m_player->game ? m_player->game->operation_worlds : nullptr;
     if (!worlds || !worlds->spies) return;
 
@@ -801,6 +819,7 @@ void Espionage::Uninitialize() {
     m_onSpyFabricateScandal.Unsubscribe();
     m_onSpyNeutralizeGovernor.Unsubscribe();
     m_onSpyFomentUnrest.Unsubscribe();
+    activationEndpoint.reset();
     missionEndpoints = {};
     m_Initialized = false;
     m_syncArchive.SetID(UINT32_MAX);
@@ -976,7 +995,7 @@ GameCore::AI::EspionageAct Espionage::GetBestOpFor(GameCore::Player::CityID city
     xp2::unimplemented(0x20b1dd0);
 }
 
-// XP2 pending 0x20b2040
+// Linux XP2 RVA 0x20b2040
 void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation) {
     /* XP2 assembly
     0x20b2040: push   rbp
@@ -1591,7 +1610,40 @@ void Espionage::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     0x20b2a7a: mov    rdi,rbx
     0x20b2a7d: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20b2040);
+    if (priority != m_priority.m_value || !m_player || m_player->game->GetConfiguration(m_player->GetID()).IsHuman() ||
+        !firstActivation) return;
+    const auto& turns = m_citySpyMemoryTurn.m_value;
+    if (!turns.empty()) {
+        const int cutoff = int(unsigned(m_player->game->GetCurrentGameTurn()) -
+                               unsigned(GlobalAi::Get().GetHorizon(ValueHorizon::STANDARD)));
+        for (unsigned i = 0; i < turns.size();) {
+            if (turns.at(i) >= cutoff) {
+                ++i;
+                continue;
+            }
+            const auto erase = [i](auto& values) {
+                auto& list = values.edit();
+                list.erase(list.begin() + i);
+            };
+            erase(m_citySpyMemoryCityId);
+            erase(m_citySpyMemoryCaptures);
+            erase(m_citySpyMemoryTurn);
+            i = 0;
+        }
+    }
+    auto* units = m_player->EditUnits();
+    if (!units) return;
+    const auto* grants = m_player->game->grants;
+    for (auto it = units->Begin(); it != units->End(); ++it) {
+        auto& unit = it->second;
+        if (unit.GetType() == -1 || unit.operations.IsDelayedDeath() || unit.GetAiController() != UINT32_MAX) continue;
+        const auto* row = Context::Globals::GetContext() && Context::Globals::GetDefinitions()
+            ? Definitions::GetUnitDefinitions().At(unit.GetType()) : nullptr;
+        const auto* type = !row && grants ? unit.GetDefinition(*grants) : nullptr;
+        if (!(row ? row->m_Spy : type && type->spy) || !unit.GetLocation().IsValid()) continue;
+        // 0x20b2496 starts the spy promotion and assignment paths.
+        xp2::unimplemented(0x20b2040);
+    }
 }
 
 // XP2 pending 0x20b2a90

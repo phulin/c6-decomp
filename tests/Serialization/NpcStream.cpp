@@ -1,4 +1,8 @@
 #include "DefinitionContext.hpp"
+#include "GameCore/Player/Religion.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "Simulation/Components/Context.hpp"
+#include "Simulation/Components/Game.hpp"
 #include "GameCore/Definition/BarbarianTribeName.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/Improvement.hpp"
@@ -63,7 +67,7 @@ void check(bool ok, const char* message) {
 }
 
 struct Fixture : Test::DefinitionContext {
-    GameCore::Map::IInstance grid{10, 8, false, false};
+    GameCore::Map::IInstance grid;
     GameCore::AI::ValueManager rules{};
     GameCore::Map::Improvement::Yields world{grid, rules};
     std::vector<NpcUnitDefinition> units{{"one", {}, 11}, {"two", {}, 12}};
@@ -73,7 +77,8 @@ struct Fixture : Test::DefinitionContext {
     Cities cities;
     int subscriptions = 0;
 
-    explicit Fixture(std::istream* archive = nullptr) {
+    explicit Fixture(std::istream* archive = nullptr)
+        : grid(archive ? 106 : 10, archive ? 66 : 8, archive != nullptr, false) {
         context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
         RepositoryTest::setup(*context.m_pkDefinitions, archive);
         services.subscribe = [&](auto, auto) {
@@ -88,15 +93,12 @@ struct Fixture : Test::DefinitionContext {
     }
 };
 
-void archive() {
-    Fixture f(&std::cin);
-    IStream in{std::cin, f.rules, {}};
-    in >> f.camps >> f.cities;
-    check(std::cin.peek() == EOF && f.camps.tribes.size() == 197 && f.camps.num_camps == 3 &&
-          f.camps.desired_camps == 51 && f.camps.total_camps_placed == 197 && f.cities.cities.size() == 55,
+void archivedState(Fixture& f, const Camps& camps, const Cities& cities) {
+    check(camps.tribes.size() == 197 && camps.num_camps == 3 &&
+          camps.desired_camps == 51 && camps.total_camps_placed == 197 && cities.cities.size() == 55,
           "archived NPC populations");
     int alive = 0, units = 0, walls = 0, trees = 0;
-    for (const auto& city : f.cities.cities) {
+    for (const auto& city : cities.cities) {
         check(city.parent == &f.free && city.buildable_units.size() == 116 && city.buildable_walls.size() == 109,
               "archived player or mask extents");
         alive += city.alive;
@@ -105,11 +107,111 @@ void archive() {
         trees += city.retaliation_tree != UINT32_MAX;
     }
     check(alive == 15 && units == 807 && walls == 27 && trees == 8 &&
-          f.cities.cities[21].retaliation_target == 2 && f.cities.cities[21].retaliation_tree == 4259874 &&
-          std::ranges::count_if(f.camps.tribes, [](const auto& t) { return t.IsAlive(); }) == 3,
+          cities.cities[21].retaliation_target == 2 && cities.cities[21].retaliation_tree == 4259874 &&
+          std::ranges::count_if(camps.tribes, [](const auto& t) { return t.IsAlive(); }) == 3,
           "archived free city masks, retaliation and living tribes");
-    OStream out{std::cout, f.rules, {}};
-    out << f.camps << f.cities;
+}
+
+// Read the original controller lists before both game components, then
+// reconnect the same owners a second time. The subsequent turn uses
+// synthetic terrain, no starting units, no city queues and no live trees.
+void archivedTurns(Fixture& f, const std::string& records) {
+    using Control = GameCore::AI::Control::Manager;
+    Components::Context context;
+    Components::Game registry{context, {}};
+    f.game.components = &registry;
+    registry.barbarian_index = 0;
+    registry.free_cities_index = 1;
+    registry.AddComponent(Camps::CreateComponent(), "BarbarianManager");
+    registry.AddComponent(Cities::CreateComponent(), "FreeCitiesManager");
+    auto& camps = *Camps::Edit(registry);
+    auto& cities = *Cities::Edit(registry);
+    camps.game = cities.game = &f.services;
+    Control minor, rebels, tribes;
+    auto bind = [&](int id, unsigned level, Control& control) {
+        f.config.slots[id].level = level;
+        f.config.slots[id].SetAsAI();
+        f.processor.players[id].valid = true;
+        f.game.player_to_index[id] = id;
+        auto& owner = f.game.players[id];
+        owner.id = id;
+        owner.game = &f.game;
+        owner.ever_alive = true;
+        owner.ai_control = &control;
+        return &owner;
+    };
+    bind(36, Religion::minor_level, minor);
+    f.free.live = bind(62, Initialization::free_cities, rebels);
+    f.barbarians.live = bind(63, Initialization::barbarian, tribes);
+    f.barbarians.remove_tree = [](unsigned) {};
+    f.free.tree_exists = f.barbarians.tree_exists = [](unsigned) { return false; };
+    cities.city_at = [](PlotCoord) -> FreeCitySite* { return nullptr; };
+    auto technologies = GameCore::Game::Techs::CreateComponent();
+    auto civics = GameCore::Game::Culture::CreateComponent();
+    GameCore::Player::Techs owned{*technologies};
+    GameCore::Player::Culture culture{*civics};
+    NpcKnowledge knowledge{*technologies, *civics, owned, culture};
+    camps.knowledge = &knowledge;
+    camps.plots.resize(f.grid.GetPlotCount());
+    for (auto& plot : camps.plots) plot.visible_to_major = true;
+    for (auto& plot : f.world.plots) plot.owner = 1;
+    Control::Listener stale;
+    for (int pass = 0; pass < 2; ++pass) {
+        std::istringstream bytes(records);
+        IStream in{bytes, f.rules, {}};
+        minor.Read(in);
+        rebels.Read(in);
+        tribes.Read(in);
+        in >> camps >> cities;
+        check(bytes.peek() == EOF && minor.controllers.size() == 2 && rebels.controllers.size() == 80 &&
+              tribes.controllers.size() == 31 && tribes.Find(2490370) && !tribes.Find(196610),
+              "archived controls validate the generation in reused slot two");
+        check(!f.barbarians.live->GetSignals().turn_activate.Empty(), "barbarian activation bound to live owner");
+        archivedState(f, camps, cities);
+        std::ostringstream encoded;
+        OStream out{encoded, f.rules, {}};
+        minor.Write(out);
+        rebels.Write(out);
+        tribes.Write(out);
+        out << camps << cities;
+        check(encoded.str() == records, "all three control records and both NPC records round-trip");
+        if (!pass) std::cout << encoded.str();
+        for (auto* control : {&minor, &rebels, &tribes}) {
+            control->InitializePostLoad();
+            control->InitializePostLoad();
+        }
+        check(minor.listeners.empty() && rebels.listeners.size() == 1 && tribes.listeners.size() == 1 &&
+              camps.control_priority == 4 && cities.control_priority == 4, "only the matching NPC component is cached");
+        f.gameplay.Initialize(1);
+        if (stale) stale(4, true, f.gameplay);
+        stale = std::get<Control::Listener>(rebels.listeners.front());
+        rebels.DoTurnActivate(false, f.gameplay);
+        tribes.DoTurnActivate(false, f.gameplay);
+        check(cities.cities[30].turns_since_unit == 4 && camps.tribes[192].turns_since_spawn == 8 &&
+              !f.gameplay.calls, "old cache and resumed turn are inert");
+        minor.DoTurnActivate(true, f.gameplay);
+        // Check both paths from the same archived state. Duplicate
+        // subscriptions would advance the timers twice on the second pass.
+        if (!pass) tribes.DoTurnActivate(true, f.gameplay);
+        else f.barbarians.live->GetSignals().turn_activate.Emit(4, true);
+        check(camps.tribes[192].turns_since_spawn == 9 && camps.tribes[195].turns_since_spawn == 4 &&
+              camps.tribes[196].turns_since_spawn == 3 && !f.gameplay.calls, "one activation for each living camp");
+        rebels.DoTurnActivate(true, f.gameplay);
+        check(cities.cities[21].turns_since_unit == 3 && cities.cities[21].retaliation_tree == UINT32_MAX &&
+              !cities.cities[30].turns_since_unit && !cities.cities[46].turns_since_unit &&
+              !cities.cities[47].turns_since_unit && !cities.cities[54].turns_since_unit &&
+              f.gameplay.calls == 4 && f.gameplay.seed == 3295386429u, "four free city class choices in slot order");
+    }
+    f.barbarians.initialized = false;
+    camps.Reset();
+    check(f.barbarians.live->GetSignals().turn_activate.Empty(), "barbarian reset disconnects the live player");
+    f.game.components = nullptr;
+}
+
+void archive() {
+    Fixture f(&std::cin);
+    const std::string records{std::istreambuf_iterator<char>(std::cin), std::istreambuf_iterator<char>()};
+    archivedTurns(f, records);
 }
 
 void malformed(Fixture& f, const std::string& bytes) {

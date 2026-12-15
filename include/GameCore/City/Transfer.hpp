@@ -345,7 +345,6 @@ public:
     void AdjustTrustValue(GameCore::PlayerTypes opponent, GameCore::FixedPoint value);
     const GameCore::AI::ActionEvalVector & GetDiploActionEvaluators() const;
     GameCore::FixedPoint GetTrustValue(GameCore::PlayerTypes opponent) const;
-    // XP2 declaration 0x206e300
     const GameCore::Player::Instance * GetPlayer() const;
     // XP2 declaration 0x206f310
     int GetFavorTradedThisTurn() const;

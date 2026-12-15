@@ -264,6 +264,9 @@ void Manager::InitializeLists() {
 void Manager::bindTurns(bool postLoad) {
     if (!connection) return;
     auto& control = m_player->GetAiControlManager();
+    // Postload slots resolve the current owner. Replacing a tree manager
+    // must not append a second set after an earlier cache reconstruction.
+    if (control.turn_cache) return;
     const std::weak_ptr<int> live = connection;
     auto activate = [this, live](int priority, bool first, GameCore::Random&) {
         if (!live.expired()) DoTurnActivate(Control::ControlPriority{priority}, first);

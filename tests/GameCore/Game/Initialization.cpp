@@ -2,6 +2,7 @@
 #include "GameCore/AI/GrandStrategic.hpp"
 #include "GameCore/AI/Governors.hpp"
 #include "GameCore/AI/Homeland.hpp"
+#include "Simulation/UnitAiTurns.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/UnitAiType.hpp"
@@ -1917,6 +1918,7 @@ void test_movement_stream() {
     } restore;
     Fixture f;
     f.slot(63, barbarian, 1);
+    f.config.slots[63].SetAsAI();
     f.game.InitializePlayerManager();
     auto& player = *f.game.ManagerInitializePlayer(63, -1);
     Test::DefinitionContext live{f.game};
@@ -2022,11 +2024,25 @@ void test_movement_stream() {
     expect(encode(homeland) == noController && control.controllers.size() == 1 &&
            control.update.size() == 2 && unit.controller == id,
            "Homeland restores additional priority and subscribes without allocating a controller");
+    control.InitializePostLoad();
+    const auto previous = std::get<Control::Manager::Listener>(control.listeners.at(0));
+    control.InitializePostLoad();
+    for (int priority = 4; priority >= 0; --priority) previous(priority, true, f.gameplay);
+    expect(encode(homeland) == noController, "previous activation expires even with the same Homeland receiver");
+    using Home = Simulation::UnitAiTurns<Homeland>;
+    using Field = Simulation::UnitAiTurns<Tactical>;
+    expect(control.listeners.size() == 2 && control.update.size() == 2 && control.finish.size() == 2 &&
+           control.update[0].target<Home::Poll>() && control.update[1].target<Field::Poll>() &&
+           control.finish[0].target<Home::Finish>() && control.finish[1].target<Field::Finish>(),
+           "cached Homeland precedes Tactical even when Tactical loaded first");
+    control.DoTurnActivate(true, f.gameplay);
+    expect(homeland.priorities().begin()->GetType() == MoveType{2} && control.Find(id) == controller &&
+           !control.Find(id + 0x10000u), "activation updates movement priorities and checks the full controller ID");
     auto old = control.update.front();
     tactical.Uninitialize();
     homeland.Uninitialize();
     expect(unit.controller == UINT32_MAX && control.controllers.empty() && control.update.empty() &&
-           control.finish.empty() && signals.turn_activate.Empty() && signals.turn_deactivate.Empty() &&
+           control.finish.empty() && control.listeners.empty() && signals.turn_activate.Empty() && signals.turn_deactivate.Empty() &&
            signals.do_turn.empty() && signals.turn_end.Empty() && old(1) && !f.gameplay.calls,
            "loaded receivers release assignments and subscriptions without consuming gameplay RNG");
 }

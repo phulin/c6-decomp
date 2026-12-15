@@ -410,7 +410,7 @@ namespace Simulation {
 static void poll_priority(GameCore::AI::Control::Manager& ai) {
     bool done = true;
     // InitializePostLoad puts Targets first, before city and behavior tree polls (0x201e177).
-    if (auto storage = ai.players.lock(); storage && storage->view && ai.owner) {
+    if (auto storage = ai.players.lock(); !ai.turn_cache && storage && storage->view && ai.owner) {
         if (auto* targets = ai.owner->EditTargets(); targets && targets->boundTo(*ai.owner))
             done &= targets->DoTurn(GameCore::AI::Control::ControlPriority{ai.priority});
     }
@@ -471,7 +471,7 @@ void Manager::DoTurnDeactivate(bool final) {
     }
     if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals)
         owner->GetSignals().turn_deactivate.Emit(-1);
-    for (auto& notify : finish) notify(-1);
+    if (!turn_cache) for (auto& notify : finish) notify(-1);
     if (final) Simulation::remove_marked(*this);
     if (!running_as_human && !human && run) run(Step::end_processing);
     if (timing) timing->TurnComplete(elapsed_seconds ? elapsed_seconds() : 0.0);
@@ -522,9 +522,9 @@ void Manager::DoTurnActivate(bool first, GameCore::Random& gameplay) {
                 }
             }, listener);
         }
-        if (auto storage = players.lock(); storage && storage->view && owner && owner->player_signals) {
-            // InitializePostLoad caches Governors after GrandStrategic and before Research
-            // at 0x201dfe8. Resolve the live slot here so component replacement is safe.
+        // Standalone setups can dispatch the player signal before the cache
+        // exists. XP2 traverses only the cached slots once they are built.
+        if (auto storage = players.lock(); !turn_cache && storage && storage->view && owner && owner->player_signals) {
             if (auto* governors = Governors::Find(*owner); governors && governors->boundTo(*owner))
                 governors->DoTurnActivate(ControlPriority{priority}, first);
             owner->GetSignals().turn_activate.Emit(priority, first);
@@ -1071,8 +1071,28 @@ void Manager::InitializeSignals() {
     constexpr std::array order{Simulation::Signal::tree_notice, Simulation::Signal::location, Simulation::Signal::combat,
         Simulation::Signal::game_started, Simulation::Signal::improvement_created, Simulation::Signal::improvement_destroyed,
         Simulation::Signal::city_spotted, Simulation::Signal::pillage, Simulation::Signal::turn_activate};
-    for (std::size_t i = 0; i < order.size(); ++i)
-        handles[i] = game->subscribe(order[i], this);
+    auto* actor = player->live;
+    const bool loaded = actor && actor->game && actor->player_signals && actor->game->components &&
+                        Edit(*actor->game->components) == this;
+    for (std::size_t i = 0; i < order.size(); ++i) {
+        if (loaded) Simulation::disconnect(handles[i]);
+        if (loaded && order[i] == Simulation::Signal::turn_activate) {
+            // Either the player or the game component can be released first.
+            struct Activation {
+                std::shared_ptr<Message::ISignal> endpoint;
+                Message::Handle handle;
+            };
+            auto slot = std::make_shared<Activation>();
+            slot->handle = actor->GetSignals().turn_activate.SubscribeHandle([this, actor](int priority, bool first) {
+                if (player && player->live == actor && actor->game)
+                    DoTurnActivate(priority, first, actor->game->gameplay);
+            }, &slot->endpoint);
+            handles[i] = [slot] { slot->handle.Unsubscribe(); };
+        } else if (game->subscribe) {
+            handles[i] = game->subscribe(order[i], this);
+        }
+    }
+    if (loaded) defender_types.clear();
     for (Simulation::Int i = 0; i < std::ssize(player->definitions); ++i)
         if (Simulation::tagged(player->definitions[i], "CLASS_ANTI_CAVALRY")) defender_types.push_back(i);
 }
@@ -2071,6 +2091,7 @@ Manager::~Manager() {
 // Linux XP2 RVA 0x201d810
 void Manager::Uninitialize() {
     m_syncArchive.SetID(UINT32_MAX);
+    if (turn_cache) clearTurns();
     // Teardown drains the live list directly. Initialize resets the free list and generation.
     while (!controllers.empty()) controllers.Remove((*controllers.begin()).GetID());
     m_unitCreatedHandle.Unsubscribe();
@@ -2154,8 +2175,9 @@ void Manager::InitArchive() {
     } else {
         m_syncArchive.SetID(UINT32_MAX);
     }
-    // Host city and tribe listeners share the direct vectors and precede
-    // player startup. Each unit receiver removes only its own cached slots.
+    // A detached host can attach listeners before a first Initialize. Read
+    // clears that provisional wiring too, before restoring the components.
+    if (turn_cache) clearTurns();
 }
 
 // Linux XP2 RVA 0x201dc60

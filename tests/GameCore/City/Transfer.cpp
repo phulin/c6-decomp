@@ -755,7 +755,7 @@ void diplomaticValues() {
         states.m_Definitions[0]->SetDiplomaticYieldBonus(50);
         check(normalized(major) == 339, "active state retains cached bonus");
     }
-    check(!owner.m_pkDiplomaticAi && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
+    check(!owner.m_pkDiplomaticAi && !ai.GetPlayer() && !ai.PseudoYieldBonus(yield, major).raw && normalized(major) == 255 &&
           f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty() &&
           f.game.GetSignals().peace_declared.Empty() && f.game.GetSignals().player_denounced.Empty() &&
           f.game.GetSignals().denounce_ended.Empty() && f.game.GetSignals().player_revived.Empty() &&
@@ -776,7 +776,7 @@ void diplomaticValues() {
         f.config.slots[0].level = init::barbarian;
         Roster roster{f.source};
         owner.InitializeAiSystems();
-        check(ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(major) == -1 &&
+        check(ai.GetPlayer() == &owner && ai.GetPlayerId() == PlayerTypes{0} && ai.GetDiplomaticStateIndex(major) == -1 &&
               f.game.GetSignals().players_met.Empty() && f.game.GetSignals().war_declared.Empty(),
               "barbarian initializes slots but skips contact and transition subscriptions");
     }
@@ -4578,6 +4578,5 @@ int main() {
 // XP2 test 0x2067fd0 Diplomatic::ProcessDeal
 // XP2 test 0x20692e0 Diplomatic::ProcessAction
 // XP2 test 0x2069740 Diplomatic::ProcessActionResult
-// XP2 test 0x206e300 Diplomatic::GetPlayer
 // XP2 test 0x206f310 Diplomatic::GetFavorTradedThisTurn
 // XP2 test 0x2c70430 Diplomatic::TrackTradedFavor

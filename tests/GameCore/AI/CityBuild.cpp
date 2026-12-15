@@ -6580,12 +6580,33 @@ void controlStream() {
     check(signals.district_created_in_city.Empty() && signals.building_created_in_city.Empty() &&
           !signals.unit_created.Empty(), "reuse disconnects the previous requests");
     manager.InitializePostLoad();
+    struct Request final : control::Contract {
+        control::Manager& manager;
+        std::vector<int>& order;
+        int tag;
+        Request(control::Manager& manager, std::vector<int>& order, int tag)
+            : manager(manager), order(order), tag(tag) {}
+        void InitializePostLoad() override {
+            check(manager.turn_cache && manager.Find(0x20001) && !manager.Find(1),
+                  "controller and turn slots precede the virtual contract callbacks");
+            order.push_back(tag);
+        }
+    };
+    std::vector<int> order;
+    manager.DirectlyAddContract(new Request(manager, order, 7));
+    manager.contracts.push_back(std::make_shared<Simulation::AICities::ContractOwner>());
+    manager.DirectlyAddContract(new Request(manager, order, 3));
+    manager.InitializePostLoad();
+    check(order == std::vector<int>{7, 3}, "non-null contract hooks run in vector order");
     check(manager.CreateController(&callbacks)->GetID() == 0x40002, "next allocation uses restored head and generation");
     std::vector<int> priorities;
-    auto subscription = signals.turn_activate.SubscribeHandle([&](int priority, bool firstActivation) {
-        check(firstActivation, "first activation after load");
-        priorities.push_back(priority);
+    auto subscription = signals.turn_activate.SubscribeHandle([](int, bool) {
+        throw std::runtime_error("postload dispatched the player activation a second time");
     });
+    manager.listeners.emplace_back(control::Manager::Listener{[&](int priority, bool first, GameCore::Random&) {
+        check(first, "cached activation preserves the first-turn flag");
+        priorities.push_back(priority);
+    }});
     manager.DoTurnActivate(true, defs.catalog.gameplay);
     check(priorities == std::vector<int>{4, 3, 2, 1, 0} && manager.priority == 4 &&
           !manager.running_as_human && !manager.HasOutOfTurnProcessing() && !defs.catalog.gameplay.calls,
@@ -7345,7 +7366,11 @@ void cityBuildStream() {
     manager.Destroy(next);
     restored->workingContract().Release();
     restored->contracts().clear();
-    check(manager.DoTurn(2) && f.queue.Front() && f.queue.Front()->item == project &&
+    f.control.InitializePostLoad();
+    f.control.priority = 2;
+    f.control.DoTurn(true, f.gameplay);
+    check(f.control.IsDoneTurn() && f.control.update.size() == 1 && f.control.finish.empty() &&
+          f.queue.Front() && f.queue.Front()->item == project &&
           restored->defaultBuildValue().raw == 999 && !f.gameplay.calls && !f.map_random.calls,
           "NPC uses restored project valuation with no random draws");
     player.grand_strategic_ai = nullptr;
@@ -11434,14 +11459,22 @@ void freeCityTargets() {
     const std::vector<NpcUnitDefinition> units;
     NpcPlayer npc{0, f.rules, units};
     npc.live = &owner;
-    GameCore::FreeCities::Manager free{&npc};
+    Components::Context registryContext;
+    Components::Game registry{registryContext, {}};
+    registry.free_cities_index = 0;
+    registry.AddComponent(GameCore::FreeCities::Manager::CreateComponent(), "FreeCitiesManager");
+    f.game.components = &registry;
+    auto& free = *GameCore::FreeCities::Manager::Edit(registry);
+    free.player = &npc;
     FreeCitySite site{f.queue, f.record.buildings, {repair}};
     free.city_at = [&](PlotCoord location) { return location == center ? &site : nullptr; };
     auto& rebel = free.cities.emplace_back();
     rebel.location = center;
     rebel.alive = true;
     rebel.turns_since_unit = 4;
-    f.control.listeners.emplace_back(&free);
+    f.control.InitializePostLoad();
+    f.control.InitializePostLoad();
+    check(f.control.update.size() == 2 && f.control.finish.empty(), "Targets and City poll without an extra end slot");
     f.control.DoTurnActivate(false, f.gameplay);
     check(!army[0] && !knowledge.NumKnownCities() && rebel.turns_since_unit == 4,
           "reactivation skips both the free unit timer and observations");
@@ -11480,6 +11513,7 @@ void freeCityTargets() {
     rebel.turns_since_unit = 4;
     f.control.DoTurnActivate(true, f.gameplay);
     check(f.gameplay.calls == 1 && !rebel.turns_since_unit, "live threat suppresses repair and draws a military class");
+    f.game.components = nullptr;
     const auto threat = std::ranges::find(targets.GetTargetList(), AiTargetType{2}, &AiTarget::TargetType);
     check(threat != targets.end(), "second activation recollects the high-priority target");
     unit.operations.location = {17, 8};
@@ -13162,6 +13196,9 @@ struct StrategicLifetimeTest {
         player.ever_alive = true;
         Control::Manager control;
         player.ai_control = &control;
+        game.config.slots[63].SetAsAI();
+        player.player_signals = std::make_unique<Player::Signals>();
+        control.Initialize(&player);
         GrandStrategic ai;
         player.grand_strategic_ai = &ai;
         const auto unit = Definitions::GetUnitDefinitions().FindIndex(1983448017u);
@@ -13171,6 +13208,10 @@ struct StrategicLifetimeTest {
         Serialization::OStream output{std::cout, definitions, {}};
         for (int i = 0; i < 4; ++i) {
             input >> ai;
+            control.InitializePostLoad();
+            control.InitializePostLoad();
+            check(control.listeners.size() == 1 && control.update.empty() && control.finish.empty(),
+                  "each strategic reload has exactly one activation slot");
             const auto& jobs = ai.settleEvaluators();
             const auto& units = ai.GetUnitProduction();
             check(ai.boundTo(player) && ai.GetPrimaryRegions().empty() && ai.GetSecondaryRegions().empty() &&
@@ -13191,6 +13232,8 @@ struct StrategicLifetimeTest {
                       units.GetUnitEfficiency(UnitTypes{unit}).raw == 976, "restored barbarian settlement and unit state");
             }
             output << ai;
+            control.DoTurnActivate(false, fixture->gameplay);
+            check(!fixture->gameplay.calls && !fixture->map.calls, "resuming strategy preserves both RNG streams");
         }
         check(std::cin.peek() == std::char_traits<char>::eof(), "strategic component stops before Homeland");
         ai.Uninitialize();

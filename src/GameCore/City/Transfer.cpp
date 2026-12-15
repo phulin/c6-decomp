@@ -13346,13 +13346,9 @@ GameCore::FixedPoint Diplomatic::GetTrustValue(GameCore::PlayerTypes opponent) c
     return m_playerTrusts.m_value[int(opponent)];
 }
 
-// XP2 pending 0x206e300
+// Linux XP2 RVA 0x206e300
 const GameCore::Player::Instance * Diplomatic::GetPlayer() const {
-    /* XP2 assembly
-    0x206e300: mov    rax,QWORD PTR [rdi+0xa0]
-    0x206e307: ret
-    */
-    ::xp2::unimplemented(0x206e300);
+    return m_pPlayer;
 }
 
 // XP2 pending 0x206f310

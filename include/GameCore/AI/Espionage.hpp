@@ -29,6 +29,7 @@ class Espionage {
     template<class T> using Vector = ::Types::Vector<T, ::Types::LinearAlloc::Default<1, 0>>;
     // A host may release its operation world before the native message handles.
     std::array<std::shared_ptr<Message::ISignal>, 9> missionEndpoints{};
+    std::shared_ptr<Message::ISignal> activationEndpoint{};
     void InitializeSignals();
     void InitArchive();
 public:
@@ -41,7 +42,6 @@ public:
     GameCore::PlayerTypes GetOwner() const;
     // XP2 declaration 0x20b1dd0
     GameCore::AI::EspionageAct GetBestOpFor(GameCore::Player::CityID city, const GameCore::Unit::Instance * spy) const;
-    // XP2 declaration 0x20b2040
     void DoTurnActivate(GameCore::AI::Control::ControlPriority priority, bool firstActivation);
     // XP2 declaration 0x20b2a90
     void NoteCapturedSpy(const GameCore::Player::CityID & cityId, GameCore::PlayerTypes player);

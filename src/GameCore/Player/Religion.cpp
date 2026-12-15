@@ -2315,8 +2315,8 @@ void Religious::InitializeSignals() {
     if (!slot.IsMinor() && slot.level != Simulation::Initialization::barbarian &&
         !m_player->IsFreeCities(m_player->game->config)) return;
     if (!m_player->player_signals) m_player->player_signals = std::make_unique<Player::Signals>();
-    // The manager owns this receiver. Control caches its poll separately at
-    // 0x201e21e, while the host already dispatches activation via turn_activate.
+    // The manager owns this receiver. Control caches its activation and
+    // poll separately at 0x201df4a and 0x201e21e.
     turns_ = std::make_unique<Simulation::UnitAiTurns<Religious>>(*m_player, *this, nullptr);
     m_turnActivatedSignal = turns_->activate();
     m_doTurnSignal = turns_->update();
