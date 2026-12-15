@@ -568,6 +568,7 @@ struct CityManager {
     std::function<void(CityBuild&)> configure{};
     std::function<void(Simulation::AICities::Step, CityBuild&)> run{};
     const Simulation::CityRangeAttack::DistrictStrength* district_strength = nullptr;
+    const GameCore::Game::DiplomaticRelations* district_relations = nullptr;
     std::function<bool(Simulation::AICities::Id)> tree_exists{};
     std::function<bool(Simulation::AICities::Int building, bool)> anyone_building{};
     std::function<Simulation::AICities::Id(CityBuild&, const std::string&, Simulation::AICities::Int priority)> create_tree{};

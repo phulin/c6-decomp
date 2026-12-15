@@ -6180,6 +6180,9 @@ void freeCityTargets() {
     definitions.catalog.global_ai.m_eState = InitializationState::INITIALIZED;
     owner.InitializeAiSystems();
     owner.InitializeAiSystems();
+    Military military;
+    owner.military_ai = &military;
+    military.bind(owner);
     const auto& knowledge = owner.GetTargets().GetKnowledgeBase();
     const auto& army = knowledge.GetArmyKnowledge(GameCore::PlayerTypes{1});
     check(targets.boundTo(owner) && !targets.GetReleaseTurn() && army.size() == 1 && !army[0] &&
@@ -6226,6 +6229,23 @@ void freeCityTargets() {
           targets.GetOperationStartPoints() == std::vector{center} && build.GetCityThreat() == 2 &&
           !build.underAttack() && f.queue.Front()->item == project && f.steps.empty(),
           "repair sees the old list, priority four observes a Warrior and priority two stores city threat only");
+    // The camp scenario supplies its relation table to both the city and target scan.
+    f.manager.district_relations = &relations;
+    f.game.player_lifecycle.diplomacy = nullptr;
+    auto& operation = military.install(0x10001, owner);
+    operation.m_target.Enemy = GameCore::PlayerTypes{1};
+    operation.m_target.Location = at;
+    operation.m_treeControlId = 0x10002;
+    f.control.controllers.push_back({operation.m_treeControlId});
+    combat.damage = 0;
+    build.DoTurnActivate(2, false, f.gameplay);
+    check(build.GetCityThreat() == -1, "undamaged Free Cities garrison defers to its nearby operation");
+    f.control.controllers.pop_back();
+    build.DoTurnActivate(2, false, f.gameplay);
+    check(build.GetCityThreat() == 2 && !f.gameplay.calls,
+          "Free Cities rechecks the observed army after losing its operation controller");
+    f.game.player_lifecycle.diplomacy = &diplomacy;
+    f.manager.district_relations = nullptr;
     const auto high = std::ranges::find(targets.GetTargetList(), AiTargetType{2}, &AiTarget::TargetType);
     check(high != targets.end() && high->TargetId.GetID() == id && rebel.NearbyTarget(owner, *high) &&
           !rebel.NearbyTarget(owner, *targets.begin()), "own city promotes the nearby enemy to high priority");
@@ -6254,6 +6274,8 @@ void freeCityTargets() {
     rebel.OnTurnActivate(free, f.gameplay);
     check(f.gameplay.calls == 1 && !rebel.turns_since_unit, "stale target permits repair without another draw");
     f.game.player_lifecycle.diplomacy = nullptr;
+    military.Uninitialize();
+    owner.military_ai = nullptr;
     f.game.UninitializePlayerInstance(0);
     check(!owner.player_signals && !targets.IsInitialized() && !army.size() && !knowledge.NumKnownCities() &&
           targets.GetOperationStartPoints().empty() && !targets.GetTargetList().size() &&

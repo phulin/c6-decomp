@@ -167,6 +167,18 @@ No live or archived turn comparison was made.
 
 ## Free Cities
 
+In the camp scenario with a unit catalog, Free Cities and barbarians each
+own a target list and influence map. They share terrain, district strength
+and the scenario war table. Free Cities checks the preceding list for
+repair spawns before the priority-four observation pass. At priority two
+each Free Cities city reads the updated army knowledge and its original
+owner’s trained melee strength. An active operation against the opponent
+within five hexes suppresses the threat while the garrison is undamaged.
+The scenario binds an empty Free Cities military roster for this lookup.
+It does not schedule Free Cities military operations. The computed
+`freeCityTargets` check also installs an operation and removes its
+controller to check both outcomes without further gameplay draws.
+
 Pass the old city's owner, location, urban defenses and build eligibility to `OnCityTransferred` before ownership changes. Each newly free city appends a slot. Trait-specific trainable units unlock their ordinary replacements. Positive eligible wall definitions are retained. The city attempts two initial melee units within radius three. Leaving Free Cities control marks matching slots dead, destroys their units after gathering pointers and removes retaliation trees. The actual transfer, original build queries and event routing belong to the caller.
 
 For pillage callbacks, point `NpcGame::occupants` at the shared `StartingGrants::occupants`. Use the current yield map with matching owner, city ID and center data. Improvement and district callbacks take the last unit owner on layer zero of the affected plot. A building uses the city center and ignores repairs. Combat supplies a defending district and attacker and defender player IDs. The first living slot at the affected city's center receives a retaliation request through the host. Indexed location queries can still return a dead slot's coordinates. Coordinate queries require a valid location and a living slot.
