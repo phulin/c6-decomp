@@ -1,5 +1,11 @@
 #include "GameEffects/Requirements/Standing.hpp"
 
+#include "FixedPointT.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/ArgumentProcessor.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
 #include "GameCore/Player/Stats/Score.hpp"
@@ -359,7 +365,7 @@ std::string_view PlayerCanEverEarnGreatPersonClass::GetTypeName() {
 }
 
 // Linux XP2 RVA 0x237f960
-std::string_view PlayerHasAtLeastNumMilitaryUnits::GetTypeName() {
+const char* PlayerHasAtLeastNumMilitaryUnits::GetTypeName() {
     return "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS";
 }
 
@@ -447,29 +453,48 @@ void PlayerCanEverEarnGreatPersonClass::OnGreatPersonCreated(const Simulation::R
 }
 
 // Linux XP2 RVA 0x237f980
-bool PlayerHasAtLeastNumMilitaryUnits::OnInitialize(const Simulation::Requirements::Parameters&) {
-    Disconnect();
-    SetThresholds(0, 0);
-    handles_[0] = data_.created.Subscribe(
+bool PlayerHasAtLeastNumMilitaryUnits::OnInitialize(const RequirementParameters& parameters) {
+    const ArgumentProcessor arguments(parameters);
+    m_Amount = FixedPointT<8>::AsInt(arguments.GetNumericValue("Amount", 0));
+    auto& signals = parameters.GameEffects.GetSignals();
+    m_OnUnitCreated.Unsubscribe();
+    m_OnUnitDestroyed.Unsubscribe();
+    m_OnUnitCreated = signals.unit_created.SubscribeHandle(
         // Linux XP2 RVA 0x2401150
-        [this](const Simulation::Requirements::StandingUnit* unit, const Simulation::WorkerCityID*) { OnUnitCreatedOrDestroyed(unit); });
-    handles_[1] = data_.destroyed.Subscribe(
+        [this](UnitReference unit, const GameCore::City::Instance*) { OnUnitCreatedOrDestroyed(unit); });
+    m_OnUnitDestroyed = signals.unit_destroyed.SubscribeHandle(
         // Linux XP2 RVA 0x2401230
-        [this](const Simulation::Requirements::StandingUnit* unit) { OnUnitCreatedOrDestroyed(unit); });
+        [this](UnitReference unit) { OnUnitCreatedOrDestroyed(unit); });
     return true;
+}
+
+// Linux XP2 RVA 0x237fb40
+// Linux XP2 RVA 0x237fbc0
+PlayerHasAtLeastNumMilitaryUnits::~PlayerHasAtLeastNumMilitaryUnits() {
+    m_OnUnitCreated.Unsubscribe();
+    m_OnUnitDestroyed.Unsubscribe();
+}
+
+namespace {
+const GameCore::Player::Instance* ContextPlayer(const IRequirement::Object& context) {
+    auto* object = const_cast<IModifierObject*>(context.get());
+    const auto* view = object ? object->QueryInterface<IPlayerInterface>() : nullptr;
+    return view ? view->GetPlayer() : nullptr;
+}
 }
 
 // Linux XP2 RVA 0x237fbe0
 GameEffects::RequirementState PlayerHasAtLeastNumMilitaryUnits::Test() {
-    const auto* p = ResolvePlayer(GetContext());
-    return p && data_.stats(p->player.id).GetNumCombatUnits() >= minimum_ ? GameEffects::RequirementState::Met : GameEffects::RequirementState::NotMet;
+    const auto* player = ContextPlayer(GetContext());
+    const auto* stats = player ? player->GetStats() : nullptr;
+    return stats && stats->GetNumCombatUnits() >= m_Amount ? RequirementState::Met : RequirementState::NotMet;
 }
 
 // Linux XP2 RVA 0x237fc30
-void PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed(const Simulation::Requirements::StandingUnit* unit) {
-    if (!unit || !unit->combat) return;
-    const auto* p = ResolvePlayer(GetContext());
-    if (p && p->player.id == unit->owner) Invalidate();
+void PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed(UnitReference unit) {
+    if (!unit || !unit->IsCombat()) return;
+    const auto* player = ContextPlayer(GetContext());
+    if (player && player->GetID() == unit->GetOwner()) Invalidate();
 }
 
 // Linux XP2 RVA 0x23c3840

@@ -474,6 +474,42 @@ void TestUnits() {
           "absent promotion reference never matches");
 }
 
+void TestLiveCombatUnits() {
+    Test::ConstructionFixture f;
+    auto& roster = f.grants.State(0);
+    GameCore::Player::Congress congress;
+    auto stats = GameCore::Player::Stats::Construct(roster, congress);
+    f.grants.types.resize(4);
+    f.grants.types[0].combat = 1;
+    f.grants.types[1].domain = 0;
+    f.grants.types[1].bombard = 1;
+    f.grants.types[2].domain = 1;
+    f.grants.types[2].ranged = 1;
+    auto* corps = f.grants.Create(0, 0);
+    auto* army = f.grants.Create(0, 0);
+    auto* fleet = f.grants.Create(0, 1);
+    auto* armada = f.grants.Create(0, 1);
+    auto* plane = f.grants.Create(0, 2);
+    auto* civilian = f.grants.Create(0, 3);
+    Check(corps && army && fleet && armada && plane && civilian, "live unit slots");
+    corps->military_formation = fleet->military_formation = 1;
+    army->military_formation = armada->military_formation = 2;
+    Check(stats.GetNumCombatUnits() == 5 && stats.GetNumLandUnits() == 2 && stats.GetNumNavalUnits() == 2 &&
+          stats.GetNumArmy() == 1 && stats.GetNumArmada() == 1 && stats.GetNumCorps() == 1 &&
+          stats.GetNumFleet() == 1, "combat domain and formation counts read the live roster");
+    f.cities.DelayedDestroy(army);
+    f.cities.Destroy(fleet);
+    Check(stats.GetNumCombatUnits() == 3 && stats.GetNumLandUnits() == 1 && stats.GetNumNavalUnits() == 1 &&
+          !stats.GetNumArmy() && !stats.GetNumFleet(), "delayed and immediate death");
+    civilian->hero_ranged_modifier = 1;
+    Check(civilian->IsCombat() && stats.GetNumCombatUnits() == 4, "positive ranged modifier grants combat");
+    civilian->hero_ranged_modifier = -1;
+    civilian->health.bombard_modifier = 1;
+    Check(civilian->IsCombat() && stats.GetNumLandUnits() == 2, "positive bombard modifier grants combat");
+    civilian->health.bombard_modifier = -1;
+    Check(!civilian->IsCombat() && stats.GetNumCombatUnits() == 3, "negative modifiers do not grant combat");
+}
+
 void TestHistory() {
     Fixture f;
     auto& s = f.stats;
@@ -643,6 +679,7 @@ int main() {
         TestKnowledge();
         TestTraining();
         TestUnits();
+        TestLiveCombatUnits();
         TestHistory();
         TestObservations();
         TestDisasters();

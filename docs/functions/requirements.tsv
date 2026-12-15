@@ -56,7 +56,7 @@ rva	implementation	test	status	limits
 0x233aba0	GameEffects::Requirements::SimpleRequirement::Deactivate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
 0x233abc0	GameEffects::Requirements::SimpleRequirement::GetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
 0x233abd0	GameEffects::Requirements::SimpleRequirement::SetInstanceId	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
-0x233abe0	GameEffects::Requirements::SimpleRequirement::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf, CheckTrigger	implemented	Host supplies resolved definition, objects and derived initialization
+0x233abe0	GameEffects::Requirements::SimpleRequirement::Initialize	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf, CheckTrigger; tests/GameEffects/Requirements/Standing.cpp militaryThreshold	implemented	Native RequirementParameters reach virtual OnInitialize before activation. Unconverted leaves use the three simulator bindings.
 0x233ad20	GameEffects::Requirements::SimpleRequirement::Activate	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
 0x233ad30	GameEffects::Requirements::SimpleRequirement::ForceState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	-
 0x233ad40	GameEffects::Requirements::SimpleRequirement::SetState	tests/GameEffects/Requirements/SimpleRequirement.cpp CheckLeaf	implemented	SetState(bool) tests active leaves via their supplied Test method

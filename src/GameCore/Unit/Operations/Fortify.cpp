@@ -4,7 +4,6 @@
 
 namespace Simulation::Fortify {
 
-// Linux XP2 RVA 0x20dee90
 bool IsCombat(const Simulation::Movement::Unit& unit) {
     return unit.combat > 0 || unit.ranged_combat > 0 || unit.bombard_combat > 0;
 }

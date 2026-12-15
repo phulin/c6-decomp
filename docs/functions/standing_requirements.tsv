@@ -6,10 +6,10 @@ rva	implementation	test	status	limits
 0x237e770	GameEffects::Requirements::PlayerExplorationLead::OnInitialize	tests/GameEffects/Requirements/Standing.cpp standings	implemented	Resolved arguments and live signal bindings.
 0x237e980	GameEffects::Requirements::PlayerExplorationLead::Test	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
 0x237ea50	GameEffects::Requirements::PlayerExplorationLead::OnPlayerTurnStart	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
-0x237f960	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::GetTypeName	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	-
-0x237f980	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	Host supplies resolved event inputs.
-0x237fbe0	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::Test	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	-
-0x237fc30	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	-
+0x237f960	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::GetTypeName	tests/GameEffects/Requirements/Standing.cpp militaryThreshold	implemented	-
+0x237f980	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize	tests/GameEffects/Requirements/Standing.cpp militaryThreshold	implemented	ArgumentProcessor reads Amount as Q8, default 0. Native factory and active game creation/destruction signals. Reinitialization releases the previous handles.
+0x237fbe0	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::Test	tests/GameEffects/Requirements/Standing.cpp militaryThreshold; tests/GameCore/AI/CityBuild.cpp minorMilitaryProduction	implemented	Context player stats, inclusive comparison. Inverse applied by SimpleRequirement. Computed Akkad check uses supplied leader inheritance, player city roster and stock modifier rows. No native replay.
+0x237fc30	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnUnitCreatedOrDestroyed	tests/GameEffects/Requirements/Standing.cpp militaryThreshold	implemented	Null, foreign and noncombat units ignored. Owner combat deaths invalidate after the delayed flag is set, before slot removal.
 0x2385990	GameEffects::Requirements::PlayerIncomeLead::OnInitialize	tests/GameEffects/Requirements/Standing.cpp economy	implemented	Resolved arguments and live signal bindings.
 0x2385ba0	GameEffects::Requirements::PlayerIncomeLead::Test	tests/GameEffects/Requirements/Standing.cpp economy	implemented	-
 0x2385da0	GameEffects::Requirements::PlayerIncomeLead::OnTurnStarted	tests/GameEffects/Requirements/Standing.cpp economy	implemented	-
@@ -55,8 +55,8 @@ rva	implementation	test	status	limits
 0x23f2e00	GameEffects::Requirements::PlayerFavorLead::OnPlayerTurnStart	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
 0x2400070	GameEffects::Requirements::PlayerBuiltWonder::OnInitialize lambda OnBuildingCompleted	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	-
 0x2400a50	GameEffects::Requirements::PlayerExplorationLead::OnInitialize lambda OnPlayerTurnStart	tests/GameEffects/Requirements/Standing.cpp standings	implemented	-
-0x2401150	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	-
-0x2401230	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/GameEffects/Requirements/Standing.cpp achievements	implemented	-
+0x2401150	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/GameEffects/Requirements/Standing.cpp militaryThreshold	implemented	-
+0x2401230	GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits::OnInitialize lambda OnUnitCreatedOrDestroyed	tests/GameEffects/Requirements/Standing.cpp militaryThreshold	implemented	-
 0x24040a0	GameEffects::Requirements::PlayerIncomeLead::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Standing.cpp economy	implemented	-
 0x2404c20	GameEffects::Requirements::PlayerMilitaryStrengthLead::OnInitialize lambda OnTurnStarted	tests/GameEffects/Requirements/Standing.cpp economy	implemented	-
 0x24054e0	GameEffects::Requirements::PlayerYieldLead::OnInitialize lambda OnTurnStart	tests/GameEffects/Requirements/Standing.cpp economy	implemented	-

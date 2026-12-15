@@ -2,6 +2,7 @@
 
 #include "XP2/Types.hpp"
 
+#include "GameCore/Message/Handle.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 
 namespace GameCore::Player { struct Stats; }
@@ -14,7 +15,6 @@ namespace Simulation::Requirements {
 
 struct StandingUnit {
     std::int32_t owner;
-    bool combat = false;
     std::int32_t person_class = -1;
 };
 
@@ -37,8 +37,6 @@ struct StandingQueries {
     // The host resolves the district's city at dispatch.
     Signal<const WorkerCityID*, bool> district_constructed{};
     Signal<const WorkerCityID*> district_destroyed{};
-    Signal<const StandingUnit*, const WorkerCityID*> created{};
-    Signal<const StandingUnit*> destroyed{};
     Signal<const StandingUnit*, Int, Int, Int> great_person{};
     const GameCore::Game::GreatPeople* people = nullptr;
     std::array<const GameCore::Player::GreatPeoplePoints*, 64> points{};
@@ -278,20 +276,20 @@ public:
     static void GetTypeInfo(GameEffects::TypeInfo & info);
 };
 
-// Linux XP2 RVA 0x237fb40
-// Linux XP2 RVA 0x237fbc0
-class PlayerHasAtLeastNumMilitaryUnits final : public Simulation::Requirements::StandingRequirement {
+class PlayerHasAtLeastNumMilitaryUnits final : public SimpleRequirement {
 public:
     // Linux XP2 RVA 0x251f4b0
-    PlayerHasAtLeastNumMilitaryUnits(Simulation::Requirements::PlayerQueries queries, Simulation::Requirements::StandingQueries& data, Simulation::Requirements::LeadRule rule = {})
-        : Simulation::Requirements::StandingRequirement(std::move(queries), data, rule) {}
-    static std::string_view GetTypeName();
-    bool OnInitialize(const Simulation::Requirements::Parameters&) override;
+    PlayerHasAtLeastNumMilitaryUnits() = default;
+    ~PlayerHasAtLeastNumMilitaryUnits() override;
+    static const char* GetTypeName();
+    static void GetTypeInfo(GameEffects::TypeInfo&);
+    bool OnInitialize(const RequirementParameters&) override;
     GameEffects::RequirementState Test() override;
-    void OnUnitCreatedOrDestroyed(const Simulation::Requirements::StandingUnit*);
+    void OnUnitCreatedOrDestroyed(UnitReference);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+private:
+    int m_Amount;
+    GameCore::Message::Handle m_OnUnitCreated, m_OnUnitDestroyed;
 };
 
 // Linux XP2 RVA 0x23c4240

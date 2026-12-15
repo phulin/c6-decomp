@@ -179,6 +179,7 @@ public:
 
     bool Initialize(const GameEffects::RequirementParameters&) override;
     bool Initialize(const Simulation::Requirements::Parameters&) override;
+    virtual bool OnInitialize(const RequirementParameters&);
     virtual bool OnInitialize(const Simulation::Requirements::Parameters& parameters);
     virtual GameEffects::RequirementState Test() = 0;
     void Activate() override;
@@ -205,6 +206,7 @@ public:
     [[nodiscard]] bool References(const Object& object) const override;
 
 private:
+    bool FinishInitialize();
     std::int32_t id_ = -1;
     bool active_ = false;
     Simulation::Requirements::Parameters parameters_;

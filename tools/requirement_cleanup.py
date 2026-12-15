@@ -304,7 +304,8 @@ def check_cleanup_paths(seen, transfers):
     # These requirements own native message handles instead of signal closures.
     handle_owners = {PREFIX + name for name in (
         "AllianceSharesSecretSociety", "PlayerHasMostWMDCityHits", "PlayerIsDifferentSecretSociety",
-        "PlayerIsSameSecretSociety", "PlayerNukeLover", "TeamHasMostWMDCityHits")}
+        "PlayerIsSameSecretSociety", "PlayerHasAtLeastNumMilitaryUnits", "PlayerNukeLover",
+        "TeamHasMostWMDCityHits")}
     roots = {symbol(PREFIX + name, "D2") for name in ("SimpleRequirement", "ConstRequirement")}
     for owner, complete in seen.items():
         calls = list(trace(complete))

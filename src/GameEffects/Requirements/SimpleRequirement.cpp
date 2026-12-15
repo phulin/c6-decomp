@@ -192,8 +192,15 @@ bool ConstRequirement::OnInitialize(const Simulation::Requirements::Parameters&)
 // Linux XP2 RVA 0x233aae0
 SimpleRequirement::SimpleRequirement() = default;
 
+// Linux XP2 RVA 0x233abe0
 bool SimpleRequirement::Initialize(const GameEffects::RequirementParameters& params) {
-    return Initialize(Simulation::Requirements::Parameters{params.Definition, params.Context, params.Subject});
+    parameters_ = {params.Definition, params.Context, params.Subject};
+    return OnInitialize(params) && FinishInitialize();
+}
+
+// Linux XP2 RVA 0x233b140
+bool SimpleRequirement::OnInitialize(const RequirementParameters&) {
+    return OnInitialize(parameters_);
 }
 
 // Linux XP2 RVA 0x233abb0
@@ -206,12 +213,12 @@ std::int32_t SimpleRequirement::GetInstanceId() const { return id_; }
 // Linux XP2 RVA 0x233abd0
 void SimpleRequirement::SetInstanceId(std::int32_t id) { id_ = id; }
 
-// Linux XP2 RVA 0x233abe0
 bool SimpleRequirement::Initialize(const Simulation::Requirements::Parameters& parameters) {
     parameters_ = parameters;
-    if (!OnInitialize(parameters)) {
-        return false;
-    }
+    return OnInitialize(parameters) && FinishInitialize();
+}
+
+bool SimpleRequirement::FinishInitialize() {
     Activate();
     if (parameters_.definition->IsTriggered()) {
         ForceState(GameEffects::RequirementState::NotMet);
@@ -221,7 +228,6 @@ bool SimpleRequirement::Initialize(const Simulation::Requirements::Parameters& p
     return true;
 }
 
-// Linux XP2 RVA 0x233b140
 bool SimpleRequirement::OnInitialize(const Simulation::Requirements::Parameters&) { return true; }
 
 // Linux XP2 RVA 0x233ad20

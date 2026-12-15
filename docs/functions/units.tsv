@@ -6,7 +6,7 @@ rva	implementation	test	status	limits
 0x1fe5510	GameCore::PlotCoord::SetInvalid	tests/GameCore/Map/IInstance.cpp coordinates	implemented	-
 0x2004610	Simulation::SkipTurn::Operations::IsDelayedDeath	tests/GameCore/Unit/Operations/SkipTurn.cpp StateChanges	implemented	-
 0x2021030	Simulation::PlayerTurn::IsTurnActive	tests/GameCore/Player/Processor.cpp test_unready_message	implemented	-
-0x20dee90	Simulation::Fortify::IsCombat	tests/GameCore/Unit/Operations/Fortify.cpp Eligibility	implemented	Caller supplies melee, ranged and bombard strength.
+0x20dee90	GameCore::Unit::Instance::IsCombat	tests/GameCore/Player/Stats.cpp TestLiveCombatUnits	implemented	Positive GetCombat(false), ranged or bombard in that order. Definition from the grant roster, existing health and hero modifiers and stock formation adjustments. Fortify retains its resolved movement view.
 0x20f33b0	Simulation::Fortify::GetFortifyTurns	tests/GameCore/Unit/Operations/Fortify.cpp Counter	implemented	-
 0x213cc90	Simulation::Movement::Unit::GetMovesRemaining	tests/GameCore/Unit/Movement.cpp CheckUnit	implemented	-
 0x213d050	GameCore::Formation::Instance::CanCapture	tests/GameCore/Unit/Movement.cpp CheckFormation	implemented	-

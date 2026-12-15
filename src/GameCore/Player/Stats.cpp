@@ -49,6 +49,16 @@ Int sum_yields(const GameCore::Player::Stats& stats, auto query) {
 
 Int combat_count(const GameCore::Player::Stats& stats, Int domain, std::optional<Formation> formation = {}) {
     Int count = 0;
+    if (const auto* roster = stats.GetPlayer()) {
+        for (auto it = roster->Begin(); it != roster->End(); ++it) {
+            const auto& unit = it->second;
+            if (domain != -1 && roster->movement.units.at(unit.GetID()).GetDomain() != domain) continue;
+            if (!unit.IsCombat() || unit.operations.IsDelayedDeath()) continue;
+            if (!formation || unit.military_formation == static_cast<Int>(*formation)) ++count;
+        }
+        return count;
+    }
+    // Detached statistics have only the borrowed unit view.
     for (const auto& unit : stats.units) {
         if (domain != -1 && unit.domain != domain) continue;
         if (unit.melee.GetCombat(false) <= 0 && unit.GetRangedCombat() <= 0 &&

@@ -1,5 +1,6 @@
 #include "GameCore/Unit/Instance.hpp"
 
+#include "GameCore/Player/Stats.hpp"
 #include "GameCore/Unit/Rebase.hpp"
 #include "GameCore/Unit/Manager.hpp"
 
@@ -20,6 +21,16 @@ const Simulation::PlotYield::PropertyMap& Instance::GetDynamicProperties() const
 
 // Linux XP2 RVA 0x2423000
 Simulation::PlotYield::PropertyMap& Instance::EditDynamicProperties() { return properties; }
+
+// Linux XP2 RVA 0x20dee90
+bool Instance::IsCombat() const {
+    if (health.GetCombat(false) > 0) return true;
+    const auto* row = roster ? GetDefinition(*roster) : nullptr;
+    const Simulation::Stats::Unit stats{health, GetType(), row ? row->domain : -1,
+        row ? row->ranged : 0, row ? row->bombard : 0,
+        hero_ranged_modifier, health.GetBombardStrengthModifier()};
+    return stats.GetRangedCombat() > 0 || stats.GetBombardCombat() > 0;
+}
 
 // Linux XP2 RVA 0x20037c0
 const Simulation::Initialization::UnitType* Instance::GetDefinition(const Simulation::Initialization::StartingGrants& grants) const {

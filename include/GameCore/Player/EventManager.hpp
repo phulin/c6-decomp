@@ -277,7 +277,7 @@ struct Signals {
     Signal<GameCore::Unit::Instance*, const City*> unit_created;
     Signal<GameCore::Unit::Instance*, const City*> unit_initialized;
     Signal<GameCore::Unit::Instance*, const City*> unit_created_in_city;
-    Signal<const GameCore::Unit::Instance*> unit_destroyed;
+    Signal<GameCore::Unit::Instance*> unit_destroyed;
     Signal<GameCore::Unit::Instance*, Simulation::Initialization::Id> unit_discovered_volcano;
 
     Signal<const GameCore::Unit::Instance*, const GameCore::Unit::Instance*> unit_killed_in_combat;

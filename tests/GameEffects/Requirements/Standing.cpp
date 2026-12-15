@@ -6,7 +6,11 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
-#include "ConstructionFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Game/Components.hpp"
+#include "GameCore/Game/Instance.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "GameEffects/RequirementParameters.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -241,7 +245,7 @@ void achievements() {
     check(negative.Test() == GameEffects::RequirementState::NotMet, "default minimum delta one");
     game.past.timeline.push_back({0, 1});
     owner.has_spawn_location = [](Int) { return false; };
-    StandingUnit foreign{2, false, 0}, unit{1, false, 1};
+    StandingUnit foreign{2, 0}, unit{1, 1};
     f.data.great_person.Emit(nullptr, 0, 0, 0);
     check(eligible.IsMet() && !count.IsMet(), "null creation");
     f.data.great_person.Emit(&unit, 0, 0, 0);
@@ -255,26 +259,88 @@ void achievements() {
     owner.has_spawn_location = [](Int) { return true; };
     eligible.OnGreatPersonCreated(&foreign);
     check(eligible.IsMet(), "spawn restored");
+}
 
-    GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits troops(f.players, f.data, {.minimum_q8 = 511});
-    check(troops.GetTypeName() == "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS" &&
-          troops.Initialize(f.parameters) && !troops.IsMet(), "military threshold");
-    Combat::MeleeUnit melee;
-    Stats::Unit roster[]{{melee, 0, 2, 5}};
-    f.context.stats.units = roster;
-    StandingUnit military{0, true}, civilian{0, false}, opponent{1, true};
-    f.data.created.Emit(nullptr, nullptr);
-    f.data.created.Emit(&civilian, nullptr);
-    f.data.created.Emit(&opponent, &own);
-    check(!troops.IsMet() && troops.Test() == GameEffects::RequirementState::Met, "combat and context owner filters");
-    f.data.created.Emit(&military, nullptr);
-    check(troops.IsMet(), "ranged unit counted");
-    melee.delayed_death = true;
-    f.data.destroyed.Emit(&military);
-    check(!troops.IsMet(), "delayed death removed");
-    melee.delayed_death = false;
-    troops.OnUnitCreatedOrDestroyed(&military);
-    check(troops.IsMet(), "direct refresh");
+void militaryThreshold() {
+    using GameCore::Context::Globals;
+    using Rule = GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits;
+    struct Restore {
+        GameCore::Context::Instance* context = Globals::GetContext();
+        GameCore::Game::Instance* game = Globals::GetGame();
+        ~Restore() {
+            Globals::ms_pkCurrentContext = context;
+            Globals::ms_pkCurrentGame = game;
+        }
+    } restore;
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    GameCore::Game::Instance active;
+    auto fixture = std::make_unique<Test::PlayerAmountFixture>();
+    auto& f = *fixture;
+    active.components = f.game.components = &components;
+    active.effects = &f.effects;
+    Globals::ms_pkCurrentGame = &active;
+    GameCore::Player::Congress congress;
+    auto stats = GameCore::Player::Stats::Construct(f.roster.grants, congress);
+    f.roster.grants.statistics = &stats;
+    auto owner = f.objects.MakeObject(&f.game.players[0]);
+    auto city = f.objects.MakeObject(&f.city);
+    auto& signals = f.game.GetSignals();
+    auto& system = f.effects.GetRequirementSystem();
+    constexpr auto type = "REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS";
+    auto definition = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_PLAYER_HAS_SMALL_MILITARY", GameCore::Utilities::MakeHash(type));
+    definition->inverse = true;
+    definition->arguments.emplace_back("Amount", "10", "ARGTYPE_IDENTITY", "", "");
+    system.AddRequirementDefinition(definition);
+    const auto* factory = system.library.GetRequirementFactoryByType(definition->type);
+    check(factory && std::string_view(factory->GetTypeName()) == type, "military requirement factory");
+
+    f.grants.types.resize(4);
+    f.grants.types[0].combat = 20;
+    f.grants.types[1].ranged = 10;
+    f.grants.types[2].bombard = 5;
+    for (int i = 0; i < 8; ++i) check(f.grants.Create(0, 0), "create combat unit");
+    auto* bombard = f.grants.Create(0, 2, Initialization::none, {.starts_levied = true});
+    check(bombard && bombard->IsCombat() && stats.GetNumCombatUnits() == 9, "levied bombard counts");
+    auto troops = std::dynamic_pointer_cast<Rule>(system.GetRequirement(owner, city, definition->id));
+    check(troops && troops->IsMet() && troops->Test() == GameEffects::NotMet &&
+          system.GetRequirement(owner, city, definition->id) == troops, "nine units, cached inverted requirement");
+    int changes = 0;
+    troops->GetOnStateChanged().Subscribe([&](auto*, auto, auto) { ++changes; });
+    auto* civilian = f.grants.Create(0, 3);
+    auto* foreign = f.grants.Create(1, 0);
+    check(civilian && !civilian->IsCombat() && foreign && foreign->IsCombat(), "civilian and foreign military");
+    // Make the cached state stale so an unfiltered invalidation would be observable.
+    troops->ForceState(GameEffects::NotMet);
+    signals.unit_created.Emit(nullptr, nullptr);
+    signals.unit_destroyed.Emit(nullptr);
+    signals.unit_created.Emit(civilian, &f.city);
+    signals.unit_created.Emit(foreign, nullptr);
+    f.cities.DelayedDestroy(civilian);
+    f.cities.Destroy(foreign);
+    check(!troops->IsMet() && changes == 0, "null, foreign and noncombat signals ignored");
+    troops->OnUnitCreatedOrDestroyed(bombard);
+    check(troops->IsMet() && changes == 1, "direct combat invalidation");
+    auto* tenth = f.grants.Create(0, 1, f.city.key.id);
+    check(tenth && tenth->IsCombat() && !troops->IsMet() && troops->Test() == GameEffects::Met &&
+          changes == 2, "tenth unit is ranged and closes the gate");
+    f.cities.DelayedDestroy(tenth);
+    check(troops->IsMet() && changes == 3 && stats.GetNumCombatUnits() == 9 &&
+          f.roster.grants.FindByID(tenth->id) == tenth, "destruction counts before slot removal");
+    f.cities.Destroy(tenth);
+    check(changes == 3, "final removal leaves the gate open");
+    troops.reset();
+    check(signals.unit_created.Empty() && signals.unit_destroyed.Empty(), "both military handles released");
+
+    Rule direct;
+    auto args = std::make_shared<GameEffects::SimpleRequirementDefinition>();
+    GameEffects::RequirementParameters params(f.effects, args, owner, city);
+    check(direct.Initialize(params) && direct.IsMet(), "missing Amount defaults to zero");
+    args->arguments.emplace_back("Amount", "9.75");
+    check(direct.Initialize(params) && direct.IsMet(), "AsInt truncates Q8 Amount");
+    f.game.player_to_index[0] = -1;
+    check(direct.Test() == GameEffects::NotMet, "missing context player fails");
 }
 
 void walls() {
@@ -395,7 +461,7 @@ void test_constructors() {
     using Simulation::Test::CheckFreshRequirement;
     CheckFreshRequirement(GameEffects::Requirements::PlayerBuiltWonder(f.players, f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlayerExplorationLead(f.players, f.data));
-    CheckFreshRequirement(GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits(f.players, f.data));
+    CheckFreshRequirement(GameEffects::Requirements::PlayerHasAtLeastNumMilitaryUnits{});
     CheckFreshRequirement(GameEffects::Requirements::PlayerIncomeLead(f.players, f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlayerMilitaryStrengthLead(f.players, f.data));
     CheckFreshRequirement(GameEffects::Requirements::PlayerYieldLead(f.players, f.data));
@@ -420,6 +486,7 @@ int main() {
         economy();
         cities();
         achievements();
+        militaryThreshold();
         walls();
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';

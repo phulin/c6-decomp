@@ -149,6 +149,7 @@
 #include "GameEffects/ArgumentProcessor.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Collections/Roster.hpp"
+#include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/Military.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
@@ -7848,6 +7849,104 @@ void tradeInfluenceValues() {
     f.game.GetSignals().envoys = nullptr;
 }
 
+void minorMilitaryRequirements(GameEffects::RequirementSystem& requirements) {
+    using GameCore::Utilities::MakeHash;
+    auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(
+        "REQUIRES_PLAYER_HAS_SMALL_MILITARY", MakeHash("REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS"));
+    leaf->inverse = true;
+    leaf->arguments.emplace_back("Amount", "10", "ARGTYPE_IDENTITY", "", "");
+    requirements.AddRequirementDefinition(leaf);
+    requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
+        std::vector<std::string>{"REQUIRES_PLAYER_HAS_SMALL_MILITARY"}, "PLAYER_HAS_SMALL_MILITARY",
+        MakeHash("REQUIREMENTSET_TEST_ALL")));
+}
+
+void minorMilitaryProduction() {
+    using GameCore::Utilities::MakeHash;
+    using namespace GameCore::Definitions;
+    namespace col = Modifiers::Collections;
+    UnitDefinitions::Restore restore;
+    Fixture f;
+    MinorCityCenter center(f);
+    Test::DefinitionContext catalog(f.game);
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Components::Context parent;
+    Components::Game components{parent, {}};
+    GameCore::Game::Instance active;
+    active.components = f.game.components = &components;
+    GameCore::Context::Globals::ms_pkCurrentGame = &active;
+    UnitDefinitions::append(GetEraDefinitions(), [](auto& era) { era.SetEraType("ERA_ANCIENT"); });
+    UnitDefinitions::append(GetUnitDefinitions(), [](auto& row) {
+        row.SetUnitType("UNIT_WARRIOR");
+        row.SetFormationClass("FORMATION_CLASS_LAND_COMBAT");
+    });
+    UnitDefinitions::append(GetUnitDefinitions(), [](auto& row) {
+        row.SetUnitType("UNIT_BUILDER");
+        row.SetFormationClass("FORMATION_CLASS_CIVILIAN");
+    });
+    f.game.player_to_id[0] = f.game.player_to_index[0] = 0;
+    f.game.turn_state(0).valid = true;
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    owner.ever_alive = true;
+    GameCore::Player::Congress congress;
+    auto stats = GameCore::Player::Stats::Construct(f.roster.grants, congress);
+    f.roster.grants.statistics = &stats;
+    f.grants.types.resize(2);
+    f.grants.types[0].combat = 20;
+    for (int i = 0; i < 9; ++i) check(f.grants.Create(0, 0), "minor starting military");
+    Modifiers::Events::Objects objects{f.cities, f.rules, {}};
+    col::Roster roster;
+    Modifiers::EffectBindings bindings;
+    const auto cities = MakeHash("COLLECTION_PLAYER_CITIES");
+    const auto military = MakeHash("MODIFIER_PLAYER_CITIES_ADJUST_MILITARY_UNITS_PRODUCTION");
+    bindings.modifiers.collections.push_back(std::make_shared<Modifiers::CollectionFactory>(
+        roster.Factory(cities, "COLLECTION_PLAYER_CITIES").value()));
+    bindings.modifiers.rows.push_back({cities, MakeHash("EFFECT_ADJUST_CITY_ALL_MILITARY_UNITS_PRODUCTION"), military});
+    GameEffects::Instance effects(objects.pool, std::move(bindings));
+    active.effects = &effects;
+    auto& system = effects.GetModifierSystem();
+    minorMilitaryRequirements(effects.GetRequirementSystem());
+    auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+    definition->id = "MINOR_CIV_PRODUCTION_MILITARY";
+    definition->type = military;
+    definition->subject_set = "PLAYER_HAS_SMALL_MILITARY";
+    definition->arguments.emplace_back("Amount", "200", "ARGTYPE_IDENTITY", "", "");
+    system.AddModifierDefinition(definition);
+    col::City city{objects.MakeObject(&f.record), f.record.key};
+    col::Player player{objects.MakeObject(&owner), 0, false, true, true, -1, {&city}};
+    roster.player = [&](int id) { return id == 0 ? &player : nullptr; };
+    const auto akkad = MakeHash("LEADER_MINOR_CIV_AKKAD");
+    const auto militaristic = MakeHash("LEADER_MINOR_CIV_MILITARISTIC");
+    const auto base = MakeHash("LEADER_MINOR_CIV_DEFAULT");
+    f.config.slots[0].leader = akkad;
+    f.config.leaders = {{akkad, 0}, {militaristic, 1}, {base, 2}};
+    Modifiers::EventRules rules{objects, system};
+    rules.inherit_from = {{akkad, militaristic}, {militaristic, base}};
+    rules.traits = {{base, {}, definition->id}};
+    effects.GetGameEventHandler().BindPlayerInitialization(rules, roster);
+    roster.player_initialized.Emit(player);
+    const auto turns = [&](int index) {
+        return f.queue.GetTurnsLeft({Kind::unit, index}, {.cost = 30}, 5 * 256);
+    };
+    check(player.object->GetOwnedModifiers().size() == 1 && turns(0) == 2 && turns(1) == 6,
+          "Akkad inherits +200 percent military production at nine units");
+    auto* builder = f.grants.Create(0, 1, first);
+    auto* foreign = f.grants.Create(1, 0);
+    check(builder && foreign && turns(0) == 2, "builder and foreign combat unit keep bonus active");
+    auto* tenth = f.grants.Create(0, 0, first);
+    check(tenth && turns(0) == 6 && turns(1) == 6, "tenth combat unit removes military bonus");
+    f.cities.Destroy(builder);
+    f.cities.Destroy(foreign);
+    check(turns(0) == 6, "foreign or civilian loss cannot restore bonus");
+    f.cities.DelayedDestroy(tenth);
+    check(turns(0) == 2 && turns(1) == 6, "delayed combat death restores bonus before removal");
+    f.cities.Destroy(tenth);
+    system.ClearAllModifiers();
+    check(turns(0) == 6 && player.object->GetOwnedModifiers().empty() && !f.gameplay.calls,
+          "release reverses the bonus without gameplay RNG");
+}
+
 void minorTraitEffects() {
     using namespace GameCore::AI;
     using GameCore::Utilities::MakeHash;
@@ -7858,14 +7957,7 @@ void minorTraitEffects() {
         {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS", send},
     });
     auto& requirements = rules.effects->GetRequirementSystem();
-    auto leaf = std::make_shared<GameEffects::SimpleRequirementDefinition>(
-        "REQUIRES_PLAYER_HAS_SMALL_MILITARY", MakeHash("REQUIREMENT_PLAYER_HAS_AT_LEAST_NUM_MILITARY_UNITS"));
-    leaf->inverse = true;
-    leaf->arguments.emplace_back("Amount", "10");
-    requirements.AddRequirementDefinition(leaf);
-    requirements.AddRequirementSetDefinition(std::make_shared<GameEffects::SimpleRequirementSetDefinition>(
-        std::vector<std::string>{"REQUIRES_PLAYER_HAS_SMALL_MILITARY"}, "PLAYER_HAS_SMALL_MILITARY",
-        MakeHash("REQUIREMENTSET_TEST_ALL")));
+    minorMilitaryRequirements(requirements);
     auto& eras = GameCore::Definitions::GetEraDefinitions();
     rules.defs.append(eras, [](auto& era) { era.SetEraType("ERA_ANCIENT"); });
     rules.defs.append(eras, [](auto& era) { era.SetEraType("ERA_CLASSICAL"); });
@@ -12353,6 +12445,7 @@ int main(int argc, char** argv) {
     policyBuildingYields();
     tradeInfluenceValues();
     minorTraitEffects();
+    minorMilitaryProduction();
     cityOwnerEffects();
     cityYieldModifiers();
     districtYieldModifiers();

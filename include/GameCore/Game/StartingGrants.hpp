@@ -203,6 +203,7 @@ struct Instance {
     [[nodiscard]] bool CanSeeThroughFeatures() const;
     [[nodiscard]] bool CanSeeThroughTerrain() const;
     [[nodiscard]] const std::vector<GameCore::Unit::Sight::PlotEntry>& GetSightPlots() const;
+    [[nodiscard]] bool IsCombat() const;
     [[nodiscard]] bool IsGreatPerson() const;
     [[nodiscard]] const GreatPerson& GetGreatPerson() const;
     [[nodiscard]] const Archaeology& GetArchaeology() const;

@@ -55,14 +55,14 @@ rva	implementation	test	status	limits
 0x2b80b90	GameCore::Player::Stats::GetNumBuildingsOfType	tests/GameCore/Player/Stats.cpp TestPlots	implemented	Shared score city list
 0x2b80eb0	GameCore::Player::Stats::GetNumUnitsOfType	tests/GameCore/Player/Stats.cpp TestYields, TestUnits	implemented	Live current production, resolved levies and formation
 0x2b810c0	GameCore::Player::Stats::GetNumUnitsOfPromotionClass	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b811e0	GameCore::Player::Stats::GetNumCombatUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b812c0	GameCore::Player::Stats::GetNumLandUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b811e0	GameCore::Player::Stats::GetNumCombatUnits	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
+0x2b812c0	GameCore::Player::Stats::GetNumLandUnits	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
 0x2b813c0	GameCore::Player::Stats::GetNumReligiousUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b814f0	GameCore::Player::Stats::GetNumCorps	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81610	GameCore::Player::Stats::GetNumArmy	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81730	GameCore::Player::Stats::GetNumFleet	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81850	GameCore::Player::Stats::GetNumArmada	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
-0x2b81970	GameCore::Player::Stats::GetNumNavalUnits	tests/GameCore/Player/Stats.cpp TestUnits	implemented	Borrowed melee state and resolved unit attributes
+0x2b814f0	GameCore::Player::Stats::GetNumCorps	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
+0x2b81610	GameCore::Player::Stats::GetNumArmy	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
+0x2b81730	GameCore::Player::Stats::GetNumFleet	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
+0x2b81850	GameCore::Player::Stats::GetNumArmada	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
+0x2b81970	GameCore::Player::Stats::GetNumNavalUnits	tests/GameCore/Player/Stats.cpp TestUnits, TestLiveCombatUnits	implemented	Live grant slots, combat strength and delayed death. Domain filters read movement and formation filters read military rank. Detached stats use the supplied unit span.
 0x2b81a70	GameCore::Player::Stats::GetMaxMeleeStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
 0x2b81a80	GameCore::Player::Stats::GetMaxRangedStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Supplied minimum city strike parameter
 0x2b81aa0	GameCore::Player::Stats::GetMaxBombardStrengthTrained	tests/GameCore/Player/Stats.cpp TestTraining	implemented	Shared starting grants and supplied unit definitions
