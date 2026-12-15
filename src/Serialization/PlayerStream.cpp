@@ -6,7 +6,7 @@
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/Game/Initialization.hpp"
-#include "Serialization/PlayerStream.hpp"
+#include "Serialization/PlayerManagerStream.hpp"
 #include "GameCore/Player/NameManager.hpp"
 #include "Serialization/DistrictStream.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -19,6 +19,10 @@
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/PlayerQuestsStream.hpp"
 #include "GameCore/Quests/Manager.hpp"
+#include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/EventManager.hpp"
+#include "Simulation/Components/Game.hpp"
+#include "Simulation/Components/PlayerManager.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "Serialization/PlayerDiplomacyStream.hpp"
 #include "Serialization/PlayerCitiesStream.hpp"
@@ -897,6 +901,58 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
     read_ints(in, player.opposing_damage);
     player.InitializeListeners(player.game->effects);
     return in;
+}
+
+namespace {
+// Never cache these bindings. The next reset replaces the registry's
+// components even when the player's address in the allocation pool is reused.
+template<class Visit>
+void visit_player(const PlayerManagerStream& stream, const Initializer& game,
+                  const GameCore::Player::Instance& slot, Visit visit) {
+    if (slot.game != &game || game.GetPlayer(slot.id) != &slot || !slot.IsInitialized())
+        throw std::invalid_argument("player stream requires an initialized manager slot");
+    auto& player = *slot.game->GetPlayer(slot.id);
+    auto* groups = player.EditFormations();
+    auto* hut = player.EditGoodyHut();
+    if (!groups || !hut || hut->parent != &player || hut->owner != slot.id || &hut->grants.game != &game)
+        throw std::invalid_argument("missing or mismatched player formations or village");
+    auto* manager = game.components ? game.components->ActiveManager() : nullptr;
+    auto* bonuses = manager ? GameCore::Player::Bonuses::Edit(*manager, slot.id)
+                            : stream.standalone_bonuses ? &stream.standalone_bonuses(player) : nullptr;
+    if (!bonuses) throw std::invalid_argument("missing player bonuses");
+    PlayerRecords records{*groups, hut->player_goodies, *bonuses};
+    std::optional<CongressStream> congress;
+    if (manager) {
+        auto* council = GameCore::Player::Congress::Edit(*manager, slot.id);
+        auto* orders = game.signals ? game.signals->envoys : nullptr;
+        if (!council || council->m_pPlayer != &player || !orders || !orders->players.contains(slot.id))
+            throw std::invalid_argument("missing or mismatched player Congress");
+        congress.emplace(*council, orders->players.at(slot.id), stream.minor_bonuses, stream.resolutions);
+        records.congress_stream = &*congress;
+    }
+    if (stream.bind) stream.bind(slot, records);
+    if (congress && records.congress_stream != &*congress)
+        throw std::invalid_argument("player stream cannot replace registered Congress");
+    visit(records);
+}
+} // namespace
+
+std::ostream& PlayerManagerStream::Write(std::ostream& out, const Initializer& game) const {
+    if (&codec.config != &game.config) throw std::invalid_argument("player catalog differs from game");
+    return game.WritePlayerManager(out, [&](auto& bytes, const auto& player) {
+        visit_player(*this, game, player, [&](const auto& records) {
+            codec.WritePlayer(bytes, player, records, write);
+        });
+    });
+}
+
+std::istream& PlayerManagerStream::Read(std::istream& in, Initializer& game) const {
+    if (&codec.config != &game.config) throw std::invalid_argument("player catalog differs from game");
+    return game.ReadPlayerManager(in, [&](auto& bytes, auto& player) {
+        visit_player(*this, game, player, [&](auto& records) {
+            codec.ReadPlayer(bytes, player, records, read);
+        });
+    });
 }
 
 } // namespace Simulation::Initialization

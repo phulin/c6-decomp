@@ -52,13 +52,14 @@ struct RuleStream {
     void Read(std::istream&, Components::Game*);
 };
 
+struct PlayerManagerStream;
+
 struct GameStream {
     Initializer& game;
     TurnEffects& turns;
     Messages::PauseState& pause;
     GameCore::Diplomacy::Deal::Manager& deals; // Initialize via Step::deals, just as on a new game.
-    Initializer::PlayerWriter write_player{};
-    Initializer::PlayerReader read_player{};
+    const PlayerManagerStream* players = nullptr;
     std::function<void(GameRecord, std::ostream&)> write{};
     std::function<void(GameRecord, std::istream&)> read{};
     std::function<void(RestoreStep)> run{};

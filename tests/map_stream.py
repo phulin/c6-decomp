@@ -9,7 +9,59 @@ import struct
 import subprocess
 
 
-def compare(check, reader, data, label, game_check=None):
+def player_prefix(root, game_check, metadata, data):
+    import gzip
+    import sqlite3
+    import zlib
+
+    fixture = json.loads((root / "evidence/linux/city-wire.json").read_text())["fixtures"][0]
+    owners = root / "artifacts/linux-save-normalization/checkpoint-203-owners/trace-benchmark-1.jsonl.gz"
+    trace = gzip.decompress(owners.read_bytes())
+    if hashlib.sha256(trace).hexdigest() != fixture["trace_sha256"]:
+        raise ValueError("unexpected player trace")
+    players, quests = [], []
+    for line in trace.splitlines():
+        if b'"owner":"GameCore::Player::Instance"' not in line and b'"owner":"GameCore::Player::Quests"' not in line:
+            continue
+        row = json.loads(line)
+        if row["event"] == "owner" and row["save"] == 1:
+            (players if row["owner"].endswith("Instance") else quests).append(row)
+    if len(players) != 43 or quests[0]["parent"] != players[0]["call"]:
+        raise ValueError("unexpected player owners")
+    end = quests[0]["end"]
+    prefix = data[:end]
+    if hashlib.sha256(data).hexdigest() != fixture["stream_sha256"]:
+        raise ValueError("placement archive differs from owner trace")
+    roster = [struct.unpack_from("<I", data, player["start"] + 4)[0] for player in players]
+    payload = bytearray(metadata)
+
+    def rows(keys):
+        payload.extend(struct.pack(f"<I{len(keys)}I", len(keys), *keys))
+
+    rows(roster)
+    catalog = root / "artifacts/linux-international-trade-completion/native-1/rules/gameplay.sqlite"
+    if hashlib.sha256(catalog.read_bytes()).hexdigest() != "c880adaedcfd6da7808302b3b76bb9cad7d3188b35ae78e780cff7b56e04477e":
+        raise ValueError("unexpected gameplay catalog")
+    with sqlite3.connect(f"file:{catalog}?immutable=1", uri=True) as db:
+        for table in ("Difficulties", "GoodyHuts", "GovernmentBonusNames", "MinorCivBonuses", "Resolutions",
+                      "Units", "Buildings", "Districts", "Projects", "Features", "Terrains", "Resources",
+                      "Yields", "Improvements", "Religions", "Beliefs", "Eras", "GreatPersonClasses",
+                      "GreatPersonIndividuals", "Happinesses", "LoyaltyLevels", "Continents",
+                      "DiplomaticActions", "DiplomaticVisibilitySources", "Civilizations", "UnitAbilities",
+                      "UnitPromotionClasses", "Technologies", "Civics", "Governments", "Policies",
+                      "GovernmentTiers", "UnitPromotions", "UnitOperations"):
+            rows([zlib.crc32(row[0].encode()) ^ 0xffffffff
+                  for row in db.execute(f"SELECT * FROM {table} ORDER BY rowid")])
+        domains = {"DOMAIN_SEA": 0, "DOMAIN_AIR": 1, "DOMAIN_LAND": 2}
+        rows([domains[d] for d, in db.execute("SELECT Domain FROM Units ORDER BY rowid")])
+    actual = subprocess.check_output([game_check, "--player-prefix"], input=payload + prefix + b"!")
+    if actual != prefix:
+        pos = next((i for i, (a, b) in enumerate(zip(actual, prefix)) if a != b), min(len(actual), end))
+        raise ValueError(f"Context through player zero differs at {pos}, wrote {len(actual)} of {end}")
+    print(f"Matched {end} bytes through player zero Quests with 42 reserved slots and the visibility roster supplied by the fixture")
+
+
+def compare(check, reader, data, label, game_check=None, root=None):
     start = reader.pos
     state = reader.map()
     assert reader.pos == reader.end
@@ -65,6 +117,7 @@ def compare(check, reader, data, label, game_check=None):
         if result.stdout != prefix:
             raise ValueError(f"{label} Context through Map differs")
         print(f"{label} matched {reader.end} bytes from Context through Map")
+        player_prefix(root, game_check, metadata, data)
     expected = bytearray(data[start:reader.end])
     counts = [0] * len(plots)
     for layer in state["units"]["layers"]:
@@ -114,7 +167,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("research", type=Path)
     parser.add_argument("--check", type=Path, default=Path("target/cpp/check_map_stream"))
-    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through Map")
+    parser.add_argument("--game-check", type=Path, help="also exercise the placement Context through player zero Quests")
     args = parser.parse_args()
     root = args.research
     reader = runpy.run_path(str(root / "tools/linux/map_state_audit.py"))["Reader"]
@@ -122,7 +175,7 @@ def main():
     placement = (root / "artifacts/linux-placement-metadata/native-1/save.bin").read_bytes()
     if hashlib.sha256(placement).hexdigest() != "ff31f4c543e073e13080f456eb9698467c06a13509570558fb3ba5b31e89d884":
         raise ValueError("unexpected placement save")
-    compare(args.check, reader(placement, trace["start"], trace["end"]), placement, "placement", args.game_check)
+    compare(args.check, reader(placement, trace["start"], trace["end"]), placement, "placement", args.game_check, root)
     folder = root / "artifacts/linux-small-city-plot-purchase/native-small-city-plot-purchase-2/action"
     for name, digest in [
         ("before", "e686c42dcaa7f9140ddcbe50375af3715f94e270aaa894bb0620580a394cd61c"),

@@ -3,6 +3,7 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
+#include "Serialization/PlayerManagerStream.hpp"
 #include "Serialization/PlayerID.hpp"
 #include "GameCore/Game/Capabilities/Manager.hpp"
 #include "GameCore/Tag/Repository.hpp"
@@ -312,7 +313,10 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
     if (const auto* world = live_map(stream, game.GetMap())) out << *world;
     else save(map);
     save(religion);
-    game.WritePlayerManager(out, stream.write_player);
+    if (stream.players) stream.players->Write(out, game);
+    else game.WritePlayerManager(out, [](auto&, const auto&) {
+        throw std::logic_error("missing player stream");
+    });
     if (const auto* ai = activeGlobalAi(stream)) {
         Serialization::OStream bytes{out, {}, {}};
         bytes << *ai;
@@ -565,7 +569,10 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
     if (const auto* world = live_map(stream, game.EditMap())) in >> *world;
     else load(map);
     if (version >= 9) load(religion);
-    game.ReadPlayerManager(in, stream.read_player);
+    if (stream.players) stream.players->Read(in, game);
+    else game.ReadPlayerManager(in, [](auto&, auto&) {
+        throw std::logic_error("missing player stream");
+    });
     if (auto* live = game.EditMap()) live->EditPlayerVisibility().RecalculateOutgoingVisibility();
     else if (game.visibility) game.visibility->RecalculateOutgoingVisibility();
     else stream.run(RestoreStep::outgoing_visibility);

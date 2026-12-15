@@ -1,3 +1,10 @@
+#include "Serialization/UnitStream.hpp"
+#include "Serialization/PlayerTradeStream.hpp"
+#include "Serialization/PlayerQuestsStream.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/ObjectPairing/Manager.hpp"
 #include "Serialization/ClimateStream.hpp"
 #include "GameCore/Definition/DeforestationLevel.hpp"
 #include "GameCore/Definition/NamedRiver.hpp"
@@ -95,7 +102,27 @@
 #include "Serialization/MessageStream.hpp"
 #include "Serialization/PropertyStream.hpp"
 #include "GameCore/Messages/Manager.hpp"
-#include "Serialization/PlayerStream.hpp"
+#include "Serialization/PlayerCitiesStream.hpp"
+#include "Serialization/PlayerCouncilStream.hpp"
+#include "Serialization/PlayerDiplomacyStream.hpp"
+#include "Serialization/DistrictStream.hpp"
+#include "Serialization/CultureStream.hpp"
+#include "GameCore/Definition/GovernmentBonusName.hpp"
+#include "GameCore/Player/Bonuses.hpp"
+#include "GameCore/Player/Goody_Hut.hpp"
+#include "GameCore/Player/NameManager.hpp"
+#include "GameCore/Player/Diplomacy.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
+#include "Simulation/Movement/Relations.hpp"
+#include "GameCore/Quests/Upkeep.hpp"
+#include "GameCore/Unit/Commands/Handlers.hpp"
+#include "GameCore/Unit/Operations/Manager.hpp"
+#include "Serialization/PlayerFaithStream.hpp"
+#include "Serialization/PlayerEconomyStream.hpp"
+#include "Serialization/PlayerStatsStream.hpp"
+#include "Serialization/PlayerSpyStream.hpp"
+#include "Serialization/PlayerManagerStream.hpp"
 #include "GameEffects/Requirements/Relation.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
@@ -137,6 +164,7 @@ struct RepositoryTest {
     WarCollection& wars;
     TechnologyCollection& technologies;
     AllianceCollection& alliances;
+    GovernmentBonusNameCollection& bonuses;
     UnitCollection& units;
     BuildingCollection& buildings;
     CommemorationTypeCollection& options;
@@ -151,7 +179,8 @@ struct RepositoryTest {
 
     explicit RepositoryTest(Repository& repo)
         : wars(repo.m_WarDefinitions), technologies(repo.m_TechnologyDefinitions),
-          alliances(repo.m_AllianceDefinitions), units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
+          alliances(repo.m_AllianceDefinitions), bonuses(repo.m_GovernmentBonusNameDefinitions),
+          units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
           options(repo.m_CommemorationTypeDefinitions), classes(repo.m_GreatPersonClassDefinitions),
           individuals(repo.m_GreatPersonIndividualDefinitions), eras(repo.m_EraDefinitions),
           religions(repo.m_ReligionDefinitions), beliefs(repo.m_BeliefDefinitions),
@@ -174,6 +203,61 @@ void check(bool value, const char* what) {
 
 auto rng(const GameCore::Random& r) { return std::tuple(r.seed, r.calls, r.resets, r.sync, r.locks); }
 
+struct PlayerHost {
+    CityTransfer::World& cities;
+    Initializer& game = cities.cities.grants.game;
+    Movement::Relations borders;
+    healing_tests::Log health;
+    ImprovementEntry::Rules entry;
+    GameCore::Game::DiplomaticRelations relations{64};
+    Influence::EnvoyOrders envoys{relations};
+    std::map<Id, GameCore::Player::Influence> influence;
+    std::map<Id, DismissalCommands::Player> levies;
+    std::map<Id, GameCore::Player::Goody_Hut> huts;
+    std::map<Id, GameCore::Player::Bonuses> standalone;
+    std::map<Id, CityTransfer::Player> owners;
+    std::map<Id, CityTransfer::Roster> rosters;
+    PlayerManagerStream manager;
+
+    PlayerHost(CityTransfer::World& world, GameCore::Map::Improvement::Builder& build, PlayerStream& codec)
+        : cities(world), entry{build, borders, health}, manager{codec} {
+        cities.cities.grants.entry = &entry;
+        manager.standalone_bonuses = [&](auto& player) -> auto& { return standalone.at(player.id); };
+        // Unrelated components get distinct tokens in synthetic full-game checks.
+        manager.write = [](PlayerPart part, auto& out, const auto&) {
+            Write(out, part);
+            return true;
+        };
+        manager.read = [](PlayerPart part, auto& in, auto&) {
+            PlayerPart actual;
+            MessageStream::Read(in, actual);
+            return actual == part;
+        };
+        game.player_lifecycle.construct = [&](PlayerManagerKind kind, auto& player) {
+            if (kind != PlayerManagerKind::cities || player.id == Initializer::scratch_id) return;
+            const auto id = player.id;
+            auto& owner = owners.try_emplace(id, cities, id).first->second;
+            rosters.try_emplace(id, owner);
+            auto& village = huts.try_emplace(id, cities.cities.grants, &player).first->second;
+            village.types.resize(manager.codec.goodies.size());
+            village.Initialize(id);
+            entry.villages.at(id) = &village;
+            if (!game.components || !game.components->ActiveManager()) standalone.try_emplace(id, player);
+            envoys.players.try_emplace(id, influence[id], levies[id], Influence::Kind::major);
+            envoys.BindGame(game);
+        };
+        game.player_lifecycle.destroy = [&](PlayerManagerKind kind, auto& player) {
+            if (kind != PlayerManagerKind::cities || player.id == Initializer::scratch_id) return;
+            const auto id = player.id;
+            rosters.erase(id);
+            entry.villages.at(id) = nullptr;
+            huts.erase(id);
+            standalone.erase(id);
+            envoys.players.erase(id);
+        };
+    }
+};
+
 struct Fixture : Test::ConstructionFixture, TurnEffects {
     using Test::ConstructionFixture::world;
     Messages::Manager messages;
@@ -185,8 +269,7 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
     GameStream stream{game, *this, pause, deals};
     GameCore::Context::Instance context{stream};
     CityTransfer::World transfers{cities};
-    std::map<Id, CityTransfer::Player> owners;
-    std::map<Id, CityTransfer::Roster> rosters;
+    PlayerHost slots{transfers, builder, players};
     std::vector<R> records;
     std::vector<S> steps;
     std::vector<Id> order, activated;
@@ -199,15 +282,7 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
         queue_context.broadcast = [&](std::string_view bytes) {
             queue_context.QueueMessage(processor.local_player, bytes);
         };
-        stream.write_player = [&](std::ostream& out, const GameCore::Player::Instance& player) {
-            players.WritePrefix(out, player);
-        };
-        stream.read_player = [&](std::istream& in, GameCore::Player::Instance& player) {
-            check(players.ReadPrefix(in, player) == 47, "player prefix");
-            auto& owner = owners.try_emplace(player.id, transfers, player.id).first->second;
-            rosters.erase(player.id);
-            rosters.try_emplace(player.id, owner);
-        };
+        stream.players = &slots.manager;
         stream.write = [&](R record, std::ostream& out) {
             records.push_back(record);
             out.put(static_cast<char>(record));
@@ -238,10 +313,6 @@ struct Fixture : Test::ConstructionFixture, TurnEffects {
         if (step == Step::player_victory) order.push_back(10 + id);
         if (step == Step::load_gameplay_scripts) order.push_back(-50);
         if (step == Step::free_cities_player) {
-            if (!rosters.contains(id)) {
-                auto& owner = owners.try_emplace(id, transfers, id).first->second;
-                rosters.try_emplace(id, owner);
-            }
             order.push_back(200 + id);
         }
         if (step == Step::register_xp2_commands)
@@ -1942,7 +2013,8 @@ struct MapHost : InstanceHost {
     GameCore::XP2::Game::Instance owner{parent, world_factory, config, map_rng, *this};
     Initializer& live = owner.state->game;
     StartingGrants starting{live, techs, culture, policies, faith, *this, *this};
-    GameCore::City::Placement placement{starting, religions};
+    std::unique_ptr<GameCore::Game::Religion> pending_religion;
+    GameCore::City::Placement placement{starting, pending_religion ? *pending_religion : religions};
     GameCore::Map::Improvement::Builder improvements{placement, yields};
     Wonders::World land{improvements};
     healing_tests::Log health;
@@ -1951,15 +2023,15 @@ struct MapHost : InstanceHost {
     GameCore::Map::Route::Builder routes{pillage, climate};
     std::optional<GameCore::Map::Instance> tiles;
     CityTransfer::World cities_world{placement};
-    std::map<Id, CityTransfer::Player> city_owners;
-    std::map<Id, CityTransfer::Roster> live_rosters;
+    PlayerHost live_slots{cities_world, improvements, players};
     GameStream body{live, *this, owner.state->pause, deals};
     GameCore::Context::Instance session{body};
 
     Relics::Rules relic_rules;
     Relics::Culture works{live.gameplay, relic_rules};
 
-    explicit MapHost(bool plot_records = false) {
+    explicit MapHost(bool plot_records = false, bool religion = false)
+        : pending_religion(religion ? GameCore::Game::Religion::CreateComponent(map, *this, faith) : nullptr) {
         Attach(*owner.state);
         live.map = &map;
         live.grants = &starting;
@@ -1977,18 +2049,16 @@ struct MapHost : InstanceHost {
             });
         }
         placement.BindPlotYields(yields);
+        if (religion)
+            GameCore::Game::Religion::RegisterComponent(owner, "GameReligion", [this] {
+                return pending_religion.release();
+            });
         owner.CreateComponents();
         body.run = stream.run;
         body.write = stream.write;
         body.read = stream.read;
         body.leader_type = stream.leader_type;
-        body.write_player = stream.write_player;
-        body.read_player = [&](std::istream& in, GameCore::Player::Instance& player) {
-            check(players.ReadPrefix(in, player) == 47, "mapped player prefix");
-            auto& target = city_owners.try_emplace(player.id, cities_world, player.id).first->second;
-            live_rosters.erase(player.id);
-            live_rosters.try_emplace(player.id, target);
-        };
+        body.players = &live_slots.manager;
     }
 };
 
@@ -2194,6 +2264,311 @@ void map_reload() {
     f.body.Uninitialize();
 }
 
+void player_prefix() {
+    namespace def = GameCore::Definition;
+    MapHost f(false, true);
+    auto& game = f.live;
+    auto& slots = f.live_slots;
+    Test::MapStreamCatalog map;
+    auto catalog = map.Read(std::cin, *f.tiles, f.defs);
+    f.body.map_stream = &catalog;
+    auto& segments = game.processor.segments;
+    for (Hash hash : {0xf980657bu, 0x4c376b13u, 0x7bcc921du, 0x8ac162adu, 0xb52a667bu, 0x2c2337c1u, 0xd74f83e5u})
+        segments.indices.emplace(hash, segments.indices.size());
+
+    auto keys = [] {
+        Hash count;
+        MessageStream::Read(std::cin, count);
+        std::vector<Hash> rows(count);
+        for (auto& row : rows) MessageStream::Read(std::cin, row);
+        return rows;
+    };
+    const auto roster = keys(), difficulties = keys(), goodies = keys(), bonuses = keys(), minors = keys(),
+               resolutions = keys(), units = keys(), buildings = keys(), districts = keys(), projects = keys(),
+               features = keys(), terrains = keys(), resources = keys(), yields = keys(), improvements = keys(),
+               religions = keys(), beliefs = keys(), eras = keys(), classes = keys(), individuals = keys(),
+               happiness = keys(), loyalty = keys(), continents = keys(), actions = keys(), sources = keys(),
+               civs = keys(), abilities = keys(), promotions = keys(), technologies = keys(), civics = keys(),
+               governments = keys(), policies = keys(), tiers = keys(), unit_promotions = keys(), operations = keys();
+    check(roster.size() == 43 && roster.front() == 0, "expected traced player order");
+    f.session.m_pkDefinitions = std::make_unique<def::Repository>();
+    GameCore::Context::Globals::ms_pkCurrentContext = &f.session;
+    def::RepositoryTest repo{*f.session.m_pkDefinitions};
+    for (auto hash : units) add_definition(repo.units, &def::Unit::m_UnitTypeHash, hash);
+    for (auto hash : buildings) add_definition(repo.buildings, &def::Building::m_BuildingTypeHash, hash);
+    for (auto hash : religions) add_definition(repo.religions, &def::Religion::m_ReligionTypeHash, hash);
+    for (auto hash : beliefs) add_definition(repo.beliefs, &def::Belief::m_BeliefTypeHash, hash);
+    for (auto hash : bonuses) add_definition(repo.bonuses, &def::GovernmentBonusName::m_GovernmentBonusTypeHash, hash);
+    for (auto hash : difficulties) f.config.difficulties.emplace(hash, f.config.difficulties.size());
+    auto install = [](auto& rows, const auto& values) {
+        rows.resize(values.size());
+        for (std::size_t i = 0; i < values.size(); ++i) rows[i].hash = values[i];
+    };
+    install(f.techs.definitions, technologies);
+    install(f.culture.definitions, civics);
+    install(f.policies.governments, governments);
+    install(f.policies.policies, policies);
+    f.policies.governments_by_tier.resize(tiers.size());
+    f.players.districts = {districts};
+    f.players.projects = {projects};
+    f.players.goodies = goodies;
+    f.players.units = units;
+    f.players.features = features;
+    f.players.continents = continents;
+    f.players.promotion_classes = promotions;
+    f.players.improvements = improvements;
+    slots.manager.minor_bonuses = minors;
+    slots.manager.resolutions = resolutions;
+
+    auto& grant = f.starting.State(0);
+    GameCore::Player::NameManager names{f.starting, 0};
+    PlayerBuildingProduction production;
+    f.cities_world.city_rules[0].buildings = &production;
+    std::vector<BuildingDefinition> rows(buildings.size());
+    CityTransfer::BuildingOverrides overrides{f.cities_world, 0, rows, {.leader = std::span<const Id>{}}};
+    Tourism::Rules tourism{f.placement};
+    CityStream city{{f.map, {buildings}, {units}, {districts}, {projects}, features}, yields, terrains, resources,
+                    improvements, religions, eras, classes, happiness, loyalty};
+    PlayerCitiesStream cities{city, overrides, continents, &tourism};
+    std::vector<ZoningDefinition> zones;
+    install(zones, districts);
+    DistrictManager zoning;
+    zoning.definitions = zones;
+    DistrictConstruction::World sites{f.land, zones};
+    DistrictStream district{zoning, sites, {districts}, yields, classes, features,
+                            improvements, abilities, promotions, technologies, civics};
+
+    GameCore::Player::Diplomacy contact;
+    GameCore::Diplomacy::Manager sessions;
+    Contact::Manager contacts{game, slots.relations, sessions, 5};
+    Deals::Treaties terms{slots.relations};
+    f.deal_context.treaties = &terms;
+    terms.transfers = &f.cities_world;
+    Diplomacy::WarContext wars{f.deal_context};
+    for (std::size_t i = 0; i < actions.size(); ++i) wars.rules[actions[i]].index = i;
+    Diplomacy::ProposalEffects proposals{wars};
+    Diplomacy::DiplomacyState state{contacts, proposals};
+    slots.relations.players[0] = &contact;
+    state.unit_count = units.size();
+    state.yield_count = yields.size();
+    Diplomacy::WearinessDistribution distribution;
+    Tourism::Player visitor{0};
+    state.city_weariness[0] = &distribution.losses;
+    state.tourism[0] = &visitor;
+    PlayerDiplomacyStream diplomacy{contact, f.cities_world.diplomacy[0], distribution.losses, visitor,
+                                    yields, units, actions, sources, civics, technologies, civs};
+    Research::Stream::CultureCatalog culture{f.culture, f.policies, tiers, buildings, districts, improvements, features};
+    GameCore::XP2::Unit::Commands::Manager command_manager;
+    UnitCommands::Codec commands{command_manager, unit_promotions};
+    std::vector<def::UnitOperation> operation_rows;
+    install(operation_rows, operations);
+    UnitOperations::Definitions definitions(std::move(operation_rows));
+    GameCore::Player::Espionage espionage{0};
+    Elimination::Captivity captivity;
+    PlayerSpyStream spies{espionage, captivity, commands, definitions};
+    PlayerReligionStream religion{grant.religion, f.faith, f.techs, {districts}, beliefs, individuals, promotions};
+    GameCore::Player::Resources stock{Economic{100}, std::vector<std::optional<def::Resource_Consumption>>(resources.size())};
+    PlayerUpkeep account{f.techs, grant.techs, grant.treasury, f.culture, grant.culture, slots.influence[0], stock};
+    account.espionage = &espionage;
+    ResourcesStream goods{stock, f.defs};
+    TreasuryStream gold{grant.treasury, improvements};
+    const auto domains = keys();
+    install(f.starting.types, units);
+    check(domains.size() == units.size(), "unit domains");
+    for (std::size_t i = 0; i < units.size(); ++i) f.starting.types[i].domain = domains[i];
+    for (auto era : eras) f.config.eras.push_back({era, 0});
+    GameCore::Trade::Manager routes{f.map};
+    auto& trade = routes.players[0];
+    trade.definitions = {Id(yields.size()), Id(improvements.size()), Id(terrains.size())};
+    routes.gameplay = &game.gameplay;
+    account.trade.emplace(routes, 0);
+    PlayerTradeStream trade_stream{game.players[0], trade, yields, improvements, terrains};
+    GameCore::Congress::Manager congress_world;
+    TradeOperations::World route_orders{routes, f.placement, congress_world, f.defs};
+    UnitOperations::Registry registry{definitions};
+    for (auto hash : operations) {
+        if (hash == SkipTurn::move_to_hash) GameCore::Unit::Operations::MoveTo::Register(registry);
+        else if (hash == TradeOperations::make_route)
+            GameCore::Unit::Operations::XP2::MakeTradeRoute::Register(registry, route_orders);
+        else registry.Register(std::make_unique<GameCore::Unit::Operations::BaseHandler>(hash));
+    }
+    UnitStreamTypes types{abilities, terrains, features, classes, promotions, unit_promotions,
+                          individuals, religions, buildings, {}, {}, yields, districts, improvements, technologies};
+    f.starting.operation_definitions = &definitions;
+    f.starting.terrain_count = terrains.size();
+    f.starting.feature_count = features.size();
+    f.starting.person_class_count = classes.size();
+    f.starting.abilities.resize(abilities.size());
+    std::vector<PromotionUnitType> unit_classes(units.size());
+    std::vector<PromotionType> promotion_types(unit_promotions.size());
+    PlayerPromotions promotion_pool{game.gameplay, 5, unit_classes, promotion_types};
+    SpyOperations::Types missions{definitions, {}};
+    struct Components {
+        bool ready = false, notify = false;
+        GameCore::Unit::Experience experience;
+        SpyUnit spy{experience};
+        GameCore::Unit::Espionage espionage;
+        Components(GameCore::Unit::Instance& unit, PlayerPromotions& pool, const SpyOperations::Types& types)
+            : experience{unit, unit.health, pool, ready, notify}, espionage(spy, types) {}
+    };
+    std::map<const GameCore::Unit::Instance*, Components> children;
+    f.starting.experience = [&](auto& unit) -> auto& {
+        return children.try_emplace(&unit, unit, promotion_pool, missions).first->second.experience;
+    };
+    UnitStream unit{f.starting, registry, types};
+    unit.experience = [&](const auto& value) -> const auto& { return children.at(&value).experience; };
+    unit.espionage = [&](const auto& value) -> auto& { return children.at(&value).espionage; };
+    PlayerUnitProduction unit_production;
+    std::vector<TrainingDefinition> training_definitions(units.size());
+    UnitTraining training{training_definitions, unit_production, nullptr};
+    UnitManager unit_manager{grant, training, promotion_pool};
+    grant.unit_manager = &unit_manager;
+    TrainingTraits traits{Initialization::major};
+    PlayerUnitStream unit_stream{unit, unit_manager, traits, civics, technologies, resources};
+    unit_stream.discard = [&](auto& value) { children.erase(&value); };
+    GameCore::Game::GreatPeople people;
+    people.classes.resize(classes.size());
+    people.yield_count = yields.size();
+    GreatPeople::Player person_owner{0};
+    person_owner.plot_player = &f.viewer;
+    GameCore::Player::GreatPeoplePoints points{people};
+    account.great_people.emplace(points, PlotYield::YieldTypes{});
+    GreatPeoplePointsStream point_stream{points, person_owner, f.defs, classes, yields};
+    std::optional<InfluenceStream> influence;
+    GameCore::Player::Quests quests;
+    Influence::Player quest_owner{0, true, Influence::CivilizationLevel{true, false}};
+    PlayerQuestsStream quest_stream{quests, game, quest_owner};
+    account.quests = &quests;
+    std::vector<Stats::UnitDefinition> kinds(units.size());
+    Score::Player score;
+    score.id = 0;
+    std::optional<GameCore::Player::Stats> stats;
+    std::optional<PlayerStatsStream> statistics;
+    game.player_lifecycle.initialize = [&](PlayerManagerKind kind, const PlayerParameters& params) {
+        check(params.serialization && params.id == 0, "only the first archive player is initialized");
+        auto& player = game.players[0];
+        if (kind == PlayerManagerKind::resources) {
+            player.roster->manager.upkeep = &account;
+            state.Bind();
+            account.diplomacy = &contact;
+            unit_manager.parent = &player;
+            slots.envoys.players.at(0).yield_per_given_token.resize(yields.size());
+            influence.emplace(slots.envoys.players.at(0), yields);
+            stock.Initialize(player, f.viewer);
+            auto& congress = *GameCore::Player::Congress::Edit(*f.owner.ActiveManager(), 0);
+            auto& live = stats.emplace(grant.treasury, congress, std::span<const Stats::Unit>{},
+                                      std::span<const CityYields* const>{}, kinds, yields.size(), projects.size());
+            live.score = &score;
+            account.congress = slots.envoys.players.at(0).congress = &congress;
+            state.stats[0] = account.stats = grant.statistics = congress.statistics = &live;
+            statistics.emplace(live, CityOperations::Types<ProductionKind::unit>{units}, f.players.projects,
+                               MessageStream::YieldArrayStream{yields});
+        }
+        if (kind == PlayerManagerKind::districts) zoning.Initialize(player, {}, features.size());
+        if (kind == PlayerManagerKind::names) names.Initialize();
+        if (kind == PlayerManagerKind::espionage) espionage.Reset(captivity);
+        if (kind == PlayerManagerKind::religion) grant.religion.WallAttackCountsByClass().resize(promotions.size());
+    };
+    game.player_lifecycle.uninitialize = [&](PlayerManagerKind kind, Id id) {
+        if (kind == PlayerManagerKind::cities) {
+            f.placement.players.at(id).Destroy();
+            f.cities_world.states.at(id).clear();
+        }
+        if (kind == PlayerManagerKind::districts) {
+            DistrictStream::DestroyContainer(zoning);
+            sites.placed.clear();
+            sites.players.clear();
+        }
+        if (kind == PlayerManagerKind::resources) stock.Uninitialize();
+        if (kind == PlayerManagerKind::units) children.clear();
+        if (kind == PlayerManagerKind::influence) influence.reset();
+        if (kind == PlayerManagerKind::stats) {
+            state.stats[0] = grant.statistics = account.stats = account.congress->statistics = nullptr;
+            account.congress = slots.envoys.players.at(0).congress = nullptr;
+            statistics.reset();
+            stats.reset();
+        }
+    };
+    slots.manager.bind = [&](const auto& player, PlayerRecords& records) {
+        check(!player.id && player.game == &game, "only player zero enters v47");
+        records.cities = &cities;
+        records.diplomacy_stream = &diplomacy;
+        records.district_stream = &district;
+        records.name_manager = &names;
+        records.culture_catalog = &culture;
+        records.spy_stream = &spies;
+        records.religion_stream = &religion;
+        records.resources_stream = &goods;
+        records.stats_stream = &*statistics;
+        records.tech_rules = &f.techs;
+        records.treasury_stream = &gold;
+        records.unit_stream = &unit_stream;
+        records.trade_stream = &trade_stream;
+        records.great_people_points_stream = &point_stream;
+        records.influence_stream = &*influence;
+        records.quests_stream = &quest_stream;
+    };
+    struct Shutdown {
+        GameStream& stream;
+        ~Shutdown() { stream.Uninitialize(); }
+    } shutdown{f.body};
+    struct AfterQuests {};
+    auto stop = [](PlayerPart part, auto&, const auto&) -> bool {
+        check(part == PlayerPart::excluded_component, "unexpected player component boundary");
+        throw AfterQuests{};
+    };
+    slots.manager.read = stop;
+    slots.manager.write = stop;
+    const std::string bytes(std::istreambuf_iterator<char>(std::cin), {});
+    const auto gameplay = rng(game.gameplay), generator = rng(f.map_rng);
+    for (int pass = 0; pass < 2; ++pass) {
+        std::istringstream input(bytes);
+        try {
+            f.session.Read(input);
+            throw std::runtime_error("missing player component boundary");
+        } catch (AfterQuests) {}
+        check(input.get() == '!' && input.get() == EOF && f.session.IsLoading() &&
+              game.PlayerCount() == 1 && game.allocation == std::vector<Id>{0}, "partial restore cursor and allocation");
+        auto& player = *game.GetPlayer(0);
+        check(player.GetTreasury() == &grant.treasury && player.GetReligion() == &grant.religion &&
+              player.GetDiplomacy() == &contact && player.GetStats() == &*stats &&
+              player.GetQuests() == &quests && player.GetTrade() == &trade, "live player components");
+        check(player.GetLocation() == PlotCoord{74, 43} && player.GetFormations()->size() == 35 &&
+              player.GetCities()->Size() == 11 &&
+              player.GetGoodyHut()->player_goodies == std::vector<Id>{1, 2, 0, 0, 0, 0, 0} &&
+              GameCore::Player::Bonuses::Get(*f.owner.ActiveManager(), 0)->FlatBonuses().at(7) == 50 &&
+              GameCore::Player::Congress::Get(*f.owner.ActiveManager(), 0)->favor == 104 &&
+              GameCore::Game::Religion::Get(f.owner)->GetReligions().size() == 7 &&
+              contact.wars_declared == 3 && grant.name_counts.size() == 40 &&
+              grant.GetCount() == 36 && quests.parent == &quest_owner &&
+              player.GetInfluence()->points_earned_q8 == 27008, "live player views");
+        // The traced allocation list supplies the writer's remaining slots.
+        // No body beyond the first player's Quests has been read.
+        for (auto id : roster) if (id) {
+            check(!game.GetPlayer(id), "unexpected restored player");
+            check(!game.AllocateInstance(id)->IsInitialized(), "reserve only");
+        }
+        // InitializePlayer updates the visibility count from the ever-alive
+        // list. Supply that list from the independent map visibility rows.
+        check(std::ranges::equal(roster, map.players), "visibility roster differs from the player trace");
+        game.lists.ever_alive.assign(map.players.begin(), map.players.end());
+        auto& visibility = f.tiles->EditPlayerVisibility();
+        for (auto id : map.players) visibility.InitializePlayer(id);
+        check(visibility.GetPlayerCount() == roster.size() && game.PlayerCount() == roster.size(),
+              "complete allocation and visibility lists");
+        std::ostringstream output;
+        try {
+            f.session.Write(output);
+            throw std::runtime_error("missing player writer boundary");
+        } catch (AfterQuests) {}
+        for (auto id : roster) if (id) check(!game.GetPlayer(id)->IsInitialized(), "untouched continuation");
+        check(rng(game.gameplay) == gameplay && rng(f.map_rng) == generator, "no random draws through Quests");
+        if (!pass) std::cout << output.view();
+        else check(output.view() == std::string_view(bytes).substr(0, bytes.size() - 1), "repeat player prefix");
+        player.EditGoodyHut()->player_goodies[0] = 99;
+    }
+}
+
 void map_prefix() {
     MapHost f;
     Test::MapStreamCatalog rows;
@@ -2395,10 +2770,8 @@ void victory_manager() {
     GameCore::Congress::Manager congress;
     GameCore::Player::Stats first{f.grants.State(0).treasury, congress.players[0]};
     GameCore::Player::Stats second{f.grants.State(1).treasury, congress.players[1]};
-    auto read = f.stream.read_player;
-    f.stream.read_player = [&](std::istream& in, GameCore::Player::Instance& player) {
-        read(in, player);
-        if (player.id != 4) f.rosters.at(player.id).grants.statistics = player.id ? &second : &first;
+    f.slots.manager.bind = [&](const auto& player, PlayerRecords&) {
+        if (player.id != 4) f.slots.rosters.at(player.id).grants.statistics = player.id ? &second : &first;
     };
     int wins = 0;
     host.team_won = [&](int team, int type) {
@@ -2580,6 +2953,48 @@ void archived_global_ai(std::istream& in, Fixture& f) {
     check(request->m_numHandles == 1 && control.update.empty(), "release restored handle and poll");
     player.ai_control = nullptr;
     std::cout << "Matched 368,461 GlobalAi bytes.\n";
+}
+
+void player_bindings() {
+    Fixture source, target;
+    source.start();
+    auto& manager = source.slots.manager;
+    auto& player = *source.game.GetPlayer(4);
+    auto& village = *player.EditGoodyHut();
+    auto rejected = [](auto call) {
+        try { call(); }
+        catch (const std::invalid_argument&) { return; }
+        throw std::runtime_error("accepted mismatched player binding");
+    };
+    std::ostringstream out;
+    rejected([&] { manager.Write(out, target.game); });
+    check(out.str().empty(), "catalog checked before manager header");
+    village.parent = source.game.GetPlayer(1);
+    rejected([&] { manager.Write(out, source.game); });
+    check(out.tellp() == 12, "village checked before v47 header");
+    village.parent = &player;
+    std::ostringstream valid;
+    manager.Write(valid, source.game);
+    auto test = [&](bool wrong_owner) {
+        target.stream.Reset();
+        auto record = valid.str();
+        if (wrong_owner) record.at(16) = 0;
+        else record.at(12) = 46;
+        std::istringstream input(record);
+        rejected([&] { target.slots.manager.Read(input, target.game); });
+        check(target.game.allocation == std::vector<Id>{4} && input.tellg() == (wrong_owner ? 20 : 16),
+              "allocation precedes v47 validation and stops on mismatch");
+    };
+    test(true);
+    test(false);
+    target.stream.Reset();
+    std::istringstream short_record(valid.str().substr(0, 21));
+    try { target.slots.manager.Read(short_record, target.game); }
+    catch (const std::runtime_error&) {
+        check(target.game.PlayerCount() == 1 && !short_record, "truncated v47 body");
+        return;
+    }
+    throw std::runtime_error("accepted truncated player");
 }
 
 void handoff() {
@@ -3193,7 +3608,7 @@ void version_history() {
             f.config.slots[3] = GameCore::Configuration::Player::Instance{1, 10, 20, Initialization::free_cities};
             f.game.ManagerInitializePlayer(3, -1);
         }
-        f.game.WritePlayerManager(in, f.stream.write_player);
+        f.slots.manager.Write(in, f.game);
         record(R::global_ai);
         record(R::barbarians);
         if (version >= 15) record(R::free_cities);
@@ -3447,6 +3862,10 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc == 2 && std::string_view(argv[1]) == "--player-prefix") {
+        player_prefix();
+        return 0;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--map-prefix") {
         map_prefix();
         return 0;
@@ -3471,6 +3890,7 @@ int main(int argc, char** argv) try {
     lifecycle();
     rules();
     victory_manager();
+    player_bindings();
     handoff();
     global_ai_stream();
     index_initialization();
