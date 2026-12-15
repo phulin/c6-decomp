@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustPlayerYieldPerToken : public GameCore::AI::GameEffectAnalysis {
 public:
-    class PlayerYieldData;
-    // XP2 declaration 0x20d9e00
+    struct PlayerYieldData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d9f30
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustPlayerYieldPerToken::PlayerYieldData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0860
+struct AdjustPlayerYieldPerToken::PlayerYieldData : public GameEffectAnalysis::AnalysisData {
     PlayerYieldData();
-    // XP2 declaration 0x20e2990
-    virtual ~PlayerYieldData();
-private:
+    ~PlayerYieldData() override;
     GameCore::YieldTypes m_Yield;  // 0x8
     int m_amount;  // 0xc
 };

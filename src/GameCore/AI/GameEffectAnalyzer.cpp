@@ -71,6 +71,16 @@
 #include "GameCore/AI/AdjustDistrictBaseYieldEffect.hpp"
 #include "GameCore/AI/AdjustDistrictYieldChangeEffect.hpp"
 #include "GameCore/AI/AdjustDistrictYieldModifierEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteCapacityEffect.hpp"
+#include "GameCore/AI/AdjustTradeRouteYieldEffect.hpp"
+#include "GameCore/AI/AdjustPlayerTradeRouteDomesticEffect.hpp"
+#include "GameCore/AI/AdjustPlayerTradeRouteForeignEffect.hpp"
+#include "GameCore/AI/AdjustInfluencePointsPerTurnEffect.hpp"
+#include "GameCore/AI/AdjustDuplicateFirstInfluenceTokenEffect.hpp"
+#include "GameCore/AI/AdjustDuplicateInfluenceTokenRivalEffect.hpp"
+#include "GameCore/AI/AdjustPlayerYieldPerToken.hpp"
+#include "GameCore/AI/AdjustPlayerYieldPerTributaryEffect.hpp"
+#include "GameCore/AI/AdjustPlayerYieldPerTributaryModEffect.hpp"
 #include "GameCore/AI/CityDistrictsAnalyzer.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
@@ -3116,8 +3126,10 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_YIELD_CHANGE"), &districtYieldChange);
     static AdjustDistrictYieldModifierEffect districtYieldModifier;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DISTRICT_YIELD_MODIFIER"), &districtYieldModifier);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT"), nullptr);
+    static AdjustDuplicateFirstInfluenceTokenEffect duplicateFirstToken;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN"), &duplicateFirstToken);
+    static AdjustDuplicateInfluenceTokenRivalEffect duplicateRivalToken;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT"), &duplicateRivalToken);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_GREAT_PERSON_PATRONAGE_DISCOUNT_PERCENT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_BUFF_UNIT_PRODUCTION_YIELD"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ERA_SCORE_PER_CIVIC_BOOST"), nullptr);
@@ -3136,7 +3148,8 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_PROPERTY"), nullptr);
     static AdjustImprovementHousingEffect improvementHousing;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_IMPROVEMENT_HOUSING"), &improvementHousing);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"), nullptr);
+    static AdjustInfluencePointsPerTurnEffect influencePoints;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN"), &influencePoints);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_NO_GREAT_PERSON_POINTS"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ALWAYS_FULL_RELIGIOUS_TOURISM"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_ANYONE_PLUNDER_TO_FAVOR"), nullptr);
@@ -3173,9 +3186,12 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_TOURISM"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_GREAT_PERSON_CLASS_ON_RESOURCE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_TRIBUTARY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY"), nullptr);
+    static AdjustPlayerYieldPerTributaryEffect tributaryYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_TRIBUTARY"), &tributaryYield);
+    static AdjustPlayerYieldPerToken tokenYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN"), &tokenYield);
+    static AdjustPlayerYieldPerTributaryModEffect tributaryMultiplier;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY"), &tributaryMultiplier);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_PURCHASE_COST"), nullptr);
     static AdjustPlotYieldEffect plotYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_PLOT_YIELD"), &plotYield);
@@ -3189,12 +3205,16 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_DISTRICT_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_RIVER_WONDER_PRODUCTION"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_SPACE_RACE_PROJECTS_PRODUCTION"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_CAPACITY"), nullptr);
+    static AdjustTradeRouteCapacityEffect tradeCapacity;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_CAPACITY"), &tradeCapacity);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_TRADE_ROUTE_PLUNDER_IMMUNITY"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_CHANGE"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"), nullptr);
+    static AdjustTradeRouteYieldEffect tradeYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD"), &tradeYield);
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_CHANGE"), &tradeYield);
+    static AdjustPlayerTradeRouteDomesticEffect domesticYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC"), &domesticYield);
+    static AdjustPlayerTradeRouteForeignEffect foreignYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL"), &foreignYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TRADE_ROUTE_YIELD_TO_OTHERS"), nullptr);
     static AdjustBarbarianCombatEffect barbarianCombatEffect;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_UNIT_BARBARIAN_COMBAT"), &barbarianCombatEffect);
@@ -3659,6 +3679,7 @@ bool GameEffectAnalyzer::SupportsDistrictModifier(const ModifierAnalyzer& analyz
 
 static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
     const bool owner = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer);
+    if (owner && dynamic_cast<const AdjustTradeRouteCapacityEffect*>(analyzer.EffectAnalyzer)) return true;
     if (dynamic_cast<const CityTrainedUnitsAnalyzer*>(analyzer.CollectionAnalyzer))
         return dynamic_cast<const GrantAbilityEffect*>(analyzer.EffectAnalyzer);
     if (dynamic_cast<const CityDistrictsAnalyzer*>(analyzer.CollectionAnalyzer))

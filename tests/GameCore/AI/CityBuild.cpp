@@ -108,6 +108,9 @@
 #include "GameCore/AI/PlotDistrictTypeRequirement.hpp"
 #include "GameCore/AI/PlotResourceTypeRequirement.hpp"
 #include "GameCore/AI/OwnerAnalyzer.hpp"
+#include "GameCore/AI/AdjustTradeRouteCapacityEffect.hpp"
+#include "GameCore/Player/Influence/EnvoyOrders.hpp"
+#include "GameCore/Unit/Commands/Dismissal.hpp"
 #include "GameCore/AI/AdjustIgnoreZocEffect.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
 #include "GameCore/AI/CityHasBuildingRequirement.hpp"
@@ -2613,6 +2616,20 @@ void traderValues() {
           !ValueManager::TradeRouteValue(nullptr, {}, 1, 30, 1).raw &&
           !ValueManager::TradeRouteValue(&owner, {}, 1, 30, 0).raw,
           "minor route summary survives a closed capacity gate");
+    {
+        AdjustTradeRouteCapacityEffect capacity;
+        GameEffects::ArgumentList arguments;
+        arguments.emplace_back("Amount", "1", "ARGTYPE_IDENTITY", "", "");
+        std::unique_ptr<GameEffectAnalysis::AnalysisData> data{capacity.InitializeData(arguments)};
+        AiMapChanges changes;
+        GameModifierAnalysis analysis;
+        analysis.Player = &owner;
+        analysis.StartTurn = 1;
+        analysis.TimeHorizon = 4;
+        analysis.ExpectedBonusValue = 7;
+        check(capacity.Analyze(analysis, data.get(), changes) && analysis.ExpectedBonusValue == 37 && !trade.capacity,
+              "Foreign Trade values an extra route against live trade knowledge without changing capacity");
+    }
     trade.capacity = 1;
     check(ValueManager::TradeRouteValue(&owner, {}, 1, 40, 0).raw == (30 * 512 + 384) * 4 &&
           ValueManager::TradeRouteValue(&owner, {}, 1, 4, 0).raw == (3 * 512 + 384) * 4 &&
@@ -6934,6 +6951,176 @@ struct YieldModifierRules {
     }
 };
 
+void tradeInfluenceValues() {
+    using namespace GameCore::AI;
+    using GameCore::FixedPoint;
+    using GameCore::PlayerTypes;
+    using GameCore::YieldTypes;
+    constexpr auto capacity = "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_CAPACITY";
+    constexpr auto route = "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_YIELD";
+    constexpr auto domestic = "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC";
+    constexpr auto foreign = "MODIFIER_PLAYER_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL";
+    constexpr auto points = "MODIFIER_PLAYER_ADJUST_INFLUENCE_POINTS_PER_TURN";
+    constexpr auto firstToken = "MODIFIER_PLAYER_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN";
+    constexpr auto rival = "MODIFIER_PLAYER_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT";
+    constexpr auto token = "MODIFIER_PLAYER_ADJUST_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN";
+    constexpr auto tributary = "MODIFIER_PLAYER_ADJUST_YIELD_CHANGE_PER_TRIBUTARY";
+    constexpr auto percent = "MODIFIER_PLAYER_ADJUST_YIELD_MODIFIER_PER_TRIBUTARY";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_TRADE_ROUTE_CAPACITY", capacity},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_TRADE_ROUTE_YIELD", route},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_TRADE_ROUTE_YIELD_CHANGE", "ROUTE_ALIAS"},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_DOMESTIC", domestic},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_TRADE_ROUTE_YIELD_FOR_INTERNATIONAL", foreign},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_INFLUENCE_POINTS_PER_TURN", points},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DUPLICATE_FIRST_INFLUENCE_TOKEN", firstToken},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_DUPLICATE_INFLUENCE_TOKEN_WHEN_RIVAL_GOVERNMENT", rival},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_USED_INFLUENCE_TOKEN", token},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_YIELD_CHANGE_PER_TRIBUTARY", tributary},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_PLAYER_YIELD_MODIFIER_PER_TRIBUTARY", percent},
+    });
+    rules.defs.addWeight("PSEUDOYIELD_INFLUENCE", 0.5f);
+    rules.defs.append(GameCore::Definitions::GetPolicyDefinitions()).SetPolicyType("POLICY_CARAVANSARIES");
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    owner.game = &f.game;
+    auto& units = f.roster.grants;
+    GameCore::Player::Influence influence;
+    GameCore::Player::Resources stock{Simulation::Economic{100}, {}};
+    PlayerUpkeep upkeep{f.techs, units.techs, units.treasury, f.culture, units.culture, influence, stock};
+    GameCore::Player::Congress congress;
+    GameCore::Player::Stats stats{units.treasury, congress};
+    upkeep.stats = &stats;
+    f.roster.manager.upkeep = &upkeep;
+    GameCore::Trade::Manager manager{f.map};
+    auto& trade = manager.players[0];
+    trade.Initialize(0, true, {3, 2, 1});
+    upkeep.trade.emplace(manager, 0);
+    auto& priorities = city.strategy.GetYieldPriorityBoosts();
+    priorities.resize(6);
+    priorities[1].raw = 128;
+
+    ModifierAnalyzer market, alias, internal, external, influencePoints, first, rivalToken, sent, raj, science;
+    ValueManager::ModList cards;
+    auto& caravansaries = cards.emplace_back();
+    check(rules.initialize(market, "MARKET_TRADE_ROUTE_CAPACITY", capacity, "1", "", "", nullptr) &&
+          GameEffectAnalyzer::SupportsBuildingModifier(market) &&
+          rules.initialize(caravansaries, "CARAVANSARIES_TRADEROUTEGOLD", route, "2", "YIELD_GOLD") &&
+          rules.initialize(alias, "ALIAS", "ROUTE_ALIAS", "2", "YIELD_GOLD") &&
+          alias.EffectAnalyzer == caravansaries.EffectAnalyzer &&
+          rules.initialize(internal, "COLLECTIVIZATION_INTERNAL_TRADE_PRODUCTION", domestic, "2", "YIELD_PRODUCTION") &&
+          rules.initialize(external, "TRADECONFEDERATION_TRADEROUTESCIENCE", foreign, "1", "YIELD_SCIENCE") &&
+          rules.initialize(influencePoints, "CHARISMATICLEADER_INFLUENCEPOINTS", points, "2", "", "", nullptr) &&
+          rules.initialize(first, "DIPLOMATICLEAGUE_DUPLICATEFIRSTINFLUENCETOKEN", firstToken, "1", "", "", nullptr) &&
+          rules.initialize(rivalToken, "CONTAINMENT_DUPLICATETOKENWHENRIVALGOVERNMENT", rival, "1", "", "", nullptr) &&
+          rules.initialize(sent, "MERCHANTCONFEDERATION_INFLUENCETOKENGOLD", token, "1", "YIELD_GOLD") &&
+          rules.initialize(raj, "RAJ_SCIENCEPERTRIBUTARY", tributary, "2", "YIELD_SCIENCE") &&
+          rules.initialize(science, "INTERNATIONALSPACEAGENCY_SCIENCEPERTRIBUTARY", percent, "5", "YIELD_SCIENCE"),
+          "stock owner effects initialize through the registry");
+    AiMapChanges changes;
+    GameModifierAnalysis analysis;
+    analysis.StartTurn = 1;
+    analysis.TimeHorizon = 5;
+    analysis.ExpectedBonusValue = 7;
+    GameEffects::ArgumentList zero;
+    zero.emplace_back("Amount", "0.5", "ARGTYPE_IDENTITY", "", "");
+    zero.emplace_back("YieldType", "YIELD_SCIENCE", "ARGTYPE_IDENTITY", "", "");
+    for (const auto* row : {&market, &caravansaries, &internal, &external, &influencePoints, &first,
+                            &rivalToken, &sent, &raj, &science}) {
+        const auto* effect = row->EffectAnalyzer;
+        check(!effect->InitializeData(zero) && !effect->Analyze(analysis, nullptr, changes) &&
+              effect->Analyze(analysis, row->EffectAnalyzerData, changes) && analysis.ExpectedBonusValue == 7,
+              "fractional amount, absent analysis data and absent player");
+    }
+    ModifierAnalyzer missing;
+    check(!rules.initialize(missing, "BAD_YIELD", foreign, "2", "YIELD_UNKNOWN"), "unknown route yield");
+    analysis.Player = &owner;
+    auto score = [&](const ModifierAnalyzer& row, int initial = 0) {
+        analysis.ExpectedBonusValue = initial;
+        check(row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes), "initialized score");
+        return analysis.ExpectedBonusValue;
+    };
+    trade.capacity = 0;
+    check(!score(caravansaries) && !score(internal) && !score(external) && score(influencePoints) == 4,
+          "minor without outgoing capacity still values recurring influence");
+    trade.capacity = 3;
+    check(score(caravansaries, 7) == 19 && score(internal) == 36 && score(external) == 12 &&
+          ValueManager::Value(GameCore::PolicyTypes{0}, {}, 1, 5, owner, &cards) == FixedPoint{12},
+          "live capacity and strategy weight flow through policy modifier valuation");
+    analysis.TimeHorizon = 1;
+    check(score(caravansaries) == 3 && !score(internal) && !score(external) && !score(influencePoints),
+          "only timed route income retains equal endpoints");
+    analysis.DiscountRate = 2;
+    check(score(caravansaries) == 2, "Q8 discount before the whole-unit conversion");
+    analysis.DiscountRate = 0;
+    analysis.TimeHorizon = 5;
+    GameEffects::ArgumentList args;
+    args.emplace_back("Amount", "2", "ARGTYPE_IDENTITY", "", "");
+    args.emplace_back("YieldType", "YIELD_GOLD", "ARGTYPE_IDENTITY", "", "");
+    args.emplace_back("AffectOrigin", "0", "ARGTYPE_IDENTITY", "", "");
+    args.emplace_back("AffectDestination", "1", "ARGTYPE_IDENTITY", "", "");
+    ModifierAnalyzer destination;
+    destination.EffectAnalyzer = caravansaries.EffectAnalyzer;
+    destination.EffectAnalyzerData = destination.EffectAnalyzer->InitializeData(args);
+    check(!score(destination), "destination requires an opponent");
+    analysis.Opponent = PlayerTypes{1};
+    f.game.lists.majors = {1, 2};
+    check(score(destination, 5) == 5 && score(caravansaries, 5) == 8,
+          "half destination before dividing the entire running score by live majors");
+    args.pop_back();
+    ModifierAnalyzer neither;
+    neither.EffectAnalyzer = destination.EffectAnalyzer;
+    neither.EffectAnalyzerData = neither.EffectAnalyzer->InitializeData(args);
+    check(score(neither, -7) == -3, "signed division even when both endpoints are off");
+    f.game.lists.majors.clear();
+    check(!score(caravansaries, 9), "no majors clears the opponent score");
+    analysis.Opponent = PlayerTypes{-1};
+
+    GameCore::Game::DiplomaticRelations relations{4};
+    Influence::EnvoyOrders orders{relations};
+    f.game.GetSignals().envoys = &orders;
+    std::array<DismissalCommands::Player, 4> levy{};
+    std::array<GameCore::Player::Influence, 4> players{};
+    for (int i = 0; i < 4; ++i) {
+        levy[i].level = Influence::CivilizationLevel{false, true};
+        orders.players.emplace(i, Influence::EnvoyPlayer{i ? players[i] : influence, levy[i], Influence::Kind::minor});
+    }
+    orders.alive = {0, 1, 2};
+    f.game.lists.minors = {1, 2};
+    influence.points_threshold = 31;
+    stats.yields_q8[3] = 100 * 256;
+    orders.players.at(3).received[0] = 10;
+    levy[3].suzerain = 0;
+    check(!score(first) && !score(rivalToken) && !score(sent) && !score(raj) && !score(science),
+          "stock non-giver and no live envoy receipts or tributaries");
+    // Synthetic eligibility exercises the shared formulas without issuing orders.
+    levy[1].suzerain = 3;
+    Policies::PlayerPolicies other(f.policies);
+    other.current = 1;
+    orders.players.at(3).policies = &other;
+    check(!score(rivalToken), "non-giver ignores a rival-government suzerain");
+    levy[0].level = Influence::CivilizationLevel{true, false};
+    check(score(first) == 31 && score(rivalToken) == 15, "one threshold per minor or per rival suzerain");
+    levy[2].suzerain = 3;
+    check(score(rivalToken) == 30, "rival discounts and truncates each matching minor separately");
+    orders.players.at(0).policies = &other;
+    check(!score(rivalToken), "matching governments are skipped");
+    levy[1].suzerain = levy[2].suzerain = 0;
+    orders.players.at(1).received[0] = 1;
+    orders.players.at(2).received[0] = 3;
+    check(score(sent) == 8 && score(raj) == 16 && score(science) == 37,
+          "live sender column, tributary count and cached yield times 12/256 per tributary");
+    analysis.TimeHorizon = 1;
+    analysis.Yield = YieldTypes{3};
+    check(!score(sent) && !score(raj) && score(science) == 9, "yield filter and equal-endpoint tributary streams");
+    analysis.Yield = YieldTypes{2};
+    analysis.TimeHorizon = 5;
+    check(score(sent) == 8 && !score(raj) && !score(science) && !f.gameplay.calls,
+          "nonmatching tributary yield is a successful no-op without gameplay RNG");
+    f.game.GetSignals().envoys = nullptr;
+}
+
 void cityYieldModifiers() {
     using namespace GameCore::AI;
     using namespace GameCore::Definitions;
@@ -10620,6 +10807,7 @@ int main() {
     buildRequests(true);
     requestPrototype(false);
     requestPrototype(true);
+    tradeInfluenceValues();
     cityYieldModifiers();
     districtYieldModifiers();
     plotYieldRequirements();

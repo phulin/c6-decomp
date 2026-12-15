@@ -143,6 +143,7 @@ struct EnvoyOrders final : EnvoyEffects {
     [[nodiscard]] Id GetMostTokensReceived(Id recipient) const;
     [[nodiscard]] Id GetTotalTokensReceived(Id recipient) const;
     [[nodiscard]] Id GetEnemyNonVirtualTokensReceived(Id recipient, Id sender) const;
+    [[nodiscard]] Id Tributaries(Id sender) const;
     [[nodiscard]] Id CountTokensGivenToAnyPlayer(Id sender) const;
     [[nodiscard]] Id GetYieldFromGivenTokens(Id sender, Id yield) const;
     [[nodiscard]] Id GetYieldFromTributaries(Id sender, Id yield) const;
@@ -167,7 +168,6 @@ struct EnvoyOrders final : EnvoyEffects {
     void UnblockInfluenceFrom(Id recipient, Id sender);
 
 private:
-    [[nodiscard]] Id Tributaries(Id sender) const;
     [[nodiscard]] const GameCore::Definition::Resource& ResourceRow(Id resource) const;
     void CopyLuxuries(Id owner, Id other, bool start);
     [[nodiscard]] bool FollowsConflict(Id owner, Id first, Id second) const;

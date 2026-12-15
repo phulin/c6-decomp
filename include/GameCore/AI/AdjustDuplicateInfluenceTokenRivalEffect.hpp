@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustDuplicateInfluenceTokenRivalEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class TokenData;
-    // XP2 declaration 0x20d8a10
+    struct TokenData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20d8b00
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustDuplicateInfluenceTokenRivalEffect::TokenData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20e0690
+struct AdjustDuplicateInfluenceTokenRivalEffect::TokenData : public GameEffectAnalysis::AnalysisData {
     TokenData();
-    // XP2 declaration 0x20e2890
-    virtual ~TokenData();
-private:
+    ~TokenData() override;
     int m_Amount;  // 0x8
 };
 

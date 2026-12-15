@@ -7,22 +7,16 @@ namespace GameCore::AI {
 
 class AdjustTradeRouteYieldEffect : public GameCore::AI::GameEffectAnalysis {
 public:
-    class TradeData;
-    // XP2 declaration 0x20cc7e0
+    struct TradeData;
     // DWARF: virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    virtual GameCore::AI::GameEffectAnalysis::AnalysisData * InitializeData(const GameEffects::ArgumentList & arguments) const;
-    // XP2 declaration 0x20cc980
+    AnalysisData* InitializeData(const GameEffects::ArgumentList& arguments) const override;
     // DWARF: virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
-    virtual bool Analyze(GameCore::AI::GameModifierAnalysis & analysis, const GameCore::AI::GameEffectAnalysis::AnalysisData * baseData, GameCore::AI::AiMapChanges & changes) const;
+    bool Analyze(GameModifierAnalysis& analysis, const AnalysisData* baseData, AiMapChanges& changes) const override;
 };
 
-class AdjustTradeRouteYieldEffect::TradeData : public GameCore::AI::GameEffectAnalysis::AnalysisData {
-public:
-    // XP2 declaration 0x20dee20
+struct AdjustTradeRouteYieldEffect::TradeData : public GameEffectAnalysis::AnalysisData {
     TradeData();
-    // XP2 declaration 0x20e1910
-    virtual ~TradeData();
-private:
+    ~TradeData() override;
     int m_amount;  // 0x8
     GameCore::YieldTypes m_yield;  // 0xc
     bool m_onOrigin;  // 0x10
