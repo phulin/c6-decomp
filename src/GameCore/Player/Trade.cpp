@@ -2,6 +2,8 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Context/Globals.hpp"
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
@@ -920,7 +922,7 @@ Simulation::Trade::Int Vertex::GetPlayer(const Manager* game) const {
     if (kind == Kind::plot && game) {
         const auto hex = AsPlotCoord();
         if (const auto* plot = game->map.GetPlotAtHex(hex.x, hex.y))
-            return game->Tile(plot->location)->owner;
+            return game->PathPlot(plot->location).owner;
     }
     return -1;
 }
@@ -2119,11 +2121,8 @@ void Manager::CleanupRemovedRoute(const CityRouteInfo& info, bool relocate, Simu
     }
     if (game_signals) game_signals->route_ended.Emit(from, to, reason == 0);
     if (effects.ended) effects.ended(route, reason == 0);
-    if (path && effects.connectivity) {
-        for (auto index : *path) {
-            if (map.IsPlot(index) && Simulation::Trade::lookup(plots, index).road != -1) effects.connectivity(index);
-        }
-    }
+    if (path && (RouteBuilder() || effects.connectivity))
+        for (auto index : *path) ReportRoadConnections(index);
 }
 
 // Linux XP2 RVA 0x2c07800
@@ -2157,11 +2156,15 @@ Simulation::Trade::Int Manager::CheckRoadAlongPath(const Simulation::Trade::Path
     std::optional<Simulation::Trade::Int> minimum;
     for (const auto index : path) {
         if (!map.IsPlot(index)) return 0;
-        const auto road = Simulation::Trade::lookup(plots, index).road;
+        const auto road = PathPlot(map.GetPlotXY(index)).road;
         if (road == -1) return 0;
-        const auto found = road_placement.find(road);
-        if (found != road_placement.end() && (!minimum || found->second < *minimum))
-            minimum = found->second;
+        if (const auto* routes = RouteBuilder()) {
+            if (static_cast<unsigned>(road) >= routes->definitions.size()) continue;
+            const auto value = routes->definitions[road].GetPlacementValue();
+            if (!minimum || value < *minimum) minimum = value;
+        } else if (const auto found = road_placement.find(road); found != road_placement.end()) {
+            if (!minimum || found->second < *minimum) minimum = found->second;
+        }
     }
     return minimum.value_or(0);
 }
@@ -2204,19 +2207,9 @@ void Manager::MoveTo(GameCore::Unit::Trade& unit, Simulation::Trade::Int destina
     Simulation::Trade::place(*this, unit, destination, 2);
     if (finish_formation) finish_formation();
     unit.can_move = false;
-    auto& tile = plots[destination];
-    if (place_roads) {
-        if (tile.buildable_road != -1 && (tile.road != tile.buildable_road || tile.pillaged)) {
-            if (effects.set_road) effects.set_road(destination, tile.buildable_road, unit.key.owner);
-            else {
-                tile.road = tile.buildable_road;
-                tile.pillaged = false;
-            }
-        }
-        if (tile.road != -1 && effects.connectivity) effects.connectivity(destination);
-    }
+    if (place_roads) PlaceTraderRoad(destination, unit.key.owner);
     const auto& player = players.at(unit.key.owner);
-    if (player.IsGainTilesEnRoute() && tile.owner == -1) {
+    if (player.IsGainTilesEnRoute() && PathPlot(map.GetPlotXY(destination)).owner == -1) {
         auto* target = GetNearestPlayerCity(unit.key.owner, destination, player.GetGainTilesEnRouteRadius());
         if (target && effects.annex) effects.annex(target->key, destination);
     }
@@ -2264,13 +2257,16 @@ Simulation::Trade::Int PathTransportationFeatures::CalculateTransportationEffici
     return static_cast<Simulation::Trade::Int>(score);
 }
 
+// Linux XP2 RVA 0x2c0d710
+PathTransportationFeatures::PathTransportationFeatures() = default;
+
 // Linux XP2 RVA 0x2c08f00
 void Manager::CountTransportationFeaturesAlongPath(const Simulation::Trade::Path& path, Simulation::Trade::Int owner,
                                                     PathTransportationFeatures& counts, bool include_start) const {
     for (std::size_t i = include_start ? 0 : 1; i < path.size(); ++i) {
         const Simulation::Trade::Int index = path[i];
         if (!map.IsPlot(index)) continue;
-        const auto& tile = Simulation::Trade::lookup(plots, index);
+        const auto tile = PathPlot(map.GetPlotXY(index));
         if (const auto* c = CityTradeAt(index)) {
             if (c->HasActiveTradingPost(owner, *this)) {
                 if (c->key.owner == owner) ++counts.own_posts;
@@ -2279,7 +2275,7 @@ void Manager::CountTransportationFeaturesAlongPath(const Simulation::Trade::Path
         } else if (tile.multiple_domains) ++counts.domains;
         if (i && map.IsPlot(path[i - 1]) && map.GetPlotDistance(path[i - 1], index) >= 2)
             ++counts.portals;
-        if (!tile.pillaged && best_road != -1 && tile.road == best_road) ++counts.best_route;
+        if (!tile.pillaged && tile.road != -1 && tile.road == BestRoad()) ++counts.best_route;
         if (tile.water) ++counts.water;
     }
 }
@@ -2768,6 +2764,9 @@ void Manager::Bind(GameCore::City::Placement& roster) {
     if (city_roster == &roster && subscriptions[1]) return;
     UnsubscribeFromSignals();
     city_roster = &roster;
+    if (const auto* world = roster.grants.game.GetMap(); world && GameCore::Context::Globals::GetMap() == world) {
+        if (const auto* parameters = GameCore::Context::Globals::GetParameters()) Bind(*parameters);
+    }
     game_signals = &roster.grants.game.GetSignals();
     SubscribeToSignals();
 }
@@ -3303,17 +3302,6 @@ void Manager::LogEvent(const char * sEvent, GameCore::Player::CityID originCity,
     0x2c0c882: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2c0c740);
-}
-
-// XP2 pending 0x2c0d710
-void PathTransportationFeatures::Construct() {
-    /* XP2 assembly
-    0x2c0d710: xorps  xmm0,xmm0
-    0x2c0d713: movups XMMWORD PTR [rdi],xmm0
-    0x2c0d716: mov    QWORD PTR [rdi+0x10],0x0
-    0x2c0d71e: ret
-    */
-    ::xp2::unimplemented(0x2c0d710);
 }
 
 // XP2 pending 0x2c117a0

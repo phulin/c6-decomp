@@ -65,7 +65,7 @@ rva	implementation	test	status	limits
 0x2c0bc30	GameCore::Trade::Manager::HasActiveRoute(PlotCoord)	tests/GameCore/Player/Trade.cpp road_queries	implemented	-
 0x2c0bc60	GameCore::Trade::Manager::GetPlotRouteConnectivity	tests/GameCore/Player/Trade.cpp road_queries	implemented	-
 0x2c0bc90	GameCore::Trade::Manager::BestPathConnectingValue	tests/GameCore/Player/Trade.cpp road_queries	implemented	Initialized map and directed cache.
-0x2c0bd40	GameCore::Trade::Manager::CheckRoadAlongPath	tests/GameCore/Player/Trade.cpp road_queries	implemented	Initialized map. Supplied road placement values.
+0x2c0bd40	GameCore::Trade::Manager::CheckRoadAlongPath	tests/GameCore/Player/Trade.cpp road_queries and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Bound route definitions and live route type or standalone placement values.
 0x2c0bf20	GameCore::Trade::Manager::CreateEdge	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Explicit manager replaces global game lookup.
 0x2c0bf50	GameCore::Trade::Manager::DestroyEdge	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Explicit manager replaces global game lookup.
 0x2c0bf70	GameCore::Trade::Manager::EdgeVertexesChanged	tests/GameCore/Player/Trade.cpp graph_archives	implemented	Archive owner supplies the live graph in place of global game lookup.

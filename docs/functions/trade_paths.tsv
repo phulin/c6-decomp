@@ -18,8 +18,8 @@ rva	implementation	test	status	limits
 0x2c061c0	GameCore::Trade::Manager::HasExistingPath	tests/GameCore/Trade/Movement.cpp cache	implemented	-
 0x2c06210	GameCore::Trade::Manager::FindNewPath	tests/GameCore/Trade/Movement.cpp cache	implemented	Initialized map and cities. Optional materialization override after reverse cache lookup.
 0x2c084a0	GameCore::Trade::Manager::IsWaterRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges	implemented	Uses bound movement rules or resolved eligibility by type.
-0x2c084d0	GameCore::Trade::Manager::GetTraderUnitType	tests/GameCore/Trade/Movement.cpp ranges	implemented	Resolved optional UNIT_TRADER collection index.
-0x2c08510	GameCore::Trade::Manager::IsLandRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges	implemented	Supply destination plot ownership.
+0x2c084d0	GameCore::Trade::Manager::GetTraderUnitType	tests/GameCore/Trade/Movement.cpp ranges and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	UNIT_TRADER lookup in the current definition repository or bound grant types. Standalone managers supply the index.
+0x2c08510	GameCore::Trade::Manager::IsLandRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Bound world ownership or supplied destination plot.
 0x2c08580	GameCore::Trade::Manager::GetLandTileRange	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
 0x2c085a0	GameCore::Trade::Manager::GetWaterTileRange	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
 0x2c08eb0	GameCore::Trade::Manager::GetExistingPath	tests/GameCore/Trade/Movement.cpp cache	implemented	-
@@ -29,10 +29,10 @@ rva	implementation	test	status	limits
 0x2c0f450	GameCore::Trade::Movement::Initialize(Map)	tests/GameCore/Trade/Movement.cpp pool_and_search	implemented	Shared search with single-layer delegates. Excludes engine allocation and diagnostics.
 0x2c0f8c0	GameCore::Trade::MovementPathFinder::PathDest	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
 0x2c0f900	GameCore::Trade::MovementPathFinder::PathDestValid	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
-0x2c0f910	GameCore::Trade::MovementPathFinder::PathCost	tests/GameCore/Trade/Movement.cpp legality_and_cost	implemented	Resolved land cost, road and portal data.
-0x2c0fb10	GameCore::Trade::MovementPathFinder::PathValid	tests/GameCore/Trade/Movement.cpp legality_and_cost	implemented	Initialized plots and cities. Resolved terrain, domain, feature danger and district data.
+0x2c0f910	GameCore::Trade::MovementPathFinder::PathCost	tests/GameCore/Trade/Movement.cpp legality_and_cost and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Bound terrain, features and roads. Improvement costs require a matching definition context. Portal exits supplied.
+0x2c0fb10	GameCore::Trade::MovementPathFinder::PathValid	tests/GameCore/Trade/Movement.cpp legality_and_cost and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Bound terrain, feature danger, city attributes, visibility and road state. District embark flags use context definitions or supplied values.
 0x2c0fe60	GameCore::Trade::MovementPathFinder::PathAdd	tests/GameCore/Trade/Movement.cpp domains	implemented	-
-0x2c0ff00	GameCore::Trade::MovementPathFinder::PathInitialize	tests/GameCore/Trade/Movement.cpp ranges	implemented	Initialized manager, player visibility and diplomacy, ranges, trader type and best road.
+0x2c0ff00	GameCore::Trade::MovementPathFinder::PathInitialize	tests/GameCore/Trade/Movement.cpp ranges and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Bound map visibility, trader type, best route and configured ranges. Diplomacy and embark rules come from player trade state.
 0x2c100d0	GameCore::Trade::MovementPathFinder::PathUninitialize	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
 0x2c100e0	GameCore::Trade::MovementPathFinder::PathNodeExtraChildrenCount	tests/GameCore/Trade/Movement.cpp legality_and_cost	implemented	Resolved portal exits.
 0x2c10110	GameCore::Trade::MovementPathFinder::PathNodeGetExtraChildren	tests/GameCore/Trade/Movement.cpp legality_and_cost	implemented	Resolved portal exits. Negative indices rejected.
@@ -48,12 +48,23 @@ rva	implementation	test	status	limits
 0x2c10aa0	GameCore::Trade::Movement::IsHardDomainTransition	tests/GameCore/Trade/Movement.cpp domains	implemented	-
 0x2c10b00	GameCore::Trade::Movement::IsOnlyWaterPlot	tests/GameCore/Trade/Movement.cpp domains	implemented	-
 0x2c10b60	GameCore::Trade::Movement::IsOnlyLandPlot	tests/GameCore/Trade/Movement.cpp domains	implemented	-
-0x2c10d20	Simulation::Trade::TradePathCacheData::GetBestRoute	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
-0x2c10d30	Simulation::Trade::TradePathCacheData::GetPlayerVisibility	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
-0x2c10d40	Simulation::Trade::TradePathCacheData::GetOwner	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
-0x2c10d50	Simulation::Trade::TradePathCacheData::GetOwnerIsMajor	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
-0x2c10d60	Simulation::Trade::TradePathCacheData::IsWaterRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
-0x2c10da0	Simulation::Trade::TradePathCacheData::IsLandRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
+0x2c10d20	GameCore::Trade::TradePathCacheData::GetBestRoute	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
+0x2c10d30	GameCore::Trade::TradePathCacheData::GetPlayerVisibility	tests/GameCore/Trade/Movement.cpp ranges and tests/GameCore/Map/Route/Builder.cpp trade_movement	implemented	Initialized visibility cache. Standalone path tests use their supplied reveal set.
+0x2c10d40	GameCore::Trade::TradePathCacheData::GetOwner	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
+0x2c10d50	GameCore::Trade::TradePathCacheData::GetOwnerIsMajor	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
+0x2c10d60	GameCore::Trade::TradePathCacheData::IsWaterRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
+0x2c10da0	GameCore::Trade::TradePathCacheData::IsLandRouteAllowed	tests/GameCore/Trade/Movement.cpp ranges	implemented	-
 0x2bfd3a0	GameCore::Trade::Movement::Edit	tests/GameCore/Trade/Movement.cpp jobs	implemented	One movement pool per manager in place of the process singleton.
 0x2bf9580	GameCore::Trade::PathfinderCachingJob::PathfinderCachingJob	tests/GameCore/Trade/Movement.cpp jobs	implemented	Explicit game binding. Platform job bookkeeping is external.
 0x2c04f20	GameCore::Trade::PathfinderCachingJob::PathfinderCachingJob	tests/GameCore/Trade/Movement.cpp jobs	implemented	Shared work and claims, independent result nodes. Platform job bookkeeping is external.
+0x26677e0	GameCore::Trade::Movement::GetInstance	tests/GameCore/Trade/Movement.cpp pool_and_search	implemented	Per-manager pool replaces process singleton for isolated games.
+0x26aebd0	GameCore::Trade::MovementPathFinder::~MovementPathFinder	tests/GameCore/Trade/Movement.cpp finder_lifecycle	implemented	C++ member teardown releases single-layer search storage.
+0x26aebe0	GameCore::Trade::MovementPathFinder::~MovementPathFinder	tests/GameCore/Trade/Movement.cpp pool_and_search	implemented	Deleting destructor through the owning pool of unique pointers.
+0x2bf95d0	GameCore::Trade::PathfinderCachingJob::~PathfinderCachingJob	tests/GameCore/Trade/Movement.cpp jobs	implemented	Owned path results released by RAII. Platform job metadata excluded.
+0x2bf9600	GameCore::Trade::PathfinderCachingJob::~PathfinderCachingJob	tests/GameCore/Trade/Movement.cpp jobs	implemented	Deleting destructor through a unique pointer.
+0x2bfdc20	GameCore::Trade::PathfinderCachingJob::WorkEntry::WorkEntry	tests/GameCore/Trade/Movement.cpp jobs	implemented	Default construction initializes only the coordinates.
+0x2c04c10	GameCore::Trade::PathfinderCachingJob::WorkEntry::WorkEntry(const WorkEntry&)	tests/GameCore/Trade/Movement.cpp jobs	implemented	Borrowed edge pointer.
+0x2c04cd0	GameCore::Trade::PathfinderCachingJob::WorkEntry::WorkEntry(WorkEntry&&)	tests/GameCore/Trade/Movement.cpp jobs	implemented	Source coordinates and borrowed edge pointer retained.
+0x2c0f420	GameCore::Trade::Movement::Movement	tests/GameCore/Trade/Movement.cpp pool_and_search	implemented	One initially empty pool per trade manager.
+0x2c0f440	GameCore::Trade::Movement::~Movement	tests/GameCore/Trade/Movement.cpp pool_and_search	implemented	Automatic teardown of owned pathfinders.
+0x2c10730	GameCore::Trade::Movement::PathHeuristic	tests/GameCore/Trade/Movement.cpp pool_and_search	implemented	Initialized map. No direct callers found. Initialize explicitly installs a null heuristic at 0x2c0f649.

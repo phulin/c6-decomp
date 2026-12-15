@@ -1653,6 +1653,8 @@ void path_yields() {
     g.plots[4].pillaged = true;
     g.efficiency = {15, 15, 2, 2, 256};
     GameCore::Trade::PathTransportationFeatures counts;
+    check(!counts.own_posts && !counts.foreign_posts && !counts.domains && !counts.portals &&
+          !counts.best_route && !counts.water, "all six transportation counts start at zero");
     g.CountTransportationFeaturesAlongPath({0, 1, 2, 4, -1}, 0, counts, false);
     check(counts.own_posts == 1 && counts.foreign_posts == 1 && counts.domains == 1 &&
           counts.portals == 1 && counts.best_route == 1 && counts.water == 1, "path feature classification");
@@ -1920,8 +1922,6 @@ int main() {
 // XP2 test 0x2c06420 Manager::LogRouteStarted
 // XP2 test 0x2c0bf90 Manager::LogRouteEnded
 // XP2 test 0x2c0c740 Manager::LogEvent
-
-// XP2 test 0x2c0d710 PathTransportationFeatures::PathTransportationFeatures
 
 // XP2 test 0x2c117a0 Route::~Route
 // XP2 test 0x2c11a50 Route::toString

@@ -103,7 +103,7 @@ void ranges() {
     auto& cache = finder.cache;
     check(cache.GetOwner() == 0 && cache.GetOwnerIsMajor() && cache.human &&
           cache.IsLandRouteAllowed() && cache.IsWaterRouteAllowed() && cache.GetBestRoute() == 9 &&
-          &cache.GetPlayerVisibility() == &p.revealed && cache.war[1] && cache.war[63] && !cache.war[0] &&
+          !cache.visibility && cache.revealed == &p.revealed && cache.war[1] && cache.war[63] && !cache.war[0] &&
           cache.range == 5 && cache.land_refuel == 2 && cache.water_refuel == 9, "snapshot and visibility");
     p.forbid_international_land = 1;
     finder.PathInitialize();
@@ -235,7 +235,10 @@ void legality_and_cost() {
 void pool_and_search() {
     Fixture f;
     auto& g = f.game;
-    auto& m = g.movement;
+    auto& m = GameCore::Trade::Movement::GetInstance(g);
+    Fixture other;
+    check(&m == &g.movement && &m != &GameCore::Trade::Movement::GetInstance(other.game) &&
+          !m.map && m.finders.empty() && m.GetMaxPathFinders() == 1, "independent default movement pools");
     Nodes result{{9, 9}};
     check(!m.TestPath(g, 0, start, end, 0, &result) && !m.TestPath(nullptr, g, 0, start, end, 0, &result) &&
           result == Nodes{{9, 9}}, "missing finder returns before copy");
@@ -275,7 +278,11 @@ void pool_and_search() {
           result == Nodes{{7, 0}, {1, 0}, start}, "portal child participates in path selection");
     GameCore::Map::IInstance wrapped{8, 1, true, false};
     m.SetMaxPathFinders(1);
+    check(m.PathHeuristic(0, 0, 7, 0, -1) == 700 && m.PathHeuristic(0, 0, 0, 0, 12) == 0,
+          "trade heuristic uses map distance independent of cost");
     m.Initialize(wrapped);
+    check(m.PathHeuristic(0, 0, 7, 0, 0) == 100 && m.PathHeuristic(7, 0, 0, 0, 900) == 100 &&
+          !first->search.heuristic, "direct seam heuristic remains unbound after pool reuse");
     check(m.finders.size() == 1 && m.finders[0].get() == first && first->search.force_reset &&
           first->search.path.grid.wrap_x, "reused pool updates wrap and forces reset");
     GameCore::Map::IInstance changed{8, 2, false, false};
@@ -315,11 +322,31 @@ void jobs() {
     auto& m = g.PathFinders();
     g.graph.Initialize();
     auto* edge = g.graph.AddEdge(home, mid);
-    GameCore::Trade::PathfinderCachingJob::Work work{{0, start, {2, 0}, edge}, {0, start, end, nullptr}};
+    using Job = GameCore::Trade::PathfinderCachingJob;
+    Job::WorkEntry entry;
+    check(entry.from == PlotCoord::Default() && entry.to == PlotCoord::Default(), "invalid work coordinates");
+    entry.owner = 0;
+    entry.from = start;
+    entry.to = {2, 0};
+    entry.edge = edge;
+    Job::Work work;
+    work.push_back(entry);
+    entry.to = end;
+    entry.edge = nullptr;
+    work.push_back(std::move(entry));
+    check(work[0].owner == 0 && work[0].from == start && work[0].to == PlotCoord{2, 0} &&
+          work[0].edge == edge && work[1].to == end && !work[1].edge && entry.to == end,
+          "copy and move preserve coordinates and borrow the edge");
     GameCore::Trade::PathfinderCachingJob::Claims claims{0, 1};
     GameCore::Trade::PathfinderCachingJob job{g};
     check(&GameCore::Trade::Movement::Edit(g) == &m && &job.game == &g && !job.work && !job.claims && job.result.empty(),
           "game movement pool and fresh job");
+    {
+        auto temporary = std::make_unique<Job>(g);
+        temporary->Initialize(work, claims);
+        temporary->result.push_back(end);
+    }
+    check(work.front().edge == edge && !claims.front(), "destroyed job leaves borrowed work untouched");
     job.Initialize(work, claims);
     check(job.work == &work && job.claims == &claims, "job borrows both lists");
     job.Execute(nullptr, work[0]);
@@ -383,17 +410,3 @@ int main() {
         return 1;
     }
 }
-
-// XP2 test 0x26677e0 Movement::GetInstance
-// XP2 test 0x2c0f420 Movement::Movement
-// XP2 test 0x2c0f440 Movement::~Movement
-// XP2 test 0x2c10730 Movement::PathHeuristic
-
-// XP2 test 0x26aebd0 MovementPathFinder::~MovementPathFinder
-// XP2 test 0x26aebe0 MovementPathFinder::~MovementPathFinder
-
-// XP2 test 0x2bf95d0 PathfinderCachingJob::~PathfinderCachingJob
-// XP2 test 0x2bf9600 PathfinderCachingJob::~PathfinderCachingJob
-// XP2 test 0x2bfdc20 WorkEntry::WorkEntry
-// XP2 test 0x2c04c10 WorkEntry::WorkEntry
-// XP2 test 0x2c04cd0 WorkEntry::WorkEntry

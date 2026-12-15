@@ -1,5 +1,17 @@
 #include "GameCore/Trade/Movement.hpp"
 #include "GameCore/Player/Trade.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
+#include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Unit/Operations/Pillage.hpp"
+#include "GameCore/Player/Stats.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 
 #include <algorithm>
@@ -32,6 +44,25 @@ namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x26aeba0
 MovementPathFinder::MovementPathFinder() = default;
+
+// Linux XP2 RVA 0x26aebd0
+// Linux XP2 RVA 0x26aebe0
+MovementPathFinder::~MovementPathFinder() = default;
+
+// Linux XP2 RVA 0x2c0f420
+Movement::Movement() = default;
+
+// Linux XP2 RVA 0x2c0f440
+Movement::~Movement() = default;
+
+// Linux XP2 RVA 0x26677e0
+Movement& Movement::GetInstance(const Manager& game) { return game.movement; }
+
+// Linux XP2 RVA 0x2c10730
+int Movement::PathHeuristic(int from_x, int from_y, int to_x, int to_y, GameCore::FixedPoint) {
+    const auto distance = map->GetPlotDistance(from_x, from_y, to_x, to_y);
+    return static_cast<int>(static_cast<std::uint32_t>(distance) * 100u);
+}
 
 // The pool supplies the grid and installs the trade delegates.
 MovementPathFinder::MovementPathFinder(Simulation::Movement::Grid grid) : MovementPathFinder() {
@@ -94,7 +125,20 @@ bool Trade::IsForbidLandRouteInternational() const { return forbid_international
 namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2c084d0
-Simulation::Trade::Int Manager::GetTraderUnitType() const { return trader_type.value_or(-1); }
+Simulation::Trade::Int Manager::GetTraderUnitType() const {
+    if (city_roster) {
+        const auto hash = GameCore::Utilities::MakeHash("UNIT_TRADER");
+        const auto* world = city_roster->grants.game.GetMap();
+        if (world && GameCore::Context::Globals::GetMap() == world && GameCore::Context::Globals::GetDefinitions()) {
+            const auto* unit = Definitions::GetUnitDefinitions().Find(hash);
+            return unit ? static_cast<int>(unit->GetCollectionIndex()) : -1;
+        }
+        const auto& units = city_roster->grants.types;
+        const auto it = std::ranges::find(units, hash, &Simulation::Initialization::UnitType::hash);
+        if (it != units.end()) return static_cast<int>(it - units.begin());
+    }
+    return trader_type.value_or(-1);
+}
 
 // Linux XP2 RVA 0x2c084a0
 bool Manager::IsWaterRouteAllowed(Simulation::Trade::Int owner) const {
@@ -106,10 +150,10 @@ bool Manager::IsWaterRouteAllowed(Simulation::Trade::Int owner) const {
 
 // Linux XP2 RVA 0x2c08510
 bool Manager::IsLandRouteAllowed(Simulation::Trade::Int owner, Simulation::PlotCoord destination) const {
-    const auto* plot = Tile(destination);
-    if (owner == -1 || !plot) return false;
+    if (owner == -1 || !map.IsPlot(destination)) return false;
+    const auto plot = PathPlot(destination);
     const auto& player = players.at(owner);
-    return plot->owner == owner ? !player.IsForbidLandRouteDomestic()
+    return plot.owner == owner ? !player.IsForbidLandRouteDomestic()
                                : !player.IsForbidLandRouteInternational();
 }
 
@@ -125,16 +169,16 @@ Simulation::Trade::Int Manager::GetWaterTileRange(Simulation::Trade::Int owner) 
 
 } // namespace GameCore::Trade
 
-namespace Simulation::Trade {
+namespace GameCore::Trade {
 
 // Linux XP2 RVA 0x2c10d20
-Int TradePathCacheData::GetBestRoute() const { return best_road; }
+Simulation::Trade::Int TradePathCacheData::GetBestRoute() const { return best_road; }
 
 // Linux XP2 RVA 0x2c10d30
-const std::set<Int>& TradePathCacheData::GetPlayerVisibility() const { return *revealed; }
+const GameCore::Map::Player::Visibility::Instance& TradePathCacheData::GetPlayerVisibility() const { return *visibility; }
 
 // Linux XP2 RVA 0x2c10d40
-Int TradePathCacheData::GetOwner() const { return owner; }
+Simulation::Trade::Int TradePathCacheData::GetOwner() const { return owner; }
 
 // Linux XP2 RVA 0x2c10d50
 bool TradePathCacheData::GetOwnerIsMajor() const { return major; }
@@ -145,15 +189,117 @@ bool TradePathCacheData::IsWaterRouteAllowed() const { return water; }
 // Linux XP2 RVA 0x2c10da0
 bool TradePathCacheData::IsLandRouteAllowed() const { return land; }
 
-}
-
-namespace GameCore::Trade {
-
 const Simulation::Trade::Plot* Manager::Tile(Simulation::PlotCoord location) const {
     static const Simulation::Trade::Plot plain{};
     if (!map.IsPlot(location)) return nullptr;
     const auto it = plots.find(map.GetPlotIndex(location));
     return it == plots.end() ? &plain : &it->second;
+}
+
+void Manager::Bind(const GameCore::Game::GlobalParameters& rules) {
+    base_range = rules.TRADE_ROUTE_BASE_RANGE();
+    land_refuel = rules.TRADE_ROUTE_LAND_RANGE_REFUEL();
+    water_refuel = rules.TRADE_ROUTE_WATER_RANGE_REFUEL();
+    place_roads = rules.TRADE_ROUTE_PLACES_ROADS();
+    base_duration = rules.TRADE_ROUTE_TURN_DURATION_BASE();
+    efficiency.domains = rules.TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_MULTIPLE_DOMAINS();
+    efficiency.portals = rules.TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_PORTAL_USE();
+    efficiency.best_route = rules.TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_BEST_ROUTE_TILE();
+    efficiency.water = rules.TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_SCORE_WATER_TILE();
+    efficiency.max_ratio_q8 = FixedPoint(rules.TRADE_ROUTE_TRANSPORTATION_EFFICIENCY_MAX_RATIO()).GetRaw();
+}
+
+GameCore::Map::Route::Builder* Manager::RouteBuilder() const {
+    if (!city_roster) return nullptr;
+    if (auto* world = city_roster->grants.game.GetMap()) return world->GetRouteBuilder();
+    return city_roster->terrain_builder ? city_roster->terrain_builder->world.routes : nullptr;
+}
+
+int Manager::BestRoad() const {
+    const auto* routes = RouteBuilder();
+    return routes ? routes->GetBestRoutePossibleInGame() : best_road;
+}
+
+// Path workers read the bound world without populating or mutating shared plot caches.
+Simulation::Trade::Plot Manager::PathPlot(Simulation::PlotCoord location) const {
+    const auto* source = Tile(location);
+    if (!source) return {};
+    auto result = *source;
+    if (!city_roster) return result;
+    const auto* world = city_roster->grants.game.GetMap();
+    const auto* terrain = world ? &world->GetTerrainBuilder() : city_roster->terrain_builder;
+    if (!terrain) return result;
+    const auto index = map.GetPlotIndex(location);
+    const auto& yields = terrain->world.build.yields;
+    const auto& live = yields.plots.at(index);
+    result.owner = live.GetOwner();
+    result.water = live.IsWater(yields.defs);
+    result.impassable = live.impassable;
+    result.mountain = Simulation::Stats::IsMountain(live);
+    Simulation::Movement::Plot movement{};
+    if (live.terrain != -1) movement.terrain_cost = yields.defs.terrains.at(live.terrain).movement_cost;
+    result.danger = 0;
+    if (live.feature != -1) {
+        const auto& feature = yields.defs.features.at(live.feature);
+        movement.feature_change = feature.GetMovementChange();
+        result.danger = feature.GetDangerValue();
+    }
+    if (static_cast<unsigned>(index) < city_roster->plots.size()) {
+        const auto& attributes = city_roster->plots[index];
+        result.domains = attributes.HasCityAttributes()
+            ? std::optional<unsigned>{static_cast<unsigned>(attributes.valid_domains)} : std::nullopt;
+        result.multiple_domains = attributes.HasCityAttributes() && attributes.AreAllDomainsValid(5);
+        if (attributes.purchased && live.district) result.district_city = *attributes.purchased;
+    }
+    if (world && GameCore::Context::Globals::GetMap() == world && GameCore::Context::Globals::GetDefinitions()) {
+        if (live.improvement != -1) {
+            if (const auto* row = Definitions::GetImprovementDefinitions().At(live.improvement))
+                movement.improvement_change = row->GetMovementChange();
+        }
+        const auto* district = live.district ? Definitions::GetDistrictDefinitions().At(live.GetDistrictType()) : nullptr;
+        result.trade_embark = district && district->IsTradeEmbark();
+    }
+    result.movement_cost = movement.GetMovementCost(0);
+    if (const auto* routes = terrain->world.routes) {
+        const auto& road = routes->map.routes.at(index);
+        result.road = road.GetRouteType();
+        result.pillaged = road.IsRoutePillaged();
+    }
+    return result;
+}
+
+void Manager::ReportRoadConnections(int index) const {
+    const auto* plot = map.GetPlot(index);
+    if (!plot) return;
+    if (auto* routes = RouteBuilder()) {
+        if (!routes->map.routes.at(index).IsRoute()) return;
+        const auto bits = routes->CalculateRouteConnectivity(plot, 0x3f);
+        if (routes->connection_update)
+            routes->connection_update(plot->location, bits.GetHighBits(), bits.GetLowBits());
+    } else if (Tile(plot->location)->road == -1) return;
+    if (effects.connectivity) effects.connectivity(index);
+}
+
+void Manager::PlaceTraderRoad(int destination, int owner) {
+    if (auto* routes = RouteBuilder()) {
+        const auto* plot = map.GetPlot(destination);
+        const auto type = routes->GetBestRouteToBuild(plot, owner, -1);
+        if (type != -1 && routes->CanHaveRoute(plot, type)) {
+            const auto& road = routes->map.routes.at(destination);
+            if (road.GetRouteType() != type || road.IsRoutePillaged())
+                routes->SetRouteType(plot, type, owner);
+        }
+    } else {
+        auto& tile = plots[destination];
+        if (tile.buildable_road != -1 && (tile.road != tile.buildable_road || tile.pillaged)) {
+            if (effects.set_road) effects.set_road(destination, tile.buildable_road, owner);
+            else {
+                tile.road = tile.buildable_road;
+                tile.pillaged = false;
+            }
+        }
+    }
+    ReportRoadConnections(destination);
 }
 
 // Linux XP2 RVA 0x2c10b00
@@ -182,6 +328,13 @@ void MovementPathFinder::PathInitialize() {
     cache.owner = owner;
     const auto& player = game->players.at(cache.GetOwner());
     cache.revealed = &player.revealed;
+    if (game->city_roster) {
+        const auto& state = game->city_roster->grants.game;
+        if (const auto* world = state.GetMap())
+            cache.visibility = &world->GetPlayerVisibility(owner);
+        else if (state.visibility && state.visibility->IsValid(owner))
+            cache.visibility = &state.visibility->GetVisibility(owner);
+    }
     cache.human = player.human;
     cache.water = game->IsWaterRouteAllowed(owner);
     cache.land = game->IsLandRouteAllowed(owner, search.path.destination);
@@ -189,7 +342,7 @@ void MovementPathFinder::PathInitialize() {
     cache.range = cache.land ? player.GetRouteRange(game->base_range) : 3;
     cache.land_refuel = cache.land ? player.GetLandRangeRefuel(game->land_refuel) : 3;
     cache.water_refuel = player.GetWaterRangeRefuel(game->water_refuel);
-    cache.best_road = game->best_road;
+    cache.best_road = game->BestRoad();
     for (Simulation::Trade::Int other = 0; other < 64; ++other)
         cache.war[other] = other != owner && player.war.contains(other);
 }
@@ -223,19 +376,19 @@ void MovementPathFinder::CalculateMovementPoints(const Simulation::Trade::Node* 
     Simulation::Trade::Int remaining = parent ? parent->remaining_q8 : Simulation::Trade::whole(cache.range);
     Simulation::Trade::Int refuel = 0;
     if (parent && remaining >= 0 && child) {
-        const auto* from = game->Tile(parent->location());
-        const auto* to = game->Tile(child->location());
-        if (Movement::IsHardDomainTransition(from, to) ||
-            (!cache.IsLandRouteAllowed() && Movement::IsOnlyLandPlot(to))) {
+        const auto from = game->PathPlot(parent->location());
+        const auto to = game->PathPlot(child->location());
+        if (Movement::IsHardDomainTransition(&from, &to) ||
+            (!cache.IsLandRouteAllowed() && Movement::IsOnlyLandPlot(&to))) {
             remaining = std::min(remaining, Simulation::Trade::whole(1));
         }
         // Refueling uses the district we leave, including non-center districts.
-        if (from && from->trade_embark && from->district_city != Simulation::Trade::no_city) {
-            if (const auto* it = game->FindCityTrade(from->district_city)) {
+        if (from.trade_embark && from.district_city != Simulation::Trade::no_city) {
+            if (const auto* it = game->FindCityTrade(from.district_city)) {
                 const auto center = game->map.GetPlotXY(it->plot);
                 if (it->HasActiveTradingPost(cache.owner, *game) || center == search.path.origin) {
-                    if (Movement::IsOnlyLandPlot(to)) refuel = cache.land_refuel;
-                    else if (Movement::IsOnlyWaterPlot(to)) refuel = cache.water_refuel;
+                    if (Movement::IsOnlyLandPlot(&to)) refuel = cache.land_refuel;
+                    else if (Movement::IsOnlyWaterPlot(&to)) refuel = cache.water_refuel;
                     else refuel = std::max(cache.land_refuel, cache.water_refuel);
                 } else if (center == search.path.destination) {
                     refuel = cache.destination_refuel;
@@ -262,13 +415,14 @@ bool MovementPathFinder::PathAdd(Simulation::Trade::Node* parent, Simulation::Tr
 // Linux XP2 RVA 0x2c0fb10
 bool MovementPathFinder::PathValid(Simulation::Trade::Node* parent, Simulation::Trade::Node& child) {
     const Simulation::PlotCoord p = child.location();
-    const auto& plot = *game->Tile(p);
+    const auto plot = game->PathPlot(p);
     auto& flags = child.cache;
     flags.visible = true;
     flags.mountain = plot.mountain;
     flags.impassable = plot.impassable && !flags.mountain;
     flags.water = plot.water;
-    flags.revealed = cache.GetPlayerVisibility().contains(game->map.GetPlotIndex(p));
+    flags.revealed = cache.visibility ? cache.GetPlayerVisibility().IsRevealed(p)
+        : cache.revealed->contains(game->map.GetPlotIndex(p));
     flags.foreign_city = flags.enemy_city = false;
     if (const auto* city = Simulation::Trade::city_at(*game, p); city && city->key.owner != -1 && city->key.owner != cache.GetOwner()) {
         flags.enemy_city = cache.war.at(city->key.owner);
@@ -282,8 +436,8 @@ bool MovementPathFinder::PathValid(Simulation::Trade::Node* parent, Simulation::
     if (flags.mountain && !plot.portal) return false;
     if (!flags.revealed && cache.GetOwnerIsMajor()) return false;
     if (!cache.IsWaterRouteAllowed() && Movement::IsOnlyWaterPlot(&plot)) return false;
-    const auto* from = game->Tile(parent->location());
-    if (Movement::IsHardDomainTransition(from, &plot) && !from->trade_embark && !plot.trade_embark)
+    const auto from = game->PathPlot(parent->location());
+    if (Movement::IsHardDomainTransition(&from, &plot) && !from.trade_embark && !plot.trade_embark)
         return false;
     CalculateMovementPoints(parent, &child);
     return cache.remaining_q8 >= 0;
@@ -291,20 +445,20 @@ bool MovementPathFinder::PathValid(Simulation::Trade::Node* parent, Simulation::
 
 // Linux XP2 RVA 0x2c0f910
 Simulation::Trade::Int MovementPathFinder::PathCost(Simulation::Trade::Node& parent, Simulation::Trade::Node& child) {
-    const auto* from = game->Tile(parent.location());
-    const auto* to = game->Tile(child.location());
+    const auto from = game->PathPlot(parent.location());
+    const auto to = game->PathPlot(child.location());
     CalculateMovementPoints(&parent, &child);
     Simulation::Trade::Int cost = 100;
-    if (!cache.refueled && Movement::IsHardDomainTransition(from, to)) cost += 10000;
-    const bool both = to->domains ? (*to->domains & 5u) == 5 : to->multiple_domains;
-    if (both || (to->mountain && to->portal) || Simulation::Trade::city_at(*game, child.location())) return Simulation::Trade::whole(cost);
-    if (to->road != -1) {
-        cost += cache.GetBestRoute() != -1 && cache.GetBestRoute() == to->road ? 10 : 50;
-    } else if (to->water) {
+    if (!cache.refueled && Movement::IsHardDomainTransition(&from, &to)) cost += 10000;
+    const bool both = to.domains ? (*to.domains & 5u) == 5 : to.multiple_domains;
+    if (both || (to.mountain && to.portal) || Simulation::Trade::city_at(*game, child.location())) return Simulation::Trade::whole(cost);
+    if (to.road != -1) {
+        cost += cache.GetBestRoute() != -1 && cache.GetBestRoute() == to.road ? 10 : 50;
+    } else if (to.water) {
         cost += 50;
-    } else if (to->movement_cost > 0) {
-        if (to->movement_cost == std::numeric_limits<Simulation::Trade::Int>::max()) return Simulation::Trade::whole(to->movement_cost);
-        cost = Simulation::Trade::add(cost, static_cast<Simulation::Trade::Int>(static_cast<std::uint32_t>(to->movement_cost) * 100));
+    } else if (to.movement_cost > 0) {
+        if (to.movement_cost == std::numeric_limits<Simulation::Trade::Int>::max()) return Simulation::Trade::whole(to.movement_cost);
+        cost = Simulation::Trade::add(cost, static_cast<Simulation::Trade::Int>(static_cast<std::uint32_t>(to.movement_cost) * 100));
     }
     return Simulation::Trade::whole(cost);
 }
@@ -379,7 +533,7 @@ PathfinderCachingJob::PathfinderCachingJob(Manager& owner) : game(owner) {}
 PathfinderCachingJob::PathfinderCachingJob(const PathfinderCachingJob&) = default;
 
 Movement& Manager::PathFinders() const {
-    auto& movement = Movement::Edit(*this);
+    auto& movement = Movement::GetInstance(*this);
     if (movement.map != &map || movement.finders.size() != movement.GetMaxPathFinders())
         movement.Initialize(map);
     return movement;
@@ -414,6 +568,20 @@ bool Movement::TestPath(const Manager& game, Simulation::Trade::Int owner, Simul
     Simulation::Trade::Release release{finder};
     return TestPath(finder, game, owner, from, to, flags, result);
 }
+
+// Linux XP2 RVA 0x2bf95d0
+// Linux XP2 RVA 0x2bf9600
+PathfinderCachingJob::~PathfinderCachingJob() = default;
+
+// Linux XP2 RVA 0x2bfdc20
+PathfinderCachingJob::WorkEntry::WorkEntry()
+    : from(PlotCoord::Default()), to(PlotCoord::Default()) {}
+
+// Linux XP2 RVA 0x2c04c10
+PathfinderCachingJob::WorkEntry::WorkEntry(const WorkEntry&) = default;
+
+// Linux XP2 RVA 0x2c04cd0
+PathfinderCachingJob::WorkEntry::WorkEntry(WorkEntry&&) = default;
 
 // Linux XP2 RVA 0x2bf9620
 void PathfinderCachingJob::Initialize(Work& entries, Claims& status) {
@@ -477,8 +645,11 @@ void Graph::UpdatePaths(Manager& game, Simulation::Trade::CityID from, Simulatio
         auto* edge = EditEdge(from, target.key);
         if (!edge) edge = AddEdge(from, target.key);
         if (!edge || edge->active) continue;
-        PathfinderCachingJob::WorkEntry entry{owner, game.map.GetPlotXY(origin->plot),
-                                             game.map.GetPlotXY(target.plot), edge};
+        PathfinderCachingJob::WorkEntry entry;
+        entry.owner = owner;
+        entry.from = game.map.GetPlotXY(origin->plot);
+        entry.to = game.map.GetPlotXY(target.plot);
+        entry.edge = edge;
         if (maximum == 1) {
             if (auto* finder = movement.AcquirePathFinder()) {
                 Simulation::Trade::Release release{finder};
@@ -556,159 +727,6 @@ bool Manager::FindNewPath(Simulation::Trade::CityID from, Simulation::Trade::Cit
         if (map.IsPlot(*it)) path.push_back(map.GetPlotIndex(*it));
     }
     return true;
-}
-
-// XP2 pending 0x26677e0
-GameCore::Trade::Movement & Movement::GetInstance() {
-    /* XP2 assembly
-    0x26677e0: mov    rax,QWORD PTR [rip+0x14a4229]        # 3b0ba10 <GameCore::Trade::Movement::ms_kInstance-0xfae60>
-    0x26677e7: ret
-    */
-    ::xp2::unimplemented(0x26677e0);
-}
-
-// XP2 pending 0x2c0f420
-void Movement::Construct() {
-    /* XP2 assembly
-    0x2c0f420: xorps  xmm0,xmm0
-    0x2c0f423: movups XMMWORD PTR [rdi+0x10],xmm0
-    0x2c0f427: movups XMMWORD PTR [rdi],xmm0
-    0x2c0f42a: mov    DWORD PTR [rdi+0x20],0x1
-    0x2c0f431: ret
-    */
-    ::xp2::unimplemented(0x2c0f420);
-}
-
-// XP2 pending 0x2c0f440
-void Movement::Destruct() {
-    /* XP2 assembly
-    0x2c0f440: add    rdi,0x8
-    0x2c0f444: jmp    1ee6f70 <std::__1::__vector_base<std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> >, std::__1::allocator<std::__1::unique_ptr<GameCore::Trade::MovementPathFinder, std::__1::default_delete<GameCore::Trade::MovementPathFinder> > > >::~__vector_base()@plt>
-    */
-    ::xp2::unimplemented(0x2c0f440);
-}
-
-// XP2 pending 0x2c10730
-int Movement::PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost) {
-    /* XP2 assembly
-    0x2c10730: push   rax
-    0x2c10731: mov    rdi,QWORD PTR [rdi]
-    0x2c10734: call   1eb8a80 <GameCore::Map::IInstance::GetPlotDistance(int, int, int, int) const@plt>
-    0x2c10739: imul   eax,eax,0x64
-    0x2c1073c: pop    rcx
-    0x2c1073d: ret
-    */
-    ::xp2::unimplemented(0x2c10730);
-}
-
-// XP2 pending 0x26aebd0
-// XP2 pending 0x26aebe0
-void MovementPathFinder::Destruct() {
-    /* XP2 assembly
-    0x26aebd0: jmp    1f1f200 <GameCore::Pathfinder::Instance::~Instance()@plt>
-    */
-    /* XP2 assembly
-    0x26aebe0: push   rbx
-    0x26aebe1: mov    rbx,rdi
-    0x26aebe4: call   1eb4c20 <GameCore::Trade::MovementPathFinder::~MovementPathFinder()@plt>
-    0x26aebe9: mov    rdi,rbx
-    0x26aebec: pop    rbx
-    0x26aebed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x26aebd0);
-}
-
-// XP2 pending 0x2bf95d0
-// XP2 pending 0x2bf9600
-void PathfinderCachingJob::Destruct() {
-    /* XP2 assembly
-    0x2bf95d0: push   rbx
-    0x2bf95d1: mov    rbx,rdi
-    0x2bf95d4: mov    rax,QWORD PTR [rip+0xf1a3fd]        # 3b139d8 <vtable for GameCore::Trade::PathfinderCachingJob+0x2f858>
-    0x2bf95db: add    rax,0x10
-    0x2bf95df: mov    QWORD PTR [rbx],rax
-    0x2bf95e2: lea    rdi,[rbx+0x38]
-    0x2bf95e6: call   1f3c790 <Types::Vector<GameCore::Pathfinder::ResultNode, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x2bf95eb: mov    rdi,rbx
-    0x2bf95ee: pop    rbx
-    0x2bf95ef: jmp    1e147b0 <Platform::Job::~Job()@plt>
-    */
-    /* XP2 assembly
-    0x2bf9600: push   rbx
-    0x2bf9601: mov    rbx,rdi
-    0x2bf9604: call   1e01c20 <GameCore::Trade::PathfinderCachingJob::~PathfinderCachingJob()@plt>
-    0x2bf9609: mov    rdi,rbx
-    0x2bf960c: pop    rbx
-    0x2bf960d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2bf95d0);
-}
-
-// XP2 pending 0x2bfdc20
-void PathfinderCachingJob::WorkEntry::Construct() {
-    /* XP2 assembly
-    0x2bfdc20: push   rbx
-    0x2bfdc21: mov    rbx,rdi
-    0x2bfdc24: lea    rdi,[rbx+0x4]
-    0x2bfdc28: call   1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    0x2bfdc2d: add    rbx,0xc
-    0x2bfdc31: mov    rdi,rbx
-    0x2bfdc34: pop    rbx
-    0x2bfdc35: jmp    1f09a00 <GameCore::PlotCoord::PlotCoord()@plt>
-    */
-    ::xp2::unimplemented(0x2bfdc20);
-}
-
-// XP2 pending 0x2c04c10
-void PathfinderCachingJob::WorkEntry::Construct(const PathfinderCachingJob::WorkEntry &) {
-    /* XP2 assembly
-    0x2c04c10: push   r14
-    0x2c04c12: push   rbx
-    0x2c04c13: push   rax
-    0x2c04c14: mov    rbx,rsi
-    0x2c04c17: mov    r14,rdi
-    0x2c04c1a: mov    eax,DWORD PTR [rbx]
-    0x2c04c1c: mov    DWORD PTR [r14],eax
-    0x2c04c1f: lea    rdi,[r14+0x4]
-    0x2c04c23: lea    rsi,[rbx+0x4]
-    0x2c04c27: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2c04c2c: lea    rdi,[r14+0xc]
-    0x2c04c30: lea    rsi,[rbx+0xc]
-    0x2c04c34: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2c04c39: mov    rax,QWORD PTR [rbx+0x18]
-    0x2c04c3d: mov    QWORD PTR [r14+0x18],rax
-    0x2c04c41: add    rsp,0x8
-    0x2c04c45: pop    rbx
-    0x2c04c46: pop    r14
-    0x2c04c48: ret
-    */
-    ::xp2::unimplemented(0x2c04c10);
-}
-
-// XP2 pending 0x2c04cd0
-void PathfinderCachingJob::WorkEntry::Construct(PathfinderCachingJob::WorkEntry &&) {
-    /* XP2 assembly
-    0x2c04cd0: push   r14
-    0x2c04cd2: push   rbx
-    0x2c04cd3: push   rax
-    0x2c04cd4: mov    rbx,rsi
-    0x2c04cd7: mov    r14,rdi
-    0x2c04cda: mov    eax,DWORD PTR [rbx]
-    0x2c04cdc: mov    DWORD PTR [r14],eax
-    0x2c04cdf: lea    rdi,[r14+0x4]
-    0x2c04ce3: lea    rsi,[rbx+0x4]
-    0x2c04ce7: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2c04cec: lea    rdi,[r14+0xc]
-    0x2c04cf0: lea    rsi,[rbx+0xc]
-    0x2c04cf4: call   1fa5850 <GameCore::PlotCoord::PlotCoord(GameCore::PlotCoord const&)@plt>
-    0x2c04cf9: mov    rax,QWORD PTR [rbx+0x18]
-    0x2c04cfd: mov    QWORD PTR [r14+0x18],rax
-    0x2c04d01: add    rsp,0x8
-    0x2c04d05: pop    rbx
-    0x2c04d06: pop    r14
-    0x2c04d08: ret
-    */
-    ::xp2::unimplemented(0x2c04cd0);
 }
 
 } // namespace GameCore::Trade

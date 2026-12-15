@@ -1,4 +1,6 @@
 #include "GameCore/Map/Route/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameCore/Game/GlobalParameters.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -609,6 +611,82 @@ void radius_routes() {
           "sea-only city attributes do not admit a road");
 }
 
+void trade_movement() {
+    Fixture f;
+    GameCore::Map::Instance world{f.map, f.terrain};
+    f.game.map_instance = &world;
+    f.harvest.routes = &f.routes;
+    f.game.visibility = &f.sight;
+    f.grants.types[1].hash = GameCore::Utilities::MakeHash("UNIT_TRADER");
+    GameCore::Trade::Manager trade{f.map};
+    trade.Bind(f.cities);
+    auto& player = trade.players[0];
+    player.revealed.insert(f.target.index);
+    player.embarkable_units.insert(1);
+    player.forbid_domestic_land = 1;
+    check(trade.GetTraderUnitType() == 1 && trade.IsWaterRouteAllowed(0) &&
+          !trade.IsLandRouteAllowed(0, next), "live trader type and domestic destination");
+    f.adjacent.owner = 1;
+    check(trade.IsLandRouteAllowed(0, next), "new plot owner affects land eligibility");
+
+    const GameCore::Game::GlobalParameters rules;
+    trade.Bind(rules);
+    check(trade.base_range == rules.TRADE_ROUTE_BASE_RANGE() &&
+          trade.GetLandTileRange(0) == rules.TRADE_ROUTE_LAND_RANGE_REFUEL() &&
+          trade.GetWaterTileRange(0) == rules.TRADE_ROUTE_WATER_RANGE_REFUEL() &&
+          trade.place_roads && trade.base_duration == rules.TRADE_ROUTE_TURN_DURATION_BASE(),
+          "bound range, duration and road parameters");
+    auto& movement = trade.PathFinders();
+    Trade::Nodes nodes;
+    check(!movement.TestPath(trade, 0, home, next, 0, &nodes), "live visibility hides destination");
+    f.sight.EditVisibility(0).SetGroupRevealed(Visibility::own, f.target.index, true);
+    f.adjacent.impassable = true;
+    check(!movement.TestPath(trade, 0, home, next, 0, &nodes), "impassable revealed destination");
+    f.adjacent.impassable = false;
+    f.defs.terrains[0].movement_cost = 2;
+    f.adjacent.feature = 1;
+    f.defs.features[1].movement_change = 1;
+    check(movement.TestPath(trade, 0, home, next, 0, &nodes) && nodes == Trade::Nodes{next, home},
+          "live revealed path across seam");
+    auto& finder = *movement.finders.front();
+    Trade::Node a{home.x, home.y}, b{next.x, next.y};
+    a.remaining_q8 = 4 * 256;
+    check(&finder.cache.GetPlayerVisibility() == &f.sight.GetVisibility(0) &&
+          finder.cache.GetBestRoute() == 1 && finder.PathCost(a, b) == 400 * 256,
+          "live terrain and feature movement cost");
+    auto& road = f.pillage.routes.at(f.target.index);
+    GameCore::Unit::Trade trader{{0, actor}, f.source.index};
+    std::vector<PlotCoord> reports;
+    f.routes.connection_update = [&](PlotCoord where, Id, Id) {
+        check(!trader.can_move && road.IsRoute(), "finish and placement precede connectivity");
+        reports.push_back(where);
+    };
+    trade.MoveTo(trader, f.target.index);
+    check(trader.plot == f.target.index && road.GetRouteType() == 0 && trade.plots.empty() &&
+          reports == std::vector{next} && finder.PathCost(a, b) == 150 * 256 &&
+          trade.CheckRoadAlongPath({f.target.index}) == 1, "live placement and ordinary route cost");
+    f.routes.SetRouteType(&f.target, 1, 0);
+    check(finder.PathCost(a, b) == 110 * 256 && trade.CheckRoadAlongPath({f.target.index}) == 3,
+          "upgraded road changes cost and placement value");
+    GameCore::Trade::PathTransportationFeatures counts;
+    trade.CountTransportationFeaturesAlongPath({f.target.index}, 0, counts, true);
+    road.movement.pillaged = true;
+    trade.CountTransportationFeaturesAlongPath({f.target.index}, 0, counts, true);
+    check(counts.best_route == 1 && finder.PathCost(a, b) == 110 * 256,
+          "pillage suppresses transportation score but preserves route type cost");
+    trader.can_move = true;
+    trade.MoveTo(trader, f.target.index);
+    check(reports == std::vector{next, next} && road.GetRouteType() == 1 && road.IsRoutePillaged(),
+          "existing unbuildable road still reports connectivity");
+    f.adjacent.terrain = 1;
+    auto& attributes = f.cities.plots.at(f.target.index);
+    attributes.attributes = 1;
+    attributes.valid_domains = 5;
+    trade.CountTransportationFeaturesAlongPath({f.target.index}, 0, counts, true);
+    check(counts.water == 1 && counts.domains == 1 && finder.PathCost(a, b) == 100 * 256 &&
+          f.gameplay.GetCallCount() == 5, "water and both domains use current plot state without RNG");
+}
+
 void route_placement() {
     Fixture f;
     auto& r = f.routes;
@@ -1078,6 +1156,7 @@ int main() {
         route_upgrades();
         grant_routes();
         radius_routes();
+        trade_movement();
         route_placement();
         route_cities();
         route_visibility();

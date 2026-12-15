@@ -252,14 +252,11 @@ struct Efficiency {
 namespace GameCore::Trade {
 
 struct PathTransportationFeatures {
+    PathTransportationFeatures();
     Simulation::Trade::Int foreign_posts = 0, own_posts = 0;
     Simulation::Trade::Int domains = 0, portals = 0, best_route = 0, water = 0;
 
     Simulation::Trade::Int CalculateTransportationEfficiencyScore(const Simulation::Trade::Efficiency* parameters) const;
-
-public:
-    // XP2 declaration 0x2c0d710
-    static void Construct();
 };
 
 } // namespace GameCore::Trade
@@ -506,6 +503,8 @@ void Add(Amounts& total, const Amounts& other);
 
 }
 
+namespace GameCore::Map::Route { struct Builder; }
+
 namespace GameCore::Trade {
 
 struct Manager {
@@ -529,6 +528,7 @@ struct Manager {
     std::vector<GameCore::City::Trade> cities{};
     GameCore::City::Placement* city_roster = nullptr;
     void Bind(GameCore::City::Placement&);
+    void Bind(const GameCore::Game::GlobalParameters&);
     const GameCore::City::Trade* FindCityTrade(Simulation::Trade::CityID) const;
     const GameCore::City::Trade* CityTradeAt(int plot) const;
     std::vector<const GameCore::City::Trade*> CityTrades() const;
@@ -570,6 +570,11 @@ struct Manager {
     Simulation::Trade::Int TradePressure(const GameCore::City::Religion& source, const GameCore::City::Religion& target,
                       Simulation::Trade::Int type, bool reverse) const;
     Movement& PathFinders() const;
+    GameCore::Map::Route::Builder* RouteBuilder() const;
+    Simulation::Trade::Plot PathPlot(Simulation::PlotCoord) const;
+    void PlaceTraderRoad(int destination, int owner);
+    void ReportRoadConnections(int index) const;
+    int BestRoad() const;
     const Simulation::Trade::Plot* Tile(Simulation::PlotCoord location) const;
     Simulation::Trade::Int GetTraderUnitType() const;
     bool IsWaterRouteAllowed(Simulation::Trade::Int owner) const;

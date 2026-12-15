@@ -26,41 +26,39 @@ struct Plot;
 
 namespace GameCore::Trade { struct Edge; }
 
-namespace Simulation::Trade {
+namespace GameCore::Trade {
 
 struct TradePathCacheData {
-    Int owner = -1, best_road = -1;
-    const std::set<Int>* revealed = nullptr;
+    Simulation::Trade::Int owner = -1, best_road = -1;
+    const std::set<Simulation::Trade::Int>* revealed = nullptr;
+    const GameCore::Map::Player::Visibility::Instance* visibility = nullptr;
     bool human = false, major = false, water = false, land = false;
-    Int range = 0, land_refuel = 0, water_refuel = 0, destination_refuel = 3;
+    Simulation::Trade::Int range = 0, land_refuel = 0, water_refuel = 0, destination_refuel = 3;
     std::array<bool, 64> war{};
-    const Node* parent = nullptr;
-    const Node* child = nullptr;
-    Int remaining_q8 = -256;
+    const Simulation::Trade::Node* parent = nullptr;
+    const Simulation::Trade::Node* child = nullptr;
+    Simulation::Trade::Int remaining_q8 = -256;
     bool refueled = false;
 
-    Int GetBestRoute() const;
-    const std::set<Int>& GetPlayerVisibility() const;
-    Int GetOwner() const;
+    Simulation::Trade::Int GetBestRoute() const;
+    const GameCore::Map::Player::Visibility::Instance& GetPlayerVisibility() const;
+    Simulation::Trade::Int GetOwner() const;
     bool GetOwnerIsMajor() const;
     bool IsWaterRouteAllowed() const;
     bool IsLandRouteAllowed() const;
 
 };
 
-}
-
-namespace GameCore::Trade {
-
 struct MovementPathFinder final : Simulation::Movement::PathCallbacks {
     MovementPathFinder();
+    ~MovementPathFinder() override;
     explicit MovementPathFinder(Simulation::Movement::Grid grid);
     void Initialize(const Simulation::Movement::InitializationParameters&);
     void Uninitialize();
     GameCore::Pathfinder::TwoLayer search;
     const Manager* game = nullptr;
     Simulation::Trade::Int owner = -1;
-    Simulation::Trade::TradePathCacheData cache{};
+    TradePathCacheData cache{};
 
     bool TryLock();
     void ReleaseLock();
@@ -80,14 +78,13 @@ struct MovementPathFinder final : Simulation::Movement::PathCallbacks {
     std::mutex guard{};
     std::thread::id holder{};
     unsigned depth = 0;
-
-public:
-    // XP2 declaration 0x26aebd0
-    // XP2 declaration 0x26aebe0
-    void Destruct();
 };
 
 struct Movement {
+    Movement();
+    ~Movement();
+    static Movement& GetInstance(const Manager&);
+    int PathHeuristic(int from_x, int from_y, int to_x, int to_y, GameCore::FixedPoint cost);
     static Movement& Edit(const Manager&);
     const GameCore::Map::IInstance* map = nullptr;
     std::vector<std::unique_ptr<MovementPathFinder>> finders{};
@@ -109,32 +106,18 @@ struct Movement {
 
 private:
     std::uint32_t maximum = 1;
-
-public:
-    // XP2 declaration 0x26677e0
-    static GameCore::Trade::Movement & GetInstance();
-    // XP2 declaration 0x2c0f420
-    static void Construct();
-    // XP2 declaration 0x2c0f440
-    void Destruct();
-    // XP2 declaration 0x2c10730
-    int PathHeuristic(int iFromX, int iFromY, int iToX, int iToY, GameCore::FixedPoint cost);
 };
 
 struct PathfinderCachingJob {
     struct WorkEntry {
+        WorkEntry();
+        WorkEntry(const WorkEntry&);
+        WorkEntry(WorkEntry&&);
         Simulation::Trade::Int owner;
         Simulation::PlotCoord from, to;
         Edge* edge;
-
-    public:
-        // XP2 declaration 0x2bfdc20
-        static void Construct();
-        // XP2 declaration 0x2c04c10
-        static void Construct(const PathfinderCachingJob::WorkEntry &);
-        // XP2 declaration 0x2c04cd0
-        static void Construct(PathfinderCachingJob::WorkEntry &&);
     };
+    ~PathfinderCachingJob();
     using Work = std::vector<WorkEntry>;
     using Claims = std::vector<long>;
     explicit PathfinderCachingJob(Manager&);
@@ -147,11 +130,6 @@ struct PathfinderCachingJob {
     void Initialize(Work& entries, Claims& status);
     void Execute(MovementPathFinder* finder, WorkEntry& entry);
     void Execute();
-
-public:
-    // XP2 declaration 0x2bf95d0
-    // XP2 declaration 0x2bf9600
-    void Destruct();
 };
 
 } // namespace GameCore::Trade
