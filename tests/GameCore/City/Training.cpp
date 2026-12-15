@@ -1072,7 +1072,9 @@ void CheckSpecialUnits() {
 
 void CheckDistrictGrant() {
     Fixture f;
-    f.district_costs.creation_units = {{0, 1}};
+    auto& grant = f.district_costs.StreamValue(f.district_costs.m_aCreationUnits).emplace_back();
+    grant.m_eDistrict = GameCore::DistrictTypes{0};
+    grant.m_eUnitTypeHash = 1;
     f.player.build_units[1] = scout;
     f.districts.districts = {&f.first};
     f.a.complete = false;

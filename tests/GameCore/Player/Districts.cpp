@@ -22,6 +22,32 @@ void check(bool ok, const char* message) {
     if (!ok) throw std::runtime_error(message);
 }
 
+void record_defaults() {
+    using namespace GameCore;
+    static_assert(sizeof(GameCore::Player::DistrictCreateYield) == 20);
+    static_assert(sizeof(GameCore::Player::DistrictCreateUnit) == 8);
+    static_assert(sizeof(GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass) == 12);
+    static_assert(sizeof(GameCore::Player::DistrictUnlockTech) == 8);
+    static_assert(sizeof(GameCore::Player::DistrictUnlockCivic) == 8);
+
+    const GameCore::Player::DistrictCreateYield yield;
+    check(yield.m_eDistrict == DistrictTypes{-1} && yield.m_eYield == YieldTypes{-1} && !yield.m_iAmount &&
+          !yield.m_bYieldBasedOnAppeal && !yield.m_bMustReplaceImprovement &&
+          yield.m_eImprovement == ImprovementTypes{-1}, "creation yield has no target, flags or award");
+    const GameCore::Player::DistrictCreateUnit unit;
+    check(unit.m_eDistrict == DistrictTypes{-1} && unit.m_eUnitTypeHash == 0xf980f0fdu,
+          "creation unit starts with the NO_UNIT hash");
+    const GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass grant;
+    check(grant.m_eAbility == UnitAbilityTypes{-1} && grant.m_eDistrict == DistrictTypes{-1} &&
+          grant.m_ePromotionClass == UnitPromotionClassTypes::NO_PROMOTION_CLASS,
+          "ability grant has no district, ability or promotion class");
+    const GameCore::Player::DistrictUnlockTech tech;
+    const GameCore::Player::DistrictUnlockCivic civic;
+    check(tech.m_eDistrict == DistrictTypes{-1} && tech.m_eTechnology == TechTypes{-1} &&
+          civic.m_eDistrict == DistrictTypes{-1} && civic.m_eCivic == CivicTypes{-1},
+          "both unlock types start with invalid keys and requirements");
+}
+
 struct Fixture : Test::ConstructionFixture {
     GameCore::Player::Instance& owner = game.players[0];
     init::GrantPlayer& roster = grants.State(0);
@@ -159,9 +185,9 @@ void grant_modifiers() {
     check(!units.Initialize({.district = 1}) && !units.Initialize({.unit_promotion_class_index = 4}) &&
           units.Initialize({.district = 1, .unit_promotion_class_index = 4}) && units.ability == -1 &&
           units.Initialize({.district = 1, .unit_promotion_class_index = 4, .unit_ability = 0}) &&
-          units.Apply(p) && p.ability_grants.size() == 1 && p.ability_grants[0].ability == 0 &&
-          p.ability_grants[0].district == 1 && p.ability_grants[0].promotion_class == 4 &&
-          units.Remove(p) && units.Remove(p) && p.ability_grants.empty(), "optional ability and required class");
+          units.Apply(p) && p.AbilityGrants().size() == 1 && int(p.AbilityGrants()[0].m_eAbility) == 0 &&
+          int(p.AbilityGrants()[0].m_eDistrict) == 1 && int(p.AbilityGrants()[0].m_ePromotionClass) == 4 &&
+          units.Remove(p) && units.Remove(p) && p.AbilityGrants().empty(), "optional ability and required class");
     f.unchanged();
 }
 
@@ -171,7 +197,8 @@ void rejected() {
     auto& d = f.make();
     p.ChangeEnvoysNonSpecialty(1);
     p.ChangeSpecificDistrictGrantEnvoys(1, 2);
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
     p.OnDistrictConstructed(nullptr, true);
     d.SetLocation(f.map, 0, -2);
     p.OnDistrictConstructed(&d, true);
@@ -217,7 +244,8 @@ void envoys() {
     d.SetComplete(true, true, &f.sites);
     check(balances == std::vector{2, 6}, "incomplete replacement ignored and specific grant read after callback");
     other.complete = true;
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
     p.OnDistrictConstructed(&d, true);
     check(balances.size() == 2 && f.roster.units.size() == 1, "pillaged complete replacement still counts after unit");
     other.complete = false;
@@ -235,24 +263,32 @@ void envoys() {
 void ability_grants() {
     Fixture f;
     auto& p = f.player;
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 2, 4);
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(1, 1, 9);
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(1, 1, 9);
-    check(p.ability_grants.size() == 4 && p.ability_grants.front().Matches(2) &&
-          !p.ability_grants.front().Matches(1), "appended by district without deduplication");
-    const auto grant = [&](int type) { p.CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(type, &f.city); };
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(2), GameCore::UnitPromotionClassTypes(4));
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(1), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(9));
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(1), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(9));
+    check(p.AbilityGrants().size() == 4 && int(p.AbilityGrants().front().m_eDistrict) == 2,
+          "appended by district without deduplication");
+    const auto grant = [&](int type) {
+        p.CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(GameCore::DistrictTypes(type), &f.city);
+    };
     grant(-1);
     grant(0);
     grant(2);
-    p.CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(1, nullptr);
+    p.CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(GameCore::DistrictTypes(1), nullptr);
     f.make();
     grant(1);
     check(f.roster.units.empty(), "missing district or first matching class unavailable");
-    p.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(1, 1, 4);
-    p.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(1, 1, 9);
-    check(p.ability_grants.size() == 3 && p.ability_grants[1].ability == 0 &&
-          p.ability_grants[2].promotion_class == 9, "only first exact triple removed");
+    p.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(1), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
+    p.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(1), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(9));
+    check(p.AbilityGrants().size() == 3 && int(p.AbilityGrants()[1].m_eAbility) == 0 &&
+          int(p.AbilityGrants()[2].m_ePromotionClass) == 9, "only first exact triple removed");
     f.units[1].tracks_religion = true;
     grant(1);
     check(f.roster.units.empty(), "failed creation has no ability effect");
@@ -262,7 +298,12 @@ void ability_grants() {
     const auto& unit = f.roster.units.begin()->second;
     check(unit.GetType() == 1 && unit.GetLocation() == f.p->location &&
           unit.veteran.HasAbility(0) && !unit.veteran.HasAbility(1), "class grant uses exact site and live ability");
-    p.ability_grants[1].ability = -1;
+    p.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
+    p.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(1), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(9));
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(-1), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
     grant(1);
     check(f.roster.units.size() == 2 && !f.roster.units.rbegin()->second.veteran.HasAbility(0),
           "no ability sentinel keeps the unit");
@@ -275,7 +316,8 @@ void buildings() {
     f.make(2);
     const int mapping[]{0, 2, 2};
     p.build_districts = mapping;
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 2, 4);
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(2), GameCore::UnitPromotionClassTypes(4));
     p.OnBuildingConstructed(nullptr, 1, -1, true);
     f.city.key.owner = 1;
     p.OnBuildingConstructed(&f.city, 1, -1, true);
@@ -339,7 +381,8 @@ void wonder_boosts() {
     f.roster.techs.free_boost_wonder_era = f.roster.culture.free_civic_boost_wonder_era = 1;
     f.rows[0].rules.wonder = true;
     f.rows[0].tech_era = 0;
-    f.player.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
+    f.player.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
     f.signals.unit_ability_earned.Subscribe([&](const auto*, int) { f.unchanged(); });
     f.signals.building_constructed.Emit(&f.city, 0, f.p->index, false);
     check(f.roster.units.empty(), "building transfer grants neither units nor boosts");
@@ -357,7 +400,8 @@ void nested_signals() {
     f.types[1].requires_population = true;
     f.completions[2].definition_cost = 10;
     p.AddFreeBuildingWhenSpecialtyDistrictConstructed();
-    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(0, 1, 4);
+    p.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(4));
     p.ChangeSpecificDistrictGrantEnvoys(1, 3);
     std::vector<int> order;
     f.signals.unit_ability_earned.Subscribe([&](const auto* unit, int ability) {
@@ -383,6 +427,7 @@ void nested_signals() {
 
 int main() {
     try {
+        record_defaults();
         counters();
         grant_modifiers();
         rejected();

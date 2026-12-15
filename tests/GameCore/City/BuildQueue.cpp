@@ -1255,8 +1255,8 @@ void CheckComponentConstruction() {
     auto roster = GameCore::Player::Districts::Construct(&owner);
     Check(&roster.EditPlayer() == &owner && !roster.GetCount() && !roster.slot_capacity &&
           roster.free_slots.empty() && !roster.free_buildings && !roster.non_specialty_envoys &&
-          roster.costs.empty() && roster.creation_units.empty() && roster.creation_yields.empty() &&
-          roster.ability_grants.empty() && roster.unlock_techs.empty() && roster.unlock_civics.empty(),
+          roster.costs.empty() && roster.CreationUnits().empty() && roster.CreationYields().empty() &&
+          roster.AbilityGrants().empty() && roster.UnlockTechs().empty() && roster.UnlockCivics().empty(),
           "district owner and empty modifier lists");
     const Simulation::ProjectDefinition rows[]{{.present = false}, {}};
     const Simulation::ProjectDefinitions projects(rows), empty({});
@@ -1979,8 +1979,13 @@ void CheckProductionCosts() {
     q.SetDistrictPercentComplete(0, 50);
     Check(f.instance.GetCost() == 31 && q.GetDistrictProductionCost(0, 1) == 31 &&
           q.districts_q8[0] == 15 * 256, "positive locked district cost overrides feature surcharge");
-    player.creation_units = {{1, 2}, {0, 5}, {0, 6}};
-    Check(player.GetDistrictCreationUnit(0) == 5 && player.GetDistrictCreationUnit(2) == -1,
+    for (auto [district, unit] : {std::pair{1, 2u}, std::pair{0, 5u}, std::pair{0, 6u}}) {
+        auto& row = player.StreamValue(player.m_aCreationUnits).emplace_back();
+        row.m_eDistrict = GameCore::DistrictTypes{district};
+        row.m_eUnitTypeHash = unit;
+    }
+    Check(player.GetDistrictCreationUnit(GameCore::DistrictTypes(0)) == GameCore::UnitTypes(5) &&
+          player.GetDistrictCreationUnit(GameCore::DistrictTypes(2)) == GameCore::UnitTypes(-1),
           "first matching creation unit");
 }
 
@@ -2082,7 +2087,9 @@ void CheckDistrictPlacement() {
     work.report = [&](Simulation::DistrictEvent event, int, int, int) {
         if (event == Simulation::DistrictEvent::finished) log.push_back(q.Front() ? 7 : 8);
     };
-    f.player.creation_units = {{0, 3}};
+    auto& grant = f.player.StreamValue(f.player.m_aCreationUnits).emplace_back();
+    grant.m_eDistrict = GameCore::DistrictTypes{0};
+    grant.m_eUnitTypeHash = 3;
     work.religious_strength = [](int) { return 1; };
     work.create_unit = [&](int index) { log.push_back(index + 6); };
     work.remove_one_per_river = [&](int, int plot) {
@@ -3629,16 +3636,19 @@ void CheckZoningAdmission() {
           std::get<Simulation::ProductionDiagnostics::Messages>(diagnostics.values.at(Simulation::ProductionDiagnostics::failure)) ==
               Simulation::ProductionDiagnostics::Messages{{"LOC_DISTRICT_REPAIR_MISSING_PREREQ_TECH", {4}}},
           "owned civic still leaves missing technology");
-    Check(player.FindDistrictUnlockModifiedTech(0) == -1 && player.FindDistrictUnlockModifiedCivic(0) == -1,
+    Check(player.FindDistrictUnlockModifiedTech(GameCore::DistrictTypes(0)) == GameCore::TechTypes(-1) &&
+          player.FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes(0)) == GameCore::CivicTypes(-1),
           "no district overrides");
-    player.SetDistrictUnlockTech(1, 6);
-    player.SetDistrictUnlockTech(0, 4);
-    player.SetDistrictUnlockCivic(1, 4);
-    player.SetDistrictUnlockCivic(0, 8);
-    player.SetDistrictUnlockCivic(0, 5);
-    player.SetDistrictUnlockTech(0, 6);
-    Check(player.FindDistrictUnlockModifiedTech(0) == 4 && player.FindDistrictUnlockModifiedCivic(0) == 8 &&
-          player.FindDistrictUnlockModifiedTech(2) == -1 && player.FindDistrictUnlockModifiedCivic(2) == -1,
+    player.SetDistrictUnlockTech(GameCore::DistrictTypes(1), GameCore::TechTypes(6));
+    player.SetDistrictUnlockTech(GameCore::DistrictTypes(0), GameCore::TechTypes(4));
+    player.SetDistrictUnlockCivic(GameCore::DistrictTypes(1), GameCore::CivicTypes(4));
+    player.SetDistrictUnlockCivic(GameCore::DistrictTypes(0), GameCore::CivicTypes(8));
+    player.SetDistrictUnlockCivic(GameCore::DistrictTypes(0), GameCore::CivicTypes(5));
+    player.SetDistrictUnlockTech(GameCore::DistrictTypes(0), GameCore::TechTypes(6));
+    Check(player.FindDistrictUnlockModifiedTech(GameCore::DistrictTypes(0)) == GameCore::TechTypes(4) &&
+          player.FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes(0)) == GameCore::CivicTypes(8) &&
+          player.FindDistrictUnlockModifiedTech(GameCore::DistrictTypes(2)) == GameCore::TechTypes(-1) &&
+          player.FindDistrictUnlockModifiedCivic(GameCore::DistrictTypes(2)) == GameCore::CivicTypes(-1),
           "lookup returns the first matching row even if a later technology will unlock zoning");
     grants.techs.acquired[6] = true;
     Check(player.HaveTechAndCivicToZone(0) && player.CanEverZone(0) && !player.CanEverZone(-1), "unlock override");

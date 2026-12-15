@@ -3,6 +3,14 @@
 #include "GameCore/City/ProductionRules.hpp"
 #include "GameCore/Configuration/Player/SlotOrder.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include "GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
+#include "GameCore/Player/DistrictCreateUnit.hpp"
+#include "GameCore/Player/DistrictCreateYield.hpp"
+#include "GameCore/Player/DistrictUnlockCivic.hpp"
+#include "GameCore/Player/DistrictUnlockTech.hpp"
+#include "FAutoVariable.hpp"
+
+#include <EASTL/vector.h>
 
 #include <cstdint>
 #include <deque>
@@ -45,22 +53,9 @@ struct ZoningDefinition {
     std::span<const std::int32_t> building_references{};
 };
 
-struct DistrictCreationUnit {
-    std::int32_t district;
-    std::uint32_t unit; // Definition hash, or index for a pre-resolved fixture.
-    [[nodiscard]] bool MatchesRemoval(std::int32_t type) const;
-    [[nodiscard]] bool MatchesCreation(std::int32_t type) const;
-};
+} // namespace Simulation
 
-struct DistrictCreateYield {
-    std::int32_t district, yield, amount;
-    bool per_appeal, require_improvement;
-    std::int32_t improvement;
-    [[nodiscard]] bool Matches(std::int32_t yield, std::int32_t district) const;
-};
-
-}
-
+namespace GameCore { enum class UnitTypes : int; }
 namespace GameCore::Player { struct Instance; }
 
 namespace Simulation {
@@ -80,13 +75,11 @@ struct Districts {
     std::optional<std::int32_t> era_rate{};
     std::function<std::int32_t(std::int32_t)> district_count{};
     std::function<std::int32_t()> average_constructable_q8{};
-    std::vector<Simulation::DistrictCreationUnit> creation_units{};
     // Empty replacement table means identity for valid definitions.
     std::span<const std::int32_t> build_districts{};
     std::function<bool(std::int32_t)> banned{};
     std::vector<std::int32_t> no_adjacent_city{}, required_features{}; // Signed modifier counts.
     std::vector<std::int32_t> banned_districts{};
-    std::vector<Simulation::DistrictCreateYield> creation_yields{};
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
     // District placement owns the objects. The player indexes occupied slots.
     using List = std::map<std::uint32_t, Simulation::DistrictWork*, Simulation::Initialization::SlotOrder>;
@@ -105,25 +98,35 @@ struct Districts {
     Simulation::DistrictWork* Create(Simulation::DistrictConstruction::World&, Simulation::PlotCoord, std::int32_t type, GameCore::City::Instance&);
     void Destroy(const Simulation::DistrictWork*);
     Instance* owner = nullptr;
-    std::vector<std::pair<std::int32_t, std::int32_t>> unlock_techs{}, unlock_civics{};
     [[nodiscard]] const Instance& GetPlayer() const;
     [[nodiscard]] Instance& EditPlayer();
 
-    struct AbilityGrant {
-        std::int32_t ability, district, promotion_class;
-        [[nodiscard]] bool Matches(std::int32_t type) const;
-    };
     Simulation::DistrictConstruction::World* sites = nullptr;
     std::int32_t free_buildings = 0, non_specialty_envoys = 0;
-    std::vector<AbilityGrant> ability_grants{};
     std::vector<std::int32_t> free_building_exceptions{}, district_envoys{};
+    // The district manager archive is still unbound. The rows are owned by its native variables.
+    FAutoVariable<eastl::vector<DistrictCreateYield>, Districts> m_aCreationYields{};
+    FAutoVariable<eastl::vector<DistrictCreateUnit>, Districts> m_aCreationUnits{};
+    FAutoVariable<eastl::vector<DistrictAndBuildingsCreateUnitWithAbilityByClass>, Districts> m_aDistrictAndBuildingsCreationUnits{};
+    FAutoVariable<eastl::vector<DistrictUnlockTech>, Districts> m_aUnlockTechs{};
+    FAutoVariable<eastl::vector<DistrictUnlockCivic>, Districts> m_aUnlockCivics{};
+
+    [[nodiscard]] const eastl::vector<DistrictCreateYield>& CreationYields() const;
+    [[nodiscard]] const eastl::vector<DistrictCreateUnit>& CreationUnits() const;
+    [[nodiscard]] const eastl::vector<DistrictAndBuildingsCreateUnitWithAbilityByClass>& AbilityGrants() const;
+    [[nodiscard]] const eastl::vector<DistrictUnlockTech>& UnlockTechs() const;
+    [[nodiscard]] const eastl::vector<DistrictUnlockCivic>& UnlockCivics() const;
+
+    template<class T>
+    static T& StreamValue(FAutoVariable<T, Districts>& field) { return field.m_value; }
+
     void OnDistrictConstructed(Simulation::DistrictWork*, bool constructed);
     void OnBuildingConstructed(GameCore::City::Instance*, std::int32_t type, std::int32_t plot, bool constructed);
-    void AddDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t ability, std::int32_t type,
-                                                           std::int32_t promotion_class);
-    void RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t ability, std::int32_t type,
-                                                              std::int32_t promotion_class);
-    void CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(std::int32_t type, GameCore::City::Instance*);
+    void AddDistrictAndBuildingsCreateUnitWithAbilityByClass(UnitAbilityTypes ability, DistrictTypes type,
+                                                           UnitPromotionClassTypes promotion_class);
+    void RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(UnitAbilityTypes ability, DistrictTypes type,
+                                                              UnitPromotionClassTypes promotion_class);
+    void CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(DistrictTypes type, GameCore::City::Instance*);
     void AddFreeBuildingWhenSpecialtyDistrictConstructed();
     void RemoveFreeBuildingWhenSpecialtyDistrictConstructed();
     [[nodiscard]] bool GetFreeBuildingWhenSpecialtyDistrictConstructed() const;
@@ -143,18 +146,18 @@ struct Districts {
     [[nodiscard]] List::const_iterator Begin() const;
     [[nodiscard]] List::const_iterator End() const;
     [[nodiscard]] std::uint32_t GetCount() const;
-    void SetDistrictUnlockTech(std::int32_t district, std::int32_t tech);
-    void SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic);
-    [[nodiscard]] std::int32_t FindDistrictUnlockModifiedCivic(std::int32_t district) const;
-    [[nodiscard]] std::int32_t FindDistrictUnlockModifiedTech(std::int32_t district) const;
-    [[nodiscard]] bool HasDistrictUnlockModifiedTech(std::int32_t district) const;
-    [[nodiscard]] bool HasDistrictUnlockModifiedCivic(std::int32_t district) const;
-    void AddDistrictCreateUnit(std::int32_t district, std::int32_t unit);
-    void RemoveDistrictCreateUnit(std::int32_t district);
+    void SetDistrictUnlockTech(DistrictTypes district, TechTypes tech);
+    void SetDistrictUnlockCivic(DistrictTypes district, CivicTypes civic);
+    [[nodiscard]] CivicTypes FindDistrictUnlockModifiedCivic(DistrictTypes district) const;
+    [[nodiscard]] TechTypes FindDistrictUnlockModifiedTech(DistrictTypes district) const;
+    [[nodiscard]] bool HasDistrictUnlockModifiedTech(DistrictTypes district) const;
+    [[nodiscard]] bool HasDistrictUnlockModifiedCivic(DistrictTypes district) const;
+    void AddDistrictCreateUnit(DistrictTypes district, UnitTypes unit);
+    void RemoveDistrictCreateUnit(DistrictTypes district);
     [[nodiscard]] std::int32_t ResolveCreationUnit(std::uint32_t unit) const;
-    void AddDistrictCreateYield(std::int32_t yield, std::int32_t district, std::int32_t amount,
-        bool per_appeal, bool require_improvement, std::int32_t improvement);
-    void RemoveDistrictCreateYield(std::int32_t yield, std::int32_t district);
+    void AddDistrictCreateYield(YieldTypes yield, DistrictTypes district, std::int32_t amount,
+        bool per_appeal, bool require_improvement, ImprovementTypes improvement);
+    void RemoveDistrictCreateYield(YieldTypes yield, DistrictTypes district);
     [[nodiscard]] int GetDistrictCreationYield(YieldTypes& yield, DistrictTypes district, const Map::Plot::Instance* plot) const;
     void AwardDistrictCreateYield(std::int32_t district, std::int32_t improvement,
         const GameCore::Map::IInstance::Plot&, const GameCore::Map::Improvement::Yields&) const;
@@ -176,7 +179,7 @@ struct Districts {
 
     [[nodiscard]] std::int32_t GetCost(std::int32_t index) const;
     std::int32_t RecomputeCost(std::int32_t index);
-    [[nodiscard]] std::int32_t GetDistrictCreationUnit(std::int32_t index) const;
+    [[nodiscard]] UnitTypes GetDistrictCreationUnit(DistrictTypes district) const;
 
 public:
     // XP2 declaration 0x2ae08f0

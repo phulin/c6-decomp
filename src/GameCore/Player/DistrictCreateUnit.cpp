@@ -1,21 +1,13 @@
 #include "GameCore/Player/DistrictCreateUnit.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2ae4410
-DistrictCreateUnit::DistrictCreateUnit() {
-    /* XP2 assembly
-    0x2ae4410: push   rbx
-    0x2ae4411: mov    rbx,rdi
-    0x2ae4414: mov    DWORD PTR [rbx],0xffffffff
-    0x2ae441a: lea    rdi,[rip+0x319bed]        # 2dfe00e <typeinfo name for std::__1::__function::__base<GameCore::AI::OffTurnProcessingStatus ()>+0x4de>
-    0x2ae4421: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x2ae4426: mov    DWORD PTR [rbx+0x4],eax
-    0x2ae4429: pop    rbx
-    0x2ae442a: ret
-    */
-    xp2::unimplemented(0x2ae4410);
-}
+// Linux XP2 RVA 0x2ae4410
+DistrictCreateUnit::DistrictCreateUnit()
+    : m_eDistrict{-1}, m_eUnitTypeHash(Utilities::MakeHash("NO_UNIT")) {}
 
 // XP2 pending 0x2ae48b0
 AutoVariableString DistrictCreateUnit::toString() const {

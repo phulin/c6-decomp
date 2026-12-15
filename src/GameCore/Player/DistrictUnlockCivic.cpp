@@ -1,15 +1,12 @@
 #include "GameCore/Player/DistrictUnlockCivic.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2ae45d0
-DistrictUnlockCivic::DistrictUnlockCivic() {
-    /* XP2 assembly
-    0x2ae45d0: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2ae45d7: ret
-    */
-    xp2::unimplemented(0x2ae45d0);
-}
+// Linux XP2 RVA 0x2ae45d0
+DistrictUnlockCivic::DistrictUnlockCivic()
+    : m_eDistrict{-1}, m_eCivic{-1} {}
 
 // XP2 pending 0x2ae49d0
 AutoVariableString DistrictUnlockCivic::toString() const {

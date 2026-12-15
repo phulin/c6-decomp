@@ -43,7 +43,7 @@ void Districts::OnDistrictConstructed(Simulation::DistrictWork* district, bool c
     const auto* def = district->GetDefinition(definitions);
     if (!def || district->GetOwner(rules) != GetPlayer().GetID() || def->internal || !constructed) return;
 
-    CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(district->GetType(), district->EditCity(*sites));
+    CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(DistrictTypes{district->GetType()}, district->EditCity(*sites));
     const Simulation::Id type = district->GetType();
     Simulation::Score::Player stats;
     stats.zoning = this;
@@ -93,15 +93,20 @@ void Districts::OnBuildingConstructed(GameCore::City::Instance* city, Simulation
     const Simulation::Id prerequisite = entry->rules.prerequisite_district;
     if (Simulation::Hash(prerequisite) >= definitions.size() || !definitions[prerequisite].present) return;
     const Simulation::Id district = GetBuildDistrict(prerequisite);
-    if (constructed) CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(district, city);
+    if (constructed) CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(DistrictTypes{district}, city);
 }
 
 // Linux XP2 RVA 0x2ae1f90
 void Districts::CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(
-    Simulation::Id type, GameCore::City::Instance* city) {
-    if (type == -1 || !city) return;
-    const auto row = std::ranges::find_if(ability_grants, [type](const auto& entry) { return entry.Matches(type); });
-    if (row == ability_grants.end()) return;
+    DistrictTypes type, GameCore::City::Instance* city) {
+    if (type == DistrictTypes{-1} || !city) return;
+    // Linux XP2 RVA 0x2ae2ff0
+    const auto matches = [type](const DistrictAndBuildingsCreateUnitWithAbilityByClass& row) {
+        return row.m_eDistrict == type;
+    };
+    const auto& grants = AbilityGrants();
+    const auto row = std::ranges::find_if(grants, matches);
+    if (row == grants.end()) return;
     const auto grant = *row;
     const auto& effects = city->queue.effects;
     const auto* source = effects.units;
@@ -110,33 +115,14 @@ void Districts::CreateDistrictAndBuildingsCreateUnitWithAbilityByClass(
     const Simulation::Stats::Training training{live.grants.techs, live.grants.civics,
                                    [source](Simulation::Id unit) { return source->CanEverTrain(unit); }};
     const auto* stats = GetPlayer().GetStats();
-    const Simulation::Id unit = (stats ? *stats : live.stats).GetBestUnitOfPromotionClass(grant.promotion_class, training);
+    const Simulation::Id unit = (stats ? *stats : live.stats).GetBestUnitOfPromotionClass(int(grant.m_ePromotionClass), training);
     if (unit == -1) return;
-    const auto* district = effects.districts ? effects.districts->GetDistrict(type, false) : nullptr;
+    const auto* district = effects.districts ? effects.districts->GetDistrict(int(type), false) : nullptr;
     if (!district) return;
     const auto location = district->GetLocation(effects.districts->world.map);
     auto* created = live.CreateUnit(source, effects.districts, unit, location, 0, true);
-    if (created && grant.ability != -1) Simulation::UnitUpgrade::AddAbilityCount(live.grants, *created, grant.ability);
-}
-
-// Linux XP2 RVA 0x2ae2ff0
-bool Districts::AbilityGrant::Matches(Simulation::Id type) const {
-    return district == type;
-}
-
-// Linux XP2 RVA 0x2ae1eb0
-void Districts::AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
-    Simulation::Id ability, Simulation::Id type, Simulation::Id promotion_class) {
-    ability_grants.push_back({ability, type, promotion_class});
-}
-
-// Linux XP2 RVA 0x2ae1f10
-void Districts::RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(
-    Simulation::Id ability, Simulation::Id type, Simulation::Id promotion_class) {
-    const auto row = std::ranges::find_if(ability_grants, [&](const auto& entry) {
-        return entry.ability == ability && entry.district == type && entry.promotion_class == promotion_class;
-    });
-    if (row != ability_grants.end()) ability_grants.erase(row);
+    if (created && grant.m_eAbility != UnitAbilityTypes{-1})
+        Simulation::UnitUpgrade::AddAbilityCount(live.grants, *created, int(grant.m_eAbility));
 }
 
 // Linux XP2 RVA 0x2ae43e0

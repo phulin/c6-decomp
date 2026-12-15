@@ -1,15 +1,12 @@
 #include "GameCore/Player/DistrictUnlockTech.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2ae4630
-DistrictUnlockTech::DistrictUnlockTech() {
-    /* XP2 assembly
-    0x2ae4630: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2ae4637: ret
-    */
-    xp2::unimplemented(0x2ae4630);
-}
+// Linux XP2 RVA 0x2ae4630
+DistrictUnlockTech::DistrictUnlockTech()
+    : m_eDistrict{-1}, m_eTechnology{-1} {}
 
 // XP2 pending 0x2ae4970
 AutoVariableString DistrictUnlockTech::toString() const {

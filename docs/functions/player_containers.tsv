@@ -48,14 +48,14 @@ rva	implementation	test	status	limits
 0x2ae0b30	Simulation::Initialization::DistrictManager::Reset	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
 0x2ae0da0	Simulation::Initialization::DistrictManager::SetCanEverZone	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
 0x2ae1160	Simulation::Initialization::DistrictManager::Initialize	tests/GameCore/City/Transfer.cpp district_manager_lifecycle	implemented	Ordered trait and replacement references supplied. Placement owns district objects.
-0x2ae1cd0	GameCore::Player::Districts::AddDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Valid unit index and live owner catalog required.
+0x2ae1cd0	GameCore::Player::Districts::AddDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	The live owner catalog supplies the unit hash. Out-of-range rejection is a simulator check. Manager archive binding remains external.
 0x2ae1d60	GameCore::Player::Districts::RemoveDistrictCreateUnit	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
 0x2ae2240	GameCore::Player::Districts::HasDistrictUnlockModifiedCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
 0x2ae2300	GameCore::Player::Districts::SetDistrictUnlockCivic	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
 0x2ae2350	GameCore::Player::Districts::HasDistrictUnlockModifiedTech	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Uses owner research or a supplied query.
 0x2ae2410	GameCore::Player::Districts::SetDistrictUnlockTech	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae2fd0	Simulation::DistrictCreationUnit::MatchesRemoval	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
-0x2ae2fe0	Simulation::DistrictCreationUnit::MatchesCreation	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae2fd0	GameCore::Player::Districts::RemoveDistrictCreateUnit predicate	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
+0x2ae2fe0	GameCore::Player::Districts::GetDistrictCreationUnit predicate	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
 0x2ae4310	GameCore::Player::Districts::GetPlayer	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
 0x2ba4e90	Simulation::Initialization::UnitManager::Initialize	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Requires matching training and promotion definitions.
 0x2ba5680	Simulation::Initialization::GrantPlayer::GetNumUnitsOfType	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.

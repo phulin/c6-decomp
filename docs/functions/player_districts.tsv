@@ -26,7 +26,12 @@ rva	implementation	test	status	limits
 0x2ae20e0	GameCore::Player::Districts::GetSpecificDistrictGrantEnvoys	tests/GameCore/Player/Districts.cpp counters	implemented	-
 0x2ae2b00	GameCore::Player::Districts::OnBuildingConstructed	tests/GameCore/Player/Districts.cpp buildings, wonder_boosts, nested_signals	implemented	Requires resolved building prerequisites and a player replacement table.
 0x2ae2b90	GameCore::Player::Districts::OnDistrictConstructed	tests/GameCore/Player/Districts.cpp rejected, envoys, specialty, nested_signals	implemented	Bind placement, ordered building references, city production and player influence. Live roster supplies completed and pillaged replacement counts.
-0x2ae2ff0	GameCore::Player::Districts::AbilityGrant::Matches	tests/GameCore/Player/Districts.cpp ability_grants	implemented	-
+0x2ae2ff0	GameCore::Player::Districts::CreateDistrictAndBuildingsCreateUnitWithAbilityByClass predicate	tests/GameCore/Player/Districts.cpp ability_grants	implemented	-
 0x2ae43e0	GameCore::Player::Districts::EditPlayer	tests/GameCore/Player/Districts.cpp counters	implemented	-
 0x2ae4830	GameCore::Player::Districts::GetFreeBuildingWhenSpecialtyDistrictConstructed	tests/GameCore/Player/Districts.cpp counters	implemented	-
 0x2ae4840	GameCore::Player::Districts::GetEnvoysNonSpecialty	tests/GameCore/Player/Districts.cpp counters	implemented	-
+0x2ae4340	GameCore::Player::DistrictCreateYield::DistrictCreateYield	tests/GameCore/Player/Districts.cpp record_defaults	implemented	Both type IDs and the improvement start at -1. Amount and both flags start at zero. Padding is unspecified.
+0x2ae4410	GameCore::Player::DistrictCreateUnit::DistrictCreateUnit	tests/GameCore/Player/Districts.cpp record_defaults	implemented	The literal at 0x2dfe00e supplies MakeHash("NO_UNIT") after setting the district to -1.
+0x2ae44b0	GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnitWithAbilityByClass	tests/GameCore/Player/Districts.cpp record_defaults	implemented	All three type fields start with all bits set, including the unsigned promotion class.
+0x2ae4630	GameCore::Player::DistrictUnlockTech::DistrictUnlockTech	tests/GameCore/Player/Districts.cpp record_defaults	implemented	District and technology both start at -1.
+0x2ae45d0	GameCore::Player::DistrictUnlockCivic::DistrictUnlockCivic	tests/GameCore/Player/Districts.cpp record_defaults	implemented	District and civic both start at -1.

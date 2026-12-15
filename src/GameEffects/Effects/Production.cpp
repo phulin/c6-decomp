@@ -1237,8 +1237,8 @@ bool AdjustDistrictPrereq::Initialize(const Simulation::ProductionModifiers::Arg
 
 // Linux XP2 RVA 0x23d0150
 bool AdjustDistrictPrereq::Apply(GameCore::Player::Districts& player) const {
-    if (civic != -1) player.SetDistrictUnlockCivic(district, civic);
-    if (tech != -1) player.SetDistrictUnlockTech(district, tech);
+    if (civic != -1) player.SetDistrictUnlockCivic(GameCore::DistrictTypes(district), GameCore::CivicTypes(civic));
+    if (tech != -1) player.SetDistrictUnlockTech(GameCore::DistrictTypes(district), GameCore::TechTypes(tech));
     return true;
 }
 
@@ -1335,13 +1335,15 @@ bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize(const Si
 
 // Linux XP2 RVA 0x2370930
 bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Apply(GameCore::Player::Districts& player) const {
-    player.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(ability, district, promotion_class);
+    player.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(ability), GameCore::DistrictTypes(district), GameCore::UnitPromotionClassTypes(promotion_class));
     return true;
 }
 
 // Linux XP2 RVA 0x2370960
 bool PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Remove(GameCore::Player::Districts& player) const {
-    player.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(ability, district, promotion_class);
+    player.RemoveDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(ability), GameCore::DistrictTypes(district), GameCore::UnitPromotionClassTypes(promotion_class));
     return true;
 }
 
@@ -1355,13 +1357,13 @@ bool PlayerDistrictCreateUnit::Initialize(const Simulation::ProductionModifiers:
 // Linux XP2 RVA 0x2370ad0
 bool PlayerDistrictCreateUnit::Apply(GameCore::Player::Districts& player) {
     unit = Simulation::ProductionModifiers::Bound(player.GetPlayer().GetUnits()).GetBuildUnit(unit);
-    if (unit != -1) player.AddDistrictCreateUnit(district, unit);
+    if (unit != -1) player.AddDistrictCreateUnit(GameCore::DistrictTypes(district), GameCore::UnitTypes(unit));
     return false;
 }
 
 // Linux XP2 RVA 0x2370b20
 bool PlayerDistrictCreateUnit::Remove(GameCore::Player::Districts& player) const {
-    player.RemoveDistrictCreateUnit(district);
+    player.RemoveDistrictCreateUnit(GameCore::DistrictTypes(district));
     return false;
 }
 
@@ -1378,13 +1380,14 @@ bool PlayerDistrictCreateYield::Initialize(const Simulation::ProductionModifiers
 
 // Linux XP2 RVA 0x2370d60
 bool PlayerDistrictCreateYield::Apply(GameCore::Player::Districts& player) const {
-    player.AddDistrictCreateYield(yield, district, amount, per_appeal, require_improvement, improvement);
+    player.AddDistrictCreateYield(GameCore::YieldTypes(yield), GameCore::DistrictTypes(district), amount, per_appeal, require_improvement,
+        GameCore::ImprovementTypes(improvement));
     return false;
 }
 
 // Linux XP2 RVA 0x2370da0
 bool PlayerDistrictCreateYield::Remove(GameCore::Player::Districts& player) const {
-    player.RemoveDistrictCreateYield(yield, district);
+    player.RemoveDistrictCreateYield(GameCore::YieldTypes(yield), GameCore::DistrictTypes(district));
     return false;
 }
 

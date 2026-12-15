@@ -1,6 +1,7 @@
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "XP2/Types.hpp"
+#include "FAutoArchive.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "Serialization/PlayerID.hpp"
@@ -1743,77 +1744,40 @@ std::uint32_t Districts::GetCount() const {
     return static_cast<std::uint32_t>(districts.size());
 }
 
-// Linux XP2 RVA 0x2ae2300
-void Districts::SetDistrictUnlockCivic(std::int32_t district, std::int32_t civic) {
-    unlock_civics.emplace_back(district, civic);
-}
-
-// Linux XP2 RVA 0x2ae2410
-void Districts::SetDistrictUnlockTech(std::int32_t district, std::int32_t tech) {
-    unlock_techs.emplace_back(district, tech);
-}
-
 // Linux XP2 RVA 0x2ae2240
-bool Districts::HasDistrictUnlockModifiedCivic(std::int32_t district) const {
-    for (const auto& [type, civic] : unlock_civics) {
+bool Districts::HasDistrictUnlockModifiedCivic(DistrictTypes district) const {
+    for (const auto& [type, civic] : UnlockCivics()) {
         if (type != district) continue;
         const auto& player = GetPlayer();
         const auto* culture = player.GetCulture();
         const auto* rules = Simulation::DistrictCivicRules(player);
-        if (culture && rules && culture->HasCivic(*rules, civic)) return true;
+        if (culture && rules && culture->HasCivic(*rules, int(civic))) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2ae2350
-bool Districts::HasDistrictUnlockModifiedTech(std::int32_t district) const {
-    for (const auto& [type, tech] : unlock_techs) {
+bool Districts::HasDistrictUnlockModifiedTech(DistrictTypes district) const {
+    for (const auto& [type, tech] : UnlockTechs()) {
         if (type != district) continue;
         const auto& player = GetPlayer();
         const auto* techs = player.GetTechs();
         const auto* rules = Simulation::DistrictTechRules(player);
-        if (techs && rules && techs->HasTech(*rules, tech)) return true;
+        if (techs && rules && techs->HasTech(*rules, int(tech))) return true;
     }
     return false;
 }
 
 // Linux XP2 RVA 0x2ae1cd0
-void Districts::AddDistrictCreateUnit(std::int32_t district, std::int32_t unit) {
+void Districts::AddDistrictCreateUnit(DistrictTypes district, UnitTypes unit) {
     const auto* roster = GetPlayer().roster;
     if (!roster) throw std::logic_error("missing unit definitions for district creation");
     const auto& types = roster->player.world.cities.grants.types;
-    creation_units.push_back({district, types.at(unit).hash});
+    DistrictCreateUnit row;
+    row.m_eDistrict = district;
+    row.m_eUnitTypeHash = types.at(int(unit)).hash;
+    m_aCreationUnits.edit().push_back(row);
 }
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2ae2fd0
-bool DistrictCreationUnit::MatchesRemoval(std::int32_t type) const { return district == type; }
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae1d60
-void Districts::RemoveDistrictCreateUnit(std::int32_t district) {
-    const auto it = std::ranges::find_if(creation_units, [district](const auto& row) {
-        return row.MatchesRemoval(district);
-    });
-    if (it != creation_units.end()) creation_units.erase(it);
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2ae2fe0
-bool DistrictCreationUnit::MatchesCreation(std::int32_t type) const { return district == type; }
-
-}
-
-namespace GameCore::Player {
 
 std::int32_t Districts::ResolveCreationUnit(std::uint32_t unit) const {
     if (!owner || !owner->roster) return static_cast<std::int32_t>(unit);
@@ -1995,9 +1959,9 @@ void DistrictManager::SetCanEverZone(const DistrictTraits& traits) {
 void DistrictManager::Reset(const DistrictTraits& traits, std::size_t features) {
     Clear();
     free_buildings = non_specialty_envoys = 0;
-    creation_yields.clear();
-    creation_units.clear();
-    ability_grants.clear();
+    StreamValue(m_aCreationYields).clear();
+    StreamValue(m_aCreationUnits).clear();
+    StreamValue(m_aDistrictAndBuildingsCreationUnits).clear();
     SetCanEverZone(traits);
     costs.assign(definitions.size(), 0);
     free_building_exceptions.assign(definitions.size(), 0);
@@ -2005,8 +1969,8 @@ void DistrictManager::Reset(const DistrictTraits& traits, std::size_t features) 
     no_adjacent_city.assign(definitions.size(), 0);
     required_features.assign(features, 0);
     for (std::size_t i = 0; i < definitions.size(); ++i) costs[i] = definitions[i].cost;
-    unlock_techs.clear();
-    unlock_civics.clear();
+    StreamValue(m_aUnlockTechs).clear();
+    StreamValue(m_aUnlockCivics).clear();
 }
 
 // Linux XP2 RVA 0x2ae0a90
@@ -2014,11 +1978,11 @@ void DistrictManager::Uninitialize() {
     archive_id = none;
     Clear();
     costs.clear();
-    creation_yields.clear();
-    creation_units.clear();
-    ability_grants.clear();
-    unlock_techs.clear();
-    unlock_civics.clear();
+    StreamValue(m_aCreationYields).clear();
+    StreamValue(m_aCreationUnits).clear();
+    StreamValue(m_aDistrictAndBuildingsCreationUnits).clear();
+    StreamValue(m_aUnlockTechs).clear();
+    StreamValue(m_aUnlockCivics).clear();
 }
 
 } // namespace Simulation::Initialization

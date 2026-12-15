@@ -4645,18 +4645,25 @@ void districtValues() {
     GameCore::YieldTypes yield{1};
     check(!districts.GetDistrictCreationYield(yield, type, &plot) && yield == GameCore::YieldTypes{-1},
           "empty creation list clears the output yield");
-    districts.AddDistrictCreateYield(1, 0, 20, false, false, -1);
-    districts.AddDistrictCreateYield(1, 1, 20, false, true, 1);
-    districts.AddDistrictCreateYield(1, 1, -5, true, false, -1);
-    districts.AddDistrictCreateYield(1, 1, 0, false, false, -1);
-    districts.AddDistrictCreateYield(1, 1, 0x40000000, true, true, 0);
-    districts.AddDistrictCreateYield(2, 1, 3, true, true, 0);
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(1), GameCore::DistrictTypes(0), 20, false, false,
+        GameCore::ImprovementTypes(-1));
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(1), GameCore::DistrictTypes(1), 20, false, true,
+        GameCore::ImprovementTypes(1));
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(1), GameCore::DistrictTypes(1), -5, true, false,
+        GameCore::ImprovementTypes(-1));
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(1), GameCore::DistrictTypes(1), 0, false, false,
+        GameCore::ImprovementTypes(-1));
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(1), GameCore::DistrictTypes(1), 0x40000000, true, true,
+        GameCore::ImprovementTypes(0));
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(2), GameCore::DistrictTypes(1), 3, true, true,
+        GameCore::ImprovementTypes(0));
     tile.improvement = 0;
     tile.appeal = -2;
     yield = GameCore::YieldTypes{0};
     check(!districts.GetDistrictCreationYield(yield, type, &plot) && yield == GameCore::YieldTypes{-1},
           "negative appeal skips even negative amounts after district and improvement filtering");
-    districts.AddDistrictCreateYield(0, 1, 17, false, false, 1);
+    districts.AddDistrictCreateYield(GameCore::YieldTypes(0), GameCore::DistrictTypes(1), 17, false, false,
+        GameCore::ImprovementTypes(1));
     tile.appeal = 0;
     check(districts.GetDistrictCreationYield(yield, type, &plot) == 17 && yield == GameCore::YieldTypes{0},
           "zero appeal skips scaled grants and leaves unconditional grants eligible");
@@ -4684,8 +4691,8 @@ void districtValues() {
     check(ValueManager::NetValue(type, {}, 4, 21, &plot, f.record).raw == 34 * 256,
           "unimproved plot skips even unconditional creation yields");
     tile.improvement = 0;
-    districts.RemoveDistrictCreateYield(2, 1);
-    districts.RemoveDistrictCreateYield(0, 1);
+    districts.RemoveDistrictCreateYield(GameCore::YieldTypes(2), GameCore::DistrictTypes(1));
+    districts.RemoveDistrictCreateYield(GameCore::YieldTypes(0), GameCore::DistrictTypes(1));
     const auto baseline = ValueManager::NetValue(type, FixedPointT<8>{2}, 2, 21, &plot, f.record);
     check(baseline.raw != invalid_value && discounted.raw == baseline.raw + 9 * 248 &&
           tile.improvement == 0 && !f.gameplay.calls, "one-time bonus discounted at start without a grant or RNG");

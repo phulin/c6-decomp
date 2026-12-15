@@ -1168,11 +1168,11 @@ void CheckDistrictEffects() {
     grants.culture.acquired.resize(9);
     grants.culture.acquired[8] = true;
     Check(!player.HaveTechAndCivicToZone(1) && prereq.Initialize({.district = 1, .tech = 7}) &&
-        prereq.Apply(player) && player.HaveTechToZone(1) && player.unlock_civics.empty(),
+        prereq.Apply(player) && player.HaveTechToZone(1) && player.UnlockCivics().empty(),
         "alternate technology alone leaves civic unchanged");
     Check(prereq.Initialize({.district = 1, .civic = 8, .tech = 9}) && prereq.Apply(player) &&
         !prereq.SupportsRemove() && !prereq.Remove(player) && player.HaveTechAndCivicToZone(1) &&
-        player.unlock_techs.size() == 2, "permanent independent prerequisite overrides");
+        player.UnlockTechs().size() == 2, "permanent independent prerequisite overrides");
 
     GameEffects::Effects::PlayerDistrictCreateYield award;
     Check(!award.Initialize({.amount_q8 = 255, .yield = 0}) && !award.Initialize({.amount_q8 = 256}) &&
@@ -1191,7 +1191,7 @@ void CheckDistrictEffects() {
     f.world.plots[502].appeal = 4;
     player.AwardDistrictCreateYield(1, 4, p, f.world);
     player.AwardDistrictCreateYield(1, 3, p, f.world);
-    Check(!award.Remove(player) && player.creation_yields.empty() && payouts == std::vector{400 * 256},
+    Check(!award.Remove(player) && player.CreationYields().empty() && payouts == std::vector{400 * 256},
         "appeal award requires the selected improvement, removal returns false");
 
     CityTransfer::World world{live.cities};
@@ -1203,10 +1203,11 @@ void CheckDistrictEffects() {
     roster.grants.build_units = {1, -1};
     GameEffects::Effects::PlayerDistrictCreateUnit grant;
     Check(grant.Initialize({.district = 1, .unit = 0}) && !grant.Apply(player) && grant.unit == 1 &&
-        player.GetDistrictCreationUnit(1) == 1 && player.creation_units[0].unit == 0x200,
+        player.GetDistrictCreationUnit(GameCore::DistrictTypes(1)) == GameCore::UnitTypes(1) &&
+        player.CreationUnits()[0].m_eUnitTypeHash == 0x200,
         "live player replacement stored as a definition hash despite false return");
-    Check(!grant.Apply(player) && grant.unit == -1 && player.creation_units.size() == 1 &&
-        !grant.Remove(player) && player.creation_units.empty() && !live.gameplay.calls && !live.map_rng.calls,
+    Check(!grant.Apply(player) && grant.unit == -1 && player.CreationUnits().size() == 1 &&
+        !grant.Remove(player) && player.CreationUnits().empty() && !live.gameplay.calls && !live.map_rng.calls,
         "reapply uses the replacement, missing result still permits removal by district");
 }
 

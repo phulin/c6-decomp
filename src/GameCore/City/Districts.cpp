@@ -169,43 +169,18 @@ void CityDistricts::RemoveDistrict(DistrictWork* district) {
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ae1800
-void Districts::AddDistrictCreateYield(Simulation::Id yield, Simulation::Id district, Simulation::Id amount,
-    bool per_appeal, bool require_improvement, Simulation::Id improvement) {
-    creation_yields.push_back({district, yield, amount, per_appeal, require_improvement, improvement});
-}
-
-} // namespace GameCore::Player
-
-namespace Simulation {
-
-// Linux XP2 RVA 0x2ae2fb0
-bool DistrictCreateYield::Matches(Id yield_type, Id district_type) const {
-    return yield == yield_type && district == district_type;
-}
-
-}
-
-namespace GameCore::Player {
-
-// Linux XP2 RVA 0x2ae18a0
-void Districts::RemoveDistrictCreateYield(Simulation::Id yield, Simulation::Id district) {
-    const auto it = std::ranges::find_if(creation_yields,
-        [=](const auto& row) { return row.Matches(yield, district); });
-    if (it != creation_yields.end()) creation_yields.erase(it);
-}
-
 // Linux XP2 RVA 0x2ae1a10
 void Districts::AwardDistrictCreateYield(Simulation::Id district, Simulation::Id improvement,
     const GameCore::Map::IInstance::Plot& plot, const GameCore::Map::Improvement::Yields& rules) const {
-    for (const auto& row : creation_yields) {
-        if (row.district != district || (row.require_improvement && row.improvement != improvement)) continue;
-        const auto scale = row.per_appeal ? rules.GetAppeal(plot) : 1;
+    for (const auto& row : CreationYields()) {
+        if (row.m_eDistrict != DistrictTypes{district} ||
+            (row.m_bMustReplaceImprovement && row.m_eImprovement != ImprovementTypes{improvement})) continue;
+        const auto scale = row.m_bYieldBasedOnAppeal ? rules.GetAppeal(plot) : 1;
         if (scale <= 0) continue;
-        const auto amount = static_cast<Simulation::Id>(std::int64_t{scale} * row.amount);
+        const auto amount = static_cast<Simulation::Id>(std::int64_t{scale} * row.m_iAmount);
         if (amount <= 0) continue;
         if (!grant_yield) throw std::invalid_argument("missing district creation yield sink");
-        grant_yield(row.yield, static_cast<Simulation::Id>(std::int64_t{amount} * 256));
+        grant_yield(int(row.m_eYield), static_cast<Simulation::Id>(std::int64_t{amount} * 256));
     }
 }
 

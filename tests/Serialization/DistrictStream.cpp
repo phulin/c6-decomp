@@ -111,11 +111,15 @@ struct Fixture : Test::ConstructionFixture {
         manager.district_envoys = {3, 4};
         manager.no_adjacent_city = {5, 6};
         manager.required_features = {-2, 1, 0};
-        manager.creation_yields = {{1, 3, 15, true, false, 0}};
-        manager.creation_units = {{1, 0xf0123456}};
-        manager.ability_grants = {{0, 1, 0}};
-        manager.unlock_techs = {{0, 0}};
-        manager.unlock_civics = {{1, 0}};
+        manager.AddDistrictCreateYield(GameCore::YieldTypes(3), GameCore::DistrictTypes(1), 15, true, false,
+            GameCore::ImprovementTypes(0));
+        auto& unit = manager.StreamValue(manager.m_aCreationUnits).emplace_back();
+        unit.m_eDistrict = GameCore::DistrictTypes{1};
+        unit.m_eUnitTypeHash = 0xf0123456;
+        manager.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+            GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(0));
+        manager.SetDistrictUnlockTech(GameCore::DistrictTypes(0), GameCore::TechTypes(0));
+        manager.SetDistrictUnlockCivic(GameCore::DistrictTypes(1), GameCore::CivicTypes(0));
     }
 };
 
@@ -124,19 +128,30 @@ void entries() {
     const auto& s = f.stream;
     std::stringstream wire, expected;
     s.WriteMirror(wire, {GameCore::YieldTypes(4), GameCore::YieldTypes(2), -7});
-    s.WriteYield(wire, {1, 5, -30, true, false, 0});
-    s.WriteUnit(wire, {0, 0xeffeeffa});
-    s.WriteAbility(wire, {0, 1, 0});
-    s.WriteTech(wire, {1, 0});
-    s.WriteCivic(wire, {0, 0});
+    GameCore::Player::Districts grants;
+    grants.AddDistrictCreateYield(GameCore::YieldTypes(5), GameCore::DistrictTypes(1), -30, true, false,
+        GameCore::ImprovementTypes(0));
+    grants.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(0), GameCore::DistrictTypes(1), GameCore::UnitPromotionClassTypes(0));
+    grants.SetDistrictUnlockTech(GameCore::DistrictTypes(1), GameCore::TechTypes(0));
+    grants.SetDistrictUnlockCivic(GameCore::DistrictTypes(0), GameCore::CivicTypes(0));
+    GameCore::Player::DistrictCreateUnit source;
+    source.m_eDistrict = GameCore::DistrictTypes{0};
+    source.m_eUnitTypeHash = 0xeffeeffa;
+    s.WriteYield(wire, grants.CreationYields().front());
+    s.WriteUnit(wire, source);
+    s.WriteAbility(wire, grants.AbilityGrants().front());
+    s.WriteTech(wire, grants.UnlockTechs().front());
+    s.WriteCivic(wire, grants.UnlockCivics().front());
     put(expected, 15, 105, 103, -7, 1, types[1], 106, -30, true, false, 401,
         1, types[0], 0xeffeeffa, 1, 501, types[1], 601, 1, types[1], 701, 1, types[0], 801);
     check(wire.str() == expected.str(), "record versions, hash order and packed flags");
     GameCore::District::AdjacencyBonusMirror mirror{};
-    DistrictCreateYield award{};
-    DistrictCreationUnit unit{};
-    init::DistrictManager::AbilityGrant ability{};
-    DistrictStream::Unlock tech, civic;
+    GameCore::Player::DistrictCreateYield award;
+    GameCore::Player::DistrictCreateUnit unit;
+    GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass ability;
+    GameCore::Player::DistrictUnlockTech tech;
+    GameCore::Player::DistrictUnlockCivic civic;
     s.ReadMirror(wire, mirror);
     s.ReadYield(wire, award);
     s.ReadUnit(wire, unit);
@@ -144,10 +159,12 @@ void entries() {
     s.ReadTech(wire, tech);
     s.ReadCivic(wire, civic);
     check(int(mirror.m_eYieldToMirror) == 4 && int(mirror.m_eYieldToGrant) == 2 && mirror.m_iMirrorCount == -7 &&
-          award.district == 1 && award.yield == 5 && award.amount == -30 && award.per_appeal &&
-          !award.require_improvement && award.improvement == 0 && unit.district == 0 && unit.unit == 0xeffeeffa &&
-          ability.district == 1 && !ability.ability && !ability.promotion_class &&
-          tech == DistrictStream::Unlock{1, 0} && civic == DistrictStream::Unlock{0, 0},
+          int(award.m_eDistrict) == 1 && int(award.m_eYield) == 5 && award.m_iAmount == -30 &&
+          award.m_bYieldBasedOnAppeal && !award.m_bMustReplaceImprovement && int(award.m_eImprovement) == 0 &&
+          int(unit.m_eDistrict) == 0 && unit.m_eUnitTypeHash == 0xeffeeffa && int(ability.m_eDistrict) == 1 &&
+          int(ability.m_eAbility) == 0 && int(ability.m_ePromotionClass) == 0 &&
+          int(tech.m_eDistrict) == 1 && int(tech.m_eTechnology) == 0 &&
+          int(civic.m_eDistrict) == 0 && int(civic.m_eCivic) == 0,
           "district grant rows");
     put(wire, 9, 998, 0, 75);
     s.ReadMirror(wire, mirror);
@@ -396,9 +413,9 @@ void manager_versions() {
         check(wire.get() == '!' && m.costs == Ids{53, 49} && m.free_buildings == (version >= 6 ? -1 : 0) &&
               m.non_specialty_envoys == (version >= 6 ? 2 : 0) && m.free_building_exceptions[0] == (version >= 6 ? 6 : 0) &&
               m.district_envoys[1] == (version >= 6 ? -6 : 0) && m.no_adjacent_city[1] == (version >= 7 ? 7 : 0) &&
-              m.required_features[1] == (version >= 8 ? 8 : 0) && m.creation_units.size() == std::size_t(version >= 3) &&
-              m.ability_grants.size() == std::size_t(version >= 5) && m.unlock_techs.size() == std::size_t(version >= 4) &&
-              m.unlock_civics.size() == std::size_t(version >= 4), "district manager version gates");
+              m.required_features[1] == (version >= 8 ? 8 : 0) && m.CreationUnits().size() == std::size_t(version >= 3) &&
+              m.AbilityGrants().size() == std::size_t(version >= 5) && m.UnlockTechs().size() == std::size_t(version >= 4) &&
+              m.UnlockCivics().size() == std::size_t(version >= 4), "district manager version gates");
     }
 }
 
@@ -432,9 +449,9 @@ void districts() {
           dest.plot.district == &district->state && district->GetCity(dest.sites) == &dest.city,
           "live player slots, map nodes, defenses and city order");
     check(m.costs == Ids{55, 35} && m.no_adjacent_city == Ids{5, 6} && m.required_features == Ids{-2, 1, 0} &&
-          m.creation_yields.at(0).amount == 15 && m.creation_units.at(0).unit == 0xf0123456 &&
-          m.unlock_techs.at(0).first == 0 && m.unlock_civics.at(0).first == 1 &&
-          m.ability_grants.at(0).district == 1 && m.non_specialty_envoys == 7 && m.free_buildings == -3,
+          m.CreationYields().at(0).m_iAmount == 15 && m.CreationUnits().at(0).m_eUnitTypeHash == 0xf0123456 &&
+          int(m.UnlockTechs().at(0).m_eDistrict) == 0 && int(m.UnlockCivics().at(0).m_eDistrict) == 1 &&
+          int(m.AbilityGrants().at(0).m_eDistrict) == 1 && m.non_specialty_envoys == 7 && m.free_buildings == -3,
           "district effects restored");
     std::ostringstream result;
     dest.stream.WriteDistricts(result);

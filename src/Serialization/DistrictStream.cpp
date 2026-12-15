@@ -392,86 +392,88 @@ In& DistrictStream::ReadContainer(In& in, GameCore::Player::Districts& roster, S
 }
 
 // Linux XP2 RVA 0x2adfc90
-Out& DistrictStream::WriteYield(Out& out, const DistrictCreateYield& row) const {
+Out& DistrictStream::WriteYield(Out& out, const GameCore::Player::DistrictCreateYield& row) const {
     Write(out, Id{1});
-    districts.Write(out, row.district);
-    Write(out, hash(yields, row.yield));
-    Write(out, row.amount);
-    Write(out, row.per_appeal);
-    Write(out, row.require_improvement);
-    return Write(out, hash(improvements, row.improvement));
+    districts.Write(out, int(row.m_eDistrict));
+    Write(out, hash(yields, int(row.m_eYield)));
+    Write(out, row.m_iAmount);
+    Write(out, row.m_bYieldBasedOnAppeal);
+    Write(out, row.m_bMustReplaceImprovement);
+    return Write(out, hash(improvements, int(row.m_eImprovement)));
 }
 
 // Linux XP2 RVA 0x2adfd00
-In& DistrictStream::ReadYield(In& in, DistrictCreateYield& row) const {
+In& DistrictStream::ReadYield(In& in, GameCore::Player::DistrictCreateYield& row) const {
     take(in);
-    row.district = districts.Read(in);
-    row.yield = index(yields, take<Hash>(in));
-    Read(in, row.amount);
-    Read(in, row.per_appeal);
-    Read(in, row.require_improvement);
-    row.improvement = index(improvements, take<Hash>(in));
+    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eYield = GameCore::YieldTypes(index(yields, take<Hash>(in)));
+    Read(in, row.m_iAmount);
+    Read(in, row.m_bYieldBasedOnAppeal);
+    Read(in, row.m_bMustReplaceImprovement);
+    row.m_eImprovement = GameCore::ImprovementTypes(index(improvements, take<Hash>(in)));
     return in;
 }
 
 // Linux XP2 RVA 0x2adfd70
-Out& DistrictStream::WriteUnit(Out& out, const DistrictCreationUnit& row) const {
+Out& DistrictStream::WriteUnit(Out& out, const GameCore::Player::DistrictCreateUnit& row) const {
     Write(out, Id{1});
-    districts.Write(out, row.district);
-    return Write(out, row.unit);
+    districts.Write(out, int(row.m_eDistrict));
+    return Write(out, row.m_eUnitTypeHash);
 }
 
 // Linux XP2 RVA 0x2adfdb0
-In& DistrictStream::ReadUnit(In& in, DistrictCreationUnit& row) const {
+In& DistrictStream::ReadUnit(In& in, GameCore::Player::DistrictCreateUnit& row) const {
     take(in);
-    row.district = districts.Read(in);
-    return Read(in, row.unit);
+    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    return Read(in, row.m_eUnitTypeHash);
 }
 
 // Linux XP2 RVA 0x2adfdf0
-Out& DistrictStream::WriteAbility(Out& out, const DistrictManager::AbilityGrant& row) const {
+Out& DistrictStream::WriteAbility(Out& out,
+    const GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass& row) const {
     Write(out, Id{1});
-    Write(out, hash(abilities, row.ability));
-    districts.Write(out, row.district);
-    return Write(out, hash(promotion_classes, row.promotion_class));
+    Write(out, hash(abilities, int(row.m_eAbility)));
+    districts.Write(out, int(row.m_eDistrict));
+    return Write(out, hash(promotion_classes, int(row.m_ePromotionClass)));
 }
 
 // Linux XP2 RVA 0x2adfe40
-In& DistrictStream::ReadAbility(In& in, DistrictManager::AbilityGrant& row) const {
+In& DistrictStream::ReadAbility(In& in,
+    GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass& row) const {
     take(in);
-    row.ability = index(abilities, take<Hash>(in));
-    row.district = districts.Read(in);
-    row.promotion_class = index(promotion_classes, take<Hash>(in));
+    row.m_eAbility = GameCore::UnitAbilityTypes(index(abilities, take<Hash>(in)));
+    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_ePromotionClass = GameCore::UnitPromotionClassTypes(index(promotion_classes, take<Hash>(in)));
     return in;
 }
 
 // Linux XP2 RVA 0x2adfe90
-Out& DistrictStream::WriteTech(Out& out, const Unlock& row) const {
+Out& DistrictStream::WriteTech(Out& out, const GameCore::Player::DistrictUnlockTech& row) const {
     Write(out, Id{1});
-    districts.Write(out, row.first);
-    return Write(out, hash(techs, row.second));
+    districts.Write(out, int(row.m_eDistrict));
+    return Write(out, hash(techs, int(row.m_eTechnology)));
 }
 
 // Linux XP2 RVA 0x2adfed0
-In& DistrictStream::ReadTech(In& in, Unlock& row) const {
+In& DistrictStream::ReadTech(In& in, GameCore::Player::DistrictUnlockTech& row) const {
     take(in);
-    row.first = districts.Read(in);
-    row.second = index(techs, take<Hash>(in));
+    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eTechnology = GameCore::TechTypes(index(techs, take<Hash>(in)));
     return in;
 }
 
 // Linux XP2 RVA 0x2adff10
-Out& DistrictStream::WriteCivic(Out& out, const Unlock& row) const {
+Out& DistrictStream::WriteCivic(Out& out, const GameCore::Player::DistrictUnlockCivic& row) const {
     Write(out, Id{1});
-    districts.Write(out, row.first);
-    return Write(out, hash(civics, row.second));
+    districts.Write(out, int(row.m_eDistrict));
+    return Write(out, hash(civics, int(row.m_eCivic)));
 }
 
 // Linux XP2 RVA 0x2adff50
-In& DistrictStream::ReadCivic(In& in, Unlock& row) const {
+In& DistrictStream::ReadCivic(In& in, GameCore::Player::DistrictUnlockCivic& row) const {
     take(in);
-    row.first = districts.Read(in);
-    row.second = index(civics, take<Hash>(in));
+    row.m_eDistrict = GameCore::DistrictTypes(districts.Read(in));
+    row.m_eCivic = GameCore::CivicTypes(index(civics, take<Hash>(in)));
     return in;
 }
 
@@ -486,11 +488,11 @@ Out& DistrictStream::WriteDistricts(Out& out) const {
     write_array(out, districts.rows, manager.district_envoys);
     write_array(out, districts.rows, manager.no_adjacent_city);
     write_array(out, features, manager.required_features);
-    write_list(out, manager.creation_yields, [&](const auto& row) { WriteYield(out, row); });
-    write_list(out, manager.creation_units, [&](const auto& row) { WriteUnit(out, row); });
-    write_list(out, manager.ability_grants, [&](const auto& row) { WriteAbility(out, row); });
-    write_list(out, manager.unlock_techs, [&](const auto& row) { WriteTech(out, row); });
-    write_list(out, manager.unlock_civics, [&](const auto& row) { WriteCivic(out, row); });
+    write_list(out, manager.CreationYields(), [&](const auto& row) { WriteYield(out, row); });
+    write_list(out, manager.CreationUnits(), [&](const auto& row) { WriteUnit(out, row); });
+    write_list(out, manager.AbilityGrants(), [&](const auto& row) { WriteAbility(out, row); });
+    write_list(out, manager.UnlockTechs(), [&](const auto& row) { WriteTech(out, row); });
+    write_list(out, manager.UnlockCivics(), [&](const auto& row) { WriteCivic(out, row); });
     return out;
 }
 
@@ -730,12 +732,14 @@ In& DistrictStream::ReadDistricts(In& in) const {
     }
     if (version >= 7) read_array(in, districts.rows, next.no_adjacent_city);
     if (version >= 8) read_array(in, features, next.required_features);
-    read_list(in, next.creation_yields, [&](auto& row) { ReadYield(in, row); });
-    if (version >= 3) read_list(in, next.creation_units, [&](auto& row) { ReadUnit(in, row); });
-    if (version >= 5) read_list(in, next.ability_grants, [&](auto& row) { ReadAbility(in, row); });
+    read_list(in, next.StreamValue(next.m_aCreationYields), [&](auto& row) { ReadYield(in, row); });
+    if (version >= 3) read_list(in, next.StreamValue(next.m_aCreationUnits), [&](auto& row) { ReadUnit(in, row); });
+    if (version >= 5)
+        read_list(in, next.StreamValue(next.m_aDistrictAndBuildingsCreationUnits),
+                  [&](auto& row) { ReadAbility(in, row); });
     if (version >= 4) {
-        read_list(in, next.unlock_techs, [&](auto& row) { ReadTech(in, row); });
-        read_list(in, next.unlock_civics, [&](auto& row) { ReadCivic(in, row); });
+        read_list(in, next.StreamValue(next.m_aUnlockTechs), [&](auto& row) { ReadTech(in, row); });
+        read_list(in, next.StreamValue(next.m_aUnlockCivics), [&](auto& row) { ReadCivic(in, row); });
     }
     if (!reuse) link_roster(world, manager, next, storage);
     manager.free_buildings = next.free_buildings;
@@ -745,12 +749,14 @@ In& DistrictStream::ReadDistricts(In& in) const {
     manager.district_envoys = std::move(next.district_envoys);
     manager.no_adjacent_city = std::move(next.no_adjacent_city);
     manager.required_features = std::move(next.required_features);
-    manager.creation_yields = std::move(next.creation_yields);
-    if (version >= 3) manager.creation_units = std::move(next.creation_units);
-    if (version >= 5) manager.ability_grants = std::move(next.ability_grants);
+    manager.StreamValue(manager.m_aCreationYields) = std::move(next.StreamValue(next.m_aCreationYields));
+    if (version >= 3) manager.StreamValue(manager.m_aCreationUnits) = std::move(next.StreamValue(next.m_aCreationUnits));
+    if (version >= 5)
+        manager.StreamValue(manager.m_aDistrictAndBuildingsCreationUnits) =
+            std::move(next.StreamValue(next.m_aDistrictAndBuildingsCreationUnits));
     if (version >= 4) {
-        manager.unlock_techs = std::move(next.unlock_techs);
-        manager.unlock_civics = std::move(next.unlock_civics);
+        manager.StreamValue(manager.m_aUnlockTechs) = std::move(next.StreamValue(next.m_aUnlockTechs));
+        manager.StreamValue(manager.m_aUnlockCivics) = std::move(next.StreamValue(next.m_aUnlockCivics));
     }
     return in;
 }

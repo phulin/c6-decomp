@@ -3808,25 +3808,28 @@ void district_modifiers() {
           instance.EditCulture() == &roster.grants.culture && !f.gameplay.calls,
           "attached roster supplies research before the player ID is initialized");
     instance.id = 0;
-    districts.SetDistrictUnlockTech(0, 2);
-    districts.SetDistrictUnlockTech(1, 0);
-    districts.SetDistrictUnlockTech(1, 1);
-    districts.SetDistrictUnlockTech(1, 2);
-    districts.SetDistrictUnlockCivic(0, 2);
-    districts.SetDistrictUnlockCivic(1, 0);
-    districts.SetDistrictUnlockCivic(1, 1);
-    districts.SetDistrictUnlockCivic(1, 1);
+    districts.SetDistrictUnlockTech(GameCore::DistrictTypes(0), GameCore::TechTypes(2));
+    districts.SetDistrictUnlockTech(GameCore::DistrictTypes(1), GameCore::TechTypes(0));
+    districts.SetDistrictUnlockTech(GameCore::DistrictTypes(1), GameCore::TechTypes(1));
+    districts.SetDistrictUnlockTech(GameCore::DistrictTypes(1), GameCore::TechTypes(2));
+    districts.SetDistrictUnlockCivic(GameCore::DistrictTypes(0), GameCore::CivicTypes(2));
+    districts.SetDistrictUnlockCivic(GameCore::DistrictTypes(1), GameCore::CivicTypes(0));
+    districts.SetDistrictUnlockCivic(GameCore::DistrictTypes(1), GameCore::CivicTypes(1));
+    districts.SetDistrictUnlockCivic(GameCore::DistrictTypes(1), GameCore::CivicTypes(1));
     districts.owner = &instance;
     Simulation::Test::SetResearchNodes(f.techs, {{0}, {1}, {2}});
     Simulation::Test::SetResearchNodes(f.culture, {{0}, {1}, {2}});
     roster.grants.techs.acquired = {false, true, false};
     roster.grants.culture.acquired = {false, true, false};
-    check(districts.HasDistrictUnlockModifiedTech(1) && districts.HasDistrictUnlockModifiedCivic(1) &&
-          !districts.HasDistrictUnlockModifiedTech(3) && !districts.HasDistrictUnlockModifiedCivic(3) &&
-          districts.unlock_techs.size() == 4 && districts.unlock_civics.size() == 4,
+    check(districts.HasDistrictUnlockModifiedTech(GameCore::DistrictTypes(1)) &&
+          districts.HasDistrictUnlockModifiedCivic(GameCore::DistrictTypes(1)) &&
+          !districts.HasDistrictUnlockModifiedTech(GameCore::DistrictTypes(3)) &&
+          !districts.HasDistrictUnlockModifiedCivic(GameCore::DistrictTypes(3)) &&
+          districts.UnlockTechs().size() == 4 && districts.UnlockCivics().size() == 4,
           "alternate unlocks read the attached owner's live research");
-    check(!districts.HasDistrictUnlockModifiedTech(0) && !districts.HasDistrictUnlockModifiedCivic(0) &&
-          districts.unlock_civics.size() == 4,
+    check(!districts.HasDistrictUnlockModifiedTech(GameCore::DistrictTypes(0)) &&
+          !districts.HasDistrictUnlockModifiedCivic(GameCore::DistrictTypes(0)) &&
+          districts.UnlockCivics().size() == 4,
           "unowned overrides fail and duplicate rows remain stored");
     check(instance.GetID() == 0 && instance.GetTechs() == &roster.grants.techs &&
           instance.GetCulture() == &roster.grants.culture,
@@ -3839,20 +3842,30 @@ void district_modifiers() {
     f.grants.types.resize(2);
     f.grants.types[0].hash = 0xabcdef12;
     f.grants.types[1].hash = 0x54321098;
-    districts.AddDistrictCreateUnit(1, 0);
-    districts.AddDistrictCreateUnit(0, 0);
-    districts.AddDistrictCreateUnit(1, 1);
-    const auto& row = districts.creation_units.front();
-    check(row.unit == 0xabcdef12 && row.MatchesCreation(1) && !row.MatchesCreation(0) &&
-          row.MatchesRemoval(1) && !row.MatchesRemoval(0), "both predicates compare district only");
+    districts.AddDistrictCreateUnit(GameCore::DistrictTypes(1), GameCore::UnitTypes(0));
+    districts.AddDistrictCreateUnit(GameCore::DistrictTypes(0), GameCore::UnitTypes(0));
+    districts.AddDistrictCreateUnit(GameCore::DistrictTypes(1), GameCore::UnitTypes(1));
+    try {
+        districts.AddDistrictCreateUnit(GameCore::DistrictTypes(0), GameCore::UnitTypes(2));
+        check(false, "missing unit definition accepted");
+    } catch (const std::out_of_range&) {
+        check(districts.CreationUnits().size() == 3, "failed lookup does not append a default unit");
+    }
+    const auto& row = districts.CreationUnits().front();
+    check(row.m_eUnitTypeHash == 0xabcdef12 && int(row.m_eDistrict) == 1 &&
+          int(districts.CreationUnits()[1].m_eDistrict) == 0, "district key and resolved definition hash");
     std::swap(f.grants.types[0], f.grants.types[1]);
-    check(districts.GetDistrictCreationUnit(1) == 1, "resolve stored hash against current definition order");
-    districts.RemoveDistrictCreateUnit(2);
-    districts.RemoveDistrictCreateUnit(1);
-    check(districts.creation_units.size() == 2 && districts.GetDistrictCreationUnit(1) == 0 &&
-          districts.GetDistrictCreationUnit(0) == 1, "remove just the first match");
-    districts.RemoveDistrictCreateUnit(1);
-    check(districts.GetDistrictCreationUnit(1) == -1 && !f.gameplay.calls, "no remaining creation grant");
+    check(districts.GetDistrictCreationUnit(GameCore::DistrictTypes(1)) == GameCore::UnitTypes(1),
+          "resolve stored hash against current definition order");
+    districts.RemoveDistrictCreateUnit(GameCore::DistrictTypes(2));
+    districts.RemoveDistrictCreateUnit(GameCore::DistrictTypes(1));
+    check(districts.CreationUnits().size() == 2 &&
+          districts.GetDistrictCreationUnit(GameCore::DistrictTypes(1)) == GameCore::UnitTypes(0) &&
+          districts.GetDistrictCreationUnit(GameCore::DistrictTypes(0)) == GameCore::UnitTypes(1),
+          "remove just the first match");
+    districts.RemoveDistrictCreateUnit(GameCore::DistrictTypes(1));
+    check(districts.GetDistrictCreationUnit(GameCore::DistrictTypes(1)) == GameCore::UnitTypes(-1) &&
+          !f.gameplay.calls, "no remaining creation grant");
 }
 
 void city_manager_lifecycle() {
@@ -4032,11 +4045,13 @@ void district_manager_lifecycle() {
           "present definition with empty trait list enables ordinary districts");
     manager.free_buildings = manager.non_specialty_envoys = 1;
     manager.free_building_exceptions[1] = manager.district_envoys[2] = 4;
-    manager.ability_grants.push_back({1, 2, 3});
-    manager.creation_units.push_back({4, 2});
-    manager.creation_yields.push_back({1, 2, 3, false, false, -1});
-    manager.SetDistrictUnlockTech(1, 3);
-    manager.SetDistrictUnlockCivic(2, 1);
+    manager.AddDistrictAndBuildingsCreateUnitWithAbilityByClass(
+        GameCore::UnitAbilityTypes(1), GameCore::DistrictTypes(2), GameCore::UnitPromotionClassTypes(3));
+    manager.StreamValue(manager.m_aCreationUnits).emplace_back();
+    manager.AddDistrictCreateYield(GameCore::YieldTypes(2), GameCore::DistrictTypes(1), 3, false, false,
+        GameCore::ImprovementTypes(-1));
+    manager.SetDistrictUnlockTech(GameCore::DistrictTypes(1), GameCore::TechTypes(3));
+    manager.SetDistrictUnlockCivic(GameCore::DistrictTypes(2), GameCore::CivicTypes(1));
     manager.AddDistrictCannotBeBuiltAdjacentToCity(0);
     manager.AddFeatureRequiredForSpecialtyDistricts(1);
     manager.banned_districts.push_back(2);
@@ -4044,13 +4059,13 @@ void district_manager_lifecycle() {
     check(!manager.free_buildings && !manager.non_specialty_envoys &&
           manager.free_building_exceptions == std::vector<Int>(6) && manager.district_envoys == std::vector<Int>(6) &&
           manager.no_adjacent_city == std::vector<Int>(6) && manager.required_features == std::vector<Int>(4) &&
-          manager.ability_grants.empty() && manager.creation_units.empty() && manager.creation_yields.empty() &&
-          manager.unlock_techs.empty() && manager.unlock_civics.empty() && manager.IsCityProductionBanned(2),
+          manager.AbilityGrants().empty() && manager.CreationUnits().empty() && manager.CreationYields().empty() &&
+          manager.UnlockTechs().empty() && manager.UnlockCivics().empty() && manager.IsCityProductionBanned(2),
           "district reset retains separate city ban state");
-    manager.SetDistrictUnlockCivic(1, 3);
+    manager.SetDistrictUnlockCivic(GameCore::DistrictTypes(1), GameCore::CivicTypes(3));
     manager.AddDistrictCannotBeBuiltAdjacentToCity(2);
     manager.Uninitialize();
-    check(manager.archive_id == init::none && manager.costs.empty() && manager.unlock_civics.empty() &&
+    check(manager.archive_id == init::none && manager.costs.empty() && manager.UnlockCivics().empty() &&
           manager.GetDistrictCannotBeBuiltAdjacentToCity(2) && manager.GetBuildDistrict(2) == 0,
           "uninitialization retains modifier counts and build table");
     player.ever_alive = false;

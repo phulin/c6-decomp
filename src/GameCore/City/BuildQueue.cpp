@@ -694,14 +694,6 @@ std::int32_t Districts::RecomputeCost(std::int32_t index) {
     return costs.at(index) = std::max(1, Simulation::Multiply(adjusted, multiplier) >> 8);
 }
 
-// Linux XP2 RVA 0x2ae1e10
-std::int32_t Districts::GetDistrictCreationUnit(std::int32_t index) const {
-    for (const auto& row : creation_units) {
-        if (row.MatchesCreation(index)) return ResolveCreationUnit(row.unit);
-    }
-    return -1;
-}
-
 } // namespace GameCore::Player
 
 namespace Simulation {
@@ -939,20 +931,6 @@ std::int32_t BuildQueue::OnDistrictPillagedStateChanged(const Simulation::Distri
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x2ae22b0
-std::int32_t Districts::FindDistrictUnlockModifiedCivic(std::int32_t district) const {
-    for (const auto& [type, unlock] : unlock_civics)
-        if (type == district) return unlock;
-    return -1;
-}
-
-// Linux XP2 RVA 0x2ae23c0
-std::int32_t Districts::FindDistrictUnlockModifiedTech(std::int32_t district) const {
-    for (const auto& [type, unlock] : unlock_techs)
-        if (type == district) return unlock;
-    return -1;
-}
-
 // Linux XP2 RVA 0x2ae2620
 bool Districts::CanEverZone(std::int32_t index) const {
     return Simulation::Valid(definitions, index) && (build_districts.empty() ||
@@ -968,7 +946,7 @@ bool Districts::HaveTechToZone(std::int32_t index, std::int32_t* missing) const 
     const auto* techs = player.GetTechs();
     const auto* rules = Simulation::DistrictTechRules(player);
     if ((techs && rules && techs->HasTech(*rules, technology)) ||
-        HasDistrictUnlockModifiedTech(index))
+        HasDistrictUnlockModifiedTech(DistrictTypes{index}))
         return true;
     if (missing) *missing = technology;
     return false;
@@ -983,7 +961,7 @@ bool Districts::HaveCivicToZone(std::int32_t index, std::int32_t* missing) const
     const auto* culture = player.GetCulture();
     const auto* rules = Simulation::DistrictCivicRules(player);
     if ((culture && rules && culture->HasCivic(*rules, civic)) ||
-        HasDistrictUnlockModifiedCivic(index))
+        HasDistrictUnlockModifiedCivic(DistrictTypes{index}))
         return true;
     if (missing) *missing = civic;
     return false;
@@ -2086,7 +2064,7 @@ bool BuildQueue::CheckIfDistrictFinished(const Simulation::ProductionRules& rule
     previous_type_hash = work ? work->player.definitions[index].hash : rules.type_hash;
     if (work && work->report) work->report(Simulation::DistrictEvent::finished, index, -1, 0);
     if (work && !target) {
-        const auto unit = work->player.GetDistrictCreationUnit(index);
+        const int unit = int(work->player.GetDistrictCreationUnit(DistrictTypes{index}));
         if (unit != -1 && (!work->religious_strength || !work->religious_strength(unit) ||
                            work->majority_religion != -1)) {
             if (work->create_unit) work->create_unit(unit);
@@ -6362,14 +6340,14 @@ namespace GameCore::Player {
 int Districts::GetDistrictCreationYield(YieldTypes& yield, DistrictTypes district, const Map::Plot::Instance* plot) const {
     const auto improvement = plot->tile().GetImprovementType();
     yield = YieldTypes{-1};
-    for (const auto& row : creation_yields) {
-        if (row.district != static_cast<int>(district) ||
-            (row.require_improvement && row.improvement != improvement)) continue;
-        const int scale = row.per_appeal ? plot->terrain.world.build.yields.GetAppeal(plot->plot) : 1;
+    for (const auto& row : CreationYields()) {
+        if (row.m_eDistrict != district ||
+            (row.m_bMustReplaceImprovement && row.m_eImprovement != ImprovementTypes{improvement})) continue;
+        const int scale = row.m_bYieldBasedOnAppeal ? plot->terrain.world.build.yields.GetAppeal(plot->plot) : 1;
         if (scale <= 0) continue;
-        const int amount = static_cast<int>(std::int64_t{scale} * row.amount);
+        const int amount = static_cast<int>(std::int64_t{scale} * row.m_iAmount);
         if (amount <= 0) continue;
-        yield = YieldTypes{row.yield};
+        yield = row.m_eYield;
         return amount;
     }
     return 0;

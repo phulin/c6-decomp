@@ -1,18 +1,13 @@
 #include "GameCore/Player/DistrictCreateYield.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2ae4340
-DistrictCreateYield::DistrictCreateYield() {
-    /* XP2 assembly
-    0x2ae4340: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2ae4347: mov    DWORD PTR [rdi+0x8],0x0
-    0x2ae434e: mov    WORD PTR [rdi+0xc],0x0
-    0x2ae4354: mov    DWORD PTR [rdi+0x10],0xffffffff
-    0x2ae435b: ret
-    */
-    xp2::unimplemented(0x2ae4340);
-}
+// Linux XP2 RVA 0x2ae4340
+DistrictCreateYield::DistrictCreateYield()
+    : m_eDistrict{-1}, m_eYield{-1}, m_iAmount(0), m_bYieldBasedOnAppeal(false),
+      m_bMustReplaceImprovement(false), m_eImprovement{-1} {}
 
 // XP2 pending 0x2ae4850
 AutoVariableString DistrictCreateYield::toString() const {

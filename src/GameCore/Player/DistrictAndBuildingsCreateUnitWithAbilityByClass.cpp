@@ -1,16 +1,12 @@
 #include "GameCore/Player/DistrictAndBuildingsCreateUnitWithAbilityByClass.hpp"
+#include "AutoVariableString.hpp"
+#include "XP2/Types.hpp"
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2ae44b0
-DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnitWithAbilityByClass() {
-    /* XP2 assembly
-    0x2ae44b0: mov    QWORD PTR [rdi],0xffffffffffffffff
-    0x2ae44b7: mov    DWORD PTR [rdi+0x8],0xffffffff
-    0x2ae44be: ret
-    */
-    xp2::unimplemented(0x2ae44b0);
-}
+// Linux XP2 RVA 0x2ae44b0
+DistrictAndBuildingsCreateUnitWithAbilityByClass::DistrictAndBuildingsCreateUnitWithAbilityByClass()
+    : m_eAbility{-1}, m_eDistrict{-1}, m_ePromotionClass(UnitPromotionClassTypes::NO_PROMOTION_CLASS) {}
 
 // XP2 pending 0x2ae4910
 AutoVariableString DistrictAndBuildingsCreateUnitWithAbilityByClass::toString() const {

@@ -811,17 +811,24 @@ void setter() {
 void creation_yields() {
     Fixture f;
     auto& player = f.player;
-    player.AddDistrictCreateYield(2, 1, 6, false, false, -1);
-    player.AddDistrictCreateYield(2, 1, 3, true, true, 2);
-    player.AddDistrictCreateYield(3, 1, 4, false, false, 5);
-    player.AddDistrictCreateYield(4, 2, 5, false, false, -1);
-    player.AddDistrictCreateYield(5, 1, -1, false, false, -1);
-    check(player.creation_yields.size() == 5 && player.creation_yields[0].Matches(2, 1) &&
-          !player.creation_yields[0].Matches(3, 1) && !player.creation_yields[0].Matches(2, 2),
-          "creation yield key");
-    player.RemoveDistrictCreateYield(2, 1);
-    player.RemoveDistrictCreateYield(3, 2);
-    check(player.creation_yields.size() == 4 && player.creation_yields[0].amount == 3,
+    player.AddDistrictCreateYield(GameCore::YieldTypes(2), GameCore::DistrictTypes(1), 6, false, false,
+        GameCore::ImprovementTypes(-1));
+    player.AddDistrictCreateYield(GameCore::YieldTypes(2), GameCore::DistrictTypes(1), 3, true, true,
+        GameCore::ImprovementTypes(2));
+    player.AddDistrictCreateYield(GameCore::YieldTypes(3), GameCore::DistrictTypes(1), 4, false, false,
+        GameCore::ImprovementTypes(5));
+    player.AddDistrictCreateYield(GameCore::YieldTypes(4), GameCore::DistrictTypes(2), 5, false, false,
+        GameCore::ImprovementTypes(-1));
+    player.AddDistrictCreateYield(GameCore::YieldTypes(5), GameCore::DistrictTypes(1), -1, false, false,
+        GameCore::ImprovementTypes(-1));
+    const auto& award = player.CreationYields()[1];
+    check(player.CreationYields().size() == 5 && int(award.m_eYield) == 2 && int(award.m_eDistrict) == 1 &&
+          award.m_iAmount == 3 && award.m_bYieldBasedOnAppeal && award.m_bMustReplaceImprovement &&
+          int(award.m_eImprovement) == 2, "creation yield key, award and replacement conditions");
+    player.RemoveDistrictCreateYield(GameCore::YieldTypes(1), GameCore::DistrictTypes(1));
+    player.RemoveDistrictCreateYield(GameCore::YieldTypes(2), GameCore::DistrictTypes(1));
+    player.RemoveDistrictCreateYield(GameCore::YieldTypes(3), GameCore::DistrictTypes(2));
+    check(player.CreationYields().size() == 4 && player.CreationYields()[0].m_iAmount == 3,
           "removal consumes only first matching yield and district");
     std::vector<std::pair<int,int>> grants;
     player.grant_yield = [&](int yield, int amount) { grants.emplace_back(yield, amount); };

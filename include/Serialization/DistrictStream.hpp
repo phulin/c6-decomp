@@ -10,7 +10,6 @@ namespace Simulation::Initialization {
 // Placement nodes remain stable as the temporary map joins the live one.
 struct DistrictStream {
     using Hashes = std::span<const Hash>;
-    using Unlock = std::pair<Id, Id>;
     using Storage = std::map<Id, DistrictConstruction::Placed>;
     GameCore::Player::Districts& manager;
     DistrictConstruction::World& world;
@@ -31,16 +30,16 @@ struct DistrictStream {
     std::ostream& WriteContainer(std::ostream&) const;
     std::istream& ReadContainer(std::istream&, GameCore::Player::Districts&, Storage&) const;
 
-    std::ostream& WriteYield(std::ostream&, const DistrictCreateYield&) const;
-    std::istream& ReadYield(std::istream&, DistrictCreateYield&) const;
-    std::ostream& WriteUnit(std::ostream&, const DistrictCreationUnit&) const;
-    std::istream& ReadUnit(std::istream&, DistrictCreationUnit&) const;
-    std::ostream& WriteAbility(std::ostream&, const DistrictManager::AbilityGrant&) const;
-    std::istream& ReadAbility(std::istream&, DistrictManager::AbilityGrant&) const;
-    std::ostream& WriteTech(std::ostream&, const Unlock&) const;
-    std::istream& ReadTech(std::istream&, Unlock&) const;
-    std::ostream& WriteCivic(std::ostream&, const Unlock&) const;
-    std::istream& ReadCivic(std::istream&, Unlock&) const;
+    std::ostream& WriteYield(std::ostream&, const GameCore::Player::DistrictCreateYield&) const;
+    std::istream& ReadYield(std::istream&, GameCore::Player::DistrictCreateYield&) const;
+    std::ostream& WriteUnit(std::ostream&, const GameCore::Player::DistrictCreateUnit&) const;
+    std::istream& ReadUnit(std::istream&, GameCore::Player::DistrictCreateUnit&) const;
+    std::ostream& WriteAbility(std::ostream&, const GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass&) const;
+    std::istream& ReadAbility(std::istream&, GameCore::Player::DistrictAndBuildingsCreateUnitWithAbilityByClass&) const;
+    std::ostream& WriteTech(std::ostream&, const GameCore::Player::DistrictUnlockTech&) const;
+    std::istream& ReadTech(std::istream&, GameCore::Player::DistrictUnlockTech&) const;
+    std::ostream& WriteCivic(std::ostream&, const GameCore::Player::DistrictUnlockCivic&) const;
+    std::istream& ReadCivic(std::istream&, GameCore::Player::DistrictUnlockCivic&) const;
     std::ostream& WriteDistricts(std::ostream&) const;
     std::istream& ReadDistricts(std::istream&) const;
 };
