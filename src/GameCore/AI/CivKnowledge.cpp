@@ -1282,62 +1282,8 @@ GameCore::AI::WarKnowledge & CivKnowledge::EditWarKnowledge(GameCore::PlayerType
     return m_warKnowledge[int(opponent)];
 }
 
-// XP2 pending 0x21b0ed0
-GameCore::AI::CivKnowledge & CivKnowledge::operator=(const GameCore::AI::CivKnowledge &) {
-    /* XP2 assembly
-    0x21b0ed0: push   r15
-    0x21b0ed2: push   r14
-    0x21b0ed4: push   r13
-    0x21b0ed6: push   r12
-    0x21b0ed8: push   rbx
-    0x21b0ed9: mov    r15,rsi
-    0x21b0edc: mov    r14,rdi
-    0x21b0edf: call   1eafe20 <Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::CityKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21b0ee4: lea    r12,[r14+0x18]
-    0x21b0ee8: lea    rbx,[r15+0x18]
-    0x21b0eec: mov    r13d,0x40
-    0x21b0ef2: data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x21b0f00: mov    rdi,r12
-    0x21b0f03: mov    rsi,rbx
-    0x21b0f06: call   1ea12c0 <GameCore::AI::ArmyKnowledge::operator=(GameCore::AI::ArmyKnowledge const&)@plt>
-    0x21b0f0b: add    r12,0x18
-    0x21b0f0f: add    rbx,0x18
-    0x21b0f13: add    r13,0xffffffffffffffff
-    0x21b0f17: jne    21b0f00
-    0x21b0f19: lea    rdi,[r14+0x618]
-    0x21b0f20: lea    rsi,[r15+0x618]
-    0x21b0f27: call   1f61190 <GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>, &GameCore::Definitions::GetUnitDefinitions, void>::operator=(GameCore::IndexList<int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit>, &GameCore::Definitions::GetUnitDefinitions, void> const&)@plt>
-    0x21b0f2c: lea    rdi,[r14+0x638]
-    0x21b0f33: lea    rsi,[r15+0x638]
-    0x21b0f3a: call   1e7d6b0 <Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::BarbarianKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21b0f3f: lea    rdi,[r14+0x650]
-    0x21b0f46: lea    rsi,[r15+0x650]
-    0x21b0f4d: call   1e3f120 <Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::PlayerKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21b0f52: lea    rdi,[r14+0x668]
-    0x21b0f59: lea    rsi,[r15+0x668]
-    0x21b0f60: call   1e2ffa0 <Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::WarKnowledge, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21b0f65: lea    rdi,[r14+0x680]
-    0x21b0f6c: lea    rsi,[r15+0x680]
-    0x21b0f73: call   1ed9710 <GameCore::AI::TradeKnowledge::operator=(GameCore::AI::TradeKnowledge const&)@plt>
-    0x21b0f78: mov    eax,DWORD PTR [r15+0x6e8]
-    0x21b0f7f: mov    DWORD PTR [r14+0x6e8],eax
-    0x21b0f86: lea    rdi,[r14+0x6f0]
-    0x21b0f8d: lea    rsi,[r15+0x6f0]
-    0x21b0f94: call   1f80c80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21b0f99: lea    rdi,[r14+0x708]
-    0x21b0fa0: add    r15,0x708
-    0x21b0fa7: mov    rsi,r15
-    0x21b0faa: call   1f80c80 <Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<FixedPointT<8u>, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21b0faf: mov    rax,r14
-    0x21b0fb2: pop    rbx
-    0x21b0fb3: pop    r12
-    0x21b0fb5: pop    r13
-    0x21b0fb7: pop    r14
-    0x21b0fb9: pop    r15
-    0x21b0fbb: ret
-    */
-    xp2::unimplemented(0x21b0ed0);
-}
+// Linux XP2 RVA 0x21b0ed0
+GameCore::AI::CivKnowledge & CivKnowledge::operator=(const GameCore::AI::CivKnowledge &) = default;
 
 // Linux XP2 RVA 0x21d6870
 const GameCore::AI::TradeKnowledge & CivKnowledge::GetTradeKnowledge() const {

@@ -48,9 +48,7 @@ public:
     iterator begin();
     // DWARF: GameCore::AI::TargetList::iterator end();
     iterator end();
-    // XP2 declaration 0x21ad8c0
     GameCore::AI::TargetList & operator=(const GameCore::AI::TargetList & rhs);
-    // XP2 declaration 0x26f4a90
     const GameCore::AI::AiTarget & operator[](unsigned int i) const;
 private:
     std::vector<AiTarget> m_targets;  // 0x8

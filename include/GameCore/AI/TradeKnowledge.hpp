@@ -24,7 +24,6 @@ public:
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
     const GameCore::AI::CityTradeInfo & GetBestTradeCity() const;
-    // XP2 declaration 0x21b1070
     GameCore::AI::TradeKnowledge & operator=(const GameCore::AI::TradeKnowledge &);
 private:
     friend struct TradeKnowledgeTest;

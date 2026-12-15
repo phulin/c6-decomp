@@ -1,6 +1,5 @@
 #include "GameCore/AI/CityTradeInfo.hpp"
 
-// XP2 test 0x21b1330 CityTradeInfo::operator=
 
 #include "GameCore/Definition/Repository.hpp"
 #include "GameCore/Definition/Yield.hpp"
@@ -53,6 +52,14 @@ struct CityTradeInfoTest {
         info.m_eBestYieldForDestinationCity = YieldTypes{1};
         info.m_xTotalValue = 12;
         Definition::RepositoryTest::AddYield(repo);
+        CityTradeInfo copy;
+        if (&(copy = info) != &copy || copy.m_kFromCity.GetID() != 7 || copy.m_kToCity.GetID() != 8 ||
+            copy.m_kTradeYieldValuesForOriginCity.size() != 2 || copy.m_kTradeYieldValuesForDestinationCity.size() != 2 ||
+            copy.m_eBestYieldForOriginCity != YieldTypes{0} || copy.m_eBestYieldForDestinationCity != YieldTypes{1} ||
+            copy.m_xTotalValue.raw != 12 * 256)
+            throw std::runtime_error("trade summary copy");
+        copy.m_kTradeYieldValuesForOriginCity[0] = 0;
+        copy.m_kTradeYieldValuesForDestinationCity[1] = 0;
         CityTradeInfo moved;
         if (&(moved = std::move(info)) != &moved || moved.m_xTotalValue.raw != 12 * 256 ||
             moved.m_kFromCity.GetID() != 7 || moved.m_kToCity.GetID() != 8 ||

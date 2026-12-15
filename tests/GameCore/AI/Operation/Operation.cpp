@@ -952,6 +952,11 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
           collected.begin()[1].TargetRange == 3 && !collected.begin()[1].RefreshLocation &&
           !collected.begin()[1].RefreshPriority && !collected.begin()[1].IsCurrentlyVisible);
     check(targets.NumNotVisibleTiles() == 4 && targets.NumUnrevealedTiles() == 3);
+    check(&(list = collected) == &list && &list[1] == list.begin() + 1 && &list[0] != &collected[0]);
+    check(list[0].TargetId == collected[0].TargetId && list[0].TargetPriority == 28 && list[1].Location == west);
+    list = static_cast<const GameCore::AI::TargetList&>(list);
+    list.clear();
+    check(!list.size() && collected.size() == 2 && collected[0].TargetPriority == 28);
 
     // A stale roster and grid entry cannot make an unallocated player a defender.
     game.player_to_index[1] = -1;
@@ -1539,6 +1544,15 @@ void OpeningKnowledge() {
     remember(0, world.city.GetID());
     remember(1, world.city.GetID());
     remember(0, 81);
+    GameCore::AI::CivKnowledge snapshot;
+    check(&(snapshot = live) == &snapshot && snapshot.NumKnownCities() == 4 &&
+          snapshot.GetKnownCity(2u).GetOwner() == Enemy{1} &&
+          snapshot.GetArmyKnowledge(Enemy{1}).GetUnit(1, 0) == hidden.GetID() &&
+          snapshot.GetWarKnowledge(Enemy{1}).CurrentWarScore() == war.CurrentWarScore() &&
+          TradeOwner(snapshot.GetTradeKnowledge()) == Enemy{1});
+    snapshot.EditWarKnowledge(Enemy{1}).DecayScore();
+    check(snapshot.GetWarKnowledge(Enemy{1}).CurrentWarScore().raw == 25 * 256 &&
+          war.CurrentWarScore().raw == 35 * 256);
     view.SetGroupRevealed(Simulation::Visibility::combined, plot, false);
     events.city_destroyed.Emit(&world.city);
     check(knowledge.NumKnownCities() == 4);
@@ -1550,6 +1564,9 @@ void OpeningKnowledge() {
     events.player_destroyed.Emit(1);
     check(knowledge.NumKnownCities() == 1 && knowledge.GetKnownCity(0u).GetId().GetID() == 81 &&
           !opponent[1] && opponent.size() == 2 && army[1] == 2);
+    check(snapshot.NumKnownCities() == 4 && snapshot.GetArmyKnowledge(Enemy{1})[1] == 1);
+    check(&(snapshot = live) == &snapshot && snapshot.NumKnownCities() == 1 &&
+          snapshot.GetKnownCity(0u).GetId().GetID() == 81 && !snapshot.GetArmyKnowledge(Enemy{1})[1]);
     owned.ids.clear();
     player.districts = nullptr;
     targets.Uninitialize();

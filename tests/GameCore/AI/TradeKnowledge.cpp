@@ -1,7 +1,6 @@
 #include "GameCore/AI/TradeKnowledge.hpp"
 
 // XP2 test 0x2000360 TradeKnowledge::toString
-// XP2 test 0x21b1070 TradeKnowledge::operator=
 
 #include "ConstructionFixture.hpp"
 #include "GameCore/AI/CityBuild.hpp"

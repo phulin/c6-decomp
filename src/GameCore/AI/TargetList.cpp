@@ -96,29 +96,12 @@ TargetList::iterator TargetList::end() {
     return m_targets.data() + m_targets.size();
 }
 
-// XP2 pending 0x21ad8c0
-GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) {
-    /* XP2 assembly
-    0x21ad8c0: push   rbx
-    0x21ad8c1: mov    rbx,rdi
-    0x21ad8c4: lea    rdi,[rbx+0x8]
-    0x21ad8c8: add    rsi,0x8
-    0x21ad8cc: call   1e5b2f0 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x21ad8d1: mov    rax,rbx
-    0x21ad8d4: pop    rbx
-    0x21ad8d5: ret
-    */
-    xp2::unimplemented(0x21ad8c0);
-}
+// Linux XP2 RVA 0x21ad8c0
+GameCore::AI::TargetList & TargetList::operator=(const GameCore::AI::TargetList & rhs) = default;
 
-// XP2 pending 0x26f4a90
+// Linux XP2 RVA 0x26f4a90
 const GameCore::AI::AiTarget & TargetList::operator[](unsigned int i) const {
-    /* XP2 assembly
-    0x26f4a90: add    rdi,0x8
-    0x26f4a94: mov    esi,esi
-    0x26f4a96: jmp    1ea0130 <Types::Vector<GameCore::AI::AiTarget, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long) const@plt>
-    */
-    xp2::unimplemented(0x26f4a90);
+    return m_targets[i];
 }
 
 } // namespace GameCore::AI

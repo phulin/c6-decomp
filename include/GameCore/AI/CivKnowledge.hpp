@@ -93,7 +93,6 @@ public:
     const BarbarianKnowledgeList & GetKnownBarbCamps() const;
     const GameCore::AI::CityKnowledge & GetKnownCity(unsigned int i) const;
     GameCore::AI::WarKnowledge & EditWarKnowledge(GameCore::PlayerTypes opponent);
-    // XP2 declaration 0x21b0ed0
     GameCore::AI::CivKnowledge & operator=(const GameCore::AI::CivKnowledge &);
     const GameCore::AI::TradeKnowledge & GetTradeKnowledge() const;
 private:

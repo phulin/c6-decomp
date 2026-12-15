@@ -114,24 +114,7 @@ const GameCore::AI::CityTradeInfo & TradeKnowledge::GetBestTradeCity() const {
     return m_bestTradeCity;
 }
 
-// XP2 pending 0x21b1070
-GameCore::AI::TradeKnowledge & TradeKnowledge::operator=(const GameCore::AI::TradeKnowledge &) {
-    /* XP2 assembly
-    0x21b1070: push   r14
-    0x21b1072: push   rbx
-    0x21b1073: push   rax
-    0x21b1074: mov    r14,rsi
-    0x21b1077: mov    rbx,rdi
-    0x21b107a: call   1f4d8a0 <GameCore::AI::CityTradeInfo::operator=(GameCore::AI::CityTradeInfo const&)@plt>
-    0x21b107f: mov    eax,DWORD PTR [r14+0x60]
-    0x21b1083: mov    DWORD PTR [rbx+0x60],eax
-    0x21b1086: mov    rax,rbx
-    0x21b1089: add    rsp,0x8
-    0x21b108d: pop    rbx
-    0x21b108e: pop    r14
-    0x21b1090: ret
-    */
-    xp2::unimplemented(0x21b1070);
-}
+// Linux XP2 RVA 0x21b1070
+GameCore::AI::TradeKnowledge & TradeKnowledge::operator=(const GameCore::AI::TradeKnowledge &) = default;
 
 } // namespace GameCore::AI

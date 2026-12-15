@@ -13,7 +13,6 @@ public:
     CityTradeInfo();
     ~CityTradeInfo();
     GameCore::AI::CityTradeInfo & operator=(GameCore::AI::CityTradeInfo &&);
-    // XP2 declaration 0x21b1330
     GameCore::AI::CityTradeInfo & operator=(const GameCore::AI::CityTradeInfo &);
 private:
     friend struct CityTradeInfoTest;
