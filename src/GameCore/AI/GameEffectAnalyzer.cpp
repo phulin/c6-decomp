@@ -19,6 +19,9 @@
 #include "GameCore/AI/UnitPromotionClassMatchesRequirement.hpp"
 #include "GameCore/AI/AdjustBuildingYieldEffect.hpp"
 #include "GameCore/AI/AdjustCityYieldEffect.hpp"
+#include "GameCore/AI/AdjustCityYieldModifierEffect.hpp"
+#include "GameCore/AI/AdjustCityDistrictYieldEffect.hpp"
+#include "GameCore/AI/AdjustCityPopulationYieldEffect.hpp"
 #include "GameCore/AI/AdjustImprovementAmenityEffect.hpp"
 #include "GameCore/AI/AdjustUnitTerrainEffect.hpp"
 #include "GameCore/AI/AllPlayersAnalyzer.hpp"
@@ -3027,9 +3030,12 @@ GameEffectAnalyzer::GameEffectAnalyzer() {
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_TRADE_ROUTE_YIELD_PER_DESTINATION_STRATEGIC_RESOURCE_FOR_INTERNATIONAL"), nullptr);
     static AdjustCityYieldEffect cityYield;
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_CHANGE"), &cityYield);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_MODIFIER"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_DISTRICT"), nullptr);
-    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_POPULATION"), nullptr);
+    static AdjustCityYieldModifierEffect cityYieldModifier;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_MODIFIER"), &cityYieldModifier);
+    static AdjustCityDistrictYieldEffect cityDistrictYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_DISTRICT"), &cityDistrictYield);
+    static AdjustCityPopulationYieldEffect cityPopulationYield;
+    m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_POPULATION"), &cityPopulationYield);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CITY_YIELD_PER_TERRAIN_CLASS_CITIES_IMPROVEMENT"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_CIVIC_BOOST"), nullptr);
     m_effectAnalyzers.emplace(Utilities::MakeHash("EFFECT_ADJUST_TECHNOLOGY_BOOST"), nullptr);
@@ -3527,16 +3533,20 @@ bool GameEffectAnalyzer::SupportsOwnerAmenity(const ModifierAnalyzer& analyzer) 
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 
-static bool IsOwnerCityYield(const ModifierAnalyzer& analyzer) {
-    return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) &&
-           dynamic_cast<const AdjustCityYieldEffect*>(analyzer.EffectAnalyzer);
+static bool IsBuildingYield(const ModifierAnalyzer& analyzer) {
+    const bool owner = dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer);
+    if (!owner && !dynamic_cast<const PlayerCitiesAnalyzer*>(analyzer.CollectionAnalyzer)) return false;
+    return dynamic_cast<const AdjustCityYieldEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityYieldModifierEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityDistrictYieldEffect*>(analyzer.EffectAnalyzer) ||
+           dynamic_cast<const AdjustCityPopulationYieldEffect*>(analyzer.EffectAnalyzer);
 }
 
 bool GameEffectAnalyzer::SupportsBuildingModifier(const ModifierAnalyzer& analyzer) {
     // An initialized owner row can have no native effect analyzer, e.g. city identity.
     if (!analyzer.EffectAnalyzer)
         return dynamic_cast<const OwnerAnalyzer*>(analyzer.CollectionAnalyzer) && !analyzer.EffectAnalyzerData;
-    return IsOwnerCityYield(analyzer) &&
+    return IsBuildingYield(analyzer) &&
            (!analyzer.SubjectRequirementHash || FindSubjectRequirements(analyzer.SubjectRequirementHash));
 }
 

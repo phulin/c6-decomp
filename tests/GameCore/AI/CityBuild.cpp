@@ -5531,6 +5531,145 @@ void requestPrototype(bool shutdown) {
           "archive removal follows native low-slot lookup even for a previous generation");
 }
 
+struct YieldModifierRules {
+    struct Row { const char* collection; const char* effect; const char* type; };
+
+    UnitDefinitions defs;
+    GameEffects::ObjectPool objects;
+    std::unique_ptr<GameEffects::Instance> effects;
+
+    explicit YieldModifierRules(std::initializer_list<Row> rows) {
+        using GameCore::Utilities::MakeHash;
+        for (const char* name : {"YIELD_SCIENCE", "YIELD_CULTURE", "YIELD_FAITH"}) {
+            defs.append(GameCore::Definitions::GetYieldDefinitions(), [&](auto& yield) {
+                yield.SetYieldType(name);
+                yield.SetDefaultValue(1);
+            });
+        }
+        Modifiers::EffectBindings bindings;
+        for (const auto& row : rows) {
+            auto collection = std::make_shared<Modifiers::CollectionFactory>();
+            collection->type = MakeHash(row.collection);
+            bindings.modifiers.collections.push_back(collection);
+            auto factory = std::make_shared<Modifiers::EffectFactory>();
+            factory->type = MakeHash(row.effect);
+            bindings.modifiers.effects.push_back(factory);
+            bindings.modifiers.rows.push_back({collection->type, factory->type, MakeHash(row.type)});
+        }
+        effects = std::make_unique<GameEffects::Instance>(objects, std::move(bindings));
+        defs.active.effects = effects.get();
+    }
+
+    bool initialize(GameCore::AI::ModifierAnalyzer& analyzer, const char* id, const char* type,
+                    const char* amount, const char* yield, const char* subject = "") {
+        auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
+        definition->id = id;
+        definition->type = GameCore::Utilities::MakeHash(type);
+        definition->subject_set = subject;
+        definition->arguments.emplace_back("Amount", amount, "ARGTYPE_IDENTITY", "", "");
+        definition->arguments.emplace_back("YieldType", yield, "ARGTYPE_IDENTITY", "", "");
+        return defs.catalog.global_ai.GetEffectAnalyzer().InitializeModifierAnalysis(
+            std::make_shared<Modifiers::DefinitionRef>(definition), analyzer);
+    }
+};
+
+void cityYieldModifiers() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definitions;
+    constexpr auto ownerType = "MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_MODIFIER";
+    constexpr auto citiesType = "MODIFIER_PLAYER_CITIES_ADJUST_CITY_YIELD_MODIFIER";
+    constexpr auto districtType = "MODIFIER_CITY_ADJUST_CITY_YIELD_PER_DISTRICT";
+    constexpr auto populationType = "MODIFIER_SINGLE_CITY_ADJUST_CITY_YIELD_PER_POPULATION";
+    YieldModifierRules rules({
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_YIELD_MODIFIER", ownerType},
+        {"COLLECTION_PLAYER_CITIES", "EFFECT_ADJUST_CITY_YIELD_MODIFIER", citiesType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_YIELD_PER_DISTRICT", districtType},
+        {"COLLECTION_OWNER", "EFFECT_ADJUST_CITY_YIELD_PER_POPULATION", populationType},
+    });
+    Fixture f;
+    MinorCityCenter city(f);
+    auto& owner = f.game.players[0];
+    f.cities.players.at(0).slot_capacity = 8;
+    f.record.city.population = 3;
+    f.record.yields.emplace(f.rates);
+    auto& rates = *f.record.yields;
+    rates.effects[1].change = 5;
+    auto& priorities = city.strategy.GetYieldPriorityBoosts();
+    priorities.resize(6);
+    priorities[1].raw = priorities[4].raw = priorities[5].raw = 128;
+
+    auto& buildingRow = rules.defs.append(GetBuildingDefinitions());
+    buildingRow.SetPrereqDistrictReference(GetDistrictDefinitions().At(0));
+    f.building_defs[0].rules.prerequisite_district = 0;
+    f.building_defs[0].rules.type_hash = buildingRow.GetBuildingTypeHash();
+    PlayerBuildingProduction buildings;
+    buildings.build_buildings = {0};
+    f.buildings.player = &buildings;
+    GlobalAi::BuildingModifiers modifiers;
+    auto& list = modifiers.emplace_back();
+    rules.defs.catalog.global_ai.m_buildingModifiers = &modifiers;
+    check(rules.initialize(list.emplace_back(), "RUHRVALLEY_ADDPRODUCTIONYIELD", ownerType, "20", "YIELD_PRODUCTION"),
+          "city yield percentage initializes through the registry");
+    GameModifierAnalysis analysis;
+    analysis.City = &f.record;
+    analysis.Player = &owner;
+    analysis.StartTurn = 2;
+    analysis.TimeHorizon = 12;
+    analysis.ExpectedBonusValue = 7;
+    AiMapChanges changes;
+    const auto& percent = list[0];
+    const auto apply = [&](const ModifierAnalyzer& row) {
+        return row.EffectAnalyzer->Analyze(analysis, row.EffectAnalyzerData, changes);
+    };
+    // 6.25 production floors to 6. The 20% Q8 amount is 307, then 460 with player weighting.
+    check(rates.GetYield(1) == 1600 && apply(percent) && analysis.ExpectedBonusValue == 24 &&
+          ValueManager::Value(GameCore::BuildingTypes{0}, {}, 2, 12, owner, f.record,
+                              PlotCoord::Default(), changes).raw == 17 * 256,
+          "building valuation uses whole production, player strategy and timed income");
+    analysis.Yield = GameCore::YieldTypes{0};
+    check(!apply(percent) && analysis.ExpectedBonusValue == 24, "percentage rejects a mismatched yield");
+    analysis.Yield = GameCore::YieldTypes{1};
+    rates.effects[1].change = 120;
+    check(apply(percent) && analysis.ExpectedBonusValue == 324, "city percentage caps at 100 before weighting");
+    rates.effects[1].change = 5;
+    analysis.Yield = GameCore::YieldTypes{-1};
+    ValueManager::ModList penalties;
+    check(rules.initialize(penalties.emplace_back(), "MINOR_CIV_PRODUCTION_PENALTY", citiesType,
+                           "-50", "YIELD_PRODUCTION") &&
+          ValueManager::ModifierValue(analysis, penalties, changes).raw == -45 * 256 &&
+          analysis.City == &f.record && analysis.ExpectedBonusValue == 324,
+          "player cities apply the signed penalty once and ignore empty padded visits");
+
+    ModifierAnalyzer districts, population, zero, missing;
+    check(rules.initialize(districts, "CARDINAL_BISHOP_FAITH_DISTRICT", districtType, "2", "YIELD_FAITH") &&
+          rules.initialize(population, "CONNOISSEUR_CULTURE_CITIZEN", populationType, "1", "YIELD_CULTURE") &&
+          !rules.initialize(zero, "FRACTION", populationType, "0.6", "YIELD_PRODUCTION") &&
+          !rules.initialize(missing, "MISSING", districtType, "1", "YIELD_UNKNOWN") &&
+          !apply(zero) && !apply(missing), "yield data needs a nonzero whole amount and valid definition");
+    f.zones[0].internal = true;
+    f.zones[1].requires_population = true;
+    py::DistrictState complete{1, true, true}, unfinished{1, false};
+    DistrictWork campus{complete, 1}, harbor{unfinished, 2};
+    f.zoning.districts.insert(f.zoning.districts.end(), {&campus, &harbor});
+    analysis.City = nullptr;
+    check(!apply(percent) && apply(districts) && apply(population) && analysis.ExpectedBonusValue == 324,
+          "only the percentage requires an actual city");
+    analysis.City = &f.record;
+    analysis.ExpectedBonusValue = 0;
+    analysis.Yield = GameCore::YieldTypes{0};
+    check(apply(districts) && analysis.ExpectedBonusValue == 1 &&
+          apply(population) && analysis.ExpectedBonusValue == 4,
+          "zero rate adds unscaled counts including complete pillaged population districts");
+    analysis.DiscountRate = 2;
+    check(apply(districts) && analysis.ExpectedBonusValue == 22 &&
+          apply(population) && analysis.ExpectedBonusValue == 49,
+          "discounted counts ignore player priorities and the explicit yield filter");
+    analysis.TimeHorizon = 2;
+    check(apply(population) && analysis.ExpectedBonusValue == 49 && !changes.size() && !f.gameplay.calls,
+          "equal stream endpoints cancel without map changes or gameplay rolls");
+    rules.defs.catalog.global_ai.m_buildingModifiers = nullptr;
+}
+
 // stock-city-state-opening-inputs.QaFTXk/events.jsonl, see docs/npc.md.
 // Only these five owners have planner_delay_call records for all four bids.
 void archivedOpeningProduction() {
@@ -8750,6 +8889,7 @@ int main() {
     buildRequests(true);
     requestPrototype(false);
     requestPrototype(true);
+    cityYieldModifiers();
     archivedOpeningProduction();
     decisions();
     trees();
