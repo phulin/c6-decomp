@@ -1,5 +1,7 @@
 #include "GameCore/Map/UnitContainer.hpp"
+#include "XP2/Types.hpp"
 #include "GameCore/Map/IInstance.hpp"
+#include "AutoVariableString.hpp"
 
 namespace GameCore {
 

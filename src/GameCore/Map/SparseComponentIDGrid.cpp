@@ -1,4 +1,5 @@
 #include "GameCore/Map/SparseComponentIDGrid.hpp"
+#include "XP2/Types.hpp"
 #include <ranges>
 
 namespace GameCore::Map {
