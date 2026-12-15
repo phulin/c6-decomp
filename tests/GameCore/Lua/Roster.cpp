@@ -1,3 +1,7 @@
+#include "DefinitionContext.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Utilities/MakeHash.hpp"
+#include "GameEffects/Instance.hpp"
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Trade.hpp"
@@ -309,9 +313,24 @@ void exercise() {
         assert(count == 1 and cities:GetCount() == 1)
     )");
     check(f.cities.players.at(0).Size() == 1 && f.game.players[0].city_order.size() == 1, "city roster");
+    CityTransfer::Player owner_player{transfers, 0};
+    CityTransfer::Roster roster{owner_player};
+    Test::DefinitionContext definitions_context{f.game};
+    namespace def = GameCore::Definition;
+    auto& repository = *(definitions_context.context.m_pkDefinitions = std::make_unique<def::Repository>());
+    auto unit = std::make_unique<def::Unit>();
+    unit->SetUnitType("UNIT_TEST");
+    unit->SetCollectionIndex(0);
+    const_cast<def::UnitCollection&>(repository.GetUnitDefinitions()).push_back(std::move(unit));
+
     namespace mod = Simulation::Modifiers;
+    using GameCore::Utilities::MakeHash;
     mod::Events::Objects objects{f.cities, f.yields, {}};
-    GameEffects::ModifierSystem modifiers;
+    mod::EffectBindings bindings;
+    bindings.modifiers.rows.push_back({MakeHash("COLLECTION_OWNER"),
+        MakeHash(GameEffects::Effects::PlayerUnitBuildDisabled::GetTypeName()), 20});
+    GameEffects::Instance effects{objects.pool, std::move(bindings)};
+    auto& modifiers = effects.GetModifierSystem();
     f.game.game_effects = &modifiers;
     host.objects = &objects;
     modifiers.SetNextModifierId(53);
@@ -319,32 +338,20 @@ void exercise() {
     definition->id = "unit_disabled";
     definition->type = 20;
     definition->owner_limit = 1;
-    auto collection = std::make_shared<mod::CollectionFactory>();
-    collection->type = 21;
-    collection->create = [](const mod::Object& primary) {
-        auto list = std::make_shared<GameEffects::Collections::Owner>();
-        list->Initialize(primary);
-        return list;
-    };
-    auto effect = std::make_shared<mod::EffectFactory>();
-    effect->type = 22;
-    effect->create = [&](const mod::Definition&, const mod::Object& primary) {
-        check(primary && primary == f.game.players[0].GetModifierObject(), "live player modifier owner");
-        mod::Effect change;
-        const GameEffects::Effects::PlayerUnitBuildDisabled disabled{0};
-        change.apply = [disabled, &costs](const mod::Object&, int) { return disabled.Apply(costs); };
-        change.remove = [disabled, &costs](const mod::Object&, int) { return disabled.Remove(costs); };
-        return change;
-    };
-    modifiers.GetLibrary().Register(20, std::make_shared<GameEffects::Factories::DynamicModifierFactory>(
-        mod::Resolve{}, collection, effect));
+    definition->arguments = {{"UnitType", "UNIT_TEST"}};
     modifiers.AddModifierDefinition(definition);
     run(L, R"(
         assert(p:AttachModifierByID('missing') == -1)
         assert(p:AttachModifierByID('unit_disabled') == 53 and u:IsBuildDisabled(0))
         assert(p:AttachModifierByID('unit_disabled') == -1)
     )");
-    modifiers.ClearModifier(53);
+    {
+        const auto modifier = modifiers.GetModifier(53);
+        check(modifier && modifier->GetOwner() && modifier->GetOwner() == f.game.players[0].GetModifierObject(),
+              "live player modifier owner");
+    }
+    check(modifiers.ClearModifier(53), "detach unit build restriction");
+    run(L, "assert(not u:IsBuildDisabled(0))");
     check(f.gameplay.calls == draws, "gameplay RNG unchanged");
 }
 } // namespace

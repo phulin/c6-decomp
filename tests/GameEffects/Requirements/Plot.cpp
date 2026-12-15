@@ -37,9 +37,10 @@ void check(bool ok, const char* why) {
 
 struct Fixture : Simulation::Test::ConstructionFixture {
     GameCore::Game::Signals& signals = game.GetSignals();
-    GameCore::Map::Player::Visibility::Manager sight{game};
-    Simulation::Harvest::World harvest{builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, world};
+    GameCore::Map::Instance live{map, world};
+    GameCore::Map::Player::Visibility::Manager& sight = live.EditPlayerVisibility();
+    GameCore::Map::Terrain::Builder& terrain = live.GetTerrainBuilder();
+    Simulation::Harvest::World& harvest = terrain.world;
     GameCore::Tag::Repository tags{{"FOREST"}, {"WOODS"}, {{200,0}}, {{0,0}}};
     std::array<std::uint32_t, 3> hashes{10,20,30};
     PlotArguments args{};
@@ -54,6 +55,7 @@ struct Fixture : Simulation::Test::ConstructionFixture {
         hashes, &tags, [&](const Parameters&) { return args; }};
     GameCore::Player::Techs research{techs};
     Fixture() {
+        game.map_instance = &live;
         game.players[0].id = 0;
         game.players[1].id = 1;
         techs.definitions.resize(3);
@@ -155,8 +157,6 @@ void adjacent_rules() {
 
 void registration() {
     Fixture f;
-    GameCore::Map::Instance live{f.map, f.terrain};
-    f.game.map_instance = &live;
     GameEffects::ObjectPool pool;
     GameEffects::Instance effects(pool);
     auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(1);
@@ -220,8 +220,6 @@ void registration() {
 
 void mobile_lake() {
     Fixture f;
-    GameCore::Map::Instance live{f.map, f.terrain};
-    f.game.map_instance = &live;
     f.game.player_to_index[0] = 0;
     f.processor.players[0].valid = true;
     auto& units = f.grants.State(0).units;
@@ -252,8 +250,6 @@ void mobile_lake() {
 void physical() {
     Fixture f;
     GameEffects::Requirements::PlotIsCoast coast(f.data);
-    GameCore::Map::Instance live{f.map, f.terrain};
-    f.game.map_instance = &live;
     GameEffects::ObjectPool pool;
     GameEffects::Instance effects(pool);
     auto subject = std::make_shared<GameEffects::Objects::PlotYields>(f.cities, f.p->index, &f.city, -1);
@@ -886,8 +882,6 @@ void districts() {
     d.SetLocation(f.map, 6, 6);
     d.SetType(2);
     placed.damage.garrison_max = 100;
-    GameCore::Map::Instance live{f.map, f.terrain};
-    f.game.map_instance = &live;
     GameEffects::ObjectPool pool;
     GameEffects::Instance effects(pool);
     auto subject = std::make_shared<GameEffects::Objects::PlotYields>(f.cities, f.p->index, &f.city, -1);

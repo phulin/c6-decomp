@@ -5,7 +5,7 @@
 #include "GameCore/Definition/Difficulty.hpp"
 #include "GameCore/Definition/Leader.hpp"
 #include "GameCore/Definitions/Functions.hpp"
-#include "GameCore/Map/Terrain/Builder.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameEffects/Instance.hpp"
 #include "GameEffects/Objects/Emergency.hpp"
 #include "GameEffects/RequirementParameters.hpp"
@@ -53,8 +53,7 @@ void connect(Game& game, Int owner, Int target) {
 }
 
 template<class Game>
-Game tree() {
-    Game game;
+void initialize_tree(Game& game) {
     game.definitions = {{10}, {20}, {30}, {40}, {50}};
     Simulation::Test::SetResearchNodes(game, {{0}, {1}, {2}, {3}, {4}});
     for (unsigned i = 0; i < game.definitions.size(); ++i) game.definitions[i].SetCollectionIndex(i);
@@ -63,17 +62,24 @@ Game tree() {
     for (auto id : {1, 2, 1}) connect(game, 3, id);
     using Type = typename decltype(game.iteration)::value_type;
     game.nodes[3].m_vPrereqs = {Type{4}}; // Randomized live tree differs from definitions.
-    return game;
 }
 
-struct Fixture : init::Effects {
+struct ResearchTrees {
+    GameCore::Game::Techs techs;
+    GameCore::Game::Culture culture;
+
+    ResearchTrees() {
+        initialize_tree(techs);
+        initialize_tree(culture);
+    }
+};
+
+struct Fixture : init::Effects, ResearchTrees {
     GameCore::Configuration::Game::Instance config;
     GameCore::Phase::Processor processor;
     GameCore::Random gameplay, map;
     init::Initializer game{config, processor, gameplay, map, *this};
     GameCore::Game::GreatPeople people;
-    GameCore::Game::Techs techs = tree<GameCore::Game::Techs>();
-    GameCore::Game::Culture culture = tree<GameCore::Game::Culture>();
     Score::Eras scores;
     GameCore::Game::Eras world{game, people, techs, culture, scores};
     GameCore::Player::Instance a, b, other;
@@ -187,10 +193,7 @@ void constants() {
     check(owner.Initialize(p) && owner.IsMet(), "different wrappers for same player");
     p.Subject.reset();
     check(owner.Initialize(p) && !owner.IsMet(), "missing object");
-    GameCore::Map::Player::Visibility::Manager sight{f.game};
-    Harvest::World harvest{f.builder, sight};
-    GameCore::Map::Terrain::Builder terrain{harvest, f.world};
-    GameCore::Map::Instance live{f.map, terrain};
+    GameCore::Map::Instance live{f.map, f.world};
     Congress::EmergencyStore store;
     store.entries.emplace_back(2, 7, 5);
     p.Context = std::make_shared<GameEffects::Objects::Emergency>(f.objects, store,
