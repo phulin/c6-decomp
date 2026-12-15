@@ -9,13 +9,14 @@
 #include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameEffects/TypeInfo.hpp"
 
-#include <utility>
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Unit/Promotions.hpp"
+#include "GameCore/Player/Processor.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Yield.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 
-namespace Simulation {
-namespace {
-using Int = std::int32_t;
-}
-}
+#include <utility>
 
 namespace Simulation::SpyOperations {
 namespace {
@@ -95,41 +96,54 @@ bool AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove(DistrictReference d
 }
 
 // Linux XP2 RVA 0x236d1b0
-bool GrantSpy::Initialize(Simulation::SpyOperations::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool GrantSpy::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x236d230
-bool GrantSpy::Apply(GameCore::Player::Espionage& player) const {
-    if (player.major) player.ChangeSpyCapacity(amount);
+bool GrantSpy::Apply(PlayerReference player) {
+    auto* turn = player->EditTurnManager();
+    if (!turn) return false;
+    if (!turn->IsMajor()) return true;
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    espionage->ChangeSpyCapacity(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x236d270
-bool GrantSpy::Remove(GameCore::Player::Espionage& player) const {
-    player.ChangeSpyCapacity(Simulation::SpyOperations::Id(0u - amount));
+bool GrantSpy::Remove(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    espionage->ChangeSpyCapacity(static_cast<int>(0u - m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2350070
-bool AdjustPlayerSpyBonus::Initialize(Simulation::SpyOperations::Id amount_q8, bool offensive) {
-    amount = amount_q8 >> 8;
-    offense = offensive;
+bool AdjustPlayerSpyBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_bOffense = args.GetBooleanValue("Offense", true);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2350120
-bool AdjustPlayerSpyBonus::Apply(GameCore::Player::Espionage& player) const {
-    if (offense) player.ChangeGlobalOffenseBonus(amount);
-    else player.ChangeGlobalDefenseBonus(amount);
+bool AdjustPlayerSpyBonus::Apply(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    if (m_bOffense) espionage->ChangeGlobalOffenseBonus(m_iAmount);
+    else espionage->ChangeGlobalDefenseBonus(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2350160
-bool AdjustPlayerSpyBonus::Remove(GameCore::Player::Espionage& player) const {
-    if (offense) player.ChangeGlobalOffenseBonus(Simulation::SpyOperations::Id(0u - amount));
-    else player.ChangeGlobalDefenseBonus(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustPlayerSpyBonus::Remove(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    if (m_bOffense) espionage->ChangeGlobalOffenseBonus(static_cast<int>(0u - m_iAmount));
+    else espionage->ChangeGlobalDefenseBonus(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -153,199 +167,224 @@ bool AdjustPlayerStealTechBoosts::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x234b5e0
-bool AdjustEscapeBoost::Initialize(Simulation::SpyOperations::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustEscapeBoost::Initialize(const EffectParameters& parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234b680
-bool AdjustEscapeBoost::Apply(GameCore::Unit::Espionage& unit) const {
-    unit.ChangeEscapeBoost(amount);
+bool AdjustEscapeBoost::Apply(UnitReference unit) {
+    unit->EditEspionage().ChangeEscapeBoost(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x234b6a0
-bool AdjustEscapeBoost::Remove(GameCore::Unit::Espionage& unit) const {
-    unit.ChangeEscapeBoost(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustEscapeBoost::Remove(UnitReference unit) {
+    unit->EditEspionage().ChangeEscapeBoost(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23ce1b0
-bool AdjustBoostAllSpies::Initialize(Simulation::SpyOperations::Id amount_q8, bool defensive) {
-    amount = amount_q8 >> 8;
-    defense = defensive;
+bool AdjustBoostAllSpies::Initialize(const EffectParameters& parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_bDefense = args.GetBooleanValue("Defense", false);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce270
-bool AdjustBoostAllSpies::Apply(GameCore::Unit::Espionage& unit) const {
-    if (defense) unit.ChangeNerfAllEnemySpies(amount);
-    else unit.ChangeBoostAllSpies(amount);
+bool AdjustBoostAllSpies::Apply(UnitReference unit) {
+    if (m_bDefense) unit->EditEspionage().ChangeNerfAllEnemySpies(m_iAmount);
+    else unit->EditEspionage().ChangeBoostAllSpies(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23ce2b0
-bool AdjustBoostAllSpies::Remove(GameCore::Unit::Espionage& unit) const {
-    if (defense) unit.ChangeNerfAllEnemySpies(Simulation::SpyOperations::Id(0u - amount));
-    else unit.ChangeBoostAllSpies(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustBoostAllSpies::Remove(UnitReference unit) {
+    if (m_bDefense) unit->EditEspionage().ChangeNerfAllEnemySpies(static_cast<int>(0u - m_iAmount));
+    else unit->EditEspionage().ChangeBoostAllSpies(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x234e380
-bool AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize(Simulation::SpyOperations::Id yield_index, Simulation::SpyOperations::Id amount_q8, Simulation::SpyOperations::Id per_levels_q8) {
-    amount = amount_q8 >> 8;
-    per_levels = per_levels_q8 >> 8;
-    yield = yield_index;
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
+    m_PerXLevel = GameCore::FixedPoint::AsInt(args.GetNumericValue("PerXLevels", 0));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x234e480
-bool AdjustPlayerCounterSpyYieldAwardPerLevel::Apply(GameCore::Player::Espionage& player) const {
-    player.AddCounterSpyYieldAwardPerLevel(yield, amount, per_levels);
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Apply(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    espionage->AddCounterSpyYieldAwardPerLevel(int(m_Yield), m_Amount, m_PerXLevel);
     return true;
 }
 
 // Linux XP2 RVA 0x234e4b0
-bool AdjustPlayerCounterSpyYieldAwardPerLevel::Remove(GameCore::Player::Espionage& player) const {
-    player.RemoveCounterSpyYieldAwardPerLevel(yield, amount, per_levels);
+bool AdjustPlayerCounterSpyYieldAwardPerLevel::Remove(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    espionage->RemoveCounterSpyYieldAwardPerLevel(int(m_Yield), m_Amount, m_PerXLevel);
     return true;
 }
 
 // Linux XP2 RVA 0x23509b0
-bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(Simulation::SpyOperations::Id yield_index, Simulation::SpyOperations::Id percent_q8) {
-    percent = percent_q8 >> 8;
-    yield = yield_index;
+bool AdjustPlayerTargetCitySpyYieldPercent::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Percent = GameCore::FixedPoint::AsInt(args.GetNumericValue("Percent", 0));
+    m_Yield = GameCore::YieldTypes(
+        args.GetDefinitionIndex("YieldType", GameCore::Definitions::GetYieldDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2350a70
-bool AdjustPlayerTargetCitySpyYieldPercent::Apply(GameCore::Player::Espionage& player) const {
-    player.ChangeTargetCitySpyYieldPercent(yield, percent);
+bool AdjustPlayerTargetCitySpyYieldPercent::Apply(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    espionage->ChangeTargetCitySpyYieldPercent(int(m_Yield), m_Percent);
     return true;
 }
 
 // Linux XP2 RVA 0x2350a90
-bool AdjustPlayerTargetCitySpyYieldPercent::Remove(GameCore::Player::Espionage& player) const {
-    player.ChangeTargetCitySpyYieldPercent(yield, Simulation::SpyOperations::Id(0u - percent));
+bool AdjustPlayerTargetCitySpyYieldPercent::Remove(PlayerReference player) {
+    auto* espionage = player->EditEspionage();
+    if (!espionage) return false;
+    espionage->ChangeTargetCitySpyYieldPercent(int(m_Yield), static_cast<int>(0u - m_Percent));
     return true;
 }
 
 // Linux XP2 RVA 0x2354370
-bool AdjustSpyOperationChance::Initialize(Simulation::SpyOperations::Hash type, Simulation::SpyOperations::Id amount_q8, bool offense) {
-    operation = type;
-    offensive = offense;
-    amount = amount_q8 >> 8;
+bool AdjustSpyOperationChance::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eOperationType = GameCore::UnitOperationTypes(
+        args.GetDefinitionIndex("OperationType", GameCore::Definitions::GetUnitOperationDefinitions(), UINT32_MAX));
+    m_bOffensive = args.GetBooleanValue("Offensive", true);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2354460
-bool AdjustSpyOperationChance::Apply(GameCore::Unit::Espionage& unit) const {
-    unit.AddEspionageBonus(operation, offensive, amount);
+bool AdjustSpyOperationChance::Apply(UnitReference unit) {
+    unit->EditEspionage().AddEspionageBonus(static_cast<unsigned>(m_eOperationType), m_bOffensive, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2354490
-bool AdjustSpyOperationChance::Remove(GameCore::Unit::Espionage& unit) const {
-    unit.RemoveEspionageBonus(operation, offensive, amount);
+bool AdjustSpyOperationChance::Remove(UnitReference unit) {
+    unit->EditEspionage().RemoveEspionageBonus(static_cast<unsigned>(m_eOperationType), m_bOffensive, m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23544e0
-bool AdjustSpyOperationTime::Initialize(Simulation::SpyOperations::Hash type, Simulation::SpyOperations::Id reduction_percent_q8) {
-    operation = type;
-    reduction = reduction_percent_q8 >> 8;
+bool AdjustSpyOperationTime::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eOperationType = GameCore::UnitOperationTypes(
+        args.GetDefinitionIndex("OperationType", GameCore::Definitions::GetUnitOperationDefinitions(), UINT32_MAX));
+    m_iReductionPercent = GameCore::FixedPoint::AsInt(args.GetNumericValue("ReductionPercent", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23545a0
-bool AdjustSpyOperationTime::Apply(GameCore::Unit::Espionage& unit) const {
-    unit.AddEspionageTimeReduction(operation, reduction);
+bool AdjustSpyOperationTime::Apply(UnitReference unit) {
+    unit->EditEspionage().AddEspionageTimeReduction(static_cast<unsigned>(m_eOperationType), m_iReductionPercent);
     return true;
 }
 
 // Linux XP2 RVA 0x23545c0
-bool AdjustSpyOperationTime::Remove(GameCore::Unit::Espionage& unit) const {
-    unit.RemoveEspionageTimeReduction(operation, reduction);
+bool AdjustSpyOperationTime::Remove(UnitReference unit) {
+    unit->EditEspionage().RemoveEspionageTimeReduction(static_cast<unsigned>(m_eOperationType), m_iReductionPercent);
     return true;
 }
 
 // Linux XP2 RVA 0x23a8740
-bool AdjustSpyOffensiveOperationTime::Initialize(Simulation::SpyOperations::Id reduction_percent_q8) {
-    reduction = reduction_percent_q8 >> 8;
+bool AdjustSpyOffensiveOperationTime::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iReductionPercent = GameCore::FixedPoint::AsInt(args.GetNumericValue("ReductionPercent", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a87c0
-bool AdjustSpyOffensiveOperationTime::Apply(GameCore::Unit::Espionage& unit) const {
-    const auto& definitions = unit.types->definitions;
-    for (Simulation::SpyOperations::Hash i = 0; i < definitions.size(); ++i) {
-        const auto& row = *definitions.At(i);
-        if (row.IsOffensive()) unit.AddEspionageTimeReduction(row.GetCollectionIndex(), reduction);
+bool AdjustSpyOffensiveOperationTime::Apply(UnitReference unit) {
+    for (const auto& row : GameCore::Definitions::GetUnitOperationDefinitions()) {
+        const auto index = row->GetCollectionIndex();
+        if (row->IsOffensive()) unit->EditEspionage().AddEspionageTimeReduction(index, m_iReductionPercent);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x23a8850
-bool AdjustSpyOffensiveOperationTime::Remove(GameCore::Unit::Espionage& unit) const {
-    const auto& definitions = unit.types->definitions;
-    for (Simulation::SpyOperations::Hash i = 0; i < definitions.size(); ++i) {
-        const auto& row = *definitions.At(i);
-        if (row.IsOffensive()) unit.RemoveEspionageTimeReduction(row.GetCollectionIndex(), reduction);
+bool AdjustSpyOffensiveOperationTime::Remove(UnitReference unit) {
+    for (const auto& row : GameCore::Definitions::GetUnitOperationDefinitions()) {
+        const auto index = row->GetCollectionIndex();
+        if (row->IsOffensive()) unit->EditEspionage().RemoveEspionageTimeReduction(index, m_iReductionPercent);
     }
     return true;
 }
 
 // Linux XP2 RVA 0x2354270
-bool AdjustSpyEstablishTime::Initialize(Simulation::SpyOperations::Id reduction_percent_q8) {
-    reduction = reduction_percent_q8 >> 8;
+bool AdjustSpyEstablishTime::Initialize(const EffectParameters& parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iReductionPercent = GameCore::FixedPoint::AsInt(args.GetNumericValue("ReductionPercent", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2354310
-bool AdjustSpyEstablishTime::Apply(GameCore::Unit::Espionage& unit) const {
-    unit.ChangeEstablishInCityTimeReduction(reduction);
+bool AdjustSpyEstablishTime::Apply(UnitReference unit) {
+    unit->EditEspionage().ChangeEstablishInCityTimeReduction(m_iReductionPercent);
     return true;
 }
 
 // Linux XP2 RVA 0x2354330
-bool AdjustSpyEstablishTime::Remove(GameCore::Unit::Espionage& unit) const {
-    unit.ChangeEstablishInCityTimeReduction(Simulation::SpyOperations::Id(0u - reduction));
+bool AdjustSpyEstablishTime::Remove(UnitReference unit) {
+    unit->EditEspionage().ChangeEstablishInCityTimeReduction(static_cast<int>(0u - m_iReductionPercent));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6c40
-bool AdjustSpyCounterspyAdjacentLevelBoost::Initialize(Simulation::SpyOperations::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustSpyCounterspyAdjacentLevelBoost::Initialize(const EffectParameters& parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6ce0
-bool AdjustSpyCounterspyAdjacentLevelBoost::Apply(GameCore::Unit::Espionage& unit) const {
-    unit.ChangeCounterSpyAdjacentLevelBoost(amount);
+bool AdjustSpyCounterspyAdjacentLevelBoost::Apply(UnitReference unit) {
+    unit->EditEspionage().ChangeCounterSpyAdjacentLevelBoost(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6d00
-bool AdjustSpyCounterspyAdjacentLevelBoost::Remove(GameCore::Unit::Espionage& unit) const {
-    unit.ChangeCounterSpyAdjacentLevelBoost(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustSpyCounterspyAdjacentLevelBoost::Remove(UnitReference unit) {
+    unit->EditEspionage().ChangeCounterSpyAdjacentLevelBoost(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
 // Linux XP2 RVA 0x23d6d40
-bool AdjustSpyCounterspyEntireCity::Initialize(bool entire_city) {
-    enabled = entire_city;
+bool AdjustSpyCounterspyEntireCity::Initialize(const EffectParameters& parameters) {
+    (void)GameCore::Definitions::GetUnitOperationDefinitions();
+    ArgumentProcessor args(parameters);
+    m_bEntireCity = args.GetBooleanValue("EntireCity", true);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6dc0
-bool AdjustSpyCounterspyEntireCity::Apply(GameCore::Unit::Espionage& unit) const {
-    unit.SetCounterSpyEntireCity(enabled);
+bool AdjustSpyCounterspyEntireCity::Apply(UnitReference unit) {
+    unit->EditEspionage().SetCounterSpyEntireCity(m_bEntireCity);
     return true;
 }
 
 // Linux XP2 RVA 0x23d6de0
-bool AdjustSpyCounterspyEntireCity::Remove(GameCore::Unit::Espionage& unit) const {
-    unit.SetCounterSpyEntireCity(!enabled);
+bool AdjustSpyCounterspyEntireCity::Remove(UnitReference unit) {
+    unit->EditEspionage().SetCounterSpyEntireCity(!m_bEntireCity);
     return true;
 }
 
@@ -354,21 +393,6 @@ const char* AdjustBoostAllSpies::GetTypeName() { return "EFFECT_ADJUST_UNIT_BOOS
 
 // Linux XP2 RVA 0x23ce1a0
 void AdjustBoostAllSpies::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x25e79e0
-void AdjustBoostAllSpies::Construct() {
-    /* XP2 assembly
-    0x25e79e0: push   rbx
-    0x25e79e1: mov    rbx,rdi
-    0x25e79e4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x25e79e9: mov    rax,QWORD PTR [rip+0x152a1c0]        # 3b11bb0 <vtable for GameEffects::Effects::AdjustBoostAllSpies+0xb9628>
-    0x25e79f0: add    rax,0x10
-    0x25e79f4: mov    QWORD PTR [rbx],rax
-    0x25e79f7: pop    rbx
-    0x25e79f8: ret
-    */
-    ::xp2::unimplemented(0x25e79e0);
-}
 
 // Linux XP2 RVA 0x2347b30
 const char* AdjustCitySpyBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_SPY_BONUS"; }
@@ -388,62 +412,17 @@ const char* AdjustEscapeBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_ESCAPE
 // Linux XP2 RVA 0x234b5d0
 void AdjustEscapeBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24879d0
-void AdjustEscapeBoost::Construct() {
-    /* XP2 assembly
-    0x24879d0: push   rbx
-    0x24879d1: mov    rbx,rdi
-    0x24879d4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24879d9: mov    rax,QWORD PTR [rip+0x168d7a8]        # 3b15188 <vtable for GameEffects::Effects::AdjustEscapeBoost+0xd7f60>
-    0x24879e0: add    rax,0x10
-    0x24879e4: mov    QWORD PTR [rbx],rax
-    0x24879e7: pop    rbx
-    0x24879e8: ret
-    */
-    ::xp2::unimplemented(0x24879d0);
-}
-
 // Linux XP2 RVA 0x234e360
 const char* AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeName() { return "EFFECT_ADJUST_PLAYER_COUNTER_SPY_YIELD_AWARD_PER_LEVEL"; }
 
 // Linux XP2 RVA 0x234e370
 void AdjustPlayerCounterSpyYieldAwardPerLevel::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2493c20
-void AdjustPlayerCounterSpyYieldAwardPerLevel::Construct() {
-    /* XP2 assembly
-    0x2493c20: push   rbx
-    0x2493c21: mov    rbx,rdi
-    0x2493c24: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2493c29: mov    rax,QWORD PTR [rip+0x1685040]        # 3b18c70 <vtable for GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel+0xda3d8>
-    0x2493c30: add    rax,0x10
-    0x2493c34: mov    QWORD PTR [rbx],rax
-    0x2493c37: pop    rbx
-    0x2493c38: ret
-    */
-    ::xp2::unimplemented(0x2493c20);
-}
-
 // Linux XP2 RVA 0x2350050
 const char* AdjustPlayerSpyBonus::GetTypeName() { return "EFFECT_ADJUST_PLAYER_SPY_BONUS"; }
 
 // Linux XP2 RVA 0x2350060
 void AdjustPlayerSpyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x249c4d0
-void AdjustPlayerSpyBonus::Construct() {
-    /* XP2 assembly
-    0x249c4d0: push   rbx
-    0x249c4d1: mov    rbx,rdi
-    0x249c4d4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249c4d9: mov    rax,QWORD PTR [rip+0x1684ab0]        # 3b20f90 <vtable for GameEffects::Effects::AdjustPlayerSpyBonus+0xe1758>
-    0x249c4e0: add    rax,0x10
-    0x249c4e4: mov    QWORD PTR [rbx],rax
-    0x249c4e7: pop    rbx
-    0x249c4e8: ret
-    */
-    ::xp2::unimplemented(0x249c4d0);
-}
 
 // Linux XP2 RVA 0x23501a0
 const char* AdjustPlayerStealTechBoosts::GetTypeName() { return "EFFECT_ADJUST_PLAYER_STEAL_TECH_BOOSTS"; }
@@ -457,41 +436,11 @@ const char* AdjustPlayerTargetCitySpyYieldPercent::GetTypeName() { return "EFFEC
 // Linux XP2 RVA 0x23509a0
 void AdjustPlayerTargetCitySpyYieldPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x249d560
-void AdjustPlayerTargetCitySpyYieldPercent::Construct() {
-    /* XP2 assembly
-    0x249d560: push   rbx
-    0x249d561: mov    rbx,rdi
-    0x249d564: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249d569: mov    rax,QWORD PTR [rip+0x166d970]        # 3b0aee0 <vtable for GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent+0xcb4d8>
-    0x249d570: add    rax,0x10
-    0x249d574: mov    QWORD PTR [rbx],rax
-    0x249d577: pop    rbx
-    0x249d578: ret
-    */
-    ::xp2::unimplemented(0x249d560);
-}
-
 // Linux XP2 RVA 0x23d6c20
 const char* AdjustSpyCounterspyAdjacentLevelBoost::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_COUNTERSPY_ADJACENT_LEVEL_BOOST"; }
 
 // Linux XP2 RVA 0x23d6c30
 void AdjustSpyCounterspyAdjacentLevelBoost::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x260cd20
-void AdjustSpyCounterspyAdjacentLevelBoost::Construct() {
-    /* XP2 assembly
-    0x260cd20: push   rbx
-    0x260cd21: mov    rbx,rdi
-    0x260cd24: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260cd29: mov    rax,QWORD PTR [rip+0x150b250]        # 3b17f80 <vtable for GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost+0xbb538>
-    0x260cd30: add    rax,0x10
-    0x260cd34: mov    QWORD PTR [rbx],rax
-    0x260cd37: pop    rbx
-    0x260cd38: ret
-    */
-    ::xp2::unimplemented(0x260cd20);
-}
 
 // Linux XP2 RVA 0x23d6d20
 const char* AdjustSpyCounterspyEntireCity::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_COUNTERSPY_ENTIRE_CITY"; }
@@ -499,41 +448,11 @@ const char* AdjustSpyCounterspyEntireCity::GetTypeName() { return "EFFECT_ADJUST
 // Linux XP2 RVA 0x23d6d30
 void AdjustSpyCounterspyEntireCity::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x260d280
-void AdjustSpyCounterspyEntireCity::Construct() {
-    /* XP2 assembly
-    0x260d280: push   rbx
-    0x260d281: mov    rbx,rdi
-    0x260d284: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x260d289: mov    rax,QWORD PTR [rip+0x14fe900]        # 3b0bb90 <vtable for GameEffects::Effects::AdjustSpyCounterspyEntireCity+0xaf0a8>
-    0x260d290: add    rax,0x10
-    0x260d294: mov    QWORD PTR [rbx],rax
-    0x260d297: pop    rbx
-    0x260d298: ret
-    */
-    ::xp2::unimplemented(0x260d280);
-}
-
 // Linux XP2 RVA 0x2354250
 const char* AdjustSpyEstablishTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_ESTABLISH_TIME"; }
 
 // Linux XP2 RVA 0x2354260
 void AdjustSpyEstablishTime::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24abf40
-void AdjustSpyEstablishTime::Construct() {
-    /* XP2 assembly
-    0x24abf40: push   rbx
-    0x24abf41: mov    rbx,rdi
-    0x24abf44: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24abf49: mov    rax,QWORD PTR [rip+0x16607c0]        # 3b0c710 <vtable for GameEffects::Effects::AdjustSpyEstablishTime+0xcb2e8>
-    0x24abf50: add    rax,0x10
-    0x24abf54: mov    QWORD PTR [rbx],rax
-    0x24abf57: pop    rbx
-    0x24abf58: ret
-    */
-    ::xp2::unimplemented(0x24abf40);
-}
 
 // Linux XP2 RVA 0x23a8720
 const char* AdjustSpyOffensiveOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OFFENSIVE_OPERATION_TIME"; }
@@ -541,62 +460,17 @@ const char* AdjustSpyOffensiveOperationTime::GetTypeName() { return "EFFECT_ADJU
 // Linux XP2 RVA 0x23a8730
 void AdjustSpyOffensiveOperationTime::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2592210
-void AdjustSpyOffensiveOperationTime::Construct() {
-    /* XP2 assembly
-    0x2592210: push   rbx
-    0x2592211: mov    rbx,rdi
-    0x2592214: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x2592219: mov    rax,QWORD PTR [rip+0x157c4e0]        # 3b0e700 <vtable for GameEffects::Effects::AdjustSpyOffensiveOperationTime+0xbb068>
-    0x2592220: add    rax,0x10
-    0x2592224: mov    QWORD PTR [rbx],rax
-    0x2592227: pop    rbx
-    0x2592228: ret
-    */
-    ::xp2::unimplemented(0x2592210);
-}
-
 // Linux XP2 RVA 0x2354350
 const char* AdjustSpyOperationChance::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OPERATION_CHANCE"; }
 
 // Linux XP2 RVA 0x2354360
 void AdjustSpyOperationChance::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24ac4a0
-void AdjustSpyOperationChance::Construct() {
-    /* XP2 assembly
-    0x24ac4a0: push   rbx
-    0x24ac4a1: mov    rbx,rdi
-    0x24ac4a4: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24ac4a9: mov    rax,QWORD PTR [rip+0x1672b40]        # 3b1eff0 <vtable for GameEffects::Effects::AdjustSpyOperationChance+0xddb28>
-    0x24ac4b0: add    rax,0x10
-    0x24ac4b4: mov    QWORD PTR [rbx],rax
-    0x24ac4b7: pop    rbx
-    0x24ac4b8: ret
-    */
-    ::xp2::unimplemented(0x24ac4a0);
-}
-
 // Linux XP2 RVA 0x23544c0
 const char* AdjustSpyOperationTime::GetTypeName() { return "EFFECT_ADJUST_UNIT_SPY_OPERATION_TIME"; }
 
 // Linux XP2 RVA 0x23544d0
 void AdjustSpyOperationTime::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24aca00
-void AdjustSpyOperationTime::Construct() {
-    /* XP2 assembly
-    0x24aca00: push   rbx
-    0x24aca01: mov    rbx,rdi
-    0x24aca04: call   1e04b20 <GameEffects::Effects::UnitEffect::UnitEffect()@plt>
-    0x24aca09: mov    rax,QWORD PTR [rip+0x1668668]        # 3b15078 <vtable for GameEffects::Effects::AdjustSpyOperationTime+0xd3b10>
-    0x24aca10: add    rax,0x10
-    0x24aca14: mov    QWORD PTR [rbx],rax
-    0x24aca17: pop    rbx
-    0x24aca18: ret
-    */
-    ::xp2::unimplemented(0x24aca00);
-}
 
 // Linux XP2 RVA 0x236d170
 const char* GrantSpy::GetTypeName() { return "EFFECT_GRANT_SPY"; }
@@ -606,21 +480,6 @@ void GrantSpy::GetTypeInfo(GameEffects::TypeInfo& info) {
     info.Argument("Amount")
         .ArgumentType("int")
         .IsRequired();
-}
-
-// XP2 pending 0x24eef40
-void GrantSpy::Construct() {
-    /* XP2 assembly
-    0x24eef40: push   rbx
-    0x24eef41: mov    rbx,rdi
-    0x24eef44: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24eef49: mov    rax,QWORD PTR [rip+0x162b898]        # 3b1a7e8 <vtable for GameEffects::Effects::GrantSpy+0xd14e0>
-    0x24eef50: add    rax,0x10
-    0x24eef54: mov    QWORD PTR [rbx],rax
-    0x24eef57: pop    rbx
-    0x24eef58: ret
-    */
-    ::xp2::unimplemented(0x24eef40);
 }
 
 // Linux XP2 RVA 0x23aea40
@@ -647,38 +506,47 @@ void KillEmergencyTargetSpyInCity::Construct() {
 }
 
 // Linux XP2 RVA 0x236e800
-bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(std::optional<Simulation::Int> unit_type) {
-    type = unit_type.value_or(-1);
+bool GrantUnitTypeUnlimitedPromotionChoices::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_UnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x236e870
-bool GrantUnitTypeUnlimitedPromotionChoices::Apply(Simulation::PlayerPromotions& player) const {
-    player.AddUnlimitedPromotionChoiceUnitType(type);
+bool GrantUnitTypeUnlimitedPromotionChoices::Apply(PlayerReference player) {
+    auto* units = player->EditUnits();
+    if (!units || !units->unit_manager || &units->unit_manager->owner != units) return false;
+    units->unit_manager->promotions.AddUnlimitedPromotionChoiceUnitType(int(m_UnitType));
     return true;
 }
 
 // Linux XP2 RVA 0x236e890
-bool GrantUnitTypeUnlimitedPromotionChoices::Remove(Simulation::PlayerPromotions& player) const {
-    player.RemoveUnlimitedPromotionChoiceUnitType(type);
+bool GrantUnitTypeUnlimitedPromotionChoices::Remove(PlayerReference player) {
+    auto* units = player->EditUnits();
+    if (!units || !units->unit_manager || &units->unit_manager->owner != units) return false;
+    units->unit_manager->promotions.RemoveUnlimitedPromotionChoiceUnitType(int(m_UnitType));
     return true;
 }
 
 // Linux XP2 RVA 0x2370e70
-bool PlayerUnitsGrantRandomBasePromotion::Initialize(std::optional<Simulation::Int> unit_type) {
-    type = unit_type.value_or(-1);
+bool PlayerUnitsGrantRandomBasePromotion::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_eUnitType = GameCore::UnitTypes(
+        args.GetDefinitionIndex("UnitType", GameCore::Definitions::GetUnitDefinitions(), UINT32_MAX));
     return true;
 }
 
 // Linux XP2 RVA 0x2370ee0
-bool PlayerUnitsGrantRandomBasePromotion::Apply(
-        Simulation::PlayerPromotions& player, Simulation::Initialization::StartingGrants& grants, Simulation::Int owner) const {
-    player.AddRandomBasePromotion(grants, owner, type);
+bool PlayerUnitsGrantRandomBasePromotion::Apply(PlayerReference player) {
+    auto* units = player->EditUnits();
+    if (!units || !units->unit_manager || &units->unit_manager->owner != units || !units->grants) return false;
+    units->unit_manager->promotions.AddRandomBasePromotion(*units->grants, player->GetID(), int(m_eUnitType));
     return true;
 }
 
 // Linux XP2 RVA 0x2370f00
-bool PlayerUnitsGrantRandomBasePromotion::Remove() const {
+bool PlayerUnitsGrantRandomBasePromotion::Remove(PlayerReference) {
     return false;
 }
 
@@ -693,40 +561,10 @@ void GrantUnitTypeUnlimitedPromotionChoices::GetTypeInfo(GameEffects::TypeInfo& 
         .IsRequired();
 }
 
-// XP2 pending 0x24f1a90
-void GrantUnitTypeUnlimitedPromotionChoices::Construct() {
-    /* XP2 assembly
-    0x24f1a90: push   rbx
-    0x24f1a91: mov    rbx,rdi
-    0x24f1a94: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f1a99: mov    rax,QWORD PTR [rip+0x162dce0]        # 3b1f780 <vtable for GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices+0xd5f98>
-    0x24f1aa0: add    rax,0x10
-    0x24f1aa4: mov    QWORD PTR [rbx],rax
-    0x24f1aa7: pop    rbx
-    0x24f1aa8: ret
-    */
-    ::xp2::unimplemented(0x24f1a90);
-}
-
 // Linux XP2 RVA 0x2370e50
 const char* PlayerUnitsGrantRandomBasePromotion::GetTypeName() { return "EFFECT_GRANT_RANDOM_BASE_PROMOTION"; }
 
 // Linux XP2 RVA 0x2370e60
 void PlayerUnitsGrantRandomBasePromotion::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24f96c0
-void PlayerUnitsGrantRandomBasePromotion::Construct() {
-    /* XP2 assembly
-    0x24f96c0: push   rbx
-    0x24f96c1: mov    rbx,rdi
-    0x24f96c4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24f96c9: mov    rax,QWORD PTR [rip+0x16159c0]        # 3b0f090 <vtable for GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion+0xc49d0>
-    0x24f96d0: add    rax,0x10
-    0x24f96d4: mov    QWORD PTR [rbx],rax
-    0x24f96d7: pop    rbx
-    0x24f96d8: ret
-    */
-    ::xp2::unimplemented(0x24f96c0);
-}
 
 } // namespace GameEffects::Effects

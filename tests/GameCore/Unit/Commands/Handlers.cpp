@@ -3,7 +3,7 @@
 #include "GameCore/Messages/Manager.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Unit/Commands/Handlers.hpp"
-#include "GameEffects/Effects/Espionage.hpp"
+#include "SpyEffectFixture.hpp"
 
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -766,9 +766,11 @@ void external_selection() {
     auto& p = f.player_xp;
     f.types[21].random_choices = 1;
     p.selections = {{7, 0}, {8, 0}, {9, 0}};
-    GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices grant;
-    grant.Initialize(21);
-    grant.Apply(p);
+    Test::PlayerAmountFixture live;
+    Test::PromotionEffects binding{live.roster.grants, p, 21};
+    auto grant = Test::SpyEffect<GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices>(
+        live, {{"UnitType", "UNIT_SPY"}});
+    check(grant->Apply(live.recipient, 1), "grant unlimited choices to the command's promotion pool");
     f.xp.SetLevelAndExperience(1, 15);
     check(p.proposed.size() == 3 && !f.rng.calls && !f.xp.HasPromotion(7),
           "unlimited choices wait for the order, including a gated candidate");

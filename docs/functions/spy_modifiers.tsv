@@ -5,38 +5,38 @@ rva	implementation	test	status	limits
 0x234adf0	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	EffectParameters Amount defaults to zero and floors signed Q8.
 0x234ae70	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	DistrictReference calls ChangeWithinOneHexEspionageDefenseBonus with the whole Amount.
 0x234ae90	GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	DistrictReference calls ChangeWithinOneHexEspionageDefenseBonus with the negated whole Amount.
-0x234b5e0	GameEffects::Effects::AdjustEscapeBoost::Initialize	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234b5e0	GameEffects::Effects::AdjustEscapeBoost::Initialize	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	ArgumentProcessor reads Amount.
 0x234b680	GameEffects::Effects::AdjustEscapeBoost::Apply	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
 0x234b6a0	GameEffects::Effects::AdjustEscapeBoost::Remove	tests/GameCore/Unit/Espionage.cpp escape_rolls	implemented	-
-0x234e380	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x234e380	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Amount, PerXLevels, YieldType.
 0x234e480	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x234e4b0	GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2350070	GameEffects::Effects::AdjustPlayerSpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2350070	GameEffects::Effects::AdjustPlayerSpyBonus::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Offense, Amount.
 0x2350120	GameEffects::Effects::AdjustPlayerSpyBonus::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x2350160	GameEffects::Effects::AdjustPlayerSpyBonus::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x23501c0	GameEffects::Effects::AdjustPlayerStealTechBoosts::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2350240	GameEffects::Effects::AdjustPlayerStealTechBoosts::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	EditEspionage()->ChangeExtraStealTechBoosts receives Amount.
 0x2350260	GameEffects::Effects::AdjustPlayerStealTechBoosts::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	EditEspionage()->ChangeExtraStealTechBoosts receives the 32-bit negation of Amount.
-0x23509b0	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23509b0	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Percent, YieldType.
 0x2350a70	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x2350a90	GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x2354370	GameEffects::Effects::AdjustSpyOperationChance::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x2354370	GameEffects::Effects::AdjustSpyOperationChance::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	ArgumentProcessor reads OperationType, Offensive, Amount.
 0x2354460	GameEffects::Effects::AdjustSpyOperationChance::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x2354490	GameEffects::Effects::AdjustSpyOperationChance::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x23544e0	GameEffects::Effects::AdjustSpyOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23544e0	GameEffects::Effects::AdjustSpyOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	ArgumentProcessor reads OperationType, ReductionPercent.
 0x23545a0	GameEffects::Effects::AdjustSpyOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x23545c0	GameEffects::Effects::AdjustSpyOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
-0x236d1b0	GameEffects::Effects::GrantSpy::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x236d1b0	GameEffects::Effects::GrantSpy::Initialize	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	ArgumentProcessor reads Amount.
 0x236d230	GameEffects::Effects::GrantSpy::Apply	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
 0x236d270	GameEffects::Effects::GrantSpy::Remove	tests/GameCore/Unit/Espionage.cpp player_modifiers	implemented	-
-0x23a8740	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23a8740	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	ArgumentProcessor reads ReductionPercent.
 0x23a87c0	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x23a8850	GameEffects::Effects::AdjustSpyOffensiveOperationTime::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x23aea60	GameEffects::Effects::KillEmergencyTargetSpyInCity::Initialize	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
 0x23aeac0	GameEffects::Effects::KillEmergencyTargetSpyInCity::Apply	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	Supplied emergency interface and layer 2 occupants. CaptureSpy requires delayed removal.
 0x23aec60	GameEffects::Effects::KillEmergencyTargetSpyInCity::Remove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
 0x23aec70	GameEffects::Effects::KillEmergencyTargetSpyInCity::SupportsRemove	tests/GameCore/Unit/Espionage.cpp emergency_spy	implemented	-
-0x23ce1b0	GameEffects::Effects::AdjustBoostAllSpies::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolved arguments. Signed Q8 for numeric values.
+0x23ce1b0	GameEffects::Effects::AdjustBoostAllSpies::Initialize	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	ArgumentProcessor reads Amount, Defense.
 0x23ce270	GameEffects::Effects::AdjustBoostAllSpies::Apply	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x23ce2b0	GameEffects::Effects::AdjustBoostAllSpies::Remove	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-
 0x2421040	GameCore::Unit::Espionage::ChangeEscapeBoost	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	-

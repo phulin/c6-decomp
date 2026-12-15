@@ -861,9 +861,9 @@ void TestOccupation() {
     governor.owner = 1;
     Simulation::Test::GovernorEffectFixture effects(governors, governor);
     auto points = effects.Create<GameEffects::Effects::AdjustGovernorAlliancePoints>("5");
-    const GameEffects::Effects::AdjustGovernorGrievenceScore score{7, 2};
+    auto score = effects.CreateWith<GameEffects::Effects::AdjustGovernorGrievenceScore>({{"Score", "7"}, {"Turns", "2"}});
     points->Apply(effects.subject, 6);
-    score.Apply(governors, governor);
+    score->Apply(effects.subject, 6);
     governor.AddModifiedGrievancePoints(-1, 3);
     check(governor.GetModifiedGrievancePointsCalculated(6) == 6 &&
           !governor.GetModifiedGrievancePointsCalculated(5),
@@ -874,7 +874,7 @@ void TestOccupation() {
     check(g.ComputeGrievanceChangePerTurn(1, 0, 6) == -3 && g.GetAlliancePointsPerTurn(0, 1, {}) == 5,
           "established governor at holder capital");
     points->Remove(effects.subject, 6);
-    score.Remove(governors, governor);
+    score->Remove(effects.subject, 6);
     check(g.ComputeGrievanceChangePerTurn(0, 1, 6) == 4 && !g.GetAlliancePointsPerTurn(0, 1, {}),
           "live removal leaves the independent negative score");
     host.capital = false;

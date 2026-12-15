@@ -14,7 +14,7 @@
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 #include "ConstructionFixture.hpp"
 #include "GameCore/Unit/Operations/TeleportTo.hpp"
-#include "GameEffects/Effects/Espionage.hpp"
+#include "SpyEffectFixture.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -429,7 +429,7 @@ void test_unit_editors() {
     auto& roster = g.State(1).movement;
     auto& moving = roster.units.at(b.id);
     b.EditArchaeology().artifact = 4;
-    b.EditEspionage().espionage_operation = 8;
+    b.operations.espionage_operation = 8;
     b.EditTrade().plot = 12;
     expect(b.GetArchaeology().artifact == 4 && b.GetEspionage().espionage_operation == 8 &&
            b.GetTrade().plot == 12, "component editors share the borrowed records");
@@ -839,14 +839,22 @@ void test_base_promotions() {
            f.gameplay.seed == 0xaebbbb9a && state.HasBasePromotion(1, 3) &&
            promoted == decltype(promoted){{b.id, 1}, {a.id, 3}},
            "draw by class hash, excluding zero counts and skipping owned promotion");
-    GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion effect;
-    expect(effect.Initialize({}) && effect.type == -1 && effect.Apply(player, g, 0) && !effect.Remove() &&
+    Test::ConstructionFixture cityRules;
+    GameCore::City::Placement cities{g, cityRules.religions};
+    Test::DefinitionContext catalog{f.game};
+    catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    Test::GrantAmountFixture live{f, cities};
+    Test::PromotionEffects binding{state, player, 1};
+    using Product = GameEffects::Effects::PlayerUnitsGrantRandomBasePromotion;
+    auto effect = Test::SpyEffect<Product>(live);
+    expect(effect->Apply(live.recipient, 1) && !effect->Remove(live.recipient, 1) &&
            f.gameplay.calls == 1, "one-way effect succeeds on missing definition");
-    expect(effect.Initialize(1) && effect.Apply(player, g, 0) && f.gameplay.calls == 2 &&
+    effect = Test::SpyEffect<Product>(live, {{"UnitType", "UNIT_SPY"}});
+    expect(effect->Apply(live.recipient, 1) && f.gameplay.calls == 2 &&
            f.gameplay.seed == 0xcc33fccb && g.GetUnitBasePromotions(0, 1) == std::vector{0, 3, 2} &&
            promoted == decltype(promoted){{b.id, 1}, {a.id, 3}, {a.id, 2}, {c.id, 2}},
            "singleton draws once and assigns in slot order without prerequisites");
-    expect(!player.AddRandomBasePromotion(g, 0, 1) && effect.Apply(player, g, 0) &&
+    expect(!player.AddRandomBasePromotion(g, 0, 1) && effect->Apply(live.recipient, 1) &&
            f.gameplay.calls == 2 && promoted.size() == 4, "no grant when all candidates exhausted");
     g.types[1].initial_level = 4;
     auto& d = *g.Create(0, 1);

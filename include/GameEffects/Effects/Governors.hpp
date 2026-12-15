@@ -42,20 +42,22 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2435e90
-struct AdjustGovernorIdentityPressure {
-    Simulation::Governors::Int amount;
-    bool domestic = false, foreign = false, once_per_city = false;
-    bool Initialize(std::optional<Simulation::Governors::Int> amount_q8, std::optional<bool> domestic_cities,
-                    std::optional<bool> foreign_cities, std::optional<bool> once);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2435e90 0x25834d0
+struct AdjustGovernorIdentityPressure : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25834d0
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int m_Amount;
+    bool m_DomesticCities;
+    bool m_ForeignCities;
+    bool m_OncePerCity;
 };
 
 // Linux XP2 RVA 0x2436ce0 0x25a0450
@@ -73,18 +75,19 @@ private:
     int iIdentity;
 };
 
-// Linux XP2 RVA 0x2437b00
-struct AdjustIgnoreIdentityPressure {
-    bool enabled;
-    bool Initialize(std::optional<bool> ignore);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2437b00 0x25f73d0
+struct AdjustIgnoreIdentityPressure : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f73d0
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    bool m_bIgnoreIdentityPressure;
 };
 
 // Linux XP2 RVA 0x2436290 0x258e110
@@ -132,18 +135,19 @@ private:
     bool b_CanPurchase;
 };
 
-// Linux XP2 RVA 0x2437550
-struct AdjustCanFaithPurchaseDistricts {
-    bool enabled = false;
-    bool Initialize(std::optional<bool> can_purchase);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2437550 0x25e84a0
+struct AdjustCanFaithPurchaseDistricts : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e84a0
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    bool m_bFaithPurchaseDistricts;
 };
 
 // Linux XP2 RVA 0x24378f0 0x25f2040
@@ -191,44 +195,49 @@ private:
     int iNumTokens;
 };
 
-// Linux XP2 RVA 0x2436cc0
-struct GovernorAdjustCityTokensGrantedModifier {
-    Simulation::Governors::Int percent = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> percent_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2436cc0 0x259fef0
+struct GovernorAdjustCityTokensGrantedModifier : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x259fef0
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int iPercentageModifier;
 };
 
-// Linux XP2 RVA 0x2436c80
-struct GovernorAdjustCityCopyLuxuriesForImport {
-    bool Initialize();
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2436c80 0x259f430
+struct GovernorAdjustCityCopyLuxuriesForImport : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x259f430
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int iNumTokens;
 };
 
-// Linux XP2 RVA 0x2438b40
-struct GovernorAdjustCityCopyStrategicsForImport {
-    bool Initialize();
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2438b40 0x261e500
+struct GovernorAdjustCityCopyStrategicsForImport : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x261e500
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int iNumTokens;
 };
 
 // Linux XP2 RVA 0x24379e0 0x25f42f0
@@ -247,32 +256,35 @@ private:
 };
 
 // Spelling follows the XP2 effect class.
-// Linux XP2 RVA 0x2437a00
-struct AdjustGovernorGrievenceScore {
-    Simulation::Governors::Int score = 0, turns = 0;
-    bool Initialize(std::optional<Simulation::Governors::Int> score_q8, std::optional<Simulation::Governors::Int> turns_q8);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x2437a00 0x25f4850
+struct AdjustGovernorGrievenceScore : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f4850
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    int m_Score;
+    int m_Turns;
 };
 
-// Linux XP2 RVA 0x24381e0
-struct AdjustPreventStructuralDamage {
-    bool prevent = false;
-    bool Initialize(std::optional<bool> value);
-    bool Apply(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
-    bool Remove(GameCore::Player::Governors&, GameCore::Governor::Instance&) const;
+// Linux XP2 RVA 0x24381e0 0x2609760
+struct AdjustPreventStructuralDamage : GovernorEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2609760
-    static void Construct();
+    using GovernorEffect::Apply;
+    using GovernorEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(GovernorReference) override;
+    bool Remove(GovernorReference) override;
+
+private:
+    bool m_bPreventStructuralDamage;
 };
 
 } // namespace GameEffects::Effects

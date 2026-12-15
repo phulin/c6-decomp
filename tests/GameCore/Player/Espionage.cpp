@@ -3,7 +3,7 @@
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Elimination.hpp"
-#include "GameEffects/Effects/Espionage.hpp"
+#include "SpyEffectFixture.hpp"
 
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -225,12 +225,17 @@ void promotion_predicates() {
     p.RemoveUnlimitedPromotionChoiceUnitType(0);
     p.RemoveUnlimitedPromotionChoiceUnitType(0);
     check(p.unlimited == std::vector{1}, "remove every occurrence, including duplicate loaded data");
-    GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices effect;
-    check(effect.Initialize({}) && effect.type == -1 && effect.Apply(p) && p.unlimited.back() == -1 &&
-          effect.Remove(p) && p.unlimited == std::vector{1}, "unresolved unit type uses sentinel");
-    check(effect.Initialize(0) && effect.Apply(p) && effect.Apply(p), "grant unlimited options");
+    Test::PlayerAmountFixture live;
+    using Product = GameEffects::Effects::GrantUnitTypeUnlimitedPromotionChoices;
+    auto effect = Test::SpyEffect<Product>(live);
+    check(!effect->Apply(live.recipient, 1), "requires a promotion manager");
+    Test::PromotionEffects binding{live.roster.grants, p, 0};
+    check(effect->Apply(live.recipient, 1) && p.unlimited.back() == -1 &&
+          effect->Remove(live.recipient, 1) && p.unlimited == std::vector{1}, "unresolved unit type uses sentinel");
+    effect = Test::SpyEffect<Product>(live, {{"UnitType", "UNIT_SPY"}});
+    check(effect->Apply(live.recipient, 1) && effect->Apply(live.recipient, 1), "grant unlimited options");
     f.xp.ChangeExperience(15);
-    check(effect.Remove(p) && !p.UnitTypeReceievesUnlimitedPromotionChoices(0) &&
+    check(effect->Remove(live.recipient, 1) && !p.UnitTypeReceievesUnlimitedPromotionChoices(0) &&
           f.rng.calls == 0 && p.proposed.size() == 4 && f.xp.CanEarnPromotion(3, false),
           "one remove drops duplicate grants and preserves already generated choices");
 }

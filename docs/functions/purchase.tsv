@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x23a2bc0	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	ArgumentProcessor reads CanPurchase, default false. See tools/amount_effects.py.
 0x23a2c20	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	EditGold() then SetCanPurchaseDistricts with the stored flag. Stock owner attachment and release in tests/GameEffects/Instance.cpp stockOwnerEffects.
 0x23a2c40	GameEffects::Effects::AdjustCityCanPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	EditGold() then SetCanPurchaseDistricts with the inverted flag. Stock owner attachment and release in tests/GameEffects/Instance.cpp stockOwnerEffects.
-0x23ce460	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Decoded CanPurchase argument. Missing defaults to false.
+0x23ce460	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Initialize	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	ArgumentProcessor reads CanPurchase.
 0x23ce4c0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Apply	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Signed grant change.
 0x23ce4f0	GameEffects::Effects::AdjustCanFaithPurchaseDistricts::Remove	tests/GameCore/City/Gold.cpp CheckGovernorPermissions	implemented	Reverses the signed change.
 0x2421670	GameCore::Player::Resources::SetFullAccessOneStrategic	tests/GameCore/City/Gold.cpp CheckResourceAccess	implemented	Logical flag only.

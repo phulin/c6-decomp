@@ -9,6 +9,7 @@
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "ConstructionFixture.hpp"
+#include "SpyEffectFixture.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -287,6 +288,25 @@ void populate(Fixture& f) {
     s.target_yields = {{3, -21}};
 }
 
+void effect_roundtrip() {
+    Fixture f;
+    Test::PlayerAmountFixture live;
+    live.upkeep.espionage = &f.state;
+    live.roster.grants.movement.civilization_level = init::major;
+    auto capacity = Test::SpyEffect<GameEffects::Effects::GrantSpy>(live, {{"Amount", "2"}});
+    auto defense = Test::SpyEffect<GameEffects::Effects::AdjustPlayerSpyBonus>(
+        live, {{"Offense", "false"}, {"Amount", "4"}});
+    check(capacity->Apply(live.recipient, 0) && defense->Apply(live.recipient, 0), "apply before save");
+    std::stringstream wire;
+    f.codec.WriteEspionage(wire);
+    f.state.Reset(f.captivity);
+    f.codec.ReadEspionage(wire);
+    check(f.state.capacity == 2 && f.state.GetGlobalDefenseBonus() == 4 &&
+          capacity->Remove(live.recipient, 0) && defense->Remove(live.recipient, 0) &&
+          !f.state.capacity && !f.state.GetGlobalDefenseBonus(), "remove against restored spy counters");
+    f.unchanged();
+}
+
 void versions() {
     Fixture f;
     auto& s = f.state;
@@ -476,6 +496,7 @@ int main(int argc, char** argv) {
     travelers();
     missions();
     sources_and_yields();
+    effect_roundtrip();
     versions();
     player_body();
 }

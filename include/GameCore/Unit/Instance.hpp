@@ -57,7 +57,7 @@ struct Instance {
     Trade trade{{owner, id}};
     [[nodiscard]] const Trade& GetTrade() const;
     [[nodiscard]] Archaeology& EditArchaeology();
-    [[nodiscard]] Simulation::SkipTurn::Operations& EditEspionage();
+    [[nodiscard]] Espionage& EditEspionage();
     [[nodiscard]] Trade& EditTrade();
     [[nodiscard]] Simulation::Combat::MeleeUnit& EditCombatModifiers();
     [[nodiscard]] HealthModifiers& EditHealthModifiers();

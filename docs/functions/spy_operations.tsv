@@ -9,13 +9,13 @@ rva	implementation	test	status	limits
 0x20b3e20	GameCore::Unit::Operations::SpyDisruptRocketry::GetOperationHash	tests/GameCore/Unit/Espionage.cpp district_handler	implemented	-
 0x20b3e30	GameCore::Unit::Operations::XP1::SpyFomentUnrest::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
 0x20b3e90	GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationHash	tests/GameCore/Unit/Espionage.cpp city_handler	implemented	-
-0x2354270	GameEffects::Effects::AdjustSpyEstablishTime::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x2354270	GameEffects::Effects::AdjustSpyEstablishTime::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	ArgumentProcessor reads ReductionPercent.
 0x2354310	GameEffects::Effects::AdjustSpyEstablishTime::Apply	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x2354330	GameEffects::Effects::AdjustSpyEstablishTime::Remove	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
-0x23d6c40	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6c40	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	ArgumentProcessor reads Amount.
 0x23d6ce0	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Apply	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x23d6d00	GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost::Remove	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
-0x23d6d40	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	Resolved modifier argument with default. External argument processor.
+0x23d6d40	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Initialize	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	ArgumentProcessor reads EntireCity.
 0x23d6dc0	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Apply	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x23d6de0	GameEffects::Effects::AdjustSpyCounterspyEntireCity::Remove	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-
 0x24223c0	GameCore::Unit::Espionage::ChangeEstablishInCityTimeReduction	tests/GameEffects/Effects/Espionage.cpp assignment_modifiers	implemented	-

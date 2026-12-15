@@ -1054,8 +1054,6 @@ bool ApplyGovernorRow(GameCore::Player::Governors& m, GameCore::Governor::Instan
         } else if constexpr (std::is_same_v<Effect, GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle>) {
             if (!city) return false;
             return remove ? row.Remove(m, *city) : row.Apply(m, *city);
-        } else {
-            return remove ? row.Remove(m, g) : row.Apply(m, g);
         }
     }, effect);
 }

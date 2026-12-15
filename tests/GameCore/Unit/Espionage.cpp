@@ -11,7 +11,8 @@
 #include "GameCore/Definition/District.hpp"
 #include "DiplomaticSubjects.hpp"
 #include "GameCore/Unit/Espionage.hpp"
-#include "GameEffects/Effects/Espionage.hpp"
+#include "SpyEffectFixture.hpp"
+#include "UnitAmountEffectFixture.hpp"
 
 #include "GameCore/Player/Diplomacy/Contact.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -1449,6 +1450,17 @@ void district_handler(Hash operation, Id index) {
           !f.gameplay.GetCallCount(), "no city resolution");
 }
 
+struct SpySubject : Test::UnitAmountFixture {
+    Test::DefinitionContext catalog;
+
+    SpySubject(Fixture& f, GameCore::Unit::Instance& record)
+        : UnitAmountFixture(f.cities, record), catalog(f.game) {
+        f.processor.players[record.owner].valid = true;
+        effects.units()->spies = &f.missions;
+        catalog.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    }
+};
+
 void unit_modifiers() {
     Fixture f;
     auto& spy = f.state;
@@ -1465,16 +1477,30 @@ void unit_modifiers() {
     check(spy.bonuses.size() == 3 && spy.bonuses.front().m_iAmount == -3 &&
           spy.GetEspionageBonus(4, false) == 8 && spy.bonuses.back().m_eOperationType == UnitOperationTypes(5),
           "remove subtracts from all matching rows, discards zeros and preserves order");
-    GameEffects::Effects::AdjustSpyOperationChance chance;
-    check(chance.Initialize() && chance.operation == UINT32_MAX && chance.offensive &&
-          chance.Apply(spy) && spy.bonuses.back().m_eOperationType == UnitOperationTypes(-1) && chance.Remove(spy) &&
-          spy.bonuses.size() == 3, "missing operation and zero amount");
-    check(chance.Initialize(siphon, -257, false) && chance.Apply(spy) && spy.GetEspionageBonus(4, false) == 6 &&
-          chance.Remove(spy) && spy.GetEspionageBonus(4, false) == 8, "defensive chance");
-    GameEffects::Effects::AdjustSpyOperationTime time;
-    check(time.Initialize(gain, 50 * 256 + 1) && time.Apply(spy) &&
-          f.missions.GetTimeToComplete(listen, f.actor) == 1 &&
-          f.missions.GetTimeToComplete(gain, f.actor) == 9 && time.Remove(spy) && spy.reductions.empty(),
+    SpySubject live{f, f.record};
+    check(&f.record.EditEspionage() == &spy, "unit editor resolves mission state");
+    auto& operations = const_cast<GameCore::Definition::UnitOperationCollection&>(
+        GameCore::Definitions::GetUnitOperationDefinitions());
+    for (unsigned i = 0; i < f.definitions.size(); ++i) {
+        auto row = std::make_unique<GameCore::Definition::UnitOperation>(*f.definitions.At(i));
+        if (row->hash == siphon) row->operation_type = "UNITOPERATION_SPY_SIPHON_FUNDS";
+        if (row->hash == gain) row->operation_type = "UNITOPERATION_SPY_GAIN_SOURCES";
+        row->offensive = row->hash == siphon || row->hash == steal;
+        operations.push_back(std::move(row));
+    }
+    using Chance = GameEffects::Effects::AdjustSpyOperationChance;
+    auto chance = Test::SpyEffect<Chance>(live);
+    check(chance->Apply(live.subject, 1) && spy.bonuses.back().m_eOperationType == UnitOperationTypes(-1) &&
+          spy.bonuses.back().m_bOffensive && chance->Remove(live.subject, 1) && spy.bonuses.size() == 3,
+          "missing operation and zero amount");
+    chance = Test::SpyEffect<Chance>(live, {{"OperationType", "UNITOPERATION_SPY_SIPHON_FUNDS"},
+                                            {"Amount", "-1.00390625"}, {"Offensive", "false"}});
+    check(chance->Apply(live.subject, 1) && spy.GetEspionageBonus(4, false) == 6 &&
+          chance->Remove(live.subject, 1) && spy.GetEspionageBonus(4, false) == 8, "defensive chance");
+    auto time = Test::SpyEffect<GameEffects::Effects::AdjustSpyOperationTime>(
+        live, {{"OperationType", "UNITOPERATION_SPY_GAIN_SOURCES"}, {"ReductionPercent", "50.00390625"}});
+    check(time->Apply(live.subject, 1) && f.missions.GetTimeToComplete(listen, f.actor) == 1 &&
+          f.missions.GetTimeToComplete(gain, f.actor) == 9 && time->Remove(live.subject, 1) && spy.reductions.empty(),
           "reduction on the first different operation affects live duration");
     UnitOperations::Definitions defs{{{siphon, false, 0, true}, {listen}, {steal, false, 0, true}}};
     Simulation::SpyOperations::Types rows{defs, {4, 5, 6}};
@@ -1482,23 +1508,27 @@ void unit_modifiers() {
     GameCore::Unit::Espionage other{f.spy, rows};
     check(other.bonuses.empty() && other.reductions.empty() && other.destination == PlotCoord::Default() &&
           other.spy == &f.spy && f.operations.espionage_operation == active, "construct without resetting orders");
-    other.AddEspionageTimeReduction(steal, 2);
-    GameEffects::Effects::AdjustSpyOffensiveOperationTime all;
-    check(defs.At(0)->IsOffensive() && !defs.At(1)->IsOffensive() &&
-          all.Initialize(5 * 256 + 127) && all.Apply(other) &&
-          other.reductions == Reductions{{UnitOperationTypes(2), 7}, {UnitOperationTypes(0), 5}} &&
-          all.Remove(other) && other.reductions == Reductions{{UnitOperationTypes(2), 2}},
+    spy.AddEspionageTimeReduction(steal, 2);
+    auto all = Test::SpyEffect<GameEffects::Effects::AdjustSpyOffensiveOperationTime>(
+        live, {{"ReductionPercent", "5.49609375"}});
+    check(defs.At(0)->IsOffensive() && !defs.At(1)->IsOffensive() && all->Apply(live.subject, 1) &&
+          spy.reductions == Reductions{{UnitOperationTypes(5), 7}, {UnitOperationTypes(4), 5}} &&
+          all->Remove(live.subject, 1) && spy.reductions == Reductions{{UnitOperationTypes(5), 2}},
           "iterate definition order, merge and undo offensive rows only");
+    spy.RemoveEspionageTimeReduction(steal, 2);
     spy.ChangeBoostAllSpies(INT32_MAX);
     spy.ChangeNerfAllEnemySpies(-4);
     spy.ChangeEscapeBoost(2);
     check(spy.GetBoostAllSpies() == INT32_MAX && spy.GetNerfAllEnemySpies() == -4 &&
           spy.GetEscapeBoost() == 2, "separate counters");
-    GameEffects::Effects::AdjustBoostAllSpies global;
-    check(global.Initialize(256) && global.Apply(spy) && spy.GetBoostAllSpies() == INT32_MIN &&
-          global.Remove(spy) && spy.GetBoostAllSpies() == INT32_MAX && global.Initialize(-1, true) &&
-          global.Apply(spy) && spy.GetNerfAllEnemySpies() == -5 && global.Remove(spy) &&
-          spy.GetNerfAllEnemySpies() == -4, "promotion side, signed Q8, wrapped inverse");
+    using Boost = GameEffects::Effects::AdjustBoostAllSpies;
+    auto global = Test::SpyEffect<Boost>(live, {{"Amount", "1"}});
+    auto enemy = Test::SpyEffect<Boost>(live, {{"Amount", "-0.00390625"}, {"Defense", "true"}});
+    check(global->Apply(live.subject, 1) && spy.GetBoostAllSpies() == INT32_MIN &&
+          global->Remove(live.subject, 1) && spy.GetBoostAllSpies() == INT32_MAX &&
+          enemy->Apply(live.subject, 1) && spy.GetNerfAllEnemySpies() == -5 &&
+          enemy->Remove(live.subject, 1) && spy.GetNerfAllEnemySpies() == -4,
+          "promotion side, signed Q8, wrapped inverse");
     spy.SetOperation(listen);
     spy.SetOperationEndTurn(9);
     spy.SetOperationEndDestination(here);
@@ -1561,8 +1591,9 @@ void escape_rolls() {
           w.ComputeEscapeNeededDieRoll(f.state, &guard.state, false) == 14 &&
           w.ComputeEscapeNeededDieRoll(f.state, nullptr, true) == 15 &&
           w.ComputeEscapeNeededDieRoll(f.state, &guard.state, true) == 17, "signed counter and police effects");
-    GameEffects::Effects::AdjustEscapeBoost escape;
-    check(escape.Initialize(5 * 256 + 255) && escape.Apply(f.state) && f.state.GetEscapeBoost() == 5 &&
+    SpySubject live{f, f.record};
+    auto escape = Test::SpyEffect<GameEffects::Effects::AdjustEscapeBoost>(live, {{"Amount", "5.99609375"}});
+    check(escape->Apply(live.subject, 1) && f.state.GetEscapeBoost() == 5 &&
           w.ComputeEscapeNeededDieRoll(f.state, &guard.state, true) == 12 &&
           w.GetEscapeResultsArray(f.state, &guard.state, true) == std::array<Id,6>{81,54,81,0,0,0} &&
           !f.gameplay.GetCallCount(), "escape preview does not draw");
@@ -1572,7 +1603,7 @@ void escape_rolls() {
         check(w.GetEscapeResult(f.state, &guard.state, true) == i && f.gameplay.GetCallCount() == 1 &&
               f.gameplay.GetSeed() == next[i], "escape consumes exactly one gameplay draw");
     }
-    check(escape.Remove(f.state) && !f.state.GetEscapeBoost() &&
+    check(escape->Remove(live.subject, 1) && !f.state.GetEscapeBoost() &&
           w.GetEscapeResultsArray(f.state, &guard.state, true) == std::array<Id,6>{196,16,4,0,0,0},
           "remove boost and count all three dice outcomes");
     rules.base_chance = 5;
@@ -1586,11 +1617,15 @@ void player_modifiers() {
     auto& player = f.spies;
     auto& w = f.missions;
     player.ChangeSpyCapacity(-2);
-    GameEffects::Effects::GrantSpy grant;
-    check(grant.Initialize(3 * 256 + 123) && grant.Apply(player) && player.capacity == 1 &&
-          grant.Remove(player) && player.capacity == -2, "no clamping on major spy capacity");
+    Test::PlayerAmountFixture live;
+    live.upkeep.espionage = &player;
+    live.roster.grants.movement.civilization_level = init::major;
+    auto grant = Test::SpyEffect<GameEffects::Effects::GrantSpy>(live, {{"Amount", "3.48046875"}});
+    check(grant->Apply(live.recipient, 1) && player.capacity == 1 &&
+          grant->Remove(live.recipient, 1) && player.capacity == -2, "no clamping on major spy capacity");
     player.major = false;
-    check(grant.Apply(player) && player.capacity == -2 && grant.Remove(player) && !player.capacity,
+    live.roster.grants.movement.civilization_level = Contact::minor;
+    check(grant->Apply(live.recipient, 1) && player.capacity == -2 && grant->Remove(live.recipient, 1) && !player.capacity,
           "minor skips grant but remove resets capacity");
     player.ChangeSpyCapacity(10);
     check(!player.capacity, "minor capacity is always reset by direct changes");
@@ -1602,12 +1637,13 @@ void player_modifiers() {
     check(player.GetGlobalOffenseBonus() == INT32_MIN && player.GetGlobalDefenseBonus() == -1 &&
           player.GetExtraStealTechBoosts() == 1, "independent player bonus counters");
     player.ChangeGlobalOffenseBonus(INT32_MIN);
-    Simulation::Test::PlayerAmountFixture live;
-    live.upkeep.espionage = &player;
+    live.roster.grants.movement.civilization_level = init::major;
     auto extra = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerStealTechBoosts>(live, "1.99609375");
     check(extra->Apply(live.recipient, 0) && player.GetExtraStealTechBoosts() == 2 &&
           extra->Remove(live.recipient, 0) && player.GetExtraStealTechBoosts() == 1, "bonus technology count");
-    GameEffects::Effects::AdjustPlayerSpyBonus offense, defense;
+    using Bonus = GameEffects::Effects::AdjustPlayerSpyBonus;
+    auto offense = Test::SpyEffect<Bonus>(live, {{"Amount", "3.00390625"}});
+    auto defense = Test::SpyEffect<Bonus>(live, {{"Amount", "-0.00390625"}, {"Offense", "false"}});
     auto city = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCitySpyBonus>(live, "2.99609375");
     auto cityEffect = std::static_pointer_cast<GameEffects::Effects::CityEffect>(city);
     check(Test::ApplyAmount(live, city, "m_iEspionageDefenseBonus") && live.city.GetEspionageDefenseBonus() == 2 &&
@@ -1617,12 +1653,15 @@ void player_modifiers() {
     auto district = Test::CreateAmount<GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus>(site, "4");
     w.districts[0] = {&site.site.work};
     auto roll = [&] { return w.ComputeNeededDieRoll(steal, f.actor, nullptr, away); };
-    check(roll() == 12 && offense.Initialize(3 * 256 + 1) && offense.Apply(player) && roll() == 9 &&
-          defense.Initialize(-1, false) && defense.Apply(f.defender) && roll() == 8 &&
+    check(roll() == 12 && offense->Apply(live.recipient, 1) && roll() == 9, "offense bonus");
+    live.upkeep.espionage = &f.defender;
+    check(defense->Apply(live.recipient, 1) && roll() == 8 &&
           cityEffect->Apply(&f.city) && roll() == 10 &&
           district->Apply(site.subject, 1) && roll() == 14,
           "live global, city and district modifiers feed the die roll");
-    check(offense.Remove(player) && defense.Remove(f.defender) && cityEffect->Remove(&f.city) &&
+    check(defense->Remove(live.recipient, 1), "remove defensive player bonus");
+    live.upkeep.espionage = &player;
+    check(offense->Remove(live.recipient, 1) && cityEffect->Remove(&f.city) &&
           district->Remove(site.subject, 1) && roll() == 12, "remove all defenses");
     player.AddCounterSpyYieldAwardPerLevel(0, 9, 11);
     player.AddCounterSpyYieldAwardPerLevel(1, 7, 5);
@@ -1637,18 +1676,25 @@ void player_modifiers() {
     check(player.counter_yields.size() == 1, "divisor matches, single removal and miss");
     player.RemoveCounterSpyYieldAwardPerLevel(2, -1, -1);
     check(player.counter_yields.empty(), "yield alone matches");
-    GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel award;
-    check(award.Initialize(2, 4 * 256 + 77, 3 * 256) && award.Apply(player) && award.Apply(player) &&
-          player.GetCounterSpyYieldAwardPerLevel(2) == 682 && award.Remove(player) &&
+    auto& yields = const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions());
+    auto gold = std::make_unique<GameCore::Definition::Yield>();
+    gold->SetYieldType("YIELD_GOLD");
+    gold->SetCollectionIndex(2);
+    yields.push_back(std::move(gold));
+    auto award = Test::SpyEffect<GameEffects::Effects::AdjustPlayerCounterSpyYieldAwardPerLevel>(
+        live, {{"YieldType", "YIELD_GOLD"}, {"Amount", "4.30078125"}, {"PerXLevels", "3"}});
+    check(award->Apply(live.recipient, 1) && award->Apply(live.recipient, 1) &&
+          player.GetCounterSpyYieldAwardPerLevel(2) == 682 && award->Remove(live.recipient, 1) &&
           player.GetCounterSpyYieldAwardPerLevel(2) == 341, "duplicate awards truncate before summation");
     player.ChangeTargetCitySpyYieldPercent(-1, 10);
     check(!player.GetTargetCitySpyYieldPercent(-1) && !player.GetTargetCitySpyYieldPercent(3) &&
           player.target_yields.empty(), "invalid and absent target yields");
     player.ChangeTargetCitySpyYieldPercent(2, 10);
     player.ChangeTargetCitySpyYieldPercent(2, -10);
-    GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent yield;
-    check(player.target_yields.size() == 1 && yield.Initialize(2, -257) && yield.Apply(player) &&
-          player.GetTargetCitySpyYieldPercent(2) == -2 && yield.Remove(player) &&
+    auto yield = Test::SpyEffect<GameEffects::Effects::AdjustPlayerTargetCitySpyYieldPercent>(
+        live, {{"YieldType", "YIELD_GOLD"}, {"Percent", "-1.00390625"}});
+    check(player.target_yields.size() == 1 && yield->Apply(live.recipient, 1) &&
+          player.GetTargetCitySpyYieldPercent(2) == -2 && yield->Remove(live.recipient, 1) &&
           !player.GetTargetCitySpyYieldPercent(2) && player.target_yields.size() == 1,
           "inverse percentage leaves a zero row");
 }
@@ -2810,8 +2856,9 @@ void counterspies() {
     SpyUnit spy{xp};
     auto& state = w.units[0].try_emplace(id, spy, f.types).first->second;
     state.bonuses = {{UnitOperationTypes(5), false, 2}};
-    GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost nearby;
-    check(nearby.Initialize(256) && nearby.Apply(state), "apply adjacent promotion");
+    SpySubject live{f, guard};
+    auto nearby = Test::SpyEffect<GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost>(live, {{"Amount", "1"}});
+    check(nearby->Apply(live.subject, 1), "apply adjacent promotion");
     state.nerf_all_enemies = 2;
     state.boost_all = 5;
     check(w.GetPromotionGlobalOffenseBonus(0) == 5 && w.GetPromotionGlobalDefenseBonus(0) == 2 &&
@@ -2822,8 +2869,8 @@ void counterspies() {
     remote.owner = 0;
     remote.city_id = 42;
     check(!w.GetCounterSpy(away), "remote guard inactive");
-    GameEffects::Effects::AdjustSpyCounterspyEntireCity coverage;
-    check(coverage.Initialize() && coverage.Apply(state), "apply whole-city promotion");
+    auto coverage = Test::SpyEffect<GameEffects::Effects::AdjustSpyCounterspyEntireCity>(live);
+    check(coverage->Apply(live.subject, 1), "apply whole-city promotion");
     check(w.GetCounterSpy(away) == &state && w.ComputeNeededDieRoll(steal, f.actor, &state, away) == 19,
           "citywide guard loses adjacency bonus");
     guard.operations.delayed_death = true;

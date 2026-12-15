@@ -1,5 +1,9 @@
-#include "GameEffects/Effects/Espionage.hpp"
-#include "UnitCombatFixture.hpp"
+#include "SpyEffectFixture.hpp"
+#include "Simulation/Modifiers/AmountEffects.hpp"
+#include "UnitAmountEffectFixture.hpp"
+#include "GameCore/Player/Diplomacy/Contact.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
+#include "GameCore/Game/DiplomaticRelations.hpp"
 
 #include <stdexcept>
 
@@ -11,28 +15,56 @@ void check(bool ok, const char* message) {
 }
 
 void assignment_modifiers() {
-    unit_combat_tests::Fixture f;
-    SpyUnit spy{f.xp};
+    Test::CityProductionFixture f;
+    auto& record = f.roster.grants.units.try_emplace(65536, 0, 0, 65536).first->second;
+    PlayerPromotions pool{f.gameplay, 5, {}, {}};
+    bool ready = false, notify = false;
+    GameCore::Unit::Experience xp{record, record.health, pool, ready, notify};
+    SpyUnit spy{xp};
     UnitOperations::Definitions definitions{{{SkipTurn::skip_hash}}};
     SpyOperations::Types types{definitions, {0}};
-    GameCore::Unit::Espionage unit{spy, types};
+    UnitOperations::Registry operations{definitions};
+    TrainingDistricts training{f.map, {}};
+    TeleportOperations::World placement{f.world, training};
+    GameCore::Diplomacy::Manager sessions;
+    GameCore::Game::DiplomaticRelations relations{2};
+    Contact::Manager contacts{f.game, relations, sessions, 0};
+    GameCore::Rules::Espionage::Shared::Instance missions{placement, contacts, types, operations, 10, 3};
+    auto& unit = missions.units[0].try_emplace(record.id, spy, types).first->second;
+    Test::UnitAmountFixture live{f.cities, record};
+    live.effects.units()->spies = &missions;
     unit.ChangeEstablishInCityTimeReduction(-5);
     unit.ChangeCounterSpyAdjacentLevelBoost(1);
     unit.SetCounterSpyEntireCity(true);
     check(unit.GetEstablishInCityTimeReduction() == -5 && unit.GetCounterSpyAdjacentLevelBoost() == 1 &&
           unit.IsCounterspyEntireCity(), "independent espionage fields");
-    GameEffects::Effects::AdjustSpyEstablishTime timing;
-    GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost levels;
-    GameEffects::Effects::AdjustSpyCounterspyEntireCity area;
-    check(timing.Initialize() && !timing.reduction && levels.Initialize() && !levels.amount &&
-          area.Initialize() && area.enabled, "default modifier arguments");
-    check(timing.Initialize(30 * 256 + 255) && timing.Apply(unit) &&
-          unit.GetEstablishInCityTimeReduction() == 25 && timing.Remove(unit) &&
-          unit.GetEstablishInCityTimeReduction() == -5, "establishment modifier Q8");
-    check(levels.Initialize(-257) && levels.Apply(unit) && unit.GetCounterSpyAdjacentLevelBoost() == -1 &&
-          levels.Remove(unit) && unit.GetCounterSpyAdjacentLevelBoost() == 1, "negative level Q8");
-    check(area.Initialize(false) && area.Apply(unit) && !unit.IsCounterspyEntireCity() &&
-          area.Remove(unit) && unit.IsCounterspyEntireCity(), "remove writes inverse");
+    using Time = GameEffects::Effects::AdjustSpyEstablishTime;
+    using Levels = GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost;
+    using Area = GameEffects::Effects::AdjustSpyCounterspyEntireCity;
+    auto timing = Test::SpyEffect<Time>(live);
+    auto levels = Test::SpyEffect<Levels>(live);
+    auto area = Test::SpyEffect<Area>(live);
+    check(timing->Apply(live.subject, 1) && levels->Apply(live.subject, 1) && area->Apply(live.subject, 1) &&
+          unit.GetEstablishInCityTimeReduction() == -5 && unit.GetCounterSpyAdjacentLevelBoost() == 1 &&
+          unit.IsCounterspyEntireCity(), "default modifier arguments");
+    timing = Test::SpyEffect<Time>(live, {{"ReductionPercent", "30.99609375"}});
+    levels = Test::SpyEffect<Levels>(live, {{"Amount", "-1.00390625"}});
+    area = Test::SpyEffect<Area>(live, {{"EntireCity", "false"}});
+    check(timing->Apply(live.subject, 1) && unit.GetEstablishInCityTimeReduction() == 25 &&
+          timing->Remove(live.subject, 1) && unit.GetEstablishInCityTimeReduction() == -5, "establishment modifier Q8");
+    check(levels->Apply(live.subject, 1) && unit.GetCounterSpyAdjacentLevelBoost() == -1 &&
+          levels->Remove(live.subject, 1) && unit.GetCounterSpyAdjacentLevelBoost() == 1, "negative level Q8");
+    check(area->Apply(live.subject, 1) && !unit.IsCounterspyEntireCity() &&
+          area->Remove(live.subject, 1) && unit.IsCounterspyEntireCity(), "remove writes inverse");
+    Modifiers::ModifierRegistry registry;
+    auto hash = GameCore::Utilities::MakeHash(Time::GetTypeName());
+    registry.rows.push_back({0, hash, 17});
+    Modifiers::RegisterEffects(registry, live.effects);
+    live.definition->arguments = {{"ReductionPercent", "6"}};
+    auto product = registry.effects.at(0)->create(live.definition, live.owner);
+    check(product && product->apply(live.subject, 17) && unit.GetEstablishInCityTimeReduction() == 1 &&
+          product->remove(live.subject, 17) && unit.GetEstablishInCityTimeReduction() == -5,
+          "registered unit product dispatches through the mission manager");
     unit.ChangeEstablishInCityTimeReduction(INT32_MIN);
     unit.ChangeCounterSpyAdjacentLevelBoost(INT32_MAX);
     check(unit.GetEstablishInCityTimeReduction() == INT32_MAX - 4 &&
@@ -45,32 +77,4 @@ int main() {
     assignment_modifiers();
 }
 
-// XP2 test 0x25e79e0 AdjustBoostAllSpies::AdjustBoostAllSpies
-
-
-// XP2 test 0x24879d0 AdjustEscapeBoost::AdjustEscapeBoost
-
-// XP2 test 0x2493c20 AdjustPlayerCounterSpyYieldAwardPerLevel::AdjustPlayerCounterSpyYieldAwardPerLevel
-
-// XP2 test 0x249c4d0 AdjustPlayerSpyBonus::AdjustPlayerSpyBonus
-
-// XP2 test 0x249d560 AdjustPlayerTargetCitySpyYieldPercent::AdjustPlayerTargetCitySpyYieldPercent
-
-// XP2 test 0x260cd20 AdjustSpyCounterspyAdjacentLevelBoost::AdjustSpyCounterspyAdjacentLevelBoost
-
-// XP2 test 0x260d280 AdjustSpyCounterspyEntireCity::AdjustSpyCounterspyEntireCity
-
-// XP2 test 0x24abf40 AdjustSpyEstablishTime::AdjustSpyEstablishTime
-
-// XP2 test 0x2592210 AdjustSpyOffensiveOperationTime::AdjustSpyOffensiveOperationTime
-
-// XP2 test 0x24ac4a0 AdjustSpyOperationChance::AdjustSpyOperationChance
-
-// XP2 test 0x24aca00 AdjustSpyOperationTime::AdjustSpyOperationTime
-
-// XP2 test 0x24eef40 GrantSpy::GrantSpy
-
 // XP2 test 0x25a1f70 KillEmergencyTargetSpyInCity::KillEmergencyTargetSpyInCity
-
-// XP2 test 0x24f1a90 GrantUnitTypeUnlimitedPromotionChoices::GrantUnitTypeUnlimitedPromotionChoices
-// XP2 test 0x24f96c0 PlayerUnitsGrantRandomBasePromotion::PlayerUnitsGrantRandomBasePromotion

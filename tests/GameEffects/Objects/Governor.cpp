@@ -185,8 +185,8 @@ void selection() {
     f.rules.modifiers = {{-1, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("100"), "invalid"},
                          {0, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("100"), "missing"},
                          {0, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("2"), "titles"},
-                         {1, GameEffects::Effects::AdjustIgnoreIdentityPressure{true}, "ignore"},
-                         {0, GameEffects::Effects::AdjustGovernorIdentityPressure{4,true}, "pressure"}};
+                         {1, products.CreateWith<GameEffects::Effects::AdjustIgnoreIdentityPressure>({{"Ignore", "true"}}), "ignore"},
+                         {0, products.CreateWith<GameEffects::Effects::AdjustGovernorIdentityPressure>({{"Amount", "4"}, {"DomesticCities", "true"}}), "pressure"}};
     auto definition = [](std::string id) {
         auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = std::move(id);
@@ -261,8 +261,8 @@ void governor_bonuses() {
     g.SetPromotion(0);
     Simulation::Test::GovernorEffectFixture products(m, g);
     f.rules.modifiers = {{0, products.Create<GameEffects::Effects::AdjustGovernorAlliancePoints>("2")},
-                         {1, GameEffects::Effects::AdjustGovernorGrievenceScore{1, 1}},
-                         {2, GameEffects::Effects::AdjustPreventStructuralDamage{true}}};
+                         {1, products.CreateWith<GameEffects::Effects::AdjustGovernorGrievenceScore>({{"Score", "1"}, {"Turns", "1"}})},
+                         {2, products.CreateWith<GameEffects::Effects::AdjustPreventStructuralDamage>({{"Prevent", "true"}})}};
     auto definition = [](std::string id) {
         auto def = std::make_shared<GameEffects::SimpleModifierDefinition>();
         def->id = std::move(id);
@@ -290,7 +290,7 @@ void attachment() {
     auto& m = f.manager;
     auto& g = *f.g;
     Simulation::Test::GovernorEffectFixture products(m, g);
-    f.rules.modifiers = {{0, GameEffects::Effects::AdjustGovernorIdentityPressure{4,true}},
+    f.rules.modifiers = {{0, products.CreateWith<GameEffects::Effects::AdjustGovernorIdentityPressure>({{"Amount", "4"}, {"DomesticCities", "true"}})},
                          {1, products.Create<GameEffects::Effects::GovernorAdjustIdentityPerTitle>("2")}};
     auto base = std::make_shared<GameEffects::SimpleModifierDefinition>();
     base->id = "pressure";

@@ -11,19 +11,19 @@ rva	implementation	test	status	limits
 0x23a3ee0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23a3fb0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Apply	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
 0x23a3ff0	GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle::Remove	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	-
-0x23a5250	GameEffects::Effects::AdjustGovernorIdentityPressure::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23a5250	GameEffects::Effects::AdjustGovernorIdentityPressure::Initialize	tests/GameCore/Player/Governors.cpp TestPressure	implemented	ArgumentProcessor reads Amount, DomesticCities, ForeignCities, OncePerCity.
 0x23a5350	GameEffects::Effects::AdjustGovernorIdentityPressure::Apply	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x23a53b0	GameEffects::Effects::AdjustGovernorIdentityPressure::Remove	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x23a76e0	GameEffects::Effects::AdjustPlayerGovernorPoints::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	ArgumentProcessor reads Delta with zero default. FixedPoint AsInt floors signed Q8.
 0x23a7760	GameEffects::Effects::AdjustPlayerGovernorPoints::Apply	tests/GameCore/Player/Governors.cpp TestCapture	implemented	Player base IInstance lives in the active game roster. Requires a registered Governors slot.
 0x23a7780	GameEffects::Effects::AdjustPlayerGovernorPoints::Remove	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Same player roster as Apply. Negative deltas report without refunding titles.
-0x23ad9f0	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	-
+0x23ad9f0	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Returns true without reading arguments.
 0x23ada00	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23ada70	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23adb00	GameEffects::Effects::GovernorAdjustCityTokensGranted::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23adb80	GameEffects::Effects::GovernorAdjustCityTokensGranted::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23adc00	GameEffects::Effects::GovernorAdjustCityTokensGranted::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
-0x23adca0	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23adca0	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	ArgumentProcessor reads Percent.
 0x23add20	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23adda0	GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23ade40	GameEffects::Effects::GovernorAdjustIdentityPerTitle::Initialize	tests/GameCore/Player/Governors.cpp TestPressure	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
@@ -32,16 +32,16 @@ rva	implementation	test	status	limits
 0x23d0d90	GameEffects::Effects::AdjustGovernorAlliancePoints::Initialize	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	ArgumentProcessor reads Amount with zero fallback then signed Q8 AsInt. Computed factory check and tools/amount_effects.py.
 0x23d0e10	GameEffects::Effects::AdjustGovernorAlliancePoints::Apply	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	-
 0x23d0e30	GameEffects::Effects::AdjustGovernorAlliancePoints::Remove	tests/GameCore/Player/Governors.cpp TestAlliance	implemented	-
-0x23d0e70	GameEffects::Effects::AdjustGovernorGrievenceScore::Initialize	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	Resolved optional arguments
+0x23d0e70	GameEffects::Effects::AdjustGovernorGrievenceScore::Initialize	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	ArgumentProcessor reads Score, Turns.
 0x23d0f40	GameEffects::Effects::AdjustGovernorGrievenceScore::Apply	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	-
 0x23d0f60	GameEffects::Effects::AdjustGovernorGrievenceScore::Remove	tests/GameCore/Player/Governors.cpp TestGrievances	implemented	-
-0x23d1b10	GameEffects::Effects::AdjustIgnoreIdentityPressure::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
+0x23d1b10	GameEffects::Effects::AdjustIgnoreIdentityPressure::Initialize	tests/GameCore/Player/Governors.cpp TestPressure	implemented	ArgumentProcessor reads Ignore.
 0x23d1b70	GameEffects::Effects::AdjustIgnoreIdentityPressure::Apply	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x23d1ba0	GameEffects::Effects::AdjustIgnoreIdentityPressure::Remove	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
-0x23d61f0	GameEffects::Effects::AdjustPreventStructuralDamage::Initialize	tests/GameCore/Player/Governors.cpp TestPrevention	implemented	Resolved optional arguments
+0x23d61f0	GameEffects::Effects::AdjustPreventStructuralDamage::Initialize	tests/GameCore/Player/Governors.cpp TestPrevention	implemented	ArgumentProcessor reads Prevent.
 0x23d6250	GameEffects::Effects::AdjustPreventStructuralDamage::Apply	tests/GameCore/Player/Governors.cpp TestPrevention	implemented	-
 0x23d6280	GameEffects::Effects::AdjustPreventStructuralDamage::Remove	tests/GameCore/Player/Governors.cpp TestPrevention	implemented	-
-0x23dca60	GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	-
+0x23dca60	GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Returns true without reading arguments.
 0x23dca70	GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23dcae0	GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23e5ae0	GameCore::Player::Governors::OnGovernorEstablished	tests/GameEffects/Objects/Governor.cpp selection, attachment, tests/GameCore/Player/Governors.cpp TestModifiers	implemented	Resolve held promotion definitions before activation. Per-player modifier service or supplied unconditional rows.

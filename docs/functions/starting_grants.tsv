@@ -53,7 +53,7 @@ rva	implementation	test	status	limits
 0x1fe82a0	Simulation::Initialization::StartingGrants::size	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	-
 0x1fe2280	Simulation::Initialization::StartingGrants::GetCount	tests/GameCore/Game/StartingGrants.cpp test_unit_catalog	implemented	-
 0x24228b0	GameCore::Unit::Instance::EditArchaeology	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Embedded archaeology record.
-0x2421030	GameCore::Unit::Instance::EditEspionage	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Mission index on Operations. Spy manager owns other state.
+0x2421030	GameCore::Unit::Instance::EditEspionage	tests/GameCore/Unit/Espionage.cpp unit_modifiers	implemented	Resolves the live spy by owner and recycled ID through the bound mission manager. Requires matching unit parent.
 0x2423180	GameCore::Unit::Instance::EditTrade	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Embedded trade record.
 0x24224d0	GameCore::Unit::Instance::EditCombatModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Uses the combat fields on MeleeUnit.
 0x2422630	GameCore::Unit::Instance::EditMovementModifiers	tests/GameCore/Game/StartingGrants.cpp test_unit_editors	implemented	Requires the live owner and unit in the movement roster.

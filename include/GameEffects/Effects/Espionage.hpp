@@ -37,33 +37,35 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2434880
-struct GrantSpy {
-    Simulation::SpyOperations::Id amount = 0;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0);
-    bool Apply(GameCore::Player::Espionage&) const;
-    bool Remove(GameCore::Player::Espionage&) const;
+// Linux XP2 RVA 0x2434880 0x24eef40
+struct GrantSpy : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24eef40
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432350
-struct AdjustPlayerSpyBonus {
-    Simulation::SpyOperations::Id amount = 0;
-    bool offense = true;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0, bool offensive = true);
-    bool Apply(GameCore::Player::Espionage&) const;
-    bool Remove(GameCore::Player::Espionage&) const;
+// Linux XP2 RVA 0x2432350 0x249c4d0
+struct AdjustPlayerSpyBonus : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249c4d0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    bool m_bOffense;
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2432370 0x249ca30
@@ -81,148 +83,161 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2432000
-struct AdjustPlayerCounterSpyYieldAwardPerLevel {
-    Simulation::SpyOperations::Id yield = -1, amount = 0, per_levels = 0;
-    bool Initialize(Simulation::SpyOperations::Id yield_index = -1, Simulation::SpyOperations::Id amount_q8 = 0, Simulation::SpyOperations::Id per_levels_q8 = 0);
-    bool Apply(GameCore::Player::Espionage&) const;
-    bool Remove(GameCore::Player::Espionage&) const;
+// Linux XP2 RVA 0x2432000 0x2493c20
+struct AdjustPlayerCounterSpyYieldAwardPerLevel : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2493c20
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Amount;
+    int m_PerXLevel;
 };
 
-// Linux XP2 RVA 0x24323f0
-struct AdjustPlayerTargetCitySpyYieldPercent {
-    Simulation::SpyOperations::Id yield = -1, percent = 0;
-    bool Initialize(Simulation::SpyOperations::Id yield_index = -1, Simulation::SpyOperations::Id percent_q8 = 0);
-    bool Apply(GameCore::Player::Espionage&) const;
-    bool Remove(GameCore::Player::Espionage&) const;
+// Linux XP2 RVA 0x24323f0 0x249d560
+struct AdjustPlayerTargetCitySpyYieldPercent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249d560
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_Percent;
 };
 
-// Linux XP2 RVA 0x24329e0
-struct AdjustSpyOperationChance {
-    Simulation::SpyOperations::Hash operation = UINT32_MAX;
-    bool offensive = true;
-    Simulation::SpyOperations::Id amount = 0;
-    bool Initialize(Simulation::SpyOperations::Hash type = UINT32_MAX, Simulation::SpyOperations::Id amount_q8 = 0, bool offense = true);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x24329e0 0x24ac4a0
+struct AdjustSpyOperationChance : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ac4a0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::UnitOperationTypes m_eOperationType;
+    bool m_bOffensive;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2432a00
-struct AdjustSpyOperationTime {
-    Simulation::SpyOperations::Hash operation = UINT32_MAX;
-    Simulation::SpyOperations::Id reduction = 0;
-    bool Initialize(Simulation::SpyOperations::Hash type = UINT32_MAX, Simulation::SpyOperations::Id reduction_percent_q8 = 0);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x2432a00 0x24aca00
+struct AdjustSpyOperationTime : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24aca00
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    GameCore::UnitOperationTypes m_eOperationType;
+    int m_iReductionPercent;
 };
 
-// Linux XP2 RVA 0x2436410
-struct AdjustSpyOffensiveOperationTime {
-    Simulation::SpyOperations::Id reduction = 0;
-    bool Initialize(Simulation::SpyOperations::Id reduction_percent_q8 = 0);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x2436410 0x2592210
+struct AdjustSpyOffensiveOperationTime : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2592210
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iReductionPercent;
 };
 
-// Linux XP2 RVA 0x2431ae0
-struct AdjustEscapeBoost {
-    Simulation::SpyOperations::Id amount = 0;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x2431ae0 0x24879d0
+struct AdjustEscapeBoost : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24879d0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437510
-struct AdjustBoostAllSpies {
-    Simulation::SpyOperations::Id amount = 0;
-    bool defense = false;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0, bool defensive = false);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x2437510 0x25e79e0
+struct AdjustBoostAllSpies : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25e79e0
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
+    bool m_bDefense;
 };
 
-// Linux XP2 RVA 0x24329c0
-struct AdjustSpyEstablishTime {
-    Simulation::SpyOperations::Id reduction = 0;
-    bool Initialize(Simulation::SpyOperations::Id reduction_percent_q8 = 0);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x24329c0 0x24abf40
+struct AdjustSpyEstablishTime : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24abf40
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iReductionPercent;
 };
 
-// Linux XP2 RVA 0x2438320
-struct AdjustSpyCounterspyAdjacentLevelBoost {
-    Simulation::SpyOperations::Id amount = 0;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x2438320 0x260cd20
+struct AdjustSpyCounterspyAdjacentLevelBoost : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260cd20
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2438340
-struct AdjustSpyCounterspyEntireCity {
-    bool enabled = true;
-    bool Initialize(bool entire_city = true);
-    bool Apply(GameCore::Unit::Espionage&) const;
-    bool Remove(GameCore::Unit::Espionage&) const;
+// Linux XP2 RVA 0x2438340 0x260d280
+struct AdjustSpyCounterspyEntireCity : UnitEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x260d280
-    static void Construct();
+    using UnitEffect::Apply;
+    using UnitEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(UnitReference) override;
+    bool Remove(UnitReference) override;
+
+private:
+    bool m_bEntireCity;
 };
 
 // Linux XP2 RVA 0x2436dc0 0x2436df0
@@ -240,33 +255,34 @@ public:
     static void Construct();
 };
 
-// The argument processor supplies the resolved UnitType index.
-// Linux XP2 RVA 0x24349f0
-struct GrantUnitTypeUnlimitedPromotionChoices {
-    std::int32_t type = -1;
-    bool Initialize(std::optional<std::int32_t> unit_type);
-    bool Apply(Simulation::PlayerPromotions&) const;
-    bool Remove(Simulation::PlayerPromotions&) const;
+// Linux XP2 RVA 0x24349f0 0x24f1a90
+struct GrantUnitTypeUnlimitedPromotionChoices : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f1a90
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::UnitTypes m_UnitType;
 };
 
-// Linux XP2 RVA 0x2434d10
-struct PlayerUnitsGrantRandomBasePromotion {
-    std::int32_t type = -1;
-    bool Initialize(std::optional<std::int32_t> unit_type);
-    bool Apply(Simulation::PlayerPromotions&, Simulation::Initialization::StartingGrants&, std::int32_t owner) const;
-    bool Remove() const;
+// Linux XP2 RVA 0x2434d10 0x24f96c0
+struct PlayerUnitsGrantRandomBasePromotion : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f96c0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::UnitTypes m_eUnitType;
 };
 
 } // namespace GameEffects::Effects

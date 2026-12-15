@@ -12,6 +12,7 @@ namespace Simulation::UnitOwner { struct Manager; }
 namespace Simulation::CoastalRaid { struct Capture; }
 namespace Simulation::SkipTurn { struct Effects; }
 namespace GameCore::Unit { struct Manager; }
+namespace GameCore::Rules::Espionage::Shared { struct Instance; }
 namespace GameCore::AI { struct ValueManager; }
 namespace GameCore::Combat { struct Manager; }
 namespace Simulation::Combat { class HealthEffects; }
@@ -124,6 +125,7 @@ struct UnitServices {
     CoastalRaid::Capture* capture = nullptr;
     const GameCore::Unit::Operations::TeleportTo* teleport = nullptr;
     const GameCore::ObjectPairing::Manager* pairs = nullptr;
+    GameCore::Rules::Espionage::Shared::Instance* spies = nullptr;
     std::function<GameCore::Unit::Operations::Manager*(const GameCore::Unit::Instance&)> operations{};
 };
 

@@ -98,9 +98,6 @@ const Trade& Instance::GetTrade() const { return trade; }
 // Linux XP2 RVA 0x24228b0
 Archaeology& Instance::EditArchaeology() { return archaeology; }
 
-// Linux XP2 RVA 0x2421030
-Simulation::SkipTurn::Operations& Instance::EditEspionage() { return operations; }
-
 // Linux XP2 RVA 0x2423180
 Trade& Instance::EditTrade() { return trade; }
 
@@ -1391,7 +1388,7 @@ void StartingGrants::ResetUnit(GameCore::Unit::Instance& unit) {
     unit.bypass_order.clear();
     unit.wall_attack_order.clear();
     unit.EditArchaeology().Reset();
-    unit.EditEspionage().espionage_operation = -1;
+    unit.operations.espionage_operation = -1;
     if (experience) GetExperience(unit).Reset();
     else {
         unit.promotions.clear();

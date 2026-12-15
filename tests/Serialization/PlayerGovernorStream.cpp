@@ -6,6 +6,7 @@
 #include "Serialization/PlayerStream.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
 #include "ConstructionFixture.hpp"
+#include "GovernorEffectFixture.hpp"
 
 #include <iostream>
 #include <sstream>
@@ -214,6 +215,26 @@ std::string instance_bytes(Id version) {
     if (version >= 4) wire += fields(2, title, true, 200, false, true);
     if (version >= 9) wire += fields(1, 1, -7, 12);
     return wire;
+}
+
+void effect_roundtrip() {
+    Fixture f;
+    auto& g = *f.state.Add();
+    g.owner = f.state.player.id;
+    g.type = 1;
+    Test::GovernorEffectFixture live(f.state, g);
+    auto protect = live.CreateWith<GameEffects::Effects::AdjustPreventStructuralDamage>({{"Prevent", "true"}});
+    auto score = live.CreateWith<GameEffects::Effects::AdjustGovernorGrievenceScore>({{"Score", "-3"}, {"Turns", "2"}});
+    check(protect->Apply(live.subject, 1) && score->Apply(live.subject, 2), "apply before governor save");
+    std::stringstream wire;
+    f.codec.WriteInstance(wire, g);
+    g.prevent_structural_damage = 0;
+    g.grievances.clear();
+    f.codec.ReadInstance(wire, g);
+    check(g.GetPreventStructuralDamage() && g.GetModifiedGrievancePointsCalculated(4) == -3 &&
+          protect->Remove(live.subject, 1) && score->Remove(live.subject, 2) &&
+          !g.GetPreventStructuralDamage() && g.grievances.empty(), "remove from restored governor");
+    f.unchanged();
 }
 
 void instances() {
@@ -511,6 +532,7 @@ int main(int argc, char** argv) try {
     identity_versions();
     definitions();
     grievances();
+    effect_roundtrip();
     instances();
     slots();
     manager_versions();

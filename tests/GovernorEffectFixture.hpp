@@ -42,8 +42,13 @@ struct GovernorEffectFixture {
 
     template<class Product>
     std::shared_ptr<Product> Create(const char* amount) {
+        return CreateWith<Product>(amount ? GameEffects::ArgumentList{{"Amount", amount}} : GameEffects::ArgumentList{});
+    }
+
+    template<class Product>
+    std::shared_ptr<Product> CreateWith(GameEffects::ArgumentList arguments) {
         auto definition = std::make_shared<GameEffects::SimpleModifierDefinition>();
-        if (amount) definition->arguments = {{"Amount", amount}};
+        definition->arguments = std::move(arguments);
         auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
         GameEffects::Factories::EffectFactory<Product> factory;
         auto product = factory.Create({game, std::make_shared<Modifiers::DefinitionRef>(definition), owner});

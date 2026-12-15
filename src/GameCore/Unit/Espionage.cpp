@@ -1,3 +1,4 @@
+#include "GameEffects/Effects/Attachment.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/Map/River/Manager.hpp"
 #include "GameCore/District/Instance.hpp"
@@ -131,6 +132,15 @@ Id Types::GetTurns(Hash index) const {
 } // namespace Simulation::SpyOperations
 
 namespace GameCore::Unit {
+
+// Linux XP2 RVA 0x2421030
+Espionage& Instance::EditEspionage() {
+    auto services = unit_services.lock();
+    if (!services || !services->spies) throw std::logic_error("missing espionage manager");
+    auto& state = services->spies->units.at(owner).at(id);
+    if (&state.spy->experience.unit != this) throw std::logic_error("wrong espionage parent");
+    return state;
+}
 
 // Linux XP2 RVA 0x2c15fe0
 Espionage::~Espionage() = default;

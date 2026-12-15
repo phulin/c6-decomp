@@ -4,7 +4,7 @@
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/City/Gold.hpp"
-#include "AmountEffectFixture.hpp"
+#include "GovernorEffectFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "GameCore/Definition/Building.hpp"
 #include "GameCore/Definition/District.hpp"
@@ -881,6 +881,7 @@ void CheckGovernorPermissions() {
     GameCore::Player::Governors managers{player, context, rules, std::span{&site, 1}};
     f.p.governors = &managers;
     auto& g = managers.instances[0];
+    g.owner = 0;
     g.assigned = site.key();
     g.type = 0;
     g.promotions = {1};
@@ -888,15 +889,16 @@ void CheckGovernorPermissions() {
     Simulation::Test::CheckBoolean<GameEffects::Effects::AdjustCityCanPurchaseDistricts>(
         live, live.subject, "CanPurchase", false, [&] { return f.p.CanPurchaseDistricts(); }, &Simulation::Test::ComponentDirty(live, "m_kGold"));
     auto gold = Test::CreateAmount<PurchaseEffect>(live, "true", "CanPurchase");
-    GameEffects::Effects::AdjustCanFaithPurchaseDistricts faith;
-    Check(faith.Initialize({}) && !faith.enabled && faith.Apply(managers, g) && g.faith_purchase_districts == -1 &&
-          !g.GetCanFaithPurchaseDistricts() && faith.Remove(managers, g) && g.faith_purchase_districts == 0,
+    Test::GovernorEffectFixture products(managers, g);
+    auto faith = products.CreateWith<GameEffects::Effects::AdjustCanFaithPurchaseDistricts>({});
+    Check(faith->Apply(products.subject, 0) && g.faith_purchase_districts == -1 &&
+          !g.GetCanFaithPurchaseDistricts() && faith->Remove(products.subject, 0) && g.faith_purchase_districts == 0,
           "missing CanPurchase defaults false and applies negative count");
     g.ChangeFaithPurchaseDistricts(1);
     Check(g.GetCanFaithPurchaseDistricts() && !f.p.CanStart(faith_district, true),
           "positive count before establishment");
     g.ChangeFaithPurchaseDistricts(-1);
-    Check(faith.Initialize(true) && faith.enabled, "explicit faith purchase grant");
+    faith = products.CreateWith<GameEffects::Effects::AdjustCanFaithPurchaseDistricts>({{"CanPurchase", "true"}});
     f.p.SetCanPurchaseDistricts(false);
     rules.governors.resize(1);
     rules.modifiers = {{0, std::static_pointer_cast<PurchaseEffect>(gold)}, {0, faith}, {0, faith}};

@@ -79,15 +79,11 @@ namespace Simulation::Governors {
 
 struct Modifier {
     Int promotion;
-    std::variant<GameEffects::Effects::AdjustCityYieldModifier, GameEffects::Effects::AdjustGovernorIdentityPressure,
-        GameEffects::Effects::AdjustIgnoreIdentityPressure,
+    std::variant<GameEffects::Effects::AdjustCityYieldModifier,
         std::shared_ptr<GameEffects::Effects::AdjustCityCanPurchaseDistricts>,
-        GameEffects::Effects::AdjustCanFaithPurchaseDistricts,
-        GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle, std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>,
-        std::shared_ptr<GameEffects::Effects::GovernorEffect>, GameEffects::Effects::GovernorAdjustCityTokensGrantedModifier,
-        GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport, GameEffects::Effects::GovernorAdjustCityCopyStrategicsForImport,
-        GameEffects::Effects::AdjustGovernorGrievenceScore,
-        GameEffects::Effects::AdjustPreventStructuralDamage> effect;
+        GameEffects::Effects::AdjustCityYieldModifierPerGovernorTitle,
+        std::shared_ptr<GameEffects::Effects::AdjustCityAmenitiesFromGovernors>,
+        std::shared_ptr<GameEffects::Effects::GovernorEffect>> effect;
     std::string id{}; // Optional explicit join to the modifier library.
 };
 

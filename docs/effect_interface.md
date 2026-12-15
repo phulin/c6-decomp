@@ -287,3 +287,30 @@ remains stored separately. Road and post checks use a bound city roster,
 map builder and player upkeep. They cover placement order, signal timing
 and unchanged gameplay RNG. These checks use synthetic inputs without a
 live XP2 comparison.
+
+## Spy and governor dispatch
+
+The [constructor records](functions/spy_governor_dispatch.tsv) cover
+eight UnitEffect, six PlayerEffect and eight GovernorEffect products.
+XP2 clears 16 bytes at control block offset 0x18 for twenty products.
+AdjustSpyOperationChance and AdjustPlayerCounterSpyYieldAwardPerLevel
+use 24 bytes each. Each constructor calls its typed base and installs
+the derived vptr. The products own scalar fields only. Both resource
+copy effects leave their iNumTokens field unused.
+
+The unit editor at 0x2421030 edits the archived espionage member at
+offset 0x8d0. The simulator resolves that state in the mission manager
+borrowed through UnitServices. The owner, recycled ID and unit parent
+must agree. The operation queue continues to track the active mission
+index. Lookup by name and the offensive operation scan use the current
+definition repository, which must match the mission collection order.
+Player bonuses use the upkeep espionage component. Promotion grants use
+the player unit manager's promotion pool and grant roster. Governor
+effects resolve the governor on dispatch, then consult its current city
+and influence eligibility for token and resource effects.
+
+Computed checks exercise cached arguments, unsupported subjects,
+mission probabilities and duration, promotion RNG draws, pressure
+priority, faith purchases, diplomacy, and city-state grants. Player
+spy and governor stream checks remove effects against restored state.
+These are synthetic checks without a live XP2 comparison.
