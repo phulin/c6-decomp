@@ -292,7 +292,7 @@ namespace GameCore::AI::Control {
 Simulation::UInt Instance::GetID() const noexcept { return id; }
 
 // Linux XP2 RVA 0x2020dc0
-bool Instance::IsValid() const noexcept { return has_callbacks; }
+bool Instance::IsValid() const noexcept { return callbacks != nullptr; }
 
 // Linux XP2 RVA 0x2020dd0
 void Instance::MarkForDestroy() noexcept { destroy = true; }
@@ -304,17 +304,27 @@ bool Instance::ShouldDestroy() const noexcept { return destroy; }
 Simulation::Int Manager::GetPlayer() const noexcept { return player; }
 
 // Linux XP2 RVA 0x201e5e0
-bool Manager::Find(Simulation::UInt id) {
-    return std::ranges::find(controllers, id, &Instance::id) != controllers.end();
+Instance* Manager::Find(GameCore::IDType id) {
+    auto* controller = controllers.Find(id);
+    return controller && controller->GetID() == id ? controller : nullptr;
 }
 
 // Linux XP2 RVA 0x201e620
-bool Manager::Find(Simulation::UInt id) const {
-    return std::ranges::find(controllers, id, &Instance::id) != controllers.end();
+const Instance* Manager::Find(GameCore::IDType id) const {
+    auto* controller = controllers.Find(id);
+    return controller && controller->GetID() == id ? controller : nullptr;
 }
 
 // Linux XP2 RVA 0x201e4d0
 void Manager::FreeUnits(Simulation::UInt id) {
+    if (auto storage = players.lock(); storage && storage->view && owner) {
+        if (auto* roster = owner->EditUnits()) {
+            for (auto it = roster->Begin(); it != roster->End(); ++it) {
+                auto& unit = it->second;
+                if (unit.GetAiController() == id) unit.SetAiController(UINT32_MAX);
+            }
+        }
+    }
     for (auto* unit : units) {
         if (unit->record && unit->record->GetAiController() == id) unit->record->SetAiController(UINT32_MAX);
         if (unit->controller == id) unit->controller = Simulation::none;
@@ -325,12 +335,13 @@ void Manager::FreeUnits(Simulation::UInt id) {
 void Manager::DestroyController(Simulation::UInt id) {
     if (id == removing) return;
     FreeUnits(id);
-    std::erase_if(controllers, [id](const auto& item) { return item.id == id; });
+    // XP2 passes the ID straight to Remove, which uses only its low 16 bits.
+    controllers.Remove(id);
 }
 
 // Linux XP2 RVA 0x201e590
-void Manager::DestroyController(Instance& controller) {
-    DestroyController(controller.GetID());
+void Manager::DestroyController(Instance* controller) {
+    DestroyController(controller->GetID());
 }
 
 } // namespace GameCore::AI::Control
@@ -339,13 +350,14 @@ namespace Simulation {
 
 static void remove_marked(GameCore::AI::Control::Manager& ai) {
     for (auto it = ai.controllers.begin(); it != ai.controllers.end();) {
-        if (!it->ShouldDestroy()) {
+        if (!(*it).ShouldDestroy()) {
             ++it;
             continue;
         }
-        ai.removing = it->GetID();
+        ai.removing = (*it).GetID();
         ai.FreeUnits(ai.removing);
-        it = ai.controllers.erase(it);
+        ++it;
+        ai.controllers.Remove(ai.removing);
         ai.removing = none;
     }
 }
@@ -2029,33 +2041,17 @@ void Instance::Read(Serialization::IStream & stream) {
     ::xp2::unimplemented(0x201ce70);
 }
 
-// XP2 pending 0x201cee0
-void Instance::Construct() {
-    /* XP2 assembly
-    0x201cee0: movabs rax,0x1ffffffff
-    0x201ceea: mov    QWORD PTR [rdi],rax
-    0x201ceed: mov    DWORD PTR [rdi+0x8],0x1
-    0x201cef4: mov    BYTE PTR [rdi+0xc],0x0
-    0x201cef8: mov    QWORD PTR [rdi+0x10],0x0
-    0x201cf00: ret
-    */
-    ::xp2::unimplemented(0x201cee0);
-}
+// Linux XP2 RVA 0x201cee0
+Instance::Instance() = default;
 
-// XP2 pending 0x201cf10
-void Instance::Destruct() {
-    /* XP2 assembly
-    0x201cf10: ret
-    */
-    ::xp2::unimplemented(0x201cf10);
-}
+// Linux XP2 RVA 0x201cf10
+Instance::~Instance() = default;
 
 // Linux XP2 RVA 0x201cf20
 bool Instance::Initialize(unsigned id, GameCore::AI::Control::Callbacks * functionoid) {
     if (id == UINT32_MAX || !functionoid) return false;
     this->id = id;
     callbacks = functionoid;
-    has_callbacks = true;
     return true;
 }
 
@@ -2256,322 +2252,26 @@ void Manager::Read(Serialization::IStream & stream) {
     ::xp2::unimplemented(0x201d0c0);
 }
 
-// XP2 pending 0x201d2b0
-void Manager::Construct() {
-    /* XP2 assembly
-    0x201d2b0: push   rbp
-    0x201d2b1: push   r15
-    0x201d2b3: push   r14
-    0x201d2b5: push   r13
-    0x201d2b7: push   r12
-    0x201d2b9: push   rbx
-    0x201d2ba: sub    rsp,0x78
-    0x201d2be: mov    rbx,rdi
-    0x201d2c1: lea    rsi,[rip+0xde1d1a]        # 2dfefe2 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0xb2>
-    0x201d2c8: lea    rdi,[rsp+0x10]
-    0x201d2cd: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d2d2: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x201d2d7: lea    rdx,[rsp+0x10]
-    0x201d2dc: mov    rdi,rbx
-    0x201d2df: mov    rsi,rbx
-    0x201d2e2: mov    rcx,rax
-    0x201d2e5: call   1eb8490 <FAutoArchiveClassContainer<GameCore::AI::Control::Manager>::FAutoArchiveClassContainer(GameCore::AI::Control::Manager&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x201d2ea: lea    rdi,[rsp+0x10]
-    0x201d2ef: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d2f4: mov    QWORD PTR [rbx+0x98],0x0
-    0x201d2ff: lea    rsi,[rip+0xde1cf1]        # 2dfeff7 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0xc7>
-    0x201d306: lea    rdi,[rsp+0x10]
-    0x201d30b: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d310: lea    r14,[rbx+0xa0]
-    0x201d317: mov    BYTE PTR [rsp+0xc],0x0
-    0x201d31c: lea    rsi,[rsp+0x10]
-    0x201d321: lea    rcx,[rsp+0xc]
-    0x201d326: xor    r8d,r8d
-    0x201d329: mov    rdi,r14
-    0x201d32c: mov    rdx,rbx
-    0x201d32f: call   1f02750 <FAutoVariable<bool, GameCore::AI::Control::Manager>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x201d334: lea    rdi,[rsp+0x10]
-    0x201d339: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d33e: lea    rsi,[rip+0xde1ccb]        # 2dff010 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0xe0>
-    0x201d345: lea    rdi,[rsp+0x10]
-    0x201d34a: mov    QWORD PTR [rsp+0x70],r14
-    0x201d34f: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d354: lea    r13,[rbx+0xb8]
-    0x201d35b: mov    BYTE PTR [rsp+0xc],0x0
-    0x201d360: lea    rsi,[rsp+0x10]
-    0x201d365: lea    rcx,[rsp+0xc]
-    0x201d36a: xor    r8d,r8d
-    0x201d36d: mov    rdi,r13
-    0x201d370: mov    rdx,rbx
-    0x201d373: call   1f02750 <FAutoVariable<bool, GameCore::AI::Control::Manager>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x201d378: lea    rdi,[rsp+0x10]
-    0x201d37d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d382: lea    rsi,[rip+0xde1c96]        # 2dff01f <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0xef>
-    0x201d389: lea    rdi,[rsp+0x10]
-    0x201d38e: mov    QWORD PTR [rsp+0x68],r13
-    0x201d393: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d398: lea    r15,[rbx+0xd0]
-    0x201d39f: mov    BYTE PTR [rsp+0xc],0x0
-    0x201d3a4: lea    rsi,[rsp+0x10]
-    0x201d3a9: lea    rcx,[rsp+0xc]
-    0x201d3ae: xor    r8d,r8d
-    0x201d3b1: mov    rdi,r15
-    0x201d3b4: mov    rdx,rbx
-    0x201d3b7: call   1f02750 <FAutoVariable<bool, GameCore::AI::Control::Manager>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x201d3bc: lea    rdi,[rsp+0x10]
-    0x201d3c1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d3c6: lea    rsi,[rip+0xde1c5f]        # 2dff02c <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0xfc>
-    0x201d3cd: lea    rdi,[rsp+0x10]
-    0x201d3d2: mov    QWORD PTR [rsp+0x60],r15
-    0x201d3d7: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d3dc: lea    r12,[rbx+0xe8]
-    0x201d3e3: mov    BYTE PTR [rsp+0xc],0x0
-    0x201d3e8: lea    rsi,[rsp+0x10]
-    0x201d3ed: lea    rcx,[rsp+0xc]
-    0x201d3f2: xor    r8d,r8d
-    0x201d3f5: mov    rdi,r12
-    0x201d3f8: mov    rdx,rbx
-    0x201d3fb: call   1f02750 <FAutoVariable<bool, GameCore::AI::Control::Manager>::FAutoVariable(AutoVariableString const&, FAutoArchive&, bool&&, bool)@plt>
-    0x201d400: lea    rdi,[rsp+0x10]
-    0x201d405: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d40a: lea    rsi,[rip+0xde1c2d]        # 2dff03e <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x10e>
-    0x201d411: lea    rdi,[rsp+0x10]
-    0x201d416: mov    QWORD PTR [rsp+0x58],r12
-    0x201d41b: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d420: lea    rbp,[rbx+0x100]
-    0x201d427: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x201d42f: lea    rsi,[rsp+0x10]
-    0x201d434: lea    rcx,[rsp+0xc]
-    0x201d439: xor    r8d,r8d
-    0x201d43c: mov    rdi,rbp
-    0x201d43f: mov    rdx,rbx
-    0x201d442: call   1f95920 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::Control::ControlPriority&&, bool)@plt>
-    0x201d447: lea    rdi,[rsp+0x10]
-    0x201d44c: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d451: lea    rdi,[rbx+0x118]
-    0x201d458: mov    QWORD PTR [rsp+0x48],rdi
-    0x201d45d: mov    QWORD PTR [rsp+0x50],rbp
-    0x201d462: call   1ef1bc0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::RecycledIDContainer()@plt>
-    0x201d467: lea    rsi,[rip+0xde1be2]        # 2dff050 <typeinfo name for FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>+0x120>
-    0x201d46e: lea    rdi,[rsp+0x10]
-    0x201d473: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201d478: lea    rdi,[rbx+0x160]
-    0x201d47f: lea    rcx,[rip+0xde1bda]        # 2dff060 <GameCore::INVALID_ID>
-    0x201d486: lea    rsi,[rsp+0x10]
-    0x201d48b: xor    r8d,r8d
-    0x201d48e: mov    QWORD PTR [rsp+0x40],rdi
-    0x201d493: mov    rdx,rbx
-    0x201d496: call   1e32ea0 <FAutoVariable<unsigned int, GameCore::AI::Control::Manager>::FAutoVariable(AutoVariableString const&, FAutoArchive&, unsigned int const&, bool)@plt>
-    0x201d49b: lea    rdi,[rsp+0x10]
-    0x201d4a0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d4a5: lea    rdi,[rbx+0x178]
-    0x201d4ac: mov    QWORD PTR [rsp+0x38],rdi
-    0x201d4b1: call   1fade90 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x201d4b6: lea    rbp,[rbx+0x190]
-    0x201d4bd: mov    rdi,rbp
-    0x201d4c0: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x201d4c5: lea    r13,[rbx+0x1a0]
-    0x201d4cc: mov    rdi,r13
-    0x201d4cf: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x201d4d4: lea    r14,[rbx+0x1b0]
-    0x201d4db: mov    rdi,r14
-    0x201d4de: call   1e7c580 <GameCore::Message::Handle::Handle()@plt>
-    0x201d4e3: lea    r15,[rbx+0x1c0]
-    0x201d4ea: mov    rdi,r15
-    0x201d4ed: call   1e78570 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x201d4f2: lea    r12,[rbx+0x1d8]
-    0x201d4f9: mov    rdi,r12
-    0x201d4fc: call   1f90fe0 <Types::Vector<std::__1::function<bool (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x201d501: lea    rdi,[rbx+0x1f0]
-    0x201d508: call   1e5e8d0 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    0x201d50d: add    rsp,0x78
-    0x201d511: pop    rbx
-    0x201d512: pop    r12
-    0x201d514: pop    r13
-    0x201d516: pop    r14
-    0x201d518: pop    r15
-    0x201d51a: pop    rbp
-    0x201d51b: ret
-    0x201d51c: mov    QWORD PTR [rsp+0x30],rbp
-    0x201d521: mov    rbp,rax
-    0x201d524: mov    rdi,r12
-    0x201d527: call   1e66d80 <Types::Vector<std::__1::function<bool (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d52c: jmp    201d536
-    0x201d52e: mov    QWORD PTR [rsp+0x30],rbp
-    0x201d533: mov    rbp,rax
-    0x201d536: mov    rdi,r15
-    0x201d539: call   1f2ebc0 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d53e: jmp    201d548
-    0x201d540: mov    QWORD PTR [rsp+0x30],rbp
-    0x201d545: mov    rbp,rax
-    0x201d548: mov    rdi,r14
-    0x201d54b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d550: jmp    201d55a
-    0x201d552: mov    QWORD PTR [rsp+0x30],rbp
-    0x201d557: mov    rbp,rax
-    0x201d55a: mov    rdi,r13
-    0x201d55d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d562: jmp    201d56c
-    0x201d564: mov    QWORD PTR [rsp+0x30],rbp
-    0x201d569: mov    rbp,rax
-    0x201d56c: mov    rdi,QWORD PTR [rsp+0x30]
-    0x201d571: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d576: mov    rdi,QWORD PTR [rsp+0x38]
-    0x201d57b: call   1efd5f0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d580: mov    rdi,QWORD PTR [rsp+0x40]
-    0x201d585: call   1e12030 <FAutoVariable<unsigned int, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d58a: mov    rdi,QWORD PTR [rsp+0x48]
-    0x201d58f: call   1eea440 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x201d594: mov    rdi,QWORD PTR [rsp+0x50]
-    0x201d599: call   1e25360 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d59e: mov    rdi,QWORD PTR [rsp+0x58]
-    0x201d5a3: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d5a8: mov    rdi,QWORD PTR [rsp+0x60]
-    0x201d5ad: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d5b2: mov    rdi,QWORD PTR [rsp+0x68]
-    0x201d5b7: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d5bc: mov    rdi,QWORD PTR [rsp+0x70]
-    0x201d5c1: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d5c6: mov    rdi,rbx
-    0x201d5c9: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x201d5ce: mov    rdi,rbp
-    0x201d5d1: call   1f76d40 <_Unwind_Resume@plt>
-    0x201d5d6: mov    rbp,rax
-    0x201d5d9: jmp    201d576
-    0x201d5db: mov    rbp,rax
-    0x201d5de: jmp    201d580
-    0x201d5e0: mov    rbp,rax
-    0x201d5e3: lea    rdi,[rsp+0x10]
-    0x201d5e8: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d5ed: jmp    201d58a
-    0x201d5ef: mov    rbp,rax
-    0x201d5f2: jmp    201d58a
-    0x201d5f4: mov    rbp,rax
-    0x201d5f7: jmp    201d594
-    0x201d5f9: mov    rbp,rax
-    0x201d5fc: lea    rdi,[rsp+0x10]
-    0x201d601: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d606: jmp    201d59e
-    0x201d608: mov    rbp,rax
-    0x201d60b: jmp    201d59e
-    0x201d60d: mov    rbp,rax
-    0x201d610: lea    rdi,[rsp+0x10]
-    0x201d615: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d61a: jmp    201d5a8
-    0x201d61c: mov    rbp,rax
-    0x201d61f: jmp    201d5a8
-    0x201d621: mov    rbp,rax
-    0x201d624: lea    rdi,[rsp+0x10]
-    0x201d629: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d62e: jmp    201d5b2
-    0x201d630: mov    rbp,rax
-    0x201d633: jmp    201d5b2
-    0x201d638: mov    rbp,rax
-    0x201d63b: lea    rdi,[rsp+0x10]
-    0x201d640: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d645: jmp    201d5bc
-    0x201d64a: mov    rbp,rax
-    0x201d64d: jmp    201d5bc
-    0x201d652: mov    rbp,rax
-    0x201d655: lea    rdi,[rsp+0x10]
-    0x201d65a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d65f: jmp    201d5c6
-    0x201d664: mov    rbp,rax
-    0x201d667: jmp    201d5c6
-    0x201d66c: mov    rbp,rax
-    0x201d66f: lea    rdi,[rsp+0x10]
-    0x201d674: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201d679: mov    rdi,rbp
-    0x201d67c: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    ::xp2::unimplemented(0x201d2b0);
+// Linux XP2 RVA 0x201d2b0
+Manager::Manager() {
+    m_syncArchive.Register("m_hasOutOfTurnProcessing", &has_out_of_turn_processing);
+    m_syncArchive.Register("m_bInitialized", &initialized);
+    m_syncArchive.Register("m_bSyncTurns", &suppress_off_turn);
+    m_syncArchive.Register("m_bRunningAsHuman", &running_as_human);
+    m_syncArchive.Register("m_currentPriority", &priority);
+    m_syncArchive.Register("m_destroying", &removing);
 }
 
-// XP2 pending 0x201d690
-void Manager::Destruct() {
-    /* XP2 assembly
-    0x201d690: push   r14
-    0x201d692: push   rbx
-    0x201d693: push   rax
-    0x201d694: mov    rbx,rdi
-    0x201d697: call   1ee45d0 <GameCore::AI::Control::Manager::Uninitialize()@plt>
-    0x201d69c: lea    rdi,[rbx+0x1f0]
-    0x201d6a3: call   1ea9c70 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d6a8: lea    rdi,[rbx+0x1d8]
-    0x201d6af: call   1e66d80 <Types::Vector<std::__1::function<bool (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d6b4: lea    rdi,[rbx+0x1c0]
-    0x201d6bb: call   1f2ebc0 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d6c0: lea    rdi,[rbx+0x1b0]
-    0x201d6c7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d6cc: lea    rdi,[rbx+0x1a0]
-    0x201d6d3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d6d8: lea    rdi,[rbx+0x190]
-    0x201d6df: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d6e4: lea    rdi,[rbx+0x178]
-    0x201d6eb: call   1efd5f0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d6f0: lea    rdi,[rbx+0x160]
-    0x201d6f7: call   1e12030 <FAutoVariable<unsigned int, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d6fc: lea    rdi,[rbx+0x118]
-    0x201d703: call   1eea440 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x201d708: lea    rdi,[rbx+0x100]
-    0x201d70f: call   1e25360 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d714: lea    rdi,[rbx+0xe8]
-    0x201d71b: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d720: lea    rdi,[rbx+0xd0]
-    0x201d727: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d72c: lea    rdi,[rbx+0xb8]
-    0x201d733: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d738: lea    rdi,[rbx+0xa0]
-    0x201d73f: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d744: mov    rdi,rbx
-    0x201d747: add    rsp,0x8
-    0x201d74b: pop    rbx
-    0x201d74c: pop    r14
-    0x201d74e: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x201d753: mov    r14,rax
-    0x201d756: lea    rdi,[rbx+0x1f0]
-    0x201d75d: call   1ea9c70 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d762: lea    rdi,[rbx+0x1d8]
-    0x201d769: call   1e66d80 <Types::Vector<std::__1::function<bool (GameCore::AI::Control::ControlPriority)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d76e: lea    rdi,[rbx+0x1c0]
-    0x201d775: call   1f2ebc0 <Types::Vector<std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d77a: lea    rdi,[rbx+0x1b0]
-    0x201d781: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d786: lea    rdi,[rbx+0x1a0]
-    0x201d78d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d792: lea    rdi,[rbx+0x190]
-    0x201d799: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201d79e: lea    rdi,[rbx+0x178]
-    0x201d7a5: call   1efd5f0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x201d7aa: lea    rdi,[rbx+0x160]
-    0x201d7b1: call   1e12030 <FAutoVariable<unsigned int, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d7b6: lea    rdi,[rbx+0x118]
-    0x201d7bd: call   1eea440 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::~RecycledIDContainer()@plt>
-    0x201d7c2: lea    rdi,[rbx+0x100]
-    0x201d7c9: call   1e25360 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d7ce: lea    rdi,[rbx+0xe8]
-    0x201d7d5: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d7da: lea    rdi,[rbx+0xd0]
-    0x201d7e1: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d7e6: lea    rdi,[rbx+0xb8]
-    0x201d7ed: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d7f2: lea    rdi,[rbx+0xa0]
-    0x201d7f9: call   1efca10 <FAutoVariable<bool, GameCore::AI::Control::Manager>::~FAutoVariable()@plt>
-    0x201d7fe: mov    rdi,rbx
-    0x201d801: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x201d806: mov    rdi,r14
-    0x201d809: call   1fcd1f0 <__clang_call_terminate>
-    */
-    ::xp2::unimplemented(0x201d690);
-}
-
-// Simulator component storage runs the same contract cleanup even when
-// the host drops a control without an explicit Uninitialize call.
+// Linux XP2 RVA 0x201d690
 Manager::~Manager() {
-    clearContracts();
+    Uninitialize();
 }
 
-void Manager::clearContracts() {
+// Linux XP2 RVA 0x201d810
+void Manager::Uninitialize() {
+    m_syncArchive.SetID(UINT32_MAX);
+    // Teardown drains the live list directly. Initialize resets the free list and generation.
+    while (!controllers.empty()) controllers.Remove((*controllers.begin()).GetID());
     m_unitCreatedHandle.Unsubscribe();
     if (auto storage = players.lock(); storage && storage->view && owner && owner->ai_control == this)
         owner->ai_control = nullptr;
@@ -2587,244 +2287,9 @@ void Manager::clearContracts() {
     }
 }
 
-// Linux XP2 RVA 0x201d810
-void Manager::Uninitialize() {
-    /* XP2 assembly
-    0x201d810: push   r15
-    0x201d812: push   r14
-    0x201d814: push   rbx
-    0x201d815: sub    rsp,0x10
-    0x201d819: mov    r14,rdi
-    0x201d81c: mov    esi,0xffffffff
-    0x201d821: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x201d826: lea    rbx,[r14+0x118]
-    0x201d82d: mov    rdi,rbx
-    0x201d830: call   1e86b40 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Size() const@plt>
-    0x201d835: test   eax,eax
-    0x201d837: je     201d873
-    0x201d839: lea    r15,[rsp+0x8]
-    0x201d83e: xchg   ax,ax
-    0x201d840: mov    rdi,rbx
-    0x201d843: call   1f5f160 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Begin()@plt>
-    0x201d848: mov    QWORD PTR [rsp+0x8],rax
-    0x201d84d: mov    rdi,r15
-    0x201d850: call   1ee9230 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::iterator::operator->()@plt>
-    0x201d855: mov    rdi,rax
-    0x201d858: call   1f91f40 <GameCore::AI::Control::Instance::GetID() const@plt>
-    0x201d85d: mov    rdi,rbx
-    0x201d860: mov    esi,eax
-    0x201d862: call   1f835b0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Remove(unsigned int)@plt>
-    0x201d867: mov    rdi,rbx
-    0x201d86a: call   1e86b40 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Size() const@plt>
-    0x201d86f: test   eax,eax
-    0x201d871: jne    201d840
-    0x201d873: mov    rdi,QWORD PTR [r14+0x98]
-    0x201d87a: test   rdi,rdi
-    0x201d87d: je     201d8d4
-    0x201d87f: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x201d884: lea    rdi,[rax+0x60]
-    0x201d888: lea    rsi,[r14+0x190]
-    0x201d88f: call   1e459e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x201d894: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x201d899: mov    rdi,rax
-    0x201d89c: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x201d8a1: lea    rdi,[rax+0x1878]
-    0x201d8a8: lea    rsi,[r14+0x1a0]
-    0x201d8af: call   1ee52a0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x201d8b4: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x201d8b9: mov    rdi,rax
-    0x201d8bc: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x201d8c1: lea    rdi,[rax+0x1890]
-    0x201d8c8: lea    rsi,[r14+0x1b0]
-    0x201d8cf: call   1ee52a0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Unsubscribe(GameCore::Message::Handle&)@plt>
-    0x201d8d4: mov    QWORD PTR [r14+0x98],0x0
-    0x201d8df: mov    BYTE PTR [rsp+0x3],0x0
-    0x201d8e4: lea    rdi,[r14+0xa0]
-    0x201d8eb: lea    rsi,[rsp+0x3]
-    0x201d8f0: call   1ef8910 <FAutoVariable<bool, GameCore::AI::Control::Manager>::operator=(bool&&)@plt>
-    0x201d8f5: mov    BYTE PTR [rsp+0x2],0x0
-    0x201d8fa: lea    rdi,[r14+0xb8]
-    0x201d901: lea    rsi,[rsp+0x2]
-    0x201d906: call   1ef8910 <FAutoVariable<bool, GameCore::AI::Control::Manager>::operator=(bool&&)@plt>
-    0x201d90b: mov    DWORD PTR [rsp+0x4],0xffffffff
-    0x201d913: lea    rdi,[r14+0x100]
-    0x201d91a: lea    rsi,[rsp+0x4]
-    0x201d91f: call   1f09150 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::operator=(GameCore::AI::Control::ControlPriority&&)@plt>
-    0x201d924: lea    rdi,[r14+0x160]
-    0x201d92b: lea    rsi,[rip+0xde172e]        # 2dff060 <GameCore::INVALID_ID>
-    0x201d932: call   1e813e0 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Control::Manager> >(FAutoVariable<unsigned int, GameCore::AI::Control::Manager>&, unsigned int const&)@plt>
-    0x201d937: add    r14,0x178
-    0x201d93e: jmp    201d946
-    0x201d940: mov    rax,QWORD PTR [rdi]
-    0x201d943: call   QWORD PTR [rax+0x8]
-    0x201d946: mov    rdi,r14
-    0x201d949: call   1e01000 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x201d94e: test   eax,eax
-    0x201d950: je     201d989
-    0x201d952: mov    rdi,r14
-    0x201d955: call   1e036d0 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x201d95a: mov    rbx,rax
-    0x201d95d: mov    rdi,r14
-    0x201d960: call   1f2dc90 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x201d965: cmp    rbx,rax
-    0x201d968: je     201d981
-    0x201d96a: nop    WORD PTR [rax+rax*1+0x0]
-    0x201d970: mov    rdi,QWORD PTR [rbx]
-    0x201d973: test   rdi,rdi
-    0x201d976: jne    201d940
-    0x201d978: add    rbx,0x8
-    0x201d97c: cmp    rax,rbx
-    0x201d97f: jne    201d970
-    0x201d981: mov    rdi,r14
-    0x201d984: call   1e01000 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::size() const@plt>
-    0x201d989: mov    rdi,r14
-    0x201d98c: call   1f65330 <Types::Vector<GameCore::AI::Control::Contract*, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x201d991: add    rsp,0x10
-    0x201d995: pop    rbx
-    0x201d996: pop    r14
-    0x201d998: pop    r15
-    0x201d99a: ret
-    */
-    m_syncArchive.SetID(UINT32_MAX);
-    controllers.clear();
-    clearContracts();
-}
-
 // Linux XP2 RVA 0x201d9a0
 void Manager::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x201d9a0: push   r15
-    0x201d9a2: push   r14
-    0x201d9a4: push   rbx
-    0x201d9a5: sub    rsp,0xa0
-    0x201d9ac: mov    r14,rsi
-    0x201d9af: mov    rbx,rdi
-    0x201d9b2: lea    rdi,[rbx+0x118]
-    0x201d9b9: call   1f57d90 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Clear()@plt>
-    0x201d9be: call   1e37ab0 <GameCore::Context::Globals::GetConfiguration()@plt>
-    0x201d9c3: mov    rdi,rax
-    0x201d9c6: call   1f4b370 <GameCore::Configuration::Game::Instance::IsNetworkMultiplayer() const@plt>
-    0x201d9cb: mov    BYTE PTR [rsp],al
-    0x201d9ce: lea    rdi,[rbx+0xd0]
-    0x201d9d5: mov    rsi,rsp
-    0x201d9d8: call   1ef8910 <FAutoVariable<bool, GameCore::AI::Control::Manager>::operator=(bool&&)@plt>
-    0x201d9dd: mov    QWORD PTR [rbx+0x98],r14
-    0x201d9e4: mov    BYTE PTR [rsp],0x1
-    0x201d9e8: lea    rdi,[rbx+0xb8]
-    0x201d9ef: mov    rsi,rsp
-    0x201d9f2: call   1ef8910 <FAutoVariable<bool, GameCore::AI::Control::Manager>::operator=(bool&&)@plt>
-    0x201d9f7: mov    BYTE PTR [rsp],0x0
-    0x201d9fb: lea    rdi,[rbx+0xa0]
-    0x201da02: mov    rsi,rsp
-    0x201da05: call   1ef8910 <FAutoVariable<bool, GameCore::AI::Control::Manager>::operator=(bool&&)@plt>
-    0x201da0a: mov    BYTE PTR [rsp],0x0
-    0x201da0e: lea    rdi,[rbx+0xe8]
-    0x201da15: mov    rsi,rsp
-    0x201da18: call   1ef8910 <FAutoVariable<bool, GameCore::AI::Control::Manager>::operator=(bool&&)@plt>
-    0x201da1d: mov    DWORD PTR [rsp],0xffffffff
-    0x201da24: lea    rdi,[rbx+0x100]
-    0x201da2b: mov    rsi,rsp
-    0x201da2e: call   1f09150 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Control::Manager>::operator=(GameCore::AI::Control::ControlPriority&&)@plt>
-    0x201da33: lea    rdi,[rbx+0x160]
-    0x201da3a: lea    rsi,[rip+0xde161f]        # 2dff060 <GameCore::INVALID_ID>
-    0x201da41: call   1e813e0 <void CopyAssignment<unsigned int, FAutoVariable<unsigned int, GameCore::AI::Control::Manager> >(FAutoVariable<unsigned int, GameCore::AI::Control::Manager>&, unsigned int const&)@plt>
-    0x201da46: mov    rdi,rbx
-    0x201da49: call   1eca8a0 <GameCore::AI::Control::Manager::InitArchive()@plt>
-    0x201da4e: mov    rdi,r14
-    0x201da51: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x201da56: lea    r14,[rax+0x60]
-    0x201da5a: mov    rdx,QWORD PTR [rip+0x1af6a9f]        # 3b14500 <GameCore::AI::Control::Manager::OnUnitCreated(GameCore::Unit::Instance*)+0x1af68a0>
-    0x201da61: lea    r15,[rsp+0x70]
-    0x201da66: xor    ecx,ecx
-    0x201da68: mov    rdi,r15
-    0x201da6b: mov    rsi,rbx
-    0x201da6e: call   1fb5000 <std::__1::function<void (GameCore::Unit::Instance*)> GameCore::Message::Slot<GameCore::AI::Control::Manager, void, GameCore::Unit::Instance*>(GameCore::AI::Control::Manager*, void (GameCore::AI::Control::Manager::*)(GameCore::Unit::Instance*))@plt>
-    0x201da73: mov    rdi,rsp
-    0x201da76: mov    rsi,r14
-    0x201da79: mov    rdx,r15
-    0x201da7c: call   1ea2e20 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::Unit::Instance*), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::Unit::Instance*)>)@plt>
-    0x201da81: lea    rdi,[rbx+0x190]
-    0x201da88: mov    rsi,rsp
-    0x201da8b: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x201da90: mov    rdi,rsp
-    0x201da93: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201da98: lea    rdi,[rsp+0x70]
-    0x201da9d: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x201daa2: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x201daa7: mov    rdi,rax
-    0x201daaa: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x201daaf: lea    r14,[rax+0x1878]
-    0x201dab6: mov    rdx,QWORD PTR [rip+0x1afef23]        # 3b1c9e0 <GameCore::AI::Control::Manager::OnPlayerConnectionChange(GameCore::PlayerTypes)+0x1afec70>
-    0x201dabd: lea    r15,[rsp+0x40]
-    0x201dac2: xor    ecx,ecx
-    0x201dac4: mov    rdi,r15
-    0x201dac7: mov    rsi,rbx
-    0x201daca: call   1f4cf10 <std::__1::function<void (GameCore::PlayerTypes)> GameCore::Message::Slot<GameCore::AI::Control::Manager, void, GameCore::PlayerTypes>(GameCore::AI::Control::Manager*, void (GameCore::AI::Control::Manager::*)(GameCore::PlayerTypes))@plt>
-    0x201dacf: mov    rdi,rsp
-    0x201dad2: mov    rsi,r14
-    0x201dad5: mov    rdx,r15
-    0x201dad8: call   1e6d6e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes)>)@plt>
-    0x201dadd: lea    rdi,[rbx+0x1a0]
-    0x201dae4: mov    rsi,rsp
-    0x201dae7: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x201daec: mov    rdi,rsp
-    0x201daef: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201daf4: lea    rdi,[rsp+0x40]
-    0x201daf9: call   1f141e0 <std::__1::function<void (GameCore::PlayerTypes)>::~function()@plt>
-    0x201dafe: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x201db03: mov    rdi,rax
-    0x201db06: call   1e88b20 <GameCore::Game::Instance::GetSignals()@plt>
-    0x201db0b: lea    r14,[rax+0x1890]
-    0x201db12: mov    rdx,QWORD PTR [rip+0x1afeec7]        # 3b1c9e0 <GameCore::AI::Control::Manager::OnPlayerConnectionChange(GameCore::PlayerTypes)+0x1afec70>
-    0x201db19: lea    r15,[rsp+0x10]
-    0x201db1e: xor    ecx,ecx
-    0x201db20: mov    rdi,r15
-    0x201db23: mov    rsi,rbx
-    0x201db26: call   1f4cf10 <std::__1::function<void (GameCore::PlayerTypes)> GameCore::Message::Slot<GameCore::AI::Control::Manager, void, GameCore::PlayerTypes>(GameCore::AI::Control::Manager*, void (GameCore::AI::Control::Manager::*)(GameCore::PlayerTypes))@plt>
-    0x201db2b: mov    rdi,rsp
-    0x201db2e: mov    rsi,r14
-    0x201db31: mov    rdx,r15
-    0x201db34: call   1e6d6e0 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::PlayerTypes), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::PlayerTypes)>)@plt>
-    0x201db39: add    rbx,0x1b0
-    0x201db40: mov    rsi,rsp
-    0x201db43: mov    rdi,rbx
-    0x201db46: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x201db4b: mov    rdi,rsp
-    0x201db4e: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201db53: lea    rdi,[rsp+0x10]
-    0x201db58: call   1f141e0 <std::__1::function<void (GameCore::PlayerTypes)>::~function()@plt>
-    0x201db5d: add    rsp,0xa0
-    0x201db64: pop    rbx
-    0x201db65: pop    r14
-    0x201db67: pop    r15
-    0x201db69: ret
-    0x201db6a: mov    rbx,rax
-    0x201db6d: mov    rdi,rsp
-    0x201db70: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201db75: jmp    201db7a
-    0x201db77: mov    rbx,rax
-    0x201db7a: lea    rdi,[rsp+0x10]
-    0x201db7f: jmp    201db96
-    0x201db81: mov    rbx,rax
-    0x201db84: mov    rdi,rsp
-    0x201db87: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201db8c: jmp    201db91
-    0x201db8e: mov    rbx,rax
-    0x201db91: lea    rdi,[rsp+0x40]
-    0x201db96: call   1f141e0 <std::__1::function<void (GameCore::PlayerTypes)>::~function()@plt>
-    0x201db9b: mov    rdi,rbx
-    0x201db9e: call   1f76d40 <_Unwind_Resume@plt>
-    0x201dba3: mov    rbx,rax
-    0x201dba6: mov    rdi,rsp
-    0x201dba9: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x201dbae: jmp    201dbb3
-    0x201dbb0: mov    rbx,rax
-    0x201dbb3: lea    rdi,[rsp+0x70]
-    0x201dbb8: call   1f2de20 <std::__1::function<void (GameCore::Unit::Instance*)>::~function()@plt>
-    0x201dbbd: mov    rdi,rbx
-    0x201dbc0: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    controllers.clear();
+    controllers.Clear();
     suppress_off_turn = player->game->config.IsNetworkMultiplayer();
     owner = player;
     players = player->game->player_view.storage;
@@ -2839,7 +2304,6 @@ void Manager::Initialize(GameCore::Player::Instance * player) {
     m_unitCreatedHandle.Unsubscribe();
     m_unitCreatedHandle = player->GetSignals().unit_created.SubscribeHandle(
         [this](Unit::Instance* unit) { OnUnitCreated(unit); });
-    // Multiplayer connection subscriptions remain pending.
 }
 
 // Linux XP2 RVA 0x201dbd0
@@ -3373,45 +2837,12 @@ void Manager::InitializePostLoad() {
 
 // Linux XP2 RVA 0x201e410
 GameCore::AI::Control::Instance * Manager::CreateController(GameCore::AI::Control::Callbacks * functionoid) {
-    /* XP2 assembly
-    0x201e410: push   rbp
-    0x201e411: push   r14
-    0x201e413: push   rbx
-    0x201e414: sub    rsp,0x10
-    0x201e418: mov    r14,rsi
-    0x201e41b: mov    rbx,rdi
-    0x201e41e: cmp    BYTE PTR [rbx+0xc8],0x0
-    0x201e425: je     201e46a
-    0x201e427: add    rbx,0x118
-    0x201e42e: lea    rsi,[rsp+0x8]
-    0x201e433: mov    rdi,rbx
-    0x201e436: call   1f4c130 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Add(GameCore::AI::Control::Instance**)@plt>
-    0x201e43b: mov    ebp,eax
-    0x201e43d: mov    rdi,QWORD PTR [rsp+0x8]
-    0x201e442: mov    esi,ebp
-    0x201e444: mov    rdx,r14
-    0x201e447: call   1e8be50 <GameCore::AI::Control::Instance::Initialize(unsigned int, GameCore::AI::Control::Callbacks*)@plt>
-    0x201e44c: test   al,al
-    0x201e44e: jne    201e463
-    0x201e450: mov    rdi,rbx
-    0x201e453: mov    esi,ebp
-    0x201e455: call   1f835b0 <RecycledIDContainer<GameCore::AI::Control::Instance, 8u, 16u>::Remove(unsigned int)@plt>
-    0x201e45a: mov    QWORD PTR [rsp+0x8],0x0
-    0x201e463: mov    rax,QWORD PTR [rsp+0x8]
-    0x201e468: jmp    201e46c
-    0x201e46a: xor    eax,eax
-    0x201e46c: add    rsp,0x10
-    0x201e470: pop    rbx
-    0x201e471: pop    r14
-    0x201e473: pop    rbp
-    0x201e474: ret
-    */
     if (!IsInitialized()) return nullptr;
-    while (next_controller_id == UINT32_MAX || Find(next_controller_id)) ++next_controller_id;
-    const auto id = next_controller_id++;
-    auto& controller = controllers.emplace_back();
-    if (controller.Initialize(id, functionoid)) return &controller;
-    controllers.pop_back();
+    Instance* controller = nullptr;
+    const auto id = controllers.Add(&controller);
+    if (!controller) return nullptr;
+    if (controller->Initialize(id, functionoid)) return controller;
+    controllers.Remove(id);
     return nullptr;
 }
 

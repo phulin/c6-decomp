@@ -1696,7 +1696,11 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
           !f.grants.occupants.GetUnitCount(origin, 0) && f.grants.occupants.GetUnitCount(rally, 0) == 1 &&
           !f.gameplay.calls && f.gameplay.seed == 123, "the live raid advances to the rally without gameplay RNG");
     unit.SetAiPlanner(nullptr);
+    const auto raidController = tree->GetControlId();
     manager.DestroyTree(treeId, tree->m_operationId);
+    check(!control.Find(raidController) && unit.GetAiController() == UINT32_MAX &&
+          partner.unit.GetAiController() == UINT32_MAX && first.controller == UINT32_MAX &&
+          second.controller == UINT32_MAX && !f.gameplay.calls, "raid teardown releases both warriors and views");
     military.Uninitialize();
     manager.Uninitialize();
     definitions.game.map_instance = nullptr;
@@ -2634,7 +2638,7 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
               &player.GetHomelandAI() == &homeland && homeland.Initialize(&player) &&
               homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) ==
                   GameCore::Player::ComponentID{0, 0x36, 0}.GetBits(), "idempotent Homeland archive");
-        check(control.controllers.size() == 1 && control.controllers.front().run_priority == AI::Control::ControlPriority{0} &&
+        check(control.controllers.size() == 1 && control.controllers.at(0).run_priority == AI::Control::ControlPriority{0} &&
               !player.GetSignals().turn_activate.Empty() && !player.GetSignals().turn_end.Empty() &&
               player.GetSignals().do_turn.size() == 1 && control.update.size() == 1 && control.finish.size() == 1,
               "one default priority controller and three registered slots");
@@ -2652,7 +2656,7 @@ void scheduledScout(Test::DefinitionContext& definitions, Fixture& f, Actor& a, 
               "scheduled scout moves toward fog and priority completion releases both views");
         a.operations.Clear();
         auto poll = control.update.front();
-        view->controller = control.controllers.front().GetID();
+        view->controller = control.controllers.at(0).GetID();
         a.unit.SetAiController(view->controller);
         homeland.Uninitialize();
         check(!homeland.IsInitialized() && AI::HomelandExplorerTest::archive(homeland) == UINT32_MAX &&
@@ -3579,7 +3583,7 @@ void TacticalScenario::supportFormations() {
     const auto rival = control.CreateController(&callbacks)->GetID();
     AI::Tactical tactical;
     check(tactical.Initialize(&player), "minor support priorities");
-    const auto controller = control.controllers.back().GetID();
+    const auto controller = control.controllers.at(1).GetID();
     const auto id = unit.GetID();
     control.findUnit(id)->SetAIType(3);
     rules.visible = [](auto, auto) { return true; };
@@ -4707,8 +4711,9 @@ void unitControllerStartup(Fixture& f) {
     player.InitializeAiSystems();
     check(control.IsInitialized() && control.owner == &player && control.m_syncArchive.GetID() == UINT32_MAX &&
           &player.GetHomelandAI() == &homeland && &player.GetTacticalAI() == &tactical &&
-          control.controllers.size() == 2 && control.controllers[0].run_priority == AI::Control::ControlPriority{0} &&
-          control.controllers[1].run_priority == AI::Control::ControlPriority{1} &&
+          control.controllers.size() == 2 && control.Find(0x10000) && control.Find(0x20001) &&
+          control.Find(0x10000)->run_priority == AI::Control::ControlPriority{0} &&
+          control.Find(0x20001)->run_priority == AI::Control::ControlPriority{1} &&
           control.update.size() == 2 && control.finish.size() == 2 && player.GetSignals().do_turn.size() == 2 &&
           !player.GetSignals().turn_deactivate.Empty(), "minor startup registers both receivers once in native order");
     AI::Homeland other;
@@ -4734,6 +4739,10 @@ void unitControllerStartup(Fixture& f) {
     check(player.GetSignals().do_turn.size() == 1 && control.update.size() == 1 && control.finish.size() == 1 &&
           control.controllers.size() == 1 && !player.GetSignals().turn_deactivate.Empty(),
           "Homeland release preserves Tactical and its deactivation slot");
+    check(!control.Find(0x10000) && control.Find(0x20001) && homeland.Initialize(&player) &&
+          control.Find(0x30000) && !control.Find(0x10000) && control.Find(0x20001) &&
+          control.controllers.size() == 2, "Homeland reuses its slot without replacing Tactical");
+    homeland.Uninitialize();
     tactical.Uninitialize();
     control.Uninitialize();
 }
@@ -4778,7 +4787,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
         slot.leader = leaders.At(leader)->GetTypeHash();
         check(tactical.Initialize(&player) && tactical.Initialize(&player) && tactical.IsInitialized() &&
               &player.GetTacticalAI() == &tactical && control.controllers.size() == controllers + 1 &&
-              control.controllers.back().run_priority == Priority{1} && player.GetSignals().do_turn.size() == playerPolls + 1 &&
+              control.controllers.at(controllers).run_priority == Priority{1} && player.GetSignals().do_turn.size() == playerPolls + 1 &&
               !player.GetSignals().turn_activate.Empty() && !player.GetSignals().turn_end.Empty() &&
               control.update.size() == updates + 1 && control.finish.size() == finishes + 1 &&
               !player.GetSignals().turn_deactivate.Empty(),
@@ -4810,7 +4819,7 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     control.update.emplace_back([&](int priority) {
         if (priority != 1) return true;
         ++polls;
-        check(unit.HasProcessedTurn() && unit.GetAiController() == control.controllers.back().GetID(),
+        check(unit.HasProcessedTurn() && unit.GetAiController() == control.controllers.at(controllers).GetID(),
               "controller retained across retry until all listeners complete");
         return polls > 1;
     });
@@ -6827,7 +6836,7 @@ void cityStateOpening(int monumentCulture) {
           "Geneva inherits all five minor Homeland moves before activation");
 
     // A prior generation of the Homeland controller slot cannot retain the settler.
-    unit.SetAiController(control.controllers.front().GetID() ^ 0x10000u);
+    unit.SetAiController(control.controllers.at(0).GetID() ^ 0x10000u);
     control.BeginTurn();
     control.DoTurnActivate(true, f.gameplay);
     // Q8 shares 85, 113, 28, 28 leave ten gold unassigned. No class is available.

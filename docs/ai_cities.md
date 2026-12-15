@@ -28,7 +28,7 @@ After the food projection, city-states calculate a defender target from populati
 
 Bind [player and ID subscriptions](functions/city_requests.tsv) to their own game with `Handle(game)`. Post-load initialization retries unresolved keys. A mutable lookup consumes a missing key. Const access uses only the cached request. Archive decoding remains separate.
 
-Control shutdown retires registered requests in order. The simulator also retires them when the control object is destroyed. As a host safeguard, surviving aliases share an allocation record and read as empty once it is retired, even when the next control reuses an ID. This guard extends the native cached pointer access. Never retain a raw request pointer across teardown. Detached requests have no game binding until assigned. Native signal unsubscription and recycled controller teardown remain incomplete.
+Control shutdown retires registered requests in order. The simulator also retires them when the control object is destroyed. As a host safeguard, surviving aliases share an allocation record and read as empty once it is retired, even when the next control reuses an ID. This guard extends the native cached pointer access. Never retain a raw request pointer across teardown. Detached requests have no game binding until assigned. Shutdown removes controllers in slot order and disconnects the owner’s unit creation signal before retiring requests. Multiplayer connection signals are outside the simulator.
 
 ## City-state plot evaluation
 

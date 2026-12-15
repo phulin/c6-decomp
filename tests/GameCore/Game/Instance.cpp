@@ -704,14 +704,14 @@ void test_hotseat_camps() {
             if (unit->GetOwner() != 63 || unit->ai_type != 2) return;
             check(visibility.IsVisible(plot->index) && targets.NumUnrevealedTiles() == unseen &&
                   targets.NumNotVisibleTiles() == fog, "scout sight precedes the next collection");
-            if (unit->GetAiController() == manager.control->controllers.front().GetID()) ++scoutReveals;
+            if (unit->GetAiController() == manager.control->controllers.at(0).GetID()) ++scoutReveals;
         });
         unsigned processed = 0;
         std::string creation;
         auto created = units.game.GetSignals().unit_created.SubscribeHandle([&](auto* unit, const auto* city) {
             check(!city && unit->GetOwner() == 63 && !unit->GetLocation().IsValid() &&
                   !unit->HasProcessedTurn() && units.game.turn_state(63).IsTurnActive() &&
-                  manager.control->controllers.front().GetRecruitPriority() == GameCore::AI::Control::ControlPriority{0},
+                  manager.control->controllers.at(0).GetRecruitPriority() == GameCore::AI::Control::ControlPriority{0},
                   "active barbarian creation precedes its Homeland processing");
             creation += 'G';
         });

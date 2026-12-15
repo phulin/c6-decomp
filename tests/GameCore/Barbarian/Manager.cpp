@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/Callbacks.hpp"
 #include "Database/Sqlite.hpp"
 #include "DefinitionContext.hpp"
 #include "ConstructionFixture.hpp"
@@ -379,6 +380,8 @@ void free_events(Test::ConstructionFixture& world) {
           "operation creation succeeds without a tree and leaves both guards clear");
     military.EndOperation(ops.begin()->second.GetControlId());
     def.BehaviorTreeName = std::move(name);
+    auto& control = owner.GetAiControlManager();
+    auto previous = none;
     const auto verify = [&](int attacker, PlotCoord point) {
         auto* tree = trees.FindById(first.retaliation_tree);
         check(tree && tree->m_ownerName == "Free City 1" && tree->GetTreeName() == "Free Cities Assault" &&
@@ -388,9 +391,15 @@ void free_events(Test::ConstructionFixture& world) {
         check(op && op->IsActive() && op->GetEnemyPlayer() == PlayerTypes{-1} && op->GetTargetPoint() == point &&
               op->m_rallyPoint == center && op->m_teams.at(0).m_opPositions[1] == point &&
               op->m_teams.at(0).m_opPositions[0] == center, "raid sets team points and leaves enemy unspecified");
+        const auto id = tree->GetControlId();
+        check(control.Find(id) && op->GetTreeControlId() == id &&
+              (previous == none || (id == previous + 0x10000 && !control.Find(previous))),
+              "successive assaults reuse the slot with a new controller generation");
+        previous = id;
         m.OnCombatOccurred(0, 1, tile);
         check(ops.size() == 1 && first.retaliation_target == attacker, "no duplicate retaliation");
         trees.DestroyTree(first.retaliation_tree, op->GetControlId());
+        check(!control.Find(id), "retiring the assault releases its controller");
         first.OnTurnActivate(m, world.gameplay);
         check(first.retaliation_tree == none && first.retaliation_target == attacker &&
               !first.StartRetaliationBehaviorTree(PlayerTypes{2}), "expired tree retains the target guard");
@@ -1021,38 +1030,80 @@ void initialization_and_transfer() {
 }
 
 void controller_lifetime() {
+    using namespace GameCore::AI::Control;
+    Callbacks callbacks;
     GameCore::AI::Control::Manager ai;
     ai.player = 63;
-    ai.controllers = {{1}, {2, false}, {0x10001}, {3}, {4}};
-    NpcUnit a{1}, b{2}, c{0x10001}, d{3}, e{4}, f{3};
+    const auto& fields = ai.m_syncArchive.variables;
+    check(ai.IsDoneTurn() && !ai.IsInitialized() && ai.removing == none && !ai.CreateController(&callbacks) &&
+          fields.size() == 6 && fields.front().value == &ai.has_out_of_turn_processing &&
+          fields.back().value == &ai.removing && !ai.controllers.Capacity(), "uninitialized manager rejects allocation");
+    ai.initialized = true;
+    auto* first = ai.CreateController(&callbacks);
+    auto* invalid = ai.CreateController(&callbacks);
+    auto* doomed = ai.CreateController(&callbacks);
+    auto* fourth = ai.CreateController(&callbacks);
+    auto* last = ai.CreateController(&callbacks);
+    const auto firstId = first->GetID(), invalidId = invalid->GetID(), doomedId = doomed->GetID();
+    const auto fourthId = fourth->GetID(), lastId = last->GetID();
+    invalid->callbacks = nullptr;
+    NpcUnit a{firstId}, b{invalidId}, c{doomedId}, d{fourthId}, e{lastId}, f{fourthId};
     ai.units = {&a,&b,&c,&d,&e,&f};
-    auto& doomed = ai.controllers[2];
-    check(ai.GetPlayer() == 63 && doomed.GetID() == 0x10001 && !doomed.ShouldDestroy() &&
-          doomed.IsValid() && !ai.controllers[1].IsValid(), "controller identity and callbacks");
-    doomed.MarkForDestroy();
-    check(doomed.ShouldDestroy() && std::as_const(ai).Find(0x10001), "deferred removal");
+    check(ai.GetPlayer() == 63 && firstId == 0x10000 && invalidId == 0x20001 && doomedId == 0x30002 &&
+          !doomed->ShouldDestroy() && doomed->IsValid() && !invalid->IsValid(), "controller identity and callbacks");
+    doomed->MarkForDestroy();
+    check(doomed->ShouldDestroy() && std::as_const(ai).Find(doomedId) == doomed, "deferred removal");
     ai.has_out_of_turn_processing = true;
     std::vector<GameCore::AI::Control::Manager::Step> events;
     ai.run = [&](auto step) { events.push_back(step); };
     ai.begin_signal = [&](int p) {
-        check(p == -1 && !ai.HasOutOfTurnProcessing() && ai.Find(2), "begin signal order");
+        check(p == -1 && !ai.HasOutOfTurnProcessing() && ai.Find(invalidId) == invalid, "begin signal order");
         return true;
     };
     ai.BeginTurn();
-    check(ai.HasOutOfTurnProcessing() && ai.controllers.size() == 3 && !ai.Find(2) &&
-          !ai.Find(0x10001) && a.controller == 1 && b.controller == none && c.controller == none &&
+    check(ai.HasOutOfTurnProcessing() && ai.controllers.size() == 3 && !ai.Find(invalidId) &&
+          !ai.Find(doomedId) && a.controller == firstId && b.controller == none && c.controller == none &&
           ai.removing == none && events == std::vector{GameCore::AI::Control::Manager::Step::process_ai,
           GameCore::AI::Control::Manager::Step::end_processing}, "invalid and marked controllers removed together");
-    ai.FreeUnits(3);
-    check(ai.Find(3) && d.controller == none && f.controller == none, "detach all units");
-    ai.removing = 4;
-    ai.DestroyController(4);
-    check(ai.Find(4) && e.controller == 4, "guard during controller removal");
+    ai.FreeUnits(fourthId);
+    check(ai.Find(fourthId) == fourth && d.controller == none && f.controller == none, "detach all units");
+    ai.removing = lastId;
+    ai.DestroyController(lastId);
+    check(ai.Find(lastId) == last && e.controller == lastId, "guard during controller removal");
     ai.removing = none;
-    ai.DestroyController(ai.controllers.back());
-    ai.DestroyController(1);
-    check(!ai.Find(4) && e.controller == none && !ai.Find(1) && a.controller == none,
-          "destroy by object and by ID");
+    ai.DestroyController(last);
+    ai.DestroyController(firstId);
+    check(!ai.Find(lastId) && e.controller == none && !ai.Find(firstId) && a.controller == none,
+          "destroy by pointer and by ID");
+    check(!ai.CreateController(nullptr) && ai.controllers.size() == 1, "failed initialization returns the slot");
+    auto* replacement = ai.CreateController(&callbacks);
+    check(replacement->GetID() == 0x70000 && ai.controllers.Find(firstId) == replacement &&
+          !ai.Find(firstId) && !std::as_const(ai).Find(firstId) && !ai.Find(none),
+          "failed creation consumes a generation and both lookups reject the stale ID");
+    a.controller = firstId;
+    b.controller = replacement->GetID();
+    ai.DestroyController(firstId);
+    check(a.controller == none && b.controller == 0x70000 && !ai.Find(b.controller),
+          "destroy frees by full ID but removes by slot");
+    for (unsigned i = 8; i <= 10; ++i) {
+        auto* reused = ai.CreateController(&callbacks);
+        check(reused->GetID() == (i << 16) && !reused->ShouldDestroy() && int(reused->GetRecruitPriority()) == 1,
+              "reused slot constructs fresh controller state");
+        reused->SetRunPriority(ControlPriority{0});
+        reused->MarkForDestroy();
+        ai.DestroyController(reused);
+    }
+    for (auto id : {0xb0000, 0xc0004, 0xd0002, 0xe0001, 0xf0005, 0x100006, 0x110007, 0x120008})
+        check(ai.CreateController(&callbacks)->GetID() == unsigned(id), "LIFO reuse before block growth");
+    unsigned slot = 0;
+    for (const auto& item : ai.controllers)
+        check((item.GetID() & 0xffff) == slot++, "iteration follows slot order after reuse");
+    check(ai.Find(fourthId) == fourth && slot == 9, "growth preserves controller addresses");
+    d.controller = fourthId;
+    ai.Uninitialize();
+    check(!ai.IsInitialized() && ai.controllers.empty() && d.controller == fourthId &&
+          ai.controllers.Generation() == 0x120000 && ai.controllers.FirstFree() == 8 &&
+          ai.m_syncArchive.GetID() == none, "teardown drains ascending slots without detaching units or resetting IDs");
 }
 
 void control_turn() {
@@ -1073,6 +1124,7 @@ void control_turn() {
     check(!ai.HasOutOfTurnProcessing() && off == 2 && events.size() == 2,
           "last inactive poll waits");
     std::vector<int> calls, finished;
+    ai.priority = 4;
     ai.update = {[&](int p) { calls.push_back(p); return calls.size() != 1; },
                  [&](int p) { calls.push_back(10+p); return true; }};
     ai.finish = {[&](int p) { finished.push_back(p); }};
@@ -1083,14 +1135,20 @@ void control_turn() {
           "poll all listeners before retry and wait per pass");
     ai.priority = -2;
     check(!ai.IsDoneTurn(), "only -1 denotes done");
-    ai.controllers = {{77, true, true}};
+    GameCore::AI::Control::Callbacks callbacks;
+    ai.initialized = true;
+    auto* retiring = ai.CreateController(&callbacks);
+    const auto retiringId = retiring->GetID();
+    retiring->MarkForDestroy();
     ai.priority = 1;
     events.clear();
     finished.clear();
     ai.DoTurnDeactivate(true);
-    check(finished == std::vector{1,0,-1} && !ai.Find(77) && events == std::vector{end_processing},
+    check(finished == std::vector{1,0,-1} && !ai.Find(retiringId) && events == std::vector{end_processing},
           "final deactivation drains without waiting");
-    ai.controllers = {{13, true, true}};
+    auto* retained = ai.CreateController(&callbacks);
+    const auto retainedId = retained->GetID();
+    retained->MarkForDestroy();
     ai.running_as_human = true;
     ai.priority = 2;
     events.clear();
@@ -1099,7 +1157,7 @@ void control_turn() {
         check(!first && &stream == &rng && p == ai.priority, "control change flag");
     }}};
     ai.DoTurn(true, rng);
-    check(!ai.running_as_human && ai.Find(13) && finished == std::vector{-1,4,3,2,1,0} &&
+    check(!ai.running_as_human && ai.Find(retainedId) == retained && finished == std::vector{-1,4,3,2,1,0} &&
           events.front() == start_timer && std::ranges::count(events, process_ai) == 1,
           "human to AI reactivation skips drain and removal");
     ai.priority = 0;
@@ -1115,7 +1173,8 @@ void control() {
     control.player = f.player.id;
     control.has_out_of_turn_processing = true;
     NpcUnit stale{0x10001}, live{1}, idle{};
-    control.controllers = {{1}};
+    GameCore::AI::Control::Callbacks callbacks;
+    control.controllers.AddAt(1)->Initialize(1, &callbacks);
     control.units = {&stale, &live, &idle};
     check(control.Find(1) && !control.Find(0x10001), "full recycled IDs");
     auto& tribe = f.tribe();
@@ -2093,7 +2152,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
               "self-started camp attack passes the integer evaluator score to the stock tree");
         check(tree->m_operationId == selected->GetControlId() && tree->GetOperation() == selected &&
               tree->GetControlId() == selected->GetTreeControlId() && controls[2].controllers.size() == 1 &&
-              controls[2].Find(tree->GetControlId()) && int(controls[2].controllers.front().run_priority) == 3,
+              controls[2].Find(tree->GetControlId()) && int(controls[2].controllers.at(0).run_priority) == 3,
               "camp tree links the selected operation and its priority-three controller");
         check(!defense.StartMilitaryOperation(*campDef, PlayerTypes{-1}, near, home) &&
               defense.GetAllOperations().size() == 1, "current type count blocks duplicate explicit start");
@@ -2375,7 +2434,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     auto* tree = trees[1].FindById(started->GetTreeManagerId());
     check(tree && tree->GetOperation() == started && tree->m_numNodes == 16 && tree->m_isTemporary &&
           tree->GetControlId() == started->GetTreeControlId() && controls[1].controllers.size() == 1 &&
-          int(controls[1].controllers.front().run_priority) == 3 && tree->m_ownerName == "Operation",
+          int(controls[1].controllers.at(0).run_priority) == 3 && tree->m_ownerName == "Operation",
           "SQL assault tree controls the raid at definition priority");
     auto& intel = targets[1].EditKnowledgeBase();
     intel.m_playerArmies[2].m_armySize.resize(1);
@@ -3038,13 +3097,9 @@ int main() try {
 
 // XP2 test 0x201ce00 Instance::Write
 // XP2 test 0x201ce70 Instance::Read
-// XP2 test 0x201cee0 Instance::Instance
-// XP2 test 0x201cf10 Instance::~Instance
 
 // XP2 test 0x201cf80 Manager::Write
 // XP2 test 0x201d0c0 Manager::Read
-// XP2 test 0x201d2b0 Manager::Manager
-// XP2 test 0x201d690 Manager::~Manager
 // XP2 test 0x201dd70 Manager::OnPlayerConnectionChange
 // XP2 test 0x201dde0 Manager::InitializePostLoad
 

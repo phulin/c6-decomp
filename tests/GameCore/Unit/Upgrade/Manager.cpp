@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "GameCore/AI/BehaviorTree/UpgradeUnitsNode.hpp"
@@ -557,16 +558,27 @@ void creation_control(UpgradeTree& f) {
     check(control.priority == 0 && moving.GetMovesRemaining() == moves && !f.old().HasProcessedTurn(),
           "empty controller list still reopens the final priority");
     control.priority = 3;
-    control.controllers.push_back({11});
+    GameCore::AI::Control::Callbacks callbacks;
+    auto* first = control.CreateController(&callbacks);
+    check(first && first->GetID() == 0x10000, "first controller after initialization");
+    f.old().SetAiController(first->GetID());
+    control.units.clear();
+    control.FreeUnits(first->GetID());
+    check(f.old().GetAiController() == UINT32_MAX, "controller release includes live units without views");
+    control.units.push_back(&f.view);
     signal.Emit(&f.old());
     check(control.priority == 3 && !f.old().HasProcessedTurn(), "nonzero recruit priority leaves movement available");
-    control.controllers.push_back({.id = 12, .recruit_priority = Priority{0}});
-    control.controllers.push_back({.id = 13, .recruit_priority = Priority{0}});
+    control.CreateController(&callbacks)->SetRunPriority(Priority{0});
+    control.CreateController(&callbacks)->SetRunPriority(Priority{0});
     signal.Emit(&f.old());
     check(control.priority == 3 && f.old().HasProcessedTurn() && !moving.GetMovesRemaining(),
           "first zero recruit priority processes without rewinding an active poll");
     control.Uninitialize();
-    check(signal.Empty() && !control.IsInitialized(), "uninitialize detaches the player listener");
+    check(signal.Empty() && !control.IsInitialized() && control.controllers.FirstFree() == 2 &&
+          control.controllers.Generation() == 0x30000, "uninitialize detaches the listener and retains free slots");
+    control.Initialize(&f.owner);
+    check(control.CreateController(&callbacks)->GetID() == 0x10000, "initialization resets slots and generation");
+    control.Uninitialize();
     {
         GameCore::AI::Control::Manager temporary;
         temporary.Initialize(&f.owner);
@@ -578,8 +590,8 @@ void creation_control(UpgradeTree& f) {
 
 void creation_upgrade(UpgradeTree& f, bool xp2) {
     auto& control = f.control;
-    control.controllers.push_back({11});
-    control.controllers.back().SetRunPriority(GameCore::AI::Control::ControlPriority{0});
+    GameCore::AI::Control::Callbacks callbacks;
+    control.CreateController(&callbacks)->SetRunPriority(GameCore::AI::Control::ControlPriority{0});
     std::string order;
     auto game = f.game.GetSignals().unit_created.SubscribeHandle([&](auto* unit, const auto* city) {
         check(unit && !city && unit->GetID() == new_id && !unit->GetLocation().IsValid() &&
@@ -617,8 +629,8 @@ void upgrade_failed_view(UpgradeTree& f) {
         check(!unit, "occupied slot dispatches a null result");
         ++calls;
     });
-    f.control.controllers.push_back({11});
-    f.control.controllers.back().SetRunPriority(GameCore::AI::Control::ControlPriority{0});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.CreateController(&callbacks)->SetRunPriority(GameCore::AI::Control::ControlPriority{0});
     check(!f.grants.Create(0, warrior, UINT32_MAX, {.id = old_id}) && calls == 1 &&
           !f.old().HasProcessedTurn() && f.control.IsDoneTurn(), "failed slot leaves the existing unit untouched");
     f.grants.types[warrior].upgrades.clear();

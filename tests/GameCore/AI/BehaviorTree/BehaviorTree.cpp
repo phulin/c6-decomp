@@ -344,8 +344,10 @@ void Control(World& w) {
     check(&p.GetSignals() == &w.signals && w.control.IsInitialized());
     GameCore::AI::Control::Callbacks base;
     check(base.GetName().empty());
-    GameCore::AI::Control::Instance item{11};
-    check(!item.Initialize(UINT32_MAX, &base) && !item.Initialize(3, nullptr) && item.id == 11);
+    GameCore::AI::Control::Instance item;
+    check(item.GetID() == UINT32_MAX && !item.IsValid() && !item.ShouldDestroy() &&
+          int(item.run_priority) == 1 && int(item.GetRecruitPriority()) == 1);
+    check(!item.Initialize(UINT32_MAX, &base) && !item.Initialize(3, nullptr) && item.GetID() == UINT32_MAX);
     check(item.Initialize(9, &base) && &item.GetCallbacks() == &base);
     item.SetRunPriority(high);
     check(item.GetRecruitPriority() == high && item.run_priority == high);
@@ -362,7 +364,7 @@ void Control(World& w) {
     t.ChangeOwnerName("Camp");
     t.AddToAiControl(p, normal);
     check(t.m_ownerName == "Camp" && t.GetRequestPriority() == normal && t.GetRecruitPriority() == normal);
-    check(w.control.controllers.front().GetCallbacks().GetName() == t.GetTreeName());
+    check(w.control.Find(t.GetControlId())->GetCallbacks().GetName() == t.GetTreeName());
     BehaviorTreeControlCallbacks callback(&t);
     check(callback.GetName() == "Raid");
     t.SetRecruitPriority(high);
@@ -406,6 +408,26 @@ void Control(World& w) {
     t.Uninitialize();
     check(!t.IsInitialized() && !w.signals.request_units.count && w.control.controllers.empty());
     w.control.units.clear();
+
+    t.Initialize(2, w.trees, true);
+    t.AddToAiControl(p, normal);
+    const auto stale = t.GetControlId();
+    w.control.DestroyController(stale);
+    auto* current = w.control.CreateController(&base);
+    const auto currentId = current->GetID();
+    check((stale & 0xffff) == (currentId & 0xffff) && !w.control.Find(stale));
+    t.Uninitialize();
+    check(w.control.Find(currentId) == current);
+    w.control.DestroyController(current);
+
+    t.Initialize(2, w.trees, true);
+    t.AddToAiControl(p, normal);
+    auto* reassigned = w.control.Find(t.GetControlId());
+    const auto reassignedId = t.GetControlId();
+    check(reassigned && reassigned->Initialize(reassignedId, &base));
+    t.Uninitialize();
+    check(w.control.Find(reassignedId) == reassigned);
+    w.control.DestroyController(reassigned);
 }
 
 void Nodes(World& w) {

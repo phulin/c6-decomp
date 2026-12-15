@@ -2267,8 +2267,8 @@ void BehaviorTree::Uninitialize() {
         auto& owner = *manager().GetOwner();
         auto& control = owner.GetAiControlManager();
         if (m_controlId != UINT32_MAX) {
-            const auto it = std::ranges::find(control.controllers, m_controlId, &GameCore::AI::Control::Instance::id);
-            if (it != control.controllers.end() && it->callbacks == &m_callbacks)
+            auto* controller = control.Find(m_controlId);
+            if (controller && &controller->GetCallbacks() == &m_callbacks)
                 control.DestroyController(m_controlId);
         }
         owner.GetSignals().request_units.Unsubscribe(m_onRequestUnitHandle);

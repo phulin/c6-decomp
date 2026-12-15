@@ -2250,6 +2250,7 @@ void test_ai_scheduler() {
         priorities.push_back(priority);
         if (priority == 4) stream.Get(7);
     }}, &cities};
+    ai.priority = 4;
     check(s.GetPlayersToDeactivate(f).empty(), "unfinished active AI");
     s.UpdatePlayer(63, f);
     check(priorities == std::vector{4,3,2,1,0} && ai.IsDoneTurn() && !host.ai_activations &&

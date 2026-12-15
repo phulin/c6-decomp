@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/Callbacks.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 
@@ -1260,8 +1261,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         auto& assault = military.install(0x1000a, player);
         assault.m_target.Enemy = Enemy{1};
         assault.m_target.Location = target;
-        assault.m_treeControlId = 17;
-        control.controllers.push_back({17});
+        GameCore::AI::Control::Callbacks callbacks;
+        assault.m_treeControlId = control.CreateController(&callbacks)->GetID();
         assault.m_opStrength = 71;
         const int priorId = std::exchange(game.players[1].id, 1);
         targets.InitializePostLoad();

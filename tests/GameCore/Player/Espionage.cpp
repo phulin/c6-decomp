@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameEffects/Effects/Espionage.hpp"
@@ -297,7 +298,8 @@ void transfer() {
     m.init_unit = [](int, PlotCoord, unsigned, bool) -> SpyUnit* { return nullptr; };
     check(!m.AddReturningSpy(saved), "creation failure");
     GameCore::AI::Control::Manager ai;
-    ai.controllers.push_back({11});
+    GameCore::AI::Control::Callbacks callbacks;
+    ai.controllers.AddAt(saved.controller)->Initialize(saved.controller, &callbacks);
     m.control = &ai;
     f.player.proposed = {{2, f.unit.id}};
     f.unit.id = f.health.id = 27;
@@ -328,7 +330,7 @@ void transfer() {
     saved.previous_id = UINT32_MAX;
     f.player.proposed = {{2, UINT32_MAX}};
     f.spy.controller = 5;
-    ai.controllers.clear();
+    ai.DestroyController(saved.controller);
     m.unit_created = {};
     check(m.AddReturningSpy(saved) == &f.spy && f.spy.controller == 5 &&
           f.player.HasProposedPromotions(UINT32_MAX) && f.rng.calls == 4, "missing controller and old id");

@@ -116,7 +116,7 @@ struct TacticalRecruitmentTest {
         const auto peer = equal.GetControlId();
         Tactical ai;
         check(ai.Initialize(&player) && control.controllers.size() == 3);
-        const auto ours = control.controllers.back().GetID();
+        const auto ours = control.controllers.at(2).GetID();
         ai.bindTurn(player, {99});
         const auto seed = world.gameplay.GetSeed();
         const auto calls = world.gameplay.GetCallCount();

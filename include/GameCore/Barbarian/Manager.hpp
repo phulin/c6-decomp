@@ -2,6 +2,7 @@
 
 #include "AutoVariableString.hpp"
 #include "FAutoArchive.hpp"
+#include "RecycledIDContainer.hpp"
 #include "XP2/Types.hpp"
 
 #include "GameCore/Map/Plot/Yields.hpp"
@@ -88,10 +89,12 @@ struct NpcUnit {
 namespace GameCore::AI::Control {
 
 struct Instance {
-    std::uint32_t id;
-    bool has_callbacks = true, destroy = false;
-    GameCore::AI::Control::Callbacks* callbacks = nullptr;
-    GameCore::AI::Control::ControlPriority run_priority{1}, recruit_priority{1};
+    GameCore::IDType id = UINT32_MAX;
+    ControlPriority run_priority{1}, recruit_priority{1};
+    bool destroy = false;
+    Callbacks* callbacks = nullptr;
+    Instance();
+    ~Instance();
     [[nodiscard]] std::uint32_t GetID() const noexcept;
     [[nodiscard]] bool IsValid() const noexcept;
     [[nodiscard]] bool ShouldDestroy() const noexcept;
@@ -103,10 +106,6 @@ public:
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x201ce70
     void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x201cee0
-    static void Construct();
-    // XP2 declaration 0x201cf10
-    void Destruct();
     bool Initialize(unsigned id, GameCore::AI::Control::Callbacks * functionoid);
     GameCore::AI::Control::ControlPriority GetRecruitPriority() const;
     void SetRunPriority(GameCore::AI::Control::ControlPriority priority);
@@ -129,15 +128,15 @@ struct Manager {
     using OffTurnListener = std::function<Simulation::OffTurnStatus(CheckTime)>;
     using Listener = std::function<void(std::int32_t, bool, GameCore::Random&)>;
     enum class Step { start_timer, lock, process_ai, wait, unlock, report, end_processing };
-    std::int32_t player = -1, priority = 4;
+    using ControllerList = RecycledIDContainer<Instance, 8, 16>;
+    std::int32_t player = -1, priority = -1;
     bool human = false, running_as_human = false, has_out_of_turn_processing = false;
     std::vector<Simulation::NpcUnit*> units{};
-    std::vector<Instance> controllers{};
+    ControllerList controllers{}; // 0x118
     std::uint32_t removing = 0xffffffff;
     bool suppress_off_turn = false;
     bool initialized = false;
     FAutoArchiveClassContainer<Manager> m_syncArchive{*this, "AI::Control::Manager"};
-    std::uint32_t next_controller_id = 0;
     std::function<bool(std::int32_t)> begin_signal{};
     std::vector<std::function<bool(std::int32_t)>> update{};
     std::vector<std::function<void(std::int32_t)>> finish{};
@@ -152,13 +151,13 @@ struct Manager {
     // A registration may outlive its control. Both remain at stable addresses.
     std::shared_ptr<void> signal_lifetime = std::make_shared<int>();
     [[nodiscard]] bool DispatchOffTurn(bool activating = false);
-    [[nodiscard]] bool Find(std::uint32_t id);
-    [[nodiscard]] bool Find(std::uint32_t id) const;
+    [[nodiscard]] Instance* Find(GameCore::IDType id);
+    [[nodiscard]] const Instance* Find(GameCore::IDType id) const;
     [[nodiscard]] std::int32_t GetPlayer() const noexcept;
     [[nodiscard]] bool HasOutOfTurnProcessing() const noexcept;
     [[nodiscard]] bool IsDoneTurn() const noexcept;
     void DestroyController(std::uint32_t id);
-    void DestroyController(Instance& controller);
+    void DestroyController(Instance* controller);
     void FreeUnits(std::uint32_t id);
     void GetMyUnits(std::uint32_t controller, std::vector<std::uint32_t>& result) const;
     void BeginTurn();
@@ -171,20 +170,15 @@ public:
     std::vector<std::shared_ptr<Simulation::AICities::ContractOwner>> contracts{};
     std::weak_ptr<Simulation::Initialization::PlayerStorage> players;
     GameCore::Message::Handle m_unitCreatedHandle; // 0x190
-    Manager() = default;
+    Manager();
     Manager(const Manager&) = delete;
     Manager& operator=(const Manager&) = delete;
     ~Manager();
-    void clearContracts();
     bool IsInitialized() const;
     // XP2 declaration 0x201cf80
     void Write(Serialization::OStream & stream) const;
     // XP2 declaration 0x201d0c0
     void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x201d2b0
-    static void Construct();
-    // XP2 declaration 0x201d690
-    void Destruct();
     void Uninitialize();
     void Initialize(GameCore::Player::Instance * player);
     void InitArchive();

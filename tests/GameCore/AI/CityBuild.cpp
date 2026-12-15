@@ -1,3 +1,4 @@
+#include "GameCore/AI/Control/Callbacks.hpp"
 #include "CombatParticipants.hpp"
 #include "BehaviorTreeGame.hpp"
 #include "CampAttackRules.hpp"
@@ -1245,7 +1246,8 @@ void improvementValues(Fixture& f, GameCore::AI::GlobalAi& global, GameCore::Map
     f.turns.players[0].human = false;
     check(ai.GetBestImprovementToMake() == 0 && ai.bestPlotToClear() == site.location &&
           ai.GetBestLocationFor(0, -1, false) == &site, "terrain analysis selects the computed bid and plot");
-    f.control.controllers.push_back({5});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.controllers.AddAt(5)->Initialize(5, &callbacks);
     evaluator.GetReservation().Controller = 5;
     ai.AnalyzeTerrain();
     check(ai.GetBestImprovementToMake() == -1 && !ai.bestPlotToClear().IsValid() &&
@@ -4374,7 +4376,8 @@ void districtValues() {
     check(found && &found->plot == site && current.GetRaw() == -3 && chosen == neighbor.Location &&
           ai.BuildingValue(2, site) == -3 && ai.BuildingValue(2, nullptr) == 0,
           "negative placement bid, first tied site and first valid district neighbor");
-    f.control.controllers.push_back({8});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.controllers.AddAt(8)->Initialize(8, &callbacks);
     evaluator.GetReservation().Controller = 8;
     secondSite.CanPlaceBuilding = false;
     current.SetRaw(99);
@@ -8040,7 +8043,8 @@ void trees() {
           next->GetTrigger().Building == GameCore::BuildingTypes{-1} &&
           next->GetTrigger().Civic == GameCore::CivicTypes{9} && !f.gameplay.calls, "missing unit civic");
     manager.DestroyTree(a.eventTrees()[1], none);
-    f.control.controllers.push_back({5});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.controllers.AddAt(5)->Initialize(5, &callbacks);
     check(a.IsValidReservation({5, 80}) && !a.IsValidReservation({6, 80}) &&
           !a.IsValidReservation({}), "only live control IDs hold reservations");
     a.plots = {{{13, 8}, true, true, false, {70, 70}, {5, 70}},
@@ -8049,7 +8053,7 @@ void trees() {
     auto where = center;
     check(a.GetBestDistrict(where, f.gameplay) == -1 && where == center && !f.gameplay.calls,
           "reject reserved ties and inaccessible plots without a draw");
-    f.control.controllers.clear();
+    f.control.DestroyController(5);
     a.plots.push_back({{14, 8}, true, false, true, {69, 70}});
     check(a.GetBestDistrict(where, f.gameplay) == 1 && where == PlotCoord{14, 8} &&
           f.gameplay.calls == 2 && f.gameplay.seed == 3554416254u, "draw 0 retains then draw 1 replaces");
@@ -8532,11 +8536,12 @@ void freeCityTargets() {
     operation.m_target.Enemy = GameCore::PlayerTypes{1};
     operation.m_target.Location = at;
     operation.m_treeControlId = 0x10002;
-    f.control.controllers.push_back({operation.m_treeControlId});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.controllers.AddAt(operation.m_treeControlId)->Initialize(operation.m_treeControlId, &callbacks);
     combat.damage = 0;
     build.DoTurnActivate(2, false, f.gameplay);
     check(build.GetCityThreat() == -1, "undamaged Free Cities garrison defers to its nearby operation");
-    f.control.controllers.pop_back();
+    f.control.DestroyController(operation.m_treeControlId);
     build.DoTurnActivate(2, false, f.gameplay);
     check(build.GetCityThreat() == 2 && !f.gameplay.calls,
           "Free Cities rechecks the observed army after losing its operation controller");
@@ -9264,7 +9269,8 @@ void sites() {
     std::vector<Trigger> triggers;
     m.create_tree = [](GameCore::AI::CityBuild&, const std::string&, Int) { return 16u; };
     m.assign_trigger = [&](Id, const Trigger& trigger) { triggers.push_back(trigger); };
-    f.control.controllers.push_back({8});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.controllers.AddAt(8)->Initialize(8, &callbacks);
     a.plots = {{{13, 8}, false, true, false, {}, {8, 1}, {0, 3000, 3000}, {200}, true, true, 1},
                {{11, 8}, false, true, false, {}, {}, {0, 900, 900}, {-2}, true, true, 2},
                {{12, 9}, false, true, false, {}, {}, {0, 900, 800}, {50}, true, true, 3}};
@@ -9629,13 +9635,14 @@ void cityDefense() {
     operation.m_target.Enemy = GameCore::PlayerTypes{1};
     operation.m_target.Location = {17, 8};
     operation.m_treeControlId = 0x10002;
-    f.control.controllers.push_back({operation.m_treeControlId});
+    GameCore::AI::Control::Callbacks callbacks;
+    f.control.controllers.AddAt(operation.m_treeControlId)->Initialize(operation.m_treeControlId, &callbacks);
     combat.outer_damage = 1;
     check(a.CalculateIsUnderThreat() == Priority{-1}, "friendly operation at five suppresses threat despite wall damage");
     combat.damage = 1;
     check(a.CalculateIsUnderThreat() == Priority{7}, "garrison damage bypasses operation exclusion");
     combat.damage = combat.outer_damage = 0;
-    f.control.controllers.pop_back();
+    f.control.DestroyController(operation.m_treeControlId);
     check(a.CalculateIsUnderThreat() == Priority{7}, "operation missing its controller is inactive");
     relations.war_types[0] = -1;
     check(a.CalculateIsUnderThreat() == Priority{-1}, "peace needs the larger defense margin");

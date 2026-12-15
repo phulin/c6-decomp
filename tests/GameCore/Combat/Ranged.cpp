@@ -1795,7 +1795,7 @@ void tactical_unit_attack(int leader, Hash level, const char* priority, bool has
     control.update.emplace_back([&](int priority) {
         if (priority == 1)
             check(a.unit.HasProcessedTurn() && tactical.remainingUnits().empty() &&
-                  a.unit.GetAiController() == control.controllers.back().GetID(), "attack precedes controller release");
+                  a.unit.GetAiController() == control.controllers.at(0).GetID(), "attack precedes controller release");
         return true;
     });
     control.DoTurnActivate(true, f.gameplay);
