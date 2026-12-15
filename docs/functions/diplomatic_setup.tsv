@@ -2,19 +2,19 @@ rva	implementation	test	status	limits
 0x234e5d0	GameEffects::Effects::AdjustPlayerEnforceBorders::Initialize	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Resolved Enable argument
 0x234e640	GameEffects::Effects::AdjustPlayerEnforceBorders::Apply	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	-
 0x234e660	GameEffects::Effects::AdjustPlayerEnforceBorders::Remove	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	-
-0x234f690	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved Q8 arguments
-0x234f760	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x234f7a0	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x23a83e0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::Initialize	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	Resolved Q8 argument rounded through binary32
-0x23a8470	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::Apply	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x23a84b0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::Remove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
-0x23a84c0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::SupportsRemove	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x234f690	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved Q8 arguments
+0x234f760	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234f7a0	GameEffects::Effects::AdjustPlayerOtherGovernmentIntolerance::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x23a83e0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved Q8 argument rounded through binary32
+0x23a8470	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x23a84b0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x23a84c0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::SupportsRemove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x23ce0d0	GameEffects::Effects::AdjustBlockEntryUnitType::Initialize	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Resolved unit index or -1
 0x23ce140	GameEffects::Effects::AdjustBlockEntryUnitType::Apply	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Requires valid loaded unit index and live diplomacy state
 0x23ce160	GameEffects::Effects::AdjustBlockEntryUnitType::Remove	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	Requires valid loaded unit index
 0x23ce180	GameEffects::Effects::AdjustBlockEntryUnitType::SupportsRemove	tests/GameCore/Player/Diplomacy.cpp expulsion	implemented	-
 0x24290f0	GameCore::Game::DiplomaticRelations::GetAlliesShareVisFlag	tests/GameCore/Game/DiplomaticRelations.cpp TestRelationSetup	implemented	-
-0x25911e0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::AdjustPlayerWarmongerMultiplier	tests/GameCore/Game/DiplomaticRelations.cpp TestWarModifiers	implemented	-
+0x25911e0	GameEffects::Effects::AdjustPlayerWarmongerMultiplier::AdjustPlayerWarmongerMultiplier	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x29111a0	Simulation::Diplomacy::MessageRegistry::GetKeyName	tests/GameCore/Diplomacy/Statement/Instance.cpp TestSessionSetup	implemented	Borrowed name or null, no formatting
 0x29112c0	GameCore::Diplomacy::Manager::Initialize	tests/GameCore/Diplomacy/Statement/Instance.cpp TestSessionSetup	implemented	Supplied ordered database rows. Turn listener uses TurnEffects. No logging
 0x29115f0	GameCore::Diplomacy::Manager::Uninitialize	tests/GameCore/Diplomacy/Statement/Instance.cpp TestSessionSetup	implemented	Detaches scheduler and clears session state. Pending deals and shared variant keys retained

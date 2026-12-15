@@ -1,10 +1,10 @@
 rva	implementation	test	status	limits
-0x20dfe20	GameEffects::Effects::CityGrantRandomResourceProduct::GetDefinitionIndex	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235eda0	GameEffects::Effects::CityGrantRandomResourceProduct::GetTypeName	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235edf0	GameEffects::Effects::CityGrantRandomResourceProduct::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235ee60	GameEffects::Effects::CityGrantRandomResourceProduct::Apply	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235eea0	GameEffects::Effects::CityGrantRandomResourceProduct::Remove	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
-0x235eeb0	GameEffects::Effects::CityGrantRandomResourceProduct::SupportsRemove	tests/GameCore/Game/Economic/Manager.cpp TestProducts	implemented	-
+0x20dfe20	GameEffects::Effects::CityGrantRandomResourceProduct::GetDefinitionIndex	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
+0x235eda0	GameEffects::Effects::CityGrantRandomResourceProduct::GetTypeName	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
+0x235edf0	GameEffects::Effects::CityGrantRandomResourceProduct::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
+0x235ee60	GameEffects::Effects::CityGrantRandomResourceProduct::Apply	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
+0x235eea0	GameEffects::Effects::CityGrantRandomResourceProduct::Remove	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
+0x235eeb0	GameEffects::Effects::CityGrantRandomResourceProduct::SupportsRemove	tests/GameCore/Game/Economic/Manager.cpp TestProducts, tests/GameEffects/Effects/Economic.cpp	implemented	-
 0x26469b0	GameCore::Game::Economic::Manager::Initialize	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	Diagnostics log registration excluded.
 0x2646a50	GameCore::Game::Economic::Manager::SubscribeToSignals	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	Eight live game signals or a host subscription adapter.
 0x2646e50	GameCore::Game::Economic::Manager::Uninitialize	tests/GameCore/Game/Economic/Manager.cpp TestLifecycle	implemented	-

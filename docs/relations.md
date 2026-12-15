@@ -5,7 +5,8 @@ the pinned Linux XP2 library. The Linux research workspace provided no
 matching turn trace. The local inventory identifies the virtual call from
 `0x2d7801b` to `0x29826a0` and direct edges to the points, expiry, research
 and grievance routines. Branches, arithmetic and event order come from
-disassembly at those addresses. The tests use synthetic state. There is no
+disassembly at those addresses. The [relations checks](../tests/GameCore/Game/DiplomaticRelations.cpp) and
+[war effect checks](../tests/GameEffects/Effects/DiplomaticRelations.cpp) use synthetic state. There is no
 live or archived engine comparison for these results.
 
 ## Symmetric deals

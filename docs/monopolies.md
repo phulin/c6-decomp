@@ -5,7 +5,8 @@ and two resource and trade queries in the pinned Linux XP2 library.
 `c6-re/evidence/linux/round-heroes-economic-source.json` identifies the
 capability gate and the inactive return. The inventory links world dispatch
 at `0x2d78053` to `DoTurn` at `0x26472b0`. The active path and the details
-below come from disassembly. The [direct tests](../tests/GameCore/Game/Economic/Manager.cpp)
+below come from disassembly. The [manager tests](../tests/GameCore/Game/Economic/Manager.cpp)
+and [product effect check](../tests/GameEffects/Effects/Economic.cpp)
 use synthetic state. There is no live or archived comparison of the active
 mode here.
 

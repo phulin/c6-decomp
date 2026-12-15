@@ -1,19 +1,19 @@
 rva	implementation	test	status	limits
-0x203b760	GameCore::Unit::Instance::GetArchaeology	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
-0x203b770	GameCore::Unit::Archaeology::GetHomeCityID	tests/GameEffects/Effects/Archaeology.cpp	implemented	XP2 DWARF resolves the GameCore::IDType return (DIE 0xa9e7) through uint (0x38419) to four-byte unsigned int (0xa9a3).
-0x203b7a0	GameCore::Unit::Archaeology::IsCanExtractSeaArtifacts	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
+0x203b760	GameCore::Unit::Instance::GetArchaeology	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
+0x203b770	GameCore::Unit::Archaeology::GetHomeCityID	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	XP2 DWARF resolves the GameCore::IDType return (DIE 0xa9e7) through uint (0x38419) to four-byte unsigned int (0xa9a3).
+0x203b7a0	GameCore::Unit::Archaeology::IsCanExtractSeaArtifacts	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
 0x203b910	GameCore::Game::Archaeology::GetGreatWorks	tests/GameCore/Game/Archaeology.cpp records	implemented	Shared Simulation::Relics::Culture list.
 0x203b930	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::At	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Unsigned position in the supplied Great Work catalog.
 0x22d8850	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::size	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Includes null definition slots.
 0x23576a0	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Initialize	tests/GameEffects/Effects/Archaeology.cpp	implemented	Supplied optional Extract argument.
 0x2357700	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Apply	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
 0x2357720	GameEffects::Effects::AdjustUnitExtractSeaArtifacts::Remove	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
-0x24228c0	GameCore::Unit::Archaeology::SetCanExtractSeaArtifacts	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
+0x24228c0	GameCore::Unit::Archaeology::SetCanExtractSeaArtifacts	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
 0x264cda0	Simulation::Archaeology::ChooseAtRandom	tests/GameCore/Game/Archaeology.cpp selection	implemented	Nonempty candidates. Gameplay delegate.
 0x265b210	GameCore::Game::Archaeology::FindGreatWork	tests/GameCore/Game/Archaeology.cpp records	implemented	Bound catalog or supplied hash lookup after direct index check.
-0x265b2d0	GameCore::Unit::Archaeology::GetGreatWorkIndex	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
-0x26b22f0	GameCore::Unit::Archaeology::IsChoosingArtifact	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
-0x26b2320	GameCore::Unit::Archaeology::GetHomeBuilding	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
+0x265b2d0	GameCore::Unit::Archaeology::GetGreatWorkIndex	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
+0x26b22f0	GameCore::Unit::Archaeology::IsChoosingArtifact	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
+0x26b2320	GameCore::Unit::Archaeology::GetHomeBuilding	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
 0x295c690	GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::GreatWork>::GetCount	tests/GameCore/Game/Archaeology.cpp catalog	implemented	Delegates to the indexed collection size.
 0x295ebd0	GameCore::Game::ArchaeologicalRecord::ArchaeologicalRecord	tests/GameCore/Game/Archaeology.cpp records	implemented	Default coordinate and participant sentinels.
 0x295ebf0	GameCore::Game::ArchaeologicalRecord::ArchaeologicalRecord	tests/GameCore/Game/Archaeology.cpp records	implemented	-
@@ -55,13 +55,13 @@ rva	implementation	test	status	limits
 0x29790f0	GameCore::Game::Archaeology::AddArtifactToArchaeologist	tests/GameCore/Game/Archaeology.cpp create_work	implemented	Unit name supplied. Uses live game turn.
 0x2979270	GameCore::Game::Archaeology::AddArtifactToBuilding	tests/GameCore/Game/Archaeology.cpp museum	implemented	Supplied city buildings, live hero slot diversion checked by tests/GameCore/Game/HeroesManager.cpp test_rewards.
 0x2979530	GameCore::Game::Archaeology::SetGreatWorkPlayer	tests/GameCore/Game/Archaeology.cpp create_work	implemented	Requires a valid Great Work list index.
-0x297aba0	GameCore::Unit::Archaeology::SetArtifactIndex	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
-0x297abb0	GameCore::Unit::Archaeology::SetGreatWorkIndex	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
+0x297aba0	GameCore::Unit::Archaeology::SetArtifactIndex	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
+0x297abb0	GameCore::Unit::Archaeology::SetGreatWorkIndex	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
 0x29dfd90	GameCore::Game::History::Moment::GetExtraData	tests/GameCore/Game/Archaeology.cpp site_history	implemented	-
-0x2b59770	GameCore::Unit::Archaeology::SetChoosingArtifact	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
+0x2b59770	GameCore::Unit::Archaeology::SetChoosingArtifact	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
 0x2ba6c30	GameCore::Game::Archaeology::GetNextExtractingArchaeologistID	tests/GameCore/Game/Archaeology.cpp queue_and_choice	implemented	Shared unit roster in recycled slot order.
-0x2c12090	GameCore::Unit::Archaeology::Initialize	tests/GameEffects/Effects/Archaeology.cpp	implemented	Parent identified by full roster ID.
-0x2c120d0	GameCore::Unit::Archaeology::Reset	tests/GameEffects/Effects/Archaeology.cpp	implemented	External home unsubscription hook.
+0x2c12090	GameCore::Unit::Archaeology::Initialize	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	Parent identified by full roster ID.
+0x2c120d0	GameCore::Unit::Archaeology::Reset	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	External home unsubscription hook.
 0x2d9d7e0	Simulation::Archaeology::Register	tests/GameCore/Game/Archaeology.cpp registration	implemented	-
 0x2d9d810	GameCore::Unit::Operations::ExtractArtifact::Create	tests/GameCore/Game/Archaeology.cpp registration	implemented	-
 0x2d9d850	GameCore::Unit::Operations::ExtractArtifact::GetOperationType	tests/GameCore/Game/Archaeology.cpp registration	implemented	-
@@ -69,4 +69,4 @@ rva	implementation	test	status	limits
 0x2d9d8b0	GameCore::Unit::Operations::ExtractArtifact::CanStart	tests/GameCore/Game/Archaeology.cpp eligibility	implemented	Uses the loaded extraction flag and resource hashes.
 0x2d9d990	GameCore::Unit::Operations::ExtractArtifact::Start	tests/GameCore/Game/Archaeology.cpp start, missing_work, shipwreck, queue_and_choice	implemented	Supply team visibility, notification, diplomacy and signal subscribers.
 0x2d9dc80	GameCore::Unit::Operations::ExtractArtifact::GetOperationHash	tests/GameCore/Game/Archaeology.cpp registration	implemented	-
-0x2d9dc90	GameCore::Unit::Archaeology::GetArtifactIndex	tests/GameEffects/Effects/Archaeology.cpp	implemented	-
+0x2d9dc90	GameCore::Unit::Archaeology::GetArtifactIndex	tests/GameCore/Game/Archaeology.cpp unit_state	implemented	-
