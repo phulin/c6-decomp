@@ -1,149 +1,265 @@
 #include "GameCore/AI/BehaviorTree/NodeDefinition.hpp"
+#include <stdexcept>
 
 namespace GameCore::AI::BehaviorTree {
 
-// XP2 pending 0x26e2380
-template<> SharedData<PriorityList<GameCore::UnitTypes>>& NodeDefinition::Get<PriorityList<GameCore::UnitTypes>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2380: mov    eax,esi
-    0x26e2382: shl    rax,0x4
-    0x26e2386: add    rax,rdi
-    0x26e2389: add    rax,0x8
-    0x26e238d: ret
-    */
-    xp2::unimplemented(0x26e2380);
+namespace {
+// Visit the SharedData members of the supported union arms in native slot order.
+// Runtime counters following them are plain data, never handles.
+template<class Data, class F>
+void visitHandles(Data& node, F visit) {
+    std::visit([&]<class Payload>(Payload& d) {
+        using T = std::remove_const_t<Payload>;
+        if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
+            visit(d.MaxFailures);
+            visit(d.ExitOnSuccess);
+        } else if constexpr (std::is_same_v<T, ContractData>) {
+            visit(d.Contract);
+            visit(d.MultiContracts);
+            visit(d.TurnsUntilRun);
+            visit(d.BlockWhileRunning);
+            visit(d.TurnsRemaining);
+        } else if constexpr (std::is_same_v<T, DecodeTriggerData>) {
+            visit(d.OutputUnits);
+            visit(d.OutputBuildings);
+            visit(d.OutputImprovements);
+            visit(d.OutputDistricts);
+            visit(d.OutputCity);
+            visit(d.OutputLocation);
+            visit(d.OutputTech);
+            visit(d.OutputCivic);
+            visit(d.OutputPresentValue);
+        } else if constexpr (std::is_same_v<T, SequenceNodeData>) {
+            visit(d.Looping);
+        } else if constexpr (std::is_same_v<T, InDifficultyData>) {
+            visit(d.LowEndDifficulty);
+            visit(d.HighEndDifficulty);
+            visit(d.ApplyToOpponent);
+            visit(d.FailIfOutside);
+        } else if constexpr (std::is_same_v<T, TurnLimitData>) {
+            visit(d.TurnLimit);
+            visit(d.FailAtLimit);
+            visit(d.TurnLimitIsMinimum);
+        } else if constexpr (std::is_same_v<T, IntervalData>) {
+            visit(d.IntervalDuration);
+        } else if constexpr (std::is_same_v<T, UpgradeUnitsData>) {
+            visit(d.CanDelete);
+        } else if constexpr (std::is_same_v<T, ProtectUnitData>) {
+            visit(d.UnitList);
+            visit(d.DamagePercentage);
+        } else if constexpr (std::is_same_v<T, NavalChooseTargetData>) {
+            visit(d.DomainString);
+            visit(d.FailIfNoTarget);
+        } else if constexpr (std::is_same_v<T, SharedData<const std::string>>) {
+            visit(d);
+        } else if constexpr (std::is_same_v<T, OperationPillageData>) {
+            visit(d.PillageDistricts);
+            visit(d.PillageImprovements);
+            visit(d.GoodyHuts);
+        } else if constexpr (std::is_same_v<T, OperationProtectUnitsData>) {
+            visit(d.ProtectPercent);
+            visit(d.ProtectOutsideRange);
+        } else if constexpr (std::is_same_v<T, OperationAttackUnitsData>) {
+            visit(d.NearbyUnits);
+            visit(d.LineOfMarch);
+            visit(d.AllowUnequalAttacks);
+            visit(d.AlwaysRunning);
+            visit(d.NearTarget);
+        } else if constexpr (std::is_same_v<T, OperationMoveData>) {
+            visit(d.MovePosition);
+            visit(d.NearestUnit);
+            visit(d.IgnoreNewRecruits);
+            visit(d.InterUnitDistance);
+            visit(d.LeaderUnitTag);
+            visit(d.AlwaysRunning);
+            visit(d.CanExplore);
+        } else if constexpr (std::is_same_v<T, MoveUnitData>) {
+            visit(d.UnitList);
+            visit(d.Location);
+            visit(d.Release);
+            visit(d.AllowDanger);
+            visit(d.Range);
+        } else if constexpr (std::is_same_v<T, LockUnitsData>) {
+            visit(d.Lock);
+            visit(d.SendReadySignal);
+        } else if constexpr (std::is_same_v<T, PurchasePlotData>) {
+            visit(d.ActualCity);
+            visit(d.Position);
+            visit(d.Contract);
+        } else if constexpr (std::is_same_v<T, CancelContractData>) {
+            visit(d.ContractId);
+        } else if constexpr (std::is_same_v<T, HasPlayerAbilityData>) {
+            visit(d.FailIfNone);
+            visit(d.BuildersMakeWonders);
+            visit(d.BuildersMakeDistricts);
+        } else if constexpr (std::is_same_v<T, AddGoalTechData>) {
+            visit(d.GoalUnits);
+            visit(d.GoalBuildings);
+            visit(d.GoalImprovements);
+            visit(d.GoalPlot);
+            visit(d.GoalTechs);
+            visit(d.PassAll);
+            visit(d.GoalCivics);
+            visit(d.ContractIds);
+            visit(d.PresentValue);
+        } else if constexpr (std::is_same_v<T, BuildImprovementData>) {
+            visit(d.WorkerList);
+            visit(d.ImprovementLocation);
+            visit(d.ImprovementList);
+            visit(d.Release);
+            visit(d.BuilderLocation);
+        } else if constexpr (std::is_same_v<T, BuildProductionData>) {
+            visit(d.Location);
+            visit(d.Release);
+        } else if constexpr (std::is_same_v<T, CheckPlotData>) {
+            visit(d.PlotToCheck);
+            visit(d.DistrictToCheck);
+            visit(d.BuildingsToCheck);
+            visit(d.ImprovementsToCheck);
+            visit(d.HarvestResource);
+            visit(d.BuilderList);
+            visit(d.PlotToMove);
+        } else if constexpr (std::is_same_v<T, ClearPlotData>) {
+            visit(d.BuilderUnit);
+            visit(d.ReleaseWhenDone);
+            visit(d.PlotToClear);
+            visit(d.ResourceHarvesting);
+        } else if constexpr (std::is_same_v<T, ReservePlotData>) {
+            visit(d.PlotToCheck);
+            visit(d.ActualCity);
+            visit(d.ReservationValue);
+            visit(d.ReservationTag);
+        } else if constexpr (std::is_same_v<T, IsAtWarData>) {
+            visit(d.MinimumNeeded);
+            visit(d.IncludeBarbarians);
+            visit(d.WithOperationTarget);
+            visit(d.SkipMinors);
+        } else if constexpr (std::is_same_v<T, MakeFormationData>) {
+            visit(d.DestroyFormation);
+            visit(d.CombatUnitTag);
+            visit(d.CivilianUnitTag);
+            visit(d.SupportUnitTag);
+            visit(d.NavalUnitTag);
+        } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
+            visit(d.ExtraData);
+        } else if constexpr (std::is_same_v<T, FindTargetsData>) {
+            visit(d.NearestOwnedCity);
+            visit(d.District);
+            visit(d.Buildings);
+            visit(d.ContractValue);
+        } else if constexpr (std::is_same_v<T, FindUnitsData>) {
+            visit(d.NeededUnits);
+            visit(d.GoalLocation);
+            visit(d.LocatedUnits);
+            visit(d.UpgradeableUnits);
+            visit(d.UnitTypeName);
+        } else if constexpr (std::is_same_v<T, OperationChangeTargetData>) {
+            visit(d.StrengthWithBackup);
+            visit(d.StrengthForFailure);
+            visit(d.FailOnInvalid);
+            visit(d.RequiredAiTag);
+            visit(d.AlwaysSwap);
+        } else if constexpr (std::is_same_v<T, BuildFromCityData>) {
+            visit(d.DesiredUnits);
+            visit(d.DesiredBuildings);
+            visit(d.RequiredCity);
+            visit(d.ReleaseUnitWhenBuilt);
+            visit(d.ContractId);
+            visit(d.ContractPriority);
+            visit(d.DesiredDistricts);
+            visit(d.DesiredLocation);
+            visit(d.PresentValue);
+        } else if constexpr (std::is_same_v<T, RecruitUnitsData>) {
+            visit(d.OperationInProgress);
+            visit(d.UnitContract);
+            visit(d.AllowedRange);
+            visit(d.AllowCreation);
+            visit(d.RecruitValue);
+            visit(d.TimeLimit);
+            visit(d.AllowStealing);
+            visit(d.AllowLevying);
+        } else if constexpr (std::is_same_v<T, BarbarianRecruitData>) {
+            visit(d.TribeNumber);
+            visit(d.NumMelee);
+            visit(d.NumRanged);
+            visit(d.NumSiege);
+            visit(d.NumSupport);
+            visit(d.RaidingParty);
+        } else if constexpr (std::is_same_v<T, BarbarianSpawnRateData>) {
+            visit(d.TribeNumber);
+            visit(d.NewRate);
+            visit(d.RaidingForce);
+        } else if constexpr (std::is_same_v<T, BarbarianRaidingScoreData>) {
+            visit(d.TribeNumber);
+            visit(d.NeededScore);
+            visit(d.SignalAtStart);
+        } else static_assert(std::is_same_v<T, std::monostate>);
+    }, node.value);
 }
 
-// XP2 pending 0x26e2460
-template<> SharedData<PriorityList<GameCore::TechTypes>>& NodeDefinition::Get<PriorityList<GameCore::TechTypes>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2460: mov    eax,esi
-    0x26e2462: shl    rax,0x4
-    0x26e2466: add    rax,rdi
-    0x26e2469: add    rax,0x8
-    0x26e246d: ret
-    */
-    xp2::unimplemented(0x26e2460);
+template<class T>
+constexpr DataTypes fieldKind() {
+    using enum DataTypes;
+    if constexpr (std::is_same_v<T, int>) return INT_DATA;
+    else if constexpr (std::is_same_v<T, bool>) return BOOL_DATA;
+    else if constexpr (std::is_same_v<T, std::string>) return STRING_DATA;
+    else if constexpr (std::is_same_v<T, PlotCoord>) return MAP_POINT_DATA;
+    else if constexpr (std::is_same_v<T, FixedPointT<8>>) return FIXED_POINT_DATA;
+    else if constexpr (std::is_same_v<T, PriorityList<UnitTypes>>) return UNIT_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<TechTypes>>) return TECH_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<BuildingTypes>>) return BUILDING_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<ImprovementTypes>>) return IMPROVEMENT_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<unsigned>>) return ID_LIST;
+    else if constexpr (std::is_same_v<T, PriorityList<DistrictTypes>>) return DISTRICT_LIST;
+    else {
+        static_assert(std::is_same_v<T, PriorityList<CivicTypes>>);
+        return CIVICS_LIST;
+    }
 }
 
-// XP2 pending 0x26e2540
-template<> SharedData<PriorityList<GameCore::BuildingTypes>>& NodeDefinition::Get<PriorityList<GameCore::BuildingTypes>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2540: mov    eax,esi
-    0x26e2542: shl    rax,0x4
-    0x26e2546: add    rax,rdi
-    0x26e2549: add    rax,0x8
-    0x26e254d: ret
-    */
-    xp2::unimplemented(0x26e2540);
+} // namespace
+
+std::array<NodeDefinition::Slot, 9> NodeDefinition::sharedSlots() const {
+    std::array<Slot, 9> slots{};
+    unsigned i = 0;
+    visitHandles(Data, [&]<class T>(const SharedData<T>& field) {
+        auto& slot = slots.at(i++);
+        slot.kind = fieldKind<StoredValue<T>>();
+        if (field.fields().m_storage) {
+            slot.type = field.DataType();
+            slot.index = field.Index();
+        }
+    });
+    return slots;
 }
 
-// XP2 pending 0x26e2620
-template<> SharedData<int>& NodeDefinition::Get<int>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2620: mov    eax,esi
-    0x26e2622: shl    rax,0x4
-    0x26e2626: add    rax,rdi
-    0x26e2629: add    rax,0x8
-    0x26e262d: ret
-    */
-    xp2::unimplemented(0x26e2620);
+// XP2 addresses Data + 16*i directly. Only the active variant's SharedData
+// prefix is addressable here, including unbound slots and sparse DefnIds.
+// Linux XP2 template NodeDefinition.Get
+template<class T>
+SharedData<T>& NodeDefinition::Get(unsigned i) {
+    SharedData<T>* result = nullptr;
+    unsigned slot = 0;
+    visitHandles(Data, [&]<class U>(SharedData<U>& field) {
+        if (slot++ != i) return;
+        if constexpr (std::is_same_v<T, StoredValue<U>>) result = &field.handle();
+        else throw std::bad_variant_access{};
+    });
+    if (!result) throw std::out_of_range("behavior tree shared data slot");
+    return *result;
 }
 
-// XP2 pending 0x26e2700
-template<> SharedData<bool>& NodeDefinition::Get<bool>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2700: mov    eax,esi
-    0x26e2702: shl    rax,0x4
-    0x26e2706: add    rax,rdi
-    0x26e2709: add    rax,0x8
-    0x26e270d: ret
-    */
-    xp2::unimplemented(0x26e2700);
-}
-
-// XP2 pending 0x26e27e0
-template<> SharedData<Simulation::PlotCoord>& NodeDefinition::Get<Simulation::PlotCoord>(unsigned int i) {
-    /* XP2 assembly
-    0x26e27e0: mov    eax,esi
-    0x26e27e2: shl    rax,0x4
-    0x26e27e6: add    rax,rdi
-    0x26e27e9: add    rax,0x8
-    0x26e27ed: ret
-    */
-    xp2::unimplemented(0x26e27e0);
-}
-
-// XP2 pending 0x26e28c0
-template<> SharedData<std::string>& NodeDefinition::Get<std::string>(unsigned int i) {
-    /* XP2 assembly
-    0x26e28c0: mov    eax,esi
-    0x26e28c2: shl    rax,0x4
-    0x26e28c6: add    rax,rdi
-    0x26e28c9: add    rax,0x8
-    0x26e28cd: ret
-    */
-    xp2::unimplemented(0x26e28c0);
-}
-
-// XP2 pending 0x26e29a0
-template<> SharedData<PriorityList<GameCore::ImprovementTypes>>& NodeDefinition::Get<PriorityList<GameCore::ImprovementTypes>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e29a0: mov    eax,esi
-    0x26e29a2: shl    rax,0x4
-    0x26e29a6: add    rax,rdi
-    0x26e29a9: add    rax,0x8
-    0x26e29ad: ret
-    */
-    xp2::unimplemented(0x26e29a0);
-}
-
-// XP2 pending 0x26e2a80
-template<> SharedData<PriorityList<unsigned int>>& NodeDefinition::Get<PriorityList<unsigned int>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2a80: mov    eax,esi
-    0x26e2a82: shl    rax,0x4
-    0x26e2a86: add    rax,rdi
-    0x26e2a89: add    rax,0x8
-    0x26e2a8d: ret
-    */
-    xp2::unimplemented(0x26e2a80);
-}
-
-// XP2 pending 0x26e2b60
-template<> SharedData<FixedPointT<8>>& NodeDefinition::Get<FixedPointT<8>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2b60: mov    eax,esi
-    0x26e2b62: shl    rax,0x4
-    0x26e2b66: add    rax,rdi
-    0x26e2b69: add    rax,0x8
-    0x26e2b6d: ret
-    */
-    xp2::unimplemented(0x26e2b60);
-}
-
-// XP2 pending 0x26e2c40
-template<> SharedData<PriorityList<GameCore::DistrictTypes>>& NodeDefinition::Get<PriorityList<GameCore::DistrictTypes>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2c40: mov    eax,esi
-    0x26e2c42: shl    rax,0x4
-    0x26e2c46: add    rax,rdi
-    0x26e2c49: add    rax,0x8
-    0x26e2c4d: ret
-    */
-    xp2::unimplemented(0x26e2c40);
-}
-
-// XP2 pending 0x26e2d20
-template<> SharedData<PriorityList<GameCore::CivicTypes>>& NodeDefinition::Get<PriorityList<GameCore::CivicTypes>>(unsigned int i) {
-    /* XP2 assembly
-    0x26e2d20: mov    eax,esi
-    0x26e2d22: shl    rax,0x4
-    0x26e2d26: add    rax,rdi
-    0x26e2d29: add    rax,0x8
-    0x26e2d2d: ret
-    */
-    xp2::unimplemented(0x26e2d20);
-}
+template SharedData<PriorityList<UnitTypes>>& NodeDefinition::Get<PriorityList<UnitTypes>>(unsigned);
+template SharedData<PriorityList<TechTypes>>& NodeDefinition::Get<PriorityList<TechTypes>>(unsigned);
+template SharedData<PriorityList<BuildingTypes>>& NodeDefinition::Get<PriorityList<BuildingTypes>>(unsigned);
+template SharedData<int>& NodeDefinition::Get<int>(unsigned);
+template SharedData<bool>& NodeDefinition::Get<bool>(unsigned);
+template SharedData<PlotCoord>& NodeDefinition::Get<PlotCoord>(unsigned);
+template SharedData<std::string>& NodeDefinition::Get<std::string>(unsigned);
+template SharedData<PriorityList<ImprovementTypes>>& NodeDefinition::Get<PriorityList<ImprovementTypes>>(unsigned);
+template SharedData<PriorityList<unsigned>>& NodeDefinition::Get<PriorityList<unsigned>>(unsigned);
+template SharedData<FixedPointT<8>>& NodeDefinition::Get<FixedPointT<8>>(unsigned);
+template SharedData<PriorityList<DistrictTypes>>& NodeDefinition::Get<PriorityList<DistrictTypes>>(unsigned);
+template SharedData<PriorityList<CivicTypes>>& NodeDefinition::Get<PriorityList<CivicTypes>>(unsigned);
 
 } // namespace GameCore::AI::BehaviorTree

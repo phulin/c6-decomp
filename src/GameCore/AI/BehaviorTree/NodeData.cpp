@@ -3200,102 +3200,162 @@ void NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE node, GameCore
     0x26ed427: je     26ec954
     0x26ed42d: jmp    26ec971
     */
-    if (node == NODE_TYPE::NT_LOCK_UNITS) {
-        auto& data = get<LockUnitsData>();
-        data.Lock.Reinit(blackboard);
-        data.SendReadySignal.Reinit(blackboard);
+    using enum NODE_TYPE;
+    auto rebind = [&](auto&... fields) { (fields.Reinit(blackboard), ...); };
+    switch (node) {
+    case NT_PRIORITY: case NT_NOT: case NT_CITY_THREATENED: case NT_NAVAL_PATROL:
+    case NT_NAVAL_PILLAGE: case NT_OPERATION_IS_READY: case NT_OPERATION_CITY_ATTACK:
+    case NT_OPERATION_SIEGE_CITY:
         return;
+    case NT_SEQUENCE: return rebind(get<SequenceNodeData>().Looping);
+    case NT_CONCURRENT: {
+        auto& d = get<ConcurrentNodeData>();
+        return rebind(d.MaxFailures, d.ExitOnSuccess);
     }
-    if (node == NODE_TYPE::NT_PURCHASE_PLOT) {
-        auto& data = get<PurchasePlotData>();
-        data.ActualCity.Reinit(blackboard);
-        data.Position.Reinit(blackboard);
-        data.Contract.Reinit(blackboard);
-        return;
+    case NT_NOTIFY_OWNER: return rebind(get<NotifyOwnerData>().ExtraData);
+    case NT_BARBARIAN_SPAWN: {
+        auto& d = get<BarbarianSpawnRateData>();
+        return rebind(d.TribeNumber, d.NewRate, d.RaidingForce);
     }
-    if (node == NODE_TYPE::NT_CANCEL_CONTRACT) {
-        get<CancelContractData>().ContractId.Reinit(blackboard);
-        return;
+    case NT_DECODE_TRIGGER: {
+        auto& d = get<DecodeTriggerData>();
+        return rebind(d.OutputUnits, d.OutputBuildings, d.OutputImprovements, d.OutputDistricts,
+                      d.OutputCity, d.OutputLocation, d.OutputTech, d.OutputCivic,
+                      d.OutputPresentValue);
     }
-    if (node == NODE_TYPE::NT_PLAYER_ABILITY_DECORATOR) {
-        auto& data = get<HasPlayerAbilityData>();
-        data.FailIfNone.Reinit(blackboard);
-        data.BuildersMakeWonders.Reinit(blackboard);
-        data.BuildersMakeDistricts.Reinit(blackboard);
-        return;
+    case NT_BARBARIAN_RAID: {
+        auto& d = get<BarbarianRaidingScoreData>();
+        return rebind(d.TribeNumber, d.NeededScore, d.SignalAtStart);
     }
-    if (node == NODE_TYPE::NT_ADDGOALTECH) {
-        auto& data = get<AddGoalTechData>();
-        data.GoalUnits.Reinit(blackboard);
-        data.GoalBuildings.Reinit(blackboard);
-        data.GoalImprovements.Reinit(blackboard);
-        data.GoalPlot.Reinit(blackboard);
-        data.GoalTechs.Reinit(blackboard);
-        data.PassAll.Reinit(blackboard);
-        data.GoalCivics.Reinit(blackboard);
-        data.ContractIds.Reinit(blackboard);
-        data.PresentValue.Reinit(blackboard);
-        return;
+    case NT_DIFFICULTY_DECORATOR: {
+        auto& d = get<InDifficultyData>();
+        return rebind(d.LowEndDifficulty, d.HighEndDifficulty, d.ApplyToOpponent, d.FailIfOutside);
     }
-    if (node == NODE_TYPE::NT_BUILDIMPROVEMENT) {
-        auto& data = get<BuildImprovementData>();
-        data.WorkerList.Reinit(blackboard);
-        data.ImprovementLocation.Reinit(blackboard);
-        data.ImprovementList.Reinit(blackboard);
-        data.Release.Reinit(blackboard);
-        data.BuilderLocation.Reinit(blackboard);
-        return;
+    case NT_BARBARIAN_RECRUIT: {
+        auto& d = get<BarbarianRecruitData>();
+        return rebind(d.TribeNumber, d.NumMelee, d.NumRanged, d.NumSiege, d.NumSupport, d.RaidingParty);
     }
-    if (node == NODE_TYPE::NT_BUILDPRODUCTION) {
-        auto& data = get<BuildProductionData>();
-        data.Location.Reinit(blackboard);
-        data.Release.Reinit(blackboard);
-        return;
+    case NT_OPERATION_PROTECT: {
+        auto& d = get<OperationProtectUnitsData>();
+        return rebind(d.ProtectPercent, d.ProtectOutsideRange);
     }
-    if (node == NODE_TYPE::NT_CHECK_PLOT) {
-        auto& data = get<CheckPlotData>();
-        data.PlotToCheck.Reinit(blackboard);
-        data.DistrictToCheck.Reinit(blackboard);
-        data.BuildingsToCheck.Reinit(blackboard);
-        data.ImprovementsToCheck.Reinit(blackboard);
-        data.HarvestResource.Reinit(blackboard);
-        data.BuilderList.Reinit(blackboard);
-        data.PlotToMove.Reinit(blackboard);
-        return;
+    case NT_CONTRACT_DECORATOR: {
+        auto& d = get<ContractData>();
+        return rebind(d.Contract, d.MultiContracts, d.TurnsUntilRun, d.BlockWhileRunning,
+                      d.TurnsRemaining);
     }
-    if (node == NODE_TYPE::NT_CLEAR_PLOT) {
-        auto& data = get<ClearPlotData>();
-        data.BuilderUnit.Reinit(blackboard);
-        data.ReleaseWhenDone.Reinit(blackboard);
-        data.PlotToClear.Reinit(blackboard);
-        data.ResourceHarvesting.Reinit(blackboard);
-        return;
+    case NT_OPERATION_CHANGE_TARGET: {
+        auto& d = get<OperationChangeTargetData>();
+        return rebind(d.StrengthWithBackup, d.StrengthForFailure, d.FailOnInvalid, d.RequiredAiTag,
+                      d.AlwaysSwap);
     }
-    if (node == NODE_TYPE::NT_RESERVE_PLOT) {
-        auto& data = get<ReservePlotData>();
-        data.PlotToCheck.Reinit(blackboard);
-        data.ActualCity.Reinit(blackboard);
-        data.ReservationValue.Reinit(blackboard);
-        data.ReservationTag.Reinit(blackboard);
-        return;
+    case NT_FINDUNIT: {
+        auto& d = get<FindUnitsData>();
+        return rebind(d.NeededUnits, d.UpgradeableUnits, d.GoalLocation, d.LocatedUnits,
+                      d.UnitTypeName);
     }
-    if (node == NODE_TYPE::NT_IS_AT_WAR) {
-        auto& data = get<IsAtWarData>();
-        data.MinimumNeeded.Reinit(blackboard);
-        data.IncludeBarbarians.Reinit(blackboard);
-        data.WithOperationTarget.Reinit(blackboard);
-        data.SkipMinors.Reinit(blackboard);
-        return;
+    case NT_MOVEUNIT: {
+        auto& d = get<MoveUnitData>();
+        return rebind(d.UnitList, d.Location, d.Release, d.AllowDanger, d.Range);
     }
-    if (node == NODE_TYPE::NT_NAVAL_CHOOSE_TARGET) {
-        auto& data = get<NavalChooseTargetData>();
-        data.DomainString.Reinit(blackboard);
-        data.FailIfNoTarget.Reinit(blackboard);
-        return;
+    case NT_FIND_TARGETS: {
+        auto& d = get<FindTargetsData>();
+        return rebind(d.NearestOwnedCity, d.District, d.Buildings, d.ContractValue);
     }
-    if (node == NODE_TYPE::NT_CITY_THREATENED || node == NODE_TYPE::NT_NAVAL_PATROL ||
-        node == NODE_TYPE::NT_NAVAL_PILLAGE) return;
-    throw std::logic_error("unsupported behavior tree node synchronization");
+    case NT_UPGRADE_UNITS: return rebind(get<UpgradeUnitsData>().CanDelete);
+    case NT_LOCK_UNITS: {
+        auto& d = get<LockUnitsData>();
+        return rebind(d.Lock, d.SendReadySignal);
+    }
+    case NT_PURCHASE_PLOT: {
+        auto& d = get<PurchasePlotData>();
+        return rebind(d.ActualCity, d.Position, d.Contract);
+    }
+    case NT_CANCEL_CONTRACT: return rebind(get<CancelContractData>().ContractId);
+    case NT_PLAYER_ABILITY_DECORATOR: {
+        auto& d = get<HasPlayerAbilityData>();
+        return rebind(d.FailIfNone, d.BuildersMakeWonders, d.BuildersMakeDistricts);
+    }
+    case NT_BUILD_FROM_CITY: {
+        auto& d = get<BuildFromCityData>();
+        return rebind(d.DesiredUnits, d.DesiredBuildings, d.DesiredDistricts, d.DesiredLocation,
+                      d.PresentValue, d.RequiredCity, d.ReleaseUnitWhenBuilt, d.ContractId,
+                      d.ContractPriority);
+    }
+    case NT_PROTECT_UNIT: {
+        auto& d = get<ProtectUnitData>();
+        return rebind(d.UnitList, d.DamagePercentage);
+    }
+    case NT_ADDGOALTECH: {
+        auto& d = get<AddGoalTechData>();
+        return rebind(d.GoalUnits, d.GoalBuildings, d.GoalImprovements, d.GoalPlot, d.GoalTechs,
+                      d.PassAll, d.GoalCivics, d.ContractIds, d.PresentValue);
+    }
+    case NT_BUILDIMPROVEMENT: {
+        auto& d = get<BuildImprovementData>();
+        return rebind(d.WorkerList, d.ImprovementList, d.ImprovementLocation, d.Release,
+                      d.BuilderLocation);
+    }
+    case NT_BUILDPRODUCTION: {
+        auto& d = get<BuildProductionData>();
+        return rebind(d.Location, d.Release);
+    }
+    case NT_CHECK_PLOT: {
+        auto& d = get<CheckPlotData>();
+        return rebind(d.PlotToCheck, d.DistrictToCheck, d.BuildingsToCheck, d.ImprovementsToCheck,
+                      d.HarvestResource, d.BuilderList, d.PlotToMove);
+    }
+    case NT_CLEAR_PLOT: {
+        auto& d = get<ClearPlotData>();
+        return rebind(d.BuilderUnit, d.ReleaseWhenDone, d.PlotToClear, d.ResourceHarvesting);
+    }
+    case NT_RESERVE_PLOT: {
+        auto& d = get<ReservePlotData>();
+        return rebind(d.PlotToCheck, d.ActualCity, d.ReservationValue, d.ReservationTag);
+    }
+    case NT_IS_AT_WAR: {
+        auto& d = get<IsAtWarData>();
+        return rebind(d.MinimumNeeded, d.IncludeBarbarians, d.WithOperationTarget, d.SkipMinors);
+    }
+    case NT_MAKE_FORMATION: {
+        auto& d = get<MakeFormationData>();
+        return rebind(d.DestroyFormation, d.CombatUnitTag, d.CivilianUnitTag, d.SupportUnitTag,
+                      d.NavalUnitTag);
+    }
+    case NT_TURNLIMIT_DECORATOR: {
+        auto& d = get<TurnLimitData>();
+        return rebind(d.TurnLimit, d.FailAtLimit, d.TurnLimitIsMinimum);
+    }
+    case NT_RECRUIT_UNITS: {
+        auto& d = get<RecruitUnitsData>();
+        return rebind(d.OperationInProgress, d.UnitContract, d.AllowedRange, d.AllowCreation,
+                      d.RecruitValue, d.TimeLimit, d.AllowStealing, d.AllowLevying);
+    }
+    case NT_OPERATION_MOVE: {
+        auto& d = get<OperationMoveData>();
+        return rebind(d.MovePosition, d.NearestUnit, d.IgnoreNewRecruits, d.InterUnitDistance,
+                      d.LeaderUnitTag, d.AlwaysRunning, d.CanExplore);
+    }
+    case NT_OPERATION_ATTACK: {
+        // 0x26ecb6f visits the second flag before tail-calling on the first.
+        auto& d = get<OperationAttackUnitsData>();
+        return rebind(d.LineOfMarch, d.NearbyUnits);
+    }
+    case NT_OPERATION_MOVE_ATTACK: {
+        auto& d = get<OperationAttackUnitsData>();
+        return rebind(d.NearbyUnits, d.LineOfMarch, d.AllowUnequalAttacks, d.AlwaysRunning,
+                      d.NearTarget);
+    }
+    case NT_NAVAL_CHOOSE_TARGET: {
+        auto& d = get<NavalChooseTargetData>();
+        return rebind(d.DomainString, d.FailIfNoTarget);
+    }
+    case NT_OPERATION_PILLAGE: {
+        auto& d = get<OperationPillageData>();
+        return rebind(d.PillageDistricts, d.PillageImprovements, d.GoodyHuts);
+    }
+    default: throw std::logic_error("unsupported behavior tree node synchronization");
+    }
 }
 
 // Linux XP2 RVA 0x26ed440

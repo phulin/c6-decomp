@@ -49,6 +49,7 @@
 #include "GameCore/AI/BehaviorTree/NotifyOwnerNode.hpp"
 #include "GameCore/AI/BehaviorTree/BarbarianRaidingScoreNode.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 #include "GameCore/Player/Signals/Collectors.hpp"
 #include "RecycledIDContainer.hpp"
@@ -842,6 +843,7 @@ BehaviorTree::BehaviorTree() {
     m_syncArchive.Register("m_managedContracts", &m_managedContracts);
     static const bool initialized = (InitializeUpdateFunctions(), true);
     (void)initialized;
+    m_syncArchive.variables[1].onDeltaDesync = &BehaviorTree::SynchronizeDefinitions;
 }
 
 // Linux XP2 RVA 0x26b4600
@@ -2210,43 +2212,20 @@ void BehaviorTree::InitializeUpdateFunctions() {
     slot(NT_SEQUENCE).next = SequenceNode::Next;
 }
 
-// XP2 pending 0x26b5c20
+// Linux XP2 RVA 0x26b5c20
 void BehaviorTree::SynchronizeDefinitions(::FAutoVariableBase * nodeDefs) {
-    /* XP2 assembly
-    0x26b5c20: push   rbp
-    0x26b5c21: push   rbx
-    0x26b5c22: push   rax
-    0x26b5c23: mov    rax,QWORD PTR [rdi]
-    0x26b5c26: call   QWORD PTR [rax+0x58]
-    0x26b5c29: mov    rbx,rsp
-    0x26b5c2c: mov    rdi,rbx
-    0x26b5c2f: mov    rsi,rax
-    0x26b5c32: call   1f0ade0 <GameCore::Player::ComponentID::ComponentID(unsigned long)@plt>
-    0x26b5c37: mov    rdi,rbx
-    0x26b5c3a: call   1ed5670 <GameCore::Player::ComponentID::GetPlayer() const@plt>
-    0x26b5c3f: mov    ebp,eax
-    0x26b5c41: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x26b5c46: mov    rdi,rax
-    0x26b5c49: mov    esi,ebp
-    0x26b5c4b: call   1e97ac0 <GameCore::Player::Manager::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x26b5c50: mov    rdi,rax
-    0x26b5c53: call   1e762e0 <GameCore::Player::Instance::GetBehaviorTreeManager()@plt>
-    0x26b5c58: mov    rbp,rax
-    0x26b5c5b: mov    rdi,rbx
-    0x26b5c5e: call   1f74f10 <GameCore::Player::ComponentID::GetID() const@plt>
-    0x26b5c63: mov    rdi,rbp
-    0x26b5c66: mov    esi,eax
-    0x26b5c68: call   1e00090 <GameCore::AI::BehaviorTree::Manager::FindById(unsigned int)@plt>
-    0x26b5c6d: test   rax,rax
-    0x26b5c70: je     26b5c7a
-    0x26b5c72: mov    rdi,rax
-    0x26b5c75: call   1e093e0 <GameCore::AI::BehaviorTree::BehaviorTree::SyncDefsToBlackboard()@plt>
-    0x26b5c7a: add    rsp,0x8
-    0x26b5c7e: pop    rbx
-    0x26b5c7f: pop    rbp
-    0x26b5c80: ret
-    */
-    xp2::unimplemented(0x26b5c20);
+    auto& archive = static_cast<FAutoArchive::DeltaVariable*>(nodeDefs)->archive;
+    const auto bits = archive.GetID();
+    const Player::ComponentID id{static_cast<std::int16_t>(bits), static_cast<std::int16_t>(bits >> 16),
+                                 static_cast<unsigned>(bits >> 32)};
+    auto* manager = static_cast<BehaviorTree*>(archive.owner)->m_treeManager;
+    auto* owner = manager ? manager->GetOwner() : nullptr;
+    if (!owner || !owner->game) throw std::logic_error("unbound behavior tree archive");
+    auto* player = owner->game->GetPlayerManager().GetPlayer(id.GetPlayer());
+    if (player && player->behavior_trees) {
+        if (auto* tree = player->GetBehaviorTreeManager().FindById(id.GetID()))
+            tree->SyncDefsToBlackboard();
+    }
 }
 
 // Linux XP2 RVA 0x26b5c90
@@ -2586,49 +2565,12 @@ unsigned int BehaviorTree::ParentUpdate(unsigned int index) {
     return 0;
 }
 
-// XP2 pending 0x26b7460
+// Linux XP2 RVA 0x26b7460
 void BehaviorTree::SyncDefsToBlackboard() {
-    /* XP2 assembly
-    0x26b7460: push   rbp
-    0x26b7461: push   r15
-    0x26b7463: push   r14
-    0x26b7465: push   rbx
-    0x26b7466: push   rax
-    0x26b7467: mov    r14,rdi
-    0x26b746a: cmp    QWORD PTR [r14+0x230],0x0
-    0x26b7472: je     26b74dc
-    0x26b7474: lea    rdi,[r14+0xb0]
-    0x26b747b: call   1f69a70 <FAutoVariable<Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::BehaviorTree::BehaviorTree>::edit()@plt>
-    0x26b7480: mov    r15,rax
-    0x26b7483: mov    rdi,r15
-    0x26b7486: call   1f2df50 <Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >::begin()@plt>
-    0x26b748b: mov    rbx,rax
-    0x26b748e: mov    rdi,r15
-    0x26b7491: call   1e210d0 <Types::Vector<GameCore::AI::BehaviorTree::NodeDefinition, Types::LinearAlloc::Default<1u, 0u> >::end()@plt>
-    0x26b7496: mov    r15,rax
-    0x26b7499: cmp    rbx,r15
-    0x26b749c: je     26b74dc
-    0x26b749e: sub    r15,rbx
-    0x26b74a1: add    rbx,0x8
-    0x26b74a5: data16 cs nop WORD PTR [rax+rax*1+0x0]
-    0x26b74b0: mov    ebp,DWORD PTR [rbx-0x4]
-    0x26b74b3: mov    rdi,QWORD PTR [r14+0x230]
-    0x26b74ba: call   1ebd320 <GameCore::AI::BehaviorTree::Manager::EditBlackboard()@plt>
-    0x26b74bf: mov    rdi,rbx
-    0x26b74c2: mov    esi,ebp
-    0x26b74c4: mov    rdx,rax
-    0x26b74c7: call   1f88460 <GameCore::AI::BehaviorTree::NodeData::SyncNodeData(GameCore::AI::BehaviorTree::NODE_TYPE, GameCore::AI::BehaviorTree::Blackboard&)@plt>
-    0x26b74cc: add    rbx,0xb8
-    0x26b74d3: add    r15,0xffffffffffffff48
-    0x26b74da: jne    26b74b0
-    0x26b74dc: add    rsp,0x8
-    0x26b74e0: pop    rbx
-    0x26b74e1: pop    r14
-    0x26b74e3: pop    r15
-    0x26b74e5: pop    rbp
-    0x26b74e6: ret
-    */
-    xp2::unimplemented(0x26b7460);
+    if (!m_treeManager) return;
+    m_syncArchive.variables[1].dirty = true;
+    for (auto& def : m_definitions)
+        def.Data.SyncNodeData(def.NodeType, m_treeManager->EditBlackboard());
 }
 
 // XP2 pending 0x26b74f0

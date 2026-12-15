@@ -38,7 +38,6 @@ public:
     BehaviorTree();
 
     static void InitializeUpdateFunctions();
-    // XP2 declaration 0x26b5c20
     // DWARF: static void SynchronizeDefinitions(FAutoVariableBase * nodeDefs);
     static void SynchronizeDefinitions(::FAutoVariableBase * nodeDefs);
 
@@ -82,7 +81,6 @@ public:
     void RemoveContract(unsigned id);
 
     unsigned int ParentUpdate(unsigned int index);
-    // XP2 declaration 0x26b7460
     void SyncDefsToBlackboard();
     // XP2 declaration 0x26b74f0
     void LogNode(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::BehaviorTree::NodeDefinition & def, const GameCore::AI::BehaviorTree::NodeData & data, GameCore::AI::BehaviorTree::ACTION_STATE result);

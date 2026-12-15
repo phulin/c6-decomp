@@ -38,12 +38,10 @@
 
 // XP2 test 0x26b38d0 BehaviorTree::Write
 // XP2 test 0x26b3a60 BehaviorTree::Read
-// XP2 test 0x26b5c20 BehaviorTree::SynchronizeDefinitions
 // XP2 test 0x26b63a0 BehaviorTree::InitializePostLoad
 // XP2 test 0x26b6fb0 BehaviorTree::CreateChildTree
 // XP2 test 0x26b6fc0 BehaviorTree::GetChildTree
 // XP2 test 0x26b6fd0 BehaviorTree::GetNextChild
-// XP2 test 0x26b7460 BehaviorTree::SyncDefsToBlackboard
 // XP2 test 0x26b74f0 BehaviorTree::LogNode
 // XP2 test 0x26b8bb0 BehaviorTree::DefaultLogFunction
 
@@ -198,6 +196,27 @@ void Creation(World& w) {
     check(tree && tree->GetTreeId() == 0x40001 && tree->m_isTemporary && !manager.FindById(0x10000));
     check(tree->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get() !=
           permanent->m_definitions[0].Data.get<ConcurrentNodeData>().MaxFailures.Get());
+    // A delta resolves the generation in the archive, then rebinds only
+    // the selected tree's handles to the owning manager's board.
+    w.game.turn_state(0).valid = true;
+    auto& archive = permanent->GetAutoArchive();
+    auto& handle = permanent->m_definitions[1].Get<int>(0);
+    const auto localIndex = handle.Index();
+    handle.Initialize(nullptr, int(INT_DATA), localIndex);
+    const auto saved = archive.GetID();
+    archive.variables[1].dirty = false;
+    archive.SetID(saved ^ (1ULL << 48));
+    archive.NotifyDeltaDesync(1);
+    check(!archive.variables[1].dirty && !handle.Get());
+    archive.SetID(saved);
+    archive.NotifyDeltaDesync(1);
+    check(archive.variables[1].dirty && handle.Get() == &(*local)[localIndex] &&
+          handle.Get() != tree->m_definitions[1].Get<int>(0).Get());
+    {
+        BehaviorTree detached;
+        detached.SyncDefsToBlackboard();
+        check(!detached.GetAutoArchive().variables[1].dirty);
+    }
     manager.DestroyTree(permanent->GetTreeId(), UINT32_MAX);
     {
         auto& pillage = prototypes[3];
@@ -600,6 +619,8 @@ void CampAttack(World& w) {
           states[7].FirstChild == 8 && states[7].Jump == 9 && states[8].Parent == 7);
     auto& d = nodes[7].Data.get<ContractData>();
     auto& recruit = nodes[8].Data.get<RecruitUnitsData>();
+    recruit.UnitContract.Initialize(nullptr, int(INT_DATA), d.Contract.Index());
+    tree->SyncDefsToBlackboard();
     check(d.Contract.Get() && d.Contract.Get() == recruit.UnitContract.Get() && !d.MultiContracts.Get());
     check(*d.TurnsUntilRun.Get() == 5 && !*d.BlockWhileRunning.Get() && !d.TurnsRemaining.Get());
     check(nodes[3].Data.get<OperationChangeTargetData>().StrengthWithBackup.Get()->raw == -100 * 256 &&
@@ -869,6 +890,16 @@ void RaidCity(World& w) {
     auto& other = copy.m_definitions[1].Data.get<DecodeTriggerData>();
     check(other.OutputPresentValue.Get() && other.OutputPresentValue.Get() != decoded.OutputPresentValue.Get() &&
           other.OutputLocation.Get() && other.OutputLocation.Get() != decoded.OutputLocation.Get());
+    auto* tribe = recruit.TribeNumber.Get();
+    auto& value = nodes[1].Get<int>(8);
+    value.Initialize(nullptr, int(INT_DATA), value.Index());
+    auto& city = nodes[1].Get<int>(4);
+    auto* cityValue = decoded.OutputCity.Get();
+    city.Initialize(nullptr, int(INT_DATA), city.Index());
+    check(!decoded.OutputPresentValue.Get() && !decoded.OutputCity.Get());
+    tree->SyncDefsToBlackboard();
+    check(decoded.OutputPresentValue.Get() == tribe && decoded.OutputCity.Get() == cityValue &&
+          !decoded.OutputUnits.Get() && !recruit.NumSiege.Get());
     // A synthetic scalar default on the producer survives later tag-only
     // references. Reloading the unmodified rows must drop that old value.
     rules.execute("UPDATE TreeData SET DefaultData='7' WHERE TreeName='Raid City' AND NodeId=1 AND DefnId=8");
@@ -884,6 +915,29 @@ void RaidCity(World& w) {
         BehaviorTree fresh;
         factory.CopyBehaviorTree(fresh, "Raid City", "fresh", w.trees);
         check(*fresh.m_definitions[6].Data.get<BarbarianRecruitData>().TribeNumber.Get() == 0);
+    }
+    // Six formerly empty list outputs share a tag but use distinct lists.
+    rules.execute("UPDATE TreeData SET Tag='Output' WHERE TreeName='Raid City' AND NodeId=1 "
+                  "AND DefnId IN (0,1,2,3,6,7)");
+    factory.Initialize();
+    {
+        BehaviorTree lists;
+        factory.CopyBehaviorTree(lists, "Raid City", "named lists", w.trees);
+        auto& node = lists.m_definitions[1];
+        auto& out = node.Data.get<DecodeTriggerData>();
+        check(node.NumSharedData == 9 && out.OutputUnits.Get() && out.OutputBuildings.Get() &&
+              out.OutputImprovements.Get() && out.OutputDistricts.Get() && out.OutputTech.Get() &&
+              out.OutputCivic.Get());
+        node.Get<PriorityList<GameCore::TechTypes>>(6).Get()->emplace_back();
+        check(out.OutputTech.Get()->size() == 1 && out.OutputCivic.Get()->empty());
+    }
+    // Wrong types are rejected before allocating or publishing any handles.
+    rules.execute("UPDATE NodeDataDefinitions SET DataType='int' WHERE NodeType='Decode Trigger' AND DefnId=6");
+    factory.Initialize();
+    {
+        BehaviorTree rejected;
+        factory.CopyBehaviorTree(rejected, "Raid City", "invalid type", w.trees);
+        check(rejected.m_definitions.empty());
     }
     factory.Uninitialize();
 

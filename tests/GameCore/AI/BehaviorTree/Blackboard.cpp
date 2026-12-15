@@ -248,7 +248,10 @@ void boardState() {
 
 } // namespace
 
+void NodeDefinitionSlots();
+
 int main() {
+    NodeDefinitionSlots();
     tags();
     boardState();
     slots<INT_DATA>(-101);

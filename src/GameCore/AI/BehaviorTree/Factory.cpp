@@ -255,7 +255,7 @@ void Factory::Initialize() {
 
 namespace {
 struct UnsupportedTreeNode {};
-void validateField(const Factory::FactoryNodeData& data, NodeDefinition& definition);
+void validateField(const Factory::FactoryNodeData& data, const NodeDefinition& definition);
 }
 
 void Factory::loadPrototypes() {
@@ -803,215 +803,24 @@ std::span<BehaviorTree> Factory::configure(const Definition::BehaviorTreeCollect
 }
 
 namespace {
-// Visit the SharedData members of the supported union arms in native slot order.
-// Runtime counters following them are plain data, never handles.
+// Both native jump tables dispatch on DataTypes before binding a handle.
 template<class F>
-void visitHandles(NodeData& node, F visit) {
-    std::visit([&]<class T>(T& d) {
-        if constexpr (std::is_same_v<T, ConcurrentNodeData>) {
-            visit(d.MaxFailures);
-            visit(d.ExitOnSuccess);
-        } else if constexpr (std::is_same_v<T, ContractData>) {
-            visit(d.Contract);
-            visit(d.MultiContracts);
-            visit(d.TurnsUntilRun);
-            visit(d.BlockWhileRunning);
-            visit(d.TurnsRemaining);
-        } else if constexpr (std::is_same_v<T, DecodeTriggerData>) {
-            visit(d.OutputUnits);
-            visit(d.OutputBuildings);
-            visit(d.OutputImprovements);
-            visit(d.OutputDistricts);
-            visit(d.OutputCity);
-            visit(d.OutputLocation);
-            visit(d.OutputTech);
-            visit(d.OutputCivic);
-            visit(d.OutputPresentValue);
-        } else if constexpr (std::is_same_v<T, SequenceNodeData>) {
-            visit(d.Looping);
-        } else if constexpr (std::is_same_v<T, InDifficultyData>) {
-            visit(d.LowEndDifficulty);
-            visit(d.HighEndDifficulty);
-            visit(d.ApplyToOpponent);
-            visit(d.FailIfOutside);
-        } else if constexpr (std::is_same_v<T, TurnLimitData>) {
-            visit(d.TurnLimit);
-            visit(d.FailAtLimit);
-            visit(d.TurnLimitIsMinimum);
-        } else if constexpr (std::is_same_v<T, IntervalData>) {
-            visit(d.IntervalDuration);
-        } else if constexpr (std::is_same_v<T, UpgradeUnitsData>) {
-            visit(d.CanDelete);
-        } else if constexpr (std::is_same_v<T, ProtectUnitData>) {
-            visit(d.UnitList);
-            visit(d.DamagePercentage);
-        } else if constexpr (std::is_same_v<T, NavalChooseTargetData>) {
-            visit(d.DomainString);
-            visit(d.FailIfNoTarget);
-        } else if constexpr (std::is_same_v<T, SharedData<const std::string>>) {
-            visit(d);
-        } else if constexpr (std::is_same_v<T, OperationPillageData>) {
-            visit(d.PillageDistricts);
-            visit(d.PillageImprovements);
-            visit(d.GoodyHuts);
-        } else if constexpr (std::is_same_v<T, OperationProtectUnitsData>) {
-            visit(d.ProtectPercent);
-            visit(d.ProtectOutsideRange);
-        } else if constexpr (std::is_same_v<T, OperationAttackUnitsData>) {
-            visit(d.NearbyUnits);
-            visit(d.LineOfMarch);
-            visit(d.AllowUnequalAttacks);
-            visit(d.AlwaysRunning);
-            visit(d.NearTarget);
-        } else if constexpr (std::is_same_v<T, OperationMoveData>) {
-            visit(d.MovePosition);
-            visit(d.NearestUnit);
-            visit(d.IgnoreNewRecruits);
-            visit(d.InterUnitDistance);
-            visit(d.LeaderUnitTag);
-            visit(d.AlwaysRunning);
-            visit(d.CanExplore);
-        } else if constexpr (std::is_same_v<T, MoveUnitData>) {
-            visit(d.UnitList);
-            visit(d.Location);
-            visit(d.Release);
-            visit(d.AllowDanger);
-            visit(d.Range);
-        } else if constexpr (std::is_same_v<T, LockUnitsData>) {
-            visit(d.Lock);
-            visit(d.SendReadySignal);
-        } else if constexpr (std::is_same_v<T, PurchasePlotData>) {
-            visit(d.ActualCity);
-            visit(d.Position);
-            visit(d.Contract);
-        } else if constexpr (std::is_same_v<T, CancelContractData>) {
-            visit(d.ContractId);
-        } else if constexpr (std::is_same_v<T, HasPlayerAbilityData>) {
-            visit(d.FailIfNone);
-            visit(d.BuildersMakeWonders);
-            visit(d.BuildersMakeDistricts);
-        } else if constexpr (std::is_same_v<T, AddGoalTechData>) {
-            visit(d.GoalUnits);
-            visit(d.GoalBuildings);
-            visit(d.GoalImprovements);
-            visit(d.GoalPlot);
-            visit(d.GoalTechs);
-            visit(d.PassAll);
-            visit(d.GoalCivics);
-            visit(d.ContractIds);
-            visit(d.PresentValue);
-        } else if constexpr (std::is_same_v<T, BuildImprovementData>) {
-            visit(d.WorkerList);
-            visit(d.ImprovementLocation);
-            visit(d.ImprovementList);
-            visit(d.Release);
-            visit(d.BuilderLocation);
-        } else if constexpr (std::is_same_v<T, BuildProductionData>) {
-            visit(d.Location);
-            visit(d.Release);
-        } else if constexpr (std::is_same_v<T, CheckPlotData>) {
-            visit(d.PlotToCheck);
-            visit(d.DistrictToCheck);
-            visit(d.BuildingsToCheck);
-            visit(d.ImprovementsToCheck);
-            visit(d.HarvestResource);
-            visit(d.BuilderList);
-            visit(d.PlotToMove);
-        } else if constexpr (std::is_same_v<T, ClearPlotData>) {
-            visit(d.BuilderUnit);
-            visit(d.ReleaseWhenDone);
-            visit(d.PlotToClear);
-            visit(d.ResourceHarvesting);
-        } else if constexpr (std::is_same_v<T, ReservePlotData>) {
-            visit(d.PlotToCheck);
-            visit(d.ActualCity);
-            visit(d.ReservationValue);
-            visit(d.ReservationTag);
-        } else if constexpr (std::is_same_v<T, IsAtWarData>) {
-            visit(d.MinimumNeeded);
-            visit(d.IncludeBarbarians);
-            visit(d.WithOperationTarget);
-            visit(d.SkipMinors);
-        } else if constexpr (std::is_same_v<T, MakeFormationData>) {
-            visit(d.DestroyFormation);
-            visit(d.CombatUnitTag);
-            visit(d.CivilianUnitTag);
-            visit(d.SupportUnitTag);
-            visit(d.NavalUnitTag);
-        } else if constexpr (std::is_same_v<T, NotifyOwnerData>) {
-            visit(d.ExtraData);
-        } else if constexpr (std::is_same_v<T, FindTargetsData>) {
-            visit(d.NearestOwnedCity);
-            visit(d.District);
-            visit(d.Buildings);
-            visit(d.ContractValue);
-        } else if constexpr (std::is_same_v<T, FindUnitsData>) {
-            visit(d.NeededUnits);
-            visit(d.GoalLocation);
-            visit(d.LocatedUnits);
-            visit(d.UpgradeableUnits);
-            visit(d.UnitTypeName);
-        } else if constexpr (std::is_same_v<T, OperationChangeTargetData>) {
-            visit(d.StrengthWithBackup);
-            visit(d.StrengthForFailure);
-            visit(d.FailOnInvalid);
-            visit(d.RequiredAiTag);
-            visit(d.AlwaysSwap);
-        } else if constexpr (std::is_same_v<T, BuildFromCityData>) {
-            visit(d.DesiredUnits);
-            visit(d.DesiredBuildings);
-            visit(d.RequiredCity);
-            visit(d.ReleaseUnitWhenBuilt);
-            visit(d.ContractId);
-            visit(d.ContractPriority);
-            visit(d.DesiredDistricts);
-            visit(d.DesiredLocation);
-            visit(d.PresentValue);
-        } else if constexpr (std::is_same_v<T, RecruitUnitsData>) {
-            visit(d.OperationInProgress);
-            visit(d.UnitContract);
-            visit(d.AllowedRange);
-            visit(d.AllowCreation);
-            visit(d.RecruitValue);
-            visit(d.TimeLimit);
-            visit(d.AllowStealing);
-            visit(d.AllowLevying);
-        } else if constexpr (std::is_same_v<T, BarbarianRecruitData>) {
-            visit(d.TribeNumber);
-            visit(d.NumMelee);
-            visit(d.NumRanged);
-            visit(d.NumSiege);
-            visit(d.NumSupport);
-            visit(d.RaidingParty);
-        } else if constexpr (std::is_same_v<T, BarbarianSpawnRateData>) {
-            visit(d.TribeNumber);
-            visit(d.NewRate);
-            visit(d.RaidingForce);
-        } else if constexpr (std::is_same_v<T, BarbarianRaidingScoreData>) {
-            visit(d.TribeNumber);
-            visit(d.NeededScore);
-            visit(d.SignalAtStart);
-        } else static_assert(std::is_same_v<T, std::monostate>);
-    }, node.value);
-}
-
-template<class T>
-constexpr DataTypes fieldKind() {
+void withDataType(DataTypes type, F bind) {
     using enum DataTypes;
-    if constexpr (std::is_same_v<T, int>) return INT_DATA;
-    else if constexpr (std::is_same_v<T, bool>) return BOOL_DATA;
-    else if constexpr (std::is_same_v<T, std::string>) return STRING_DATA;
-    else if constexpr (std::is_same_v<T, PlotCoord>) return MAP_POINT_DATA;
-    else if constexpr (std::is_same_v<T, FixedPointT<8>>) return FIXED_POINT_DATA;
-    else if constexpr (std::is_same_v<T, PriorityList<UnitTypes>>) return UNIT_LIST;
-    else if constexpr (std::is_same_v<T, PriorityList<TechTypes>>) return TECH_LIST;
-    else if constexpr (std::is_same_v<T, PriorityList<BuildingTypes>>) return BUILDING_LIST;
-    else if constexpr (std::is_same_v<T, PriorityList<ImprovementTypes>>) return IMPROVEMENT_LIST;
-    else if constexpr (std::is_same_v<T, PriorityList<unsigned>>) return ID_LIST;
-    else if constexpr (std::is_same_v<T, PriorityList<DistrictTypes>>) return DISTRICT_LIST;
-    else {
-        static_assert(std::is_same_v<T, PriorityList<CivicTypes>>);
-        return CIVICS_LIST;
+    switch (type) {
+    case UNIT_LIST: return bind.template operator()<PriorityList<UnitTypes>, UNIT_LIST>();
+    case TECH_LIST: return bind.template operator()<PriorityList<TechTypes>, TECH_LIST>();
+    case BUILDING_LIST: return bind.template operator()<PriorityList<BuildingTypes>, BUILDING_LIST>();
+    case INT_DATA: return bind.template operator()<int, INT_DATA>();
+    case BOOL_DATA: return bind.template operator()<bool, BOOL_DATA>();
+    case MAP_POINT_DATA: return bind.template operator()<PlotCoord, MAP_POINT_DATA>();
+    case STRING_DATA: return bind.template operator()<std::string, STRING_DATA>();
+    case IMPROVEMENT_LIST: return bind.template operator()<PriorityList<ImprovementTypes>, IMPROVEMENT_LIST>();
+    case ID_LIST: return bind.template operator()<PriorityList<unsigned>, ID_LIST>();
+    case FIXED_POINT_DATA: return bind.template operator()<FixedPointT<8>, FIXED_POINT_DATA>();
+    case DISTRICT_LIST: return bind.template operator()<PriorityList<DistrictTypes>, DISTRICT_LIST>();
+    case CIVICS_LIST: return bind.template operator()<PriorityList<CivicTypes>, CIVICS_LIST>();
+    case NUM_TREE_DATA_TYPES: break;
     }
 }
 
@@ -1020,14 +829,11 @@ bool skipField(const Factory::FactoryNodeData& data) {
            data.Type < 0 || data.Type >= dataTypeCount;
 }
 
-void validateField(const Factory::FactoryNodeData& data, NodeDefinition& definition) {
+void validateField(const Factory::FactoryNodeData& data, const NodeDefinition& definition) {
     if (skipField(data)) return;
-    int slot = 0;
-    bool matches = false;
-    visitHandles(definition.Data, [&]<class T>(SharedData<T>&) {
-        if (slot++ == data.Index) matches = data.Type == int(fieldKind<StoredValue<T>>());
-    });
-    if (!matches) throw UnsupportedTreeNode{};
+    const auto slots = definition.sharedSlots();
+    if (unsigned(data.Index) >= slots.size() || int(slots[data.Index].kind) != data.Type)
+        throw UnsupportedTreeNode{};
 }
 } // namespace
 
@@ -1765,26 +1571,30 @@ void Factory::CopyBehaviorTree(BehaviorTree& newTree, const std::string& treeNam
     struct Mapping { unsigned original, local; };
     std::array<std::vector<Mapping>, dataTypeCount> mappings;
     newTree.m_definitions = prototype.m_definitions;
+    newTree.GetAutoArchive().variables[1].dirty = true;
     // XP2 scans all nine possible slots (0x26e17d9). NumSharedData is a
     // count, not an upper bound on DefnId for sparse outputs such as Decode Trigger.
-    for (auto& def : newTree.m_definitions) {
-        visitHandles(def.Data, [&]<class T>(SharedData<T>& handle) {
-            if (!handle.Get()) return;
-            const int type = handle.DataType();
-            const auto kind = static_cast<DataTypes>(type);
-            const auto original = handle.Index();
-            auto& table = mappings.at(type);
+    for (unsigned node = 0; node < newTree.m_definitions.size(); ++node) {
+        const auto slots = prototype.m_definitions[node].sharedSlots();
+        for (unsigned i = 0; i < slots.size(); ++i) {
+            const auto [kind, type, original] = slots[i];
+            if (type < 0 || type >= dataTypeCount) continue;
+            if (int(kind) != type) throw UnsupportedTreeNode{};
+            auto& table = mappings[type];
             const auto found = std::ranges::find(table, original, &Mapping::original);
-            auto* list = newTreeManager.EditBlackboard().GetList<T>(kind);
-            if (found != table.end()) {
-                handle.Initialize(list, type, found->local);
-                return;
-            }
-            const auto* source = m_prototypeManager.GetBlackboard().GetList<T>(kind);
-            const unsigned local = list->emplace((*source)[original]);
-            handle.Initialize(list, type, local);
-            table.push_back({original, local});
-        });
+            withDataType(kind, [&]<class T, DataTypes Kind> {
+                auto* list = newTreeManager.EditBlackboard().GetList<T>(Kind);
+                unsigned local;
+                if (found != table.end()) local = found->local;
+                else {
+                    const auto* source = m_prototypeManager.GetBlackboard().GetList<T>(Kind);
+                    if (original >= source->size()) throw std::out_of_range("behavior tree prototype slot");
+                    local = list->emplace((*source)[original]);
+                }
+                newTree.m_definitions[node].Get<T>(i).Initialize(list, type, local);
+                if (found == table.end()) table.push_back({original, local});
+            });
+        }
     }
 }
 
@@ -2242,11 +2052,7 @@ void Factory::InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeDat
         tag = data.Tag.Hash();
     }
     ++definition.NumSharedData;
-    int slot = 0;
-    visitHandles(definition.Data, [&]<class T>(SharedData<T>& field) {
-        if (slot++ != data.Index) return;
-        using Value = StoredValue<T>;
-        constexpr auto kind = fieldKind<Value>();
+    withDataType(static_cast<DataTypes>(data.Type), [&]<class Value, DataTypes kind> {
         // Only strings always pass a default. A null default keeps the
         // existing value when another node references the same tag.
         std::optional<Value> value;
@@ -2259,6 +2065,7 @@ void Factory::InitializeData(GameCore::AI::BehaviorTree::Factory::FactoryNodeDat
             else if constexpr (kind == DataTypes::FIXED_POINT_DATA)
                 value.emplace(static_cast<float>(std::strtod(data.Default.c_str(), nullptr)));
         }
+        auto& field = definition.Get<Value>(data.Index);
         auto* list = blackboard.GetList<Value>(kind);
         const auto index = blackboard.Get<Value, kind>(tag, value ? &*value : nullptr);
         field.Initialize(list, data.Type, index);

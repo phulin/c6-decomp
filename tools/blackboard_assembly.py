@@ -10,7 +10,7 @@ from template_assembly import indexes, normalize, render
 from xp2 import evidence
 
 NAMESPACE = 'GameCore::AI::BehaviorTree::'
-FAMILIES = ('BlackboardData', 'BlackboardVector', 'SharedData', 'Blackboard', 'BehaviorTreePriority')
+FAMILIES = ('BlackboardData', 'BlackboardVector', 'SharedData', 'Blackboard', 'BehaviorTreePriority', 'NodeDefinition')
 
 
 def operation(row):
@@ -18,6 +18,11 @@ def operation(row):
     method, decl = row['method'], row['declaration']
     if family not in FAMILIES:
         return
+    if family == 'NodeDefinition':
+        require(method.startswith('Get<') and row['line'] == '259' and
+                decl == f'{NAMESPACE}SharedData{method[3:]} & {method}(unsigned int i);',
+                f"unexpected NodeDefinition accessor at {row['rva']}")
+        return family, 'Get'
     if family == 'Blackboard':
         if not method.startswith(('GetList<', 'Get<')):
             return
@@ -61,7 +66,7 @@ def review(folder, listings, write=False):
                           'BehaviorTreePriority<$Item>', name)
 
         groups[family, method, normalize(raw, substitute)][a] = symbol
-    require(sum(map(len, groups.values())) == 608, 'unexpected storage group coverage')
+    require(sum(map(len, groups.values())) == 620, 'unexpected storage group coverage')
     base = ROOT / 'docs/templates/blackboard'
     for name, data in zip(('addresses.tsv', 'archetypes.tsv'), indexes(groups, set())):
         path = base / name
