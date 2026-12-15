@@ -131,9 +131,16 @@ Id Types::GetTurns(Hash index) const {
 
 namespace GameCore::Unit {
 
+// Linux XP2 RVA 0x2c15fe0
+Espionage::~Espionage() = default;
+
+// Linux XP2 RVA 0x2c2d440
+Espionage& Espionage::operator=(const Espionage&) = default;
+
 // Linux XP2 RVA 0x2c15f80
 Espionage::Espionage(Simulation::SpyUnit& owner, const Simulation::SpyOperations::Types& rows)
-    : spy(owner), types(rows), destination(Simulation::PlotCoord::Default()) {}
+    : m_pUnit(&owner.experience.unit), m_eOperation(UnitOperationTypes(m_pUnit->operations.espionage_operation)),
+      destination(PlotCoord::Default()), spy(&owner), types(&rows) {}
 
 // Linux XP2 RVA 0x2c16000
 void Espionage::Initialize() {
@@ -145,21 +152,22 @@ void Espionage::Initialize() {
 void Espionage::Reset() {
     bonuses.clear();
     reductions.clear();
-    spy.experience.unit.operations.espionage_operation = -1;
+    m_eOperation = UnitOperationTypes(-1);
+    m_pUnit->operations.espionage_operation = -1;
     end_turn = 0;
     destination = {-9999, -9999};
     escaping = counterspy_entire_city = false;
-    establish_reduction = escape_boost = boost_all = nerf_all_enemies = adjacent_level_boost = 0;
+    establish_reduction = escape_boost = boost_all = nerf_all_enemies = visibility_reduction = adjacent_level_boost = 0;
     escape_route = stolen_boost = great_work = -1;
     gold = 0;
 }
 
 // Linux XP2 RVA 0x2c160c0
 void Espionage::AddEspionageBonus(Simulation::SpyOperations::Hash value, bool offensive, Simulation::SpyOperations::Id amount) {
-    const auto operation = types.GetIndex(value);
+    const auto operation = UnitOperationTypes(types->GetIndex(value));
     for (auto& row : bonuses) {
-        if (row.operation != operation || row.offensive != offensive) continue;
-        row.amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.amount) + amount);
+        if (row.m_eOperationType != operation || row.m_bOffensive != offensive) continue;
+        row.m_iAmount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.m_iAmount) + amount);
         return;
     }
     bonuses.push_back({operation, offensive, amount});
@@ -167,13 +175,13 @@ void Espionage::AddEspionageBonus(Simulation::SpyOperations::Hash value, bool of
 
 // Linux XP2 RVA 0x2c16140
 void Espionage::RemoveEspionageBonus(Simulation::SpyOperations::Hash value, bool offensive, Simulation::SpyOperations::Id amount) {
-    const auto operation = types.GetIndex(value);
+    const auto operation = UnitOperationTypes(types->GetIndex(value));
     auto old = std::move(bonuses);
     bonuses.clear();
     for (auto row : old) {
-        if (row.operation == operation && row.offensive == offensive) {
-            row.amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.amount) - amount);
-            if (!row.amount) continue;
+        if (row.m_eOperationType == operation && row.m_bOffensive == offensive) {
+            row.m_iAmount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.m_iAmount) - amount);
+            if (!row.m_iAmount) continue;
         }
         bonuses.push_back(row);
     }
@@ -199,26 +207,27 @@ Simulation::SpyOperations::Id Espionage::GetNerfAllEnemySpies() const { return n
 
 // Linux XP2 RVA 0x2c160b0
 void Espionage::SetOperation(Simulation::SpyOperations::Hash value) {
-    spy.experience.unit.operations.espionage_operation = types.GetIndex(value);
+    m_eOperation = UnitOperationTypes(types->GetIndex(value));
+    m_pUnit->operations.espionage_operation = int(m_eOperation);
 }
 
 // Linux XP2 RVA 0x2c162c0
 void Espionage::AddEspionageTimeReduction(Simulation::SpyOperations::Hash value, Simulation::SpyOperations::Id amount) {
-    const auto operation = types.GetIndex(value);
-    auto it = std::ranges::find(reductions, operation, &Simulation::SpyOperations::Reduction::operation);
+    const auto operation = UnitOperationTypes(types->GetIndex(value));
+    auto it = std::ranges::find(reductions, operation, &EspionageTimeReduction::m_eOperationType);
     if (it == reductions.end()) reductions.push_back({operation, amount});
-    else it->amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(it->amount) + amount);
+    else it->m_iReductionPercent = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(it->m_iReductionPercent) + amount);
 }
 
 // Linux XP2 RVA 0x2c16340
 void Espionage::RemoveEspionageTimeReduction(Simulation::SpyOperations::Hash value, Simulation::SpyOperations::Id amount) {
-    const auto operation = types.GetIndex(value);
+    const auto operation = UnitOperationTypes(types->GetIndex(value));
     auto old = std::move(reductions);
     reductions.clear();
     for (auto row : old) {
-        if (row.operation == operation) {
-            row.amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.amount) - amount);
-            if (!row.amount) continue;
+        if (row.m_eOperationType == operation) {
+            row.m_iReductionPercent = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(row.m_iReductionPercent) - amount);
+            if (!row.m_iReductionPercent) continue;
         }
         reductions.push_back(row);
     }
@@ -226,9 +235,9 @@ void Espionage::RemoveEspionageTimeReduction(Simulation::SpyOperations::Hash val
 
 // Linux XP2 RVA 0x2c16420
 Simulation::SpyOperations::Id Espionage::GetEspionageTimeReduction(Simulation::SpyOperations::Hash value) const {
-    const auto operation = types.GetIndex(value);
+    const auto operation = UnitOperationTypes(types->GetIndex(value));
     // The equality branch at 0x2c16475 advances the iterator.
-    for (auto row : reductions) if (row.operation != operation) return row.amount;
+    for (auto row : reductions) if (row.m_eOperationType != operation) return row.m_iReductionPercent;
     return 0;
 }
 
@@ -342,7 +351,7 @@ void Instance::BindVisibility() const {
 
 GameCore::Unit::Espionage& Instance::unit(const GameCore::Unit::Operations::Manager& actor) {
     auto& state = units.at(actor.context.owner).at(actor.context.unit_id);
-    if (&state.spy.experience.unit.operations != &actor.operations)
+    if (&state.spy->experience.unit.operations != &actor.operations)
         throw std::invalid_argument("spy and manager must share the operation queue");
     return state;
 }
@@ -369,7 +378,7 @@ namespace GameCore::Rules::Espionage::Shared {
 // Linux XP2 RVA 0x2af1f90
 Simulation::SpyOperations::Id Instance::GetSpyingOnLevel(Simulation::SpyOperations::Id player, Simulation::SpyOperations::Id target) const {
     const auto* spy = Simulation::SpyOperations::listening(*this, player, target, true);
-    return spy ? units.at(player).at(spy->id).spy.experience.GetLevel() : 0;
+    return spy ? units.at(player).at(spy->id).spy->experience.GetLevel() : 0;
 }
 
 // Linux XP2 RVA 0x2af2440
@@ -472,7 +481,7 @@ void Instance::DisplacePlayerSpiesFromCity(const GameCore::City::Instance* city,
             placement.SetUnit(actor, *home, 0, 0);
             Simulation::SpyOperations::notify(*this, actor, 0xb89fc9cc, true);
         } else {
-            owner.destroy(unit(actor).spy, true, -1);
+            owner.destroy(*unit(actor).spy, true, -1);
         }
     }
 }
@@ -825,7 +834,7 @@ void SpyListeningPost::ResolveOperation(Manager& actor) const {
     world.ResetSpyData(actor);
     actor.SetActivityType(Simulation::SkipTurn::awake);
     Simulation::SpyOperations::visibility(world, actor, Simulation::SpyOperations::plot_owner(world, actor));
-    const auto& xp = world.unit(actor).spy.experience;
+    const auto& xp = world.unit(actor).spy->experience;
     world.players.at(actor.context.owner).AddSpyMission(world.types, actor.context.turn,
         xp.unit.citizen_name, GetHash(), city->key, index, 5, xp.GetLevel(), -1);
 }
@@ -1183,9 +1192,9 @@ namespace GameCore::Unit {
 
 // Linux XP2 RVA 0x2c16240
 Simulation::SpyOperations::Id Espionage::GetEspionageBonus(Simulation::SpyOperations::Hash value, bool offensive) const {
-    const auto operation = types.GetIndex(value);
+    const auto operation = UnitOperationTypes(types->GetIndex(value));
     for (const auto& bonus : bonuses)
-        if (bonus.operation == operation && bonus.offensive == offensive) return bonus.amount;
+        if (bonus.m_eOperationType == operation && bonus.m_bOffensive == offensive) return bonus.m_iAmount;
     return 0;
 }
 
@@ -1230,7 +1239,7 @@ Simulation::SpyOperations::Id Instance::ComputeNeededDieRoll(Simulation::SpyOper
                         row->GetEnemyProbChange(), row->GetEnemyLevelProbChange()};
     const auto player = actor.context.owner;
     const auto& spy = units.at(player).at(actor.context.unit_id);
-    Simulation::SpyOperations::Hash bonus = (Simulation::SpyOperations::Hash(spy.spy.experience.GetLevel()) - 1) * def.level_change;
+    Simulation::SpyOperations::Hash bonus = (Simulation::SpyOperations::Hash(spy.spy->experience.GetLevel()) - 1) * def.level_change;
     bonus += spy.GetEspionageBonus(operation, true);
     const auto* plot = Simulation::SpyOperations::tile(*this, where);
     if (plot && players.at(player).IsCityWithSources({plot->owner, plot->city_id}))
@@ -1238,7 +1247,7 @@ Simulation::SpyOperations::Id Instance::ComputeNeededDieRoll(Simulation::SpyOper
     bonus += players.at(player).GetGlobalOffenseBonus();
     bonus += GetPromotionGlobalOffenseBonus(player);
     if (counter) {
-        const auto& xp = counter->spy.experience;
+        const auto& xp = counter->spy->experience;
         Simulation::SpyOperations::Hash level = xp.GetLevel();
         const auto boost = counter->GetCounterSpyAdjacentLevelBoost();
         if (boost > 0 && Simulation::SpyOperations::distance(*this, where, xp.unit.operations.location) < 2) level += boost;
@@ -1349,10 +1358,10 @@ namespace GameCore::Rules::Espionage::Shared {
 // Linux XP2 RVA 0x2be9920
 Simulation::SpyOperations::Id Instance::ComputeEscapeNeededDieRoll(const GameCore::Unit::Espionage& spy, const GameCore::Unit::Espionage* counter,
                                      bool police) const {
-    Simulation::SpyOperations::Hash bonus = (Simulation::SpyOperations::Hash(spy.spy.experience.GetLevel()) - 1) * escape_rules.LevelBoost();
+    Simulation::SpyOperations::Hash bonus = (Simulation::SpyOperations::Hash(spy.spy->experience.GetLevel()) - 1) * escape_rules.LevelBoost();
     bonus += spy.GetEscapeBoost();
     if (counter)
-        bonus += (Simulation::SpyOperations::Hash(counter->spy.experience.GetLevel()) - 1) * escape_rules.CounterspyLevelModifier();
+        bonus += (Simulation::SpyOperations::Hash(counter->spy->experience.GetLevel()) - 1) * escape_rules.CounterspyLevelModifier();
     if (police) bonus += escape_rules.PoliceCorrectModifier();
     return Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(escape_rules.BaseChance()) - bonus);
 }
@@ -1378,7 +1387,7 @@ Simulation::SpyOperations::Id Instance::GetEscapeResult(const GameCore::Unit::Es
 
 // Linux XP2 RVA 0x2be8b40
 void Instance::LevelUpSpy(GameCore::Unit::Operations::Manager& actor) {
-    auto& xp = unit(actor).spy.experience;
+    auto& xp = unit(actor).spy->experience;
     if (xp.GetLevel() < max_level) xp.ChangeExperience(xp.GetExperienceForNextLevel());
 }
 
@@ -1395,7 +1404,7 @@ void Instance::ResetFailedSpy(Simulation::SpyOperations::Hash /*operation*/, Gam
 // Linux XP2 RVA 0x26ae240
 void Instance::AwardCounterYield(const GameCore::Unit::Espionage* spy, Simulation::SpyOperations::Id target) const {
     if (!spy || target == -1) return;
-    const auto level = spy->spy.experience.GetLevel();
+    const auto level = spy->spy->experience.GetLevel();
     auto& state = Simulation::SpyOperations::grants(*this);
     const auto& defender = players.at(target);
     for (Simulation::SpyOperations::Id yield = 0; yield < std::ssize(Simulation::SpyOperations::plots(*this).defs.yields); ++yield) {
@@ -1420,9 +1429,9 @@ void Instance::KillSpy(Simulation::SpyOperations::Hash /*operation*/, GameCore::
     const auto target = city ? city->key.owner : owner;
     actor.Send({Simulation::SkipTurn::EventType(0xc1300ee7)});
     const auto where = actor.operations.location;
-    placement.terrain.builder.game.DelayedDestroy(&unit(actor).spy.experience.unit);
+    placement.terrain.builder.game.DelayedDestroy(&unit(actor).spy->experience.unit);
     if (casualty_report) casualty_report(0x8282be20, 0x2abc3323, owner,
-                                         counter ? counter->spy.experience.unit.owner : -1, -1);
+                                         counter ? counter->spy->experience.unit.owner : -1, -1);
     Simulation::SpyOperations::notify_at(*this, owner, 0x97fde83a, where);
     Simulation::SpyOperations::notify_at(*this, target, 0x303db0e1, where);
     if (city && Simulation::SpyOperations::plots(*this).players.IsValid(city->key.owner))
@@ -1435,7 +1444,7 @@ void Instance::CaptureSpy(Simulation::SpyOperations::Hash /*operation*/, GameCor
     if (!city) return;
     const auto where = actor.operations.location;
     const auto owner = actor.context.owner;
-    auto& spy = unit(actor).spy;
+    auto& spy = *unit(actor).spy;
     auto& player = players.at(owner);
     const auto& state = Simulation::SpyOperations::grants(*this);
     captivity.at(city->key.owner).AddCapturedSpy(spy.experience, state);
@@ -1459,7 +1468,7 @@ void Instance::RewardCounterSpy(Simulation::SpyOperations::Hash /*operation*/, S
     Simulation::SpyOperations::PopFront(actor.GetQueue());
     ResetSpyData(actor);
     actor.SetActivityType(Simulation::SkipTurn::awake);
-    const auto& xp = unit(actor).spy.experience;
+    const auto& xp = unit(actor).spy->experience;
     players.at(actor.context.owner).AddSpyMission(types, actor.context.turn, xp.unit.citizen_name,
         GameCore::Unit::Operations::SpyCounterspy::GetOperationType(registry), city->key, plot->index, 5, xp.GetLevel(), -1);
     actor.Send({Simulation::SkipTurn::EventType(0xfa75d2aa)});
@@ -1589,7 +1598,7 @@ void resolve(const GameCore::Unit::Operations::SpyBaseHandler& handler, GameCore
         if (result == 0) world.KillSpy(operation, actor, counter);
         else world.CaptureSpy(operation, actor, counter);
         if (counter) {
-            const auto& unit = counter->spy.experience.unit;
+            const auto& unit = counter->spy->experience.unit;
             world.RewardCounterSpy(operation, result, world.manager(unit.owner, unit.id));
         }
         break;
@@ -1606,7 +1615,7 @@ void resolve(const GameCore::Unit::Operations::SpyBaseHandler& handler, GameCore
     }
     if (!state.IsEscapingSpy()) state.SetOperation(UINT32_MAX);
     state.SetOperationEndTurn(0);
-    const auto& xp = state.spy.experience;
+    const auto& xp = state.spy->experience;
     world.players.at(actor.context.owner).AddSpyMission(world.types, actor.context.turn,
         xp.unit.citizen_name, operation, city->key, index, result, Id(Hash(xp.GetLevel()) + xp.can_promote), extra);
 }
@@ -1932,7 +1941,7 @@ std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::RemoveGovernors(
 std::vector<Simulation::SpyOperations::Id> SpyFabricateScandal::RemoveEnvoys(const GameCore::Unit::Operations::Manager& actor,
         const GameCore::City::Instance& city) const {
     const auto& rules = world.city_rules;
-    const auto level = world.unit(actor).spy.experience.GetLevel();
+    const auto level = world.unit(actor).spy->experience.GetLevel();
     const Simulation::SpyOperations::Id amount = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(rules.ScandalBaseEnvoysRemoved()) + Simulation::SpyOperations::Hash(level) * rules.ScandalLevelEnvoysRemoved());
     const auto target = city.key.owner;
     const auto owner = actor.context.owner;
@@ -2032,7 +2041,7 @@ void SpyFomentUnrest::ResolveFomentUnrest(const GameCore::Unit::Operations::Mana
     const auto* context = world.placement.terrain.builder.game.identities;
     if (!context) throw std::invalid_argument("missing identity context for Foment Unrest");
     const auto& rules = world.city_rules;
-    const auto level = Simulation::SpyOperations::Hash(world.unit(actor).spy.experience.GetLevel());
+    const auto level = Simulation::SpyOperations::Hash(world.unit(actor).spy->experience.GetLevel());
     const auto loyalty = rules.UnrestBaseLoyaltyChange() + level * rules.UnrestLevelLoyaltyChange();
     const auto identity = rules.UnrestBaseIdentityChange() + level * rules.UnrestLevelIdentityChange();
     city->identity.ChangeLoyalty(*context, Simulation::SpyOperations::Id(loyalty << 8));
@@ -2058,7 +2067,7 @@ const GameCore::Governor::Instance* SpyNeutralizeGovernor::GetEnemyGovernor(cons
 // Linux XP2 RVA 0x2dbf8f0
 Simulation::SpyOperations::Id SpyNeutralizeGovernor::GetNeutralizationDuration(const GameCore::Unit::Operations::Manager& actor) const {
     const auto base = world.city_rules.NeutralizeGovernorBaseTurns();
-    const auto level = world.unit(actor).spy.experience.GetLevel();
+    const auto level = world.unit(actor).spy->experience.GetLevel();
     return Simulation::AdjustWholeForGameSpeed(Simulation::SpyOperations::grants(world).economic, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(base) + level));
 }
 
@@ -2963,7 +2972,7 @@ void Instance::ResolveEscape(GameCore::Unit::Operations::Manager& actor) {
     if (!plot) return;
     const auto* city = Simulation::SpyOperations::owning_city(*this, plot);
     auto& spy = unit(actor);
-    auto& xp = spy.spy.experience;
+    auto& xp = spy.spy->experience;
     const auto owner = actor.context.owner;
     auto& player = players.at(owner);
     spy.SetIsEscaping(false);
@@ -2985,9 +2994,9 @@ void Instance::ResolveEscape(GameCore::Unit::Operations::Manager& actor) {
         const auto turn = actor.context.turn;
         if (auto home = player.capital()) {
             const auto type = Simulation::SpyOperations::grants(*this).types.at(xp.unit.type).hash;
-            player.MoveSpyOffMap(spy.spy, type, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(turn) + travel), *home);
+            player.MoveSpyOffMap(*spy.spy, type, Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(turn) + travel), *home);
         } else {
-            player.destroy(spy.spy, true, -1);
+            player.destroy(*spy.spy, true, -1);
         }
     } else {
         JumpToCityCenter(actor, UINT32_MAX);
@@ -3350,7 +3359,7 @@ void SpyTravelNewCity::Start(Manager& actor, const Node& node, Simulation::SkipT
     const auto previous = Simulation::SpyOperations::plot_owner(world, actor);
     const auto travel = world.GetTravelTime(&actor, city);
     const auto establish = world.GetEstablishInCityTime(&actor, city);
-    auto& spy = world.unit(actor).spy;
+    auto& spy = *world.unit(actor).spy;
     const auto type = Simulation::SpyOperations::grants(world).types.at(spy.experience.unit.type).hash;
     const auto arrival = Simulation::SpyOperations::Id(Simulation::SpyOperations::Hash(actor.context.turn) + travel + establish);
     world.players.at(actor.context.owner).MoveSpyOffMap(spy, type, arrival, dest);
@@ -3493,7 +3502,7 @@ void SpyCounterspy::ResolveOperation(Manager* actor) const {
     auto& state = world.unit(*actor);
     Simulation::SpyOperations::end_mission(state);
     if (city) {
-        const auto& xp = state.spy.experience;
+        const auto& xp = state.spy->experience;
         world.players.at(actor->context.owner).AddSpyMission(world.types, actor->context.turn,
             xp.unit.citizen_name, GetHash(), city->key, plot->index, 5, xp.GetLevel(), -1);
     }
@@ -3643,22 +3652,6 @@ void Instance::Construct() {
 } // namespace GameCore::Rules::Espionage::Shared
 
 namespace GameCore::Unit {
-
-// XP2 pending 0x2c15fe0
-void Espionage::Destruct() {
-    /* XP2 assembly
-    0x2c15fe0: push   rbx
-    0x2c15fe1: mov    rbx,rdi
-    0x2c15fe4: lea    rdi,[rbx+0x28]
-    0x2c15fe8: call   1e51c90 <eastl::vector<GameCore::Unit::EspionageTimeReduction, eastl::allocator>::~vector()@plt>
-    0x2c15fed: lea    rdi,[rbx+0x8]
-    0x2c15ff1: call   1eabe40 <eastl::vector<GameCore::Unit::EspionageBonus, eastl::allocator>::~vector()@plt>
-    0x2c15ff6: mov    rdi,rbx
-    0x2c15ff9: pop    rbx
-    0x2c15ffa: jmp    1f88790 <GameCore::ParentPtr<GameCore::Unit::Instance>::~ParentPtr()@plt>
-    */
-    ::xp2::unimplemented(0x2c15fe0);
-}
 
 // XP2 pending 0x2c16490
 Localization::String Espionage::GetLootName() const {
@@ -3873,38 +3866,6 @@ AutoVariableString Espionage::toString() const {
     0x2c1673d: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2c16680);
-}
-
-// XP2 pending 0x2c2d440
-GameCore::Unit::Espionage & Espionage::Assign(const GameCore::Unit::Espionage &) {
-    /* XP2 assembly
-    0x2c2d440: push   r14
-    0x2c2d442: push   rbx
-    0x2c2d443: push   rax
-    0x2c2d444: mov    r14,rsi
-    0x2c2d447: mov    rbx,rdi
-    0x2c2d44a: call   1fb0b50 <GameCore::ParentPtr<GameCore::Unit::Instance>::operator=(GameCore::ParentPtr<GameCore::Unit::Instance> const&)@plt>
-    0x2c2d44f: lea    rdi,[rbx+0x8]
-    0x2c2d453: lea    rsi,[r14+0x8]
-    0x2c2d457: call   1e10870 <eastl::vector<GameCore::Unit::EspionageBonus, eastl::allocator>::operator=(eastl::vector<GameCore::Unit::EspionageBonus, eastl::allocator> const&)@plt>
-    0x2c2d45c: lea    rdi,[rbx+0x28]
-    0x2c2d460: lea    rsi,[r14+0x28]
-    0x2c2d464: call   1e0bbf0 <eastl::vector<GameCore::Unit::EspionageTimeReduction, eastl::allocator>::operator=(eastl::vector<GameCore::Unit::EspionageTimeReduction, eastl::allocator> const&)@plt>
-    0x2c2d469: movups xmm0,XMMWORD PTR [r14+0x48]
-    0x2c2d46e: movups xmm1,XMMWORD PTR [r14+0x58]
-    0x2c2d473: movups xmm2,XMMWORD PTR [r14+0x68]
-    0x2c2d478: movups xmm3,XMMWORD PTR [r14+0x72]
-    0x2c2d47d: movups XMMWORD PTR [rbx+0x48],xmm0
-    0x2c2d481: movups XMMWORD PTR [rbx+0x58],xmm1
-    0x2c2d485: movups XMMWORD PTR [rbx+0x68],xmm2
-    0x2c2d489: movups XMMWORD PTR [rbx+0x72],xmm3
-    0x2c2d48d: mov    rax,rbx
-    0x2c2d490: add    rsp,0x8
-    0x2c2d494: pop    rbx
-    0x2c2d495: pop    r14
-    0x2c2d497: ret
-    */
-    ::xp2::unimplemented(0x2c2d440);
 }
 
 } // namespace GameCore::Unit

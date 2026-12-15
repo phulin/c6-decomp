@@ -302,7 +302,7 @@ void combine(State& state, Unit& unit, Component key, Int rank) {
     const Int points = std::max(xp.GetExperiencePoints(), source.GetExperiencePoints());
     xp.SetLevelAndExperience(std::max(xp.GetLevel(), source.GetLevel()), points);
     for (auto promotion : source.GetPromotions()) {
-        if (!xp.HasPromotion(promotion)) xp.GrantPromotion(promotion, true);
+        if (!xp.HasPromotion(int(promotion))) xp.GrantPromotion(int(promotion), true);
     }
     if (unit.citizen_name == -1 && other->citizen_name != -1)
         xp.SetVeteranName(other->citizen_name);

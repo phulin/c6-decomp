@@ -2,16 +2,9 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2af4de0
-CityWithSources::CityWithSources() {
-    /* XP2 assembly
-    0x2af4de0: mov    eax,0xffffffff
-    0x2af4de5: mov    QWORD PTR [rdi],rax
-    0x2af4de8: mov    DWORD PTR [rdi+0x8],0x0
-    0x2af4def: ret
-    */
-    xp2::unimplemented(0x2af4de0);
-}
+// Linux XP2 RVA 0x2af4de0
+CityWithSources::CityWithSources()
+    : m_ePlayer(PlayerTypes(-1)), m_uiID(0), m_iExpireTurn(0) {}
 
 // XP2 pending 0x2af5400
 AutoVariableString CityWithSources::toString() const {

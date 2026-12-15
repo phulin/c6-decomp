@@ -37,6 +37,9 @@ void Instance::PlayerIntroduced(Simulation::Initialization::Initializer& game, S
 
 namespace Simulation::Elimination {
 
+using GameCore::Player::CapturedSpy;
+using GameCore::PlayerTypes;
+
 // Linux XP2 RVA 0x27cf200
 Hash Captivity::GetNumSpiesCaptured() const { return Hash(spies.size()); }
 
@@ -52,15 +55,19 @@ const std::vector<CapturedSpy>& Captivity::GetCapturedSpies() const { return spi
 // Linux XP2 RVA 0x2af2ac0
 void Captivity::AddCapturedSpy(const GameCore::Unit::Experience& xp, const Initialization::StartingGrants& grants) {
     const auto& unit = xp.unit;
-    CapturedSpy spy{unit.owner, grants.types.at(unit.type).hash, unit.citizen_name, xp.GetLevel()};
-    if (!xp.GetPromotions().empty()) spy.promotions = xp.GetPromotions();
-    spies.push_back(std::move(spy));
+    CapturedSpy spy;
+    spy.m_eOwningPlayer = PlayerTypes(unit.owner);
+    spy.m_eUnitTypeHash = grants.types.at(unit.type).hash;
+    spy.m_iNameIndex = unit.citizen_name;
+    spy.m_iLevel = xp.GetLevel();
+    if (!xp.GetPromotions().empty()) spy.m_ePromotions = xp.GetPromotions();
+    spies.push_back(spy);
 }
 
 // Linux XP2 RVA 0x2af2cc0
 const CapturedSpy* Captivity::GetCapturedSpy(Id owner, Id name) const {
     for (const auto& spy : spies) {
-        if (spy.owner == owner && spy.name == name) return &spy;
+        if (spy.m_eOwningPlayer == PlayerTypes(owner) && spy.m_iNameIndex == name) return &spy;
     }
     return nullptr;
 }
@@ -70,18 +77,18 @@ void Captivity::RemoveCapturedSpy(Id owner, Id name) {
     const auto snapshot = spies;
     spies.clear();
     for (const auto& spy : snapshot) {
-        if (spy.owner != owner || spy.name != name) spies.push_back(spy);
+        if (spy.m_eOwningPlayer != PlayerTypes(owner) || spy.m_iNameIndex != name) spies.push_back(spy);
     }
 }
 
 // Linux XP2 RVA 0x2af3f00
-bool CapturedSpy::OwnedBy(Id player) const {
-    return owner == player;
+bool OwnedBy(const CapturedSpy& spy, PlayerTypes player) {
+    return spy.m_eOwningPlayer == player;
 }
 
 // Linux XP2 RVA 0x2af1870
 void Captivity::OnPlayerDestroyed(Id owner) {
-    std::erase_if(spies, [owner](const CapturedSpy& spy) { return spy.OwnedBy(owner); });
+    std::erase_if(spies, [owner](const CapturedSpy& spy) { return OwnedBy(spy, PlayerTypes(owner)); });
 }
 
 World::World(CityTransfer::World& world, TurnEffects& effects)
@@ -129,15 +136,16 @@ void World::ReturnAllCapturedSpies(Id captor) {
     const auto snapshot = held;
     held.clear();
     for (const auto& spy : snapshot) {
-        if (!IsAlive(spy.owner) || !GetCapitalCity(spy.owner)) continue;
+        const Id owner = Id(spy.m_eOwningPlayer);
+        if (!IsAlive(owner) || !GetCapitalCity(owner)) continue;
         GameCore::Player::OffMapSpy saved;
-        saved.type_hash = spy.type;
-        saved.promotions = spy.promotions;
-        saved.level = spy.level;
-        saved.name = spy.name;
-        saved.destination = GetCapitalCity(spy.owner)->identity.location;
-        saved.controller = UINT32_MAX;
-        auto* recipient = espionage[spy.owner];
+        saved.m_eUnitTypeHash = spy.m_eUnitTypeHash;
+        saved.m_ePromotions = spy.m_ePromotions;
+        saved.m_iLevel = spy.m_iLevel;
+        saved.m_iNameIndex = spy.m_iNameIndex;
+        saved.m_kReturnLocation = GetCapitalCity(owner)->identity.location;
+        saved.m_aiController = UINT32_MAX;
+        auto* recipient = espionage[owner];
         if (!recipient) throw std::logic_error("missing returning spy recipient");
         recipient->AddReturningSpy(saved);
     }

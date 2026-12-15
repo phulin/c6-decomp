@@ -1,3 +1,4 @@
+#include "GameCore/Player/SpyRecords.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -300,8 +301,8 @@ void test_defeat() {
     auto& emergency = emergencies.add(1, 2);
     emergency.members = {0, 2, 0};
     host.emergencies = &emergencies;
-    host.captivity[2].spies = {{0, 1, 4, 1}};
-    host.captivity[0].spies = {{1, 1, 6, 3}};
+    host.captivity[2].spies = {SpyRecords::Captive(0, 1, 4, 1)};
+    host.captivity[0].spies = {SpyRecords::Captive(1, 1, 6, 3)};
     host.destroyed = [&](Id id) {
         check(id == 0 && !f.processor.players[0].turn_complete && host.captivity[0].spies.empty() &&
               host.captivity[2].spies.empty() && emergency.members == std::vector<Id>{2},
@@ -420,24 +421,27 @@ void test_spies() {
     held.AddCapturedSpy(xp, f.grants);
     spy.promotions.clear();
     held.AddCapturedSpy(xp, f.grants);
-    held.spies.push_back({2, 9, 6, 1});
-    held.spies.push_back({1, 9, 8, 1});
+    held.spies.push_back(SpyRecords::Captive(2, 9, 6, 1));
+    held.spies.push_back(SpyRecords::Captive(1, 9, 8, 1));
+    check(held.spies[1].m_ePromotions.empty() &&
+          held.spies[1].m_ePromotion == GameCore::UnitPromotionTypes(-1), "empty capture");
     const auto* first = held.GetCapturedSpy(1, 6);
-    check(first == &held.spies[0] && first->promotions == std::vector<Id>{0, 1} &&
-          first->type == f.grants.types[0].hash && first->level == 4 &&
+    check(first == &held.spies[0] && std::ranges::equal(first->m_ePromotions, SpyRecords::Promotions({0, 1})) &&
+          first->m_eUnitTypeHash == f.grants.types[0].hash && first->m_iLevel == 4 &&
           !held.GetCapturedSpy(1, 2), "capture snapshot and first match");
-    check(first->OwnedBy(1) && !first->OwnedBy(2), "destruction predicate");
+    check(Elimination::OwnedBy(*first, GameCore::PlayerTypes(1)) &&
+          !Elimination::OwnedBy(*first, GameCore::PlayerTypes(2)), "destruction predicate");
     const auto saved = *first;
     held.RemoveCapturedSpy(1, 6);
-    check(held.spies.size() == 2 && held.spies[0].owner == 2 && held.spies[1].name == 8,
+    check(held.spies.size() == 2 && held.spies[0].m_eOwningPlayer == GameCore::PlayerTypes(2) && held.spies[1].m_iNameIndex == 8,
           "all matching pairs removed stably");
     held.OnPlayerDestroyed(1);
-    check(held.spies.size() == 1 && held.spies[0].owner == 2, "owner removal");
+    check(held.spies.size() == 1 && held.spies[0].m_eOwningPlayer == GameCore::PlayerTypes(2), "owner removal");
     f.city(1);
     auto& capital = f.city(1);
     capital.identity.capital = true;
     check(h.GetCapitalCity(1) == &capital && !h.GetCapitalCity(2), "capital lookup by flag");
-    held.spies.push_back({-1, 1, 2, 1});
+    held.spies.push_back(SpyRecords::Captive(-1, 1, 2, 1));
     held.spies.push_back(saved);
     held.spies.push_back(saved);
     spy.citizen_name = -1;
@@ -446,11 +450,11 @@ void test_spies() {
     h.espionage[1] = &recipient;
     int returned = 0;
     recipient.init_unit = [&](Id owner, PlotCoord pos, Hash type, bool flag) -> SpyUnit* {
-        check(flag && owner == 1 && pos == capital.identity.location && type == saved.type,
+        check(flag && owner == 1 && pos == capital.identity.location && type == saved.m_eUnitTypeHash,
               "return at original owner's capital");
         if (++returned == 1) {
             check(held.spies.empty(), "snapshot clears before creation");
-            held.spies.push_back({3, 5, 6, 1});
+            held.spies.push_back(SpyRecords::Captive(3, 5, 6, 1));
             return nullptr;
         }
         return &restored;
@@ -458,7 +462,7 @@ void test_spies() {
     h.ReturnAllCapturedSpies(0);
     check(returned == 2 && xp.points == 0 && xp.level == 4 && spy.citizen_name == 6 &&
           spy.promotions == std::set<Id>{0, 1} && held.spies.size() == 1 &&
-          held.spies.front().owner == 3 && !f.gameplay.calls, "release skips missing recipients, "
+          held.spies.front().m_eOwningPlayer == GameCore::PlayerTypes(3) && !f.gameplay.calls, "release skips missing recipients, "
           "continues on failed creation, restores level without experience");
 }
 

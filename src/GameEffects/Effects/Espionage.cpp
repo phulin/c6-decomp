@@ -277,7 +277,7 @@ bool AdjustSpyOffensiveOperationTime::Initialize(Simulation::SpyOperations::Id r
 
 // Linux XP2 RVA 0x23a87c0
 bool AdjustSpyOffensiveOperationTime::Apply(GameCore::Unit::Espionage& unit) const {
-    const auto& definitions = unit.types.definitions;
+    const auto& definitions = unit.types->definitions;
     for (Simulation::SpyOperations::Hash i = 0; i < definitions.size(); ++i) {
         const auto& row = *definitions.At(i);
         if (row.IsOffensive()) unit.AddEspionageTimeReduction(row.GetCollectionIndex(), reduction);
@@ -287,7 +287,7 @@ bool AdjustSpyOffensiveOperationTime::Apply(GameCore::Unit::Espionage& unit) con
 
 // Linux XP2 RVA 0x23a8850
 bool AdjustSpyOffensiveOperationTime::Remove(GameCore::Unit::Espionage& unit) const {
-    const auto& definitions = unit.types.definitions;
+    const auto& definitions = unit.types->definitions;
     for (Simulation::SpyOperations::Hash i = 0; i < definitions.size(); ++i) {
         const auto& row = *definitions.At(i);
         if (row.IsOffensive()) unit.RemoveEspionageTimeReduction(row.GetCollectionIndex(), reduction);

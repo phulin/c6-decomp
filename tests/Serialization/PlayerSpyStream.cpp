@@ -1,3 +1,4 @@
+#include "GameCore/Player/SpyRecords.hpp"
 #include "Serialization/PlayerSpyStream.hpp"
 
 #include "GameCore/Player/Elimination.hpp"
@@ -18,6 +19,9 @@ using namespace Simulation;
 namespace init = Initialization;
 using init::Id;
 using init::Hash;
+using GameCore::UnitPromotionTypes;
+using GameCore::PlayerTypes;
+using SpyRecords::Promotions;
 using MessageStream::Write;
 using MessageStream::Read;
 using Ids = std::vector<Id>;
@@ -75,7 +79,7 @@ void references() {
     c.WriteOperation(io, 1);
     c.WriteOperation(io, 9);
     c.WriteResult(io, INT32_MIN);
-    c.WritePromotions(io, {1, 0, 1, 20});
+    c.WritePromotions(io, Promotions({1, 0, 1, 20}));
     check(io.str() == fields(operation, -1, INT32_MIN, 4, promotions[1], promotions[0], promotions[1], -1),
           "operation and promotion hashes with raw result");
     check(c.ReadVersionedOperation(io, 8, 9, 37) == 37 && io.tellg() == 0 &&
@@ -83,37 +87,45 @@ void references() {
           "absent and unknown references differ");
     Id result;
     c.ReadResult(io, result);
-    Ids rows{99};
+    auto rows = Promotions({99});
     c.ReadPromotions(io, rows);
-    check(result == INT32_MIN && rows == Ids{1, 0, 1, -1}, "ordered duplicate promotions");
+    check(result == INT32_MIN && std::ranges::equal(rows, Promotions({1, 0, 1, -1})),
+          "ordered duplicate promotions");
     std::istringstream removed(fields(2, 1, 999));
     c.ReadPromotions(removed, rows);
-    check(rows == Ids{1, -1}, "removed promotion");
+    check(std::ranges::equal(rows, Promotions({1, -1})), "removed promotion");
     std::istringstream saved(fields(promotions[0], 1, promotions[1]));
-    Id id = 3;
-    c.ReadVersionedPromotion(saved, id, 6, 7, 5);
-    c.ReadVersionedPromotions(saved, rows, 7, 8, {19, 30});
-    check(id == 5 && rows == Ids{19, 30} && saved.tellg() == 0, "absent promotion defaults");
-    c.ReadVersionedPromotion(saved, id, 7, 7, 5);
+    UnitPromotionTypes id{3};
+    c.ReadVersionedPromotion(saved, id, 6, 7, UnitPromotionTypes(5));
+    c.ReadVersionedPromotions(saved, rows, 7, 8, Promotions({19, 30}));
+    check(id == UnitPromotionTypes(5) && std::ranges::equal(rows, Promotions({19, 30})) && saved.tellg() == 0,
+          "absent promotion defaults");
+    c.ReadVersionedPromotion(saved, id, 7, 7, UnitPromotionTypes(5));
     c.ReadVersionedPromotions(saved, rows, 8, 8, rows);
-    check(id == 0 && rows == Ids{1} && saved.peek() == EOF, "versioned promotion definitions");
-    reject([&] { c.ReadVersionedPromotion(saved, id, 7, 7, 5); });
+    check(id == UnitPromotionTypes(0) && std::ranges::equal(rows, Promotions({1})) && saved.peek() == EOF,
+          "versioned promotion definitions");
+    reject([&] { c.ReadVersionedPromotion(saved, id, 7, 7, UnitPromotionTypes(5)); });
     reject([&] { c.ReadVersionedPromotions(saved, rows, 8, 8, rows); });
     reject([&] { c.ReadResult(io, result); });
     reject([&] { c.ReadVersionedOperation(io, 9, 9, -1); });
     reject([&] { c.ReadPromotions(io, rows); });
     check(rows.empty(), "clear before reading count");
+    std::istringstream truncated(fields(3, promotions[1]));
+    reject([&] { c.ReadPromotions(truncated, rows); });
+    check(rows.size() == 2 && rows[0] == UnitPromotionTypes(1),
+          "in-place promotion read appends the next slot before decoding it");
     std::ostringstream bad;
     bad.setstate(std::ios::badbit);
     reject([&] { c.WriteOperation(bad, 1); });
     reject([&] { c.WriteResult(bad, 3); });
-    reject([&] { c.WritePromotions(bad, {0}); });
+    reject([&] { c.WritePromotions(bad, Promotions({0})); });
     f.unchanged();
 }
 
-const Elimination::CapturedSpy prisoner{2, type, 10, 3, {1, 1}, 0};
-const GameCore::Player::OffMapSpy traveler{type, 6, 2, 35, 15, controller, {14, 20}, 1, {1, 0}, previous};
-constexpr CityWithSources source{{1, 8}, 15};
+const auto prisoner = SpyRecords::Captive(2, type, 10, 3, {1, 1}, 0);
+const auto traveler = SpyRecords::Traveler(type, 6, 2, 35, 15, controller, {14, 20}, 1, {1, 0}, previous);
+constexpr WorkerCityID source_city{1, 8};
+const auto source = SpyRecords::Source(source_city, 15);
 
 void prisoners() {
     Fixture f;
@@ -122,19 +134,23 @@ void prisoners() {
     c.WriteCaptured(wire, prisoner);
     check(wire.str() == fields(17, 2, type, 10, 3, promotions[0], 2, promotions[1], promotions[1]),
           "captured single promotion and vector independent");
-    Elimination::CapturedSpy spy{};
+    GameCore::Player::CapturedSpy spy{};
     c.ReadCaptured(wire, spy);
-    check(spy.owner == 2 && spy.type == type && spy.name == 10 && spy.level == 3 &&
-          spy.legacy_promotion == 0 && spy.promotions == Ids{1, 1}, "captured current state");
+    check(spy.m_eOwningPlayer == PlayerTypes(2) && spy.m_eUnitTypeHash == type && spy.m_iNameIndex == 10 && spy.m_iLevel == 3 &&
+          spy.m_ePromotion == UnitPromotionTypes(0) && std::ranges::equal(spy.m_ePromotions, Promotions({1, 1})),
+          "captured current state");
     std::istringstream old(fields(6, -1, 54, 7, 3, type, 5, 4, promotions[1], 8, 1, type, 8, 3, -1, 0));
     c.ReadCaptured(old, spy);
-    check(spy.owner == -1 && spy.name == 54 && !spy.type && spy.level == 1 &&
-          spy.legacy_promotion == -1 && spy.promotions == Ids{1, 1}, "pre-7 defaults retain vector");
+    check(spy.m_eOwningPlayer == PlayerTypes(-1) && spy.m_iNameIndex == 54 && !spy.m_eUnitTypeHash && spy.m_iLevel == 1 &&
+          spy.m_ePromotion == UnitPromotionTypes(-1) && std::ranges::equal(spy.m_ePromotions, Promotions({1, 1})),
+          "pre-7 defaults retain vector");
     c.ReadCaptured(old, spy);
-    check(spy.owner == 3 && spy.type == type && spy.name == 5 && spy.level == 4 &&
-          spy.legacy_promotion == 1 && spy.promotions == Ids{1, 1}, "single legacy promotion");
+    check(spy.m_eOwningPlayer == PlayerTypes(3) && spy.m_eUnitTypeHash == type && spy.m_iNameIndex == 5 && spy.m_iLevel == 4 &&
+          spy.m_ePromotion == UnitPromotionTypes(1) && std::ranges::equal(spy.m_ePromotions, Promotions({1, 1})),
+          "single legacy promotion");
     c.ReadCaptured(old, spy);
-    check(spy.promotions.empty() && spy.legacy_promotion == -1 && old.peek() == EOF, "empty v8 vector");
+    check(spy.m_ePromotions.empty() && spy.m_ePromotion == UnitPromotionTypes(-1) && old.peek() == EOF,
+          "empty v8 vector");
     reject([&] { c.ReadCaptured(old, spy); });
     std::ostringstream bad;
     bad.setstate(std::ios::badbit);
@@ -162,20 +178,20 @@ void travelers() {
         if (v >= 8) bytes += fields(2, promotions[1], promotions[0]);
         if (v >= 14) bytes += fields(previous);
         auto expected = traveler;
-        if (v < 12) expected.experience = 0;
-        if (v < 13) expected.destination_owner = -1;
-        if (v < 5) expected.controller = UINT32_MAX;
-        if (v < 8) expected.promotions = {9};
-        if (v < 14) expected.previous_id = UINT32_MAX;
-        spy.promotions = {9};
+        if (v < 12) expected.m_iExperiencePoints = 0;
+        if (v < 13) expected.m_eReturnCityOwner = PlayerTypes(-1);
+        if (v < 5) expected.m_aiController = UINT32_MAX;
+        if (v < 8) expected.m_ePromotions = Promotions({9});
+        if (v < 14) expected.m_iOldUnitID = UINT32_MAX;
+        spy.m_ePromotions = Promotions({9});
         std::istringstream in(bytes + "!");
         c.ReadOffMap(in, spy);
         check(spy == expected && in.get() == '!', "off-map historical alignment and defaults");
     }
     std::istringstream short_input(wire.str().substr(0, wire.str().size() - 1));
-    spy.previous_id = 19;
+    spy.m_iOldUnitID = 19;
     reject([&] { c.ReadOffMap(short_input, spy); });
-    check(spy.previous_id == 19, "short final ID");
+    check(spy.m_iOldUnitID == 19, "short final ID");
     std::ostringstream bad;
     bad.setstate(std::ios::badbit);
     reject([&] { c.WriteOffMap(bad, traveler); });
@@ -232,18 +248,18 @@ void sources_and_yields() {
     Fixture f;
     auto& c = f.codec;
     std::stringstream wire;
-    c.WriteSource(wire, {{-1, previous}, -35});
+    c.WriteSource(wire, SpyRecords::Source({-1, previous}, -35));
     c.WriteCounterYield(wire, {2, -5, 3});
     c.WriteTargetYield(wire, {-1, 44});
     check(wire.str() == fields(17, -1, previous, -35, 17, 2, -5, 3, 17, -1, 44),
           "signed yield ordinals and unsigned city");
-    CityWithSources city;
+    GameCore::Player::CityWithSources city;
     GameCore::Player::Espionage::CounterYield counter;
     GameCore::Player::Espionage::TargetYield target;
     c.ReadSource(wire, city);
     c.ReadCounterYield(wire, counter);
     c.ReadTargetYield(wire, target);
-    check(city == CityWithSources{{-1, previous}, -35} && counter.yield == 2 &&
+    check(city == SpyRecords::Source({-1, previous}, -35) && counter.yield == 2 &&
           counter.amount == -5 && counter.divisor == 3 && target.yield == -1 && target.percent == 44,
           "restore plain records");
     reject([&] { c.ReadSource(wire, city); });
@@ -289,8 +305,8 @@ void versions() {
     const auto* held = f.captivity.GetCapturedSpy(2, 10);
     check(wire.peek() == EOF && s.capacity == 7 && s.GetGlobalOffenseBonus() == -2 &&
           s.GetGlobalDefenseBonus() == 5 && s.GetExtraStealTechBoosts() == 3 &&
-          held && held->promotions == Ids{1, 1} && s.GetNumSpiesOffMap() == 1 &&
-          s.GetNthOffMapSpy(0) == traveler && s.GetSourceTurnsRemaining(&source.city, 14) == 1 &&
+          held && std::ranges::equal(held->m_ePromotions, Promotions({1, 1})) && s.GetNumSpiesOffMap() == 1 &&
+          s.GetNthOffMapSpy(0) == traveler && s.GetSourceTurnsRemaining(&source_city, 14) == 1 &&
           s.GetMissionHistories().at(0) == mission() && s.GetTargetCitySpyYieldPercent(3) == -21 &&
           s.GetCounterSpyYieldAwardPerLevel(4) == 1152 && s.archive_id == 0xfade, "live fields after load");
     for (Id v = 1; v <= 17; ++v) {
@@ -316,14 +332,14 @@ void versions() {
     std::istringstream mixed(fields(17, 9, 1, 6, 5, 10, 1, 4, type, 4, 2, promotions[1], -1,
                                     -9999, -9999, 0, 1, 2, 3, 0, 0, 0));
     c.ReadEspionage(mixed);
-    check(mixed.peek() == EOF && f.captivity.spies.at(0).type == 0 && s.off_map.at(0).promotions.empty() &&
-          s.off_map[0].return_turn == -1 && s.off_map[0].previous_id == UINT32_MAX,
+    check(mixed.peek() == EOF && f.captivity.spies.at(0).m_eUnitTypeHash == 0 && s.off_map.at(0).m_ePromotions.empty() &&
+          s.off_map[0].m_iReturnTurn == -1 && s.off_map[0].m_iOldUnitID == UINT32_MAX,
           "component version independent of record version");
     // Short reads preserve mutations through the last completed scalar.
     populate(f);
     std::istringstream bad(fields(17, 19, 0, 1, 17, type, 22));
     reject([&] { c.ReadEspionage(bad); });
-    check(s.capacity == 19 && f.captivity.spies.empty() && s.off_map.at(0).name == 22 &&
+    check(s.capacity == 19 && f.captivity.spies.empty() && s.off_map.at(0).m_iNameIndex == 22 &&
           s.sources.at(0) == source && s.global_offense == -2, "in-place loading stops at failure");
     std::ostringstream broken;
     broken.setstate(std::ios::badbit);
@@ -384,17 +400,17 @@ void player_body() {
     SpyUnit spy{xp};
     auto* placed = &spy;
     s.city_at = [](PlotCoord p) {
-        check(p == traveler.destination, "loaded destination");
-        return source.city;
+        check(p == traveler.m_kReturnLocation, "loaded destination");
+        return source_city;
     };
     s.init_unit = [&](Id id, PlotCoord p, Hash hash, bool flag) {
-        check(id == 0 && p == traveler.destination && hash == type && flag, "loaded placement");
+        check(id == 0 && p == traveler.m_kReturnLocation && hash == type && flag, "loaded placement");
         return placed;
     };
     s.notify = {};
     player.EditEspionage()->DoTurn(15);
     check(s.sources.empty() && s.off_map.empty() && ready && notify && xp.GetVeteranName() == 6 &&
-          xp.GetLevel() == 2 && xp.GetExperiencePoints() == 27 && xp.GetPromotions() == Ids{0, 1} &&
+          xp.GetLevel() == 2 && xp.GetExperiencePoints() == 27 && std::ranges::equal(xp.GetPromotions(), Promotions({0, 1})) &&
           choices.IsProposedPromotion(27, 1), "turn consumes loaded source, spy, experience and proposals");
     f.unchanged();
 

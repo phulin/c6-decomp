@@ -2,6 +2,7 @@
 #include "GameCore/City/Citizens.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Player/SpyRecords.hpp"
 #include "GameCore/Diplomacy/Deal/Item/Terms.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -117,9 +118,10 @@ void TestCaptive() {
     Game game;
     auto& c = game.c;
     Simulation::Elimination::Captivity prison;
-    prison.spies = {{0,4,3,1}, {1,5,3,2,{8}}, {1,5,6,2}};
+    prison.spies = {SpyRecords::Captive(0, 4, 3, 1), SpyRecords::Captive(1, 5, 3, 2, {8}),
+                    SpyRecords::Captive(1, 5, 6, 2)};
     GameCore::Player::Espionage spies{1};
-    spies.off_map = {{8,3}, {4,9}, {1,3}};
+    spies.off_map = {SpyRecords::Traveler(8, 3), SpyRecords::Traveler(4, 9), SpyRecords::Traveler(1, 3)};
     c.players.at(0).captivity = &prison;
     c.players.at(1).espionage = &spies;
     Items options;
@@ -147,7 +149,7 @@ void TestCaptive() {
           game.failures.back() == Reason::captive, "missing captive");
     term.SetPossibleTableItems(row);
     Check(!row.for_type_name && row.for_type == 4, "missing capture clears name");
-    prison.spies.push_back({1,5,-1,2});
+    prison.spies.push_back(SpyRecords::Captive(1, 5, -1, 2));
     term.SetCapturedSpyIndex(-1);
     term.SetPossibleTableItems(row);
     Check(row.valid && !row.for_type_name && row.for_type == UINT32_MAX, "unnamed capture");
@@ -180,8 +182,8 @@ void TestCaptive() {
     offer->DoTurn(4);
     Check(calls == 1 && offer->GetCapturedSpyIndex() == -1 && prison.spies.size() == 2 &&
           !prison.GetCapturedSpy(1,3) && prison.GetCapturedSpy(0,3) &&
-          spies.off_map.size() == 1 && spies.off_map[0].name == 9, "failed spawn still releases spy");
-    RemoveOffMapSpy(spies, GameCore::Player::OffMapSpy{14, 9});
+          spies.off_map.size() == 1 && spies.off_map[0].m_iNameIndex == 9, "failed spawn still releases spy");
+    RemoveOffMapSpy(spies, SpyRecords::Traveler(14, 9));
     Check(spies.off_map.empty(), "off-map removal uses name alone");
 }
 
@@ -291,7 +293,7 @@ void TestAllCandidates() {
     GameCore::City::Districts production{districts, f.yields, {&town}};
     f.city.queue.effects.districts = &production;
     Simulation::Elimination::Captivity prison;
-    prison.spies = {{1, 3, 4, 1}};
+    prison.spies = {SpyRecords::Captive(1, 3, 4, 1)};
     GameCore::Player::Congress congress;
     Simulation::Relics::Rules works;
     Simulation::Relics::Culture culture{f.gameplay, works, 3};
@@ -579,7 +581,7 @@ void TestTradeStream() {
     Game game;
     auto& c = game.c;
     Simulation::Elimination::Captivity prison;
-    prison.spies = {{1, 10, 5, 2}};
+    prison.spies = {SpyRecords::Captive(1, 10, 5, 2)};
     c.players.at(0).captivity = &prison;
     GameCore::Diplomacy::Deal::Item::Favor favor{c,0,1,0,6}, coins{c};
     GameCore::Diplomacy::Deal::Item::Cities city{c}, place{c};

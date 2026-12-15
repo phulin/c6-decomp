@@ -2,26 +2,25 @@
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2af4c80
-CapturedSpy::CapturedSpy() {
-    /* XP2 assembly
-    0x2af4c80: movaps xmm0,XMMWORD PTR [rip+0x469349]        # 2f5dfd0 <typeinfo name for FAutoVariable<GameCore::EraTypes, GameCore::Player::Eras>+0x50>
-    0x2af4c87: movups XMMWORD PTR [rdi],xmm0
-    0x2af4c8a: mov    DWORD PTR [rdi+0x10],0xffffffff
-    0x2af4c91: add    rdi,0x18
-    0x2af4c95: jmp    1eef2a0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector()@plt>
-    */
-    xp2::unimplemented(0x2af4c80);
-}
+// Linux XP2 RVA 0x2af4cd0
+CapturedSpy::~CapturedSpy() = default;
 
-// XP2 pending 0x2af4cd0
-CapturedSpy::~CapturedSpy() {
-    /* XP2 assembly
-    0x2af4cd0: add    rdi,0x18
-    0x2af4cd4: jmp    1eb7f90 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    xp2::unimplemented(0x2af4cd0);
-}
+// Linux XP2 RVA 0x2af72e0
+CapturedSpy::CapturedSpy(CapturedSpy&&) noexcept = default;
+
+// Linux XP2 RVA 0x2af7490
+CapturedSpy& CapturedSpy::operator=(CapturedSpy&&) noexcept = default;
+
+// Linux XP2 RVA 0x2afe230
+CapturedSpy& CapturedSpy::operator=(const CapturedSpy&) = default;
+
+// Linux XP2 RVA 0x2afe2f0
+CapturedSpy::CapturedSpy(const CapturedSpy&) = default;
+
+// Linux XP2 RVA 0x2af4c80
+CapturedSpy::CapturedSpy()
+    : m_eOwningPlayer(PlayerTypes(-1)), m_eUnitTypeHash(0), m_iNameIndex(-1), m_iLevel(1),
+      m_ePromotion(UnitPromotionTypes(-1)) {}
 
 // XP2 pending 0x2af5290
 AutoVariableString CapturedSpy::toString() const {
@@ -80,72 +79,6 @@ AutoVariableString CapturedSpy::toString() const {
     0x2af5339: call   1f76d40 <_Unwind_Resume@plt>
     */
     xp2::unimplemented(0x2af5290);
-}
-
-// XP2 pending 0x2af72e0
-CapturedSpy::CapturedSpy(GameCore::Player::CapturedSpy &&) {
-    /* XP2 assembly
-    0x2af72e0: mov    eax,DWORD PTR [rsi+0x10]
-    0x2af72e3: mov    DWORD PTR [rdi+0x10],eax
-    0x2af72e6: movups xmm0,XMMWORD PTR [rsi]
-    0x2af72e9: movups XMMWORD PTR [rdi],xmm0
-    0x2af72ec: add    rdi,0x18
-    0x2af72f0: add    rsi,0x18
-    0x2af72f4: jmp    1e6e2e0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    */
-    xp2::unimplemented(0x2af72e0);
-}
-
-// XP2 pending 0x2af7490
-GameCore::Player::CapturedSpy & CapturedSpy::operator=(GameCore::Player::CapturedSpy &&) {
-    /* XP2 assembly
-    0x2af7490: push   rbx
-    0x2af7491: mov    rbx,rdi
-    0x2af7494: mov    eax,DWORD PTR [rsi+0x10]
-    0x2af7497: mov    DWORD PTR [rbx+0x10],eax
-    0x2af749a: movups xmm0,XMMWORD PTR [rsi]
-    0x2af749d: movups XMMWORD PTR [rbx],xmm0
-    0x2af74a0: lea    rdi,[rbx+0x18]
-    0x2af74a4: add    rsi,0x18
-    0x2af74a8: call   1f055d0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2af74ad: mov    rax,rbx
-    0x2af74b0: pop    rbx
-    0x2af74b1: ret
-    */
-    xp2::unimplemented(0x2af7490);
-}
-
-// XP2 pending 0x2afe230
-GameCore::Player::CapturedSpy & CapturedSpy::operator=(const GameCore::Player::CapturedSpy &) {
-    /* XP2 assembly
-    0x2afe230: push   rbx
-    0x2afe231: mov    rbx,rdi
-    0x2afe234: mov    eax,DWORD PTR [rsi+0x10]
-    0x2afe237: mov    DWORD PTR [rbx+0x10],eax
-    0x2afe23a: movups xmm0,XMMWORD PTR [rsi]
-    0x2afe23d: movups XMMWORD PTR [rbx],xmm0
-    0x2afe240: lea    rdi,[rbx+0x18]
-    0x2afe244: add    rsi,0x18
-    0x2afe248: call   1f4f580 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2afe24d: mov    rax,rbx
-    0x2afe250: pop    rbx
-    0x2afe251: ret
-    */
-    xp2::unimplemented(0x2afe230);
-}
-
-// XP2 pending 0x2afe2f0
-CapturedSpy::CapturedSpy(const GameCore::Player::CapturedSpy &) {
-    /* XP2 assembly
-    0x2afe2f0: mov    eax,DWORD PTR [rsi+0x10]
-    0x2afe2f3: mov    DWORD PTR [rdi+0x10],eax
-    0x2afe2f6: movups xmm0,XMMWORD PTR [rsi]
-    0x2afe2f9: movups XMMWORD PTR [rdi],xmm0
-    0x2afe2fc: add    rdi,0x18
-    0x2afe300: add    rsi,0x18
-    0x2afe304: jmp    1f93310 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::Vector(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    */
-    xp2::unimplemented(0x2afe2f0);
 }
 
 } // namespace GameCore::Player

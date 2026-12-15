@@ -1,6 +1,7 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/City/UnitTraining.hpp"
+#include "GameCore/Player/SpyRecords.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
@@ -852,7 +853,7 @@ void test_base_promotions() {
     g.types[1].initial_level = 4;
     auto& d = *g.Create(0, 1);
     auto& xp = views.at(d.id);
-    expect(xp.GetPromotions() == std::vector{2, 3} && xp.level == 1 && xp.points == 15 &&
+    expect(std::ranges::equal(xp.GetPromotions(), SpyRecords::Promotions({2, 3})) && xp.level == 1 && xp.points == 15 &&
            xp.can_promote && xp.notify_needed && xp.at_threshold && player.proposed.size() == 2 &&
            f.gameplay.calls == 6 && !f.map_random.calls,
            "future units receive base grants then one threshold and a full shuffle");

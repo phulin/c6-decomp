@@ -1,12 +1,12 @@
 rva	implementation	test	status	limits
 0x21d63a0	GameCore::Player::Espionage::GetNumSpiesOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	-
 0x2704950	GameCore::Player::Espionage::GetNthOffMapSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Valid indices.
-0x2af0700	GameCore::Player::Espionage::Create	tests/GameCore/Player/Espionage.cpp constructors	implemented	Named constructor with explicit player captivity store. Empty subscriptions represent unbound handles. Sync infrastructure omitted.
+0x2af0700	GameCore::Player::Espionage::Espionage	tests/GameCore/Player/Espionage.cpp constructors	implemented	Explicit player captivity store. Twelve initially unbound message handles. Sync infrastructure omitted.
 0x2af1ad0	GameCore::Player::Espionage::DoTurn	tests/GameCore/Player/Espionage.cpp turn	implemented	Current turn supplied at activation.
 0x2af1af0	GameCore::Player::Espionage::TurnStartExpireSources	tests/GameCore/Player/Espionage.cpp sources	implemented	-
 0x2af1bc0	GameCore::Player::Espionage::TurnStartReturnSpies	tests/GameCore/Player/Espionage.cpp returns	implemented	Host city and capital lookups, unit creation and notification delivery. Stable city owners.
 0x2af1ec0	GameCore::Player::Espionage::CheckNotifications	tests/GameCore/Player/Espionage.cpp turn	implemented	Two send requests. Host supplies notification subclasses and delivery.
-0x2af25f0	GameCore::Player::Espionage::MoveSpyOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	Resolved unit hash and name index. Host destroys the unit.
+0x2af25f0	GameCore::Player::Espionage::MoveSpyOffMap	tests/GameCore/Player/Espionage.cpp transfer	implemented	Resolved unit hash and name index. Nonempty promotions use a second GetPromotions call before copying the record. Host destroys the unit.
 0x2af27b0	GameCore::Player::Espionage::AddReturningSpy	tests/GameCore/Player/Espionage.cpp transfer	implemented	Host initializes and places the unit. Name by index. Signal and event subscribers supplied.
 0x2af2ea0	GameCore::Player::Espionage::AddCityWithSources	tests/GameCore/Player/Espionage.cpp sources	implemented	Resolved Gain Sources operation turns and parameter. Standard Economic speed set.
 0x2af2f60	GameCore::Player::Espionage::IsCityWithSources	tests/GameCore/Player/Espionage.cpp sources	implemented	-
@@ -26,7 +26,7 @@ rva	implementation	test	status	limits
 0x2be1880	Simulation::PlayerPromotions::IsPromotionOfValidClass	tests/GameCore/Player/Espionage.cpp promotion_choices	implemented	Resolved class hashes.
 0x2c181d0	GameCore::Unit::Experience::CanEarnPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied definition indices and prerequisite joins.
 0x2c18330	GameCore::Unit::Experience::HasPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	Starting unit promotion set.
-0x2c18350	GameCore::Unit::Experience::GetPromotions	tests/GameCore/Player/Espionage.cpp experience	implemented	Ascending collection order from the starting unit promotion set.
+0x2c18350	GameCore::Unit::Experience::GetPromotions	tests/GameCore/Player/Espionage.cpp experience	implemented	Typed promotion vector in ascending collection order from the host set in place of the native flag array.
 0x2c183d0	GameCore::Unit::Experience::SetPromotion	tests/GameCore/Player/Espionage.cpp experience, tests/GameEffects/Instance.cpp stockCombatEffects	implemented	Roster units emit OnUnitPromotionEarned at Signals +0x1638 between insertion and the promotion report. Detached views may supply observers.
 0x2c18460	GameCore::Unit::Experience::GrantPromotion	tests/GameCore/Player/Espionage.cpp experience	implemented	-
 0x2c186f0	GameCore::Unit::Experience::GetExperienceForNextLevel	tests/GameCore/Player/Espionage.cpp experience	implemented	Supplied level multiplier.
@@ -36,5 +36,15 @@ rva	implementation	test	status	limits
 0x2c18d30	GameCore::Unit::Experience::SetVeteranName	tests/GameCore/Player/Espionage.cpp experience	implemented	Name table identity by index. Reporting subscriber supplied.
 0x2c18db0	GameCore::Unit::Experience::SetLevelAndExperience	tests/GameCore/Player/Espionage.cpp experience	implemented	-
 0x2af4a50	GameCore::Player::OffMapSpy::OffMapSpy()	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted member initialization follows .rodata 0x2f5dfc0. XP2 leaves old unit ID unwritten. Simulator uses UINT32_MAX.
-0x2af8800	GameCore::Player::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted move transfers std::vector promotion storage and copies the scalar fields.
+0x2af8800	GameCore::Player::OffMapSpy::OffMapSpy(OffMapSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted move transfers Types::Vector promotion storage and copies the scalar fields.
 0x2afe740	GameCore::Player::OffMapSpy::OffMapSpy(const OffMapSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	Defaulted copy duplicates the ordered promotion list.
+0x2af4b60	GameCore::Player::OffMapSpy::~OffMapSpy()	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Tail call to the promotion vector destructor at +40. Host allocator.
+0x2af4c80	GameCore::Player::CapturedSpy::CapturedSpy()	tests/GameCore/Player/Espionage.cpp constructors	implemented	First four words from .rodata 0x2f5dfd0, independent promotion -1 at +16, empty promotion vector at +24.
+0x2af4cd0	GameCore::Player::CapturedSpy::~CapturedSpy()	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Tail call to the promotion vector destructor at +24. Host allocator.
+0x2af4de0	GameCore::Player::CityWithSources::CityWithSources()	tests/GameCore/Player/Espionage.cpp constructors	implemented	Zero-extended 0xffffffff initializes player -1 and ID 0. Expiration at +8 is zero.
+0x2af72e0	GameCore::Player::CapturedSpy::CapturedSpy(CapturedSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies 20 scalar bytes then tail-calls vector move construction at +24.
+0x2af7490	GameCore::Player::CapturedSpy::operator=(CapturedSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies five scalars then move-assigns the promotion vector at +24 and returns self.
+0x2af8990	GameCore::Player::OffMapSpy::operator=(OffMapSpy&&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies 36 bytes, move-assigns the vector at +40, copies the old unit ID at +64 and returns self.
+0x2afe230	GameCore::Player::CapturedSpy::operator=(const CapturedSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies five scalars then copy-assigns the promotion vector at +24 and returns self.
+0x2afe2f0	GameCore::Player::CapturedSpy::CapturedSpy(const CapturedSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies 20 scalar bytes then tail-calls vector copy construction at +24.
+0x2afe670	GameCore::Player::OffMapSpy::operator=(const OffMapSpy&)	tests/GameCore/Player/Espionage.cpp constructors	implemented	DWARF line 0. Copies 36 bytes, copy-assigns the vector at +40, copies the old unit ID at +64 and returns self.

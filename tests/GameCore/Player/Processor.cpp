@@ -1,3 +1,4 @@
+#include "GameCore/Player/SpyRecords.hpp"
 #include "MapComponentFixture.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Reporting/Notification/Manager.hpp"
@@ -2558,8 +2559,8 @@ void test_managed_upkeep() {
     GameCore::Player::Stats statistics{treasury, delegate};
     statistics.ChangeScienceVictoryPointsPerTurn(128);
     upkeep.stats = &statistics;
-    GameCore::Player::Espionage spies{.owner = 0};
-    spies.sources = {{{1,2},17}, {{1,3},18}};
+    GameCore::Player::Espionage spies{0};
+    spies.sources = {SpyRecords::Source({1, 2}, 17), SpyRecords::Source({1, 3}, 18)};
     std::vector<unsigned> notices;
     spies.notify = [&](Id id, const GameCore::Reporting::Notification::Instance& event) {
         check(!id && delegate.reported_points == 2 && spies.sources.size() == 1 &&
@@ -2587,7 +2588,7 @@ void test_managed_upkeep() {
           "culture receives live age and activation records personal and game era separately");
     check(statistics.GetNewFavor() == 5 && statistics.GetScienceVictoryPoints() == 128,
           "first activation updates statistics once");
-    check(spies.sources.front().city.id == 3 &&
+    check(spies.sources.front().m_uiID == 3 &&
           notices == std::vector{spies.escape_route, spies.dragnet_priority}, "spy source expiry and notices once");
     check(delegate.reported_points == 2, "Congress reports whole victory points during activation");
     check(!relations.HasDenounced(1) && relations.GetWarWearinessFrom(1) == 5,

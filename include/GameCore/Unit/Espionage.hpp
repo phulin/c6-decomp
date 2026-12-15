@@ -7,6 +7,8 @@
 
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Rules/IInstance.hpp"
+#include "GameCore/ParentPtr.hpp"
+#include <EASTL/vector.h>
 #include "GameEffects/Modifiers/DynamicModifier.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 
@@ -63,31 +65,43 @@ struct Types {
     [[nodiscard]] Id GetTurns(Hash index) const;
 };
 
-struct Reduction {
-    Id operation, amount;
-    bool operator==(const Reduction&) const = default;
-};
-
 }
 
 namespace GameCore::Unit {
 
-// The operation index is owned by the starting unit's live operation queue.
+struct EspionageBonus {
+    UnitOperationTypes m_eOperationType;
+    bool m_bOffensive;
+    int m_iAmount;
+    bool operator==(const EspionageBonus&) const = default;
+};
+
+struct EspionageTimeReduction {
+    UnitOperationTypes m_eOperationType;
+    int m_iReductionPercent;
+    bool operator==(const EspionageTimeReduction&) const = default;
+};
+
+// SetOperation also publishes the index to the live operation queue.
 struct Espionage {
     Espionage(Simulation::SpyUnit&, const Simulation::SpyOperations::Types&);
-    Simulation::SpyUnit& spy;
-    const Simulation::SpyOperations::Types& types;
-    std::vector<Simulation::SpyOperations::Reduction> reductions{};
-    Simulation::SpyOperations::Id end_turn = 0;
-    Simulation::PlotCoord destination{-9999, -9999};
-    Simulation::SpyOperations::Id escape_route = -1, stolen_boost = -1, gold = 0, great_work = -1;
-    bool escaping = false;
+    ~Espionage();
+    Espionage& operator=(const Espionage&);
 
-    struct Bonus { Simulation::SpyOperations::Id operation; bool offensive; Simulation::SpyOperations::Id amount; };
-    std::vector<Bonus> bonuses{};
-    Simulation::SpyOperations::Id boost_all = 0, nerf_all_enemies = 0, adjacent_level_boost = 0;
-    bool counterspy_entire_city = false;
-    Simulation::SpyOperations::Id establish_reduction = 0, escape_boost = 0;
+    ParentPtr<Instance> m_pUnit;
+    eastl::vector<EspionageBonus> bonuses;
+    eastl::vector<EspionageTimeReduction> reductions;
+    UnitOperationTypes m_eOperation;
+    int end_turn = 0;
+    PlotCoord destination;
+    int establish_reduction = 0, escape_boost = 0, boost_all = 0, nerf_all_enemies = 0;
+    int visibility_reduction = 0, adjacent_level_boost = 0;
+    int escape_route = -1, stolen_boost = -1, gold = 0, great_work = -1;
+    bool counterspy_entire_city = false, escaping = false;
+
+    // Simulator bindings follow the parent on assignment.
+    Simulation::SpyUnit* spy;
+    const Simulation::SpyOperations::Types* types;
     void Initialize();
     void Reset();
     void AddEspionageBonus(Simulation::SpyOperations::Hash operation, bool offensive, Simulation::SpyOperations::Id amount);
@@ -125,8 +139,6 @@ struct Espionage {
     [[nodiscard]] Simulation::SpyOperations::Id GetStolenGreatWork() const;
 
 public:
-    // XP2 declaration 0x2c15fe0
-    void Destruct();
     // XP2 declaration 0x2c16490
     // DWARF: Localization::String GetLootName() const;
     Localization::String GetLootName() const;
@@ -136,8 +148,6 @@ public:
     // XP2 declaration 0x2c16680
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2c2d440
-    GameCore::Unit::Espionage & Assign(const GameCore::Unit::Espionage &);
 };
 
 } // namespace GameCore::Unit

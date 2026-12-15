@@ -1,6 +1,7 @@
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
+#include "GameCore/Player/SpyRecords.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Rules/Manager.hpp"
 #include "DistrictAmountEffectFixture.hpp"
@@ -38,6 +39,8 @@ void CheckEspionageAI(Simulation::Initialization::Initializer&, GameCore::City::
 
 namespace {
 using namespace Simulation;
+using GameCore::UnitOperationTypes;
+using Reductions = eastl::vector<GameCore::Unit::EspionageTimeReduction>;
 using namespace Simulation::SpyOperations;
 namespace init = Initialization;
 constexpr Hash gain = 0xed72b77d, listen = 0xc70c4768, unit_id = 0x10001;
@@ -335,7 +338,7 @@ void unit_state() {
     check(f.operations.espionage_operation == -1 && !state.GetOperationEndTurn() &&
           state.GetOperationEndDestination() == invalid && !state.IsEscapingSpy() &&
           state.GetEscapeRoute() == -1 && state.GetStolenBoost() == -1 && state.GetStolenGreatWork() == -1 &&
-          !state.GetSiphonedGold() && state.reductions == std::vector<Reduction>{{2, 10}},
+          !state.GetSiphonedGold() && state.reductions == Reductions{{UnitOperationTypes(2), 10}},
           "reset leaves promotion modifiers");
 }
 
@@ -352,7 +355,7 @@ void timing() {
           "equal operation skipped");
     state.AddEspionageTimeReduction(listen, 20);
     state.AddEspionageTimeReduction(0, 99);
-    check(state.reductions == std::vector<Reduction>{{1,10},{2,20},{0,99}} &&
+    check(state.reductions == Reductions{{UnitOperationTypes(1), 10}, {UnitOperationTypes(2), 20}, {UnitOperationTypes(0), 99}} &&
           state.GetEspionageTimeReduction(gain) == 20, "first different entry wins");
     f.grants.economic = Economic{150};
     f.player.culture.SetDominantOver(0, true);
@@ -361,7 +364,7 @@ void timing() {
     state.RemoveEspionageTimeReduction(2, 45);
     check(f.missions.GetTimeToComplete(gain, f.actor) == 13, "nonpositive net reduction ignored");
     state.RemoveEspionageTimeReduction(listen, -25);
-    check(state.reductions == std::vector<Reduction>{{1,10},{0,99}} &&
+    check(state.reductions == Reductions{{UnitOperationTypes(1), 10}, {UnitOperationTypes(0), 99}} &&
           f.missions.GetTimeToComplete(gain, f.actor) == 0, "remove zero, no minimum turn");
     state.AddEspionageTimeReduction(0, 20);
     check(f.missions.GetTimeToComplete(gain, f.actor) == -3, "signed result above 100 percent");
@@ -436,10 +439,10 @@ void eligibility() {
     check(shared_gain.CanStart(f.actor, a, here, false) && shared_post.CanStart(f.actor, b, here, false),
           "shared handlers omit active mission gate");
     f.state.SetOperation(UINT32_MAX);
-    f.spies.sources.push_back({f.city.key, 11});
+    f.spies.sources.push_back(SpyRecords::Source(f.city.key, 11));
     allowed(false, true);
     check(!shared_gain.CanStart(f.actor, a, here, false), "source turns positive");
-    f.spies.sources.front().expires = f.ctx.turn;
+    f.spies.sources.front().m_iExpireTurn = f.ctx.turn;
     allowed(true, true);
     f.fallout = 1;
     check(w.IsCityCenterContaminated(&f.city) && !w.IsCityCenterContaminated(nullptr) &&
@@ -534,7 +537,7 @@ void gain_handler() {
     f.state.SetOperationEndTurn(19);
     f.state.SetEscapeRoute(3);
     handler.ResolveOperation(f.actor);
-    check(f.spies.sources == std::vector<CityWithSources>{{f.city.key, 46}} &&
+    check(f.spies.sources == std::vector{SpyRecords::Source(f.city.key, 46)} &&
           f.notices.back().location == here && f.notices.back().type == 0xb0314391 &&
           f.state.escape_route == 3 && f.operations.queue.size() == 1, "gain resolves before queue cleanup");
     check(!handler.Deactivate(f.actor, node) && f.jumps == 1 && f.state.escape_route == -1 &&
@@ -1453,16 +1456,16 @@ void unit_modifiers() {
     spy.AddEspionageBonus(steal, true, 2);
     check(spy.bonuses.size() == 3 && spy.GetEspionageBonus(siphon, true) == INT32_MIN,
           "operation index and hash share side-specific wrapped bonuses");
-    spy.bonuses.push_back({4, true, 3});
+    spy.bonuses.push_back({UnitOperationTypes(4), true, 3});
     spy.AddEspionageBonus(4, true, INT32_MIN);
-    check(!spy.bonuses.front().amount && spy.bonuses.back().amount == 3, "add keeps zero and stops at first");
+    check(!spy.bonuses.front().m_iAmount && spy.bonuses.back().m_iAmount == 3, "add keeps zero and stops at first");
     spy.RemoveEspionageBonus(siphon, true, 3);
-    check(spy.bonuses.size() == 3 && spy.bonuses.front().amount == -3 &&
-          spy.GetEspionageBonus(4, false) == 8 && spy.bonuses.back().operation == 5,
+    check(spy.bonuses.size() == 3 && spy.bonuses.front().m_iAmount == -3 &&
+          spy.GetEspionageBonus(4, false) == 8 && spy.bonuses.back().m_eOperationType == UnitOperationTypes(5),
           "remove subtracts from all matching rows, discards zeros and preserves order");
     GameEffects::Effects::AdjustSpyOperationChance chance;
     check(chance.Initialize() && chance.operation == UINT32_MAX && chance.offensive &&
-          chance.Apply(spy) && spy.bonuses.back().operation == -1 && chance.Remove(spy) &&
+          chance.Apply(spy) && spy.bonuses.back().m_eOperationType == UnitOperationTypes(-1) && chance.Remove(spy) &&
           spy.bonuses.size() == 3, "missing operation and zero amount");
     check(chance.Initialize(siphon, -257, false) && chance.Apply(spy) && spy.GetEspionageBonus(4, false) == 6 &&
           chance.Remove(spy) && spy.GetEspionageBonus(4, false) == 8, "defensive chance");
@@ -1476,13 +1479,13 @@ void unit_modifiers() {
     const auto active = f.operations.espionage_operation;
     GameCore::Unit::Espionage other{f.spy, rows};
     check(other.bonuses.empty() && other.reductions.empty() && other.destination == PlotCoord::Default() &&
-          &other.spy == &f.spy && f.operations.espionage_operation == active, "construct without resetting orders");
+          other.spy == &f.spy && f.operations.espionage_operation == active, "construct without resetting orders");
     other.AddEspionageTimeReduction(steal, 2);
     GameEffects::Effects::AdjustSpyOffensiveOperationTime all;
     check(defs.At(0)->IsOffensive() && !defs.At(1)->IsOffensive() &&
           all.Initialize(5 * 256 + 127) && all.Apply(other) &&
-          other.reductions == std::vector<Reduction>{{2,7},{0,5}} &&
-          all.Remove(other) && other.reductions == std::vector<Reduction>{{2,2}},
+          other.reductions == Reductions{{UnitOperationTypes(2), 7}, {UnitOperationTypes(0), 5}} &&
+          all.Remove(other) && other.reductions == Reductions{{UnitOperationTypes(2), 2}},
           "iterate definition order, merge and undo offensive rows only");
     spy.ChangeBoostAllSpies(INT32_MAX);
     spy.ChangeNerfAllEnemySpies(-4);
@@ -1506,18 +1509,41 @@ void unit_modifiers() {
     spy.ChangeCounterSpyAdjacentLevelBoost(2);
     spy.ChangeEstablishInCityTimeReduction(11);
     spy.AddEspionageTimeReduction(listen, 15);
+    spy.visibility_reduction = 6;
     f.operations.queue.push_back({f.order(listen)});
+    {
+        GameCore::Unit::Instance second{1, 0, 45};
+        bool ready = false, notify = false;
+        GameCore::Unit::Experience replacement_xp{second, second.health, f.promotions, ready, notify};
+        SpyUnit replacement{replacement_xp};
+        GameCore::Unit::Espionage assigned{replacement, rows};
+        assigned.AddEspionageBonus(steal, false, 9);
+        assigned.AddEspionageTimeReduction(steal, 4);
+        check(&(assigned = spy) == &assigned && assigned.spy == &f.spy && assigned.types == &f.types &&
+              assigned.m_pUnit.get() == &f.record && assigned.bonuses == spy.bonuses &&
+              assigned.reductions == spy.reductions && assigned.bonuses.data() != spy.bonuses.data() &&
+              assigned.reductions.data() != spy.reductions.data(), "copy unit bindings and own modifier lists");
+        check(assigned.m_eOperation == UnitOperationTypes(2) && assigned.end_turn == 9 &&
+              assigned.destination == here && assigned.establish_reduction == 11 &&
+              assigned.escape_boost == 2 && assigned.boost_all == INT32_MAX && assigned.nerf_all_enemies == -4 &&
+              assigned.visibility_reduction == 6 && assigned.adjacent_level_boost == 2 &&
+              assigned.escape_route == 3 && assigned.stolen_boost == 3 && assigned.gold == 50 &&
+              assigned.great_work == 5 && assigned.counterspy_entire_city && assigned.escaping,
+              "copy all mission and escape state");
+    }
+    check(!spy.bonuses.empty() && !spy.reductions.empty() && spy.GetOperationEndTurn() == 9,
+          "destroying the assigned unit leaves the source intact");
     spy.Reset();
     check(spy.bonuses.empty() && spy.reductions.empty() && f.operations.espionage_operation == -1 &&
           spy.destination == invalid && !spy.end_turn && !spy.gold && !spy.escaping &&
           spy.escape_route == -1 && spy.stolen_boost == -1 && spy.great_work == -1 &&
-          !spy.counterspy_entire_city && !spy.adjacent_level_boost && !spy.establish_reduction &&
+          !spy.counterspy_entire_city && !spy.visibility_reduction && !spy.adjacent_level_boost && !spy.establish_reduction &&
           !spy.GetBoostAllSpies() && !spy.GetNerfAllEnemySpies() && !spy.GetEscapeBoost() &&
           f.operations.queue.size() == 1 && f.operations.location == here, "full reset preserves unit queue");
     spy.SetOperation(gain);
     spy.ChangeEscapeBoost(-3);
     spy.Initialize();
-    check(&spy.spy == &f.spy && !spy.GetEscapeBoost() && f.operations.espionage_operation == -1 &&
+    check(spy.spy == &f.spy && !spy.GetEscapeBoost() && f.operations.espionage_operation == -1 &&
           !f.gameplay.GetCallCount(), "initialize resets bound unit");
 }
 
@@ -1633,10 +1659,13 @@ void player_lifecycle() {
     instance.id = 1;
     Elimination::Captivity captives;
     w.captivity.emplace(1, captives);
-    captives.spies = {{0, 15, 4, 1, {6}}};
+    captives.spies = {SpyRecords::Captive(0, 15, 4, 1, {6})};
     player.off_map.emplace_back();
     player.Initialize(instance, w);
-    check(player.subscriptions.size() == 12 && &player.GetPlayer() == &instance &&
+    const auto subscribed = [&] {
+        return std::ranges::all_of(player.subscriptions, &GameCore::Message::Handle::get);
+    };
+    check(subscribed() && &player.GetPlayer() == &instance &&
           &player.EditPlayer() == &instance && player.archive_id == 0x1a0001 && player.major &&
           w.mission_success.size() == 10 && captives.spies.empty() && player.off_map.empty(),
           "attach owner and all signals, archive identity, then reset");
@@ -1650,11 +1679,11 @@ void player_lifecycle() {
     copy.counter_yields.push_back({2, 7, 5});
     copy.target_yields.push_back({2, 50});
     copy.history.emplace_back();
-    copy.sources.push_back({f.city.key, 3});
-    copy.off_map.emplace_back().name = 93;
-    f.prisoners.spies = {{0, 2, 4, 1, {9}}, {1, 5, 8, 1}};
+    copy.sources.push_back(SpyRecords::Source(f.city.key, 3));
+    copy.off_map.emplace_back().m_iNameIndex = 93;
+    f.prisoners.spies = {SpyRecords::Captive(0, 2, 4, 1, {9}), SpyRecords::Captive(1, 5, 8, 1)};
     player.Assign(copy, captives, f.prisoners);
-    check(captives.GetNumSpiesCaptured() == 2 && captives.GetNthCapturedSpy(0)->name == 4 &&
+    check(captives.GetNumSpiesCaptured() == 2 && captives.GetNthCapturedSpy(0)->m_iNameIndex == 4 &&
           !captives.GetNthCapturedSpy(-1) && !captives.GetNthCapturedSpy(2) &&
           &captives.GetCapturedSpies() == &captives.spies && player.owner == 1 && &player.GetPlayer() == &instance &&
           player.capacity == 4 && player.global_offense == 2 && player.global_defense == 3 &&
@@ -1663,13 +1692,13 @@ void player_lifecycle() {
           player.sources == copy.sources && player.off_map == copy.off_map,
           "copy gameplay state without copying parent or subscribers");
     w.player_destroyed.Emit(0);
-    check(captives.GetNumSpiesCaptured() == 1 && captives.GetNthCapturedSpy(0)->owner == 1 &&
+    check(captives.GetNumSpiesCaptured() == 1 && captives.GetNthCapturedSpy(0)->m_eOwningPlayer == GameCore::PlayerTypes(1) &&
           f.prisoners.GetNumSpiesCaptured() == 2, "player destruction removes own captives of lost player");
     player.Reset(captives);
     check(!player.capacity && !player.global_offense && !player.global_defense && !player.extra_boosts &&
           player.counter_yields.empty() && player.target_yields.empty() && player.history.empty() &&
           player.sources.empty() && player.off_map.empty() && captives.spies.empty() &&
-          player.subscriptions.size() == 12, "reset keeps live subscriptions");
+          subscribed(), "reset keeps live subscriptions");
     copy.Reset(f.prisoners);
 
     auto& rates = f.city.yields.emplace(f.city.city, f.city.citizens, f.queue, f.yields, f.city.plot_state);
@@ -1693,10 +1722,22 @@ void player_lifecycle() {
     player.Uninitialize();
     w.mission_success.at(siphon).Emit(1, &f.city, false);
     check(!player.parent && player.owner == -1 && player.archive_id == UINT32_MAX &&
-          player.subscriptions.empty() && w.city_captured.Empty() && w.player_destroyed.Empty() &&
+          std::ranges::none_of(player.subscriptions, &GameCore::Message::Handle::get) &&
+          w.city_captured.Empty() && w.player_destroyed.Empty() &&
           std::ranges::all_of(w.mission_success, [](const auto& row) { return row.second.Empty(); }) &&
           player.GetTargetCitySpyYieldPercent(2) == 50 && balance() == before - 169 + 256 + 30 * 256,
           "uninitialize disconnects without resetting saved data");
+    {
+        GameCore::Player::Espionage temporary{1};
+        temporary.Initialize(instance, w);
+        temporary.off_map.push_back(SpyRecords::Traveler(19, 4, 2, 10, -1, 5, here, 0, {1, 3}));
+        check(!w.city_captured.Empty() && !w.player_destroyed.Empty() &&
+              std::ranges::all_of(w.mission_success, [](const auto& row) { return !row.second.Empty(); }),
+              "temporary espionage owns all live subscriptions");
+    }
+    check(w.city_captured.Empty() && w.player_destroyed.Empty() &&
+          std::ranges::all_of(w.mission_success, [](const auto& row) { return row.second.Empty(); }),
+          "destructor detaches all signals without explicit uninitialization");
 }
 
 void captured_city() {
@@ -1812,8 +1853,8 @@ void escape_resolution() {
     f.missions.ResolveEscape(f.actor);
     check(f.gameplay.GetCallCount() == 3 && f.gameplay.GetSeed() == 2818548041 &&
           f.boosted == std::vector<Id>{1} && f.signals == std::vector<Hash>{steal} && f.detected &&
-          f.spies.off_map[0].destination == PlotCoord{4,6} && f.spies.off_map[0].return_turn == 14 &&
-          f.spies.off_map[0].experience == 45 && f.spies.history[0].escape_result == 2 &&
+          f.spies.off_map[0].m_kReturnLocation == PlotCoord{4,6} && f.spies.off_map[0].m_iReturnTurn == 14 &&
+          f.spies.off_map[0].m_iExperiencePoints == 45 && f.spies.history[0].escape_result == 2 &&
           f.spies.history[0].level == 3 && f.reports == std::vector<Id>{0} &&
           f.operations.espionage_operation == -1 && f.mover.activity == ops::awake,
           "mission, police and escape draws, raw travel time, pending level, updated history");
@@ -2078,7 +2119,7 @@ void result_probability() {
     }
     check(w.GetResultProbability(5, siphon, f.actor, &f.state, away) == 23,
           "counterspy changes the threshold from twelve to fifteen");
-    f.spies.sources.push_back({f.city.key, 20});
+    f.spies.sources.push_back(SpyRecords::Source(f.city.key, 20));
     check(w.GetResultProbability(5, siphon, f.actor, nullptr, away) == 160 &&
           w.GetResultProbability(5, siphon, f.actor, nullptr, invalid) == 96,
           "source bonus follows queried location");
@@ -2116,10 +2157,10 @@ void result_weights() {
     check(w.GetResultsArray(siphon, f.actor, nullptr, away) == std::array<Id, 6>{181,15,10,6,3,1},
           "ceiling weights");
     f.types.missions.at(siphon).base_probability = 13;
-    f.state.bonuses = {{4, false, 13}, {4, true, 3}, {4, true, 7}};
+    f.state.bonuses = {{UnitOperationTypes(4), false, 13}, {UnitOperationTypes(4), true, 3}, {UnitOperationTypes(4), true, 7}};
     check(f.state.GetEspionageBonus(siphon, true) == 3 && !f.state.GetEspionageBonus(steal, true),
           "first matching side and operation");
-    f.spies.sources.push_back({f.city.key, 20});
+    f.spies.sources.push_back(SpyRecords::Source(f.city.key, 20));
     f.spies.global_offense = 1;
     f.defender.global_defense = 2;
     DistrictConstruction::Placed local(f.yields, *f.map.GetPlot(away), 0), nearby(f.yields, *f.p, 0);
@@ -2718,9 +2759,9 @@ void casualties() {
     captured.record.promotions.insert(8);
     captured.due();
     const auto* prisoner = captured.prisoners.GetCapturedSpy(1, 38);
-    check(prisoner && prisoner->promotions == std::vector<Id>{8} && prisoner->level == 2 &&
+    check(prisoner && std::ranges::equal(prisoner->m_ePromotions, SpyRecords::Promotions({8})) && prisoner->m_iLevel == 2 &&
           captured.spies.history[0].result == 1 && captured.casualties == std::vector<Hash>{0x71fac12e} &&
-          captured.spies.off_map[0].return_turn == -1 && captured.spies.off_map[0].destination == invalid &&
+          captured.spies.off_map[0].m_iReturnTurn == -1 && captured.spies.off_map[0].m_kReturnLocation == invalid &&
           captured.notices[0].type == 0xfbfbde2b && captured.enemy_notices[0].type == 0xfc87bcf9 &&
           captured.incursions == 1 && captured.boosted.empty(), "captor and original owner both retain records");
     DistrictFixture direct;
@@ -2766,7 +2807,7 @@ void counterspies() {
     xp.level = 2;
     SpyUnit spy{xp};
     auto& state = w.units[0].try_emplace(id, spy, f.types).first->second;
-    state.bonuses = {{5, false, 2}};
+    state.bonuses = {{UnitOperationTypes(5), false, 2}};
     GameEffects::Effects::AdjustSpyCounterspyAdjacentLevelBoost nearby;
     check(nearby.Initialize(256) && nearby.Apply(state), "apply adjacent promotion");
     state.nerf_all_enemies = 2;
@@ -3011,8 +3052,8 @@ void travel_assignment() {
     f.diplomacy[1].SetVisibilityOn(0, 2, f.relations);
     f.log.clear();
     handler.Start(f.actor, {f.request(travel, away)}, data);
-    check(!data.action && !data.remove && f.spies.off_map.at(0).return_turn == 11 &&
-          f.spies.off_map[0].destination_owner == 1 && f.operations.location == invalid &&
+    check(!data.action && !data.remove && f.spies.off_map.at(0).m_iReturnTurn == 11 &&
+          f.spies.off_map[0].m_eReturnCityOwner == GameCore::PlayerTypes(1) && f.operations.location == invalid &&
           f.operations.IsDelayedDeath() && f.grants.layer_zero_counts[f.p->index] == 0 &&
           f.log == std::vector<Hash>{0x3b09d4be, Hash(ops::EventType::started)} &&
           f.events.back() == ops::Event{ops::EventType::started, travel},
@@ -3028,9 +3069,10 @@ void travel_assignment() {
           route.operations.IsDelayedDeath() && route.operations.espionage_operation == -1 &&
           route.spies.off_map.size() == 1 && !route.state.end_turn, "queued travel leaves the map");
     const auto& saved = route.spies.off_map.front();
-    check(saved.type_hash == 0xa0bc1234 && saved.name == 38 && saved.experience == 9 && saved.level == 2 &&
-          saved.controller == 23 && saved.previous_id == unit_id && saved.destination == here &&
-          saved.destination_owner == 0 && saved.return_turn == 21, "travel and establishment scaled separately");
+    check(saved.m_eUnitTypeHash == 0xa0bc1234 && saved.m_iNameIndex == 38 && saved.m_iExperiencePoints == 9 && saved.m_iLevel == 2 &&
+          saved.m_aiController == 23 && saved.m_iOldUnitID == unit_id && saved.m_kReturnLocation == here &&
+          saved.m_eReturnCityOwner == GameCore::PlayerTypes(0) && saved.m_iReturnTurn == 21,
+          "travel and establishment scaled separately");
     auto& replacement = route.player.units.try_emplace(37, 1, 0, 37).first->second;
     bool ready = false, notify = false;
     GameCore::Unit::Experience xp{replacement, replacement.health, route.promotions, ready, notify};
@@ -3308,11 +3350,9 @@ int main() {
 
 // XP2 test 0x26ae230 Instance::Instance
 
-// XP2 test 0x2c15fe0 Espionage::~Espionage
 // XP2 test 0x2c16490 Espionage::GetLootName
 // XP2 test 0x2c16600 Espionage::GetPursuingSpyName
 // XP2 test 0x2c16680 Espionage::toString
-// XP2 test 0x2c2d440 Espionage::operator=
 
 // XP2 test 0x2dadb20 SpyBaseHandler::~SpyBaseHandler
 

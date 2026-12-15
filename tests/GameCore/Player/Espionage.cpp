@@ -1,3 +1,4 @@
+#include "GameCore/Player/SpyRecords.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/Reporting/Notification/Instance.hpp"
 #include "GameCore/Player/Espionage.hpp"
@@ -40,24 +41,69 @@ struct Fixture {
 };
 
 void constructors() {
+    using GameCore::Player::CapturedSpy;
+    using GameCore::Player::CityWithSources;
+    using GameCore::Player::OffMapSpy;
+    static_assert(sizeof(CapturedSpy) == 48 && offsetof(CapturedSpy, m_ePromotions) == 24);
+    static_assert(sizeof(OffMapSpy) == 72 && offsetof(OffMapSpy, m_ePromotions) == 40 &&
+                  offsetof(OffMapSpy, m_iOldUnitID) == 64);
+    static_assert(sizeof(CityWithSources) == 12);
+    check(CityWithSources{} == SpyRecords::Source({-1, 0}, 0), "default source owner, ID and expiry");
+    CapturedSpy prisoner;
+    check(prisoner.m_eOwningPlayer == GameCore::PlayerTypes(-1) && !prisoner.m_eUnitTypeHash &&
+          prisoner.m_iNameIndex == -1 && prisoner.m_iLevel == 1 &&
+          prisoner.m_ePromotion == GameCore::UnitPromotionTypes(-1) && prisoner.m_ePromotions.empty(),
+          "captured spy defaults");
+    const auto captive = SpyRecords::Captive(3, 0xf0012345, 17, 4, {7, 3, 7}, 6);
+    const auto same_fields = [&](const CapturedSpy& spy) {
+        return spy.m_eOwningPlayer == captive.m_eOwningPlayer && spy.m_eUnitTypeHash == captive.m_eUnitTypeHash &&
+               spy.m_iNameIndex == captive.m_iNameIndex && spy.m_iLevel == captive.m_iLevel &&
+               spy.m_ePromotion == captive.m_ePromotion;
+    };
+    CapturedSpy clone(captive);
+    check(same_fields(clone) && clone.m_ePromotions.data() != captive.m_ePromotions.data() &&
+          std::ranges::equal(clone.m_ePromotions, captive.m_ePromotions), "captured spy copy owns promotions");
+    const auto* block = clone.m_ePromotions.data();
+    CapturedSpy transfer(std::move(clone));
+    check(same_fields(transfer) && same_fields(clone) && !clone.m_ePromotions.data() &&
+          transfer.m_ePromotions.data() == block, "move construction transfers only the promotion block");
+    prisoner.m_ePromotions = SpyRecords::Promotions({2});
+    check(&(prisoner = captive) == &prisoner && same_fields(prisoner) &&
+          prisoner.m_ePromotions.data() != captive.m_ePromotions.data() &&
+          std::ranges::equal(prisoner.m_ePromotions, captive.m_ePromotions), "captured copy assignment");
+    prisoner = SpyRecords::Captive(1, 18, 8, 2, {1}, 3);
+    check(&(prisoner = std::move(transfer)) == &prisoner && same_fields(prisoner) && same_fields(transfer) &&
+          prisoner.m_ePromotions.data() == block && transfer.m_ePromotions.empty() &&
+          !transfer.m_ePromotions.data(), "captured move assignment replaces owned promotions");
+
     GameCore::Player::OffMapSpy blank;
-    check(!blank.type_hash && blank.name == -1 && blank.level == 1 && !blank.experience &&
-          !blank.return_turn && blank.controller == UINT32_MAX && blank.destination == PlotCoord{-9999, -9999} &&
-          blank.destination_owner == -1 && blank.promotions.empty() && blank.previous_id == UINT32_MAX,
+    check(!blank.m_eUnitTypeHash && blank.m_iNameIndex == -1 && blank.m_iLevel == 1 && !blank.m_iExperiencePoints &&
+          !blank.m_iReturnTurn && blank.m_aiController == UINT32_MAX && blank.m_kReturnLocation == PlotCoord{-9999, -9999} &&
+          blank.m_eReturnCityOwner == GameCore::PlayerTypes(-1) && blank.m_ePromotions.empty() && blank.m_iOldUnitID == UINT32_MAX,
           "off-map spy defaults");
-    const GameCore::Player::OffMapSpy original{0xabcd4321, 8, 3, 115, -1, 0xff001122, target, 34, {9, 2, 9}, 0x80001234};
+    const auto original = SpyRecords::Traveler(0xabcd4321, 8, 3, 115, -1, 0xff001122, target,
+                                               34, {9, 2, 9}, 0x80001234);
     GameCore::Player::OffMapSpy duplicate(original);
-    check(duplicate == original && duplicate.promotions.data() != original.promotions.data(),
+    check(duplicate == original && duplicate.m_ePromotions.data() != original.m_ePromotions.data(),
           "off-map spy copy owns promotions");
-    const auto* storage = duplicate.promotions.data();
+    const auto* storage = duplicate.m_ePromotions.data();
     GameCore::Player::OffMapSpy moved(std::move(duplicate));
-    check(moved == original && moved.promotions.data() == storage && duplicate.destination == target &&
-          duplicate.previous_id == original.previous_id, "move transfers promotions and retains source IDs");
+    check(moved == original && moved.m_ePromotions.data() == storage && duplicate.m_kReturnLocation == target &&
+          duplicate.m_iOldUnitID == original.m_iOldUnitID, "move transfers promotions and retains source IDs");
+    blank.m_ePromotions = SpyRecords::Promotions({5});
+    check(&(blank = original) == &blank && blank == original &&
+          blank.m_ePromotions.data() != original.m_ePromotions.data(), "off-map copy assignment");
+    blank = SpyRecords::Traveler(1, 2, 4, 7, 2, 35, home, 9, {7, 5}, 17);
+    check(&(blank = std::move(moved)) == &blank && blank == original &&
+          blank.m_ePromotions.data() == storage && !moved.m_ePromotions.data() &&
+          moved.m_iOldUnitID == original.m_iOldUnitID && moved.m_kReturnLocation == target,
+          "off-map move assignment transfers promotions and copies the trailing old ID");
     Fixture f;
     Elimination::Captivity captivity;
-    captivity.spies.push_back({1, 20, 42, 1});
-    auto spies = GameCore::Player::Espionage::Create(2, captivity);
-    check(spies.owner == 2 && !spies.parent && spies.subscriptions.empty() && !spies.capacity &&
+    captivity.spies.push_back(SpyRecords::Captive(1, 20, 42, 1));
+    GameCore::Player::Espionage spies{2, captivity};
+    check(spies.owner == 2 && !spies.parent && !spies.capacity &&
+          std::ranges::none_of(spies.subscriptions, &GameCore::Message::Handle::get) &&
           !spies.global_offense && !spies.global_defense && !spies.extra_boosts &&
           spies.sources.empty() && spies.off_map.empty() && spies.history.empty() && captivity.spies.empty() &&
           spies.target_yields.empty() && spies.counter_yields.empty(), "new player espionage resets owned lists");
@@ -99,17 +145,17 @@ void sources() {
     spies.AddCityWithSources({4, city.id}, 11, 3, 3, Economic{100});
     spies.AddCityWithSources(city, 12, 5, 2, Economic{150});
     WorkerCityID other{3, 1};
-    check(spies.sources[0].expires == 16 && spies.IsCityWithSources(city) &&
+    check(spies.sources[0].m_iExpireTurn == 16 && spies.IsCityWithSources(city) &&
           !spies.IsCityWithSources(other) && !spies.IsCityWithSources({5, city.id}) &&
           spies.GetSourceTurnsRemaining(&other, 17) == 0 &&
           spies.GetSourceTurnsRemaining(&city, 17) == -1, "whole speed scaling and first match");
     spies.TurnStartExpireSources(16);
-    check(spies.sources == std::vector<CityWithSources>{{{4, city.id}, 20}, {city, 27}} &&
+    check(spies.sources == std::vector{SpyRecords::Source({4, city.id}, 20), SpyRecords::Source(city, 27)} &&
           spies.GetSourceTurnsRemaining(&city, 16) == 11, "expiry inclusive, duplicates retained");
     spies.TurnStartExpireSources(30);
     check(spies.sources.empty(), "overdue");
     spies.AddCityWithSources(city, INT32_MAX, 1, 1, Economic{100});
-    check(spies.sources[0].expires == INT32_MIN &&
+    check(spies.sources[0].m_iExpireTurn == INT32_MIN &&
           spies.GetSourceTurnsRemaining(&city, INT32_MAX) == 1, "turn arithmetic wraps");
 }
 
@@ -270,7 +316,7 @@ void experience() {
     xp.GrantPromotion(3, true);
     xp.GrantPromotion(4, true);
     check(events == std::vector<int>{-1, -1, -1, 10, 0, 11, 1, 13, 3} &&
-          xp.GetPromotions() == std::vector<int>{0, 1, 3} && f.player.selections[1].count == 1 &&
+          std::ranges::equal(xp.GetPromotions(), SpyRecords::Promotions({0, 1, 3})) && f.player.selections[1].count == 1 &&
           f.player.HasProposedPromotions(f.unit.id), "grant retains choices and rejects duplicates");
 }
 
@@ -292,15 +338,17 @@ void transfer() {
               "destroy after snapshot");
     };
     m.MoveSpyOffMap(f.spy, 0x12345678, 12, target);
+    f.unit.promotions.clear();
     m.MoveSpyOffMap(f.spy, 0x12345678, -1, home);
+    check(m.GetNthOffMapSpy(1).m_ePromotions.empty(), "empty travel snapshot");
     auto saved = m.GetNthOffMapSpy(0);
-    check(saved == GameCore::Player::OffMapSpy{0x12345678, 5, 1, 15, 12, 11, target, 3, {0, 3}, f.unit.id} &&
-          destroyed == 2 && m.GetNthOffMapSpy(1).destination_owner == -1, "off-map fields");
+    check(saved == SpyRecords::Traveler(0x12345678, 5, 1, 15, 12, 11, target, 3, {0, 3}, f.unit.id) &&
+          destroyed == 2 && m.GetNthOffMapSpy(1).m_eReturnCityOwner == GameCore::PlayerTypes(-1), "off-map fields");
     m.init_unit = [](int, PlotCoord, unsigned, bool) -> SpyUnit* { return nullptr; };
     check(!m.AddReturningSpy(saved), "creation failure");
     GameCore::AI::Control::Manager ai;
     GameCore::AI::Control::Callbacks callbacks;
-    ai.controllers.AddAt(saved.controller)->Initialize(saved.controller, &callbacks);
+    ai.controllers.AddAt(saved.m_aiController)->Initialize(saved.m_aiController, &callbacks);
     m.control = &ai;
     f.player.proposed = {{2, f.unit.id}};
     f.unit.id = f.health.id = 27;
@@ -309,12 +357,12 @@ void transfer() {
     f.unit.citizen_name = -1;
     std::vector<int> events;
     m.init_unit = [&](int owner, PlotCoord p, unsigned hash, bool flag) {
-        check(owner == 2 && p == target && hash == saved.type_hash && flag, "init params");
+        check(owner == 2 && p == target && hash == saved.m_eUnitTypeHash && flag, "init params");
         return &f.spy;
     };
     f.xp.report = [&](unsigned, int value) {
         if (events.empty()) check(f.unit.citizen_name == 5 &&
-            f.player.HasProposedPromotions(saved.previous_id), "name before proposal swap");
+            f.player.HasProposedPromotions(saved.m_iOldUnitID), "name before proposal swap");
         events.push_back(value);
     };
     m.unit_created = [&](SpyUnit& u) {
@@ -328,10 +376,10 @@ void transfer() {
     };
     check(m.AddReturningSpy(saved) == &f.spy && f.rng.calls == 0 &&
           events == std::vector<int>{-1, -1, 0, 3, 8, 9}, "proposal transfer prevents redraw");
-    saved.previous_id = UINT32_MAX;
+    saved.m_iOldUnitID = UINT32_MAX;
     f.player.proposed = {{2, UINT32_MAX}};
     f.spy.controller = 5;
-    ai.DestroyController(saved.controller);
+    ai.DestroyController(saved.m_aiController);
     m.unit_created = {};
     check(m.AddReturningSpy(saved) == &f.spy && f.spy.controller == 5 &&
           f.player.HasProposedPromotions(UINT32_MAX) && f.rng.calls == 4, "missing controller and old id");
@@ -344,7 +392,7 @@ void returns() {
     relations.alliance_types.assign(6, 1);
     m.relations = &relations;
     auto make = [](unsigned type, int turn, int owner) {
-        return GameCore::Player::OffMapSpy{type, 1, 2, 8, turn, 5, target, owner};
+        return SpyRecords::Traveler(type, 1, 2, 8, turn, 5, target, owner);
     };
     m.off_map = {make(1, -1, 4), make(2, 11, 3), make(3, 10, 3), make(4, 9, -1),
                  make(5, 90, 4), make(6, 20, -1), make(7, 13, 3), make(8, 9, 2)};
@@ -387,10 +435,10 @@ void turn() {
     };
     m.CheckNotifications();
     check(types == std::vector<unsigned>{0x23d49db5, 0x652183a2}, "two unconditional requests");
-    m.sources.push_back({city, 8});
+    m.sources.push_back(SpyRecords::Source(city, 8));
     auto& returning = m.off_map.emplace_back();
-    returning.return_turn = 8;
-    returning.destination = target;
+    returning.m_iReturnTurn = 8;
+    returning.m_kReturnLocation = target;
     m.city_at = [&](PlotCoord) {
         check(m.sources.empty(), "expiry first");
         return city;
@@ -445,14 +493,10 @@ int main() {
     std::cout << "espionage checks passed\n";
 }
 
-// XP2 test 0x2af0df0 Espionage::~Espionage
 
 // XP2 test 0x2af5460 MissionHistoryRecord::toString
 
-// XP2 test 0x2af4b60 OffMapSpy::~OffMapSpy
 // XP2 test 0x2af5340 OffMapSpy::toString
-// XP2 test 0x2af8990 OffMapSpy::operator=
-// XP2 test 0x2afe670 OffMapSpy::operator=
 
 // XP2 test 0x2c180e0 Experience::~Experience
 // XP2 test 0x2c18dd0 Experience::toString

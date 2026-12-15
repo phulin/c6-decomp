@@ -22,4 +22,4 @@ rva	implementation	test	status	limits
 0x2af3f90	Simulation::Initialization::PlayerSpyStream::ReadVersionedPromotions	tests/Serialization/PlayerSpyStream.cpp references	implemented	Supports self-assignment for missing lists.
 0x2af3fc0	Simulation::Initialization::PlayerSpyStream::WriteResult	tests/Serialization/PlayerSpyStream.cpp references	implemented	Signed 32-bit result.
 0x2af3fe0	Simulation::Initialization::PlayerSpyStream::ReadResult	tests/Serialization/PlayerSpyStream.cpp references	implemented	Signed 32-bit result.
-0x2af5670	Simulation::Initialization::PlayerSpyStream::ReadPromotions	tests/Serialization/PlayerSpyStream.cpp references	implemented	Replaces prior list in order. Missing promotions resolve to -1.
+0x2af5670	Simulation::Initialization::PlayerSpyStream::ReadPromotions	tests/Serialization/PlayerSpyStream.cpp references	implemented	Typed promotion vector clears before the count, reserves storage and appends each slot before decoding (0x2af5680). Missing promotions resolve to -1. Host streams and allocation.

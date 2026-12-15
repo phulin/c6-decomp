@@ -6,6 +6,7 @@
 #include "XP2/Types.hpp"
 
 #include "GameCore/City/Transfer.hpp"
+#include "GameCore/Player/CapturedSpy.hpp"
 #include "GameCore/Player/Espionage.hpp"
 #include "GameCore/Rules/IInstance.hpp"
 #include "GameCore/Game/TeamVictory.hpp"
@@ -53,22 +54,15 @@ struct Instance final : IInstance {
 
 namespace Simulation::Elimination {
 
-struct CapturedSpy {
-    Id owner;
-    Hash type;
-    Id name, level;
-    std::vector<Id> promotions{};
-    Id legacy_promotion = -1; // Independent of the vector even in current saves.
-    [[nodiscard]] bool OwnedBy(Id player) const;
-};
+[[nodiscard]] bool OwnedBy(const GameCore::Player::CapturedSpy&, GameCore::PlayerTypes);
 
 struct Captivity {
-    std::vector<CapturedSpy> spies{};
+    std::vector<GameCore::Player::CapturedSpy> spies{};
     [[nodiscard]] Hash GetNumSpiesCaptured() const;
-    [[nodiscard]] const CapturedSpy* GetNthCapturedSpy(Id index) const;
-    [[nodiscard]] const std::vector<CapturedSpy>& GetCapturedSpies() const;
+    [[nodiscard]] const GameCore::Player::CapturedSpy* GetNthCapturedSpy(Id index) const;
+    [[nodiscard]] const std::vector<GameCore::Player::CapturedSpy>& GetCapturedSpies() const;
     void AddCapturedSpy(const GameCore::Unit::Experience&, const Initialization::StartingGrants&);
-    const CapturedSpy* GetCapturedSpy(Id owner, Id name) const;
+    const GameCore::Player::CapturedSpy* GetCapturedSpy(Id owner, Id name) const;
     void RemoveCapturedSpy(Id owner, Id name);
     void OnPlayerDestroyed(Id owner);
 };

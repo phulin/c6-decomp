@@ -39,11 +39,24 @@ bool pursued(const SpyDecisionUnit& u, Int owner) {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2af4b60
+OffMapSpy::~OffMapSpy() = default;
+
+// Linux XP2 RVA 0x2afe670
+OffMapSpy& OffMapSpy::operator=(const OffMapSpy&) = default;
+
+// Linux XP2 RVA 0x2af8990
+OffMapSpy& OffMapSpy::operator=(OffMapSpy&&) noexcept = default;
+
+// Linux XP2 RVA 0x2af0df0
+Espionage::~Espionage() = default;
+
+Espionage::Espionage(std::int32_t id) : owner(id) {}
+
 // Linux XP2 RVA 0x2af0700
-Espionage Espionage::Create(Simulation::Int owner, Simulation::Elimination::Captivity& captivity) {
-    Espionage state{owner};
-    state.Reset(captivity);
-    return state;
+Espionage::Espionage(Simulation::Int id, Simulation::Elimination::Captivity& captivity)
+    : owner(id) {
+    Reset(captivity);
 }
 
 } // namespace GameCore::Player
@@ -120,22 +133,24 @@ void Espionage::Initialize(Instance& player, GameCore::Rules::Espionage::Shared:
     owner = GetPlayer().GetID();
     major = world.contacts.game.GetConfiguration(owner).IsMajor();
     auto& captivity = world.captivity.at(owner);
-    subscriptions.push_back(world.city_captured.Subscribe([this, &world](Simulation::Int previous, const auto& city) {
+    subscriptions[0] = world.city_captured.SubscribeHandle([this, &world](Simulation::Int previous, const auto& city) {
         OnCityCaptured(world, previous, city);
-    }));
-    subscriptions.push_back(world.player_destroyed.Subscribe([&captivity](Simulation::Int id) {
+    }, &endpoints[0]);
+    subscriptions[1] = world.player_destroyed.SubscribeHandle([&captivity](Simulation::Int id) {
         captivity.OnPlayerDestroyed(id);
-    }));
+    }, &endpoints[1]);
+    std::size_t index = 2;
     // Success signals in subscription order, game offsets 0xf48 through 0x1020.
     for (auto type : {GameCore::Unit::Operations::SpyDisruptRocketry::GetOperationHash(), GameCore::Unit::Operations::SpyGreatWorkHeist::GetOperationHash(),
                       GameCore::Unit::Operations::SpyRecruitPartisans::GetOperationHash(), GameCore::Unit::Operations::SpySabotageProduction::GetOperationHash(),
                       GameCore::Unit::Operations::SpySiphonFunds::GetOperationHash(), GameCore::Unit::Operations::SpyStealTechBoost::GetOperationHash(),
                       GameCore::Unit::Operations::XP1::SpyFabricateScandal::GetOperationHash(), GameCore::Unit::Operations::XP1::SpyFomentUnrest::GetOperationHash(),
                       GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationHash(), GameCore::Unit::Operations::XP2::SpyBreachDam::GetOperationHash()}) {
-        subscriptions.push_back(world.mission_success[type].Subscribe(
+        subscriptions[index] = world.mission_success[type].SubscribeHandle(
             [this, &world](Simulation::Int id, const auto* city, bool detected) {
                 OnSpySuccessful(world, id, city, detected);
-            }));
+            }, &endpoints[index]);
+        ++index;
     }
     archive_id = ComponentID{std::int16_t(owner), 26, 0}.GetBits();
     Reset(captivity);
@@ -143,8 +158,8 @@ void Espionage::Initialize(Instance& player, GameCore::Rules::Espionage::Shared:
 
 // Linux XP2 RVA 0x2af19f0
 void Espionage::Uninitialize() {
-    for (auto& release : subscriptions) release();
-    subscriptions.clear();
+    for (auto& handle : subscriptions) handle.Unsubscribe();
+    endpoints = {};
     archive_id = UINT32_MAX;
     parent = nullptr;
     owner = -1;
@@ -248,7 +263,7 @@ void Espionage::DoTurn(Simulation::Int turn) {
 
 // Linux XP2 RVA 0x2af1af0
 void Espionage::TurnStartExpireSources(Simulation::Int turn) {
-    std::erase_if(sources, [turn](const auto& source) { return source.expires <= turn; });
+    std::erase_if(sources, [turn](const auto& source) { return source.m_iExpireTurn <= turn; });
 }
 
 // Linux XP2 RVA 0x2af1bc0
@@ -257,22 +272,22 @@ void Espionage::TurnStartReturnSpies(Simulation::Int turn) {
     auto pending = off_map;
     off_map.clear();
     for (auto& spy : pending) {
-        auto city = city_at(spy.destination);
-        if (spy.return_turn == -1) {
+        auto city = city_at(spy.m_kReturnLocation);
+        if (spy.m_iReturnTurn == -1) {
             off_map.push_back(spy);
             continue;
         }
         // XP2 queries the saved destination owner's diplomacy after checking
         // equality. The two player IDs passed to IsAllied are therefore equal.
-        const auto saved = spy.destination_owner;
+        const auto saved = static_cast<int>(spy.m_eReturnCityOwner);
         if (!city || (saved != -1 && (city->owner != saved ||
                 (relations && relations->IsAllied(saved, city->owner))))) {
             if (auto home = capital()) {
-                spy.destination = *home;
+                spy.m_kReturnLocation = *home;
                 AddReturningSpy(spy);
                 if (notify) notify(owner, GameCore::Reporting::Notification::Instance{.type = mission_aborted, .location = *home});
             }
-        } else if (spy.return_turn <= turn) {
+        } else if (spy.m_iReturnTurn <= turn) {
             AddReturningSpy(spy);
         } else {
             off_map.push_back(spy);
@@ -289,29 +304,33 @@ void Espionage::CheckNotifications() const {
 // Linux XP2 RVA 0x2af25f0
 void Espionage::MoveSpyOffMap(Simulation::SpyUnit& spy, Simulation::UInt type_hash, Simulation::Int return_turn, Simulation::PlotCoord destination) {
     const auto& xp = spy.experience;
-    OffMapSpy record{type_hash, xp.GetVeteranName(), xp.GetLevel(), xp.GetExperiencePoints()};
-    record.promotions = xp.GetPromotions();
-    record.return_turn = return_turn;
-    record.destination = destination;
-    if (auto city = city_at(destination)) record.destination_owner = city->owner;
-    record.controller = spy.controller;
-    record.previous_id = xp.unit.id;
+    OffMapSpy record;
+    record.m_eUnitTypeHash = type_hash;
+    record.m_iNameIndex = xp.GetVeteranName();
+    record.m_iLevel = xp.GetLevel();
+    record.m_iExperiencePoints = xp.GetExperiencePoints();
+    if (!xp.GetPromotions().empty()) record.m_ePromotions = xp.GetPromotions();
+    record.m_iReturnTurn = return_turn;
+    record.m_kReturnLocation = destination;
+    if (auto city = city_at(destination)) record.m_eReturnCityOwner = PlayerTypes(city->owner);
+    record.m_aiController = spy.controller;
+    record.m_iOldUnitID = xp.unit.id;
     off_map.push_back(record);
     destroy(spy, true, -1);
 }
 
 // Linux XP2 RVA 0x2af27b0
 Simulation::SpyUnit* Espionage::AddReturningSpy(const OffMapSpy& saved) {
-    auto* spy = init_unit(owner, saved.destination, saved.type_hash, true);
+    auto* spy = init_unit(owner, saved.m_kReturnLocation, saved.m_eUnitTypeHash, true);
     if (!spy) return nullptr;
     auto& xp = spy->experience;
-    xp.SetVeteranName(saved.name);
-    if (saved.previous_id != UINT32_MAX) {
-        xp.player.SwapProposedPromotionUnitID(saved.previous_id, xp.unit.id);
+    xp.SetVeteranName(saved.m_iNameIndex);
+    if (saved.m_iOldUnitID != UINT32_MAX) {
+        xp.player.SwapProposedPromotionUnitID(saved.m_iOldUnitID, xp.unit.id);
     }
-    xp.SetLevelAndExperience(saved.level, saved.experience);
-    for (const auto promotion : saved.promotions) xp.GrantPromotion(promotion, true);
-    if (control && control->Find(saved.controller)) spy->SetAiController(saved.controller);
+    xp.SetLevelAndExperience(saved.m_iLevel, saved.m_iExperiencePoints);
+    for (const auto promotion : saved.m_ePromotions) xp.GrantPromotion(int(promotion), true);
+    if (control && control->Find(saved.m_aiController)) spy->SetAiController(saved.m_aiController);
     if (unit_created) unit_created(*spy);
     if (report) report(*spy, 0xb653d624, 0x79f8c073);
     return spy;
@@ -342,21 +361,29 @@ const OffMapSpy& Espionage::GetNthOffMapSpy(Simulation::Int index) const {
 // Linux XP2 RVA 0x2af2ea0
 void Espionage::AddCityWithSources(Simulation::WorkerCityID city, Simulation::Int turn, Simulation::Int operation_turns,
                                         Simulation::Int multiplier, const Simulation::Economic& economic) {
+    CityWithSources source;
+    source.m_ePlayer = PlayerTypes(city.owner);
+    source.m_uiID = city.id;
     const auto duration = static_cast<Simulation::UInt>(operation_turns) * multiplier;
     const auto adjusted = economic.AdjustForGameSpeed(static_cast<Simulation::Int>(duration << 8)) >> 8;
-    sources.push_back({city, static_cast<Simulation::Int>(static_cast<Simulation::UInt>(turn) + adjusted)});
+    source.m_iExpireTurn = static_cast<Simulation::Int>(static_cast<Simulation::UInt>(turn) + adjusted);
+    sources.push_back(source);
 }
 
 // Linux XP2 RVA 0x2af2f60
 bool Espionage::IsCityWithSources(Simulation::WorkerCityID city) const {
-    return std::ranges::find(sources, city, &Simulation::CityWithSources::city) != sources.end();
+    return std::ranges::find_if(sources, [city](const CityWithSources& source) {
+        return source.m_ePlayer == PlayerTypes(city.owner) && source.m_uiID == city.id;
+    }) != sources.end();
 }
 
 // Linux XP2 RVA 0x2af2fd0
 Simulation::Int Espionage::GetSourceTurnsRemaining(const Simulation::WorkerCityID* city, Simulation::Int turn) const {
     if (!city) return 0;
-    const auto it = std::ranges::find(sources, *city, &Simulation::CityWithSources::city);
-    return it == sources.end() ? 0 : static_cast<Simulation::Int>(static_cast<Simulation::UInt>(it->expires) - turn);
+    const auto it = std::ranges::find_if(sources, [city](const CityWithSources& source) {
+        return source.m_ePlayer == PlayerTypes(city->owner) && source.m_uiID == city->id;
+    });
+    return it == sources.end() ? 0 : static_cast<Simulation::Int>(static_cast<Simulation::UInt>(it->m_iExpireTurn) - turn);
 }
 
 // Linux XP2 RVA 0x2af3420
@@ -646,8 +673,10 @@ bool Experience::HasPromotion(Simulation::Int promotion) const {
 }
 
 // Linux XP2 RVA 0x2c18350
-std::vector<Simulation::Int> Experience::GetPromotions() const {
-    return {unit.promotions.begin(), unit.promotions.end()};
+::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> Experience::GetPromotions() const {
+    ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> promotions;
+    for (int index : unit.promotions) promotions.push_back(UnitPromotionTypes(index));
+    return promotions;
 }
 
 // Linux XP2 RVA 0x2c183d0
@@ -720,64 +749,6 @@ void Experience::SetLevelAndExperience(Simulation::Int new_level, Simulation::In
 
 namespace GameCore::Player {
 
-// XP2 pending 0x2af0df0
-void Espionage::Destruct() {
-    /* XP2 assembly
-    0x2af0df0: push   rbx
-    0x2af0df1: mov    rbx,rdi
-    0x2af0df4: lea    rdi,[rbx+0x2d0]
-    0x2af0dfb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e00: lea    rdi,[rbx+0x2c0]
-    0x2af0e07: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e0c: lea    rdi,[rbx+0x2b0]
-    0x2af0e13: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e18: lea    rdi,[rbx+0x2a0]
-    0x2af0e1f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e24: lea    rdi,[rbx+0x290]
-    0x2af0e2b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e30: lea    rdi,[rbx+0x280]
-    0x2af0e37: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e3c: lea    rdi,[rbx+0x270]
-    0x2af0e43: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e48: lea    rdi,[rbx+0x260]
-    0x2af0e4f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e54: lea    rdi,[rbx+0x250]
-    0x2af0e5b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e60: lea    rdi,[rbx+0x240]
-    0x2af0e67: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e6c: lea    rdi,[rbx+0x230]
-    0x2af0e73: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e78: lea    rdi,[rbx+0x220]
-    0x2af0e7f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2af0e84: lea    rdi,[rbx+0x1f0]
-    0x2af0e8b: call   1e78560 <FAutoVariable<eastl::vector<GameCore::Player::TargetCitySpyYieldPercent, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0e90: lea    rdi,[rbx+0x1c0]
-    0x2af0e97: call   1f12e10 <FAutoVariable<eastl::vector<GameCore::Player::CounterSpyYieldAward, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0e9c: lea    rdi,[rbx+0x190]
-    0x2af0ea3: call   1f94010 <FAutoVariable<eastl::vector<GameCore::Player::MissionHistoryRecord, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0ea8: lea    rdi,[rbx+0x160]
-    0x2af0eaf: call   1f67570 <FAutoVariable<eastl::vector<GameCore::Player::CityWithSources, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0eb4: lea    rdi,[rbx+0x130]
-    0x2af0ebb: call   1f03450 <FAutoVariable<eastl::vector<GameCore::Player::OffMapSpy, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0ec0: lea    rdi,[rbx+0x100]
-    0x2af0ec7: call   1edf450 <FAutoVariable<eastl::vector<GameCore::Player::CapturedSpy, eastl::allocator>, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0ecc: lea    rdi,[rbx+0xe8]
-    0x2af0ed3: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0ed8: lea    rdi,[rbx+0xd0]
-    0x2af0edf: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0ee4: lea    rdi,[rbx+0xb8]
-    0x2af0eeb: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0ef0: lea    rdi,[rbx+0xa0]
-    0x2af0ef7: call   1e04e40 <FAutoVariable<int, GameCore::Player::Espionage>::~FAutoVariable()@plt>
-    0x2af0efc: lea    rdi,[rbx+0x98]
-    0x2af0f03: call   1fb8200 <GameCore::ParentPtr<GameCore::Player::Instance>::~ParentPtr()@plt>
-    0x2af0f08: mov    rdi,rbx
-    0x2af0f0b: pop    rbx
-    0x2af0f0c: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    ::xp2::unimplemented(0x2af0df0);
-}
-
 // XP2 pending 0x2af5460
 AutoVariableString MissionHistoryRecord::toString() const {
     /* XP2 assembly
@@ -827,15 +798,6 @@ AutoVariableString MissionHistoryRecord::toString() const {
     0x2af54e3: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2af5460);
-}
-
-// XP2 pending 0x2af4b60
-void OffMapSpy::Destruct() {
-    /* XP2 assembly
-    0x2af4b60: add    rdi,0x28
-    0x2af4b64: jmp    1eb7f90 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    */
-    ::xp2::unimplemented(0x2af4b60);
 }
 
 // XP2 pending 0x2af5340
@@ -900,64 +862,6 @@ AutoVariableString OffMapSpy::toString() const {
     0x2af53f9: call   1f76d40 <_Unwind_Resume@plt>
     */
     ::xp2::unimplemented(0x2af5340);
-}
-
-// XP2 pending 0x2af8990
-GameCore::Player::OffMapSpy & OffMapSpy::Assign(GameCore::Player::OffMapSpy &&) {
-    /* XP2 assembly
-    0x2af8990: push   r14
-    0x2af8992: push   rbx
-    0x2af8993: push   rax
-    0x2af8994: mov    r14,rsi
-    0x2af8997: mov    rbx,rdi
-    0x2af899a: mov    rax,QWORD PTR [r14+0x10]
-    0x2af899e: mov    QWORD PTR [rbx+0x10],rax
-    0x2af89a2: movups xmm0,XMMWORD PTR [r14]
-    0x2af89a6: movups XMMWORD PTR [rbx],xmm0
-    0x2af89a9: mov    rax,QWORD PTR [r14+0x18]
-    0x2af89ad: mov    QWORD PTR [rbx+0x18],rax
-    0x2af89b1: mov    eax,DWORD PTR [r14+0x20]
-    0x2af89b5: mov    DWORD PTR [rbx+0x20],eax
-    0x2af89b8: lea    rdi,[rbx+0x28]
-    0x2af89bc: lea    rsi,[r14+0x28]
-    0x2af89c0: call   1f055d0 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >&&)@plt>
-    0x2af89c5: mov    eax,DWORD PTR [r14+0x40]
-    0x2af89c9: mov    DWORD PTR [rbx+0x40],eax
-    0x2af89cc: mov    rax,rbx
-    0x2af89cf: add    rsp,0x8
-    0x2af89d3: pop    rbx
-    0x2af89d4: pop    r14
-    0x2af89d6: ret
-    */
-    ::xp2::unimplemented(0x2af8990);
-}
-
-// XP2 pending 0x2afe670
-GameCore::Player::OffMapSpy & OffMapSpy::Assign(const GameCore::Player::OffMapSpy &) {
-    /* XP2 assembly
-    0x2afe670: push   r14
-    0x2afe672: push   rbx
-    0x2afe673: push   rax
-    0x2afe674: mov    r14,rsi
-    0x2afe677: mov    rbx,rdi
-    0x2afe67a: mov    eax,DWORD PTR [r14+0x20]
-    0x2afe67e: mov    DWORD PTR [rbx+0x20],eax
-    0x2afe681: movups xmm0,XMMWORD PTR [r14]
-    0x2afe685: movups xmm1,XMMWORD PTR [r14+0x10]
-    0x2afe68a: movups XMMWORD PTR [rbx+0x10],xmm1
-    0x2afe68e: movups XMMWORD PTR [rbx],xmm0
-    0x2afe691: lea    rdi,[rbx+0x28]
-    0x2afe695: lea    rsi,[r14+0x28]
-    0x2afe699: call   1f4f580 <Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::UnitPromotionTypes, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x2afe69e: mov    eax,DWORD PTR [r14+0x40]
-    0x2afe6a2: mov    DWORD PTR [rbx+0x40],eax
-    0x2afe6a5: mov    rax,rbx
-    0x2afe6a8: add    rsp,0x8
-    0x2afe6ac: pop    rbx
-    0x2afe6ad: pop    r14
-    0x2afe6af: ret
-    */
-    ::xp2::unimplemented(0x2afe670);
 }
 
 } // namespace GameCore::Player
@@ -1121,15 +1025,3 @@ GameCore::Unit::Experience & Experience::Assign(const GameCore::Unit::Experience
 }
 
 } // namespace GameCore::Unit
-
-namespace GameCore::Player {
-
-OffMapSpy::OffMapSpy(std::uint32_t type, std::int32_t name, std::int32_t level,
-          std::int32_t experience, std::int32_t turn, std::uint32_t controller,
-          Simulation::PlotCoord destination, std::int32_t owner,
-          std::vector<std::int32_t> promotions, Simulation::Movement::Id previous)
-    : type_hash(type), name(name), level(level), experience(experience), return_turn(turn),
-      controller(controller), destination(destination), destination_owner(owner),
-      promotions(std::move(promotions)), previous_id(previous) {}
-
-} // namespace GameCore::Player

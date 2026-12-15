@@ -2,11 +2,11 @@ rva	implementation	test	status	limits
 0x2667920	Simulation::Elimination::World::GetLocalPlayer	tests/GameCore/Player/Elimination.cpp test_victory	implemented	Local player held on the live processor
 0x2a59930	Simulation::Elimination::World::GetCapitalCity	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Initializer city order
 0x2af1870	Simulation::Elimination::Captivity::OnPlayerDestroyed	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
-0x2af2ac0	Simulation::Elimination::Captivity::AddCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Resolved citizen name index
+0x2af2ac0	Simulation::Elimination::Captivity::AddCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Resolved citizen name index. CapturedSpy is copied into the host roster after the optional promotion move.
 0x2af2c00	Simulation::Elimination::Captivity::RemoveCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
 0x2af2cc0	Simulation::Elimination::Captivity::GetCapturedSpy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
-0x2af2d20	Simulation::Elimination::World::ReturnAllCapturedSpies	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Bind recipient espionage and its creation callback
-0x2af3f00	Simulation::Elimination::CapturedSpy::OwnedBy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
+0x2af2d20	Simulation::Elimination::World::ReturnAllCapturedSpies	tests/GameCore/Player/Elimination.cpp test_spies	implemented	Copies the captured roster then clears it before giving each eligible recipient a new OffMapSpy with a copied promotion vector. Host supplies creation.
+0x2af3f00	Simulation::Elimination::OwnedBy	tests/GameCore/Player/Elimination.cpp test_spies	implemented	-
 0x2b30140	Simulation::Elimination::World::OnCityLiberated	tests/GameCore/Player/Elimination.cpp test_liberation	implemented	-
 0x2b30170	Simulation::Elimination::World::OnPlayerDefeated	tests/GameCore/Player/Elimination.cpp test_defeat	implemented	-
 0x2b304e0	Simulation::Elimination::World::SetAlive	tests/GameCore/Player/Elimination.cpp test_alive	implemented	Allocated players, supplied reports and listeners. SetPlayerRevived precedes one game player_revived dispatch at 0x2b30546, before life reporting. Victory projects the same event into its persistent player view.

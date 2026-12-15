@@ -143,7 +143,7 @@ bool Captive::IsEquivalent(const Instance& other) const {
 Simulation::Deals::Int Captive::IsValid(const GameCore::Diplomacy::Deal::Instance* proposal, Data::TypedVariantMap* results) const {
     if (Instance::IsValid(proposal, results) == 1) {
         for (const auto& spy : Simulation::Deals::Require(context.players.at(from).captivity).spies)
-            if (spy.name == GetCapturedSpyIndex() && spy.owner == to) return 1;
+            if (spy.m_iNameIndex == GetCapturedSpyIndex() && spy.m_eOwningPlayer == GameCore::PlayerTypes(to)) return 1;
     }
     return context.Reject(results, Simulation::Deals::Reason::captive);
 }
@@ -154,7 +154,7 @@ namespace Simulation::Deals {
 
 // Linux XP2 RVA 0x2af29b0
 void RemoveOffMapSpy(GameCore::Player::Espionage& player, const GameCore::Player::OffMapSpy& returning) {
-    std::erase_if(player.off_map, [name = returning.name](const auto& spy) { return name == spy.name; });
+    std::erase_if(player.off_map, [name = returning.m_iNameIndex](const auto& spy) { return name == spy.m_iNameIndex; });
 }
 
 }
@@ -170,13 +170,16 @@ void Captive::Enact(Simulation::Deals::Id deal_id) {
     const auto* spy = prison.GetCapturedSpy(to, GetCapturedSpyIndex());
     const auto home = receiver.capital();
     if (!spy || !home) return;
-    GameCore::Player::OffMapSpy returning{spy->type, spy->name, spy->level};
-    returning.promotions = spy->promotions;
-    returning.destination = *home;
-    returning.controller = UINT32_MAX;
+    GameCore::Player::OffMapSpy returning;
+    returning.m_eUnitTypeHash = spy->m_eUnitTypeHash;
+    returning.m_iNameIndex = spy->m_iNameIndex;
+    returning.m_iLevel = spy->m_iLevel;
+    returning.m_ePromotions = spy->m_ePromotions;
+    returning.m_kReturnLocation = *home;
+    returning.m_aiController = UINT32_MAX;
     receiver.AddReturningSpy(returning);
     Simulation::Deals::RemoveOffMapSpy(receiver, returning);
-    prison.RemoveCapturedSpy(to, returning.name);
+    prison.RemoveCapturedSpy(to, returning.m_iNameIndex);
     SetCapturedSpyIndex(-1);
 }
 
@@ -197,7 +200,7 @@ void Captive::Read(std::istream& in) {
     if (version == 1 && context.Valid(from)) {
         const auto& spies = Simulation::Deals::Require(context.players.at(from).captivity).spies;
         const Simulation::Deals::Id index = Simulation::Deals::Id(GetCapturedSpyIndex());
-        SetCapturedSpyIndex(index < spies.size() ? spies[index].name : -1);
+        SetCapturedSpyIndex(index < spies.size() ? spies[index].m_iNameIndex : -1);
     }
 }
 
@@ -539,10 +542,10 @@ void Captive::CreatePossible(const GameCore::Diplomacy::Deal::Manager& manager, 
     auto& c = manager.GetContext();
     if (!c.Alive(from) || !c.Alive(to)) return;
     for (const auto& spy : Simulation::Deals::Require(c.players.at(from).captivity).spies) {
-        if (spy.owner != to) continue;
+        if (spy.m_eOwningPlayer != GameCore::PlayerTypes(to)) continue;
         auto term = Create(c);
         term->SetPlayers(from, to);
-        term->SetCapturedSpyIndex(spy.name);
+        term->SetCapturedSpyIndex(spy.m_iNameIndex);
         out.push_back(std::move(term));
     }
 }
@@ -555,7 +558,7 @@ void Captive::SetPossibleTableItems(Simulation::Deals::PossibleTable& row, Simul
     if (context.Valid(from)) {
         const auto& prison = Simulation::Deals::Require(context.players.at(from).captivity);
         const auto* spy = prison.GetCapturedSpy(to, GetCapturedSpyIndex());
-        if (spy && spy->name != -1) row.for_type_name = row.citizen_name(to, spy->name);
+        if (spy && spy->m_iNameIndex != -1) row.for_type_name = row.citizen_name(to, spy->m_iNameIndex);
     }
     row.WriteText("ForTypeName", row.for_type_name);
 }

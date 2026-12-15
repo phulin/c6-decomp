@@ -6,7 +6,12 @@
 #include "GameCore/City/WorkerCityID.hpp"
 #include "GameCore/Unit/Movement.hpp"
 #include "GameCore/Random.hpp"
+#include "GameCore/Message/Handle.hpp"
+#include "GameCore/Player/CityWithSources.hpp"
+#include "Types/Vector.hpp"
 
+#include <array>
+#include <memory>
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -30,54 +35,33 @@ namespace Combat { struct MeleeUnit; }
 
 namespace GameCore::Unit { struct Instance; }
 
-namespace Simulation {
-namespace Initialization { struct StartingGrants; struct GrantPlayer; }
-
-struct CityWithSources {
-    WorkerCityID city;
-    std::int32_t expires;
-    bool operator==(const CityWithSources&) const = default;
-};
-
-}
+namespace Simulation::Initialization { struct StartingGrants; struct GrantPlayer; }
 
 namespace GameCore::Player {
 
 struct OffMapSpy {
-    std::uint32_t type_hash = 0;
-    std::int32_t name = -1, level = 1, experience = 0, return_turn = 0;
-    std::uint32_t controller = UINT32_MAX;
-    Simulation::PlotCoord destination{-9999, -9999};
-    std::int32_t destination_owner = -1;
-    std::vector<std::int32_t> promotions{};
+    unsigned int m_eUnitTypeHash = 0;
+    int m_iNameIndex = -1, m_iLevel = 1, m_iExperiencePoints = 0, m_iReturnTurn = 0;
+    unsigned int m_aiController = UINT32_MAX;
+    PlotCoord m_kReturnLocation = PlotCoord::Default();
+    PlayerTypes m_eReturnCityOwner{-1};
+    ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> m_ePromotions;
     // The native default constructor leaves the old ID unwritten.
-    Simulation::Movement::Id previous_id = UINT32_MAX;
+    GameCore::IDType m_iOldUnitID = UINT32_MAX;
 
     // Linux XP2 RVA 0x2af4a50
     OffMapSpy() = default;
+    ~OffMapSpy();
     // Linux XP2 RVA 0x2afe740
     OffMapSpy(const OffMapSpy&) = default;
     // Linux XP2 RVA 0x2af8800
     OffMapSpy(OffMapSpy&&) noexcept = default;
-    OffMapSpy& operator=(const OffMapSpy&) = default;
-    OffMapSpy& operator=(OffMapSpy&&) noexcept = default;
+    OffMapSpy& operator=(const OffMapSpy&);
+    OffMapSpy& operator=(OffMapSpy&&) noexcept;
 
-    OffMapSpy(std::uint32_t type, std::int32_t name, std::int32_t level = 1,
-              std::int32_t experience = 0, std::int32_t turn = 0, std::uint32_t controller = UINT32_MAX,
-              Simulation::PlotCoord destination = {-9999, -9999}, std::int32_t owner = -1,
-              std::vector<std::int32_t> promotions = {}, Simulation::Movement::Id previous = UINT32_MAX);
-    bool operator==(const OffMapSpy&) const = default;
-
-public:
-    // XP2 declaration 0x2af4b60
-    void Destruct();
     // XP2 declaration 0x2af5340
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;
-    // XP2 declaration 0x2af8990
-    GameCore::Player::OffMapSpy & Assign(GameCore::Player::OffMapSpy &&);
-    // XP2 declaration 0x2afe670
-    GameCore::Player::OffMapSpy & Assign(const GameCore::Player::OffMapSpy &);
 };
 
 } // namespace GameCore::Player
@@ -170,7 +154,7 @@ struct Experience {
     [[nodiscard]] std::int32_t GetExperienceForLevel(std::int32_t requested_level) const;
     [[nodiscard]] bool CanEarnPromotion(std::int32_t promotion, bool ignore_choices) const;
     [[nodiscard]] bool HasPromotion(std::int32_t promotion) const;
-    [[nodiscard]] std::vector<std::int32_t> GetPromotions() const;
+    [[nodiscard]] ::Types::Vector<UnitPromotionTypes, ::Types::LinearAlloc::Default<1, 0>> GetPromotions() const;
     void SetPromotion(std::int32_t promotion);
     void GrantPromotion(std::int32_t promotion, bool ignore_choices);
     [[nodiscard]] std::int32_t GetExperienceForNextLevel() const;
@@ -224,12 +208,14 @@ public:
 };
 
 struct Espionage {
-    static Espionage Create(std::int32_t owner, Simulation::Elimination::Captivity&);
+    explicit Espionage(std::int32_t id);
+    Espionage(std::int32_t owner, Simulation::Elimination::Captivity&);
+    ~Espionage();
     static constexpr std::uint32_t escape_route = 0x23d49db5, dragnet_priority = 0x652183a2,
                                    mission_aborted = 0xc50ce99b;
     std::int32_t owner;
-    std::vector<Simulation::CityWithSources> sources{};
     std::vector<OffMapSpy> off_map{};
+    std::vector<CityWithSources> sources{};
     const GameCore::AI::Control::Manager* control = nullptr;
     const Simulation::Movement::Relations* relations = nullptr;
     // The host supplies live city queries and unit creation/removal when reached.
@@ -257,10 +243,14 @@ struct Espionage {
     bool major = true;
     struct CounterYield { std::int32_t yield, amount, divisor; };
     struct TargetYield { std::int32_t yield, percent; };
+    std::vector<CounterYield> counter_yields{};
     std::vector<TargetYield> target_yields{};
     Instance* parent = nullptr;
     std::uint64_t archive_id = UINT32_MAX;
-    std::vector<std::function<void()>> subscriptions{};
+    // A simulation world may go away first. Retain its signal endpoints until
+    // the corresponding handles have disconnected in reverse order.
+    std::array<std::shared_ptr<Message::ISignal>, 12> endpoints{};
+    std::array<Message::Handle, 12> subscriptions{};
     void Initialize(Instance&, GameCore::Rules::Espionage::Shared::Instance&);
     void Uninitialize();
     void Reset(Simulation::Elimination::Captivity&);
@@ -281,7 +271,6 @@ struct Espionage {
     [[nodiscard]] std::int32_t GetTargetCitySpyYieldPercent(std::int32_t yield) const;
     void AddCounterSpyYieldAwardPerLevel(std::int32_t yield, std::int32_t amount, std::int32_t divisor);
     void RemoveCounterSpyYieldAwardPerLevel(std::int32_t yield, std::int32_t amount, std::int32_t divisor);
-    std::vector<CounterYield> counter_yields{};
     [[nodiscard]] std::int32_t GetCounterSpyYieldAwardPerLevel(std::int32_t yield) const;
     [[nodiscard]] std::int32_t GetExtraStealTechBoosts() const;
 
@@ -304,9 +293,6 @@ struct Espionage {
     [[nodiscard]] const Simulation::TurnUnit* GetNextEscapingSpy(std::span<const Simulation::SpyDecisionUnit> own) const;
     [[nodiscard]] const Simulation::TurnUnit* GetNextPursuedSpy(std::span<const Simulation::SpyDecisionUnit> majors) const;
 
-public:
-    // XP2 declaration 0x2af0df0
-    void Destruct();
 };
 
 } // namespace GameCore::Player

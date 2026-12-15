@@ -9,6 +9,8 @@
 
 namespace Simulation::Initialization {
 namespace {
+using GameCore::PlayerTypes;
+using GameCore::UnitPromotionTypes;
 using MessageStream::Read;
 using MessageStream::Write;
 using In = std::istream;
@@ -22,8 +24,8 @@ T take(In& in) {
     return value;
 }
 
-template<class T, class Encode>
-void write_rows(Out& out, const std::vector<T>& rows, Encode encode) {
+template<class Rows, class Encode>
+void write_rows(Out& out, const Rows& rows, Encode encode) {
     if (rows.size() > UINT32_MAX) throw std::length_error("espionage sequence too large");
     Write(out, Hash(rows.size()));
     for (const auto& row : rows) encode(row);
@@ -33,6 +35,12 @@ template<class T, class Decode>
 void read_rows(In& in, std::vector<T>& rows, Decode decode) {
     rows.clear();
     for (auto left = take<Hash>(in); left; --left) decode(rows.emplace_back());
+}
+
+PlayerTypes read_player(In& in) {
+    Id id;
+    ReadPlayerID(in, id);
+    return PlayerTypes(id);
 }
 } // namespace
 
@@ -69,101 +77,108 @@ void PlayerSpyStream::ReadResult(In& in, Id& result) {
 }
 
 // Linux XP2 RVA 0x2af3f10
-Out& PlayerSpyStream::WritePromotions(Out& out, const std::vector<Id>& rows) const {
-    write_rows(out, rows, [&](Id id) { commands.WritePromotion(out, id); });
+Out& PlayerSpyStream::WritePromotions(Out& out, const Promotions& rows) const {
+    write_rows(out, rows, [&](UnitPromotionTypes id) { commands.WritePromotion(out, Id(id)); });
     return out;
 }
 
 // Linux XP2 RVA 0x2af5670
-In& PlayerSpyStream::ReadPromotions(In& in, std::vector<Id>& rows) const {
-    read_rows(in, rows, [&](Id& id) { id = commands.ReadPromotion(in); });
+In& PlayerSpyStream::ReadPromotions(In& in, Promotions& rows) const {
+    rows.clear();
+    const auto count = take<Hash>(in);
+    if (count) rows.reserve(count);
+    for (Hash i = 0; i < count; ++i) {
+        auto& id = rows.emplace_back();
+        id = UnitPromotionTypes(commands.ReadPromotion(in));
+    }
     return in;
 }
 
 // Linux XP2 RVA 0x2af3f70
-In& PlayerSpyStream::ReadVersionedPromotion(In& in, Id& id, Id version, Id since, Id fallback) const {
-    id = version >= since ? commands.ReadPromotion(in) : fallback;
+In& PlayerSpyStream::ReadVersionedPromotion(In& in, UnitPromotionTypes& id, Id version, Id since,
+                                             UnitPromotionTypes fallback) const {
+    id = version >= since ? UnitPromotionTypes(commands.ReadPromotion(in)) : fallback;
     return in;
 }
 
 // Linux XP2 RVA 0x2af3f90
-In& PlayerSpyStream::ReadVersionedPromotions(In& in, std::vector<Id>& rows, Id version, Id since,
-                                             const std::vector<Id>& fallback) const {
+In& PlayerSpyStream::ReadVersionedPromotions(In& in, Promotions& rows, Id version, Id since,
+                                             const Promotions& fallback) const {
     if (version >= since) return ReadPromotions(in, rows);
     rows = fallback;
     return in;
 }
 
 // Linux XP2 RVA 0x2aefe20
-Out& PlayerSpyStream::WriteCaptured(Out& out, const Elimination::CapturedSpy& spy) const {
+Out& PlayerSpyStream::WriteCaptured(Out& out, const GameCore::Player::CapturedSpy& spy) const {
     Write(out, current_version);
-    WritePlayerID(out, spy.owner);
-    Write(out, spy.type);
-    Write(out, spy.name);
-    Write(out, spy.level);
-    commands.WritePromotion(out, spy.legacy_promotion);
-    return WritePromotions(out, spy.promotions);
+    WritePlayerID(out, Id(spy.m_eOwningPlayer));
+    Write(out, spy.m_eUnitTypeHash);
+    Write(out, spy.m_iNameIndex);
+    Write(out, spy.m_iLevel);
+    commands.WritePromotion(out, Id(spy.m_ePromotion));
+    return WritePromotions(out, spy.m_ePromotions);
 }
 
 // Linux XP2 RVA 0x2aefe90
-In& PlayerSpyStream::ReadCaptured(In& in, Elimination::CapturedSpy& spy) const {
+In& PlayerSpyStream::ReadCaptured(In& in, GameCore::Player::CapturedSpy& spy) const {
     const auto version = take(in);
-    ReadPlayerID(in, spy.owner);
-    spy.type = version >= 7 ? take<Hash>(in) : 0;
-    Read(in, spy.name);
-    spy.level = version >= 7 ? take(in) : 1;
-    ReadVersionedPromotion(in, spy.legacy_promotion, version, 7, -1);
-    ReadVersionedPromotions(in, spy.promotions, version, 8, spy.promotions);
+    spy.m_eOwningPlayer = read_player(in);
+    spy.m_eUnitTypeHash = version >= 7 ? take<Hash>(in) : 0;
+    Read(in, spy.m_iNameIndex);
+    spy.m_iLevel = version >= 7 ? take(in) : 1;
+    ReadVersionedPromotion(in, spy.m_ePromotion, version, 7, UnitPromotionTypes(-1));
+    ReadVersionedPromotions(in, spy.m_ePromotions, version, 8, spy.m_ePromotions);
     return in;
 }
 
 // Linux XP2 RVA 0x2aeff70
 Out& PlayerSpyStream::WriteOffMap(Out& out, const GameCore::Player::OffMapSpy& spy) const {
     Write(out, current_version);
-    Write(out, spy.type_hash);
-    Write(out, spy.name);
-    Write(out, spy.level);
-    Write(out, spy.experience);
-    Write(out, spy.return_turn);
-    Write(out, spy.destination);
-    WritePlayerID(out, spy.destination_owner);
-    Write(out, spy.controller);
-    WritePromotions(out, spy.promotions);
-    return Write(out, spy.previous_id);
+    Write(out, spy.m_eUnitTypeHash);
+    Write(out, spy.m_iNameIndex);
+    Write(out, spy.m_iLevel);
+    Write(out, spy.m_iExperiencePoints);
+    Write(out, spy.m_iReturnTurn);
+    Write(out, spy.m_kReturnLocation);
+    WritePlayerID(out, Id(spy.m_eReturnCityOwner));
+    Write(out, spy.m_aiController);
+    WritePromotions(out, spy.m_ePromotions);
+    return Write(out, spy.m_iOldUnitID);
 }
 
 // Linux XP2 RVA 0x2af0010
 In& PlayerSpyStream::ReadOffMap(In& in, GameCore::Player::OffMapSpy& spy) const {
     const auto version = take(in);
-    Read(in, spy.type_hash);
-    Read(in, spy.name);
-    Read(in, spy.level);
-    spy.experience = version >= 12 ? take(in) : 0;
+    Read(in, spy.m_eUnitTypeHash);
+    Read(in, spy.m_iNameIndex);
+    Read(in, spy.m_iLevel);
+    spy.m_iExperiencePoints = version >= 12 ? take(in) : 0;
     if (version <= 12) (void)commands.ReadPromotion(in);
-    Read(in, spy.return_turn);
-    Read(in, spy.destination);
-    if (version >= 13) ReadPlayerID(in, spy.destination_owner);
-    else spy.destination_owner = -1;
-    spy.controller = version >= 5 ? take<Hash>(in) : UINT32_MAX;
-    ReadVersionedPromotions(in, spy.promotions, version, 8, spy.promotions);
-    spy.previous_id = version >= 14 ? take<Hash>(in) : UINT32_MAX;
+    Read(in, spy.m_iReturnTurn);
+    Read(in, spy.m_kReturnLocation);
+    if (version >= 13) spy.m_eReturnCityOwner = read_player(in);
+    else spy.m_eReturnCityOwner = PlayerTypes(-1);
+    spy.m_aiController = version >= 5 ? take<Hash>(in) : UINT32_MAX;
+    ReadVersionedPromotions(in, spy.m_ePromotions, version, 8, spy.m_ePromotions);
+    spy.m_iOldUnitID = version >= 14 ? take<Hash>(in) : UINT32_MAX;
     return in;
 }
 
 // Linux XP2 RVA 0x2af0150
-Out& PlayerSpyStream::WriteSource(Out& out, const CityWithSources& row) {
+Out& PlayerSpyStream::WriteSource(Out& out, const GameCore::Player::CityWithSources& row) {
     Write(out, current_version);
-    WritePlayerID(out, row.city.owner);
-    Write(out, row.city.id);
-    return Write(out, row.expires);
+    WritePlayerID(out, Id(row.m_ePlayer));
+    Write(out, row.m_uiID);
+    return Write(out, row.m_iExpireTurn);
 }
 
 // Linux XP2 RVA 0x2af01a0
-In& PlayerSpyStream::ReadSource(In& in, CityWithSources& row) {
+In& PlayerSpyStream::ReadSource(In& in, GameCore::Player::CityWithSources& row) {
     (void)take(in);
-    ReadPlayerID(in, row.city.owner);
-    Read(in, row.city.id);
-    return Read(in, row.expires);
+    row.m_ePlayer = read_player(in);
+    Read(in, row.m_uiID);
+    return Read(in, row.m_iExpireTurn);
 }
 
 // Linux XP2 RVA 0x2af01f0
