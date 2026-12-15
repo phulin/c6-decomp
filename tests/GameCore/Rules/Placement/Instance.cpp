@@ -169,7 +169,7 @@ void overstacked() {
     run();
     check(owner.GetCount() == 2 && !owner.FindByID(dead_id) && !owner.FindByID(last_id) &&
           !owner.movement.formations.contains(dead_id) && !owner.movement.formations.contains(last_id) &&
-          owner.unit_slots.released == std::vector<std::uint16_t>{2, 3},
+          owner.units.Slots().FreeIndices() == std::vector<unsigned>{3, 2, 4, 5, 6, 7},
           "all delayed deaths resolved in snapshot order despite adjacent erases");
     check(first.GetLocation() == center && second.GetLocation() == center && other.GetLocation() == center &&
           first.operations.fortify_turns == 1 && second.operations.fortify_turns == 2 &&

@@ -1088,7 +1088,7 @@ void Tactical::PlotAttackUnitMoves(AiTargetType targetType, bool allowPoorOdds) 
         UnitList units;
         units.reserve(m_UnitsForMove.size());
         for (const auto& candidate : m_UnitsForMove)
-            units.push_back(RecycledIDContainer<const Unit::Instance>::Find(m_pPlayer->GetUnits()->units, candidate.GetID()));
+            units.push_back(m_pPlayer->GetUnits()->units.Slots().Find(candidate.GetID()));
         CombatOrderVector orders;
         {
             // Filter (0x219e860) uses the anchor's actual type, including religious units.

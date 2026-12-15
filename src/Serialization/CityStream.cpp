@@ -542,7 +542,7 @@ In& CityStream::ReadResources(In& in, Record& record) const {
         } else if (auto* world = record.districts.world) {
             const auto owner = world->players.find(int(key.GetOwner()));
             if (owner != world->players.end())
-                parent = RecycledIDContainer<Record>::Find(owner->second.cities, key.GetID());
+                parent = owner->second.cities.Slots().Find(key.GetID());
         }
     }
     auto& r = record.resources;

@@ -103,7 +103,7 @@ bool GrantStrengthPerAdjacentUnitType::Apply(const ModifierObjectReference& subj
     const auto find = [&grants](int owner, unsigned key) -> const GameCore::Unit::Instance* {
         const auto it = grants.players.find(owner);
         return it == grants.players.end() ? nullptr :
-            RecycledIDContainer<const GameCore::Unit::Instance>::Find(it->second.units, key);
+            it->second.units.Slots().Find(key);
     };
     const auto* center = find(participant->owner, participant->id);
     if (!center || !center->GetLocation().IsValid()) return false;

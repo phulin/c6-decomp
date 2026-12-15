@@ -19,7 +19,7 @@ bool PlotAdjacentToOwnerRequirement::MeetsRequirement(GameModifierAnalysis& anal
     if (!analysis.Player) return false;
     if (!analysis.Unit) return true;
     if (analysis.Unit1 != UnitTypes{-1}) {
-        for (const auto& [id, unit] : analysis.Player->GetUnits()->GetList()) {
+        for (const auto& unit : analysis.Player->GetUnits()->units.Native()) {
             if (unit.GetType() == int(analysis.Unit1) && unit.GetAiController() == UINT32_MAX) return false;
         }
     }

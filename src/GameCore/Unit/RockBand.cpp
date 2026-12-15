@@ -454,7 +454,7 @@ void NationalParks::RecordTourismFromParks(Simulation::CultureOperations::Id pla
 void NationalParks::ComputeParkAmenitiesForPlayer(Simulation::CultureOperations::Id player) {
     const auto roster = world.game.players.find(player);
     if (roster == world.game.players.end()) return;
-    for (auto& [id, city] : roster->second.cities) {
+    for (auto& city : roster->second.cities.Native()) {
         auto& amenities = city.EditGrowth().sources.amenities;
         const auto previous = city.GetGrowth().sources.amenities.GetAmenitiesFromNationalParks();
         amenities.ChangeAmenitiesFromNationalParks(int(0u - unsigned(previous)));

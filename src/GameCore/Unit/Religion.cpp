@@ -292,7 +292,7 @@ GameCore::City::Instance* SpreadReligion::GetEligibleTargetCity(
         if (!tile.city || (center && tile.owner != actor.owner)) return nullptr;
         // Resolve the live center separately from the tile ownership check.
         for (auto& [owner, player] : world.players) {
-            for (auto& [id, city] : player.cities) {
+            for (auto& city : player.cities.Native()) {
                 if (city.view.location != plot->location) continue;
                 if (actor.religion.IsNoForeignSpread() && city.key.owner != actor.owner) return nullptr;
                 return &city;

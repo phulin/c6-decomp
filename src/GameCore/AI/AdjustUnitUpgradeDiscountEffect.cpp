@@ -22,7 +22,7 @@ bool AdjustUnitUpgradeDiscountEffect::Analyze(GameModifierAnalysis& analysis, co
     const auto* data = static_cast<const DiscountData*>(baseData);
     if (!data) return false;
     if (!analysis.Player) return true;
-    for (const auto& [id, unit] : analysis.Player->GetUnits()->GetList()) {
+    for (const auto& unit : analysis.Player->GetUnits()->units.Native()) {
         const auto* components = analysis.Player->game->components;
         const auto* upgrades = components ? Unit::Upgrade::Manager::Get(*components) : nullptr;
         if (!upgrades) throw std::logic_error("upgrade discount analysis needs the active upgrade manager");

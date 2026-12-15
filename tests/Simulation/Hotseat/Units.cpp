@@ -66,7 +66,7 @@ struct Scenario {
         for (Id owner : {0, 1}) {
             out << run("inspect " + std::to_string(owner));
             const auto& units = world.players.at(owner);
-            out << units.unit_slots.serial << ' ' << units.GetCount() << ' ' << units.GetPeakUnits();
+            out << units.units.Slots().Generation() << ' ' << units.GetCount() << ' ' << units.GetPeakUnits();
             if (!units.GetCount()) continue;
             out << run("unit " + std::to_string(owner));
             const auto& unit = units.units.at(builder_id);

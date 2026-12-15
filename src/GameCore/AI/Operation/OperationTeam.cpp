@@ -232,7 +232,7 @@ bool OperationTeam::IsReady(const GameCore::Player::Instance * player, bool isEm
     const auto* units = player->GetUnits();
     const auto& map = *player->game->map;
     for (auto id : m_teamMembers) {
-        const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(units->units, id);
+        const auto* unit = units->units.Slots().Find(id);
         if (unit && map.GetPlotDistance(target, unit->GetLocation()) < 4) return true;
     }
     return m_isReady;
@@ -506,7 +506,7 @@ bool OperationTeam::RecruitToStrength(RecruitList& recruitFrom, RecruitList& des
     const unsigned projectedSize = size() + unsigned(desiredUnits.size()) + 1;
     int strength = 0;
     for (auto id : m_teamMembers) {
-        const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(m_player->GetUnits()->units, id);
+        const auto* unit = m_player->GetUnits()->units.Slots().Find(id);
         if (unit) strength = battleAdd(strength, battleStrength(grants, *unit));
     }
     for (auto* unit : desiredUnits) strength = battleAdd(strength, battleStrength(grants, *unit));

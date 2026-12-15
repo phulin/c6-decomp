@@ -445,11 +445,11 @@ void test_city_construction() {
     context.prerequisites = invalid;
     auto& roster = f.w.players[0];
     roster.AddBlock();
-    const auto slots = roster.free_slots;
+    const auto slots = roster.cities.Slots().FreeIndices();
     bool rejected = false;
     try { (void)roster.Add(0, faith, context); }
     catch (const std::out_of_range&) { rejected = true; }
-    check(rejected && !roster.Size() && !roster.serial && slots == roster.free_slots && unused(),
+    check(rejected && !roster.Size() && !roster.cities.Slots().Generation() && slots == roster.cities.Slots().FreeIndices() && unused(),
           "invalid local prerequisite unwinds the event handle and leaves the slot available");
     check(f.gameplay.seed == 3017048674u && f.gameplay.calls == 601 && !f.map_random.calls,
           "constructing or rejecting a city uses no RNG");
@@ -663,26 +663,27 @@ void test_city_slots() {
     auto& w = f.w;
     auto& player = w.players[0];
     player.AddBlock();
-    check(player.slot_capacity == 8 && player.free_slots.size() == 8 && !player.free_slots.back(),
+    check(player.Capacity() == 8 && player.FreeSize() == 8 && !player.BeginFreeEntryIndex(),
           "first block has eight ascending slots");
     auto& faith = f.roster().religion;
     for (Hash i = 0; i < 9; ++i) {
         const auto* city = player.Add(0, faith);
         check(city && city->key.id == ((i + 1) << 16 | i), "allocation across blocks");
     }
-    check(player.slot_capacity == 16, "second block appended");
+    check(player.Capacity() == 16, "second block appended");
     player.Remove(0xeeee0002);
     player.Remove(0xeeee0002);
     player.Remove(0xffffff00);
     player.Remove(0x00010000);
     check(player.cities.size() == 7 && player.Add(0, faith)->key.id == 0x000a0000 &&
           player.Add(0, faith)->key.id == 0x000b0002, "stale generation removal, newest free slot first");
-    player.serial = 0xffff;
+    player.cities.Slots().Generation() = 0xffff0000;
     check(player.Add(0, faith)->key.id == 9, "full generation wraps");
-    Player exhausted;
-    exhausted.slot_capacity = 0x10000;
-    exhausted.AddBlock();
-    check(!exhausted.Add(0, faith) && !exhausted.serial, "slot exhaustion leaves serial alone");
+    RecycledIDContainer<unsigned, 8, 3> exhausted;
+    for (unsigned i = 0; i < 8; ++i) check(exhausted.Add(nullptr) != UINT32_MAX, "fill a small block");
+    const auto generation = exhausted.Generation();
+    check(exhausted.Add(nullptr) == UINT32_MAX && exhausted.Generation() == generation,
+          "slot exhaustion leaves generation alone");
 
     Fixture placed;
     auto& game = placed.w;

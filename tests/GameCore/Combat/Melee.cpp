@@ -134,8 +134,8 @@ struct Fixture : Test::ConstructionFixture, ops::Effects, Combat::HealthEffects 
     std::vector<Id> hits, kills, joint;
     std::vector<Hash> reports;
 
-    Fixture(Hash id = attacker, PlotCoord start = from, PlotCoord finish = to)
-        : a(grants.State(0), 0, id, start, promotions, *this),
+    Fixture(Hash id = attacker, PlotCoord start = from, PlotCoord finish = to, Hash cityID = 42)
+        : Test::ConstructionFixture(cityID), a(grants.State(0), 0, id, start, promotions, *this),
           d(grants.State(enemy), enemy, defender, finish, promotions, *this) {
         game.map = &grid;
         cities.plots.resize(grid.GetPlotCount());
@@ -254,7 +254,7 @@ struct Siege : Fixture, CityEndEffects {
     std::vector<Hash> changes;
     bool raze = false;
 
-    Siege() : Fixture(invader, approach, center) {
+    Siege() : Fixture(invader, approach, center, 65536) {
         grants.occupants.RemoveUnit({PlayerTypes(enemy), defender, ComponentID::UNIT}, center, 0);
         config.slots[0].level = config.slots[1].level = Initialization::major;
         game.lists.majors = game.lists.alive = game.lists.ever_alive = {0, 1};
@@ -331,10 +331,7 @@ void siege_archive() {
             f.garrison = 199;
             // The attacker's original capital occupies slot zero in this archive.
             auto& owner = f.cities.players[0];
-            auto capital = owner.cities.extract(f.city.key.id);
-            capital.key() = capital.mapped().key.id = 65536;
-            owner.cities.insert(std::move(capital));
-            owner.serial = 1;
+            owner.cities.Slots().Generation() = 65536;
             f.yields.cities.front().key = f.city.key;
             f.plot.city_id = f.city.key.id;
             f.city.view.location = f.city.identity.location;

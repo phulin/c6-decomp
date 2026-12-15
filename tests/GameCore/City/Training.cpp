@@ -510,7 +510,7 @@ void CheckCreationExits() {
     Check(!live.CreateUnit(&f.training, nullptr, count, center, 0, true), "invalid replacement request");
     auto& def = f.defs[scout];
     def.hash = 0xaabbccdd;
-    Check(!f.Create() && f.player.units.empty() && f.player.unit_slots.serial == 0,
+    Check(!f.Create() && f.player.units.empty() && f.player.units.Slots().Generation() == 0,
           "unresolved initialization hash skips allocation");
     def.hash = scout_hash;
     f.grants.dispatch = [&](GrantStep step, Id, GameCore::Unit::Instance*, Id) {

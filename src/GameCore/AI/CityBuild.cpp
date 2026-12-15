@@ -2688,7 +2688,7 @@ void CityBuild::CalculateDefendersNeeded() {
         return player.GetCultureAI().GetBestParkSpot() >= 0;
     };
     auto release = [&](Unit::Instance& unit) { setDefenderRole(manager(), unit, UnitAITypes{3}, -1); };
-    for (auto& [slot, unit] : roster.units) {
+    for (auto& unit : roster.units.Native()) {
         if (unit.GetAIType() != UnitAITypes{4} || unsigned(unit.GetBarbarianTribeIndex()) != record.GetID()) continue;
         if (reservedForPark(unit)) release(unit);
         else defenders.push_back(&unit);
@@ -2699,7 +2699,7 @@ void CityBuild::CalculateDefendersNeeded() {
         });
     };
     auto replace = weakest();
-    for (auto& [slot, unit] : roster.units) {
+    for (auto& unit : roster.units.Native()) {
         if (unit.GetAIType() != UnitAITypes{3} &&
             (roster.GetCount() <= 2u * player.GetCities()->GetList().size() ||
              unit.GetAIType() != UnitAITypes{2} || UnitProduction::DefaultUnitAi(UnitTypes(unit.GetType())) != UnitAITypes{3}))
@@ -6581,7 +6581,7 @@ void Economic::DestroyUnitsForMaintenance(GameCore::FixedPoint maintenanceNeeded
     while (maintenanceNeeded.raw > 0) {
         Unit::Instance* selected = nullptr;
         std::tuple<unsigned, bool, int> best;
-        for (auto& [id, unit] : m_player->EditUnits()->units) {
+        for (auto& unit : m_player->EditUnits()->units.Native()) {
             if (unit.operations.IsDelayedDeath() || unit.health.IsDead() || !unit.GetLocation().IsValid() ||
                 unit.GetAiController() != UINT32_MAX || maintenance(unit) <= discount) continue;
             const auto* plot = game.map ? unit.GetPlot(*game.map) : nullptr;

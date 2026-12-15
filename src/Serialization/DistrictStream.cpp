@@ -286,7 +286,7 @@ void release_placements(DistrictConstruction::World& world, GameCore::Player::Di
     auto& builder = world.terrain.builder;
     auto& rules = builder.yields;
     if (auto cities = builder.game.players.find(owner); cities != builder.game.players.end()) {
-        for (auto& [id, city] : cities->second.cities) {
+        for (auto& city : cities->second.cities.Native()) {
             if (auto* production = city.queue.effects.districts; production && &production->player == &manager)
                 production->districts.clear();
             city.plot_state.districts.clear();
@@ -531,7 +531,7 @@ void link_roster(DistrictConstruction::World& world, GameCore::Player::Districts
     }
     auto cities = builder.game.players.find(owner);
     if (cities != builder.game.players.end()) {
-        for (auto& [id, city] : cities->second.cities) {
+        for (auto& city : cities->second.cities.Native()) {
             const auto* production = city.queue.effects.districts;
             if (production && &production->player != &manager)
                 throw std::invalid_argument("city uses another district roster");
@@ -554,7 +554,7 @@ void link_roster(DistrictConstruction::World& world, GameCore::Player::Districts
         manager.free_slots = std::move(next.free_slots);
     }
     if (cities == builder.game.players.end()) return;
-    for (auto& [id, city] : cities->second.cities) {
+    for (auto& city : cities->second.cities.Native()) {
         auto* production = city.queue.effects.districts;
         if (production) production->districts.clear();
         auto& states = city.plot_state.districts;
@@ -677,7 +677,7 @@ void DistrictStream::DestroyArchive(GameCore::Player::Districts& roster, Distric
     auto& builder = sites.terrain.builder;
     const auto owner = roster.GetPlayer().GetID();
     if (auto cities = builder.game.players.find(owner); cities != builder.game.players.end()) {
-        for (auto& [id, city] : cities->second.cities) {
+        for (auto& city : cities->second.cities.Native()) {
             if (auto* production = city.queue.effects.districts) std::erase(production->districts, &work);
             std::erase(city.plot_state.districts, &work.state);
             if (city.yields)

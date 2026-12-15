@@ -12,7 +12,7 @@ rva	implementation	test	status	limits
 0x2920240	GameCore::Unit::Manager::IsBesieged	tests/GameCore/Unit/Manager.cpp test_siege	implemented	Live city protection or detached fallback. Supply best defender, auto-siege ability, war and enemy-or-ZOC results.
 0x2920480	GameCore::Unit::Manager::SetSiegeStatus	tests/GameCore/Unit/Manager.cpp test_siege	implemented	Live turn district, optional report subscriber.
 0x2ba5450	GameCore::Unit::Manager::Create	tests/GameCore/Unit/Manager.cpp test_create_at_plot	implemented	Default initialization with type and source city. Placement parameters unused by XP2. Calls partial Create and Set.
-0x2ba5580	Simulation::Initialization::GrantPlayer::FindByID	tests/GameCore/Unit/Manager.cpp test_lifetime	implemented	Lookup in a roster with unique live low-word slots.
+0x2ba5580	GameCore::Player::Units::Find	tests/GameCore/Unit/Manager.cpp test_lifetime, tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Lookup in a roster with unique live low-word slots.
 0x2be1ab0	GameCore::Unit::Manager::CheckForSiegeNear	tests/GameCore/Unit/Manager.cpp test_siege	implemented	Radius three on the supplied map.
 0x2be1ff0	GameCore::Unit::Manager::CheckSiegePlot	tests/GameCore/Unit/Manager.cpp test_siege	implemented	Host binds valid city district components by plot index.
 0x2c15870	GameCore::Unit::Manager::EditUnit	tests/GameCore/Unit/Manager.cpp test_lifetime	implemented	Grant player table supplies valid player instances.

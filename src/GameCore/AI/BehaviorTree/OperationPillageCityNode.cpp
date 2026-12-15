@@ -100,7 +100,7 @@ void OperationPillageCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & da
         for (const auto& team : *operation) {
             for (auto id : team) {
                 auto& roster = *player.EditUnits();
-                auto* unit = RecycledIDContainer<Unit::Instance>::Find(roster.units, id);
+                auto* unit = roster.units.Slots().Find(id);
                 if (!unit) continue;
                 const auto& moving = roster.movement.units.at(unit->GetID());
                 if (moving.GetDomain() == 2 && water) continue;

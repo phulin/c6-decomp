@@ -185,7 +185,7 @@ void Instance::ExpelTribeUnitsFromPlayerTerritory(Simulation::TribeLifecycle& li
     const auto found = players.find(npc.id);
     if (found == players.end()) return;
     auto& roster = found->second;
-    for (auto& [id, unit] : roster.units) {
+    for (auto& unit : roster.units.Native()) {
         if (unit.GetBarbarianTribeIndex() != index || manager.clans->IsClanExcludeUnitType(npc, unit.type)) continue;
         const auto* plot = npc.world.map.GetPlot(unit.operations.location);
         if (!plot || npc.world.plots.at(plot->index).owner != owner) continue;

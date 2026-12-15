@@ -31,6 +31,7 @@ private:
 public:
     class iterator {
     public:
+        friend struct RecycledIDContainer;
         explicit iterator(BlockEntry* entry) : m_pkBlock(entry) {}
         bool operator==(const iterator&) const = default;
         T& operator*() const { return *m_pkBlock->m_pObject; }
@@ -41,6 +42,7 @@ public:
 
     class const_iterator {
     public:
+        friend struct RecycledIDContainer;
         explicit const_iterator(const BlockEntry* entry) : m_pkBlock(entry) {}
         bool operator==(const const_iterator&) const = default;
         const T& operator*() const { return *m_pkBlock->m_pObject; }
@@ -93,6 +95,39 @@ public:
     bool empty() const { return !m_uiCount; }
     unsigned Capacity() const { return m_kBlocks.size() * BlockSize; }
     unsigned& Generation() { return m_uiCurrentIDBits; }
+    unsigned Generation() const { return m_uiCurrentIDBits; }
+    unsigned LastIndex() const { return m_uiLastIndex; }
+    unsigned NextFree(unsigned index) const {
+        if (index == UINT32_MAX) return index;
+        if (index >= Capacity() || entry(index).m_pObject)
+            throw std::invalid_argument("not a free recycled ID");
+        return entry(index).m_uiPrev;
+    }
+
+    iterator Position(unsigned index) {
+        return iterator(GetAtIndex(index) ? &entry(index) : nullptr);
+    }
+    const_iterator Position(unsigned index) const {
+        return const_iterator(GetAtIndex(index) ? &entry(index) : nullptr);
+    }
+    iterator Previous(iterator it) {
+        return iterator(it == end() ? m_pTailAllocatedEntry : it.m_pkBlock->m_kLink.m_pPrev);
+    }
+    const_iterator Previous(const_iterator it) const {
+        return const_iterator(it == end() ? m_pTailAllocatedEntry : it.m_pkBlock->m_kLink.m_pPrev);
+    }
+
+    void Swap(RecycledIDContainer& other) {
+        m_kBlocks.swap(other.m_kBlocks);
+        std::swap(m_uiCount, other.m_uiCount);
+        std::swap(m_uiLastIndex, other.m_uiLastIndex);
+        std::swap(m_uiCurrentIDBits, other.m_uiCurrentIDBits);
+        std::swap(m_uiHeadFreeEntry, other.m_uiHeadFreeEntry);
+        std::swap(m_uiTailFreeEntry, other.m_uiTailFreeEntry);
+        std::swap(m_pHeadAllocatedEntry, other.m_pHeadAllocatedEntry);
+        std::swap(m_pTailAllocatedEntry, other.m_pTailAllocatedEntry);
+    }
+
     unsigned FirstFree() const { return m_uiHeadFreeEntry; }
 
     T* Find(unsigned id) const {
@@ -168,15 +203,21 @@ public:
         return unsigned(index) < Capacity() ? entry(unsigned(index)).m_pObject : nullptr;
     }
 
+    // The simulation needs the ID while constructing the object. Only
+    // advance the generation after construction has succeeded.
+    unsigned NextID() {
+        if (m_uiHeadFreeEntry == UINT32_MAX) AddBlock();
+        return (m_uiCurrentIDBits + limit) | m_uiHeadFreeEntry;
+    }
+
     // Linux XP2 template RecycledIDContainer.Add
     unsigned Add(T** result) {
-        if (m_uiHeadFreeEntry == UINT32_MAX) AddBlock();
-        const unsigned index = m_uiHeadFreeEntry;
-        if (index == UINT32_MAX) return UINT32_MAX;
-        auto* object = AddAt(index);
+        const auto id = NextID();
+        if (m_uiHeadFreeEntry == UINT32_MAX) return UINT32_MAX;
+        auto* object = AddAt(id);
         if (result) *result = object;
         m_uiCurrentIDBits += limit;
-        return m_uiCurrentIDBits | index;
+        return id;
     }
 
     // Linux XP2 template RecycledIDContainer.Remove

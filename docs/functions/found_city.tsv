@@ -111,10 +111,10 @@ rva	implementation	test	status	limits
 0x2a59150	GameCore::City::Placement::AddPalace	tests/GameCore/City/Founding.cpp test_placement, test_placement_effects	implemented	Live building definitions and queue. Ordinary completion inputs when only capital flags are supplied.
 0x2a59720	GameCore::City::Placement::Create(Id, const Simulation::FoundCity::Parameters&, Id, Id, const Parameters*)	tests/GameCore/City/Founding.cpp test_placement	implemented	Copy optional placement before replacing coordinates and calling Create with transfer false.
 0x2a59a90	GameCore::City::Placement::GetOriginalCapitalCity	tests/GameCore/City/Founding.cpp test_rules	implemented	Supplied ever-alive player list.
-0x2a5c640	Simulation::FoundCity::Player::Add	tests/GameCore/City/Founding.cpp test_city_slots	implemented	City records constructed in stable map nodes. World maintains the slot-ordered city list.
+0x2a5c640	Simulation::FoundCity::Player::Add	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Constructs each record in its recycled block before publishing the link so a rejected local constructor preserves the free chain. Advances the generation by 0x10000.
 0x2a5c7a0	GameCore::City::Placement::Set(Record&, PlotCoord, bool)	tests/GameCore/City/Founding.cpp test_placement	implemented	-
 0x2a5cb90	Simulation::FoundCity::Player::Remove	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Calls ReleaseCity before erasing the slot. Callers maintain the initializer order.
-0x2a5d560	Simulation::FoundCity::Player::AddBlock	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Eight slots per logical block. Host memory exhaustion not simulated.
+0x2a5d560	Simulation::FoundCity::Player::AddBlock	tests/GameCore/City/Founding.cpp test_city_slots	implemented	Eight slots per block. Host memory exhaustion not simulated.
 0x2ae17a0	GameCore::City::Placement::RecomputeAllCosts	tests/GameCore/City/Founding.cpp test_placement_effects	implemented	Initialized player district production.
 0x2b04ee0	GameCore::City::Placement::DestroyFormation	tests/GameCore/City/Founding.cpp test_removal	implemented	Removes both records and releases the slot.
 0x2b2bcd0	GameCore::City::Placement::GetStartingCapitalPopulation	tests/GameCore/City/Founding.cpp test_rules	implemented	-

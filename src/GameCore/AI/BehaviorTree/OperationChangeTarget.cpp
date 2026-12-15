@@ -43,7 +43,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationChangeTarget::Update(GameCore:
         bool found = false;
         for (const auto& team : *operation) {
             for (auto id : team) {
-                const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(owner.GetUnits()->units, id);
+                const auto* unit = owner.GetUnits()->units.Slots().Find(id);
                 if (!unit) continue;
                 const auto& production = owner.GetGrandStrategicAI().GetUnitProduction();
                 if (!production.HasUnitAiType(UnitTypes(unit->GetType()), required)) continue;

@@ -171,7 +171,7 @@ void Instance::NotifyBarbarianApproach(Unit& unit, Simulation::PlotCoord destina
     for (Simulation::Components::Id player : game.GetAlive()) {
         auto owner = world.players.find(player);
         if (owner == world.players.end()) continue;
-        for (auto& [id, city] : owner->second.cities) {
+        for (auto& city : owner->second.cities.Native()) {
             if (plots.map.GetPlotDistance(destination, city.GetLocation()) > 2) continue;
             const auto previous = city.GetLastBarbarianInvasionTurn();
             if (previous != -1 && turn < Simulation::Components::Id(Simulation::Components::Hash(previous) + 10u)) continue;

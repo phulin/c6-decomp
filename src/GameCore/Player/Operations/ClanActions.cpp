@@ -76,7 +76,7 @@ void Instance::SetRampageTarget(std::int32_t player) {
 // Linux XP2 RVA 0x2828710
 GameCore::Unit::Instance* Instance::FindFirstRansomUnit(
         Simulation::Initialization::GrantPlayer& barbarians, std::int32_t player) const {
-    for (auto& [id, unit] : barbarians.units) {
+    for (auto&& [id, unit] : barbarians.units) {
         if (unit.GetBarbarianTribeIndex() != index || unit.health.IsDead() ||
             unit.operations.IsDelayedDeath()) continue;
         const auto& moving = barbarians.movement.units.at(id);

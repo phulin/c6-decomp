@@ -73,7 +73,7 @@ bool canDamageDistrict(const Operation& operation, const Simulation::DistrictWor
     for (const auto& team : operation.m_teams) {
         for (auto id : team) {
             const auto& roster = *player.GetUnits();
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster.units, id);
+            const auto* unit = roster.units.Slots().Find(id);
             if (!unit || unit->operations.IsDelayedDeath()) continue;
 
             // The registered attack handler borrows the live combat world. Bind
@@ -1211,7 +1211,7 @@ bool Operation::IsTargetValid(bool checkForBlocked) const {
         for (const auto& key : grants.occupants.GetUnits(location)) {
             const auto roster = grants.players.find(int(key.GetOwner()));
             if (roster == grants.players.end()) continue;
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->second.units, key.GetID());
+            const auto* unit = roster->second.units.Slots().Find(key.GetID());
             if (!unit || unit->GetOwner() == owner) continue;
             const auto* relations = Simulation::Diplomacy::operationRelations(game);
             const auto* wars = relations ? relations : m_player->GetTargets().relations;

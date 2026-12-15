@@ -213,9 +213,9 @@ void test_reused_managers() {
     state.treasury.SetGoldBalance(456);
     state.culture.queue = {1};
     formations.CreateAt(first);
-    state.units.emplace(state.unit_slots.Allocate(0), GameCore::Unit::Instance{0, 0, first});
+    expect(state.AddUnitSlot()->id == first, "fresh unit before teardown");
     g.UninitializePlayerManager();
-    expect(formations.empty() && state.units.empty() && !state.unit_slots.serial && state.treasury.archive_id == UINT32_MAX &&
+    expect(formations.empty() && state.units.empty() && !state.units.Slots().Generation() && state.treasury.archive_id == UINT32_MAX &&
            state.culture.archive_id == UINT32_MAX && state.treasury.GetGoldBalance() == 456 &&
            state.culture.queue == std::vector<Id>{1}, "shutdown preserves data until the next initialization");
     g.InitializePlayerManager();
@@ -511,7 +511,7 @@ void test_unit_reset() {
     auto& owner = f.grants.State(0);
     owner.units.emplace(first, GameCore::Unit::Instance{0, 0, first});
     owner.movement.units[first] = {};
-    owner.unit_slots.serial = first;
+    owner.units.Slots().Generation() = first;
     owner.peak_units = 4;
     owner.on_district[1][2] = 3;
     owner.base_promotions = {{1, 2, 1}};
@@ -543,7 +543,7 @@ void test_unit_reset() {
     const Id rates[]{33, 10, 0};
     const BuildingCosts costs{f.config, rates};
     manager.Reset({major}, costs, 2, 2, {4, 6}, {7});
-    expect(owner.units.empty() && owner.movement.units.empty() && !owner.unit_slots.serial && !owner.peak_units &&
+    expect(owner.units.empty() && owner.movement.units.empty() && !owner.units.Slots().Generation() && !owner.peak_units &&
            owner.on_district.empty() && !owner.GetModifiedArmyCorpsStrength(true, false) &&
            owner.build_units == std::vector<Id>{0, 1, 2} && production.free_passes.empty(),
            "eligibility sees old passes before clearing the roster modifiers");
@@ -576,7 +576,7 @@ void test_unit_reset() {
     player.unlimited = production.free_passes = {2};
     player.proposed.push_back({2, 4});
     production.SetBuildDisabled(0, true);
-    owner.units.emplace(owner.unit_slots.Allocate(0), GameCore::Unit::Instance{0, 0, first});
+    expect(owner.AddUnitSlot()->id == first, "fresh unit before teardown");
     manager.Uninitialize();
     expect(manager.archive_id == none && owner.units.empty() && manager.extra_build_by_type.empty() &&
            manager.wall_attack_by_class.empty() && manager.fuel_demands.empty() && manager.embark_passes.empty() &&
@@ -608,9 +608,10 @@ void test_unit_reset() {
 void test_unit_slot_lifetime() {
     Fixture f;
     auto& state = f.grants.State(0);
-    state.unit_slots = {first, {3, 1}};
+    state.units.Slots().Reserve(8);
+    state.units.Slots().Generation() = first;
     state.ConstructUnitSlots();
-    expect(!state.UnitCapacity() && !state.unit_slots.serial && !state.GetCount(),
+    expect(!state.UnitCapacity() && !state.units.Slots().Generation() && !state.GetCount(),
            "fresh unit container has no blocks");
     auto* high = state.AddUnitSlotAt(0x10009);
     auto* low = state.AddUnitSlotAt(0x20001);
@@ -633,12 +634,11 @@ void test_unit_slot_lifetime() {
     expect(next->id == first, "first slot after block destruction");
     next->archaeology.unsubscribe_home = [&] { released.push_back(first); };
     state.ReleaseUnitSlots();
-    expect(!state.UnitCapacity() && !state.unit_slots.serial && released.size() == 3 &&
+    expect(!state.UnitCapacity() && !state.units.Slots().Generation() && released.size() == 3 &&
            released.back() == first, "container destructor releases the new block once");
-    state.unit_slots.released.resize(65537);
     rejected = false;
-    try { state.ReleaseUnitSlots(); } catch (const std::length_error&) { rejected = true; }
-    expect(rejected && state.unit_slots.released.size() == 65537 && released.size() == 3 &&
+    try { state.units.Slots().Reserve(65537); } catch (const std::length_error&) { rejected = true; }
+    expect(rejected && !state.UnitCapacity() && released.size() == 3 &&
            f.gameplay.seed == f.config.sync_seed && !f.gameplay.calls && !f.gameplay.resets &&
            f.map_random.seed == f.config.GetMapConfiguration().GetRandomSeed() && !f.map_random.calls && !f.map_random.resets,
            "reject invalid local slot extent without releases or RNG changes");
@@ -744,24 +744,19 @@ void test_unit_clear() {
     Fixture f;
     auto& state = f.grants.State(0);
     UnitManager::Clear(state);
-    expect(state.unit_slots.released.empty() && !state.unit_slots.serial, "empty unit container");
-    for (int i = 0; i < 9; ++i) {
-        const auto id = state.unit_slots.Allocate(state.units.size());
-        state.units.emplace(id, GameCore::Unit::Instance{0, 0, id});
-        state.movement.units[id] = {};
-    }
+    expect(state.units.Slots().FirstFree() == none && !state.units.Slots().Generation(), "empty unit container");
+    for (int i = 0; i < 9; ++i) expect(state.AddUnitSlot(), "live unit before clear");
     state.movement.formations.CreateAt(first);
     state.peak_units = 11;
     UnitManager::Clear(state);
     expect(state.units.empty() && state.movement.units.empty() && state.movement.formations.contains(first) &&
-           state.unit_slots.released.size() == 16 && state.peak_units == 11, "two blocks retained");
+           state.units.Slots().FreeIndices().size() == 16 && state.peak_units == 11, "two blocks retained");
     UnitManager::Clear(state);
     for (Hash i = 0; i < 16; ++i)
-        expect(state.unit_slots.Allocate(i) == ((i + 1) << 16 | i), "ascending slots and reset serial");
-    state.unit_slots.released.resize(65537);
+        expect(state.AddUnitSlot()->id == ((i + 1) << 16 | i), "ascending slots and reset serial");
     bool rejected = false;
-    try { UnitManager::Clear(state); } catch (const std::length_error&) { rejected = true; }
-    expect(rejected && state.unit_slots.released.size() == 65537 && !f.gameplay.calls &&
+    try { state.units.Slots().Reserve(65537); } catch (const std::length_error&) { rejected = true; }
+    expect(rejected && state.UnitCapacity() == 16 && state.GetCount() == 16 && !f.gameplay.calls &&
            !f.map_random.calls, "reject inconsistent local capacity before changing slots");
 }
 
@@ -1129,7 +1124,7 @@ void test_creation_parameters() {
     auto* u = g.Create(0, 1, 37, {.id = requested, .do_not_name = true, .starts_levied = true});
     using enum UnitComponent;
     expect(u && u->id == requested && u->levied && u->attack_after_moving && u->health.hero &&
-           u->lifespan == 11 && u->citizen_name == -1 && !f.gameplay.calls && s.unit_slots.serial == 0 &&
+           u->lifespan == 11 && u->citizen_name == -1 && !f.gameplay.calls && s.units.Slots().Generation() == 0 &&
            initialized == std::vector{reset, rock_band, hero, archaeology, espionage, set_hero},
            "special components, levy, first matching hero, lifespan and name suppression");
     f.events.clear();

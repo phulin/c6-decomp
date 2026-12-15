@@ -1,73 +1,49 @@
 #include "GameCore/Player/Units.hpp"
 
+#include "GameCore/Player/Instance.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Transfer.hpp"
+#include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
+
 namespace GameCore::Player {
 
-// XP2 pending 0x1fe4da0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::begin() {
-    /* XP2 assembly
-    0x1fe4da0: add    rdi,0xa0
-    0x1fe4da7: jmp    1fb10a0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::begin()@plt>
-    */
-    xp2::unimplemented(0x1fe4da0);
-}
+// Linux XP2 RVA 0x20bd020
+const Units::UnitList& Units::GetList() const { return m_kUnits; }
 
-// XP2 pending 0x1fe4db0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator Units::end() {
-    /* XP2 assembly
-    0x1fe4db0: add    rdi,0xa0
-    0x1fe4db7: jmp    1f21ee0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::end()@plt>
-    */
-    xp2::unimplemented(0x1fe4db0);
-}
+Units::UnitList& Units::EditList() { return m_kUnits; }
 
-// XP2 pending 0x2036bb0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::begin() const {
-    /* XP2 assembly
-    0x2036bb0: add    rdi,0xa0
-    0x2036bb7: jmp    1f69a40 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::begin() const@plt>
-    */
-    xp2::unimplemented(0x2036bb0);
-}
+// Linux XP2 RVA 0x1fe4da0
+Units::UnitList::iterator Units::begin() { return m_kUnits.begin(); }
 
-// XP2 pending 0x2036bc0
-RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator Units::end() const {
-    /* XP2 assembly
-    0x2036bc0: add    rdi,0xa0
-    0x2036bc7: jmp    1f7ddd0 <RecycledIDContainer<GameCore::Unit::Instance, 8u, 16u>::end() const@plt>
-    */
-    xp2::unimplemented(0x2036bc0);
-}
+// Linux XP2 RVA 0x1fe4db0
+Units::UnitList::iterator Units::end() { return m_kUnits.end(); }
 
-// XP2 pending 0x2ba52c0
-GameCore::Unit::Instance * Units::Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement) {
-    /* XP2 assembly
-    0x2ba52c0: push   r15
-    0x2ba52c2: push   r14
-    0x2ba52c4: push   rbx
-    0x2ba52c5: mov    r15,rdx
-    0x2ba52c8: mov    r14,rdi
-    0x2ba52cb: call   1e27100 <GameCore::Player::Units::Create(GameCore::Unit::InitializationParameters const&)@plt>
-    0x2ba52d0: mov    rbx,rax
-    0x2ba52d3: test   rbx,rbx
-    0x2ba52d6: je     2ba52f9
-    0x2ba52d8: mov    edx,0x1
-    0x2ba52dd: xor    ecx,ecx
-    0x2ba52df: mov    rdi,rbx
-    0x2ba52e2: mov    rsi,r15
-    0x2ba52e5: call   1e820d0 <GameCore::Unit::Placement::Set(GameCore::Unit::Instance*, GameCore::PlotCoord const&, unsigned int, unsigned int)@plt>
-    0x2ba52ea: test   eax,eax
-    0x2ba52ec: jne    2ba52fb
-    0x2ba52ee: mov    rdi,r14
-    0x2ba52f1: mov    rsi,rbx
-    0x2ba52f4: call   1e41660 <GameCore::Player::Units::Destroy(GameCore::Unit::Instance*)@plt>
-    0x2ba52f9: xor    ebx,ebx
-    0x2ba52fb: mov    rax,rbx
-    0x2ba52fe: pop    rbx
-    0x2ba52ff: pop    r14
-    0x2ba5301: pop    r15
-    0x2ba5303: ret
-    */
-    xp2::unimplemented(0x2ba52c0);
+// Linux XP2 RVA 0x2036bb0
+Units::UnitList::const_iterator Units::begin() const { return m_kUnits.begin(); }
+
+// Linux XP2 RVA 0x2036bc0
+Units::UnitList::const_iterator Units::end() const { return m_kUnits.end(); }
+
+void Units::SetParent(Instance* parent) { m_pkParent = parent; }
+
+// Linux XP2 RVA 0x2ba5580
+GameCore::Unit::Instance* Units::Find(GameCore::IDType id) const { return m_kUnits.Find(id); }
+
+// Linux XP2 RVA 0x2ba52c0
+GameCore::Unit::Instance* Units::Create(const GameCore::Unit::InitializationParameters& kParameters,
+                                        const GameCore::Unit::Placement::Parameters& kPlacement) {
+    auto* roster = m_pkParent.IsNULL() ? nullptr : m_pkParent->roster;
+    if (!roster || &roster->grants.units.Native() != this)
+        throw std::logic_error("unit placement needs a live player roster");
+    auto& world = roster->player.world.cities;
+    auto* unit = world.grants.Create(roster->player.owner, kParameters.m_eUnitTypeHash,
+        kParameters.m_CityID.GetID(), {kParameters.m_uiID, kParameters.m_uiFormationID,
+                                       kParameters.m_bDoNotName, kParameters.m_StartsLevied});
+    if (!unit) return nullptr;
+    if (world.grants.Set(*unit, kPlacement.m_kWhere, 1, 0)) return unit;
+    world.Destroy(unit);
+    return nullptr;
 }
 
 // XP2 pending 0x2ba84f0

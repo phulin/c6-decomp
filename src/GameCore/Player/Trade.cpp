@@ -147,7 +147,7 @@ GameCore::Unit::Trade* Trade::FindUnit(Simulation::Trade::UnitID key) {
 
 void Trade::ForEachUnit(const std::function<void(GameCore::Unit::Trade&)>& visit) {
     if (roster) {
-        for (auto& [id, unit] : roster->units) visit(unit.trade);
+        for (auto& unit : roster->units.Native()) visit(unit.trade);
     } else {
         for (auto& unit : units) visit(unit);
     }

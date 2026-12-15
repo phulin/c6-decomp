@@ -468,7 +468,8 @@ void firstTurnSettler(Test::DefinitionContext& definitions) {
     homeland.DoTurnEnd(Priority{0});
     f.events.clear();
     control.findUnit(id)->SetAIType(3);
-    auto previous = cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(cities.Slots());
     homeland.DoTurnActivate(Priority{0}, false);
     check(run() && unit.GetAiController() == UINT32_MAX, "repeat activation cannot enable the settler pass");
     homeland.DoTurnActivate(Priority{0}, true);
@@ -3523,7 +3524,8 @@ void TacticalScenario::formationTurn() {
 
 void TacticalScenario::militaryFormations() {
     namespace AI = GameCore::AI;
-    auto city = f.cities.players.at(0).cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(f.cities.players.at(0).cities.Slots());
     auto& slot = f.config.slots[0];
     AI::Tactical tactical;
     const auto configure = [&](int leader, Hash level) {
@@ -3576,7 +3578,8 @@ void TacticalScenario::militaryFormations() {
 
 void TacticalScenario::supportFormations() {
     namespace AI = GameCore::AI;
-    auto city = f.cities.players.at(0).cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(f.cities.players.at(0).cities.Slots());
     auto& slot = f.config.slots[0];
     slot.level = Religion::minor_level;
     slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(0)->GetTypeHash();
@@ -3655,7 +3658,8 @@ void TacticalScenario::settlerFormation() {
         if (units.size() == 2) row->SetPseudoYieldReference(yields.At(0));
         units.push_back(std::move(row));
     }
-    auto city = f.cities.players.at(0).cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(f.cities.players.at(0).cities.Slots());
     auto& slot = f.config.slots[0];
     slot.level = Religion::minor_level;
     slot.leader = GameCore::Definitions::GetLeaderDefinitions().At(0)->GetTypeHash();
@@ -4597,11 +4601,12 @@ void TacticalScenario::tacticalWander() {
     agent->SetAIType(2);
     unit.SetAiPlanner(nullptr);
     auto& cities = f.cities.players.at(0).cities;
-    auto city = cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(cities.Slots());
     run();
     check(!unit.HasProcessedTurn() && a.operations.unit.CanMove() && unit.operations.queue.empty() &&
           f.gameplay.calls == 2, "city-state without a city skips the entire priority");
-    cities.insert(std::move(city));
+    heldCities.Swap(cities.Slots());
     // Wander retains the ID and exhausts movement. Heal would erase it and
     // leave the busy unit's movement intact even though both queue Fortify.
     const auto fallback = [&] {
@@ -4934,11 +4939,12 @@ void tacticalTurns(sqlite3* db, Fixture& f, Actor& a, GameCore::AI::GlobalAi& gl
     healTurn(20, 0);
     check(unit.operations.queue.size() == 1, "an owned plot supplies a pending skip");
     f.plot.owner = -1;
-    auto city = cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(cities.Slots());
     healTurn(20, 0);
     check(unit.HasProcessedTurn() && tactical.remainingUnits().empty() && unit.operations.queue.empty(),
           "a ship with no home city submits the default request and clears its pending skip");
-    cities.insert(std::move(city));
+    heldCities.Swap(cities.Slots());
     f.grants.plot = [](const auto&, const auto&) { return Initialization::PlacementPlot{}; };
     f.plot.owner = 0;
     moving.domain = 2;
@@ -6502,7 +6508,8 @@ void cityStateOpening(int monumentCulture) {
 
     Opening f;
     auto& cities = f.cities.players.at(0).cities;
-    auto previousCity = cities.extract(42);
+    GameCore::Player::Cities::CityList heldCities;
+    heldCities.Swap(cities.Slots());
     CityTransfer::World transfers{f.cities};
     CityTransfer::Player owner{transfers, 0};
     CityTransfer::Roster roster{owner};

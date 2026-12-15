@@ -50,7 +50,7 @@ GameCore::Player::ComponentID World::GetCity(PlotCoord location) const {
 
 // Linux XP2 RVA 0x2a5cc90
 const GameCore::City::Instance* FindSlot(const FoundCity::Player::List& cities, Hash id) {
-    return RecycledIDContainer<const GameCore::City::Instance>::Find(cities, id);
+    return cities.Slots().Find(id);
 }
 
 // Linux XP2 RVA 0x2a597e0

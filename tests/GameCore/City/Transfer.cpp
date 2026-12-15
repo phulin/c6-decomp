@@ -2,6 +2,7 @@
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/Game/StartingGrants.hpp"
+#include "GameCore/Unit/InitializationParameters.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/Player/Trade.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -3673,6 +3674,10 @@ void player_city_list() {
     Roster roster{f.source};
     auto& manager = *instance.EditCities();
     const auto& cities = *instance.GetCities();
+    auto& live = manager.cities.Native();
+    const auto& view = cities.cities.Native();
+    check(live.begin() == live.end() && view.begin() == view.end() && view.GetList().empty(),
+          "native city ranges start empty");
     check(&cities.GetPlayer() == &instance && &cities.GetList() == &manager.cities &&
           manager.Begin() == manager.End() && cities.Begin() == cities.End() &&
           !cities.GetPeakCities() && !cities.GetNumOriginalCapitalsCaptured(), "empty owner city list");
@@ -3688,7 +3693,13 @@ void player_city_list() {
           std::prev(manager.End())->first == third.key.id &&
           std::ranges::equal(roster.CityOrder(), std::array{replacement.key.id, other.key.id, third.key.id}),
           "new serial reuses first slot in activation order");
-    manager.Begin()->second.original_capital = true;
+    check(&*live.begin() == &replacement && &*view.begin() == &replacement &&
+          &*view.GetList().begin() == &replacement, "one mutable and const city identity");
+    std::vector<Hash> order;
+    for (const auto& city : view) order.push_back(city.GetID());
+    check(order == std::vector<Hash>{replacement.GetID(), other.GetID(), third.GetID()},
+          "city links follow slots after reuse");
+    (*live.begin()).original_capital = true;
     other.identity.original_owner = 2;
     check(cities.Begin()->second.original_capital && !cities.GetNumOriginalCapitalsCaptured(),
           "exclude own original capital and foreign ordinary city");
@@ -3718,6 +3729,10 @@ void player_unit_list() {
     auto& manager = *instance.EditUnits();
     const auto& units = *instance.GetUnits();
     std::vector<Hash> ids{8, 9};
+    auto& live = manager.units.Native();
+    const auto& view = units.units.Native();
+    check(live.begin() == live.end() && view.begin() == view.end() && view.GetList().empty(),
+          "native unit ranges start empty");
     check(&units.GetList() == &manager.units && !units.GetCount() &&
           manager.Begin() == manager.End() && units.Begin() == units.End() &&
           !units.GetUnitIDs(ids) && ids.empty(), "empty unit query clears caller output");
@@ -3725,7 +3740,10 @@ void player_unit_list() {
     for (auto id : {b, c, a})
         manager.units.emplace(id, GameCore::Unit::Instance{0, id == b ? 7 : 9, id});
     manager.peak_units = 5;
-    manager.Begin()->second.operations.delayed_death = true;
+    (*live.begin()).operations.delayed_death = true;
+    check(&*view.begin() == &manager.units.at(a) && &*view.GetList().begin() == view.Find(0) &&
+          view.Find(0x90007) == &manager.units.at(b) && !view.Find(UINT32_MAX),
+          "native lookup ignores stale generations except for the invalid ID");
     check(units.GetCount() == 3 && units.GetPeakUnits() == 5 &&
           units.Begin()->second.operations.delayed_death && std::prev(manager.End())->first == c &&
           std::distance(units.Begin(), units.End()) == 3, "live unit iterators and historical peak");
@@ -3734,8 +3752,72 @@ void player_unit_list() {
           ids == std::vector<Hash>{a, b, c} && std::ranges::equal(roster.UnitOrder(), ids),
           "all slots including pending death, no type replacement or rank weighting");
     manager.units.erase(b);
+    std::vector<Hash> order;
+    for (const auto& unit : view) order.push_back(unit.GetID());
+    check(order == std::vector<Hash>{a, c}, "native range retains delayed deaths and skips released slots");
     check(units.GetUnitIDs(ids) == 2 && ids == std::vector<Hash>{a, c} &&
           units.GetPeakUnits() == 5 && !f.gameplay.calls, "unit output replaced after deletion");
+}
+
+void city_list_teardown() {
+    Fixture f;
+    std::vector<Hash> retired;
+    {
+        GameCore::Player::Cities manager;
+        for (Hash id : {0x10009, 0x20001}) {
+            auto* city = manager.EditList().AddAt(id, WorkerCityID{0, id}, f.grants.State(0).religion);
+            city->subscriptions[2] = [&, id] { retired.push_back(id); };
+        }
+    }
+    check(retired == std::vector<Hash>{0x20001, 0x10009}, "city manager releases each live subscription in slot order");
+}
+
+void player_unit_placement() {
+    Fixture f;
+    f.grants.types.resize(1);
+    f.grants.types[0].hash = 712;
+    f.grants.types[0].base_moves = 2;
+    f.grants.types[0].combat = 20;
+    Roster roster{f.source};
+    auto& owner = roster.grants;
+    auto& units = owner.units.Native();
+    GameCore::Unit::InitializationParameters initUnit;
+    check(int(initUnit.m_eTemplate) == -1 && initUnit.m_eUnitTypeHash == UINT32_MAX &&
+          initUnit.m_uiID == UINT32_MAX && initUnit.m_uiFormationID == UINT32_MAX &&
+          !initUnit.m_CityID.IsValid() && !initUnit.m_bDoNotName && !initUnit.m_StartsLevied,
+          "default parameters leave IDs and definition unset");
+    GameCore::Unit::Placement::Parameters placement{center, GameCore::DirectionTypes{4}};
+    std::vector<Hash> deaths;
+    f.cities.dispatch = [&](FoundCity::Step step, auto*, GameCore::Unit::Instance* unit, Int) {
+        if (step == FoundCity::Step::delayed_death) deaths.push_back(unit->GetID());
+    };
+    check(!units.Create(initUnit, placement) && units.GetList().empty() && deaths.empty(),
+          "unknown unit skips placement and destruction");
+    initUnit.m_eUnitTypeHash = 712;
+    initUnit.m_CityID = GameCore::Player::CityID(GameCore::PlayerTypes{0}, 42);
+    initUnit.m_StartsLevied = true;
+    std::vector<Int> origins;
+    f.grants.dispatch = [&](init::GrantStep step, Int, GameCore::Unit::Instance* unit, Int value) {
+        if (step == init::GrantStep::game_unit && unit) {
+            check(!unit->GetLocation().IsValid(), "placement follows creation callbacks");
+            origins.push_back(value);
+        }
+    };
+    f.grants.plot = [](const auto&, const auto& plot) {
+        return init::PlacementPlot{.impassable = plot.location == center, .revealed = true};
+    };
+    check(!units.Create(initUnit, placement) && deaths == std::vector<Hash>{first} &&
+          units.GetList().empty() && owner.movement.units.empty() && owner.movement.formations.empty() &&
+          f.grants.occupants.GetLayers().empty(), "rejected placement destroys the new unit and formation");
+    placement.m_kWhere = {13, 8};
+    auto* unit = units.Create(initUnit, placement);
+    check(unit && unit->GetID() == 0x20000 && unit->levied && unit->GetLocation() == placement.m_kWhere &&
+          unit == &*units.begin() && units.Find(first) == unit && origins == std::vector<Int>{42, 42},
+          "successful placement recycles the failed slot and preserves the source city");
+    initUnit.m_uiID = 0x70000;
+    check(!units.Create(initUnit, placement) && units.Find(first) == unit && units.GetList().size() == 1 &&
+          deaths.size() == 1 && !f.gameplay.calls && !f.map_random.calls,
+          "duplicate slot leaves the live unit and both RNG streams alone");
 }
 
 void player_unit_modifiers() {
@@ -3889,7 +3971,7 @@ void city_manager_lifecycle() {
     BuildingTraits traits;
     traits.civilization = std::span<const Int>{};
     rules.Clear(manager);
-    check(manager.free_slots.empty() && !manager.serial, "clear without allocated blocks");
+    check(!manager.FreeSize() && !manager.cities.Slots().Generation(), "clear without allocated blocks");
     manager.Add(0, f.grants.State(0).religion);
     manager.peak = 3;
     manager.continents = {1, 5};
@@ -3901,8 +3983,8 @@ void city_manager_lifecycle() {
     buildings.urban_defenses = 9;
     manager.owner = &instance;
     rules.Reset(manager, defs, traits);
-    check(manager.cities.empty() && manager.free_slots.size() == 8 && manager.free_slots.back() == 0 &&
-          manager.slot_capacity == 8 && !manager.peak && !manager.serial &&
+    check(manager.cities.empty() && manager.FreeSize() == 8 && manager.BeginFreeEntryIndex() == 0 &&
+          manager.Capacity() == 8 && !manager.peak && !manager.cities.Slots().Generation() &&
           manager.continents.empty() && manager.home_continent == -1 && !manager.extra_off_continent &&
           !manager.fresh_water_housing && !rules.population_after_conquest && !buildings.urban_defenses &&
           rules.banned_projects.empty() && buildings.banned.empty() && buildings.district_bans.empty() &&
@@ -3911,7 +3993,7 @@ void city_manager_lifecycle() {
     auto* row = manager.Add(0, f.grants.State(0).religion);
     check(row && row->GetID() == first, "first slot and serial after reset");
     rules.Clear(manager);
-    check(manager.free_slots.size() == 8 && !manager.serial && manager.cities.empty(),
+    check(manager.FreeSize() == 8 && !manager.cities.Slots().Generation() && manager.cities.empty(),
           "clear occupied blocks resets slots and serial");
 
     CityRules::LockHandler lock;
@@ -4424,6 +4506,8 @@ int main() {
         player_views();
         player_city_list();
         player_unit_list();
+        city_list_teardown();
+        player_unit_placement();
         player_unit_modifiers();
         player_district_list();
         district_modifiers();

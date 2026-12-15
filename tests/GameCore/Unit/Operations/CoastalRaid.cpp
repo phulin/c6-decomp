@@ -687,7 +687,7 @@ void archived_capture() {
         check(state.units.size() == count, "archived roster size");
         constexpr Hash ids[]{65536, 131073, 196610};
         std::size_t i = 0;
-        for (auto& [id, unit] : state.units) {
+        for (auto&& [id, unit] : state.units) {
             const auto& moving = f.moving(unit);
             check(id == ids[i] && unit.owner == owner && unit.type == (i == 1 ? 21 : 0) &&
                   moving.domain == 2 && moving.formation == ids[i], "archived unit and formation");

@@ -82,7 +82,7 @@ void OperationAttackUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data, 
         units.reserve(team.size());
         const auto* roster = player.GetUnits();
         for (auto id : team) {
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->units, id);
+            const auto* unit = roster->units.Slots().Find(id);
             if (!unit || unit->operations.IsDelayedDeath()) continue;
             const auto& moving = roster->movement.units.at(unit->GetID());
             if (!moving.CanMove()) continue;

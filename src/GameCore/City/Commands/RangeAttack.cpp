@@ -522,7 +522,7 @@ void Manager::AwardJointWarExperience(Int player, Int enemy, PlotCoord plot, Int
     for (Int id : partners) {
         if (id == player) continue;
         auto& owner = sight.units.players.at(id);
-        for (auto& [key, unit] : owner.units) {
+        for (auto&& [key, unit] : owner.units) {
             if (!CombatUnit(unit, owner.movement.units.at(key)) || experience(unit).state.can_promote) continue;
             const auto distance = GameCore::Map::IInstance::GetPlotDistance(unit.operations.location, plot,
                 map.GetGridWidth(), map.GetGridHeight(), map.IsWrapX(), map.IsWrapY());

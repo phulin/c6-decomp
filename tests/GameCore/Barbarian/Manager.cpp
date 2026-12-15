@@ -358,7 +358,7 @@ void free_events(Test::ConstructionFixture& world) {
     auto saved = std::exchange(attackers, {});
     check(!first.StartRetaliationBehaviorTree(PlayerTypes{2}) && !ops.size(),
           "no cities leave an invalid target without a matching wartime evaluator");
-    attackers.swap(saved);
+    attackers = std::move(saved);
     auto& destination = world.yields.plots.at(world.map.GetPlotIndex(target));
     destination.owner = 2;
     const auto* tile = world.map.GetPlot(4);

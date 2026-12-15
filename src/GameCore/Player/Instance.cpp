@@ -326,16 +326,14 @@ void Instance::InitializePostLoad() {
             post_load(step, GetID());
     }
     auto& units = *EditUnits();
-    for (auto it = units.Begin(), end = units.End(); it != end; ++it) {
-        auto& unit = it->second;
+    for (auto& unit : units.units.Native()) {
         if (unit.health.IsDead() || !unit.GetLocation().IsValid() || !unit.GetSightPlots().empty()) continue;
         if (!grants.unit_sight) throw std::logic_error("missing post-load unit sight manager");
         grants.unit_sight->PolulateSight(unit, unit.GetLocation());
     }
     auto* cities = EditCities();
     if (!cities) throw std::logic_error("missing post-load city roster");
-    for (auto it = cities->Begin(), end = cities->End(); it != end; ++it) {
-        auto& city = it->second;
+    for (auto& city : cities->cities.Native()) {
         city.EditBuildings().InitializePostLoad(world.GreatWorks(city), world.culture);
         city.EditCitizens().InitializePostLoad(GameCore::Rules::Appeal::Instance::Get(world.cities));
     }
@@ -1273,7 +1271,7 @@ void Initializer::UninitializePlayerInstance(Id id) {
             // XP2 clears the city container here. The host owns the records
             // separately, but their AI must unsubscribe before player signals die.
             if (auto* cities = player.EditCities())
-                for (auto& [key, city] : cities->cities) city.ReleaseCityBuildAI();
+                for (auto& city : cities->cities.Native()) city.ReleaseCityBuildAI();
             break;
         case Kind::units:
             if (auto* units = units_for(player)) units->Uninitialize();
@@ -1674,7 +1672,6 @@ const GameCore::Player::Instance& Player::GetPlayer() const {
     return *owner;
 }
 
-// Linux XP2 RVA 0x20039a0
 const Player::List& Player::GetList() const { return cities; }
 
 // Linux XP2 RVA 0x1fcd090
@@ -1822,7 +1819,6 @@ std::int32_t Districts::ResolveCreationUnit(std::uint32_t unit) const {
 
 namespace Simulation::Initialization {
 
-// Linux XP2 RVA 0x20bd020
 const GrantPlayer::List& GrantPlayer::GetList() const { return units; }
 
 // Linux XP2 RVA 0x2020c20

@@ -823,7 +823,7 @@ static bool place_work(GameCore::Game::HeroesManager& manager, const Unit* unit,
     if (roster == world->cities.players.end()) return false;
     CityRecord* best = nullptr;
     Int best_distance = INT32_MAX, best_slot = -1, building = -1;
-    for (auto& [id, city] : roster->second.cities) {
+    for (auto&& [id, city] : roster->second.cities) {
         auto& slots = world->GreatWorks(city);
         if (!slots.CanAddGreatWork(work, culture, &building)) continue;
         const auto slot = slots.GetFreeSlotOfType(building, manager.hero_slot);
@@ -1006,7 +1006,7 @@ bool HeroesManager::CreateHero(Simulation::Heroes::Int player, Simulation::Heroe
         const Simulation::ProductionItem item{Simulation::ProductionKind::project, project};
         const auto roster = world->cities.players.find(id);
         if (roster != world->cities.players.end()) {
-            for (auto& [city_id, record] : roster->second.cities) {
+            for (auto& record : roster->second.cities.Native()) {
                 auto& queue = record.queue;
                 if (!queue.HasProductionProgress(item)) continue;
                 const auto product = static_cast<Simulation::Heroes::Int>(
@@ -1176,7 +1176,7 @@ static void change_lifespan(GameCore::Player::Heroes& player, Int delta, const C
     auto& manager = player.manager;
     auto& roster = manager.world->cities.grants;
     if (!roster.players.contains(player.id)) return;
-    for (auto& [key, unit] : roster.players.at(player.id).units) {
+    for (auto& unit : roster.players.at(player.id).units.Native()) {
         if (!GameCore::Unit::Hero{&unit}.IsHero()) continue;
         if (city) {
             const auto hero = manager.GetUnitHeroClassType(unit.type);

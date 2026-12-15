@@ -224,7 +224,7 @@ void archive_city() {
     auto* archive = Manager::CreateCity(f.codec, header, in);
     auto* live = f.transfer.Find({0, id});
     check(archive && live && archive == &live->GetAutoArchive() && archive->GetID() == target.GetBits() &&
-          archive->owner == live && in.get() == '!' && !f.roster.serial && f.roster.GetAtIndex(3) == live &&
+          archive->owner == live && in.get() == '!' && !f.roster.cities.Slots().Generation() && f.roster.GetAtIndex(3) == live &&
           f.player.city_order == Ids{id} && f.player.capital == city.GetLocation() &&
           f.production.cities.size() == 1 && f.production.cities.front() == &live->queue,
           "one live city, owner, production queue and archive");
@@ -525,7 +525,7 @@ void slots() {
     auto* high = roster.AddAt(0x5000f, faith);
     auto* low = roster.CreateAt(0x80002, faith);
     check(roster.CreateAt(2, faith) == low && roster.AddAt(0x9000f, faith) == high &&
-          !roster.serial && roster.Size() == 2 && roster.FreeSize() == 14, "reuse by low bits");
+          !roster.cities.Slots().Generation() && roster.Size() == 2 && roster.FreeSize() == 14, "reuse by low bits");
     check(roster.GetLastIndex() == 15 && roster.NextFreeEntryIndex(1) == 3 &&
           roster.NextFreeEntryIndex(14) == none && !roster.GetAtIndex(-1) &&
           !roster.GetAtIndex(16) && !roster.GetAtIndex(1) && roster.GetAtIndex(2) == low,
@@ -588,8 +588,10 @@ void container() {
     low.yields->great_work_source = &tourism;
     a.transfer.state(low).activation.just_rebelled_from = 7;
     a.transfer.GreatWorks(low).works.push_back({1, {{5, 8}}});
-    a.roster.serial = 3;
-    std::swap(a.roster.free_slots[0], a.roster.free_slots[5]);
+    a.roster.cities.Slots().Generation() = 0x30000;
+    auto free = a.roster.cities.Slots().FreeIndices();
+    std::swap(free.front(), free.back());
+    a.roster.cities.Slots().RestoreFreeIndices(free);
     const auto wire = a.save(true);
     check(a.transfer.states[0].size() == 1, "save did not create missing transfer state");
     check(wire.starts_with(words({0x10001, 16, 8, 2, 0, 51, 0x30000})) &&
@@ -651,10 +653,10 @@ void container() {
     const auto body = wire.substr(16, wire.size() - 16 - 40);
     Fixture legacy;
     legacy.load(words({2}) + body, true);
-    check(!legacy.roster.serial && legacy.roster.BeginFreeEntryIndex() == 1, "untagged city container");
+    check(!legacy.roster.cities.Slots().Generation() && legacy.roster.BeginFreeEntryIndex() == 1, "untagged city container");
     legacy.roster.Destroy();
     legacy.load(words({0x10000, 16, 2}) + body + words({0xa0000}), true);
-    check(legacy.roster.serial == 10 && legacy.roster.BeginFreeEntryIndex() == 1, "first tagged format");
+    check(legacy.roster.cities.Slots().Generation() == 0xa0000 && legacy.roster.BeginFreeEntryIndex() == 1, "first tagged format");
     a.no_draws();
     b.no_draws();
     legacy.no_draws();
@@ -817,29 +819,30 @@ void reload_cities() {
     auto& original = target.add(0x20001);
     auto& state = target.transfer.state(original);
     target.plots.cities.push_back(original.plot_state);
-    target.roster.peak_slot = 6;
+    target.roster.AddAt(6, target.grants.State(0).religion);
+    target.roster.Remove(6);
     original.name = "Before";
     auto& saved = source.add(0x60001);
     saved.name = "After";
     saved.identity.capital = true;
     source.transfer.state(saved).activation.just_conquered_from = 4;
     source.add(0x30003);
-    source.roster.serial = 6;
+    source.roster.cities.Slots().Generation() = 0x60000;
     target.load(source.save());
     check(&target.roster.cities.at(0x60001) == &original && original.name == "After" &&
           !target.roster.cities.contains(0x20001) && &target.transfer.state(original) == &state &&
           !target.transfer.states[0].contains(0x20001) && state.activation.just_conquered_from == 4 &&
-          target.roster.peak_slot == 6 && target.player.city_order == Ids{0x60001, 0x30003} &&
+          target.roster.GetLastIndex() == 6 && target.player.city_order == Ids{0x60001, 0x30003} &&
           target.production.cities[0] == &original.queue && target.player.capital == original.GetLocation() &&
           target.plots.cities[0].key == original.key && target.transfer.identities[0] == &original.identity &&
           target.religions.alive_cities[0] == &original.faith && original.events.parent == &original &&
           original.subscriptions[0] && original.subscriptions[1], "rekey and bind a live city, fill another slot");
 
     target.load(words({0}), true);
-    check(target.roster.serial == 6 && target.roster.Size() == 2 && target.roster.peak_slot == 6,
+    check(target.roster.cities.Slots().Generation() == 0x60000 && target.roster.Size() == 2 && target.roster.GetLastIndex() == 6,
           "count-only read leaves omitted cities and allocation intact");
     target.load(words({0x10000, 16, 0, 0x80000}), true);
-    check(target.roster.serial == 8 && target.roster.Size() == 2, "legacy serial replaces generation");
+    check(target.roster.cities.Slots().Generation() == 0x80000 && target.roster.Size() == 2, "legacy serial replaces generation");
     rejects([&] { target.load(words({0x10001, 16, 8, 0}), true); });
     check(target.roster.Size() == 2 && target.production.cities[0] == &original.queue,
           "unsafe free chain cannot release live cities");
@@ -851,7 +854,7 @@ void reload_cities() {
     target.load(larger.save(true), true);
     auto& current = target.roster.cities.at(0x5000b);
     check(disconnected && target.roster.Capacity() == 16 && target.roster.Size() == 1 &&
-          target.roster.peak_slot == 11 && target.transfer.states[0].size() == 1 &&
+          target.roster.GetLastIndex() == 11 && target.transfer.states[0].size() == 1 &&
           target.player.city_order == Ids{0x5000b} && !target.player.capital &&
           target.production.cities.size() == 1 && target.production.cities[0] == &current.queue &&
           target.religions.alive_cities.size() == 1 && target.religions.alive_cities[0] == &current.faith &&
@@ -943,10 +946,13 @@ void malformed() {
               signals.great_person_activated.Empty(), "invalid container released staged listeners");
     }
     rejects<std::runtime_error>([&] { b.load(wire.substr(0, wire.size() - 2), true); });
-    a.roster.free_slots[0] = 1;
-    rejects([&] { a.save(true); });
-    a.roster.free_slots.pop_back();
-    rejects([&] { a.save(true); });
+    auto& slots = a.roster.cities.Slots();
+    auto free = slots.FreeIndices();
+    free.back() = 1;
+    rejects([&] { slots.RestoreFreeIndices(free); });
+    free.pop_back();
+    rejects([&] { slots.RestoreFreeIndices(free); });
+    check(a.save(true) == wire, "invalid free chains never replace the live links");
     b.rules.buildings = nullptr;
     rejects<std::logic_error>([&] { b.load(wire, true); });
     a.no_draws();
@@ -1111,7 +1117,7 @@ void archived(const std::filesystem::path& root) {
             const auto mismatch = std::ranges::mismatch(bytes, actual);
             throw std::runtime_error(name + " mismatch at " + std::to_string(start + (mismatch.in1 - bytes.begin())));
         }
-        check(f.roster.Size() == count && f.roster.serial == serial && f.roster.GetPeakCities() == serial &&
+        check(f.roster.Size() == count && f.roster.cities.Slots().Generation() == (serial << 16) && f.roster.GetPeakCities() == serial &&
               f.roster.home_continent == (count ? 0 : -1) && f.player.city_order.size() == count,
               "archived city roster");
         if (name.starts_with(granary)) {

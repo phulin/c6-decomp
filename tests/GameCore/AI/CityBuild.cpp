@@ -8049,7 +8049,6 @@ void minorTraitEffects() {
         {{"Amount", "50"}, {"StartEra", "ERA_CLASSICAL"}, {"EndEra", "ERA_CLASSICAL"}});
     Fixture f;
     MinorCityCenter city(f);
-    f.cities.players.at(0).slot_capacity = 8;
     auto& owner = f.game.players[0];
     owner.game = &f.game;
     auto& units = f.roster.grants;
@@ -8503,7 +8502,6 @@ void cityYieldModifiers() {
     Fixture f;
     MinorCityCenter city(f);
     auto& owner = f.game.players[0];
-    f.cities.players.at(0).slot_capacity = 8;
     f.record.city.population = 3;
     f.record.yields.emplace(f.rates);
     auto& rates = *f.record.yields;
@@ -9007,7 +9005,6 @@ void powerPlotValuation() {
     for (const auto& row : GetBuildingDefinitions())
         f.building_defs[row->GetCollectionIndex()].rules.type_hash = row->GetBuildingTypeHash();
     MinorCityCenter city(f);
-    f.cities.players.at(0).slot_capacity = 8;
     f.defs.districts.push_back({301});
     f.record.growth.amenities.civics = 1;
     f.record.growth.housing.coastal_land = true;
@@ -9562,7 +9559,6 @@ void districtIncome() {
     MinorCityCenter center(f);
     auto& owner = f.game.players.at(0);
     f.defs.districts.push_back({301});
-    f.cities.players.at(0).slot_capacity = 8;
     f.project_defs[0] = research;
     f.queue.project_multipliers_q8 = {256, 256};
     f.rates.locked = true;
@@ -9785,7 +9781,6 @@ void districtScoreModifiers() {
 
     Fixture f;
     MinorCityCenter city(f);
-    f.cities.players.at(0).slot_capacity = 8;
     f.defs.districts.push_back({301});
     f.record.growth.amenities.civics = 1;
     f.record.growth.housing.coastal_land = true;
@@ -12906,7 +12901,8 @@ struct StrategicLifetimeTest {
         PlayerPromotions promotions{f.gameplay, 1, {}, {}};
         init::UnitManager manager{f.roster.grants, f.training, promotions};
         f.roster.grants.unit_manager = &manager;
-        auto city = f.cities.players[0].cities.extract(first);
+        GameCore::Player::Cities::CityList heldCities;
+        heldCities.Swap(f.cities.players[0].cities.Slots());
         player.ai_control = &f.control;
         if (!player.player_signals) player.player_signals = std::make_unique<Player::Signals>();
         f.control.Initialize(&player);
@@ -12941,7 +12937,7 @@ struct StrategicLifetimeTest {
               homeland.remainingUnits().empty() && !f.gameplay.calls && !f.map_random.calls,
               "Homeland polls with joined sites and no live units or random draws");
         homeland.Uninitialize();
-        f.cities.players[0].cities.insert(std::move(city));
+        heldCities.Swap(f.cities.players[0].cities.Slots());
         auto coast = scratch;
         coast.IsCoastal = true;
         coast.HasFreshWater = false;

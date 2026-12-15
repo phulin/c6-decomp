@@ -178,7 +178,7 @@ void World::PlayerDefeated(Id listener, Id player, Id) {
     SetAlive(player, false);
     auto& cities = transfers.cities;
     if (auto it = cities.grants.players.find(player); it != cities.grants.players.end()) {
-        for (auto& [id, unit] : it->second.units) cities.DelayedDestroy(&unit);
+        for (auto& unit : it->second.units.Native()) cities.DelayedDestroy(&unit);
     }
     if (!occupied_forever) {
         for (Id owner : game.lists.majors) {

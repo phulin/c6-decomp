@@ -199,8 +199,7 @@ void visit_neighbors(const MeleeContext& context, Center center, Visit visit)
                 if (!id.IsValid()) continue;
                 const auto player = world.grants.players.find(int(id.GetOwner()));
                 if (player == world.grants.players.end()) continue;
-                const auto* unit = RecycledIDContainer<const GameCore::Unit::Instance>::Find(
-                    player->second.units, id.GetID());
+                const auto* unit = player->second.units.Slots().Find(id.GetID());
                 if (!unit) continue;
                 const auto& mover = player->second.movement.units.at(unit->id);
                 visit(AdjacentUnit{unit->owner, unit->id, Fortify::IsCombat(mover),

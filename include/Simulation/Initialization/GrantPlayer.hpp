@@ -5,6 +5,8 @@
 #include "GameCore/Player/Religion.hpp"
 #include "GameCore/Player/Treasury.hpp"
 #include "GameCore/Unit/Instance.hpp"
+#include "GameCore/Player/Units.hpp"
+#include "Simulation/PlayerRoster.hpp"
 
 #include <cstdint>
 #include <map>
@@ -40,8 +42,7 @@ struct GrantPlayer {
     Research::ResearchEffects research_effects{};
     Policies::Observer policy_observer{};
     Simulation::Movement::Player movement{};
-    ComponentSlots unit_slots{};
-    using List = std::map<Simulation::Movement::Id, GameCore::Unit::Instance, SlotOrder>;
+    using List = PlayerRoster<GameCore::Unit::Instance, GameCore::Player::Units>;
     List units{};
     std::vector<Id> build_units{};
     std::vector<BasePromotion> base_promotions{};

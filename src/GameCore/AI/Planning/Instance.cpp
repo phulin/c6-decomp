@@ -372,7 +372,7 @@ const Simulation::Movement::Unit* occupant(const Simulation::Initialization::Sta
                                             GameCore::Player::ComponentID key) {
     const auto player = grants.players.find(int(key.GetOwner()));
     const auto* unit = player == grants.players.end() ? nullptr :
-        RecycledIDContainer<const Unit::Instance>::Find(player->second.units, key.GetID());
+        player->second.units.Slots().Find(key.GetID());
     return unit ? &player->second.movement.units.at(unit->GetID()) : nullptr;
 }
 

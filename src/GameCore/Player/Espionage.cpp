@@ -173,7 +173,7 @@ void Espionage::OnCityCaptured(GameCore::Rules::Espionage::Shared::Instance& wor
     if (city.key.owner != owner && !diplomacy.player(owner).HasAllied(city.key.owner, diplomacy)) return;
     const auto& terrain = world.placement.terrain.builder;
     auto& roster = terrain.game.grants;
-    for (auto& [id, unit] : roster.players.at(owner).units) {
+    for (auto&& [id, unit] : roster.players.at(owner).units) {
         const auto* plot = terrain.yields.map.GetPlot(unit.operations.location);
         if (!plot || Simulation::TeleportOperations::GetOwningCity(terrain.yields.plots.at(plot->index)) !=
                          city.GetComponentID() || !Simulation::TeleportOperations::IsSpy(roster.types.at(unit.type))) continue;

@@ -1198,7 +1198,7 @@ GameSession::~GameSession() {
     // City builds own subscriptions and may still refer to player trees.
     // Retire them before the scout services and global components go away.
     for (auto* npc : {&*live->free_owner, &*live->barbarian_owner}) {
-        for (auto& [key, city] : live->cities.players.at(npc->player.id).cities)
+        for (auto& city : live->cities.players.at(npc->player.id).cities.Native())
             city.ReleaseCityBuildAI();
         npc->cities.Uninitialize();
     }

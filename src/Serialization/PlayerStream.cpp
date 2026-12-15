@@ -255,7 +255,10 @@ std::ostream& PlayerUnitStream::WriteContainer(std::ostream& out) const {
     const auto id = owner.movement.formations.owner;
     if (&unit.grants.players.at(id) != &owner || owner.units.size() != owner.movement.units.size())
         throw std::invalid_argument("unit roster binding mismatch");
-    return write_slots(out, owner.unit_slots, owner.units, owner.UnitCapacity(), [&](const auto& u) {
+    const auto& slots = owner.units.Slots();
+    const auto free = slots.FreeIndices();
+    const ComponentSlots wireSlots{slots.Generation(), {free.rbegin(), free.rend()}};
+    return write_slots(out, wireSlots, owner.units, owner.UnitCapacity(), [&](const auto& u) {
         if (u.owner != id || !owner.units.contains(u.id))
             throw std::invalid_argument("unit identity differs from roster");
         unit.Write(out, u, owner.movement.units.at(u.id));
@@ -266,7 +269,7 @@ std::ostream& PlayerUnitStream::WriteContainer(std::ostream& out) const {
 // while the old slot and its movement entry are both still live.
 void PlayerUnitStream::DestroyContainer() const {
     auto& owner = manager.owner;
-    if (discard) for (auto& [id, u] : owner.units) discard(u);
+    if (discard) for (auto& u : owner.units.Native()) discard(u);
     owner.DestroyUnitSlots();
 }
 
@@ -274,7 +277,7 @@ void PlayerUnitStream::DestroyContainer() const {
 void PlayerUnitStream::Reserve(Hash count) const {
     auto& owner = manager.owner;
     if (count > max_slots) throw std::length_error("unit capacity exceeds 16 bits");
-    if (count > owner.UnitCapacity()) owner.unit_slots.Extend(owner.units.size(), RecycledIDContainer<GameCore::Unit::Instance>::Capacity(count, "slot capacity exceeds 16 bits"));
+    owner.units.Slots().Reserve(count);
 }
 
 // Linux XP2 RVA 0x2ba9220
@@ -286,10 +289,15 @@ std::istream& PlayerUnitStream::ReadContainer(std::istream& in) const {
     for (const auto& [id, u] : owner.units)
         if (u.id != id || u.owner != player || !owner.movement.units.contains(id))
             throw std::invalid_argument("unit and movement slots differ");
-    return read_slots(in, owner.unit_slots, owner.units, owner.UnitCapacity(), [&](Hash capacity) {
+    ComponentSlots wireSlots;
+    read_slots(in, wireSlots, owner.units, owner.UnitCapacity(), [&](Hash capacity) {
         DestroyContainer();
         Reserve(capacity);
     }, [&](Hash slot) { unit.ReadSlot(in, owner, slot, rekey); });
+    auto& slots = owner.units.Slots();
+    slots.Generation() = wireSlots.serial;
+    slots.RestoreFreeIndices(std::vector<Hash>(wireSlots.released.rbegin(), wireSlots.released.rend()));
+    return in;
 }
 
 // Linux XP2 RVA 0x2b04d70

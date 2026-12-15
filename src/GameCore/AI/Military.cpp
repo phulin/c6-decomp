@@ -1016,7 +1016,7 @@ void Military::UpgradeUnits() {
     auto& game = *m_player->game;
     auto* units = m_player->EditUnits();
     if (!units) throw std::logic_error("missing military unit roster");
-    for (auto& [id, unit] : units->units) {
+    for (auto& unit : units->units.Native()) {
         if (unit.operations.IsDelayedDeath() || !unit.GetLocation().IsValid()) continue;
         const auto* upgrades = game.components ? Unit::Upgrade::Manager::Get(*game.components) : nullptr;
         if (!upgrades) throw std::logic_error("missing unit upgrade manager");
@@ -1053,8 +1053,8 @@ void Military::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
     // Reacquire the roster after upgrades. XP2 also visits delayed deaths.
     auto& roster = *m_player->EditUnits();
     if (!roster.grants || !roster.grants->experience) return;
-    for (auto& [id, unit] : roster.units) {
-        if (!Simulation::Fortify::IsCombat(roster.movement.units.at(id))) continue;
+    for (auto& unit : roster.units.Native()) {
+        if (!Simulation::Fortify::IsCombat(roster.movement.units.at(unit.GetID()))) continue;
         auto& xp = roster.grants->GetExperience(unit);
         if (xp.GetLevel() < 3 || xp.GetVeteranName() != -1 || !unit.veteran_name.empty()) continue;
         auto* names = game.components ? Game::NameManager::Edit(*game.components) : nullptr;
@@ -1123,7 +1123,7 @@ void Military::AnalyzeForces() {
     const int melee = stats.GetMaxMeleeStrengthTrained();
     const int ranged = stats.GetMaxRangedStrengthTrained(Context::Globals::GetParameters()->COMBAT_MINIMUM_CITY_STRIKE_STRENGTH());
     const int reference = std::max({1, melee, ranged});
-    const auto& cities = m_player->GetCities()->GetList();
+    const auto& cities = m_player->GetCities()->cities.Native();
     const auto strength = [&](unsigned type) {
         const auto& unit = *definitions.At(type);
         const int value = std::max(unit.GetCombat(), unit.GetRangedCombat());
@@ -1149,7 +1149,7 @@ void Military::AnalyzeForces() {
             m_regionalEnemyStrength = std::max(m_regionalEnemyStrength, regional);
         } else if (id == owner) {
             m_regionalCombatStrength = regional;
-            for (const auto& [slot, city] : cities) {
+            for (const auto& city : cities.GetList()) {
                 const int type = city.GetBuildQueue().GetCurrentProduction(Simulation::ProductionKind::unit);
                 if (type != -1)
                     m_regionalCombatStrength = int(unsigned(m_regionalCombatStrength) + unsigned(strength(type)));
@@ -1161,7 +1161,7 @@ void Military::AnalyzeForces() {
     }
 
     bool threatened = false;
-    for (const auto& [slot, city] : cities) threatened |= city.GetCityBuildAI().IsUnderThreat();
+    for (const auto& city : cities) threatened |= city.GetCityBuildAI().IsUnderThreat();
     m_syncArchive.variables[7].dirty = true;
     m_onWarFooting = false;
     m_syncArchive.variables[14].dirty = true;
@@ -1171,7 +1171,7 @@ void Military::AnalyzeForces() {
     const int own = m_regionalCombatStrength;
     const int enemy = m_regionalEnemyStrength;
     const int other = m_regionalOtherStrength;
-    const int deficit = int(unsigned(cities.size()) * unsigned(reference) - unsigned(own));
+    const int deficit = int(cities.GetList().size() * unsigned(reference) - unsigned(own));
     if (enemy > own) {
         combat = float(int(unsigned(enemy) - unsigned(own))) * 0.05f;
     } else if (deficit > 0) {
@@ -1186,7 +1186,7 @@ void Military::AnalyzeForces() {
     if (!threatened && !IsOnWarFooting()) combat.raw = std::min(combat.raw, FixedPoint{2}.raw);
 
     unsigned defenders = 0;
-    for (const auto& [slot, city] : cities) defenders += city.GetCityBuildAI().DefendersNeeded();
+    for (const auto& city : cities) defenders += city.GetCityBuildAI().DefendersNeeded();
     const auto armyValue = ValueManager::NormalizePseudoYields(
         FixedPoint{1}, PseudoYieldTypes{yields.FindIndex("PSEUDOYIELD_STANDING_ARMY_VALUE")}, m_player, PlayerTypes{-1});
     const auto bonus = (std::int64_t(armyValue.raw) * FixedPoint{int(defenders)}.raw) >> 8;
@@ -1219,7 +1219,9 @@ void Military::AnalyzeDefenses() {
             return row.IsType(type) && row.GetId() == id;
         });
     };
-    for (const auto& [slot, city] : m_player->GetCities()->GetList()) {
+    const auto* cities = m_player->GetCities();
+    for (auto itCity = cities->Begin(); itCity != cities->End(); ++itCity) {
+        const auto& city = itCity->second;
         int needed = !city.IsCapital() || city.city.GetPopulation() > 4;
         const auto* districts = city.GetDistricts().production;
         if (!districts) throw std::logic_error("missing city defense districts");
@@ -1905,7 +1907,7 @@ bool Military::HasOperationAgainst(GameCore::PlayerTypes player, bool mustBeRead
         for (const auto& team : operation) {
             const auto target = team.GetOpPosition(position);
             for (unsigned id : team) {
-                const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(m_player->GetUnits()->units, id);
+                const auto* unit = m_player->GetUnits()->units.Slots().Find(id);
                 if (!unit || unit->operations.IsDelayedDeath()) continue;
                 if (m_player->game->map->GetPlotDistance(target, unit->GetLocation()) <= unitRange)
                     return true;

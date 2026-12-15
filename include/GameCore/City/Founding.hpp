@@ -15,7 +15,8 @@
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/City/CulturalIdentity.hpp"
 #include "GameCore/Map/Plot/Yields.hpp"
-#include "GameCore/Configuration/Player/SlotOrder.hpp"
+#include "GameCore/Player/Cities.hpp"
+#include "Simulation/PlayerRoster.hpp"
 #include "GameCore/Unit/Operations/SkipTurn.hpp"
 #include "Simulation/Initialization/Types.hpp"
 #include "GameCore/City/Trade.hpp"
@@ -506,12 +507,9 @@ struct CityHexspace {
 
 struct Player {
     Player(GameCore::Player::Instance* parent = nullptr);
-    using List = std::map<Hash, GameCore::City::Instance, Initialization::SlotOrder>;
+    using List = PlayerRoster<GameCore::City::Instance, GameCore::Player::Cities>;
     List cities{};
-    Hash peak = 0, serial = 0;
-    // The back is the free-list head. Blocks append eight ascending slots.
-    Hash slot_capacity = 0, peak_slot = 0;
-    std::deque<std::uint16_t> free_slots{};
+    Hash peak = 0;
     [[nodiscard]] Hash Capacity() const;
     [[nodiscard]] Hash Size() const;
     [[nodiscard]] Hash FreeSize() const;

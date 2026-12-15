@@ -6452,7 +6452,7 @@ FixedPointT<8> ValueManager::Value(GameCore::ImprovementTypes improvement, Fixed
         std::optional<Simulation::Tourism::City> owningCity;
         if (auto owner = builder.game.players.find(tile.owner); owner != builder.game.players.end()) {
             auto& cities = owner->second.cities;
-            if (auto* found = RecycledIDContainer<City::Instance>::Find(cities, tile.city_id))
+            if (auto* found = cities.Slots().Find(tile.city_id))
                 owningCity.emplace(*found, tourismRules);
         }
         for (const auto* link : row->GetTourismCollection()) {

@@ -417,7 +417,7 @@ void test_path_projection() {
 void test_create_at_plot() {
     Fixture f;
     auto& player = f.grants.State(0);
-    check(!f.manager.Create(0, 700, center.x, center.y) && !player.unit_slots.serial &&
+    check(!f.manager.Create(0, 700, center.x, center.y) && !player.units.Slots().Generation() &&
           f.deaths.empty(), "unknown type never reaches placement or destruction");
     std::vector<Id> origins;
     f.grants.dispatch = [&](init::GrantStep step, Id, GameCore::Unit::Instance* unit, Id value) {

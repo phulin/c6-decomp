@@ -507,10 +507,8 @@ void UnitStream::ReadSlot(std::istream& in, GrantPlayer& owner, Hash slot,
         // Changing the generation updates both local keys without relocating
         // the unit, its movement state or any borrowed experience references.
         const Hash previous = u.id;
-        auto record = owner.units.extract(previous);
-        auto moving = owner.movement.units.extract(record.key());
-        record.key() = moving.key() = id;
-        owner.units.insert(std::move(record));
+        auto moving = owner.movement.units.extract(previous);
+        moving.key() = id;
         owner.movement.units.insert(std::move(moving));
         u.id = u.health.id = u.trade.key.id = u.archaeology.unit = id;
         u.EditRockBand().parent = UnitLifetime::GetComponentID(u);

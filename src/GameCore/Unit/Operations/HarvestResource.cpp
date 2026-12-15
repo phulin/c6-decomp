@@ -91,7 +91,7 @@ const Player& World::State(Id player) const {
 GameCore::City::Instance* World::Find(Id player, Hash city) const {
     const auto it = build.game.players.find(player);
     if (city == Initialization::none || it == build.game.players.end()) return nullptr;
-    for (auto& [id, record] : it->second.cities)
+    for (auto&& [id, record] : it->second.cities)
         if (std::uint16_t(id) == std::uint16_t(city)) return &record;
     return nullptr;
 }
@@ -108,7 +108,7 @@ GameCore::City::Instance* World::FindClosest(Id player, const Plot& p, bool pref
     const auto& map = build.yields.map;
     Id best = INT32_MAX;
     GameCore::City::Instance* result = nullptr;
-    for (auto& [id, city] : cities) {
+    for (auto&& [id, city] : cities) {
         const auto distance = map.GetPlotDistance(p.index, map.GetPlotIndex(city.identity.location));
         // The native iterator visits recycled slots in index order.
         if (distance < best || (distance == best && result && Initialization::SlotOrder{}(id, result->key.id))) {

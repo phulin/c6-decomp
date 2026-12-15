@@ -6,6 +6,7 @@
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/AI/InfluenceMap.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Formation/Instance.hpp"
@@ -101,7 +102,7 @@ GameCore::AI::BehaviorTree::ACTION_STATE OperationProtectUnits::Update(GameCore:
         }
         for (auto id : team) {
             const auto& roster = *owner.GetUnits();
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster.units, id);
+            const auto* unit = roster.units.Slots().Find(id);
             if (!unit || unit->operations.IsDelayedDeath() || !unit->GetLocation().IsValid()) continue;
             const auto key = unit->GetID();
             // Update tests exposed land units even on land. Execute also requires water.
@@ -173,7 +174,7 @@ void OperationProtectUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data,
         auto& team = *teamIt;
         (void)team.GetStrengthAdvantage();
         for (auto id : team.GetEndangeredMembers()) {
-            auto* unit = RecycledIDContainer<Unit::Instance>::Find(roster.units, id);
+            auto* unit = roster.units.Slots().Find(id);
             if (!unit || !outside(*unit) || protectionBombard(*unit, grants) > 0) continue;
             const bool reserve = grants.GetExperience(*unit).can_promote && needsHealing(*unit, fraction);
             const bool founder = cities.founders.contains(unit->GetType());
@@ -189,7 +190,7 @@ void OperationProtectUnits::Execute(GameCore::AI::BehaviorTree::NodeData & data,
             horizon = game->GetGlobalAi().GetHorizon(ValueHorizon::SHORT);
         std::vector<Unit::Instance*> release;
         for (auto id : team) {
-            auto* unit = RecycledIDContainer<Unit::Instance>::Find(roster.units, id);
+            auto* unit = roster.units.Slots().Find(id);
             if (!unit || unit->operations.IsDelayedDeath()) continue;
             const auto key = unit->GetID();
             const auto& moving = roster.movement.units.at(key);

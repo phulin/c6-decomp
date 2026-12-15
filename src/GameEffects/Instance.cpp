@@ -182,7 +182,7 @@ Instance::Instance(ObjectPool& pool, Simulation::Modifiers::EffectBindings bindi
         units_ = std::make_shared<Simulation::Modifiers::UnitServices>(*this, *grants);
         grants->unit_services = units_;
         for (auto& [owner, player] : grants->players)
-            for (auto& [id, unit] : player.units) unit.unit_services = units_;
+            for (auto& unit : player.units.Native()) unit.unit_services = units_;
     }
     plots_->system = &modifiers_;
     try {

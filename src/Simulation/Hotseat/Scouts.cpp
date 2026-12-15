@@ -432,7 +432,7 @@ HotseatScouts::World::~World() {
     commands.Uninitialize();
     start.actors.clear();
     actors.clear();
-    for (auto& [id, unit] : roster.grants.units) unit.disabled_operations.reset();
+    for (auto& unit : roster.grants.units.Native()) unit.disabled_operations.reset();
     handlers.Uninitialize();
 }
 

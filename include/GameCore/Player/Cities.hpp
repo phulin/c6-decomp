@@ -4,7 +4,6 @@
 #include "FAutoArchive.hpp"
 #include "FAutoVariable.hpp"
 #include "GameCore/Message/Handle.hpp"
-#include "GameCore/City/Founding.hpp"
 #include "GameCore/ParentPtr.hpp"
 #include "RecycledIDContainer.hpp"
 #include "XP2/Types.hpp"
@@ -16,21 +15,13 @@ class Cities {
 public:
     using CityList = RecycledIDContainer<GameCore::City::Instance, 8, 16>;
 
-    // XP2 declaration 0x1fe2870
-    // DWARF: RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator begin() const;
-    RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator begin() const;
-    // XP2 declaration 0x1fe2880
-    // DWARF: RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator end() const;
-    RecycledIDContainer<GameCore::City::Instance, 8, 16>::const_iterator end() const;
-    // XP2 declaration 0x20a8cc0
-    // DWARF: RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator begin();
-    RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator begin();
-    // XP2 declaration 0x20a8cd0
-    // DWARF: RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator end();
-    RecycledIDContainer<GameCore::City::Instance, 8, 16>::iterator end();
-    // XP2 declaration 0x2a589c0
+    const CityList& GetList() const;
+    CityList& EditList();
+    CityList::const_iterator begin() const;
+    CityList::const_iterator end() const;
+    CityList::iterator begin();
+    CityList::iterator end();
     ~Cities();
-    GameCore::City::Instance * Create(const GameCore::City::InitializationParameters & kParameters, int iX, int iY, const GameCore::City::Placement::Parameters * pkPlacement);
 private:
     ::FAutoArchiveClassContainer<GameCore::Player::Cities> m_syncArchive{*this, "Player::Cities"};  // 0x0
     GameCore::ParentPtr<GameCore::Player::Instance> m_pPlayer;  // 0x98

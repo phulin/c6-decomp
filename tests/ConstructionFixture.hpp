@@ -60,13 +60,14 @@ struct ConstructionFixture : init::Effects, Simulation::Religion::Effects, Simul
     py::Player viewer;
     GameCore::Map::Improvement::Builder builder{cities, yields};
     Wonders::World world{builder};
-    GameCore::City::Instance& city = cities.players[0].cities.try_emplace(42, WorkerCityID{0, 42},
-        grants.State(0).religion).first->second;
+    GameCore::City::Instance& city;
     GameCore::City::BuildQueue& queue = city.queue;
     const GameCore::Map::IInstance::Plot* p = map.GetPlot(6, 6);
     py::Plot& plot = yields.plots.at(p->index);
     Builder::Tile& tile = builder.tiles.at(p->index);
-    ConstructionFixture() {
+    ConstructionFixture(Hash cityID = 42)
+        : city(cities.players[0].cities.try_emplace(cityID, WorkerCityID{0, cityID},
+                                                   grants.State(0).religion).first->second) {
         cities.plots.resize(map.GetPlotCount());
         city.identity.location = {5, 6};
         city.buildings.entries.resize(1);
@@ -78,7 +79,7 @@ struct ConstructionFixture : init::Effects, Simulation::Religion::Effects, Simul
         yields.players.slots[0] = {0, &viewer};
         yields.cities.push_back({city.key, map.GetPlotIndex(city.identity.location), &city.buildings});
         plot.owner = 0;
-        plot.city_id = 42;
+        plot.city_id = cityID;
         plot.terrain = 0;
     }
     const GameCore::Map::IInstance::Plot* neighbor(int d) const { return map.GetAdjacentPlot(p->location, d); }

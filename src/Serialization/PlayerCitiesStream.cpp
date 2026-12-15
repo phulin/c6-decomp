@@ -18,7 +18,7 @@
 namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x2a5d340
-Hash Player::Capacity() const { return slot_capacity; }
+Hash Player::Capacity() const { return cities.Slots().Capacity(); }
 
 // Linux XP2 RVA 0x1fcda40
 Hash Player::Size() const { return Hash(cities.size()); }
@@ -28,23 +28,20 @@ Hash Player::FreeSize() const { return Capacity() - Size(); }
 
 // Linux XP2 RVA 0x2a5d3e0
 Hash Player::BeginFreeEntryIndex() const {
-    return free_slots.empty() ? Initialization::none : Hash(free_slots.back());
+    return cities.Slots().FirstFree();
 }
 
 // Linux XP2 RVA 0x2a5d3f0
 Hash Player::NextFreeEntryIndex(Hash index) const {
-    if (index == Initialization::none) return index;
-    const auto current = std::ranges::find(free_slots, index);
-    if (current == free_slots.end()) throw std::invalid_argument("not a free city slot");
-    return current == free_slots.begin() ? Initialization::none : Hash(*std::prev(current));
+    return cities.Slots().NextFree(index);
 }
 
 // Linux XP2 RVA 0x20bcfd0
-Id Player::GetLastIndex() const { return Id(peak_slot); }
+Id Player::GetLastIndex() const { return Id(cities.Slots().LastIndex()); }
 
 // Linux XP2 RVA 0x20bcfe0
 const GameCore::City::Instance* Player::GetAtIndex(Id index) const {
-    return Hash(index) < Capacity() ? TeleportOperations::FindSlot(cities, Hash(index)) : nullptr;
+    return cities.Slots().GetAtIndex(index);
 }
 
 // Linux XP2 RVA 0x2a5d350
@@ -64,20 +61,18 @@ const GameCore::City::Instance* Player::NextIndex(Id& cursor) const {
 // Linux XP2 RVA 0x2a5d420
 void Player::Destroy() {
     CityTransfer::CityRules::Clear(*this);
-    free_slots.clear();
-    slot_capacity = 0;
+    cities.Slots().Destroy();
 }
 
 // Linux XP2 RVA 0x2a5d480
 void Player::Reserve(Hash count) {
-    if (count > 0x10000) throw std::length_error("city slot capacity exceeds 16 bits");
-    while (Capacity() < count) AddBlock();
+    cities.Slots().Reserve(count);
 }
 
 void Player::RefreshQueues() {
     if (!production) return;
     queues.clear();
-    for (auto& [id, city] : cities) queues.push_back(&city.queue);
+    for (auto& city : cities.Native()) queues.push_back(&city.queue);
     production->cities = queues;
 }
 
@@ -85,17 +80,11 @@ void Player::RefreshQueues() {
 // the serial. The body reader supplies the full ID after construction.
 // Linux XP2 RVA 0x2a5c950
 GameCore::City::Instance* Player::AddAt(Hash id, const GameCore::Player::Religion& faith, const CityConstruction& context) {
-    const Hash slot = id & 0xffff;
-    Reserve(slot + 1);
-    auto it = cities.lower_bound(slot);
-    if (it != cities.end() && (it->first & 0xffff) == slot) return &it->second;
-    auto entry = std::find(free_slots.rbegin(), free_slots.rend(), slot);
-    if (entry == free_slots.rend()) throw std::invalid_argument("missing free city slot");
-    auto& city = cities.try_emplace(it, id, WorkerCityID{faith.id, id}, faith, context)->second;
-    free_slots.erase(std::prev(entry.base()));
-    peak_slot = std::max(peak_slot, slot);
+    auto& slots = cities.Slots();
+    if (auto* existing = slots.Find(id & 0xffff)) return existing;
+    auto* city = slots.AddAt(id, WorkerCityID{faith.id, id}, faith, context);
     RefreshQueues();
-    return &city;
+    return city;
 }
 
 // Linux XP2 RVA 0x2a59790
@@ -184,7 +173,8 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
     const Bindings b(overrides);
     auto& roster = b.roster;
     check_capacity(roster.Capacity(), roster.Size());
-    if (roster.free_slots.size() != roster.FreeSize())
+    const auto free = roster.cities.Slots().FreeIndices();
+    if (free.size() != roster.FreeSize())
         throw std::invalid_argument("city free list does not match capacity");
     wire::Write(out, container_version);
     wire::Write(out, Hash{16});
@@ -213,15 +203,13 @@ std::ostream& PlayerCitiesStream::WriteContainer(std::ostream& out) const {
         city.Write(out, state);
         current = roster.NextIndex(cursor);
     }
-    // Player::Add stores the generation separately from the low 16 slot bits.
-    wire::Write(out, roster.serial << 16);
+    wire::Write(out, roster.cities.Slots().Generation());
     wire::Write(out, roster.FreeSize());
     wire::Write(out, roster.BeginFreeEntryIndex());
-    wire::Write(out, roster.free_slots.empty() ? none : Hash(roster.free_slots.front()));
-    // Traverse the stored order directly, avoiding a reverse lookup per link.
-    for (auto it = roster.free_slots.rbegin(); it != roster.free_slots.rend(); ++it) {
-        check_slot(used, *it);
-        wire::Write(out, Hash(*it));
+    wire::Write(out, free.empty() ? none : free.back());
+    for (auto slot : free) {
+        check_slot(used, slot);
+        wire::Write(out, slot);
     }
     return out;
 }
@@ -241,7 +229,7 @@ void publish_cities(const Bindings& b) {
     roster.RefreshQueues();
     b.player.city_order.clear();
     b.player.capital.reset();
-    for (auto& [id, r] : roster.cities) {
+    for (auto&& [id, r] : roster.cities) {
         b.player.city_order.push_back(Id(id));
         if (r.IsCapital()) b.player.capital = r.GetLocation();
         if (auto* rules = b.world.yield_rules) {
@@ -412,10 +400,9 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
     auto& next = reuse ? roster : staged;
     auto& states = reuse ? live_states : staged_states;
     if (!reuse) {
-        next.slot_capacity = roster.Capacity();
-        next.free_slots = roster.free_slots;
-        next.peak_slot = roster.peak_slot;
-        next.serial = roster.serial;
+        next.Reserve(roster.Capacity());
+        next.cities.Slots().RestoreFreeIndices(roster.cities.Slots().FreeIndices());
+        next.cities.Slots().Generation() = roster.cities.Slots().Generation();
     }
     const auto context = construction(b, city);
     std::vector<bool> used(capacity);
@@ -431,10 +418,8 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
         if (id != previous) {
             if (states.contains(id)) throw std::invalid_argument("conflicting city transfer state");
             r.ReleaseCityBuildAI();
-            auto node = next.cities.extract(previous);
             auto state = states.extract(previous);
-            node.key() = state.key() = id;
-            next.cities.insert(std::move(node));
+            state.key() = id;
             states.insert(std::move(state));
             if (reuse && world.eras) world.eras->players.at(overrides.owner).cities.erase(Id(previous));
         }
@@ -443,21 +428,17 @@ std::istream& PlayerCitiesStream::ReadContainer(std::istream& in) const {
                 if (view.key == WorkerCityID{overrides.owner, previous}) view.key = r.key;
         }
     }
-    if (version >= max_slots) next.serial = RecycledStream::generation(in) >> 16;
+    if (version >= max_slots) next.cities.Slots().Generation() = RecycledStream::generation(in);
     if (version == container_version) {
         const auto links = RecycledStream::links(in, used, count, next.Size());
-        next.free_slots.assign(links.rbegin(), links.rend());
+        next.cities.Slots().RestoreFreeIndices(links);
     }
     if (!reuse) {
-        roster.cities.swap(next.cities);
+        roster.cities.Slots().Swap(next.cities.Slots());
         live_states.swap(states);
-        roster.slot_capacity = next.Capacity();
-        roster.peak_slot = next.peak_slot;
-        roster.serial = next.serial;
-        roster.free_slots.swap(next.free_slots);
     }
     publish_cities(b);
-    for (auto& [id, record] : roster.cities) record.RestoreCityBuildAI();
+    for (auto& record : roster.cities.Native()) record.RestoreCityBuildAI();
     return in;
 }
 

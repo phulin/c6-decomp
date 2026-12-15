@@ -200,6 +200,7 @@ GrantPlayer& StartingGrants::State(Id owner) {
     if (parent) state.techs.Initialize(techs, *parent);
     else state.techs.Reset(techs);
     state.grants = this;
+    state.units.Native().SetParent(parent);
     state.movement.civilization_level = slot.level;
     state.movement.formations.Initialize(owner);
     state.culture.boost_manager = boost_manager;
@@ -383,7 +384,7 @@ void GrantPlayer::SetModifiedArmyCorpsStrength(bool non_naval, bool corps, Id de
     auto& value = formation_strength[non_naval][corps];
     value = static_cast<Id>(static_cast<Hash>(value) + static_cast<Hash>(delta));
     // Keep the local combat view current for existing formations.
-    for (auto& [id, unit] : units) {
+    for (auto&& [id, unit] : units) {
         if (unit.military_formation == (corps ? 1 : 2) &&
             (movement.units.at(id).GetDomain() != 0) == non_naval) RefreshFormationStrength(unit);
     }
@@ -441,47 +442,50 @@ const GameCore::Unit::Instance* GrantPlayer::Find(Id type) const {
 void GrantPlayer::ConstructUnitSlots() {
     if (!units.empty() || !movement.units.empty())
         throw std::logic_error("constructing a unit container with live slots");
-    unit_slots = {};
+    units.Slots().Destroy();
 }
 
 // Linux XP2 RVA 0x2babd80
 void GrantPlayer::DestroyUnitSlots() {
     UnitManager::Clear(*this);
-    unit_slots.released.clear();
+    units.Slots().Destroy();
 }
 
 // Linux XP2 RVA 0x2baa140
 void GrantPlayer::ReleaseUnitSlots() {
     DestroyUnitSlots();
-    unit_slots = {};
 }
 
-// ComponentSlots omits unused trailing entries of the last eight-slot block.
 // Linux XP2 RVA 0x2bab610
 Hash GrantPlayer::UnitCapacity() const {
-    return RecycledIDContainer<GameCore::Unit::Instance>::Capacity(units.size() + unit_slots.released.size(),
-        "too many unit slots");
+    return units.Slots().Capacity();
 }
 
 // The native container looks up the low word alone, even for an old ID.
 // Linux XP2 RVA 0x2baa650
 GameCore::Unit::Instance* GrantPlayer::FindUnitSlot(Hash id) {
-    return RecycledIDContainer<GameCore::Unit::Instance>::Find(units, id);
+    return units.Slots().Find(id);
 }
 
-// Linux XP2 RVA 0x2ba5580
 GameCore::Unit::Instance* GrantPlayer::FindByID(Simulation::Movement::Id id) {
-    return FindUnitSlot(id);
+    return units.Native().Find(id);
 }
 
 namespace {
 GameCore::Unit::Instance* insert_unit(GrantPlayer& player, Hash id) {
-    auto& moving = player.movement.units.try_emplace(id).first->second;
-    auto& unit = player.units.try_emplace(id, player.movement.formations.owner, -1, id).first->second;
-    ConstructUnit(unit, moving, player.grants);
-    moving.movement_owner = &player;
-    moving.combat_unit_id = unit.id;
-    return &unit;
+    auto [it, fresh] = player.movement.units.try_emplace(id);
+    auto& slots = player.units.Slots();
+    try {
+        auto* unit = slots.AddAt(id, player.movement.formations.owner, -1, id);
+        ConstructUnit(*unit, it->second, player.grants);
+        it->second.movement_owner = &player;
+        it->second.combat_unit_id = unit->id;
+        return unit;
+    } catch (...) {
+        slots.Remove(id);
+        if (fresh) player.movement.units.erase(it);
+        throw;
+    }
 }
 
 void release_slot(GrantPlayer& player, GameCore::Unit::Instance& unit) {
@@ -495,28 +499,28 @@ void release_slot(GrantPlayer& player, GameCore::Unit::Instance& unit) {
 
 // Linux XP2 RVA 0x2baa4f0
 GameCore::Unit::Instance* GrantPlayer::AddUnitSlot() {
-    if (units.size() >= 0x10000) return nullptr;
-    const auto id = unit_slots.Allocate(units.size());
-    if (FindUnitSlot(id & 0xffff) || movement.units.contains(id))
-        throw std::logic_error("unit slot already in use");
-    return insert_unit(*this, id);
+    auto& slots = units.Slots();
+    const auto id = slots.NextID();
+    if (slots.FirstFree() == UINT32_MAX) return nullptr;
+    if (movement.units.contains(id)) throw std::logic_error("unit slot already in use");
+    auto* unit = insert_unit(*this, id);
+    slots.Generation() += 0x10000;
+    return unit;
 }
 
 // Linux XP2 RVA 0x2baa6b0
 GameCore::Unit::Instance* GrantPlayer::AddUnitSlotAt(Hash id) {
     if (auto* previous = FindUnitSlot(id & 0xffff)) return previous;
-    unit_slots.ReserveSlot(units.size(), id);
     return insert_unit(*this, id);
 }
 
 // Linux XP2 RVA 0x2baa8e0
 GrantPlayer::List::iterator GrantPlayer::RemoveUnitSlot(Hash id) {
-    const auto slot = id & 0xffff;
-    auto it = units.lower_bound(slot);
-    if (it == units.end() || (it->first & 0xffff) != slot) return units.end();
-    release_slot(*this, it->second);
-    movement.units.erase(it->first);
-    unit_slots.released.push_back(static_cast<std::uint16_t>(slot));
+    auto* unit = FindUnitSlot(id & 0xffff);
+    if (!unit) return units.end();
+    auto it = units.find(unit->id);
+    release_slot(*this, *unit);
+    movement.units.erase(unit->id);
     return units.erase(it);
 }
 
@@ -1080,7 +1084,7 @@ void UnitManager::SetBannedProductionYield(PurchaseYield yield) {
     if (training.player.GetBannedProductionYield() != PurchaseYield::production) return;
     auto* cities = parent ? parent->EditCities() : nullptr;
     if (!cities) return;
-    for (auto& [id, city] : cities->cities) {
+    for (auto& city : cities->cities.Native()) {
         const auto type = city.queue.GetCurrentProduction(ProductionKind::unit);
         if (type == -1) continue;
         const auto& row = owner.grants->types.at(type);
@@ -1138,7 +1142,6 @@ void ReleaseUnit(GameCore::Unit::Instance& unit, const GameEffects::Validation* 
 
 // Linux XP2 RVA 0x2baa170
 void UnitManager::Clear(GrantPlayer& player) {
-    const auto capacity = player.UnitCapacity();
     while (!player.units.empty()) {
         auto it = player.units.begin();
         release_slot(player, it->second);
@@ -1146,11 +1149,7 @@ void UnitManager::Clear(GrantPlayer& player) {
         player.units.erase(it);
     }
     player.movement.units.clear();
-    auto& free = player.unit_slots.released;
-    free.resize(capacity);
-    for (std::size_t i = 0; i < capacity; ++i)
-        free[i] = static_cast<std::uint16_t>(capacity - 1 - i);
-    player.unit_slots.serial = 0;
+    player.units.clear();
 }
 
 // The backing stores survive the player slot. Only the unit manager's
@@ -1307,7 +1306,7 @@ std::vector<Id> StartingGrants::GetUnitBasePromotions(Id owner, Id type) {
 
 // Linux XP2 RVA 0x2ba6fd0
 void StartingGrants::AssignBasePromotionsToUnits(Id owner) {
-    for (auto& [id, unit] : State(owner).units) AssignBasePromotions(&unit);
+    for (auto& unit : State(owner).units.Native()) AssignBasePromotions(&unit);
 }
 
 // The player may grant a starting promotion before an experience view is bound.

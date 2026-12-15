@@ -510,7 +510,7 @@ void test_resurrection() {
     hero.properties[0xf989c41b].Set(1);
     m.ResurrectKill(&hero, &victim, f.p->location, 83);
     check(roster.units.size() == 2 && f.stats.GetNumUnitsConstructed(1) == 1, "new unit and construction stat");
-    for (auto& [id, unit] : roster.units) if (&unit != &hero)
+    for (auto&& [id, unit] : roster.units) if (&unit != &hero)
         check(unit.type == 1 && unit.owner == 0 && unit.GetLocation() == f.p->location &&
               !unit.health.damage && roster.movement.units.at(id).remaining_q8 == 512,
               "ordinary victim starts undamaged with restored movement");

@@ -467,7 +467,7 @@ void Instance::DisplacePlayerSpiesFromCity(const GameCore::City::Instance* city,
                                         Simulation::SpyOperations::DisplacementReason /*only selects localized text*/) {
     if (!city || player == -1) return;
     auto& roster = Simulation::SpyOperations::grants(*this);
-    for (auto& [id, spy] : roster.players.at(player).units) {
+    for (auto&& [id, spy] : roster.players.at(player).units) {
         if (spy.operations.IsDelayedDeath() || Simulation::SpyOperations::Hash(spy.type) >= roster.types.size() ||
             !Simulation::TeleportOperations::IsSpy(roster.types[spy.type])) continue;
         const auto* plot = Simulation::SpyOperations::tile(*this, spy.operations.location);

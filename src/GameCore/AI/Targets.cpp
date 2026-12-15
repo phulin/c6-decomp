@@ -2592,7 +2592,7 @@ void Targets::UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModi
         trigger->UnitList.empty()) return;
     const auto* units = m_player->GetUnits();
     if (!units) return;
-    const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(units->units, trigger->UnitList.front());
+    const auto* unit = units->units.Native().Find(trigger->UnitList.front());
     if (!unit) return;
     const auto* cities = m_player->GetCities();
     if (!cities) return;
@@ -2600,7 +2600,7 @@ void Targets::UnitCaptured(GameCore::AI::AiEvent aiEvent, GameCore::AI::GameModi
     // XP2 0x21ab15e..0x21ab199 keeps this maximum on the stack and
     // returns without publishing a capture value or changing the war score.
     FixedPointT<8> best{};
-    for (const auto& [slot, city] : cities->GetList()) {
+    for (const auto& city : cities->cities.Native()) {
         if (!city.m_pCityBuildAI) continue;
         const auto value = FixedPointT<8>::FromRaw(city.GetCityBuildAI().UnitValue(unit->GetType()));
         if (best < value) best = value;

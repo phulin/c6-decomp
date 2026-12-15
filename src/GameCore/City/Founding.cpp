@@ -568,7 +568,7 @@ Instance* Placement::EditOriginalCapitalCity(Simulation::FoundCity::Id owner) {
     for (Simulation::FoundCity::Id id : grants.game.lists.ever_alive) {
         auto player = players.find(id);
         if (player == players.end()) continue;
-        for (auto& [key, city] : player->second.cities)
+        for (auto& city : player->second.cities.Native())
             if (city.original_capital && city.identity.original_owner == owner) return &city;
     }
     return nullptr;
@@ -1491,29 +1491,17 @@ void Placement::Initialize(Instance& city, const Simulation::FoundCity::Paramete
 namespace Simulation::FoundCity {
 
 // Linux XP2 RVA 0x2a5d560
-void Player::AddBlock() {
-    if (slot_capacity > 0xffff) return;
-    const auto first = slot_capacity;
-    slot_capacity += 8;
-    // Records supplied by a loading fixture may already occupy some slots.
-    for (Hash i = first; i < slot_capacity; ++i) {
-        if (!TeleportOperations::FindSlot(cities, i))
-            free_slots.push_front(static_cast<std::uint16_t>(i));
-    }
-}
+void Player::AddBlock() { cities.Slots().AddBlock(); }
 
 // Linux XP2 RVA 0x2a5c640
 GameCore::City::Instance* Player::Add(Id owner, const GameCore::Player::Religion& faith, const CityConstruction& context) {
-    while (free_slots.empty() && slot_capacity <= 0xffff) AddBlock();
-    if (free_slots.empty()) return nullptr;
-    const auto slot = free_slots.back();
-    const auto id = ((serial + 1) << 16) | slot;
-    auto& city = cities.try_emplace(id, WorkerCityID{owner, id}, faith, context).first->second;
-    free_slots.pop_back();
-    peak_slot = std::max(peak_slot, Hash(slot));
-    ++serial;
+    auto& slots = cities.Slots();
+    const auto id = slots.NextID();
+    if (slots.FirstFree() == UINT32_MAX) return nullptr;
+    auto* city = slots.AddAt(id, WorkerCityID{owner, id}, faith, context);
+    slots.Generation() += 0x10000;
     RefreshQueues();
-    return &city;
+    return city;
 }
 
 // The native destructor runs gameplay callbacks. Use an explicit release at
@@ -1529,14 +1517,10 @@ void ReleaseBuildQueue(GameCore::City::BuildQueue& queue) {
 
 // Linux XP2 RVA 0x2a5cb90
 void Player::Remove(Hash id) {
-    const auto slot = static_cast<std::uint16_t>(id);
-    const auto* city = TeleportOperations::FindSlot(cities, slot);
+    auto* city = cities.Slots().Find(id & 0xffff);
     if (!city) return;
-    while (slot >= slot_capacity) AddBlock();
-    const Hash key = city->key.id;
-    ReleaseCity(cities.at(key));
-    cities.erase(key);
-    free_slots.push_back(slot);
+    ReleaseCity(*city);
+    cities.Slots().Remove(id);
     RefreshQueues();
 }
 

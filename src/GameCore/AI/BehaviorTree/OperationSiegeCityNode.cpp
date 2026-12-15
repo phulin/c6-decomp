@@ -56,7 +56,7 @@ void positionSiegeUnits(Player::Instance& player, const PlotCoord& center, const
     SiegeUnits units;
     auto& roster = *player.EditUnits();
     for (auto id : ids) {
-        auto* unit = RecycledIDContainer<Unit::Instance>::Find(roster.units, id);
+        auto* unit = roster.units.Slots().Find(id);
         if (!unit) continue;
         const auto& moving = roster.movement.units.at(unit->GetID());
         if (moving.CanMove() && !moving.bombard_combat && unit->GetAiPlanner()) units.push_back(unit);
@@ -195,7 +195,7 @@ void OperationSiegeCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data
     IdList ids;
     player.GetAiControlManager().GetMyUnits(currentTree.GetControlId(), ids);
     auto& roster = *player.EditUnits();
-    const auto find = [&](unsigned id) { return RecycledIDContainer<Unit::Instance>::Find(roster.units, id); };
+    const auto find = [&](unsigned id) { return roster.units.Slots().Find(id); };
     const auto first = std::find_if(ids.begin(), ids.end(), [&](auto id) { return find(id) != nullptr; });
     if (first == ids.end()) return;
     const auto* registry = game.operations;

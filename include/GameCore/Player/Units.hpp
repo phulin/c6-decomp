@@ -20,21 +20,16 @@ class Units {
 public:
     using UnitList = RecycledIDContainer<GameCore::Unit::Instance, 8, 16>;
 
-    // XP2 declaration 0x1fe4da0
-    // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator begin();
-    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator begin();
-    // XP2 declaration 0x1fe4db0
-    // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator end();
-    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::iterator end();
-    // XP2 declaration 0x2036bb0
-    // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator begin() const;
-    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator begin() const;
-    // XP2 declaration 0x2036bc0
-    // DWARF: RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator end() const;
-    RecycledIDContainer<GameCore::Unit::Instance, 8, 16>::const_iterator end() const;
-    // XP2 declaration 0x2ba52c0
-    // DWARF: GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement);
-    GameCore::Unit::Instance * Create(const GameCore::Unit::InitializationParameters & kParameters, const GameCore::Unit::Placement::Parameters & kPlacement);
+    const UnitList& GetList() const;
+    UnitList& EditList();
+    UnitList::const_iterator begin() const;
+    UnitList::const_iterator end() const;
+    UnitList::iterator begin();
+    UnitList::iterator end();
+    void SetParent(Instance* parent);
+    GameCore::Unit::Instance* Find(GameCore::IDType id) const;
+    GameCore::Unit::Instance* Create(const GameCore::Unit::InitializationParameters& kParameters,
+                                     const GameCore::Unit::Placement::Parameters& kPlacement);
     // XP2 declaration 0x2ba84f0
     // DWARF: AutoVariableString toString() const;
     AutoVariableString toString() const;

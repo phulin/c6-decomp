@@ -1,18 +1,27 @@
 rva	implementation	test	status	limits
 0x1fcd090	Simulation::FoundCity::Player::Begin() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
 0x1fcd0b0	Simulation::FoundCity::Player::End() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x1fe2870	GameCore::Player::Cities::begin() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
+0x1fe2880	GameCore::Player::Cities::end() const	tests/GameCore/City/Transfer.cpp player_city_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
+0x1fe4da0	GameCore::Player::Units::begin()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
+0x1fe4db0	GameCore::Player::Units::end()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
 0x1fe4ee0	Simulation::Initialization::GrantPlayer::GetCount	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
-0x20039a0	Simulation::FoundCity::Player::GetList	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
+0x20039a0	GameCore::Player::Cities::GetList	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
 0x2020c20	Simulation::Initialization::GrantPlayer::Begin()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
 0x2020c30	Simulation::Initialization::GrantPlayer::End()	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
 0x2021450	Simulation::Initialization::GrantPlayer::Begin() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
 0x2021470	Simulation::Initialization::GrantPlayer::End() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x2036bb0	GameCore::Player::Units::begin() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
+0x2036bc0	GameCore::Player::Units::end() const	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
+0x20a8cc0	GameCore::Player::Cities::begin()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
+0x20a8cd0	GameCore::Player::Cities::end()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	GNU objdump tail jump to the matching recycled list overload at manager offset 0xa0. Live links follow slot order.
 0x20a8d10	Simulation::FoundCity::Player::Begin()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
 0x20a8d20	Simulation::FoundCity::Player::End()	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
-0x20bd020	Simulation::Initialization::GrantPlayer::GetList	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
+0x20bd020	GameCore::Player::Units::GetList	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	-
 0x20bd0a0	GameCore::Player::Districts::GetList	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
 0x21433b0	GameCore::Player::Districts::Begin() const	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
 0x21433c0	GameCore::Player::Districts::End() const	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
+0x21c0fb0	GameCore::Unit::InitializationParameters::InitializationParameters	tests/GameCore/City/Transfer.cpp player_unit_placement	implemented	First four words set to all ones, default CityID, both flags clear.
 0x241ff20	Simulation::FoundCity::Player::SetCitiesFreshWaterHousingBonus	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
 0x2421000	Simulation::Initialization::GrantPlayer::ChangeEmbarkedMovementModifier	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
 0x2422550	Simulation::Initialization::GrantPlayer::ChangeExtraBuildCharges	tests/GameCore/City/Transfer.cpp player_unit_modifiers	implemented	-
@@ -32,6 +41,7 @@ rva	implementation	test	status	limits
 0x288c680	Simulation::FoundCity::Player::HasCitiesFreshWaterHousingBonus	tests/GameCore/City/Transfer.cpp player_city_list	implemented	-
 0x28bcf90	Simulation::FoundCity::Player::SetHomeContinent	tests/GameCore/City/Transfer.cpp player_city_list	implemented	Archive edit tracking omitted.
 0x293d410	Simulation::Initialization::UnitManager::UpdateTechUnlocks	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Delegates to existing formation attribute update.
+0x2a589c0	GameCore::Player::Cities::~Cities	tests/GameCore/City/Transfer.cpp city_list_teardown	implemented	Reverse member destruction. City records release subscriptions and AI bindings. Gameplay queue and external reference cleanup require the existing explicit removal path.
 0x2a58a70	Simulation::CityTransfer::CityRules::Reset	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller binds building and district production. Refresh external city views after reset.
 0x2a58b80	Simulation::CityTransfer::CityRules::Initialize	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Caller supplies game lock subscription and initialized production managers.
 0x2a58ca0	Simulation::CityTransfer::CityRules::OnGameStateLocked	tests/GameCore/City/Transfer.cpp city_manager_lifecycle	implemented	Dispatches to bound city yield caches.
@@ -58,6 +68,7 @@ rva	implementation	test	status	limits
 0x2ae2fe0	GameCore::Player::Districts::GetDistrictCreationUnit predicate	tests/GameCore/City/Transfer.cpp district_modifiers	implemented	Ordered modifier rows.
 0x2ae4310	GameCore::Player::Districts::GetPlayer	tests/GameCore/City/Transfer.cpp player_district_list	implemented	Borrowed player district slots.
 0x2ba4e90	Simulation::Initialization::UnitManager::Initialize	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Requires matching training and promotion definitions.
+0x2ba52c0	GameCore::Player::Units::Create	tests/GameCore/City/Transfer.cpp player_unit_placement	implemented	Bound player roster required. Calls existing creation with the owner and source city ID, then placement at m_kWhere with options 1 and validation 0. Facing is unused. Zero placement result destroys the new unit. No direct XP2 callers identified. Existing services resolve origin cities within the owner roster.
 0x2ba5680	Simulation::Initialization::GrantPlayer::GetNumUnitsOfType	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.
 0x2ba5c00	Simulation::Initialization::UnitManager::RecomputeAllCosts	tests/GameCore/City/Training.cpp CheckUnitManager	implemented	Live training costs and stats required.
 0x2ba7290	Simulation::Initialization::GrantPlayer::GetUnitIDs	tests/GameCore/City/Transfer.cpp player_unit_list	implemented	Includes delayed deaths until removal.

@@ -644,7 +644,7 @@ void slot_operations() {
           p.RemoveUnitSlot(4) == p.End() && p.RemoveUnitSlot(p.Begin())->second.id == high->id &&
           p.AddUnitSlot()->id == 0x20000 && p.AddUnitSlot()->id == 0x30004 &&
           p.RemoveUnitSlot(10) == p.End() && !p.FindUnitSlot(10), "unlink and reuse in free list order");
-    p.unit_slots.serial = 0xffff0000;
+    p.units.Slots().Generation() = 0xffff0000;
     check(p.AddUnitSlot()->id == 10 && p.UnitCapacity() == 16, "generation wraps without shrinking");
     f.unchanged_rng();
 }
@@ -680,7 +680,7 @@ void slot_stream() {
     Roster source, target;
     auto& u = source.create();
     u.type = warrior;
-    source.owner.unit_slots.serial = 0x60000;
+    source.owner.units.Slots().Generation() = 0x60000;
     source.moving(u).remaining_q8 = 123;
     std::stringstream data;
     source.list.WriteContainer(data);
@@ -711,15 +711,15 @@ void slot_stream() {
         check(rejected, "bad table, slot, owner, endpoint or duplicate free entry");
         f.unchanged_rng();
     }
-    const auto released = target.owner.unit_slots.released;
+    const auto released = target.owner.units.Slots().FreeIndices();
     for (Hash tag : {0u, 1u, 0x10000u, 0x10002u}) {
         std::stringstream bad;
         put(bad, tag);
         rejected = false;
         try { target.list.ReadContainer(bad); } catch (const std::invalid_argument&) { rejected = true; }
         check(rejected && bad.tellg() == 4 && target.owner.GetCount() == 3 &&
-              target.owner.FindByID(1) == loaded && target.owner.unit_slots.serial == 0x80000 &&
-              target.owner.unit_slots.released == released, "unsupported unit table leaves live slots intact");
+              target.owner.FindByID(1) == loaded && target.owner.units.Slots().Generation() == 0x80000 &&
+              target.owner.units.Slots().FreeIndices() == released, "unsupported unit table leaves live slots intact");
     }
     source.unchanged_rng();
     target.unchanged_rng();
@@ -844,8 +844,8 @@ void reload_units() {
     check(owner.AddUnitSlotAt(0x40003), "populate second slot before roster replacement");
     target.list.Reserve(10);
     target.list.Reserve(3);
-    check(owner.UnitCapacity() == 16 && owner.unit_slots.released.front() == 15 &&
-          owner.unit_slots.released.back() == 0, "reserve appends blocks behind existing free slots");
+    check(owner.UnitCapacity() == 16 && owner.units.Slots().FreeIndices().back() == 15 &&
+          owner.units.Slots().FirstFree() == 0, "reserve appends blocks behind existing free slots");
     bool rejected = false;
     try { target.list.Reserve(65537); } catch (const std::length_error&) { rejected = true; }
     check(rejected && owner.UnitCapacity() == 16, "invalid unit reserve");
@@ -1121,13 +1121,13 @@ void captured(bool roster) {
         TrainingTraits traits{init::major};
         init::PlayerUnitStream list{codec, manager, traits, civics, technologies, resources};
         list.Read(body);
-        check(player.unit_slots.serial == serial, "archived unit generation");
+        check(player.units.Slots().Generation() == serial, "archived unit generation");
         list.Write(result);
         for (const auto& [id, e] : units)
             check(player.units.at(id).operations.queue.size() == e.queued, "archived orders on first load");
         std::istringstream replay(body.str());
         list.Read(replay);
-        check(replay.peek() == EOF && player.unit_slots.serial == serial, "archived roster reload extent");
+        check(replay.peek() == EOF && player.units.Slots().Generation() == serial, "archived roster reload extent");
     } else {
         auto& u = *player.CreateAt(units.begin()->first);
         codec.Read(body, u, f.moving(u));

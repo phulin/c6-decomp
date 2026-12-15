@@ -61,7 +61,7 @@ void OperationAttackCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & dat
         units.reserve(team.size());
         for (auto id : team) {
             const auto* roster = player.GetUnits();
-            const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->units, id);
+            const auto* unit = roster->units.Slots().Find(id);
             if (unit && !unit->operations.IsDelayedDeath() && roster->movement.units.at(unit->GetID()).CanMove())
                 units.push_back(unit);
         }

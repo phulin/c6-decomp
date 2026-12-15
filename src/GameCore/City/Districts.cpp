@@ -384,7 +384,7 @@ CityRecord* find_city(const World& world, Id player, Hash id) {
     if (owner == players.end()) return nullptr;
     if (id == UINT32_MAX) return nullptr;
     // Native recycled lookup uses the low 16 bits, while subsequent identity checks use the full ID.
-    for (auto& [actual, city] : owner->second.cities) {
+    for (auto&& [actual, city] : owner->second.cities) {
         if (static_cast<std::uint16_t>(actual) == static_cast<std::uint16_t>(id)) return &city;
     }
     return nullptr;
@@ -678,7 +678,7 @@ void World::RemoveOnePerRiverDistrictFromCities(Id district, Id river, WorkerCit
     for (Id owner : cities.grants.game.lists.alive) {
         const auto it = cities.players.find(owner);
         if (it == cities.players.end()) continue;
-        for (auto& [id, city] : it->second.cities) {
+        for (auto& city : it->second.cities.Native()) {
             if (city.key == except) continue;
             auto& roster = city.districts;
             for (auto current = roster.Begin(); current != roster.End(); ++current) {

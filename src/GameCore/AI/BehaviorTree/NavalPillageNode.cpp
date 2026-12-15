@@ -42,7 +42,7 @@ void NavalPillageNode::Execute(NodeData&, BehaviorTree& tree, Manager&, Player::
         return unit && !unit->operations.IsDelayedDeath() && roster->movement.units.at(unit->GetID()).CanMove();
     };
     for (auto id : ids) {
-        const auto* unit = RecycledIDContainer<const Unit::Instance>::Find(roster->units, id);
+        const auto* unit = roster->units.Slots().Find(id);
         if (eligible(unit)) units.push_back(unit);
     }
 

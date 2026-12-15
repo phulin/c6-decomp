@@ -17,7 +17,7 @@ static bool city_state_origin(const World& world, const GameCore::City::Instance
 GameCore::City::Instance* Player::EditCapitalCity() {
     auto it = world.cities.players.find(owner);
     if (it != world.cities.players.end())
-        for (auto& [id, city] : it->second.cities)
+        for (auto& city : it->second.cities.Native())
             if (city.IsCapital()) return &city;
     return nullptr;
 }
