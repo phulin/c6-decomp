@@ -481,7 +481,35 @@ def external_accessors(scope, callers, outgoing, hits=()):
     return result
 
 
-def expand(work, scope, done, cache_only=(), resolution_only=(), external=None):
+# The no-argument park overload has no incoming edge. The other four
+# traversals originate at visual initialization or district visual replay.
+VISIBILITY_REPORTS = {
+    "0x2b31410": ("Player::Instance", {"0x26617c0"}),
+    "0x2898630": ("City::Instance", {"0x2b31410"}),
+    "0x2865260": ("City::Buildings", {"0x2898630"}),
+    "0x2920a20": ("District::Instance", {"0x2898630", "0x2920990"}),
+    "0x2a07040": ("Game::NationalParks", set()),
+}
+
+
+def visibility_reports(scope, callers, hits=()):
+    """Reopen the whole reviewed chain on evidence of another entry point."""
+    for a, (owner, parents) in VISIBILITY_REPORTS.items():
+        row = scope.get(a, {})
+        if (row.get("symbol") != f"GameCore::{owner}::RestoreVisibility()" or
+                row.get("reach") != "outside" or callers.get(a) != parents or a in hits):
+            return set()
+    if any(r["target"] in VISIBILITY_REPORTS for name in
+           ("references", "pointers", "callbacks", "members", "slots", "virtual") for r in read(name)):
+        return set()
+    if any(r["child"] in VISIBILITY_REPORTS for r in read("observed")):
+        return set()
+    if any(r["method"] == "RestoreVisibility" for name in ("lua_entries", "lua_mentions") for r in read(name)):
+        return set()
+    return set(VISIBILITY_REPORTS)
+
+
+def expand(work, scope, done, cache_only=(), resolution_only=(), external=None, reports=()):
     npc = defaultdict(list)
     lua = defaultdict(list)
     for r in read("npc_policy"):
@@ -520,6 +548,9 @@ def expand(work, scope, done, cache_only=(), resolution_only=(), external=None):
         review = [r for r in unvisited if r["category"] not in ("archive", "bindings-output")
                   and sample.get(r["rva"], {}).get("skip") != "1"]
         skip = exclusion(a, policy, paths, script, draws, review)
+        if (a in reports and raw == {a} and review and review[0]["category"] == "behavior-review"
+                and not (policy or paths or script or draws)):
+            skip = "visibility-output"
         if (a in cache_only and raw == {a} and review and review[0]["role"] == "constructor"
                 and review[0]["category"] == "lifecycle-service" and not (policy or paths or script or draws)):
             skip = "cache-reflection"
@@ -630,6 +661,7 @@ def main():
     callers = {a: set() for a, row in scope.items() if "::Reflection::" in row["symbol"]}
     callers.update({a: set() for a in RESOLUTION_CALLERS})
     callers.update({a: set() for group in RESOLUTION_TARGETS.values() for a in group})
+    callers.update({a: set() for a in VISIBILITY_REPORTS})
     accessors = accessor_evidence()[0]
     callers.update({a: set() for a in accessors})
     outgoing = defaultdict(list)
@@ -670,7 +702,8 @@ def main():
 
     original = set(work)
     details = expand(work, scope, done, cache_constructors(scope, callers, hits),
-                     resolution_strings(scope, callers, hits), external_accessors(scope, callers, outgoing, hits))
+                     resolution_strings(scope, callers, hits), external_accessors(scope, callers, outgoing, hits),
+                     visibility_reports(scope, callers, hits))
     paths = homes(work, partials)
     rows = []
     for a, (group, batch, owner, method, evidence, token, key, path) in work.items():

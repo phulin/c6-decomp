@@ -120,6 +120,30 @@ manager's `RestoreVisualState` at `0x2d2f690`. For the local Play By Cloud
 player its tail jump at `0x2d2f6e9` resolves through slot `+0x118` to
 [`ProcessAutoActivate`](functions/decisions.tsv) at `0x2d2f5a0`.
 
+## Observer visibility reports
+
+The `visibility-output` disposition keeps five unvisited bodies in the audit.
+`Game::Instance::InitializeVisualState` calls `Player::Instance::RestoreVisibility`
+at `0x2661864` for each alive player. The player visits cities then units in
+slot order. City replay sends `0x1d355e83` even for unknown visibility, walks
+its district IDs, calls the empty build queue method and visits buildings.
+A resolved district sends `0x28d6ebbe` for nonzero local state. Its second
+caller is district visual replay at `0x2920a0c`, including after archive load.
+Buildings prefer the construction plot over the stored signed location and
+send `0x037a1bee` only for valid coordinates with nonzero state. Unit replay
+at `0x2c299b0` reports visibility, damage, charges and activity.
+
+The no-argument park overload at `0x2a07040` has no incoming edge in the
+pinned graph. It calls the per-park reporter at `0x2a07073`. That overload
+sends `0xd5243371` with observer state, coordinate and park ID at `0x2a06f71`.
+These traversals read existing sight. No mutation, gameplay RNG draw or
+gameplay subscriber was identified. Base and DLC Lua and XML searches found
+city and district visibility listeners in UI files such as Expansion 2
+`ui/citybanners/citybannermanager.lua`. No gameplay script entry was found.
+Sight counts and discovery still belong to [unit sight](functions/unit_sight.tsv).
+The filter checks the exact direct callers, address uses, observed calls and
+Lua evidence. It keeps independent policy, script and sampling leads.
+
 ## Reflection constructors used by the output cache
 
 The `cache-reflection` disposition in `runtime_accounting.tsv` retains 22

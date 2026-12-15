@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 from effect_coverage import xml_rules
 from runtime_worklist import (accessor_evidence, external_accessors, DEAL_LABELS, OWNER_LABELS,
+                              VISIBILITY_REPORTS, visibility_reports,
                               behavior, cache_constructors, enclosing, exclusion, expand, homes,
                               resolution_strings, RESOLUTION_CALLERS, RESOLUTION_SLOTS, RESOLUTION_TARGETS,
                               split_method, tier, TIERS)
@@ -153,6 +154,31 @@ class RuntimeWorklist(unittest.TestCase):
             inputs["sampling_expansion"][0]["confidence"] = "stock-path"
             expand(work, scope, set())
             self.assertEqual(work[a][0], "npc-direct")
+
+    def test_visibility_reports(self):
+        scope = {a: dict(symbol=f"GameCore::{owner}::RestoreVisibility()", reach="outside")
+                 for a, (owner, _) in VISIBILITY_REPORTS.items()}
+        callers = {a: parents.copy() for a, (_, parents) in VISIBILITY_REPORTS.items()}
+        inputs = {"unvisited": [dict(rva=a, role="other-body", category="behavior-review", callers="")
+                                for a in scope]}
+        with patch("runtime_worklist.read", lambda name, *args: inputs.get(name, [])), \
+             patch("runtime_worklist.table") as audit:
+            reports = visibility_reports(scope, callers)
+            self.assertEqual(reports, set(scope))
+            work = {}
+            expand(work, scope, set(), reports=reports)
+            self.assertFalse(work)
+            self.assertEqual({r[2] for r in audit.call_args.args[-1]}, {"visibility-output"})
+            a = "0x2a07040"
+            inputs["sampling"] = [dict(rva=a, candidate="1", finding="live sample")]
+            expand(work, scope, set(), reports=reports)
+            self.assertEqual(work[a][0], "sample")
+            self.assertFalse(visibility_reports(scope, callers, {a}))
+            inputs["callbacks"] = [dict(target=a)]
+            self.assertFalse(visibility_reports(scope, callers))
+            del inputs["callbacks"]
+            callers[a].add("other")
+            self.assertFalse(visibility_reports(scope, callers))
 
     def test_lua_visual_review(self):
         def check(a, mode="registered", policy=None):
