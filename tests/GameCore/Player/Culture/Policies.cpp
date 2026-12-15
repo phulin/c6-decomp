@@ -2,13 +2,13 @@
 #include "CityProductionFixture.hpp"
 #include "GameCore/Definition/GovernmentSlot.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
+#include "GameEffects/Effects/Policies.hpp"
 
 #include <algorithm>
 #include <iostream>
 #include <limits>
 #include <stdexcept>
 #include <type_traits>
-#include "GameEffects/Effects/Policies.hpp"
 
 namespace {
 
@@ -668,7 +668,3 @@ int main() {
 // XP2 test 0x22350a0 GameSpeed::GameSpeed
 // XP2 test 0x227c100 GameSpeed::~GameSpeed
 // XP2 test 0x227c150 GameSpeed::~GameSpeed
-
-// XP2 test 0x248dae0 AdjustGovernmentSlotType::AdjustGovernmentSlotType
-
-// XP2 test 0x25a2a30 ReplaceGovernmentSlotType::ReplaceGovernmentSlotType

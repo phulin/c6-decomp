@@ -7,13 +7,13 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameEffects/RequirementSystem.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/Effects/Stats.hpp"
 
 #include <array>
 #include <iostream>
 #include <stdexcept>
 #include <string>
 #include <utility>
-#include "GameEffects/Effects/Stats.hpp"
 
 namespace {
 using namespace Simulation::Victory;

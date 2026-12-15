@@ -11,7 +11,6 @@
 #include <limits>
 #include <stdexcept>
 #include <tuple>
-#include "GameEffects/Effects/Stats.hpp"
 
 namespace {
 using namespace Simulation;
@@ -656,5 +655,3 @@ int main() {
 // XP2 test 0x2b7f0e0 Stats::~Stats
 // XP2 test 0x2b82050 Stats::GetNumWMDsOfType
 // XP2 test 0x2b839e0 Stats::LogStats
-
-// XP2 test 0x2604150 AdjustPlayerScienceVPPerTurn::AdjustPlayerScienceVPPerTurn

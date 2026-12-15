@@ -72,6 +72,7 @@
 #include "GameCore/Player/Stats.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
+#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -79,7 +80,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <tuple>
-#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 namespace GameCore::AI {
 

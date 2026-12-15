@@ -91,7 +91,7 @@ that disallows it. A miss leaves the output untouched. The conversion
 flag is independent. [Builders and construction](builder.md#culture-bombs)
 read these triggers at the time of the action.
 
-The single-trigger effect at `0x2343a00` accepts the argument processor's
+The [single-trigger effect](../tests/GameEffects/Effects/Culture.cpp) at `0x2343a00` accepts the argument processor's
 indices for `BuildingType`, `DistrictType` and `ImprovementType`, in that
 order of precedence. `CaptureOwnedTerritory` defaults to true. Applying an
 empty selection succeeds. The effect does not support removal. The

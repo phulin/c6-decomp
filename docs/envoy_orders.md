@@ -1,6 +1,6 @@
 # Envoy orders and city-state control
 
-Use `Simulation::Influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for the XP2 entries and their [direct tests](../tests/GameCore/Player/Influence/EnvoyOrders.cpp).
+Use `Simulation::Influence::EnvoyOrders` with the existing [sender](influence.md) and [player operations](player_operations.md). See the [function records](functions/envoy_orders.tsv) for the XP2 entries and the [order checks](../tests/GameCore/Player/Influence/EnvoyOrders.cpp) and [effect checks](../tests/GameEffects/Effects/EnvoyOrders.cpp).
 
 ## Binding a game
 
@@ -52,7 +52,7 @@ The per-token and per-tributary getters use signed Q8 rates and return zero for 
 
 ## Modifier effects
 
-The effect classes in [EnvoyOrders.hpp](../include/GameCore/Player/Influence/EnvoyOrders.hpp) accept resolved arguments. Numeric `Amount` defaults to zero and floors to whole units by arithmetic shift (`0x1fccdb0`). The yield effects use index zero for an unresolved `YieldType`. Rate and yield effects promote the whole amount back to Q8 before changing state. Open borders require a player interface. Removing an earning restriction writes the inverse of its `Disable` value.
+The effect classes in [EnvoyOrders.hpp](../include/GameEffects/Effects/EnvoyOrders.hpp) accept resolved arguments. Numeric `Amount` defaults to zero and floors to whole units by arithmetic shift (`0x1fccdb0`). The yield effects use index zero for an unresolved `YieldType`. Rate and yield effects promote the whole amount back to Q8 before changing state. Open borders require a player interface. Removing an earning restriction writes the inverse of its `Disable` value.
 
 All six bonus setters require an eligible giver and clamp at zero after signed addition wraps. The effect handlers for the first duplicate, first meeting and trade start return false for an ineligible player. The government, trade route and religion duplicate handlers report success even when their setter does nothing.
 

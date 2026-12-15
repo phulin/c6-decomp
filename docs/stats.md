@@ -34,7 +34,7 @@ do not qualify.
 
 ## Science victory rate
 
-`AdjustPlayerScienceVPPerTurn` adds the resolved amount in raw signed Q8.
+[`AdjustPlayerScienceVPPerTurn`](../include/GameEffects/Effects/Stats.hpp) adds the resolved amount in raw signed Q8.
 Removal adds its wrapping inverse. The rate changes silently. Activation
 applies the accumulated rate to the player's points and a nonzero change
 signals the [science requirement](victory.md). The direct test stacks two

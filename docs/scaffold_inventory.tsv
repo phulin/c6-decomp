@@ -24073,7 +24073,7 @@ rva	module	origin
 0x2468ef0	GameEffects/Memory/Allocator	method
 0x2468f10	GameEffects/Memory/Allocator	method
 0x2468fe0	GameEffects/Memory/Allocator	method
-0x2468ff0	GameCore/Player/Culture	method
+0x2468ff0	GameEffects/Effects/Culture	method
 0x2469040	GameEffects/Memory/Allocator	method
 0x2469050	GameEffects/Registry	method
 0x24690c0	GameEffects/Factories/EffectFactory	method
@@ -25544,7 +25544,7 @@ rva	module	origin
 0x2486330	GameEffects/Memory/Allocator	method
 0x2486360	GameEffects/Memory/Allocator	method
 0x2486380	GameEffects/Memory/Allocator	method
-0x2486450	GameCore/Player/Influence/EnvoyOrders	method
+0x2486450	GameEffects/Effects/EnvoyOrders	method
 0x24864a0	GameEffects/Memory/Allocator	method
 0x24864b0	GameEffects/Registry	method
 0x2486520	GameEffects/Factories/EffectFactory	method
@@ -25731,7 +25731,7 @@ rva	module	origin
 0x2489e80	GameEffects/Memory/Allocator	method
 0x2489eb0	GameEffects/Memory/Allocator	method
 0x2489ed0	GameEffects/Memory/Allocator	method
-0x2489fa0	GameCore/Player/Bonuses	method
+0x2489fa0	GameEffects/Effects/Bonuses	method
 0x2489ff0	GameEffects/Memory/Allocator	method
 0x248a000	GameEffects/Registry	method
 0x248a070	GameEffects/Factories/EffectFactory	method
@@ -25902,7 +25902,7 @@ rva	module	origin
 0x248d460	GameEffects/Memory/Allocator	method
 0x248d490	GameEffects/Memory/Allocator	method
 0x248d4b0	GameEffects/Memory/Allocator	method
-0x248d580	GameCore/Player/Treasury	method
+0x248d580	GameEffects/Effects/Treasury	method
 0x248d5d0	GameEffects/Memory/Allocator	method
 0x248d5e0	GameEffects/Registry	method
 0x248d650	GameEffects/Factories/EffectFactory	method
@@ -25919,7 +25919,7 @@ rva	module	origin
 0x248d9c0	GameEffects/Memory/Allocator	method
 0x248d9f0	GameEffects/Memory/Allocator	method
 0x248da10	GameEffects/Memory/Allocator	method
-0x248dae0	GameCore/Player/Culture/Policies	method
+0x248dae0	GameEffects/Effects/Policies	method
 0x248db30	GameEffects/Memory/Allocator	method
 0x248db40	GameEffects/Registry	method
 0x248dbb0	GameEffects/Factories/EffectFactory	method
@@ -26089,7 +26089,7 @@ rva	module	origin
 0x2490fe0	GameEffects/Memory/Allocator	method
 0x2491000	GameEffects/Memory/Allocator	method
 0x24910d0	GameEffects/Memory/Allocator	method
-0x24910e0	GameCore/Player/Influence/EnvoyOrders	method
+0x24910e0	GameEffects/Effects/EnvoyOrders	method
 0x2491130	GameEffects/Memory/Allocator	method
 0x2491140	GameEffects/Registry	method
 0x24911b0	GameEffects/Factories/EffectFactory	method
@@ -26106,7 +26106,7 @@ rva	module	origin
 0x2491550	GameEffects/Memory/Allocator	method
 0x2491580	GameEffects/Memory/Allocator	method
 0x24915a0	GameEffects/Memory/Allocator	method
-0x2491670	GameCore/Player/Treasury	method
+0x2491670	GameEffects/Effects/Treasury	method
 0x24916d0	GameEffects/Memory/Allocator	method
 0x24916e0	GameEffects/Registry	method
 0x2491750	GameEffects/Factories/EffectFactory	method
@@ -26208,7 +26208,7 @@ rva	module	origin
 0x24935c0	GameEffects/Memory/Allocator	method
 0x24935e0	GameEffects/Memory/Allocator	method
 0x24936b0	GameEffects/Memory/Allocator	method
-0x24936c0	GameCore/Player/Bonuses	method
+0x24936c0	GameEffects/Effects/Bonuses	method
 0x2493710	GameEffects/Memory/Allocator	method
 0x2493720	GameEffects/Registry	method
 0x2493790	GameEffects/Factories/EffectFactory	method
@@ -26344,7 +26344,7 @@ rva	module	origin
 0x24960d0	GameEffects/Memory/Allocator	method
 0x2496100	GameEffects/Memory/Allocator	method
 0x2496120	GameEffects/Memory/Allocator	method
-0x24961f0	GameCore/Player/Treasury	method
+0x24961f0	GameEffects/Effects/Treasury	method
 0x2496250	GameEffects/Memory/Allocator	method
 0x2496260	GameEffects/Registry	method
 0x24962d0	GameEffects/Factories/EffectFactory	method
@@ -26446,7 +26446,7 @@ rva	module	origin
 0x24981e0	GameEffects/Memory/Allocator	method
 0x2498200	GameEffects/Memory/Allocator	method
 0x24982d0	GameEffects/Memory/Allocator	method
-0x24982e0	GameCore/Player/Influence/EnvoyOrders	method
+0x24982e0	GameEffects/Effects/EnvoyOrders	method
 0x2498330	GameEffects/Memory/Allocator	method
 0x2498340	GameEffects/Registry	method
 0x24983b0	GameEffects/Factories/EffectFactory	method
@@ -26497,7 +26497,7 @@ rva	module	origin
 0x24991e0	GameEffects/Memory/Allocator	method
 0x2499210	GameEffects/Memory/Allocator	method
 0x2499230	GameEffects/Memory/Allocator	method
-0x2499300	GameCore/Player/Influence/EnvoyOrders	method
+0x2499300	GameEffects/Effects/EnvoyOrders	method
 0x2499350	GameEffects/Memory/Allocator	method
 0x2499360	GameEffects/Registry	method
 0x24993d0	GameEffects/Factories/EffectFactory	method
@@ -26723,7 +26723,7 @@ rva	module	origin
 0x249d9c0	GameEffects/Memory/Allocator	method
 0x249d9e0	GameEffects/Memory/Allocator	method
 0x249dab0	GameEffects/Memory/Allocator	method
-0x249dac0	GameCore/Player/Influence/EnvoyOrders	method
+0x249dac0	GameEffects/Effects/EnvoyOrders	method
 0x249db10	GameEffects/Memory/Allocator	method
 0x249db20	GameEffects/Registry	method
 0x249db90	GameEffects/Factories/EffectFactory	method
@@ -26740,7 +26740,7 @@ rva	module	origin
 0x249df20	GameEffects/Memory/Allocator	method
 0x249df40	GameEffects/Memory/Allocator	method
 0x249e010	GameEffects/Memory/Allocator	method
-0x249e020	GameCore/Player/Influence/EnvoyOrders	method
+0x249e020	GameEffects/Effects/EnvoyOrders	method
 0x249e070	GameEffects/Memory/Allocator	method
 0x249e080	GameEffects/Registry	method
 0x249e0f0	GameEffects/Factories/EffectFactory	method
@@ -27101,7 +27101,7 @@ rva	module	origin
 0x24a54f0	GameEffects/Memory/Allocator	method
 0x24a5520	GameEffects/Memory/Allocator	method
 0x24a5540	GameEffects/Memory/Allocator	method
-0x24a5610	GameCore/Player/Influence/EnvoyOrders	method
+0x24a5610	GameEffects/Effects/EnvoyOrders	method
 0x24a5660	GameEffects/Memory/Allocator	method
 0x24a5670	GameEffects/Registry	method
 0x24a56e0	GameEffects/Factories/EffectFactory	method
@@ -27118,7 +27118,7 @@ rva	module	origin
 0x24a5a50	GameEffects/Memory/Allocator	method
 0x24a5a80	GameEffects/Memory/Allocator	method
 0x24a5aa0	GameEffects/Memory/Allocator	method
-0x24a5b70	GameCore/Player/Influence/EnvoyOrders	method
+0x24a5b70	GameEffects/Effects/EnvoyOrders	method
 0x24a5bc0	GameEffects/Memory/Allocator	method
 0x24a5bd0	GameEffects/Registry	method
 0x24a5c40	GameEffects/Factories/EffectFactory	method
@@ -27152,7 +27152,7 @@ rva	module	origin
 0x24a6530	GameEffects/Memory/Allocator	method
 0x24a6550	GameEffects/Memory/Allocator	method
 0x24a6620	GameEffects/Memory/Allocator	method
-0x24a6630	GameCore/Player/Influence/EnvoyOrders	method
+0x24a6630	GameEffects/Effects/EnvoyOrders	method
 0x24a6680	GameEffects/Memory/Allocator	method
 0x24a6690	GameEffects/Registry	method
 0x24a6700	GameEffects/Factories/EffectFactory	method
@@ -30184,7 +30184,7 @@ rva	module	origin
 0x24e4360	GameEffects/Memory/Allocator	method
 0x24e4380	GameEffects/Memory/Allocator	method
 0x24e4450	GameEffects/Memory/Allocator	method
-0x24e4460	GameCore/Player/Bonuses	method
+0x24e4460	GameEffects/Effects/Bonuses	method
 0x24e44b0	GameEffects/Memory/Allocator	method
 0x24e44c0	GameEffects/Registry	method
 0x24e4530	GameEffects/Factories/EffectFactory	method
@@ -35631,7 +35631,7 @@ rva	module	origin
 0x2580d50	GameEffects/Memory/Allocator	method
 0x2580d80	GameEffects/Memory/Allocator	method
 0x2580da0	GameEffects/Memory/Allocator	method
-0x2580e70	GameCore/Player/Influence/EnvoyOrders	method
+0x2580e70	GameEffects/Effects/EnvoyOrders	method
 0x2580ec0	GameEffects/Memory/Allocator	method
 0x2580ed0	GameEffects/Registry	method
 0x2580f40	GameEffects/Factories/EffectFactory	method
@@ -36686,7 +36686,7 @@ rva	module	origin
 0x2595ce0	GameEffects/Memory/Allocator	method
 0x2595d00	GameEffects/Memory/Allocator	method
 0x2595d20	GameEffects/Memory/Allocator	method
-0x2595e00	GameCore/Player/Bonuses	method
+0x2595e00	GameEffects/Effects/Bonuses	method
 0x2595e50	GameEffects/Memory/Allocator	method
 0x2595e60	GameEffects/Registry	method
 0x2595ed0	GameEffects/Factories/EffectFactory	method
@@ -36703,7 +36703,7 @@ rva	module	origin
 0x2596240	GameEffects/Memory/Allocator	method
 0x2596270	GameEffects/Memory/Allocator	method
 0x2596290	GameEffects/Memory/Allocator	method
-0x2596360	GameCore/Player/Bonuses	method
+0x2596360	GameEffects/Effects/Bonuses	method
 0x25963b0	GameEffects/Memory/Allocator	method
 0x25963c0	GameEffects/Registry	method
 0x2596430	GameEffects/Factories/EffectFactory	method
@@ -36908,7 +36908,7 @@ rva	module	origin
 0x259a300	GameEffects/Memory/Allocator	method
 0x259a330	GameEffects/Memory/Allocator	method
 0x259a350	GameEffects/Memory/Allocator	method
-0x259a430	GameCore/Player/Influence/EnvoyOrders	method
+0x259a430	GameEffects/Effects/EnvoyOrders	method
 0x259a480	GameEffects/Memory/Allocator	method
 0x259a490	GameEffects/Registry	method
 0x259a500	GameEffects/Factories/EffectFactory	method
@@ -37311,7 +37311,7 @@ rva	module	origin
 0x25a2910	GameEffects/Memory/Allocator	method
 0x25a2940	GameEffects/Memory/Allocator	method
 0x25a2960	GameEffects/Memory/Allocator	method
-0x25a2a30	GameCore/Player/Culture/Policies	method
+0x25a2a30	GameEffects/Effects/Policies	method
 0x25a2a80	GameEffects/Memory/Allocator	method
 0x25a2a90	GameEffects/Registry	method
 0x25a2b00	GameEffects/Factories/EffectFactory	method
@@ -39919,7 +39919,7 @@ rva	module	origin
 0x25efee0	GameEffects/Memory/Allocator	method
 0x25eff10	GameEffects/Memory/Allocator	method
 0x25eff30	GameEffects/Memory/Allocator	method
-0x25f0000	GameCore/Player/Bonuses	method
+0x25f0000	GameEffects/Effects/Bonuses	method
 0x25f0050	GameEffects/Memory/Allocator	method
 0x25f0060	GameEffects/Registry	method
 0x25f00d0	GameEffects/Factories/EffectFactory	method
@@ -40601,7 +40601,7 @@ rva	module	origin
 0x25fd8b0	GameEffects/Memory/Allocator	method
 0x25fd8e0	GameEffects/Memory/Allocator	method
 0x25fd900	GameEffects/Memory/Allocator	method
-0x25fd9d0	GameCore/Player/Bonuses	method
+0x25fd9d0	GameEffects/Effects/Bonuses	method
 0x25fda20	GameEffects/Memory/Allocator	method
 0x25fda30	GameEffects/Registry	method
 0x25fdaa0	GameEffects/Factories/EffectFactory	method
@@ -40721,7 +40721,7 @@ rva	module	origin
 0x25fff10	GameEffects/Memory/Allocator	method
 0x25fff40	GameEffects/Memory/Allocator	method
 0x25fff60	GameEffects/Memory/Allocator	method
-0x2600030	GameCore/Player/Bonuses	method
+0x2600030	GameEffects/Effects/Bonuses	method
 0x2600080	GameEffects/Memory/Allocator	method
 0x2600090	GameEffects/Registry	method
 0x2600100	GameEffects/Factories/EffectFactory	method
@@ -40738,7 +40738,7 @@ rva	module	origin
 0x2600470	GameEffects/Memory/Allocator	method
 0x26004a0	GameEffects/Memory/Allocator	method
 0x26004c0	GameEffects/Memory/Allocator	method
-0x2600590	GameCore/Player/Bonuses	method
+0x2600590	GameEffects/Effects/Bonuses	method
 0x26005e0	GameEffects/Memory/Allocator	method
 0x26005f0	GameEffects/Registry	method
 0x2600660	GameEffects/Factories/EffectFactory	method
@@ -40927,7 +40927,7 @@ rva	module	origin
 0x2604050	GameEffects/Memory/Allocator	method
 0x2604070	GameEffects/Memory/Allocator	method
 0x2604140	GameEffects/Memory/Allocator	method
-0x2604150	GameCore/Player/Stats	method
+0x2604150	GameEffects/Effects/Stats	method
 0x26041b0	GameEffects/Memory/Allocator	method
 0x26041c0	GameEffects/Registry	method
 0x2604230	GameEffects/Factories/EffectFactory	method
@@ -40997,7 +40997,7 @@ rva	module	origin
 0x26055c0	GameEffects/Memory/Allocator	method
 0x26055f0	GameEffects/Memory/Allocator	method
 0x2605610	GameEffects/Memory/Allocator	method
-0x26056e0	GameCore/Player/Influence/EnvoyOrders	method
+0x26056e0	GameEffects/Effects/EnvoyOrders	method
 0x2605730	GameEffects/Memory/Allocator	method
 0x2605740	GameEffects/Registry	method
 0x26057b0	GameEffects/Factories/EffectFactory	method
@@ -41354,7 +41354,7 @@ rva	module	origin
 0x260c6a0	GameEffects/Memory/Allocator	method
 0x260c6d0	GameEffects/Memory/Allocator	method
 0x260c6f0	GameEffects/Memory/Allocator	method
-0x260c7c0	GameCore/Player/Bonuses	method
+0x260c7c0	GameEffects/Effects/Bonuses	method
 0x260c810	GameEffects/Memory/Allocator	method
 0x260c820	GameEffects/Registry	method
 0x260c890	GameEffects/Factories/EffectFactory	method
@@ -41711,7 +41711,7 @@ rva	module	origin
 0x2613780	GameEffects/Memory/Allocator	method
 0x26137b0	GameEffects/Memory/Allocator	method
 0x26137d0	GameEffects/Memory/Allocator	method
-0x26138a0	GameCore/Player/Bonuses	method
+0x26138a0	GameEffects/Effects/Bonuses	method
 0x26138f0	GameEffects/Memory/Allocator	method
 0x2613900	GameEffects/Registry	method
 0x2613970	GameEffects/Factories/EffectFactory	method
@@ -41864,7 +41864,7 @@ rva	module	origin
 0x2616810	GameEffects/Memory/Allocator	method
 0x2616830	GameEffects/Memory/Allocator	method
 0x2616900	GameEffects/Memory/Allocator	method
-0x2616910	GameCore/Player/Culture	method
+0x2616910	GameEffects/Effects/Culture	method
 0x2616960	GameEffects/Memory/Allocator	method
 0x2616970	GameEffects/Registry	method
 0x26169e0	GameEffects/Factories/EffectFactory	method
@@ -42202,7 +42202,7 @@ rva	module	origin
 0x261d960	GameEffects/Memory/Allocator	method
 0x261d980	GameEffects/Memory/Allocator	method
 0x261da50	GameEffects/Memory/Allocator	method
-0x261da60	GameCore/Player/Bonuses	method
+0x261da60	GameEffects/Effects/Bonuses	method
 0x261dab0	GameEffects/Memory/Allocator	method
 0x261dac0	GameEffects/Registry	method
 0x261db30	GameEffects/Factories/EffectFactory	method
@@ -42219,7 +42219,7 @@ rva	module	origin
 0x261dec0	GameEffects/Memory/Allocator	method
 0x261dee0	GameEffects/Memory/Allocator	method
 0x261dfb0	GameEffects/Memory/Allocator	method
-0x261dfc0	GameCore/Player/Bonuses	method
+0x261dfc0	GameEffects/Effects/Bonuses	method
 0x261e010	GameEffects/Memory/Allocator	method
 0x261e020	GameEffects/Registry	method
 0x261e090	GameEffects/Factories/EffectFactory	method
@@ -42270,7 +42270,7 @@ rva	module	origin
 0x261eea0	GameEffects/Memory/Allocator	method
 0x261eed0	GameEffects/Memory/Allocator	method
 0x261eef0	GameEffects/Memory/Allocator	method
-0x261efc0	GameCore/Player/Bonuses	method
+0x261efc0	GameEffects/Effects/Bonuses	method
 0x261f010	GameEffects/Memory/Allocator	method
 0x261f020	GameEffects/Registry	method
 0x261f090	GameEffects/Factories/EffectFactory	method

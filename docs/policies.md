@@ -45,7 +45,7 @@ fallback. These cases derive from the instructions.
 
 Effect arguments are supplied after definition resolution. `SlotTarget`
 borrows the affected player's policy state, culture context and observers.
-The three effects take different paths.
+The three [government slot effects](../include/GameEffects/Effects/Policies.hpp) take different paths.
 
 - `AdjustGovernmentSlotType` adds one slot. At `0x2a751b0` the player stores
   history, clears and rebuilds, resets the policy change turn, then reports

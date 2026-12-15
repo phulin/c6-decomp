@@ -15,6 +15,8 @@ fields alone. Uninitialization clears the archive ID.
 
 ## Effect behavior
 
+The [effect checks](../tests/GameEffects/Effects/Bonuses.cpp) cover amount conversions, capital assignments and unit grants.
+
 * District and improvement plunder use a multiplier for whole amounts
   below ten. For example, 2 becomes a 100 percent bonus and 9 becomes
   800 percent. Whole amounts of 10 or more are already percentages.

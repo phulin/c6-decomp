@@ -9,10 +9,10 @@
 #include "GameCore/City/Founding.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Stats.hpp"
+#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 #include <iostream>
 #include <stdexcept>
-#include "GameEffects/Effects/EnvoyOrders.hpp"
 
 namespace {
 using namespace Simulation;

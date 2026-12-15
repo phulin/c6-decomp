@@ -17,12 +17,12 @@
 #include "GameCore/Unit/Commands/Handlers.hpp"
 #include "GameCore/Unit/Operations/Manager.hpp"
 #include "GameCore/City/Commands/Manager.hpp"
+#include "GameEffects/Effects/Treasury.hpp"
+#include "GameEffects/Effects/Bonuses.hpp"
 
 #include <array>
 #include <limits>
 #include <stdexcept>
-#include "GameEffects/Effects/Bonuses.hpp"
-#include "GameEffects/Effects/Treasury.hpp"
 
 namespace {
 using namespace Simulation;

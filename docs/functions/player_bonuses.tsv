@@ -1,39 +1,39 @@
 rva	implementation	test	status	limits
 0x212a220	Simulation::PlayerEffects::PlayerEvents::GetHomeContinent	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x234e2a0	GameEffects::Effects::AdjustPlayerCityTiles::Initialize	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
-0x234e320	GameEffects::Effects::AdjustPlayerCityTiles::Apply	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x234e340	GameEffects::Effects::AdjustPlayerCityTiles::Remove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x236a0b0	GameEffects::Effects::GrantCombatAdjacency::Initialize	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
-0x236a110	GameEffects::Effects::GrantCombatAdjacency::Apply	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x236a130	GameEffects::Effects::GrantCombatAdjacency::Remove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x236a140	GameEffects::Effects::GrantCombatAdjacency::SupportsRemove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23a96e0	GameEffects::Effects::AdjustUnitPillageDistrictModifier::Initialize	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Caller supplies effect context and decoded amount.
-0x23a97c0	GameEffects::Effects::AdjustUnitPillageDistrictModifier::Apply	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23a97e0	GameEffects::Effects::AdjustUnitPillageDistrictModifier::Remove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23a9820	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Initialize	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
-0x23a98b0	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Apply	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23a98d0	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Remove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23cfc00	GameEffects::Effects::AdjustDistrictAddNavalUnit::Initialize	tests/GameCore/Player/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
-0x23cfc70	GameEffects::Effects::AdjustDistrictAddNavalUnit::Apply	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23cfc90	GameEffects::Effects::AdjustDistrictAddNavalUnit::Remove	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23cfcb0	GameEffects::Effects::AdjustDistrictAddNavalUnit::SupportsRemove	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23d31a0	GameEffects::Effects::AdjustPlayerCapital::Initialize	tests/GameCore/Player/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
-0x23d3250	GameEffects::Effects::AdjustPlayerCapital::Apply	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23d3290	GameEffects::Effects::AdjustPlayerCapital::Remove	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
+0x234e2a0	GameEffects::Effects::AdjustPlayerCityTiles::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
+0x234e320	GameEffects::Effects::AdjustPlayerCityTiles::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x234e340	GameEffects::Effects::AdjustPlayerCityTiles::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x236a0b0	GameEffects::Effects::GrantCombatAdjacency::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
+0x236a110	GameEffects::Effects::GrantCombatAdjacency::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x236a130	GameEffects::Effects::GrantCombatAdjacency::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x236a140	GameEffects::Effects::GrantCombatAdjacency::SupportsRemove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23a96e0	GameEffects::Effects::AdjustUnitPillageDistrictModifier::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies effect context and decoded amount.
+0x23a97c0	GameEffects::Effects::AdjustUnitPillageDistrictModifier::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23a97e0	GameEffects::Effects::AdjustUnitPillageDistrictModifier::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23a9820	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
+0x23a98b0	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23a98d0	GameEffects::Effects::AdjustUnitPillageImprovementModifier::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23cfc00	GameEffects::Effects::AdjustDistrictAddNavalUnit::Initialize	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
+0x23cfc70	GameEffects::Effects::AdjustDistrictAddNavalUnit::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23cfc90	GameEffects::Effects::AdjustDistrictAddNavalUnit::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23cfcb0	GameEffects::Effects::AdjustDistrictAddNavalUnit::SupportsRemove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23d31a0	GameEffects::Effects::AdjustPlayerCapital::Initialize	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
+0x23d3250	GameEffects::Effects::AdjustPlayerCapital::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23d3290	GameEffects::Effects::AdjustPlayerCapital::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x23d3b70	GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier::Initialize	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Caller supplies decoded effect arguments.
 0x23d3bf0	GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier::Apply	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x23d3c20	GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier::Remove	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x23d3c50	GameEffects::Effects::AdjustPlayerGreatPersonFavorModifier::SupportsRemove	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x23d3c80	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Initialize	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
-0x23d3d00	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Apply	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Returns false after updating the counter.
-0x23d3d20	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Remove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23d6b60	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Initialize	tests/GameCore/Player/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
-0x23d6bd0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Apply	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23d6bf0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Remove	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23d6c10	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::SupportsRemove	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x23d8030	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Initialize	tests/GameCore/Player/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
-0x23d8090	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Apply	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x23d80c0	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Remove	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
+0x23d3c80	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
+0x23d3d00	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Returns false after updating the counter.
+0x23d3d20	GameEffects::Effects::AdjustPlayerHealingFromDispersal::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23d6b60	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Initialize	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Caller supplies decoded effect arguments.
+0x23d6bd0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Apply	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23d6bf0	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::Remove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23d6c10	GameEffects::Effects::AdjustSettledForeignContinentUnitClass::SupportsRemove	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x23d8030	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Initialize	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	Caller supplies decoded effect arguments.
+0x23d8090	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Apply	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x23d80c0	GameEffects::Effects::AdjustUnitIgnoreStrategicResourceLevied::Remove	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x23dc860	GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::Initialize	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Caller supplies decoded effect arguments.
 0x23dc8e0	GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::Apply	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x23dc900	GameEffects::Effects::FoundForeignContinentCityTradeRouteCapacity::Remove	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
@@ -46,25 +46,25 @@ rva	implementation	test	status	limits
 0x23dceb0	GameEffects::Effects::GrantInfluenceTokenLevyMilitary::Apply	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Returns false after updating the counter.
 0x23dced0	GameEffects::Effects::GrantInfluenceTokenLevyMilitary::Remove	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x23dcee0	GameEffects::Effects::GrantInfluenceTokenLevyMilitary::SupportsRemove	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x24215a0	Simulation::PlayerEffects::Bonuses::ChangeNumberOfModifiedCityTiles	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x2423c00	Simulation::PlayerEffects::Bonuses::SetCombatAdjacency	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x2429020	Simulation::PlayerEffects::Bonuses::ChangePillageDistrictModifiers	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x2429050	Simulation::PlayerEffects::Bonuses::ChangePillageImprovementModifiers	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x242b600	Simulation::PlayerEffects::Bonuses::SetDistrictAddNavalUnits	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x242c280	Simulation::PlayerEffects::Bonuses::SetMoveCapitalDistrict	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x242c2a0	Simulation::PlayerEffects::Bonuses::SetMoveCapitalProject	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
+0x24215a0	Simulation::PlayerEffects::Bonuses::ChangeNumberOfModifiedCityTiles	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x2423c00	Simulation::PlayerEffects::Bonuses::SetCombatAdjacency	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x2429020	Simulation::PlayerEffects::Bonuses::ChangePillageDistrictModifiers	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x2429050	Simulation::PlayerEffects::Bonuses::ChangePillageImprovementModifiers	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x242b600	Simulation::PlayerEffects::Bonuses::SetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x242c280	Simulation::PlayerEffects::Bonuses::SetMoveCapitalDistrict	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x242c2a0	Simulation::PlayerEffects::Bonuses::SetMoveCapitalProject	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x242c4c0	Simulation::PlayerEffects::Bonuses::ChangGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x242c4f0	Simulation::PlayerEffects::Bonuses::ChangeHealingFromDispersal	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x242cc50	Simulation::PlayerEffects::Bonuses::SetFoundForeignContinentCityAddUnitClasses	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x242cf30	Simulation::PlayerEffects::Bonuses::ChangeIgnoreStrategicResourceLevied	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
+0x242c4f0	Simulation::PlayerEffects::Bonuses::ChangeHealingFromDispersal	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x242cc50	Simulation::PlayerEffects::Bonuses::SetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x242cf30	Simulation::PlayerEffects::Bonuses::ChangeIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x242d410	Simulation::PlayerEffects::Bonuses::ChangeFoundForeignContinentCityTradeRoute	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242d440	Simulation::PlayerEffects::Bonuses::ChangeGoldenAgeAddTradeRoute	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x242d490	Simulation::PlayerEffects::Bonuses::ChangeModifiedLevyTokens	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x285fdb0	Simulation::PlayerEffects::Bonuses::GetMoveCapitalProject	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x28607b0	Simulation::PlayerEffects::Bonuses::GetMoveCapitalDistict	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x2882d20	Simulation::PlayerEffects::Bonuses::GetNumberOfModifiedCityTiles	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x28e0b60	Simulation::PlayerEffects::Bonuses::GetPillageDistrictModifiers	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
-0x28e0b70	Simulation::PlayerEffects::Bonuses::GetPillageImprovementModifiers	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
+0x285fdb0	Simulation::PlayerEffects::Bonuses::GetMoveCapitalProject	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x28607b0	Simulation::PlayerEffects::Bonuses::GetMoveCapitalDistict	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x2882d20	Simulation::PlayerEffects::Bonuses::GetNumberOfModifiedCityTiles	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x28e0b60	Simulation::PlayerEffects::Bonuses::GetPillageDistrictModifiers	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
+0x28e0b70	Simulation::PlayerEffects::Bonuses::GetPillageImprovementModifiers	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-
 0x2b30110	Simulation::PlayerEffects::PlayerEvents::OnCityDestroyed	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x2b301a0	Simulation::PlayerEffects::PlayerEvents::OnPlayerLevyMilitary	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Supplied influence token delivery.
 0x2b301f0	Simulation::PlayerEffects::PlayerEvents::OnPlayerGoldenAgeChanged	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
@@ -72,11 +72,11 @@ rva	implementation	test	status	limits
 0x2b30340	Simulation::PlayerEffects::PlayerEvents::OnDistrictConstructed	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Live stats and training eligibility. Caller supplies city unit creation.
 0x2b30400	Simulation::PlayerEffects::PlayerEvents::OnGreatPersonCreated	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Supplied unit owner. Live Congress and supported game speeds.
 0x2b31280	Simulation::PlayerEffects::PlayerEvents::GetCapitalContinent	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
-0x2b31290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnits	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x2b32640	Simulation::PlayerEffects::Bonuses::RemoveFoundForeignContinentCityAddUnitClasses	tests/GameCore/Player/Bonuses.cpp assignments	implemented	Any match pops the last item.
-0x2b326b0	Simulation::PlayerEffects::Bonuses::RemoveDistrictAddNavalUnits	tests/GameCore/Player/Bonuses.cpp assignments	implemented	Any match pops the last item.
-0x2b35270	Simulation::PlayerEffects::Bonuses::GetFoundForeignContinentCityAddUnitClasses	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
-0x2b35290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnitsArray	tests/GameCore/Player/Bonuses.cpp assignments	implemented	-
+0x2b31290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x2b32640	Simulation::PlayerEffects::Bonuses::RemoveFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
+0x2b326b0	Simulation::PlayerEffects::Bonuses::RemoveDistrictAddNavalUnits	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	Any match pops the last item.
+0x2b35270	Simulation::PlayerEffects::Bonuses::GetFoundForeignContinentCityAddUnitClasses	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
+0x2b35290	Simulation::PlayerEffects::Bonuses::GetDistrictAddNavalUnitsArray	tests/GameEffects/Effects/Bonuses.cpp assignments	implemented	-
 0x2b352b0	Simulation::PlayerEffects::Bonuses::GetGreatPersonFavorModifier	tests/GameCore/Player/Bonuses.cpp handlers	implemented	-
 0x2bf1450	Simulation::PlayerEffects::PlayerEvents::CityDestroyed	tests/GameCore/Player/Bonuses.cpp handlers	implemented	Host supplies the World Builder query.
-0x2c49690	Simulation::PlayerEffects::Bonuses::GetIgnoreStrategicResourceLevied	tests/GameCore/Player/Bonuses.cpp amounts	implemented	-
+0x2c49690	Simulation::PlayerEffects::Bonuses::GetIgnoreStrategicResourceLevied	tests/GameEffects/Effects/Bonuses.cpp amounts	implemented	-

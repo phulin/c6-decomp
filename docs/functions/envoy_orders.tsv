@@ -1,49 +1,49 @@
 rva	implementation	test	status	limits
 0x21f17f0	GameCore::Definition::Utility::IsResourceLuxury	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources, tests/GameCore/Formation/Instance.cpp builderResourceGrab	implemented	Native ResourceTypes entry uses the active repository. Class name hash comparison shared with the envoy adapter over the live deals resource row.
 0x21f1880	GameCore::Definition::Utility::IsResourceStrategic	tests/GameCore/Player/Influence/EnvoyOrders.cpp:resources, tests/GameCore/Formation/Instance.cpp builderResourceGrab	implemented	Native ResourceTypes entry uses the active repository. Class name hash comparison shared with the envoy adapter over the live deals resource row.
-0x234b220	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234b2a0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234b2e0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234b340	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
-0x234b3c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives Amount.
-0x234b3e0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives the 32-bit negation of Amount.
-0x234b420	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
-0x234b4a0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives Amount.
-0x234b4c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives the 32-bit negation of Amount.
-0x234db20	GameEffects::Effects::AdjustInfluencePointsPerTurn::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234dba0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234dbe0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234f360	GameEffects::Effects::AdjustPlayerLevyDiscount::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved Percent Q8.
-0x234f3e0	GameEffects::Effects::AdjustPlayerLevyDiscount::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Shared levy manager discount list.
-0x234f400	GameEffects::Effects::AdjustPlayerLevyDiscount::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	First matching value.
-0x234f600	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x234f630	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x234f650	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2350ad0	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2350b50	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2350b90	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2350bf0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2350c70	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2350cb0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2352810	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23528d0	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2352920	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2352990	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2352a50	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2352aa0	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2352c90	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x2352d50	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x2352da0	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
+0x234b220	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234b2a0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234b2e0	GameEffects::Effects::AdjustDuplicateFirstInfluenceToken::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234b340	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234b3c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives Amount.
+0x234b3e0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenRivalGovernment receives the 32-bit negation of Amount.
+0x234b420	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x234b4a0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives Amount.
+0x234b4c0	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenTradeRouteTo receives the 32-bit negation of Amount.
+0x234db20	GameEffects::Effects::AdjustInfluencePointsPerTurn::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234dba0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234dbe0	GameEffects::Effects::AdjustInfluencePointsPerTurn::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234f360	GameEffects::Effects::AdjustPlayerLevyDiscount::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved Percent Q8.
+0x234f3e0	GameEffects::Effects::AdjustPlayerLevyDiscount::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Shared levy manager discount list.
+0x234f400	GameEffects::Effects::AdjustPlayerLevyDiscount::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	First matching value.
+0x234f600	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x234f630	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x234f650	GameEffects::Effects::AdjustPlayerOpenBordersFromInfluence::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2350ad0	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2350b50	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2350b90	GameEffects::Effects::AdjustPlayerTokenOnFirstMeeting::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2350bf0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2350c70	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2350cb0	GameEffects::Effects::AdjustPlayerTokenOnTradeRouteStarted::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2352810	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x23528d0	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2352920	GameEffects::Effects::AdjustPlayerYieldChangePerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2352990	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2352a50	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2352aa0	GameEffects::Effects::AdjustPlayerYieldChangePerUsedInfluenceToken::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2352c90	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x2352d50	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x2352da0	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
 0x236ba50	GameEffects::Effects::GrantInfluenceToken::Initialize	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	Resolved Amount Q8. See village.tsv for Apply.
 0x236baf0	GameEffects::Effects::GrantInfluenceToken::Remove	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	-
 0x236bb00	GameEffects::Effects::GrantInfluenceToken::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	-
-0x23a4750	GameEffects::Effects::AdjustDisableInfluence::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
-0x23a47b0	GameEffects::Effects::AdjustDisableInfluence::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x23a47d0	GameEffects::Effects::AdjustDisableInfluence::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x23a4800	GameEffects::Effects::AdjustDisableInfluence::SupportsRemove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	-
-0x23a4f80	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
-0x23a5000	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives Amount.
-0x23a5020	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/GameCore/Player/Influence/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives the 32-bit negation of Amount.
+0x23a4750	GameEffects::Effects::AdjustDisableInfluence::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
+0x23a47b0	GameEffects::Effects::AdjustDisableInfluence::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x23a47d0	GameEffects::Effects::AdjustDisableInfluence::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x23a4800	GameEffects::Effects::AdjustDisableInfluence::SupportsRemove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
+0x23a4f80	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
+0x23a5000	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives Amount.
+0x23a5020	GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenSameReligion::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	EditInfluence()->ChangeDuplicateTokensWhenSameReligion receives the 32-bit negation of Amount.
 0x23aac10	GameEffects::Effects::AlliancePlayersShareSuzerain::Initialize	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Retain the modifier owner.
 0x23aac70	GameEffects::Effects::AlliancePlayersShareSuzerain::Apply	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Supplied alliance interface returning a stable pair. Turn comes from EnvoyOrders.
 0x23aacc0	GameEffects::Effects::AlliancePlayersShareSuzerain::Remove	tests/GameEffects/Requirements/Envoy.cpp suzerain	implemented	Same interface and turn source as Apply.

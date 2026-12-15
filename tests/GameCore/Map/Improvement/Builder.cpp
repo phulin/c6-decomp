@@ -1,6 +1,8 @@
 #include "GameCore/Unit/Operations/BuildDistrict.hpp"
 #include "GameCore/Unit/Operations/BuildImprovement.hpp"
 #include "GameCore/Unit/Operations/Functions.hpp"
+#include "GameEffects/Effects/Culture.hpp"
+
 #include <sstream>
 #include "GameCore/Map/Plot/Yields.hpp"
 #include "GameCore/Game/Climate/ClimateData.hpp"
@@ -20,7 +22,6 @@
 #include <iostream>
 #include <memory>
 #include <stdexcept>
-#include "GameEffects/Effects/Culture.hpp"
 
 namespace {
 

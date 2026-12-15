@@ -112,7 +112,7 @@ dispersal amounts and deal keys silently. Absent improvement entries read
 as zero in the sparse table. `Uninitialize` (`0x2b99cf0`) clears the two
 collections and invalidates the archive ID while retaining the scalar state.
 
-The seven effect families in [the function records](functions/cities.tsv)
+The seven [effect families](../include/GameEffects/Effects/Treasury.hpp) in [the function records](functions/cities.tsv)
 accept resolved arguments. Interest retains Q8 precision. Dispersal,
 maintenance, upgrades and balance multiplication first floor the argument.
 `AdjustMultiplyTreasury::Apply` changes the balance and returns false at
@@ -168,4 +168,5 @@ amenity loss and net income at byte offsets 4, 12, 16 and 36 in the record.
   balance change for that quote. The broader command legality check depends on
   additional state.
 
-Other cases in `tests/GameCore/Player/Treasury.cpp` use instruction-derived expectations.
+The [effect checks](../tests/GameEffects/Effects/Treasury.cpp) and the remaining
+[treasury checks](../tests/GameCore/Player/Treasury.cpp) use instruction-derived expectations.
