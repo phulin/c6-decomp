@@ -1,3 +1,5 @@
+#include "GameCore/Trade/Manager.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/CityBuildStream.hpp"
 #include "GameCore/Definition/PseudoYield.hpp"
 #include "GameCore/Definition/Project.hpp"
@@ -1968,6 +1970,51 @@ void archived_economy_graphs(const char* catalog) {
     }
 }
 
+// Read ff31 and compare with 85d8. Each input is the uncompressed canonical
+// stream. Rebuilding both hash maps changes order within colliding buckets.
+void archived_trade(const char* benchmark, const char* captured) {
+    constexpr std::streamoff start = 71027796, end = 71497442;
+    std::ifstream source(benchmark, std::ios::binary), expected(captured, std::ios::binary);
+    source.seekg(start);
+    expected.seekg(start);
+    Fixture f;
+    GameCore::Trade::Manager trade{f.map};
+    constexpr Hash keys[] = {0x24f057ec, 0xbb19ce0a, 0xb761634a, 0x3a81f8ab, 0xeb3f55e8, 0x7f0f8e76};
+    Serialization::IStream input{source, f.defs, keys};
+    input >> trade;
+    check(source.tellg() == end && trade.next_id == 1925 && trade.graph.next_id == 1571 &&
+          trade.graph.edges.size() == 1571 && trade.graph.outgoing.size() == 179 && trade.graph.Validate() &&
+          std::ranges::count(trade.graph.edges, true, &GameCore::Trade::Edge::active) == 182,
+          "archived trade graph and route counters");
+    std::ostringstream encoded;
+    Serialization::OStream output{encoded, f.defs, keys};
+    output << trade;
+    std::string original(end - start, 0);
+    expected.read(original.data(), original.size());
+    check(expected && encoded.view() == original, "captured manager after rebuilding both hash tables");
+    GameCore::Trade::Manager reloaded{f.map};
+    expected.seekg(start);
+    Serialization::IStream captured_input{expected, f.defs, keys};
+    captured_input >> reloaded;
+    check(expected.tellg() == end && reloaded.graph.Validate() && reloaded.next_id == trade.next_id &&
+          reloaded.graph.next_id == trade.graph.next_id && reloaded.graph.edges.size() == trade.graph.edges.size(),
+          "both archived managers restore the same set of edge IDs");
+    for (const auto& saved : trade.graph.edges) {
+        const auto* loaded = reloaded.graph.GetEdge(saved.origin, saved.destination);
+        check(loaded && loaded->id == saved.id && loaded->active == saved.active &&
+              loaded->route.id == saved.route.id && loaded->route.trader == saved.route.trader &&
+              loaded->path == saved.path && loaded->cursor == saved.cursor && loaded->forward == saved.forward,
+              "both archived graphs resolve each directed path and trader");
+    }
+    for (auto* manager : {&trade, &reloaded}) {
+        auto* edge = manager->graph.EditEdge(1515);
+        check(edge && edge->route.id == 1859 && edge->route.turn == 576 && edge->cursor == 16 &&
+              manager->HasOutgoingRoute({10, 1114127}, {5, 851977}, {10, 8716323}) &&
+              edge->AdvancePathToNextPlot() == 5670, "archived trader continues at the next saved plot");
+    }
+    std::cout << "Matched 469646 Trade bytes and resumed route 1859.\n";
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -2116,6 +2163,10 @@ void world_reload() {
     relations.ChangeGrievanceAndTension(1, 0, 38, 22);
     relations.SetSharesSuzerain(1, 2, true, 12);
     trade.next_id = 9;
+    route.SetResourceAttached(1, 3);
+    route.AdjustOriginYieldAmount(2, -129);
+    trade.graph.AddRoute(from, to, route);
+    f.defs.yields = {{101}, {102}, {103}, {104}, {105}, {106}};
     quests.assigned = 3;
     stats.IncrementNumUnitsConstructed(0);
     eras.ChangePlayerEraScorePerTechBoost(0, 5);
@@ -2131,7 +2182,7 @@ void world_reload() {
               record != R::great_people, "live manager writers");
         if (record == R::emergencies) Write(out, session.emergencies.entries.front().type);
         if (record == R::congress) Write(out, session.last_special);
-        if (record == R::trade) Write(out, trade.next_id);
+        check(record != R::trade, "live trade writer");
         if (record == R::quests) Write(out, quests.assigned);
         check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
@@ -2150,10 +2201,10 @@ void world_reload() {
         if (record == R::properties)
             check(heroes.GetHeroClaimPlayer(0) == 2 && !heroes.IsHeroClassValid(0) && societies.IsAware(1, 0),
                   "both manager records load before validity is rebuilt");
-        if (record == R::trade) {
-            check(!trade.next_id && !quests.assigned && !stats.GetNumUnitsConstructed(0) &&
+        check(record != R::trade, "live trade reader");
+        if (record == R::free_cities) {
+            check(trade.graph.edges.empty() && !trade.next_id && !quests.assigned && !stats.GetNumUnitsConstructed(0) &&
                   !eras.GetPlayerEraScorePerTechBoost(0), "reset precedes the first world record");
-            MessageStream::Read(in, trade.next_id);
         }
         if (record == R::quests) MessageStream::Read(in, quests.assigned);
         check(record != R::stats && record != R::history && record != R::eras, "live component reader");
@@ -2165,15 +2216,32 @@ void world_reload() {
     std::stringstream bytes;
     bytes << stream;
     bytes.put('!');
+    std::ostringstream section;
+    const Hash yields[] = {101, 102, 103, 104, 105, 106};
+    Serialization::OStream trade_bytes{section, f.defs, yields};
+    trade_bytes << trade;
+    const auto pos = bytes.view().find(section.view());
+    check(pos != std::string_view::npos, "registered manager writes the full trade record");
+    std::weak_ptr<SavedGossip::Occurrence> old_item = gossip.items.front();
+    std::istringstream truncated(bytes.str().substr(0, pos + section.view().size() - 1));
+    game.gameplay.Get(100);
+    try {
+        truncated >> stream;
+        throw std::logic_error("truncated Game trade record succeeded");
+    } catch (const std::runtime_error&) {
+        check(truncated.fail() && trade.graph.Validate() && trade.HasOutgoingRoute(from, to) &&
+              !trade.next_id && !quests.assigned && rng(state.gameplay) == before,
+              "gameplay RNG and graph precede the final trade counter, Great People and quests");
+    }
     std::swap(f.defs.resources[0], f.defs.resources[1]);
     definitions.works.clear();
     for (Hash key : {0x87654321u, 0x9abcdef0u})
         add_definition(definitions.works, &GameCore::Definition::GreatWork::m_GreatWorkTypeHash, key);
     works.works.clear();
     economy.corporations.clear();
+    trade.graph.AddPath(to, from, {3, 1});
     pairs.AddChild(host, stale);
     names.MarkCityNamedAsUsed("stale");
-    std::weak_ptr<SavedGossip::Occurrence> old_item = gossip.items.front();
     bytes >> stream;
     check(old_item.expired(), "reset releases saved Gossip occurrences");
     check(economy.industries.size() == 1 && economy.industries.front().deactivated &&
@@ -2220,6 +2288,16 @@ void world_reload() {
           old->unit_destroyed.Empty() && !old->trade && game.GetSignals().trade == &trade &&
           !game.GetSignals().game_era_changed.Empty() && !game.GetSignals().building_constructed.Empty() &&
           trade.game_signals == game.signals.get(), "only the new signal collection has listeners");
+    GameCore::Unit::Trade trader{{0, 12}, 1, from, to};
+    const auto* restored_edge = trade.graph.EditEdge(from, to);
+    check(trade.graph.Validate() && trade.graph.next_id == 1 && !trade.graph.GetEdge(to, from) &&
+          restored_edge && restored_edge->starts == 2 && restored_edge->ends == 1 &&
+          restored_edge->route.resource == 0 && restored_edge->route.GetOriginYieldBonus(2) == -129 &&
+          trader.IsOnActiveRoute(&trade) && trade.players.at(0).CountOutgoingRoutes(&trade) == 1 &&
+          !quests.IsTradeRouteValid(1, 0), "restored route shared by trader, player and city-state quests");
+    game.GetSignals().war_declared.Emit(0, 1, 0, false);
+    check(!trader.IsOnActiveRoute(&trade) && quests.IsTradeRouteValid(1, 0) &&
+          restored_edge->ends == 2 && rng(state.gameplay) == before, "war interrupts restored route without a draw");
     check(eras.scores.GetPlayerCurrentScore(0) == 4, "route points survive load without replay");
     eras.events.tech_boost.Emit(0);
     stats.IncrementNumUnitsConstructed(0);
@@ -4644,6 +4722,10 @@ void archive(const char* path, bool current, const char* catalog = nullptr, cons
 } // namespace
 
 int main(int argc, char** argv) try {
+    if (argc == 4 && std::string_view(argv[1]) == "--trade-archive") {
+        archived_trade(argv[2], argv[3]);
+        return 0;
+    }
     if (argc == 2 && std::string_view(argv[1]) == "--player-prefix") {
         player_prefix();
         return 0;

@@ -1,3 +1,5 @@
+#include "GameCore/Trade/Manager.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "Serialization/GameEconomyResearchStream.hpp"
 #include "GameCore/Game/Economic/Manager.hpp"
 #include "Serialization/ClimateStream.hpp"
@@ -136,6 +138,22 @@ void GameStream::Reset() {
 
 namespace {
 
+const GameCore::AI::ValueManager& trade_definitions(const GameStream& stream) {
+    if (stream.map_stream) return stream.map_stream->map.build.yields.defs;
+    if (stream.plots) return stream.plots->builder.yields.defs;
+    if (const auto* economy = GameCore::Game::Economic::Manager::Get(*stream.game.components); economy && economy->world)
+        return economy->world->yields.defs;
+    // A detached game may still have a registered, empty trade graph.
+    static const GameCore::AI::ValueManager empty{};
+    return empty;
+}
+
+std::vector<Hash> trade_yields(const GameCore::AI::ValueManager& definitions) {
+    std::vector<Hash> keys;
+    for (const auto& yield : definitions.yields) keys.push_back(yield.hash);
+    return keys;
+}
+
 const Map::Stream* live_map(const GameStream& stream, const GameCore::Map::Instance* world) {
     if (!world && !stream.map_stream) return nullptr;
     if (!stream.map_stream || &stream.map_stream->map != world)
@@ -222,6 +240,15 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
         if (record == religion && game.components) {
             if (auto* live = GameCore::Game::Religion::Get(*game.components)) {
                 out << *live;
+                return;
+            }
+        }
+        if (record == trade && game.components) {
+            if (auto* live = GameCore::Trade::Manager::Get(*game.components)) {
+                const auto& definitions = trade_definitions(stream);
+                const auto yields = trade_yields(definitions);
+                Serialization::OStream bytes{out, definitions, yields};
+                bytes << *live;
                 return;
             }
         }
@@ -521,6 +548,15 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
         if (record == religion && game.components) {
             if (auto* live = GameCore::Game::Religion::Edit(*game.components)) {
                 in >> *live;
+                return;
+            }
+        }
+        if (record == trade && game.components) {
+            if (auto* live = GameCore::Trade::Manager::Edit(*game.components)) {
+                const auto& definitions = trade_definitions(stream);
+                const auto yields = trade_yields(definitions);
+                Serialization::IStream bytes{in, definitions, yields};
+                bytes >> *live;
                 return;
             }
         }

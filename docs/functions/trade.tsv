@@ -18,11 +18,11 @@ rva	implementation	test	status	limits
 0x2bf9400	GameCore::Trade::Edge::RemoveCurrentRoute	tests/GameCore/Player/Trade.cpp graph	implemented	-
 0x2bf94a0	GameCore::Trade::Edge::AddNewPathFromCacheResult	tests/GameCore/Player/Trade.cpp graph	implemented	Destination-first nodes from the trade search or a cache override.
 0x2bf9ad0	GameCore::Trade::Graph::RemoveRouteByCityPair	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only. Success flag is local.
-0x2bfa910	GameCore::Trade::Graph::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	City edges in supplied adjacency order.
+0x2bfa910	GameCore::Trade::Graph::IterateOutgoingRoutes	tests/GameEffects/Collections/Trade.cpp queries	implemented	Active city pairs in destination hash slot order.
 0x2bfac10	GameCore::Trade::Graph::CountOutgoingRoutes(Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
 0x2bfad40	GameCore::Trade::Graph::CountIncomingRoutes(Vertex)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfae90	GameCore::Trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
-0x2bfb010	GameCore::Trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	City vertices only.
+0x2bfae90	GameCore::Trade::Graph::CountOutgoingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Active adjacency slots, without the city-pair filter used by the visitor.
+0x2bfb010	GameCore::Trade::Graph::CountIncomingRoutesYield(Manager&, Vertex, Int)	tests/GameCore/Player/Trade.cpp graph_indexes	implemented	Active adjacency slots, without the city-pair filter used by the visitor.
 0x2bfb130	GameCore::Trade::Graph::UpdatePathsFromCity	tests/GameCore/Player/Trade.cpp activation	implemented	City vertices only.
 0x2bfb180	GameCore::Trade::Graph::UpdatePaths	tests/GameCore/Player/Trade.cpp activation and tests/GameCore/Trade/Movement.cpp jobs	implemented	City vertices, supplied roster order and local worker scheduling. Includes singleton claim behavior.
 0x2bfb700	GameCore::Trade::Graph::AddRoute	tests/GameCore/Player/Trade.cpp graph	implemented	City vertices only.

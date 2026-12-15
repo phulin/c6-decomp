@@ -1,14 +1,14 @@
 rva	implementation	test	status	limits
 0x20e0370	GameCore::City::Trade::Trade(const Trade&)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	DWARF artificial copy. ParentPtr, fourteen Q8 vectors in member order, inline posts and signed passing count. Host allocation and additional simulator endpoint inputs. AI modifier analysis takes a snapshot at 0x20d833f.
-0x20e07c0	GameCore::Trade::Manager::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x20e07c0	GameCore::Trade::Manager::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	Active city pairs in origin hash slot order.
 0x28b3840	GameCore::City::Trade::operator=(const Trade&)	tests/Serialization/CityStream.cpp trade_and_combat	implemented	Memberwise assignment including the source parent, with independently owned post and yield storage. No allocator parity.
 0x28c77e0	GameCore::City::Trade::InitializeLists	tests/GameCore/City/Trade.cpp city_rates	implemented	Supplied yield count.
 0x28c79d0	GameCore::City::Trade::Trade	tests/GameCore/City/Trade.cpp city_rates	implemented	-
 0x28c7c20	GameCore::City::Trade::~Trade	tests/Serialization/CityStream.cpp trade_and_combat, tests/GameCore/City/Founding.cpp test_city_archive	implemented	Reverse member teardown. The owning auto variable releases the field after the queue and before resources. Gameplay release closes the archive before roster erasure.
 0x28c7ce0	GameCore::City::Trade::Initialize	tests/GameCore/City/Founding.cpp test_city_construction, tests/Serialization/CityStream.cpp trade_and_combat	implemented	Live city parent. Explicit yield definition count during initialization.
-0x28c7d80	GameCore::City::Trade::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7de0	GameCore::City::Trade::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x28c7e30	GameCore::City::Trade::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x28c7d80	GameCore::City::Trade::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	Active city pairs in origin hash slot order.
+0x28c7de0	GameCore::City::Trade::CountOutgoingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	Counts active outgoing edges for the city vertex.
+0x28c7e30	GameCore::City::Trade::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	Counts active incoming edges for the city vertex.
 0x28c7e80	GameCore::City::Trade::GetFlatYieldBonusToOthersForDomestic	tests/GameCore/City/Trade.cpp city_rates	implemented	-
 0x28c7ed0	GameCore::City::Trade::ChangeFlatYieldBonusToOthersForDomestic	tests/GameCore/City/Trade.cpp city_rates	implemented	-
 0x28c7f10	GameCore::City::Trade::GetFlatYieldBonusToOthers	tests/GameCore/City/Trade.cpp city_rates	implemented	-
@@ -38,6 +38,6 @@ rva	implementation	test	status	limits
 0x28c87e0	GameCore::City::Trade::GetNumForeignRoutesPassingThrough	tests/GameCore/City/Trade.cpp city_rates	implemented	-
 0x28c87f0	GameCore::City::Trade::ChangeYieldFromForeignRoutesPassingThrough	tests/GameCore/City/Trade.cpp city_rates	implemented	-
 0x28c8b10	GameCore::City::Trade::GetCity	tests/GameCore/City/Founding.cpp test_city_construction, tests/Serialization/CityStream.cpp trade_and_combat	implemented	Live city parent. Explicit yield definition count during initialization.
-0x2bfaa70	GameCore::Trade::Graph::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x2c0b970	GameCore::Trade::Manager::CountOutgoingRoutes(CityID)	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
-0x2c0ba90	GameCore::Trade::Manager::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	City vertices in supplied edge order.
+0x2bfaa70	GameCore::Trade::Graph::IterateIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	Active city pairs in origin hash slot order.
+0x2c0b970	GameCore::Trade::Manager::CountOutgoingRoutes(CityID)	tests/GameCore/Player/Trade.cpp city_routes	implemented	Counts active outgoing edges for the city vertex.
+0x2c0ba90	GameCore::Trade::Manager::CountIncomingRoutes	tests/GameCore/Player/Trade.cpp city_routes	implemented	Counts active incoming edges for the city vertex.

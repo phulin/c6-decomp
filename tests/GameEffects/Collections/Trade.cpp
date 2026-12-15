@@ -74,7 +74,8 @@ void queries() {
     f.game.cities[0].IterateOutgoingRoutes(nullptr, collect);
     f.game.cities[0].IterateOutgoingRoutes(&f.game, collect);
     f.game.IterateOutgoingRoutes(f.y, collect);
-    check(ids == std::vector<Id>{10,12,11,10,12}, "active outgoing edges only");
+    // The inactive y slot precedes b and x in the destination hash table.
+    check(ids == std::vector<Id>{12,10,11,12,10}, "active outgoing edges in native slot order");
     check(!f.game.CountTempRoutes(), "empty previews");
     f.game.CreateTempRoute(f.b.key, f.a.key, -1);
     f.game.CreateTempRoute(f.x, f.b.key, -1);

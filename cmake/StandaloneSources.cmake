@@ -185,6 +185,7 @@ set_source_files_properties(
     src/GameCore/Rules/Techs/Instance.cpp
     src/GameCore/Rules/Techs/Shared/Instance.cpp
     src/GameCore/Stopwatch.cpp
+    src/GameCore/Trade/Manager.cpp
     src/GameCore/Trade/Movement.cpp
     src/GameCore/Unit/Activation.cpp
     src/GameCore/Unit/CombatModifiers.cpp

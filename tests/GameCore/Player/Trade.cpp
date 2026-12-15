@@ -22,7 +22,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace Simulation::Test { void city_rates(); }
+namespace Simulation::Test { void city_rates(); void trade_manager_stream(); }
 
 namespace {
 using namespace Simulation::Trade;
@@ -865,18 +865,18 @@ void graph_indexes() {
     g.by_id[2] = edge;
     check(!g.Validate(), "wrong id mapping");
     g.by_id[2] = reverse;
-    g.outgoing[a].erase(b);
+    g.outgoing[a].Erase(b);
     check(!g.Validate(), "missing outgoing edge");
-    g.outgoing[a][b] = edge;
-    g.incoming[b][a] = reverse;
+    g.outgoing[a].Set(b, edge);
+    g.incoming[b].Set(a, reverse);
     check(!g.Validate(), "incoming edge points to wrong direction");
-    g.incoming[b][a] = edge;
-    g.incoming[a][a] = edge;
+    g.incoming[b].Set(a, edge);
+    g.incoming[a].Set(a, edge);
     check(!g.Validate(), "extra incoming mapping");
-    g.incoming[a].erase(a);
-    g.outgoing[a][a] = edge;
+    g.incoming[a].Erase(a);
+    g.outgoing[a].Set(a, edge);
     check(!g.Validate(), "extra outgoing mapping");
-    g.outgoing[a].erase(a);
+    g.outgoing[a].Erase(a);
     g.edges.emplace_back();
     check(!g.Validate(), "unregistered allocation");
     g.Initialize();
@@ -1911,6 +1911,7 @@ int main() {
         graph();
         graph_indexes();
         graph_archives();
+        Simulation::Test::trade_manager_stream();
         graph_removals();
         lifecycle();
         destruction();
@@ -1936,11 +1937,6 @@ int main() {
 // XP2 test 0x2b33cd0 Trade::~Trade
 
 // XP2 test 0x2bfd7c0 CityRouteInfo::~CityRouteInfo
-
-// XP2 test 0x2c055e0 Manager::InitializeLogging
-// XP2 test 0x2c06420 Manager::LogRouteStarted
-// XP2 test 0x2c0bf90 Manager::LogRouteEnded
-// XP2 test 0x2c0c740 Manager::LogEvent
 
 // XP2 test 0x2c117a0 Route::~Route
 // XP2 test 0x2c11a50 Route::toString
