@@ -3653,54 +3653,16 @@ const char * Instance::GetCivilizationDescription() const {
     ::xp2::unimplemented(0x2b31ab0);
 }
 
-// XP2 pending 0x2b32ae0
+// Linux XP2 RVA 0x2b32ae0
 GameCore::AI::Espionage & Instance::GetEspionageAI() {
-    /* XP2 assembly
-    0x2b32ae0: push   r14
-    0x2b32ae2: push   rbx
-    0x2b32ae3: push   rax
-    0x2b32ae4: mov    r14,rdi
-    0x2b32ae7: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2b32aec: mov    rdi,rax
-    0x2b32aef: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2b32af4: mov    rdi,rax
-    0x2b32af7: call   1f34de0 <GameCore::AI::GlobalAi::GetEspionageManager()@plt>
-    0x2b32afc: mov    rbx,rax
-    0x2b32aff: mov    rdi,r14
-    0x2b32b02: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2b32b07: mov    rdi,rbx
-    0x2b32b0a: mov    esi,eax
-    0x2b32b0c: add    rsp,0x8
-    0x2b32b10: pop    rbx
-    0x2b32b11: pop    r14
-    0x2b32b13: jmp    1ec5ab0 <GameCore::AI::EspionageManager::GetEspionageAi(GameCore::PlayerTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2b32ae0);
+    auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager();
+    return manager.GetEspionageAi(PlayerTypes{GetID()});
 }
 
-// XP2 pending 0x2b32b20
+// Linux XP2 RVA 0x2b32b20
 const GameCore::AI::Espionage & Instance::GetEspionageAI() const {
-    /* XP2 assembly
-    0x2b32b20: push   r14
-    0x2b32b22: push   rbx
-    0x2b32b23: push   rax
-    0x2b32b24: mov    r14,rdi
-    0x2b32b27: call   1f78450 <GameCore::Context::Globals::GetGame()@plt>
-    0x2b32b2c: mov    rdi,rax
-    0x2b32b2f: call   1ec67c0 <GameCore::Game::Instance::GetGlobalAi()@plt>
-    0x2b32b34: mov    rdi,rax
-    0x2b32b37: call   1f34de0 <GameCore::AI::GlobalAi::GetEspionageManager()@plt>
-    0x2b32b3c: mov    rbx,rax
-    0x2b32b3f: mov    rdi,r14
-    0x2b32b42: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x2b32b47: mov    rdi,rbx
-    0x2b32b4a: mov    esi,eax
-    0x2b32b4c: add    rsp,0x8
-    0x2b32b50: pop    rbx
-    0x2b32b51: pop    r14
-    0x2b32b53: jmp    1ec5ab0 <GameCore::AI::EspionageManager::GetEspionageAi(GameCore::PlayerTypes)@plt>
-    */
-    ::xp2::unimplemented(0x2b32b20);
+    auto& manager = Context::Globals::GetGame()->GetGlobalAi().GetEspionageManager();
+    return manager.GetEspionageAi(PlayerTypes{GetID()});
 }
 
 // Linux XP2 RVA 0x2b32b60

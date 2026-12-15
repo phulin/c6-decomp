@@ -1,5 +1,4 @@
 // XP2 test 0x2037ae0 GlobalAi::GetCongressSupport
-// XP2 test 0x20b9ee0 GlobalAi::GetEspionageManager
 // XP2 test 0x20f41d0 GlobalAi::Write
 // XP2 test 0x20f42d0 GlobalAi::Read
 // XP2 test 0x20f59a0 GlobalAi::GlobalAi

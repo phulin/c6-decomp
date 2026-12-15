@@ -17,6 +17,7 @@
 #include "GameCore/AI/Lists/Handler.hpp"
 #include "GameCore/AI/TriggeredTreeInfo.hpp"
 #include "GameCore/AI/UnitEfficiencyManager.hpp"
+#include "GameCore/AI/EspionageManager.hpp"
 #include "GameCore/AI/ReligiousManager.hpp"
 #include "GameCore/AI/Operation/OperationConditionFunctions.hpp"
 #include "GameCore/AI/GameEffectAnalyzer.hpp"
@@ -49,6 +50,7 @@ public:
 private:
     VictorySupportFunctions m_victorySupport; // 0x3b8
     std::unique_ptr<DiplomaticActionEvaluators> m_diplomaticActionEvaluators; // 0x3e0
+    EspionageManager m_espionageManager; // 0x3e8
     ReligiousManager m_religiousManager; // 0x408
 public:
     GameEffectAnalyzer m_effectAnalyzer;
@@ -144,7 +146,6 @@ public:
     const TreeModifierLists& GetAllianceModifierAnalyzers(int allianceLevel) const;
     const GameCore::AI::DiplomaticSupport & GetDiplomaticSupport() const;
     Lists::Handler<int>& GetSavingsHandler();
-    // XP2 declaration 0x20b9ee0
     GameCore::AI::EspionageManager & GetEspionageManager();
     // XP2 declaration 0x20f41d0
     void Write(Serialization::OStream & stream) const;

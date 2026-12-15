@@ -1,9 +1,16 @@
 #include "GameCore/AI/Espionage.hpp"
-#include "GameCore/Player/CityID.hpp"
+#include "GameCore/City/Founding.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "Serialization/GameStream.hpp"
+
+#include <algorithm>
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20af990
+// Linux XP2 RVA 0x20af990
 void Espionage::InitializeSignals() {
     /* XP2 assembly
     0x20af990: push   r15
@@ -329,75 +336,58 @@ void Espionage::InitializeSignals() {
     0x20aff24: mov    rdi,rbx
     0x20aff27: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20af990);
+    const auto* worlds = m_player->game ? m_player->game->operation_worlds : nullptr;
+    if (!worlds || !worlds->spies) return;
+
+    auto& signals = worlds->spies->mission_success;
+    std::size_t slot = 0;
+    auto subscribe = [&](Message::Handle& handle, unsigned hash, EspionageAct act) {
+        handle = signals[hash].SubscribeHandle(
+            [this, act](int player, const City::Instance* city, bool detected) {
+                // The host publishes a read-only city. XP2 takes a mutable pointer but only reads its owner.
+                OnSpyMissionCompleted(act, PlayerTypes{player}, const_cast<City::Instance*>(city), detected);
+            }, &missionEndpoints[slot++]);
+    };
+    using namespace Unit::Operations;
+    using enum EspionageAct;
+    subscribe(m_onSpyDisruptRocketry, SpyDisruptRocketry::GetOperationHash(), DISRUPT_ROCKETRY);
+    subscribe(m_onSpyGreatWorkHeist, SpyGreatWorkHeist::GetOperationHash(), STEAL_GREAT_WORK);
+    subscribe(m_onSpyRecruitPartisans, SpyRecruitPartisans::GetOperationHash(), RECRUIT_PARTISANS);
+    subscribe(m_onSpySabotageProduction, SpySabotageProduction::GetOperationHash(), SABOTAGE_PRODUCTION);
+    subscribe(m_onSpySiphonFunds, SpySiphonFunds::GetOperationHash(), STEAL_FUNDS);
+    subscribe(m_onSpyStealTechBoost, SpyStealTechBoost::GetOperationHash(), STEAL_TECH_BOOST);
+    subscribe(m_onSpyFabricateScandal, Unit::Operations::XP1::SpyFabricateScandal::GetOperationHash(), FABRICATE_SCANDAL);
+    subscribe(m_onSpyNeutralizeGovernor, Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationHash(), NEUTRALIZE_GOVERNOR);
+    subscribe(m_onSpyFomentUnrest, Unit::Operations::XP1::SpyFomentUnrest::GetOperationHash(), FOMENT_UNREST);
 }
 
-// XP2 pending 0x20aff30
+// Linux XP2 RVA 0x20aff30
 void Espionage::InitArchive() {
-    /* XP2 assembly
-    0x20aff30: push   r14
-    0x20aff32: push   rbx
-    0x20aff33: push   rax
-    0x20aff34: mov    rbx,rdi
-    0x20aff37: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20aff3e: call   1f76070 <GameCore::Player::Instance::IsParticipant() const@plt>
-    0x20aff43: test   al,al
-    0x20aff45: je     20aff82
-    0x20aff47: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20aff4e: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20aff53: mov    r14,rsp
-    0x20aff56: xor    edx,edx
-    0x20aff58: mov    ecx,0x32
-    0x20aff5d: mov    rdi,r14
-    0x20aff60: mov    esi,eax
-    0x20aff62: call   1ed06e0 <GameCore::Player::ComponentID::ComponentID(GameCore::PlayerTypes, unsigned int, GameCore::Player::ComponentID::Type)@plt>
-    0x20aff67: mov    rdi,r14
-    0x20aff6a: call   1ef35d0 <GameCore::Player::ComponentID::GetBits() const@plt>
-    0x20aff6f: mov    rdi,rbx
-    0x20aff72: mov    rsi,rax
-    0x20aff75: call   1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x20aff7a: add    rsp,0x8
-    0x20aff7e: pop    rbx
-    0x20aff7f: pop    r14
-    0x20aff81: ret
-    0x20aff82: mov    esi,0xffffffff
-    0x20aff87: mov    rdi,rbx
-    0x20aff8a: add    rsp,0x8
-    0x20aff8e: pop    rbx
-    0x20aff8f: pop    r14
-    0x20aff91: jmp    1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    */
-    xp2::unimplemented(0x20aff30);
+    m_syncArchive.SetID(m_player->IsParticipant()
+        ? Player::ComponentID{static_cast<short>(m_player->GetID()), 0x32, 0}.GetBits()
+        : UINT32_MAX);
 }
 
-// XP2 pending 0x20b13b0
+// Linux XP2 RVA 0x20b13b0
 GameCore::UnitOperationTypes Espionage::GetUnitOperationOperationType(GameCore::AI::EspionageAct act) {
-    /* XP2 assembly
-    0x20b13b0: cmp    edi,0xa
-    0x20b13b3: ja     20b13cc
-    0x20b13b5: mov    eax,edi
-    0x20b13b7: lea    rcx,[rip+0xd58332]        # 2e096f0 <typeinfo name for GameCore::Message::Slot<GameCore::AI::Economic, bool, GameCore::AI::Control::Handle&>(GameCore::AI::Economic*, bool (GameCore::AI::Economic::*)(GameCore::AI::Control::Handle&))::{lambda(GameCore::AI::Control::Handle&)#1}+0x80>
-    0x20b13be: movsxd rax,DWORD PTR [rcx+rax*4]
-    0x20b13c2: add    rax,rcx
-    0x20b13c5: jmp    rax
-    0x20b13c7: jmp    1eb1c90 <GameCore::Unit::Operations::SpyListeningPost::GetOperationType()@plt>
-    0x20b13cc: mov    eax,0xffffffff
-    0x20b13d1: ret
-    0x20b13d2: jmp    1e7d6f0 <GameCore::Unit::Operations::SpyGainSources::GetOperationType()@plt>
-    0x20b13d7: jmp    1f54520 <GameCore::Unit::Operations::SpyStealTechBoost::GetOperationType()@plt>
-    0x20b13dc: jmp    1e5cba0 <GameCore::Unit::Operations::SpyGreatWorkHeist::GetOperationType()@plt>
-    0x20b13e1: jmp    1f64dd0 <GameCore::Unit::Operations::SpySabotageProduction::GetOperationType()@plt>
-    0x20b13e6: jmp    1f60850 <GameCore::Unit::Operations::SpySiphonFunds::GetOperationType()@plt>
-    0x20b13eb: jmp    1f1e740 <GameCore::Unit::Operations::SpyRecruitPartisans::GetOperationType()@plt>
-    0x20b13f0: jmp    1edeb10 <GameCore::Unit::Operations::SpyDisruptRocketry::GetOperationType()@plt>
-    0x20b13f5: jmp    1f15b20 <GameCore::Unit::Operations::XP1::SpyFabricateScandal::GetOperationType()@plt>
-    0x20b13fa: jmp    1e33290 <GameCore::Unit::Operations::XP1::SpyFomentUnrest::GetOperationType()@plt>
-    0x20b13ff: jmp    1e8d2f0 <GameCore::Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationType()@plt>
-    */
-    xp2::unimplemented(0x20b13b0);
+    using namespace Unit::Operations;
+    static constexpr std::array lookup{
+        SpyListeningPost::GetOperationType, SpyGainSources::GetOperationType,
+        SpyStealTechBoost::GetOperationType, SpyGreatWorkHeist::GetOperationType,
+        SpySabotageProduction::GetOperationType, SpySiphonFunds::GetOperationType,
+        SpyRecruitPartisans::GetOperationType, SpyDisruptRocketry::GetOperationType,
+        Unit::Operations::XP1::SpyFabricateScandal::GetOperationType,
+        Unit::Operations::XP1::SpyFomentUnrest::GetOperationType,
+        Unit::Operations::XP1::SpyNeutralizeGovernor::GetOperationType
+    };
+    const auto index = static_cast<unsigned>(act);
+    if (index >= lookup.size()) return UnitOperationTypes{-1};
+    const auto* context = Context::Globals::GetContext();
+    const auto* registry = context ? context->stream.game.operations : nullptr;
+    return registry ? UnitOperationTypes{lookup[index](*registry)} : UnitOperationTypes{-1};
 }
 
-// XP2 pending 0x20b1410
+// Linux XP2 RVA 0x20b1410
 Espionage::Espionage() {
     /* XP2 assembly
     0x20b1410: push   rbp
@@ -757,191 +747,68 @@ Espionage::Espionage() {
     0x20b1ab9: mov    rdi,rbp
     0x20b1abc: call   1f76d40 <_Unwind_Resume@plt>
     */
-    xp2::unimplemented(0x20b1410);
+    // The remaining constructor work at 0x20b16f7 builds the logging header.
 }
 
-// XP2 pending 0x20b1ad0
+// Linux XP2 RVA 0x20b1ad0
 GameCore::UnitOperationTypes Espionage::GetUnitOperationType(GameCore::AI::EspionageAct act) {
-    /* XP2 assembly
-    0x20b1ad0: push   r14
-    0x20b1ad2: push   rbx
-    0x20b1ad3: push   rax
-    0x20b1ad4: cmp    edi,0xa
-    0x20b1ad7: ja     20b1b15
-    0x20b1ad9: movsxd rax,edi
-    0x20b1adc: lea    rcx,[rip+0x195a70d]        # 3a0c1f0 <typeinfo for GameCore::AI::Espionage::InitializeSignals()::$_9+0x18>
-    0x20b1ae3: mov    rbx,QWORD PTR [rcx+rax*8]
-    0x20b1ae7: call   1ebfbe0 <GameCore::Definitions::GetUnitOperationDefinitions()@plt>
-    0x20b1aec: mov    r14,rax
-    0x20b1aef: mov    rdi,rbx
-    0x20b1af2: call   1f837f0 <GameCore::Utilities::MakeHash(char const*)@plt>
-    0x20b1af7: mov    rdi,r14
-    0x20b1afa: mov    esi,eax
-    0x20b1afc: call   1e67090 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitOperation>::Find(unsigned int) const@plt>
-    0x20b1b01: test   rax,rax
-    0x20b1b04: je     20b1b15
-    0x20b1b06: mov    rdi,rax
-    0x20b1b09: add    rsp,0x8
-    0x20b1b0d: pop    rbx
-    0x20b1b0e: pop    r14
-    0x20b1b10: jmp    1ebadd0 <GameCore::Definition::UnitOperation::GetCollectionIndex() const@plt>
-    0x20b1b15: mov    eax,0xffffffff
-    0x20b1b1a: add    rsp,0x8
-    0x20b1b1e: pop    rbx
-    0x20b1b1f: pop    r14
-    0x20b1b21: ret
-    */
-    xp2::unimplemented(0x20b1ad0);
+    // Name pointers at 0x3a0c1f0, in EspionageAct order.
+    static constexpr std::array names{
+        "UNITOPERATION_SPY_LISTENING_POST", "UNITOPERATION_SPY_GAIN_SOURCES",
+        "UNITOPERATION_SPY_STEAL_TECH_BOOST", "UNITOPERATION_SPY_GREAT_WORK_HEIST",
+        "UNITOPERATION_SPY_SABOTAGE_PRODUCTION", "UNITOPERATION_SPY_SIPHON_FUNDS",
+        "UNITOPERATION_SPY_RECRUIT_PARTISANS", "UNITOPERATION_SPY_DISRUPT_ROCKETRY",
+        "UNITOPERATION_SPY_FABRICATE_SCANDAL", "UNITOPERATION_SPY_FOMENT_UNREST",
+        "UNITOPERATION_SPY_NEUTRALIZE_GOVERNOR"
+    };
+    const auto index = static_cast<unsigned>(act);
+    if (index >= names.size() || !Context::Globals::GetContext() || !Context::Globals::GetDefinitions())
+        return UnitOperationTypes{-1};
+    const auto* row = Definitions::GetUnitOperationDefinitions().Find(Utilities::MakeHash(names[index]));
+    return row ? static_cast<UnitOperationTypes>(row->GetCollectionIndex()) : UnitOperationTypes{-1};
 }
 
-// XP2 pending 0x20b1b30
-Espionage::~Espionage() {
-    /* XP2 assembly
-    0x20b1b30: push   rbx
-    0x20b1b31: mov    rbx,rdi
-    0x20b1b34: lea    rdi,[rbx+0x290]
-    0x20b1b3b: call   1f35fe0 <FAutoVariable<bool, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1b40: lea    rdi,[rbx+0x280]
-    0x20b1b47: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b4c: lea    rdi,[rbx+0x270]
-    0x20b1b53: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b58: lea    rdi,[rbx+0x260]
-    0x20b1b5f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b64: lea    rdi,[rbx+0x250]
-    0x20b1b6b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b70: lea    rdi,[rbx+0x240]
-    0x20b1b77: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b7c: lea    rdi,[rbx+0x230]
-    0x20b1b83: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b88: lea    rdi,[rbx+0x220]
-    0x20b1b8f: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1b94: lea    rdi,[rbx+0x210]
-    0x20b1b9b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1ba0: lea    rdi,[rbx+0x200]
-    0x20b1ba7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1bac: lea    rdi,[rbx+0x1f0]
-    0x20b1bb3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1bb8: lea    rdi,[rbx+0x1e0]
-    0x20b1bbf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1bc4: lea    rdi,[rbx+0x1d0]
-    0x20b1bcb: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1bd0: lea    rdi,[rbx+0x1c0]
-    0x20b1bd7: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x20b1bdc: lea    rdi,[rbx+0x198]
-    0x20b1be3: call   1eb46a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1be8: lea    rdi,[rbx+0x170]
-    0x20b1bef: call   1eb46a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1bf4: lea    rdi,[rbx+0x148]
-    0x20b1bfb: call   1eb46a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1c00: lea    rdi,[rbx+0x120]
-    0x20b1c07: call   1e66410 <FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1c0c: lea    rdi,[rbx+0xe8]
-    0x20b1c13: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x20b1c18: lea    rdi,[rbx+0xc0]
-    0x20b1c1f: call   1e6de00 <FAutoVariable<Types::Vector<GameCore::AI::EspionageCityAnalysis, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1c24: lea    rdi,[rbx+0xa8]
-    0x20b1c2b: call   1e6a700 <FAutoVariable<GameCore::AI::Control::ControlPriority, GameCore::AI::Espionage>::~FAutoVariable()@plt>
-    0x20b1c30: mov    rdi,rbx
-    0x20b1c33: pop    rbx
-    0x20b1c34: jmp    1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    */
-    xp2::unimplemented(0x20b1b30);
-}
+// Linux XP2 RVA 0x20b1b30
+Espionage::~Espionage() = default;
 
-// XP2 pending 0x20b1c40
+// Linux XP2 RVA 0x20b1c40
 bool Espionage::Initialize(GameCore::Player::Instance * player) {
-    /* XP2 assembly
-    0x20b1c40: push   rbx
-    0x20b1c41: sub    rsp,0x10
-    0x20b1c45: mov    rbx,rdi
-    0x20b1c48: cmp    BYTE PTR [rbx+0x98],0x0
-    0x20b1c4f: jne    20b1ceb
-    0x20b1c55: mov    QWORD PTR [rbx+0xa0],rsi
-    0x20b1c5c: mov    BYTE PTR [rsp+0xb],0x0
-    0x20b1c61: lea    rdi,[rbx+0x290]
-    0x20b1c68: lea    rsi,[rsp+0xb]
-    0x20b1c6d: call   1f2af80 <FAutoVariable<bool, GameCore::AI::Espionage>::operator=(bool&&)@plt>
-    0x20b1c72: mov    rdi,rbx
-    0x20b1c75: call   1eb5c70 <GameCore::AI::Espionage::InitArchive()@plt>
-    0x20b1c7a: mov    rdi,rbx
-    0x20b1c7d: call   1f44a10 <GameCore::AI::Espionage::InitializeSignals()@plt>
-    0x20b1c82: lea    rdi,[rbx+0x120]
-    0x20b1c89: call   1f89720 <FAutoVariable<Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b1c8e: mov    rdi,rax
-    0x20b1c91: call   1fb4560 <Types::Vector<GameCore::Player::CityID, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x20b1c96: lea    rdi,[rbx+0x148]
-    0x20b1c9d: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b1ca2: mov    rdi,rax
-    0x20b1ca5: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x20b1caa: lea    rdi,[rbx+0x170]
-    0x20b1cb1: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b1cb6: mov    rdi,rax
-    0x20b1cb9: call   1e730f0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::clear()@plt>
-    0x20b1cbe: lea    rdi,[rbx+0x198]
-    0x20b1cc5: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b1cca: mov    DWORD PTR [rsp+0xc],0x0
-    0x20b1cd2: lea    rdx,[rsp+0xc]
-    0x20b1cd7: mov    esi,0xb
-    0x20b1cdc: mov    rdi,rax
-    0x20b1cdf: call   1ec9630 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::assign(unsigned int, int const&)@plt>
-    0x20b1ce4: mov    BYTE PTR [rbx+0x98],0x1
-    0x20b1ceb: mov    al,0x1
-    0x20b1ced: add    rsp,0x10
-    0x20b1cf1: pop    rbx
-    0x20b1cf2: ret
-    */
-    xp2::unimplemented(0x20b1c40);
+    if (m_Initialized) return true;
+    m_player = player;
+    m_doneOffTurn.edit() = false;
+    InitArchive();
+    InitializeSignals();
+    m_citySpyMemoryCityId.edit().clear();
+    m_citySpyMemoryCaptures.edit().clear();
+    m_citySpyMemoryTurn.edit().clear();
+    m_spyMissionsAgainstMe.edit().assign(static_cast<unsigned>(EspionageAct::NUM_ESPIONAGE_ACTIONS), 0);
+    m_Initialized = true;
+    return true;
 }
 
-// XP2 pending 0x20b1d00
+// Linux XP2 RVA 0x20b1d00
 void Espionage::Uninitialize() {
-    /* XP2 assembly
-    0x20b1d00: push   rbx
-    0x20b1d01: mov    rbx,rdi
-    0x20b1d04: cmp    BYTE PTR [rbx+0x98],0x0
-    0x20b1d0b: je     20b1db6
-    0x20b1d11: lea    rdi,[rbx+0x1c0]
-    0x20b1d18: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d1d: lea    rdi,[rbx+0x1e0]
-    0x20b1d24: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d29: lea    rdi,[rbx+0x1d0]
-    0x20b1d30: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d35: lea    rdi,[rbx+0x1f0]
-    0x20b1d3c: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d41: lea    rdi,[rbx+0x200]
-    0x20b1d48: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d4d: lea    rdi,[rbx+0x210]
-    0x20b1d54: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d59: lea    rdi,[rbx+0x220]
-    0x20b1d60: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d65: lea    rdi,[rbx+0x230]
-    0x20b1d6c: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d71: lea    rdi,[rbx+0x240]
-    0x20b1d78: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d7d: lea    rdi,[rbx+0x250]
-    0x20b1d84: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d89: lea    rdi,[rbx+0x270]
-    0x20b1d90: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1d95: lea    rdi,[rbx+0x260]
-    0x20b1d9c: call   1f63960 <GameCore::Message::Handle::Unsubscribe()@plt>
-    0x20b1da1: mov    BYTE PTR [rbx+0x98],0x0
-    0x20b1da8: mov    esi,0xffffffff
-    0x20b1dad: mov    rdi,rbx
-    0x20b1db0: pop    rbx
-    0x20b1db1: jmp    1ece0b0 <FAutoArchive::SetID(unsigned long)@plt>
-    0x20b1db6: pop    rbx
-    0x20b1db7: ret
-    */
-    xp2::unimplemented(0x20b1d00);
+    if (!m_Initialized) return;
+    m_startTurnSignal.Unsubscribe();
+    m_offTurnSignal.Unsubscribe();
+    m_turnActivatedSignal.Unsubscribe();
+    m_onSpyDisruptRocketry.Unsubscribe();
+    m_onSpyGreatWorkHeist.Unsubscribe();
+    m_onSpyRecruitPartisans.Unsubscribe();
+    m_onSpySabotageProduction.Unsubscribe();
+    m_onSpySiphonFunds.Unsubscribe();
+    m_onSpyStealTechBoost.Unsubscribe();
+    m_onSpyFabricateScandal.Unsubscribe();
+    m_onSpyNeutralizeGovernor.Unsubscribe();
+    m_onSpyFomentUnrest.Unsubscribe();
+    missionEndpoints = {};
+    m_Initialized = false;
+    m_syncArchive.SetID(UINT32_MAX);
 }
 
-// XP2 pending 0x20b1dc0
+// Linux XP2 RVA 0x20b1dc0
 GameCore::PlayerTypes Espionage::GetOwner() const {
-    /* XP2 assembly
-    0x20b1dc0: mov    rdi,QWORD PTR [rdi+0xa0]
-    0x20b1dc7: jmp    1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    */
-    xp2::unimplemented(0x20b1dc0);
+    return PlayerTypes{m_player->GetID()};
 }
 
 // XP2 pending 0x20b1dd0
@@ -1818,63 +1685,12 @@ void Espionage::NoteCapturedSpy(const GameCore::Player::CityID & cityId, GameCor
     xp2::unimplemented(0x20b2a90);
 }
 
-// XP2 pending 0x20b2bd0
+// Linux XP2 RVA 0x20b2bd0
 GameCore::UnitOperationTypes Espionage::GetMostUsedSpyMission() const {
-    /* XP2 assembly
-    0x20b2bd0: push   r15
-    0x20b2bd2: push   r14
-    0x20b2bd4: push   r12
-    0x20b2bd6: push   rbx
-    0x20b2bd7: push   rax
-    0x20b2bd8: mov    r14,rdi
-    0x20b2bdb: add    r14,0x1a8
-    0x20b2be2: mov    rdi,r14
-    0x20b2be5: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x20b2bea: mov    rbx,rax
-    0x20b2bed: mov    r12,rbx
-    0x20b2bf0: mov    rdi,r14
-    0x20b2bf3: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20b2bf8: cmp    rbx,rax
-    0x20b2bfb: je     20b2c2c
-    0x20b2bfd: add    rbx,0x4
-    0x20b2c01: cmp    rbx,rax
-    0x20b2c04: je     20b2c2c
-    0x20b2c06: cs nop WORD PTR [rax+rax*1+0x0]
-    0x20b2c10: mov    ecx,DWORD PTR [r12]
-    0x20b2c14: mov    r15,rbx
-    0x20b2c17: cmp    ecx,DWORD PTR [rbx]
-    0x20b2c19: jl     20b2c1e
-    0x20b2c1b: mov    r15,r12
-    0x20b2c1e: add    rbx,0x4
-    0x20b2c22: mov    r12,r15
-    0x20b2c25: cmp    rax,rbx
-    0x20b2c28: jne    20b2c10
-    0x20b2c2a: jmp    20b2c2f
-    0x20b2c2c: mov    r15,r12
-    0x20b2c2f: mov    rdi,r14
-    0x20b2c32: call   1f69b40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::end() const@plt>
-    0x20b2c37: cmp    r15,rax
-    0x20b2c3a: je     20b2c5e
-    0x20b2c3c: mov    rdi,r14
-    0x20b2c3f: call   1e8cec0 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::begin() const@plt>
-    0x20b2c44: sub    r15,rax
-    0x20b2c47: shr    r15,0x2
-    0x20b2c4b: mov    edi,r15d
-    0x20b2c4e: add    rsp,0x8
-    0x20b2c52: pop    rbx
-    0x20b2c53: pop    r12
-    0x20b2c55: pop    r14
-    0x20b2c57: pop    r15
-    0x20b2c59: jmp    1f342b0 <GameCore::AI::Espionage::GetUnitOperationType(GameCore::AI::EspionageAct)@plt>
-    0x20b2c5e: mov    eax,0xffffffff
-    0x20b2c63: add    rsp,0x8
-    0x20b2c67: pop    rbx
-    0x20b2c68: pop    r12
-    0x20b2c6a: pop    r14
-    0x20b2c6c: pop    r15
-    0x20b2c6e: ret
-    */
-    xp2::unimplemented(0x20b2bd0);
+    const auto& counts = m_spyMissionsAgainstMe.m_value;
+    const auto best = std::max_element(counts.begin(), counts.end());
+    if (best == counts.end()) return UnitOperationTypes{-1};
+    return GetUnitOperationType(static_cast<EspionageAct>(best - counts.begin()));
 }
 
 // XP2 pending 0x20b2c70
@@ -2041,45 +1857,15 @@ GameCore::AI::OffTurnProcessingStatus Espionage::DoOffTurn(GameCore::AI::ShouldC
     xp2::unimplemented(0x20b2c70);
 }
 
-// XP2 pending 0x20b2ef0
+// Linux XP2 RVA 0x20b2ef0
 void Espionage::OnSpyMissionCompleted(GameCore::AI::EspionageAct spyMission, GameCore::PlayerTypes player, GameCore::City::Instance * city, bool detected) {
-    /* XP2 assembly
-    0x20b2ef0: push   rbp
-    0x20b2ef1: push   r14
-    0x20b2ef3: push   rbx
-    0x20b2ef4: mov    r14d,esi
-    0x20b2ef7: mov    rbx,rdi
-    0x20b2efa: test   r8d,r8d
-    0x20b2efd: je     20b2f36
-    0x20b2eff: mov    rdi,rcx
-    0x20b2f02: call   1ed4ef0 <GameCore::City::IInstance::GetOwner() const@plt>
-    0x20b2f07: mov    ebp,eax
-    0x20b2f09: mov    rdi,QWORD PTR [rbx+0xa0]
-    0x20b2f10: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20b2f15: cmp    ebp,eax
-    0x20b2f17: jne    20b2f36
-    0x20b2f19: add    rbx,0x198
-    0x20b2f20: mov    rdi,rbx
-    0x20b2f23: call   1fae9a0 <FAutoVariable<Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >, GameCore::AI::Espionage>::edit()@plt>
-    0x20b2f28: mov    esi,r14d
-    0x20b2f2b: mov    rdi,rax
-    0x20b2f2e: call   1e92d40 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator[](unsigned long)@plt>
-    0x20b2f33: add    DWORD PTR [rax],0x1
-    0x20b2f36: pop    rbx
-    0x20b2f37: pop    r14
-    0x20b2f39: pop    rbp
-    0x20b2f3a: ret
-    */
-    xp2::unimplemented(0x20b2ef0);
+    if (detected && city->GetOwner() == m_player->GetID())
+        ++m_spyMissionsAgainstMe.edit()[static_cast<unsigned>(spyMission)];
 }
 
-// XP2 pending 0x20b9ef0
+// Linux XP2 RVA 0x20b9ef0
 ::FAutoArchive & Espionage::GetAutoArchive() {
-    /* XP2 assembly
-    0x20b9ef0: mov    rax,rdi
-    0x20b9ef3: ret
-    */
-    xp2::unimplemented(0x20b9ef0);
+    return m_syncArchive;
 }
 
 } // namespace GameCore::AI

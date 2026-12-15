@@ -2,26 +2,15 @@
 
 namespace GameCore::AI {
 
-// XP2 pending 0x20b0140
+// Linux XP2 RVA 0x20b0140
 EspionageAnalyzer::EspionageAnalyzer() {
-    /* XP2 assembly
-    0x20b0140: push   rbx
-    0x20b0141: mov    rbx,rdi
-    0x20b0144: call   1f4b010 <Platform::Job::Job()@plt>
-    0x20b0149: mov    rax,QWORD PTR [rip+0x1a604e8]        # 3b10638 <vtable for GameCore::AI::EspionageAnalyzer+0x104998>
-    0x20b0150: add    rax,0x10
-    0x20b0154: mov    QWORD PTR [rbx],rax
-    0x20b0157: mov    QWORD PTR [rbx+0x28],0x0
-    0x20b015f: mov    DWORD PTR [rbx+0x30],0xffffffff
-    0x20b0166: mov    BYTE PTR [rbx+0x34],0x0
-    0x20b016a: pop    rbx
-    0x20b016b: ret
-    */
-    xp2::unimplemented(0x20b0140);
+    m_analyzers = nullptr;
+    m_playerId = PlayerTypes{-1};
+    m_isUpdated = false;
 }
 
 // XP2 pending 0x20b0170
-void EspionageAnalyzer::Initialize(std::vector<GameCore::AI::EspionageCityAnalysis> & analyzers, GameCore::PlayerTypes playerId) {
+void EspionageAnalyzer::Initialize(::Types::Vector<EspionageCityAnalysis, ::Types::LinearAlloc::Default<1, 0>> & analyzers, GameCore::PlayerTypes playerId) {
     /* XP2 assembly
     0x20b0170: mov    QWORD PTR [rdi+0x28],rsi
     0x20b0174: mov    DWORD PTR [rdi+0x30],edx
@@ -1214,17 +1203,7 @@ void EspionageAnalyzer::Execute(const uint32_t nThreadID) {
     xp2::unimplemented(0x20b0180);
 }
 
-// XP2 pending 0x20b4700
-EspionageAnalyzer::~EspionageAnalyzer() {
-    /* XP2 assembly
-    0x20b4700: push   rbx
-    0x20b4701: mov    rbx,rdi
-    0x20b4704: call   1e147b0 <Platform::Job::~Job()@plt>
-    0x20b4709: mov    rdi,rbx
-    0x20b470c: pop    rbx
-    0x20b470d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    xp2::unimplemented(0x20b4700);
-}
+// Linux XP2 RVA 0x20b4700
+EspionageAnalyzer::~EspionageAnalyzer() = default;
 
 } // namespace GameCore::AI

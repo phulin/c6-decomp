@@ -1,18 +1,122 @@
 #include "GameCore/AI/Espionage.hpp"
+#include "GameCore/AI/GlobalAi.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Unit/Espionage.hpp"
+#include "BehaviorTreeGame.hpp"
+#include "DefinitionContext.hpp"
 
-// XP2 test 0x20af990 Espionage::InitializeSignals
-// XP2 test 0x20aff30 Espionage::InitArchive
-// XP2 test 0x20b13b0 Espionage::GetUnitOperationOperationType
-// XP2 test 0x20b1410 Espionage::Espionage
-// XP2 test 0x20b1ad0 Espionage::GetUnitOperationType
-// XP2 test 0x20b1b30 Espionage::~Espionage
-// XP2 test 0x20b1c40 Espionage::Initialize
-// XP2 test 0x20b1d00 Espionage::Uninitialize
-// XP2 test 0x20b1dc0 Espionage::GetOwner
+#include <algorithm>
+#include <stdexcept>
+#include <utility>
+
 // XP2 test 0x20b1dd0 Espionage::GetBestOpFor
 // XP2 test 0x20b2040 Espionage::DoTurnActivate
 // XP2 test 0x20b2a90 Espionage::NoteCapturedSpy
-// XP2 test 0x20b2bd0 Espionage::GetMostUsedSpyMission
 // XP2 test 0x20b2c70 Espionage::DoOffTurn
-// XP2 test 0x20b2ef0 Espionage::OnSpyMissionCompleted
-// XP2 test 0x20b9ef0 Espionage::GetAutoArchive
+
+namespace {
+void check(bool condition, const char* message) {
+    if (!condition) throw std::runtime_error(message);
+}
+}
+
+void CheckEspionageAI(Simulation::Initialization::Initializer& game, GameCore::City::Instance& city,
+                      GameCore::Rules::Espionage::Shared::Instance& world, const std::function<void()>& resolve,
+                      bool detected) {
+    using namespace GameCore;
+    using Act = AI::EspionageAct;
+    using Op = UnitOperationTypes;
+    Simulation::Test::DefinitionContext context(game);
+    auto& repo = *(context.context.m_pkDefinitions = std::make_unique<Definition::Repository>());
+    auto& rows = const_cast<Definition::UnitOperationCollection&>(repo.GetUnitOperationDefinitions());
+    AI::GlobalAi global;
+    Simulation::Test::BehaviorTreeGame active(&global);
+    AI::Espionage fresh;
+    check(fresh.GetMostUsedSpyMission() == Op{-1} &&
+          AI::Espionage::GetUnitOperationType(Act::LISTENING_POST) == Op{-1},
+          "uninitialized counts and missing definitions");
+    for (auto act : {Act::NO_ESPIONAGE, Act::NUM_ESPIONAGE_ACTIONS})
+        check(AI::Espionage::GetUnitOperationType(act) == Op{-1} &&
+              AI::Espionage::GetUnitOperationOperationType(act) == Op{-1}, "invalid action");
+
+    // Collection order in the operation fixture differs from EspionageAct order.
+    for (unsigned i = 0; i < world.types.definitions.size(); ++i)
+        rows.push_back(std::make_unique<Definition::UnitOperation>(*world.types.definitions.At(i)));
+    constexpr int indices[]{2, 1, 5, 9, 3, 4, 10, 8, 11, 12, 13};
+    for (int i = 0; i < 11; ++i)
+        check(AI::Espionage::GetUnitOperationType(Act{i}) == Op{indices[i]} &&
+              AI::Espionage::GetUnitOperationOperationType(Act{i}) == Op{indices[i]},
+              "action maps through both definition and registered handler");
+    for (int id : {0, 1, 2, 3, 62, 63}) {
+        auto& player = game.players[id];
+        player.id = id;
+        player.game = &game;
+        player.ever_alive = id != 3;
+        game.processor.players[id].valid = true;
+    }
+    game.lists.minors = {0};
+    game.lists.free = {62};
+    game.lists.barbarians = {63};
+    global.InitializeAiSystems();
+    auto& manager = global.GetEspionageManager();
+    auto& minor = game.players[0];
+    auto& ai = minor.GetEspionageAI();
+    auto& archive = ai.GetAutoArchive();
+    check(ai.GetOwner() == PlayerTypes{0} && &std::as_const(minor).GetEspionageAI() == &ai &&
+          &std::as_const(manager).GetEspionageAi(PlayerTypes{0}) == &ai &&
+          manager.GetEspionageAi(PlayerTypes{-1}).GetOwner() == PlayerTypes{1} &&
+          std::as_const(manager).GetEspionageAi(PlayerTypes{60}).GetOwner() == PlayerTypes{1} &&
+          game.players[62].GetEspionageAI().GetOwner() == PlayerTypes{62} &&
+          game.players[63].GetEspionageAI().GetOwner() == PlayerTypes{63},
+          "four live owner groups and first-entry fallback");
+    check(archive.GetID() == Player::ComponentID{0, 0x32, 0}.GetBits() && archive.variables.size() == 7 &&
+          archive.variables[5].name == "m_spyMissionsAgainstMe", "mission vector archive binding");
+    using Counts = ::Types::Vector<int, ::Types::LinearAlloc::Default<1, 0>>;
+    const auto& counts = *static_cast<const Counts*>(archive.variables[5].value);
+    check(counts.size() == 11 && std::all_of(counts.begin(), counts.end(), [](int n) { return !n; }) &&
+          ai.GetMostUsedSpyMission() == Op{2}, "all-zero maximum selects Listening Post");
+    global.OnPlayerIntroduced(nullptr, PlayerIntroductionTypes{0});
+    manager.OnPlayerIntroduced(PlayerTypes{-1});
+    manager.OnPlayerIntroduced(PlayerTypes{65});
+    global.OnPlayerIntroduced(&minor, PlayerIntroductionTypes{0});
+    global.OnPlayerIntroduced(&game.players[3], PlayerIntroductionTypes{0});
+    auto& late = game.players[3].GetEspionageAI();
+    check(&minor.GetEspionageAI() == &ai && late.GetOwner() == PlayerTypes{3} &&
+          late.GetAutoArchive().GetID() == UINT32_MAX && world.mission_success.size() == 9 &&
+          !world.mission_success.contains(Unit::Operations::XP2::SpyBreachDam::GetOperationHash()),
+          "duplicate introduction preserves receiver and new nonparticipant has no archive ID");
+
+    archive.variables[5].dirty = false;
+    resolve();
+    check(counts[8] == int(detected) && archive.variables[5].dirty == detected &&
+          ai.GetMostUsedSpyMission() == Op{detected ? 11 : 2} &&
+          game.players[1].GetEspionageAI().GetMostUsedSpyMission() == Op{2} &&
+          late.GetMostUsedSpyMission() == Op{2}, "only a detected mission at the owner's city counts");
+    check(ai.Initialize(&game.players[1]) && ai.GetOwner() == PlayerTypes{0} && counts[8] == int(detected),
+          "repeated initialization leaves owner and history unchanged");
+    auto emit = [&](int i) {
+        const auto hash = world.types.definitions.At(indices[i])->GetOperationTypeHash();
+        auto& signal = world.mission_success.at(hash);
+        signal.Emit(1, &city, false);
+        signal.Emit(1, &city, true);
+    };
+    for (int i = 10; i >= 2; --i) {
+        if (i != 8 || !detected) emit(i);
+        check(counts[i] == 1 && ai.GetMostUsedSpyMission() == Op{indices[detected && i > 8 ? 8 : i]},
+              "each listener increments once and ties use the first action");
+    }
+    emit(10);
+    check(ai.GetMostUsedSpyMission() == Op{13}, "strictly larger later count wins");
+    ai.Uninitialize();
+    ai.Uninitialize();
+    emit(10);
+    check(counts[10] == 2 && archive.GetID() == UINT32_MAX, "uninitialize revokes subscriptions");
+    check(ai.Initialize(&minor) && counts[10] == 0 && ai.GetMostUsedSpyMission() == Op{2},
+          "reinitialization resets mission history");
+    emit(10);
+    check(counts[10] == 1, "reinitialization installs one receiver");
+    global.Uninitialize();
+    check(manager.empty() && std::ranges::all_of(world.mission_success, [](const auto& entry) {
+        return entry.second.Empty();
+    }) && game.gameplay.GetCallCount() == 1, "global teardown removes all nine handlers without additional rolls");
+}

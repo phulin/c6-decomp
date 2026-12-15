@@ -837,9 +837,7 @@ public:
     const char * GetName() const;
     // XP2 declaration 0x2b31ab0
     const char * GetCivilizationDescription() const;
-    // XP2 declaration 0x2b32ae0
     GameCore::AI::Espionage & GetEspionageAI();
-    // XP2 declaration 0x2b32b20
     const GameCore::AI::Espionage & GetEspionageAI() const;
     GameCore::AI::Religious & GetReligiousAI();
     const GameCore::AI::Religious & GetReligiousAI() const;

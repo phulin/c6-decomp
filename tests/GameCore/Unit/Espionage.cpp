@@ -29,6 +29,9 @@
 #include <iostream>
 #include <stdexcept>
 
+void CheckEspionageAI(Simulation::Initialization::Initializer&, GameCore::City::Instance&,
+                      GameCore::Rules::Espionage::Shared::Instance&, const std::function<void()>&, bool);
+
 namespace {
 using namespace Simulation;
 using namespace Simulation::SpyOperations;
@@ -1250,6 +1253,24 @@ void neutralization_effects() {
     f.state.end_turn = 30;
     check(handler.TurnStartCheck(&f.actor) && !f.state.end_turn && !f.gameplay.GetCallCount() &&
           f.notices.back().type == GameCore::Player::Espionage::mission_aborted, "governor disappeared early");
+}
+
+void city_state_detection() {
+    for (Hash seed : {2, 3}) {
+        CityMissionFixture f(scandal);
+        f.gameplay.Initialize(seed);
+        f.game.operations = &f.registry;
+        UnitOperations::Worlds worlds{.spies = &f.missions};
+        f.game.operation_worlds = &worlds;
+        CheckEspionageAI(f.game, f.city, f.missions, [&] {
+            check(f.actor.Execute(f.order(scandal)) == ops::Result::continued, "start Fabricate Scandal");
+            f.ctx.turn = 13;
+            f.start.TurnStartCheck(unit_id);
+            check(f.received[2] == 1 && f.detected == (seed == 2) && f.spies.history.size() == 1 &&
+                  f.gameplay.GetCallCount() == 1 && f.gameplay.GetSeed() == (seed == 2 ? 2207042835u : 3310558080u),
+                  "city-state mission updates envoys and uses one gameplay roll");
+        }, seed == 2);
+    }
 }
 
 void city_outcomes() {
@@ -3236,6 +3257,7 @@ int main() {
         zombify_handler();
         zombify_outcomes();
         zombify_spawn();
+        city_state_detection();
         city_outcomes();
         unit_modifiers();
         escape_rolls();

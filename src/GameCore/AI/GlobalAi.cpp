@@ -159,13 +159,9 @@ Lists::Handler<int>& GlobalAi::GetSavingsHandler() {
     return m_savingsQuery;
 }
 
-// XP2 pending 0x20b9ee0
+// Linux XP2 RVA 0x20b9ee0
 GameCore::AI::EspionageManager & GlobalAi::GetEspionageManager() {
-    /* XP2 assembly
-    0x20b9ee0: lea    rax,[rdi+0x3e8]
-    0x20b9ee7: ret
-    */
-    ::xp2::unimplemented(0x20b9ee0);
+    return m_espionageManager;
 }
 
 // XP2 pending 0x20f41d0
@@ -2510,35 +2506,9 @@ void GlobalAi::Initialize() {
 
 // Linux XP2 RVA 0x20f8560
 void GlobalAi::OnPlayerIntroduced(const GameCore::Player::Instance * pkPlayer, GameCore::PlayerIntroductionTypes) {
-    /* XP2 assembly
-    0x20f8560: push   r15
-    0x20f8562: push   r14
-    0x20f8564: push   rbx
-    0x20f8565: mov    r14,rsi
-    0x20f8568: mov    rbx,rdi
-    0x20f856b: test   r14,r14
-    0x20f856e: je     20f85a7
-    0x20f8570: lea    r15,[rbx+0x3e8]
-    0x20f8577: mov    rdi,r14
-    0x20f857a: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20f857f: mov    rdi,r15
-    0x20f8582: mov    esi,eax
-    0x20f8584: call   1f810b0 <GameCore::AI::EspionageManager::OnPlayerIntroduced(GameCore::PlayerTypes)@plt>
-    0x20f8589: add    rbx,0x408
-    0x20f8590: mov    rdi,r14
-    0x20f8593: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x20f8598: mov    rdi,rbx
-    0x20f859b: mov    esi,eax
-    0x20f859d: pop    rbx
-    0x20f859e: pop    r14
-    0x20f85a0: pop    r15
-    0x20f85a2: jmp    1f4d140 <GameCore::AI::ReligiousManager::OnPlayerIntroduced(GameCore::PlayerTypes)@plt>
-    0x20f85a7: pop    rbx
-    0x20f85a8: pop    r14
-    0x20f85aa: pop    r15
-    0x20f85ac: ret
-    */
-    if (pkPlayer) m_religiousManager.OnPlayerIntroduced(PlayerTypes{pkPlayer->GetID()});
+    if (!pkPlayer) return;
+    m_espionageManager.OnPlayerIntroduced(PlayerTypes{pkPlayer->GetID()});
+    m_religiousManager.OnPlayerIntroduced(PlayerTypes{pkPlayer->GetID()});
 }
 
 // XP2 pending 0x20f99d0
@@ -2569,16 +2539,7 @@ void GlobalAi::InitArchive() {
 
 // Linux XP2 RVA 0x20f9a10
 void GlobalAi::InitializeAiSystems() {
-    /* XP2 assembly
-    0x20f9a10: push   rbx
-    0x20f9a11: mov    rbx,rdi
-    0x20f9a14: lea    rdi,[rbx+0x3e8]
-    0x20f9a1b: call   1eeb790 <GameCore::AI::EspionageManager::Initialize()@plt>
-    0x20f9a20: add    rbx,0x408
-    0x20f9a27: mov    rdi,rbx
-    0x20f9a2a: pop    rbx
-    0x20f9a2b: jmp    1e960d0 <GameCore::AI::ReligiousManager::Initialize()@plt>
-    */
+    m_espionageManager.Initialize();
     m_religiousManager.Initialize();
 }
 
@@ -3652,6 +3613,7 @@ void GlobalAi::Uninitialize() {
         m_diplomaticActionEvaluators->Uninitialize();
         m_diplomaticActionEvaluators.reset();
     }
+    m_espionageManager.Destroy();
     m_religiousManager.Destroy();
     // XP2 resets only this subset, leaving list queries alive until destruction.
     m_favoredCivicQuery.Uninitialize();
