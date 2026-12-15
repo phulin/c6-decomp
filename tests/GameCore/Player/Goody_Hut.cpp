@@ -1,3 +1,5 @@
+#include "GameCore/Unit/Activation.hpp"
+#include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Goody_Hut.hpp"
