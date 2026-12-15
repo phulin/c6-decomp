@@ -32,3 +32,12 @@ testing rules leave production build options unchanged.
 Each worker must briefly state what they knew at the start, what they wish
 they had known, and one practical change that would have saved time. Be
 specific. Write "none" for any point that does not apply.
+
+Build workers run `python3 -B tools/rebuild_cost.py` before handoff and
+report compile counts and any bottleneck. The coordinator should address
+recurring causes. The default window starts at the last Git checkout in
+this worktree. Use `--since <Unix-seconds>` for a different start.
+Ninja records successful steps by output mtime. Failed steps and log
+compaction can leave work uncounted. Summed elapsed compile time includes
+overlapping jobs and measures neither CPU time nor build duration.
+Touched headers with many recorded dependents are leads only.
