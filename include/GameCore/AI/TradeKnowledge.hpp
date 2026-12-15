@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/KnowledgeStream.hpp"
+
 #include "AutoVariableString.hpp"
 #include "GameCore/AI/CityTradeInfo.hpp"
 #include "XP2/Types.hpp"
@@ -16,6 +18,8 @@ public:
     void Uninitialize();
     void IncrementTurn(const Simulation::Initialization::Initializer& game);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const TradeKnowledge&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, TradeKnowledge&);
     void CalculateBestTradeRouteValue(const Simulation::Initialization::Initializer& game);
 public:
     void DoTurnActivate(const Simulation::Initialization::Initializer& game);

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/KnowledgeStream.hpp"
+
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
 #include "GameCore/Player/CityID.hpp"
@@ -15,6 +17,8 @@ public:
     GameCore::AI::CityTradeInfo & operator=(GameCore::AI::CityTradeInfo &&);
     GameCore::AI::CityTradeInfo & operator=(const GameCore::AI::CityTradeInfo &);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const GameCore::AI::TradeKnowledge&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, GameCore::AI::TradeKnowledge&);
     friend struct CityTradeInfoTest;
     friend struct TradeKnowledgeTest;
     friend class TradeKnowledge;

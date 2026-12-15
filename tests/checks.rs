@@ -255,6 +255,7 @@ cpp_checks!(messages);
 cpp_checks!(initialization, player_events);
 cpp_checks!(game_stream);
 cpp_checks!(npc_stream);
+cpp_checks!(knowledge_stream);
 cpp_checks!(leader_setup);
 cpp_checks!(map_generation);
 cpp_checks!(start_regions);
@@ -475,6 +476,15 @@ fn captured_npc_stream() {
         .arg("tests/npc_stream.py")
         .arg("--check")
         .arg(build().join("check_npc_stream")));
+}
+
+#[test]
+#[ignore = "Requires archived Linux XP2 knowledge streams and traces"]
+fn captured_knowledge_stream() {
+    run(Command::new("python3")
+        .arg("-B")
+        .arg("tests/knowledge_stream.py")
+        .arg(build().join("check_knowledge_stream")));
 }
 
 #[test]

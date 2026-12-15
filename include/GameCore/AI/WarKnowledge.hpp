@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/KnowledgeStream.hpp"
+
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 #include "FixedPointT.hpp"
@@ -31,6 +33,8 @@ public:
     WarKnowledge(GameCore::AI::WarKnowledge &&) noexcept;
     WarKnowledge(const GameCore::AI::WarKnowledge &);
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const WarKnowledge&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, WarKnowledge&);
     GameCore::PlayerTypes m_opponent;  // 0x0
     bool m_isActive;  // 0x4
     FixedPointT<8> m_goalScore;  // 0x8

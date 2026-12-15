@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Serialization/KnowledgeStream.hpp"
+
 #include "AutoVariableString.hpp"
 #include "XP2/Types.hpp"
 
@@ -20,6 +22,8 @@ public:
     BarbarianKnowledge(const GameCore::AI::BarbarianKnowledge &);
     const GameCore::PlotCoord & GetLocation() const;
 private:
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const BarbarianKnowledge&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, BarbarianKnowledge&);
     friend struct BarbarianKnowledgeTest;
     GameCore::PlotCoord m_campLocation;  // 0x0
     int m_turnsSinceObservation;  // 0x8
