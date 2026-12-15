@@ -99,46 +99,49 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431f80
-struct AdjustPlayerAlliedWarWarmongerDiscount {
-    Simulation::Diplomacy::Int discount = 0;
-    bool Initialize(Simulation::Diplomacy::Int discount_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2431f80 0x24926a0
+struct AdjustPlayerAlliedWarWarmongerDiscount : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24926a0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Discount;
 };
 
-// Linux XP2 RVA 0x2432190
-struct AdjustPlayerJointWarExperience {
-    Simulation::Diplomacy::Int range = 0;
-    bool Initialize(Simulation::Diplomacy::Int range_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x2432190 0x2497820
+struct AdjustPlayerJointWarExperience : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2497820
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Range;
 };
 
-// Linux XP2 RVA 0x24321b0
-struct AdjustPlayerJointWarPlunder {
-    Simulation::Diplomacy::Int multiplier = 0;
-    bool Initialize(Simulation::Diplomacy::Int multiplier_q8 = 0);
-    bool Apply(GameCore::Player::Diplomacy&) const;
-    bool Remove(GameCore::Player::Diplomacy&) const;
+// Linux XP2 RVA 0x24321b0 0x2497d80
+struct AdjustPlayerJointWarPlunder : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2497d80
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_Multiplier;
 };
 
 // Linux XP2 RVA 0x24321f0

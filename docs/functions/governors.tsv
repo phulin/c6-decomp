@@ -14,9 +14,9 @@ rva	implementation	test	status	limits
 0x23a5250	GameEffects::Effects::AdjustGovernorIdentityPressure::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
 0x23a5350	GameEffects::Effects::AdjustGovernorIdentityPressure::Apply	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
 0x23a53b0	GameEffects::Effects::AdjustGovernorIdentityPressure::Remove	tests/GameCore/Player/Governors.cpp TestPressure	implemented	-
-0x23a76e0	GameEffects::Effects::AdjustPlayerGovernorPoints::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	Resolved arguments. Signed numeric inputs in Q8.
-0x23a7760	GameEffects::Effects::AdjustPlayerGovernorPoints::Apply	tests/GameCore/Player/Governors.cpp TestCapture	implemented	-
-0x23a7780	GameEffects::Effects::AdjustPlayerGovernorPoints::Remove	tests/GameCore/Player/Governors.cpp TestTitles	implemented	-
+0x23a76e0	GameEffects::Effects::AdjustPlayerGovernorPoints::Initialize	tests/GameCore/Player/Governors.cpp TestCityEffects	implemented	ArgumentProcessor reads Delta with zero default. FixedPoint AsInt floors signed Q8.
+0x23a7760	GameEffects::Effects::AdjustPlayerGovernorPoints::Apply	tests/GameCore/Player/Governors.cpp TestCapture	implemented	Player base IInstance lives in the active game roster. Requires a registered Governors slot.
+0x23a7780	GameEffects::Effects::AdjustPlayerGovernorPoints::Remove	tests/GameCore/Player/Governors.cpp TestTitles	implemented	Same player roster as Apply. Negative deltas report without refunding titles.
 0x23ad9f0	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Initialize	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	-
 0x23ada00	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Apply	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
 0x23ada70	GameEffects::Effects::GovernorAdjustCityCopyLuxuriesForImport::Remove	tests/GameCore/Player/Governors.cpp TestEnvoys	implemented	Uses the assigned city owner and bound EnvoyOrders
@@ -100,7 +100,7 @@ rva	implementation	test	status	limits
 0x2b09440	GameCore::Player::Governors::Get(manager, pointer)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b09460	GameCore::Player::Governors::Get(manager, reference)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b09480	GameCore::Player::Governors::Edit(manager, id)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
-0x2b094b0	GameCore::Player::Governors::Edit(manager, pointer)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
+0x2b094b0	GameCore::Player::Governors::Edit(IInstance*)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Requires a registered component. IInstance carries its game registry for the XP2 component index.
 0x2b094d0	GameCore::Player::Governors::Edit(manager, reference)	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b094f0	GameCore::Player::Governors::Register	tests/GameCore/Player/Governors.cpp TestGovernorComponent	implemented	Player registry binds the manager shared by upkeep. Missing or incompatible slots return null.
 0x2b09560	GameCore::Player::Governors::Create	tests/GameCore/Player/Governors.cpp TestGovernorLifetime	implemented	Gameplay factory registered at 0x2d76c27. Host new replaces platform memory diagnostics.

@@ -41,9 +41,9 @@ rva	implementation	test	status	limits
 0x23536c0	GameEffects::Effects::AdjustReligionAwardsEnvoy::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved argument values
 0x2353730	GameEffects::Effects::AdjustReligionAwardsEnvoy::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved belief religion type
 0x2353790	GameEffects::Effects::AdjustReligionAwardsEnvoy::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-
-0x23537c0	GameEffects::Effects::AdjustReligionBuildingDiscount::Initialize	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	Resolved argument values
-0x2353840	GameEffects::Effects::AdjustReligionBuildingDiscount::Apply	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
-0x2353860	GameEffects::Effects::AdjustReligionBuildingDiscount::Remove	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	-
+0x23537c0	GameEffects::Effects::AdjustReligionBuildingDiscount::Initialize	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	ArgumentProcessor reads Discount with zero default. FixedPoint AsInt floors signed Q8.
+0x2353840	GameEffects::Effects::AdjustReligionBuildingDiscount::Apply	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	EditReligion updates the discount read by founder purchases.
+0x2353860	GameEffects::Effects::AdjustReligionBuildingDiscount::Remove	tests/GameEffects/Effects/Religion.cpp faith_modifiers	implemented	EditReligion updates the discount read by founder purchases.
 0x23538a0	GameEffects::Effects::AdjustReligionEnableAutoSpread::Initialize	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved argument values
 0x2353910	GameEffects::Effects::AdjustReligionEnableAutoSpread::Apply	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	Resolved belief religion type
 0x2353970	GameEffects::Effects::AdjustReligionEnableAutoSpread::Remove	tests/GameEffects/Effects/Religion.cpp beliefs	implemented	-

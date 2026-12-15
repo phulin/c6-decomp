@@ -129,22 +129,26 @@ void CheckFactors() {
 void CheckCityYields() {
     Test::CityProductionFixture live;
     Fixture f{&live.queue};
-    auto& y = f.yields;
+    auto& city = live.city;
     auto& q = f.queue;
-    y.ChangeBuildingProductionBonus(1);
-    y.ChangeUnitProductionBonus(2);
-    y.ChangeDistrictProductionBonus(3);
-    Check(y.GetBuildingProductionBonus() == 1 && y.GetUnitProductionBonus() == 2 &&
-        y.GetDistrictProductionBonus() == 3, "separate flat city bonuses");
-    GameEffects::Effects::AdjustCityProductionBuilding building;
-    GameEffects::Effects::AdjustCityProductionDistrict district;
-    GameEffects::Effects::AdjustCityProductionUnit unit;
-    const Arguments flat{.amount_q8 = 2 * 256 + 255};
-    Check(building.Initialize(flat) && district.Initialize(flat) && unit.Initialize(flat) &&
-        building.Apply(nullptr) && district.Apply(nullptr) && unit.Apply(nullptr) &&
-        building.Apply(&y) && district.Apply(&y) && unit.Apply(&y) &&
-        y.GetBuildingProductionBonus() == 3 && y.GetDistrictProductionBonus() == 5 &&
-        y.GetUnitProductionBonus() == 4, "null city succeeds, fractional flat bonus discarded");
+    city.ChangeBuildingProductionBonus(1);
+    city.ChangeUnitProductionBonus(2);
+    city.ChangeDistrictProductionBonus(3);
+    Check(city.GetBuildingProductionBonus() == 1 && city.GetUnitProductionBonus() == 2 &&
+        city.GetDistrictProductionBonus() == 3, "separate flat city bonuses");
+    auto building = Test::CreateAmount<GameEffects::Effects::AdjustCityProductionBuilding>(live, "2.99609375");
+    auto district = Test::CreateAmount<GameEffects::Effects::AdjustCityProductionDistrict>(live, "2.99609375");
+    auto unit = Test::CreateAmount<GameEffects::Effects::AdjustCityProductionUnit>(live, "2.99609375");
+    for (auto& product : {building, district, unit}) {
+        auto typed = std::static_pointer_cast<GameEffects::Effects::CityEffect>(product);
+        Check(typed->Apply(nullptr) && typed->Remove(nullptr), "null typed city succeeds");
+    }
+    Check(Test::ApplyAmount(live, building, "m_iProductionBuildingChanges") &&
+        Test::ApplyAmount(live, district, "m_iProductionDistrictChanges") &&
+        Test::ApplyAmount(live, unit, "m_iProductionUnitChanges") &&
+        city.GetBuildingProductionBonus() == 3 && city.GetDistrictProductionBonus() == 5 &&
+        city.GetUnitProductionBonus() == 4, "null city succeeds, fractional flat bonus discarded");
+    auto& y = city.yields.emplace(city.city, f.citizens, q, f.world, f.state);
     GameEffects::Effects::AdjustAllBuildingProductionModifier buildings;
     auto units = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllUnitProductionModifier>(live, "25");
     auto districts = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustAllDistrictProductionModifier>(live, "-24.00390625");
@@ -163,12 +167,13 @@ void CheckCityYields() {
     Check(buildings.Initialize({.amount_q8 = 25 * 256, .is_wonder = false}) && buildings.Apply(q) &&
         q.non_wonder_q8 == 320 && q.building_q8 == 256 && buildings.Remove(q) && q.non_wonder_q8 == 256,
         "IsWonder false only changes the non-wonder multiplier");
-    Check(building.Remove(nullptr) && district.Remove(nullptr) && unit.Remove(nullptr) &&
-        building.Remove(&y) && district.Remove(&y) && unit.Remove(&y) &&
-        y.GetBuildingProductionBonus() == 1 && y.GetDistrictProductionBonus() == 3 &&
-        y.GetUnitProductionBonus() == 2, "remove flat bonuses");
-    y.ChangeUnitProductionBonus(std::numeric_limits<int>::max());
-    Check(y.GetUnitProductionBonus() == std::numeric_limits<int>::min() + 1, "flat bonus wraps");
+    Check(Test::RemoveAmount(live, building, "m_iProductionBuildingChanges") &&
+        Test::RemoveAmount(live, district, "m_iProductionDistrictChanges") &&
+        Test::RemoveAmount(live, unit, "m_iProductionUnitChanges") &&
+        city.GetBuildingProductionBonus() == 1 && city.GetDistrictProductionBonus() == 3 &&
+        city.GetUnitProductionBonus() == 2, "remove flat bonuses");
+    city.ChangeUnitProductionBonus(std::numeric_limits<int>::max());
+    Check(city.GetUnitProductionBonus() == std::numeric_limits<int>::min() + 1, "flat bonus wraps");
 }
 
 void CheckPlotEffects() {
@@ -278,13 +283,13 @@ void CheckActivation() {
     BuildingEffectFixture live;
     auto& q = live.queue;
     Fixture f;
-    CityYields y{f.city, f.citizens, q, f.world, f.state};
+    auto& y = live.city.yields.emplace(live.city.city, f.citizens, q, f.world, f.state);
+    auto flat = Test::CreateAmount<GameEffects::Effects::AdjustCityProductionBuilding>(live, "2");
     live.definition->arguments = {{"Amount", "25"}, {"BuildingType", "B1"}};
     GameEffects::Effects::AdjustBuildingProduction indexed;
-    GameEffects::Effects::AdjustCityProductionBuilding flat;
     GameEffects::Effects::AdjustAllBuildingProductionModifier category;
     Check(indexed.Initialize(live.params) && indexed.Apply(&live.city) &&
-        flat.Initialize({.amount_q8 = 2 * 256}) && flat.Apply(&y) &&
+        flat->Apply(live.subject, 0) &&
         category.Initialize({.amount_q8 = 50 * 256}) && category.Apply(q), "install three production effects");
     q.effects.buildings = nullptr; // Prevalidated order with a resolved cost.
     q.entries = {{{ProductionKind::building, 1}}};
@@ -293,7 +298,7 @@ void CheckActivation() {
     Check(y.GetProductionYield(0) == 512 && y.GetProductionYield() == 1536 &&
         !q.DoTurnActivate({30}, rates) && q.GetCurrentBuildProgress() == 1920 && q.overflow_q8 == 0,
         "category modifies selected yield once, building factor scales queue progress");
-    Check(indexed.Remove(&live.city) && flat.Remove(&y) && category.Remove(q),
+    Check(indexed.Remove(&live.city) && flat->Remove(live.subject, 0) && category.Remove(q),
         "remove the three effects");
     Check(!q.DoTurnActivate({30}, rates) && q.GetCurrentBuildProgress() == 2432,
         "unmodified second activation preserves prior progress");
@@ -1240,12 +1245,6 @@ int main() {
 // XP2 test 0x2470710 AdjustCityAllMilitaryUnitsProduction::AdjustCityAllMilitaryUnitsProduction
 
 // XP2 test 0x2472220 AdjustCityCorpsArmyProduction::AdjustCityCorpsArmyProduction
-
-// XP2 test 0x24762e0 AdjustCityProductionBuilding::AdjustCityProductionBuilding
-
-// XP2 test 0x2476840 AdjustCityProductionDistrict::AdjustCityProductionDistrict
-
-// XP2 test 0x2476da0 AdjustCityProductionUnit::AdjustCityProductionUnit
 
 // XP2 test 0x25f0560 AdjustDistrictAdjacentNaturalWonderProduction::AdjustDistrictAdjacentNaturalWonderProduction
 

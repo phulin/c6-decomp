@@ -55,20 +55,21 @@ bool KillEmergencyTargetSpyInCity::Remove() const { return false; }
 bool KillEmergencyTargetSpyInCity::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x2347b50
-bool AdjustCitySpyBonus::Initialize(Simulation::SpyOperations::Id amount_q8) {
-    amount = amount_q8 >> 8;
+bool AdjustCitySpyBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2347bd0
-bool AdjustCitySpyBonus::Apply(GameCore::City::Instance& city) const {
-    city.ChangeEspionageDefenseBonus(amount);
+bool AdjustCitySpyBonus::Apply(CityReference city) {
+    city->ChangeEspionageDefenseBonus(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347bf0
-bool AdjustCitySpyBonus::Remove(GameCore::City::Instance& city) const {
-    city.ChangeEspionageDefenseBonus(Simulation::SpyOperations::Id(0u - amount));
+bool AdjustCitySpyBonus::Remove(CityReference city) {
+    city->ChangeEspionageDefenseBonus(static_cast<int>(0u - m_iAmount));
     return true;
 }
 
@@ -371,21 +372,6 @@ const char* AdjustCitySpyBonus::GetTypeName() { return "EFFECT_ADJUST_CITY_SPY_B
 
 // Linux XP2 RVA 0x2347b40
 void AdjustCitySpyBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24789f0
-void AdjustCitySpyBonus::Construct() {
-    /* XP2 assembly
-    0x24789f0: push   rbx
-    0x24789f1: mov    rbx,rdi
-    0x24789f4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24789f9: mov    rax,QWORD PTR [rip+0x16a8ba0]        # 3b215a0 <vtable for GameEffects::Effects::AdjustCitySpyBonus+0xe5f08>
-    0x2478a00: add    rax,0x10
-    0x2478a04: mov    QWORD PTR [rbx],rax
-    0x2478a07: pop    rbx
-    0x2478a08: ret
-    */
-    ::xp2::unimplemented(0x24789f0);
-}
 
 // Linux XP2 RVA 0x234add0
 const char* AdjustDistrictWithinOneHexEspionageDefenseBonus::GetTypeName() { return "EFFECT_ADJUST_DISTRICT_WITHIN_ONE_HEX_ESPIONAGE_DEFENSE_BONUS"; }

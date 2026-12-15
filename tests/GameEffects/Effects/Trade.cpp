@@ -219,12 +219,15 @@ void player_bonuses() {
     verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInForeignCity{}, p, &PlayerRates::foreign_post, -512, true);
     verify(GameEffects::Effects::AdjustPlayerTradeRouteYieldPerPostInOwnCity{}, p, &PlayerRates::own_post, -512, true);
 
-    GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus progress;
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.trade.emplace(g, 0);
+    auto progress = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus>(
+        live, "3.5", "TechCivicsPerYield");
     g.players[1].technologies = 8;
     g.science = 3;
     p.progress_divisor = 10;
-    check(progress.Initialize(3 * 256 + 128) && progress.Apply(p) && p.progress_divisor == 3 &&
-          g.GetYieldBonusForProgressDifference(0, 3, 1) == 768 && progress.Remove(p) &&
+    check(progress->Apply(live.recipient, 0) && p.progress_divisor == 3 &&
+          g.GetYieldBonusForProgressDifference(0, 3, 1) == 768 && progress->Remove(live.recipient, 0) &&
           p.progress_divisor == -3 && g.GetYieldBonusForProgressDifference(0, 3, 1) == -256,
           "progress effect and removal both replace divisor");
 }
@@ -435,8 +438,6 @@ int main() {
 // XP2 test 0x248aa60 AdjustForbidLandRoute::AdjustForbidLandRoute
 
 // XP2 test 0x24972c0 AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity
-
-// XP2 test 0x249a880 AdjustPlayerProgressDiffTradeBonus::AdjustPlayerProgressDiffTradeBonus
 
 // XP2 test 0x249eb10 AdjustPlayerTradeRouteDestinationYieldForAllyRoute::AdjustPlayerTradeRouteDestinationYieldForAllyRoute
 

@@ -832,6 +832,10 @@ struct City {
 
     std::int32_t population;
     GameCore::City::Growth growth;
+    // Flat production changes belong to the city before a yield view is bound.
+    std::int32_t m_iProductionUnitChanges = 0;
+    std::int32_t m_iProductionBuildingChanges = 0;
+    std::int32_t m_iProductionDistrictChanges = 0;
 
     [[nodiscard]] std::int32_t GetPopulation() const noexcept;
     void ChangePopulation(std::int32_t delta, const PopulationEffects* effects = nullptr);

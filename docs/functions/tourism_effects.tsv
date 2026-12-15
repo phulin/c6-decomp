@@ -18,9 +18,9 @@ rva	implementation	test	status	limits
 0x234e190	GameEffects::Effects::AdjustPlayerAutoThemedBuilding::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x234e210	GameEffects::Effects::AdjustPlayerAutoThemedBuilding::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Remaps the stored building in place using player replacements.
 0x234e260	GameEffects::Effects::AdjustPlayerAutoThemedBuilding::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
-0x234ff90	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x2350010	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x2350030	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
+0x234ff90	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Modifier with zero default. FixedPoint AsInt floors signed Q8.
+0x2350010	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Requires a bound culture component.
+0x2350030	GameEffects::Effects::AdjustPlayerReligiousTourismReduction::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Requires a bound culture component.
 0x2350d30	GameEffects::Effects::AdjustPlayerTourism::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2350db0	GameEffects::Effects::AdjustPlayerTourism::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeTourismModifier receives Amount.
 0x2350dd0	GameEffects::Effects::AdjustPlayerTourism::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	EditCulture()->ChangeTourismModifier receives the 32-bit negation of Amount.
@@ -67,6 +67,6 @@ rva	implementation	test	status	limits
 0x23d13d0	GameEffects::Effects::AdjustGreatWorkObjectTourismModifier::Initialize	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
 0x23d1490	GameEffects::Effects::AdjustGreatWorkObjectTourismModifier::Apply	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
 0x23d14b0	GameEffects::Effects::AdjustGreatWorkObjectTourismModifier::Remove	tests/GameEffects/Effects/Tourism.cpp work_rules	implemented	-
-0x23d3f10	GameEffects::Effects::AdjustPlayerOverallTourismReduction::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Resolved effect arguments, signed Q8 for numeric values.
-0x23d3f90	GameEffects::Effects::AdjustPlayerOverallTourismReduction::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
-0x23d3fb0	GameEffects::Effects::AdjustPlayerOverallTourismReduction::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	-
+0x23d3f10	GameEffects::Effects::AdjustPlayerOverallTourismReduction::Initialize	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	ArgumentProcessor reads Modifier with zero default. FixedPoint AsInt floors signed Q8.
+0x23d3f90	GameEffects::Effects::AdjustPlayerOverallTourismReduction::Apply	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Requires a bound culture component.
+0x23d3fb0	GameEffects::Effects::AdjustPlayerOverallTourismReduction::Remove	tests/GameEffects/Effects/Tourism.cpp player_rules	implemented	Requires a bound culture component.

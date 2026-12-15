@@ -1530,16 +1530,20 @@ void player_modifiers() {
     check(extra->Apply(live.recipient, 0) && player.GetExtraStealTechBoosts() == 2 &&
           extra->Remove(live.recipient, 0) && player.GetExtraStealTechBoosts() == 1, "bonus technology count");
     GameEffects::Effects::AdjustPlayerSpyBonus offense, defense;
-    GameEffects::Effects::AdjustCitySpyBonus city;
+    auto city = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustCitySpyBonus>(live, "2.99609375");
+    auto cityEffect = std::static_pointer_cast<GameEffects::Effects::CityEffect>(city);
+    check(Test::ApplyAmount(live, city, "m_iEspionageDefenseBonus") && live.city.GetEspionageDefenseBonus() == 2 &&
+          Test::RemoveAmount(live, city, "m_iEspionageDefenseBonus") && !live.city.GetEspionageDefenseBonus(),
+          "city spy defense dispatch");
     GameEffects::Effects::AdjustDistrictWithinOneHexEspionageDefenseBonus district;
     w.districts[0] = {&f.work};
     auto roll = [&] { return w.ComputeNeededDieRoll(steal, f.actor, nullptr, away); };
     check(roll() == 12 && offense.Initialize(3 * 256 + 1) && offense.Apply(player) && roll() == 9 &&
           defense.Initialize(-1, false) && defense.Apply(f.defender) && roll() == 8 &&
-          city.Initialize(512) && city.Apply(f.city) && roll() == 10 &&
+          cityEffect->Apply(&f.city) && roll() == 10 &&
           district.Initialize(1024) && district.Apply(f.work) && roll() == 14,
           "live global, city and district modifiers feed the die roll");
-    check(offense.Remove(player) && defense.Remove(f.defender) && city.Remove(f.city) &&
+    check(offense.Remove(player) && defense.Remove(f.defender) && cityEffect->Remove(&f.city) &&
           district.Remove(f.work) && roll() == 12, "remove all defenses");
     player.AddCounterSpyYieldAwardPerLevel(0, 9, 11);
     player.AddCounterSpyYieldAwardPerLevel(1, 7, 5);

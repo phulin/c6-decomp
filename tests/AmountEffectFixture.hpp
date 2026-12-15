@@ -14,13 +14,13 @@ inline bool& ComponentDirty(CityProductionFixture& f, std::string_view name) {
 }
 
 template<class Effect>
-GameEffects::ModifierEffectReference CreateAmount(auto& f, const char* amount) {
+GameEffects::ModifierEffectReference CreateAmount(auto& f, const char* amount, const char* key = "Amount") {
     f.definition->arguments.clear();
-    if (amount) f.definition->arguments = {{"Amount", amount}};
+    if (amount) f.definition->arguments = {{key, amount}};
     GameEffects::Factories::EffectFactory<Effect> factory;
     auto product = factory.Create(f.params);
     if (!product || product->Apply(f.owner, 0) || product->Remove(f.owner, 0))
-        throw std::runtime_error("Amount product creation or invalid subject dispatch");
+        throw std::runtime_error("Numeric effect creation or invalid subject dispatch");
     return product;
 }
 

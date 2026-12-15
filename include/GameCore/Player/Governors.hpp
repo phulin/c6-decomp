@@ -388,7 +388,7 @@ struct Governors : Component::IInstance {
     static const Governors* Get(const Simulation::Components::PlayerManager&, const Player::IInstance*);
     static const Governors* Get(const Simulation::Components::PlayerManager&, const Player::IInstance&);
     static Governors* Edit(Simulation::Components::PlayerManager&, Simulation::Governors::Int);
-    static Governors* Edit(Simulation::Components::PlayerManager&, Player::IInstance*);
+    static Governors& Edit(Player::IInstance*);
     static Governors* Edit(Simulation::Components::PlayerManager&, Player::IInstance&);
     Simulation::Initialization::Initializer* game() const;
     const GameCore::Governor::Instance* GetGovernorByID(Simulation::Governors::Hash id) const;

@@ -16,6 +16,7 @@
 #include "GameCore/Quests/Upkeep.hpp"
 #include "GameCore/Player/Bonuses.hpp"
 #include "ConstructionFixture.hpp"
+#include "GovernorEffectFixture.hpp"
 
 #include <iostream>
 #include <stdexcept>
@@ -865,8 +866,10 @@ void notifications() {
     Governors::Rules rules;
     rules.promotions.resize(2);
     GameCore::Player::Governors governors{player, world, rules};
+    Test::GovernorEffectFixture live{governors};
+    auto grant = Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, "1", "Delta");
     h.types[0].subtypes[0].modifiers = {[&](GameCore::Player::Goody_Hut&, const Subject&) {
-        return GameEffects::Effects::AdjustPlayerGovernorPoints{1}.Apply(governors);
+        return grant->Apply(live.recipient, 0);
     }};
     h.ApplyGoodyHut(&f.unit, nullptr, 9);
     expect(governors.points == 1, "existing governor title effect");

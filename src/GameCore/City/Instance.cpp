@@ -293,6 +293,7 @@ void Instance::ChangeHousingPerDistrict(Simulation::FoundCity::Id delta) {
 
 // Linux XP2 RVA 0x2420490
 void Instance::ChangeEspionageDefenseBonus(Simulation::FoundCity::Id delta) {
+    MarkEdited(&espionage_defense);
     espionage_defense = Simulation::FoundCity::add(espionage_defense, delta);
 }
 
@@ -325,30 +326,33 @@ void Instance::RemovePreventMeleeAttackOuterDefenses() { prevent_melee = Simulat
 
 // Linux XP2 RVA 0x24202c0
 void Instance::ChangeBuildingProductionBonus(Simulation::FoundCity::Id delta) {
-    auto& bonus = yields.value().building.bonus;
+    auto& bonus = city.m_iProductionBuildingChanges;
+    MarkEdited(&bonus);
     bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x24202f0
 void Instance::ChangeDistrictProductionBonus(Simulation::FoundCity::Id delta) {
-    auto& bonus = yields.value().district.bonus;
+    auto& bonus = city.m_iProductionDistrictChanges;
+    MarkEdited(&bonus);
     bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x2420320
 void Instance::ChangeUnitProductionBonus(Simulation::FoundCity::Id delta) {
-    auto& bonus = yields.value().unit.bonus;
+    auto& bonus = city.m_iProductionUnitChanges;
+    MarkEdited(&bonus);
     bonus = Simulation::FoundCity::add(bonus, delta);
 }
 
 // Linux XP2 RVA 0x289c2c0
-Simulation::FoundCity::Id Instance::GetBuildingProductionBonus() const { return yields.value().building.bonus; }
+Simulation::FoundCity::Id Instance::GetBuildingProductionBonus() const { return city.m_iProductionBuildingChanges; }
 
 // Linux XP2 RVA 0x289c290
-Simulation::FoundCity::Id Instance::GetDistrictProductionBonus() const { return yields.value().district.bonus; }
+Simulation::FoundCity::Id Instance::GetDistrictProductionBonus() const { return city.m_iProductionDistrictChanges; }
 
 // Linux XP2 RVA 0x289c260
-Simulation::FoundCity::Id Instance::GetUnitProductionBonus() const { return yields.value().unit.bonus; }
+Simulation::FoundCity::Id Instance::GetUnitProductionBonus() const { return city.m_iProductionUnitChanges; }
 
 // Linux XP2 RVA 0x24207d0
 void Instance::ChangeYieldModifierFromFaithCity(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {

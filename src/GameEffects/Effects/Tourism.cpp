@@ -418,20 +418,21 @@ bool AdjustAllGreatWorksYieldsModifier::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x234ff90
-bool AdjustPlayerReligiousTourismReduction::Initialize(const Simulation::Tourism::Arguments& args) {
-    modifier = args.modifier_q8 >> 8;
+bool AdjustPlayerReligiousTourismReduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Modifier", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2350010
-bool AdjustPlayerReligiousTourismReduction::Apply(GameCore::Player::Culture& subject) const {
-    subject.ChangeReligiousTourismReduction(modifier);
+bool AdjustPlayerReligiousTourismReduction::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeReligiousTourismReduction(m_iModifier);
     return true;
 }
 
 // Linux XP2 RVA 0x2350030
-bool AdjustPlayerReligiousTourismReduction::Remove(GameCore::Player::Culture& subject) const {
-    subject.ChangeReligiousTourismReduction(Simulation::Tourism::negate(modifier));
+bool AdjustPlayerReligiousTourismReduction::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeReligiousTourismReduction(Simulation::Tourism::negate(m_iModifier));
     return true;
 }
 
@@ -474,20 +475,21 @@ bool AdjustPlayerTradeRouteTourismModifier::Remove(PlayerReference player) {
 }
 
 // Linux XP2 RVA 0x23d3f10
-bool AdjustPlayerOverallTourismReduction::Initialize(const Simulation::Tourism::Arguments& args) {
-    modifier = args.modifier_q8 >> 8;
+bool AdjustPlayerOverallTourismReduction::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iModifier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Modifier", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23d3f90
-bool AdjustPlayerOverallTourismReduction::Apply(GameCore::Player::Culture& subject) const {
-    subject.ChangeOverallTourismReduction(modifier);
+bool AdjustPlayerOverallTourismReduction::Apply(PlayerReference player) {
+    player->EditCulture()->ChangeOverallTourismReduction(m_iModifier);
     return true;
 }
 
 // Linux XP2 RVA 0x23d3fb0
-bool AdjustPlayerOverallTourismReduction::Remove(GameCore::Player::Culture& subject) const {
-    subject.ChangeOverallTourismReduction(Simulation::Tourism::negate(modifier));
+bool AdjustPlayerOverallTourismReduction::Remove(PlayerReference player) {
+    player->EditCulture()->ChangeOverallTourismReduction(Simulation::Tourism::negate(m_iModifier));
     return true;
 }
 
@@ -761,41 +763,11 @@ const char* AdjustPlayerOverallTourismReduction::GetTypeName() { return "EFFECT_
 // Linux XP2 RVA 0x23d3f00
 void AdjustPlayerOverallTourismReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x26015b0
-void AdjustPlayerOverallTourismReduction::Construct() {
-    /* XP2 assembly
-    0x26015b0: push   rbx
-    0x26015b1: mov    rbx,rdi
-    0x26015b4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x26015b9: mov    rax,QWORD PTR [rip+0x1513230]        # 3b147f0 <vtable for GameEffects::Effects::AdjustPlayerOverallTourismReduction+0xb92e8>
-    0x26015c0: add    rax,0x10
-    0x26015c4: mov    QWORD PTR [rbx],rax
-    0x26015c7: pop    rbx
-    0x26015c8: ret
-    */
-    ::xp2::unimplemented(0x26015b0);
-}
-
 // Linux XP2 RVA 0x234ff70
 const char* AdjustPlayerReligiousTourismReduction::GetTypeName() { return "EFFECT_ADJUST_PLAYER_RELIGIOUS_TOURISM_REDUCTION"; }
 
 // Linux XP2 RVA 0x234ff80
 void AdjustPlayerReligiousTourismReduction::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x249bf70
-void AdjustPlayerReligiousTourismReduction::Construct() {
-    /* XP2 assembly
-    0x249bf70: push   rbx
-    0x249bf71: mov    rbx,rdi
-    0x249bf74: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249bf79: mov    rax,QWORD PTR [rip+0x1677940]        # 3b138c0 <vtable for GameEffects::Effects::AdjustPlayerReligiousTourismReduction+0xd4128>
-    0x249bf80: add    rax,0x10
-    0x249bf84: mov    QWORD PTR [rbx],rax
-    0x249bf87: pop    rbx
-    0x249bf88: ret
-    */
-    ::xp2::unimplemented(0x249bf70);
-}
 
 // Linux XP2 RVA 0x2350cf0
 const char* AdjustPlayerTourism::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TOURISM"; }

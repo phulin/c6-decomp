@@ -350,6 +350,7 @@ PlayerManager* Game::ActiveManager() const {
 // Linux XP2 RVA 0x2b51210
 PlayerManager::PlayerManager() : storage(std::make_shared<Initialization::PlayerStorage>()) {
     storage->lists = {};
+    for (auto& player : roster) player.registry = this;
 }
 
 void PlayerManager::Bind(Initialization::Initializer& game) {

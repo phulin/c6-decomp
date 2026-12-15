@@ -352,56 +352,59 @@ bool AdjustAllBuildingProductionModifier::Remove(GameCore::City::BuildQueue& que
 }
 
 // Linux XP2 RVA 0x2347420
-bool AdjustCityProductionBuilding::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityProductionBuilding::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23474b0
-bool AdjustCityProductionBuilding::Apply(Simulation::CityYields* city) const {
-    if (city) city->ChangeBuildingProductionBonus(amount);
+bool AdjustCityProductionBuilding::Apply(CityReference city) {
+    if (city) city->ChangeBuildingProductionBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23474d0
-bool AdjustCityProductionBuilding::Remove(Simulation::CityYields* city) const {
-    if (city) city->ChangeBuildingProductionBonus(-amount);
+bool AdjustCityProductionBuilding::Remove(CityReference city) {
+    if (city) city->ChangeBuildingProductionBonus(Simulation::ProductionModifiers::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x2347510
-bool AdjustCityProductionDistrict::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityProductionDistrict::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2347590
-bool AdjustCityProductionDistrict::Apply(Simulation::CityYields* city) const {
-    if (city) city->ChangeDistrictProductionBonus(amount);
+bool AdjustCityProductionDistrict::Apply(CityReference city) {
+    if (city) city->ChangeDistrictProductionBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x23475b0
-bool AdjustCityProductionDistrict::Remove(Simulation::CityYields* city) const {
-    if (city) city->ChangeDistrictProductionBonus(-amount);
+bool AdjustCityProductionDistrict::Remove(CityReference city) {
+    if (city) city->ChangeDistrictProductionBonus(Simulation::ProductionModifiers::negate(m_Amount));
     return true;
 }
 
 // Linux XP2 RVA 0x23475f0
-bool AdjustCityProductionUnit::Initialize(const Simulation::ProductionModifiers::Arguments& args) {
-    amount = args.amount_q8 >> 8;
+bool AdjustCityProductionUnit::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Amount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2347670
-bool AdjustCityProductionUnit::Apply(Simulation::CityYields* city) const {
-    if (city) city->ChangeUnitProductionBonus(amount);
+bool AdjustCityProductionUnit::Apply(CityReference city) {
+    if (city) city->ChangeUnitProductionBonus(m_Amount);
     return true;
 }
 
 // Linux XP2 RVA 0x2347690
-bool AdjustCityProductionUnit::Remove(Simulation::CityYields* city) const {
-    if (city) city->ChangeUnitProductionBonus(-amount);
+bool AdjustCityProductionUnit::Remove(CityReference city) {
+    if (city) city->ChangeUnitProductionBonus(Simulation::ProductionModifiers::negate(m_Amount));
     return true;
 }
 
@@ -1594,62 +1597,17 @@ const char* AdjustCityProductionBuilding::GetTypeName() { return "EFFECT_ADJUST_
 // Linux XP2 RVA 0x23474a0
 void AdjustCityProductionBuilding::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24762e0
-void AdjustCityProductionBuilding::Construct() {
-    /* XP2 assembly
-    0x24762e0: push   rbx
-    0x24762e1: mov    rbx,rdi
-    0x24762e4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x24762e9: mov    rax,QWORD PTR [rip+0x1698998]        # 3b0ec88 <vtable for GameEffects::Effects::AdjustCityProductionBuilding+0xd3a50>
-    0x24762f0: add    rax,0x10
-    0x24762f4: mov    QWORD PTR [rbx],rax
-    0x24762f7: pop    rbx
-    0x24762f8: ret
-    */
-    ::xp2::unimplemented(0x24762e0);
-}
-
 // Linux XP2 RVA 0x23474f0
 const char* AdjustCityProductionDistrict::GetTypeName() { return "EFFECT_ADJUST_CITY_PRODUCTION_DISTRICT"; }
 
 // Linux XP2 RVA 0x2347500
 void AdjustCityProductionDistrict::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2476840
-void AdjustCityProductionDistrict::Construct() {
-    /* XP2 assembly
-    0x2476840: push   rbx
-    0x2476841: mov    rbx,rdi
-    0x2476844: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2476849: mov    rax,QWORD PTR [rip+0x1695258]        # 3b0baa8 <vtable for GameEffects::Effects::AdjustCityProductionDistrict+0xd07d0>
-    0x2476850: add    rax,0x10
-    0x2476854: mov    QWORD PTR [rbx],rax
-    0x2476857: pop    rbx
-    0x2476858: ret
-    */
-    ::xp2::unimplemented(0x2476840);
-}
-
 // Linux XP2 RVA 0x23475d0
 const char* AdjustCityProductionUnit::GetTypeName() { return "EFFECT_ADJUST_CITY_PRODUCTION_UNIT"; }
 
 // Linux XP2 RVA 0x23475e0
 void AdjustCityProductionUnit::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2476da0
-void AdjustCityProductionUnit::Construct() {
-    /* XP2 assembly
-    0x2476da0: push   rbx
-    0x2476da1: mov    rbx,rdi
-    0x2476da4: call   1e39b90 <GameEffects::Effects::CityEffect::CityEffect()@plt>
-    0x2476da9: mov    rax,QWORD PTR [rip+0x169a5f0]        # 3b113a0 <vtable for GameEffects::Effects::AdjustCityProductionUnit+0xd6028>
-    0x2476db0: add    rax,0x10
-    0x2476db4: mov    QWORD PTR [rbx],rax
-    0x2476db7: pop    rbx
-    0x2476db8: ret
-    */
-    ::xp2::unimplemented(0x2476da0);
-}
 
 // Linux XP2 RVA 0x23cf3c0
 const char* AdjustCityStrategicResourceRequirementModifier::GetTypeName() { return "EFFECT_ADJUST_CITY_STRATEGIC_RESOURCE_REQUIREMENT_MODIFIER"; }

@@ -477,18 +477,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24328a0
-struct AdjustReligionBuildingDiscount {
-    Simulation::ReligionEffects::Id amount = 0;
-    bool Initialize(Simulation::ReligionEffects::Q8 amount_q8 = 0);
-    bool Apply(GameCore::Player::Religion& subject) const;
-    bool Remove(GameCore::Player::Religion& subject) const;
+// Linux XP2 RVA 0x24328a0 0x24a8ee0
+struct AdjustReligionBuildingDiscount : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a8ee0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iDiscount;
 };
 
 // Linux XP2 RVA 0x2434670

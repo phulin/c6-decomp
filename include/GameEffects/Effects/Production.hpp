@@ -184,46 +184,49 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24313c0
-struct AdjustCityProductionBuilding {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::CityYields* city) const;
-    bool Remove(Simulation::CityYields* city) const;
+// Linux XP2 RVA 0x24313c0 0x24762e0
+struct AdjustCityProductionBuilding : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24762e0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x24313e0
-struct AdjustCityProductionDistrict {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::CityYields* city) const;
-    bool Remove(Simulation::CityYields* city) const;
+// Linux XP2 RVA 0x24313e0 0x2476840
+struct AdjustCityProductionDistrict : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2476840
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431400
-struct AdjustCityProductionUnit {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::CityYields* city) const;
-    bool Remove(Simulation::CityYields* city) const;
+// Linux XP2 RVA 0x2431400 0x2476da0
+struct AdjustCityProductionUnit : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2476da0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2437850

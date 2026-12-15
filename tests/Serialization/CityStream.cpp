@@ -710,7 +710,14 @@ void property_payloads() {
     using namespace MessageStream;
     Fixture a, b;
     b.r.name = "old";
-    load(save(a.state), b.state);
+    a.r.ChangeUnitProductionBonus(-2);
+    a.r.ChangeBuildingProductionBonus(3);
+    a.r.ChangeDistrictProductionBonus(4);
+    const auto bytes = save(a.state);
+    check(bytes.substr(315, 12) == words({Hash(-2), 3, 4}), "unit, building, district stream order");
+    load(bytes, b.state);
+    check(b.r.GetUnitProductionBonus() == -2 && b.r.GetBuildingProductionBonus() == 3 &&
+          b.r.GetDistrictProductionBonus() == 4, "flat city production counters survive load");
     check(b.r.name == "old", "empty saved name does not overwrite the destination");
     a.r.name = "City";
     auto& arrays = a.r.attribute_arrays;

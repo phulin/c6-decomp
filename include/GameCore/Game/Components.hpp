@@ -308,6 +308,7 @@ struct CoreComponent : Component {
     // Linux XP2 RVA 0x2a653c0
     ~CoreComponent() override = default;
 };
+struct PlayerManager;
 using CorePlayerComponent = CoreComponent<GameCore::Player::Instance>;
 
 }
@@ -330,6 +331,8 @@ namespace GameCore::Player {
 struct IInstance {
     IInstance();
     ~IInstance();
+    // XP2 component indices are scoped to a game in the simulator.
+    const Simulation::Components::PlayerManager* registry = nullptr;
     IInstance(const IInstance&) = delete;
     IInstance& operator=(const IInstance&) = delete;
     IInstance(IInstance&&) noexcept = default;

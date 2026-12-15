@@ -818,20 +818,21 @@ bool AdjustPlayerTradeRouteYieldPerPostInOwnCity::Remove(GameCore::Player::Trade
 }
 
 // Linux XP2 RVA 0x234f9c0
-bool AdjustPlayerProgressDiffTradeBonus::Initialize(Simulation::TradeEffects::Int tech_civics_per_yield_q8) {
-    divisor = Simulation::PlayerEffects::AsInt(tech_civics_per_yield_q8);
+bool AdjustPlayerProgressDiffTradeBonus::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iTechCivicsPerYield = GameCore::FixedPoint::AsInt(args.GetNumericValue("TechCivicsPerYield", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234fa40
-bool AdjustPlayerProgressDiffTradeBonus::Apply(GameCore::Player::Trade& target) const {
-    target.ChangeYieldBonusForProgressDifference(divisor);
+bool AdjustPlayerProgressDiffTradeBonus::Apply(PlayerReference player) {
+    player->EditTrade()->ChangeYieldBonusForProgressDifference(m_iTechCivicsPerYield);
     return true;
 }
 
 // Linux XP2 RVA 0x234fa60
-bool AdjustPlayerProgressDiffTradeBonus::Remove(GameCore::Player::Trade& target) const {
-    target.ChangeYieldBonusForProgressDifference(-divisor);
+bool AdjustPlayerProgressDiffTradeBonus::Remove(PlayerReference player) {
+    player->EditTrade()->ChangeYieldBonusForProgressDifference(static_cast<int>(0u - m_iTechCivicsPerYield));
     return true;
 }
 
@@ -1343,21 +1344,6 @@ const char* AdjustPlayerProgressDiffTradeBonus::GetTypeName() { return "EFFECT_A
 
 // Linux XP2 RVA 0x234f9b0
 void AdjustPlayerProgressDiffTradeBonus::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x249a880
-void AdjustPlayerProgressDiffTradeBonus::Construct() {
-    /* XP2 assembly
-    0x249a880: push   rbx
-    0x249a881: mov    rbx,rdi
-    0x249a884: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x249a889: mov    rax,QWORD PTR [rip+0x1685878]        # 3b20108 <vtable for GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus+0xe0bf0>
-    0x249a890: add    rax,0x10
-    0x249a894: mov    QWORD PTR [rbx],rax
-    0x249a897: pop    rbx
-    0x249a898: ret
-    */
-    ::xp2::unimplemented(0x249a880);
-}
 
 // Linux XP2 RVA 0x2350df0
 const char* AdjustPlayerTradeRouteDestinationYieldForAllyRoute::GetTypeName() { return "EFFECT_ADJUST_PLAYER_TRADE_ROUTE_DESTINATION_YIELD_FOR_ALLY_ROUTE"; }

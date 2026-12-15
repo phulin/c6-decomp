@@ -396,9 +396,9 @@ void CheckFaith() {
 void CheckProduction() {
     Fixture f;
     auto& y = f.yields;
-    y.ChangeBuildingProductionBonus(2);
-    y.ChangeUnitProductionBonus(3);
-    y.ChangeDistrictProductionBonus(4);
+    f.city.m_iProductionBuildingChanges = 2;
+    f.city.m_iProductionUnitChanges = 3;
+    f.city.m_iProductionDistrictChanges = 4;
     f.queue.building_q8 = 288;
     f.queue.city_unit_q8 = 224;
     Simulation::GameAttribute a;

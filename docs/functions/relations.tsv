@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
-0x234dfe0	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
-0x234e060	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
-0x234e080	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
-0x234f1a0	GameEffects::Effects::AdjustPlayerJointWarExperience::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
-0x234f220	GameEffects::Effects::AdjustPlayerJointWarExperience::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
-0x234f240	GameEffects::Effects::AdjustPlayerJointWarExperience::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
-0x234f280	GameEffects::Effects::AdjustPlayerJointWarPlunder::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
-0x234f300	GameEffects::Effects::AdjustPlayerJointWarPlunder::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
-0x234f320	GameEffects::Effects::AdjustPlayerJointWarPlunder::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
+0x234dfe0	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	ArgumentProcessor reads Discount with zero default. FixedPoint AsInt floors signed Q8.
+0x234e060	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
+0x234e080	GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
+0x234f1a0	GameEffects::Effects::AdjustPlayerJointWarExperience::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	ArgumentProcessor reads Range with zero default. FixedPoint AsInt floors signed Q8.
+0x234f220	GameEffects::Effects::AdjustPlayerJointWarExperience::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
+0x234f240	GameEffects::Effects::AdjustPlayerJointWarExperience::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
+0x234f280	GameEffects::Effects::AdjustPlayerJointWarPlunder::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	ArgumentProcessor reads Multiplier with zero default. FixedPoint AsInt floors signed Q8.
+0x234f300	GameEffects::Effects::AdjustPlayerJointWarPlunder::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
+0x234f320	GameEffects::Effects::AdjustPlayerJointWarPlunder::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Requires a bound diplomacy component.
 0x234f440	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Initialize	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	Resolved effect arguments
 0x234f4c0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Apply	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-
 0x234f4e0	GameEffects::Effects::AdjustPlayerMaxWarmongerPercent::Remove	tests/GameEffects/Effects/DiplomaticRelations.cpp TestDiplomaticWarEffects	implemented	-

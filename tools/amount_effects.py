@@ -1,4 +1,4 @@
-"""Check XP2 scalar Amount effects and their default- and value-initializing callers."""
+"""Check XP2 scalar integer effects and their default- and value-initializing callers."""
 import argparse
 import json
 import re
@@ -12,9 +12,28 @@ from row_lifetimes import TYPES
 from special_members import Native, objdump
 
 
+KEYS = {
+    "AdjustPlayerAlliedWarWarmongerDiscount": "Discount",
+    "AdjustPlayerGovernorPoints": "Delta",
+    "AdjustPlayerJointWarExperience": "Range",
+    "AdjustPlayerJointWarPlunder": "Multiplier",
+    "AdjustPlayerOverallTourismReduction": "Modifier",
+    "AdjustPlayerProgressDiffTradeBonus": "TechCivicsPerYield",
+    "AdjustPlayerReligiousTourismReduction": "Modifier",
+    "AdjustReligionBuildingDiscount": "Discount",
+}
+CITY_COUNTERS = {
+    "AdjustCitySpyBonus": "1edd2e0 <GameCore::City::Instance::ChangeEspionageDefenseBonus(int)@plt>",
+    "AdjustCityProductionBuilding": "1f64050 <GameCore::City::Instance::ChangeBuildingProductionBonus(int)@plt>",
+    "AdjustCityProductionDistrict": "1f60480 <GameCore::City::Instance::ChangeDistrictProductionBonus(int)@plt>",
+    "AdjustCityProductionUnit": "1fab7b0 <GameCore::City::Instance::ChangeUnitProductionBonus(int)@plt>",
+}
+KEY_LOAD = re.compile(r"lea rsi,\[rip\+0x[0-9a-f]+\] # ([0-9a-f]+) <.*>")
+
+
 def normalized(native, address):
-    # Retain the resolved literal and the exact relative unwind destination.
-    return tuple(re.sub(r"\[rip\+0x[0-9a-f]+\]", "[rip]", op)
+    # Check the resolved key bytes separately. Preserve the relative unwind destination.
+    return tuple(KEY_LOAD.sub("lea rsi,[rip]", op)
                  if not re.fullmatch(r"jmp [0-9a-f]+", op)
                  else f"jmp +{int(op[4:], 16) - int(address, 16):#x}"
                  for op in native.body(address))
@@ -33,6 +52,7 @@ def verify_amounts(native, layouts, headers):
     source = []
     imports = {}
     expected = {}
+    literals = {}
     template = normalized(native, "0x2344ec0")
     tail = ("add rax,0x10", "mov QWORD PTR [rbx],rax", "pop rbx", "ret")
     for layout in layouts:
@@ -48,6 +68,9 @@ def verify_amounts(native, layouts, headers):
         init = methods["Initialize"]
         require(ctor["artificial"] and ctor["decl"] == name + "();" and init["virtual"] and
                 normalized(native, hex(init["rva"])) == template, owner)
+        literal = KEY_LOAD.fullmatch(native.body(hex(init["rva"]))[5])
+        require(literal, owner)
+        literals[name] = int(literal[1], 16)
         body = native.body(hex(ctor["rva"]))
         callee = parent.split("::")[-1]
         call = re.fullmatch(r"call (\w+) <" + parent + "::" + callee + r"\(\)@plt>", body[2])
@@ -71,13 +94,15 @@ extern "C" void value_{name}(void* p) {{ new (p) {owner}(); }}""")
         expected["construct_" + name] = ("jmp " + entry,)
         expected["value_" + name] = ("xorps xmm0,xmm0", "movups XMMWORD PTR [rdi],xmm0", "jmp " + entry)
     with native.image.open("rb") as image:
-        image.seek(0x2e98bb6)
-        require(image.read(7) == b"Amount\0", "wrong argument key")
+        for name, address in literals.items():
+            image.seek(address)
+            key = KEYS.get(name, "Amount").encode("ascii") + b"\0"
+            require(image.read(len(key)) == key, f"{name}: wrong argument key")
         check_plt(native, image, imports)
     code = emitted(headers, [], source)
     for name, body in expected.items():
         require(code[name] == body, f"{name}: unexpected emitted body {code[name]}")
-    print(f"Verified {len(layouts)} Amount initializers, constructors, factory sites and Clang caller pairs")
+    print(f"Verified {len(layouts)} scalar initializers, constructors, factory sites and Clang caller pairs")
 
 
 def edit_change(native, methods):
@@ -122,7 +147,20 @@ def candidates(native):
 def special_pair(native, name, methods):
     for remove, method in enumerate(("Apply", "Remove")):
         body = native.body(methods[method])
-        if name == "AdjustCityEntertainment":
+        if name in CITY_COUNTERS:
+            neg = ("neg eax",) if remove else ()
+            guard = ()
+            if name != "AdjustCitySpyBonus":
+                success = int(methods[method], 16) + (0x15 if remove else 0x13)
+                guard = ("test rsi,rsi", f"je {success:x}")
+            require(body == ("push rax", *guard, "mov eax,DWORD PTR [rdi+0x8]", *neg, "mov rdi,rsi",
+                             "mov esi,eax", "call " + CITY_COUNTERS[name], "mov al,0x1", "pop rcx", "ret"), name)
+        elif name == "AdjustPlayerGovernorPoints":
+            expected = list(native.body(("0x2344f40", "0x2344f60")[remove]))
+            expected[3] = "call 1ea2c10 <GameCore::Player::Governors::Edit(GameCore::Player::IInstance*)@plt>"
+            expected[-4] = "call 1fb8ce0 <GameCore::Player::Governors::ChangeGovernorPoints(int)@plt>"
+            require(body == tuple(expected), name)
+        elif name == "AdjustCityEntertainment":
             expected = list(native.body(("0x2344f40", "0x2344f60")[remove]))
             expected[-4:-2] = ["call 1e46060 <GameCore::City::Growth::ChangeAmenitiesFromEntertainmentModified(int)@plt>",
                                "xor eax,eax"]
@@ -175,22 +213,27 @@ def check(discover):
         require(row["implementation"] == NS + name + "::" + name, name)
         header = (ROOT / "include" / row["header"]).read_text()
         require(re.search(r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\nstruct " + name + r" :", header), name)
+        source = (ROOT / "src" / row["header"]).with_suffix(".cpp").read_text()
+        field, = [m["name"] for m in layout["members"] if "offset" in m]
+        key = KEYS.get(name, "Amount")
+        init = re.search(r"bool " + name + r"::Initialize\(.*?\{([^}]+)\}", source, re.S)
+        require(init and f'{field} = GameCore::FixedPoint::AsInt(args.GetNumericValue("{key}", 0))' in init[1], name)
         pair = edit_change(native, methods)
         if pair:
             standard += 1
             editor, change = pair
             # XP2 spells three Housing Modifier symbols as Modifer.
             change = change.replace("Modifer", "Modifier")
-            source = (ROOT / "src" / row["header"]).with_suffix(".cpp").read_text()
             for method in ("Apply", "Remove"):
                 match = re.search(r"bool " + name + "::" + method + r"\(.*?\{([^}]+)\}", source, re.S)
                 require(match and editor + "()" in match[1] and change + "(" in match[1], name)
         else:
             special_pair(native, name, methods)
         layouts.append(layout)
-    require(len(layouts) == len(records) and standard == len(layouts) - 3, "Amount effect coverage")
+    require(len(layouts) == len(records) and standard == len(layouts) - 4 - len(CITY_COUNTERS),
+            "scalar effect coverage")
     verify_amounts(native, layouts, {row["header"] for row in records.values()})
-    print(f"Verified {standard} editor/counter pairs plus entertainment, growth and housing per district")
+    print(f"Verified {standard} editor/counter pairs plus city counters, governor points, entertainment and growth")
 
 
 if __name__ == "__main__":

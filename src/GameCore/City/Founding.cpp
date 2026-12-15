@@ -205,9 +205,9 @@ FAutoArchive& Instance::RegisterThroughResources(Simulation::WorkerCityID key,
     archive.Register("m_iLastBarbarianInvasionTurn", &last_barbarian_invasion);
     archive.Register("m_bOccupied", &identity.occupied);
     archive.Register("m_iLastWarmongerPenalty", &last_warmonger_penalty);
-    archive.Register("m_iProductionUnitChanges", &yields);
-    archive.Register("m_iProductionBuildingChanges", &yields);
-    archive.Register("m_iProductionDistrictChanges", &yields);
+    archive.Register("m_iProductionUnitChanges", &city.m_iProductionUnitChanges);
+    archive.Register("m_iProductionBuildingChanges", &city.m_iProductionBuildingChanges);
+    archive.Register("m_iProductionDistrictChanges", &city.m_iProductionDistrictChanges);
     archive.Register("m_iWonderEnvoy", &wonder_envoys);
     archive.Register("m_aYieldModifiers", &yields);
     archive.Register("m_aFollowerYieldModifiers", &yields);

@@ -1,6 +1,6 @@
 #include "GameCore/Player/Governors.hpp"
 #include "GameEffects/Effects/Governors.hpp"
-#include "AmountEffectFixture.hpp"
+#include "GovernorEffectFixture.hpp"
 
 #include "GameCore/City/Yields.hpp"
 #include "GameCore/Game/Initialization.hpp"
@@ -176,7 +176,9 @@ void TestCapture() {
     };
     checkpoint(0, false, 0, 640, 332);
     check(!m.AppointGovernor(educator), "no points");
-    check(GameEffects::Effects::AdjustPlayerGovernorPoints{1}.Apply(m), "title grant effect");
+    Simulation::Test::GovernorEffectFixture live{m};
+    auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, "1", "Delta");
+    check(grant->Apply(live.recipient, 0), "title grant effect");
     f.expect({blocking, 0x77af5297, blocking, points}, "grant order");
     checkpoint(1, false, 0, 640, 332);
     check(m.CanAppointGovernor(educator) && m.AppointGovernor(educator), "appointment");
@@ -218,8 +220,8 @@ void TestGovernorComponent() {
     check(GameCore::Player::Governors::Get(manager, 0) == &f.m && GameCore::Player::Governors::Get(manager, owner) == &f.m &&
           GameCore::Player::Governors::Get(manager, &owner) == &f.m && !GameCore::Player::Governors::Get(manager, 1), "read live governor slot");
     check(GameCore::Player::Governors::Edit(manager, 0) == &f.m && GameCore::Player::Governors::Edit(manager, owner) == &f.m &&
-          GameCore::Player::Governors::Edit(manager, &owner) == &f.m, "edit same slot");
-    GameCore::Player::Governors::Edit(manager, &owner)->points = 7;
+          &GameCore::Player::Governors::Edit(&owner) == &f.m, "edit same slot");
+    GameCore::Player::Governors::Edit(&owner).points = 7;
     check(GameCore::Player::Governors::Get(manager, 0)->points == 7, "changes visible through const access");
     owner.EditComponentByIndex(0)->ResetPlayer();
     check(!f.m.points, "player lifecycle reaches live manager");
@@ -321,7 +323,9 @@ void TestTitles() {
     m.ChangeGovernorPoints(-9);
     check(m.considered && m.points == 0 && f.payload == std::vector<Int>{0, -9}, "nonpositive");
     f.expect({points, points}, "signed reports");
-    check(GameEffects::Effects::AdjustPlayerGovernorPoints{2}.Apply(m) && GameEffects::Effects::AdjustPlayerGovernorPoints{2}.Remove(m) &&
+    Simulation::Test::GovernorEffectFixture live{m};
+    auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, "2.99609375", "Delta");
+    check(grant->Apply(live.recipient, 0) && grant->Remove(live.recipient, 0) &&
         m.points == 2 && f.payload == std::vector<Int>{2, -2}, "removing positive grant only reports");
     check(m.AppointmentExpired(false) && !m.AppointmentExpired(true), "human unspent decision");
     m.SetTitleConsidered(true);
@@ -865,20 +869,23 @@ void TestCityEffects() {
     Fixture f;
     auto& m = f.m;
     Site& site = f.sites[0];
-    Simulation::Test::CityProductionFixture live;
+    Simulation::Test::GovernorEffectFixture live{m};
     site.city = &live.city;
     auto& growth = live.city.growth.amenities;
     GameEffects::Effects::AdjustGovernorIdentityPressure pressure{};
     GameEffects::Effects::GovernorAdjustIdentityPerTitle per_title{};
     GameEffects::Effects::AdjustIgnoreIdentityPressure ignore{};
-    GameEffects::Effects::AdjustPlayerGovernorPoints grant{};
+    auto grant = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerGovernorPoints>(live, nullptr);
+    check(grant->Apply(live.recipient, 0) && !m.points && f.payload == std::vector<Int>{0}, "missing Delta reports zero");
+    f.expect({points}, "zero grant report");
+    live.definition->arguments = {{"Delta", "2.99609375"}};
     check(pressure.Initialize(-1,true,{},true) && pressure.amount == -1 && pressure.domestic &&
           !pressure.foreign && pressure.once_per_city && pressure.Initialize({}, {}, true, {}) &&
           !pressure.amount && !pressure.domestic && pressure.foreign && !pressure.once_per_city,
           "resolved domestic, foreign and once arguments");
     check(ignore.Initialize(true) && ignore.enabled && ignore.Initialize({}) && !ignore.enabled &&
           per_title.Initialize(-257) && per_title.amount == -2 && per_title.Initialize({}) && !per_title.amount &&
-          grant.Initialize({}) && !grant.amount && grant.Initialize(767) && grant.amount == 2,
+          grant->Initialize(live.params),
           "signed Q8 and default arguments");
     GameEffects::Effects::AdjustCityYieldModifier pair;
     std::vector<Int> types(35,science), values{-257, 511};
@@ -903,7 +910,7 @@ void TestCityEffects() {
     check(f.payload == std::vector<Int>(4,science), "yield reports have selected yield");
     f.expect({yield,yield,yield,yield}, "yield reports on every change");
     f.r.modifiers = {{0,titles},{1,std::static_pointer_cast<AmenityEffect>(amenities)}};
-    check(grant.Apply(m) && m.AppointGovernor(0), "governor for live city effects");
+    check(grant->Apply(live.recipient, 0) && m.points == 2 && m.AppointGovernor(0), "governor for live city effects");
     m.AssignGovernor(0,home);
     auto& g = *m.EditGovernor(0);
     check(f.yields.GetYield(science) == 640, "no title scaling during travel");

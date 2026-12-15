@@ -200,20 +200,23 @@ bool AdjustPreventStructuralDamage::Remove(GameCore::Player::Governors&, GameCor
 }
 
 // Linux XP2 RVA 0x23a76e0
-bool AdjustPlayerGovernorPoints::Initialize(std::optional<Simulation::Governors::Int> delta_q8) {
-    amount = delta_q8.value_or(0) >> 8;
+bool AdjustPlayerGovernorPoints::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iGovernorPointDelta = GameCore::FixedPoint::AsInt(args.GetNumericValue("Delta", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x23a7760
-bool AdjustPlayerGovernorPoints::Apply(GameCore::Player::Governors& m) const {
-    m.ChangeGovernorPoints(amount);
+bool AdjustPlayerGovernorPoints::Apply(PlayerReference player) {
+    auto& owner = player->game->components->ActiveManager()->roster.at(player->GetID());
+    GameCore::Player::Governors::Edit(&owner).ChangeGovernorPoints(m_iGovernorPointDelta);
     return true;
 }
 
 // Linux XP2 RVA 0x23a7780
-bool AdjustPlayerGovernorPoints::Remove(GameCore::Player::Governors& m) const {
-    m.ChangeGovernorPoints(Simulation::Governors::negate(amount));
+bool AdjustPlayerGovernorPoints::Remove(PlayerReference player) {
+    auto& owner = player->game->components->ActiveManager()->roster.at(player->GetID());
+    GameCore::Player::Governors::Edit(&owner).ChangeGovernorPoints(Simulation::Governors::negate(m_iGovernorPointDelta));
     return true;
 }
 
@@ -573,21 +576,6 @@ const char* AdjustPlayerGovernorPoints::GetTypeName() { return "EFFECT_ADJUST_PL
 
 // Linux XP2 RVA 0x23a76d0
 void AdjustPlayerGovernorPoints::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x258e110
-void AdjustPlayerGovernorPoints::Construct() {
-    /* XP2 assembly
-    0x258e110: push   rbx
-    0x258e111: mov    rbx,rdi
-    0x258e114: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x258e119: mov    rax,QWORD PTR [rip+0x158a3f8]        # 3b18518 <vtable for GameEffects::Effects::AdjustPlayerGovernorPoints+0xc5600>
-    0x258e120: add    rax,0x10
-    0x258e124: mov    QWORD PTR [rbx],rax
-    0x258e127: pop    rbx
-    0x258e128: ret
-    */
-    ::xp2::unimplemented(0x258e110);
-}
 
 // Linux XP2 RVA 0x23d61d0
 const char* AdjustPreventStructuralDamage::GetTypeName() { return "EFFECT_ADJUST_PREVENT_STRUCTURAL_DAMAGE"; }

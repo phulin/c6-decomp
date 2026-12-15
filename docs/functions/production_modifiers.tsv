@@ -23,15 +23,15 @@ rva	implementation	test	status	limits
 0x23468c0	GameEffects::Effects::AdjustCityExtraDistricts::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	ArgumentProcessor reads Amount from EffectParameters. Signed Q8 floors to whole units with zero fallback.
 0x2346940	GameEffects::Effects::AdjustCityExtraDistricts::Apply	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	EditDistricts marks the city archive. Requires the production district roster bound to the city queue.
 0x2346960	GameEffects::Effects::AdjustCityExtraDistricts::Remove	tests/GameEffects/Effects/Production.cpp CheckDistrictEffects	implemented	EditDistricts marks the city archive. Requires the production district roster bound to the city queue.
-0x2347420	GameEffects::Effects::AdjustCityProductionBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x23474b0	GameEffects::Effects::AdjustCityProductionBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23474d0	GameEffects::Effects::AdjustCityProductionBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2347510	GameEffects::Effects::AdjustCityProductionDistrict::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2347590	GameEffects::Effects::AdjustCityProductionDistrict::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23475b0	GameEffects::Effects::AdjustCityProductionDistrict::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x23475f0	GameEffects::Effects::AdjustCityProductionUnit::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
-0x2347670	GameEffects::Effects::AdjustCityProductionUnit::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2347690	GameEffects::Effects::AdjustCityProductionUnit::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
+0x2347420	GameEffects::Effects::AdjustCityProductionBuilding::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	ArgumentProcessor reads Amount with zero default. FixedPoint AsInt floors signed Q8.
+0x23474b0	GameEffects::Effects::AdjustCityProductionBuilding::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Null typed city succeeds. Live city edits its production counter and marks its archive field.
+0x23474d0	GameEffects::Effects::AdjustCityProductionBuilding::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Null typed city succeeds. Live city edits its production counter and marks its archive field.
+0x2347510	GameEffects::Effects::AdjustCityProductionDistrict::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	ArgumentProcessor reads Amount with zero default. FixedPoint AsInt floors signed Q8.
+0x2347590	GameEffects::Effects::AdjustCityProductionDistrict::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Null typed city succeeds. Live city edits its production counter and marks its archive field.
+0x23475b0	GameEffects::Effects::AdjustCityProductionDistrict::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Null typed city succeeds. Live city edits its production counter and marks its archive field.
+0x23475f0	GameEffects::Effects::AdjustCityProductionUnit::Initialize	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	ArgumentProcessor reads Amount with zero default. FixedPoint AsInt floors signed Q8.
+0x2347670	GameEffects::Effects::AdjustCityProductionUnit::Apply	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Null typed city succeeds. Live city edits its production counter and marks its archive field.
+0x2347690	GameEffects::Effects::AdjustCityProductionUnit::Remove	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	Null typed city succeeds. Live city edits its production counter and marks its archive field.
 0x234a8a0	GameEffects::Effects::AdjustDistrictProduction::Initialize	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	Argument processor values supplied. Numeric inputs use signed Q8.
 0x234a960	GameEffects::Effects::AdjustDistrictProduction::Apply	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
 0x234a9c0	GameEffects::Effects::AdjustDistrictProduction::Remove	tests/GameEffects/Effects/Production.cpp CheckDistricts	implemented	-
@@ -167,9 +167,6 @@ rva	implementation	test	status	limits
 0x241f9d0	GameCore::City::BuildQueue::ChangeDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x241fa20	GameCore::City::BuildQueue::ChangeDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
 0x241fa80	GameCore::City::BuildQueue::ChangeProjectProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	Requires a sized definition vector.
-0x24202c0	Simulation::CityYields::ChangeBuildingProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x24202f0	Simulation::CityYields::ChangeDistrictProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
-0x2420320	Simulation::CityYields::ChangeUnitProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x2421070	Simulation::PlayerUnitProduction::ChangeExtraUnitCopy	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopy	implemented	Checked access for the native unchecked player index.
 0x2422310	GameCore::City::BuildQueue::ChangeRiverDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x2422360	GameCore::City::BuildQueue::ChangeRiverWonderProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
@@ -200,11 +197,8 @@ rva	implementation	test	status	limits
 0x285f880	GameCore::City::BuildQueue::GetAdjacentCityRiverBuildingProductionMultiplier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x285fe40	Simulation::UnitTraining::GetYieldPerUnitComplete	tests/GameEffects/Effects/Production.cpp CheckCompletionYields	implemented	City rates or borrowed percentages with a zero fallback.
 0x285fe90	GameCore::City::BuildQueue::IsEmpty	tests/GameEffects/Effects/Production.cpp CheckQueue	implemented	Mutable overload. Standalone queue uses an ordered vector.
-0x289c260	Simulation::CityYields::GetUnitProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x289c270	GameCore::City::BuildQueue::GetCityUnitProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x289c290	Simulation::CityYields::GetDistrictProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x289c2a0	GameCore::City::BuildQueue::GetDistrictProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
-0x289c2c0	Simulation::CityYields::GetBuildingProductionBonus	tests/GameEffects/Effects/Production.cpp CheckCityYields	implemented	-
 0x289c2d0	GameCore::City::BuildQueue::GetBuildingProductionModifier	tests/GameEffects/Effects/Production.cpp CheckFactors	implemented	-
 0x2ba60b0	Simulation::PlayerUnitProduction::ChangeExtraUnitCopyTag	tests/GameEffects/Effects/Production.cpp CheckExtraUnitCopyTag	implemented	Initialized unit catalog, tag tables and sized copy vector.
 0x2d52d40	GameCore::Tag::Repository::GetTypeIndex	tests/GameEffects/Effects/Production.cpp CheckTagRepository	implemented	Sorted type names.

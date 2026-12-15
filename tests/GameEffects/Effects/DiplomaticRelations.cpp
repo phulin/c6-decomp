@@ -1,6 +1,7 @@
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameEffects/Effects/DiplomaticRelations.hpp"
+#include "PlayerAmountEffectFixture.hpp"
 
 #include <cstdint>
 #include <iostream>
@@ -33,18 +34,24 @@ void TestDiplomaticWarEffects() {
     p.ChangeAlliedWarWarmongerDiscount(INT32_MAX);
     p.ChangeJointWarExperienceRange(-1);
     p.ChangeJointWarPlunderMultiplier(2);
-    GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount discount;
-    GameEffects::Effects::AdjustPlayerJointWarExperience experience;
-    GameEffects::Effects::AdjustPlayerJointWarPlunder plunder;
-    check(discount.Initialize(511) && discount.discount == 1 && discount.Apply(p) &&
-          p.allied_war_discount == INT32_MIN && discount.Remove(p) && p.allied_war_discount == INT32_MAX,
+    Simulation::Test::PlayerAmountFixture live;
+    live.upkeep.diplomacy = &p;
+    using Simulation::Test::CreateAmount;
+    auto discount = CreateAmount<GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount>(live, "1.99609375", "Discount");
+    auto experience = CreateAmount<GameEffects::Effects::AdjustPlayerJointWarExperience>(live, "4.00390625", "Range");
+    auto plunder = CreateAmount<GameEffects::Effects::AdjustPlayerJointWarPlunder>(live, "-1.00390625", "Multiplier");
+    check(discount->Apply(live.recipient, 0) &&
+          p.allied_war_discount == INT32_MIN && discount->Remove(live.recipient, 0) && p.allied_war_discount == INT32_MAX,
           "allied war discount wraps and removes");
-    check(experience.Initialize(1025) && experience.range == 4 && experience.Apply(p) &&
-          p.GetJointWarExperienceRange() == 3 && experience.Remove(p) && p.GetJointWarExperienceRange() == -1,
+    check(experience->Apply(live.recipient, 0) &&
+          p.GetJointWarExperienceRange() == 3 && experience->Remove(live.recipient, 0) && p.GetJointWarExperienceRange() == -1,
           "joint war range stacks");
-    check(plunder.Initialize(-257) && plunder.multiplier == -2 && plunder.Apply(p) &&
-          p.GetJointWarPlunderMultiplier() == 0 && plunder.Remove(p) && p.GetJointWarPlunderMultiplier() == 2,
+    check(plunder->Apply(live.recipient, 0) &&
+          p.GetJointWarPlunderMultiplier() == 0 && plunder->Remove(live.recipient, 0) && p.GetJointWarPlunderMultiplier() == 2,
           "negative Q8 rounds down");
+    live.definition->arguments = {{"Amount", "99"}};
+    check(plunder->Initialize(live.params) && plunder->Apply(live.recipient, 0) &&
+          p.GetJointWarPlunderMultiplier() == 2, "missing Multiplier resets the product to zero");
     GameEffects::Effects::AdjustPlayerMaxWarmongerPercent cap;
     check(p.GetMaxWarmongerPercent() == INT32_MAX, "initial warmonger cap");
     p.SetMaxWarmongerPercent(80);
@@ -85,10 +92,7 @@ int main() {
 }
 
 // XP2 test 0x25e7480 AdjustBlockEntryUnitType::AdjustBlockEntryUnitType
-// XP2 test 0x24926a0 AdjustPlayerAlliedWarWarmongerDiscount::AdjustPlayerAlliedWarWarmongerDiscount
 // XP2 test 0x24946e0 AdjustPlayerEnforceBorders::AdjustPlayerEnforceBorders
-// XP2 test 0x2497820 AdjustPlayerJointWarExperience::AdjustPlayerJointWarExperience
-// XP2 test 0x2497d80 AdjustPlayerJointWarPlunder::AdjustPlayerJointWarPlunder
 // XP2 test 0x2498840 AdjustPlayerMaxWarmongerPercent::AdjustPlayerMaxWarmongerPercent
 // XP2 test 0x2499860 AdjustPlayerOtherGovernmentIntolerance::AdjustPlayerOtherGovernmentIntolerance
 // XP2 test 0x24ccba0 AdjustWarWeariness::AdjustWarWeariness

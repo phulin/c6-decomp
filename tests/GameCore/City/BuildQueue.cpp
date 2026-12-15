@@ -1836,9 +1836,9 @@ void CheckProductionEstimates() {
     py::CityState state{{0, 7}, 502};
     Simulation::CityYields yields{city, citizens, q, f.world, state};
     yields.effects[1].change = 1;
-    yields.building.bonus = 1;
-    yields.unit.bonus = 2;
-    yields.district.bonus = 3;
+    city.m_iProductionBuildingChanges = 1;
+    city.m_iProductionUnitChanges = 2;
+    city.m_iProductionDistrictChanges = 3;
     Check(q.GetTurnsLeft(0x800, 2, yields) == 8 && q.GetTurnsLeft(0, 2, yields) == 8 &&
           q.GetTurnsLeft(0x802, 2, yields) == 3 && q.GetTurnsLeft(0x804, 0, yields) == -1,
           "query type picks production yield and ignores irrelevant formation");

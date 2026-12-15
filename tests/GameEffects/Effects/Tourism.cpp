@@ -220,12 +220,12 @@ void player_rules() {
     GameEffects::Effects::AdjustPlayerAlwaysFullReligiousTourism full;
     check(full.Initialize(args) && full.Apply(player) && player.IsAlwaysFullReligiousTourism()
           && full.Remove(player) && !player.IsAlwaysFullReligiousTourism(), "enable and invert");
-    GameEffects::Effects::AdjustPlayerReligiousTourismReduction religion;
-    check(religion.Initialize(args) && religion.Apply(player) && player.GetReligiousTourismReduction() == 7
-          && religion.Remove(player) && !player.GetReligiousTourismReduction(), "religious reduction");
-    GameEffects::Effects::AdjustPlayerOverallTourismReduction overall;
-    check(overall.Initialize(args) && overall.Apply(player) && player.GetOverallTourismReduction() == 7
-          && overall.Remove(player) && !player.GetOverallTourismReduction(), "overall reduction");
+    auto religion = Test::CreateAmount<GameEffects::Effects::AdjustPlayerReligiousTourismReduction>(f, "7.00390625", "Modifier");
+    check(religion->Apply(f.recipient, 0) && player.GetReligiousTourismReduction() == 7
+          && religion->Remove(f.recipient, 0) && !player.GetReligiousTourismReduction(), "religious reduction");
+    auto overall = Test::CreateAmount<GameEffects::Effects::AdjustPlayerOverallTourismReduction>(f, "7.00390625", "Modifier");
+    check(overall->Apply(f.recipient, 0) && player.GetOverallTourismReduction() == 7
+          && overall->Remove(f.recipient, 0) && !player.GetOverallTourismReduction(), "overall reduction");
     auto rate = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustPlayerTourism>(f, "50.03515625");
     check(rate->Apply(f.recipient, 0) && player.GetTourismModifier() == 50
           && rate->Remove(f.recipient, 0) && !player.GetTourismModifier(), "player modifier");
@@ -341,9 +341,5 @@ int main() try {
 // XP2 test 0x2492c00 AdjustPlayerAlwaysFullReligiousTourism::AdjustPlayerAlwaysFullReligiousTourism
 
 // XP2 test 0x2493160 AdjustPlayerAutoThemedBuilding::AdjustPlayerAutoThemedBuilding
-
-// XP2 test 0x26015b0 AdjustPlayerOverallTourismReduction::AdjustPlayerOverallTourismReduction
-
-// XP2 test 0x249bf70 AdjustPlayerReligiousTourismReduction::AdjustPlayerReligiousTourismReduction
 
 // XP2 test 0x24f3b20 GrantYieldPerGreatWorkInCity::GrantYieldPerGreatWorkInCity

@@ -2,6 +2,7 @@
 
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Initialization.hpp"
 #include "GameCore/City/Culture.hpp"
 #include "GameCore/Player/Culture.hpp"
 #include "GameCore/Player/Diplomacy.hpp"
@@ -149,56 +150,59 @@ bool AdjustPlayerWarmongerMultiplier::Remove(GameCore::Player::Diplomacy&) const
 bool AdjustPlayerWarmongerMultiplier::SupportsRemove() const { return false; }
 
 // Linux XP2 RVA 0x234dfe0
-bool AdjustPlayerAlliedWarWarmongerDiscount::Initialize(Simulation::Diplomacy::Int discount_q8) {
-    discount = Simulation::PlayerEffects::AsInt(discount_q8);
+bool AdjustPlayerAlliedWarWarmongerDiscount::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Discount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Discount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234e060
-bool AdjustPlayerAlliedWarWarmongerDiscount::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliedWarWarmongerDiscount(discount);
+bool AdjustPlayerAlliedWarWarmongerDiscount::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliedWarWarmongerDiscount(m_Discount);
     return true;
 }
 
 // Linux XP2 RVA 0x234e080
-bool AdjustPlayerAlliedWarWarmongerDiscount::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeAlliedWarWarmongerDiscount(Simulation::Diplomacy::negate(discount));
+bool AdjustPlayerAlliedWarWarmongerDiscount::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeAlliedWarWarmongerDiscount(Simulation::Diplomacy::negate(m_Discount));
     return true;
 }
 
 // Linux XP2 RVA 0x234f1a0
-bool AdjustPlayerJointWarExperience::Initialize(Simulation::Diplomacy::Int range_q8) {
-    range = Simulation::PlayerEffects::AsInt(range_q8);
+bool AdjustPlayerJointWarExperience::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Range = GameCore::FixedPoint::AsInt(args.GetNumericValue("Range", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234f220
-bool AdjustPlayerJointWarExperience::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeJointWarExperienceRange(range);
+bool AdjustPlayerJointWarExperience::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeJointWarExperienceRange(m_Range);
     return true;
 }
 
 // Linux XP2 RVA 0x234f240
-bool AdjustPlayerJointWarExperience::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeJointWarExperienceRange(Simulation::Diplomacy::negate(range));
+bool AdjustPlayerJointWarExperience::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeJointWarExperienceRange(Simulation::Diplomacy::negate(m_Range));
     return true;
 }
 
 // Linux XP2 RVA 0x234f280
-bool AdjustPlayerJointWarPlunder::Initialize(Simulation::Diplomacy::Int multiplier_q8) {
-    multiplier = Simulation::PlayerEffects::AsInt(multiplier_q8);
+bool AdjustPlayerJointWarPlunder::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_Multiplier = GameCore::FixedPoint::AsInt(args.GetNumericValue("Multiplier", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x234f300
-bool AdjustPlayerJointWarPlunder::Apply(GameCore::Player::Diplomacy& target) const {
-    target.ChangeJointWarPlunderMultiplier(multiplier);
+bool AdjustPlayerJointWarPlunder::Apply(PlayerReference player) {
+    player->EditDiplomacy()->ChangeJointWarPlunderMultiplier(m_Multiplier);
     return true;
 }
 
 // Linux XP2 RVA 0x234f320
-bool AdjustPlayerJointWarPlunder::Remove(GameCore::Player::Diplomacy& target) const {
-    target.ChangeJointWarPlunderMultiplier(Simulation::Diplomacy::negate(multiplier));
+bool AdjustPlayerJointWarPlunder::Remove(PlayerReference player) {
+    player->EditDiplomacy()->ChangeJointWarPlunderMultiplier(Simulation::Diplomacy::negate(m_Multiplier));
     return true;
 }
 
@@ -625,21 +629,6 @@ const char* AdjustPlayerAlliedWarWarmongerDiscount::GetTypeName() { return "EFFE
 // Linux XP2 RVA 0x234dfd0
 void AdjustPlayerAlliedWarWarmongerDiscount::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x24926a0
-void AdjustPlayerAlliedWarWarmongerDiscount::Construct() {
-    /* XP2 assembly
-    0x24926a0: push   rbx
-    0x24926a1: mov    rbx,rdi
-    0x24926a4: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24926a9: mov    rax,QWORD PTR [rip+0x1679e80]        # 3b0c530 <vtable for GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount+0xcdf18>
-    0x24926b0: add    rax,0x10
-    0x24926b4: mov    QWORD PTR [rbx],rax
-    0x24926b7: pop    rbx
-    0x24926b8: ret
-    */
-    ::xp2::unimplemented(0x24926a0);
-}
-
 // Linux XP2 RVA 0x234e5b0
 const char* AdjustPlayerEnforceBorders::GetTypeName() { return "EFFECT_ADJUST_PLAYER_ENFORCE_BORDERS"; }
 
@@ -667,41 +656,11 @@ const char* AdjustPlayerJointWarExperience::GetTypeName() { return "EFFECT_ADJUS
 // Linux XP2 RVA 0x234f190
 void AdjustPlayerJointWarExperience::GetTypeInfo(GameEffects::TypeInfo&) {}
 
-// XP2 pending 0x2497820
-void AdjustPlayerJointWarExperience::Construct() {
-    /* XP2 assembly
-    0x2497820: push   rbx
-    0x2497821: mov    rbx,rdi
-    0x2497824: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2497829: mov    rax,QWORD PTR [rip+0x168a0c0]        # 3b218f0 <vtable for GameEffects::Effects::AdjustPlayerJointWarExperience+0xe2978>
-    0x2497830: add    rax,0x10
-    0x2497834: mov    QWORD PTR [rbx],rax
-    0x2497837: pop    rbx
-    0x2497838: ret
-    */
-    ::xp2::unimplemented(0x2497820);
-}
-
 // Linux XP2 RVA 0x234f260
 const char* AdjustPlayerJointWarPlunder::GetTypeName() { return "EFFECT_ADJUST_PLAYER_JOINTWAR_PLUNDER"; }
 
 // Linux XP2 RVA 0x234f270
 void AdjustPlayerJointWarPlunder::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x2497d80
-void AdjustPlayerJointWarPlunder::Construct() {
-    /* XP2 assembly
-    0x2497d80: push   rbx
-    0x2497d81: mov    rbx,rdi
-    0x2497d84: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x2497d89: mov    rax,QWORD PTR [rip+0x16772d0]        # 3b0f060 <vtable for GameEffects::Effects::AdjustPlayerJointWarPlunder+0xd0048>
-    0x2497d90: add    rax,0x10
-    0x2497d94: mov    QWORD PTR [rbx],rax
-    0x2497d97: pop    rbx
-    0x2497d98: ret
-    */
-    ::xp2::unimplemented(0x2497d80);
-}
 
 // Linux XP2 RVA 0x234f420
 const char* AdjustPlayerMaxWarmongerPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_MAX_WARMONGER_PERCENT"; }

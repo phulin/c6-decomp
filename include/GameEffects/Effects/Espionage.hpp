@@ -6,19 +6,19 @@
 
 namespace GameEffects::Effects {
 
-// Supply resolved modifier arguments. Numeric arguments use signed Q8.
-// Linux XP2 RVA 0x24314a0
-struct AdjustCitySpyBonus {
-    Simulation::SpyOperations::Id amount = 0;
-    bool Initialize(Simulation::SpyOperations::Id amount_q8 = 0);
-    bool Apply(GameCore::City::Instance&) const;
-    bool Remove(GameCore::City::Instance&) const;
+// Linux XP2 RVA 0x24314a0 0x24789f0
+struct AdjustCitySpyBonus : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24789f0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x24319e0

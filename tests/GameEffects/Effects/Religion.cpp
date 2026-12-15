@@ -430,10 +430,11 @@ void faith_modifiers() {
           p.GetNaturalWonderRelic() == std::numeric_limits<Id>::min() && !relic.SupportsRemove() &&
           !relic.Remove(p) && p.GetNaturalWonderRelic() == std::numeric_limits<Id>::max(),
           "relic setter adds and direct removal reverses despite false results");
-    GameEffects::Effects::AdjustReligionBuildingDiscount discount;
+    Simulation::Test::GrantAmountFixture live{f};
+    auto discount = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustReligionBuildingDiscount>(live, "15.00390625", "Discount");
     p.ChangeReligionBuildingDiscount(4);
-    check(discount.Initialize(15 * 256 + 1) && discount.Apply(p) && p.GetReligionBuildingDiscount() == 19 &&
-          discount.Remove(p) && p.GetReligionBuildingDiscount() == 4, "religious building discount");
+    check(discount->Apply(live.recipient, 0) && p.GetReligionBuildingDiscount() == 19 &&
+          discount->Remove(live.recipient, 0) && p.GetReligionBuildingDiscount() == 4, "religious building discount");
     f.unchanged_rng();
 }
 
@@ -563,9 +564,10 @@ void worship() {
     purchase.founder_discount = [&](Id type) {
         return game.GetReligion(type)->founder == p.id ? p.GetReligionBuildingDiscount() : 0;
     };
-    GameEffects::Effects::AdjustReligionBuildingDiscount discount;
-    check(discount.Initialize(25 * 256) && discount.Apply(p) &&
-          purchase.GetBuildingPurchaseCost(PurchaseYield::faith, 7) == 150 && discount.Remove(p) &&
+    Simulation::Test::GrantAmountFixture live{f};
+    auto discount = Simulation::Test::CreateAmount<GameEffects::Effects::AdjustReligionBuildingDiscount>(live, "25", "Discount");
+    check(discount->Apply(live.recipient, 0) &&
+          purchase.GetBuildingPurchaseCost(PurchaseYield::faith, 7) == 150 && discount->Remove(live.recipient, 0) &&
           purchase.GetBuildingPurchaseCost(PurchaseYield::faith, 7) == 200,
           "building price rereads founder discount");
     f.unchanged_rng();
@@ -656,8 +658,6 @@ int main() {
 // XP2 test 0x24a8980 AdjustReligionAwardsEnvoy::AdjustReligionAwardsEnvoy
 
 // XP2 test 0x2591cb0 AdjustReligionAwardsEnvoyReligiousPressure::AdjustReligionAwardsEnvoyReligiousPressure
-
-// XP2 test 0x24a8ee0 AdjustReligionBuildingDiscount::AdjustReligionBuildingDiscount
 
 // XP2 test 0x24a9440 AdjustReligionEnableAutoSpread::AdjustReligionEnableAutoSpread
 

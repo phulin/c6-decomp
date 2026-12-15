@@ -18,11 +18,11 @@ rva	implementation	test	status	limits
 0x20de150	GameCore::City::Instance::GetCulture	tests/GameCore/City/Instance.cpp test_components	implemented	-
 0x20e0360	GameCore::City::Instance::GetTrade	tests/GameCore/City/Instance.cpp test_components	implemented	Returns the city-owned m_kTrade auto variable value.
 0x21d52f0	GameCore::City::Instance::GetCombat	tests/GameCore/City/Instance.cpp test_components	implemented	-
-0x24202c0	GameCore::City::Instance::ChangeBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x24202f0	GameCore::City::Instance::ChangeDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x2420320	GameCore::City::Instance::ChangeUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x24202c0	GameCore::City::Instance::ChangeBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	City-owned counter, shared with yield and stream views. Logical archive tracks edits.
+0x24202f0	GameCore::City::Instance::ChangeDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	City-owned counter, shared with yield and stream views. Logical archive tracks edits.
+0x2420320	GameCore::City::Instance::ChangeUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	City-owned counter, shared with yield and stream views. Logical archive tracks edits.
 0x2420350	GameCore::City::Instance::EditDynamicProperties	tests/GameCore/City/Instance.cpp identifiers	implemented	Marks the corresponding city archive field dirty and returns the live value.
-0x2420490	GameCore::City::Instance::ChangeEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	-
+0x2420490	GameCore::City::Instance::ChangeEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	Logical archive tracks the city defense change.
 0x2420810	GameCore::City::Instance::ChangeYieldPerDistrict	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
 0x2423b50	GameCore::City::Instance::ChangeYieldPerBuildingComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Bind the city list and fallback to BuildingCompletion.
 0x24286e0	GameCore::City::Instance::SetSettlerConsumePop	tests/GameCore/City/Instance.cpp counters	implemented	-
@@ -61,9 +61,9 @@ rva	implementation	test	status	limits
 0x28992e0	GameCore::City::Instance::IsCityState	tests/GameCore/City/Founding.cpp test_instance_events	implemented	Player configuration supplies civilization level.
 0x2899300	GameCore::City::Instance::GetModifierObject	tests/GameCore/City/Instance.cpp bindings	implemented	-
 0x289bdb0	Simulation::FoundCity::IsGameStateLocked	tests/GameCore/City/Founding.cpp test_instance_events	implemented	-
-0x289c260	GameCore::City::Instance::GetUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x289c290	GameCore::City::Instance::GetDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x289c2c0	GameCore::City::Instance::GetBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
+0x289c260	GameCore::City::Instance::GetUnitProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	City-owned counter, shared with yield and stream views. Logical archive tracks edits.
+0x289c290	GameCore::City::Instance::GetDistrictProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	City-owned counter, shared with yield and stream views. Logical archive tracks edits.
+0x289c2c0	GameCore::City::Instance::GetBuildingProductionBonus	tests/GameCore/City/Instance.cpp bonuses	implemented	City-owned counter, shared with yield and stream views. Logical archive tracks edits.
 0x289c340	GameCore::City::Instance::GetYieldChangesBonusWithPowerModifier	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
 0x289c490	GameCore::City::Instance::GetExtraYieldPerPopulation	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
 0x2bea3e0	GameCore::City::Instance::GetEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	-

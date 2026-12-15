@@ -86,18 +86,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x2436290
-struct AdjustPlayerGovernorPoints {
-    Simulation::Governors::Int amount;
-    bool Initialize(std::optional<Simulation::Governors::Int> delta_q8);
-    bool Apply(GameCore::Player::Governors&) const;
-    bool Remove(GameCore::Player::Governors&) const;
+// Linux XP2 RVA 0x2436290 0x258e110
+struct AdjustPlayerGovernorPoints : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x258e110
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iGovernorPointDelta;
 };
 
 // Linux XP2 RVA 0x2437570

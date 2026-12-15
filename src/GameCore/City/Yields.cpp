@@ -669,51 +669,21 @@ Index CityYields::GetYieldOffsetFromFaith(Index yield) const {
     return multiply(CalculateYield(faith).Value(), percent) / 100;
 }
 
-// Linux XP2 RVA 0x24202c0
-void CityYields::ChangeBuildingProductionBonus(Index delta) {
-    building.bonus = add(building.bonus, delta);
-}
-
-// Linux XP2 RVA 0x289c2c0
-Index CityYields::GetBuildingProductionBonus() const {
-    return building.bonus;
-}
-
-// Linux XP2 RVA 0x24202f0
-void CityYields::ChangeDistrictProductionBonus(Index delta) {
-    district.bonus = add(district.bonus, delta);
-}
-
-// Linux XP2 RVA 0x289c290
-Index CityYields::GetDistrictProductionBonus() const {
-    return district.bonus;
-}
-
-// Linux XP2 RVA 0x2420320
-void CityYields::ChangeUnitProductionBonus(Index delta) {
-    unit.bonus = add(unit.bonus, delta);
-}
-
-// Linux XP2 RVA 0x289c260
-Index CityYields::GetUnitProductionBonus() const {
-    return unit.bonus;
-}
-
 // Linux XP2 RVA 0x28965a0
 void CityYields::AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const {
     if (yield != rules.defs.types.production) return;
     Index bonus, multiplier;
     switch (kind) {
     case 0xd8a30267u:
-        bonus = GetBuildingProductionBonus();
+        bonus = city.m_iProductionBuildingChanges;
         multiplier = queue.GetBuildingProductionModifier();
         break;
     case 0x080d3734u:
-        bonus = GetDistrictProductionBonus();
+        bonus = city.m_iProductionDistrictChanges;
         multiplier = queue.GetDistrictProductionModifier();
         break;
     case 0x15d11e18u:
-        bonus = GetUnitProductionBonus();
+        bonus = city.m_iProductionUnitChanges;
         multiplier = queue.GetCityUnitProductionModifier();
         break;
     default: return;

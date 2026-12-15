@@ -62,8 +62,12 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustCityHousingFromGreatWorks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityInnerDefense>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityOuterDefense>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityProductionBuilding>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityProductionDistrict>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCityProductionUnit>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityRangedStrike>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustCityReligionExtraPromotions>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustCitySpyBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenRivalGovernment>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustDuplicateInfluenceTokenWhenTradeRouteTo>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustEmbarkedUnitMovement>(registry, game);
@@ -74,9 +78,14 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustFreeTechBoostWonderEra>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustHealCharges>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustImprovementHousing>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerAlliedWarWarmongerDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerFreeGreatPersonPoints>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerJointWarExperience>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerJointWarPlunder>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedBonusResourceAmenities>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerOwnedLuxuryAmenities>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerReligiousTourismReduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerStealTechBoosts>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourism>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTradeRouteTourismModifier>(registry, game);
@@ -84,6 +93,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlotPurchaseCost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyAmenity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPolicyHousing>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustReligionBuildingDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRiverWonderProduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacity>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTradeRouteCapacityOnMeeting>(registry, game);
@@ -169,6 +179,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerTechBoost>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerTradeRouteCompleted>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerUnitPromotionEarned>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerGovernorPoints>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLoyaltyMartialLawModifier>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerTourismFromNationalParks>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustTraitAmenity>(registry, game);
@@ -207,6 +218,7 @@ void RegisterEffects(ModifierRegistry& registry, GameEffects::Instance& game) {
     RegisterEffect<GameEffects::Effects::AdjustNumberAlliesCombatBonus>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerEraScorePerNonBarbarianUnitKilledByGDR>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerLeviedUnitUpgradeDiscountPercent>(registry, game);
+    RegisterEffect<GameEffects::Effects::AdjustPlayerOverallTourismReduction>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerRockBandUnitAlbumSales>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustPlayerUnitUpgradeResourceCostDiscount>(registry, game);
     RegisterEffect<GameEffects::Effects::AdjustRockBandLevelNationalPark>(registry, game);

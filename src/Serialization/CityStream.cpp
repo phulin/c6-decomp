@@ -984,7 +984,8 @@ Out& CityStream::Write(Out& out, const State& state) const {
         c.liberator, r.city_build_ai_id, r.city.population, c.capital, r.original_capital, r.transfer,
         a.just_conquered_from, a.just_rebelled_from, r.last_barbarian_invasion, c.occupied);
     for (auto penalty : r.last_warmonger_penalty) put(out, penalty);
-    put(out, y.unit.bonus, y.building.bonus, y.district.bonus, r.wonder_envoys,
+    put(out, r.city.m_iProductionUnitChanges, r.city.m_iProductionBuildingChanges,
+        r.city.m_iProductionDistrictChanges, r.wonder_envoys,
         r.IsDelayedDeath(), state.transfer.transferring);
 
     const auto effect = [&](auto field) { write_array(out, yields, y.effects, field); };
@@ -1078,7 +1079,8 @@ void CityStream::LoadArchive(In& in, State& state) const {
     y.capital = c.capital;
     r.growth.amenities.city_id = id;
     for (auto& penalty : r.last_warmonger_penalty) get(in, penalty);
-    get(in, y.unit.bonus, y.building.bonus, y.district.bonus, r.wonder_envoys);
+    get(in, r.city.m_iProductionUnitChanges, r.city.m_iProductionBuildingChanges,
+        r.city.m_iProductionDistrictChanges, r.wonder_envoys);
     const auto effect = [&](auto field) { read_array(in, yields, y.effects, field); };
     effect(&CityYieldEffects::modifier_percent);
     effect(&CityYieldEffects::follower_percent);
@@ -1160,9 +1162,9 @@ In& CityStream::Read(In& in, State& state) const {
     if (v.number >= 43) {
         for (auto& penalty : r.last_warmonger_penalty) get(in, penalty);
     } else if (v.number >= 13) r.last_warmonger_penalty.fill(take(in));
-    v.since(7, y.unit.bonus);
-    v.since(7, y.building.bonus);
-    v.since(7, y.district.bonus);
+    v.since(7, r.city.m_iProductionUnitChanges);
+    v.since(7, r.city.m_iProductionBuildingChanges);
+    v.since(7, r.city.m_iProductionDistrictChanges);
     v.since(14, r.wonder_envoys);
     get(in, r.queue.effects.delayed_death);
     if (v.number >= 12) get(in, state.transfer.transferring);

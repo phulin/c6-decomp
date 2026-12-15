@@ -36,10 +36,6 @@ struct CityYieldEffects {
     std::int32_t powered_row_bonus = 0, regional_stacking = 0;
 };
 
-struct ProductionYield {
-    std::int32_t bonus = 0;
-};
-
 struct DistrictCopy {
     std::int32_t old_yield, new_yield;
 };
@@ -146,7 +142,6 @@ struct CityYields {
     const PlotYield::CityState& state;
     std::vector<CityYieldEffects> effects = std::vector<CityYieldEffects>(
         rules.defs.yields.empty() ? 6 : rules.defs.yields.size());
-    ProductionYield unit{}, building{}, district{};
     Index game_era = 0;
     bool fully_powered = false, capital = false;
     Happiness happiness = Happiness::Content;
@@ -227,12 +222,6 @@ struct CityYields {
     void RemoveYieldPerTerrainType(Index terrain, Index yield, Index amount_q8);
     [[nodiscard]] Index CalculateYieldPerTerrainType(Index yield) const;
     [[nodiscard]] Index GetYieldOffsetFromFaith(Index yield) const;
-    void ChangeBuildingProductionBonus(Index delta);
-    [[nodiscard]] Index GetBuildingProductionBonus() const;
-    void ChangeDistrictProductionBonus(Index delta);
-    [[nodiscard]] Index GetDistrictProductionBonus() const;
-    void ChangeUnitProductionBonus(Index delta);
-    [[nodiscard]] Index GetUnitProductionBonus() const;
     void AddProductionSpecificYield(GameAttribute& value, Index yield, Hash kind) const;
     [[nodiscard]] GameAttribute CalculateProductionSpecificYield(Index yield, Hash kind) const;
     void AddCityHappinessModifier(Happiness, Index yield, Index person_class, Index percent, Index points);

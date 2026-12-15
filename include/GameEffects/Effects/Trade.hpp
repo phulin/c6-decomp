@@ -586,18 +586,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24322b0
-struct AdjustPlayerProgressDiffTradeBonus {
-    Simulation::TradeEffects::Int divisor = 0;
-    bool Initialize(Simulation::TradeEffects::Int tech_civics_per_yield_q8);
-    bool Apply(GameCore::Player::Trade&) const;
-    bool Remove(GameCore::Player::Trade&) const;
+// Linux XP2 RVA 0x24322b0 0x249a880
+struct AdjustPlayerProgressDiffTradeBonus : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249a880
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iTechCivicsPerYield;
 };
 
 // Linux XP2 RVA 0x2432170

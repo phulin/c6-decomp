@@ -321,18 +321,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2432330
-struct AdjustPlayerReligiousTourismReduction {
-    Simulation::Tourism::Int modifier = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2432330 0x249bf70
+struct AdjustPlayerReligiousTourismReduction : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x249bf70
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iModifier;
 };
 
 // Linux XP2 RVA 0x2432450 0x249e580
@@ -365,18 +366,19 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2437ee0
-struct AdjustPlayerOverallTourismReduction {
-    Simulation::Tourism::Int modifier = 0;
-    bool Initialize(const Simulation::Tourism::Arguments&);
-    bool Apply(GameCore::Player::Culture&) const;
-    bool Remove(GameCore::Player::Culture&) const;
+// Linux XP2 RVA 0x2437ee0 0x26015b0
+struct AdjustPlayerOverallTourismReduction : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x26015b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iModifier;
 };
 
 } // namespace GameEffects::Effects

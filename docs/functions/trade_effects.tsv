@@ -44,9 +44,9 @@ rva	implementation	test	status	limits
 0x234eff0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Initialize	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	Resolved effect arguments.
 0x234f0e0	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Apply	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
 0x234f130	GameEffects::Effects::AdjustPlayerInternationalTradeRouteYieldPerImprovementInOriginCity::Remove	tests/GameEffects/Effects/Trade.cpp plot_bonuses	implemented	-
-0x234f9c0	GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus::Initialize	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	Resolved effect arguments.
-0x234fa40	GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus::Apply	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
-0x234fa60	GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus::Remove	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
+0x234f9c0	GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus::Initialize	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	ArgumentProcessor reads TechCivicsPerYield with zero default. FixedPoint AsInt floors signed Q8.
+0x234fa40	GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus::Apply	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	EditTrade replaces the divisor. Remove sets the negated value.
+0x234fa60	GameEffects::Effects::AdjustPlayerProgressDiffTradeBonus::Remove	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	EditTrade replaces the divisor. Remove sets the negated value.
 0x2350e10	GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Initialize	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	Resolved effect arguments.
 0x2350ed0	GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Apply	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-
 0x2350f20	GameEffects::Effects::AdjustPlayerTradeRouteDestinationYieldForAllyRoute::Remove	tests/GameEffects/Effects/Trade.cpp player_bonuses	implemented	-

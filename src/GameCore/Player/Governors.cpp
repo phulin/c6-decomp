@@ -83,8 +83,10 @@ Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, Simul
 }
 
 // Linux XP2 RVA 0x2b094b0
-Governors* Governors::Edit(Simulation::Components::PlayerManager& manager, Player::IInstance* owner) {
-    return Edit(manager, *owner);
+Governors& Governors::Edit(Player::IInstance* owner) {
+    auto* slot = owner->EditComponentByIndex(owner->registry->governors_index);
+    if (auto* binding = dynamic_cast<Simulation::Governors::GovernorComponent*>(slot)) return binding->state;
+    return static_cast<Governors&>(*slot);
 }
 
 // Linux XP2 RVA 0x2b094d0
