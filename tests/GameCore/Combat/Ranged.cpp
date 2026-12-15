@@ -995,9 +995,16 @@ void tactical_assignment(GameCore::AI::GlobalAi* batch = nullptr, bool bombard =
               low->ExpectedDamage[0] > high->ExpectedDamage[0] && low->ExpectedDamage[0] == low->ExpectedDamage[1],
               "two live targets with different defense and two attack positions");
         units.resize(1);
+        // At 0x21a23b1 the already assigned target returns its score without
+        // storing it on the new plot. Only earlier candidates have cached
+        // profit there. The assignment comparator (0x21a2a80) keeps the first tie.
+        plan();
+        check(orders.size() == 1 && orders[0].MovePosition == approach && orders[0].AttackPosition == to,
+              "reassignment uses the first target's cached profit on the new plot");
+        std::swap(*list.begin(), *(list.begin() + 1));
         plan();
         check(orders.size() == 1 && orders[0].MovePosition == approach && orders[0].AttackPosition == weakPosition,
-              "reassignment retains the higher damage target on the new plot");
+              "the higher damage target listed first wins the zero-profit tie on reassignment");
         Participant blocker{f.grants.State(1), 1, 0x10000, approach, f.promotions, f};
         const auto key = UnitLifetime::GetComponentID(blocker.unit);
         f.grants.occupants.AddUnit(key, approach, 0, f.grid);
