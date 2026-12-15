@@ -43,9 +43,7 @@ public:
     // XP2 declaration 0x200bf70
     void LogContract(GameCore::Interfaces::ILogFile1 * log, const GameCore::AI::CityBuild & controller) const override;
 protected:
-    // XP2 declaration 0x200c1a0
     void Read(Serialization::IStream & stream) override;
-    // XP2 declaration 0x200c260
     void Write(Serialization::OStream & stream) const override;
 private:
     FAutoVariable<UnitTypes, UnitRequestContract> m_desiredUnit;

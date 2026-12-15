@@ -9,9 +9,9 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c310
 TechResearchContract::TechResearchContract()
-    : m_goalTech("m_goalTech", archive, TechTypes{-1}),
-      m_nextTech("m_nextTech", archive, TechTypes{-1}),
-      m_bestController("m_bestController", archive, UINT32_MAX) {}
+    : m_goalTech("m_goalTech", m_syncArchive, TechTypes{-1}),
+      m_nextTech("m_nextTech", m_syncArchive, TechTypes{-1}),
+      m_bestController("m_bestController", m_syncArchive, UINT32_MAX) {}
 
 // Linux XP2 RVA 0x200c460
 GameCore::AI::Control::Handle TechResearchContract::Initialize(GameCore::TechTypes goalTech, int priority, int presentValue, GameCore::PlayerTypes owner) {
@@ -34,16 +34,16 @@ bool TechResearchContract::Update(const GameCore::AI::Research & controller) {
     const auto* techs = player->GetTechs();
     const auto& rules = player->active_upkeep()->tech_rules;
     const auto goal = m_goalTech.m_value;
-    if (goal == TechTypes{-1} || (GetProgress() == Progress::active &&
+    if (goal == TechTypes{-1} || (GetProgress() == Progress::CP_IN_PROGRESS &&
                                  controller.GetCurrentResearch() != m_nextTech.m_value)) {
         CancelContract();
         return false;
     }
     if (techs->HasTech(rules, static_cast<int>(goal))) {
-        SetStatus(Progress::completed);
+        SetStatus(Progress::CP_COMPLETED);
     } else if (techs->GetResearchingTech() == static_cast<int>(goal)) {
         m_nextTech.edit() = goal;
-        SetStatus(Progress::active);
+        SetStatus(Progress::CP_IN_PROGRESS);
     } else if (techs->CanResearch(rules, static_cast<int>(goal))) {
         m_nextTech.edit() = goal;
     } else if (m_nextTech.m_value == TechTypes{-1} ||
@@ -68,7 +68,7 @@ bool TechResearchContract::Update(const GameCore::AI::Research & controller) {
 // Linux XP2 RVA 0x200c740
 bool TechResearchContract::Validate(const GameCore::AI::Research & controller) const {
     return m_goalTech.m_value != TechTypes{-1} && !controller.HasTech(m_goalTech.m_value) &&
-           GetProgress() != Simulation::AICities::Progress::completed;
+           GetProgress() != Simulation::AICities::Progress::CP_COMPLETED;
 }
 
 // XP2 pending 0x200c7a0
@@ -237,9 +237,7 @@ void TechResearchContract::Write(Serialization::OStream & stream) const {
 
 // Linux XP2 RVA 0x200e660
 // Linux XP2 RVA 0x200e6a0
-TechResearchContract::~TechResearchContract() {
-    for (int i = 0; i < 3; ++i) archive.ReleaseLast();
-}
+TechResearchContract::~TechResearchContract() = default;
 
 // Linux XP2 RVA 0x26d1680
 TechTypes TechResearchContract::GetTech() const {

@@ -405,8 +405,8 @@ void free_events(Test::ConstructionFixture& world) {
               m.cities[2].retaliation_tree == none && ops.size() == 1, "first living slot starts one assault");
         const auto* op = tree->GetOperation();
         check(op && op->IsActive() && op->GetEnemyPlayer() == PlayerTypes{-1} && op->GetTargetPoint() == point &&
-              op->m_rallyPoint == center && op->m_teams.at(0).m_opPositions[1] == point &&
-              op->m_teams.at(0).m_opPositions[0] == center, "raid sets team points and leaves enemy unspecified");
+              op->rallyPoint() == center && op->teams().at(0).m_opPositions[1] == point &&
+              op->teams().at(0).m_opPositions[0] == center, "raid sets team points and leaves enemy unspecified");
         const auto id = tree->GetControlId();
         check(control.Find(id) && op->GetTreeControlId() == id &&
               (previous == none || (id == previous + 0x10000 && !control.Find(previous))),
@@ -1700,11 +1700,11 @@ void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& c
     auto* ordinary = start(neutral, 3);
     auto* urgent = start(neutral, 4);
     auto* ready = start(neutral, 2);
-    ready->m_forceReady = true;
+    ready->ForceReadiness();
     auto* unopposed = start(PlayerTypes{-1}, 2);
     auto* assault = start(enemy, 3);
     auto* second = start(enemy, 4);
-    second->m_forceReady = true;
+    second->ForceReadiness();
     auto* inactive = start(enemy, 3);
     owner.GetAiControlManager().DestroyController(inactive->GetTreeControlId());
     const unsigned ordinaryTree = ordinary->GetTreeManagerId();
@@ -1723,10 +1723,10 @@ void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& c
     check(ordinary->IsActive() && military.IsPreparingForWarWith(enemy) &&
           preparations == std::vector<int>{0, 1}, "unrelated war and duplicate preparation");
     signals.war_declared.Emit(1, 2, 0, false);
-    check(!ordinary->IsActive() && ordinary->m_teams.empty() &&
+    check(!ordinary->IsActive() && ordinary->teams().empty() &&
           trees.FindById(ordinaryTree)->markedForDestroy() && military.GetAllOperations().size() == 7 &&
           urgent->IsActive() && ready->IsActive() && unopposed->IsActive() && assault->IsActive() &&
-          second->IsActive() && !inactive->m_teams.empty() && !military.IsPreparingForWarWith(enemy) &&
+          second->IsActive() && !inactive->teams().empty() && !military.IsPreparingForWarWith(enemy) &&
           military.IsPreparingForWarWith(neutral), "war cancels only ordinary unready nonwar operations");
 
     Deals::Context deals;
@@ -1754,7 +1754,7 @@ void diplomatic_operations(Test::ConstructionFixture& world, Contact::Manager& c
     });
     treaties.MakePeaceWith(deals, 2, 1, true);
     check(peace == 1 && trees.FindById(assaultTree)->markedForDestroy() &&
-          military.GetAllOperations().size() == 7 && !inactive->m_teams.empty() && urgent->IsActive() &&
+          military.GetAllOperations().size() == 7 && !inactive->teams().empty() && urgent->IsActive() &&
           ready->IsActive() && unopposed->IsActive() && preparations == std::vector<int>{0, 1, 1},
           "peace clears both matching active trees regardless of readiness or priority");
     observer.Unsubscribe();
@@ -2201,12 +2201,12 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         freeDiplomacy.Uninitialize();
         auto* selected = defense.EditOperation(0x10000);
         check(selected && defense.GetAllOperations().size() == 1 && selected->GetOpDef().OpName == "Attack Barb Camp" &&
-              selected->GetTargetPoint() == middle && selected->m_rallyPoint == home &&
+              selected->GetTargetPoint() == middle && selected->rallyPoint() == home &&
               selected->GetEnemyPlayer() == PlayerTypes{-1} && MilitaryTest::Current(defense, 0) == 1,
               "camp priority beats higher naval odds and starts one operation");
-        check(selected->m_teams.size() == 1 && selected->m_teams[0].m_teamDef == &selected->GetOpDef().Teams[0] &&
-              selected->m_teams[0].m_perRequirement.size() == 7 && !selected->MeetsMinimumRequirements() &&
-              selected->m_teams[0].m_opPositions[1] == middle && selected->IsActive(),
+        check(selected->teams().size() == 1 && selected->teams()[0].m_teamDef == &selected->GetOpDef().Teams[0] &&
+              selected->teams()[0].m_perRequirement.size() == 7 && !selected->MeetsMinimumRequirements() &&
+              selected->teams()[0].m_opPositions[1] == middle && selected->IsActive(),
               "camp operation registers its controller before recruitment");
         auto* tree = trees[2].FindById(selected->GetTreeManagerId());
         check(tree && tree->GetTreeName() == "Simple Operation Attack" && tree->nodeCount() == 22 &&
@@ -2254,8 +2254,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         control.DoTurnActivate(true, world.gameplay);
         auto* patrol = defense.EditOperation(0x20001);
         check(patrol && patrol->IsActive() && patrol->GetOpDef().OpName == "Naval Superiority" &&
-              patrol->GetTargetPoint() == sea && patrol->m_rallyPoint == home &&
-              patrol->m_teams.size() == 1 && patrol->m_teams[0].m_perRequirement.size() == 4 &&
+              patrol->GetTargetPoint() == sea && patrol->rallyPoint() == home &&
+              patrol->teams().size() == 1 && patrol->teams()[0].m_perRequirement.size() == 4 &&
               selected->IsActive() && MilitaryTest::Current(defense, 0) == 1 && MilitaryTest::Current(defense, 6) == 1,
               "camp quota leaves the naval force as the best eligible self-start");
         auto* navalTree = trees[2].FindById(patrol->GetTreeManagerId());
@@ -2444,7 +2444,7 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         check(!evaluate(0)[3].IsValid(), "no remembered camp available for a captured worker");
         barbSignals.unit_event.Emit(captured, nullptr);
         auto* escort = controllers[0].EditOperation(0x10000);
-        check(escort && escort->IsActive() && !escort->GetTargetPoint().IsValid() && escort->m_forceTargetSwitch &&
+        check(escort && escort->IsActive() && !escort->GetTargetPoint().IsValid() && escort->forceTargetSwitch() &&
               escort->GetOpDef().OpName == "Barbarian Builder Capture", "capture starts without a valid target");
         auto* escortTree = trees[0].FindById(escort->GetTreeManagerId());
         check(escortTree && escortTree->GetTreeName() == "Escort Worker To Camp" && escortTree->nodeCount() == 9 &&
@@ -2455,8 +2455,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         const auto destination = restored[0].GetTarget();
         escortTree->editActionsTaken() = true;
         controls[0].DoTurnActivate(true, world.gameplay);
-        check(!escortTree->actionsTaken() && !escort->m_forceTargetSwitch && escort->GetTargetPoint() == destination &&
-              escort->m_teams.at(0).m_opPositions[1] == destination, "activation resets the tree and accepts the backup");
+        check(!escortTree->actionsTaken() && !escort->forceTargetSwitch() && escort->GetTargetPoint() == destination &&
+              escort->teams().at(0).m_opPositions[1] == destination, "activation resets the tree and accepts the backup");
         auto& worker = raiders.grants.units.try_emplace(22, 0, 0, 22u).first->second;
         worker.operations.location = near;
         GameCore::AI::GameModifierAnalysis capture;
@@ -2464,8 +2464,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
         capture.Count = 9;
         barbSignals.unit_event.Emit(captured, &capture);
         auto* secondEscort = controllers[0].EditOperation(0x20001);
-        check(secondEscort && secondEscort->GetTargetPoint() == near && !secondEscort->m_forceTargetSwitch &&
-              secondEscort->m_teams.at(0).HasUnit(&worker) && worker.GetAiController() == secondEscort->GetTreeControlId() &&
+        check(secondEscort && secondEscort->GetTargetPoint() == near && !secondEscort->forceTargetSwitch() &&
+              secondEscort->teams().at(0).HasUnit(&worker) && worker.GetAiController() == secondEscort->GetTreeControlId() &&
               trees[0].FindById(secondEscort->GetTreeManagerId())->GetTrigger().Count == 9,
               "the first surviving target supplies its position, joins team zero and passes the analysis to its tree");
         for (auto* operation : {escort, secondEscort}) operation->Uninitialize();
@@ -2500,8 +2500,8 @@ void evaluate_operations(Test::ConstructionFixture& world, std::array<GameCore::
     auto* started = raidsAI.StartMilitaryOperation(raid, PlayerTypes{2}, home, middle);
     check(started && started->GetControlId() == 0x10000 && started->IsActive() &&
           started->GetEnemyPlayer() == PlayerTypes{2} && started->GetTargetPoint() == home &&
-          started->m_rallyPoint == middle && started->m_teams.size() == 1 &&
-          started->m_teams[0].m_teamDef == &started->GetOpDef().Teams[0] &&
+          started->rallyPoint() == middle && started->teams().size() == 1 &&
+          started->teams()[0].m_teamDef == &started->GetOpDef().Teams[0] &&
           !started->MeetsMinimumRequirements(), "explicit Free Cities raid retains enemy and stock team");
     auto* tree = trees[1].FindById(started->GetTreeManagerId());
     check(tree && tree->GetOperation() == started && tree->nodeCount() == 16 && tree->temporary() &&

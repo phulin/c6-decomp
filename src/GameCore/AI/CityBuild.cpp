@@ -1,3 +1,7 @@
+#include "Simulation/Components/Context.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include "Serialization/PlayerID.hpp"
+#include "Serialization/Array.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/Definition/Project.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -528,10 +532,10 @@ Simulation::AICities::Status CityBuild::DoOffTurn(Simulation::AICities::CheckTim
 namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x1fe3a90
-void Contract::FailContract() { progress = Simulation::AICities::Progress::failed; }
+void Contract::FailContract() { m_status.edit() = ContractProgress::CP_FAILED; }
 
 // Linux XP2 RVA 0x1fe4b80
-void Contract::CancelContract() { progress = Simulation::AICities::Progress::cancelled; }
+void Contract::CancelContract() { m_status.edit() = ContractProgress::CP_CANCELLED; }
 
 } // namespace GameCore::AI::Control
 
@@ -541,7 +545,7 @@ namespace GameCore::AI {
 bool CityBuild::ReceiveContract(Simulation::AICities::Handle& contract) {
     if (!contract->Validate(*this)) return false;
     contracts().push_back(contract);
-    if (contract->value_q8 > m_defaultBuildPresentValue.m_value.GetRaw() &&
+    if (contract->GetPresentValue().GetRaw() > m_defaultBuildPresentValue.m_value.GetRaw() &&
         static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(Simulation::CityTransfer::GetTurnCityFounded(city())) + 1) >=
             manager().operations.value().Turns().turn) city().queue.Clear();
     return true;
@@ -554,10 +558,10 @@ void CityBuild::UpdateWorkingContract() {
     if (!working->Validate(*this)) {
         working->CancelContract();
     } else if (!working->Update(*this)) {
-        if (working->progress != Simulation::AICities::Progress::completed) working->FailContract();
+        if (working->GetProgress() != Simulation::AICities::Progress::CP_COMPLETED) working->FailContract();
         working.Release();
         return;
-    } else if (working->progress != Simulation::AICities::Progress::cancelled) {
+    } else if (working->GetProgress() != Simulation::AICities::Progress::CP_CANCELLED) {
         return;
     }
     city().queue.PopFront();
@@ -684,7 +688,7 @@ void CityBuild::UpdateBuildQueueForThreat() {
     }
     if (!queue.Front()) return;
     const auto item = queue.Front()->item;
-    Simulation::AICities::Int current = working ? working->value_q8 : 0;
+    Simulation::AICities::Int current = working ? working->GetPresentValue().GetRaw() : 0;
     switch (item.kind) {
     case Simulation::AICities::Kind::unit:
         current = std::max(current, UnitValue(item.index));
@@ -705,7 +709,7 @@ void CityBuild::UpdateBuildQueueForThreat() {
     const auto bias = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(manager().task_bias) << 8);
     const auto threshold = static_cast<Simulation::AICities::Int>(static_cast<Simulation::AICities::Id>(current) + std::max(current, bias));
     for (const auto& contract : m_managedContracts.m_value) {
-        if (contract && contract->progress == Simulation::AICities::Progress::accepted && contract->value_q8 >= threshold) {
+        if (contract && contract->GetProgress() == Simulation::AICities::Progress::CP_ACCEPTED && contract->GetPresentValue().GetRaw() >= threshold) {
             reconsider = true;
             break;
         }
@@ -1002,12 +1006,12 @@ void CityBuild::QueueNextBuild() {
     working.Release();
     auto& contracts = this->contracts();
     for (auto& contract : contracts) {
-        if (!contract || contract->progress != Simulation::AICities::Progress::accepted || !contract->Validate(*this)) {
+        if (!contract || contract->GetProgress() != Simulation::AICities::Progress::CP_ACCEPTED || !contract->Validate(*this)) {
             contract.Release();
             continue;
         }
         contract->Update(*this);
-        if (!working || contract->value_q8 > working->value_q8) working = contract;
+        if (!working || contract->GetPresentValue().GetRaw() > working->GetPresentValue().GetRaw()) working = contract;
     }
     for (auto it = contracts.begin(); it != contracts.end();) {
         if (*it) ++it;
@@ -1020,7 +1024,7 @@ void CityBuild::QueueNextBuild() {
     const Simulation::AICities::Int project = defense ? -1 : GetBestProject(pv);
     const Simulation::AICities::Int unit = GetBestUnit(uv, true, defense);
     // XP2 compares a contract against the unit and project only.
-    if (working && working->value_q8 >= Simulation::AICities::sub(uv, 256) && working->value_q8 >= pv &&
+    if (working && working->GetPresentValue().GetRaw() >= Simulation::AICities::sub(uv, 256) && working->GetPresentValue().GetRaw() >= pv &&
         working->Execute(*this)) return;
     working.Release();
     if (building != -1 && bv >= uv && bv >= pv) {
@@ -2101,7 +2105,7 @@ void CityBuild::ReconsiderDistrictConstruction(DistrictTypes district) {
     for (auto& handle : contracts()) {
         auto* request = dynamic_cast<Control::UnitRequestContract*>(handle.get());
         if (!request || request->GetDistrict() != district ||
-            request->GetProgress() == Simulation::AICities::Progress::active) continue;
+            request->GetProgress() == Simulation::AICities::Progress::CP_IN_PROGRESS) continue;
         request->CancelContract();
         handle.Release();
     }
@@ -3964,23 +3968,23 @@ bool CityManager::IsInitialized() const {
 namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x1fe48c0
-Simulation::AICities::Progress Contract::GetProgress() const {
-    return progress;
+Contract::ContractProgress Contract::GetProgress() const {
+    return m_status.m_value;
 }
 
 // Linux XP2 RVA 0x1fe48e0
 FixedPointT<8> Contract::GetPresentValue() const {
-    return FixedPointT<8>::FromRaw(value_q8);
+    return m_extraPresentValue.m_value;
 }
 
 // Linux XP2 RVA 0x1fe5790
 int Contract::GetPriority() const {
-    return priority;
+    return m_priority.m_value;
 }
 
 // Linux XP2 RVA 0x200d8d0
 GameCore::PlayerTypes Contract::GetPlayer() const {
-    return player;
+    return m_player.m_value;
 }
 
 // Linux XP2 RVA 0x200dbd0
@@ -3988,37 +3992,37 @@ void Contract::InitializePostLoad() {}
 
 // Linux XP2 RVA 0x200dc00
 void Contract::SetPresentValue(FixedPointT<8> value) {
-    value_q8 = value.GetRaw();
+    m_extraPresentValue.edit() = value;
 }
 
 // Linux XP2 RVA 0x200dc40
-void Contract::SetStatus(Simulation::AICities::Progress status) {
-    progress = status;
+void Contract::SetStatus(ContractProgress status) {
+    m_status.edit() = status;
 }
 
 // Linux XP2 RVA 0x200dc60
 Simulation::AICities::Id Contract::GetOwner() const {
-    return owner;
+    return m_owner.m_value;
 }
 
 // Linux XP2 RVA 0x200dca0
 Simulation::AICities::Id Contract::GetId() const {
-    return id;
+    return m_id.m_value;
 }
 
 // Linux XP2 RVA 0x200dcc0
 void Contract::SetEstimate(int estimate) {
-    this->estimate = estimate;
+    m_timeEstimate.edit() = estimate;
 }
 
 // Linux XP2 RVA 0x200dcf0
 int Contract::GetTimeLimit() const {
-    return time_limit;
+    return m_timeLimit.m_value;
 }
 
 // Linux XP2 RVA 0x200df40
 void Contract::CompleteContract() {
-    progress = Simulation::AICities::Progress::completed;
+    m_status.edit() = ContractProgress::CP_COMPLETED;
 }
 
 // Linux XP2 RVA 0x200e6c0
@@ -4122,316 +4126,38 @@ void Contract::LogContract(Interfaces::ILogFile1* log, const Research& controlle
 }
 
 // Linux XP2 RVA 0x20185c0
-Contract::Contract() {
-    /* XP2 assembly
-    0x20185c0: push   rbp
-    0x20185c1: push   r15
-    0x20185c3: push   r14
-    0x20185c5: push   r13
-    0x20185c7: push   r12
-    0x20185c9: push   rbx
-    0x20185ca: sub    rsp,0x48
-    0x20185ce: mov    rbx,rdi
-    0x20185d1: mov    rax,QWORD PTR [rip+0x1b01ed8]        # 3b1a4b0 <vtable for GameCore::AI::Control::Contract+0x1145d0>
-    0x20185d8: add    rax,0x10
-    0x20185dc: mov    QWORD PTR [rbx],rax
-    0x20185df: lea    rsi,[rip+0xde66c5]        # 2dfecab <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0x6b>
-    0x20185e6: lea    rdi,[rsp+0x10]
-    0x20185eb: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20185f0: call   1e06a60 <AutoVariable::GetSyncManager()@plt>
-    0x20185f5: lea    r12,[rbx+0x8]
-    0x20185f9: lea    rdx,[rsp+0x10]
-    0x20185fe: mov    rdi,r12
-    0x2018601: mov    rsi,rbx
-    0x2018604: mov    rcx,rax
-    0x2018607: call   1e15ef0 <FAutoArchiveClassContainer<GameCore::AI::Control::Contract>::FAutoArchiveClassContainer(GameCore::AI::Control::Contract&, AutoVariableString const&, FGameSyncInterface*)@plt>
-    0x201860c: lea    rdi,[rsp+0x10]
-    0x2018611: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2018616: lea    rsi,[rip+0xde66a0]        # 2dfecbd <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0x7d>
-    0x201861d: lea    rdi,[rsp+0x10]
-    0x2018622: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x2018627: lea    r14,[rbx+0xa8]
-    0x201862e: mov    DWORD PTR [rsp+0x8],0x0
-    0x2018636: lea    rsi,[rsp+0x10]
-    0x201863b: lea    rcx,[rsp+0x8]
-    0x2018640: xor    r8d,r8d
-    0x2018643: mov    rdi,r14
-    0x2018646: mov    rdx,r12
-    0x2018649: call   1efa4d0 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::AI::Control::Contract::ContractProgress&&, bool)@plt>
-    0x201864e: lea    rdi,[rsp+0x10]
-    0x2018653: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2018658: lea    rsi,[rip+0xde425d]        # 2dfc8bc <typeinfo name for GameCore::AI::CityBuild::CalculateYields()::$_8+0xec>
-    0x201865f: lea    rdi,[rsp+0x10]
-    0x2018664: mov    QWORD PTR [rsp+0x40],r14
-    0x2018669: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201866e: lea    r13,[rbx+0xc0]
-    0x2018675: mov    DWORD PTR [rsp+0x8],0x0
-    0x201867d: lea    rsi,[rsp+0x10]
-    0x2018682: lea    rcx,[rsp+0x8]
-    0x2018687: xor    r8d,r8d
-    0x201868a: mov    rdi,r13
-    0x201868d: mov    rdx,r12
-    0x2018690: call   1e83d70 <FAutoVariable<int, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x2018695: lea    rdi,[rsp+0x10]
-    0x201869a: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201869f: lea    rsi,[rip+0xde6620]        # 2dfecc6 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0x86>
-    0x20186a6: lea    rdi,[rsp+0x10]
-    0x20186ab: mov    QWORD PTR [rsp+0x38],r13
-    0x20186b0: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20186b5: lea    r15,[rbx+0xd8]
-    0x20186bc: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x20186c4: lea    rsi,[rsp+0x10]
-    0x20186c9: lea    rcx,[rsp+0x8]
-    0x20186ce: xor    r8d,r8d
-    0x20186d1: mov    rdi,r15
-    0x20186d4: mov    rdx,r12
-    0x20186d7: call   1e83d70 <FAutoVariable<int, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x20186dc: lea    rdi,[rsp+0x10]
-    0x20186e1: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20186e6: lea    rsi,[rip+0xde65e5]        # 2dfecd2 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0x92>
-    0x20186ed: lea    rdi,[rsp+0x10]
-    0x20186f2: mov    QWORD PTR [rsp+0x30],r15
-    0x20186f7: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20186fc: lea    rbp,[rbx+0xf0]
-    0x2018703: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x201870b: lea    rsi,[rsp+0x10]
-    0x2018710: lea    rcx,[rsp+0x8]
-    0x2018715: xor    r8d,r8d
-    0x2018718: mov    rdi,rbp
-    0x201871b: mov    rdx,r12
-    0x201871e: call   1e83d70 <FAutoVariable<int, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, int&&, bool)@plt>
-    0x2018723: lea    rdi,[rsp+0x10]
-    0x2018728: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201872d: lea    rsi,[rip+0xde65ad]        # 2dfece1 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0xa1>
-    0x2018734: lea    rdi,[rsp+0x10]
-    0x2018739: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201873e: lea    r14,[rbx+0x108]
-    0x2018745: lea    rcx,[rip+0xde6604]        # 2dfed50 <GameCore::INVALID_ID>
-    0x201874c: lea    rsi,[rsp+0x10]
-    0x2018751: xor    r8d,r8d
-    0x2018754: mov    rdi,r14
-    0x2018757: mov    rdx,r12
-    0x201875a: call   1f82360 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, unsigned int const&, bool)@plt>
-    0x201875f: lea    rdi,[rsp+0x10]
-    0x2018764: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2018769: lea    rsi,[rip+0xde6576]        # 2dfece6 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0xa6>
-    0x2018770: lea    rdi,[rsp+0x10]
-    0x2018775: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x201877a: lea    r15,[rbx+0x120]
-    0x2018781: lea    rcx,[rip+0xde65c8]        # 2dfed50 <GameCore::INVALID_ID>
-    0x2018788: lea    rsi,[rsp+0x10]
-    0x201878d: xor    r8d,r8d
-    0x2018790: mov    rdi,r15
-    0x2018793: mov    rdx,r12
-    0x2018796: call   1f82360 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, unsigned int const&, bool)@plt>
-    0x201879b: lea    rdi,[rsp+0x10]
-    0x20187a0: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20187a5: lea    rsi,[rip+0xde6542]        # 2dfecee <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0xae>
-    0x20187ac: lea    rdi,[rsp+0x10]
-    0x20187b1: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20187b6: lea    r13,[rbx+0x138]
-    0x20187bd: mov    DWORD PTR [rsp+0x8],0xffffffff
-    0x20187c5: lea    rsi,[rsp+0x10]
-    0x20187ca: lea    rcx,[rsp+0x8]
-    0x20187cf: xor    r8d,r8d
-    0x20187d2: mov    rdi,r13
-    0x20187d5: mov    rdx,r12
-    0x20187d8: call   1e33a80 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, GameCore::PlayerTypes&&, bool)@plt>
-    0x20187dd: lea    rdi,[rsp+0x10]
-    0x20187e2: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20187e7: lea    rsi,[rip+0xde6509]        # 2dfecf7 <typeinfo name for FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::DiplomaticActionContract>+0xb7>
-    0x20187ee: lea    rdi,[rsp+0x10]
-    0x20187f3: call   1e74150 <AutoVariableString::AutoVariableString(char const*)@plt>
-    0x20187f8: lea    rdi,[rsp+0x8]
-    0x20187fd: xor    esi,esi
-    0x20187ff: call   1f567e0 <FixedPointT<8u>::FixedPointT(int)@plt>
-    0x2018804: lea    rdi,[rbx+0x150]
-    0x201880b: lea    rsi,[rsp+0x10]
-    0x2018810: lea    rcx,[rsp+0x8]
-    0x2018815: xor    r8d,r8d
-    0x2018818: mov    rdx,r12
-    0x201881b: call   1e39f80 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>::FAutoVariable(AutoVariableString const&, FAutoArchive&, FixedPointT<8u>&&, bool)@plt>
-    0x2018820: lea    rdi,[rsp+0x10]
-    0x2018825: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201882a: mov    DWORD PTR [rbx+0x168],0x0
-    0x2018834: add    rsp,0x48
-    0x2018838: pop    rbx
-    0x2018839: pop    r12
-    0x201883b: pop    r13
-    0x201883d: pop    r14
-    0x201883f: pop    r15
-    0x2018841: pop    rbp
-    0x2018842: ret
-    0x2018843: mov    rbx,rax
-    0x2018846: jmp    20188f0
-    0x201884b: mov    rbx,rax
-    0x201884e: lea    rdi,[rsp+0x10]
-    0x2018853: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2018858: jmp    20188f8
-    0x201885d: mov    rbx,rax
-    0x2018860: jmp    20188f8
-    0x2018865: mov    rbx,rax
-    0x2018868: lea    rdi,[rsp+0x10]
-    0x201886d: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x2018872: jmp    2018900
-    0x2018877: mov    rbx,rax
-    0x201887a: jmp    2018900
-    0x201887f: mov    rbx,rax
-    0x2018882: lea    rdi,[rsp+0x10]
-    0x2018887: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201888c: jmp    2018908
-    0x201888e: mov    rbx,rax
-    0x2018891: jmp    2018908
-    0x2018893: mov    rbx,rax
-    0x2018896: lea    rdi,[rsp+0x10]
-    0x201889b: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20188a0: jmp    2018910
-    0x20188a2: mov    rbx,rax
-    0x20188a5: jmp    2018910
-    0x20188a7: mov    rbx,rax
-    0x20188aa: lea    rdi,[rsp+0x10]
-    0x20188af: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20188b4: jmp    201891a
-    0x20188b6: mov    rbx,rax
-    0x20188b9: jmp    201891a
-    0x20188bb: mov    rbx,rax
-    0x20188be: lea    rdi,[rsp+0x10]
-    0x20188c3: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20188c8: jmp    2018924
-    0x20188ca: mov    rbx,rax
-    0x20188cd: jmp    2018924
-    0x20188cf: mov    rbx,rax
-    0x20188d2: lea    rdi,[rsp+0x10]
-    0x20188d7: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20188dc: jmp    201892e
-    0x20188de: mov    rbx,rax
-    0x20188e1: jmp    201892e
-    0x20188e3: mov    rbx,rax
-    0x20188e6: lea    rdi,[rsp+0x10]
-    0x20188eb: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x20188f0: mov    rdi,r13
-    0x20188f3: call   1f6af00 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x20188f8: mov    rdi,r15
-    0x20188fb: call   1f7e840 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018900: mov    rdi,r14
-    0x2018903: call   1f7e840 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018908: mov    rdi,rbp
-    0x201890b: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018910: mov    rdi,QWORD PTR [rsp+0x30]
-    0x2018915: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x201891a: mov    rdi,QWORD PTR [rsp+0x38]
-    0x201891f: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018924: mov    rdi,QWORD PTR [rsp+0x40]
-    0x2018929: call   1e5b420 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x201892e: mov    rdi,r12
-    0x2018931: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2018936: mov    rdi,rbx
-    0x2018939: call   1f76d40 <_Unwind_Resume@plt>
-    0x201893e: mov    rbx,rax
-    0x2018941: lea    rdi,[rsp+0x10]
-    0x2018946: call   1f14350 <eastl::basic_string<char, eastl::allocator>::~basic_string()@plt>
-    0x201894b: mov    rdi,rbx
-    0x201894e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    archive.Register("m_status", &progress);
-    archive.Register("m_priority", &priority);
-    archive.Register("m_timeLimit", &time_limit);
-    archive.Register("m_timeEstimate", &estimate);
-    archive.Register("m_id", &id);
-    archive.Register("m_owner", &owner);
-    archive.Register("m_player", &player);
-    archive.Register("m_extraPresentValue", &value_q8);
-}
+Contract::Contract()
+    : m_syncArchive(*this, "Control::Contract", Simulation::Components::CurrentArchiveSync()) {}
+
+unsigned& Contract::editId() { return m_id.edit(); }
+PlayerTypes& Contract::editPlayer() { return m_player.edit(); }
 
 // Linux XP2 RVA 0x2018ac0
 // Linux XP2 RVA 0x2018960
 Contract::~Contract() {
-    /* XP2 assembly
-    0x2018960: push   r15
-    0x2018962: push   r14
-    0x2018964: push   rbx
-    0x2018965: sub    rsp,0x10
-    0x2018969: mov    rbx,rdi
-    0x201896c: mov    rax,QWORD PTR [rip+0x1b01b3d]        # 3b1a4b0 <vtable for GameCore::AI::Control::Contract+0x1145d0>
-    0x2018973: add    rax,0x10
-    0x2018977: mov    QWORD PTR [rbx],rax
-    0x201897a: lea    r14,[rbx+0x138]
-    0x2018981: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x2018989: lea    rsi,[rsp+0xc]
-    0x201898e: mov    rdi,r14
-    0x2018991: call   1faf120 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>::operator!=(GameCore::PlayerTypes const&) const@plt>
-    0x2018996: test   al,al
-    0x2018998: je     20189d2
-    0x201899a: call   1e81590 <GameCore::Player::Manager::GetInstance()@plt>
-    0x201899f: mov    esi,DWORD PTR [rbx+0x148]
-    0x20189a5: mov    rdi,rax
-    0x20189a8: call   1f59220 <GameCore::Player::Manager::IsValid(GameCore::PlayerTypes) const@plt>
-    0x20189ad: test   al,al
-    0x20189af: je     20189d2
-    0x20189b1: mov    edi,DWORD PTR [rbx+0x148]
-    0x20189b7: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x20189bc: mov    rdi,rax
-    0x20189bf: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x20189c4: mov    esi,DWORD PTR [rbx+0x118]
-    0x20189ca: mov    rdi,rax
-    0x20189cd: call   1f48790 <GameCore::AI::Control::Manager::RemoveContract(unsigned int)@plt>
-    0x20189d2: lea    rdi,[rbx+0x150]
-    0x20189d9: call   1edd590 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x20189de: mov    rdi,r14
-    0x20189e1: call   1f6af00 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x20189e6: lea    rdi,[rbx+0x120]
-    0x20189ed: call   1f7e840 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x20189f2: lea    rdi,[rbx+0x108]
-    0x20189f9: call   1f7e840 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x20189fe: lea    rdi,[rbx+0xf0]
-    0x2018a05: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a0a: lea    rdi,[rbx+0xd8]
-    0x2018a11: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a16: lea    rdi,[rbx+0xc0]
-    0x2018a1d: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a22: lea    rdi,[rbx+0xa8]
-    0x2018a29: call   1e5b420 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a2e: add    rbx,0x8
-    0x2018a32: mov    rdi,rbx
-    0x2018a35: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2018a3a: add    rsp,0x10
-    0x2018a3e: pop    rbx
-    0x2018a3f: pop    r14
-    0x2018a41: pop    r15
-    0x2018a43: ret
-    0x2018a44: jmp    2018a46
-    0x2018a46: mov    r15,rax
-    0x2018a49: lea    rdi,[rbx+0x150]
-    0x2018a50: call   1edd590 <FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a55: mov    rdi,r14
-    0x2018a58: call   1f6af00 <FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a5d: lea    rdi,[rbx+0x120]
-    0x2018a64: call   1f7e840 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a69: lea    rdi,[rbx+0x108]
-    0x2018a70: call   1f7e840 <FAutoVariable<unsigned int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a75: lea    rdi,[rbx+0xf0]
-    0x2018a7c: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a81: lea    rdi,[rbx+0xd8]
-    0x2018a88: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a8d: lea    rdi,[rbx+0xc0]
-    0x2018a94: call   1e08030 <FAutoVariable<int, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018a99: lea    rdi,[rbx+0xa8]
-    0x2018aa0: call   1e5b420 <FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>::~FAutoVariable()@plt>
-    0x2018aa5: add    rbx,0x8
-    0x2018aa9: mov    rdi,rbx
-    0x2018aac: call   1eaae70 <FAutoArchive::~FAutoArchive()@plt>
-    0x2018ab1: mov    rdi,r15
-    0x2018ab4: call   1fcd1f0 <__clang_call_terminate>
-    */
-    if (auto control = registered_control.lock()) control->RemoveContract(id);
+    if (m_player.m_value == PlayerTypes{-1}) return;
+    auto control = registered_control.lock();
+    if (!control) return;
+    if (auto storage = control->players.lock()) {
+        const auto id = int(m_player.m_value);
+        if (!storage->view || unsigned(id) >= storage->to_index.size() ||
+            storage->view->GetPlayerToIndex()[id] == -1) return;
+        auto* player = storage->view->GameGetPlayer(id);
+        if (!player || player->ai_control != control.get()) return;
+        player->GetAiControlManager().RemoveContract(m_id.m_value);
+    } else {
+        // Standalone controllers have no player table. The registration
+        // binds them directly to the request for their lifetime.
+        control->RemoveContract(m_id.m_value);
+    }
 }
 
 // Linux XP2 RVA 0x2018ae0
 GameCore::AI::Control::Handle Contract::InitializeBase(GameCore::PlayerTypes player, Simulation::AICities::Id systemOwner, int priority) {
-    this->player = player;
+    m_player.edit() = player;
     Claim(systemOwner);
-    this->priority = priority;
-    time_limit = -1;
+    m_priority.edit() = priority;
+    m_timeLimit.edit() = -1;
     InitArchive();
     Simulation::AICities::Handle result;
     result.Subscribe(this);
@@ -4440,9 +4166,9 @@ GameCore::AI::Control::Handle Contract::InitializeBase(GameCore::PlayerTypes pla
 
 // Linux XP2 RVA 0x2018b80
 void Contract::InitArchive() {
-    const auto index = (static_cast<unsigned>(type) << 16) | (id & 0xffffu);
-    const GameCore::Player::ComponentID key{GameCore::PlayerTypes(player), index, GameCore::Player::ComponentID::AI_CONTRACT};
-    archive.SetID(key.GetBits());
+    const auto index = (static_cast<unsigned>(m_contractType) << 16) | (m_id.m_value & 0xffffu);
+    const GameCore::Player::ComponentID key{m_player.m_value, index, GameCore::Player::ComponentID::AI_CONTRACT};
+    m_syncArchive.SetID(key.GetBits());
 }
 
 // XP2 pending 0x2018bd0
@@ -4456,144 +4182,92 @@ const char * Contract::GetStatusString(ContractProgress progress) const {
     ::xp2::unimplemented(0x2018bd0);
 }
 
-// XP2 pending 0x2018be0
+// Linux XP2 RVA 0x2018be0
 void Contract::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2018be0: push   r14
-    0x2018be2: push   rbx
-    0x2018be3: sub    rsp,0x18
-    0x2018be7: mov    rbx,rsi
-    0x2018bea: mov    r14,rdi
-    0x2018bed: lea    rsi,[rsp+0x14]
-    0x2018bf2: mov    rdi,rbx
-    0x2018bf5: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2018bfa: lea    rsi,[r14+0xa8]
-    0x2018c01: mov    rdi,rbx
-    0x2018c04: call   1f4a6e0 <Serialization::IStream& operator>><GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>&)@plt>
-    0x2018c09: lea    rsi,[r14+0x138]
-    0x2018c10: mov    rdi,rbx
-    0x2018c13: call   1e66520 <Serialization::IStream& operator>><GameCore::PlayerTypes, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract>&)@plt>
-    0x2018c18: lea    rsi,[r14+0xc0]
-    0x2018c1f: mov    rdi,rbx
-    0x2018c22: call   1eb1120 <Serialization::IStream& operator>><int, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::Control::Contract>&)@plt>
-    0x2018c27: lea    rsi,[r14+0xd8]
-    0x2018c2e: mov    edx,DWORD PTR [rsp+0x14]
-    0x2018c32: mov    DWORD PTR [rsp+0x10],0x3
-    0x2018c3a: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x2018c42: lea    rcx,[rsp+0x10]
-    0x2018c47: lea    r8,[rsp+0xc]
-    0x2018c4c: mov    rdi,rbx
-    0x2018c4f: call   1f7cfa0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<int, GameCore::AI::Control::Contract>, int>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::Control::Contract>&, int, int&&, int&&)@plt>
-    0x2018c54: lea    rsi,[r14+0xf0]
-    0x2018c5b: mov    edx,DWORD PTR [rsp+0x14]
-    0x2018c5f: mov    DWORD PTR [rsp+0x10],0x2
-    0x2018c67: mov    DWORD PTR [rsp+0xc],0xffffffff
-    0x2018c6f: lea    rcx,[rsp+0x10]
-    0x2018c74: lea    r8,[rsp+0xc]
-    0x2018c79: mov    rdi,rbx
-    0x2018c7c: call   1f7cfa0 <Serialization::IStream& Serialization::ReadVersioned<FAutoVariable<int, GameCore::AI::Control::Contract>, int>(Serialization::IStream&, FAutoVariable<int, GameCore::AI::Control::Contract>&, int, int&&, int&&)@plt>
-    0x2018c81: lea    rsi,[r14+0x108]
-    0x2018c88: mov    rdi,rbx
-    0x2018c8b: call   1e178e0 <Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::Contract>&)@plt>
-    0x2018c90: lea    rsi,[r14+0x120]
-    0x2018c97: mov    rdi,rbx
-    0x2018c9a: call   1e178e0 <Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::Contract>&)@plt>
-    0x2018c9f: lea    rsi,[r14+0x150]
-    0x2018ca6: mov    rdi,rbx
-    0x2018ca9: call   1f4aa10 <Serialization::IStream& operator>><FixedPointT<8u>, GameCore::AI::Control::Contract>(Serialization::IStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract>&)@plt>
-    0x2018cae: mov    rdi,r14
-    0x2018cb1: call   1ea5db0 <GameCore::AI::Control::Contract::InitArchive()@plt>
-    0x2018cb6: add    rsp,0x18
-    0x2018cba: pop    rbx
-    0x2018cbb: pop    r14
-    0x2018cbd: ret
-    */
-    ::xp2::unimplemented(0x2018be0);
+    auto& in = stream.bytes;
+    unsigned version;
+    Simulation::MessageStream::Read(in, version);
+    if (version != 3) throw std::invalid_argument("unsupported XP2 contract version");
+    stream >> m_status.m_value;
+    Simulation::Initialization::Id player;
+    Simulation::Initialization::ReadPlayerID(in, player);
+    m_player.m_value = PlayerTypes(player);
+    Simulation::MessageStream::Read(in, m_priority.m_value);
+    Simulation::MessageStream::Read(in, m_timeLimit.m_value);
+    Simulation::MessageStream::Read(in, m_timeEstimate.m_value);
+    Simulation::MessageStream::Read(in, m_id.m_value);
+    Simulation::MessageStream::Read(in, m_owner.m_value);
+    Serialization::Read(in, m_extraPresentValue.m_value);
+    InitArchive();
 }
 
-// XP2 pending 0x2018cc0
+// Linux XP2 RVA 0x2018cc0
 void Contract::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x2018cc0: push   r14
-    0x2018cc2: push   rbx
-    0x2018cc3: push   rax
-    0x2018cc4: mov    rbx,rsi
-    0x2018cc7: mov    r14,rdi
-    0x2018cca: mov    DWORD PTR [rsp+0x4],0x3
-    0x2018cd2: lea    rsi,[rsp+0x4]
-    0x2018cd7: mov    rdi,rbx
-    0x2018cda: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x2018cdf: lea    rsi,[r14+0xa8]
-    0x2018ce6: mov    rdi,rbx
-    0x2018ce9: call   1e080a0 <Serialization::OStream& operator<< <GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<GameCore::AI::Control::Contract::ContractProgress, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018cee: lea    rsi,[r14+0x138]
-    0x2018cf5: mov    rdi,rbx
-    0x2018cf8: call   1e71070 <Serialization::OStream& operator<< <GameCore::PlayerTypes, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<GameCore::PlayerTypes, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018cfd: lea    rsi,[r14+0xc0]
-    0x2018d04: mov    rdi,rbx
-    0x2018d07: call   1e183f0 <Serialization::OStream& operator<< <int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018d0c: lea    rsi,[r14+0xd8]
-    0x2018d13: mov    rdi,rbx
-    0x2018d16: call   1e183f0 <Serialization::OStream& operator<< <int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018d1b: lea    rsi,[r14+0xf0]
-    0x2018d22: mov    rdi,rbx
-    0x2018d25: call   1e183f0 <Serialization::OStream& operator<< <int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<int, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018d2a: lea    rsi,[r14+0x108]
-    0x2018d31: mov    rdi,rbx
-    0x2018d34: call   1ef4fb0 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018d39: lea    rsi,[r14+0x120]
-    0x2018d40: mov    rdi,rbx
-    0x2018d43: call   1ef4fb0 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018d48: lea    rsi,[r14+0x150]
-    0x2018d4f: mov    rdi,rbx
-    0x2018d52: call   1f0ee60 <Serialization::OStream& operator<< <FixedPointT<8u>, GameCore::AI::Control::Contract>(Serialization::OStream&, FAutoVariable<FixedPointT<8u>, GameCore::AI::Control::Contract> const&)@plt>
-    0x2018d57: add    rsp,0x8
-    0x2018d5b: pop    rbx
-    0x2018d5c: pop    r14
-    0x2018d5e: ret
-    */
-    ::xp2::unimplemented(0x2018cc0);
+    auto& out = stream.bytes;
+    Simulation::MessageStream::Write(out, 3u);
+    stream << m_status.m_value;
+    Simulation::Initialization::WritePlayerID(out, int(m_player.m_value));
+    Simulation::MessageStream::Write(out, m_priority.m_value);
+    Simulation::MessageStream::Write(out, m_timeLimit.m_value);
+    Simulation::MessageStream::Write(out, m_timeEstimate.m_value);
+    Simulation::MessageStream::Write(out, m_id.m_value);
+    Simulation::MessageStream::Write(out, m_owner.m_value);
+    Serialization::Write(out, m_extraPresentValue.m_value);
+}
+
+// Linux XP2 RVA 0x2018d60
+Serialization::OStream& operator<<(Serialization::OStream& stream, const Contract::ContractProgress& status) {
+    Simulation::MessageStream::Write(stream.bytes, int(status));
+    return stream;
+}
+
+// Linux XP2 RVA 0x2018d90
+Serialization::IStream& operator>>(Serialization::IStream& stream, Contract::ContractProgress& status) {
+    int value;
+    Simulation::MessageStream::Read(stream.bytes, value);
+    status = Contract::ContractProgress(value);
+    return stream;
 }
 
 // Linux XP2 RVA 0x2018e00
 void Contract::AddHandle() {
-    ++handles;
+    ++m_numHandles;
 }
 
 // Linux XP2 RVA 0x2018e20
 bool Contract::RemoveHandle() {
-    return --handles == 0;
+    return --m_numHandles == 0;
 }
 
 // Linux XP2 RVA 0x2019140
 void Contract::Claim(Simulation::AICities::Id owner) {
-    progress = Simulation::AICities::Progress::claimed;
-    this->owner = owner;
+    m_status.edit() = ContractProgress::CP_CLAIMED;
+    m_owner.edit() = owner;
 }
 
 // Linux XP2 RVA 0x201cd30
 FAutoArchive & Contract::GetAutoArchive() {
-    return archive;
+    return m_syncArchive;
 }
 
 // Linux XP2 RVA 0x2021200
 void Contract::SubmitContract() {
-    progress = Simulation::AICities::Progress::submitted;
+    m_status.edit() = ContractProgress::CP_SUBMITTED;
 }
 
 // Linux XP2 RVA 0x2021310
 void Contract::MarkContractAccepted() {
-    progress = Simulation::AICities::Progress::accepted;
+    m_status.edit() = ContractProgress::CP_ACCEPTED;
 }
 
 // Linux XP2 RVA 0x26db260
 int Contract::TimeEstimate() const {
-    return estimate;
+    return m_timeEstimate.m_value;
 }
 
 // Linux XP2 RVA 0x2702bf0
 void Contract::SetTimeLimit(int limit) {
-    time_limit = limit;
+    m_timeLimit.edit() = limit;
 }
 
 } // namespace GameCore::AI::Control
@@ -6137,7 +5811,7 @@ void Economic::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, b
 
     auto& contracts = m_managedContracts.edit();
     auto* tail = std::remove_if(contracts.begin(), contracts.end(), [this](const Control::Handle& contract) {
-        return !contract || contract->GetProgress() != Simulation::AICities::Progress::accepted ||
+        return !contract || contract->GetProgress() != Simulation::AICities::Progress::CP_ACCEPTED ||
                !contract->Validate(*this);
     });
     while (contracts.end() != tail) contracts.erase(contracts.end() - 1);

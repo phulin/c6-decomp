@@ -1,3 +1,4 @@
+#include "GameCore/City/Founding.hpp"
 #include "GameCore/Context/Globals.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "GameCore/AI/Control/PurchasePlotContract.hpp"
@@ -7,7 +8,7 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200cd80
 PurchasePlotContract::PurchasePlotContract()
-    : m_purchasePlot("m_purchasePlot", archive, PlotCoord::Default()) {}
+    : m_purchasePlot("m_purchasePlot", m_syncArchive, PlotCoord::Default()) {}
 
 // Linux XP2 RVA 0x200ce00
 GameCore::AI::Control::Handle PurchasePlotContract::Initialize(const GameCore::PlotCoord & location, GameCore::PlayerTypes player, GameCore::IDType owner, int priority) {
@@ -80,8 +81,6 @@ void PurchasePlotContract::Write(Serialization::OStream & stream) const {
 
 // Linux XP2 RVA 0x200e7c0
 // Linux XP2 RVA 0x200e7f0
-PurchasePlotContract::~PurchasePlotContract() {
-    archive.ReleaseLast();
-}
+PurchasePlotContract::~PurchasePlotContract() = default;
 
 } // namespace GameCore::AI::Control

@@ -7,6 +7,8 @@ namespace Simulation { struct ArchiveSync; }
 
 namespace Simulation::Components {
 
+ArchiveSync* CurrentArchiveSync();
+
 struct Context {
     GameCore::Game::Capabilities::Manager capabilities;
     ArchiveSync* sync = nullptr;

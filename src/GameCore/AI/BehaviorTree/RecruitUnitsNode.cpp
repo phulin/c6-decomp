@@ -68,10 +68,10 @@ ACTION_STATE RecruitUnitsNode::Update(NodeData& data, ACTION_STATE currentState,
     if (auto* id = d.UnitContract.Get()) {
         const auto contract = tree.GetContract(*id);
         if (contract.get()) {
-            if (contract->GetProgress() == failed) return BT_FAILURE;
+            if (contract->GetProgress() == CP_FAILED) return BT_FAILURE;
             // A completed request still counts for this update.
             hasContract = true;
-            if (contract->GetProgress() == completed) tree.RemoveContract(*id);
+            if (contract->GetProgress() == CP_COMPLETED) tree.RemoveContract(*id);
         }
     }
     if (create && operation->GetNeededUnit() != UnitTypes{-1})
@@ -535,7 +535,7 @@ void RecruitUnitsNode::Execute(NodeData& data, BehaviorTree& tree, Manager&, Pla
     auto& control = player.GetAiControlManager();
     if (!control.human && d.UnitToMake != UnitTypes{-1} && d.UnitContract.Get()) {
         auto* old = tree.GetContract(*d.UnitContract.Get()).As<Control::UnitRequestContract>();
-        const bool pending = old && (old->GetProgress() == accepted || old->GetProgress() == active);
+        const bool pending = old && (old->GetProgress() == CP_ACCEPTED || old->GetProgress() == CP_IN_PROGRESS);
         if (!pending || old->GetUnit() != d.UnitToMake) {
             if (old) {
                 if (pending) old->CancelContract();

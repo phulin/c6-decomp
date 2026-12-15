@@ -100,7 +100,7 @@ Operation::Operation& Military::install(unsigned id, Player::Instance& owner) {
     std::erase(active.free_slots, slot);
     active.generation = std::max(active.generation, id - slot);
     it->second.m_player = m_player;
-    it->second.m_controlId = id;
+    it->second.SetControlId(id);
     return it->second;
 }
 

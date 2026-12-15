@@ -15,8 +15,9 @@ namespace GameCore::AI::Operation {
 
 class Operation {
 public:
-    using iterator = OperationTeam*;
-    using const_iterator = const OperationTeam*;
+    using Teams = ::Types::Vector<OperationTeam, ::Types::LinearAlloc::Default<1, 0>>;
+    using iterator = Teams::iterator;
+    using const_iterator = Teams::const_iterator;
 
     unsigned GetTreeControlId() const;
     unsigned GetTreeManagerId() const;
@@ -24,7 +25,6 @@ public:
     const GameCore::PlayerTypes GetEnemyPlayer() const;
     const GameCore::AI::AiTargetType GetTargetType() const;
     int GetCombatStrength() const;
-    // XP2 declaration 0x214ee60
     void SetIsEmergency(bool emergency);
     unsigned GetControlId() const;
     const GameCore::AI::Operation::OperationDef & GetOpDef() const;
@@ -34,7 +34,6 @@ public:
     // DWARF: GameCore::AI::Operation::Operation::const_iterator end() const;
     const_iterator end() const;
     void SetEnemyPlayer(GameCore::PlayerTypes player);
-    // XP2 declaration 0x214f3c0
     void ForceReadiness();
     // DWARF: FAutoArchive & GetAutoArchive();
     ::FAutoArchive & GetAutoArchive();
@@ -88,25 +87,54 @@ public:
     bool HasBackupTarget() const;
     int GetTargetStrength() const;
     const GameCore::Player::Instance * GetOwner() const;
-    // XP2 declaration 0x2702eb0
     void SetWarReady(bool ready);
 
     static const int AI_OPERATION_LOGGING = 1377008191;
-    FAutoArchiveClassContainer<Operation> m_syncArchive{*this, "AI::Operation"};
+    FAutoArchiveClassContainer<Operation> m_syncArchive;
     Player::Instance* m_player{};
-    OperationDef m_opDefinition;
-    unsigned m_controlId{UINT32_MAX};
-    std::vector<OperationTeam> m_teams;
-    OperationTarget m_target;
-    Simulation::PlotCoord m_rallyPoint = Simulation::PlotCoord::Default();
-    int m_blockedTurns{};
-    OperationTarget m_backupTarget;
-    bool m_forceTargetSwitch{};
-    int m_opStrength{}, m_targetStrength{}, m_currentCombatStrength{};
-    bool m_forceReady{}, m_warReady{}, m_isEmergency{};
-    std::vector<CivKnowledge::ArmyUnitInfo> m_knownEnemies;
-    std::vector<CityKnowledge> m_knownEnemyDistricts;
-    unsigned m_treeControlId{UINT32_MAX}, m_treeManagerId{UINT32_MAX};
+private:
+    FAutoVariable<OperationDef, Operation> m_opDefinition{"m_opDefinition", m_syncArchive};
+    FAutoVariable<unsigned, Operation> m_controlId{"m_controlId", m_syncArchive, UINT32_MAX};
+    FAutoVariable<Teams, Operation> m_teams{"m_teams", m_syncArchive};
+    FAutoVariable<OperationTarget, Operation> m_target{"m_target", m_syncArchive};
+    FAutoVariable<GameCore::PlotCoord, Operation> m_rallyPoint{"m_rallyPoint", m_syncArchive, GameCore::PlotCoord::Default()};
+    FAutoVariable<int, Operation> m_blockedTurns{"m_blockedTurns", m_syncArchive, 0};
+    FAutoVariable<OperationTarget, Operation> m_backupTarget{"m_backupTarget", m_syncArchive};
+    FAutoVariable<bool, Operation> m_forceTargetSwitch{"m_forceTargetSwitch", m_syncArchive, false};
+    FAutoVariable<int, Operation> m_opStrength{"m_opStrength", m_syncArchive, 0};
+    FAutoVariable<int, Operation> m_targetStrength{"m_targetStrength", m_syncArchive, 0};
+    FAutoVariable<int, Operation> m_currentCombatStrength{"m_currentCombatStrength", m_syncArchive, 0};
+    FAutoVariable<bool, Operation> m_forceReady{"m_forceReady", m_syncArchive, false};
+    FAutoVariable<bool, Operation> m_warReady{"m_warReady", m_syncArchive, false};
+    FAutoVariable<bool, Operation> m_isEmergency{"m_isEmergency", m_syncArchive, false};
+public:
+    CivKnowledge::ArmyInfo m_knownEnemies;
+    CivKnowledge::CityKnowledgeList m_knownEnemyDistricts;
+private:
+    FAutoVariable<unsigned, Operation> m_treeControlId{"m_treeControlId", m_syncArchive, UINT32_MAX};
+    FAutoVariable<unsigned, Operation> m_treeManagerId{"m_treeManagerId", m_syncArchive, UINT32_MAX};
+
+public:
+    // Simulator access to the registered state.
+    OperationDef& editOpDefinition();
+    const Teams& teams() const;
+    Teams& editTeams();
+    const OperationTarget& target() const;
+    OperationTarget& editTarget();
+    const GameCore::PlotCoord& rallyPoint() const;
+    int blockedTurns() const;
+    int& editBlockedTurns();
+    const OperationTarget& backupTarget() const;
+    OperationTarget& editBackupTarget();
+    bool forceTargetSwitch() const;
+    int& editOpStrength();
+    int& editTargetStrength();
+    int currentCombatStrength() const;
+    int& editCurrentCombatStrength();
+    bool forceReady() const;
+    bool& editForceReady();
+    unsigned& editTreeControlId();
+    unsigned& editTreeManagerId();
 };
 
 } // namespace GameCore::AI::Operation

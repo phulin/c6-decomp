@@ -584,7 +584,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     BT::BehaviorTree detached;
     check(BT::RecruitUnitsNode::Update(node.Data, BT_READY, false, player, detached) == BT_ERROR);
     auto& d = node.Data.get<BT::RecruitUnitsData>();
-    auto& team = op.m_teams[0];
+    auto& team = op.editTeams()[0];
     check(op.GetNeededUnit() == UnitTypes{0} && !d.UnitContract.Get());
     auto step = [&] { return tree.UpdateNode(1, player, node, tree.editDecisions()[1]); };
     const auto id = tree.GetControlId();
@@ -592,7 +592,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     first.controller = id;
     first.record->SetAiController(id);
     first.SetAIType(4);
-    op.m_targetStrength = 21;
+    op.editTargetStrength() = 21;
     check(step() == BT_RUNNING && !team.MeetsMinimumRequirements() && team.HasUnit(first.record));
     check(d.LastNumUnits == 1 && d.CurNumUnits == 1 && d.UnitToMake == UnitTypes{0});
     check(first.GetAIType() == 0 && first.record->ai_type == 0 && first.controller == id);
@@ -654,7 +654,7 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     check(retry.Update(def.Priority) && retry.GetActionState() == BT_RUNNING && offers == 1);
     check(*source.UnitContract.Get() == -1 && fields.UnitToMake == UnitTypes{-1});
     auto contract = retry.GetContract(*fields.UnitContract.Get());
-    check(contract && contract->GetProgress() == submitted && control.FindContract(contract->GetId()) == contract.get());
+    check(contract && contract->GetProgress() == CP_SUBMITTED && control.FindContract(contract->GetId()) == contract.get());
     check(contract->GetTimeLimit() == 4 && contract->GetPresentValue().AsInt() == 9 &&
           contract->GetPriority() == int(def.Priority) + 2 && contract->GetOwner() == retry.GetControlId());
     check(contract.As<Control::UnitRequestContract>()->GetUnit() == UnitTypes{0});
@@ -666,15 +666,15 @@ void RecruitNode(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     fields.UnitToMake = UnitTypes{2};
     control.human = true;
     BT::RecruitUnitsNode::Execute(request, retry, trees, player);
-    check(fields.UnitToMake == UnitTypes{-1} && contract->GetProgress() == accepted);
+    check(fields.UnitToMake == UnitTypes{-1} && contract->GetProgress() == CP_ACCEPTED);
     control.human = false;
     fields.UnitToMake = UnitTypes{2};
     BT::RecruitUnitsNode::Execute(request, retry, trees, player);
-    check(contract->GetProgress() == cancelled && !retry.GetContract(contract->GetId()));
+    check(contract->GetProgress() == CP_CANCELLED && !retry.GetContract(contract->GetId()));
     contract = retry.GetContract(*fields.UnitContract.Get());
     check(contract && contract.As<Control::UnitRequestContract>()->GetUnit() == UnitTypes{2} &&
           contract->GetPresentValue().AsInt() == 27);
-    contract->SetStatus(failed);
+    contract->SetStatus(CP_FAILED);
     check(update() == BT_FAILURE);
     auto* flags = trees.EditBlackboard().GetList<bool>(BOOL_DATA);
     flags->at(fields.AllowCreation.Index()) = false;
@@ -733,8 +733,8 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
 
     GameCore::AI::Operation::Operation op;
     op.m_player = &player;
-    op.m_opDefinition.OpName = "Free Cities Raid";
-    auto& teams = op.m_opDefinition.Teams;
+    op.editOpDefinition().OpName = "Free Cities Raid";
+    auto& teams = op.editOpDefinition().Teams;
     auto requirement = [](unsigned tag, int minimum, int maximum = -1) {
         TeamRequirement row;
         row.UnitTagHash = int(tag);
@@ -762,40 +762,40 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     teams.resize(2);
     for (auto& team : teams) team.Requirements = {requirement(defs.melee, 1)};
     reset();
-    op.m_teams[1].m_neededUnit = UnitTypes{2};
+    op.editTeams()[1].m_neededUnit = UnitTypes{2};
     check(op.GetNeededUnit() == UnitTypes{2});
-    op.m_teams[0].m_neededUnit = UnitTypes{1};
+    op.editTeams()[0].m_neededUnit = UnitTypes{1};
     check(op.GetNeededUnit() == UnitTypes{1});
     reset();
     pool = {distant, high, middle, low};
     check(initial.ChooseUnitsFrom(pool) && pool == Pool{high, low});
-    check(op.m_teams[0].GetNewUnits() == GameCore::IdList{73} && op.m_teams[1].GetNewUnits() == GameCore::IdList{71});
+    check(op.teams()[0].GetNewUnits() == GameCore::IdList{73} && op.teams()[1].GetNewUnits() == GameCore::IdList{71});
     check(op.GetAutoArchive().variables[2].dirty && high->GetAiController() == UINT32_MAX);
     teams.resize(1);
     teams[0].Requirements[0].MinUnits = 2;
     reset();
     pool = {high, low, distant};
     check(initial.ChooseUnitsFrom(pool) && pool == Pool{low, high});
-    check(op.m_teams[0].m_teamMembers == GameCore::IdList{73, 71});
-    check(op.m_teams[0].m_perRequirement == std::vector{2} && op.m_teams[0].MeetsMinimumRequirements());
+    check(op.teams()[0].m_teamMembers == GameCore::IdList{73, 71});
+    check(op.teams()[0].m_perRequirement == std::vector{2} && op.teams()[0].MeetsMinimumRequirements());
 
     // A short minimum still commits picks. Only ongoing recruitment continues to strength.
     teams[0].Requirements.push_back(requirement(defs.ranged, 0));
-    op.m_targetStrength = 40;
+    op.editTargetStrength() = 40;
     reset();
     pool = {low, ranged};
-    check(initial.ChooseUnitsFrom(pool) && pool == Pool{low} && !op.m_teams[0].MeetsMinimumRequirements());
+    check(initial.ChooseUnitsFrom(pool) && pool == Pool{low} && !op.teams()[0].MeetsMinimumRequirements());
     OpRecruitEvaluator ongoing(op, true, 1);
     pool = {high, distant, secondSiege};
     check(ongoing.ChooseUnitsFrom(pool) && pool == Pool{distant, secondSiege});
-    check(op.m_teams[0].GetNewUnits() == GameCore::IdList{71, 74, 77});
+    check(op.teams()[0].GetNewUnits() == GameCore::IdList{71, 74, 77});
     reset();
     pool = {ranged};
-    check(op.ChooseForRecruiting(pool, true, -1) && pool == Pool{ranged} && !op.m_teams[0].MeetsMinimumRequirements());
+    check(op.ChooseForRecruiting(pool, true, -1) && pool == Pool{ranged} && !op.teams()[0].MeetsMinimumRequirements());
 
     // Missing roles with a 100% minimum, matching caps, and obsolete units veto candidates.
     teams[0].Requirements = {requirement(defs.ranged, 1), requirement(defs.priority, 0, 0)};
-    op.m_targetStrength = 0;
+    op.editTargetStrength() = 0;
     rows[1].obsolete_tech = 8;
     int techChecks = 0;
     training.has_tech = [&](int tech) { ++techChecks; return tech == 8; };
@@ -817,36 +817,36 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     reset();
     pool = {siege};
     check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{siege, siege});
-    check(op.m_teams[0].size() == 1 && op.m_teams[0].m_perRequirement == std::vector{1, 1});
+    check(op.teams()[0].size() == 1 && op.teams()[0].m_perRequirement == std::vector{1, 1});
 
     // Strength uses the last hero, then the previous hero, before the nearer ranged unit.
     teams[0].Requirements = {requirement(defs.ranged, 0), requirement(defs.melee, 0)};
     world.grants.types[2].hash = 0xabba;
     world.grants.hero_types = {0xabba};
-    op.m_targetStrength = 21;
+    op.editTargetStrength() = 21;
     reset();
     pool = {siege, ranged, secondSiege, dying};
     check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{ranged, siege, secondSiege});
-    check(op.m_teams[0].m_teamMembers == GameCore::IdList{77, 76, 75});
+    check(op.teams()[0].m_teamMembers == GameCore::IdList{77, 76, 75});
     world.grants.hero_types.clear();
     // A damaged ranged member contributes all 30 to recruitment. Readiness deducts damage.
     ranged->health.damage = 30;
-    op.m_targetStrength = 20;
+    op.editTargetStrength() = 20;
     teams[0].StrengthAdvantage = .546875f;
     teams[0].OngoingStrengthAdvantage = .55078125f;
     reset();
     pool = {low, ranged, dying};
     check(op.ChooseForRecruiting(pool, false, 0) && pool == Pool{ranged});
-    check(!op.m_teams[0].IsReady(&player, false));
+    check(!op.teams()[0].IsReady(&player, false));
     pool = {high, low};
     check(op.ChooseForRecruiting(pool, true, 0) && pool == Pool{high});
-    check(op.m_teams[0].m_teamMembers == GameCore::IdList{75, 73});
+    check(op.teams()[0].m_teamMembers == GameCore::IdList{75, 73});
 
     // The actual control manager assigns the first pass before requesting additional offers.
     teams[0].StrengthAdvantage = -40;
     teams[0].OngoingStrengthAdvantage = 0;
     teams[0].Requirements = {requirement(defs.melee, 2, 6)};
-    op.m_targetStrength = 0;
+    op.editTargetStrength() = 0;
     reset();
     Control::Manager control;
     Simulation::NpcUnit first{.record = high}, offered{.controller = 17, .record = low}, dead{.record = dying};
@@ -858,14 +858,14 @@ void Recruitment(Simulation::Test::ConstructionFixture& world, GameCore::Player:
     auto handle = player.GetSignals().request_units.Subscribe([&](auto priority, int value, bool locks, unsigned id) {
         ++requests;
         check(int(priority) == 3 && value == 45 && locks && id == 9);
-        check(first.controller == 9 && high->GetAiController() == 9 && op.m_teams[0].size() == 1);
+        check(first.controller == 9 && high->GetAiController() == 9 && op.teams()[0].size() == 1);
         return GameCore::IdList{71};
     });
     control.RecruitUnits(player, world.grants, Control::ControlPriority{3}, 9, &initial, 45, true);
     check(requests == 1 && offered.controller == 9 && low->GetAiController() == 9 && dead.controller == UINT32_MAX);
-    check(op.m_teams[0].GetNewUnits() == GameCore::IdList{73, 71} && op.m_teams[0].MeetsMinimumRequirements());
+    check(op.teams()[0].GetNewUnits() == GameCore::IdList{73, 71} && op.teams()[0].MeetsMinimumRequirements());
     player.GetSignals().request_units.Unsubscribe(handle);
-    RecruitNode(world, player, op.m_opDefinition);
+    RecruitNode(world, player, op.editOpDefinition());
     check(world.gameplay.GetSeed() == seed && world.gameplay.GetCallCount() == calls);
     player.ai_control = nullptr;
     roster.unit_manager = nullptr;
@@ -904,9 +904,9 @@ void FormationMatching(Simulation::Test::ConstructionFixture& world, GameCore::P
     add(55, 1, 7).operations.delayed_death = true;
 
     auto& op = player.GetMilitaryAI().install(0x10017, player);
-    op.m_teams.resize(2);
-    auto& team = op.m_teams[0];
-    auto& next = op.m_teams[1];
+    op.editTeams().assign(2, {});
+    auto& team = op.editTeams()[0];
+    auto& next = op.editTeams()[1];
     team.m_player = next.m_player = &player;
     team.m_teamMembers = {999, 55, 51, 52, 53, 54};
     next.m_formationPairs.push_back({3, 4, {1, 2}});
@@ -1107,22 +1107,22 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     control.units.push_back(&view);
     GameCore::AI::Operation::Operation operation;
     operation.m_player = &player;
-    operation.m_treeControlId = unit.controller;
-    operation.m_opDefinition.Teams.push_back(def);
+    operation.editTreeControlId() = unit.controller;
+    operation.editOpDefinition().Teams.push_back(def);
     operation.InitializeTeamDefs();
     operation.SetTargetAndRallyPoints({7, 4}, {2, 4});
     operation.UpdateUnits(true, true);
-    check(operation.m_opStrength == 28 && !operation.m_currentCombatStrength);
-    check(operation.m_teams.front().GetNewUnits() == GameCore::IdList{unit.id});
+    check(operation.GetCombatStrength() == 28 && !operation.currentCombatStrength());
+    check(operation.teams()[0].GetNewUnits() == GameCore::IdList{unit.id});
     operation.UpdateUnits(true, true);
-    check(operation.m_teams.front().GetNewUnits().empty());
+    check(operation.teams()[0].GetNewUnits().empty());
 
     // A member of a later team stays there. New assignments preserve every team's new list.
-    operation.m_opDefinition.Teams.emplace_back();
-    operation.m_opDefinition.UpdateTeamPoints = false;
+    operation.editOpDefinition().Teams.emplace_back();
+    operation.editOpDefinition().UpdateTeamPoints = false;
     operation.InitializeTeamDefs();
-    auto& first = operation.m_teams[0];
-    auto& second = operation.m_teams[1];
+    auto& first = operation.editTeams()[0];
+    auto& second = operation.editTeams()[1];
     second.AssignToTeam(&unit);
     first.m_teamMembers = {999, dying.id};
     other.operations.location = {4, 4};
@@ -1133,11 +1133,11 @@ void Tick(Simulation::Test::ConstructionFixture& world, GameCore::Player::Instan
     GameCore::Unit::Instance missing{0, 0, 17};
     Simulation::NpcUnit staleView{.controller = 7, .record = &missing};
     control.units = {&view, &otherView, &dyingView, &staleView};
-    operation.m_currentCombatStrength = 45;
+    operation.editCurrentCombatStrength() = 45;
     operation.UpdateUnits(true, true);
     check(first.m_teamMembers == GameCore::IdList{other.id} && first.GetNewUnits() == first.m_teamMembers);
     check(second.m_teamMembers == GameCore::IdList{unit.id} && second.GetNewUnits() == second.m_teamMembers);
-    check(operation.GetCombatStrength() == 44 && !operation.m_currentCombatStrength);
+    check(operation.GetCombatStrength() == 44 && !operation.currentCombatStrength());
     auto& dirty = operation.GetAutoArchive().variables[2].dirty;
     dirty = false;
     operation.RemoveUnit(&other);
@@ -1618,13 +1618,13 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     auto& op = player.GetMilitaryAI().install(0x10009, player);
     tree.AssignOperation(&op);
     check(op.MeetsMinimumRequirements() && ready() == BT_SUCCESS);
-    op.m_teams = std::vector<OperationTeam>(2);
-    op.m_teams[0].m_isReady = true;
+    op.editTeams().assign(2, {});
+    op.editTeams()[0].m_isReady = true;
     check(ready() == BT_FAILURE);
-    op.m_forceReady = true;
+    op.ForceReadiness();
     check(tree.Update(tree.GetRequestPriority()) && tree.GetActionState() == BT_SUCCESS && tree.actionsTaken());
     BT::OperationIsReadyNode::Execute(def.Data, tree, manager, player);
-    check(op.m_forceReady && !op.m_teams[1].m_isReady);
+    check(op.forceReady() && !op.teams()[1].m_isReady);
     tree.Reset(tree.GetRequestPriority(), true);
 
     def = {NS_LEAF, NT_OPERATION_CHANGE_TARGET, {BT::OperationChangeTargetData{}}};
@@ -1636,53 +1636,53 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     auto update = [&] { return BT::OperationChangeTarget::Update(def.Data, player, tree); };
     state.Fighting = state.SwapTarget = true;
     check(!op.HasBackupTarget() && update() == BT_FAILURE && !state.Fighting && !state.SwapTarget);
-    op.m_backupTarget.Location = {7, 4};
-    op.m_backupTarget.TargetType = AiTargetType{0};
+    op.editBackupTarget().Location = {7, 4};
+    op.editBackupTarget().TargetType = AiTargetType{0};
     check(!op.HasBackupTarget() && update() == BT_FAILURE);
-    op.m_backupTarget.TargetType = AiTargetType{-1};
+    op.editBackupTarget().TargetType = AiTargetType{-1};
     check(op.HasBackupTarget() && update() == BT_SUCCESS && state.SwapTarget);
     check(op.GetTargetPoint() == Simulation::PlotCoord{7, 4});
-    op.m_target.TargetType = op.m_backupTarget.TargetType = AiTargetType{0};
-    op.m_backupTarget.Location = {6, 3};
+    op.editTarget().TargetType = op.editBackupTarget().TargetType = AiTargetType{0};
+    op.editBackupTarget().Location = {6, 3};
     bind(state.FailOnInvalid, BOOL_DATA, true);
     check(!op.MeetsMinimumRequirements() && update() == BT_FAILURE && !state.SwapTarget);
     bind(state.AlwaysSwap, BOOL_DATA, true);
     check(tree.Update(tree.GetRequestPriority()) && tree.GetActionState() == BT_SUCCESS && state.SwapTarget);
     check(op.GetTargetPoint() == Simulation::PlotCoord{6, 3});
-    op.m_backupTarget.Location = {8, 5};
+    op.editBackupTarget().Location = {8, 5};
     BT::OperationChangeTarget::Execute(def.Data, tree, manager, player);
     check(op.GetTargetPoint() == Simulation::PlotCoord{6, 3} && state.SwapTarget);
-    op.m_backupTarget.Location.SetInvalid();
-    op.m_teams[0].m_isAtMinimums = true;
+    op.editBackupTarget().Location.SetInvalid();
+    op.editTeams()[0].m_isAtMinimums = true;
     check(!op.MeetsMinimumRequirements());
-    op.m_teams[1].m_isAtMinimums = true;
+    op.editTeams()[1].m_isAtMinimums = true;
     check(op.MeetsMinimumRequirements() && update() == BT_SUCCESS && !state.SwapTarget);
     player.EditUnits()->max_melee = 20;
-    op.m_targetStrength = 50;
-    op.m_opStrength = 29;
+    op.editTargetStrength() = 50;
+    op.editOpStrength() = 29;
     check(update() == BT_FAILURE);
-    op.m_opStrength = 30;
+    op.editOpStrength() = 30;
     check(update() == BT_SUCCESS);
     bind(state.StrengthForFailure, FIXED_POINT_DATA, Q8::FromRaw(-1));
-    op.m_opStrength = 48;
+    op.editOpStrength() = 48;
     check(update() == BT_FAILURE);
-    op.m_opStrength = 49;
+    op.editOpStrength() = 49;
     check(update() == BT_SUCCESS);
     bind(state.StrengthWithBackup, FIXED_POINT_DATA, Q8::FromRaw(128));
-    op.m_backupTarget.Location = {8, 5};
-    op.m_opStrength = 60;
+    op.editBackupTarget().Location = {8, 5};
+    op.editOpStrength() = 60;
     manager.EditBlackboard().GetList<bool>(BOOL_DATA)->at(state.AlwaysSwap.Index()) = false;
     check(update() == BT_SUCCESS && !state.SwapTarget);
-    op.m_opStrength = 59;
+    op.editOpStrength() = 59;
     check(update() == BT_SUCCESS && state.SwapTarget && op.GetTargetPoint() == Simulation::PlotCoord{8, 5});
 
     auto& teams = op.GetAutoArchive().variables[2];
     teams.dirty = false;
-    op.m_targetStrength = 0;
+    op.editTargetStrength() = 0;
     check(update() == BT_SUCCESS && !teams.dirty);
-    op.m_targetStrength = 50;
+    op.editTargetStrength() = 50;
     bind(state.RequiredAiTag, STRING_DATA, "UNITAI_UNKNOWN");
-    op.m_teams[0].m_teamMembers = {9999, 4};
+    op.editTeams()[0].m_teamMembers = {9999, 4};
     check(update() == BT_FAILURE && !state.SwapTarget && teams.dirty);
     manager.EditBlackboard().GetList<std::string>(STRING_DATA)->at(state.RequiredAiTag.Index()) = "UNITAI_RANGED";
     check(update() == BT_FAILURE);
@@ -1690,10 +1690,10 @@ void OperationNodes(Simulation::Test::ConstructionFixture& world, GameCore::Play
     check(!unit.GetAiPlanner());
     check(&std::as_const(player).GetGrandStrategicAI().GetUnitProduction() ==
           &player.GetGrandStrategicAI().GetUnitProduction());
-    op.m_teams[1].m_teamMembers = {unit.id};
-    op.m_backupTarget.Location.SetInvalid();
+    op.editTeams()[1].m_teamMembers = {unit.id};
+    op.editBackupTarget().Location.SetInvalid();
     check(update() == BT_SUCCESS);
-    op.m_opStrength = 0;
+    op.editOpStrength() = 0;
     check(update() == BT_FAILURE);
     {
         Planning::Instance planner;

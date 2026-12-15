@@ -1,3 +1,4 @@
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "Simulation/Components/Game.hpp"
@@ -141,7 +142,7 @@ void Manager::Read(Serialization::IStream & stream) {
 
 // Linux XP2 RVA 0x26e4150
 Manager::Manager()
-    : m_syncArchive(*this, "AI::BehaviorTree::Manager", Simulation::BehaviorTreeArchiveSync()) {}
+    : m_syncArchive(*this, "AI::BehaviorTree::Manager", Simulation::Components::CurrentArchiveSync()) {}
 
 // Linux XP2 RVA 0x26e4390
 Manager::~Manager() {

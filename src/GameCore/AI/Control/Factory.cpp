@@ -67,8 +67,8 @@ GameCore::AI::Control::Contract * Factory::CreateRawContract(GameCore::AI::Contr
     case ContractType::DiplomaticAction: contract = new DiplomaticActionContract; break;
     default: return nullptr;
     }
-    contract->type = contractType;
-    contract->id = m_currentContractId++;
+    contract->m_contractType = contractType;
+    contract->editId() = m_currentContractId++;
     return contract;
 }
 

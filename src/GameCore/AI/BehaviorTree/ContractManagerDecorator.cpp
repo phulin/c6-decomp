@@ -18,11 +18,11 @@ bool ContractManagerDecorator::UpdateContract(Control::Handle& contract, Behavio
     using enum Simulation::AICities::Progress;
     if (contract == nullptr) return true;
     switch (contract->GetProgress()) {
-    case active:
+    case CP_IN_PROGRESS:
         if (blockChild && state <= BT_FAILURE) state = BT_RUNNING;
         return true;
-    case claimed:
-    case accepted:
+    case CP_CLAIMED:
+    case CP_ACCEPTED:
         if (pastLimit) {
             contract->FailContract();
             tree.RemoveContract(contract->GetId());
@@ -31,7 +31,7 @@ bool ContractManagerDecorator::UpdateContract(Control::Handle& contract, Behavio
         }
         if (blockChild && state == BT_SUCCESS) state = BT_RUNNING;
         return false;
-    case completed:
+    case CP_COMPLETED:
         if (blockChild || isCountdown) state = std::max(state, BT_SUCCESS);
         return true;
     default:

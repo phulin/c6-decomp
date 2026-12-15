@@ -5,8 +5,8 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200cf40
 DiplomaticActionContract::DiplomaticActionContract()
-    : m_enemy("m_enemy", archive, PlayerTypes{-1}),
-      m_action("m_action", archive, DiplomaticActions{-1}) {}
+    : m_enemy("m_enemy", m_syncArchive, PlayerTypes{-1}),
+      m_action("m_action", m_syncArchive, DiplomaticActions{-1}) {}
 
 // XP2 pending 0x200d030
 GameCore::AI::Control::Handle DiplomaticActionContract::Initialize(GameCore::PlayerTypes player, GameCore::PlayerTypes enemy, GameCore::AI::DiplomaticActions action, GameCore::IDType owner, int priority) {
@@ -287,8 +287,6 @@ void DiplomaticActionContract::Write(Serialization::OStream & stream) const {
 
 // Linux XP2 RVA 0x200e810
 // Linux XP2 RVA 0x200e850
-DiplomaticActionContract::~DiplomaticActionContract() {
-    for (int i = 0; i < 2; ++i) archive.ReleaseLast();
-}
+DiplomaticActionContract::~DiplomaticActionContract() = default;
 
 } // namespace GameCore::AI::Control

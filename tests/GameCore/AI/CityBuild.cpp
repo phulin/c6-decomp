@@ -1,3 +1,6 @@
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include <sstream>
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/City/UnitTraining.hpp"
@@ -1975,7 +1978,7 @@ void cultureTurns() {
     check(!request->Validate(culture) && !request->Update(culture), "invalid civic contract");
     auto handle = request->Initialize(CivicTypes{2}, 3, 2000, GameCore::PlayerTypes{0});
     scheduler.SubmitContract(handle);
-    check(handle->GetProgress() == Progress::accepted, "culture accepts an unowned goal");
+    check(handle->GetProgress() == Progress::CP_ACCEPTED, "culture accepts an unowned goal");
     std::vector<int> order;
     auto observer = signals.turn_activate.SubscribeHandle([&](int priority, bool firstActivation) {
         if (firstActivation) order.push_back(civics.GetProgressingCivic());
@@ -1994,7 +1997,7 @@ void cultureTurns() {
           units.policies.current == -1 && units.policies.slots.empty(),
           "first government pass reads zero cache, typed slots prefer matching cards and unmatched slots compare all");
     check(order == std::vector<int>{-1, -1, 2, 2, 2} && civics.queue == std::vector<int>{2} &&
-          request->Update(culture) && handle->GetProgress() == Progress::active && !f.gameplay.calls,
+          request->Update(culture) && handle->GetProgress() == Progress::CP_IN_PROGRESS && !f.gameplay.calls,
           "priority two queues the accepted goal without a fallback draw");
     check(techs.queue == std::vector<int>{1} && science.TechValue(GameCore::TechTypes{0}) == FixedPointT<8>{68} &&
           science.TechValue(GameCore::TechTypes{1}) == FixedPointT<8>{76} && scheduler.controllers.empty() &&
@@ -2031,7 +2034,7 @@ void cultureTurns() {
           "completed goal loses to the prerequisite of the best remaining civic");
     completion.Unsubscribe();
     scheduler.DoTurnActivate(true, f.gameplay);
-    check(handle->GetProgress() == Progress::completed && civics.queue == std::vector<int>{1} &&
+    check(handle->GetProgress() == Progress::CP_COMPLETED && civics.queue == std::vector<int>{1} &&
           !f.gameplay.calls, "invalidated contract updates before release and the active civic stays queued");
     check(culture.GetValueOfGovt(GovernmentTypes{0}) == FixedPoint{62.5f},
           "three wildcard slots divide the prior best tenth by one, one and two");
@@ -2317,7 +2320,7 @@ void treeJobs() {
     check(!request->Validate(science), "empty contract cannot be received");
     auto handle = request->Initialize(GameCore::TechTypes{1}, 3, 2000, science.GetOwner());
     scheduler.SubmitContract(handle);
-    check(handle->GetProgress() == Progress::accepted && scheduler.FindContract(handle->GetId()) == request &&
+    check(handle->GetProgress() == Progress::CP_ACCEPTED && scheduler.FindContract(handle->GetId()) == request &&
           handle->GetPriority() == 3 && handle->GetPresentValue() == FixedPointT<8>{2000},
           "the research listener accepts a shared factory contract");
     scheduler.BeginTurn();
@@ -2326,12 +2329,12 @@ void treeJobs() {
     check(science.HasAnalyzedTechTree() && !global.AreJobsRunning() && techs.queue == std::vector<int>{1} &&
           FixedPointT<8>{2000} < science.TechValue(GameCore::TechTypes{1}) && !f.gameplay.calls,
           "activation waits for the new job and a contract overcomes the live queue bias");
-    check(request->Update(science) && handle->GetProgress() == Progress::active, "queue front activates contract");
+    check(request->Update(science) && handle->GetProgress() == Progress::CP_IN_PROGRESS, "queue front activates contract");
     units.unit_manager = nullptr;
     check(budget.tradeManager().bestRoad() == GameCore::RouteTypes{-1} &&
           techs.SetResearchProgress(f.techs, 1, 4 * 256, upkeep.research_effects) &&
           budget.tradeManager().bestRoad() == GameCore::RouteTypes{1} &&
-          handle->GetProgress() == Progress::completed && !request->Validate(science) &&
+          handle->GetProgress() == Progress::CP_COMPLETED && !request->Validate(science) &&
           techs.queue == std::vector<int>{5} && !f.gameplay.calls,
           "completion updates the contract and chooses the next scored technology before queue cleanup");
     scheduler.BeginTurn();
@@ -4889,7 +4892,7 @@ void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& mana
           purchase.ContractOwner == GameCore::PlayerTypes{0}, "unowned plot submits a purchase request");
     auto handle = tree->GetContract(purchase.PlotContract);
     check(handle.As<GameCore::AI::Control::PurchasePlotContract>() && handle->GetOwner() == tree->GetControlId() &&
-          handle->GetPriority() == 2 && handle->GetProgress() == Progress::submitted,
+          handle->GetPriority() == 2 && handle->GetProgress() == Progress::CP_SUBMITTED,
           "tree manages the unaccepted plot request");
     execute();
     check(tree->contracts().size() == 1 && update() == BT_RUNNING && !purchase.MakeContract,
@@ -4933,9 +4936,9 @@ void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& mana
     check(tail->UpdateNode(3, player, cancel, tail->editDecisions()[3]) == BT_SUCCESS,
           "bound ID permits cancellation");
     bt::CancelContractNode::Execute(cancel.Data, *tail, manager, player);
-    check(handle->GetProgress() == Progress::submitted, "other tree cannot cancel this request");
+    check(handle->GetProgress() == Progress::CP_SUBMITTED, "other tree cannot cancel this request");
     bt::CancelContractNode::Execute(cancel.Data, *tree, manager, player);
-    check(handle->GetProgress() == Progress::cancelled && *purchase.Contract.Get() == int(handle->GetId()),
+    check(handle->GetProgress() == Progress::CP_CANCELLED && *purchase.Contract.Get() == int(handle->GetId()),
           "cancel does not clear the shared ID");
     tree->RemoveContract(purchase.PlotContract);
     tile.owner = 1;
@@ -5295,11 +5298,11 @@ void cityTreeActions(bool district) {
         auto& request = node(24).get<bt::BuildFromCityData>();
         auto handle = tree->GetContract(request.UnitContract);
         check(tree->GetActionState() == BT_RUNNING && tree->actions()[25] == BT_SUCCESS &&
-              handle && handle->GetProgress() == Progress::accepted && handle->GetPriority() == 4 &&
+              handle && handle->GetProgress() == Progress::CP_ACCEPTED && handle->GetPriority() == 4 &&
               handle.As<control::UnitRequestContract>()->GetDistrict() == GameCore::DistrictTypes{1},
               "district tree submits an accepted request at stock priority");
         ai.QueueNextBuild();
-        check(handle->GetProgress() == Progress::active && f.queue.Front() &&
+        check(handle->GetProgress() == Progress::CP_IN_PROGRESS && f.queue.Front() &&
               f.queue.Front()->item == ProductionItem{Kind::district, 1} && f.queue.GetZoningPlot(1) == int(site->index),
               "district contract starts construction on the reserved site");
         auto& charge = node(34);
@@ -5312,7 +5315,7 @@ void cityTreeActions(bool district) {
         check(unit.build_charges == 2 && f.queue.districts_q8[1] > 0 && !moving.CanMove(),
               "builder production command spends a charge and increases progress");
         check(f.queue.AddProgress({40, f.zones[1].hash}, 40 * 256) && f.zoning.GetDistrict(1)->IsComplete() &&
-              handle->GetProgress() == Progress::completed, "completion signal closes the tree's contract");
+              handle->GetProgress() == Progress::CP_COMPLETED, "completion signal closes the tree's contract");
         ai.UpdateWorkingContract();
 
         auto& decoded = node(1).get<bt::DecodeTriggerData>();
@@ -5336,12 +5339,12 @@ void cityTreeActions(bool district) {
               civic.As<control::CivicResearchContract>()->GetCivic() == goals.CivicToResearch &&
               goals.ContractIds.Get()->size() == 2 && goals.ContractIds.Get()->front().Item == tech->GetId() &&
               goals.ContractIds.Get()->back().Item == civic->GetId(), "only the tech is claimed, no duplicate submissions");
-        tech->SetStatus(Progress::active);
+        tech->SetStatus(Progress::CP_IN_PROGRESS);
         techs.clear();
         civics.clear();
         check(update() == BT_RUNNING && goals.TechContract == tech->GetId(), "active tech blocks both searches");
-        tech->SetStatus(Progress::completed);
-        civic->SetStatus(Progress::failed);
+        tech->SetStatus(Progress::CP_COMPLETED);
+        civic->SetStatus(Progress::CP_FAILED);
         check(update() == BT_SUCCESS && !goals.TechContract && !goals.CivicContract &&
               !tree->GetContract(tech->GetId()) && !tree->GetContract(civic->GetId()),
               "finished research handles released before reevaluation");
@@ -5413,7 +5416,7 @@ void plotContracts() {
     auto* plot = raw.As<PurchasePlotContract>();
     plot->instance = &player;
     auto handle = plot->Initialize(target, GameCore::PlayerTypes{0}, 19, 4);
-    check(handle->GetOwner() == 19 && handle->GetPriority() == 4 && handle->GetProgress() == Progress::claimed &&
+    check(handle->GetOwner() == 19 && handle->GetPriority() == 4 && handle->GetProgress() == Progress::CP_CLAIMED &&
           handle->Update(economy) && handle->Validate(economy), "plot contract validates without consulting savings");
 
     GameCore::Game::GreatPeople people;
@@ -5422,7 +5425,7 @@ void plotContracts() {
     player.ai_control = &f.control;
     f.control.initialized = true;
     f.control.SubmitContract(handle);
-    check(handle->GetProgress() == Progress::accepted && economy.contracts().size() == 1,
+    check(handle->GetProgress() == Progress::CP_ACCEPTED && economy.contracts().size() == 1,
           "valid plot is registered before the level check");
     const int quarter = cost * gold / 4;
     economy.balance() = 600;
@@ -5450,7 +5453,7 @@ void plotContracts() {
           economy.savings()[2] == 0 && economy.savings()[0] == 0 &&
           f.cities.GetCityAttributes(*f.map.GetPlot(target)).purchased == f.record.key &&
           !handle->Update(economy) && !handle->Validate(economy) && !handle->Execute(economy) &&
-          handle->GetProgress() == Progress::accepted && !f.gameplay.calls && !f.map_random.calls,
+          handle->GetProgress() == Progress::CP_ACCEPTED && !f.gameplay.calls && !f.map_random.calls,
           "inclusive contract limits buy once without changing progress or drawing RNG");
     player.GetSignals().turn_activate.Emit(3, true);
     check(economy.contracts().empty(), "the next activation retires the owned location");
@@ -6204,8 +6207,8 @@ ProjectRequest& projectRequest(Handle& handle) {
 Handle contract(Int value) {
     Handle c;
     c.Subscribe(new ProjectRequest);
-    c->progress = Progress::accepted;
-    c->value_q8 = value;
+    c->SetStatus(Progress::CP_ACCEPTED);
+    c->SetPresentValue(FixedPointT<8>::FromRaw(value));
     return c;
 }
 
@@ -6217,9 +6220,9 @@ void contracts() {
     projectRequest(bad).valid = false;
     check(!a.ReceiveContract(bad) && a.contracts().empty(), "invalid contract rejected");
     bad->FailContract();
-    check(bad->progress == Progress::failed, "failed contract flag");
+    check(bad->GetProgress() == Progress::CP_FAILED, "failed contract flag");
     bad->CancelContract();
-    check(bad->progress == Progress::cancelled, "cancelled contract flag");
+    check(bad->GetProgress() == Progress::CP_CANCELLED, "cancelled contract flag");
     auto ok = contract(500);
     auto tie = contract(500);
     f.turns.turn = 5;
@@ -6239,16 +6242,16 @@ void contracts() {
     check(a.workingContract() == ok.get(), "valid running contract retained");
     projectRequest(ok).valid = false;
     a.UpdateWorkingContract();
-    check(!a.workingContract() && !q.Front() && ok->progress == Progress::cancelled, "invalid contract pops order");
+    check(!a.workingContract() && !q.Front() && ok->GetProgress() == Progress::CP_CANCELLED, "invalid contract pops order");
     q.entries.push_back({unit});
     a.workingContract() = tie;
     projectRequest(tie).continuing = false;
     a.UpdateWorkingContract();
-    check(!a.workingContract() && q.Front() && tie->progress == Progress::failed, "failed update releases without pop");
+    check(!a.workingContract() && q.Front() && tie->GetProgress() == Progress::CP_FAILED, "failed update releases without pop");
     a.workingContract() = tie;
-    tie->progress = Progress::completed;
+    tie->SetStatus(Progress::CP_COMPLETED);
     a.UpdateWorkingContract();
-    check(!a.workingContract() && q.Front() && tie->progress == Progress::completed, "completion preserved");
+    check(!a.workingContract() && q.Front() && tie->GetProgress() == Progress::CP_COMPLETED, "completion preserved");
     projectRequest(tie).continuing = true;
     tie->CancelContract();
     a.workingContract() = tie;
@@ -6395,6 +6398,65 @@ void decodeTrigger() {
           "decode handles released in native order");
 }
 
+void contractStream() {
+    namespace control = GameCore::AI::Control;
+    UnitDefinitions defs;
+    auto& building = defs.append(GameCore::Definitions::GetBuildingDefinitions(),
+                                 [](auto& row) { row.SetBuildingType("BUILDING_MONUMENT"); });
+    Fixture f;
+    f.config.slots[0].level = Simulation::Religion::minor_level;
+    f.turns.players[0].major = false;
+    auto& player = f.game.players[0];
+    player.id = 0;
+    player.game = &f.game;
+    control::Factory factory;
+    auto raw = factory.CreateContract(control::ContractType::CreateUnit);
+    auto request = raw.As<control::UnitRequestContract>()->Initialize(
+        GameCore::BuildingTypes{0}, center, player, 0xabcd4321, control::ControlPriority{2}, 8, first);
+    request->MarkContractAccepted();
+    request->SetTimeLimit(19);
+    request->SetEstimate(7);
+    request->SetPresentValue(FixedPointT<8>::FromRaw(-257));
+    auto& fields = request->GetAutoArchive().variables;
+    check(fields.size() == 14 && fields[0].name == "m_status" && fields[6].name == "m_player" &&
+          fields[7].name == "m_extraPresentValue" && fields[9].name == "m_desiredBuilding" &&
+          fields[0].dirty && fields[4].dirty && fields[7].dirty && fields[9].dirty &&
+          !fields[8].dirty && !fields[10].dirty, "registered fields own the accepted request");
+
+    std::stringstream bytes;
+    Serialization::OStream out{bytes, f.defs, {}};
+    request->Write(out);
+    std::ostringstream expected;
+    for (unsigned word : {3u, 3u, 0u, 2u, 19u, 7u, 1u, 0xabcd4321u, unsigned(-257),
+                          1u, UINT32_MAX, unsigned(building.GetTypeHash()), UINT32_MAX,
+                          unsigned(center.x), unsigned(center.y), unsigned(first)})
+        Simulation::MessageStream::Write(expected, word);
+    Simulation::MessageStream::Write(expected, false);
+    check(bytes.str() == expected.str(), "version 3 contract then version 1 request with definition hash");
+    auto loaded = factory.CreateContract(control::ContractType::CreateUnit);
+    Serialization::IStream in{bytes, f.defs, {}};
+    loaded->Read(in);
+    check(loaded->GetId() == 1 && loaded->GetOwner() == 0xabcd4321 &&
+          loaded->GetPlayer() == GameCore::PlayerTypes{0} && loaded->GetProgress() == Progress::CP_ACCEPTED &&
+          loaded->GetPriority() == 2 && loaded->GetTimeLimit() == 19 && loaded->TimeEstimate() == 7 &&
+          loaded->GetPresentValue().GetRaw() == -257 && loaded->m_numHandles == 1 &&
+          loaded->GetAutoArchive().GetID() == request->GetAutoArchive().GetID() &&
+          loaded.As<control::UnitRequestContract>()->GetBuilding() == GameCore::BuildingTypes{0},
+          "read restores archive key and resolves the building without replacing handles");
+    auto& restored = loaded->GetAutoArchive().variables;
+    check(!restored[0].dirty && !restored[6].dirty && restored[8].dirty && restored[9].dirty &&
+          restored[10].dirty && !restored[11].dirty && !restored[12].dirty && !restored[13].dirty,
+          "stream loads bypass edits except for resolved definition assignments");
+    std::istringstream shortBytes(bytes.str().substr(0, 35));
+    Serialization::IStream truncated{shortBytes, f.defs, {}};
+    control::Contract partial;
+    bool rejected = false;
+    try { partial.Read(truncated); }
+    catch (const std::runtime_error&) { rejected = true; }
+    check(rejected && partial.GetOwner() == 0xabcd4321 && !partial.GetAutoArchive().GetID() &&
+          !f.gameplay.calls && !f.map_random.calls, "short base payload preserves prefix and leaves ID unpublished");
+}
+
 void contractDispatch() {
     using namespace GameCore::AI;
     using namespace GameCore::AI::Control;
@@ -6411,21 +6473,21 @@ void contractDispatch() {
     auto reject = [](Contract& request, auto& controller) {
         const auto progress = request.GetProgress();
         const auto estimate = request.TimeEstimate();
-        const auto handles = request.handles;
+        const auto handles = request.m_numHandles;
         check(!std::as_const(request).Validate(controller) && !request.Update(controller) &&
               !request.Execute(controller), "unhandled controller rejects each operation");
         check(request.GetProgress() == progress && request.TimeEstimate() == estimate &&
-              request.handles == handles, "rejection leaves request state and subscriptions intact");
+              request.m_numHandles == handles, "rejection leaves request state and subscriptions intact");
     };
     Contract base;
     base.SetEstimate(12);
-    base.SetStatus(Progress::accepted);
+    base.SetStatus(Progress::CP_ACCEPTED);
     base.InitializePostLoad();
     base.LogContract(nullptr, city);
     base.LogContract(nullptr, research);
     base.LogContract(nullptr, economy);
     base.LogContract(nullptr, religion);
-    check(base.TimeEstimate() == 12 && base.GetProgress() == Progress::accepted, "empty base hooks preserve state");
+    check(base.TimeEstimate() == 12 && base.GetProgress() == Progress::CP_ACCEPTED, "empty base hooks preserve state");
     reject(base, city);
     reject(base, culture);
     reject(base, diplomacy);
@@ -6445,6 +6507,27 @@ void contractDispatch() {
     check(field.value == &factory && field.dirty, "editing control marks its own archive field");
     check(!factory.CreateContract(ContractType{-1}) && !factory.CreateContract(ContractType{5}),
           "invalid types are rejected before allocating an ID");
+    struct Interrupted final : ArchiveSync {
+        std::array<std::string_view, 10> names{};
+        unsigned count{};
+        bool detached{};
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            if (field.name == "m_desiredDistrict") throw std::runtime_error("registration interrupted");
+        }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            if (count < names.size()) names[count++] = field.name;
+        }
+        void Detach(FAutoArchive& archive) noexcept override { detached = archive.variables.empty(); }
+    } interrupted;
+    active.context.sync = &interrupted;
+    bool unwound = false;
+    try { (void)factory.CreateContract(CreateUnit); }
+    catch (const std::runtime_error&) { unwound = true; }
+    active.context.sync = nullptr;
+    check(unwound && interrupted.detached && interrupted.count == 10 &&
+          interrupted.names.front() == "m_desiredBuilding" && interrupted.names[1] == "m_desiredUnit" &&
+          interrupted.names[2] == "m_extraPresentValue" && interrupted.names.back() == "m_status",
+          "failed registration unwinds derived and base variables before detaching");
     auto unitRequest = factory.CreateContract(CreateUnit);
     check(unitRequest && unitRequest->GetId() == 1 && unitRequest->Update(economy) && unitRequest->Update(religion),
           "unit request overrides both purchase updates through a base handle");
@@ -6475,7 +6558,7 @@ void contractDispatch() {
     auto verify = [&]<class T>(ContractType kind, std::initializer_list<std::string_view> expected) {
         Releases released;
         auto handle = GameCore::Game::GetInstance().GetGlobalAi().GetControlFactory().CreateContract(kind);
-        check(handle && handle->GetId() == static_cast<unsigned>(kind) + 1 && handle->type == kind &&
+        check(handle && handle->GetId() == static_cast<unsigned>(kind) + 1 && handle->m_contractType == kind &&
               dynamic_cast<T*>(handle.get()), "factory uses XP2 tag and advances the shared ID");
         auto* request = handle.As<T>();
         check(request == handle.get(), "mutable typed view shares the allocation");
@@ -6536,7 +6619,20 @@ void contractLifetime() {
         return request;
     };
 
+    {
+        auto detached = game();
+        detached->control.players = detached->game.player_view.storage;
+        auto pending = load(*detached);
+        auto allocation = pending->ownership.lock();
+        detached->game.player_to_index[0] = -1;
+        delete allocation->value.release();
+        check(detached->control.contracts.size() == 1 && !pending,
+              "unmapped player skips manager removal on destruction");
+        detached->control.Uninitialize();
+        check(detached->control.contracts.empty(), "shutdown retires an already deleted entry");
+    }
     auto firstGame = game();
+    firstGame->control.players = firstGame->game.player_view.storage;
     auto secondGame = game();
     auto& f = *firstGame;
     Handle delayed(f.game), restored(f.game), missed(f.game);
@@ -6546,31 +6642,31 @@ void contractLifetime() {
     restored.InitializePostLoad();
     check(!missed.get(), "mutable miss clears the saved key");
     auto second = load(*secondGame);
-    check(!std::as_const(delayed).get() && second->handles == 1, "const lookup leaves the saved key alone");
+    check(!std::as_const(delayed).get() && second->m_numHandles == 1, "const lookup leaves the saved key alone");
     f.control.DirectlyAddContract(nullptr);
     check(f.control.contracts.empty(), "null registration ignored");
     auto request = load(f);
     restored.InitializePostLoad();
     restored.InitializePostLoad();
-    check(restored == request.get() && request->handles == 2 && !missed.get(),
+    check(restored == request.get() && request->m_numHandles == 2 && !missed.get(),
           "post-load retries a miss and subscribes only once");
-    check(delayed.get() == request.get() && delayed.get() != second.get() && request->handles == 3 &&
-          second->handles == 1, "lazy lookup stays in its own game and caches the result");
+    check(delayed.get() == request.get() && delayed.get() != second.get() && request->m_numHandles == 3 &&
+          second->m_numHandles == 1, "lazy lookup stays in its own game and caches the result");
     {
         Handle alias = request;
         alias = restored;
         auto& self = alias;
         alias = self;
-        check(request->handles == 4, "alias assignment and self-assignment preserve counts");
+        check(request->m_numHandles == 4, "alias assignment and self-assignment preserve counts");
         alias = std::move(second);
-        check(second == request.get() && alias->handles == 1, "move assignment swaps both live bindings");
+        check(second == request.get() && alias->m_numHandles == 1, "move assignment swaps both live bindings");
         alias.Release();
-        check(secondGame->control.contracts.empty() && request->handles == 4, "move releases the right game");
+        check(secondGame->control.contracts.empty() && request->m_numHandles == 4, "move releases the right game");
     }
     second.Release();
     restored.Release();
     delayed.Release();
-    check(request->handles == 1, "each live alias removes one reference");
+    check(request->m_numHandles == 1, "each live alias removes one reference");
     request.Release();
     check(!f.control.CheckContract(1), "last owner unregisters the request");
 
@@ -6578,12 +6674,12 @@ void contractLifetime() {
     auto invalid = stale;
     f.game.player_to_index[0] = -1;
     invalid.Release();
-    check(!invalid && stale->handles == 2, "invalid mapping suppresses decrement");
+    check(!invalid && stale->m_numHandles == 2, "invalid mapping suppresses decrement");
     f.game.player_to_index[0] = 0;
     invalid.Subscribe(playerId, 1);
     f.control.initialized = false;
     invalid.Release();
-    check(stale->handles == 3, "uninitialized control suppresses decrement");
+    check(stale->m_numHandles == 3, "uninitialized control suppresses decrement");
     f.control.initialized = true;
     auto retired = stale->ownership.lock();
     f.control.has_out_of_turn_processing = true;
@@ -6598,12 +6694,12 @@ void contractLifetime() {
     check(!stale && stale == nullptr && !(stale != nullptr) && !std::as_const(stale).get() && !stale.get(),
           "retired aliases cannot expose a deleted request or resolve a reused ID");
     stale.Release();
-    check(replacement->handles == 1 && f.control.FindContract(1) == replacement.get(),
+    check(replacement->m_numHandles == 1 && f.control.FindContract(1) == replacement.get(),
           "an old alias cannot release a reused ID");
     auto orphan = replacement;
     f.control.RemoveContract(1);
     orphan.Release();
-    check(replacement->handles == 2, "removed registration suppresses decrement");
+    check(replacement->m_numHandles == 2, "removed registration suppresses decrement");
     replacement.Release();
     Handle unclaimed(f.game);
     unclaimed.Subscribe(new control::Contract);
@@ -6613,7 +6709,7 @@ void contractLifetime() {
     firstGame.reset();
     check(!allocation->value && !survivor.get(), "game destruction retires remaining control contracts");
     unclaimed.Release();
-    check(original->value && original->value->handles == 1, "shutdown skips even a playerless decrement");
+    check(original->value && original->value->m_numHandles == 1, "shutdown skips even a playerless decrement");
     survivor.Release();
     check(!survivor, "release after game destruction clears the handle");
 }
@@ -6766,7 +6862,7 @@ void buildRequests(bool naval) {
     check(id == (naval ? 4u : 3u) && request && request->GetId() == id && request->GetUnit() == GameCore::UnitTypes{1} &&
           request->GetOwner() == tree.GetControlId() && request->GetPlayer() == GameCore::PlayerTypes{0} &&
           d.ContractOwner == request->GetPlayer() && request->GetPriority() == 2 &&
-          request->GetPresentValue().raw == 2304 && request->GetProgress() == Progress::accepted &&
+          request->GetPresentValue().raw == 2304 && request->GetProgress() == Progress::CP_ACCEPTED &&
           *d.ContractId.Get() == static_cast<int>(id) && request->GetTimeLimit() == -1 &&
           f.control.FindContract(id) == request && std::as_const(tree).GetContract(id) == request &&
           handle->GetAutoArchive().GetID() == ComponentID{PlayerTypes(0), id, ComponentID::AI_CONTRACT}.GetBits(),
@@ -6790,7 +6886,7 @@ void buildRequests(bool naval) {
     execute();
     tree.Reset(normal, true);
     check(tree.Update(normal) && !d.MakeContract && city.contracts().size() == 1 &&
-          f.control.contracts.size() == 1 && handle->handles == 3, "repeat leaves live handles intact");
+          f.control.contracts.size() == 1 && handle->m_numHandles == 3, "repeat leaves live handles intact");
     city.plots = {{center, false, true, false, {}, {7, 0, 1}},
                   {{11, 8}, false, true, false, {}, {7, 0, 2}}};
     check(city.GetReservedPlot(7, 1) == center && city.GetReservedPlot(7, 0) == PlotCoord{11, 8},
@@ -6798,20 +6894,20 @@ void buildRequests(bool naval) {
     city.QueueNextBuild();
     check(city.workingContract() == request && f.queue.Front() && f.queue.Front()->item == ProductionItem{Kind::unit, 1} &&
           city.defaultBuildValue().raw == 2400 && request->TimeEstimate() >= 0 &&
-          request->GetProgress() == Progress::active, "contract selects and queues replacement unit");
+          request->GetProgress() == Progress::CP_IN_PROGRESS, "contract selects and queues replacement unit");
     NpcUnit view;
     std::string trace;
     auto gameStop = f.game.GetSignals().unit_created_in_city.Subscribe(
         [&](GameCore::Unit::Instance* produced, const GameCore::City::Instance* origin) {
             check(origin == &f.record && f.queue.Front() && stats.GetNumUnitsConstructed(1) == 1 &&
-                  request->GetProgress() == Progress::active && produced->controller == none &&
+                  request->GetProgress() == Progress::CP_IN_PROGRESS && produced->controller == none &&
                   produced == f.roster.grants.FindByID(produced->GetID()), "game signal after live creation");
             view.record = produced;
             f.control.units.push_back(&view);
             trace += 'G';
         });
     auto playerStop = signals.unit_created_in_city.Subscribe([&](GameCore::Unit::Instance* produced, Id source) {
-        check(source == first && produced == view.record && request->GetProgress() == Progress::completed,
+        check(source == first && produced == view.record && request->GetProgress() == Progress::CP_COMPLETED,
               "player signal completes request before queue removal");
         trace += 'P';
     });
@@ -6826,9 +6922,9 @@ void buildRequests(bool naval) {
     tree.RemoveContract(id);
     check(!tree.GetContract(id) && f.control.CheckContract(id), "city and caller still hold request");
     city.UpdateWorkingContract();
-    check(!city.workingContract() && request->GetProgress() == Progress::completed, "working handle retired");
+    check(!city.workingContract() && request->GetProgress() == Progress::CP_COMPLETED, "working handle retired");
     city.QueueNextBuild();
-    check(city.contracts().empty() && handle->handles == 1, "queue drops completed request");
+    check(city.contracts().empty() && handle->m_numHandles == 1, "queue drops completed request");
     handle.Release();
     check(!f.control.CheckContract(id) && signals.unit_created_in_city.Empty(), "last release disconnects");
     auto raw = factory.CreateContract(control::ContractType{0});
@@ -6852,12 +6948,12 @@ void buildRequests(bool naval) {
     check(failed->GetTimeLimit() == 4, "time limit");
     f.manager.units[1].must_purchase = true;
     f.training.requirements = [](Int, Int, bool) { return false; };
-    check(!failed->Execute(city) && failed->GetProgress() == Progress::failed &&
+    check(!failed->Execute(city) && failed->GetProgress() == Progress::CP_FAILED &&
           *static_cast<const unsigned*>(fields[12].value) == first + 1 && signals.unit_created_in_city.Empty(),
           "failed build leaves city binding and subscriptions unchanged");
     tree.ManageContract(failed);
     tree.Uninitialize();
-    check(failed->GetProgress() == Progress::cancelled && f.gameplay.calls == 0, "owner cancels without RNG");
+    check(failed->GetProgress() == Progress::CP_CANCELLED && f.gameplay.calls == 0, "owner cancels without RNG");
 }
 
 void cityBuildPlacement() {
@@ -7003,21 +7099,21 @@ void reconsiderConstruction() {
         loaded->contracts().push_back(request);
         return request;
     };
-    auto waiting = make(campus, Progress::accepted);
-    auto active = make(campus, Progress::active);
-    auto unrelated = make(GameCore::DistrictTypes{0}, Progress::accepted);
-    auto finished = make(campus, Progress::completed);
+    auto waiting = make(campus, Progress::CP_ACCEPTED);
+    auto active = make(campus, Progress::CP_IN_PROGRESS);
+    auto unrelated = make(GameCore::DistrictTypes{0}, Progress::CP_ACCEPTED);
+    auto finished = make(campus, Progress::CP_COMPLETED);
     loaded->workingContract() = active;
     auto& slots = loaded->contracts();
     fields[8].dirty = false;
     districts.Dispatch(campus);
     check(fields[8].dirty && slots.size() == 4 && !slots[0] && slots[1] == active.get() &&
-          slots[2] == unrelated.get() && !slots[3] && waiting->GetProgress() == Progress::cancelled &&
-          finished->GetProgress() == Progress::cancelled && waiting->handles == 1 && finished->handles == 1 &&
-          active->GetProgress() == Progress::active && loaded->workingContract() == active.get() &&
-          unrelated->GetProgress() == Progress::accepted, "cancel matching requests in place except active production");
+          slots[2] == unrelated.get() && !slots[3] && waiting->GetProgress() == Progress::CP_CANCELLED &&
+          finished->GetProgress() == Progress::CP_CANCELLED && waiting->m_numHandles == 1 && finished->m_numHandles == 1 &&
+          active->GetProgress() == Progress::CP_IN_PROGRESS && loaded->workingContract() == active.get() &&
+          unrelated->GetProgress() == Progress::CP_ACCEPTED, "cancel matching requests in place except active production");
     loaded->ReconsiderDistrictConstruction(GameCore::DistrictTypes{0});
-    check(!slots[2] && unrelated->GetProgress() == Progress::cancelled && slots[1] == active.get(),
+    check(!slots[2] && unrelated->GetProgress() == Progress::CP_CANCELLED && slots[1] == active.get(),
           "later starts traverse released slots");
     while (slots.size() > 1) slots.erase(slots.end() - 1);
     events[4] = id + 0x10000;
@@ -7037,7 +7133,7 @@ void reconsiderConstruction() {
           !trees.FindById(id) && events[4] == id, "priority sweep destroys the tree but leaves the city event ID");
     f.manager.Destroy(loaded);
     check(districts.GetSubscriptionCount() == 1 && wonders.GetSubscriptionCount() == 1 &&
-          active->GetProgress() == Progress::failed, "destroy disconnects restored state and retires working request");
+          active->GetProgress() == Progress::CP_FAILED, "destroy disconnects restored state and retires working request");
     f.manager.Destroy(&city);
     check(!districts.GetSubscriptionCount() && !wonders.GetSubscriptionCount() &&
           !f.gameplay.calls && !f.map_random.calls, "both construction subscriptions end with the city without RNG");
@@ -7151,7 +7247,7 @@ void structureRequests(bool district, bool conflict = false) {
     check(order && order->GetUnit() == GameCore::UnitTypes{-1} &&
           int(order->GetDistrict()) == (district ? 1 : -1) && int(order->GetBuilding()) == (district ? -1 : 1) &&
           request->GetPriority() == 2 &&
-          request->GetPresentValue().raw == 2560 && request->GetProgress() == Progress::accepted,
+          request->GetPresentValue().raw == 2560 && request->GetProgress() == Progress::CP_ACCEPTED,
           "structure priority, replacement and present value");
     f.manager.war_footing = true;
     check(!request->Validate(city), "defensive restriction");
@@ -7210,12 +7306,12 @@ void structureRequests(bool district, bool conflict = false) {
               *static_cast<const unsigned*>(silent->GetAutoArchive().variables.at(12).value) == first &&
               player.GetSignals().building_created_in_city.Empty(), "null log file skips completion subscription");
         player.GetSignals().building_created_in_city.Emit(1, first);
-        check(silent->GetProgress() == Progress::active, "unsubscribed order remains active");
+        check(silent->GetProgress() == Progress::CP_IN_PROGRESS, "unsubscribed order remains active");
         queue.Clear();
     }
     unsigned starts = 0;
     auto start = player.GetSignals().start_district_construction.Subscribe([&](GameCore::DistrictTypes type) {
-        check(type == campus && queue.GetZoningPlot(1) == plot && request->GetProgress() == Progress::active &&
+        check(type == campus && queue.GetZoningPlot(1) == plot && request->GetProgress() == Progress::CP_IN_PROGRESS &&
               city.contracts().size() == 1 && city.contracts().front() == request.get(),
               "district placement broadcasts after activation and preserves the active city request");
         ++starts;
@@ -7223,34 +7319,34 @@ void structureRequests(bool district, bool conflict = false) {
     city.QueueNextBuild();
     check(starts == unsigned(district), "only district placement emits a district start");
     check(queue.Front() && queue.Front()->item == item && city.workingContract() == request.get() &&
-          request->GetProgress() == Progress::active && request->Validate(city) != conflict &&
+          request->GetProgress() == Progress::CP_IN_PROGRESS && request->Validate(city) != conflict &&
           request->GetPresentValue().raw == (district ? 3200 : 3000), "live structure order");
     if (district) check(queue.GetZoningPlot(1) == plot, "reserved plot takes precedence");
     auto& signals = player.GetSignals();
     auto& signal = district ? signals.district_created_in_city : signals.building_created_in_city;
     signal.Emit(0, first);
     signal.Emit(1, first + 1);
-    check(request->GetProgress() == Progress::active, "unrelated completions leave the contract active");
+    check(request->GetProgress() == Progress::CP_IN_PROGRESS, "unrelated completions leave the contract active");
     if (conflict) {
         city.UpdateWorkingContract();
-        check(!queue.Front() && !city.workingContract() && request->GetProgress() == Progress::cancelled,
+        check(!queue.Front() && !city.workingContract() && request->GetProgress() == Progress::CP_CANCELLED,
               "revalidation checks desired site against active placement");
         return;
     }
     std::string trace;
     auto stop = signal.Subscribe([&](int type, unsigned id) {
-        check(type == 1 && id == first && request->GetProgress() == Progress::completed, "player completion");
+        check(type == 1 && id == first && request->GetProgress() == Progress::CP_COMPLETED, "player completion");
         trace += 'P';
     });
     auto buildingStop = f.game.GetSignals().building_constructed.Subscribe(
         [&](GameCore::City::Instance* origin, int type, int location, bool built) {
             check(origin == &f.record && type == 1 && location == f.local.center && built &&
-                  request->GetProgress() == Progress::active, "building game event");
+                  request->GetProgress() == Progress::CP_IN_PROGRESS, "building game event");
             trace += 'G';
         });
     auto districtStop = f.game.GetSignals().district_constructed.Subscribe([&](DistrictWork* work, bool built) {
         check(work == f.zoning.GetDistrict(1) && work->IsComplete() && work->plot == plot && built &&
-              request->GetProgress() == Progress::completed, "district game event");
+              request->GetProgress() == Progress::CP_COMPLETED, "district game event");
         trace += 'G';
     });
     const auto rules = district ? ProductionRules{40, f.zones[1].hash} : f.building_defs[1].rules;
@@ -7338,7 +7434,7 @@ void requestPrototype(bool shutdown) {
     tree->Reset(normal, false);
     check(!tree->GetContract(2) && tree->GetContract(1) == handle.get(), "prune invalid only");
     f.control.SubmitContract(empty);
-    check(f.control.CheckContract(2) && empty->GetProgress() == Progress::submitted, "unclaimed submission");
+    check(f.control.CheckContract(2) && empty->GetProgress() == Progress::CP_SUBMITTED, "unclaimed submission");
     empty.Release();
     check(!f.control.CheckContract(2), "unclaimed last release removes manager entry");
 
@@ -7356,7 +7452,7 @@ void requestPrototype(bool shutdown) {
     city.eventTrees()[5] = second.GetTreeId();
     auto header = city.GetAutoArchive().getHeader();
     auto& signal = player.GetSignals().received_new_contract;
-    check(signal.GetSubscriptionCount() == 1 && handle->GetProgress() == Progress::accepted,
+    check(signal.GetSubscriptionCount() == 1 && handle->GetProgress() == Progress::CP_ACCEPTED,
           "city owns one receiver and shares the accepted unit request");
     Test::DefinitionContext context{f.game};
     f.game.uninitializing = shutdown;
@@ -7368,8 +7464,8 @@ void requestPrototype(bool shutdown) {
           !f.record.HasCityBuildAI() && !signal.GetSubscriptionCount() && !manager.FindById(id) &&
           !manager.FindById(0x30005) && manager.FindById(0x20004) == &survivor && !f.control.Find(controller),
           "destroy all live events once, preserving a newer tree in a stale slot");
-    check(handle->GetProgress() == (shutdown ? Progress::cancelled : Progress::failed) &&
-          handle->handles == 1 && waiting->GetProgress() == Progress::invalid && waiting->handles == 1 &&
+    check(handle->GetProgress() == (shutdown ? Progress::CP_CANCELLED : Progress::CP_FAILED) &&
+          handle->m_numHandles == 1 && waiting->GetProgress() == Progress::CP_INVALID && waiting->m_numHandles == 1 &&
           !f.gameplay.calls, "tree cancellation precedes working contract failure and ordinary handle release");
     f.game.uninitializing = false;
     auto& replacement = f.ai();
@@ -10506,7 +10602,7 @@ void economicContracts() {
     check(!buildingRequest->Validate(economy), "faith production is not a gold contract");
     buildingRow.SetPurchaseYield("YIELD_GOLD");
     f.control.SubmitContract(buildingRequest);
-    check(buildingRequest->GetProgress() == Progress::accepted && economy.contracts().size() == 1 &&
+    check(buildingRequest->GetProgress() == Progress::CP_ACCEPTED && economy.contracts().size() == 1 &&
           !economy.TryPurchaseBuilding(nullptr, GameCore::BuildingTypes{0}),
           "the economic listener takes a gold building request that needs a city");
     // The gold yield has weight 0.5. A 120-gold building needs a bid of at least 15.
@@ -10523,7 +10619,7 @@ void economicContracts() {
     f.turns.players[0].active = false;
     check(!buildingRequest->Execute(economy) && economy.balance() == 600, "inactive command preserves the budget");
     f.turns.players[0].active = true;
-    check(buildingRequest->Execute(economy) && buildingRequest->GetProgress() == Progress::completed &&
+    check(buildingRequest->Execute(economy) && buildingRequest->GetProgress() == Progress::CP_COMPLETED &&
           f.record.buildings.HasBuilding(0) && economy.balance() == 480 && economy.savings()[0] == 121 &&
           f.purchase.treasury.GetGoldBalance() == 480 * gold, "normalized equality buys out of excess slush");
 
@@ -10541,7 +10637,7 @@ void economicContracts() {
         auto handle = unit.As<Control::UnitRequestContract>()->Initialize(GameCore::UnitTypes{type}, player, 19,
             Control::ControlPriority{priority}, 0, required, false);
         f.control.SubmitContract(handle);
-        check(handle->GetProgress() == Progress::accepted, "unit admitted through the shared control signal");
+        check(handle->GetProgress() == Progress::CP_ACCEPTED, "unit admitted through the shared control signal");
         return handle;
     };
     auto low = submit(0, 1, first);
@@ -10555,8 +10651,8 @@ void economicContracts() {
     check(f.purchased.empty() && economy.contracts().size() == 4,
           "priority mismatch and repeat activation leave the queue alone");
     signal.Emit(3, true);
-    check(f.purchased == std::vector<int>{1} && early->GetProgress() == Progress::completed &&
-          late->GetProgress() == Progress::accepted && low->GetProgress() == Progress::accepted &&
+    check(f.purchased == std::vector<int>{1} && early->GetProgress() == Progress::CP_COMPLETED &&
+          late->GetProgress() == Progress::CP_ACCEPTED && low->GetProgress() == Progress::CP_ACCEPTED &&
           economy.contracts().size() == 3 && economy.balance() == 120 &&
           f.purchase.treasury.GetGoldBalance() == 120 * gold,
           "stable priority order buys the first tied unit from any city when its required city is gone");
@@ -10929,15 +11025,15 @@ void freeCityTargets() {
     f.manager.district_relations = &relations;
     f.game.player_lifecycle.diplomacy = nullptr;
     auto& operation = military.install(0x10001, owner);
-    operation.m_target.Enemy = GameCore::PlayerTypes{1};
-    operation.m_target.Location = at;
-    operation.m_treeControlId = 0x10002;
+    operation.editTarget().Enemy = GameCore::PlayerTypes{1};
+    operation.editTarget().Location = at;
+    operation.editTreeControlId() = 0x10002;
     GameCore::AI::Control::Callbacks callbacks;
-    f.control.controllers.AddAt(operation.m_treeControlId)->Initialize(operation.m_treeControlId, &callbacks);
+    f.control.controllers.AddAt(operation.GetTreeControlId())->Initialize(operation.GetTreeControlId(), &callbacks);
     combat.damage = 0;
     build.DoTurnActivate(2, false, f.gameplay);
     check(build.GetCityThreat() == -1, "undamaged Free Cities garrison defers to its nearby operation");
-    f.control.DestroyController(operation.m_treeControlId);
+    f.control.DestroyController(operation.GetTreeControlId());
     build.DoTurnActivate(2, false, f.gameplay);
     check(build.GetCityThreat() == 2 && !f.gameplay.calls,
           "Free Cities rechecks the observed army after losing its operation controller");
@@ -11496,7 +11592,7 @@ void threats() {
         GameCore::AI::Control::ControlPriority{0}, 0, first);
     a.workingContract()->SetPresentValue(FixedPointT<8>::FromRaw(8));
     a.UpdateBuildQueueForThreat();
-    check(a.workingContract()->progress == Progress::cancelled && q.Front(), "war footing cancels but retains queue");
+    check(a.workingContract()->GetProgress() == Progress::CP_CANCELLED && q.Front(), "war footing cancels but retains queue");
     a.setThreatState(GameCore::AI::Control::ControlPriority{3}, true);
     setCityEvent(a, 5, "defend");
     GameCore::Definition::BehaviorTreeCollection rows;
@@ -11532,7 +11628,7 @@ void threats() {
     military.GetAllowedOperationTypes()[0] = 1;
     f.record.name = "Geneva";
     a.CheckForThreat();
-    check(!q.Front() && a.workingContract()->progress == Progress::failed && a.eventTrees()[5] == none,
+    check(!q.Front() && a.workingContract()->GetProgress() == Progress::CP_FAILED && a.eventTrees()[5] == none,
           "threat clears the queue, major orders stay external");
     f.config.slots[0].level = Simulation::Religion::minor_level;
     f.turns.players[0].major = false;
@@ -11540,7 +11636,7 @@ void threats() {
     auto* tree = trees.FindById(a.eventTrees()[5]);
     auto* operation = military.GetOperation(0x10000);
     check(tree && operation && tree->GetOperation() == operation && operation->GetTargetPoint() == center &&
-          operation->m_rallyPoint == center && tree->ownerName() == "Defense Geneva" &&
+          operation->rallyPoint() == center && tree->ownerName() == "Defense Geneva" &&
           !tree->GetPresentValue().GetRaw() && tree->GetRecruitPriority() == GameCore::AI::Control::ControlPriority{3},
           "unknown city uses zero value and sets defense target, rally and recruit priority");
     a.CheckForThreat();
@@ -11955,9 +12051,9 @@ void assaultThreat(Fixture& f) {
     check(decide() == BT_FAILURE, "no assigned operation");
     auto& operation = military.install(0x10001, attacker);
     tree.AssignOperation(&operation);
-    operation.m_target.TargetType = GameCore::AI::AiTargetType{1};
+    operation.editTarget().TargetType = GameCore::AI::AiTargetType{1};
     check(!operation.IsFinished() && decide() == BT_SUCCESS, "unfinished operation with invalid coordinates");
-    operation.m_target.TargetType = GameCore::AI::AiTargetType{0};
+    operation.editTarget().TargetType = GameCore::AI::AiTargetType{0};
     operation.SetTargetAndRallyPoints(center, {8, 8});
     check(operation.IsFinished() && decide() == BT_SUCCESS, "forgotten enemy city ends the operation");
     targets.EditKnowledgeBase().m_knownCities.emplace_back().m_location = center;
@@ -12122,17 +12218,17 @@ void cityDefense() {
     check(a.CalculateIsUnderThreat() == Priority{-1}, "stale alive list cannot restore wartime margin");
     f.game.turn_state(1).alive = true;
     auto& operation = military.install(0x10001, player);
-    operation.m_target.Enemy = GameCore::PlayerTypes{1};
-    operation.m_target.Location = {17, 8};
-    operation.m_treeControlId = 0x10002;
+    operation.editTarget().Enemy = GameCore::PlayerTypes{1};
+    operation.editTarget().Location = {17, 8};
+    operation.editTreeControlId() = 0x10002;
     GameCore::AI::Control::Callbacks callbacks;
-    f.control.controllers.AddAt(operation.m_treeControlId)->Initialize(operation.m_treeControlId, &callbacks);
+    f.control.controllers.AddAt(operation.GetTreeControlId())->Initialize(operation.GetTreeControlId(), &callbacks);
     combat.outer_damage = 1;
     check(a.CalculateIsUnderThreat() == Priority{-1}, "friendly operation at five suppresses threat despite wall damage");
     combat.damage = 1;
     check(a.CalculateIsUnderThreat() == Priority{7}, "garrison damage bypasses operation exclusion");
     combat.damage = combat.outer_damage = 0;
-    f.control.DestroyController(operation.m_treeControlId);
+    f.control.DestroyController(operation.GetTreeControlId());
     check(a.CalculateIsUnderThreat() == Priority{7}, "operation missing its controller is inactive");
     relations.war_types[0] = -1;
     check(a.CalculateIsUnderThreat() == Priority{-1}, "peace needs the larger defense margin");
@@ -13295,6 +13391,7 @@ int main(int argc, char** argv) {
     scoring();
     orders();
     contracts();
+    contractStream();
     contractDispatch();
     contractLifetime();
     cityBuildPlacement();
@@ -13360,8 +13457,6 @@ int main(int argc, char** argv) {
 // XP2 test 0x1fcf5a0 CityManager::Read
 // XP2 test 0x1fd0030 CityManager::CreateCityBuildAi
 // XP2 test 0x2018bd0 Contract::GetStatusString
-// XP2 test 0x2018be0 Contract::Read
-// XP2 test 0x2018cc0 Contract::Write
 
 // XP2 test 0x20a3110 Economic::Write
 // XP2 test 0x20a3260 Economic::Read

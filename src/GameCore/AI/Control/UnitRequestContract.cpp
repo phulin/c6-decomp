@@ -1,5 +1,9 @@
+#include "Serialization/Hash.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/Tag/Repository.hpp"
 #include "GameCore/City/Founding.hpp"
+#include "GameCore/City/Districts/Production.hpp"
+#include "GameCore/Player/Districts/Production.hpp"
 #include "GameCore/City/UnitTraining.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Training.hpp"
@@ -38,12 +42,12 @@ GameCore::DistrictTypes UnitRequestContract::GetDistrict() const {
 
 // Linux XP2 RVA 0x2009890
 UnitRequestContract::UnitRequestContract()
-    : m_desiredUnit("m_desiredUnit", archive, UnitTypes{-1}),
-      m_desiredBuilding("m_desiredBuilding", archive, BuildingTypes{-1}),
-      m_desiredDistrict("m_desiredDistrict", archive, DistrictTypes{-1}),
-      m_desiredLocation("m_desiredLocation", archive, PlotCoord::Default()),
-      m_requiredCity("m_requiredCity", archive, UINT32_MAX),
-      m_keepControl("m_keepControl", archive, false) {}
+    : m_desiredUnit("m_desiredUnit", m_syncArchive, UnitTypes{-1}),
+      m_desiredBuilding("m_desiredBuilding", m_syncArchive, BuildingTypes{-1}),
+      m_desiredDistrict("m_desiredDistrict", m_syncArchive, DistrictTypes{-1}),
+      m_desiredLocation("m_desiredLocation", m_syncArchive, PlotCoord::Default()),
+      m_requiredCity("m_requiredCity", m_syncArchive, UINT32_MAX),
+      m_keepControl("m_keepControl", m_syncArchive, false) {}
 
 // Linux XP2 RVA 0x2009cf0
 // Linux XP2 RVA 0x2009b70
@@ -51,7 +55,6 @@ UnitRequestContract::~UnitRequestContract() {
     m_buildingCreatedHandle.Unsubscribe();
     m_districtCreatedHandle.Unsubscribe();
     m_unitCreatedHandle.Unsubscribe();
-    for (int i = 0; i < 6; ++i) archive.ReleaseLast();
 }
 
 // XP2 pending 0x2009d10
@@ -221,7 +224,7 @@ void UnitRequestContract::UnitCreated(GameCore::Unit::Instance * unit, unsigned 
     using Simulation::AICities::Progress;
     if (unit->GetType() != static_cast<int>(GetUnit()) ||
         (m_requiredCity.m_value != UINT32_MAX && m_requiredCity.m_value != cityId) ||
-        (GetProgress() != Progress::active && GetProgress() != Progress::accepted)) return;
+        (GetProgress() != Progress::CP_IN_PROGRESS && GetProgress() != Progress::CP_ACCEPTED)) return;
     CompleteContract();
     auto& control = instance->GetAiControlManager();
     if (control.Find(GetOwner()) && m_keepControl.m_value) {
@@ -237,9 +240,9 @@ void UnitRequestContract::DistrictCreated(GameCore::DistrictTypes district, unsi
 
 // Linux XP2 RVA 0x200a0e0
 GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::UnitTypes unit, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity, bool keepControl) {
-    m_desiredUnit.m_value = unit;
-    m_requiredCity.m_value = requiredCity;
-    m_keepControl.m_value = keepControl;
+    m_desiredUnit.edit() = unit;
+    m_requiredCity.edit() = requiredCity;
+    m_keepControl.edit() = keepControl;
     FixedPointT<8> value;
     value = presentValue;
     SetPresentValue(value);
@@ -247,15 +250,15 @@ GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::UnitType
     const auto& bound = std::as_const(player);
     const auto boost = bound.GetGrandStrategicAI().GetUnitPriorityBoost(unit);
     const int adjusted = static_cast<int>(static_cast<unsigned>(priority) + boost);
-    if (!bound.GetMilitaryAI().CanConstructUnits()) m_desiredUnit.m_value = UnitTypes{-1};
+    if (!bound.GetMilitaryAI().CanConstructUnits()) m_desiredUnit.edit() = UnitTypes{-1};
     return InitializeBase(PlayerTypes(player.GetID()), owner, adjusted);
 }
 
 // Linux XP2 RVA 0x200a210
 GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::BuildingTypes building, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity) {
-    m_desiredBuilding.m_value = building;
-    m_desiredLocation.m_value = location;
-    m_requiredCity.m_value = requiredCity;
+    m_desiredBuilding.edit() = building;
+    m_desiredLocation.edit() = location;
+    m_requiredCity.edit() = requiredCity;
     FixedPointT<8> value;
     value = presentValue;
     SetPresentValue(value);
@@ -265,9 +268,9 @@ GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::Building
 
 // Linux XP2 RVA 0x200a2e0
 GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::DistrictTypes district, Simulation::PlotCoord location, GameCore::Player::Instance& player, unsigned owner, GameCore::AI::Control::ControlPriority priority, int presentValue, unsigned requiredCity) {
-    m_desiredDistrict.m_value = district;
-    m_desiredLocation.m_value = location;
-    m_requiredCity.m_value = requiredCity;
+    m_desiredDistrict.edit() = district;
+    m_desiredLocation.edit() = location;
+    m_requiredCity.edit() = requiredCity;
     FixedPointT<8> value;
     value = presentValue;
     SetPresentValue(value);
@@ -278,7 +281,7 @@ GameCore::AI::Control::Handle UnitRequestContract::Initialize(GameCore::District
 // Linux XP2 RVA 0x200a3b0
 bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
     using Simulation::AICities::Progress;
-    SetStatus(Progress::active);
+    SetStatus(Progress::CP_IN_PROGRESS);
     const auto reserved = controller.GetReservedPlot(GetOwner(), 0);
     const bool started =
         (GetUnit() != UnitTypes{-1} && controller.BuildUnit(int(GetUnit()), GetPresentValue().GetRaw())) ||
@@ -287,11 +290,11 @@ bool UnitRequestContract::Execute(GameCore::AI::CityBuild & controller) {
         (GetDistrict() != DistrictTypes{-1} &&
          controller.BuildDistrict(GetDistrict(), GetPresentValue().GetRaw(), reserved));
     if (!started) {
-        SetStatus(Progress::failed);
+        SetStatus(Progress::CP_FAILED);
         return false;
     }
     const auto& city = *controller.GetCity();
-    m_requiredCity.m_value = city.GetID();
+    m_requiredCity.edit() = city.GetID();
     // 0x200a537 skips all three subscriptions when the host returns no file.
     // Standalone games without a host use the connected production path.
     if (auto* logging = Context::Globals::GetLogging(); logging && !logging->GetLogFile(0xcbf885acu))
@@ -377,18 +380,18 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
                 if (!zone || !zone->GetHitPoints().value_or(0)) return false;
             } else if (!queue.effects.districts->player.definitions[type].hit_points.value_or(0)) return false;
         }
-        if (GetProgress() == Progress::active && queue.GetCurrentProduction(kind) != type) return false;
+        if (GetProgress() == Progress::CP_IN_PROGRESS && queue.GetCurrentProduction(kind) != type) return false;
         if (GetTimeLimit() > 0 && structureTurns(controller, {kind, type}) > GetTimeLimit()) return false;
         if (building) {
             Simulation::ConstructionResults results;
             (void)queue.CanConstruct(type, results);
-            if (GetProgress() == Progress::completed) return true;
+            if (GetProgress() == Progress::CP_COMPLETED) return true;
             return !results.blocked && !(row ? row->IsMustPurchase() : controller.manager().buildings.at(type).must_purchase);
         }
         Simulation::ZoningResults results;
         const auto* plot = instance->game->map->GetPlot(m_desiredLocation.m_value);
         (void)queue.CanZoneFront(type, plot ? plot->index : -1, &results);
-        return GetProgress() == Progress::completed || (!results.blocked && !results.population);
+        return GetProgress() == Progress::CP_COMPLETED || (!results.blocked && !results.population);
     }
     const int unit = static_cast<int>(GetUnit());
     if (unit == -1) return false;
@@ -398,7 +401,7 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
     if (!training || unsigned(unit) >= training->definitions.size()) return false;
     const auto& definition = training->definitions[unit];
     const int combat = row ? row->GetCombat() : definition.combat;
-    if (GetProgress() == Progress::submitted && !combat &&
+    if (GetProgress() == Progress::CP_SUBMITTED && !combat &&
         queue.GetCurrentProduction(Simulation::ProductionKind::unit) == unit) return false;
     if (controller.DefensiveBuildsOnly()) {
         if (!combat || (row ? row->GetBombard() : definition.bombard) > 0) return false;
@@ -434,10 +437,10 @@ bool UnitRequestContract::Validate(const GameCore::AI::CityBuild & controller) c
         }
         if (!access) return false;
     }
-    if (GetProgress() == Progress::active &&
+    if (GetProgress() == Progress::CP_IN_PROGRESS &&
         queue.GetCurrentProduction(Simulation::ProductionKind::unit) != unit) return false;
     if (GetTimeLimit() > 0 && unitTurns(controller, unit) > GetTimeLimit()) return false;
-    if (GetProgress() == Progress::completed) return true;
+    if (GetProgress() == Progress::CP_COMPLETED) return true;
     if (row ? row->IsMustPurchase() : controller.manager().units.at(unit).must_purchase) return false;
     return queue.CanTrain(unit, 0, false);
 }
@@ -457,7 +460,7 @@ bool UnitRequestContract::Execute(GameCore::AI::Economic & controller) {
     if (GetUnit() != UnitTypes{-1}) {
         if (!controller.TryPurchaseUnit(city, GetUnit(), MilitaryFormationTypes{0})) return false;
     } else if (!controller.TryPurchaseBuilding(city, GetBuilding())) return false;
-    SetStatus(Simulation::AICities::Progress::completed);
+    SetStatus(Simulation::AICities::Progress::CP_COMPLETED);
     return true;
 }
 
@@ -1057,107 +1060,32 @@ void UnitRequestContract::LogContract(GameCore::Interfaces::ILogFile1 * log, con
     xp2::unimplemented(0x200bf70);
 }
 
-// XP2 pending 0x200c1a0
+// Linux XP2 RVA 0x200c1a0
 void UnitRequestContract::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x200c1a0: push   r14
-    0x200c1a2: push   rbx
-    0x200c1a3: push   rax
-    0x200c1a4: mov    rbx,rsi
-    0x200c1a7: mov    r14,rdi
-    0x200c1aa: call   1f214d0 <GameCore::AI::Control::Contract::Read(Serialization::IStream&)@plt>
-    0x200c1af: lea    rsi,[rsp+0x4]
-    0x200c1b4: mov    rdi,rbx
-    0x200c1b7: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x200c1bc: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x200c1c1: mov    rdi,rbx
-    0x200c1c4: mov    rsi,rax
-    0x200c1c7: call   1f816b0 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&)@plt>
-    0x200c1cc: mov    DWORD PTR [rsp],eax
-    0x200c1cf: lea    rdi,[r14+0x170]
-    0x200c1d6: mov    rsi,rsp
-    0x200c1d9: call   1eeb220 <FAutoVariable<GameCore::UnitTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::UnitTypes&&)@plt>
-    0x200c1de: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x200c1e3: mov    rdi,rbx
-    0x200c1e6: mov    rsi,rax
-    0x200c1e9: call   1ed4500 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> const&)@plt>
-    0x200c1ee: mov    DWORD PTR [rsp],eax
-    0x200c1f1: lea    rdi,[r14+0x188]
-    0x200c1f8: mov    rsi,rsp
-    0x200c1fb: call   1f30400 <FAutoVariable<GameCore::BuildingTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::BuildingTypes&&)@plt>
-    0x200c200: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x200c205: mov    rdi,rbx
-    0x200c208: mov    rsi,rax
-    0x200c20b: call   1f84e50 <int Serialization::ReadHashToIndex<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::IStream&, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x200c210: mov    DWORD PTR [rsp],eax
-    0x200c213: lea    rdi,[r14+0x1a0]
-    0x200c21a: mov    rsi,rsp
-    0x200c21d: call   1ee7b40 <FAutoVariable<GameCore::DistrictTypes, GameCore::AI::Control::UnitRequestContract>::operator=(GameCore::DistrictTypes&&)@plt>
-    0x200c222: lea    rsi,[r14+0x1b8]
-    0x200c229: mov    rdi,rbx
-    0x200c22c: call   1f4c390 <Serialization::IStream& operator>><GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>(Serialization::IStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>&)@plt>
-    0x200c231: lea    rsi,[r14+0x1d0]
-    0x200c238: mov    rdi,rbx
-    0x200c23b: call   1e01d50 <Serialization::IStream& operator>><unsigned int, GameCore::AI::Control::UnitRequestContract>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract>&)@plt>
-    0x200c240: lea    rsi,[r14+0x1e8]
-    0x200c247: mov    rdi,rbx
-    0x200c24a: call   1e90cc0 <Serialization::IStream& operator>><bool, GameCore::AI::Control::UnitRequestContract>(Serialization::IStream&, FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract>&)@plt>
-    0x200c24f: add    rsp,0x8
-    0x200c253: pop    rbx
-    0x200c254: pop    r14
-    0x200c256: ret
-    */
-    xp2::unimplemented(0x200c1a0);
+    Contract::Read(stream);
+    auto& in = stream.bytes;
+    unsigned version;
+    Simulation::MessageStream::Read(in, version);
+    if (version != 1) throw std::invalid_argument("unsupported XP2 unit request version");
+    m_desiredUnit.edit() = UnitTypes(Serialization::ReadHashToIndex(in, Definitions::GetUnitDefinitions()));
+    m_desiredBuilding.edit() = BuildingTypes(Serialization::ReadHashToIndex(in, Definitions::GetBuildingDefinitions()));
+    m_desiredDistrict.edit() = DistrictTypes(Serialization::ReadHashToIndex(in, Definitions::GetDistrictDefinitions()));
+    Simulation::MessageStream::Read(in, m_desiredLocation.m_value);
+    Simulation::MessageStream::Read(in, m_requiredCity.m_value);
+    Simulation::MessageStream::Read(in, m_keepControl.m_value);
 }
 
-// XP2 pending 0x200c260
+// Linux XP2 RVA 0x200c260
 void UnitRequestContract::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x200c260: push   rbp
-    0x200c261: push   r14
-    0x200c263: push   rbx
-    0x200c264: sub    rsp,0x10
-    0x200c268: mov    rbx,rsi
-    0x200c26b: mov    r14,rdi
-    0x200c26e: call   1e2a660 <GameCore::AI::Control::Contract::Write(Serialization::OStream&) const@plt>
-    0x200c273: mov    DWORD PTR [rsp+0xc],0x1
-    0x200c27b: lea    rsi,[rsp+0xc]
-    0x200c280: mov    rdi,rbx
-    0x200c283: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x200c288: mov    ebp,DWORD PTR [r14+0x180]
-    0x200c28f: call   1e12df0 <GameCore::Definitions::GetUnitDefinitions()@plt>
-    0x200c294: mov    rdi,rbx
-    0x200c297: mov    esi,ebp
-    0x200c299: mov    rdx,rax
-    0x200c29c: call   1f21600 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Unit> const&)@plt>
-    0x200c2a1: mov    ebp,DWORD PTR [r14+0x198]
-    0x200c2a8: call   1e7c250 <GameCore::Definitions::GetBuildingDefinitions()@plt>
-    0x200c2ad: mov    rdi,rbx
-    0x200c2b0: mov    esi,ebp
-    0x200c2b2: mov    rdx,rax
-    0x200c2b5: call   1e5d6a0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::Building> const&)@plt>
-    0x200c2ba: mov    ebp,DWORD PTR [r14+0x1b0]
-    0x200c2c1: call   1f23800 <GameCore::Definitions::GetDistrictDefinitions()@plt>
-    0x200c2c6: mov    rdi,rbx
-    0x200c2c9: mov    esi,ebp
-    0x200c2cb: mov    rdx,rax
-    0x200c2ce: call   1f009f0 <void Serialization::WriteIndexToHash<GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> >(Serialization::OStream&, unsigned int, GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::District> const&)@plt>
-    0x200c2d3: lea    rsi,[r14+0x1b8]
-    0x200c2da: mov    rdi,rbx
-    0x200c2dd: call   1f91910 <Serialization::OStream& operator<< <GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract>(Serialization::OStream&, FAutoVariable<GameCore::PlotCoord, GameCore::AI::Control::UnitRequestContract> const&)@plt>
-    0x200c2e2: lea    rsi,[r14+0x1d0]
-    0x200c2e9: mov    rdi,rbx
-    0x200c2ec: call   1e9e2e0 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::Control::UnitRequestContract>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Control::UnitRequestContract> const&)@plt>
-    0x200c2f1: lea    rsi,[r14+0x1e8]
-    0x200c2f8: mov    rdi,rbx
-    0x200c2fb: call   1f5ff30 <Serialization::OStream& operator<< <bool, GameCore::AI::Control::UnitRequestContract>(Serialization::OStream&, FAutoVariable<bool, GameCore::AI::Control::UnitRequestContract> const&)@plt>
-    0x200c300: add    rsp,0x10
-    0x200c304: pop    rbx
-    0x200c305: pop    r14
-    0x200c307: pop    rbp
-    0x200c308: ret
-    */
-    xp2::unimplemented(0x200c260);
+    Contract::Write(stream);
+    auto& out = stream.bytes;
+    Simulation::MessageStream::Write(out, 1u);
+    Serialization::WriteIndexToHash(out, unsigned(m_desiredUnit.m_value), Definitions::GetUnitDefinitions());
+    Serialization::WriteIndexToHash(out, unsigned(m_desiredBuilding.m_value), Definitions::GetBuildingDefinitions());
+    Serialization::WriteIndexToHash(out, unsigned(m_desiredDistrict.m_value), Definitions::GetDistrictDefinitions());
+    Simulation::MessageStream::Write(out, m_desiredLocation.m_value);
+    Simulation::MessageStream::Write(out, m_requiredCity.m_value);
+    Simulation::MessageStream::Write(out, m_keepControl.m_value);
 }
 
 } // namespace GameCore::AI::Control

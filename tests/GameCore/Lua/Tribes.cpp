@@ -130,7 +130,7 @@ int main() {
     )");
     const auto* op = military.GetOperation(0x10000);
     check(military.GetAllOperations().size() == 1 && op && int(op->GetEnemyPlayer()) == 0 &&
-          op->GetTargetPoint() == f.city.GetLocation() && op->m_rallyPoint == f.p->location,
+          op->GetTargetPoint() == f.city.GetLocation() && op->rallyPoint() == f.p->location,
           "Lua order targets the city and rallies at the camp");
     check(f.gameplay.calls == 1 && f.gameplay.seed == 1103527590u && !f.map_rng.calls,
           "city orders consume no RNG");

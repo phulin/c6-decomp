@@ -1246,8 +1246,8 @@ void naval_superiority() {
     check(choose() == BT_ERROR && update() == BT_FAILURE, "operation and controlled unit required");
     auto& op = military.install(0x10003, owner);
     tree->AssignOperation(&op);
-    op.m_target.TargetType = AI::AiTargetType{6};
-    auto& team = op.m_teams.emplace_back();
+    op.editTarget().TargetType = AI::AiTargetType{6};
+    auto& team = op.editTeams().emplace_back();
     op.SetTargetAndRallyPoints(from, from);
     check(choose() == BT_SUCCESS && tree->Next(9) == 13 && !state.FoundValidTarget,
           "stock no-target path skips the move and attack subtree");
@@ -1292,7 +1292,7 @@ void naval_superiority() {
     append(1, to);
     append(5, tied);
     check(choose() == BT_SUCCESS && state.FoundValidTarget && tree->Next(9) == 10 &&
-          op.GetTargetPoint() == to && op.m_rallyPoint == to &&
+          op.GetTargetPoint() == to && op.rallyPoint() == to &&
           team.m_opPositions[0] == to && team.m_opPositions[1] == to,
           "unit interval, water, nearest distance and stable first tie set both team points");
     tree->editActions()[9] = BT_SUCCESS;
@@ -1427,13 +1427,13 @@ void operation_units(AttackMode mode) {
     auto& op = military.install(0x10003, owner);
     tree.AssignOperation(&op);
     state.EnemiesNear = true;
-    op.m_target.TargetType = AI::AiTargetType{4};
+    op.editTarget().TargetType = AI::AiTargetType{4};
     check(update() == BT_SUCCESS && state.EnemiesNear, "finished operation leaves the enemy flag alone");
-    op.m_target.TargetType = AI::AiTargetType{0};
-    op.m_target.Enemy = GameCore::PlayerTypes{-1};
-    op.m_target.Location = from;
-    op.m_teams.emplace_back();
-    auto& team = op.m_teams.emplace_back();
+    op.editTarget().TargetType = AI::AiTargetType{0};
+    op.editTarget().Enemy = GameCore::PlayerTypes{-1};
+    op.editTarget().Location = from;
+    op.editTeams().emplace_back();
+    auto& team = op.editTeams().emplace_back();
     team.m_teamMembers = {UINT32_MAX, archer ^ 0x10000u};
     team.m_opPositions[1] = to;
     team.m_opPositions[4] = from;
@@ -1443,9 +1443,9 @@ void operation_units(AttackMode mode) {
     state.AlwaysRunning.Initialize(flags, int(boolean), flags->emplace(true));
     check(update() == BT_RUNNING, "running without enemies");
     flags->at(state.AlwaysRunning.Index()) = false;
-    op.m_teams.front().m_hasEnemiesNear = true;
+    op.editTeams()[0].m_hasEnemiesNear = true;
     check(update() == BT_FAILURE && state.EnemiesNear, "quiet last team does not erase an earlier enemy");
-    op.m_teams.front().m_hasEnemiesNear = false;
+    op.editTeams()[0].m_hasEnemiesNear = false;
     check(update() == BT_SUCCESS && !state.EnemiesNear, "explicit false and a fresh scan of both teams");
     flags->at(state.AlwaysRunning.Index()) = true;
     team.m_hasEnemiesNear = true;
@@ -1520,9 +1520,9 @@ void operation_units(AttackMode mode) {
     target.Location = {from.x + 3, from.y};
     execute();
     target.Location = to;
-    op.m_target.Enemy = GameCore::PlayerTypes{1};
+    op.editTarget().Enemy = GameCore::PlayerTypes{1};
     execute();
-    op.m_target.Enemy = GameCore::PlayerTypes{-1};
+    op.editTarget().Enemy = GameCore::PlayerTypes{-1};
     state.NearbyUnits.Initialize(flags, int(boolean), flags->emplace(false));
     team.m_opPositions[4] = to;
     execute();
@@ -1548,7 +1548,7 @@ void operation_units(AttackMode mode) {
         std::ranges::fill(f.placement.relations.war_types, -1);
         execute();
         check(f.a.move.CanMove() && f.gameplay.calls == 601, "unnamed opponent requires war");
-        op.m_target.Enemy = GameCore::PlayerTypes{barbarian};
+        op.editTarget().Enemy = GameCore::PlayerTypes{barbarian};
         std::ranges::fill(f.placement.relations.war_types, 0);
     } else if (mode == AttackMode::nearTarget) {
         config.level = Religion::minor_level;
@@ -1557,7 +1557,7 @@ void operation_units(AttackMode mode) {
         team.m_opPositions[1] = from;
         team.m_opPositions[4] = {from.x, from.y - 1};
         f.a.move.bombard_combat = 1;
-        op.m_target.Location.x += f.grid.GetGridWidth();
+        op.editTarget().Location.x += f.grid.GetGridWidth();
         auto& cityPlot = f.tiles.plots.at(f.grid.GetPlotIndex(from));
         cityPlot.district = &center;
         cityPlot.owner = barbarian;
@@ -1966,7 +1966,7 @@ void camp_ranged(bool canFire) {
     tree.Initialize(1, manager, false);
     auto& op = military.install(0x10003, owner);
     tree.AssignOperation(&op);
-    auto& team = op.m_teams.emplace_back();
+    auto& team = op.editTeams().emplace_back();
     team.SetTargetPoint(to);
     team.m_teamMembers = {archer};
     auto& a = f.a;
@@ -2035,13 +2035,13 @@ void operation_siege() {
     check(update() == BT_FAILURE, "missing siege operation");
     auto& op = military.install(0x10003, owner);
     tree.AssignOperation(&op);
-    op.m_target.TargetType = AI::AiTargetType{0};
-    op.m_target.Location = to;
-    op.m_target.Enemy = GameCore::PlayerTypes{-1};
+    op.editTarget().TargetType = AI::AiTargetType{0};
+    op.editTarget().Location = to;
+    op.editTarget().Enemy = GameCore::PlayerTypes{-1};
     check(update() == BT_SUCCESS, "finished siege precedes enemy and control checks");
     targets.EditKnowledgeBase().m_knownCities.emplace_back().m_location = to;
     check(update() == BT_ERROR, "active siege without enemy");
-    op.m_target.Enemy = GameCore::PlayerTypes{barbarian};
+    op.editTarget().Enemy = GameCore::PlayerTypes{barbarian};
     check(update() == BT_FAILURE, "siege requires tree control");
     NpcUnit controlled{.controller = tree.GetControlId(), .record = &f.a.unit};
     control.units.push_back(&controlled);
@@ -2279,22 +2279,22 @@ void operation_district(bool stockTree, bool naval = false) {
     defense.OuterDefense = 10;
     GameCore::AI::Operation::Operation op;
     op.m_player = &owner;
-    op.m_target.TargetType = GameCore::AI::AiTargetType{0};
-    op.m_target.TargetId = work.GetComponentID(f.yields);
-    op.m_teams.emplace_back().m_teamMembers = {archer};
+    op.editTarget().TargetType = GameCore::AI::AiTargetType{0};
+    op.editTarget().TargetId = work.GetComponentID(f.yields);
+    op.editTeams().emplace_back().m_teamMembers = {archer};
     check(!op.IsTargetValid(false), "one ranged hit falls short of garrison healing");
     // Team traversal counts every occurrence. The fixture deals nine wall
     // damage per ranged preview against a healing threshold of twenty.
-    op.m_teams.emplace_back().m_teamMembers = {archer, archer, archer};
+    op.editTeams().emplace_back().m_teamMembers = {archer, archer, archer};
     check(!op.IsTargetValid(false), "four weak hits do not exceed twice healing");
-    op.m_teams.back().m_teamMembers.push_back(archer);
+    op.editTeams().back().m_teamMembers.push_back(archer);
     check(op.IsTargetValid(false), "five weak hits accumulate across teams");
-    op.m_teams.pop_back();
+    op.editTeams().erase(op.editTeams().end() - 1);
     f.a.move.ranged_combat = 30;
     check(!op.IsTargetValid(false), "a single half-healing hit falls short");
-    op.m_teams.emplace_back().m_teamMembers = {archer};
+    op.editTeams().emplace_back().m_teamMembers = {archer};
     check(op.IsTargetValid(false), "the second half-healing hit qualifies across teams");
-    op.m_teams.pop_back();
+    op.editTeams().erase(op.editTeams().end() - 1);
     f.a.move.ranged_combat = 25;
     f.a.actor.bypass_walls = true;
     check(op.IsTargetValid(false), "bypass against ordinary walls");
@@ -2325,11 +2325,11 @@ void operation_district(bool stockTree, bool naval = false) {
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_CITY_ATTACK, {}};
     auto& assault = military.install(0x10003, owner);
     tree.AssignOperation(&assault);
-    auto& members = assault.m_teams.emplace_back().m_teamMembers;
+    auto& members = assault.editTeams().emplace_back().m_teamMembers;
     // A saved team can refer to an earlier generation of the same roster slot.
     members = {UINT32_MAX, archer ^ 0x10000u};
-    assault.m_target = op.m_target;
-    assault.m_target.Location = location;
+    assault.editTarget() = op.target();
+    assault.editTarget().Location = location;
     auto& config = f.config.slots[0];
     config.status = 1;
     const auto update = [&] { return BT::OperationAttackCityNode::Update(node.Data, owner, tree); };
@@ -2361,14 +2361,14 @@ void operation_district(bool stockTree, bool naval = false) {
     auto& campPlot = f.yields.plots.at(f.map.GetPlotIndex(campLocation));
     campPlot.owner = barbarian;
     campPlot.district = &campState;
-    assault.m_target.Location = observed.m_location = campLocation;
+    assault.editTarget().Location = observed.m_location = campLocation;
     encampment.SetIsZOC(std::nullopt);
     check(update() == BT_FAILURE, "non-city district missing ZOC data");
     encampment.SetIsZOC(false);
     check(update() == BT_RUNNING, "ZOC is present even when false");
     encampment.SetIsZOC(true);
     check(update() == BT_RUNNING, "non-city combat district with ZOC");
-    assault.m_target.Location = observed.m_location = location;
+    assault.editTarget().Location = observed.m_location = location;
     GameCore::District::Combat fort;
     fort.hit_points = 200;
     work.defenses = &fort;
@@ -2399,8 +2399,8 @@ void operation_district(bool stockTree, bool naval = false) {
     planner.bindPlacement(f.a.unit, f.grants, f.placement, plots);
     planner.bindCombat(diplomacy, sites);
     AI::AiTarget candidate;
-    candidate.TargetId = assault.m_target.TargetId;
-    candidate.TargetType = assault.m_target.TargetType;
+    candidate.TargetId = assault.target().TargetId;
+    candidate.TargetType = assault.target().TargetType;
     candidate.Location = location;
     auto& list = const_cast<AI::TargetList&>(targets.GetTargetList());
     list.clear();
@@ -2528,12 +2528,12 @@ void operation_district(bool stockTree, bool naval = false) {
         AI::GameModifierAnalysis trigger;
         trigger.City = &city;
         attack->AssignTrigger(trigger);
-        assault.m_treeManagerId = id;
-        assault.m_treeControlId = attack->GetControlId();
-        assault.m_target.Enemy = GameCore::PlayerTypes{barbarian};
-        auto& team = assault.m_teams.front();
+        assault.editTreeManagerId() = id;
+        assault.editTreeControlId() = attack->GetControlId();
+        assault.editTarget().Enemy = GameCore::PlayerTypes{barbarian};
+        auto& team = assault.editTeams().front();
         members.clear();
-        team.Initialize(&owner, assault.m_opDefinition.Teams.emplace_back());
+        team.Initialize(&owner, assault.editOpDefinition().Teams.emplace_back());
         assault.SetTargetAndRallyPoints(location, origin);
         controlled.SetBarbarianTribeIndex(0);
         check(assault.AssignToTeam(&f.a.unit, 0), "assign existing barbarian archer");
@@ -2550,7 +2550,7 @@ void operation_district(bool stockTree, bool naval = false) {
         check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
               tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
               f.gameplay.calls == 603, "stock assault damages city with two combat draws");
-        check(assault.m_teams.empty() && !assault.IsActive() && attack->markedForDestroy() &&
+        check(assault.teams().empty() && !assault.IsActive() && attack->markedForDestroy() &&
               controlled.controller == attack->GetControlId(), "combat retires teams before tree cleanup");
         check(attack->CheckForDestroy(priority) && !manager.FindById(id) && !military.GetOperation(0x10003) &&
               control.controllers.empty() && controlled.controller == UINT32_MAX &&
@@ -2560,17 +2560,17 @@ void operation_district(bool stockTree, bool naval = false) {
         owner.grand_strategic_ai = nullptr;
         manager.barbarians = nullptr;
     } else {
-        assault.m_teams.emplace_back().m_teamMembers = {archer};
-        assault.m_target.Location = observed.m_location = campLocation;
+        assault.editTeams().emplace_back().m_teamMembers = {archer};
+        assault.editTarget().Location = observed.m_location = campLocation;
         tree.editActions()[0] = tree.UpdateNode(0, owner, node, tree.editDecisions()[0]);
         check(tree.actions()[0] == BT_RUNNING, "encampment dispatch before nearby district attack");
         tree.DoGameCoreActions(tree.GetRequestPriority());
         check(!f.a.move.CanMove() && f.a.unit.HasProcessedTurn() && !f.a.move.attacks_remaining &&
               tactical.usedUnits() == GameCore::IdList{archer, archer} && f.hp > 0 && f.wall > 0 &&
               f.gameplay.calls == 603, "ranged hit then final pass consume the turn with two combat draws");
-        check(assault.m_teams.empty() && tree.actionsTaken(), "distance-three hit tears down teams during combat");
+        check(assault.teams().empty() && tree.actionsTaken(), "distance-three hit tears down teams during combat");
         config.level = Initialization::barbarian;
-        assault.m_teams.emplace_back().m_teamMembers = {archer};
+        assault.editTeams().emplace_back().m_teamMembers = {archer};
         execute();
         check(tactical.usedUnits().size() == 2 && f.gameplay.calls == 603, "exhausted team is skipped");
     }

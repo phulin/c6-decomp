@@ -1115,7 +1115,7 @@ void operationMoveNode() {
     slot.status = 1;
     auto& op = military.install(0x10003, player);
     tree.AssignOperation(&op);
-    auto& team = op.m_teams.emplace_back();
+    auto& team = op.editTeams().emplace_back();
     check(update() == BT_FAILURE && team.m_memberStorage.empty(), "major movement remains external");
     slot.level = Religion::minor_level;
     auto* ints = manager.EditBlackboard().GetList<int>(INT_DATA);
@@ -1230,13 +1230,13 @@ void operationMoveNode() {
         const PlotCoord unreachable{origin.x, f.map.GetGridHeight()};
         op.SetTargetAndRallyPoints(unreachable, origin);
         choice.sites = {AI::GrandStrategicTest::site(target, 255)};
-        check(update() == BT_FAILURE && op.GetTargetPoint() == unreachable && op.m_rallyPoint == origin,
+        check(update() == BT_FAILURE && op.GetTargetPoint() == unreachable && op.rallyPoint() == origin,
               "sub-unit settlement score leaves both operation points unchanged");
         choice.sites = {AI::GrandStrategicTest::site(origin, 256)};
         check(update() == BT_FAILURE && team.m_opPositions[1] == unreachable,
               "a settlement at the current location fails the second movement test");
         choice.sites = {AI::GrandStrategicTest::site(target, 256)};
-        check(update() == BT_SUCCESS && op.GetTargetPoint() == target && op.m_rallyPoint == target &&
+        check(update() == BT_SUCCESS && op.GetTargetPoint() == target && op.rallyPoint() == target &&
               team.m_opPositions[0] == target && team.m_opPositions[1] == target &&
               unit.GetLocation() == origin && !f.gameplay.calls,
               "reachable local settlement retargets the operation and team before planner arrival");
@@ -1252,7 +1252,7 @@ void operationMoveNode() {
     check(unit.HasProcessedTurn() && queue.size() == 1 && queue.front().flags == 0x9000 &&
           queue.front().parameters->target == target, "city-state exploration order uses target and land flags");
     std::weak_ptr<ops::Parameters> pending = queue.front().parameters;
-    op.m_forceReady = true;
+    op.ForceReadiness();
     data.GoodPosition = true;
     execute();
     check(pending.expired() && queue.empty() && !unit.operations.timer && unit.GetLocation() == origin,
@@ -1269,7 +1269,7 @@ void operationMoveNode() {
     check(unit.GetLocation() == target && group.location == target && queue.empty() &&
           f.grants.occupants.GetUnitCount(origin, 0) == 0 && f.grants.occupants.GetUnitCount(target, 0) == 1 &&
           update() == BT_SUCCESS && data.GoodPosition && !f.gameplay.calls, "operation advances the live roster without RNG");
-    op.m_forceReady = false;
+    op.editForceReady() = false;
     a.operations.unit.remaining_q8 = group.remaining_q8 = 256;
     team.m_teamMembers.back() = id ^ 0x10000u;
     held = {team.m_teamMembers.back()};
@@ -1461,8 +1461,8 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
               candidate.Value().AsInt() == 50, "the city and revealed camp supply the rally and target");
         AI::MilitaryTest::Update(military);
         auto* op = military.EditOperation(0x10000);
-        check(op && op->IsActive() && !op->IsReady() && op->m_teams.size() == 1 &&
-              !op->m_teams.front().size() && unit.GetAiController() == UINT32_MAX, "free warrior before recruitment");
+        check(op && op->IsActive() && !op->IsReady() && op->teams().size() == 1 &&
+              !op->teams()[0].size() && unit.GetAiController() == UINT32_MAX, "free warrior before recruitment");
         const auto treeId = op->GetTreeManagerId();
         const auto priority = recruit->Priority;
         manager.DoTurnActivate(priority, true);
@@ -1473,7 +1473,7 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
               tree->actions()[8] == BT_SUCCESS && tree->actions()[11] == BT_SUCCESS &&
               tree->actions()[12] == BT_READY && tree->actions()[17] == BT_SUCCESS &&
               tree->actions()[21] == BT_RUNNING, "recruit, skip rally movement and run the SQL attack");
-        const auto& team = op->m_teams.front();
+        const auto& team = op->teams()[0];
         check(team.m_teamMembers == GameCore::IdList{unit.GetID()} && team.GetNewUnits() == team.m_teamMembers &&
               team.m_perRequirement[0] == 1 && team.m_perRequirement[1] == 1 && op->IsReady() &&
               op->GetCombatStrength() == 20 && controlled.controller == tree->GetControlId() &&
@@ -1484,9 +1484,9 @@ void campOrders(Test::DefinitionContext& definitions, bool disperse, bool active
         check(tree && tree->nodeCount() == 22 && tree->definitions()[21].NodeType == BT::NODE_TYPE::NT_OPERATION_ATTACK,
               "SQL camp attack leaf");
         auto& op = military.install(0x10003, player);
-        op.m_target.TargetType = AI::AiTargetType{0};
-        op.m_target.Location = target;
-        auto& team = op.m_teams.emplace_back();
+        op.editTarget().TargetType = AI::AiTargetType{0};
+        op.editTarget().Location = target;
+        auto& team = op.editTeams().emplace_back();
         team.m_teamMembers = {UINT32_MAX, unit.GetID()};
         tree->AssignOperation(&op);
         tree->AddToAiControl(player, AI::Control::ControlPriority{3});
@@ -1679,7 +1679,7 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
           "manager destruction releases the live retaliation subscriptions");
     auto* tree = manager.FindById(treeId);
     check(tree && tree->GetOperation() && tree->GetOperation()->GetTargetPoint() == target &&
-          tree->GetOperation()->m_rallyPoint == rally && tree->ownerName() == "Free City 0" &&
+          tree->GetOperation()->rallyPoint() == rally && tree->ownerName() == "Free City 0" &&
           tree->nodeCount() == 16, "retaliation targets the first recycled city slot and rallies at home");
     manager.DoTurnActivate(raid.Priority, true);
     check(manager.DoTurn(raid.Priority), "Free Cities complete the decision pass");
@@ -1688,7 +1688,7 @@ void retaliationOrders(Test::DefinitionContext& definitions) {
           tree->actions()[7] == BT_SUCCESS && tree->actions()[8] == BT_RUNNING &&
           tree->actions()[9] == BT_READY && tree->GetActionState() == BT_RUNNING,
           "the SQL assault recruits, skips the threat response and approaches the target");
-    check(tree->GetOperation()->IsReady() && tree->GetOperation()->m_teams.front().size() == 2 &&
+    check(tree->GetOperation()->IsReady() && tree->GetOperation()->teams()[0].size() == 2 &&
           unit.GetAiController() == tree->GetControlId() && first.controller == tree->GetControlId(),
           "both warriors fill the stock combat requirement");
     check(std::ranges::count_if(f.events, [&](const auto& event) {
@@ -1932,7 +1932,7 @@ void operationPillageCity(bool barbarian, bool raider = false) {
     check(update() == BT_FAILURE, "missing pillage operation");
     auto& op = military.install(0x10003, player);
     tree.AssignOperation(&op);
-    op.m_target.TargetType = AI::AiTargetType{2};
+    op.editTarget().TargetType = AI::AiTargetType{2};
     check(update() == BT_SUCCESS, "finished operation succeeds without controlled units");
     auto* flags = manager.EditBlackboard().GetList<bool>(BOOL_DATA);
     for (auto* field : {&fields.PillageDistricts, &fields.PillageImprovements, &fields.GoodyHuts})
@@ -1944,12 +1944,12 @@ void operationPillageCity(bool barbarian, bool raider = false) {
         flags->at(field->Index()) = false;
     }
     flags->at(fields.PillageImprovements.Index()) = true;
-    op.m_target.TargetType = AI::AiTargetType{0};
-    op.m_target.Location = f.neighbor(0)->location;
+    op.editTarget().TargetType = AI::AiTargetType{0};
+    op.editTarget().Location = f.neighbor(0)->location;
     auto a = f.add(0);
     const auto id = a.unit.GetID();
     const auto origin = a.unit.GetLocation();
-    op.m_teams.emplace_back().m_teamMembers = {UINT32_MAX, id ^ 0x10000u};
+    op.editTeams().emplace_back().m_teamMembers = {UINT32_MAX, id ^ 0x10000u};
     check(update() == BT_FAILURE, "pillage team membership alone does not confer tree control");
     NpcUnit view{.controller = tree.GetControlId(), .record = &a.unit};
     control.units.push_back(&view);
@@ -2107,7 +2107,7 @@ void operationPillageCity(bool barbarian, bool raider = false) {
         otherContext.player_human = otherContext.unit_human = false;
         GameCore::Pathfinder::ResultNodeArray otherCache;
         second.operations.cache = &otherCache;
-        op.m_teams.emplace_back().m_teamMembers = {second.unit.GetID()};
+        op.editTeams().emplace_back().m_teamMembers = {second.unit.GetID()};
         check(second.unit.GetLocation() == origin &&
               second.operations.CanStart(GameCore::Unit::Operations::Pillage::MakeRequest(otherContext)),
               "second team has a legal tied hut candidate");
@@ -2199,8 +2199,8 @@ void operationProtectUnits(bool barbarian) {
     const auto id = unit.GetID();
     const auto origin = unit.GetLocation();
     const auto destination = f.neighbor(0)->location;
-    op.m_target.Location = destination;
-    auto& team = op.m_teams.emplace_back();
+    op.editTarget().Location = destination;
+    auto& team = op.editTeams().emplace_back();
     team.m_teamMembers = {UINT32_MAX, id ^ 0x10000u};
     unit.health.damage = 32;
     check(update() == BT_SUCCESS && !data.EndangeredUnits, "below default threshold");
@@ -3870,7 +3870,7 @@ void TacticalScenario::navalPatrol(Test::DefinitionContext& definitions,
           candidate.Value().AsInt() == 100, "coastal city offers the nearest sea target");
     AI::MilitaryTest::Update(military);
     auto* op = military.EditOperation(0x10000);
-    check(op && op->IsActive() && !op->IsReady() && !op->m_teams.front().size(), "naval operation awaits recruits");
+    check(op && op->IsActive() && !op->IsReady() && !op->teams()[0].size(), "naval operation awaits recruits");
     const auto treeId = op->GetTreeManagerId();
     control.DoTurnActivate(true, f.gameplay);
     control.DoTurn(true, f.gameplay);
@@ -3882,7 +3882,7 @@ void TacticalScenario::navalPatrol(Test::DefinitionContext& definitions,
     if (hostile) {
         check(tree->actions()[9] == BT_RUNNING && tree->actions()[11] == BT_RUNNING &&
               tree->actions()[12] == BT_SUCCESS && op->GetTargetPoint() == coast->location &&
-              op->m_rallyPoint == coast->location && f.grants.occupants.GetUnitCount(coast->location, 0) == 1,
+              op->rallyPoint() == coast->location && f.grants.occupants.GetUnitCount(coast->location, 0) == 1,
               "a visible rival redirects the team and enters the move and attack subtree");
     } else {
         check(tree->actions()[9] == BT_SUCCESS && tree->actions()[11] == BT_READY &&
@@ -3890,7 +3890,7 @@ void TacticalScenario::navalPatrol(Test::DefinitionContext& definitions,
               "without an enemy ship the tree leaves the move and attack subtree idle");
     }
     check(op->IsReady() && op->GetCombatStrength() == 30 &&
-          op->m_teams.front().m_teamMembers == GameCore::IdList{unit.GetID()} &&
+          op->teams()[0].m_teamMembers == GameCore::IdList{unit.GetID()} &&
           warrior.unit.GetAiController() == UINT32_MAX && !warrior.unit.HasProcessedTurn(),
           "the melee requirement accepts the galley and excludes the warrior");
     const auto moved = std::ranges::count_if(f.events, [&](const auto& event) {
@@ -3928,7 +3928,7 @@ void TacticalScenario::operationDistrictPillage() {
     tree.Initialize(1, manager, false);
     auto& op = military.install(0x10003, player);
     tree.AssignOperation(&op);
-    op.m_teams.emplace_back().m_teamMembers = {unit.GetID()};
+    op.editTeams().emplace_back().m_teamMembers = {unit.GetID()};
     auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PILLAGE, {BT::OperationPillageData{}}};
 
@@ -3939,7 +3939,7 @@ void TacticalScenario::operationDistrictPillage() {
     auto& city = f.cities.players[1].cities.try_emplace(
         7, WorkerCityID{1, 7}, enemy.religion).first->second;
     city.identity.location = f.neighbor(3)->location;
-    op.m_target.Location = city.identity.location;
+    op.editTarget().Location = city.identity.location;
     f.other(3).city_id = f.plot.city_id = city.key.id;
     f.other(3).owner = f.plot.owner = 1;
     f.plot.terrain = 0;
@@ -5824,7 +5824,7 @@ void promotionMoves(Test::DefinitionContext& definitions) {
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_OPERATION_PROTECT, {BT::OperationProtectUnitsData{}}};
     auto& op = military.install(0x10003, player);
     tree.AssignOperation(&op);
-    op.m_teams.emplace_back().m_teamMembers = {id};
+    op.editTeams().emplace_back().m_teamMembers = {id};
     xp.Reset();
     xp.can_promote = true;
     unit.health.damage = 60;
@@ -6057,7 +6057,7 @@ void formationNode() {
     auto& node = tree.editDefinitions().front();
     node = {BT::NODE_SHAPE::NS_LEAF, BT::NODE_TYPE::NT_MAKE_FORMATION, {BT::MakeFormationData{}}};
     auto& op = military.install(0x10003, player);
-    op.m_teams.resize(1);
+    op.editTeams().assign(1, {});
     tree.AssignOperation(&op);
 
     auto a = f.add(0);
@@ -6070,7 +6070,7 @@ void formationNode() {
     f.processor.players[0].active = true;
     execute();
     check(!joined(), "unpaired unit");
-    op.m_teams.front().m_formationPairs.push_back({a.unit.id, b.unit.id, a.unit.GetLocation()});
+    op.editTeams()[0].m_formationPairs.push_back({a.unit.id, b.unit.id, a.unit.GetLocation()});
     execute();
     check(!joined(), "human player");
     f.config.slots[0].status = 1;
@@ -6101,7 +6101,7 @@ void formationNode() {
     registry.Bind(f.contexts.at(a.unit.id));
     registry.Bind(f.contexts.at(c.unit.id));
     flags->at(node.Data.get<BT::MakeFormationData>().DestroyFormation.Index()) = false;
-    op.m_teams.front().m_formationPairs.front() = {a.unit.id, c.unit.id, c.unit.GetLocation()};
+    op.editTeams()[0].m_formationPairs.front() = {a.unit.id, c.unit.id, c.unit.GetLocation()};
     execute();
     check(a.unit.processed_turn && c.unit.processed_turn && !b.unit.processed_turn &&
           a.unit.operations.queue.empty() && c.unit.operations.queue.empty() &&

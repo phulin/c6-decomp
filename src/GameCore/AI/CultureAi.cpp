@@ -5126,7 +5126,7 @@ void CultureAi::DoTurnActivate(GameCore::AI::Control::ControlPriority priority, 
     using Simulation::AICities::Progress;
     auto& contracts = m_managedContracts.m_value;
     for (auto& handle : contracts) {
-        if (handle.get() && (handle->GetProgress() == Progress::active || handle->GetProgress() == Progress::accepted)
+        if (handle.get() && (handle->GetProgress() == Progress::CP_IN_PROGRESS || handle->GetProgress() == Progress::CP_ACCEPTED)
             && handle->Validate(*this)) {
             handle->Update(*this);
             handle->Execute(*this);

@@ -1,3 +1,4 @@
+#include "GameCore/Game/StartingGrants.hpp"
 #include "GameCore/City/BuildingProduction.hpp"
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/Founding.hpp"
@@ -235,7 +236,7 @@ void BuildFromCityNode::Execute(GameCore::AI::BehaviorTree::NodeData & data, Gam
     d.ContractOwner = PlayerTypes(player.GetID());
     player.GetAiControlManager().SubmitContract(handle);
     d.UnitContract = handle->GetId();
-    if (handle->GetProgress() != Simulation::AICities::Progress::accepted) return;
+    if (handle->GetProgress() != Simulation::AICities::Progress::CP_ACCEPTED) return;
     currentTree.ManageContract(handle);
     if (auto* output = d.ContractId.Get()) *output = static_cast<int>(handle->GetId());
 }

@@ -1,3 +1,4 @@
+#include "Simulation/Components/Context.hpp"
 #include "GameCore/AI/BehaviorTree/ContractManagerDecorator.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/AI/BehaviorTree/OperationAttackTarget.hpp"
@@ -381,7 +382,7 @@ bool BehaviorTree::s_UpdateFunctionsInitialized = false;
 
 // Linux XP2 RVA 0x26b3d60
 BehaviorTree::BehaviorTree()
-    : m_syncArchive(*this, "BehaviorTree", Simulation::BehaviorTreeArchiveSync()) {
+    : m_syncArchive(*this, "BehaviorTree", Simulation::Components::CurrentArchiveSync()) {
     if (!s_UpdateFunctionsInitialized) InitializeUpdateFunctions();
     m_syncArchive.variables[1].onDeltaDesync = &BehaviorTree::SynchronizeDefinitions;
 }
@@ -1871,7 +1872,7 @@ void BehaviorTree::Reset(Control::ControlPriority priority, bool firstActivation
     if (m_treeManager) EditBlackboard().CleanJobs(manager().currentTurn());
     auto& contracts = m_managedContracts.edit();
     for (auto& contract : contracts)
-        if (contract == nullptr || contract->GetProgress() == Simulation::AICities::Progress::invalid)
+        if (contract == nullptr || contract->GetProgress() == Simulation::AICities::Progress::CP_INVALID)
             contract.Release();
     const auto tail = std::remove(contracts.begin(), contracts.end(), nullptr);
     while (contracts.end() != tail) contracts.erase(contracts.end() - 1);

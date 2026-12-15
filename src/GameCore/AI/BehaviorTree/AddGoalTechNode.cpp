@@ -49,12 +49,12 @@ ACTION_STATE AddGoalTechNode::Update(NodeData& data, const Player::Instance& own
         auto handle = tree.GetContract(*id);
         if (handle == nullptr) continue;
         switch (handle->GetProgress()) {
-        case Progress::invalid: case Progress::submitted: case Progress::failed: case Progress::completed:
+        case Progress::CP_INVALID: case Progress::CP_SUBMITTED: case Progress::CP_FAILED: case Progress::CP_COMPLETED:
             tree.RemoveContract(handle->GetId());
             handle.Release();
             *id = 0;
             break;
-        case Progress::active: return BT_RUNNING;
+        case Progress::CP_IN_PROGRESS: return BT_RUNNING;
         default: break;
         }
     }

@@ -38,7 +38,7 @@ Simulation::PlayerUpkeep& researchUpkeep(const Player::Instance& player) {
 
 bool workingResearchContract(Control::Handle& handle) {
     using Simulation::AICities::Progress;
-    return handle.get() && (handle->GetProgress() == Progress::active || handle->GetProgress() == Progress::accepted);
+    return handle.get() && (handle->GetProgress() == Progress::CP_IN_PROGRESS || handle->GetProgress() == Progress::CP_ACCEPTED);
 }
 } // namespace
 

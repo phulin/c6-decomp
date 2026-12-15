@@ -2330,6 +2330,8 @@ void Manager::Uninitialize() {
     while (!contracts.empty()) {
         auto allocation = contracts.front();
         delete allocation->value.release();
+        // An invalid player or a detached manager skips self-removal.
+        if (!contracts.empty() && contracts.front() == allocation) contracts.erase(contracts.begin());
     }
 }
 
@@ -2894,7 +2896,7 @@ GameCore::AI::Control::Instance * Manager::CreateController(GameCore::AI::Contro
 
 // Linux XP2 RVA 0x201f040
 void Manager::SubmitContract(GameCore::AI::Control::Handle & contract) {
-    if (contract == nullptr || contract->GetProgress() > Simulation::AICities::Progress::claimed) return;
+    if (contract == nullptr || contract->GetProgress() > Simulation::AICities::Progress::CP_CLAIMED) return;
     contract->SubmitContract();
     contracts.push_back(contract.get()->shareOwnership());
     contract->registered_control = std::shared_ptr<Manager>(signal_lifetime, this);

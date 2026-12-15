@@ -7,12 +7,12 @@ namespace GameCore::AI::Control {
 
 // Linux XP2 RVA 0x200c9d0
 CivicResearchContract::CivicResearchContract()
-    : m_goalCivic("m_goalCivic", archive, CivicTypes{-1}),
-      m_nextCivic("m_nextCivic", archive, CivicTypes{-1}) {}
+    : m_goalCivic("m_goalCivic", m_syncArchive, CivicTypes{-1}),
+      m_nextCivic("m_nextCivic", m_syncArchive, CivicTypes{-1}) {}
 
 // Linux XP2 RVA 0x200cac0
 GameCore::AI::Control::Handle CivicResearchContract::Initialize(GameCore::CivicTypes goalCivic, int priority, int presentValue, GameCore::PlayerTypes owner) {
-    if (goalCivic == CivicTypes{-1}) SetStatus(Simulation::AICities::Progress::invalid);
+    if (goalCivic == CivicTypes{-1}) SetStatus(Simulation::AICities::Progress::CP_INVALID);
     m_goalCivic.edit() = goalCivic;
     SetPresentValue(FixedPoint{presentValue});
     return InitializeBase(owner, UINT32_MAX, priority);
@@ -31,10 +31,10 @@ bool CivicResearchContract::Update(const GameCore::AI::CultureAi & controller) {
     const auto goal = m_goalCivic.m_value;
     if (goal == CivicTypes{-1}) return false;
     if (culture.HasCivic(controller.civicRules(), static_cast<int>(goal))) {
-        SetStatus(Progress::completed);
+        SetStatus(Progress::CP_COMPLETED);
     } else if (culture.IsProgressingCivic(static_cast<int>(goal))) {
         m_nextCivic.edit() = goal;
-        SetStatus(Progress::active);
+        SetStatus(Progress::CP_IN_PROGRESS);
     }
     return true;
 }
@@ -43,7 +43,7 @@ bool CivicResearchContract::Update(const GameCore::AI::CultureAi & controller) {
 bool CivicResearchContract::Validate(const GameCore::AI::CultureAi & controller) const {
     const auto goal = m_goalCivic.m_value;
     return goal != CivicTypes{-1} && !controller.GetCulture().HasCivic(controller.civicRules(), static_cast<int>(goal))
-        && GetProgress() != Simulation::AICities::Progress::completed;
+        && GetProgress() != Simulation::AICities::Progress::CP_COMPLETED;
 }
 
 // XP2 pending 0x200cc90
@@ -120,9 +120,7 @@ void CivicResearchContract::Write(Serialization::OStream & stream) const {
 
 // Linux XP2 RVA 0x200e760
 // Linux XP2 RVA 0x200e7a0
-CivicResearchContract::~CivicResearchContract() {
-    for (int i = 0; i < 2; ++i) archive.ReleaseLast();
-}
+CivicResearchContract::~CivicResearchContract() = default;
 
 // Linux XP2 RVA 0x26d16a0
 CivicTypes CivicResearchContract::GetCivic() const {

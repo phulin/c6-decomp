@@ -3,11 +3,8 @@
 #include "GameCore/AI/GlobalAi.hpp"
 #include "GameCore/AI/Operation/Operation.hpp"
 
-// XP2 test 0x214ee60 Operation::SetIsEmergency
-// XP2 test 0x214f3c0 Operation::ForceReadiness
 // XP2 test 0x215c970 Operation::toString
 // XP2 test 0x2163cf0 Operation::LogStatus
-// XP2 test 0x2702eb0 Operation::SetWarReady
 
 #include "GameCore/AI/BehaviorTree/Manager.hpp"
 #include "GameCore/City/Transfer.hpp"
@@ -147,6 +144,39 @@ void Teams(GameCore::Player::Instance& player, Unit& unit) {
     check(saved.FirstUnit == unit.GetID() && saved.SecondUnit == 9 && saved.Location == Simulation::PlotCoord{1, 2});
 }
 
+void ArchiveLifetime() {
+    struct Observer final : Simulation::ArchiveSync {
+        std::array<std::string_view, 16> names{};
+        unsigned count = 0, released = 0, detached = 0;
+        bool ordered = true;
+        void Register(FAutoArchive&, const FAutoArchive::Variable& field) override {
+            names.at(count++) = field.name;
+        }
+        void Release(FAutoArchive&, const FAutoArchive::Variable& field) noexcept override {
+            ordered &= released < count && names[count - 1 - released] == field.name;
+            ++released;
+        }
+        void Detach(FAutoArchive& archive) noexcept override {
+            ordered &= archive.variables.empty() && released == count;
+            ++detached;
+        }
+    } observer;
+    Simulation::Test::BehaviorTreeGame active;
+    active.context.sync = &observer;
+    {
+        Operation op;
+        check(observer.count == 16 && observer.names[2] == "m_teams" &&
+              observer.names.back() == "m_treeManagerId");
+        const auto& fields = op.GetAutoArchive().variables;
+        check(fields[0].value == &op.GetOpDef() && fields[3].value == &op.target() &&
+              fields[4].value == &op.rallyPoint() && fields[6].value == &op.backupTarget());
+        op.editTeams().emplace_back();
+        op.Uninitialize();
+        check(op.teams().empty() && fields[2].dirty && !observer.released);
+    }
+    check(observer.ordered && observer.released == 16 && observer.detached == 1);
+}
+
 void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     Simulation::NpcUnit view;
     view.record = &unit;
@@ -156,19 +186,19 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     check(op.GetControlId() == UINT32_MAX && op.GetTreeControlId() == UINT32_MAX &&
           op.GetTreeManagerId() == UINT32_MAX && !op.m_player);
     auto& variables = op.GetAutoArchive().variables;
-    check(variables.size() == 16 && variables[2].value == &op.m_teams && !variables[2].dirty);
+    check(variables.size() == 16 && variables[2].value == &op.teams() && !variables[2].dirty);
     check(op.GetAutoArchive().owner == &op && op.GetAutoArchive().header.m_typeName == "AI::Operation");
-    check(!op.m_blockedTurns && !op.m_forceTargetSwitch && !op.m_forceReady && !op.m_warReady &&
-          !op.m_isEmergency && !op.m_rallyPoint.IsValid() && op.m_knownEnemies.empty() &&
+    check(!op.blockedTurns() && !op.forceTargetSwitch() && !op.forceReady() && !op.IsWarReady() &&
+          !op.IsEmergencyOperation() && !op.rallyPoint().IsValid() && op.m_knownEnemies.empty() &&
           op.m_knownEnemyDistricts.empty());
     for (unsigned i = 0; i < variables.size(); ++i)
         check(!variables[i].dirty && bool(variables[i].onDeltaDesync) == (i == 2));
-    check(int(op.m_target.Enemy) == -1 && int(op.m_target.TargetType) == -1);
-    check(!op.m_target.Location.IsValid() && !op.m_backupTarget.Rally.IsValid() &&
-          op.m_target.TargetId.GetID() == UINT32_MAX);
-    auto& def = op.m_opDefinition;
-    op.m_opStrength = 17;
-    check(&op.GetTargetPoint() == &op.m_target.Location && &op.GetOpDef() == &def &&
+    check(int(op.target().Enemy) == -1 && int(op.target().TargetType) == -1);
+    check(!op.target().Location.IsValid() && !op.backupTarget().Rally.IsValid() &&
+          op.target().TargetId.GetID() == UINT32_MAX);
+    auto& def = op.editOpDefinition();
+    op.editOpStrength() = 17;
+    check(&op.GetTargetPoint() == &op.target().Location && &op.GetOpDef() == &def &&
           op.GetCombatStrength() == 17);
     check(def.Teams.empty() && def.OpName.empty() && def.UpdateTeamPoints && int(def.Priority) == 3);
     check(!def.NameHash && def.OpType == -1 && int(def.TargetType) == -1 && !def.TargetParameter);
@@ -179,60 +209,64 @@ void Assignment(GameCore::Player::Instance& player, Unit& unit) {
     check(!teamDef.StrengthAdvantage && !teamDef.OngoingStrengthAdvantage && !teamDef.SafeRallyPoint &&
           teamDef.Requirements.empty());
     op.m_player = &player;
-    op.m_controlId = 0x80000005;
+    op.SetControlId(0x80000005);
     check(op.IsReady() && op.IsFullStrength() && op.GetControlId() == 0x80000005);
     const auto& read = op;
     check(read.begin() == read.end() && !variables[2].dirty);
     check(op.begin() == op.end() && variables[2].dirty);
-    op.m_teams.resize(2);
+    op.editTeams().assign(2, {});
     variables[2].dirty = false;
-    check(read.begin() == op.m_teams.data() && read.end() == read.begin() + 2 && !variables[2].dirty);
+    check(read.begin() == op.teams().data() && read.end() == read.begin() + 2 && !variables[2].dirty);
     check(op.begin() == read.begin() && variables[2].dirty);
     variables[2].dirty = false;
     check(op.end() == read.end() && variables[2].dirty);
     variables[2].dirty = false;
     unit.controller = view.controller = 42;
     check(!op.AssignToTeam(&unit, 0) && !op.IsReady());
-    op.m_treeControlId = tree.GetControlId();
-    op.m_treeManagerId = tree.GetTreeId();
+    op.editTreeControlId() = tree.GetControlId();
+    op.editTreeManagerId() = tree.GetTreeId();
     check(!op.AssignToTeam(&unit, 2) && !op.AssignToTeam(&unit, UINT32_MAX));
     check(unit.controller == 42 && view.controller == 42 && !variables[2].dirty);
     check(op.AssignToTeam(&unit, 1) && unit.controller == tree.GetControlId());
-    check(view.controller == unit.controller && variables[2].dirty && op.m_teams[1].HasUnit(&unit));
+    check(view.controller == unit.controller && variables[2].dirty && op.teams()[1].HasUnit(&unit));
     variables[2].dirty = false;
     unit.controller = view.controller = 42;
-    check(op.AssignToTeam(&unit, 0) && !op.m_teams[0].size() && !variables[2].dirty);
+    check(op.AssignToTeam(&unit, 0) && !op.teams()[0].size() && !variables[2].dirty);
     check(unit.controller == 42 && view.controller == 42);
-    check(op.AssignToTeam(&unit, 1) && op.m_teams[1].GetNewUnits().size() == 1);
+    check(op.AssignToTeam(&unit, 1) && op.teams()[1].GetNewUnits().size() == 1);
     check(unit.controller == tree.GetControlId() && variables[2].dirty);
     Unit second{0, 1, 22};
-    check(op.AssignToTeam(&second, 0) && op.m_teams.front().HasUnit(&second));
+    check(op.AssignToTeam(&second, 0) && op.teams()[0].HasUnit(&second));
     check(!op.IsReady());
     check(!op.IsFullStrength());
-    op.m_forceReady = true;
-    check(!op.IsEmergencyOperation());
+    op.ForceReadiness();
+    check(variables[11].dirty && !op.IsEmergencyOperation());
+    op.SetWarReady(true);
+    check(op.IsWarReady() && variables[12].dirty);
+    op.SetWarReady(false);
+    check(!op.IsWarReady());
     check(op.IsReady() && op.IsFullStrength());
-    op.m_forceReady = false;
+    op.editForceReady() = false;
     tree.SetAllowRecruiting(false);
     check(op.IsReady() && op.IsFullStrength());
     tree.SetAllowRecruiting(true);
-    op.m_teams[1].SetTargetPoint({0, 4});
-    op.m_isEmergency = true;
-    check(op.IsEmergencyOperation());
+    op.editTeams()[1].SetTargetPoint({0, 4});
+    op.SetIsEmergency(true);
+    check(op.IsEmergencyOperation() && variables[13].dirty);
     check(!op.IsReady());
-    op.m_teams[0].m_isReady = true;
-    op.m_teams[0].m_isFullStrength = true;
+    op.editTeams()[0].m_isReady = true;
+    op.editTeams()[0].m_isFullStrength = true;
     check(op.IsReady() && !op.IsFullStrength());
-    op.m_teams[1].m_isFullStrength = true;
+    op.editTeams()[1].m_isFullStrength = true;
     check(op.IsFullStrength());
     op.Uninitialize();
-    check(tree.markedForDestroy() && op.m_teams.empty() && op.GetControlId() == 0x80000005);
+    check(tree.markedForDestroy() && op.teams().empty() && op.GetControlId() == 0x80000005);
     check(op.GetTreeManagerId() == UINT32_MAX && op.GetTreeControlId() == UINT32_MAX);
     tree.editDestroyFlag() = false;
     {
         Operation temporary;
         temporary.m_player = &player;
-        temporary.m_treeManagerId = tree.GetTreeId();
+        temporary.editTreeManagerId() = tree.GetTreeId();
     }
     check(tree.markedForDestroy());
     player.ai_control->units.clear();
@@ -254,9 +288,9 @@ void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameC
         Operation naval;
         auto& tree = player.GetBehaviorTreeManager().install(12, "Naval", 0, GameCore::AI::Control::ControlPriority{2});
         naval.m_player = &player;
-        naval.m_treeManagerId = tree.GetTreeId();
-        naval.m_treeControlId = tree.GetControlId();
-        naval.m_opDefinition.TargetType = GameCore::AI::AiTargetType{2};
+        naval.editTreeManagerId() = tree.GetTreeId();
+        naval.editTreeControlId() = tree.GetControlId();
+        naval.editOpDefinition().TargetType = GameCore::AI::AiTargetType{2};
         const auto priorEra = player.era;
         world.config.eras.push_back({1234, 3});
         player.era = int(world.config.eras.size() - 1);
@@ -276,54 +310,54 @@ void Startup(Simulation::Test::ConstructionFixture& world, Player& player, GameC
     def.MustHaveMinUnits = 5;
     op.SetControlId(11);
     check(op.GetAutoArchive().GetID() == 0xb0038ffffULL);
-    op.m_blockedTurns = 6;
+    op.editBlockedTurns() = 6;
     auto& slot = world.config.slots[0];
     slot.status = 3;
     const Coord first{4, 4}, rally{8, 6};
     check(!op.Initialize(&player, 7, def, Enemy{1}, first, rally));
-    check(!op.GetOwner() && op.GetControlId() == 11 && op.m_blockedTurns == 6);
+    check(!op.GetOwner() && op.GetControlId() == 11 && op.blockedTurns() == 6);
     slot.status = 1;
     auto& district = world.cities.plots.at(world.map.GetPlotIndex(first));
     district.SetPlayer(1);
     district.SetDistrict(123);
     check(op.Initialize(&player, 0x12340007, def, Enemy{1}, first, rally));
-    check(op.GetOwner() == &player && op.GetControlId() == 0x12340007 && op.m_blockedTurns == 0);
+    check(op.GetOwner() == &player && op.GetControlId() == 0x12340007 && op.blockedTurns() == 0);
     check(op.GetAutoArchive().GetID() == 0x1234000700380000ULL);
     check(op.GetTargetPoint() == first && op.GetTargetType() == def.TargetType && op.GetEnemyPlayer() == Enemy{1});
-    check(op.m_target.TargetId == district.GetDistrict() && op.m_target.TargetId.GetID() == 123);
-    check(!op.m_target.Rally.IsValid() && op.m_rallyPoint == rally && op.GetTreeManagerId() == UINT32_MAX);
-    check(!op.GetCombatStrength() && !op.GetTargetStrength() && !op.m_currentCombatStrength);
+    check(op.target().TargetId == district.GetDistrict() && op.target().TargetId.GetID() == 123);
+    check(!op.target().Rally.IsValid() && op.rallyPoint() == rally && op.GetTreeManagerId() == UINT32_MAX);
+    check(!op.GetCombatStrength() && !op.GetTargetStrength() && !op.currentCombatStrength());
     check(op.GetOpDef().MustHaveMinUnits == 5 && op.GetOpDef().MustBeAtWar);
     def.Teams.emplace_back().Requirements.emplace_back();
     TeamDefinition other(def.Teams[0]);
     other.MinUnits = 4;
     def.Teams.push_back(std::move(other));
-    op.m_opDefinition = def;
+    op.editOpDefinition() = def;
     op.InitializeTeamDefs();
     def.Teams.clear();
-    check(op.m_teams.size() == 2 && op.m_teams[1].m_teamDef == &op.GetOpDef().Teams[1]);
-    check(op.m_teams[1].m_teamDef->MinUnits == 4 && op.m_teams[1].m_teamDef->Requirements.size() == 1);
+    check(op.teams().size() == 2 && op.teams()[1].m_teamDef == &op.GetOpDef().Teams[1]);
+    check(op.teams()[1].m_teamDef->MinUnits == 4 && op.teams()[1].m_teamDef->Requirements.size() == 1);
     op.SetTargetAndRallyPoints({7, 6}, rally);
     op.SetEnemyPlayer(Enemy{4});
-    for (const auto& team : op.m_teams)
+    for (const auto& team : op.teams())
         check(team.m_player == &player && team.m_opPositions[0] == rally && team.m_opPositions[1] == Coord{7, 6});
-    op.m_forceTargetSwitch = true;
+    op.ForceTargetSwitch();
     op.SwitchToBackupTarget();
-    check(op.m_forceTargetSwitch && op.GetTargetPoint() == Coord{7, 6});
-    op.m_backupTarget.Location = first;
-    op.m_backupTarget.Enemy = Enemy{2};
-    op.m_backupTarget.Rally = {3, 1};
-    op.m_backupTarget.TargetType = GameCore::AI::AiTargetType{1};
+    check(op.forceTargetSwitch() && op.GetTargetPoint() == Coord{7, 6});
+    op.editBackupTarget().Location = first;
+    op.editBackupTarget().Enemy = Enemy{2};
+    op.editBackupTarget().Rally = {3, 1};
+    op.editBackupTarget().TargetType = GameCore::AI::AiTargetType{1};
     op.UpdateEnemyInfo();
-    check(!op.m_forceTargetSwitch && op.GetEnemyPlayer() == Enemy{4} && op.GetTargetPoint() == first);
-    check(op.m_rallyPoint == rally && op.m_teams[1].m_opPositions[0] == Coord{3, 1});
+    check(!op.forceTargetSwitch() && op.GetEnemyPlayer() == Enemy{4} && op.GetTargetPoint() == first);
+    check(op.rallyPoint() == rally && op.teams()[1].m_opPositions[0] == Coord{3, 1});
     OperationEvaluator evaluator(&player);
-    op.m_blockedTurns = 4;
+    op.editBlockedTurns() = 4;
     op.SetBackupTarget(evaluator);
-    check(!op.m_blockedTurns && op.IsTargetValid(true));
-    op.m_target.TargetType = GameCore::AI::AiTargetType{-1};
+    check(!op.blockedTurns() && op.IsTargetValid(true));
+    op.editTarget().TargetType = GameCore::AI::AiTargetType{-1};
     op.SetBackupTarget(evaluator);
-    check(op.m_blockedTurns == 1 && op.m_backupTarget.Location == first);
+    check(op.blockedTurns() == 1 && op.backupTarget().Location == first);
     targets.targetTypes = nullptr;
 }
 
@@ -344,7 +378,7 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
     neighbor.landmass = 42;
     world.cities.landmass_sizes[42] = 10;
     Operation probe;
-    probe.m_target.Location = target;
+    probe.editTarget().Location = target;
     auto& conditions = ai.GetOperationsSupport();
     check(&conditions == &ai.m_operationsSupport && !conditions.MeetsCondition(coastal, &probe));
     ai.Initialize();
@@ -356,11 +390,11 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
         separate.Initialize();
         check(separate.MeetsCondition(coastal, &probe));
     }
-    probe.m_target.Location = Coord::Default();
+    probe.editTarget().Location = Coord::Default();
     check(!conditions.MeetsCondition(coastal, &probe));
-    probe.m_target.Location = world.neighbor(0)->location;
+    probe.editTarget().Location = world.neighbor(0)->location;
     check(!conditions.MeetsCondition(coastal, &probe));
-    probe.m_target.Location = target;
+    probe.editTarget().Location = target;
     neighbor.impassable = true;
     check(!conditions.MeetsCondition(coastal, &probe));
     neighbor.impassable = false;
@@ -387,14 +421,14 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
     def.Teams.clear();
     auto& archive = op.GetAutoArchive();
     check(archive.GetID() == 0x8001000300380000ULL && op.GetTargetPoint() == target);
-    check(op.m_teams.size() == 3 && op.m_teams.capacity() >= 5);
+    check(op.teams().size() == 3 && op.teams().capacity() >= 5);
     const auto& definitions = op.GetOpDef().Teams;
-    check(op.m_teams[0].m_teamDef == &definitions[0] && op.m_teams[1].m_teamDef == &definitions[2] &&
-          op.m_teams[2].m_teamDef == &definitions[3]);
-    for (const auto& team : op.m_teams)
+    check(op.teams()[0].m_teamDef == &definitions[0] && op.teams()[1].m_teamDef == &definitions[2] &&
+          op.teams()[2].m_teamDef == &definitions[3]);
+    for (const auto& team : op.teams())
         check(team.m_player == &player && team.m_opPositions[0] == rally && team.m_opPositions[1] == target);
-    check(op.m_teams[0].m_isReady && !op.m_teams[2].m_isReady &&
-          op.m_teams[2].m_perRequirement.size() == 1 && !op.m_teams[2].m_perRequirement[0]);
+    check(op.teams()[0].m_isReady && !op.teams()[2].m_isReady &&
+          op.teams()[2].m_perRequirement.size() == 1 && !op.teams()[2].m_perRequirement[0]);
 
     context.map_instance = nullptr;
     check(conditions.MeetsCondition(coastal, &op));
@@ -402,7 +436,7 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
     world.cities.landmass_sizes[42] = 9;
     archive.variables[2].dirty = false;
     archive.NotifyDeltaDesync(1);
-    check(!archive.variables[2].dirty && op.m_teams.size() == 3);
+    check(!archive.variables[2].dirty && op.teams().size() == 3);
     const auto saved = archive.GetID();
     archive.SetID(saved ^ (1ULL << 48));
     bool stale = false;
@@ -411,18 +445,18 @@ void ConditionalTeams(Simulation::Test::ConstructionFixture& world, Player& play
     } catch (const std::logic_error&) {
         stale = true;
     }
-    check(stale && !archive.variables[2].dirty && op.m_teams.size() == 3);
+    check(stale && !archive.variables[2].dirty && op.teams().size() == 3);
     archive.SetID(saved);
     archive.NotifyDeltaDesync(2);
-    check(archive.variables[2].dirty && op.m_teams.size() == 1 && op.m_teams[0].m_teamDef == &definitions[2]);
-    check(!op.m_teams[0].m_opPositions[0].IsValid() && !op.m_teams[0].m_isReady);
+    check(archive.variables[2].dirty && op.teams().size() == 1 && op.teams()[0].m_teamDef == &definitions[2]);
+    check(!op.teams()[0].m_opPositions[0].IsValid() && !op.teams()[0].m_isReady);
     world.cities.landmass_sizes[42] = 10;
     op.InitializeTeamDefs();
-    check(op.m_teams.size() == 3 && op.m_teams.back().m_teamDef == &definitions[3]);
+    check(op.teams().size() == 3 && op.teams().back().m_teamDef == &definitions[3]);
     ai.Uninitialize();
     check(!conditions.MeetsCondition(coastal, &probe));
     op.InitializeTeamDefs();
-    check(op.m_teams.size() == 1 && op.m_teams[0].m_teamDef == &definitions[2]);
+    check(op.teams().size() == 1 && op.teams()[0].m_teamDef == &definitions[2]);
     conditions.Initialize();
     conditions.Initialize();
     check(conditions.MeetsCondition(coastal, &probe));
@@ -654,8 +688,8 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         Operation goal;
         goal.m_player = &player;
         auto finished = [&](int type, Coord location) {
-            goal.m_target.TargetType = GameCore::AI::AiTargetType{type};
-            goal.m_target.Location = location;
+            goal.editTarget().TargetType = GameCore::AI::AiTargetType{type};
+            goal.editTarget().Location = location;
             return goal.IsFinished();
         };
         check(!finished(0, west) && goal.IsTargetValid(false));
@@ -665,17 +699,17 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         }
         check(!finished(3, far) && !goal.IsTargetValid(false));
         check(!finished(4, far) && finished(5, target) && goal.IsTargetValid(true));
-        goal.m_target.TargetType = GameCore::AI::AiTargetType{7};
+        goal.editTarget().TargetType = GameCore::AI::AiTargetType{7};
         check(goal.IsTargetValid(false));
 
-        goal.m_target.TargetType = GameCore::AI::AiTargetType{6};
-        goal.m_target.Enemy = Enemy{1};
-        goal.m_target.Location.SetInvalid();
+        goal.editTarget().TargetType = GameCore::AI::AiTargetType{6};
+        goal.editTarget().Enemy = Enemy{1};
+        goal.editTarget().Location.SetInvalid();
         check(!goal.IsTargetValid(false));
-        goal.m_target.Location = target;
-        goal.m_target.Enemy = Enemy{-1};
+        goal.editTarget().Location = target;
+        goal.editTarget().Enemy = Enemy{-1};
         check(!goal.IsTargetValid(false));
-        goal.m_target.Enemy = Enemy{1};
+        goal.editTarget().Enemy = Enemy{1};
         GameCore::Game::DiplomaticRelations live{3};
         GameCore::Diplomacy::Manager sessions;
         Simulation::Contact::Manager contacts{game, live, sessions, 0};
@@ -696,7 +730,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         check(!goal.IsTargetValid(true));
         live.alliance_types[live.index(0, 1)] = -1;
         // West is six tiles away, the fresher sighting at far is seven away.
-        goal.m_target.Location = {3, 4};
+        goal.editTarget().Location = {3, 4};
         auto& age = army.m_armySize[0][1].TurnsSinceObservation;
         const auto savedAge = age;
         age = 3;
@@ -842,11 +876,11 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     {
         Operation settle;
         settle.m_player = &player;
-        settle.m_target.TargetType = GameCore::AI::AiTargetType{10};
+        settle.editTarget().TargetType = GameCore::AI::AiTargetType{10};
         check(!settle.IsTargetValid(false));
-        settle.m_target.Location = {1, 24};
+        settle.editTarget().Location = {1, 24};
         check(settle.IsTargetValid(true));
-        settle.m_target.Location = target;
+        settle.editTarget().Location = target;
         auto& tile = world.cities.plots.at(visible);
         tile.water = true;
         check(!settle.IsTargetValid(false));
@@ -855,9 +889,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         check(settle.IsTargetValid(true) && !grants.players.contains(29));
         check(grants.occupants.RemoveUnit({PlayerTypes(29), 7, ComponentID::UNIT}, target, 0) == 0);
         relations.war_types[2] = -1;
-        settle.m_blockedTurns = 2;
+        settle.editBlockedTurns() = 2;
         check(settle.IsTargetValid(false) && !settle.IsTargetValid(true));
-        settle.m_blockedTurns = 3;
+        settle.editBlockedTurns() = 3;
         check(!settle.IsTargetValid(false));
         view.SetGroupVisibilityCount(Simulation::Visibility::combined, visible, 0);
         check(settle.IsTargetValid(true));
@@ -1177,9 +1211,9 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
     {
         Operation assault;
         assault.m_player = &player;
-        assault.m_target.TargetType = Target{11};
+        assault.editTarget().TargetType = Target{11};
         check(!assault.IsTargetValid(false));
-        assault.m_target.TargetId = cityPlot.GetDistrict();
+        assault.editTarget().TargetId = cityPlot.GetDistrict();
         const auto oldOwner = world.yields.plots.at(center).owner;
         world.yields.plots.at(center).owner = world.city.GetOwner();
         check(!assault.IsTargetValid(false));
@@ -1190,12 +1224,12 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         check(assault.IsTargetValid(false));
         defense.OuterDefense = 10;
         check(!assault.IsTargetValid(false));
-        assault.m_opDefinition.TargetParameter = 1;
+        assault.editOpDefinition().TargetParameter = 1;
         check(assault.IsTargetValid(true));
-        assault.m_opDefinition.TargetParameter = 0;
+        assault.editOpDefinition().TargetParameter = 0;
         auto& member = player.EditUnits()->units.at(0x10003);
         member.operations.delayed_death = true;
-        assault.m_teams.emplace_back().m_teamMembers = {9999, member.GetID()};
+        assault.editTeams().emplace_back().m_teamMembers = {9999, member.GetID()};
         check(!assault.IsTargetValid(false));
         member.operations.delayed_death = false;
         knowledge.m_knownCities.erase(knowledge.m_knownCities.end() - 1);
@@ -1259,32 +1293,32 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         GameCore::AI::Planning::Manager planning;
         check(planning.Initialize(&player));
         auto& assault = military.install(0x1000a, player);
-        assault.m_target.Enemy = Enemy{1};
-        assault.m_target.Location = target;
+        assault.editTarget().Enemy = Enemy{1};
+        assault.editTarget().Location = target;
         GameCore::AI::Control::Callbacks callbacks;
-        assault.m_treeControlId = control.CreateController(&callbacks)->GetID();
-        assault.m_opStrength = 71;
+        assault.editTreeControlId() = control.CreateController(&callbacks)->GetID();
+        assault.editOpStrength() = 71;
         const int priorId = std::exchange(game.players[1].id, 1);
         targets.InitializePostLoad();
         game.GetSignals().war_declared.Emit(1, 2, 0, false);
-        check(targets.DoTurn({}) && assault.m_opStrength == 71);
+        check(targets.DoTurn({}) && assault.GetCombatStrength() == 71);
         const auto oldAge = army.m_armySize[0][0].TurnsSinceObservation;
         seen.health.damage = 33;
         game.GetSignals().war_declared.Emit(1, 0, 1, true);
         check(active.Opponent() == Enemy{1} && !active.Goal().raw && !active.CurrentWarScore().raw &&
-              assault.m_opStrength == 71);
+              assault.GetCombatStrength() == 71);
         int polls = 0;
         control.priority = 0;
         control.update.emplace_back([&](int priority) {
             check(priority == 0 && collected.begin()->TargetPriority == 33 &&
                   assault.GetTargetStrength() > 0 && !assault.m_knownEnemies.empty());
             if (!polls++) {
-                check(!assault.m_opStrength);
-                assault.m_opStrength = 79;
+                check(!assault.GetCombatStrength());
+                assault.editOpStrength() = 79;
                 seen.health.damage = 35;
                 return false;
             }
-            check(assault.m_opStrength == 79);
+            check(assault.GetCombatStrength() == 79);
             return true;
         });
         control.DoTurn(true, world.gameplay);
@@ -1293,7 +1327,7 @@ void Knowledge(Simulation::Test::ConstructionFixture& world, Player& player, Gam
         control.priority = 0;
         control.update.clear();
         control.DoTurnDeactivate(true);
-        check(!assault.m_opStrength && collected.begin()->TargetPriority == 35);
+        check(!assault.GetCombatStrength() && collected.begin()->TargetPriority == 35);
         game.players[1].id = priorId;
         planning.Uninitialize();
         military.Uninitialize();
@@ -1616,7 +1650,7 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(manager.StartOperationWithCityTarget(1, "Order", 1, 19));
     auto* op = military.GetOperation(0x10000);
     check(op && op->GetEnemyPlayer() == Enemy{1} && op->GetTargetPoint() == city.GetLocation());
-    check(op->m_rallyPoint == tribe.camp && !op->m_target.Rally.IsValid());
+    check(op->rallyPoint() == tribe.camp && !op->target().Rally.IsValid());
     auto* tree = trees.FindById(op->GetTreeManagerId());
     check(tree && tree->GetOperation() == op && tree->temporary() && tree->ownerName() == "Tribe 1");
     check(tree->GetTrigger().City == &city && tree->GetTrigger().Count == 1 && int(tree->GetTrigger().Handicap) == 6);
@@ -1628,17 +1662,18 @@ void CityOrder(Simulation::Test::ConstructionFixture& world, Player& player) {
     check(military.HasOperationAgainst(Enemy{1}, false, 0, any) &&
           !military.HasOperationAgainst(Enemy{0}, false, 0, any));
     check(!live->IsWarReady() && !military.HasOperationAgainst(Enemy{1}, true, 0, any));
-    live->m_forceReady = live->m_warReady = true;
+    live->ForceReadiness();
+    live->SetWarReady(true);
     check(live->IsWarReady() && military.HasOperationAgainst(Enemy{1}, true, 0, any));
     check(!military.HasOperationAgainst(Enemy{1}, true, 5, GameCore::AI::Operation::OPERATION_POINTS{1}));
-    live->m_backupTarget = op->m_target;
-    live->m_backupTarget.Rally = tribe.camp;
-    live->m_backupTarget.TargetId.SetID(23);
+    live->editBackupTarget() = op->target();
+    live->editBackupTarget().Rally = tribe.camp;
+    live->editBackupTarget().TargetId.SetID(23);
     live->GetAutoArchive().variables[6].dirty = false;
     live->ClearBackupTarget();
-    check(!live->m_backupTarget.Location.IsValid() && !live->m_backupTarget.Rally.IsValid() &&
-          int(live->m_backupTarget.Enemy) == -1 && int(live->m_backupTarget.TargetType) == -1 &&
-          live->m_backupTarget.TargetId.GetID() == 23 && live->GetAutoArchive().variables[6].dirty);
+    check(!live->backupTarget().Location.IsValid() && !live->backupTarget().Rally.IsValid() &&
+          int(live->backupTarget().Enemy) == -1 && int(live->backupTarget().TargetType) == -1 &&
+          live->backupTarget().TargetId.GetID() == 23 && live->GetAutoArchive().variables[6].dirty);
     check(!military.HasActiveOperationAgainst(Enemy{1}, false, tribe.camp, 0) &&
           !military.HasActiveOperationAgainst(Enemy{0}, false, Coord::Default(), 5));
     check(tribe.raiding_tree == UINT32_MAX && tribe.attack_tree == UINT32_MAX);
@@ -1680,6 +1715,7 @@ int main() {
     trees.Initialize(&player);
     auto& unit = roster.grants.units.try_emplace(0x10003, 0, 1, 0x10003).first->second;
     Teams(player, unit);
+    ArchiveLifetime();
     Assignment(player, unit);
     world.game.grants = &world.grants;
     world.config.slots[0].level = Simulation::Initialization::barbarian;

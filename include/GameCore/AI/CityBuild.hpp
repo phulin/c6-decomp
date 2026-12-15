@@ -81,7 +81,6 @@ struct ContractOwner {
 using Status = OffTurnStatus;
 using CheckTime = std::function<Status()>;
 
-enum class Progress : Int { invalid, claimed, submitted, accepted, failed, active, cancelled, completed };
 }
 
 namespace GameCore::AI::Control {
@@ -94,13 +93,24 @@ struct Contract {
 
     Contract();
     virtual ~Contract();
-    Simulation::AICities::Progress progress = Simulation::AICities::Progress::invalid;
-    Simulation::AICities::Int value_q8 = 0;
-    FAutoArchiveClassContainer<Contract> archive{*this, "Control::Contract"};
-    GameCore::AI::Control::ContractType type{};
-    Simulation::AICities::Id id = Simulation::AICities::none, owner = Simulation::AICities::none, handles = 0;
-    GameCore::PlayerTypes player{-1};
-    Simulation::AICities::Int priority = 0, time_limit = -1, estimate = -1;
+protected:
+    FAutoArchiveClassContainer<Contract> m_syncArchive;
+public:
+    ContractType m_contractType{};
+private:
+    FAutoVariable<ContractProgress, Contract> m_status{"m_status", m_syncArchive, ContractProgress::CP_INVALID};
+    FAutoVariable<int, Contract> m_priority{"m_priority", m_syncArchive, 0};
+    FAutoVariable<int, Contract> m_timeLimit{"m_timeLimit", m_syncArchive, -1};
+    FAutoVariable<int, Contract> m_timeEstimate{"m_timeEstimate", m_syncArchive, -1};
+    FAutoVariable<unsigned, Contract> m_id{"m_id", m_syncArchive, UINT32_MAX};
+    FAutoVariable<unsigned, Contract> m_owner{"m_owner", m_syncArchive, UINT32_MAX};
+    FAutoVariable<PlayerTypes, Contract> m_player{"m_player", m_syncArchive, PlayerTypes{-1}};
+    FAutoVariable<FixedPointT<8>, Contract> m_extraPresentValue{"m_extraPresentValue", m_syncArchive, FixedPointT<8>{0}};
+public:
+    int m_numHandles{};
+    unsigned& editId();
+    PlayerTypes& editPlayer();
+
     // The game owns the player and the control manager. Manager teardown
     // can precede the final city or tree handle.
     GameCore::Player::Instance* instance{};
@@ -112,7 +122,7 @@ struct Contract {
 
 public:
     // DWARF: GameCore::AI::Control::Contract::ContractProgress GetProgress() const;
-    Simulation::AICities::Progress GetProgress() const;
+    ContractProgress GetProgress() const;
 
     FixedPointT<8> GetPresentValue() const;
     int GetPriority() const;
@@ -121,7 +131,7 @@ public:
 
     void SetPresentValue(FixedPointT<8> value);
     // DWARF: void SetStatus(GameCore::AI::Control::Contract::ContractProgress status);
-    void SetStatus(Simulation::AICities::Progress status);
+    void SetStatus(ContractProgress status);
 
     Simulation::AICities::Id GetOwner() const;
     Simulation::AICities::Id GetId() const;
@@ -167,9 +177,7 @@ public:
     // XP2 declaration 0x2018bd0
     // DWARF: const char * GetStatusString(GameCore::AI::Control::Contract::ContractProgress progress) const;
     const char * GetStatusString(ContractProgress progress) const;
-    // XP2 declaration 0x2018be0
     virtual void Read(Serialization::IStream & stream);
-    // XP2 declaration 0x2018cc0
     virtual void Write(Serialization::OStream & stream) const;
     void AddHandle();
     bool RemoveHandle();
@@ -183,9 +191,13 @@ public:
     void SetTimeLimit(int limit);
 };
 
+Serialization::IStream& operator>>(Serialization::IStream&, Contract::ContractProgress&);
+Serialization::OStream& operator<<(Serialization::OStream&, const Contract::ContractProgress&);
+
 } // namespace GameCore::AI::Control
 
 namespace Simulation::AICities {
+using Progress = GameCore::AI::Control::Contract::ContractProgress;
 using Handle = GameCore::AI::Control::Handle;
 
 // Extra definition fields absent from the production catalog, in the

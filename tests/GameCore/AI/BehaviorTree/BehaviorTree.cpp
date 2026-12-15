@@ -269,17 +269,17 @@ void PostLoad(World& w) {
     for (auto* tree : {&first, &last}) for (auto& field : tree->GetAutoArchive().variables) field.dirty = false;
     Handle request;
     request.Subscribe(new Contract);
-    request->id = 18;
-    request->player = player;
+    request->editId() = 18;
+    request->editPlayer() = player;
     request->instance = &w.player;
     w.control.DirectlyAddContract(request.get());
     w.trees.InitializePostLoad();
     w.trees.InitializePostLoad();
-    check(!first.contracts()[0].get() && first.contracts()[1].get() == request.get() && request->handles == 2);
+    check(!first.contracts()[0].get() && first.contracts()[1].get() == request.get() && request->m_numHandles == 2);
     expectDirty(first, {18});
     expectDirty(last, {18});
     w.trees.DestroyTree(first.GetTreeId(), UINT32_MAX);
-    check(request->handles == 1 && !w.trees.FindById(0x10002) && w.trees.FindById(0x20010) == &last);
+    check(request->m_numHandles == 1 && !w.trees.FindById(0x10002) && w.trees.FindById(0x20010) == &last);
     w.trees.DestroyTree(last.GetTreeId(), UINT32_MAX);
     check(!w.signals.request_units.count && w.control.controllers.empty() && !w.gameplay.GetCallCount());
 }
@@ -505,7 +505,7 @@ void Operations(World& w) {
     field.dirty = false;
     tree.AssignOperation(&operation);
     check(field.dirty && tree.operationId() == first);
-    operation.m_controlId = stale;
+    operation.SetControlId(stale);
     check(!tree.GetOperation() && !tree.EditOperation());
     tree.AssignOperation(&other);
     check(tree.operationId() == last && tree.GetOperation() == &other && tree.EditOperation() == &other);
@@ -811,8 +811,8 @@ void CampAttack(World& w) {
     auto& camps = targets.EditKnowledgeBase().m_barbarians;
     camps.emplace_back(GameCore::Map::Plot::Instance{terrain, *w.map.GetPlot({5, 4})});
     auto& operation = w.military.install(0x10003, w.player);
-    operation.m_target.TargetType = GameCore::AI::AiTargetType{0};
-    operation.m_target.Location = camps[0].GetLocation();
+    operation.editTarget().TargetType = GameCore::AI::AiTargetType{0};
+    operation.editTarget().Location = camps[0].GetLocation();
     tree->AssignOperation(&operation);
     tree->AddToAiControl(w.player, high);
     GameCore::AI::GameModifierAnalysis trigger;
@@ -844,40 +844,40 @@ void CampAttack(World& w) {
     auto manage = [&](unsigned id, Simulation::AICities::Progress progress) {
         Handle handle;
         handle.Subscribe(new GameCore::AI::Control::Contract);
-        handle->id = id;
+        handle->editId() = id;
         handle->SetStatus(progress);
         tree->ManageContract(handle);
         return handle;
     };
-    auto pending = manage(42, accepted);
+    auto pending = manage(42, CP_ACCEPTED);
     *recruit.UnitContract.Get() = 42;
     for (int turn = 1; turn <= 5; ++turn)
         check(step(7) == BT_READY && states[7].StartAt == 8 && d.TurnsRunning == turn);
     check(step(7) == BT_FAILURE && states[7].StartAt == 9 && d.TurnsRunning == 6 &&
-          pending->GetProgress() == failed && !tree->GetContract(42));
+          pending->GetProgress() == CP_FAILED && !tree->GetContract(42));
     check(step(7) == BT_READY && d.TurnsRunning == 0);
 
     // Synthetic optional inputs exercise blocking, strict countdown and
     // a failure in the list cancelling the surviving scalar request.
-    auto first = manage(43, claimed);
+    auto first = manage(43, CP_CLAIMED);
     *d.Contract.Get() = 43;
     w.bind(d.BlockWhileRunning, BOOL_DATA, true);
     check(step(7) == BT_RUNNING && states[7].StartAt == 9 && d.TurnsRunning == 1);
-    first->SetStatus(active);
+    first->SetStatus(CP_IN_PROGRESS);
     check(step(7) == BT_RUNNING && !d.TurnsRunning);
-    first->SetStatus(completed);
+    first->SetStatus(CP_COMPLETED);
     check(step(7) == BT_SUCCESS && states[7].StartAt == 9);
     w.bind(d.BlockWhileRunning, BOOL_DATA, false);
     w.bind(d.TurnsRemaining, INT_DATA, 3);
-    first->SetStatus(accepted);
-    first->estimate = 3;
+    first->SetStatus(CP_ACCEPTED);
+    first->SetEstimate(3);
     check(step(7) == BT_RUNNING && states[7].StartAt == 9);
-    first->estimate = 2;
+    first->SetEstimate(2);
     check(step(7) == BT_READY && states[7].StartAt == 8);
-    auto rejected = manage(44, cancelled);
+    auto rejected = manage(44, CP_CANCELLED);
     w.bind(d.MultiContracts, ID_LIST, PriorityList<unsigned>{{44, -1, {}}});
     check(step(7) == BT_FAILURE && states[7].StartAt == 9 && !tree->GetContract(44) &&
-          rejected->GetProgress() == cancelled && first->GetProgress() == failed);
+          rejected->GetProgress() == CP_CANCELLED && first->GetProgress() == CP_FAILED);
     check(step(7) == BT_FAILURE && !tree->GetContract(43));
     NodeData emptyContract{ContractData{}};
     DecisionState decision{};
@@ -950,11 +950,11 @@ void BarbarianCityAttack() {
     tree->AddToAiControl(w.player, priority);
     tree->SetRecruitPriority(priority);
     auto& operation = w.military.install(0x10003, w.player);
-    operation.m_treeControlId = tree->GetControlId();
-    operation.m_treeManagerId = id;
-    operation.m_target.TargetType = AiTargetType{0};
-    operation.m_teams.resize(1);
-    operation.m_teams.front().Initialize(&w.player, operation.m_opDefinition.Teams.emplace_back());
+    operation.editTreeControlId() = tree->GetControlId();
+    operation.editTreeManagerId() = id;
+    operation.editTarget().TargetType = AiTargetType{0};
+    operation.editTeams().assign(1, {});
+    operation.editTeams()[0].Initialize(&w.player, operation.editOpDefinition().Teams.emplace_back());
     operation.SetTargetAndRallyPoints(w.p->location, w.neighbor(0)->location);
     tree->AssignOperation(&operation);
     GameModifierAnalysis trigger;
@@ -988,7 +988,7 @@ void BarbarianCityAttack() {
         next = tree->Next(i);
     }
     check(next == 26 && results[9] == BT_READY && tree->GetActionState() == BT_SUCCESS);
-    check(operation.m_teams.front().size() == units.size());
+    check(operation.teams()[0].size() == units.size());
     for (unsigned i : {13, 17, 24}) {
         const auto& move = nodes[i].Data.get<OperationMoveData>();
         check(move.GoodPosition && move.RequestId == move.VerifyRequestId + 1);
@@ -1283,10 +1283,10 @@ void Recruitment(World& w, bool assigned) {
         w.control.findUnit(unit->id)->controller = unit->controller = donor.GetControlId();
     }
     auto& operation = w.military.install(0x10003, w.player);
-    operation.m_treeControlId = tree.GetControlId();
-    operation.m_treeManagerId = tree.GetTreeId();
-    operation.m_teams = std::vector<GameCore::AI::Operation::OperationTeam>(1);
-    auto& team = operation.m_teams.front();
+    operation.editTreeControlId() = tree.GetControlId();
+    operation.editTreeManagerId() = tree.GetTreeId();
+    operation.editTeams().assign(1, {});
+    auto& team = operation.editTeams().front();
     if (assigned) tree.AssignOperation(&operation);
     check(update(1) == BT_SUCCESS);
     const GameCore::IdList expected = assigned ? GameCore::IdList{30, 37} : GameCore::IdList{};
@@ -1769,11 +1769,11 @@ void AvailableUnits(World& w) {
     w.bind(d.NeededUnits, UNIT_LIST, {});
     w.bind(d.GoalLocation, MAP_POINT_DATA, goal);
     auto& operation = w.military.install(0x10003, w.player);
-    operation.m_treeControlId = tree.GetControlId();
-    operation.m_treeManagerId = tree.GetTreeId();
-    operation.m_teams.resize(1);
+    operation.editTreeControlId() = tree.GetControlId();
+    operation.editTreeManagerId() = tree.GetTreeId();
+    operation.editTeams().assign(1, {});
     tree.AssignOperation(&operation);
-    auto& members = operation.m_teams.front().m_teamMembers;
+    auto& members = operation.editTeams().front().m_teamMembers;
     check(update() == BT_SUCCESS && near.controller == tree.GetControlId());
     auto& needed = *d.NeededUnits.Get();
     check(needed.size() == 1 && needed.front().Item == UnitTypes{0} && needed.front().NumTurns == -1);

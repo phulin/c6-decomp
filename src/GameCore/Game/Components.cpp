@@ -472,6 +472,11 @@ PlayerManager* PlayerSlot::EditInstance() { return current; }
 // Linux XP2 RVA 0x2b53290
 PlayerManager* PlayerSlot::Edit() { return current; }
 
+ArchiveSync* CurrentArchiveSync() {
+    const auto* game = GameCore::Context::Globals::GetGame();
+    return game && game->components ? game->components->GetParent().sync : nullptr;
+}
+
 // Linux XP2 RVA 0x290d760
 void Context::RegisterComponents(Hash) {}
 
