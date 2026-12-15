@@ -5,7 +5,9 @@
 #include "GameEffects/GameEventHandler.hpp"
 #include "GameCore/Player/Governors.hpp"
 #include "GameCore/Quests/Manager.hpp"
-#include "GameCore/Player/Goody_Hut.hpp"
+#include "GameEffects/Functions.hpp"
+#include "GameEffects/UnitGoodyHutReference.hpp"
+#include "GameEffects/PlotGoodyHutReference.hpp"
 #include "GameEffects/Collections/Diplomatic.hpp"
 #include "GameEffects/Objects/EffectOwners.hpp"
 #include "GameEffects/ExternalTypes.hpp"
@@ -17,6 +19,16 @@
 #include <set>
 
 namespace GameEffects {
+
+void GameEventHandler::BindGoodyHuts() {
+    auto& signals = objects.world.grants.game.GetSignals();
+    Listen(signals.unit_hut_effect.Subscribe(Slot(
+        this, &GameEventHandler::OnUnitGoodyHutTriggered_AttachGameEffects,
+        &UnitGoodyHutReference::Create, "OnUnitGoodyHutTriggered_AttachGameEffects")));
+    Listen(signals.plot_hut_effect.Subscribe(Slot(
+        this, &GameEventHandler::OnPlotGoodyHutTriggered_AttachGameEffects,
+        &PlotGoodyHutReference::Create, "OnPlotGoodyHutTriggered_AttachGameEffects")));
+}
 
 // Linux XP2 RVA 0x2335030
 ObjectPool::ObjectPool() : live_{1}, temporary_{-1} {}
@@ -96,7 +108,7 @@ namespace Simulation::Modifiers {
 Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Collections::Roster& roster,
         Requirements::CitySignals& cities, const GreatPeople::GreatActivation& activation,
         AllianceEffects& alliances, Quests::CommemorationEffects& commemorations)
-    : GameplayEvents(rules.objects, rules.system) {
+    : GameEffects::GameEventHandler(rules.objects, rules.system) {
     auto& game = objects.world.grants.game;
     if (game.config.IsWorldBuilderEditor()) return;
     auto& signals = game.GetSignals();
@@ -158,8 +170,7 @@ Events::GameplayEvents::GameplayEvents(EventRules& rules, Movement& moved, Colle
     listen(signals.unit_ability_revoked, &GameplayEvents::OnUnitAbilityRevoked_DetachGameEffects);
     listen(signals.unit_promotion_earned, &GameplayEvents::OnUnitPromotionEarned_AttachGameEffects);
     listen(signals.unit_promotion_revoked, &GameplayEvents::OnUnitPromotionRevoked_DetachGameEffects);
-    Listen(signals.unit_hut_effect.Subscribe(&GameCore::Player::Goody_Hut::OnUnitGoodyHutTriggered_AttachGameEffects));
-    Listen(signals.plot_hut_effect.Subscribe(&GameCore::Player::Goody_Hut::OnPlotGoodyHutTriggered_AttachGameEffects));
+    BindGoodyHuts();
     BindGreatPeople(activation.people);
     BindActivation(rules, activation);
     Listen(signals.governor_established_effect.Subscribe([](GameCore::Player::Governors& manager,

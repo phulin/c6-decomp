@@ -34,7 +34,7 @@ rva	implementation	test	status	limits
 0x23470b0	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Initialize	tests/GameEffects/Effects/Growth.cpp housing	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x2347130	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Apply	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
 0x2347150	GameEffects::Effects::AdjustCityHousingFromGreatWorks::Remove	tests/GameEffects/Effects/Growth.cpp housing	implemented	-
-0x2347350	GameEffects::Effects::AdjustCityPopulation::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Resolved Amount in Q8.
+0x2347350	GameEffects::Effects::AdjustCityPopulation::Initialize	tests/GameEffects/Effects/Growth.cpp population	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x23473f0	GameEffects::Effects::AdjustCityPopulation::Remove	tests/GameEffects/Effects/Growth.cpp population	implemented	Population subscribers supplied by the caller.
 0x234a1c0	GameEffects::Effects::AdjustDistrictAmenity::Initialize	tests/GameEffects/Effects/Growth.cpp districts	implemented	Resolved Amount in Q8.
 0x234a240	GameEffects::Effects::AdjustDistrictAmenity::Apply	tests/GameEffects/Effects/Growth.cpp districts	implemented	Requires a registered city.

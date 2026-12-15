@@ -24,8 +24,6 @@ struct Resolution;
 } // namespace GameCore::Congress
 
 namespace Simulation::Village { struct Plot; }
-namespace GameCore::Player { struct Goody_Hut; }
-namespace Simulation::Village { struct SubType; }
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace GameCore { struct ImprovementInitializationParameters; }
 namespace GameCore::Map::Route { struct Builder; }
@@ -344,8 +342,8 @@ struct Signals {
     // Simulator completion event, distinct from project start and progress.
     Signal<const City*, Simulation::Initialization::Id> project_completed;
     // These effect callbacks require the original manager and resolved row or site.
-    Signal<GameCore::Player::Goody_Hut&, GameCore::Unit::Instance*, const Simulation::Village::SubType*> unit_hut_effect;
-    Signal<GameCore::Player::Goody_Hut&, const Simulation::Village::Plot*, const Simulation::Village::SubType*> plot_hut_effect;
+    Signal<GameCore::Unit::Instance*, GameCore::GoodyHutTypes> unit_hut_effect;
+    Signal<const GameCore::Map::Plot::Instance*, GameCore::GoodyHutTypes> plot_hut_effect;
     Signal<GameCore::Player::Governors&, GameCore::Governor::Instance*, Simulation::Governors::Site*> governor_established_effect,
         governor_removed_effect;
     Signal<GameCore::Player::Governors&, GameCore::Governor::Instance*, Simulation::Initialization::Id> governor_promoted_effect;

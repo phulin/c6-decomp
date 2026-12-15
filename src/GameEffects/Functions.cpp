@@ -1,5 +1,9 @@
 #include "GameEffects/Functions.hpp"
 #include "GameEffects/Instance.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/PlotGoodyHutReference.hpp"
+#include "GameEffects/UnitGoodyHutReference.hpp"
 
 namespace GameEffects {
 
@@ -58,35 +62,10 @@ template<> void MakeHash(uint64_t& seed, const int& v, unsigned int args) {
     xp2::unimplemented(0x241d5b0);
 }
 
-// XP2 pending 0x242e740
+// Linux XP2 RVA 0x242e740
 template<> bool Index_LessThan(const GameCore::Map::Plot::Instance* a, const GameCore::Map::Plot::Instance* b) {
-    /* XP2 assembly
-    0x242e740: push   rbp
-    0x242e741: push   rbx
-    0x242e742: push   rax
-    0x242e743: mov    rbx,rsi
-    0x242e746: test   rdi,rdi
-    0x242e749: je     242e766
-    0x242e74b: test   rbx,rbx
-    0x242e74e: je     242e766
-    0x242e750: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x242e755: mov    ebp,eax
-    0x242e757: mov    rdi,rbx
-    0x242e75a: call   1fb8d18 <GameCore::Map::Plot::Instance::GetIndex() const@plt>
-    0x242e75f: cmp    ebp,eax
-    0x242e761: setl   al
-    0x242e764: jmp    242e774
-    0x242e766: test   rbx,rbx
-    0x242e769: setne  cl
-    0x242e76c: test   rdi,rdi
-    0x242e76f: sete   al
-    0x242e772: and    al,cl
-    0x242e774: add    rsp,0x8
-    0x242e778: pop    rbx
-    0x242e779: pop    rbp
-    0x242e77a: ret
-    */
-    xp2::unimplemented(0x242e740);
+    if (!a || !b) return !a && b;
+    return a->plot.GetIndex(a->GetMap()) < b->plot.GetIndex(b->GetMap());
 }
 
 // XP2 pending 0x242e780
@@ -214,56 +193,24 @@ template<> std::function<void(GameCore::District::Instance *)> Slot(GameEventHan
 // Linux XP2 RVA 0x242ec10
 DistrictReference MakeDistrictReference(GameCore::District::Instance* district) { return district; }
 
-// XP2 pending 0x242f2e0
-template<> std::function<void(GameCore::Unit::Instance *, GameCore::GoodyHutTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const UnitGoodyHutReference &), UnitGoodyHutReference (*convert)(GameCore::Unit::Instance *, GameCore::GoodyHutTypes), const char* szLiteralName) {
-    /* XP2 assembly
-    0x242f2e0: push   rbx
-    0x242f2e1: sub    rsp,0x50
-    0x242f2e5: mov    rbx,rdi
-    0x242f2e8: mov    QWORD PTR [rsp+0x28],rsi
-    0x242f2ed: mov    QWORD PTR [rsp+0x30],rdx
-    0x242f2f2: mov    QWORD PTR [rsp+0x38],rcx
-    0x242f2f7: mov    QWORD PTR [rsp+0x40],r9
-    0x242f2fc: mov    QWORD PTR [rsp+0x48],r8
-    0x242f301: mov    rax,QWORD PTR [rsp+0x48]
-    0x242f306: mov    QWORD PTR [rsp+0x20],rax
-    0x242f30b: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x242f310: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x242f315: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x242f31a: movups XMMWORD PTR [rsp],xmm0
-    0x242f31e: call   1f03dc0 <std::__1::function<void (GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>::function<GameEffects::Slot<GameEffects::GameEventHandler, void, GameCore::Unit::Instance*, GameCore::GoodyHutTypes, GameEffects::UnitGoodyHutReference const&, GameEffects::UnitGoodyHutReference>(GameEffects::GameEventHandler*, void (GameEffects::GameEventHandler::*)(GameEffects::UnitGoodyHutReference const&), GameEffects::UnitGoodyHutReference (*)(GameCore::Unit::Instance*, GameCore::GoodyHutTypes), char const*)::{lambda(GameCore::Unit::Instance*, GameCore::GoodyHutTypes)#1}, void>(GameEffects::Slot<GameEffects::GameEventHandler, void, GameCore::Unit::Instance*, GameCore::GoodyHutTypes, GameEffects::UnitGoodyHutReference const&, GameEffects::UnitGoodyHutReference>(GameEffects::GameEventHandler*, void (GameEffects::GameEventHandler::*)(GameEffects::UnitGoodyHutReference const&), GameEffects::UnitGoodyHutReference (*)(GameCore::Unit::Instance*, GameCore::GoodyHutTypes), char const*)::{lambda(GameCore::Unit::Instance*, GameCore::GoodyHutTypes)#1})@plt>
-    0x242f323: mov    rax,rbx
-    0x242f326: add    rsp,0x50
-    0x242f32a: pop    rbx
-    0x242f32b: ret
-    */
-    xp2::unimplemented(0x242f2e0);
+// Linux XP2 RVA 0x242f2e0
+template<> std::function<void(GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>
+Slot(GameEventHandler* object, void (GameEventHandler::*method)(const UnitGoodyHutReference&),
+     UnitGoodyHutReference (*convert)(GameCore::Unit::Instance*, GameCore::GoodyHutTypes), const char*) {
+    // Linux XP2 RVA 0x2628e70
+    return [object, method, convert](GameCore::Unit::Instance* unit, GameCore::GoodyHutTypes type) {
+        (object->*method)(convert(unit, type));
+    };
 }
 
-// XP2 pending 0x242f3c0
-template<> std::function<void(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes)> Slot(GameEventHandler* object, void (GameEventHandler::*method)(const PlotGoodyHutReference &), PlotGoodyHutReference (*convert)(const GameCore::Map::Plot::Instance *, GameCore::GoodyHutTypes), const char* szLiteralName) {
-    /* XP2 assembly
-    0x242f3c0: push   rbx
-    0x242f3c1: sub    rsp,0x50
-    0x242f3c5: mov    rbx,rdi
-    0x242f3c8: mov    QWORD PTR [rsp+0x28],rsi
-    0x242f3cd: mov    QWORD PTR [rsp+0x30],rdx
-    0x242f3d2: mov    QWORD PTR [rsp+0x38],rcx
-    0x242f3d7: mov    QWORD PTR [rsp+0x40],r9
-    0x242f3dc: mov    QWORD PTR [rsp+0x48],r8
-    0x242f3e1: mov    rax,QWORD PTR [rsp+0x48]
-    0x242f3e6: mov    QWORD PTR [rsp+0x20],rax
-    0x242f3eb: movups xmm0,XMMWORD PTR [rsp+0x28]
-    0x242f3f0: movups xmm1,XMMWORD PTR [rsp+0x38]
-    0x242f3f5: movups XMMWORD PTR [rsp+0x10],xmm1
-    0x242f3fa: movups XMMWORD PTR [rsp],xmm0
-    0x242f3fe: call   1ec70c0 <std::__1::function<void (GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes)>::function<GameEffects::Slot<GameEffects::GameEventHandler, void, GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes, GameEffects::PlotGoodyHutReference const&, GameEffects::PlotGoodyHutReference>(GameEffects::GameEventHandler*, void (GameEffects::GameEventHandler::*)(GameEffects::PlotGoodyHutReference const&), GameEffects::PlotGoodyHutReference (*)(GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes), char const*)::{lambda(GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes)#1}, void>(GameEffects::Slot<GameEffects::GameEventHandler, void, GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes, GameEffects::PlotGoodyHutReference const&, GameEffects::PlotGoodyHutReference>(GameEffects::GameEventHandler*, void (GameEffects::GameEventHandler::*)(GameEffects::PlotGoodyHutReference const&), GameEffects::PlotGoodyHutReference (*)(GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes), char const*)::{lambda(GameCore::Map::Plot::Instance const*, GameCore::GoodyHutTypes)#1})@plt>
-    0x242f403: mov    rax,rbx
-    0x242f406: add    rsp,0x50
-    0x242f40a: pop    rbx
-    0x242f40b: ret
-    */
-    xp2::unimplemented(0x242f3c0);
+// Linux XP2 RVA 0x242f3c0
+template<> std::function<void(const GameCore::Map::Plot::Instance*, GameCore::GoodyHutTypes)>
+Slot(GameEventHandler* object, void (GameEventHandler::*method)(const PlotGoodyHutReference&),
+     PlotGoodyHutReference (*convert)(const GameCore::Map::Plot::Instance*, GameCore::GoodyHutTypes), const char*) {
+    // Linux XP2 RVA 0x2629210
+    return [object, method, convert](const GameCore::Map::Plot::Instance* plot, GameCore::GoodyHutTypes type) {
+        (object->*method)(convert(plot, type));
+    };
 }
 
 // XP2 pending 0x242f560

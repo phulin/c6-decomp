@@ -9,6 +9,15 @@
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Game/DiplomaticRelations.hpp"
 #include "EffectOwnerFixture.hpp"
+#include "VillageRules.hpp"
+#include "HealingFixture.hpp"
+#include "GameCore/Map/Improvement/Entry.hpp"
+#include "GameCore/Map/Instance.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/PlotGoodyHutReference.hpp"
+#include "GameEffects/UnitGoodyHutReference.hpp"
+
+
 
 #include <stdexcept>
 
@@ -79,7 +88,8 @@ void movement_signals() {
 
 struct HookFixture : OwnerFixture {
     std::string trace;
-    GameEffects::ModifierSystem system;
+    GameEffects::Instance instance{objects.pool};
+    GameEffects::ModifierSystem& system = instance.GetModifierSystem();
     EventRules rules{objects, system};
     Collections::Roster roster{};
     Requirements::CitySignals signals;
@@ -355,8 +365,47 @@ void works() {
     check(f.trace == "AC-" && !f.count(owner) && !f.gameplay.calls, "empty query still destroys work owner");
 }
 
+void village_references() {
+    using GameCore::GoodyHutTypes;
+    using GameEffects::UnitGoodyHutReference;
+    using GameEffects::PlotGoodyHutReference;
+    OwnerFixture f;
+    GameCore::Unit::Instance second{0, 3, 43};
+    const GoodyHutTypes a{1}, b{2};
+    auto unit = UnitGoodyHutReference::Create(&f.unit, a);
+    auto next = UnitGoodyHutReference::Create(&second, b);
+    check(UnitGoodyHutReference{} == UnitGoodyHutReference(nullptr, GoodyHutTypes{-1}) &&
+          UnitGoodyHutReference{} < unit && unit == UnitGoodyHutReference(&f.unit, a) && unit != next &&
+          unit < next && !(next < unit) && !(unit < UnitGoodyHutReference(&f.unit, b)) &&
+          !(unit < UnitGoodyHutReference(&second, a)), "unit identity and strict component and subtype comparisons");
+    GameCore::Map::Instance world{f.map, f.b};
+    const auto* first = world.BorrowPlot(0);
+    const auto* last = world.BorrowPlot(1);
+    auto plot = PlotGoodyHutReference::Create(first, a);
+    auto other = PlotGoodyHutReference::Create(last, b);
+    check(PlotGoodyHutReference{} == PlotGoodyHutReference(nullptr, GoodyHutTypes{-1}) &&
+          PlotGoodyHutReference{} < plot && plot == PlotGoodyHutReference(first, a) && plot != other &&
+          plot < other && !(other < plot) && !(plot < PlotGoodyHutReference(first, b)) &&
+          !(plot < PlotGoodyHutReference(last, a)), "plot identity and strict index and subtype comparisons");
+}
+
 void registration() {
+    using GameCore::GoodyHutTypes;
+    Test::VillageRules catalog;
     HookFixture f;
+    auto gold = std::make_unique<GameCore::Definition::Yield>();
+    gold->SetYieldType("YIELD_GOLD");
+    gold->SetCollectionIndex(f.defs.types.gold);
+    const_cast<GameCore::Definition::YieldCollection&>(GameCore::Definitions::GetYieldDefinitions()).push_back(std::move(gold));
+    GameCore::Map::Instance world{f.map, f.b};
+    f.game.map_instance = &world;
+    f.game.grants = &f.grants;
+    f.game.players[0].game = &f.game;
+    f.game.player_to_id[0] = f.game.player_to_index[0] = 0;
+    f.unit.roster = &f.grants;
+    f.tile.city_id = f.key.id;
+    f.yields.cities.push_back({f.key, f.p.index, &f.city.buildings});
+    const auto* site = world.BorrowPlot(f.p.index);
     auto& s = f.game.GetSignals();
     auto& player = f.game.players[0];
     player.ever_alive = true;
@@ -438,20 +487,76 @@ void registration() {
         check(!f.count(alliance) && f.count(game) == 1 && f.count(commemoration) == 1,
               "live relation end and commemoration");
         s.commemoration_ended.Emit(42, 0);
+        const auto first = f.objects.pool.GetNextInstanceId();
+        for (int id : {-1, 3, 99}) {
+            s.unit_hut_effect.Emit(&f.unit, GoodyHutTypes{id});
+            s.plot_hut_effect.Emit(site, GoodyHutTypes{id});
+        }
+        s.unit_hut_effect.Emit(nullptr, GoodyHutTypes{16});
+        s.plot_hut_effect.Emit(nullptr, GoodyHutTypes{16});
+        f.tile.owner = -1;
+        s.plot_hut_effect.Emit(site, GoodyHutTypes{16});
+        f.tile.owner = 0;
+        f.tile.city_id = 4;
+        s.plot_hut_effect.Emit(site, GoodyHutTypes{16});
+        f.tile.city_id = f.key.id;
+        check(f.objects.pool.GetNextInstanceId() == first, "missing definition, modifier, owner or city allocates nothing");
+        s.unit_hut_effect.Emit(&f.unit, GoodyHutTypes{16});
+        s.plot_hut_effect.Emit(site, GoodyHutTypes{16});
+        check(!f.count(commemoration) && f.count(game) == 1 && f.trace == "MDCEFADEAGAGAG" &&
+              f.count(f.objects.MakeObject(&f.unit)) == 2 && f.count(f.objects.MakeObject(&f.city)) == 2,
+              "ordered attachment to the live unit and the plot's owning city");
+
         GameCore::Player::Goody_Hut hut{f.grants};
-        Village::SubType row{1, 2};
-        row.modifiers.push_back([&](auto&, const auto& target) {
-            check(target.unit == &f.unit, "goody hut receives live unit");
-            f.trace += 'H';
-            return true;
+        Movement::Relations borders;
+        healing_tests::Log health;
+        ImprovementEntry::Rules entry{f.build, borders, health};
+        f.grants.entry = &entry;
+        entry.villages[0] = &hut;
+        hut.plots = &f.yields;
+        hut.types = {{1, 9, {{11, 1}}}};
+        hut.Initialize(0);
+        f.config.slots[0].SetAsHuman();
+        bool promote = false, notify = false;
+        PromotionUnitType types[4]{};
+        PlayerPromotions promotions{f.gameplay, 5, types, {}};
+        GameCore::Unit::Experience xp{f.unit, f.unit.health, promotions, promote, notify};
+        xp.level = 2;
+        Village::Experience view{xp};
+        hut.experience = [&](const auto& unit) -> Village::Experience& {
+            check(&unit == &f.unit, "resolved unit experience");
+            return view;
+        };
+        hut.recon_types.insert(f.unit.type);
+        hut.complete_movement = [&](auto&) {
+            check(hut.applying && !xp.points && f.gameplay.calls == 2, "selection precedes movement completion");
+            f.trace += 'M';
+        };
+        auto offUnit = s.unit_trigger_goody_hut.Subscribe([&](const auto* unit, int id) {
+            check(unit == &f.unit && id == 11 && xp.points == 20, "unit reward precedes history and recon XP");
+            f.trace += 'U';
+            hut.ApplyGoodyHut(&f.unit, nullptr, 9);
         });
-        s.unit_hut_effect.Emit(hut, &f.unit, &row);
-        check(!f.count(commemoration) && f.count(game) == 1 && f.trace == "MDCEFADEAGH",
-              "commemoration teardown and goody hut callback");
+        hut.ApplyGoodyHut(&f.unit, nullptr, 9);
+        offUnit();
+        check(xp.points == 25 && f.gameplay.calls == 2 && !hut.applying, "recon XP after trigger without a second draw pair");
+        hut.types.front().subtypes.front().index = 5;
+        f.grants.economic = Economic{150};
+        Village::Plot plot{f.p.location, 0, f.key.id};
+        auto offPlot = s.plot_trigger_goody_hut.Subscribe([&](const auto* value, int id) {
+            check(value == &plot && id == 5 && f.grants.State(0).treasury.GetGoldBalance() == 60 * 256,
+                  "game-speed adjusted city reward before plot history");
+            f.trace += 'P';
+        });
+        hut.ApplyGoodyHut(nullptr, &plot, 9);
+        offPlot();
+        f.grants.entry = nullptr;
     }
     subscriptions(false);
     s.game_started.Emit();
-    check(f.trace == "MDCEFADEAGH" && !f.gameplay.calls, "teardown prevents later dispatch and RNG");
+    s.unit_hut_effect.Emit(&f.unit, GoodyHutTypes{16});
+    s.plot_hut_effect.Emit(site, GoodyHutTypes{16});
+    check(f.trace == "MDCEFADEAGAGAGMUP" && f.gameplay.calls == 4, "teardown prevents later dispatch and RNG");
 }
 } // namespace
 
@@ -465,6 +570,7 @@ int main() {
     agenda();
     compliment();
     works();
+    village_references();
     registration();
 }
 

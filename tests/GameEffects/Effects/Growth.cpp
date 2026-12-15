@@ -221,10 +221,13 @@ void population() {
         check(&record == &city, "callback resolved owning city");
         return &effects;
     };
-    GameEffects::Effects::AdjustCityPopulation direct;
-    direct.effects = bind;
-    check(direct.Initialize(511) && direct(city) && city.city.population == 4 &&
-          direct.Remove(city) && city.city.population == 3 && deltas == std::vector{1, -1},
+    PlayerUnitProduction costs;
+    UnitTraining units{{}, costs, &city.city};
+    units.population_effects = &effects;
+    city.queue.effects.units = &units;
+    auto direct = Test::CreateAmount<GameEffects::Effects::AdjustCityPopulation>(f, "1.99609375");
+    check(direct->Apply(f.subject, 0) && city.city.population == 4 &&
+          direct->Remove(f.subject, 0) && city.city.population == 3 && deltas == std::vector{1, -1},
           "existing village action and its inverse");
     check(EditCity(f.builder, 0, 0x9002a) == &city && !EditCity(f.builder, 1, 42) &&
           !EditCity(f.builder, 0, 43) && !EditCity(f.builder, 0, UINT32_MAX),

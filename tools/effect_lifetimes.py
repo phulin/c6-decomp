@@ -325,11 +325,8 @@ def verify_host(records, cleanup, abstract):
         kinds = [library[k] for k in members]
         if name in ("AddFavor", "AdjustUnitBuildCharges"):
             kinds = ["_Function_base"]
-        if name in ("GrantFreeUnitByClass", "GrantFreeUnitInCity", "GrantInfluenceToken",
-                    "AdjustCityPopulation", "AdjustPlayerValidBuilding"):
+        if name == "AdjustPlayerValidBuilding":
             kinds.append("_Function_base")
-        if name == "AdjustMostAdvancedStrategicResourceCount":
-            kinds.append("ResourceEffects")
         if name == SIMPLE or end == code["end_" + SIMPLE]:
             kinds = [library[k] for k in cleanup[SIMPLE]] + [DIPLO]
         elif name in EFFECT_VECTORS:

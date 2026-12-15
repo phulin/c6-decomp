@@ -28,7 +28,6 @@ template<> void MakeHash(uint64_t& seed, const unsigned int& v);
 template<class T>
 bool Index_LessThan(const T* a, const T* b);
 
-// XP2 declaration 0x242e740
 template<> bool Index_LessThan(
     const GameCore::Map::Plot::Instance* a, const GameCore::Map::Plot::Instance* b);
 
@@ -71,7 +70,6 @@ Slot(
         GameCore::Map::Plot::Instance*, const GameCore::ImprovementInitializationParameters&),
     const char* szLiteralName);
 
-// XP2 declaration 0x242f2e0
 template<>
 std::function<void(GameCore::Unit::Instance*, GameCore::GoodyHutTypes)>
 Slot(
@@ -80,7 +78,6 @@ Slot(
     UnitGoodyHutReference (*convert)(GameCore::Unit::Instance*, GameCore::GoodyHutTypes),
     const char* szLiteralName);
 
-// XP2 declaration 0x242f3c0
 template<>
 std::function<void(const GameCore::Map::Plot::Instance*, GameCore::GoodyHutTypes)>
 Slot(

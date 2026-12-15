@@ -20,7 +20,7 @@ rva	implementation	test	status	limits
 0x23575c0	GameEffects::Effects::AdjustUnitExperienceModifier::Initialize	tests/GameCore/Unit/Progression.cpp experience	implemented	EffectParameters and signed Q8 Amount. Verified against GNU objdump by tools/amount_effects.py.
 0x2357640	GameEffects::Effects::AdjustUnitExperienceModifier::Apply	tests/GameCore/Unit/Progression.cpp experience	implemented	Requires live roster experience. General percent converts to Q8 on each change.
 0x2357660	GameEffects::Effects::AdjustUnitExperienceModifier::Remove	tests/GameCore/Unit/Progression.cpp experience	implemented	Requires live roster experience. General percent converts to Q8 on each change.
-0x2357bd0	GameEffects::Effects::AdjustUnitGrantExperience::Initialize	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	Resolved effect arguments.
+0x2357bd0	GameEffects::Effects::AdjustUnitGrantExperience::Initialize	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x2357cd0	GameEffects::Effects::AdjustUnitGrantExperience::Remove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
 0x2357ce0	GameEffects::Effects::AdjustUnitGrantExperience::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp experience_grant	implemented	-
 0x2359700	GameEffects::Effects::AdjustUnitMilitaryFormation::Initialize	tests/GameCore/Unit/Progression.cpp formations	implemented	Resolved effect arguments.
@@ -37,7 +37,7 @@ rva	implementation	test	status	limits
 0x235afc0	GameEffects::Effects::AdjustUnitRelicUponDeath::Initialize	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	Resolved effect arguments.
 0x235b0c0	GameEffects::Effects::AdjustUnitRelicUponDeath::Apply	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
 0x235b0e0	GameEffects::Effects::AdjustUnitRelicUponDeath::Remove	tests/GameCore/Unit/Progression.cpp religion_and_owner	implemented	-
-0x235be40	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Initialize	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Resolved effect arguments.
+0x235be40	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Initialize	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x235bf10	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::Remove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
 0x235bf20	GameEffects::Effects::AdjustUnitUpgradeGoodyHut::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp replacement	implemented	-
 0x2369930	GameEffects::Effects::GrantAbility::Initialize	tests/GameEffects/Effects/PlayerGrants.cpp index_products	implemented	AbilityType in GetUnitAbilityDefinitions(), missing or unknown names store -1. tools/index_effects.py checks the pinned Linux key, dispatch and factory.

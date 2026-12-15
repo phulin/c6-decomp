@@ -14,16 +14,6 @@
 #include <string_view>
 #include <vector>
 
-namespace Simulation {
-struct CityTraining;
-}
-
-namespace GameCore::City { struct Districts; }
-
-namespace Simulation {
-struct UnitTraining;
-}
-
 namespace GameCore::Map::Improvement { struct Builder; }
 namespace GameCore::Player { struct Congress; }
 namespace GameCore::City { struct Instance; }
@@ -31,7 +21,6 @@ namespace Simulation::Harvest { struct World; }
 namespace GameCore::Map::Improvement { struct Yields; }
 namespace Simulation::PlayerEffects { struct Bonuses; }
 namespace Simulation::Relics { struct Player; }
-namespace Simulation::Stats { struct Training; }
 namespace GameCore::Trade { struct Manager; }
 namespace GameCore::Unit { struct Manager; }
 
@@ -71,15 +60,6 @@ struct Subject {
     Hash city = Initialization::none;
     PlotCoord location = Initialization::invalid;
 };
-
-// One resolved modifier per entry, in definition order. Each attachment
-// creates a fresh effect instance and discards its return value.
-using Modifier = std::function<bool(GameCore::Player::Goody_Hut&, const Subject&)>;
-}
-
-
-
-namespace Simulation::Village {
 
 struct AdjustUnitHeal {
     Int amount;
@@ -139,18 +119,6 @@ struct UnitNearestOwnerCity {
 
 namespace Simulation::Village {
 
-struct TrainingView {
-    CityTraining& live;
-    const UnitTraining* units;
-    const GameCore::City::Districts* districts = nullptr;
-};
-
-}
-
-
-
-namespace Simulation::Village {
-
 struct SubType {
     Int index, weight; // Global collection index and weight within the parent.
     Int turn = 0, heal = 0;
@@ -158,7 +126,6 @@ struct SubType {
     bool relic = false, trader = false;
     bool city_state = false, strategic_resources = false; // Resolved XP2 extension.
     Hash type_hash = 0, subtype_hash = 0;
-    std::vector<Modifier> modifiers{};
 };
 
 struct Type {
@@ -191,6 +158,8 @@ struct Goody_Hut {
     Simulation::Village::Int max_hit_points = 100, activation_experience = 5;
     std::set<Simulation::Village::Int> recon_types{}; // Types whose promotion class is PROMOTION_CLASS_RECON.
     Simulation::UnitStart* unit_start = nullptr;
+    const Simulation::Village::Upgrade* upgrade = nullptr;
+    Simulation::ResourceEffects resource_effects{};
     Simulation::Combat::HealthEffects* health_effects = nullptr;
     const Simulation::Relics::Player* relics = nullptr;
     const GameCore::Trade::Manager* trade = nullptr;
@@ -212,8 +181,6 @@ struct Goody_Hut {
     [[nodiscard]] bool CanUpgradeUnitWithGoodyHut(const Simulation::Village::Unit*) const;
     [[nodiscard]] bool IsValid(const Simulation::Village::SubType&, const Simulation::Village::Unit*, const Simulation::Village::Plot*) const;
     [[nodiscard]] const Simulation::Village::SubType* GetNewType(const Simulation::Village::Unit*, const Simulation::Village::Plot*, Simulation::Village::Int improvement);
-    void OnUnitGoodyHutTriggered_AttachGameEffects(Simulation::Village::Unit*, const Simulation::Village::SubType*);
-    void OnPlotGoodyHutTriggered_AttachGameEffects(const Simulation::Village::Plot*, const Simulation::Village::SubType*);
     void GrantRandomTechs(Simulation::Village::Int player, Simulation::Village::Int count);
     void ApplyGoodyHut(Simulation::Village::Unit*, const Simulation::Village::Plot*, Simulation::Village::Int improvement);
 

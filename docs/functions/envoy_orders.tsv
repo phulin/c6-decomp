@@ -34,7 +34,7 @@ rva	implementation	test	status	limits
 0x2352c90	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	Resolved argument values or player interface supplied
 0x2352d50	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Apply	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
 0x2352da0	GameEffects::Effects::AdjustPlayerYieldModifierPerTributary::Remove	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	-
-0x236ba50	GameEffects::Effects::GrantInfluenceToken::Initialize	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	Resolved Amount Q8. See village.tsv for Apply.
+0x236ba50	GameEffects::Effects::GrantInfluenceToken::Initialize	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x236baf0	GameEffects::Effects::GrantInfluenceToken::Remove	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	-
 0x236bb00	GameEffects::Effects::GrantInfluenceToken::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp envoy	implemented	-
 0x23a4750	GameEffects::Effects::AdjustDisableInfluence::Initialize	tests/GameEffects/Effects/EnvoyOrders.cpp:effects	implemented	ArgumentProcessor reads Disable, default false. See tools/amount_effects.py.

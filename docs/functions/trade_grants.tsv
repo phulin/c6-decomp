@@ -22,14 +22,14 @@ rva	implementation	test	status	limits
 0x236afb0	GameEffects::Effects::GrantFreeResourceVisibility::Apply	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Bound visibility, plot rules and resource subscribers.
 0x236afd0	GameEffects::Effects::GrantFreeResourceVisibility::Remove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
 0x236afe0	GameEffects::Effects::GrantFreeResourceVisibility::SupportsRemove	tests/GameEffects/Effects/Resources.cpp immediate_grants	implemented	Returns false.
-0x236ebf0	GameEffects::Effects::GrantYield::Initialize	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Decoded arguments with signed Q8 numeric values.
+0x236ebf0	GameEffects::Effects::GrantYield::Initialize	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x236ed40	GameEffects::Effects::GrantYield::Remove	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Returns false.
 0x236ed50	GameEffects::Effects::GrantYield::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp yield_grant	implemented	Returns false.
-0x236ed80	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::Initialize	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Decoded arguments with signed Q8 numeric values.
-0x236ee80	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::operator()	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Bound upkeep and starting grants must share yield components.
+0x236ed80	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::Initialize	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
+0x236ee80	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::Apply	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Bound upkeep and starting grants must share yield components.
 0x236eef0	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::Remove	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Returns false.
 0x236ef00	GameEffects::Effects::GrantYieldBasedOnCurrentYieldRate::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp rate_grant	implemented	Returns false.
-0x23d1ed0	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::Initialize	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Decoded arguments with signed Q8 numeric values.
+0x23d1ed0	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::Initialize	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Reads EffectParameters through ArgumentProcessor. Definition indices use the active repository.
 0x23d2180	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::Remove	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Returns false.
 0x23d2190	GameEffects::Effects::AdjustMostAdvancedStrategicResourceCount::SupportsRemove	tests/GameCore/Player/Goody_Hut.cpp strategic	implemented	Returns false.
 0x23dd190	GameEffects::Effects::GrantRouteInRadius::Initialize	tests/GameCore/Map/Route/Builder.cpp radius_routes	implemented	Decoded arguments with signed Q8 numeric values.

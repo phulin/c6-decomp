@@ -18,18 +18,27 @@ struct GreatPersonIndividualReference {
     bool operator<(const GreatPersonIndividualReference&) const;
 };
 
+class GameEventHandler : public Simulation::Modifiers::GameEventHandler {
+public:
+    GameEventHandler(Simulation::Modifiers::Events::Objects& objects, ModifierSystem& system)
+        : objects(objects), system(system) {}
+    Simulation::Modifiers::Events::Objects& objects;
+    ModifierSystem& system;
+    void BindGoodyHuts();
+    void OnUnitGoodyHutTriggered_AttachGameEffects(const UnitGoodyHutReference&);
+    void OnPlotGoodyHutTriggered_AttachGameEffects(const PlotGoodyHutReference&);
+};
+
 } // namespace GameEffects
 
 namespace Simulation::Modifiers::Events {
 bool UnitComponentLess(const Unit*, const Unit*);
 
-struct GameplayEvents : GameEventHandler {
-    GameplayEvents(Objects& objects, GameEffects::ModifierSystem& system) : objects(objects), system(system) {}
+struct GameplayEvents : GameEffects::GameEventHandler {
+    using GameEffects::GameEventHandler::GameEventHandler;
     // All event sources and rule tables must outlive this handler.
     GameplayEvents(EventRules&, Movement&, Collections::Roster&, Requirements::CitySignals&,
                    const GreatPeople::GreatActivation&, AllianceEffects&, Quests::CommemorationEffects&);
-    Objects& objects;
-    GameEffects::ModifierSystem& system;
     void BindGreatPeople(const GameCore::Game::GreatPeople&);
     void OnGreatPersonCreated_AttachGameEffects(const GameCore::Game::GreatPeople&, Unit*, Id type, Id yield, Id percent);
     void BindPlots(Requirements::PlotConditions&);

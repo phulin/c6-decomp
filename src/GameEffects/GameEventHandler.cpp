@@ -1,5 +1,14 @@
 #include "GameCore/District/Instance.hpp"
 #include "GameEffects/GameEventHandler.hpp"
+#include "GameEffects/Instance.hpp"
+#include "GameEffects/PlotGoodyHutReference.hpp"
+#include "GameEffects/UnitGoodyHutReference.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definition/GoodyHutSubType.hpp"
+#include "GameCore/Definitions/Functions.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Map/Plot/Instance.hpp"
+#include "GameCore/Unit/Operations/TeleportTo.hpp"
 
 #include "GameEffects/Requirements/Plot.hpp"
 #include "GameCore/Game/GreatPeople.hpp"
@@ -51,6 +60,46 @@ Object Improvement(Objects& objects, const GameEffects::ImprovementReference& re
 } // namespace Simulation::Modifiers::Events
 
 namespace GameEffects {
+namespace {
+
+const GameCore::Definition::GoodyHutSubType* GoodyHutRow(GameCore::GoodyHutTypes type) {
+    using GameCore::Context::Globals;
+    if (!Globals::GetContext() || !Globals::GetDefinitions()) return nullptr;
+    return GameCore::Definitions::GetGoodyHutSubTypeDefinitions().At(unsigned(type));
+}
+
+DatabaseUtility::DefinitionList GoodyHutModifiers(ModifierSystem& system, const GameCore::Definition::GoodyHutSubType& row) {
+    auto* effects = system.GetLibrary().m_GameEffects;
+    if (!effects) return {};
+    return effects->GetDatabaseUtility().GetModifierDefinitions(
+        DatabaseUtility::GetGoodyHutSql(), row.GetSubTypeGoodyHut());
+}
+
+} // namespace
+
+// Linux XP2 RVA 0x23e4b20
+void GameEventHandler::OnUnitGoodyHutTriggered_AttachGameEffects(const UnitGoodyHutReference& ref) {
+    if (!ref.Unit || ref.eGoodyHut == GameCore::GoodyHutTypes{-1}) return;
+    const auto* row = GoodyHutRow(ref.eGoodyHut);
+    if (!row) return;
+    const auto definitions = GoodyHutModifiers(system, *row);
+    if (definitions.empty()) return;
+    const auto owner = objects.MakeObject(ref.Unit);
+    for (const auto& definition : definitions) system.AttachModifier(owner, definition, true);
+}
+
+// Linux XP2 RVA 0x23e4dd0
+void GameEventHandler::OnPlotGoodyHutTriggered_AttachGameEffects(const PlotGoodyHutReference& ref) {
+    if (!ref.Plot || ref.eGoodyHut == GameCore::GoodyHutTypes{-1}) return;
+    const auto* row = GoodyHutRow(ref.eGoodyHut);
+    if (!row || ref.Plot->tile().GetOwner() == -1) return;
+    const auto* city = objects.FindCity(Simulation::TeleportOperations::GetOwningCity(ref.Plot->tile()));
+    const auto definitions = GoodyHutModifiers(system, *row);
+    if (!city || definitions.empty()) return;
+    const auto owner = objects.MakeObject(city);
+    for (const auto& definition : definitions) system.AttachModifier(owner, definition, true);
+}
+
 // Linux XP2 RVA 0x23de240
 GreatPersonIndividualReference::GreatPersonIndividualReference() : unit(nullptr), person(-1) {}
 

@@ -1,5 +1,5 @@
 #include "GameCore/Player/Goody_Hut.hpp"
-#include "GameEffects/TypeInfo.hpp"
+#include "GameCore/Map/Instance.hpp"
 #include "GameCore/Player/EventManager.hpp"
 #include "GameCore/Unit/Upgrade/Manager.hpp"
 
@@ -206,22 +206,6 @@ bool AdjustUnitHeal::operator()(GameCore::Player::Goody_Hut& hut, const Subject&
 
 namespace GameCore::Player {
 
-// Linux XP2 RVA 0x23e4b20
-void Goody_Hut::OnUnitGoodyHutTriggered_AttachGameEffects(Simulation::Village::Unit* unit, const Simulation::Village::SubType* row) {
-    if (!unit || !row || row->index == -1) return;
-    const Simulation::Village::Subject target{unit->owner, unit, Simulation::Initialization::none, unit->operations.location};
-    for (auto effect : row->modifiers) effect(*this, target);
-}
-
-// Linux XP2 RVA 0x23e4dd0
-void Goody_Hut::OnPlotGoodyHutTriggered_AttachGameEffects(const Simulation::Village::Plot* plot, const Simulation::Village::SubType* row) {
-    if (!plot || !row || row->index == -1 || plot->owner == -1) return;
-    const auto* city = Simulation::Village::required(plots).FindCity(plot->owner, plot->city_id);
-    if (!city) return;
-    const Simulation::Village::Subject target{city->key.owner, nullptr, city->key.id, plots->map.GetPlotXY(city->center)};
-    for (auto effect : row->modifiers) effect(*this, target);
-}
-
 // The modifier argument pass preceding CompleteMovement feeds visualization only.
 // Linux XP2 RVA 0x2b06db0
 void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation::Village::Plot* plot, Simulation::Village::Int improvement) {
@@ -232,9 +216,7 @@ void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation:
     if (unit) {
         if (complete_movement) complete_movement(*unit);
         else unit->operations.SetNeedsMovementCompletion(false);
-        auto& effect = grants.game.GetSignals().unit_hut_effect;
-        if (effect.Empty()) OnUnitGoodyHutTriggered_AttachGameEffects(unit, row);
-        else effect.Emit(*this, unit, row);
+        grants.game.GetSignals().unit_hut_effect.Emit(unit, GameCore::GoodyHutTypes{row->index});
         grants.game.GetSignals().unit_trigger_goody_hut.Emit(unit, row->index);
         if (unit_triggered) unit_triggered(*unit, *row);
         if (grants.game.IsHuman(unit->owner)) {
@@ -252,8 +234,10 @@ void Goody_Hut::ApplyGoodyHut(Simulation::Village::Unit* unit, const Simulation:
         if (const auto* city = Simulation::Village::required(plots).FindCity(plot->owner, plot->city_id)) {
             const Simulation::Village::Subject target{city->key.owner, nullptr, city->key.id, plots->map.GetPlotXY(city->center)};
             auto& effect = grants.game.GetSignals().plot_hut_effect;
-            if (effect.Empty()) OnPlotGoodyHutTriggered_AttachGameEffects(plot, row);
-            else effect.Emit(*this, plot, row);
+            if (!effect.Empty()) {
+                const auto& map = Simulation::Village::required(grants.game.GetMap());
+                effect.Emit(map.BorrowPlot(plots->map.GetPlotIndex(plot->location)), GameCore::GoodyHutTypes{row->index});
+            }
             grants.game.GetSignals().plot_trigger_goody_hut.Emit(plot, row->index);
             if (plot_triggered) plot_triggered(*plot, *row);
             if (report) report({target, row->type_hash, row->subtype_hash});
