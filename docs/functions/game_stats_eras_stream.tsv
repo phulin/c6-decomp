@@ -1,0 +1,11 @@
+rva	implementation	test	status	limits
+0x2993570	GameCore::Game::operator<< PlayerScores	tests/Serialization/GameStream.cpp stats_eras, archived_stats_eras	implemented	Version 30. Conversion precedes technology and civic modifiers.
+0x29936b0	GameCore::Game::operator>> PlayerScores	tests/Serialization/GameStream.cpp stats_eras, archived_stats_eras	implemented	Current version only. Resizes score categories to 22 with zero fill.
+0x2993ae0	GameCore::Game::operator<< PlayerChoices	tests/Serialization/GameStream.cpp stats_eras, archived_stats_eras	implemented	Version 30. Commemoration hashes use the active definition repository.
+0x2993b40	GameCore::Game::operator>> PlayerChoices	tests/Serialization/GameStream.cpp stats_eras, archived_stats_eras	implemented	Current version only. Unknown hashes resolve to the invalid index.
+0x2993c70	GameCore::Game::operator<< PlayerThresholds	tests/Serialization/GameStream.cpp stats_eras, archived_stats_eras	implemented	Version 30. Both base thresholds, baseline and ordered shifts.
+0x2993cd0	GameCore::Game::operator>> PlayerThresholds	tests/Serialization/GameStream.cpp stats_eras, archived_stats_eras	implemented	Current version only. Resizes shifts to 11 with zero fill.
+0x2993d70	GameCore::Game::operator<< Eras	tests/Serialization/GameStream.cpp stats_eras, world_reload, npc_managers, archived_stats_eras	implemented	Version 30 from 0x2f38ed0. Requires 64 initialized player slots. Era type uses configuration rows.
+0x2993ea0	GameCore::Game::operator>> Eras	tests/Serialization/GameStream.cpp stats_eras, world_reload, npc_managers, archived_stats_eras	implemented	Current version only. Rejects counts other than 64 for player vectors. No synchronization bookkeeping. Interrupted reads can leave partial rows.
+0x2a1b4b0	GameCore::Game::operator<< Stats	tests/Serialization/GameStream.cpp stats_eras, world_reload, npc_managers, archived_stats_eras	implemented	Version 4 from 0x2f53080. Nonempty counts require matching live definition tables. Archive fixture derives row order from stored hashes.
+0x2a1b570	GameCore::Game::operator>> Stats	tests/Serialization/GameStream.cpp stats_eras, world_reload, npc_managers, archived_stats_eras	implemented	Current version only. Reset via native slot 0x20. Skips missing definition hashes. Local stream errors throw.

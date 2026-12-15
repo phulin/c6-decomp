@@ -22,7 +22,7 @@ rva	implementation	test	status	limits
 0x2a1b730	GameCore::Game::Stats::Get	tests/GameCore/Game/Stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
 0x2a1b750	GameCore::Game::Stats::Edit	tests/GameCore/Game/Stats.cpp game_components	implemented	Explicit game registry. Missing or mismatched slot returns null.
 0x2a1b860	GameCore::Game::Stats::Stats	tests/GameCore/Game/Stats.cpp game_components	implemented	Archive tracking omitted. Definition counts supplied before initialization.
-0x2a1bda0	GameCore::Game::Stats::Initialize	tests/GameCore/Player/Stats.cpp TestGameStats, tests/GameCore/Game/Stats.cpp game_components	implemented	Registered parent supplies construction signal. Definition counts supplied.
+0x2a1bda0	GameCore::Game::Stats::Initialize	tests/GameCore/Player/Stats.cpp TestGameStats, tests/GameCore/Game/Stats.cpp game_components	implemented	Registered parent supplies construction signal. Uses current definition counts when a repository is active, otherwise supplied counts.
 0x2a1beb0	GameCore::Game::Stats::Uninitialize	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2a1bee0	GameCore::Game::Stats::Reset	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	-
 0x2a1c010	GameCore::Game::Stats::DoTurn	tests/GameCore/Player/Stats.cpp TestGameStats	implemented	Empty native body

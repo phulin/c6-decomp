@@ -30,8 +30,8 @@ rva	implementation	test	status	limits
 0x29dfe60	GameCore::Game::History::Moment::SetUnitCitizenName	tests/GameCore/Game/History/Stream.cpp moment	implemented	-
 0x29e1150	Simulation::History::Archive::WriteExtra	tests/GameCore/Game/History/Stream.cpp moment	implemented	Ordered raw key and signed value pairs.
 0x29e13e0	Simulation::History::Archive::ReadExtra	tests/GameCore/Game/History/Stream.cpp moment	implemented	Grows incrementally instead of reserving the declared count.
-0x2d4eda0	Simulation::History::Archive::WriteEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d4edd0	Simulation::History::Archive::ReadEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d51080	Simulation::History::Archive::WriteIndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d510b0	Simulation::History::Archive::HashToIndex	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
-0x2d51730	Simulation::History::Archive::IndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d4eda0	Simulation::History::EraArchive::WriteEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d4edd0	Simulation::History::EraArchive::ReadEra	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d51080	Simulation::History::EraArchive::WriteIndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d510b0	Simulation::History::EraArchive::HashToIndex	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.
+0x2d51730	Simulation::History::EraArchive::IndexToHash	tests/GameCore/Game/History/Stream.cpp era_keys	implemented	Configuration era collection.

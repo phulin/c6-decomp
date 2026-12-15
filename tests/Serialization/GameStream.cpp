@@ -50,6 +50,11 @@
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/Eras.hpp"
 #include "Serialization/GameStream.hpp"
+#include "Serialization/GameStatsErasStream.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Unit.hpp"
+#include "GameCore/Definition/Building.hpp"
+#include "GameCore/Definition/CommemorationType.hpp"
 #include "GameCore/Rules/Placement/Instance.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 #include "GameCore/Game/History/Manager.hpp"
@@ -66,6 +71,18 @@
 #include <fstream>
 #include <iostream>
 #include <sstream>
+
+namespace GameCore::Definition {
+struct RepositoryTest {
+    UnitCollection& units;
+    BuildingCollection& buildings;
+    CommemorationTypeCollection& options;
+
+    explicit RepositoryTest(Repository& repo)
+        : units(repo.m_UnitDefinitions), buildings(repo.m_BuildingDefinitions),
+          options(repo.m_CommemorationTypeDefinitions) {}
+};
+} // namespace GameCore::Definition
 
 namespace {
 using namespace Simulation;
@@ -741,6 +758,187 @@ void world_registry() {
           stats.archive_id == UINT32_MAX, "world shutdown releases subscriptions and resets the live records");
 }
 
+template<class T>
+void add_definition(GameCore::Definition::DefinitionCollectionWithTypeIndex<T>& rows, Hash T::*field, Hash hash) {
+    auto row = std::make_unique<T>();
+    row.get()->*field = hash;
+    row->SetCollectionIndex(rows.GetCount());
+    rows.push_back(std::move(row));
+}
+
+GameCore::Definition::RepositoryTest stream_definitions(Fixture& f) {
+    f.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::Context::Globals::ms_pkCurrentContext = &f.context;
+    return GameCore::Definition::RepositoryTest{*f.context.m_pkDefinitions};
+}
+
+void stats_eras() {
+    Fixture f;
+    auto repo = stream_definitions(f);
+    auto& units = repo.units;
+    auto& buildings = repo.buildings;
+    using Unit = GameCore::Definition::Unit;
+    using Building = GameCore::Definition::Building;
+    add_definition(units, &Unit::m_UnitTypeHash, 111);
+    add_definition(units, &Unit::m_UnitTypeHash, 222);
+    add_definition(buildings, &Building::m_BuildingTypeHash, 333);
+    GameCore::Game::Stats stats;
+    stats.unit_count = 2;
+    stats.building_count = 1;
+    stats.Reset();
+    stats.constructed = {4, 9};
+    stats.buildings.counts = {6};
+    stats.alliances = 3;
+    stats.emergency_alliances = 2;
+    stats.free_cities = 7;
+    stats.smallest = 1;
+    stats.largest = 4;
+    stats.average = 2.5f;
+    stats.killed = 91;
+    std::stringstream bytes;
+    bytes << stats;
+    bytes.put('!');
+    units.clear();
+    add_definition(units, &Unit::m_UnitTypeHash, 222);
+    add_definition(units, &Unit::m_UnitTypeHash, 444);
+    stats.buildings.fallback = 100;
+    bytes >> stats;
+    check(bytes.get() == '!' && stats.constructed == std::vector<int>{9, 0} &&
+          stats.buildings.GetNumBuildingsBuilt(0) == 6 && !stats.buildings.fallback &&
+          stats.alliances == 3 && stats.emergency_alliances == 2 && stats.free_cities == 7 &&
+          stats.smallest == 1 && stats.largest == 4 && stats.average == 2.5f && stats.killed == 91,
+          "Stats resets, skips missing unit hashes and follows reordered definitions");
+    auto reject = [](std::string data, auto& target) {
+        std::istringstream in(data);
+        try {
+            in >> target;
+        } catch (const std::runtime_error&) {
+            return;
+        }
+        throw std::logic_error("accepted malformed game record");
+    };
+    reject(bytes.str().substr(0, 62), stats);
+    reject(std::string(4, 0), stats);
+
+    f.config.eras = {{111, 0}, {222, 1}};
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    eras.Reset();
+    people.current_era = 1;
+    eras.start_turn = 23;
+    eras.countdown = 6;
+    eras.player_eras_changed = eras.thresholds_calculated = true;
+    eras.dark[63] = eras.golden[0] = true;
+    using Choice = GameCore::CommemorationTypes;
+    using Type = GameCore::Definition::CommemorationType;
+    auto& options = repo.options;
+    add_definition(options, &Type::m_CommemorationTypeHash, 555);
+    add_definition(options, &Type::m_CommemorationTypeHash, 666);
+    auto& row = eras.choices[63];
+    row.vCommemorateOptions = {Choice(1), Choice(0)};
+    row.vActiveCommemorations = {Choice(0)};
+    row.vComplimentOptions = {-2, 37};
+    row.iNumAllowedCommemorations = 3;
+    scores.current[63].vEraScores = {17};
+    scores.current[63].iEraScorePerCityReligionConversion = 12;
+    scores.current[63].iEraScorePerUnitPromotionEarned = 13;
+    scores.previous[63].vEraScores[21] = 11;
+    eras.older_scores[63].vEraScores[2] = 10;
+    eras.thresholds[63].iGoldenAgeBaseThreshold = 50;
+    eras.thresholds[63].iBaseline = 35;
+    eras.thresholds[63].vThresholdShifts = {-4};
+    eras.previous_thresholds[63].iDarkAgeBaseThreshold = 30;
+    eras.previous_thresholds[63].vThresholdShifts.resize(12, 0);
+    eras.previous_thresholds[63].vThresholdShifts[11] = 100;
+    eras.credits[63] = 2;
+    eras.always_allowed[63] = 3;
+    scores.extra_per_pride_moment[63] = 4;
+    scores.minimum_for_extra[63] = 5;
+    std::stringstream saved;
+    saved << eras;
+    saved.put('!');
+    eras.Reset();
+    options.clear();
+    add_definition(options, &Type::m_CommemorationTypeHash, 666);
+    add_definition(options, &Type::m_CommemorationTypeHash, 555);
+    std::swap(f.config.eras[0], f.config.eras[1]);
+    saved >> eras;
+    const auto& loaded = eras.choices[63];
+    check(saved.get() == '!' && !eras.GetCurrentEra() && !f.techs.current_era && !f.culture.current_era &&
+          eras.start_turn == 23 && eras.countdown == 6 && eras.player_eras_changed && eras.thresholds_calculated &&
+          eras.HasDarkAge(63) && eras.HasGoldenAge(0) &&
+          loaded.vCommemorateOptions == GameCore::Game::Eras::CommemorateOptions{Choice(0), Choice(1)} &&
+          loaded.vActiveCommemorations.front() == Choice(1) && loaded.vComplimentOptions[1] == 37 &&
+          loaded.iNumAllowedCommemorations == 3, "Eras restores definition hashes and ordered choices");
+    check(scores.current[63].vEraScores.size() == 22 && scores.GetPlayerCurrentScore(63) == 17 &&
+          scores.current[63].iEraScorePerCityReligionConversion == 12 &&
+          scores.current[63].iEraScorePerUnitPromotionEarned == 13 && scores.GetPlayerPreviousScore(63) == 11 &&
+          eras.older_scores[63].GetTotalScore() == 10 && eras.thresholds[63].GetBaseline() == 35 &&
+          eras.thresholds[63].vThresholdShifts.size() == 11 && eras.GetPlayerGoldenAgeThreshold(63) == 46 &&
+          eras.GetPlayerPreviousDarkAgeThreshold(63) == 30 && eras.credits[63] == 2 && eras.always_allowed[63] == 3 &&
+          scores.extra_per_pride_moment[63] == 4 && scores.minimum_for_extra[63] == 5,
+          "three score generations, modifiers, threshold shift widths and player counters");
+    auto damaged = saved.str();
+    damaged[18] = 63;
+    reject(damaged, eras);
+    damaged = saved.str();
+    damaged[158] = 0;
+    reject(damaged, eras);
+    reject(saved.str().substr(0, saved.str().size() - 2), eras);
+}
+
+// Isolate the two records on either side of the already verified History v2 body.
+void archived_stats_eras(std::istream& in, Fixture& f) {
+    auto repo = stream_definitions(f);
+    constexpr std::streamoff stats_start = 71573526, history_start = 71575366;
+    constexpr std::streamoff eras_start = 72439167, eras_end = 72485525;
+    // Recover definition order from the archive keys only. Values are checked separately.
+    in.seekg(stats_start + 4);
+    auto catalog = [&](auto& rows, auto field, Hash expected) {
+        Hash count, key;
+        MessageStream::Read(in, count);
+        check(count == expected, "archive definition count");
+        for (; count; --count) {
+            MessageStream::Read(in, key);
+            add_definition(rows, field, key);
+            in.ignore(4);
+        }
+    };
+    catalog(repo.units, &GameCore::Definition::Unit::m_UnitTypeHash, 116);
+    catalog(repo.buildings, &GameCore::Definition::Building::m_BuildingTypeHash, 109);
+    auto compare = [&](std::streamoff start, std::streamoff end, auto& component) {
+        in.seekg(start);
+        in >> component;
+        check(in.tellg() == end, "archive record boundary");
+        std::ostringstream out;
+        out << component;
+        std::string original(end - start, 0);
+        in.seekg(start);
+        in.read(original.data(), original.size());
+        check(out.str() == original, "archive record re-encoding");
+    };
+    GameCore::Game::Stats stats;
+    stats.unit_count = 116;
+    stats.building_count = 109;
+    compare(stats_start, history_start, stats);
+    check(stats.buildings.GetNumBuildingsBuilt(0) == 243 && stats.buildings.GetNumBuildingsBuilt(1) == 64 &&
+          !stats.GetNumUnitsKilled(), "archived game counts");
+    f.config.eras = {{0x81393e1d, 0}};
+    for (Hash key : {0xc4e88fc6u, 0x4382e748u, 0x0d5d1328u, 0x27f4292du, 0xb0c4eb12u, 0x2ba6c4d6u,
+                     0xdaf51617u, 0x5b26c5b8u, 0xc4fb7059u, 0xf44f6976u, 0x7186473bu})
+        add_definition(repo.options, &GameCore::Definition::CommemorationType::m_CommemorationTypeHash, key);
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    GameCore::Game::Eras eras{f.game, people, f.techs, f.culture, scores};
+    compare(eras_start, eras_end, eras);
+    check(eras.start_turn == 418 && eras.countdown == -1 && eras.choices[0].vCommemorateOptions.size() == 4 &&
+          scores.GetPlayerCurrentScore(0) == 185 && scores.GetPlayerPreviousScore(0) == 143 &&
+          eras.older_scores[0].GetTotalScore() == 139 && eras.thresholds[0].GetBaseline() == 143,
+          "archived player choices, scores and thresholds");
+    std::cout << "Matched 1,840 Stats and 46,358 Eras bytes.\n";
+}
+
 void world_reload() {
     InstanceHost f;
     Envoys envoys;
@@ -780,7 +978,9 @@ void world_reload() {
     capabilities.Initialize(Capabilities::Rules{{0x82ef2304u, SecretSocieties::capability}});
     game.capability_manager = &capabilities;
     heroes.classes[0] = {};
-    stats.unit_count = 1;
+    auto definitions = stream_definitions(f);
+    add_definition(definitions.units, &GameCore::Definition::Unit::m_UnitTypeHash, 123);
+
     game.InitializeGame();
     heroes.claimants[0] = 2;
     const auto host_random = rng(f.gameplay);
@@ -821,8 +1021,7 @@ void world_reload() {
         if (record == R::congress) Write(out, session.last_special);
         if (record == R::trade) Write(out, trade.next_id);
         if (record == R::quests) Write(out, quests.assigned);
-        if (record == R::stats) Write(out, stats.GetNumUnitsConstructed(0));
-        if (record == R::eras) Write(out, eras.GetPlayerEraScorePerTechBoost(0));
+        check(record != R::stats && record != R::history && record != R::eras, "live component writer");
     };
     stream.read = [&](R record, std::istream& in) {
         if (record == R::religion) {
@@ -843,12 +1042,7 @@ void world_reload() {
             MessageStream::Read(in, trade.next_id);
         }
         if (record == R::quests) MessageStream::Read(in, quests.assigned);
-        if (record == R::stats) MessageStream::Read(in, stats.constructed.at(0));
-        if (record == R::eras) {
-            Id value;
-            MessageStream::Read(in, value);
-            eras.ChangePlayerEraScorePerTechBoost(0, value);
-        }
+        check(record != R::stats && record != R::history && record != R::eras, "live component reader");
     };
     check(!eras.scores.GetPlayerCurrentScore(0), "a cancelled trade route awards no era points");
     old->route_ended.Emit(from, to, true);
@@ -887,6 +1081,11 @@ void world_reload() {
           old->unit_destroyed.Empty() && !old->trade && game.GetSignals().trade == &trade &&
           !game.GetSignals().game_era_changed.Empty() && !game.GetSignals().building_constructed.Empty() &&
           trade.game_signals == game.signals.get(), "only the new signal collection has listeners");
+    check(eras.scores.GetPlayerCurrentScore(0) == 4, "route points survive load without replay");
+    eras.events.tech_boost.Emit(0);
+    stats.IncrementNumUnitsConstructed(0);
+    check(eras.scores.GetPlayerCurrentScore(0) == 9 && stats.GetNumUnitsConstructed(0) == 2 &&
+          rng(state.gameplay) == before, "live scoring and construction resume on restored rows");
     auto& restored = session.emergencies.entries.front();
     old->player_destroyed.Emit(0);
     check(restored.ContainsPlayerID(0), "retired game signals no longer deliver emergency events");
@@ -1480,15 +1679,18 @@ void npc_managers() {
     using Camps = GameCore::Barbarian::Manager;
     using Cities = GameCore::FreeCities::Manager;
     Fixture f;
-    f.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
-    GameCore::Context::Globals::ms_pkCurrentContext = &f.context;
-    Components::Context context;
-    Components::Game registry{context, {}};
-    Camps::RegisterComponent(registry, "BarbarianManager", [] { return Camps::CreateComponent().release(); });
-    Cities::RegisterComponent(registry, "FreeCitiesManager", [] { return Cities::CreateComponent().release(); });
-    for (auto& entry : registry.m_kComponentRegistry)
-        registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
-    f.game.components = &registry;
+    auto definitions = stream_definitions(f);
+    add_definition(definitions.units, &GameCore::Definition::Unit::m_UnitTypeHash, 123);
+    GameCore::Game::GreatPeople people;
+    Score::Eras scores;
+    TrainingDistricts districts{f.map, {}};
+    TeleportOperations::World lookup{f.world, districts};
+    GameCore::Game::DiplomaticRelations relations{5};
+    Requirements::RelationQueries queries{relations, f.processor.turn, {}, {}};
+    GameCore::Game::Capabilities::Manager caps;
+    caps.Initialize(Capabilities::Rules{{History::capability}});
+    f.game.capability_manager = &caps;
+    VariantKeys keys;
     std::vector<NpcUnitDefinition> units;
     NpcPlayer barbarians{0, f.yields, units}, free{1, f.yields, units};
     NpcGame services;
@@ -1498,59 +1700,27 @@ void npc_managers() {
         return id == 0 ? &barbarians : &free;
     };
     barbarians.remove_tree = [](unsigned) {};
+    Components::Context context;
+    Components::Game registry{context, {}};
+    Camps::RegisterComponent(registry, "BarbarianManager", [] { return Camps::CreateComponent().release(); });
+    Cities::RegisterComponent(registry, "FreeCitiesManager", [] { return Cities::CreateComponent().release(); });
+    GameCore::Game::Eras::RegisterComponent(registry, "GameEras", [&] {
+        return new GameCore::Game::Eras{f.game, people, f.techs, f.culture, scores};
+    });
+    GameCore::Game::History::Manager::RegisterComponent(registry, "HistoryManager", [&] {
+        auto& eras = *GameCore::Game::Eras::Edit(registry);
+        return GameCore::Game::History::Manager::CreateComponent(eras, lookup, queries, keys).release();
+    });
+    GameCore::Game::Stats::RegisterComponent(registry, "GameStats", [] {
+        return GameCore::Game::Stats::CreateComponent().release();
+    });
+    for (auto& entry : registry.m_kComponentRegistry)
+        registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
+    auto& ages = *GameCore::Game::Eras::Edit(registry);
+    auto& stats = *GameCore::Game::Stats::Edit(registry);
     auto& camps = *Camps::Edit(registry);
     auto& cities = *Cities::Edit(registry);
     camps.game = cities.game = &services;
-    f.start();
-    camps.player = &barbarians;
-    camps.total_camps_placed = 13;
-    auto& tribe = camps.tribes.emplace_back();
-    tribe.player = &barbarians;
-    tribe.index = 0;
-    tribe.boldness = 21;
-    cities.player = &free;
-    auto& city = cities.cities.emplace_back();
-    city.parent = &free;
-    city.index = 0;
-    city.retaliation_tree = 0x410022;
-    const auto before = rng(f.gameplay);
-    std::stringstream bytes;
-    bytes << f.stream;
-    bytes.put('!');
-    camps.total_camps_placed = 0;
-    camps.tribes.clear();
-    cities.cities.clear();
-    f.gameplay.Initialize(1);
-    bytes >> f.stream;
-    check(bytes.get() == '!' && rng(f.gameplay) == before && camps.total_camps_placed == 13 &&
-          camps.current_turn == 333 && camps.tribes.at(0).boldness == 21 && camps.tribes[0].player == &barbarians &&
-          cities.cities.at(0).retaliation_tree == 0x410022 && cities.cities[0].parent == &free &&
-          std::ranges::find(f.records, R::barbarians) == f.records.end() &&
-          std::ranges::find(f.records, R::free_cities) == f.records.end(),
-          "registered NPC records precede synchronized random and bypass both delegates");
-    GameCore::Context::Globals::ms_pkCurrentContext = nullptr;
-}
-
-void manager_history() {
-    Fixture f;
-    GameCore::Game::GreatPeople people;
-    Score::Eras scores;
-    GameCore::Game::Eras ages{f.game, people, f.techs, f.culture, scores};
-    TrainingDistricts districts{f.map, {}};
-    TeleportOperations::World lookup{f.world, districts};
-    GameCore::Game::DiplomaticRelations relations{5};
-    Requirements::RelationQueries queries{relations, f.processor.turn, {}, {}};
-    GameCore::Game::Capabilities::Manager caps;
-    caps.Initialize(Capabilities::Rules{{History::capability}});
-    f.game.capability_manager = &caps;
-    VariantKeys keys;
-    Components::Context context;
-    Components::Game registry{context, {}};
-    GameCore::Game::History::Manager::RegisterComponent(registry, "HistoryManager", [&] {
-        return GameCore::Game::History::Manager::CreateComponent(ages, lookup, queries, keys).release();
-    });
-    auto& entry = registry.m_kComponentRegistry.front();
-    registry.AddComponent(entry.m_kCreator(), entry.m_szID.c_str());
     f.game.components = &registry;
     f.config.eras = {{111, 1}, {222, 2}};
     f.start();
@@ -1561,21 +1731,50 @@ void manager_history() {
     GameCore::Game::History::Moment m(55, 0, PlotCoord::Default());
     manager.HandleMoment(m);
     check(m.id == 0 && m.turn == 333 && m.era == 1, "recorded before saving");
+    stats.Reset();
+    stats.IncrementNumUnitsConstructed(0);
+    camps.player = &barbarians;
+    camps.total_camps_placed = 13;
+    auto& tribe = camps.tribes.emplace_back();
+    tribe.player = &barbarians;
+    tribe.index = 0;
+    tribe.boldness = 21;
+    cities.player = &free;
+    auto& city = cities.cities.emplace_back();
+    city.parent = &free;
+    city.index = 0;
+    city.buildable_units = {true};
+    city.retaliation_tree = 0x410022;
+    const auto before = rng(f.gameplay);
     std::stringstream bytes;
-    const auto gameplay = rng(f.gameplay);
     bytes << f.stream;
-    check(std::ranges::find(f.records, R::history) == f.records.end(), "history written internally");
-    manager.Reset();
-    f.records.clear();
     bytes.put('!');
+    ages.Reset();
+    manager.Reset();
+    stats.Reset();
+    camps.total_camps_placed = 0;
+    camps.tribes.clear();
+    cities.cities.clear();
+    f.gameplay.Initialize(1);
     bytes >> f.stream;
+    check(bytes.get() == '!' && rng(f.gameplay) == before && camps.total_camps_placed == 13 &&
+          camps.current_turn == 333 && camps.tribes.at(0).boldness == 21 && camps.tribes[0].player == &barbarians &&
+          cities.cities.at(0).buildable_units == std::vector<bool>{true} &&
+          cities.cities.at(0).retaliation_tree == 0x410022 && cities.cities[0].parent == &free &&
+          std::ranges::find(f.records, R::barbarians) == f.records.end() &&
+          std::ranges::find(f.records, R::free_cities) == f.records.end(),
+          "registered NPC records precede synchronized random and bypass both delegates");
+    check(std::ranges::find(f.records, R::stats) == f.records.end() &&
+          std::ranges::find(f.records, R::eras) == f.records.end() &&
+          stats.GetNumUnitsConstructed(0) == 1 && ages.GetCurrentEra() == 1,
+          "registered Stats and Eras restore alongside NPC unit masks");
     const auto* loaded = manager.GetMomentByID(0);
-    check(bytes.get() == '!' && std::ranges::find(f.records, R::history) == f.records.end() &&
+    check(std::ranges::find(f.records, R::history) == f.records.end() &&
           ages.live_history == &manager && loaded && loaded->type == 55 && loaded->era == 1 &&
           loaded->turn == 333 && loaded->era_score == 3 && scores.GetPlayerCurrentScore(0) == 3 &&
-          rng(f.gameplay) == gameplay, "history restored once inside game with no score replay");
+          rng(f.gameplay) == before, "history restored once inside game with no score replay");
     manager.HandleMoment(m);
-    check(m.id == 1 && scores.GetPlayerCurrentScore(0) == 6 && rng(f.gameplay) == gameplay,
+    check(m.id == 1 && scores.GetPlayerCurrentScore(0) == 6 && rng(f.gameplay) == before,
           "live history resumes at restored counter");
 }
 
@@ -1818,6 +2017,7 @@ void archive(const char* path, bool current) {
     if (current) {
         check(out.str() == prefix, "current context and game prefix round trip");
         archive_trailers(in);
+        archived_stats_eras(in, f);
     }
     else check(out.str().substr(109) == prefix.substr(12), "legacy rules through local player");
     std::cout << "Read " << size << " archive bytes and matched " << (current ? size : size - 12)
@@ -1833,6 +2033,7 @@ int main(int argc, char** argv) try {
     }
     npc_service_registry();
     world_registry();
+    stats_eras();
     world_reload();
     instance_lifetime();
     owned_parameters();
@@ -1844,7 +2045,6 @@ int main(int argc, char** argv) try {
     metadata();
     context();
     version_history();
-    manager_history();
     npc_managers();
     terrain_climate_roundtrip();
     post_load();

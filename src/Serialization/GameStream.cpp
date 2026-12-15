@@ -15,6 +15,9 @@
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Player/Elimination.hpp"
 #include "GameCore/Game/History/Stream.hpp"
+#include "GameCore/Game/Eras.hpp"
+#include "GameCore/Game/Stats.hpp"
+#include "Serialization/GameStatsErasStream.hpp"
 #include "GameCore/Game/HeroesManager.hpp"
 #include "GameCore/Map/Instance.hpp"
 #include "Serialization/MessageStream.hpp"
@@ -175,10 +178,22 @@ std::ostream& operator<<(std::ostream& out, const GameStream& stream) {
                 return;
             }
         }
-        if (record == history && game.components) {
-            if (const auto* manager = GameCore::Game::History::Manager::Get(*game.components)) {
-                out << *manager;
-                return;
+        if (game.components) {
+            if (record == stats) {
+                if (const auto* live = GameCore::Game::Stats::Get(*game.components)) {
+                    out << *live;
+                    return;
+                }
+            } else if (record == history) {
+                if (const auto* live = GameCore::Game::History::Manager::Get(*game.components)) {
+                    out << *live;
+                    return;
+                }
+            } else if (record == eras) {
+                if (const auto* live = GameCore::Game::Eras::Get(*game.components)) {
+                    out << *live;
+                    return;
+                }
             }
         }
         stream.write(record, out);
@@ -343,10 +358,22 @@ std::istream& operator>>(std::istream& in, GameStream& stream) {
                 return;
             }
         }
-        if (record == history && game.components) {
-            if (auto* manager = GameCore::Game::History::Manager::Edit(*game.components)) {
-                in >> *manager;
-                return;
+        if (game.components) {
+            if (record == stats) {
+                if (auto* live = GameCore::Game::Stats::Edit(*game.components)) {
+                    in >> *live;
+                    return;
+                }
+            } else if (record == history) {
+                if (auto* live = GameCore::Game::History::Manager::Edit(*game.components)) {
+                    in >> *live;
+                    return;
+                }
+            } else if (record == eras) {
+                if (auto* live = GameCore::Game::Eras::Edit(*game.components)) {
+                    in >> *live;
+                    return;
+                }
             }
         }
         stream.read(record, in);

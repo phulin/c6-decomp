@@ -367,6 +367,7 @@ set_source_files_properties(
     src/Serialization/CityStream.cpp
     src/Serialization/DistrictStream.cpp
     src/Serialization/EconomicStream.cpp
+    src/Serialization/GameStatsErasStream.cpp
     src/Serialization/GameStream.cpp
     src/Serialization/MapStream.cpp
     src/Serialization/NpcStream.cpp

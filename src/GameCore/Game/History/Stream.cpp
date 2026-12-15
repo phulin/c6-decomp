@@ -15,34 +15,37 @@ constexpr Id moment_version = 8, manager_version = 2;
 constexpr Hash other_player_era = 0x569de29b;
 } // namespace
 
+Archive::Archive(const GameCore::Game::History::Manager& owner)
+    : EraArchive{*owner.GetParent()}, manager(owner) {}
+
 // Linux XP2 RVA 0x2d51730
-Hash Archive::IndexToHash(Id era) const {
-    const auto& rows = manager.GetParent()->config.eras;
+Hash EraArchive::IndexToHash(Id era) const {
+    const auto& rows = game.config.eras;
     if (Hash(era) < rows.size()) return rows[era].type;
     return HashToIndex(Hash(era)) == -1 ? UINT32_MAX : Hash(era);
 }
 
 // Linux XP2 RVA 0x2d510b0
-Id Archive::HashToIndex(Hash key) const {
-    const auto& rows = manager.GetParent()->config.eras;
+Id EraArchive::HashToIndex(Hash key) const {
+    const auto& rows = game.config.eras;
     if (key < rows.size()) return Id(key);
     const auto it = std::ranges::find(rows, key, &Initialization::Era::type);
     return it == rows.end() ? -1 : Id(it - rows.begin());
 }
 
 // Linux XP2 RVA 0x2d51080
-void Archive::WriteIndexToHash(std::ostream& out, Id era) const {
+void EraArchive::WriteIndexToHash(std::ostream& out, Id era) const {
     Write(out, IndexToHash(era));
 }
 
 // Linux XP2 RVA 0x2d4eda0
-std::ostream& Archive::WriteEra(std::ostream& out, Id era) const {
+std::ostream& EraArchive::WriteEra(std::ostream& out, Id era) const {
     WriteIndexToHash(out, era);
     return out;
 }
 
 // Linux XP2 RVA 0x2d4edd0
-std::istream& Archive::ReadEra(std::istream& in, Id& era) const {
+std::istream& EraArchive::ReadEra(std::istream& in, Id& era) const {
     Hash key;
     Read(in, key);
     era = HashToIndex(key);

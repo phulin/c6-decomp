@@ -1,5 +1,8 @@
 #include "GameCore/Utilities/MakeHash.hpp"
 #include "GameCore/Game/Stats.hpp"
+#include "GameCore/Context/Globals.hpp"
+#include "GameCore/Definition/Collections.hpp"
+#include "GameCore/Definitions/Functions.hpp"
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Instance/Initialization.hpp"
 
@@ -41,6 +44,10 @@ Simulation::Components::Game* Stats::EditParent() { return static_cast<Simulatio
 void Stats::Initialize(GameCore::Game::IInstance* game) {
     parent = game;
     auto* owner = EditParent();
+    if (Context::Globals::GetContext() && Context::Globals::GetDefinitions()) {
+        unit_count = Definitions::GetUnitDefinitions().GetCount();
+        building_count = Definitions::GetBuildingDefinitions().GetCount();
+    }
     if (owner && owner->state && owner->state->game.signals)
         Initialize(owner->state->game.GetSignals(), unit_count, building_count);
 }
