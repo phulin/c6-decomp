@@ -1,7 +1,5 @@
 #include "GameCore/AI/Homeland.hpp"
 
-// XP2 test 0x2134880 Homeland::Write
-// XP2 test 0x2134910 Homeland::Read
 // XP2 test 0x2135460 Homeland::AddPlayerAgenda
 // XP2 test 0x21358a0 Homeland::PlotUnescortedCivilianAttackMoves
 // XP2 test 0x2136af0 Homeland::PlotGreatPersonMoves

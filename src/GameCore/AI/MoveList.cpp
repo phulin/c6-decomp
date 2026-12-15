@@ -3,7 +3,49 @@
 #include "GameCore/Game/Instance.hpp"
 #include "GameCore/AI/GlobalAi.hpp"
 
+#include "Serialization/MessageStream.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+
 #include <algorithm>
+
+namespace Serialization {
+
+// Linux XP2 RVA 0x215a450
+OStream& operator<<(OStream& stream, const GameCore::AI::MoveList& list) {
+    using Simulation::MessageStream::Write;
+    Write(stream.bytes, 1u);
+    Write(stream.bytes, list.m_baseMoves.size());
+    for (int value : list.m_baseMoves) Write(stream.bytes, value);
+    Write(stream.bytes, list.m_moves.size());
+    for (const auto& move : list.m_moves) stream << move;
+    return stream;
+}
+
+// Linux XP2 RVA 0x215a4a0
+IStream& operator>>(IStream& stream, GameCore::AI::MoveList& list) {
+    using Simulation::MessageStream::Read;
+    unsigned version, count;
+    Read(stream.bytes, version);
+    if (version != 1) throw std::invalid_argument("unsupported XP2 move list version");
+    // Grow only as complete values arrive. The saved ordering need not match Update().
+    list.m_baseMoves.clear();
+    Read(stream.bytes, count);
+    for (unsigned i = 0; i < count; ++i) {
+        int value;
+        Read(stream.bytes, value);
+        list.m_baseMoves.emplace_back(value);
+    }
+    list.m_moves.clear();
+    Read(stream.bytes, count);
+    for (unsigned i = 0; i < count; ++i) {
+        GameCore::AI::Move move;
+        stream >> move;
+        list.m_moves.emplace_back(move);
+    }
+    return stream;
+}
+
+} // namespace Serialization
 
 namespace GameCore::AI {
 
@@ -13,27 +55,8 @@ MoveList::const_iterator MoveList::begin() const { return m_moves.begin(); }
 // Linux XP2 RVA 0x213c990
 MoveList::const_iterator MoveList::end() const { return m_moves.end(); }
 
-// XP2 pending 0x213f8f0
-GameCore::AI::MoveList & MoveList::operator=(const GameCore::AI::MoveList &) {
-    /* XP2 assembly
-    0x213f8f0: push   r14
-    0x213f8f2: push   rbx
-    0x213f8f3: push   rax
-    0x213f8f4: mov    rbx,rsi
-    0x213f8f7: mov    r14,rdi
-    0x213f8fa: call   1f01850 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x213f8ff: lea    rdi,[r14+0x18]
-    0x213f903: add    rbx,0x18
-    0x213f907: mov    rsi,rbx
-    0x213f90a: call   1f7d970 <Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> >::operator=(Types::Vector<GameCore::AI::Move, Types::LinearAlloc::Default<1u, 0u> > const&)@plt>
-    0x213f90f: mov    rax,r14
-    0x213f912: add    rsp,0x8
-    0x213f916: pop    rbx
-    0x213f917: pop    r14
-    0x213f919: ret
-    */
-    xp2::unimplemented(0x213f8f0);
-}
+// Linux XP2 RVA 0x213f8f0
+MoveList& MoveList::operator=(const MoveList&) = default;
 
 // XP2 pending 0x215a530
 AutoVariableString MoveList::toString() const {

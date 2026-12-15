@@ -1052,9 +1052,9 @@ void Instance::Construct(Simulation::Initialization::Initializer& owner, Simulat
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
-    if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
+    if (m_pkHomelandAI && m_pkHomelandAI->boundTo(*this)) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
-    if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
+    if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
     if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     // Move assignment replaces player signals before the AI members.
@@ -1103,9 +1103,9 @@ void Instance::Destroy() {
     if (culture_ai && culture_ai->boundTo(*this)) culture_ai->Uninitialize();
     if (GetCityManager()) GetEconomicAI().Uninitialize();
     if (auto* ai = AI::Governors::Find(*this); ai && ai->boundTo(*this)) ai->Uninitialize();
-    if (m_pkHomelandAI && m_pkHomelandAI->IsInitialized()) GetHomelandAI().Uninitialize();
+    if (m_pkHomelandAI && m_pkHomelandAI->boundTo(*this)) GetHomelandAI().Uninitialize();
     if (research_ai) research_ai->Uninitialize();
-    if (m_pkTacticalAI && m_pkTacticalAI->IsInitialized()) GetTacticalAI().Uninitialize();
+    if (m_pkTacticalAI && m_pkTacticalAI->boundTo(*this)) GetTacticalAI().Uninitialize();
     if (external_targets && external_targets->boundTo(*this)) external_targets->Uninitialize();
     if (unit_planning) unit_planning->Uninitialize();
     SetModifierObject(nullptr);
@@ -1375,9 +1375,9 @@ void Initializer::UninitializePlayerInstance(Id id) {
     auto* ai = manager ? manager->roster.at(id).EditAIComponentByIndex(manager->ai_governors_index) : nullptr;
     if (ai) ai->Uninitialize();
     else uninitialize(Kind::ai_governors);
-    if (player.m_pkHomelandAI && player.m_pkHomelandAI->IsInitialized()) player.GetHomelandAI().Uninitialize();
+    if (player.m_pkHomelandAI && player.m_pkHomelandAI->boundTo(player)) player.GetHomelandAI().Uninitialize();
     if (player.research_ai) player.GetResearchAI().Uninitialize();
-    if (player.m_pkTacticalAI && player.m_pkTacticalAI->IsInitialized()) player.GetTacticalAI().Uninitialize();
+    if (player.m_pkTacticalAI && player.m_pkTacticalAI->boundTo(player)) player.GetTacticalAI().Uninitialize();
     if (player.external_targets && player.external_targets->boundTo(player)) player.EditTargets()->Uninitialize();
     if (player.unit_planning) player.EditUnitPlanning().Uninitialize();
     if (player.ai_control && player.ai_control->owner == &player && player.ai_control->IsInitialized())

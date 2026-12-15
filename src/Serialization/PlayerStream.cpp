@@ -36,6 +36,8 @@
 #include "Serialization/RecycledStream.hpp"
 #include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Tactical.hpp"
 #include "GameCore/Context/Globals.hpp"
 
 #include <algorithm>
@@ -680,6 +682,14 @@ std::ostream& PlayerStream::WritePlayer(std::ostream& out, const GameCore::Playe
                 throw std::invalid_argument("AI control binding differs from player");
             Serialization::OStream stream{out, *records.control_definitions, {}};
             player.GetAiControlManager().Write(stream);
+        } else if (part == PlayerPart::tactical && records.movement_definitions) {
+            if (!player.m_pkTacticalAI || !player.m_pkTacticalAI->boundTo(player)) throw std::invalid_argument("missing Tactical binding");
+            Serialization::OStream stream{out, *records.movement_definitions, {}};
+            stream << *player.m_pkTacticalAI;
+        } else if (part == PlayerPart::homeland && records.movement_definitions) {
+            if (!player.m_pkHomelandAI || !player.m_pkHomelandAI->boundTo(player)) throw std::invalid_argument("missing Homeland binding");
+            Serialization::OStream stream{out, *records.movement_definitions, {}};
+            stream << *player.m_pkHomelandAI;
         } else if (part == PlayerPart::properties && records.property_stream)
             records.property_stream->WriteProperties(out);
         else if (!write || !write(part, out, player)) throw std::logic_error("missing player component writer");
@@ -784,6 +794,14 @@ std::istream& PlayerStream::ReadPlayer(std::istream& in, GameCore::Player::Insta
                 throw std::invalid_argument("AI control binding differs from player");
             Serialization::IStream stream{in, *records.control_definitions, {}};
             player.GetAiControlManager().Read(stream);
+        } else if (part == PlayerPart::tactical && records.movement_definitions) {
+            if (!player.m_pkTacticalAI) throw std::invalid_argument("missing Tactical binding");
+            Serialization::IStream stream{in, *records.movement_definitions, {}};
+            stream >> *player.m_pkTacticalAI;
+        } else if (part == PlayerPart::homeland && records.movement_definitions) {
+            if (!player.m_pkHomelandAI) throw std::invalid_argument("missing Homeland binding");
+            Serialization::IStream stream{in, *records.movement_definitions, {}};
+            stream >> *player.m_pkHomelandAI;
         } else if (part == PlayerPart::properties && records.property_stream)
             records.property_stream->ReadProperties(in);
         else if (!consume || !consume(part, in, player)) throw std::logic_error("missing player component reader");

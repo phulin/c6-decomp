@@ -6,6 +6,11 @@
 #include "GameCore/AI/Move.hpp"
 #include <vector>
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::MoveList&);
+IStream& operator>>(IStream&, GameCore::AI::MoveList&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 enum class MoveListType : int {
@@ -14,6 +19,8 @@ enum class MoveListType : int {
 };
 
 class MoveList {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const MoveList&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, MoveList&);
     using MoveTypeList = ::Types::Vector<Move, ::Types::LinearAlloc::Default<1, 0>>;
 public:
     using iterator = Move*;
@@ -23,7 +30,6 @@ public:
     const_iterator begin() const;
     // DWARF: GameCore::AI::MoveList::const_iterator end() const;
     const_iterator end() const;
-    // XP2 declaration 0x213f8f0
     GameCore::AI::MoveList & operator=(const GameCore::AI::MoveList &);
     // XP2 declaration 0x215a530
     // DWARF: AutoVariableString toString() const;

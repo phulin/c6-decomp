@@ -20,6 +20,7 @@
 #include "GameCore/AI/Targets.hpp"
 #include "GameCore/AI/Tactical.hpp"
 #include "GameCore/AI/Homeland.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/Formation/Instance.hpp"
 #include "GameCore/Map/Improvement/Entry.hpp"
@@ -797,6 +798,21 @@ void test_hotseat_camps() {
                 }
                 check(GameCore::AI::GlobalAi::GetLeaderType(&owner) == GameCore::LeaderTypes{0},
                       "barbarian leader resolved from scenario catalog");
+                // GameSession installs the active catalog during a step.
+                // Restore both receivers before either can take a unit order.
+                auto& control = owner.GetAiControlManager();
+                const auto home = control.controllers.at(0).GetID();
+                const auto tactical = control.controllers.at(1).GetID();
+                GameCore::AI::ValueManager values{};
+                std::stringstream moves;
+                Serialization::OStream out{moves, values, {}};
+                out << control.controllers << owner.GetHomelandAI() << owner.GetTacticalAI();
+                control.controllers.Clear();
+                Serialization::IStream in{moves, values, {}};
+                in >> control.controllers >> owner.GetHomelandAI() >> owner.GetTacticalAI();
+                check(moves.peek() == EOF && control.Find(home) && control.Find(tactical) &&
+                      control.Find(home)->callbacks && control.Find(tactical)->callbacks &&
+                      owner.GetSignals().do_turn.size() == 3, "restore both camp receivers without duplicating polls");
                 const auto& names = GameCore::Definitions::GetAllowedMoveDefinitions();
                 const auto moveNames = [&](const GameCore::AI::MoveList& priorities) {
                     std::vector<std::string> order;

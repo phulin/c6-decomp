@@ -1,4 +1,10 @@
 #include "GameCore/AI/Governors.hpp"
+#include "GameCore/AI/Homeland.hpp"
+#include "GameCore/AI/Tactical.hpp"
+#include "GameCore/Definition/AllowedMove.hpp"
+#include "GameCore/Definition/UnitAiType.hpp"
+#include "GameCore/Player/Signals/Collectors.hpp"
+#include "Serialization/TradeGraphStream.hpp"
 #include "GameCore/AI/Control/Callbacks.hpp"
 #include "GameCore/AI/Control/Manager.hpp"
 #include "MapComponentFixture.hpp"
@@ -1899,6 +1905,130 @@ void test_player_fields() {
            "player component reads and rejections draw no RNG");
 }
 
+void test_movement_stream() {
+    using namespace GameCore::AI;
+    using namespace GameCore::Definition;
+    using Globals = GameCore::Context::Globals;
+    struct RestoreContext {
+        decltype(Globals::ms_pkCurrentContext) previous = Globals::ms_pkCurrentContext;
+        ~RestoreContext() { Globals::ms_pkCurrentContext = previous; }
+    } restore;
+    Fixture f;
+    f.slot(63, barbarian, 1);
+    f.game.InitializePlayerManager();
+    auto& player = *f.game.ManagerInitializePlayer(63, -1);
+    Test::DefinitionContext live{f.game};
+    live.context.m_pkDefinitions = std::make_unique<Repository>();
+    auto& repo = *live.context.m_pkDefinitions;
+    auto& moves = const_cast<AllowedMoveCollection&>(repo.GetAllowedMoveDefinitions());
+    for (auto name : {"Move to Safety", "Explore Land", "Defend Camps"}) {
+        auto move = std::make_unique<AllowedMove>();
+        move->SetAllowedMoveType(name);
+        move->SetCollectionIndex(moves.size());
+        moves.push_back(std::move(move));
+    }
+    ValueManager values{};
+    auto encode = [&](const auto& value) {
+        std::ostringstream out;
+        Serialization::OStream stream{out, values, {}};
+        expect(&(stream << value) == &stream, "movement output stream identity");
+        return out.str();
+    };
+    auto decode = [&](const std::string& bytes, auto& value) {
+        std::istringstream in(bytes + "!");
+        Serialization::IStream stream{in, values, {}};
+        expect(&(stream >> value) == &stream && in.get() == '!', "movement input stream boundary");
+    };
+    auto reject = [&](const std::string& bytes, auto& value) {
+        std::istringstream in(bytes);
+        Serialization::IStream stream{in, values, {}};
+        try { stream >> value; }
+        catch (const std::invalid_argument&) { return; }
+        catch (const std::runtime_error&) { return; }
+        throw std::runtime_error("accepted invalid movement stream");
+    };
+    auto words = [](auto... fields) {
+        std::ostringstream out;
+        (MessageStream::Write(out, fields), ...);
+        return out.str();
+    };
+    Move move;
+    decode(words(2, MakeHash("Unknown"), -44), move);
+    expect(move.GetType() == MoveType{-1} && encode(move) == words(2, UINT32_MAX, -44),
+           "unknown allowed move becomes the missing hash");
+    const auto defend = words(2, MakeHash("Defend Camps"), 419);
+    const auto explore = words(2, MakeHash("Explore Land"), INT32_MIN);
+    const auto list = words(1, 3, 426, INT32_MIN, 419, 3) + explore + defend + explore;
+    MoveList loaded, copy;
+    decode(list, loaded);
+    copy = loaded;
+    loaded.Update();
+    expect(encode(copy) == list && copy.begin()[0].GetType() == MoveType{1} &&
+           copy.begin()[1].GetType() == MoveType{2} && loaded.begin()[0].GetType() == MoveType{2},
+           "deep copy preserves signed base moves, duplicate hashes and saved order until activation");
+    reject(words(1, 2, 3), move);
+    reject(words(2, 0, 0), loaded);
+    reject(words(1, UINT32_MAX), loaded);
+    reject(words(1, 0, UINT32_MAX), loaded);
+    Control::Manager control;
+    player.ai_control = &control;
+    control.Initialize(&player);
+    Control::Callbacks temporary;
+    auto* controller = control.CreateController(&temporary);
+    const auto id = controller->GetID();
+    controller->callbacks = nullptr;
+    controller->run_priority = Control::ControlPriority{2};
+    controller->recruit_priority = Control::ControlPriority{4};
+    NpcUnit unit;
+    unit.controller = id;
+    control.units.push_back(&unit);
+    Homeland homeland;
+    Tactical tactical;
+    player.m_pkHomelandAI = &homeland;
+    player.m_pkTacticalAI = &tactical;
+    const auto saved = words(2, 63, id) + list + words(-284);
+    auto& signals = player.GetSignals();
+    reject(words(1, 63, id) + list + words(-1), tactical);
+    reject(words(2, -1, id) + list + words(-1), tactical);
+    reject(words(2, 63, id + 0x10000u) + list + words(-1), tactical);
+    for (std::size_t cut = 0; cut < saved.size(); ++cut) reject(saved.substr(0, cut), tactical);
+    expect(!controller->callbacks && control.update.empty() && control.finish.empty() &&
+           signals.turn_activate.Empty() && signals.turn_deactivate.Empty() &&
+           signals.do_turn.empty() && signals.turn_end.Empty() && unit.controller == id,
+           "every short Tactical input rolls back the registration without dropping a unit");
+    decode(saved, tactical);
+    expect(encode(tactical) == words(2, 63, id) + list + words(-1) &&
+           dynamic_cast<TacticalAiControlCallbacks*>(controller->callbacks) &&
+           controller->run_priority == Control::ControlPriority{2} &&
+           controller->recruit_priority == Control::ControlPriority{4} &&
+           !tactical.IsInitialized() && tactical.boundTo(player) && unit.controller == id,
+           "Tactical restores callbacks, preserves live assignments and resolves missing Zombie role");
+    auto role = std::make_unique<UnitAiType>();
+    role->SetAiType("UNITTYPE_ZOMBIE");
+    role->SetCollectionIndex(0);
+    const_cast<UnitAiTypeCollection&>(repo.GetUnitAiTypeDefinitions()).push_back(std::move(role));
+    decode(saved, tactical);
+    expect(encode(tactical) == words(2, 63, id) + list + words(0) && control.update.size() == 1 &&
+           control.finish.size() == 1 && signals.do_turn.size() == 1 && !signals.turn_deactivate.Empty(),
+           "repeated load resolves current Zombie definition and replaces all Tactical handles");
+    signals.turn_activate.Emit(1, true);
+    expect(tactical.priorities().begin()->GetType() == MoveType{2}, "activation rebuilds from base priorities");
+    reject(words(1, 63, id, 3) + list, homeland);
+    reject(words(2, 63, -1, 3) + list, homeland);
+    const auto noController = words(1, 63, -1, -27) + list;
+    decode(noController, homeland);
+    expect(encode(homeland) == noController && control.controllers.size() == 1 &&
+           control.update.size() == 2 && unit.controller == id,
+           "Homeland restores additional priority and subscribes without allocating a controller");
+    auto old = control.update.front();
+    tactical.Uninitialize();
+    homeland.Uninitialize();
+    expect(unit.controller == UINT32_MAX && control.controllers.empty() && control.update.empty() &&
+           control.finish.empty() && signals.turn_activate.Empty() && signals.turn_deactivate.Empty() &&
+           signals.do_turn.empty() && signals.turn_end.Empty() && old(1) && !f.gameplay.calls,
+           "loaded receivers release assignments and subscriptions without consuming gameplay RNG");
+}
+
 void test_player_body() {
     using Part = PlayerPart;
     const std::vector<Part> common{
@@ -1913,7 +2043,7 @@ void test_player_body() {
         Part::military, Part::research, Part::tactical, Part::targets, Part::behavior_trees
     };
     Fixture f;
-    f.slot(5);
+    f.slot(5, Simulation::Religion::minor_level, 1);
     f.game.InitializePlayerManager();
     auto& p = *f.game.ManagerInitializePlayer(5, -1);
     constexpr Hash rows[]{0x11002334, 0x80004123};
@@ -1936,7 +2066,21 @@ void test_player_body() {
     p.ai_control = &manager;
     manager.Initialize(&p);
     manager.CreateController(&callbacks)->SetRunPriority(GameCore::AI::Control::ControlPriority{3});
-    records.control_definitions = &values;
+    records.control_definitions = records.movement_definitions = &values;
+    live.context.m_pkDefinitions = std::make_unique<GameCore::Definition::Repository>();
+    GameCore::AI::Homeland homeland;
+    GameCore::AI::Tactical tactical;
+    auto* home = manager.CreateController(&callbacks);
+    auto* combat = manager.CreateController(&callbacks);
+    home->callbacks = combat->callbacks = nullptr;
+    const auto homeId = home->GetID(), combatId = combat->GetID();
+    p.m_pkHomelandAI = &homeland;
+    p.m_pkTacticalAI = &tactical;
+    std::stringstream movement;
+    for (auto word : {1u, 5u, homeId, 3u, 1u, 0u, 0u, 2u, 5u, combatId, 1u, 0u, 0u, UINT32_MAX})
+        MessageStream::Write(movement, word);
+    Serialization::IStream input{movement, values, {}};
+    input >> homeland >> tactical;
     for (bool historical : {true, false}) {
         f.game.turn_state(5).alive = false;
         p.ever_alive = historical;
@@ -1974,6 +2118,8 @@ void test_player_body() {
         p.properties[123].Set(512);
         auto expected = common;
         if (historical) expected.insert(expected.end(), participant.begin() + 1, participant.end());
+        std::erase(expected, Part::homeland);
+        std::erase(expected, Part::tactical);
         expected.push_back(Part::properties);
         std::vector<Part> calls;
         std::size_t agenda_offset = 0;
@@ -2042,6 +2188,10 @@ void test_player_body() {
         codec.ReadPlayer(archive, p, records, consume);
         expect(manager.Find(0x10000) && manager.Find(0x10000)->GetRecruitPriority() ==
                GameCore::AI::Control::ControlPriority{3}, "participant control restores the live recycled controller");
+        expect(dynamic_cast<GameCore::AI::HomelandAiControlCallbacks*>(manager.Find(homeId)->callbacks) &&
+               dynamic_cast<GameCore::AI::TacticalAiControlCallbacks*>(manager.Find(combatId)->callbacks) &&
+               manager.controllers.size() == 3 && manager.update.size() == 2 && manager.finish.size() == 2,
+               "Player v47 restores existing movement IDs without duplicate receivers");
         expect(influence, "missing influence map setup");
         codec.initialize_influence_map = {};
         expect(calls == expected && archive.get() == '!' && f.calls.back() == Call{listeners, 5} &&
@@ -3280,6 +3430,7 @@ int main(int argc, char** argv) {
         test_formation_stream();
         test_formation_reload();
         test_player_fields();
+        test_movement_stream();
         test_player_body();
         test_player_stream();
         test_player_stream_boundaries();

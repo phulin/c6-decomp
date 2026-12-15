@@ -15,9 +15,16 @@ namespace Simulation {
 template<class Receiver> struct UnitAiTurns;
 }
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::Tactical&);
+IStream& operator>>(IStream&, GameCore::AI::Tactical&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class Tactical {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Tactical&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Tactical&);
     friend struct TacticalRecruitmentTest;
     friend struct TacticalCampTest;
     friend struct TacticalTurnTest;
@@ -29,9 +36,7 @@ public:
     const IdList& remainingUnits() const;
     const IdList& usedUnits() const;
 private:
-    // XP2 declaration 0x2195480
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x2195510
     void Read(Serialization::IStream & stream);
 public:
     Tactical();
@@ -48,6 +53,7 @@ private:
 public:
     // XP2 declaration 0x2196310
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
+    bool boundTo(const Player::Instance& player) const;
     bool IsInitialized() const;
     void Uninitialize();
 private:

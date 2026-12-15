@@ -17,13 +17,18 @@ namespace Simulation {
 template<class Receiver> struct UnitAiTurns;
 } // namespace Simulation
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::Homeland&);
+IStream& operator>>(IStream&, GameCore::AI::Homeland&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class Homeland {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Homeland&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Homeland&);
     using OrderList = ::Types::Vector<HomelandUnit, ::Types::LinearAlloc::Default<1, 0>>;
-    // XP2 declaration 0x2134880
     void Write(Serialization::OStream & stream) const;
-    // XP2 declaration 0x2134910
     void Read(Serialization::IStream & stream);
 public:
     Homeland();
@@ -41,6 +46,7 @@ public:
     void DoTurnEnd(GameCore::AI::Control::ControlPriority priority);
     // XP2 declaration 0x2135460
     void AddPlayerAgenda(GameCore::AgendaTypes agenda);
+    bool boundTo(const Player::Instance& player) const;
     bool IsInitialized() const;
     void Uninitialize();
 private:

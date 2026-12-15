@@ -90,7 +90,11 @@ template<class Receiver> struct UnitAiTurns final : GameCore::Message::ISignal {
         return players && players->view ? slot.player : nullptr;
     }
     bool Unsubscribe(Handle& handle) override {
-        auto mine = [this](const Slot* entry) { return entry && entry->receiver.lock() == receiver; };
+        // A reload can subscribe the same AI before releasing the old handles.
+        // Compare ownership, since both aliasing pointers target that AI.
+        auto mine = [this](const Slot* entry) {
+            return entry && !entry->receiver.owner_before(receiver) && !receiver.owner_before(entry->receiver);
+        };
         auto manager = slot.control.lock();
         switch (handle.clear()) {
         case activation: disconnectActivate(); break;

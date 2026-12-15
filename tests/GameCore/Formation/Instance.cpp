@@ -56,6 +56,8 @@
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Definition/District_XP2.hpp"
 #include "GameCore/AI/Homeland.hpp"
+#include "Serialization/TradeGraphStream.hpp"
+#include <sstream>
 #include "GameCore/Definition/AllowedMove.hpp"
 #include "GameCore/Definition/SettlementPreference.hpp"
 #include "GameCore/Definition/SavingType.hpp"
@@ -6969,6 +6971,22 @@ void cityStateOpening(int monumentCulture) {
           moves == std::vector<int>{0, 1, 3, 4, 2} && control.units.empty() &&
           !unit.GetAiPlanner() && f.grants.occupants.GetUnitCount(start, 0) == 1,
           "Geneva inherits all five minor Homeland moves before activation");
+
+    // Replace the registry before dispatch. Only the Homeland reader can
+    // recover the controller callback that keeps this slot alive at BeginTurn.
+    AI::ValueManager movementValues{};
+    std::stringstream movement;
+    Serialization::OStream writer{movement, movementValues, {}};
+    writer << control.controllers << homeland;
+    const auto homeId = control.controllers.at(0).GetID();
+    control.controllers.Clear();
+    Serialization::IStream reader{movement, movementValues, {}};
+    reader >> control.controllers;
+    check(control.Find(homeId) && !control.Find(homeId)->callbacks, "controller callback is transient");
+    reader >> homeland;
+    check(movement.peek() == EOF && control.Find(homeId)->callbacks &&
+          homeland.priorities().begin()->GetType() == AI::MoveType{0},
+          "loaded minor controller recovers First Turn Settler before founding");
 
     // A prior generation of the Homeland controller slot cannot retain the settler.
     unit.SetAiController(control.controllers.at(0).GetID() ^ 0x10000u);

@@ -2,9 +2,16 @@
 
 #include "XP2/Types.hpp"
 
+namespace Serialization {
+OStream& operator<<(OStream&, const GameCore::AI::Move&);
+IStream& operator>>(IStream&, GameCore::AI::Move&);
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 class Move {
+    friend Serialization::OStream& Serialization::operator<<(Serialization::OStream&, const Move&);
+    friend Serialization::IStream& Serialization::operator>>(Serialization::IStream&, Move&);
 public:
     GameCore::AI::MoveType GetType() const;
     Move() noexcept;

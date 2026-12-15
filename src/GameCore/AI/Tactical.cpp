@@ -21,7 +21,8 @@
 #include "GameCore/Unit/Operations/Fortify.hpp"
 #include "GameCore/Unit/Operations/Request.hpp"
 #include "GameCore/Unit/Operations/RestRepair.hpp"
-#include "Simulation/UnitAiTurns.hpp"
+#include "Simulation/MovementStream.hpp"
+#include "Serialization/Enums.hpp"
 #include "Simulation/UnitPromotionChoice.hpp"
 #include "GameCore/AI/Planning/Instance.hpp"
 #include "GameCore/AI/Targets.hpp"
@@ -44,6 +45,22 @@
 #include "GameCore/AI/TacticalAiRecruiter.hpp"
 #include "GameCore/Barbarian/Manager.hpp"
 
+namespace Serialization {
+
+// Linux XP2 RVA 0x2195460
+OStream& operator<<(OStream& stream, const GameCore::AI::Tactical& ai) {
+    ai.Write(stream);
+    return stream;
+}
+
+// Linux XP2 RVA 0x21954f0
+IStream& operator>>(IStream& stream, GameCore::AI::Tactical& ai) {
+    ai.Read(stream);
+    return stream;
+}
+
+} // namespace Serialization
+
 namespace GameCore::AI {
 
 void Tactical::bindTurn(Player::Instance& player, const IdList& units) {
@@ -52,220 +69,56 @@ void Tactical::bindTurn(Player::Instance& player, const IdList& units) {
     m_usedUnits.clear();
 }
 
-// XP2 pending 0x2195480
-void Tactical::Write(Serialization::OStream & stream) const {
-    /* XP2 assembly
-    0x2195480: push   r14
-    0x2195482: push   rbx
-    0x2195483: push   rax
-    0x2195484: mov    rbx,rsi
-    0x2195487: mov    r14,rdi
-    0x219548a: mov    DWORD PTR [rsp+0x4],0x2
-    0x2195492: lea    rsi,[rsp+0x4]
-    0x2195497: mov    rdi,rbx
-    0x219549a: call   1e20270 <Serialization::OStream& Serialization::OStream::operator<< <unsigned int>(unsigned int const&)@plt>
-    0x219549f: mov    rdi,QWORD PTR [r14+0xa0]
-    0x21954a6: call   1fb0810 <GameCore::Player::Instance::GetID() const@plt>
-    0x21954ab: mov    DWORD PTR [rsp],eax
-    0x21954ae: mov    rsi,rsp
-    0x21954b1: mov    rdi,rbx
-    0x21954b4: call   1e8d360 <Serialization::operator<<(Serialization::OStream&, GameCore::PlayerTypes const&)@plt>
-    0x21954b9: lea    rsi,[r14+0xe8]
-    0x21954c0: mov    rdi,rbx
-    0x21954c3: call   1e5e900 <Serialization::OStream& operator<< <unsigned int, GameCore::AI::Tactical>(Serialization::OStream&, FAutoVariable<unsigned int, GameCore::AI::Tactical> const&)@plt>
-    0x21954c8: lea    rsi,[r14+0xa8]
-    0x21954cf: mov    rdi,rbx
-    0x21954d2: call   1fad7b0 <Serialization::OStream& operator<< <GameCore::AI::MoveList, GameCore::AI::Tactical>(Serialization::OStream&, FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical> const&)@plt>
-    0x21954d7: lea    rsi,[r14+0x1b0]
-    0x21954de: mov    rdi,rbx
-    0x21954e1: call   1f2edd0 <Serialization::operator<<(Serialization::OStream&, GameCore::UnitAITypes const&)@plt>
-    0x21954e6: add    rsp,0x8
-    0x21954ea: pop    rbx
-    0x21954eb: pop    r14
-    0x21954ed: ret
-    */
-    xp2::unimplemented(0x2195480);
+// Linux XP2 RVA 0x2195480
+void Tactical::Write(Serialization::OStream& stream) const {
+    if (!m_pPlayer) throw std::logic_error("unbound Tactical writer");
+    Simulation::MessageStream::Write(stream.bytes, 2u);
+    Simulation::Initialization::WritePlayerID(stream.bytes, m_pPlayer->GetID());
+    Simulation::MessageStream::Write(stream.bytes, m_controlId.m_value);
+    stream << m_prioritizedMoves.m_value;
+    Serialization::operator<<(stream.bytes, m_zombieType);
 }
 
-// XP2 pending 0x2195510
-void Tactical::Read(Serialization::IStream & stream) {
-    /* XP2 assembly
-    0x2195510: push   r15
-    0x2195512: push   r14
-    0x2195514: push   r12
-    0x2195516: push   rbx
-    0x2195517: sub    rsp,0xe8
-    0x219551e: mov    r14,rsi
-    0x2195521: mov    r15,rdi
-    0x2195524: lea    rsi,[rsp+0x1c]
-    0x2195529: mov    rdi,r14
-    0x219552c: call   1e57840 <Serialization::IStream& Serialization::IStream::operator>><unsigned int>(unsigned int&)@plt>
-    0x2195531: lea    rsi,[rsp+0x18]
-    0x2195536: mov    rdi,r14
-    0x2195539: call   1e757d0 <Serialization::IStream& Serialization::IStream::operator>><int>(int&)@plt>
-    0x219553e: mov    edi,DWORD PTR [rsp+0x18]
-    0x2195542: call   1f84f90 <GameCore::Context::Globals::GetPlayer(GameCore::PlayerTypes)@plt>
-    0x2195547: mov    QWORD PTR [r15+0xa0],rax
-    0x219554e: lea    rbx,[r15+0xe8]
-    0x2195555: mov    rdi,r14
-    0x2195558: mov    rsi,rbx
-    0x219555b: call   1fb0f70 <Serialization::IStream& operator>><unsigned int, GameCore::AI::Tactical>(Serialization::IStream&, FAutoVariable<unsigned int, GameCore::AI::Tactical>&)@plt>
-    0x2195560: lea    rsi,[rip+0xc9a669]        # 2e2fbd0 <GameCore::INVALID_ID>
-    0x2195567: mov    rdi,rbx
-    0x219556a: call   1eb10a0 <FAutoVariable<unsigned int, GameCore::AI::Tactical>::operator!=(unsigned int const&) const@plt>
-    0x219556f: test   al,al
-    0x2195571: je     21955a4
-    0x2195573: mov    rdi,QWORD PTR [r15+0xa0]
-    0x219557a: call   1f0aff0 <GameCore::Player::Instance::GetAiControlManager()@plt>
-    0x219557f: mov    esi,DWORD PTR [r15+0xf8]
-    0x2195586: mov    rdi,rax
-    0x2195589: call   1e870d0 <GameCore::AI::Control::Manager::Find(unsigned int)@plt>
-    0x219558e: mov    esi,DWORD PTR [r15+0xf8]
-    0x2195595: lea    rdx,[r15+0x100]
-    0x219559c: mov    rdi,rax
-    0x219559f: call   1e8be50 <GameCore::AI::Control::Instance::Initialize(unsigned int, GameCore::AI::Control::Callbacks*)@plt>
-    0x21955a4: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21955ab: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x21955b0: lea    rbx,[rax+0x210]
-    0x21955b7: mov    rdx,QWORD PTR [rip+0x198a6ba]        # 3b1fc78 <GameCore::AI::Tactical::DoTurn(GameCore::AI::Control::ControlPriority)+0x1989d18>
-    0x21955be: lea    r12,[rsp+0xb0]
-    0x21955c6: xor    ecx,ecx
-    0x21955c8: mov    rdi,r12
-    0x21955cb: mov    rsi,r15
-    0x21955ce: call   1eaf400 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::Tactical, bool, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, bool (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))@plt>
-    0x21955d3: mov    rdi,rsp
-    0x21955d6: mov    rsi,rbx
-    0x21955d9: mov    rdx,r12
-    0x21955dc: call   1e335a0 <GameCore::Message::SignalBase::ProtoSignal<bool (GameCore::AI::Control::ControlPriority), GameCore::Message::CollectorAnd<bool> >::Subscribe(std::__1::function<bool (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x21955e1: lea    rdi,[r15+0x138]
-    0x21955e8: mov    rsi,rsp
-    0x21955eb: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x21955f0: mov    rdi,rsp
-    0x21955f3: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21955f8: lea    rdi,[rsp+0xb0]
-    0x2195600: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2195605: mov    rdi,QWORD PTR [r15+0xa0]
-    0x219560c: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2195611: lea    rbx,[rax+0x240]
-    0x2195618: mov    rdx,QWORD PTR [rip+0x1982fe9]        # 3b18608 <GameCore::AI::Tactical::DoTurnEnd(GameCore::AI::Control::ControlPriority)+0x1982678>
-    0x219561f: lea    r12,[rsp+0x80]
-    0x2195627: xor    ecx,ecx
-    0x2195629: mov    rdi,r12
-    0x219562c: mov    rsi,r15
-    0x219562f: call   1e55a40 <std::__1::function<void (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))@plt>
-    0x2195634: mov    rdi,rsp
-    0x2195637: mov    rsi,rbx
-    0x219563a: mov    rdx,r12
-    0x219563d: call   1e65d60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x2195642: lea    rdi,[r15+0x148]
-    0x2195649: mov    rsi,rsp
-    0x219564c: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x2195651: mov    rdi,rsp
-    0x2195654: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195659: lea    rdi,[rsp+0x80]
-    0x2195661: call   1f40550 <std::__1::function<void (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x2195666: mov    rdi,QWORD PTR [r15+0xa0]
-    0x219566d: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x2195672: lea    rbx,[rax+0x228]
-    0x2195679: mov    rdx,QWORD PTR [rip+0x1985ef0]        # 3b1b570 <GameCore::AI::Tactical::OnTurnDeactivate(GameCore::AI::Control::ControlPriority)+0x1985510>
-    0x2195680: lea    r12,[rsp+0x50]
-    0x2195685: xor    ecx,ecx
-    0x2195687: mov    rdi,r12
-    0x219568a: mov    rsi,r15
-    0x219568d: call   1e55a40 <std::__1::function<void (GameCore::AI::Control::ControlPriority)> GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority))@plt>
-    0x2195692: mov    rdi,rsp
-    0x2195695: mov    rsi,rbx
-    0x2195698: mov    rdx,r12
-    0x219569b: call   1e65d60 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority)>)@plt>
-    0x21956a0: lea    rdi,[r15+0x158]
-    0x21956a7: mov    rsi,rsp
-    0x21956aa: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x21956af: mov    rdi,rsp
-    0x21956b2: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21956b7: lea    rdi,[rsp+0x50]
-    0x21956bc: call   1f40550 <std::__1::function<void (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x21956c1: mov    rdi,QWORD PTR [r15+0xa0]
-    0x21956c8: call   1f5d3b0 <GameCore::Player::Instance::GetSignals()@plt>
-    0x21956cd: lea    rbx,[rax+0x1f8]
-    0x21956d4: mov    rdx,QWORD PTR [rip+0x198412d]        # 3b19808 <GameCore::AI::Tactical::DoTurnActivate(GameCore::AI::Control::ControlPriority, bool)+0x19838c8>
-    0x21956db: lea    r12,[rsp+0x20]
-    0x21956e0: xor    ecx,ecx
-    0x21956e2: mov    rdi,r12
-    0x21956e5: mov    rsi,r15
-    0x21956e8: call   1e08270 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)> GameCore::Message::Slot<GameCore::AI::Tactical, void, GameCore::AI::Control::ControlPriority, bool>(GameCore::AI::Tactical*, void (GameCore::AI::Tactical::*)(GameCore::AI::Control::ControlPriority, bool))@plt>
-    0x21956ed: mov    rdi,rsp
-    0x21956f0: mov    rsi,rbx
-    0x21956f3: mov    rdx,r12
-    0x21956f6: call   1e24950 <GameCore::Message::SignalBase::ProtoSignal<void (GameCore::AI::Control::ControlPriority, bool), GameCore::Message::SignalBase::CollectorDefault<void> >::Subscribe(std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>)@plt>
-    0x21956fb: lea    rdi,[r15+0x128]
-    0x2195702: mov    rsi,rsp
-    0x2195705: call   1e713d0 <GameCore::Message::Handle::operator=(GameCore::Message::Handle&&)@plt>
-    0x219570a: mov    rdi,rsp
-    0x219570d: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195712: lea    rdi,[rsp+0x20]
-    0x2195717: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x219571c: lea    rsi,[r15+0xa8]
-    0x2195723: mov    rdi,r14
-    0x2195726: call   1ed8390 <Serialization::IStream& operator>><GameCore::AI::MoveList, GameCore::AI::Tactical>(Serialization::IStream&, FAutoVariable<GameCore::AI::MoveList, GameCore::AI::Tactical>&)@plt>
-    0x219572b: lea    rsi,[r15+0x1b0]
-    0x2195732: mov    edx,DWORD PTR [rsp+0x1c]
-    0x2195736: mov    DWORD PTR [rsp],0x2
-    0x219573d: mov    DWORD PTR [rsp+0x14],0xffffffff
-    0x2195745: mov    rcx,rsp
-    0x2195748: lea    r8,[rsp+0x14]
-    0x219574d: mov    rdi,r14
-    0x2195750: call   1f644c0 <Serialization::IStream& Serialization::ReadVersioned<GameCore::UnitAITypes, GameCore::UnitAITypes>(Serialization::IStream&, GameCore::UnitAITypes&, int, int&&, GameCore::UnitAITypes&&)@plt>
-    0x2195755: call   1ebab60 <GameCore::Definitions::GetUnitAiTypeDefinitions()@plt>
-    0x219575a: mov    esi,0x1b7a9571
-    0x219575f: mov    rdi,rax
-    0x2195762: call   1f6fa40 <GameCore::Definition::DefinitionCollectionWithTypeIndex<GameCore::Definition::UnitAiType>::FindIndex(unsigned int) const@plt>
-    0x2195767: mov    DWORD PTR [r15+0x1b0],eax
-    0x219576e: mov    rdi,r15
-    0x2195771: call   1f63e40 <GameCore::AI::Tactical::InitArchive()@plt>
-    0x2195776: add    rsp,0xe8
-    0x219577d: pop    rbx
-    0x219577e: pop    r12
-    0x2195780: pop    r14
-    0x2195782: pop    r15
-    0x2195784: ret
-    0x2195785: mov    rbx,rax
-    0x2195788: mov    rdi,rsp
-    0x219578b: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x2195790: jmp    2195795
-    0x2195792: mov    rbx,rax
-    0x2195795: lea    rdi,[rsp+0x20]
-    0x219579a: call   1ea0ea0 <std::__1::function<void (GameCore::AI::Control::ControlPriority, bool)>::~function()@plt>
-    0x219579f: mov    rdi,rbx
-    0x21957a2: call   1f76d40 <_Unwind_Resume@plt>
-    0x21957a7: mov    rbx,rax
-    0x21957aa: mov    rdi,rsp
-    0x21957ad: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21957b2: jmp    21957b7
-    0x21957b4: mov    rbx,rax
-    0x21957b7: lea    rdi,[rsp+0x50]
-    0x21957bc: call   1f40550 <std::__1::function<void (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x21957c1: mov    rdi,rbx
-    0x21957c4: call   1f76d40 <_Unwind_Resume@plt>
-    0x21957c9: mov    rbx,rax
-    0x21957cc: mov    rdi,rsp
-    0x21957cf: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21957d4: jmp    21957d9
-    0x21957d6: mov    rbx,rax
-    0x21957d9: lea    rdi,[rsp+0x80]
-    0x21957e1: call   1f40550 <std::__1::function<void (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x21957e6: mov    rdi,rbx
-    0x21957e9: call   1f76d40 <_Unwind_Resume@plt>
-    0x21957ee: mov    rbx,rax
-    0x21957f1: mov    rdi,rsp
-    0x21957f4: call   1fb9748 <GameCore::Message::Handle::~Handle()@plt>
-    0x21957f9: jmp    21957fe
-    0x21957fb: mov    rbx,rax
-    0x21957fe: lea    rdi,[rsp+0xb0]
-    0x2195806: call   1fb6860 <std::__1::function<bool (GameCore::AI::Control::ControlPriority)>::~function()@plt>
-    0x219580b: mov    rdi,rbx
-    0x219580e: call   1f76d40 <_Unwind_Resume@plt>
-    */
-    xp2::unimplemented(0x2195510);
+// Linux XP2 RVA 0x2195510
+void Tactical::Read(Serialization::IStream& stream) {
+    using Turns = Simulation::UnitAiTurns<Tactical>;
+    auto& player = Simulation::movementOwner(stream, 2, *this, &Player::Instance::m_pkTacticalAI);
+    unsigned id;
+    Simulation::MessageStream::Read(stream.bytes, id);
+    MoveList moves;
+    if (turns_ && (turns_->slot.control.lock().get() != player.ai_control || m_pPlayer != &player))
+        throw std::invalid_argument("movement receiver belongs to another control");
+    Simulation::MovementCallbacks registration(player, id, m_controlId.m_value, m_callbacks);
+    auto turns = std::make_unique<Turns>(player, *this, &Player::Instance::m_pkTacticalAI);
+    auto update = turns->update();
+    auto end = turns->end();
+    auto deactivate = turns->onDeactivate(&Tactical::OnTurnDeactivate);
+    auto activate = turns->activate();
+    stream >> moves;
+    UnitAITypes zombie;
+    Serialization::operator>>(stream.bytes, zombie);
+    zombie = UnitAITypes{Definitions::GetUnitAiTypeDefinitions().FindIndex(0x1b7a9571)};
+
+    m_prioritizedMoves.m_value = moves;
+    m_turnActivateSignal.Unsubscribe();
+    m_turnSignal.Unsubscribe();
+    m_turnEndSignal.Unsubscribe();
+    m_turnDeactivatedSignal.Unsubscribe();
+    turns_ = std::move(turns);
+    m_turnActivateSignal = std::move(activate);
+    m_turnSignal = std::move(update);
+    m_turnEndSignal = std::move(end);
+    m_turnDeactivatedSignal = std::move(deactivate);
+    m_zombieType = zombie;
+    m_pPlayer = &player;
+    m_controlId.m_value = id;
+    registration.commit();
+    InitArchive();
+}
+
+// Read subscribes even on a fresh object without setting m_Initialized.
+bool Tactical::boundTo(const Player::Instance& player) const {
+    return turns_ && m_pPlayer == &player;
 }
 
 // Linux XP2 RVA 0x2195820
@@ -434,7 +287,7 @@ Tactical::~Tactical() {
 
 // Linux XP2 RVA 0x2195b70
 bool Tactical::Initialize(GameCore::Player::Instance * pPlayer) {
-    if (m_Initialized) return true;
+    if (turns_) return m_pPlayer == pPlayer;
     using Turns = Simulation::UnitAiTurns<Tactical>;
     if (!Turns::canBind(*pPlayer, this, &Player::Instance::m_pkTacticalAI)) return false;
     m_pPlayer = pPlayer;
@@ -590,7 +443,10 @@ void Tactical::Uninitialize() {
     m_Initialized = false;
     m_syncArchive.SetID(UINT32_MAX);
     if (m_controlId.m_value != UINT32_MAX) {
-        if (auto manager = turns_->slot.control.lock()) manager->DestroyController(m_controlId.m_value);
+        if (auto manager = turns_->slot.control.lock()) {
+            auto* controller = manager->Find(m_controlId.m_value);
+            if (controller && controller->callbacks == &m_callbacks) manager->DestroyController(controller);
+        }
         m_controlId.m_value = UINT32_MAX;
     }
     if (m_pPlayer) {
