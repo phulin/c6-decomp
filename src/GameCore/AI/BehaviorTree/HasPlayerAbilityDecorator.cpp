@@ -18,14 +18,10 @@ ACTION_STATE HasPlayerAbilityDecorator::Update(DecisionState& decision, NodeData
     auto& state = data.get<HasPlayerAbilityData>();
     const bool fail = state.FailIfNone.Get() && *state.FailIfNone.Get();
     state.HasPassed = false;
-    const auto* commands = owner.game->commands;
-    const auto* production = commands ? commands->worlds.production : nullptr;
-    const auto* modifiers = production && production->players.contains(owner.GetID())
-        ? &production->players.at(owner.GetID()) : nullptr;
     if ((state.BuildersMakeWonders.Get() && *state.BuildersMakeWonders.Get() &&
-         (!modifiers || modifiers->GetUnitModifiedWonderPercent() <= 0)) ||
+         (owner.GetUnitModifiedWonderPercent() <= 0)) ||
         (state.BuildersMakeDistricts.Get() && *state.BuildersMakeDistricts.Get() &&
-         (!modifiers || modifiers->GetUnitModifiedDistrictPercent() <= 0))) {
+         (owner.GetUnitModifiedDistrictPercent() <= 0))) {
         decision.StartAt = decision.Jump;
         return fail ? BT_FAILURE : BT_SUCCESS;
     }

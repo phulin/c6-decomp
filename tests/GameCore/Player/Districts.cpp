@@ -3,6 +3,9 @@
 #include "ResearchFixture.hpp"
 #include "ConstructionFixture.hpp"
 #include "PlayerAmountEffectFixture.hpp"
+#include "GameCore/Definition/District.hpp"
+#include "GameCore/Definition/UnitPromotionClass.hpp"
+#include "GameCore/Definition/UnitAbility.hpp"
 #include "GameCore/City/Districts.hpp"
 #include "GameCore/Player/Districts.hpp"
 #include "GameCore/Player/EventManager.hpp"
@@ -162,32 +165,54 @@ void counters() {
 }
 
 void grant_modifiers() {
-    using namespace ProductionModifiers;
+    using namespace GameCore::Definition;
     Fixture f;
     auto& p = f.player;
     Simulation::Test::GrantAmountFixture live{f};
     auto general = Simulation::Test::CreateAmount<GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty>(live, "-0.00390625");
-    GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys specific;
-    GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed free;
-    GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept except;
-    GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass units;
+    Test::DefinitionContext catalog{f.game};
+    catalog.context.m_pkDefinitions = std::make_unique<Repository>();
+    auto district = std::make_unique<District>();
+    district->SetDistrictType("ZONE");
+    district->SetCollectionIndex(1);
+    const_cast<DistrictCollection&>(GameCore::Definitions::GetDistrictDefinitions()).push_back(std::move(district));
+    auto promotion = std::make_unique<UnitPromotionClass>();
+    promotion->SetPromotionClassType("MELEE");
+    promotion->SetCollectionIndex(4);
+    const_cast<UnitPromotionClassCollection&>(GameCore::Definitions::GetUnitPromotionClassDefinitions()).push_back(std::move(promotion));
+    auto ability = std::make_unique<UnitAbility>();
+    ability->SetUnitAbilityType("BONUS");
+    ability->SetCollectionIndex(0);
+    const_cast<UnitAbilityCollection&>(GameCore::Definitions::GetUnitAbilityDefinitions()).push_back(std::move(ability));
+    using namespace GameEffects::Effects;
+    using GameEffects::Factories::EffectFactory;
     check(general->Apply(live.recipient, 0) && p.GetEnvoysNonSpecialty() == -1 &&
           general->Remove(live.recipient, 0) && !p.GetEnvoysNonSpecialty(), "signed Q8 envoy effect");
-    check(specific.Initialize({}) && specific.district == -1 && specific.amount == 0 &&
-          specific.Initialize({.amount_q8 = 767, .district = 1}) && specific.Apply(p) &&
-          p.GetSpecificDistrictGrantEnvoys(1) == 2 && specific.Remove(p) && !p.GetSpecificDistrictGrantEnvoys(1),
-          "specific district amount and removal");
-    check(free.Initialize({.amount_q8 = -1}) && free.Apply(p) && free.Apply(p) && free.Remove(p) &&
+    live.definition->arguments = {{"Amount", "2.99609375"}, {"DistrictType", "ZONE"}};
+    auto specific = EffectFactory<PlayerAdjustSpecificDistrictGrantEnvoys>().Create(live.params);
+    check(specific && specific->Apply(live.recipient, 0) && p.GetSpecificDistrictGrantEnvoys(1) == 2 &&
+          specific->Remove(live.recipient, 0) && !p.GetSpecificDistrictGrantEnvoys(1), "specific district amount and removal");
+    auto free = Test::CreateAmount<PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed>(live, "-0.00390625");
+    check(free->Apply(live.recipient, 0) && free->Apply(live.recipient, 0) && free->Remove(live.recipient, 0) &&
           p.GetFreeBuildingWhenSpecialtyDistrictConstructed(), "free building ignores amount");
-    check(except.Initialize({}) && except.district == -1 && except.Initialize({.district = 1}) &&
-          except.Apply(p) && p.GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(1) &&
-          except.Remove(p) && !p.GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(1), "exception effect");
-    check(!units.Initialize({.district = 1}) && !units.Initialize({.unit_promotion_class_index = 4}) &&
-          units.Initialize({.district = 1, .unit_promotion_class_index = 4}) && units.ability == -1 &&
-          units.Initialize({.district = 1, .unit_promotion_class_index = 4, .unit_ability = 0}) &&
-          units.Apply(p) && p.AbilityGrants().size() == 1 && int(p.AbilityGrants()[0].m_eAbility) == 0 &&
-          int(p.AbilityGrants()[0].m_eDistrict) == 1 && int(p.AbilityGrants()[0].m_ePromotionClass) == 4 &&
-          units.Remove(p) && units.Remove(p) && p.AbilityGrants().empty(), "optional ability and required class");
+    live.definition->arguments = {{"DistrictType", "ZONE"}};
+    auto except = EffectFactory<PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept>().Create(live.params);
+    check(except && except->Apply(live.recipient, 0) && p.GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(1) &&
+          except->Remove(live.recipient, 0) && !p.GetFreeBuildingWhenSpecialtyDistrictConstructedExcept(1), "exception effect");
+    EffectFactory<PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass> factory;
+    check(!factory.Create(live.params), "missing promotion class");
+    live.definition->arguments = {{"UnitPromotionClass", "MELEE"}};
+    check(!factory.Create(live.params), "missing district");
+    live.definition->arguments = {{"UnitPromotionClass", "MELEE"}, {"DistrictType", "ZONE"}};
+    auto units = factory.Create(live.params);
+    check(units && units->Apply(live.recipient, 0) && int(p.AbilityGrants().front().m_eAbility) == -1 &&
+          units->Remove(live.recipient, 0), "ability is optional");
+    live.definition->arguments = {{"UnitPromotionClass", "MELEE"}, {"DistrictType", "ZONE"}, {"UnitAbilityType", "BONUS"}};
+    units = factory.Create(live.params);
+    check(units && units->Apply(live.recipient, 0) && p.AbilityGrants().size() == 1 &&
+          int(p.AbilityGrants()[0].m_eAbility) == 0 && int(p.AbilityGrants()[0].m_eDistrict) == 1 &&
+          int(p.AbilityGrants()[0].m_ePromotionClass) == 4 && units->Remove(live.recipient, 0) &&
+          units->Remove(live.recipient, 0) && p.AbilityGrants().empty(), "ability granted by district and class");
     f.unchanged();
 }
 

@@ -125,6 +125,12 @@ struct Instance : Simulation::Initialization::StartingValues {
     void InitializeListeners(Simulation::Initialization::Effects&);
     void InitializePostLoad();
     void InitializeCivilization();
+    void EditUnitModifiedDistrictPercent(int);
+    void EditUnitModifiedProjectPercent(int);
+    void EditUnitModifiedWonderPercent(int);
+    [[nodiscard]] int GetUnitModifiedDistrictPercent() const;
+    [[nodiscard]] int GetUnitModifiedProjectPercent() const;
+    [[nodiscard]] int GetUnitModifiedWonderPercent() const;
     [[nodiscard]] Simulation::Initialization::Id GetID() const noexcept;
     [[nodiscard]] Simulation::Initialization::Hash GetLevel(const GameCore::Configuration::Game::Instance&) const noexcept;
     [[nodiscard]] bool IsFreeCities(const GameCore::Configuration::Game::Instance&) const noexcept;

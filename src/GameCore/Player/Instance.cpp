@@ -100,6 +100,30 @@ Index FindYieldIndex(const GameCore::AI::ValueManager& defs, Hash key) {
 
 namespace GameCore::Player {
 
+// Linux XP2 RVA 0x2421bf0
+void Instance::EditUnitModifiedDistrictPercent(int delta) {
+    modifiers.district_percent = int(unsigned(modifiers.district_percent) + unsigned(delta));
+}
+
+// Linux XP2 RVA 0x2428e10
+void Instance::EditUnitModifiedProjectPercent(int delta) {
+    modifiers.project_percent = int(unsigned(modifiers.project_percent) + unsigned(delta));
+}
+
+// Linux XP2 RVA 0x2421c40
+void Instance::EditUnitModifiedWonderPercent(int delta) {
+    modifiers.wonder_percent = int(unsigned(modifiers.wonder_percent) + unsigned(delta));
+}
+
+// Linux XP2 RVA 0x26d4560
+int Instance::GetUnitModifiedDistrictPercent() const { return modifiers.district_percent; }
+
+// Linux XP2 RVA 0x2d8f8d0
+int Instance::GetUnitModifiedProjectPercent() const { return modifiers.project_percent; }
+
+// Linux XP2 RVA 0x26d4550
+int Instance::GetUnitModifiedWonderPercent() const { return modifiers.wonder_percent; }
+
 // Linux XP2 RVA 0x1fcc140
 Simulation::Initialization::Id Instance::GetID() const noexcept { return id; }
 

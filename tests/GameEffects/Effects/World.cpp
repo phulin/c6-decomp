@@ -443,25 +443,26 @@ void free_passes() {
 
 void district_charges() {
     WorldFixture f;
-    ProductionCommands::World commands{f.build};
-    f.bindings.production = &commands;
     auto& player = f.game.players[0];
-    auto& owner = commands.players[0];
-    owner.district_percent = 5;
-    GameEffects::Effects::AdjustPlayerUnitDistrictPercent effect(f.bindings);
-    check(effect.GetTypeName() == "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT" &&
-          effect.Initialize(definition({{"Amount", "-1.25"}})) && effect.Apply(player) &&
-          owner.GetUnitModifiedDistrictPercent() == 3 && effect.Remove(player) &&
-          owner.GetUnitModifiedDistrictPercent() == 5, "signed district rate");
-    check(effect.Initialize(definition()) && effect.Apply(player) && effect.Remove(player) &&
-          owner.district_percent == 5, "missing amount resets to zero");
-    auto factory = f.bindings.Factory(31, effect.GetTypeName());
-    check(factory && factory->type == 31, "district effect registered");
-    auto bonus = factory->create(definition({{"Amount", "20"}}), f.world);
-    check(bonus && !bonus->apply(f.invalid, 1) && bonus->apply(f.player, 1) &&
-          bonus->apply(f.player, 2) && owner.district_percent == 45 &&
-          bonus->remove(f.player, 1) && owner.district_percent == 25 &&
-          !owner.project_percent && !owner.wonder_percent && !f.gameplay.calls, "stacked build charges");
+    player.modifiers.district_percent = 5;
+    GameEffects::Instance effects{f.objects.pool};
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::AdjustPlayerUnitDistrictPercent> factory;
+    const auto create = [&](const Definition& def) {
+        return factory.Create({effects, std::make_shared<DefinitionRef>(def), f.world});
+    };
+    auto effect = create(definition({{"Amount", "-1.25"}}));
+    check(std::string_view(factory.GetTypeName()) == "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT" &&
+          effect && effect->Apply(f.player, 1) && player.GetUnitModifiedDistrictPercent() == 3 &&
+          effect->Remove(f.player, 1) && player.GetUnitModifiedDistrictPercent() == 5, "signed district rate");
+    effect = create(definition());
+    check(effect && effect->Apply(f.player, 1) && effect->Remove(f.player, 1) &&
+          player.GetUnitModifiedDistrictPercent() == 5, "missing amount resets to zero");
+    auto bonus = create(definition({{"Amount", "20"}}));
+    check(bonus && !bonus->Apply(f.invalid, 1) && bonus->Apply(f.player, 1) &&
+          bonus->Apply(f.player, 2) && player.GetUnitModifiedDistrictPercent() == 45 &&
+          bonus->Remove(f.player, 1) && player.GetUnitModifiedDistrictPercent() == 25 &&
+          !player.GetUnitModifiedProjectPercent() && !player.GetUnitModifiedWonderPercent() &&
+          !f.gameplay.calls, "stacked build charges");
 }
 
 Effect create_effect(WorldFixture& f, std::string_view name, ModifierArguments args = {}) {
@@ -841,7 +842,6 @@ int main() {
 
 // XP2 test 0x25e23a0 AddSequesteredCarbon::AddSequesteredCarbon
 
-// XP2 test 0x24a2220 AdjustPlayerUnitDistrictPercent::AdjustPlayerUnitDistrictPercent
 
 // XP2 test 0x24e1440 ExploreEntireMap::ExploreEntireMap
 

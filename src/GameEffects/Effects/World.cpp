@@ -39,7 +39,6 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/Game/Climate/Manager.hpp"
 #include "GameCore/Diplomacy/Manager.hpp"
-#include "GameCore/Unit/Commands/Production.hpp"
 #include "GameCore/Map/Terrain/Builder.hpp"
 #include "GameEffects/Effects/AddUpgradeMilitaryFormationOnCityConquest.hpp"
 #include "GameEffects/Effects/AdjustPlayerEraScore.hpp"
@@ -137,8 +136,6 @@ std::optional<EffectFactory> WorldBindings::Factory(std::uint32_t type, std::str
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::GrantYieldPerResourceTypeInCity>(*this); });
     if (name == GameEffects::Effects::TriggerGameMechanic::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::TriggerGameMechanic>(*this); });
-    if (name == GameEffects::Effects::AdjustPlayerUnitDistrictPercent::GetTypeName())
-        return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::AdjustPlayerUnitDistrictPercent>(*this); });
     if (name == GameEffects::Effects::PlayerAdjustYieldFromDelegations::GetTypeName())
         return MakeEffectFactory(type, [this] { return std::make_shared<GameEffects::Effects::PlayerAdjustYieldFromDelegations>(*this); });
     if (name == GameEffects::Effects::PlayerAdjustYieldFromEmbassies::GetTypeName())
@@ -239,27 +236,24 @@ bool PlayerEffect::Remove(const ModifierObjectReference& object, int) {
 bool PlayerEffect::Remove(PlayerReference) { return false; }
 
 // Linux XP2 RVA 0x2351da0
-std::string_view AdjustPlayerUnitDistrictPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT"; }
+const char* AdjustPlayerUnitDistrictPercent::GetTypeName() { return "EFFECT_ADJUST_PLAYER_UNIT_DISTRICT_PERCENT"; }
 
 // Linux XP2 RVA 0x2351dc0
-bool AdjustPlayerUnitDistrictPercent::Initialize(const Simulation::Modifiers::Definition& def) {
-    GameEffects::ArgumentProcessor args(def, context);
-    args.functions = data_.functions;
-    amount_ = args.GetNumericValue("Amount", 0) >> 8;
+bool AdjustPlayerUnitDistrictPercent::Initialize(const EffectParameters& parameters) {
+    ArgumentProcessor args(parameters);
+    m_iAmount = GameCore::FixedPoint::AsInt(args.GetNumericValue("Amount", 0));
     return true;
 }
 
 // Linux XP2 RVA 0x2351e40
-bool AdjustPlayerUnitDistrictPercent::Apply(const Player& player) {
-    if (!data_.production) throw std::logic_error("unbound production commands");
-    data_.production->players[player.GetID()].EditUnitModifiedDistrictPercent(amount_);
+bool AdjustPlayerUnitDistrictPercent::Apply(PlayerReference player) {
+    player->EditUnitModifiedDistrictPercent(m_iAmount);
     return true;
 }
 
 // Linux XP2 RVA 0x2351e60
-bool AdjustPlayerUnitDistrictPercent::Remove(const Player& player) {
-    if (!data_.production) throw std::logic_error("unbound production commands");
-    data_.production->players[player.GetID()].EditUnitModifiedDistrictPercent(-amount_);
+bool AdjustPlayerUnitDistrictPercent::Remove(PlayerReference player) {
+    player->EditUnitModifiedDistrictPercent(int(0u - unsigned(m_iAmount)));
     return true;
 }
 
@@ -443,21 +437,6 @@ void AddSequesteredCarbon::Construct() {
 
 // Linux XP2 RVA 0x2351db0
 void AdjustPlayerUnitDistrictPercent::GetTypeInfo(GameEffects::TypeInfo&) {}
-
-// XP2 pending 0x24a2220
-void AdjustPlayerUnitDistrictPercent::Construct() {
-    /* XP2 assembly
-    0x24a2220: push   rbx
-    0x24a2221: mov    rbx,rdi
-    0x24a2224: call   1f33420 <GameEffects::Effects::PlayerEffect::PlayerEffect()@plt>
-    0x24a2229: mov    rax,QWORD PTR [rip+0x1675190]        # 3b173c0 <vtable for GameEffects::Effects::AdjustPlayerUnitDistrictPercent+0xd70f8>
-    0x24a2230: add    rax,0x10
-    0x24a2234: mov    QWORD PTR [rbx],rax
-    0x24a2237: pop    rbx
-    0x24a2238: ret
-    */
-    ::xp2::unimplemented(0x24a2220);
-}
 
 // Linux XP2 RVA 0x2369820
 void ExploreEntireMap::GetTypeInfo(GameEffects::TypeInfo&) {}

@@ -234,12 +234,10 @@ void bonuses() {
           rates.CalculateProductionSpecificYield(1, 0x080d3734u).Value() == 7 * 256 &&
           rates.CalculateProductionSpecificYield(1, 0x15d11e18u).Value() == -256,
           "whole bonuses feed the three production kinds");
-    city.ChangeYieldPerBuildingComplete(4, 18);
-    city.ChangeYieldPerBuildingComplete(7, 9);
-    BuildingCompletion completion{city.buildings, 0};
-    completion.yield_percent = city.per_building;
-    completion.yield_fallback = city.per_building_fallback;
-    check(completion.GetYieldPerBuildingComplete(4) == 18 && completion.GetYieldPerBuildingComplete(-1) == 9,
+    city.ChangeYieldPerBuildingComplete(GameCore::YieldTypes(4), 18);
+    city.ChangeYieldPerBuildingComplete(GameCore::YieldTypes(7), 9);
+    check(city.GetYieldPerBuildingComplete(GameCore::YieldTypes(4)) == 18 &&
+          city.GetYieldPerBuildingComplete(GameCore::YieldTypes(-1)) == 9,
           "building completion percentage and index fallback");
     city.per_unit[1] = -13;
     city.per_unit_fallback = 2;

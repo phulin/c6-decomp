@@ -1377,9 +1377,9 @@ void construction() {
           !q.AddProgress(f.row.rules, 10 * 256) && q.buildings_q8[0] == 30 * 256,
           "live adjacency and river affect estimate and progress");
     check(!f.yields.IsWonderComplete(f.plot), "placed but not built");
-    site.yield_percent = {10, -5};
-    site.ChangeYieldPerWonderComplete(0, 5);
-    check(site.GetYieldPerWonderComplete(0) == 15, "wonder yield table");
+    f.city.per_wonder = {10, -5};
+    f.city.ChangeYieldPerWonderComplete(GameCore::YieldTypes(0), 5);
+    check(f.city.GetYieldPerWonderComplete(GameCore::YieldTypes(0)) == 15, "wonder yield table");
     const std::array<int, 2> building_yields{0, 90};
     f.completion.yield_percent = building_yields;
     f.completion.definition_cost = 120;

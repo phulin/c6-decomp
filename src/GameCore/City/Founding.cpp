@@ -1407,7 +1407,7 @@ void Placement::Initialize(Instance& city, const Simulation::FoundCity::Paramete
         if (city.yields) routes.Bind(*city.yields);
     }
     city.fallback = {};
-    city.per_building_fallback = city.per_unit_fallback = city.per_terrain_class_fallback = 0;
+    city.per_building_fallback = city.per_wonder_fallback = city.per_unit_fallback = city.per_terrain_class_fallback = 0;
     if (auto& yields = city.yields) {
         yields->cache.assign(count, std::nullopt);
         yields->effects.resize(count);

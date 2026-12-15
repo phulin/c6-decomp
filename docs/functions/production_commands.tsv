@@ -1,9 +1,9 @@
 rva	implementation	test	status	limits
-0x2421bf0	Simulation::ProductionCommands::Player::EditUnitModifiedDistrictPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
-0x2421c40	Simulation::ProductionCommands::Player::EditUnitModifiedWonderPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
-0x2428e10	Simulation::ProductionCommands::Player::EditUnitModifiedProjectPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
-0x26d4550	Simulation::ProductionCommands::Player::GetUnitModifiedWonderPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
-0x26d4560	Simulation::ProductionCommands::Player::GetUnitModifiedDistrictPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2421bf0	GameCore::Player::Instance::EditUnitModifiedDistrictPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2421c40	GameCore::Player::Instance::EditUnitModifiedWonderPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2428e10	GameCore::Player::Instance::EditUnitModifiedProjectPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x26d4550	GameCore::Player::Instance::GetUnitModifiedWonderPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x26d4560	GameCore::Player::Instance::GetUnitModifiedDistrictPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
 0x2d7ea30	GameCore::Unit::Commands::BuildingProduction::BuildingProduction	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	-
 0x2d7ea50	GameCore::Unit::Commands::BuildingProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	-
 0x2d7ebd0	GameCore::Unit::Commands::BuildingProduction::CanAddProduction	tests/GameCore/Unit/Commands/Production.cpp buildings	implemented	Ordered resolved charge rows.
@@ -20,7 +20,7 @@ rva	implementation	test	status	limits
 0x2d8f500	GameCore::Unit::Commands::ProjectProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp projects	implemented	-
 0x2d8f660	GameCore::Unit::Commands::ProjectProduction::Start	tests/GameCore/Unit/Commands/Production.cpp projects	implemented	Positive charge delta before delayed destruction.
 0x2d8f880	GameCore::Unit::Commands::ProjectProduction::MakeRequest	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
-0x2d8f8d0	Simulation::ProductionCommands::Player::GetUnitModifiedProjectPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
+0x2d8f8d0	GameCore::Player::Instance::GetUnitModifiedProjectPercent	tests/GameCore/Unit/Commands/Production.cpp registration	implemented	-
 0x2d922d0	GameCore::Unit::Commands::WonderProduction::WonderProduction	tests/GameCore/Unit/Commands/Production.cpp wonder_production	implemented	-
 0x2d922f0	GameCore::Unit::Commands::WonderProduction::CanStart	tests/GameCore/Unit/Commands/Production.cpp wonder_production	implemented	Loaded maximum era and prerequisite references.
 0x2d924d0	GameCore::Unit::Commands::WonderProduction::Start	tests/GameCore/Unit/Commands/Production.cpp wonder_production	implemented	Bound building cost or supplied rules and live queue.

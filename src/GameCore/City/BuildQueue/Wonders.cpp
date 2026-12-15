@@ -510,17 +510,6 @@ bool World::SetWonderType(Id x, Id y, Id building, Id player) {
     return SetWonderType(builder.yields.map.GetPlot(x, y), building, player);
 }
 
-// Linux XP2 RVA 0x2860260
-Id Construction::GetYieldPerWonderComplete(Id yield) const {
-    return yield_percent.at(yield);
-}
-
-// Linux XP2 RVA 0x2423b80
-void Construction::ChangeYieldPerWonderComplete(Id yield, Id delta) {
-    auto& value = yield_percent.at(yield);
-    value = static_cast<Id>(std::int64_t{value} + delta);
-}
-
 // Linux XP2 RVA 0x26ac220
 const Plot* Construction::GetBestWonderLocation(Id building) const {
     using FoundCity::CityHexspace;

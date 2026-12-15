@@ -12,38 +12,12 @@
 
 namespace Simulation::ProductionCommands {
 
-// Linux XP2 RVA 0x2421bf0
-void Player::EditUnitModifiedDistrictPercent(Int delta) {
-    district_percent = Int(Hash(district_percent) + Hash(delta));
-}
-
-// Linux XP2 RVA 0x2428e10
-void Player::EditUnitModifiedProjectPercent(Int delta) {
-    project_percent = Int(Hash(project_percent) + Hash(delta));
-}
-
-// Linux XP2 RVA 0x2421c40
-void Player::EditUnitModifiedWonderPercent(Int delta) {
-    wonder_percent = Int(Hash(wonder_percent) + Hash(delta));
-}
-
-// Linux XP2 RVA 0x26d4560
-Int Player::GetUnitModifiedDistrictPercent() const { return district_percent; }
-
-// Linux XP2 RVA 0x2d8f8d0
-Int Player::GetUnitModifiedProjectPercent() const { return project_percent; }
-
-// Linux XP2 RVA 0x26d4550
-Int Player::GetUnitModifiedWonderPercent() const { return wonder_percent; }
-
 namespace {
 using SkipTurn::EventType;
 constexpr Hash construct = 0xb164c04c, construct_wonder = 0xa2ae6a48;
 
-const Player& player(const World& world, const GameCore::Unit::Instance& unit) {
-    static const Player empty{};
-    const auto it = world.players.find(unit.owner);
-    return it == world.players.end() ? empty : it->second;
+const GameCore::Player::Instance& player(const World& world, const GameCore::Unit::Instance& unit) {
+    return world.build.game.grants.game.players.at(unit.owner);
 }
 
 bool ready(const Actor& actor) {

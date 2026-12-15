@@ -2,7 +2,7 @@ rva	implementation	test	status	limits
 0x2863e90	GameCore::City::Buildings::GetBuildingLocation	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
 0x2863f50	GameCore::City::Buildings::SetBuildingLocation	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords, tests/GameCore/City/BuildQueue/Wonders.cpp building_location	implemented	Integer plot. Bind capital, Great Work slots and wonder managers for special effects. Wonder district creation remains partial.
 0x2864270	GameCore::City::Buildings::SetBuildingLocation	tests/GameCore/City/BuildQueue.cpp CheckBuildingRecords, tests/GameCore/City/BuildQueue/Wonders.cpp building_location	implemented	Coordinate lookup on the bound map, followed by the integer setter.
-0x2860280	Simulation::BuildingCompletion::GetYieldPerBuildingComplete	tests/GameCore/City/BuildQueue.cpp CheckBuildingCompletion	implemented	Borrowed city percentages and index list fallback.
+0x2860280	GameCore::City::Instance::GetYieldPerBuildingComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Live city percentage or index list fallback. Standalone building fixtures can supply borrowed rates.
 0x2863e70	GameCore::City::Buildings::HasBuilding	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
 0x2864b60	GameCore::City::Buildings::IsPillaged	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-
 0x28646f0	GameCore::City::Buildings::GetNumBuildingsAtLocation	tests/GameCore/City/BuildQueue.cpp::CheckBuildingRecords	implemented	-

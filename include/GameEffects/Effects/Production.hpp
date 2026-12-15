@@ -4,44 +4,8 @@
 #include "XP2/Types.hpp"
 #include "GameEffects/Effects/CityEffect.hpp"
 #include "Types/Vector.hpp"
-#include "GameCore/City/ProductionItem.hpp"
-#include "GameCore/City/ProductionRules.hpp"
 
-#include <optional>
 #include <string>
-
-namespace Simulation { struct UnitTraining; struct CompletionYields; struct PlayerUnitProduction; }
-namespace Simulation::CityTransfer { struct CityRules; }
-namespace Simulation::ProductionCommands { struct Player; }
-namespace Simulation::FoundCity { struct Player; }
-namespace Simulation::Wonders { struct Construction; }
-
-namespace Simulation::ProductionModifiers {
-
-using Index = std::int32_t;
-
-// Resolved argument processor results. Scalar Amount is raw Q8.
-struct Arguments {
-    Index amount_q8 = 0;
-    Index district = -1, project = -1, feature = -1;
-    Index unit = -1, building = -1;
-    std::string tag{};
-    bool ignore_prereqs = true, include_wonder = true;
-    std::optional<Index> yield{}; // Completion effects default to 0, other effects to -1.
-    Index building_production_percent_q8 = 0;
-    Index civic = -1, tech = -1, improvement = -1;
-    bool keep_overflow = true, ban_district_buildings = false;
-    bool yield_based_on_appeal = false, must_replace_improvement = false;
-    Index unit_promotion_class_index = -1, unit_ability = -1;
-};
-
-struct UnitTarget {
-    // A present city interface with a null instance still takes priority.
-    std::optional<GameCore::City::BuildQueue*> city{};
-    const UnitTraining* player = nullptr;
-};
-
-}
 
 namespace GameEffects::Effects {
 
@@ -484,59 +448,62 @@ private:
     Types::Vector<int, Types::LinearAlloc::Default<1, 0>> m_ProductionModifiers;
 };
 
-// Linux XP2 RVA 0x2431b50 0x2431b60
-struct AdjustExtraUnitCopy {
-    Simulation::ProductionModifiers::Index unit = -1, amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    void AttachModifier(Simulation::ProductionModifiers::Index);
-    void DetachModifier(Simulation::ProductionModifiers::Index);
-    void BeforeUpdate(Simulation::ProductionModifiers::Index);
-    void AfterUpdate(Simulation::ProductionModifiers::Index);
-    [[nodiscard]] bool SupportsRemove() const;
-    bool Apply(Simulation::ProductionModifiers::UnitTarget target) const;
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Apply(const Simulation::UnitTraining& training) const;
-    bool Remove(Simulation::ProductionModifiers::UnitTarget target) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    bool Remove(const Simulation::UnitTraining& training) const;
+// Linux XP2 RVA 0x2488490
+struct AdjustExtraUnitCopy : IModifierEffect {
+    // Linux XP2 RVA 0x2431b50 0x2431b60
+    virtual ~AdjustExtraUnitCopy() = default;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    void BeforeUpdate(int) override;
+    void AfterUpdate(int) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
+    bool Apply(PlayerReference);
+    bool Remove(PlayerReference);
+    [[nodiscard]] bool SupportsRemove() const override;
     // XP2 declaration 0x234baf0
-    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2488490
-    static void Construct();
+    void PushTextArguments(LocalizedString&, int, ModifierObjectReference) const override;
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int, GameCore::FixedPoint&) const override;
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int, std::string&) const override;
+
+private:
+    GameCore::UnitTypes m_Unit;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2431bb0 0x2431bd0
-struct AdjustExtraUnitCopyTag {
-    std::string tag{};
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    void AttachModifier(Simulation::ProductionModifiers::Index);
-    void DetachModifier(Simulation::ProductionModifiers::Index);
-    void BeforeUpdate(Simulation::ProductionModifiers::Index);
-    void AfterUpdate(Simulation::ProductionModifiers::Index);
-    [[nodiscard]] bool SupportsRemove() const;
-    bool Apply(Simulation::ProductionModifiers::UnitTarget target) const;
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Apply(const Simulation::UnitTraining& training) const;
-    bool Remove(Simulation::ProductionModifiers::UnitTarget target) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    bool Remove(const Simulation::UnitTraining& training) const;
+// Linux XP2 RVA 0x2488a10
+struct AdjustExtraUnitCopyTag : IModifierEffect {
+    // Linux XP2 RVA 0x2431bb0 0x2431bd0
+    virtual ~AdjustExtraUnitCopyTag() = default;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+    bool Initialize(const EffectParameters&) override;
+    void AttachModifier(int) override;
+    void DetachModifier(int) override;
+    void BeforeUpdate(int) override;
+    void AfterUpdate(int) override;
+    bool Apply(const ModifierObjectReference&, int) override;
+    bool Remove(const ModifierObjectReference&, int) override;
+    bool Apply(CityReference);
+    bool Remove(CityReference);
+    bool Apply(PlayerReference);
+    bool Remove(PlayerReference);
+    [[nodiscard]] bool SupportsRemove() const override;
     // XP2 declaration 0x234bf40
-    void PushTextArguments(GameEffects::LocalizedString & str, int modifierId, GameEffects::ModifierObjectReference subject) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, GameCore::FixedPoint & value) const;
-    bool GetMetaDataValue(const std::string & fieldName, GameEffects::ModifierObjectReference subject, int modifierId, std::string & value) const;
-    // XP2 declaration 0x2488a10
-    static void Construct();
+    void PushTextArguments(LocalizedString&, int, ModifierObjectReference) const override;
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int, GameCore::FixedPoint&) const override;
+    bool GetMetaDataValue(const std::string&, ModifierObjectReference, int, std::string&) const override;
+
+private:
+    std::string m_Tag;
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2434410
@@ -556,67 +523,72 @@ private:
     int m_UnitProductionPercent;
 };
 
-// Linux XP2 RVA 0x24343f0
-struct GrantCityYieldBuildingCreated {
-    Simulation::ProductionModifiers::Index yield = 0, percent = 0;
-    bool include_wonder = true;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::CompletionYields& city, Simulation::Wonders::Construction& wonders) const;
-    bool Remove(Simulation::CompletionYields& city, Simulation::Wonders::Construction& wonders) const;
+// Linux XP2 RVA 0x24343f0 0x24e39a0
+struct GrantCityYieldBuildingCreated : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e39a0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    int m_BuildingProductionPercent;
+    bool m_bIncludeWonder;
 };
 
-// Linux XP2 RVA 0x2434450
-struct GrantFreeBuilding {
-    Simulation::ProductionModifiers::Index building = -1;
-    bool ignore_prereqs = true;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434450 0x24e49c0
+struct GrantFreeBuilding : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e49c0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::BuildingTypes m_Building;
+    bool m_bIgnorePrereqs;
 };
 
-// Linux XP2 RVA 0x2434470
-struct GrantFreeBuildingIgnore {
-    Simulation::ProductionModifiers::Index building = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434470 0x24e4f20
+struct GrantFreeBuildingIgnore : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e4f20
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::BuildingTypes m_Building;
 };
 
-// Linux XP2 RVA 0x2434490
-struct GrantFreeCheapestBuilding {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
+// Linux XP2 RVA 0x2434490 0x24e5480
+struct GrantFreeCheapestBuilding : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
+
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
     [[nodiscard]] static bool MatchesCivic(std::uint32_t candidate, std::uint32_t hash);
     [[nodiscard]] static bool MatchesTech(std::uint32_t candidate, std::uint32_t hash);
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    [[nodiscard]] bool SupportsRemove() const;
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24e5480
-    static void Construct();
+private:
+    int m_Amount;
 };
 
 // Linux XP2 RVA 0x2431280 0x2472cf0
@@ -634,61 +606,68 @@ private:
     int m_Amount;
 };
 
-// Linux XP2 RVA 0x2436390
-struct AdjustPlayerUnitProjectPercent {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::ProductionCommands::Player& player) const;
-    bool Remove(Simulation::ProductionCommands::Player& player) const;
+// Linux XP2 RVA 0x2436390 0x2590c50
+struct AdjustPlayerUnitProjectPercent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x2590c50
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x24325f0
-struct AdjustPlayerUnitWonderPercent {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::ProductionCommands::Player& player) const;
-    bool Remove(Simulation::ProductionCommands::Player& player) const;
+// Linux XP2 RVA 0x24325f0 0x24a2ce0
+struct AdjustPlayerUnitWonderPercent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a2ce0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2433840
-struct AdjustValidFeaturesDistricts {
-    Simulation::ProductionModifiers::Index district = -1, feature = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::City::BuildQueue& queue) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
+// Linux XP2 RVA 0x2433840 0x24cc0e0
+struct AdjustValidFeaturesDistricts : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24cc0e0
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+
+private:
+    GameCore::DistrictTypes m_District;
+    GameCore::FeatureTypes m_Feature;
 };
 
-// Linux XP2 RVA 0x24378b0
-struct AdjustDistrictPrereq {
-    Simulation::ProductionModifiers::Index district = -1, civic = -1, tech = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::Player::Districts& player) const;
-    bool Remove(GameCore::Player::Districts& player) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x24378b0 0x25f1580
+struct AdjustDistrictPrereq : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25f1580
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::CivicTypes m_eCivic;
+    GameCore::DistrictTypes m_eDistrict;
+    GameCore::TechTypes m_eTech;
 };
 
 // Linux XP2 RVA 0x2434b80 0x24f5670
@@ -706,149 +685,167 @@ private:
     int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2434bc0
-struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed {
-    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
-    bool Apply(GameCore::Player::Districts&) const;
-    bool Remove(GameCore::Player::Districts&) const;
+// Linux XP2 RVA 0x2434bc0 0x24f6120
+struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f6120
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
 };
 
-// Linux XP2 RVA 0x2434be0
-struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept {
-    Simulation::ProductionModifiers::Index district = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
-    bool Apply(GameCore::Player::Districts&) const;
-    bool Remove(GameCore::Player::Districts&) const;
+// Linux XP2 RVA 0x2434be0 0x24f6680
+struct PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f6680
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::DistrictTypes m_District;
 };
 
-// Linux XP2 RVA 0x2434c20
-struct PlayerAdjustSpecificDistrictGrantEnvoys {
-    Simulation::ProductionModifiers::Index district = -1, amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
-    bool Apply(GameCore::Player::Districts&) const;
-    bool Remove(GameCore::Player::Districts&) const;
+// Linux XP2 RVA 0x2434c20 0x24f7130
+struct PlayerAdjustSpecificDistrictGrantEnvoys : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f7130
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::DistrictTypes m_District;
+    int m_Amount;
 };
 
-// Linux XP2 RVA 0x2434ca0
-struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass {
-    Simulation::ProductionModifiers::Index district = -1, promotion_class = -1, ability = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments&);
-    bool Apply(GameCore::Player::Districts&) const;
-    bool Remove(GameCore::Player::Districts&) const;
+// Linux XP2 RVA 0x2434ca0 0x24f86b0
+struct PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f86b0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::DistrictTypes m_DistrictType;
+    GameCore::UnitPromotionClassTypes m_UnitPromotionClassTypes;
+    GameCore::UnitAbilityTypes m_UnitAbilityType;
 };
 
-// Linux XP2 RVA 0x2434cc0
-struct PlayerDistrictCreateUnit {
-    Simulation::ProductionModifiers::Index district = -1, unit = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::Player::Districts& player);
-    bool Remove(GameCore::Player::Districts& player) const;
+// Linux XP2 RVA 0x2434cc0 0x24f8c10
+struct PlayerDistrictCreateUnit : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f8c10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::DistrictTypes m_DistrictType;
+    GameCore::UnitTypes m_UnitType;
 };
 
-// Linux XP2 RVA 0x2434ce0
-struct PlayerDistrictCreateYield {
-    Simulation::ProductionModifiers::Index yield = -1, district = -1, amount = 0, improvement = -1;
-    bool per_appeal = false, require_improvement = false;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::Player::Districts& player) const;
-    bool Remove(GameCore::Player::Districts& player) const;
+// Linux XP2 RVA 0x2434ce0 0x24f9160
+struct PlayerDistrictCreateYield : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f9160
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::YieldTypes m_Yield;
+    GameCore::DistrictTypes m_DistrictType;
+    int m_Amount;
+    bool m_YieldBasedOnAppeal;
+    bool m_MustReplaceImprovement;
+    GameCore::ImprovementTypes m_ImprovementType;
 };
 
-// Linux XP2 RVA 0x2436e10
-struct PlayerUnitBuildDisabled {
-    Simulation::ProductionModifiers::Index unit = -1;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::PlayerUnitProduction& player) const;
-    bool Remove(Simulation::PlayerUnitProduction& player) const;
+// Linux XP2 RVA 0x2436e10 0x25a24d0
+struct PlayerUnitBuildDisabled : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25a24d0
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::UnitTypes m_UnitType;
 };
 
-// Linux XP2 RVA 0x2437d20
-struct AdjustPlayerBuffUnitProductionYield {
-    Simulation::PurchaseYield yield = Simulation::PurchaseYield::none;
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::PlayerUnitProduction& player) const;
-    bool Remove(Simulation::PlayerUnitProduction& player) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2437d20 0x25fcf10
+struct AdjustPlayerBuffUnitProductionYield : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fcf10
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    GameCore::YieldTypes m_eProductionYield;
+    int m_iAmount;
 };
 
-// Linux XP2 RVA 0x2437c80
-struct AdjustPlayerBanCityProduction {
-    Simulation::ProductionModifiers::Index building = -1, district = -1, project = -1;
-    bool ban_district_buildings = false;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(Simulation::CityTransfer::CityRules& rules, Simulation::FoundCity::Player& cities) const;
-    bool Remove(Simulation::CityTransfer::CityRules& rules, Simulation::FoundCity::Player& cities) const;
+// Linux XP2 RVA 0x2437c80 0x25fb430
+struct AdjustPlayerBanCityProduction : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x25fb430
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    GameCore::BuildingTypes m_eBuilding;
+    GameCore::DistrictTypes m_eDistrict;
+    GameCore::ProjectTypes m_eProject;
+    bool m_bDistrictBuildings;
 };
 
-// Linux XP2 RVA 0x2434770
-struct GrantProductionInCity {
-    Simulation::ProductionModifiers::Index amount = 0;
-    bool keep_overflow = true;
-    bool Initialize(const Simulation::ProductionModifiers::Arguments& args);
-    bool Apply(GameCore::City::BuildQueue& queue, const Simulation::ProductionRules& rules) const;
-    bool Remove(GameCore::City::BuildQueue& queue) const;
-    [[nodiscard]] bool SupportsRemove() const;
+// Linux XP2 RVA 0x2434770 0x24ec770
+struct GrantProductionInCity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24ec770
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
+
+private:
+    int m_Amount;
+    bool m_KeepOverflow;
 };
 
 } // namespace GameEffects::Effects

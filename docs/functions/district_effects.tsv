@@ -3,9 +3,9 @@ rva	implementation	test	status	limits
 0x20ddf50	GameEffects::ArgumentProcessor::GetImprovementIndex	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Exact first match in names supplied in collection index order.
 0x20df550	GameEffects::ArgumentProcessor::GetFeatureIndex	tests/GameEffects/ArgumentProcessor.cpp scalars	implemented	Exact first match in names supplied in collection index order.
 0x2351da0	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::GetTypeName	tests/GameEffects/Effects/World.cpp district_charges	implemented	-
-0x2351dc0	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::Initialize	tests/GameEffects/Effects/World.cpp district_charges	implemented	Signed Q8 Amount from ArgumentProcessor.
-0x2351e40	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::Apply	tests/GameEffects/Effects/World.cpp district_charges	implemented	Requires bound production command world.
-0x2351e60	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::Remove	tests/GameEffects/Effects/World.cpp district_charges	implemented	Requires bound production command world.
+0x2351dc0	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::Initialize	tests/GameEffects/Effects/World.cpp district_charges	implemented	Signed Q8 Amount from ArgumentProcessor with zero fallback.
+0x2351e40	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::Apply	tests/GameEffects/Effects/World.cpp district_charges	implemented	Updates the subject player percentage read by production commands and the player stream.
+0x2351e60	GameEffects::Effects::AdjustPlayerUnitDistrictPercent::Remove	tests/GameEffects/Effects/World.cpp district_charges	implemented	Updates the subject player percentage read by production commands and the player stream.
 0x2370340	GameEffects::Effects::PlayerAdjustYieldFromDelegations::GetTypeName	tests/GameCore/Player/Diplomacy.cpp diplomatic_quarter	implemented	-
 0x2370360	GameEffects::Effects::PlayerAdjustYieldFromDelegations::Initialize	tests/GameCore/Player/Diplomacy.cpp diplomatic_quarter	implemented	Signed Q8 Amount from ArgumentProcessor. Host supplies yield names in collection order. XP2 removes the Diplomatic Quarter yield attachment in ethiopia_removedata_expansion2.xml.
 0x2370420	GameEffects::Effects::PlayerAdjustYieldFromDelegations::Apply	tests/GameCore/Player/Diplomacy.cpp diplomatic_quarter	implemented	Requires live player diplomacy. Rate is replaced, including negative values on removal.

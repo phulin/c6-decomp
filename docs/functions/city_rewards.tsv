@@ -11,7 +11,7 @@ rva	implementation	test	status	limits
 0x236f190	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Apply	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	Direct callback only. Byzantium_Gaul_RemoveData_Expansion2.xml deletes Biosphere science grants.
 0x236f2c0	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::Remove	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	No removal supported.
 0x236f2d0	GameEffects::Effects::GrantYieldPerFeatureTypeInCity::SupportsRemove	tests/GameEffects/Effects/CityRewards.cpp feature_yield	implemented	No removal supported.
-0x2370f30	GameEffects::Effects::PurchaseProductionInCity::Initialize	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	Synthetic DLC arguments.
-0x2370f50	GameEffects::Effects::PurchaseProductionInCity::Apply	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	Uses supplied production rules, cost queries and optional building completion.
+0x2370f30	GameEffects::Effects::PurchaseProductionInCity::Initialize	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	Constructs the argument processor without reading arguments.
+0x2370f50	GameEffects::Effects::PurchaseProductionInCity::Apply	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	Current player context, treasury and queue rules. Adds progress before deducting gold.
 0x2371070	GameEffects::Effects::PurchaseProductionInCity::Remove	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	No removal supported.
 0x2371080	GameEffects::Effects::PurchaseProductionInCity::SupportsRemove	tests/GameEffects/Effects/CityRewards.cpp purchase_production	implemented	No removal supported.

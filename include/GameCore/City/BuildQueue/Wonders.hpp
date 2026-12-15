@@ -107,9 +107,6 @@ struct Construction {
     std::function<void()> reallocate_citizens{};
     Id free_tiles = 2;
     std::function<void(Id count, bool)> acquire_plots{};
-    std::vector<Id> yield_percent{};
-    [[nodiscard]] Id GetYieldPerWonderComplete(Id yield) const;
-    void ChangeYieldPerWonderComplete(Id yield, Id delta);
 
     GameCore::Player::Influence* influence = nullptr;
     Influence::Observer observe_influence{};

@@ -21,6 +21,7 @@ TRACKED = "TooltippedTrackedValue"
 BASE = "BaseEffect"
 # First and second element type, then second vector offset in the XP2 layout.
 UNIT_PRODUCTION = "AdjustUnitProduction"
+UNIT_COPIES = {"AdjustExtraUnitCopy", "AdjustExtraUnitCopyTag"}
 SLOTS_EFFECT = "AdjustGovernmentSlots"
 TRADE_EFFECT = "AdjustPlayerInternationalTradeRouteYieldModifier"
 EFFECT_VECTORS = {
@@ -112,16 +113,26 @@ def verify_production(native, layouts, tables, got, imports):
                     for row in read_tsv(ROOT / "docs/functions/production_effects.tsv")}
     factories = {m[1]: address for address, labels in native.symbols.items() for label in labels
                  if (m := re.match(r"std::__1::shared_ptr<GameEffects::Effects::(\w+)> .*::allocate_shared<", label))}
-    require(len(constructors) == 15, "production constructor coverage")
+    require(len(constructors) == 37, "production constructor coverage")
     for name, address in constructors.items():
         owner = NS + name
         layout = layouts[name]
-        methods = {m["name"]: hex(m["rva"]) for m in layout["members"] if m.get("rva")}
+        base, = layout["bases"]
+        parent = base["name"]
         table = tables[name]
-        require(layout["bases"][0]["name"] == NS + "CityEffect" and methods[name] == address and
-                [table[slot] for slot in ("0x0", "0x68", "0x70")] ==
-                [methods[m] for m in ("Initialize", "Apply", "Remove")] and
-                (table["0x28"], table["0x30"]) == ("0x235eb40", "0x235eb80"), name)
+        methods = {m["name"]: hex(m["rva"]) for m in layout["members"] if m.get("rva") and
+                   (name not in UNIT_COPIES or m["name"] not in ("Apply", "Remove") or
+                    "ModifierObjectReference" in m["decl"])}
+        require(base["offset"] == 0 and methods[name] == address and table["0x0"] == methods["Initialize"], name)
+        if name in UNIT_COPIES:
+            require(parent == "GameEffects::IModifierEffect" and "0x68" not in table, name)
+            slots = ("0x28", "0x30")
+        else:
+            dispatch = {NS + "CityEffect": ("0x235eb40", "0x235eb80"),
+                        NS + "PlayerEffect": ("0x2370dc0", "0x2370e00")}
+            require((table["0x28"], table["0x30"]) == dispatch[parent], name)
+            slots = ("0x68", "0x70")
+        require([table[slot] for slot in slots] == [methods["Apply"], methods["Remove"]], name)
         code = native.body(address)
         entry = symbol(owner, "C2")
         load = re.fullmatch(r"mov rax,QWORD PTR \[rip\+0x\w+\] # (\w+) <vtable for (.*)\+0x\w+>", code[3])
@@ -131,9 +142,9 @@ def verify_production(native, layouts, tables, got, imports):
             tail.extend(("xorps xmm0,xmm0", f"movups XMMWORD PTR [rbx+{offset:#x}],xmm0",
                          f"mov QWORD PTR [rbx+{offset + 16:#x}],0x0"))
         require(load and load[2] == owner and got[int(load[1], 16)] == "_ZTV" + entry[2:-4] + "E" and
-                code[2].endswith("<GameEffects::Effects::CityEffect::CityEffect()@plt>") and
+                code[2].endswith(f"<{parent}::{parent.split('::')[-1]}()@plt>") and
                 code == SAVE + code[2:4] + tuple(tail) + ("pop rbx", "ret"), name)
-        imports[int(code[2].split()[1], 16)] = symbol(NS + "CityEffect", "C2")
+        imports[int(code[2].split()[1], 16)] = symbol(parent, "C2")
         factory = native.body(factories[name])
         # Value initialization covers the complete product following libc++'s shared control block.
         chunks, remainder = divmod(layout["size"], 16)
@@ -141,9 +152,11 @@ def verify_production(native, layouts, tables, got, imports):
         if remainder:
             require(remainder == 8, name)
             stores.append(f"mov QWORD PTR [r13+{24 + 16 * chunks:#x}],0x0")
-        call = factory[32 + len(stores)]
+        if chunks:
+            stores.insert(0, "xorps xmm0,xmm0")
+        call = factory[31 + len(stores)]
         require(factory[25:27] == ("mov rbx,r13", "add rbx,0x18") and
-                factory[30:32 + len(stores)] == ("xorps xmm0,xmm0", *stores, "mov rdi,rbx") and
+                factory[30:31 + len(stores)] == (*stores, "mov rdi,rbx") and
                 call.endswith(f"<{owner}::{name}()@plt>"), name)
         imports[int(call.split()[1], 16)] = entry
 
@@ -342,13 +355,13 @@ def verify_host(records, cleanup, abstract):
                                            source[record["header"]]):
             inherited.add(owner)
         pattern = (r"// Linux XP2 RVA [^\n]*" + address + r"[^\n]*\n"
-                   + (r"    virtual ~" + owner if owner in (BASE, DIPLO, UNIT_PRODUCTION) else r"(?:class|struct) " + owner + r"\b"))
+                   + (r"    virtual ~" + owner if owner in (BASE, DIPLO, UNIT_PRODUCTION, *UNIT_COPIES) else r"(?:class|struct) " + owner + r"\b"))
         require(re.search(pattern, source[record["header"]]), f"{address}: misplaced lifetime tag")
     code = emitted(headers, cleanup)
     check_strings(code)
     # The complete and deleting destructors follow the eleven interface methods.
     contexts = {code["end_" + name][0][4:] for name in
-                ("DoNothing", "GrantTourismPerExcessLuxuries", "AdjustPlayerUnitDistrictPercent")}
+                ("DoNothing", "GrantTourismPerExcessLuxuries", "PlayerAdjustYieldFromDelegations")}
     require(len(contexts) == 3 and all("13EffectAdapter" in d for d in contexts), "effect adapters")
     require(code[code["end_" + BASE][0][4:]] == ("ret",), "native base owns no context")
     library = {"shared_ptr": "__shared_ptr", "Vector": "vector", "__vector_base": "vector",
@@ -373,6 +386,8 @@ def verify_host(records, cleanup, abstract):
                     f"{name}: expected inherited BaseEffect cleanup")
         calls = host_cleanup(code, end)
         kinds = [library[k] for k in members]
+        if name in UNIT_COPIES:
+            require(release == virtual and members == (["basic_string"] if name.endswith("Tag") else []), name)
         if name == "AdjustUnitBuildCharges":
             kinds = ["_Function_base"]
         if name == "AdjustPlayerValidBuilding":

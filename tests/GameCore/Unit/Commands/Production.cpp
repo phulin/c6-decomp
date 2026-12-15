@@ -3,7 +3,8 @@
 #include "GameCore/City/Districts/Production.hpp"
 #include "GameCore/City/ProjectProduction.hpp"
 #include "GameCore/Player/Districts/Production.hpp"
-#include "ConstructionFixture.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "GameEffects/Effects/Production.hpp"
 #include "GameCore/Unit/Commands/Production.hpp"
 #include "GameCore/Map/Player/Visibility/Instance.hpp"
 
@@ -29,7 +30,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
     pc::Actor actor{operations, unit};
     GameCore::XP2::Unit::Commands::Manager manager;
     pc::World commands{builder};
-    pc::Player& modifiers = commands.players[0];
+    GameCore::Player::Instance& owner = game.players[0];
     GameCore::Map::Player::Visibility::Instance sight;
     std::vector<ops::Event> events;
     PlotYield::DistrictState district{1, true};
@@ -90,7 +91,7 @@ struct Fixture : Test::ConstructionFixture, ops::Effects {
         world.definitions[0] = {};
         building.rules.wonder = true;
         buildings.wonders = &construction;
-        modifiers.wonder_percent = 15;
+        owner.modifiers.wonder_percent = 15;
     }
 
     void unchanged_rng() const {
@@ -147,7 +148,7 @@ void registration() {
     GameCore::Unit::Commands::Request req;
     check(f.manager.MakeRequest(pc::building, {}, req) && req.runtime_id == 18 &&
           !req.parameters && !req.from_user && !req.flags, "base request without parameters");
-    auto& mods = f.modifiers;
+    auto& mods = f.owner;
     mods.EditUnitModifiedDistrictPercent(25);
     mods.EditUnitModifiedDistrictPercent(-10);
     mods.EditUnitModifiedProjectPercent(-3);
@@ -241,11 +242,11 @@ void districts() {
     xp2.Start(f.actor, request);
     check(f.events.empty() && f.unit.build_charges == 3, "no XP2 direct effect without rule");
     f.commands.districts = {{1,6,3}, {1,7,13}, {1,7,18}};
-    f.modifiers.district_percent = -1;
+    f.owner.modifiers.district_percent = -1;
     check(f.manager.HoldCycling(f.actor) && !eligible(base) && eligible(xp2) &&
           xp2.CanAddProduction(f.unit, 1, percent) &&
           percent == 13, "XP2 fallback");
-    f.modifiers.district_percent = 20;
+    f.owner.modifiers.district_percent = 20;
     check(eligible(base) && eligible(xp2) && xp2.CanAddProduction(f.unit, 1, percent) &&
           percent == 20, "positive player modifier wins");
     f.district.complete = true;
@@ -262,7 +263,7 @@ void districts() {
     base.Start(f.actor, request);
     check(f.queue.districts_q8[1] == 4249 && f.unit.build_charges == 2 &&
           f.events.size() == 2 && !f.mover.remaining_q8, "base district uses locked cost");
-    f.modifiers.district_percent = 0;
+    f.owner.modifiers.district_percent = 0;
     f.mover.remaining_q8 = 256;
     f.manager.Execute(f.actor, request);
     check(f.queue.districts_q8[1] == 4249 + 2762 && f.unit.build_charges == 1 &&
@@ -282,7 +283,10 @@ void projects() {
     const auto eligible = [&] { return command.CanStart(f.actor, request, false, nullptr); };
     f.queue.entries.front().item = {ProductionKind::project, 0};
     check(!eligible(), "no project modifier");
-    f.modifiers.EditUnitModifiedProjectPercent(7);
+    Test::GrantAmountFixture live{f};
+    auto effect = Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitProjectPercent>(live, "7.75");
+    check(effect->Apply(live.recipient, 0) && f.owner.GetUnitModifiedProjectPercent() == 7,
+          "factory updates the command owner's whole project percentage");
     f.queue.entries.front().item.index = 12;
     check(!eligible(), "unknown project");
     f.queue.entries.front().item.index = 0;
@@ -328,8 +332,10 @@ void projects() {
         {UnitCommands::command_started, pc::project}}, "project reports doubled count before destruction");
     f.unchanged_rng();
 
+    check(effect->Remove(live.recipient, 0) && !f.owner.GetUnitModifiedProjectPercent(),
+          "project removal restores the command owner");
     Fixture incomplete;
-    incomplete.modifiers.project_percent = 10;
+    incomplete.owner.modifiers.project_percent = 10;
     incomplete.queue.entries.front().item = {ProductionKind::project, 0};
     incomplete.district.complete = false;
     check(incomplete.manager.CanStart(incomplete.actor, request) && !incomplete.queue.CanAdvance(0),
@@ -347,9 +353,9 @@ void wonder_production() {
     GameCore::Unit::Commands::WonderProduction command(f.commands);
     const auto request = command.MakeRequest(f.manager);
     const auto eligible = [&] { return command.CanStart(f.actor, request, false, nullptr); };
-    f.modifiers.wonder_percent = 0;
+    f.owner.modifiers.wonder_percent = 0;
     check(!eligible(), "no wonder modifier");
-    f.modifiers.wonder_percent = 15;
+    f.owner.modifiers.wonder_percent = 15;
     f.plot.wonder = -1;
     check(!eligible(), "no wonder");
     f.plot.wonder = 0;

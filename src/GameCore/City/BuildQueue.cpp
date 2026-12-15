@@ -322,7 +322,8 @@ std::span<const std::int32_t> CompletionRates(const Completion& completion) {
 }
 
 std::span<const std::int32_t> CompletionRates(const BuildingCompletion& completion) {
-    return completion.completion_yields ? std::span{completion.completion_yields->buildings} : completion.yield_percent;
+    if (completion.buildings.parent) return completion.buildings.parent->per_building;
+    return completion.yield_percent;
 }
 
 template <typename Completion>
@@ -393,7 +394,7 @@ void ValidateCompletion(std::int32_t index, const BuildingCompletion& completion
     (void)completion.buildings.entries.at(index);
     if (wonder) {
         ValidateGrants(completion.definition_cost,
-            WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
+            WonderGrants{completion.economic, wonder->city.per_wonder, completion.grant_yield});
     } else {
         ValidateGrants(completion.definition_cost, completion);
     }
@@ -5356,17 +5357,9 @@ void BuildQueue::SetConstructionPlot(std::int32_t index, std::int32_t plot) noex
 
 namespace Simulation {
 
-// Linux XP2 RVA 0x2423b50
-void CompletionYields::ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta) {
-    auto& value = Valid(buildings, yield) ? buildings[yield] : building_fallback;
-    value = Add(value, delta);
-}
-
-// Linux XP2 RVA 0x2860280
 std::int32_t BuildingCompletion::GetYieldPerBuildingComplete(std::int32_t yield) const noexcept {
-    const auto rates = CompletionRates(*this);
-    if (Valid(rates, yield)) return rates[yield];
-    return completion_yields ? completion_yields->building_fallback : yield_fallback;
+    if (buildings.parent) return buildings.parent->GetYieldPerBuildingComplete(GameCore::YieldTypes(yield));
+    return Valid(yield_percent, yield) ? yield_percent[yield] : yield_fallback;
 }
 
 // Linux XP2 RVA 0x2bd7250
@@ -5521,8 +5514,8 @@ bool BuildQueue::PostCreateBuilding(std::int32_t index, std::int32_t plot,
         if (wonder->acquire_plots) wonder->acquire_plots(wonder->free_tiles, false);
         else if (auto& game = wonder->world.builder.game; game.buyable)
             game.AcquirePlots(wonder->city, wonder->free_tiles, false);
-        Simulation::GrantCompletionYields(completion.definition_cost,
-            Simulation::WonderGrants{completion.economic, wonder->yield_percent, completion.grant_yield});
+        Simulation::GrantCompletionYields(completion.definition_cost, completion, wonder->city.per_wonder.size(),
+            [&](int yield) { return wonder->city.GetYieldPerWonderComplete(YieldTypes(yield)); });
     } else {
         Simulation::GrantCompletionYields(completion.definition_cost, completion);
     }
@@ -5633,6 +5626,20 @@ bool BuildQueue::CheckIfBuildFinished(const Simulation::ProductionRules& rules, 
     case Simulation::ProductionKind::project: return CheckIfProjectFinished(rules, status);
     }
     return false;
+}
+
+Simulation::ProductionRules BuildQueue::CurrentProductionRules() const {
+    const auto* node = Front();
+    if (!node) return {};
+    if (effects.rules_for) return effects.rules_for(*node);
+    if (node->item.kind == Simulation::ProductionKind::building && effects.buildings &&
+        Simulation::Valid(effects.buildings->definitions, node->item.index))
+        return effects.buildings->definitions[node->item.index].rules;
+    if (node->item.kind == Simulation::ProductionKind::unit && effects.units) {
+        if (effects.units->rules_for) return effects.units->rules_for(*node);
+        return {.cost = GetUnitProductionCost(node->item.index, node->formation)};
+    }
+    return {};
 }
 
 // Linux XP2 RVA 0x284e030

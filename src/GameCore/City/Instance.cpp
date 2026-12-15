@@ -404,9 +404,27 @@ void Instance::ChangeYieldPerDistrict(GameCore::YieldTypes type, int delta) {
 }
 
 // Linux XP2 RVA 0x2423b50
-void Instance::ChangeYieldPerBuildingComplete(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta) {
-    auto& amount = static_cast<Simulation::FoundCity::Hash>(yield) < per_building.size() ? per_building[yield] : per_building_fallback;
+void Instance::ChangeYieldPerBuildingComplete(GameCore::YieldTypes type, int delta) {
+    MarkEdited(&per_building);
+    auto& amount = GameCore::YieldIndexList<int>::At(per_building, int(type), per_building_fallback);
     amount = Simulation::FoundCity::add(amount, delta);
+}
+
+// Linux XP2 RVA 0x2860280
+int Instance::GetYieldPerBuildingComplete(GameCore::YieldTypes type) {
+    return GameCore::YieldIndexList<int>::At(per_building, int(type), per_building_fallback);
+}
+
+// Linux XP2 RVA 0x2423b80
+void Instance::ChangeYieldPerWonderComplete(GameCore::YieldTypes type, int delta) {
+    MarkEdited(&per_wonder);
+    auto& amount = GameCore::YieldIndexList<int>::At(per_wonder, int(type), per_wonder_fallback);
+    amount = Simulation::FoundCity::add(amount, delta);
+}
+
+// Linux XP2 RVA 0x2860260
+int Instance::GetYieldPerWonderComplete(GameCore::YieldTypes type) {
+    return GameCore::YieldIndexList<int>::At(per_wonder, int(type), per_wonder_fallback);
 }
 
 // Linux XP2 RVA 0x242b550

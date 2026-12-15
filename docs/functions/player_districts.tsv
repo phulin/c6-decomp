@@ -2,16 +2,16 @@ rva	implementation	test	status	limits
 0x236fdd0	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	ArgumentProcessor reads Amount with zero fallback, then signed Q8 AsInt. See tools/amount_effects.py.
 0x236fe50	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	EditDistricts()->ChangeEnvoysNonSpecialty receives Amount.
 0x236fe70	GameEffects::Effects::PlayerAdjustEnvoysNonSpecialty::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	EditDistricts()->ChangeEnvoysNonSpecialty receives the 32-bit negation of Amount.
-0x236ffb0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x236ffb0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Constructs the argument processor without reading an amount.
 0x236ffd0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
 0x236fff0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
-0x2370030	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x2370030	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	DistrictType with -1 fallback.
 0x23700a0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Requires a valid district index.
 0x23700c0	GameEffects::Effects::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Requires a valid district index.
-0x2370240	GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x2370240	GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	DistrictType followed by signed Q8 Amount.
 0x2370300	GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Requires a valid district index.
 0x2370320	GameEffects::Effects::PlayerAdjustSpecificDistrictGrantEnvoys::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Requires a valid district index.
-0x2370840	GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Resolved definition indices and signed Q8 Amount where used.
+0x2370840	GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Initialize	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	Requires DistrictType and UnitPromotionClass. UnitAbilityType may be absent.
 0x2370930	GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Apply	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
 0x2370960	GameEffects::Effects::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::Remove	tests/GameCore/Player/Districts.cpp grant_modifiers	implemented	-
 0x24243e0	GameCore::Player::Districts::ChangeEnvoysNonSpecialty	tests/GameCore/Player/Districts.cpp counters	implemented	-

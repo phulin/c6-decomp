@@ -30,12 +30,6 @@ struct BuildingStartCost {
     std::int32_t amount;
 };
 
-struct CompletionYields {
-    std::vector<std::int32_t> buildings{};
-    std::int32_t building_fallback = 0;
-    void ChangeYieldPerBuildingComplete(std::int32_t yield, std::int32_t delta);
-};
-
 enum class BuildingEvent : std::uint32_t {
     feature_removed = 0x878cd252, started = 0x07c83dae, removed = 0xe074eef4, progress = 0x4d2a6519,
     plot_progress = 0xe66012a7, order_removed = 0x2842ce14, revealed = 0x037a1bee,
@@ -80,7 +74,6 @@ struct BuildingCompletion {
     std::function<void(std::int32_t yield, std::int32_t amount_q8)> grant_yield{};
     const BuildingWork* work = nullptr;
     std::int32_t yield_fallback = 0;
-    const CompletionYields* completion_yields = nullptr; // Shared by the city's building definitions.
     [[nodiscard]] std::int32_t GetYieldPerBuildingComplete(std::int32_t yield) const noexcept;
 };
 

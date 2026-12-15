@@ -321,7 +321,7 @@ struct Instance : Simulation::FoundCity::CInstance {
     std::function<void(Simulation::FoundCity::Hash, GameCore::Player::ComponentID, Simulation::FoundCity::Id)> yield_report{};
     std::function<void(Simulation::FoundCity::Hash, GameCore::Player::ComponentID, Simulation::FoundCity::Id)> population_report{};
     Simulation::CityYieldEffects fallback{};
-    Simulation::FoundCity::Id per_unit_fallback = 0, per_building_fallback = 0, per_terrain_class_fallback = 0;
+    Simulation::FoundCity::Id per_unit_fallback = 0, per_building_fallback = 0, per_wonder_fallback = 0, per_terrain_class_fallback = 0;
 
     // Close the archive before its borrowed values leave scope, including on
     // failed construction. The transfer manager owns the three transfer fields.
@@ -431,7 +431,10 @@ public:
     void ChangeYieldModifierFromFaithCity(GameCore::YieldTypes type, int delta);
     void ChangeYieldPerTerrainClassCities(GameCore::YieldTypes type, int delta);
     void ChangeYieldPerDistrict(GameCore::YieldTypes type, int delta);
-    void ChangeYieldPerBuildingComplete(Simulation::FoundCity::Id yield, Simulation::FoundCity::Id delta);
+    void ChangeYieldPerBuildingComplete(GameCore::YieldTypes, int);
+    void ChangeYieldPerWonderComplete(GameCore::YieldTypes, int);
+    [[nodiscard]] int GetYieldPerBuildingComplete(GameCore::YieldTypes);
+    [[nodiscard]] int GetYieldPerWonderComplete(GameCore::YieldTypes);
     void ChangeYieldPerFlood(GameCore::YieldTypes type, int delta);
     [[nodiscard]] int GetYieldPerFlood(GameCore::YieldTypes type) const;
     void ChangeYieldPerUnitComplete(GameCore::YieldTypes type, int delta);

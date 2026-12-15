@@ -1,13 +1,13 @@
 rva	implementation	test	status	limits
 0x2423210	GameCore::City::BuildQueue::SetModifierValidFeatureWonders	tests/GameCore/City/BuildQueue/Wonders.cpp feature_permissions	implemented	Initialized feature vector.
-0x2423b80	Simulation::Wonders::Construction::ChangeYieldPerWonderComplete	tests/GameCore/City/BuildQueue/Wonders.cpp construction	implemented	Initialized city yield vector.
+0x2423b80	GameCore::City::Instance::ChangeYieldPerWonderComplete	tests/GameCore/City/BuildQueue/Wonders.cpp construction	implemented	Live city wonder percentage and index list fallback.
 0x242d020	GameCore::City::BuildQueue::ChangeWonderAdjacentNaturalWonderProductionModifier	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Initialized feature vector.
 0x26ac220	Simulation::Wonders::Construction::GetBestWonderLocation	tests/GameCore/City/BuildQueue/Wonders.cpp selection	implemented	City hexspace and resolved definitions.
 0x28525f0	GameCore::City::BuildQueue::IsConstructionPlotRiver	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Live plot river flag.
 0x2852660	GameCore::City::BuildQueue::IsConstructionPlotValidAdjacentNaturalWonder	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Uses bound map and per-feature multipliers.
 0x2857130	GameCore::City::BuildQueue::GetValidFeatureForWonder	tests/GameCore/City/BuildQueue/Wonders.cpp feature_permissions	implemented	-
 0x285e5e0	Simulation::Wonders::AdjacentFeature::operator()	tests/GameCore/City/BuildQueue/Wonders.cpp multipliers	implemented	Map supplies a non-null neighbor.
-0x2860260	Simulation::Wonders::Construction::GetYieldPerWonderComplete	tests/GameCore/City/BuildQueue/Wonders.cpp construction	implemented	Initialized city yield vector.
+0x2860260	GameCore::City::Instance::GetYieldPerWonderComplete	tests/GameCore/City/BuildQueue/Wonders.cpp construction	implemented	Live city wonder percentage and index list fallback.
 0x2884f30	Simulation::Wonders::World::DestroyDistrict	tests/GameCore/City/BuildQueue/Wonders.cpp district_removal, canal_connections	implemented	Releases city, map and placement records. Bind destruction observers and external district storage if used.
 0x2a3c1f0	Simulation::Wonders::World::SetWonderType(Id, Id, Id, Id)	tests/GameCore/City/BuildQueue/Wonders.cpp setter	implemented	Delegates to the plot overload.
 0x2a3c230	Simulation::Wonders::World::SetWonderType(Plot*, Id, Id)	tests/GameCore/City/BuildQueue/Wonders.cpp setter, setter_effects, district_removal	implemented	Live owning city districts, pillage and local revealed resource. Supply district allocation and report observers.

@@ -4917,12 +4917,12 @@ void districtPlotContracts(Fixture& f, GameCore::AI::BehaviorTree::Manager& mana
     auto* flags = tail->EditBlackboard().GetList<bool>(BOOL_DATA);
     (*flags)[ability.FailIfNone.Index()] = true;
     check(decide() == BT_FAILURE, "explicit failure on missing ability");
-    production.players[0].EditUnitModifiedDistrictPercent(1);
+    player.EditUnitModifiedDistrictPercent(1);
     check(decide() == BT_READY && ability.HasPassed && Ability::Next(1, decision) == decision.FirstChild,
           "positive production enables builder");
     ability.BuildersMakeWonders.Initialize(flags, int(BOOL_DATA), flags->emplace(true));
     check(decide() == BT_FAILURE, "both requested abilities must pass");
-    production.players[0].EditUnitModifiedWonderPercent(1);
+    player.EditUnitModifiedWonderPercent(1);
     check(decide() == BT_READY, "wonder and district charge abilities");
     auto state = BT_SUCCESS;
     check(Ability::ParentUpdate(state, BT_READY, 2, abilityNode.Data, decision) == 0 && state == BT_SUCCESS &&
@@ -5305,7 +5305,7 @@ void cityTreeActions(bool district) {
         auto& charge = node(34);
         check(bt::BuildProductionNode::Update(charge, player, *tree) == BT_FAILURE,
               "production requires a positive player modifier");
-        production.players[0].district_percent = 20;
+        player.modifiers.district_percent = 20;
         check(bt::BuildProductionNode::Update(charge, player, *tree) == BT_SUCCESS &&
               charge.get<bt::BuildProductionData>().ChosenBuilder == id, "district builder selected");
         bt::BuildProductionNode::Execute(charge, *tree, manager, player);

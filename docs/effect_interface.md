@@ -236,3 +236,28 @@ income, city pressure, worship yields, envoy awards, camp dispersal and
 inquisition orders. The wall counters use the player religion stream and
 combat roster. The player religion synchronization archive remains unbound.
 These computed checks do not establish live XP2 parity.
+
+## Production dispatch
+
+The [production constructor records](functions/production_effects.tsv)
+include 13 PlayerEffect products, seven CityEffect products and both
+direct IModifierEffect copy products. Each constructor calls its base and
+installs the concrete vptr. At 0x2488a10 XP2 also clears the 24-byte
+string at offset eight. The host string owns the tag until destruction.
+No product in this group retains its owner or definition.
+
+The two copy products query city and player interfaces in that order.
+An unresolved city blocks player fallback. The city queue matches tags
+by unit name while the player training manager matches them by hash.
+The training check removes one copy during the first unit creation signal
+and verifies the final count and gameplay RNG state.
+
+Builder commands and the AI ability and production checks read the same
+district, project and wonder percentages that the player stream stores.
+The city archives track separate building and wonder completion lists.
+Queue grants read the current order and its bound rules. Purchase reads
+the owner's treasury and applies progress before charging for it.
+Production and district checks use synthetic definitions and live simulator
+rosters. They exercise the XP2 false returns after successful free buildings
+and district registrations. These are computed checks without a live XP2
+comparison.

@@ -8,6 +8,7 @@
 #include "Simulation/Components/Game.hpp"
 #include "GameCore/City/Training.hpp"
 #include "YieldEffectFixture.hpp"
+#include "GameCore/Definition/Unit.hpp"
 #include "AmountEffectFixture.hpp"
 
 #include "GameCore/City/Gold.hpp"
@@ -206,25 +207,37 @@ void CheckScout() {
 }
 
 void CheckCopyTraining() {
-    using namespace Simulation::ProductionModifiers;
     Fixture f;
-    auto& q = f.queue;
+    GameCore::City::Placement cities{f.grants, f.religions};
+    CityTransfer::World world{cities};
+    CityTransfer::Player owner{world, 0};
+    CityTransfer::Roster roster{owner};
+    f.game.players[0].id = 0;
+    PlayerPromotions promotions{f.gameplay, 5, {}, {}};
+    UnitManager manager{f.player, f.training, promotions};
+    f.player.unit_manager = &manager;
     GameCore::Tag::Repository tags{{"UNIT_SCOUT"}, {"TEST_TAG"}, {{scout_hash, 0}}, {{0, 0}}};
     f.training.tags = &tags;
     f.defs[scout].type = "UNIT_SCOUT";
     f.defs[scout].hash = scout_hash;
     f.defs[scout].formation_class = 1;
     GameCore::City::Instance city{{0, 65536}, f.player.religion};
+    auto& q = city.queue;
+    q = std::move(f.queue);
     city.per_unit.resize(2);
     q.parent = &city;
     Test::YieldEffectFixture args;
     auto yield = args.Create<GameEffects::Effects::GrantCityYieldUnitCreated>(
         "YIELD_PRODUCTION", "10.5", "UnitProductionPercent");
-    GameEffects::Effects::AdjustExtraUnitCopy copy;
-    GameEffects::Effects::AdjustExtraUnitCopyTag tagged;
-    Check(yield->Apply(&city) &&
-        copy.Initialize({.amount_q8 = 256, .unit = scout}) && copy.Apply(f.training) &&
-        tagged.Initialize({.amount_q8 = 256, .tag = "TEST_TAG"}) && tagged.Apply(q) &&
+    auto unit = std::make_unique<GameCore::Definition::Unit>();
+    unit->SetUnitType("UNIT_SCOUT");
+    unit->SetCollectionIndex(scout);
+    const_cast<GameCore::Definition::UnitCollection&>(GameCore::Definitions::GetUnitDefinitions()).push_back(std::move(unit));
+    args.definition->arguments = {{"Amount", "1"}, {"UnitType", "UNIT_SCOUT"}};
+    auto copy = GameEffects::Factories::CreateInitialized<GameEffects::Effects::AdjustExtraUnitCopy>(args.params);
+    args.definition->arguments = {{"Amount", "1"}, {"Tag", "TEST_TAG"}};
+    auto tagged = GameEffects::Factories::CreateInitialized<GameEffects::Effects::AdjustExtraUnitCopyTag>(args.params);
+    Check(yield->Apply(&city) && copy && copy->Apply(&f.game.players[0]) && tagged && tagged->Apply(&city) &&
         q.GetExtraUnitCopy(scout) == 2, "two extra copies and production yields");
     std::string trace;
     f.training.grant_yield = [&](Id type, Id amount) {
@@ -233,7 +246,7 @@ void CheckCopyTraining() {
     };
     f.training.game_signal = [&](Hash id) {
         Check(f.player.units.at(id).type == scout, "unit on live roster before signal");
-        if (f.player.units.size() == 1) Check(copy.Remove(f.training), "remove one copy during creation");
+        if (f.player.units.size() == 1) Check(copy->Remove(&f.game.players[0]), "remove one copy during creation");
         trace += 'G';
     };
     q.entries = {{{ProductionKind::unit, scout}}};
@@ -241,7 +254,7 @@ void CheckCopyTraining() {
         f.player.units.size() == 2 && f.stats.GetNumUnitsConstructed(scout) == 2 &&
         f.gameplay.calls == 601 && f.gameplay.seed == 3017048674u && !f.map_random.calls,
         "live copy count checked again after each training signal without RNG");
-    Check(tagged.Remove(q) && yield->Remove(&city) && !q.GetExtraUnitCopy(scout) &&
+    Check(tagged->Remove(&city) && yield->Remove(&city) && !q.GetExtraUnitCopy(scout) &&
         !city.GetYieldPerUnitComplete(GameCore::YieldTypes(1)), "city and player effects return to baseline");
 }
 

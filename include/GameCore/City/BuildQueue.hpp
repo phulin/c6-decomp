@@ -344,6 +344,8 @@ struct BuildQueue {
     bool CheckIfBuildingFinished(const Simulation::ProductionRules& rules, Simulation::BuildProgressStatus& status,
         const Simulation::BuildingCompletion* completion = nullptr);
 
+    [[nodiscard]] Simulation::ProductionRules CurrentProductionRules() const;
+
     // True means an order completed. Bound districts and projects supply costs
     // and hashes. Unbound categories retain the resolved arithmetic path.
     bool AddProgress(const Simulation::ProductionRules& rules, std::int32_t amount_q8,

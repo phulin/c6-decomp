@@ -14,7 +14,9 @@
 
 #include "GameCore/City/Transfer.hpp"
 #include "GameCore/City/Yields.hpp"
-#include "GameCore/Unit/Commands/Production.hpp"
+#include "GameCore/Definition/Improvement.hpp"
+#include "PlayerAmountEffectFixture.hpp"
+#include "YieldEffectFixture.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameEffects/Effects/CityFounding.hpp"
 #include "AmountEffectFixture.hpp"
@@ -34,7 +36,7 @@
 
 namespace {
 using namespace Simulation;
-using namespace Simulation::ProductionModifiers;
+
 
 void Check(bool value, const char* reason) {
     if (!value) throw std::runtime_error(reason);
@@ -733,45 +735,80 @@ void CheckTagRepository() {
         "name overloads search only the named type");
 }
 
+template<class Effect>
+auto Product(auto& f, GameEffects::ArgumentList args = {}) {
+    f.definition->arguments = std::move(args);
+    auto product = GameEffects::Factories::EffectFactory<Effect>().Create(f.params);
+    Check(product && !product->Apply(f.owner, 4) && !product->Remove(f.owner, 4), Effect::GetTypeName());
+    return product;
+}
+
+template<class Row, class Collection>
+void AddDefinition(const Collection& rows, int index, void (Row::*setter)(const char*), const char* name) {
+    auto row = std::make_unique<Row>();
+    (row.get()->*setter)(name);
+    row->SetCollectionIndex(index);
+    const_cast<Collection&>(rows).push_back(std::move(row));
+}
+
+struct CopyFixture : Test::PlayerAmountFixture {
+    Fixture work{&queue};
+    PlayerPromotions promotions{gameplay, 5, {}, {}};
+    Initialization::UnitManager manager{roster.grants, work.training, promotions};
+    std::shared_ptr<GameEffects::Objects::City> missing =
+        std::make_shared<GameEffects::Objects::City>(objects, &city, 0, 0);
+
+    CopyFixture() {
+        roster.grants.unit_manager = &manager;
+        missing->key.SetID(43);
+        using namespace GameCore::Definition;
+        const auto& units = GameCore::Definitions::GetUnitDefinitions();
+        AddDefinition(units, 1, &Unit::SetUnitType, "U1");
+        AddDefinition(units, 0, &Unit::SetUnitType, "U0");
+    }
+};
+
 void CheckExtraUnitCopy() {
-    Fixture f;
+    CopyFixture live;
+    auto& f = live.work;
     auto& q = f.queue;
     auto& player = f.unit_player;
     player.ChangeExtraUnitCopy(0, std::numeric_limits<int>::max());
     player.ChangeExtraUnitCopy(0, 1);
     Check(q.GetExtraUnitCopy(0) == std::numeric_limits<int>::min(), "player copies wrap");
     player.ChangeExtraUnitCopy(0, std::numeric_limits<int>::min());
-    GameEffects::Effects::AdjustExtraUnitCopy copy;
+    auto copy = Product<GameEffects::Effects::AdjustExtraUnitCopy>(live);
     std::string metadata = "untouched";
     static_assert(std::is_same_v<GameCore::FixedPoint, FixedPointT<8>>);
     static_assert(sizeof(GameCore::FixedPoint) == 4);
     static_assert(GameCore::FixedPoint{}.GetRaw() == 0);
     GameCore::FixedPoint numeric{};
     numeric.SetRaw(-321);
-    Check(!copy.GetMetaDataValue("Amount", {}, 9, metadata) && metadata == "untouched" &&
-        !copy.GetMetaDataValue("Amount", {}, 9, numeric) && numeric.GetRaw() == -321,
+    Check(!copy->GetMetaDataValue("Amount", {}, 9, metadata) && metadata == "untouched" &&
+        !copy->GetMetaDataValue("Amount", {}, 9, numeric) && numeric.GetRaw() == -321,
         "missing unit copy metadata leaves string and Q8 outputs untouched");
-    Check(copy.Initialize({}) && copy.unit == -1 && copy.amount == 0 && copy.Apply(q) && copy.Remove(q),
+    Check(copy->Apply(live.subject, 0) && copy->Remove(live.subject, 0),
         "missing UnitType is ignored by the bounded city mutation");
-    Check(copy.Initialize({.amount_q8 = 511, .unit = 0}) && copy.amount == 1, "copy count uses whole Q8");
-    copy.AttachModifier(9);
-    copy.BeforeUpdate(9);
-    copy.AfterUpdate(9);
-    copy.DetachModifier(9);
-    Check(copy.SupportsRemove() && copy.Apply(q) && copy.Apply(f.training) &&
+    copy = Product<GameEffects::Effects::AdjustExtraUnitCopy>(live, {{"Amount", "1.99609375"}, {"UnitType", "U0"}});
+    copy->AttachModifier(9);
+    copy->BeforeUpdate(9);
+    copy->AfterUpdate(9);
+    copy->DetachModifier(9);
+    Check(copy->SupportsRemove() && copy->Apply(live.subject, 0) && copy->Apply(live.recipient, 0) &&
         q.GetExtraUnitCopy(0) == 2 && !q.GetExtraUnitCopy(1) && player.GetExtraUnitCopy(0) == 1 &&
-        copy.Remove(q) && copy.Remove(f.training) && !q.GetExtraUnitCopy(0),
+        copy->Remove(live.subject, 0) && copy->Remove(live.recipient, 0) && !q.GetExtraUnitCopy(0),
         "city and player stack on the original type despite the replacement map");
-    const UnitTarget both{&q, &f.training}, invalid{nullptr, &f.training}, owner{{}, &f.training};
-    Check(!copy.Apply(UnitTarget{}) && !copy.Remove(UnitTarget{}) && !copy.Apply(invalid) && !copy.Remove(invalid) &&
-        copy.Apply(both) && !player.GetExtraUnitCopy(0) && copy.Remove(both) &&
-        copy.Apply(owner) && player.GetExtraUnitCopy(0) == 1 && copy.Remove(owner), "dispatch and null city");
-    Check(copy.Initialize({.amount_q8 = -1, .unit = 1}) && copy.Apply(q) && q.GetExtraUnitCopy(1) == -1 &&
-        copy.Remove(q) && !q.GetExtraUnitCopy(1), "negative fractional copies use arithmetic shift");
+    Check(!copy->Apply(live.owner, 0) && !copy->Remove(live.owner, 0) && !copy->Apply(live.missing, 0) && !copy->Remove(live.missing, 0) &&
+        copy->Apply(live.subject, 0) && !player.GetExtraUnitCopy(0) && copy->Remove(live.subject, 0) &&
+        copy->Apply(live.recipient, 0) && player.GetExtraUnitCopy(0) == 1 && copy->Remove(live.recipient, 0), "dispatch and null city");
+    copy = Product<GameEffects::Effects::AdjustExtraUnitCopy>(live, {{"Amount", "-0.00390625"}, {"UnitType", "U1"}});
+    Check(copy->Apply(live.subject, 0) && q.GetExtraUnitCopy(1) == -1 &&
+        copy->Remove(live.subject, 0) && !q.GetExtraUnitCopy(1), "negative fractional copies use arithmetic shift");
 }
 
 void CheckExtraUnitCopyTag() {
-    Fixture f;
+    CopyFixture live;
+    auto& f = live.work;
     auto& q = f.queue;
     auto& p = f.unit_player;
     // Intentionally mismatch the last two hashes and names to distinguish both native lookups.
@@ -786,26 +823,26 @@ void CheckExtraUnitCopyTag() {
     p.ChangeExtraUnitCopyTag("CLASS_LIGHT_CAVALRY", -2, f.units, tags);
     Check(!q.GetExtraUnitCopy(0) && q.GetExtraUnitCopy(1) == 2 && q.GetExtraUnitCopy(2) == -2,
         "city uses type names and player uses type hashes");
-    GameEffects::Effects::AdjustExtraUnitCopyTag copy;
-    Check(copy.Initialize({}) && copy.tag.empty() && !copy.amount && copy.Apply(q) && copy.Remove(f.training),
+    auto copy = Product<GameEffects::Effects::AdjustExtraUnitCopyTag>(live);
+    Check(copy->Apply(live.subject, 0) && copy->Remove(live.recipient, 0),
         "default empty tag");
-    Check(copy.Initialize({.amount_q8 = 256, .tag = "CLASS_LIGHT_CAVALRY"}), "light cavalry argument");
-    copy.AttachModifier(4);
-    copy.BeforeUpdate(4);
-    copy.AfterUpdate(4);
-    copy.DetachModifier(4);
-    Check(copy.SupportsRemove() && copy.Apply(q) && copy.Apply(f.training) && q.GetExtraUnitCopy(0) == 2 &&
+    copy = Product<GameEffects::Effects::AdjustExtraUnitCopyTag>(live, {{"Amount", "1"}, {"Tag", "CLASS_LIGHT_CAVALRY"}});
+    live.definition->arguments.clear();
+    copy->AttachModifier(4);
+    copy->BeforeUpdate(4);
+    copy->AfterUpdate(4);
+    copy->DetachModifier(4);
+    Check(copy->SupportsRemove() && copy->Apply(live.subject, 0) && copy->Apply(live.recipient, 0) && q.GetExtraUnitCopy(0) == 2 &&
         q.GetExtraUnitCopy(1) == 3 && q.GetExtraUnitCopy(2) == -1 && !q.GetExtraUnitCopy(3) &&
-        copy.Remove(f.training) && copy.Remove(q) && !q.GetExtraUnitCopy(0), "all matching definitions change");
-    const UnitTarget both{&q, &f.training}, invalid{nullptr, &f.training}, owner{{}, &f.training};
-    Check(!copy.Apply(UnitTarget{}) && !copy.Remove(UnitTarget{}) && !copy.Apply(invalid) && !copy.Remove(invalid) &&
-        copy.Apply(both) && q.GetExtraUnitCopy(1) == 3 && copy.Remove(both) &&
-        copy.Apply(owner) && q.GetExtraUnitCopy(2) == -1 && copy.Remove(owner), "tag dispatch and null city");
+        copy->Remove(live.recipient, 0) && copy->Remove(live.subject, 0) && !q.GetExtraUnitCopy(0), "all matching definitions change");
+    Check(!copy->Apply(live.owner, 0) && !copy->Remove(live.owner, 0) && !copy->Apply(live.missing, 0) && !copy->Remove(live.missing, 0) &&
+        copy->Apply(live.subject, 0) && q.GetExtraUnitCopy(1) == 3 && copy->Remove(live.subject, 0) &&
+        copy->Apply(live.recipient, 0) && q.GetExtraUnitCopy(2) == -1 && copy->Remove(live.recipient, 0), "tag dispatch and null city");
     tags.type_tags.clear();
-    Check(copy.Remove(q) && q.GetExtraUnitCopy(1) == 2, "removal searches the current tag repository");
+    Check(copy->Remove(live.subject, 0) && q.GetExtraUnitCopy(1) == 2, "removal searches the current tag repository");
 }
 
-struct BuildingFixture : Test::ConstructionFixture {
+struct BuildingFixture : Test::PlayerAmountFixture {
     Wonders::Construction sites{world, city};
     BuildingStats stats{};
     BuildingWork work{};
@@ -816,6 +853,7 @@ struct BuildingFixture : Test::ConstructionFixture {
     const int center = map.GetPlotIndex(city.identity.location);
 
     explicit BuildingFixture(std::initializer_list<int> costs) : rows(costs.size()), production{rows} {
+        city.buildings.parent = &city;
         city.buildings.entries.resize(rows.size());
         queue.construction_plots.assign(rows.size(), -1);
         queue.buildings_q8.resize(rows.size());
@@ -837,26 +875,29 @@ struct BuildingFixture : Test::ConstructionFixture {
 
 void CheckCompletionYields() {
     BuildingFixture f{50};
-    CompletionYields rates{{0, 0}};
     auto& completion = f.completions[0];
-    completion.completion_yields = &rates;
-    f.sites.yield_percent = {1, 2};
-    GameEffects::Effects::GrantCityYieldBuildingCreated building;
-    Check(building.Initialize({.yield = 1, .building_production_percent_q8 = 20 * 256 + 255}) &&
-        building.Apply(rates, f.sites) && completion.GetYieldPerBuildingComplete(1) == 20 &&
-        f.sites.GetYieldPerWonderComplete(1) == 22 && building.Remove(rates, f.sites) &&
-        f.sites.GetYieldPerWonderComplete(1) == 2 && !completion.GetYieldPerBuildingComplete(1),
+    f.city.per_building = {0, 0};
+    f.city.per_wonder = {1, 2};
+    Test::YieldEffectFixture::SetYields({"FOOD", "GOLD"});
+    auto building = Product<GameEffects::Effects::GrantCityYieldBuildingCreated>(f,
+        {{"YieldType", "GOLD"}, {"BuildingProductionPercent", "20.99609375"}});
+    Check(Test::ApplyAmount(f, building, "m_aYieldPerBuildingComplete") &&
+        Test::ComponentDirty(f, "m_aYieldPerWonderComplete") && completion.GetYieldPerBuildingComplete(1) == 20 &&
+        f.city.GetYieldPerWonderComplete(GameCore::YieldTypes(1)) == 22 &&
+        Test::RemoveAmount(f, building, "m_aYieldPerWonderComplete") &&
+        f.city.GetYieldPerWonderComplete(GameCore::YieldTypes(1)) == 2 && !completion.GetYieldPerBuildingComplete(1),
         "building bonus includes wonders by default");
-    Check(building.Initialize({.include_wonder = false, .yield = 1, .building_production_percent_q8 = 10 * 256}) &&
-        building.Apply(rates, f.sites) && f.sites.GetYieldPerWonderComplete(1) == 2, "exclude wonder branch");
+    building = Product<GameEffects::Effects::GrantCityYieldBuildingCreated>(f,
+        {{"IncludeWonder", "false"}, {"YieldType", "GOLD"}, {"BuildingProductionPercent", "10"}});
+    Check(building->Apply(f.subject, 0) && f.city.per_wonder[1] == 2, "exclude wonder branch");
     std::vector<int> amounts;
     completion.grant_yield = [&](int yield, int amount) {
         Check(yield == 1, "building completion yield index");
         amounts.push_back(amount);
     };
     Check(f.queue.CreateBuilding(0, f.center, 100, false, false) && amounts == std::vector{1280} &&
-        building.Remove(rates, f.sites) && !rates.buildings[1], "live building grant reads the city rate");
-    rates.ChangeYieldPerBuildingComplete(-1, -3);
+        building->Remove(f.subject, 0) && !f.city.per_building[1], "live building grant reads the city rate");
+    f.city.ChangeYieldPerBuildingComplete(GameCore::YieldTypes(-1), -3);
     Check(completion.GetYieldPerBuildingComplete(2) == -3, "building completion fallback");
 }
 
@@ -877,17 +918,20 @@ void CheckFreeBuildings() {
         q.entries = {{{ProductionKind::building, 1}}};
         q.buildings_q8[1] = 555;
         q.overflow_q8 = 31;
-        GameEffects::Effects::GrantFreeBuilding ordinary;
-        GameEffects::Effects::GrantFreeBuildingIgnore ignore;
-        Check(ordinary.Initialize({.building = 0, .ignore_prereqs = false}) && !ordinary.Apply(q) &&
-            !q.IsEmpty() && tech == 1 && civic == 1 && f.created.empty(), "explicit prerequisite checks");
+        AddDefinition(GameCore::Definitions::GetBuildingDefinitions(), 0, &GameCore::Definition::Building::SetBuildingType, "B");
+        auto ordinary = Product<GameEffects::Effects::GrantFreeBuilding>(f,
+            {{"BuildingType", "B"}, {"IgnorePrereqs", "false"}});
+        Check(!ordinary->Apply(f.subject, 0) && !q.IsEmpty() && tech == 1 && civic == 1 && f.created.empty(),
+            "explicit prerequisite checks");
         tech = civic = 0;
         if (salvage) {
-            Check(ignore.Initialize({.building = 0}) && !ignore.Apply(q) && !ignore.Remove(q) &&
-                !ignore.SupportsRemove() && !tech && !civic, "ignore skips both research checks");
+            auto ignore = Product<GameEffects::Effects::GrantFreeBuildingIgnore>(f, {{"BuildingType", "B"}});
+            Check(!ignore->Apply(f.subject, 0) && !ignore->Remove(f.subject, 0) &&
+                !ignore->SupportsRemove() && !tech && !civic, "ignore skips both research checks");
         } else {
-            Check(ordinary.Initialize({.building = 0}) && !ordinary.Apply(q) && !ordinary.Remove(q) &&
-                !ordinary.SupportsRemove() && tech == 1 && !civic, "ordinary grant still checks technology");
+            ordinary = Product<GameEffects::Effects::GrantFreeBuilding>(f, {{"BuildingType", "B"}});
+            Check(!ordinary->Apply(f.subject, 0) && !ordinary->Remove(f.subject, 0) &&
+                !ordinary->SupportsRemove() && tech == 1 && !civic, "ordinary grant still checks technology");
         }
         Check(f.created == std::vector{1} && f.city.buildings.GetBuildingLocation(1) == f.center &&
             q.IsEmpty() && !q.buildings_q8[1] && q.overflow_q8 == (salvage ? 586 : 31),
@@ -898,11 +942,9 @@ void CheckFreeBuildings() {
 void CheckCheapestBuilding() {
     using Grant = GameEffects::Effects::GrantFreeCheapestBuilding;
     using GameCore::Utilities::MakeHash;
-    Grant effect;
     Check(Grant::MatchesCivic(UINT32_MAX, UINT32_MAX) && !Grant::MatchesCivic(0, 1) &&
         Grant::MatchesTech(2, 2) && !Grant::MatchesTech(1, 2), "prerequisite predicates use hash equality");
     BuildingFixture f{1, 2, 3, 4, 5, 6, 7, 70, 30, 30, 20, 10};
-    auto& q = f.queue;
     auto& rows = f.rows;
     f.city.buildings.entries[0] = {.location = 42, .pillaged = true};
     rows[1].max_world = 3;
@@ -933,9 +975,11 @@ void CheckCheapestBuilding() {
         visits.push_back(i);
         return true;
     };
-    Check(effect.Initialize({.amount_q8 = -1}) && !effect.Apply(q) && visits.empty(), "nonpositive count");
-    Check(effect.Initialize({.amount_q8 = 3 * 256 + 255}) && effect.amount == 3 && !effect.Apply(q) &&
-        !effect.SupportsRemove() && !effect.Remove(q), "cheapest grant is permanent and returns false");
+    auto effect = Test::CreateAmount<Grant>(f, "-0.00390625");
+    Check(!effect->Apply(f.subject, 0) && visits.empty(), "nonpositive count");
+    effect = Test::CreateAmount<Grant>(f, "3.99609375");
+    Check(!effect->Apply(f.subject, 0) &&
+        !effect->SupportsRemove() && !effect->Remove(f.subject, 0), "cheapest grant is permanent and returns false");
     Check(f.created == std::vector{8, 9} && f.city.buildings.GetBuildingLocation(8) == f.center &&
         f.city.buildings.GetEraCreated(9) == 4 && f.stats.GetNumBuildingsBuilt(8) == 1 &&
         !f.city.buildings.HasBuilding(10) && f.city.buildings.IsPillaged(0),
@@ -956,15 +1000,17 @@ void CheckCheapestBuilding() {
     live.rows[0].prerequisite_civic_name = "C";
     live.rows[0].prerequisite_tech_name = "T";
     live.production.tech_hashes = techs;
-    Check(effect.Initialize({.amount_q8 = 256}) && !effect.Apply(live.queue) && live.created.empty(),
+    effect = Test::CreateAmount<Grant>(live, "1");
+    Check(!effect->Apply(live.subject, 0) && live.created.empty(),
         "unlearned civic blocks the grant");
     owner.culture.SetCivic(live.culture, 0, true);
-    Check(!effect.Apply(live.queue) && live.created.empty(), "technology still missing");
+    Check(!effect->Apply(live.subject, 0) && live.created.empty(), "technology still missing");
     owner.techs.SetTech(live.techs, 0, true);
-    Check(!effect.Apply(live.queue) && live.created == std::vector{0}, "current owner's acquired research");
+    Check(!effect->Apply(live.subject, 0) && live.created == std::vector{0}, "current owner's acquired research");
 
     BuildingFixture negative{-3, 8, 15};
-    Check(effect.Initialize({.amount_q8 = 256}) && !effect.Apply(negative.queue) &&
+    effect = Test::CreateAmount<Grant>(negative, "1");
+    Check(!effect->Apply(negative.subject, 0) &&
         negative.created == std::vector{1}, "a negative best cost still acts as an unset sentinel");
     BuildingFixture failure{1, 2, 3};
     const std::array sites{failure.center + 1};
@@ -972,7 +1018,8 @@ void CheckCheapestBuilding() {
     failure.work.district_plots = sites;
     failure.queue.entries = {{{ProductionKind::building, 1}}};
     failure.queue.buildings_q8[1] = 333;
-    Check(effect.Initialize({.amount_q8 = 512}) && !effect.Apply(failure.queue) &&
+    effect = Test::CreateAmount<Grant>(failure, "2");
+    Check(!effect->Apply(failure.subject, 0) &&
         failure.created == std::vector{1} && failure.queue.IsEmpty() && !failure.queue.overflow_q8,
         "explicit center placement can fail without a retry, later selections continue without salvage");
 }
@@ -1137,7 +1184,7 @@ void CheckQueueRelease() {
 }
 
 void CheckDistrictEffects() {
-    Test::CityProductionFixture live;
+    Test::PlayerAmountFixture live;
     Fixture f{&live.queue};
     auto& player = f.district_player;
     live.city.city.population = 3;
@@ -1145,12 +1192,20 @@ void CheckDistrictEffects() {
     Check(Test::ApplyAmount(live, extra, "m_kDistricts") &&
         f.districts.GetNumAllowedDistricts(live.city.city, 3) == 2 && Test::RemoveAmount(live, extra, "m_kDistricts") &&
         f.districts.GetNumAllowedDistricts(live.city.city, 3) == 1, "capacity uses the whole amount");
-    GameEffects::Effects::AdjustValidFeaturesDistricts features;
-    Check(features.Initialize({.district = 2, .feature = 0}) && features.Apply(f.queue) &&
-        features.Apply(f.queue) && f.queue.GetValidFeatureForDistrict(2, 0) &&
-        !f.queue.GetValidFeatureForDistrict(1, 0) && features.Remove(f.queue) &&
+    using namespace GameCore::Definition;
+    const auto& districts = GameCore::Definitions::GetDistrictDefinitions();
+    AddDefinition(districts, 2, &District::SetDistrictType, "D2");
+    AddDefinition(districts, 1, &District::SetDistrictType, "D1");
+    AddFeature(0);
+    auto features = Product<GameEffects::Effects::AdjustValidFeaturesDistricts>(live,
+        {{"DistrictType", "D2"}, {"FeatureType", "FEATURE_IKKIL"}});
+    Check(features->Apply(live.subject, 0) &&
+        features->Apply(live.subject, 0) && f.queue.GetValidFeatureForDistrict(2, 0) &&
+        !f.queue.GetValidFeatureForDistrict(1, 0) && features->Remove(live.subject, 0) &&
         !f.queue.GetValidFeatureForDistrict(2, 0), "duplicate district feature overrides erased together");
-    GameEffects::Effects::AdjustDistrictPrereq prereq;
+    AddDefinition(GameCore::Definitions::GetCivicDefinitions(), 8, &Civic::SetCivicType, "C8");
+    AddDefinition(GameCore::Definitions::GetTechnologyDefinitions(), 7, &Technology::SetTechnologyType, "T7");
+    AddDefinition(GameCore::Definitions::GetTechnologyDefinitions(), 9, &Technology::SetTechnologyType, "T9");
     f.zones[1].technology = 1;
     f.zones[1].civic = 2;
     auto& owner = live.game.players[0];
@@ -1167,20 +1222,31 @@ void CheckDistrictEffects() {
     grants.techs.acquired[9] = true;
     grants.culture.acquired.resize(9);
     grants.culture.acquired[8] = true;
-    Check(!player.HaveTechAndCivicToZone(1) && prereq.Initialize({.district = 1, .tech = 7}) &&
-        prereq.Apply(player) && player.HaveTechToZone(1) && player.UnlockCivics().empty(),
+    auto prereq = Product<GameEffects::Effects::AdjustDistrictPrereq>(live, {{"DistrictType", "D1"}, {"TechType", "T7"}});
+    Check(!player.HaveTechAndCivicToZone(1) &&
+        prereq->Apply(live.recipient, 0) && player.HaveTechToZone(1) && player.UnlockCivics().empty(),
         "alternate technology alone leaves civic unchanged");
-    Check(prereq.Initialize({.district = 1, .civic = 8, .tech = 9}) && prereq.Apply(player) &&
-        !prereq.SupportsRemove() && !prereq.Remove(player) && player.HaveTechAndCivicToZone(1) &&
+    prereq = Product<GameEffects::Effects::AdjustDistrictPrereq>(live,
+        {{"DistrictType", "D1"}, {"CivicType", "C8"}, {"TechType", "T9"}});
+    Check(prereq->Apply(live.recipient, 0) &&
+        !prereq->SupportsRemove() && !prereq->Remove(live.recipient, 0) && player.HaveTechAndCivicToZone(1) &&
         player.UnlockTechs().size() == 2, "permanent independent prerequisite overrides");
 
-    GameEffects::Effects::PlayerDistrictCreateYield award;
-    Check(!award.Initialize({.amount_q8 = 255, .yield = 0}) && !award.Initialize({.amount_q8 = 256}) &&
-        award.yield == -1 && award.Initialize({.amount_q8 = -1, .yield = 0}) && award.amount == -1,
-        "missing yield or zero whole amount fails, negative amount and missing district accepted");
-    Check(award.Initialize({.amount_q8 = 100 * 256, .district = 1, .yield = 2, .improvement = 3,
-        .yield_based_on_appeal = true, .must_replace_improvement = true}) && !award.Apply(player),
-        "district yield registration returns false");
+    Test::YieldEffectFixture::SetYields({"FOOD", "PRODUCTION", "GOLD"});
+    AddDefinition(GameCore::Definitions::GetImprovementDefinitions(), 3, &Improvement::SetImprovementType, "FARM");
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::PlayerDistrictCreateYield> awards;
+    live.definition->arguments = {{"Amount", "0.99609375"}, {"YieldType", "FOOD"}};
+    Check(!awards.Create(live.params), "zero whole amount rejected");
+    live.definition->arguments = {{"Amount", "1"}};
+    Check(!awards.Create(live.params), "missing yield rejected");
+    auto award = Product<GameEffects::Effects::PlayerDistrictCreateYield>(live,
+        {{"Amount", "-0.00390625"}, {"YieldType", "FOOD"}});
+    Check(!award->Apply(live.recipient, 0) && player.CreationYields().front().m_iAmount == -1 &&
+        !award->Remove(live.recipient, 0), "negative amount and missing district accepted");
+    award = Product<GameEffects::Effects::PlayerDistrictCreateYield>(live,
+        {{"Amount", "100"}, {"DistrictType", "D1"}, {"YieldType", "GOLD"}, {"ImprovementType", "FARM"},
+         {"YieldBasedOnAppeal", "true"}, {"MustReplaceImprovement", "true"}});
+    Check(!award->Apply(live.recipient, 0), "district yield registration returns false");
     std::vector<int> payouts;
     player.grant_yield = [&](int yield, int amount) {
         Check(yield == 2, "gold award");
@@ -1191,54 +1257,58 @@ void CheckDistrictEffects() {
     f.world.plots[502].appeal = 4;
     player.AwardDistrictCreateYield(1, 4, p, f.world);
     player.AwardDistrictCreateYield(1, 3, p, f.world);
-    Check(!award.Remove(player) && player.CreationYields().empty() && payouts == std::vector{400 * 256},
+    Check(!award->Remove(live.recipient, 0) && player.CreationYields().empty() && payouts == std::vector{400 * 256},
         "appeal award requires the selected improvement, removal returns false");
 
-    CityTransfer::World world{live.cities};
-    CityTransfer::Player city_owner{world, 0};
-    CityTransfer::Roster roster{city_owner};
+    AddDefinition(GameCore::Definitions::GetUnitDefinitions(), 0, &Unit::SetUnitType, "U");
     live.grants.types.resize(2);
     live.grants.types[0].hash = 0x100;
     live.grants.types[1].hash = 0x200;
-    roster.grants.build_units = {1, -1};
-    GameEffects::Effects::PlayerDistrictCreateUnit grant;
-    Check(grant.Initialize({.district = 1, .unit = 0}) && !grant.Apply(player) && grant.unit == 1 &&
+    live.roster.grants.build_units = {1, -1};
+    auto grant = Product<GameEffects::Effects::PlayerDistrictCreateUnit>(live, {{"DistrictType", "D1"}, {"UnitType", "U"}});
+    Check(!grant->Apply(live.recipient, 0) &&
         player.GetDistrictCreationUnit(GameCore::DistrictTypes(1)) == GameCore::UnitTypes(1) &&
         player.CreationUnits()[0].m_eUnitTypeHash == 0x200,
         "live player replacement stored as a definition hash despite false return");
-    Check(!grant.Apply(player) && grant.unit == -1 && player.CreationUnits().size() == 1 &&
-        !grant.Remove(player) && player.CreationUnits().empty() && !live.gameplay.calls && !live.map_rng.calls,
+    Check(!grant->Apply(live.recipient, 0) && player.CreationUnits().size() == 1 &&
+        !grant->Remove(live.recipient, 0) && player.CreationUnits().empty() && !live.gameplay.calls && !live.map_rng.calls,
         "reapply uses the replacement, missing result still permits removal by district");
 }
 
 void CheckUnitEffects() {
-    Fixture f;
-    auto& player = f.unit_player;
-    auto& q = f.queue;
-    GameEffects::Effects::PlayerUnitBuildDisabled disable;
-    Check(disable.Initialize({}) && disable.Apply(player) && disable.Remove(player) && q.CanTrain(1, 0, false),
+    CopyFixture live;
+    auto& player = live.work.unit_player;
+    auto& q = live.queue;
+    auto disable = Product<GameEffects::Effects::PlayerUnitBuildDisabled>(live);
+    Check(disable->Apply(live.recipient, 0) && disable->Remove(live.recipient, 0) && q.CanTrain(1, 0, false),
         "missing unit is a successful no-op");
-    Check(disable.Initialize({.unit = 1}) && disable.Apply(player) && disable.Apply(player) &&
-        !q.CanTrain(1, 0, false) && disable.Remove(player) && q.CanTrain(1, 0, false),
+    disable = Product<GameEffects::Effects::PlayerUnitBuildDisabled>(live, {{"UnitType", "U1"}});
+    Check(disable->Apply(live.recipient, 0) && disable->Apply(live.recipient, 0) &&
+        !q.CanTrain(1, 0, false) && disable->Remove(live.recipient, 0) && q.CanTrain(1, 0, false),
         "unit ban writes a boolean, so a single removal restores training");
-    GameEffects::Effects::AdjustPlayerBuffUnitProductionYield buff;
+    Test::YieldEffectFixture::SetYields({"FOOD", "PRODUCTION"});
     player.entries[1].cost = 100;
-    Check(buff.Initialize({.amount_q8 = 50 * 256 + 255, .yield = 1}) && buff.SupportsRemove() &&
-        buff.Apply(player) && q.GetUnitProductionCost(1, 0) == 50 && buff.Remove(player) &&
+    auto buff = Product<GameEffects::Effects::AdjustPlayerBuffUnitProductionYield>(live,
+        {{"Amount", "50.99609375"}, {"YieldType", "PRODUCTION"}});
+    Check(buff->SupportsRemove() &&
+        buff->Apply(live.recipient, 0) && q.GetUnitProductionCost(1, 0) == 50 && buff->Remove(live.recipient, 0) &&
         player.GetFavoredProductionYield() == PurchaseYield::none && q.GetUnitProductionCost(1, 0) == 100,
         "favored production affects live price");
-    Check(buff.Initialize({.amount_q8 = 10 * 256}) && buff.Apply(player) &&
-        player.GetFavoredProductionYield() == PurchaseYield::none && buff.Remove(player) &&
+    buff = Test::CreateAmount<GameEffects::Effects::AdjustPlayerBuffUnitProductionYield>(live, "10");
+    Check(buff->Apply(live.recipient, 0) &&
+        player.GetFavoredProductionYield() == PurchaseYield::none && buff->Remove(live.recipient, 0) &&
         player.GetFavoredProductionYieldModifier() == -1, "missing yield and separately rounded signed changes");
 
-    ProductionCommands::Player commands{1, 2, 3};
-    GameEffects::Effects::AdjustPlayerUnitProjectPercent project;
-    GameEffects::Effects::AdjustPlayerUnitWonderPercent wonder;
-    Check(project.Initialize({.amount_q8 = 2 * 256 + 1}) && project.Apply(commands) &&
-        wonder.Initialize({.amount_q8 = 15 * 256}) && wonder.Apply(commands) &&
+    auto& commands = live.game.players[0];
+    commands.EditUnitModifiedDistrictPercent(1);
+    commands.EditUnitModifiedProjectPercent(2);
+    commands.EditUnitModifiedWonderPercent(3);
+    auto project = Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitProjectPercent>(live, "2.00390625");
+    auto wonder = Test::CreateAmount<GameEffects::Effects::AdjustPlayerUnitWonderPercent>(live, "15");
+    Check(project->Apply(live.recipient, 0) && wonder->Apply(live.recipient, 0) &&
         commands.GetUnitModifiedProjectPercent() == 4 && commands.GetUnitModifiedWonderPercent() == 18 &&
         commands.GetUnitModifiedDistrictPercent() == 1, "independent charge modifiers");
-    Check(project.Remove(commands) && wonder.Remove(commands) && commands.GetUnitModifiedProjectPercent() == 2 &&
+    Check(project->Remove(live.recipient, 0) && wonder->Remove(live.recipient, 0) && commands.GetUnitModifiedProjectPercent() == 2 &&
         commands.GetUnitModifiedWonderPercent() == 3, "remove the whole charge bonuses");
 }
 
@@ -1250,7 +1320,7 @@ void CheckProductionBan() {
     std::array<ZoningDefinition, 2> definitions{};
     GameCore::Player::Districts districts{definitions, {10, 12}};
     manager.owner->districts = &districts;
-    CityTransfer::World world{f.cities};
+    auto& world = f.transfers;
     f.cities.transfers = &world;
     f.city.districts.Initialize(f.city, f.cities);
     auto& rules = world.city_rules.at(0);
@@ -1259,58 +1329,66 @@ void CheckProductionBan() {
     buildings.cities = queues;
     buildings.build_buildings = {0, 1};
     f.production.player = rules.buildings = &buildings;
-    GameEffects::Effects::AdjustPlayerBanCityProduction ban;
-    Check(ban.Initialize({}) && ban.Apply(rules, manager) && ban.Remove(rules, manager),
+    using namespace GameCore::Definition;
+    AddDefinition(GameCore::Definitions::GetDistrictDefinitions(), 1, &District::SetDistrictType, "D");
+    AddDefinition(GameCore::Definitions::GetBuildingDefinitions(), 0, &Building::SetBuildingType, "B");
+    AddDefinition(GameCore::Definitions::GetProjectDefinitions(), 0, &Project::SetProjectType, "P");
+    using Ban = GameEffects::Effects::AdjustPlayerBanCityProduction;
+    auto ban = Product<Ban>(f);
+    Check(ban->Apply(f.recipient, 0) && ban->Remove(f.recipient, 0),
         "no production target succeeds");
     q.entries = {{{ProductionKind::building, 0}}, {{ProductionKind::building, 0}}};
     q.buildings_q8[0] = 10;
-    Check(ban.Initialize({.district = 1, .project = 0, .building = 0, .ban_district_buildings = true}) &&
-        ban.Apply(rules, manager) && q.IsEmpty() && !q.buildings_q8[0] && !q.CanConstruct(0, -1) &&
+    ban = Product<Ban>(f, {{"DistrictType", "D"}, {"ProjectType", "P"}, {"BuildingType", "B"}, {"BanDistrictBuildings", "true"}});
+    Check(ban->Apply(f.recipient, 0) && q.IsEmpty() && !q.buildings_q8[0] && !q.CanConstruct(0, -1) &&
         !buildings.IsDistrictBuildingBanned(1) && !rules.IsProjectProductionBanned(0) &&
-        ban.Remove(rules, manager) && q.CanConstruct(0, -1), "building wins over district and project");
-    Check(ban.Initialize({.district = 1, .project = 0, .ban_district_buildings = true}) &&
-        ban.Apply(rules, manager) && buildings.IsDistrictBuildingBanned(1) &&
+        ban->Remove(f.recipient, 0) && q.CanConstruct(0, -1), "building wins over district and project");
+    ban = Product<Ban>(f, {{"DistrictType", "D"}, {"ProjectType", "P"}, {"BanDistrictBuildings", "true"}});
+    Check(ban->Apply(f.recipient, 0) && buildings.IsDistrictBuildingBanned(1) &&
         !districts.IsCityProductionBanned(1) && !rules.IsProjectProductionBanned(0) &&
-        ban.Remove(rules, manager) && !buildings.IsDistrictBuildingBanned(1), "district buildings only");
-    Check(ban.Initialize({.district = 1, .project = 0}) && ban.Apply(rules, manager) &&
+        ban->Remove(f.recipient, 0) && !buildings.IsDistrictBuildingBanned(1), "district buildings only");
+    ban = Product<Ban>(f, {{"DistrictType", "D"}, {"ProjectType", "P"}});
+    Check(ban->Apply(f.recipient, 0) &&
         districts.IsCityProductionBanned(1) && !rules.IsProjectProductionBanned(0) &&
-        ban.Remove(rules, manager) && !districts.IsCityProductionBanned(1), "district takes precedence");
+        ban->Remove(f.recipient, 0) && !districts.IsCityProductionBanned(1), "district takes precedence");
     std::array<ProjectDefinition, 1> projects{};
     ProjectStats stats{{0}};
     ProjectProduction work{projects, stats};
     q.effects.projects = &work;
     q.projects_q8 = {77};
     q.entries = {{{ProductionKind::project, 0}}};
-    Check(ban.Initialize({.project = 0}) && ban.Apply(rules, manager) && q.IsEmpty() && !q.projects_q8[0] &&
-        !q.CanAdvance(0) && ban.Remove(rules, manager) && q.CanAdvance(0),
+    ban = Product<Ban>(f, {{"ProjectType", "P"}});
+    Check(ban->Apply(f.recipient, 0) && q.IsEmpty() && !q.projects_q8[0] &&
+        !q.CanAdvance(0) && ban->Remove(f.recipient, 0) && q.CanAdvance(0),
         "project ban removes active work and keeps new work out until removal");
 }
 
 void CheckProductionGrant() {
-    GameEffects::Effects::GrantProductionInCity grant;
     BuildingFixture f{10};
     auto& q = f.queue;
     int idle = 0;
     q.effects.choose_production = [&] { ++idle; };
     auto& rules = f.rows[0].rules;
     rules.cost = 5;
-    Check(grant.Initialize({.amount_q8 = 3 * 256 + 255}) && grant.Apply(q, rules) &&
+    auto grant = Test::CreateAmount<GameEffects::Effects::GrantProductionInCity>(f, "3.99609375");
+    Check(grant->Apply(f.subject, 0) &&
         q.overflow_q8 == 256 && idle == 1, "idle grant banks one base production by default");
     q.entries = {{{ProductionKind::building, 0}}};
     q.construction_plots[0] = f.center;
-    Check(grant.Apply(q, rules) && q.GetCurrentBuildProgress() == 4 * 256 && !q.overflow_q8,
+    Check(grant->Apply(f.subject, 0) && q.GetCurrentBuildProgress() == 4 * 256 && !q.overflow_q8,
         "whole production with the previous carry");
     q.buildings_q8[0] += 128;
-    Check(grant.Apply(q, rules) && q.IsEmpty() && q.overflow_q8 == 128 && f.city.buildings.HasBuilding(0) &&
-        !grant.SupportsRemove() && !grant.Remove(q) && q.overflow_q8 == 128,
+    Check(grant->Apply(f.subject, 0) && q.IsEmpty() && q.overflow_q8 == 128 && f.city.buildings.HasBuilding(0) &&
+        !grant->SupportsRemove() && !grant->Remove(f.subject, 0) && q.overflow_q8 == 128,
         "one unit of base caps overflow after actual construction");
     q.overflow_q8 = 0;
-    Check(grant.Initialize({.amount_q8 = 215 * 256, .keep_overflow = false}) &&
-        grant.Apply(q, rules) && !q.overflow_q8 && !f.gameplay.calls && !f.map_rng.calls,
+    grant = Product<GameEffects::Effects::GrantProductionInCity>(f, {{"Amount", "215"}, {"KeepOverflow", "false"}});
+    Check(grant->Apply(f.subject, 0) && !q.overflow_q8 && !f.gameplay.calls && !f.map_rng.calls,
         "zero base for the archived Medieval grant leaves an idle queue empty");
     q.effects.buildings = nullptr;
+    q.effects.rules_for = [&](const auto&) { return rules; };
     q.entries = {{{ProductionKind::building, 0}}};
-    Check(grant.Apply(q, rules) && q.IsEmpty() && !q.overflow_q8, "active grant still completes without carry");
+    Check(grant->Apply(f.subject, 0) && q.IsEmpty() && !q.overflow_q8, "active grant still completes without carry");
 }
 
 } // namespace
@@ -1350,44 +1428,5 @@ int main() {
     }
 }
 
-// XP2 test 0x25f1580 AdjustDistrictPrereq::AdjustDistrictPrereq
-
 // XP2 test 0x234baf0 AdjustExtraUnitCopy::PushTextArguments
-// XP2 test 0x2488490 AdjustExtraUnitCopy::AdjustExtraUnitCopy
-
 // XP2 test 0x234bf40 AdjustExtraUnitCopyTag::PushTextArguments
-// XP2 test 0x2488a10 AdjustExtraUnitCopyTag::AdjustExtraUnitCopyTag
-
-// XP2 test 0x25fb430 AdjustPlayerBanCityProduction::AdjustPlayerBanCityProduction
-
-// XP2 test 0x25fcf10 AdjustPlayerBuffUnitProductionYield::AdjustPlayerBuffUnitProductionYield
-
-// XP2 test 0x2590c50 AdjustPlayerUnitProjectPercent::AdjustPlayerUnitProjectPercent
-
-// XP2 test 0x24a2ce0 AdjustPlayerUnitWonderPercent::AdjustPlayerUnitWonderPercent
-
-// XP2 test 0x24cc0e0 AdjustValidFeaturesDistricts::AdjustValidFeaturesDistricts
-
-// XP2 test 0x24e39a0 GrantCityYieldBuildingCreated::GrantCityYieldBuildingCreated
-
-// XP2 test 0x24e49c0 GrantFreeBuilding::GrantFreeBuilding
-
-// XP2 test 0x24e4f20 GrantFreeBuildingIgnore::GrantFreeBuildingIgnore
-
-// XP2 test 0x24e5480 GrantFreeCheapestBuilding::GrantFreeCheapestBuilding
-
-// XP2 test 0x24ec770 GrantProductionInCity::GrantProductionInCity
-
-// XP2 test 0x24f6120 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructed
-
-// XP2 test 0x24f6680 PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept::PlayerAdjustFreeBuildingWhenSpecialtyDistrictConstructedExcept
-
-// XP2 test 0x24f7130 PlayerAdjustSpecificDistrictGrantEnvoys::PlayerAdjustSpecificDistrictGrantEnvoys
-
-// XP2 test 0x24f86b0 PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass::PlayerDistrictAndBuildingsCreateUnitWithAbilityByClass
-
-// XP2 test 0x24f8c10 PlayerDistrictCreateUnit::PlayerDistrictCreateUnit
-
-// XP2 test 0x24f9160 PlayerDistrictCreateYield::PlayerDistrictCreateYield
-
-// XP2 test 0x25a24d0 PlayerUnitBuildDisabled::PlayerUnitBuildDisabled

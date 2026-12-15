@@ -8,7 +8,7 @@
 #include "GameEffects/Effects/GrantYieldPerFeatureTypeInCity.hpp"
 #include "GameEffects/Effects/PurchaseProductionInCity.hpp"
 #include "GameCore/Quests/Upkeep.hpp"
-#include "ConstructionFixture.hpp"
+#include "CityProductionFixture.hpp"
 
 #include <stdexcept>
 
@@ -124,16 +124,20 @@ void feature_yield() {
 
 void purchase_production() {
     Fixture f;
-    GameEffects::Effects::PurchaseProductionInCity purchase(f.bindings);
-    f.def->arguments = {{"Amount", "9999"}};
-    check(purchase.Initialize(f.def), "no arguments required");
+    Test::DefinitionContext context{f.game};
+    f.game.players[0].game = &f.game;
+    f.game.player_to_index[0] = f.game.player_to_id[0] = 0;
+    Modifiers::Events::Objects objects{f.cities, f.yields, {}};
+    GameEffects::Instance effects{objects.pool};
+    auto subject = std::make_shared<GameEffects::Objects::City>(objects, &f.city, 0, 0);
+    auto owner = std::make_shared<GameEffects::Objects::ModifierObject>(81);
+    GameEffects::Factories::EffectFactory<GameEffects::Effects::PurchaseProductionInCity> factory;
+    auto purchase = factory.Create({effects, std::make_shared<DefinitionRef>(f.def), owner});
+    check(purchase && !purchase->Apply(owner, 0), "no arguments required and subject must be a city");
     BuildingWork work;
     BuildingCompletion completion{.buildings = f.city.buildings, .game_era = 3, .work = &work};
     BuildingDefinition row;
     row.rules = {.cost = 10, .type_hash = 123, .wonder = true};
-    f.bindings.rules = [&](const auto& city) {
-        return city.GetBuildQueue().GetCurrentProductionBuilding() == 0 ? row.rules : ProductionRules{10};
-    };
     row.completion = &completion;
     row.requires_placement = true;
     BuildingProduction production{std::span{&row, 1}};
@@ -145,9 +149,6 @@ void purchase_production() {
     f.queue.effects.buildings = &production;
     f.queue.valid_wonder_features = std::vector<bool>(3);
     f.queue.wonder_feature_multipliers_q8.resize(3, 256);
-    f.bindings.completion = [&](const auto& city) {
-        return city.GetBuildQueue().GetCurrentProductionBuilding() == 0 ? &completion : nullptr;
-    };
     auto& queue = f.queue;
     auto& gold = f.owner.treasury;
     queue.entries = {{{ProductionKind::building, 0}}};
@@ -155,18 +156,18 @@ void purchase_production() {
     queue.buildings_q8 = {2 * 256 + 128};
     gold.SetGoldBalance(9 * 256 + 100);
     f.game.players[0].initialized = false;
-    check(!purchase.Apply(f.city) && queue.buildings_q8[0] == 640 &&
+    check(!purchase->Apply(subject, 0) && queue.buildings_q8[0] == 640 &&
           gold.GetGoldBalance() == 2404, "query front before rejecting invalid owner");
     f.game.players[0].initialized = true;
     int progress_at_payment = -1;
     gold.gold_report = [&](int) { progress_at_payment = queue.GetCurrentBuildProgress(); };
-    check(purchase.Apply(f.city) && progress_at_payment == 6 * 256 + 128 &&
+    check(purchase->Apply(subject, 0) && progress_at_payment == 6 * 256 + 128 &&
           gold.GetGoldBalance() == 356, "partial progress before payment, odd fractional gold");
     gold.SetGoldBalance(30 * 256);
-    check(purchase.Apply(f.city) && progress_at_payment == 0 && queue.entries.empty() &&
+    check(purchase->Apply(subject, 0) && progress_at_payment == 0 && queue.entries.empty() &&
           f.city.buildings.GetBuildingLocation(0) == f.p->index && !queue.overflow_q8 &&
           gold.GetGoldBalance() == 22 * 256, "whole remaining cost and zero base");
-    check(purchase.Apply(f.city) && gold.GetGoldBalance() == 22 * 256, "empty queue still succeeds");
+    check(purchase->Apply(subject, 0) && gold.GetGoldBalance() == 22 * 256, "empty queue still succeeds");
     queue.entries = {{{ProductionKind::unit, 0}}};
     TrainingDefinition unit;
     PlayerUnitProduction costs;
@@ -178,13 +179,13 @@ void purchase_production() {
     queue.units_q8 = {5 * 256};
     queue.overflow_q8 = 3;
     gold.SetGoldBalance(0);
-    check(purchase.Apply(f.city) && queue.units_q8[0] == 5 * 256 + 3 && !queue.overflow_q8,
+    check(purchase->Apply(subject, 0) && queue.units_q8[0] == 5 * 256 + 3 && !queue.overflow_q8,
           "zero gold still runs AddProgress on a non-wonder");
     queue.units_q8[0] = 5 * 256;
     gold.SetGoldBalance(-5 * 256);
-    check(purchase.Apply(f.city) && queue.units_q8[0] == 3 * 256 && gold.GetGoldBalance() == -256,
+    check(purchase->Apply(subject, 0) && queue.units_q8[0] == 3 * 256 && gold.GetGoldBalance() == -256,
           "signed division toward zero without a lower bound");
-    check(!purchase.SupportsRemove() && !purchase.Remove(f.city) && gold.GetGoldBalance() == -256 &&
+    check(!purchase->SupportsRemove() && !purchase->Remove(subject, 0) && gold.GetGoldBalance() == -256 &&
           queue.units_q8[0] == 3 * 256 && !f.gameplay.GetCallCount(), "purchase cannot be undone");
 }
 } // namespace

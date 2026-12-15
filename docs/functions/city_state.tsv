@@ -24,7 +24,7 @@ rva	implementation	test	status	limits
 0x2420350	GameCore::City::Instance::EditDynamicProperties	tests/GameCore/City/Instance.cpp identifiers	implemented	Marks the corresponding city archive field dirty and returns the live value.
 0x2420490	GameCore::City::Instance::ChangeEspionageDefenseBonus	tests/GameCore/City/Instance.cpp counters	implemented	Logical archive tracks the city defense change.
 0x2420810	GameCore::City::Instance::ChangeYieldPerDistrict	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
-0x2423b50	GameCore::City::Instance::ChangeYieldPerBuildingComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Bind the city list and fallback to BuildingCompletion.
+0x2423b50	GameCore::City::Instance::ChangeYieldPerBuildingComplete	tests/GameCore/City/Instance.cpp bonuses	implemented	Marks the city building percentage list edited. Out-of-range indices use the shared fallback.
 0x24286e0	GameCore::City::Instance::SetSettlerConsumePop	tests/GameCore/City/Instance.cpp counters	implemented	-
 0x2428740	GameCore::City::Instance::ChangeExtraYieldPerPopulation	tests/GameCore/City/Instance.cpp bonuses	implemented	Initialized city yield view.
 0x242b3b0	GameCore::City::Instance::ChangePopulationUnitCreated	tests/GameCore/City/Instance.cpp counters	implemented	Requires a valid unit index.

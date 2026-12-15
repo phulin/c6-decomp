@@ -20,14 +20,10 @@ ACTION_STATE BuildProductionNode::Update(NodeData& data, const Player::Instance&
     const auto* site = map.grid.GetPlot(*location);
     if (!site) return BT_FAILURE;
     const auto& tile = map.GetImprovementYields().plots.at(site->index);
-    const auto* commands = owner.game->commands;
-    const auto* production = commands ? commands->worlds.production : nullptr;
-    const auto* modifiers = production && production->players.contains(owner.GetID())
-        ? &production->players.at(owner.GetID()) : nullptr;
     if (tile.wonder != -1) {
-        if (!modifiers || modifiers->GetUnitModifiedWonderPercent() <= 0) return BT_FAILURE;
+        if (owner.GetUnitModifiedWonderPercent() <= 0) return BT_FAILURE;
     } else if (tile.GetDistrictType() != -1 &&
-               (!modifiers || modifiers->GetUnitModifiedDistrictPercent() <= 0)) return BT_FAILURE;
+               (owner.GetUnitModifiedDistrictPercent() <= 0)) return BT_FAILURE;
     const auto ids = Simulation::BuilderSelection::candidates(owner, tree, nullptr);
     if (ids.empty()) return BT_SUCCESS;
     const auto result = Simulation::BuilderSelection::select(owner, ids, location, false, state.ChosenBuilder);

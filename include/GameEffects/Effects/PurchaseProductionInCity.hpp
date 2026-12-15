@@ -2,27 +2,21 @@
 
 #include "XP2/Types.hpp"
 
-#include "GameEffects/Effects/CityRewards.hpp"
+#include "GameEffects/Effects/CityEffect.hpp"
 
 namespace GameEffects::Effects {
 
-// Linux XP2 RVA 0x2434d30
-struct PurchaseProductionInCity final : Simulation::Modifiers::CityEffectAdapter {
-    explicit PurchaseProductionInCity(Simulation::Modifiers::CityRewardBindings& data);
-    using Simulation::Modifiers::CityEffectAdapter::Apply;
-    using Simulation::Modifiers::CityEffectAdapter::Remove;
-    Simulation::Modifiers::CityRewardBindings& data;
+// Linux XP2 RVA 0x2434d30 0x24f9c10
+struct PurchaseProductionInCity : CityEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(GameCore::City::Instance&) override;
-    bool Remove(GameCore::City::Instance&) override;
-    bool SupportsRemove() const override;
-
-public:
-    static const char * GetTypeName();
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24f9c10
-    static void Construct();
+    using CityEffect::Apply;
+    using CityEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(CityReference) override;
+    bool Remove(CityReference) override;
+    [[nodiscard]] bool SupportsRemove() const override;
 };
 
 } // namespace GameEffects::Effects

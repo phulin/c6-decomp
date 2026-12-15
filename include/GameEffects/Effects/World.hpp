@@ -13,7 +13,6 @@ namespace GameCore::Trade { struct Manager; }
 namespace Simulation::World { struct Effects; }
 namespace GameCore::Game { struct Archaeology; }
 namespace GameCore::Game::Climate { struct Manager; }
-namespace Simulation::ProductionCommands { struct World; }
 namespace Simulation::MeleeOperations { struct Conquest; }
 namespace GameCore::Map::Terrain { struct Builder; }
 
@@ -23,7 +22,6 @@ struct WorldBindings {
     GameCore::Map::Terrain::Builder& terrain;
     GameCore::Game::Climate::Manager& climate;
     std::span<const GameEffects::ArgumentFunction> functions{};
-    ProductionCommands::World* production = nullptr;
     std::span<const std::string> yield_types{};
     MeleeOperations::Conquest* conquest = nullptr;
     std::span<const GameCore::Definition::Building_XP2> buildings{};
@@ -97,22 +95,19 @@ public:
     static void Construct();
 };
 
-// Linux XP2 RVA 0x24325b0
-struct AdjustPlayerUnitDistrictPercent final : Simulation::Modifiers::PlayerEffectAdapter {
-    using PlayerEffectAdapter::PlayerEffectAdapter;
-    using PlayerEffectAdapter::Apply;
-    using PlayerEffectAdapter::Remove;
-    static std::string_view GetTypeName();
-    bool Initialize(const Simulation::Modifiers::Definition&) override;
-    bool Apply(const Player&) override;
-    bool Remove(const Player&) override;
-private:
-    Simulation::Modifiers::Id amount_ = 0;
+// Linux XP2 RVA 0x24325b0 0x24a2220
+struct AdjustPlayerUnitDistrictPercent : PlayerEffect {
+    static const char* GetTypeName();
+    static void GetTypeInfo(TypeInfo&);
 
-public:
-    static void GetTypeInfo(GameEffects::TypeInfo & info);
-    // XP2 declaration 0x24a2220
-    static void Construct();
+    using PlayerEffect::Apply;
+    using PlayerEffect::Remove;
+    bool Initialize(const EffectParameters&) override;
+    bool Apply(PlayerReference) override;
+    bool Remove(PlayerReference) override;
+
+private:
+    int m_iAmount;
 };
 
 // Linux XP2 RVA 0x2434c40
