@@ -263,11 +263,11 @@ std::istream& ReadDeal(std::istream& in, GameCore::Diplomacy::Deal::Instance& de
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d22760
-std::string_view DiplomacyDeal::GetInstanceName() { return "DiplomacyDeal"; }
+const char* DiplomacyDeal::GetInstanceName() { return "DiplomacyDeal"; }
 
 // Linux XP2 RVA 0x2d22560
 DiplomacyDeal::DiplomacyDeal(Simulation::Deals::Context& context)
-    : name(GetInstanceName()), proposal(context) {}
+    : BaseMessage(type, GetInstanceName()), proposal(context) {}
 
 // Linux XP2 RVA 0x2d225b0
 DiplomacyDeal::DiplomacyDeal(Simulation::DealMessages::Action action, Simulation::DealMessages::Int from, Simulation::DealMessages::Int to, const GameCore::Diplomacy::Deal::Instance& deal)
@@ -284,9 +284,7 @@ void DiplomacyDeal::Init(Simulation::DealMessages::Action next, Simulation::Deal
 }
 
 // Linux XP2 RVA 0x2d227d0
-std::unique_ptr<DiplomacyDeal> DiplomacyDeal::CreateMessage(Simulation::Deals::Context& context) {
-    return std::make_unique<DiplomacyDeal>(context);
-}
+BaseMessage* DiplomacyDeal::CreateMessage() { return new DiplomacyDeal(proposal.context); }
 
 // Linux XP2 RVA 0x2d22840
 bool DiplomacyDeal::GetUnreadiesTurn() const { return false; }
@@ -1086,31 +1084,9 @@ MakeDemand::~MakeDemand() = default;
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x2c76110
-// XP2 pending 0x2d227b0
-void DiplomacyDeal::Destruct() {
-    /* XP2 assembly
-    0x2c76110: push   rbx
-    0x2c76111: mov    rbx,rdi
-    0x2c76114: mov    rax,QWORD PTR [rip+0xe98985]        # 3b0eaa0 <vtable for GameCore::Messages::DiplomacyDeal+0x1aa40>
-    0x2c7611b: add    rax,0x10
-    0x2c7611f: mov    QWORD PTR [rbx],rax
-    0x2c76122: lea    rdi,[rbx+0x28]
-    0x2c76126: call   1fb3a30 <GameCore::Diplomacy::Deal::Instance::~Instance()@plt>
-    0x2c7612b: mov    rdi,rbx
-    0x2c7612e: pop    rbx
-    0x2c7612f: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d227b0: push   rbx
-    0x2d227b1: mov    rbx,rdi
-    0x2d227b4: call   1f38c50 <GameCore::Messages::DiplomacyDeal::~DiplomacyDeal()@plt>
-    0x2d227b9: mov    rdi,rbx
-    0x2d227bc: pop    rbx
-    0x2d227bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2c76110);
-}
+// Linux XP2 RVA 0x2c76110
+// Linux XP2 RVA 0x2d227b0
+DiplomacyDeal::~DiplomacyDeal() = default;
 
 // XP2 pending 0x2d22730
 void DiplomacyDeal::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

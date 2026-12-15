@@ -18,22 +18,22 @@ SlotValuePair::SlotValuePair(Hash value, Id index) : policy(value), slot(index) 
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d21990
-CivicsCommand::CivicsCommand() = default;
+CivicsCommand::CivicsCommand() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d21a00
 CivicsCommand::CivicsCommand(Simulation::CivicsCommands::Id owner, Simulation::CivicsCommands::Command kind, Simulation::CivicsCommands::Id a, Simulation::CivicsCommands::Id b)
-    : player(owner), command(kind), first(a), second(b) {}
+    : BaseMessage(type, GetInstanceName()), player(owner), command(kind), first(a), second(b) {}
 
 // Linux XP2 RVA 0x2d21a90
 CivicsCommand::CivicsCommand(Simulation::CivicsCommands::Id owner, Simulation::CivicsCommands::Command kind, const std::vector<Simulation::CivicsCommands::Id>& slots,
                  const std::vector<Simulation::CivicsCommands::SlotValuePair>& pairs)
-    : player(owner), command(kind), clear(slots), assign(pairs) {}
+    : BaseMessage(type, GetInstanceName()), player(owner), command(kind), clear(slots), assign(pairs) {}
 
 // Linux XP2 RVA 0x2d21fd0
-std::string_view CivicsCommand::GetInstanceName() { return "CivicsCommand"; }
+const char* CivicsCommand::GetInstanceName() { return "CivicsCommand"; }
 
 // Linux XP2 RVA 0x2d22110
-std::unique_ptr<CivicsCommand> CivicsCommand::CreateMessage() { return std::make_unique<CivicsCommand>(); }
+BaseMessage* CivicsCommand::CreateMessage() { return new CivicsCommand(); }
 
 // Linux XP2 RVA 0x2d22180
 bool CivicsCommand::GetUnreadiesTurn() const { return true; }
@@ -275,33 +275,9 @@ void Bind(Messages::Manager& manager, const World& world) {
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x203baa0
-// XP2 pending 0x2d220f0
-void CivicsCommand::Destruct() {
-    /* XP2 assembly
-    0x203baa0: push   rbx
-    0x203baa1: mov    rbx,rdi
-    0x203baa4: mov    rax,QWORD PTR [rip+0x1ad4465]        # 3b0ff10 <vtable for GameCore::Messages::CivicsCommand+0x1bfb0>
-    0x203baab: add    rax,0x10
-    0x203baaf: mov    QWORD PTR [rbx],rax
-    0x203bab2: lea    rdi,[rbx+0x40]
-    0x203bab6: call   1ef0100 <Types::Vector<GameCore::PlayerCulture::Reflection::SlotValuePair, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x203babb: lea    rdi,[rbx+0x28]
-    0x203babf: call   1e34430 <Types::Vector<int, Types::LinearAlloc::Default<1u, 0u> >::~Vector()@plt>
-    0x203bac4: mov    rdi,rbx
-    0x203bac7: pop    rbx
-    0x203bac8: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d220f0: push   rbx
-    0x2d220f1: mov    rbx,rdi
-    0x2d220f4: call   1e4e6e0 <GameCore::Messages::CivicsCommand::~CivicsCommand()@plt>
-    0x2d220f9: mov    rdi,rbx
-    0x2d220fc: pop    rbx
-    0x2d220fd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x203baa0);
-}
+// Linux XP2 RVA 0x203baa0
+// Linux XP2 RVA 0x2d220f0
+CivicsCommand::~CivicsCommand() = default;
 
 // XP2 pending 0x2d21f50
 void CivicsCommand::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

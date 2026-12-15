@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Messages/DiplomacyDeal.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Reporting/Notification/PlayerNotifications.hpp"
@@ -138,8 +139,8 @@ void TestMessageStream() {
           loaded.items.front()->deal == &loaded && loaded.items.front()->IsEquivalent(term),
           "reader owns term and leaves next byte");
     GameCore::Messages::DiplomacyDeal blank{context};
-    auto message = GameCore::Messages::DiplomacyDeal::CreateMessage(context);
-    Check(blank.name == "DiplomacyDeal" && message->name == GameCore::Messages::DiplomacyDeal::GetInstanceName() &&
+    auto message = Simulation::Test::CreateMessage(GameCore::Messages::DiplomacyDeal{context});
+    Check(std::string_view(blank.name) == "DiplomacyDeal" && std::string_view(message->name) == GameCore::Messages::DiplomacyDeal::GetInstanceName() &&
           message->type == 0xf06250e4 && !message->GetUnreadiesTurn() &&
           message->proposal.items.empty() && message->proposal.first == -1, "message factory");
     GameCore::Messages::DiplomacyDeal constructed{accepted, 4, 3, offer};
@@ -748,6 +749,4 @@ int main() {
 // XP2 test 0x291b2b0 MakeDeal::~MakeDeal
 // XP2 test 0x291b2e0 MakeDeal::~MakeDeal
 
-// XP2 test 0x2c76110 DiplomacyDeal::~DiplomacyDeal
-// XP2 test 0x2d227b0 DiplomacyDeal::~DiplomacyDeal
 // XP2 test 0x2d22730 DiplomacyDeal::DebugPrintBody

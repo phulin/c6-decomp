@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "Localization/String.hpp"
 
 #include "XP2/Types.hpp"
@@ -50,7 +52,7 @@ void ReadCommand(std::istream&, Command&);
 
 namespace GameCore::Messages {
 
-struct CivicsCommand {
+struct CivicsCommand : BaseMessage {
     enum CivicsCommandType {
         ENACT_POLICY, CHANGE_GOVERNMENT, CLEAR_POLICY_SLOT, MULTI_POLICY_CHANGE
     };
@@ -65,17 +67,15 @@ struct CivicsCommand {
     CivicsCommand();
     CivicsCommand(Simulation::CivicsCommands::Id player, Simulation::CivicsCommands::Command, Simulation::CivicsCommands::Id first, Simulation::CivicsCommands::Id second);
     CivicsCommand(Simulation::CivicsCommands::Id player, Simulation::CivicsCommands::Command, const std::vector<Simulation::CivicsCommands::Id>&, const std::vector<Simulation::CivicsCommands::SlotValuePair>&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<CivicsCommand> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(const Simulation::CivicsCommands::World&) const;
 
 public:
-    // XP2 declaration 0x203baa0
-    // XP2 declaration 0x2d220f0
-    void Destruct();
+    ~CivicsCommand() override;
     // XP2 declaration 0x2d21f50
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

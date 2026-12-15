@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "GameCore/District/Turn.hpp"
 #include "XP2/Types.hpp"
 #include "Simulation/PlayerDecisions.hpp"
@@ -626,9 +628,9 @@ public:
 namespace GameCore::Messages {
 
 // Delivery is distinct from the driver's active-player request checks.
-struct PlayerTurnUnready {
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerTurnUnready> CreateMessage();
+struct PlayerTurnUnready : BaseMessage {
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     static constexpr std::uint32_t type = 0xe8a26b84;
@@ -636,25 +638,24 @@ struct PlayerTurnUnready {
     PlayerTurnUnready() noexcept;
     explicit PlayerTurnUnready(std::int32_t player) noexcept;
     void Init(std::int32_t player) noexcept;
-    [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
+    [[nodiscard]] bool GetUnreadiesTurn() const noexcept override;
     void Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const;
 
 public:
     // XP2 declaration 0x2d28490
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d284c0
-    void Destruct();
+    ~PlayerTurnUnready() override;
 };
 
-struct PlayerTurnComplete {
+struct PlayerTurnComplete : BaseMessage {
     static constexpr std::uint32_t type = 0xd7c02786;
     PlayerTurnComplete() noexcept;
     explicit PlayerTurnComplete(std::int32_t) noexcept;
     PlayerTurnComplete(std::int32_t, std::uint32_t reason) noexcept;
     void Init(std::int32_t, std::uint32_t reason) noexcept;
-    [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerTurnComplete> CreateMessage();
+    [[nodiscard]] bool GetUnreadiesTurn() const noexcept override;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     std::int32_t player;
@@ -664,29 +665,26 @@ struct PlayerTurnComplete {
 public:
     // XP2 declaration 0x2d28060
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d280d0
-    void Destruct();
+    ~PlayerTurnComplete() override;
 };
 
-struct GameTurnComplete {
+struct GameTurnComplete : BaseMessage {
     GameTurnComplete() noexcept;
     void Init(std::int32_t) noexcept;
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<GameTurnComplete> CreateMessage();
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     static constexpr std::uint32_t type = 0x1bdb4f5c;
-    static constexpr std::string_view name = "GameTurnComplete";
     std::int32_t player;
     explicit GameTurnComplete(std::int32_t player) noexcept;
-    [[nodiscard]] bool GetUnreadiesTurn() const noexcept;
+    [[nodiscard]] bool GetUnreadiesTurn() const noexcept override;
     void Execute(GameCore::Phase::Processor& processor, Simulation::TurnEffects& effects) const;
 
 public:
     // XP2 declaration 0x2d23330
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d23360
-    void Destruct();
+    ~GameTurnComplete() override;
 };
 
 } // namespace GameCore::Messages

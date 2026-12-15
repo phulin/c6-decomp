@@ -1,5 +1,6 @@
 #pragma once
 
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
 
 #include <sstream>
@@ -12,7 +13,7 @@ inline std::unique_ptr<GameCore::Messages::PlayerOperation> RoundTripPlayerOrder
     using namespace PlayerOperations;
     std::stringstream wire;
     GameCore::Messages::PlayerOperation(manager.player, order).PutInBufferBody(wire);
-    auto decoded = GameCore::Messages::PlayerOperation::CreateMessage();
+    auto decoded = Simulation::Test::CreateMessage(GameCore::Messages::PlayerOperation{});
     decoded->SetFromBufferBody(wire);
     const auto& request = decoded->request;
     if (decoded->owner != manager.player || request.type != order.type ||

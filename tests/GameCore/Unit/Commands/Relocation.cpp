@@ -601,7 +601,7 @@ void message() {
     GameCore::Cache::Unit::Manager cache{f.commands,
         [&](Int owner, Hash key) { return owner == 0 && key == id ? &a : nullptr; },
         [](Int) { return true; }, [](Int) { return true; },
-        [&](const auto& message) { saved = message; }};
+        [&](const auto& message) { saved.Init(message.owner, message.unit, message.request); }};
     GameCore::Exports::UnitCommands api{cache};
     Values input, out;
     input.scalars = {{UnitOperations::Key::x, far.x}, {UnitOperations::Key::y, far.y}};

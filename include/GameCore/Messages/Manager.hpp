@@ -1,12 +1,14 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "XP2/Types.hpp"
 
 #include "Serialization/MessageStream.hpp"
 #include "GameCore/Player/Processor.hpp"
 #include "GameCore/Player/Operations/Manager.hpp"
 
-#include <any>
+#include <EASTL/vector.h>
 #include <deque>
 #include <sstream>
 
@@ -35,15 +37,15 @@ struct PauseState {
 
 namespace GameCore::Messages {
 
-struct GamePaused {
+struct GamePaused : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0x49b42291;
     bool paused;
 
     GamePaused();
     explicit GamePaused(bool);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<GamePaused> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(Simulation::Messages::PauseState&) const;
@@ -51,20 +53,19 @@ struct GamePaused {
 public:
     // XP2 declaration 0x2d23190
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d231c0
-    void Destruct();
+    ~GamePaused() override;
 };
 
-struct PlayerRetire {
+struct PlayerRetire : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0xf0580a78;
     Simulation::Messages::Id player;
 
     PlayerRetire();
     explicit PlayerRetire(Simulation::Messages::Id);
     void Init(Simulation::Messages::Id);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerRetire> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(GameCore::Game::VictoryManager&) const;
@@ -72,11 +73,10 @@ struct PlayerRetire {
 public:
     // XP2 declaration 0x2d27080
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d270b0
-    void Destruct();
+    ~PlayerRetire() override;
 };
 
-struct GameUpdate {
+struct GameUpdate : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0x5851cc3b;
     Simulation::Messages::Id player = -1;
     Simulation::Messages::Hash count = 0;
@@ -85,9 +85,9 @@ struct GameUpdate {
     GameUpdate();
     GameUpdate(Simulation::Messages::Id, bool, Simulation::Messages::Hash);
     void Init(Simulation::Messages::Id, bool, Simulation::Messages::Hash);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<GameUpdate> CreateMessage();
-    [[nodiscard]] bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    [[nodiscard]] bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(GameCore::Phase::Processor&, Simulation::TurnEffects&, const std::function<void(Simulation::Messages::Hash)>& notify) const;
@@ -95,8 +95,7 @@ struct GameUpdate {
 public:
     // XP2 declaration 0x2d23730
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d23770
-    void Destruct();
+    ~GameUpdate() override;
 };
 
 } // namespace GameCore::Messages
@@ -115,7 +114,7 @@ struct Session {
 
 namespace GameCore::Messages {
 
-struct PlayerSwap {
+struct PlayerSwap : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0x05498ea9;
     Simulation::Messages::Id player = -1;
     Simulation::Messages::Id other = -1;
@@ -125,18 +124,17 @@ struct PlayerSwap {
     PlayerSwap(Simulation::Messages::Id, Simulation::Messages::Id);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerSwap> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
 
 public:
     // XP2 declaration 0x2d279e0
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d27a10
-    void Destruct();
+    ~PlayerSwap() override;
 };
 
-struct PlayerSnapshotStatus {
+struct PlayerSnapshotStatus : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0xe7bf0d7f;
     Simulation::Messages::Id player = -1;
     bool active = false;
@@ -148,18 +146,17 @@ struct PlayerSnapshotStatus {
     PlayerSnapshotStatus(Simulation::Messages::Id, bool, Simulation::Messages::Id, bool);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerSnapshotStatus> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
 
 public:
     // XP2 declaration 0x2d27680
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d27700
-    void Destruct();
+    ~PlayerSnapshotStatus() override;
 };
 
-struct PlayerConnectionChange {
+struct PlayerConnectionChange : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0xcf97acd9;
     Simulation::Messages::Id player = -1;
     bool connected = false;
@@ -171,44 +168,26 @@ struct PlayerConnectionChange {
     PlayerConnectionChange(Simulation::Messages::Id, bool, bool);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerConnectionChange> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
 
 public:
     // XP2 declaration 0x2d26b60
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d26ba0
-    void Destruct();
-};
-
-struct BaseMessage {
-    Simulation::Messages::Hash hash;
-    std::string_view name;
-    BaseMessage(Simulation::Messages::Hash, std::string_view);
-    Simulation::Messages::Hash GetHash() const;
-    // Allow the host to register an opaque type and supply its own receiver.
-    std::unique_ptr<BaseMessage> CreateMessage() const;
-
-public:
-    // XP2 declaration 0x203bd50
-    // XP2 declaration 0x2d21450
-    void Destruct();
-    // XP2 declaration 0x2d20f20
-    void DebugPrint(char * szAddendum, size_t lenAddendum) const;
+    ~PlayerConnectionChange() override;
 };
 
 struct MessageEntry {
     Simulation::Messages::Id sender = -1;
     Simulation::Messages::Hash extra = 0;
-    std::string bytes;
+    eastl::vector<unsigned char> bytes;
     MessageEntry();
     MessageEntry(const MessageEntry&);
     MessageEntry& operator=(const MessageEntry&) = default;
 
 public:
-    // XP2 declaration 0x2d25470
-    void Destruct();
+    ~MessageEntry();
 };
 
 } // namespace GameCore::Messages
@@ -255,19 +234,12 @@ public:
 
     void Initialize();
     void Uninitialize();
-    template<class T, class... Args>
-    // Linux XP2 RVA 0x2d23d60
-    void RegisterMessage(const T& prototype, Args&... args) {
-        if (handlers.contains(MessageHash(prototype))) return;
-        std::shared_ptr<T> message = prototype.CreateMessage(args...);
-        const Hash key = MessageHash(*message);
-        handlers.insert_or_assign(key, Slot{std::move(message), {}});
-    }
+    void RegisterMessage(const GameCore::Messages::BaseMessage& prototype);
 
     // Borrow the registered instance until Uninitialize or a change of deal context.
     template<class T>
     T& GetMessage(Hash type) {
-        return *std::any_cast<const std::shared_ptr<T>&>(handlers.at(type).instance);
+        return dynamic_cast<T&>(*handlers.at(type).instance);
     }
     GameCore::Messages::DiplomacyDeal& DealMessage(Deals::Context&);
 
@@ -312,12 +284,8 @@ public:
     std::size_t Registered() const;
 
 private:
-    static Hash MessageHash(const GameCore::Messages::BaseMessage& message);
-    template<class T>
-    static Hash MessageHash(const T& message) { return message.type; }
-
     struct Slot {
-        std::any instance;
+        std::unique_ptr<GameCore::Messages::BaseMessage> instance;
         Receiver receiver;
     };
     std::shared_ptr<Deals::Context> empty_deals;

@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Instance.hpp"
 #include "GameCore/Messages/PlayerOperation.hpp"
@@ -42,9 +43,9 @@ void ownership() {
     GameCore::Player::Operations::Request copy(first), assigned;
     check(&(assigned = first) == &assigned, "assignment returns destination");
     GameCore::Player::Operations::Request moved(std::move(copy));
-    auto factory = GameCore::Messages::PlayerOperation::CreateMessage();
+    auto factory = Simulation::Test::CreateMessage(GameCore::Messages::PlayerOperation{});
     GameCore::Messages::PlayerOperation blank;
-    check(factory->name == "PlayerOperation" && GameCore::Messages::PlayerOperation::GetInstanceName() == blank.name &&
+    check(std::string_view(factory->name) == "PlayerOperation" && std::string_view(GameCore::Messages::PlayerOperation::GetInstanceName()) == blank.name &&
           blank.type == 0xc45de12f && blank.GetUnreadiesTurn() && Hash(factory->request.type) == UINT32_MAX &&
           factory->request.mode == 2 && factory->request.parameters.empty(), "message defaults");
     factory->Init(7, first);

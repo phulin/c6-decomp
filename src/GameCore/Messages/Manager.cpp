@@ -44,14 +44,14 @@ void ReadReason(std::istream& in, std::uint32_t& reason) { wire::Read(in, reason
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d27a80
-PlayerTurnComplete::PlayerTurnComplete() noexcept : player(-1), reason(0xb6fa1284) {}
+PlayerTurnComplete::PlayerTurnComplete() noexcept : BaseMessage(type, GetInstanceName()), player(-1), reason(0xb6fa1284) {}
 
 // Linux XP2 RVA 0x2d27ac0
-PlayerTurnComplete::PlayerTurnComplete(std::int32_t id) noexcept : player(id), reason(0xb6fa1284) {}
+PlayerTurnComplete::PlayerTurnComplete(std::int32_t id) noexcept : BaseMessage(type, GetInstanceName()), player(id), reason(0xb6fa1284) {}
 
 // Linux XP2 RVA 0x2d27b00
 PlayerTurnComplete::PlayerTurnComplete(std::int32_t id, std::uint32_t why) noexcept
-    : player(id), reason(why) {}
+    : BaseMessage(type, GetInstanceName()), player(id), reason(why) {}
 
 // Linux XP2 RVA 0x2d27b40
 void PlayerTurnComplete::Init(std::int32_t id, std::uint32_t why) noexcept {
@@ -72,18 +72,16 @@ void PlayerTurnComplete::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d28080
-std::string_view PlayerTurnComplete::GetInstanceName() { return "PlayerTurnComplete"; }
+const char* PlayerTurnComplete::GetInstanceName() { return "PlayerTurnComplete"; }
 
 // Linux XP2 RVA 0x2d280f0
-std::unique_ptr<PlayerTurnComplete> PlayerTurnComplete::CreateMessage() {
-    return std::make_unique<PlayerTurnComplete>();
-}
+BaseMessage* PlayerTurnComplete::CreateMessage() { return new PlayerTurnComplete(); }
 
 // Linux XP2 RVA 0x2d28130
 bool PlayerTurnComplete::GetUnreadiesTurn() const noexcept { return false; }
 
 // Linux XP2 RVA 0x2d23230
-GameTurnComplete::GameTurnComplete() noexcept : player(-1) {}
+GameTurnComplete::GameTurnComplete() noexcept : BaseMessage(type, GetInstanceName()), player(-1) {}
 
 // Linux XP2 RVA 0x2d232a0
 void GameTurnComplete::Init(std::int32_t id) noexcept { player = id; }
@@ -95,12 +93,10 @@ void GameTurnComplete::PutInBufferBody(std::ostream& out) const { Simulation::Wr
 void GameTurnComplete::SetFromBufferBody(std::istream& in) { Simulation::ReadPlayer(in, player); }
 
 // Linux XP2 RVA 0x2d23350
-std::string_view GameTurnComplete::GetInstanceName() { return name; }
+const char* GameTurnComplete::GetInstanceName() { return "GameTurnComplete"; }
 
 // Linux XP2 RVA 0x2d23380
-std::unique_ptr<GameTurnComplete> GameTurnComplete::CreateMessage() {
-    return std::make_unique<GameTurnComplete>();
-}
+BaseMessage* GameTurnComplete::CreateMessage() { return new GameTurnComplete(); }
 
 // Linux XP2 RVA 0x2d28470
 void PlayerTurnUnready::PutInBufferBody(std::ostream& out) const { Simulation::WritePlayer(out, player); }
@@ -109,12 +105,10 @@ void PlayerTurnUnready::PutInBufferBody(std::ostream& out) const { Simulation::W
 void PlayerTurnUnready::SetFromBufferBody(std::istream& in) { Simulation::ReadPlayer(in, player); }
 
 // Linux XP2 RVA 0x2d284b0
-std::string_view PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnready"; }
+const char* PlayerTurnUnready::GetInstanceName() { return "PlayerTurnUnready"; }
 
 // Linux XP2 RVA 0x2d284e0
-std::unique_ptr<PlayerTurnUnready> PlayerTurnUnready::CreateMessage() {
-    return std::make_unique<PlayerTurnUnready>();
-}
+BaseMessage* PlayerTurnUnready::CreateMessage() { return new PlayerTurnUnready(); }
 
 } // namespace GameCore::Messages
 
@@ -134,10 +128,10 @@ void PauseState::SetPaused(bool value) {
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d230d0
-GamePaused::GamePaused() : paused(false) {}
+GamePaused::GamePaused() : BaseMessage(type, GetInstanceName()), paused(false) {}
 
 // Linux XP2 RVA 0x2d23100
-GamePaused::GamePaused(bool value) : paused(value) {}
+GamePaused::GamePaused(bool value) : BaseMessage(type, GetInstanceName()), paused(value) {}
 
 // Linux XP2 RVA 0x2d23140
 void GamePaused::Execute(Simulation::Messages::PauseState& state) const {
@@ -151,19 +145,19 @@ void GamePaused::PutInBufferBody(std::ostream& out) const { Simulation::MessageS
 void GamePaused::SetFromBufferBody(std::istream& in) { Simulation::MessageStream::Read(in, paused); }
 
 // Linux XP2 RVA 0x2d231b0
-std::string_view GamePaused::GetInstanceName() { return "GamePaused"; }
+const char* GamePaused::GetInstanceName() { return "GamePaused"; }
 
 // Linux XP2 RVA 0x2d231e0
-std::unique_ptr<GamePaused> GamePaused::CreateMessage() { return std::make_unique<GamePaused>(); }
+BaseMessage* GamePaused::CreateMessage() { return new GamePaused(); }
 
 // Linux XP2 RVA 0x2d23220
 bool GamePaused::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d26fb0
-PlayerRetire::PlayerRetire() : player(-1) {}
+PlayerRetire::PlayerRetire() : BaseMessage(type, GetInstanceName()), player(-1) {}
 
 // Linux XP2 RVA 0x2d26fe0
-PlayerRetire::PlayerRetire(Simulation::Messages::Id id) : player(id) {}
+PlayerRetire::PlayerRetire(Simulation::Messages::Id id) : BaseMessage(type, GetInstanceName()), player(id) {}
 
 // Linux XP2 RVA 0x2d27020
 void PlayerRetire::Init(Simulation::Messages::Id id) { player = id; }
@@ -180,19 +174,19 @@ void PlayerRetire::PutInBufferBody(std::ostream& out) const { Simulation::WriteP
 void PlayerRetire::SetFromBufferBody(std::istream& in) { Simulation::ReadPlayer(in, player); }
 
 // Linux XP2 RVA 0x2d270a0
-std::string_view PlayerRetire::GetInstanceName() { return "PlayerRetire"; }
+const char* PlayerRetire::GetInstanceName() { return "PlayerRetire"; }
 
 // Linux XP2 RVA 0x2d270d0
-std::unique_ptr<PlayerRetire> PlayerRetire::CreateMessage() { return std::make_unique<PlayerRetire>(); }
+BaseMessage* PlayerRetire::CreateMessage() { return new PlayerRetire(); }
 
 // Linux XP2 RVA 0x2d27110
 bool PlayerRetire::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d233d0
-GameUpdate::GameUpdate() = default;
+GameUpdate::GameUpdate() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d23400
-GameUpdate::GameUpdate(Simulation::Messages::Id id, bool allow_advance, Simulation::Messages::Hash updates) {
+GameUpdate::GameUpdate(Simulation::Messages::Id id, bool allow_advance, Simulation::Messages::Hash updates) : BaseMessage(type, GetInstanceName()) {
     Init(id, allow_advance, updates);
 }
 
@@ -226,20 +220,20 @@ void GameUpdate::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d23760
-std::string_view GameUpdate::GetInstanceName() { return "GameUpdate"; }
+const char* GameUpdate::GetInstanceName() { return "GameUpdate"; }
 
 // Linux XP2 RVA 0x2d23790
-std::unique_ptr<GameUpdate> GameUpdate::CreateMessage() { return std::make_unique<GameUpdate>(); }
+BaseMessage* GameUpdate::CreateMessage() { return new GameUpdate(); }
 
 // Linux XP2 RVA 0x2d237d0
 bool GameUpdate::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d27770
-PlayerSwap::PlayerSwap() = default;
+PlayerSwap::PlayerSwap() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d277b0
 PlayerSwap::PlayerSwap(Simulation::Messages::Id player, Simulation::Messages::Id other)
-    : player(player), other(other) {}
+    : BaseMessage(type, GetInstanceName()), player(player), other(other) {}
 
 // Linux XP2 RVA 0x2d277f0
 void PlayerSwap::Execute(Simulation::Messages::Session& session) const {
@@ -278,20 +272,20 @@ void PlayerSwap::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d27a00
-std::string_view PlayerSwap::GetInstanceName() { return "PlayerSwap"; }
+const char* PlayerSwap::GetInstanceName() { return "PlayerSwap"; }
 
 // Linux XP2 RVA 0x2d27a30
-std::unique_ptr<PlayerSwap> PlayerSwap::CreateMessage() { return std::make_unique<PlayerSwap>(); }
+BaseMessage* PlayerSwap::CreateMessage() { return new PlayerSwap(); }
 
 // Linux XP2 RVA 0x2d27a70
 bool PlayerSwap::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d27120
-PlayerSnapshotStatus::PlayerSnapshotStatus() = default;
+PlayerSnapshotStatus::PlayerSnapshotStatus() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d27160
 PlayerSnapshotStatus::PlayerSnapshotStatus(Simulation::Messages::Id player, bool active, Simulation::Messages::Id snapshot, bool flag)
-    : player(player), active(active), snapshot(snapshot), flag(flag) {}
+    : BaseMessage(type, GetInstanceName()), player(player), active(active), snapshot(snapshot), flag(flag) {}
 
 // Linux XP2 RVA 0x2d271c0
 void PlayerSnapshotStatus::Execute(Simulation::Messages::Session& session) const {
@@ -319,20 +313,20 @@ void PlayerSnapshotStatus::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d276b0
-std::string_view PlayerSnapshotStatus::GetInstanceName() { return "PlayerSnapshotStatus"; }
+const char* PlayerSnapshotStatus::GetInstanceName() { return "PlayerSnapshotStatus"; }
 
 // Linux XP2 RVA 0x2d27720
-std::unique_ptr<PlayerSnapshotStatus> PlayerSnapshotStatus::CreateMessage() { return std::make_unique<PlayerSnapshotStatus>(); }
+BaseMessage* PlayerSnapshotStatus::CreateMessage() { return new PlayerSnapshotStatus(); }
 
 // Linux XP2 RVA 0x2d27760
 bool PlayerSnapshotStatus::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d264f0
-PlayerConnectionChange::PlayerConnectionChange() = default;
+PlayerConnectionChange::PlayerConnectionChange() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d26530
 PlayerConnectionChange::PlayerConnectionChange(Simulation::Messages::Id player, bool connected, bool flag)
-    : player(player), connected(connected), flag(flag) {}
+    : BaseMessage(type, GetInstanceName()), player(player), connected(connected), flag(flag) {}
 
 // Linux XP2 RVA 0x2d26580
 void PlayerConnectionChange::Execute(Simulation::Messages::Session& session) const {
@@ -375,19 +369,13 @@ void PlayerConnectionChange::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d26b90
-std::string_view PlayerConnectionChange::GetInstanceName() { return "PlayerConnectionChange"; }
+const char* PlayerConnectionChange::GetInstanceName() { return "PlayerConnectionChange"; }
 
 // Linux XP2 RVA 0x2d26bc0
-std::unique_ptr<PlayerConnectionChange> PlayerConnectionChange::CreateMessage() { return std::make_unique<PlayerConnectionChange>(); }
+BaseMessage* PlayerConnectionChange::CreateMessage() { return new PlayerConnectionChange(); }
 
 // Linux XP2 RVA 0x2d26c00
 bool PlayerConnectionChange::GetUnreadiesTurn() const { return false; }
-
-// Linux XP2 RVA 0x2d21360
-BaseMessage::BaseMessage(Simulation::Messages::Hash type, std::string_view text) : hash(type), name(text) {}
-
-// Linux XP2 RVA 0x2d25040
-Simulation::Messages::Hash BaseMessage::GetHash() const { return hash; }
 
 // Linux XP2 RVA 0x2d25ba0
 MessageEntry::MessageEntry() = default;
@@ -416,7 +404,7 @@ void Manager::Initialize() {
     RegisterMessage(GameCore::Messages::DiplomacySession{});
     RegisterMessage(GameCore::Messages::DiplomacyAction{});
     empty_deals = std::make_shared<Deals::Context>();
-    RegisterMessage(GameCore::Messages::DiplomacyDeal{*empty_deals}, *empty_deals);
+    RegisterMessage(GameCore::Messages::DiplomacyDeal{*empty_deals});
     RegisterMessage(GameCore::Messages::PlayerConnectionChange{});
     RegisterMessage(GameCore::Messages::PlayerSwap{});
     RegisterMessage(GameCore::Messages::PlayerSnapshotStatus{});
@@ -426,7 +414,8 @@ void Manager::Initialize() {
 
 // Linux XP2 RVA 0x2d23c80
 void Manager::Uninitialize() {
-    while (!handlers.empty()) handlers.erase(handlers.begin());
+    for (auto& [hash, slot] : handlers) slot.instance.reset();
+    handlers.clear();
     playerOperations = {};
     empty_deals.reset();
     executing = false;
@@ -435,13 +424,23 @@ void Manager::Uninitialize() {
     recording = playback = header_written = can_play = false;
 }
 
+// Linux XP2 RVA 0x2d23d60
+void Manager::RegisterMessage(const GameCore::Messages::BaseMessage& prototype) {
+    // XP2 accepts a const reference but calls non-const GetHash and CreateMessage.
+    auto& source = const_cast<GameCore::Messages::BaseMessage&>(prototype);
+    if (handlers.contains(source.GetHash())) return;
+    std::unique_ptr<GameCore::Messages::BaseMessage> message(source.CreateMessage());
+    const Hash key = message->GetHash();
+    handlers.insert_or_assign(key, Slot{std::move(message), {}});
+}
+
 // A deal carries a reference to its rules and players. The game supplies
 // this context after setup, before any packets can be delivered.
 GameCore::Messages::DiplomacyDeal& Manager::DealMessage(Deals::Context& context) {
     using Deal = GameCore::Messages::DiplomacyDeal;
     auto& slot = handlers.at(Deal::type);
     if (&GetMessage<Deal>(Deal::type).proposal.context != &context) {
-        slot = {std::shared_ptr<Deal>(Deal::CreateMessage(context)), {}};
+        slot = {std::make_unique<Deal>(context), {}};
         empty_deals.reset();
     }
     return GetMessage<Deal>(Deal::type);
@@ -470,7 +469,7 @@ void Manager::QueueMessage(Id sender, std::string_view bytes) {
     if (bytes.empty()) return;
     auto& entry = pending.emplace_back();
     entry.sender = sender;
-    entry.bytes = bytes;
+    entry.bytes.assign(bytes.begin(), bytes.end());
     can_play = false;
     if (!recording) return;
     recorded.push_back(entry);
@@ -487,7 +486,7 @@ void Manager::QueueMessage(Id sender, std::string_view bytes) {
 void Manager::ProcessMessages() {
     while (!pending.empty()) {
         const auto& entry = pending.front();
-        std::istringstream in(entry.bytes);
+        std::istringstream in(std::string(entry.bytes.begin(), entry.bytes.end()));
         ReceiveMessage(entry.sender, in);
         pending.pop_front();
         if (signal) signal(0x9ea4c222);
@@ -544,7 +543,7 @@ void WriteRecordQueueEntry(std::ostream& out, const GameCore::Messages::MessageE
     wire::Write(out, entry.sender);
     wire::Write(out, entry.extra);
     wire::Write(out, Hash(entry.bytes.size()));
-    out.write(entry.bytes.data(), entry.bytes.size());
+    if (!entry.bytes.empty()) out.write(reinterpret_cast<const char*>(entry.bytes.data()), entry.bytes.size());
     if (!out) throw std::runtime_error("record write failed");
 }
 
@@ -580,7 +579,7 @@ bool Manager::ReadRecordQueue(std::istream& in) {
         while (size) {
             const auto n = std::min<Hash>(size, buffer.size());
             if (!in.read(buffer.data(), n)) throw std::runtime_error("short message record");
-            entry.bytes.append(buffer.data(), n);
+            entry.bytes.insert(entry.bytes.end(), buffer.data(), buffer.data() + n);
             size -= n;
         }
         recorded.push_back(entry);
@@ -2254,57 +2253,6 @@ void Context::SetProfileParameters(unsigned int uiParameter, const GameCore::Int
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x203bd50
-// XP2 pending 0x2d21450
-void BaseMessage::Destruct() {
-    /* XP2 assembly
-    0x203bd50: ret
-    */
-    /* XP2 assembly
-    0x2d21450: ud2
-    */
-    ::xp2::unimplemented(0x203bd50);
-}
-
-// XP2 pending 0x2d20f20
-void BaseMessage::DebugPrint(char * szAddendum, size_t lenAddendum) const {
-    /* XP2 assembly
-    0x2d20f20: push   r15
-    0x2d20f22: push   r14
-    0x2d20f24: push   rbx
-    0x2d20f25: mov    rbx,rdx
-    0x2d20f28: mov    r14,rsi
-    0x2d20f2b: mov    r15,rdi
-    0x2d20f2e: mov    rcx,QWORD PTR [r15+0x10]
-    0x2d20f32: lea    rdx,[rip+0x2636bf]        # 2f845f8 <RecycledIDContainerVersion_Current+0x4>
-    0x2d20f39: xor    eax,eax
-    0x2d20f3b: mov    rdi,r14
-    0x2d20f3e: mov    rsi,rbx
-    0x2d20f41: call   1f30160 <Platform::snprintf(char*, unsigned long, char const*, ...)@plt>
-    0x2d20f46: test   eax,eax
-    0x2d20f48: jle    2d20f6d
-    0x2d20f4a: cmp    eax,ebx
-    0x2d20f4c: jge    2d20f6d
-    0x2d20f4e: mov    rcx,QWORD PTR [r15]
-    0x2d20f51: mov    rcx,QWORD PTR [rcx+0x38]
-    0x2d20f55: cdqe
-    0x2d20f57: add    r14,rax
-    0x2d20f5a: sub    rbx,rax
-    0x2d20f5d: mov    rdi,r15
-    0x2d20f60: mov    rsi,r14
-    0x2d20f63: mov    rdx,rbx
-    0x2d20f66: pop    rbx
-    0x2d20f67: pop    r14
-    0x2d20f69: pop    r15
-    0x2d20f6b: jmp    rcx
-    0x2d20f6d: pop    rbx
-    0x2d20f6e: pop    r14
-    0x2d20f70: pop    r15
-    0x2d20f72: ret
-    */
-    ::xp2::unimplemented(0x2d20f20);
-}
-
 // XP2 pending 0x2d23190
 void GamePaused::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     /* XP2 assembly
@@ -2319,18 +2267,8 @@ void GamePaused::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d23190);
 }
 
-// XP2 pending 0x2d231c0
-void GamePaused::Destruct() {
-    /* XP2 assembly
-    0x2d231c0: push   rbx
-    0x2d231c1: mov    rbx,rdi
-    0x2d231c4: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d231c9: mov    rdi,rbx
-    0x2d231cc: pop    rbx
-    0x2d231cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d231c0);
-}
+// Linux XP2 RVA 0x2d231c0
+GamePaused::~GamePaused() = default;
 
 // XP2 pending 0x2d23730
 void GameUpdate::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2348,27 +2286,11 @@ void GameUpdate::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d23730);
 }
 
-// XP2 pending 0x2d23770
-void GameUpdate::Destruct() {
-    /* XP2 assembly
-    0x2d23770: push   rbx
-    0x2d23771: mov    rbx,rdi
-    0x2d23774: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d23779: mov    rdi,rbx
-    0x2d2377c: pop    rbx
-    0x2d2377d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d23770);
-}
+// Linux XP2 RVA 0x2d23770
+GameUpdate::~GameUpdate() = default;
 
-// XP2 pending 0x2d25470
-void MessageEntry::Destruct() {
-    /* XP2 assembly
-    0x2d25470: add    rdi,0x8
-    0x2d25474: jmp    1e3e630 <eastl::vector<unsigned char, eastl::allocator>::~vector()@plt>
-    */
-    ::xp2::unimplemented(0x2d25470);
-}
+// Linux XP2 RVA 0x2d25470
+MessageEntry::~MessageEntry() = default;
 
 // XP2 pending 0x2d26b60
 void PlayerConnectionChange::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2386,18 +2308,8 @@ void PlayerConnectionChange::DebugPrintBody(char * szAddendum, size_t lenAddendu
     ::xp2::unimplemented(0x2d26b60);
 }
 
-// XP2 pending 0x2d26ba0
-void PlayerConnectionChange::Destruct() {
-    /* XP2 assembly
-    0x2d26ba0: push   rbx
-    0x2d26ba1: mov    rbx,rdi
-    0x2d26ba4: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d26ba9: mov    rdi,rbx
-    0x2d26bac: pop    rbx
-    0x2d26bad: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d26ba0);
-}
+// Linux XP2 RVA 0x2d26ba0
+PlayerConnectionChange::~PlayerConnectionChange() = default;
 
 // XP2 pending 0x2d27080
 void PlayerRetire::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2413,18 +2325,8 @@ void PlayerRetire::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d27080);
 }
 
-// XP2 pending 0x2d270b0
-void PlayerRetire::Destruct() {
-    /* XP2 assembly
-    0x2d270b0: push   rbx
-    0x2d270b1: mov    rbx,rdi
-    0x2d270b4: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d270b9: mov    rdi,rbx
-    0x2d270bc: pop    rbx
-    0x2d270bd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d270b0);
-}
+// Linux XP2 RVA 0x2d270b0
+PlayerRetire::~PlayerRetire() = default;
 
 // XP2 pending 0x2d27680
 void PlayerSnapshotStatus::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2442,18 +2344,8 @@ void PlayerSnapshotStatus::DebugPrintBody(char * szAddendum, size_t lenAddendum)
     ::xp2::unimplemented(0x2d27680);
 }
 
-// XP2 pending 0x2d27700
-void PlayerSnapshotStatus::Destruct() {
-    /* XP2 assembly
-    0x2d27700: push   rbx
-    0x2d27701: mov    rbx,rdi
-    0x2d27704: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d27709: mov    rdi,rbx
-    0x2d2770c: pop    rbx
-    0x2d2770d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d27700);
-}
+// Linux XP2 RVA 0x2d27700
+PlayerSnapshotStatus::~PlayerSnapshotStatus() = default;
 
 // XP2 pending 0x2d279e0
 void PlayerSwap::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2470,20 +2362,8 @@ void PlayerSwap::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
     ::xp2::unimplemented(0x2d279e0);
 }
 
-// XP2 pending 0x2d27a10
-void PlayerSwap::Destruct() {
-    /* XP2 assembly
-    0x2d27a10: push   rbx
-    0x2d27a11: mov    rbx,rdi
-    0x2d27a14: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d27a19: mov    rdi,rbx
-    0x2d27a1c: pop    rbx
-    0x2d27a1d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d27a10);
-}
-
-std::unique_ptr<BaseMessage> BaseMessage::CreateMessage() const { return std::make_unique<BaseMessage>(*this); }
+// Linux XP2 RVA 0x2d27a10
+PlayerSwap::~PlayerSwap() = default;
 
 } // namespace GameCore::Messages
 
@@ -2494,7 +2374,5 @@ const PlayerOperations::Manager* Manager::FindPlayerOperations(Id owner) const {
 }
 
 std::size_t Manager::Registered() const { return handlers.size(); }
-
-Hash Manager::MessageHash(const GameCore::Messages::BaseMessage& message) { return message.GetHash(); }
 
 } // namespace Simulation::Messages

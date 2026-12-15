@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/City/BuildQueue.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -16,8 +17,8 @@ void check(bool ok, const char* message) {
 }
 
 void messages() {
-    auto message = GameCore::Messages::CityOperation::CreateMessage();
-    check(message->name == "CityOperation" && message->name == GameCore::Messages::CityOperation::GetInstanceName() &&
+    auto message = Simulation::Test::CreateMessage(GameCore::Messages::CityOperation{});
+    check(std::string_view(message->name) == "CityOperation" && std::string_view(message->name) == GameCore::Messages::CityOperation::GetInstanceName() &&
           message->type == 0x7ce9adc2 && message->GetUnreadiesTurn() && message->owner == -1 &&
           message->city == UINT32_MAX && !message->request.from_user, "city message defaults");
     GameCore::City::Operations::Operation empty;
@@ -263,6 +264,4 @@ int main() {
 // XP2 test 0x2c7c140 CityOperations::IncrementReference
 // XP2 test 0x2c7c150 CityOperations::DecrementReference
 
-// XP2 test 0x271c970 CityOperation::~CityOperation
-// XP2 test 0x2d21880 CityOperation::~CityOperation
 // XP2 test 0x2d217b0 CityOperation::DebugPrintBody

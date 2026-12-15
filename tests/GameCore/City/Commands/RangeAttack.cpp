@@ -60,7 +60,7 @@ struct Fixture : Test::ConstructionFixture, Combat::HealthEffects, SkipTurn::Eff
     CityTransfer::World transfers{cities};
     req::World live{transfers};
     GameCore::Messages::CityCommand sent;
-    req::Cache cache{live, {grants}, [](Int) { return true; }, [&](auto& m) { sent = m; }};
+    req::Cache cache{live, {grants}, [](Int) { return true; }, [&](auto& m) { sent.Init(m.target, m.request); }};
     GameCore::Exports::CityCommands api{cache};
     GameCore::City::Instance& town = cities.players[0].cities.try_emplace(actor.GetID(), WorkerCityID{0, actor.GetID()},
         grants.State(0).religion).first->second;

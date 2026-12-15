@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Unit/Activation.hpp"
 #include "GameCore/Reporting/Notification/PromoteUnit.hpp"
 #include "GameCore/Messages/Manager.hpp"
@@ -226,9 +227,9 @@ void command_messages() {
         [&](const GameCore::Messages::UnitCommand& msg) { calls += 'b'; sent.push_back(msg); },
         [&](bool acquire) { calls += acquire ? '+' : '-'; }};
     GameCore::Exports::UnitCommands api{cache};
-    auto message = GameCore::Messages::UnitCommand::CreateMessage();
+    auto message = Simulation::Test::CreateMessage(GameCore::Messages::UnitCommand{});
     check(message->GetUnreadiesTurn() && message->type == 0x493830af &&
-          message->name == GameCore::Messages::UnitCommand::GetInstanceName() && message->name == "UnitCommand" &&
+          std::string_view(message->name) == GameCore::Messages::UnitCommand::GetInstanceName() && std::string_view(message->name) == "UnitCommand" &&
           message->owner == -1 && message->unit == UINT32_MAX, "empty unit command");
     message->Execute(cache);
     GameCore::Unit::Commands::Request request;
@@ -853,13 +854,10 @@ int main() {
 // XP2 test 0x2c93f10 UnitCommands::IncrementReference
 // XP2 test 0x2c93f20 UnitCommands::DecrementReference
 
-// XP2 test 0x2807a00 UnitCommand::~UnitCommand
-// XP2 test 0x2d287e0 UnitCommand::~UnitCommand
 // XP2 test 0x2d28770 UnitCommand::DebugPrintBody
 
 // XP2 test 0x2d7d0c0 BaseHandler::BaseHandler
 // XP2 test 0x2d7e880 BaseHandler::GetCommandHelpText
-
 
 // XP2 test 0x20216d0 Command::~Command
 // XP2 test 0x2140350 Command::Command

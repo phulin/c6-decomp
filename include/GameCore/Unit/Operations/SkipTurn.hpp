@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "Localization/String.hpp"
 
 #include "AutoVariableString.hpp"
@@ -349,9 +351,8 @@ enum class Result { empty, missing_actor, missing_handler, insertion_vetoed, que
 namespace GameCore::Messages {
 
 // The actor lookup stays separate from the operation manager for undeliverable messages.
-struct UnitOperation {
-    std::uint32_t type;
-    std::string_view name;
+struct UnitOperation : BaseMessage {
+    static constexpr std::uint32_t type = 0x8c0f3f36;
     std::int32_t owner = -1;
     std::int16_t component_type = 0;
     Simulation::Movement::Id unit = UINT32_MAX;
@@ -360,17 +361,15 @@ struct UnitOperation {
 
     UnitOperation();
     UnitOperation(std::int32_t player, Simulation::Movement::Id id, const Simulation::SkipTurn::Request& order, Simulation::SkipTurn::InsertMode insert);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<UnitOperation> CreateMessage();
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
     void Init(std::int32_t owner, Simulation::Movement::Id, const Simulation::SkipTurn::Request&, Simulation::SkipTurn::InsertMode);
-    [[nodiscard]] bool GetUnreadiesTurn() const;
+    [[nodiscard]] bool GetUnreadiesTurn() const override;
     Simulation::SkipTurn::Result Execute(const std::function<bool(std::int32_t)>& valid_owner,
                    const std::function<GameCore::Unit::Operations::Manager*(std::int32_t, Simulation::Movement::Id)>& find) const;
 
 public:
-    // XP2 declaration 0x28079d0
-    // XP2 declaration 0x2d28d70
-    void Destruct();
+    ~UnitOperation() override;
     // XP2 declaration 0x2d28b30
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

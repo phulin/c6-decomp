@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "XP2/Types.hpp"
 
 #include "GameCore/SharedParameters.hpp"
@@ -206,27 +208,24 @@ struct World {
 
 namespace GameCore::Messages {
 
-struct CityCommand {
+struct CityCommand : BaseMessage {
     static constexpr Simulation::CityCommandRequests::Hash type = 0x346b0a13;
     Simulation::CityCommandRequests::Target target;
     Simulation::CityCommandRequests::Request request;
     CityCommand();
+    static const char* GetInstanceName();
     CityCommand(Simulation::CityCommandRequests::Target, const Simulation::CityCommandRequests::Request&);
-    static std::unique_ptr<CityCommand> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void Init(Simulation::CityCommandRequests::Target, const Simulation::CityCommandRequests::Request&);
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&, const GameCore::City::Commands::Manager&);
     void Execute(const Simulation::CityCommandRequests::World&) const;
 
 public:
-    // XP2 declaration 0x271c9a0
-    // XP2 declaration 0x2d213b0
-    void Destruct();
+    ~CityCommand() override;
     // XP2 declaration 0x2d21290
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
-    // XP2 declaration 0x2d21350
-    static const char * GetInstanceName();
 };
 
 } // namespace GameCore::Messages

@@ -2055,10 +2055,10 @@ void ReadFields(std::istream& in, Collection& fields) {
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d22d70
-DiplomacyStatement::DiplomacyStatement() = default;
+DiplomacyStatement::DiplomacyStatement() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d22dc0
-DiplomacyStatement::DiplomacyStatement(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::Fields& input) { Init(a, b, input); }
+DiplomacyStatement::DiplomacyStatement(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::Fields& input) : BaseMessage(type, GetInstanceName()) { Init(a, b, input); }
 
 // Linux XP2 RVA 0x2d22e40
 void DiplomacyStatement::Init(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::Fields& input) {
@@ -2068,7 +2068,7 @@ void DiplomacyStatement::Init(Simulation::Messages::Id a, Simulation::Messages::
 }
 
 // Linux XP2 RVA 0x2d22e60
-DiplomacyStatement::DiplomacyStatement(const GameCore::Diplomacy::Statement::Instance& s) { Init(s); }
+DiplomacyStatement::DiplomacyStatement(const GameCore::Diplomacy::Statement::Instance& s) : BaseMessage(type, GetInstanceName()) { Init(s); }
 
 // Linux XP2 RVA 0x2d22ed0
 void DiplomacyStatement::Init(const GameCore::Diplomacy::Statement::Instance& s) {
@@ -2098,21 +2098,19 @@ void DiplomacyStatement::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d23020
-std::string_view DiplomacyStatement::GetInstanceName() { return "DiplomacyStatement"; }
+const char* DiplomacyStatement::GetInstanceName() { return "DiplomacyStatement"; }
 
 // Linux XP2 RVA 0x2d23050
-std::unique_ptr<DiplomacyStatement> DiplomacyStatement::CreateMessage() {
-    return std::make_unique<DiplomacyStatement>();
-}
+BaseMessage* DiplomacyStatement::CreateMessage() { return new DiplomacyStatement(); }
 
 // Linux XP2 RVA 0x2d230c0
 bool DiplomacyStatement::GetUnreadiesTurn() const { return false; }
 
 // Linux XP2 RVA 0x2d22200
-DiplomacyAction::DiplomacyAction() = default;
+DiplomacyAction::DiplomacyAction() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d22250
-DiplomacyAction::DiplomacyAction(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::ActionFields& input) { Init(a, b, input); }
+DiplomacyAction::DiplomacyAction(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::ActionFields& input) : BaseMessage(type, GetInstanceName()) { Init(a, b, input); }
 
 // Linux XP2 RVA 0x2d222d0
 void DiplomacyAction::Init(Simulation::Messages::Id a, Simulation::Messages::Id b, const Simulation::Diplomacy::ActionFields& input) {
@@ -2122,7 +2120,7 @@ void DiplomacyAction::Init(Simulation::Messages::Id a, Simulation::Messages::Id 
 }
 
 // Linux XP2 RVA 0x2d222f0
-DiplomacyAction::DiplomacyAction(const Simulation::Diplomacy::ActionValue& action) { Init(action); }
+DiplomacyAction::DiplomacyAction(const Simulation::Diplomacy::ActionValue& action) : BaseMessage(type, GetInstanceName()) { Init(action); }
 
 // Linux XP2 RVA 0x2d22360
 void DiplomacyAction::Init(const Simulation::Diplomacy::ActionValue& action) {
@@ -2152,21 +2150,19 @@ void DiplomacyAction::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d224b0
-std::string_view DiplomacyAction::GetInstanceName() { return "DiplomacyAction"; }
+const char* DiplomacyAction::GetInstanceName() { return "DiplomacyAction"; }
 
 // Linux XP2 RVA 0x2d224e0
-std::unique_ptr<DiplomacyAction> DiplomacyAction::CreateMessage() {
-    return std::make_unique<DiplomacyAction>();
-}
+BaseMessage* DiplomacyAction::CreateMessage() { return new DiplomacyAction(); }
 
 // Linux XP2 RVA 0x2d22550
 bool DiplomacyAction::GetUnreadiesTurn() const { return true; }
 
 // Linux XP2 RVA 0x2d22850
-DiplomacySession::DiplomacySession() = default;
+DiplomacySession::DiplomacySession() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d228d0
-DiplomacySession::DiplomacySession(Simulation::Messages::Hash session) { Init(session, 0x3dc84696, -1); }
+DiplomacySession::DiplomacySession(Simulation::Messages::Hash session) : BaseMessage(type, GetInstanceName()) { Init(session, 0x3dc84696, -1); }
 
 // Linux XP2 RVA 0x2d22950
 void DiplomacySession::Init(Simulation::Messages::Hash session, Simulation::Messages::Hash operation, Simulation::Messages::Id player) {
@@ -2176,12 +2172,12 @@ void DiplomacySession::Init(Simulation::Messages::Hash session, Simulation::Mess
 }
 
 // Linux XP2 RVA 0x2d22960
-DiplomacySession::DiplomacySession(Simulation::Messages::Hash session, Simulation::Messages::Hash operation, Simulation::Messages::Id player) {
+DiplomacySession::DiplomacySession(Simulation::Messages::Hash session, Simulation::Messages::Hash operation, Simulation::Messages::Id player) : BaseMessage(type, GetInstanceName()) {
     Init(session, operation, player);
 }
 
 // Linux XP2 RVA 0x2d229f0
-DiplomacySession::DiplomacySession(Simulation::Messages::Hash operation, const GameCore::Diplomacy::Statement::Instance& source) {
+DiplomacySession::DiplomacySession(Simulation::Messages::Hash operation, const GameCore::Diplomacy::Statement::Instance& source) : BaseMessage(type, GetInstanceName()) {
     Init(operation, source);
 }
 
@@ -2230,12 +2226,10 @@ void DiplomacySession::SetFromBufferBody(std::istream& in) {
 }
 
 // Linux XP2 RVA 0x2d22c80
-std::string_view DiplomacySession::GetInstanceName() { return "DiplomacySession"; }
+const char* DiplomacySession::GetInstanceName() { return "DiplomacySession"; }
 
 // Linux XP2 RVA 0x2d22cf0
-std::unique_ptr<DiplomacySession> DiplomacySession::CreateMessage() {
-    return std::make_unique<DiplomacySession>();
-}
+BaseMessage* DiplomacySession::CreateMessage() { return new DiplomacySession(); }
 
 // Linux XP2 RVA 0x2d22d60
 bool DiplomacySession::GetUnreadiesTurn() const { return false; }
@@ -2799,31 +2793,9 @@ Warning::~Warning() = default;
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x29155b0
-// XP2 pending 0x2d224c0
-void DiplomacyAction::Destruct() {
-    /* XP2 assembly
-    0x29155b0: push   rbx
-    0x29155b1: mov    rbx,rdi
-    0x29155b4: mov    rax,QWORD PTR [rip+0x11f726d]        # 3b0c828 <vtable for GameCore::Messages::DiplomacyAction+0x18838>
-    0x29155bb: add    rax,0x10
-    0x29155bf: mov    QWORD PTR [rbx],rax
-    0x29155c2: lea    rdi,[rbx+0x20]
-    0x29155c6: call   1fb8bf0 <Data::TypedVariantMap::~TypedVariantMap()@plt>
-    0x29155cb: mov    rdi,rbx
-    0x29155ce: pop    rbx
-    0x29155cf: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d224c0: push   rbx
-    0x2d224c1: mov    rbx,rdi
-    0x2d224c4: call   1e4db90 <GameCore::Messages::DiplomacyAction::~DiplomacyAction()@plt>
-    0x2d224c9: mov    rdi,rbx
-    0x2d224cc: pop    rbx
-    0x2d224cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x29155b0);
-}
+// Linux XP2 RVA 0x29155b0
+// Linux XP2 RVA 0x2d224c0
+DiplomacyAction::~DiplomacyAction() = default;
 
 // XP2 pending 0x2d22440
 void DiplomacyAction::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2865,33 +2837,9 @@ void DiplomacyAction::DebugPrintBody(char * szAddendum, size_t lenAddendum) cons
     ::xp2::unimplemented(0x2d22440);
 }
 
-// XP2 pending 0x2917d60
-// XP2 pending 0x2d22cd0
-void DiplomacySession::Destruct() {
-    /* XP2 assembly
-    0x2917d60: push   rbx
-    0x2917d61: mov    rbx,rdi
-    0x2917d64: mov    rax,QWORD PTR [rip+0x11ef3b5]        # 3b07120 <vtable for GameCore::Messages::DiplomacySession+0x13050>
-    0x2917d6b: add    rax,0x10
-    0x2917d6f: mov    QWORD PTR [rbx],rax
-    0x2917d72: lea    rdi,[rbx+0x70]
-    0x2917d76: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2917d7b: lea    rdi,[rbx+0x28]
-    0x2917d7f: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2917d84: mov    rdi,rbx
-    0x2917d87: pop    rbx
-    0x2917d88: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d22cd0: push   rbx
-    0x2d22cd1: mov    rbx,rdi
-    0x2d22cd4: call   1e47880 <GameCore::Messages::DiplomacySession::~DiplomacySession()@plt>
-    0x2d22cd9: mov    rdi,rbx
-    0x2d22cdc: pop    rbx
-    0x2d22cdd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2917d60);
-}
+// Linux XP2 RVA 0x2917d60
+// Linux XP2 RVA 0x2d22cd0
+DiplomacySession::~DiplomacySession() = default;
 
 // XP2 pending 0x2d22c30
 void DiplomacySession::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2921,31 +2869,9 @@ void DiplomacySession::DebugPrintBody(char * szAddendum, size_t lenAddendum) con
     ::xp2::unimplemented(0x2d22c30);
 }
 
-// XP2 pending 0x2917d30
-// XP2 pending 0x2d23030
-void DiplomacyStatement::Destruct() {
-    /* XP2 assembly
-    0x2917d30: push   rbx
-    0x2917d31: mov    rbx,rdi
-    0x2917d34: mov    rax,QWORD PTR [rip+0x12080ad]        # 3b1fde8 <vtable for GameCore::Messages::DiplomacyStatement+0x2bca8>
-    0x2917d3b: add    rax,0x10
-    0x2917d3f: mov    QWORD PTR [rbx],rax
-    0x2917d42: lea    rdi,[rbx+0x20]
-    0x2917d46: call   1fb89a0 <Data::TypedVariantVectorMap::~TypedVariantVectorMap()@plt>
-    0x2917d4b: mov    rdi,rbx
-    0x2917d4e: pop    rbx
-    0x2917d4f: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d23030: push   rbx
-    0x2d23031: mov    rbx,rdi
-    0x2d23034: call   1e2a700 <GameCore::Messages::DiplomacyStatement::~DiplomacyStatement()@plt>
-    0x2d23039: mov    rdi,rbx
-    0x2d2303c: pop    rbx
-    0x2d2303d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2917d30);
-}
+// Linux XP2 RVA 0x2917d30
+// Linux XP2 RVA 0x2d23030
+DiplomacyStatement::~DiplomacyStatement() = default;
 
 // XP2 pending 0x2d22fb0
 void DiplomacyStatement::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

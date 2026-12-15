@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Diplomacy/Statement/Instance.hpp"
 #include "GameCore/Game/Initialization.hpp"
 #include "GameCore/Utilities/MakeHash.hpp"
@@ -47,9 +48,9 @@ void Body(T& decoded, const T& source, const std::string& bytes) {
 
 void TestStreams() {
     GameCore::Messages::DiplomacyStatement statement;
-    auto first = GameCore::Messages::DiplomacyStatement::CreateMessage();
+    auto first = Simulation::Test::CreateMessage(GameCore::Messages::DiplomacyStatement{});
     Check(statement.fields.empty() && !first->GetUnreadiesTurn() &&
-          first->GetInstanceName() == "DiplomacyStatement", "statement prototype");
+          std::string_view(first->GetInstanceName()) == "DiplomacyStatement", "statement prototype");
     Fields fields{{9, -1}, {3, 0xf1234567u}, {1, PlotCoord{5, -7}}};
     statement.Init(3, 1, fields);
     fields.clear();
@@ -65,9 +66,9 @@ void TestStreams() {
     Check(statement.fields.size() == 15 && statement.from == 0 && statement.to == 1 &&
           GameCore::Messages::DiplomacyStatement(meeting).fields.size() == 12, "instance initialization upserts");
     GameCore::Messages::DiplomacyAction action;
-    auto second = GameCore::Messages::DiplomacyAction::CreateMessage();
+    auto second = Simulation::Test::CreateMessage(GameCore::Messages::DiplomacyAction{});
     Check(action.fields.empty() && second->GetUnreadiesTurn() &&
-          second->GetInstanceName() == "DiplomacyAction", "action prototype");
+          std::string_view(second->GetInstanceName()) == "DiplomacyAction", "action prototype");
     ActionFields map{{9, true}, {3, Fields{{77, Id(42)}}}};
     action.Init(1, 2, map);
     Body(*second, action, Words({1, 2, 2, 3, 22, 0x41000000, 0, 1, 77, 3, 0, 0, 42,
@@ -79,9 +80,9 @@ void TestStreams() {
           GameCore::Messages::DiplomacyAction(result).fields.size() == 8, "action instance initialization");
 
     GameCore::Messages::DiplomacySession session;
-    auto third = GameCore::Messages::DiplomacySession::CreateMessage();
+    auto third = Simulation::Test::CreateMessage(GameCore::Messages::DiplomacySession{});
     Check(session.actor == -1 && session.command == 0x3dc84696 && !third->GetUnreadiesTurn() &&
-          third->GetInstanceName() == "DiplomacySession", "session prototype");
+          std::string_view(third->GetInstanceName()) == "DiplomacySession", "session prototype");
     Body(*third, GameCore::Messages::DiplomacySession{7}, Words({7, 0x3dc84696, UINT32_MAX, 0, 0}));
     session.Init(2, close_command, 0);
     Check(Encode(session) == Encode(GameCore::Messages::DiplomacySession{2, close_command, 0}), "explicit command");
@@ -1567,14 +1568,8 @@ int main() {
 
 // XP2 test 0x291c7d0 Warning::GetNotificationText
 
-// XP2 test 0x29155b0 DiplomacyAction::~DiplomacyAction
-// XP2 test 0x2d224c0 DiplomacyAction::~DiplomacyAction
 // XP2 test 0x2d22440 DiplomacyAction::DebugPrintBody
 
-// XP2 test 0x2917d60 DiplomacySession::~DiplomacySession
-// XP2 test 0x2d22cd0 DiplomacySession::~DiplomacySession
 // XP2 test 0x2d22c30 DiplomacySession::DebugPrintBody
 
-// XP2 test 0x2917d30 DiplomacyStatement::~DiplomacyStatement
-// XP2 test 0x2d23030 DiplomacyStatement::~DiplomacyStatement
 // XP2 test 0x2d22fb0 DiplomacyStatement::DebugPrintBody

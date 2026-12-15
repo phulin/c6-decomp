@@ -56,7 +56,7 @@ rva	implementation	test	status	limits
 0x2d26300	GameCore::Messages::MessageEntry::MessageEntry	tests/GameCore/Messages/Manager.cpp records	implemented	Undefined scalar defaults set to sender -1 and extra word zero.
 0x2d23910	Simulation::Messages::Manager::Initialize	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	All 19 typed factories. Bind gameplay services after setup, including the live deal context.
 0x2d23c80	Simulation::Messages::Manager::Uninitialize	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	-
-0x2d23d60	Simulation::Messages::Manager::RegisterMessage	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	Host can also supply opaque prototypes and a custom binding.
+0x2d23d60	Simulation::Messages::Manager::RegisterMessage	tests/GameCore/Messages/Manager.cpp registration, delivery	implemented	Virtual factory on the supplied prototype. The simulator owns the result and binds the gameplay services separately.
 0x2d243c0	Simulation::Messages::Manager::ReceiveMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	No debug output. Registered types require bindings. Unknown type returns before execution.
 0x2d246a0	Simulation::Messages::Manager::QueueMessage	tests/GameCore/Messages/Manager.cpp delivery	implemented	In-memory packet. Record chunk callback represents event delivery.
 0x2d248a0	Simulation::Messages::Manager::ProcessMessages	tests/GameCore/Messages/Manager.cpp delivery, tests/GameCore/Player/Processor.cpp test_completion_delivery, tests/GameCore/Unit/Operations/Manager.cpp archived_skip	implemented	-
@@ -117,3 +117,34 @@ rva	implementation	test	status	limits
 0x2d271c0	GameCore::Messages::PlayerSnapshotStatus::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
 0x2d277f0	GameCore::Messages::PlayerSwap::Execute	tests/GameCore/Player/Processor.cpp test_session_messages	implemented	Slot configuration on processor. External report subscribers. Localized strings omitted.
 0x2d213d0	GameCore::Messages::CityCommand::CreateMessage	tests/GameCore/Messages/Manager.cpp registration	implemented	-
+0x2d21350	GameCore::Messages::CityCommand::GetInstanceName	tests/GameCore/Messages/Manager.cpp registration	implemented	Name pointer at 0x3c005a0 references CityCommand at 0x2f845fd.
+0x203baa0	GameCore::Messages::CivicsCommand::~CivicsCommand	tests/GameCore/Messages/Manager.cpp registration	implemented	Release assigned policies before cleared slots using the simulator vectors.
+0x203bd50	GameCore::Messages::BaseMessage::~BaseMessage	tests/GameCore/Messages/Manager.cpp registration	implemented	Empty native base destructor. Shared complete entry for scalar messages.
+0x271c970	GameCore::Messages::CityOperation::~CityOperation	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Operation releases the shared build parameters.
+0x271c9a0	GameCore::Messages::CityCommand::~CityCommand	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Command releases the shared city command parameters.
+0x28079d0	GameCore::Messages::UnitOperation::~UnitOperation	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	The simulator request releases shared operation parameters.
+0x2807a00	GameCore::Messages::UnitCommand::~UnitCommand	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Command releases the shared unit command parameters.
+0x29155b0	GameCore::Messages::DiplomacyAction::~DiplomacyAction	tests/GameCore/Messages/Manager.cpp registration	implemented	Release the simulator action map and its nested values.
+0x2917d30	GameCore::Messages::DiplomacyStatement::~DiplomacyStatement	tests/GameCore/Messages/Manager.cpp registration	implemented	Release the simulator statement field vector and its nested values.
+0x2917d60	GameCore::Messages::DiplomacySession::~DiplomacySession	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Release the statement before the parameters using the simulator field vectors.
+0x2c76110	GameCore::Messages::DiplomacyDeal::~DiplomacyDeal	tests/GameCore/Messages/Manager.cpp registration	implemented	Destroy the owned deal before the base. The simulator borrows its context.
+0x2d213b0	GameCore::Messages::CityCommand::~CityCommand	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Virtual deletion calls CityCommand cleanup before operator delete.
+0x2d21450	GameCore::Messages::BaseMessage::~BaseMessage	tests/GameCore/Messages/Manager.cpp registration	implemented	Abstract deleting entry is unreachable (XP2 ud2). GCC emits a delete path here. Only concrete instances can be deleted.
+0x2d21880	GameCore::Messages::CityOperation::~CityOperation	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Virtual deletion calls CityOperation cleanup before operator delete.
+0x2d220f0	GameCore::Messages::CivicsCommand::~CivicsCommand	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls CivicsCommand cleanup before operator delete.
+0x2d224c0	GameCore::Messages::DiplomacyAction::~DiplomacyAction	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls DiplomacyAction cleanup before operator delete.
+0x2d227b0	GameCore::Messages::DiplomacyDeal::~DiplomacyDeal	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls DiplomacyDeal cleanup before operator delete.
+0x2d22cd0	GameCore::Messages::DiplomacySession::~DiplomacySession	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Virtual deletion calls DiplomacySession cleanup before operator delete.
+0x2d23030	GameCore::Messages::DiplomacyStatement::~DiplomacyStatement	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls DiplomacyStatement cleanup before operator delete.
+0x2d231c0	GameCore::Messages::GamePaused::~GamePaused	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d23360	GameCore::Messages::GameTurnComplete::~GameTurnComplete	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d23770	GameCore::Messages::GameUpdate::~GameUpdate	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d25470	GameCore::Messages::MessageEntry::~MessageEntry	tests/GameCore/Messages/Manager.cpp records, payload_lifetimes	implemented	Release the owned EASTL byte vector.
+0x2d26ba0	GameCore::Messages::PlayerConnectionChange::~PlayerConnectionChange	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d270b0	GameCore::Messages::PlayerRetire::~PlayerRetire	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d27700	GameCore::Messages::PlayerSnapshotStatus::~PlayerSnapshotStatus	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d27a10	GameCore::Messages::PlayerSwap::~PlayerSwap	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d280d0	GameCore::Messages::PlayerTurnComplete::~PlayerTurnComplete	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d284c0	GameCore::Messages::PlayerTurnUnready::~PlayerTurnUnready	tests/GameCore/Messages/Manager.cpp registration	implemented	Virtual deletion calls the shared empty base destructor before operator delete.
+0x2d287e0	GameCore::Messages::UnitCommand::~UnitCommand	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Virtual deletion calls UnitCommand cleanup before operator delete.
+0x2d28d70	GameCore::Messages::UnitOperation::~UnitOperation	tests/GameCore/Messages/Manager.cpp registration, payload_lifetimes	implemented	Virtual deletion calls UnitOperation cleanup before operator delete.

@@ -36,12 +36,12 @@ bool Instance::CanUnreadyTurn() const {
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d21840
-std::string_view CityOperation::GetInstanceName() {
+const char* CityOperation::GetInstanceName() {
     return "CityOperation";
 }
 
 // Linux XP2 RVA 0x2d215b0
-CityOperation::CityOperation() : type(0x7ce9adc2), name(GetInstanceName()) {}
+CityOperation::CityOperation() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d21610
 CityOperation::CityOperation(Simulation::CityOperations::Id player, Simulation::CityOperations::Hash id, const Simulation::BuildRequest& order) : CityOperation() {
@@ -49,9 +49,7 @@ CityOperation::CityOperation(Simulation::CityOperations::Id player, Simulation::
 }
 
 // Linux XP2 RVA 0x2d218a0
-std::unique_ptr<CityOperation> CityOperation::CreateMessage() {
-    return std::make_unique<CityOperation>();
-}
+BaseMessage* CityOperation::CreateMessage() { return new CityOperation(); }
 
 // Linux XP2 RVA 0x2d21680
 void CityOperation::Init(Simulation::CityOperations::Id player, Simulation::CityOperations::Hash id, const Simulation::BuildRequest& order) {
@@ -1786,31 +1784,9 @@ unsigned int CityOperations::DecrementReference() {
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x271c970
-// XP2 pending 0x2d21880
-void CityOperation::Destruct() {
-    /* XP2 assembly
-    0x271c970: push   rbx
-    0x271c971: mov    rbx,rdi
-    0x271c974: mov    rax,QWORD PTR [rip+0x13f28ad]        # 3b0f228 <vtable for GameCore::Messages::CityOperation+0x1b338>
-    0x271c97b: add    rax,0x10
-    0x271c97f: mov    QWORD PTR [rbx],rax
-    0x271c982: lea    rdi,[rbx+0x20]
-    0x271c986: call   1e3d100 <GameCore::City::Operations::Operation::~Operation()@plt>
-    0x271c98b: mov    rdi,rbx
-    0x271c98e: pop    rbx
-    0x271c98f: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d21880: push   rbx
-    0x2d21881: mov    rbx,rdi
-    0x2d21884: call   1e102a0 <GameCore::Messages::CityOperation::~CityOperation()@plt>
-    0x2d21889: mov    rdi,rbx
-    0x2d2188c: pop    rbx
-    0x2d2188d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x271c970);
-}
+// Linux XP2 RVA 0x271c970
+// Linux XP2 RVA 0x2d21880
+CityOperation::~CityOperation() = default;
 
 // XP2 pending 0x2d217b0
 void CityOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

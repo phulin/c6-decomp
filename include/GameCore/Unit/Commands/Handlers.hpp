@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "Localization/String.hpp"
 #include "GameCore/Player/ComponentID.hpp"
 
@@ -368,25 +370,22 @@ namespace GameCore::Cache::Unit { struct Manager; }
 
 namespace GameCore::Messages {
 
-struct UnitCommand {
-    Simulation::UnitCommands::Hash type;
-    std::string_view name;
+struct UnitCommand : BaseMessage {
+    static constexpr std::uint32_t type = 0x493830af;
     Simulation::UnitCommands::Int owner = -1;
     Simulation::Movement::Id unit = UINT32_MAX;
     std::int16_t component_type = 0;
     GameCore::Unit::Commands::Request request{};
 
     UnitCommand();
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<UnitCommand> CreateMessage();
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
     void Init(Simulation::UnitCommands::Int, Simulation::Movement::Id, const GameCore::Unit::Commands::Request&);
-    [[nodiscard]] bool GetUnreadiesTurn() const;
+    [[nodiscard]] bool GetUnreadiesTurn() const override;
     void Execute(const GameCore::Cache::Unit::Manager&) const;
 
 public:
-    // XP2 declaration 0x2807a00
-    // XP2 declaration 0x2d287e0
-    void Destruct();
+    ~UnitCommand() override;
     // XP2 declaration 0x2d28770
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

@@ -4484,7 +4484,7 @@ void test_end_broadcast() {
     } f;
     const GameCore::Messages::GameTurnComplete test{-1};
     check(test.player == -1 && !test.GetUnreadiesTurn() && test.type == 0x1bdb4f5c &&
-          test.name == "GameTurnComplete",
+          std::string_view(test.name) == "GameTurnComplete",
           "completion metadata or sender");
     f.ai_turn_time = 0x100000004ULL;
     check(f.GetAccumulatedTurnTime() == 0x100000004ULL, "AI time truncated on read");
@@ -5020,13 +5020,10 @@ int main(int argc, char** argv) {
 // XP2 test 0x2ca07e0 Manager::GetDisableAssertsForAutoplay
 
 // XP2 test 0x2d23330 GameTurnComplete::DebugPrintBody
-// XP2 test 0x2d23360 GameTurnComplete::~GameTurnComplete
 
 // XP2 test 0x2d28060 PlayerTurnComplete::DebugPrintBody
-// XP2 test 0x2d280d0 PlayerTurnComplete::~PlayerTurnComplete
 
 // XP2 test 0x2d28490 PlayerTurnUnready::DebugPrintBody
-// XP2 test 0x2d284c0 PlayerTurnUnready::~PlayerTurnUnready
 
 // XP2 test 0x2a54850 Processor::Uninitialize
 // XP2 test 0x2a55340 Processor::GetPhaseSound

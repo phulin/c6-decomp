@@ -1505,31 +1505,9 @@ const GameCore::SharedParameters::SingleLocation* MoveTo::GetParameters(const Si
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x28079d0
-// XP2 pending 0x2d28d70
-void UnitOperation::Destruct() {
-    /* XP2 assembly
-    0x28079d0: push   rbx
-    0x28079d1: mov    rbx,rdi
-    0x28079d4: mov    rax,QWORD PTR [rip+0x130ed85]        # 3b16760 <vtable for GameCore::Messages::UnitOperation+0x22070>
-    0x28079db: add    rax,0x10
-    0x28079df: mov    QWORD PTR [rbx],rax
-    0x28079e2: lea    rdi,[rbx+0x20]
-    0x28079e6: call   1e11be0 <GameCore::Unit::Operations::Operation::~Operation()@plt>
-    0x28079eb: mov    rdi,rbx
-    0x28079ee: pop    rbx
-    0x28079ef: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d28d70: push   rbx
-    0x2d28d71: mov    rbx,rdi
-    0x2d28d74: call   1ec85f0 <GameCore::Messages::UnitOperation::~UnitOperation()@plt>
-    0x2d28d79: mov    rdi,rbx
-    0x2d28d7c: pop    rbx
-    0x2d28d7d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x28079d0);
-}
+// Linux XP2 RVA 0x28079d0
+// Linux XP2 RVA 0x2d28d70
+UnitOperation::~UnitOperation() = default;
 
 // XP2 pending 0x2d28b30
 void UnitOperation::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

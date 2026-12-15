@@ -3580,7 +3580,7 @@ void archived_dispositions() {
         };
         GameCore::Messages::CityCommand message;
         req::Cache cache{live, {f.grants}, [](Int id) { return id == 0; },
-            [&](const GameCore::Messages::CityCommand& broadcast) { message = broadcast; }};
+            [&](const GameCore::Messages::CityCommand& broadcast) { message.Init(broadcast.target, broadcast.request); }};
         req::Arguments arguments{{req::Key::directive, choice}};
         check(cache.CanStartCommand(target, CityCommand::destroy, arguments), "native CanStart true");
         cache.RequestCommand(target, CityCommand::destroy, arguments);

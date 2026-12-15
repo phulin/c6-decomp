@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "XP2/Types.hpp"
 
 #include "GameCore/Player/Operations/Manager.hpp"
@@ -22,19 +24,18 @@ void ReadRequest(std::istream&, GameCore::Player::Operations::Request&);
 
 namespace GameCore::Messages {
 
-struct PlayerOperation {
+struct PlayerOperation : BaseMessage {
     static constexpr Simulation::PlayerOperations::Hash type = 0xc45de12f;
-    std::string_view name;
     Simulation::PlayerOperations::Id owner = -1;
     GameCore::Player::Operations::Request request{};
 
     PlayerOperation();
-    ~PlayerOperation();
+    ~PlayerOperation() override;
     PlayerOperation(Simulation::PlayerOperations::Id, const GameCore::Player::Operations::Request&);
     void Init(Simulation::PlayerOperations::Id, const GameCore::Player::Operations::Request&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<PlayerOperation> CreateMessage();
-    [[nodiscard]] bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    [[nodiscard]] bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(const Simulation::PlayerOperations::Manager&) const;

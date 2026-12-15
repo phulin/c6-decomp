@@ -2622,10 +2622,10 @@ bool Processor::HandleSendTurnUnready(bool unreadies, Simulation::TurnEffects& e
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d28140
-PlayerTurnUnready::PlayerTurnUnready() noexcept : player(-1) {}
+PlayerTurnUnready::PlayerTurnUnready() noexcept : BaseMessage(type, GetInstanceName()), player(-1) {}
 
 // Linux XP2 RVA 0x2d28170
-PlayerTurnUnready::PlayerTurnUnready(std::int32_t id) noexcept : player(id) {}
+PlayerTurnUnready::PlayerTurnUnready(std::int32_t id) noexcept : BaseMessage(type, GetInstanceName()), player(id) {}
 
 // Linux XP2 RVA 0x2d281b0
 void PlayerTurnUnready::Init(std::int32_t id) noexcept {
@@ -2670,7 +2670,7 @@ void PlayerTurnComplete::Execute(GameCore::Phase::Processor& processor, bool pau
 }
 
 // Linux XP2 RVA 0x2d23260
-GameTurnComplete::GameTurnComplete(std::int32_t player) noexcept : player(player) {}
+GameTurnComplete::GameTurnComplete(std::int32_t player) noexcept : BaseMessage(type, GetInstanceName()), player(player) {}
 
 // Linux XP2 RVA 0x2d233c0
 bool GameTurnComplete::GetUnreadiesTurn() const noexcept {
@@ -2945,18 +2945,8 @@ void GameTurnComplete::DebugPrintBody(char * szAddendum, size_t lenAddendum) con
     ::xp2::unimplemented(0x2d23330);
 }
 
-// XP2 pending 0x2d23360
-void GameTurnComplete::Destruct() {
-    /* XP2 assembly
-    0x2d23360: push   rbx
-    0x2d23361: mov    rbx,rdi
-    0x2d23364: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d23369: mov    rdi,rbx
-    0x2d2336c: pop    rbx
-    0x2d2336d: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d23360);
-}
+// Linux XP2 RVA 0x2d23360
+GameTurnComplete::~GameTurnComplete() = default;
 
 // XP2 pending 0x2d28060
 void PlayerTurnComplete::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -2973,18 +2963,8 @@ void PlayerTurnComplete::DebugPrintBody(char * szAddendum, size_t lenAddendum) c
     ::xp2::unimplemented(0x2d28060);
 }
 
-// XP2 pending 0x2d280d0
-void PlayerTurnComplete::Destruct() {
-    /* XP2 assembly
-    0x2d280d0: push   rbx
-    0x2d280d1: mov    rbx,rdi
-    0x2d280d4: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d280d9: mov    rdi,rbx
-    0x2d280dc: pop    rbx
-    0x2d280dd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d280d0);
-}
+// Linux XP2 RVA 0x2d280d0
+PlayerTurnComplete::~PlayerTurnComplete() = default;
 
 // XP2 pending 0x2d28490
 void PlayerTurnUnready::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {
@@ -3000,18 +2980,8 @@ void PlayerTurnUnready::DebugPrintBody(char * szAddendum, size_t lenAddendum) co
     ::xp2::unimplemented(0x2d28490);
 }
 
-// XP2 pending 0x2d284c0
-void PlayerTurnUnready::Destruct() {
-    /* XP2 assembly
-    0x2d284c0: push   rbx
-    0x2d284c1: mov    rbx,rdi
-    0x2d284c4: call   1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    0x2d284c9: mov    rdi,rbx
-    0x2d284cc: pop    rbx
-    0x2d284cd: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2d284c0);
-}
+// Linux XP2 RVA 0x2d284c0
+PlayerTurnUnready::~PlayerTurnUnready() = default;
 
 } // namespace GameCore::Messages
 

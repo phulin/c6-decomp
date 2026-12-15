@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "XP2/Types.hpp"
 #include "GameCore/City/Operations/Manager.hpp"
 #include "GameCore/City/Operations/Operation.hpp"
@@ -142,9 +144,8 @@ struct Cache;
 
 namespace GameCore::Messages {
 
-struct CityOperation {
-    Simulation::CityOperations::Hash type;
-    std::string_view name;
+struct CityOperation : BaseMessage {
+    static constexpr std::uint32_t type = 0x7ce9adc2;
     Simulation::CityOperations::Id owner = -1;
     Simulation::CityOperations::Hash city = UINT32_MAX;
     std::int16_t component_type = 0;
@@ -152,16 +153,14 @@ struct CityOperation {
 
     CityOperation();
     CityOperation(Simulation::CityOperations::Id, Simulation::CityOperations::Hash, const Simulation::BuildRequest&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<CityOperation> CreateMessage();
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
     void Init(Simulation::CityOperations::Id, Simulation::CityOperations::Hash, const Simulation::BuildRequest&);
-    [[nodiscard]] bool GetUnreadiesTurn() const;
+    [[nodiscard]] bool GetUnreadiesTurn() const override;
     void Execute(const Simulation::CityOperations::Cache&) const;
 
 public:
-    // XP2 declaration 0x271c970
-    // XP2 declaration 0x2d21880
-    void Destruct();
+    ~CityOperation() override;
     // XP2 declaration 0x2d217b0
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

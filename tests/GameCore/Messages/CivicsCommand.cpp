@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/XP2/Reporting/Notification/Manager.hpp"
 #include "ResearchFixture.hpp"
 #include "GameCore/Player/Instance.hpp"
@@ -35,8 +36,8 @@ std::string words(std::initializer_list<Hash> values) {
 
 void streams() {
     GameCore::Messages::CivicsCommand empty;
-    auto message = GameCore::Messages::CivicsCommand::CreateMessage();
-    check(GameCore::Messages::CivicsCommand::GetInstanceName() == "CivicsCommand" && message->GetUnreadiesTurn()
+    auto message = Simulation::Test::CreateMessage(GameCore::Messages::CivicsCommand{});
+    check(std::string_view(GameCore::Messages::CivicsCommand::GetInstanceName()) == "CivicsCommand" && message->GetUnreadiesTurn()
           && empty.assign.empty() && empty.clear.empty() && message->clear.empty(), "message defaults");
 
     std::ostringstream out;
@@ -510,6 +511,4 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x203baa0 CivicsCommand::~CivicsCommand
-// XP2 test 0x2d220f0 CivicsCommand::~CivicsCommand
 // XP2 test 0x2d21f50 CivicsCommand::DebugPrintBody

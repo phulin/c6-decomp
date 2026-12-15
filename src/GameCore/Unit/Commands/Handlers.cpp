@@ -844,17 +844,15 @@ void Promote::Start(Simulation::UnitCommands::Actor& actor, const Command& cmd) 
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d287d0
-std::string_view UnitCommand::GetInstanceName() {
+const char* UnitCommand::GetInstanceName() {
     return "UnitCommand";
 }
 
 // Linux XP2 RVA 0x2d285c0
-UnitCommand::UnitCommand() : type(0x493830af), name(GetInstanceName()) {}
+UnitCommand::UnitCommand() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d28800
-std::unique_ptr<UnitCommand> UnitCommand::CreateMessage() {
-    return std::make_unique<UnitCommand>();
-}
+BaseMessage* UnitCommand::CreateMessage() { return new UnitCommand(); }
 
 // Linux XP2 RVA 0x2d28620
 void UnitCommand::Init(Simulation::UnitCommands::Int player, Simulation::Movement::Id id, const GameCore::Unit::Commands::Request& order) {
@@ -2740,31 +2738,9 @@ unsigned int UnitCommands::DecrementReference() {
 
 namespace GameCore::Messages {
 
-// XP2 pending 0x2807a00
-// XP2 pending 0x2d287e0
-void UnitCommand::Destruct() {
-    /* XP2 assembly
-    0x2807a00: push   rbx
-    0x2807a01: mov    rbx,rdi
-    0x2807a04: mov    rax,QWORD PTR [rip+0x130c8cd]        # 3b142d8 <vtable for GameCore::Messages::UnitCommand+0x1fc58>
-    0x2807a0b: add    rax,0x10
-    0x2807a0f: mov    QWORD PTR [rbx],rax
-    0x2807a12: lea    rdi,[rbx+0x20]
-    0x2807a16: call   1f27520 <GameCore::Unit::Commands::Command::~Command()@plt>
-    0x2807a1b: mov    rdi,rbx
-    0x2807a1e: pop    rbx
-    0x2807a1f: jmp    1edd6d0 <GameCore::Messages::BaseMessage::~BaseMessage()@plt>
-    */
-    /* XP2 assembly
-    0x2d287e0: push   rbx
-    0x2d287e1: mov    rbx,rdi
-    0x2d287e4: call   1f167a0 <GameCore::Messages::UnitCommand::~UnitCommand()@plt>
-    0x2d287e9: mov    rdi,rbx
-    0x2d287ec: pop    rbx
-    0x2d287ed: jmp    1e79f60 <operator delete(void*)@plt>
-    */
-    ::xp2::unimplemented(0x2807a00);
-}
+// Linux XP2 RVA 0x2807a00
+// Linux XP2 RVA 0x2d287e0
+UnitCommand::~UnitCommand() = default;
 
 // XP2 pending 0x2d28770
 void UnitCommand::DebugPrintBody(char * szAddendum, size_t lenAddendum) const {

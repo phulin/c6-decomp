@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "PlayerAmountEffectFixture.hpp"
 #include "DefinitionContext.hpp"
 #include "RequirementFixture.hpp"
@@ -540,8 +541,8 @@ void CheckDefeat() {
     msg::Manager delivery;
     delivery.Initialize();
     delivery.BindRetirement(m);
-    auto retirement = GameCore::Messages::PlayerRetire::CreateMessage();
-    Check(retirement->GetInstanceName() == "PlayerRetire" && !retirement->GetUnreadiesTurn() &&
+    auto retirement = Simulation::Test::CreateMessage(GameCore::Messages::PlayerRetire{});
+    Check(std::string_view(retirement->GetInstanceName()) == "PlayerRetire" && !retirement->GetUnreadiesTurn() &&
           retirement->player == -1, "retirement defaults");
     retirement->Execute(m);
     GameCore::Messages::PlayerRetire{64}.Execute(m);

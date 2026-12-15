@@ -16,15 +16,13 @@ namespace wire = MessageStream;
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d28970
-UnitOperation::UnitOperation() : type(0x8c0f3f36), name(GetInstanceName()) {}
+UnitOperation::UnitOperation() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x2d28cc0
-std::string_view UnitOperation::GetInstanceName() { return "UnitOperation"; }
+const char* UnitOperation::GetInstanceName() { return "UnitOperation"; }
 
 // Linux XP2 RVA 0x2d28d90
-std::unique_ptr<UnitOperation> UnitOperation::CreateMessage() {
-    return std::make_unique<UnitOperation>();
-}
+BaseMessage* UnitOperation::CreateMessage() { return new UnitOperation(); }
 
 } // namespace GameCore::Messages
 

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "Localization/String.hpp"
 
 #include "XP2/Types.hpp"
@@ -30,9 +32,8 @@ std::istream& ReadDeal(std::istream&, GameCore::Diplomacy::Deal::Instance&);
 
 namespace GameCore::Messages {
 
-struct DiplomacyDeal {
+struct DiplomacyDeal : BaseMessage {
     static constexpr Simulation::DealMessages::Id type = 0xf06250e4;
-    std::string_view name;
     Simulation::DealMessages::Action action = Simulation::DealMessages::Action::none;
     Simulation::DealMessages::Int from = -1, to = -1;
     GameCore::Diplomacy::Deal::Instance proposal;
@@ -40,17 +41,15 @@ struct DiplomacyDeal {
     explicit DiplomacyDeal(Simulation::Deals::Context&);
     DiplomacyDeal(Simulation::DealMessages::Action, Simulation::DealMessages::Int, Simulation::DealMessages::Int, const GameCore::Diplomacy::Deal::Instance&);
     void Init(Simulation::DealMessages::Action, Simulation::DealMessages::Int, Simulation::DealMessages::Int, const GameCore::Diplomacy::Deal::Instance&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<DiplomacyDeal> CreateMessage(Simulation::Deals::Context&);
-    [[nodiscard]] bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    [[nodiscard]] bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(GameCore::Diplomacy::Manager&, GameCore::Diplomacy::Deal::Manager&, GameCore::Phase::Processor&, Simulation::TurnEffects&) const;
 
 public:
-    // XP2 declaration 0x2c76110
-    // XP2 declaration 0x2d227b0
-    void Destruct();
+    ~DiplomacyDeal() override;
     // XP2 declaration 0x2d22730
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

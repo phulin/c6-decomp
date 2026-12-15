@@ -1,5 +1,7 @@
 #pragma once
 
+#include "GameCore/Messages/BaseMessage.hpp"
+
 #include "Localization/String.hpp"
 
 #include "XP2/Types.hpp"
@@ -426,7 +428,7 @@ struct MeetingEffects {
 
 namespace GameCore::Messages {
 
-struct DiplomacyStatement {
+struct DiplomacyStatement : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0xa4172391;
     Simulation::Messages::Id from = -1, to = -1;
     Simulation::Diplomacy::Fields fields{};
@@ -436,22 +438,20 @@ struct DiplomacyStatement {
     explicit DiplomacyStatement(const GameCore::Diplomacy::Statement::Instance&);
     void Init(Simulation::Messages::Id, Simulation::Messages::Id, const Simulation::Diplomacy::Fields&);
     void Init(const GameCore::Diplomacy::Statement::Instance&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<DiplomacyStatement> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(GameCore::Diplomacy::Manager&) const;
 
 public:
-    // XP2 declaration 0x2917d30
-    // XP2 declaration 0x2d23030
-    void Destruct();
+    ~DiplomacyStatement() override;
     // XP2 declaration 0x2d22fb0
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
-struct DiplomacyAction {
+struct DiplomacyAction : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0xa797ad1c;
     Simulation::Messages::Id from = -1, to = -1;
     Simulation::Diplomacy::ActionFields fields{};
@@ -461,22 +461,20 @@ struct DiplomacyAction {
     explicit DiplomacyAction(const Simulation::Diplomacy::ActionValue&);
     void Init(Simulation::Messages::Id, Simulation::Messages::Id, const Simulation::Diplomacy::ActionFields&);
     void Init(const Simulation::Diplomacy::ActionValue&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<DiplomacyAction> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(GameCore::Diplomacy::Manager&, GameCore::Phase::Processor&, Simulation::TurnEffects&) const;
 
 public:
-    // XP2 declaration 0x29155b0
-    // XP2 declaration 0x2d224c0
-    void Destruct();
+    ~DiplomacyAction() override;
     // XP2 declaration 0x2d22440
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };
 
-struct DiplomacySession {
+struct DiplomacySession : BaseMessage {
     static constexpr Simulation::Messages::Hash type = 0x08a6cf5f;
     Simulation::Messages::Hash id = UINT32_MAX, command = 0x3dc84696;
     Simulation::Messages::Id actor = -1;
@@ -488,17 +486,15 @@ struct DiplomacySession {
     DiplomacySession(Simulation::Messages::Hash, const GameCore::Diplomacy::Statement::Instance&);
     void Init(Simulation::Messages::Hash, Simulation::Messages::Hash, Simulation::Messages::Id);
     void Init(Simulation::Messages::Hash, const GameCore::Diplomacy::Statement::Instance&);
-    static std::string_view GetInstanceName();
-    static std::unique_ptr<DiplomacySession> CreateMessage();
-    bool GetUnreadiesTurn() const;
+    static const char* GetInstanceName();
+    [[nodiscard]] BaseMessage* CreateMessage() override;
+    bool GetUnreadiesTurn() const override;
     void PutInBufferBody(std::ostream&) const;
     void SetFromBufferBody(std::istream&);
     void Execute(GameCore::Diplomacy::Manager&, GameCore::Phase::Processor&, Simulation::TurnEffects&) const;
 
 public:
-    // XP2 declaration 0x2917d60
-    // XP2 declaration 0x2d22cd0
-    void Destruct();
+    ~DiplomacySession() override;
     // XP2 declaration 0x2d22c30
     void DebugPrintBody(char * szAddendum, size_t lenAddendum) const;
 };

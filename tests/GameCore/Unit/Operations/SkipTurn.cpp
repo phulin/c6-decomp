@@ -1758,8 +1758,6 @@ int main() {
     return 0;
 }
 
-// XP2 test 0x28079d0 UnitOperation::~UnitOperation
-// XP2 test 0x2d28d70 UnitOperation::~UnitOperation
 // XP2 test 0x2d28b30 UnitOperation::DebugPrintBody
 
 // XP2 test 0x2d95600 BaseHandler::BaseHandler

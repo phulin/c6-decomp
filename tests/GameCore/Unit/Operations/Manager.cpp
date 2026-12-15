@@ -1,3 +1,4 @@
+#include "GameCore/Messages/Factory.hpp"
 #include "GameCore/Messages/Manager.hpp"
 #include "Simulation/Movement/Unit.hpp"
 #include "GameCore/Formation/State.hpp"
@@ -281,9 +282,9 @@ std::string words(std::initializer_list<Hash> fields) {
 void streams() {
     Fixture f;
     Codec codec{f.registry};
-    auto message = GameCore::Messages::UnitOperation::CreateMessage();
-    check(message->type == 0x8c0f3f36 && message->name == GameCore::Messages::UnitOperation::GetInstanceName() &&
-          message->name == "UnitOperation" && message->owner == -1 && !message->component_type &&
+    auto message = Simulation::Test::CreateMessage(GameCore::Messages::UnitOperation{});
+    check(message->type == 0x8c0f3f36 && std::string_view(message->name) == GameCore::Messages::UnitOperation::GetInstanceName() &&
+          std::string_view(message->name) == "UnitOperation" && message->owner == -1 && !message->component_type &&
           message->unit == UINT32_MAX && message->request.runtime_id == -1, "operation constructor");
     auto move = GameCore::Unit::Operations::MoveTo::MakeRequest(f.context, 85, 58, 4104);
     move.append = move.from_user = true;

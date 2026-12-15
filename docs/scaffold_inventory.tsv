@@ -983,7 +983,7 @@ rva	module	origin
 0x203bcf0	GameEffects/Memory/Allocator	method
 0x203bd30	GameEffects/Memory/Allocator	method
 0x203bd40	GameCore/AI/PolicyAnalysis	method
-0x203bd50	GameCore/Messages/Manager	method
+0x203bd50	GameCore/Messages/BaseMessage	method
 0x203bd60	GameCore/AI/CivicAnalyzer	method
 0x203c0b0	GameCore/Definition/Collections	method
 0x203c0c0	GameCore/Definition/Collections	method
@@ -61209,11 +61209,11 @@ rva	module	origin
 0x2d1e410	GameCore/Map/Terrain/Builder	method
 0x2d1e9d0	GameCore/Map/Terrain/Builder	method
 0x2d1ea10	GameCore/Map/Terrain/Builder	method
-0x2d20f20	GameCore/Messages/Manager	method
+0x2d20f20	GameCore/Messages/BaseMessage	method
 0x2d21290	GameCore/Messages/CityCommand	method
 0x2d21350	GameCore/Messages/CityCommand	method
 0x2d213b0	GameCore/Messages/CityCommand	method
-0x2d21450	GameCore/Messages/Manager	method
+0x2d21450	GameCore/Messages/BaseMessage	method
 0x2d217b0	GameCore/Messages/CityOperation	method
 0x2d21880	GameCore/Messages/CityOperation	method
 0x2d21f50	GameCore/Messages/CivicsCommand	method

@@ -161,10 +161,10 @@ void ReadRequest(std::istream& in, GameCore::Player::Operations::Request& reques
 namespace GameCore::Messages {
 
 // Linux XP2 RVA 0x2d26ee0
-std::string_view PlayerOperation::GetInstanceName() { return "PlayerOperation"; }
+const char* PlayerOperation::GetInstanceName() { return "PlayerOperation"; }
 
 // Linux XP2 RVA 0x2d26c90
-PlayerOperation::PlayerOperation() : name(GetInstanceName()) {}
+PlayerOperation::PlayerOperation() : BaseMessage(type, GetInstanceName()) {}
 
 // Linux XP2 RVA 0x203b5f0
 // Linux XP2 RVA 0x2d26f10
@@ -182,9 +182,7 @@ void PlayerOperation::Init(Simulation::PlayerOperations::Id player, const GameCo
 }
 
 // Linux XP2 RVA 0x2d26f30
-std::unique_ptr<PlayerOperation> PlayerOperation::CreateMessage() {
-    return std::make_unique<PlayerOperation>();
-}
+BaseMessage* PlayerOperation::CreateMessage() { return new PlayerOperation(); }
 
 // Linux XP2 RVA 0x2d26fa0
 bool PlayerOperation::GetUnreadiesTurn() const { return true; }

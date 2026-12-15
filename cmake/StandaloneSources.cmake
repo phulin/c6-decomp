@@ -116,6 +116,7 @@ set_source_files_properties(
     src/GameCore/Map/StartPositioner.cpp
     src/GameCore/Map/Terrain/Builder.cpp
     src/GameCore/Map/Territory/Builder.cpp
+    src/GameCore/Messages/BaseMessage.cpp
     src/GameCore/Messages/CityCommand.cpp
     src/GameCore/Messages/CityOperation.cpp
     src/GameCore/Messages/CivicsCommand.cpp
